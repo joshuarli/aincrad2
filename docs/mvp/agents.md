@@ -521,7 +521,10 @@ The MVP set (≈ 10–15 storylets) covers at least:
 Because these are content, adding a new kind of social initiative ("ask a
 broker about the boss", "offer to repay a debt early") is an authoring task,
 not an engine change. They are intentionally few in the MVP. Most social contact happens through the `hang-out`
-verb at taverns, which the gossip resolver handles in bulk
+verb at taverns, which resolves contacts in bulk. Automatic news exchange and
+the warn/share-news initiative are disabled in the current MVP by
+`gossip-facts = 0`; explicit Tell, occupation introductions and paid knowledge
+transfers remain available
 ([knowledge-and-social.md §4](knowledge-and-social.md#4-gossip)).
 
 ## 11. Evaluating proposals and keeping promises
@@ -616,5 +619,6 @@ greed 220), day 6, career Hunter, slots Combat + Searching.
 - Day 9: Ren proposes a party for the labyrinth. Haru refuses; top reason:
   `Memory{about: Ren, slot: 0}` (−420).
 
-None of that is scripted. It falls out of the goals, the commitment lifecycle,
-the relationship rules and the gossip resolver.
+This illustrates the architecture with automatic gossip enabled. The current
+MVP retains the goals, commitment lifecycle and relationship consequences,
+while knowledge transfer uses explicit Tell, sales and guidebooks.
