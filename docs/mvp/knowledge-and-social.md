@@ -1,0 +1,462 @@
+# Knowledge and social systems
+
+Two systems that the old prototype lacked and that the thesis depends on:
+**what people believe** (and how it spreads, decays and misleads), and **what
+people owe each other** (relationships, commitments, parties).
+
+## 1. Truth and belief
+
+The world holds the truth. Each player holds beliefs. They are different types
+and live in different places:
+
+- `World::truth(&FactKey) -> Option<i32>` exists, but only resolvers,
+  perception and observation code may call it. `AgentView` has no path to it.
+- A player's beliefs are `Beliefs`, a bounded sorted set of `Belief` records.
+- Planning, selectors and considerations read beliefs. Resolvers read truth.
+  When they disagree, the agent finds out the hard way, its belief is corrected
+  by observation, and whoever told it the wrong thing pays in trust.
+
+Some fact kinds are **opinions** (e.g. reputation) and have no truth; the world
+returns `None` and they can never be "corrected", only outweighed.
+
+## 2. The fact schema
+
+Fact kinds are declared in content and compiled. Every fact is a key of a kind
+plus up to two typed arguments, and an `i32` value whose meaning the kind defines.
+
+```rust
+pub struct FactKey { pub kind: FactKindId, pub a: u32, pub b: u32 } // 12 bytes with padding
+```
+
+```kdl
+fact "location-exists" {
+    args "location"
+    value "bool"
+    secrecy 200          // base reluctance to share (permille)
+    news 300             // base news value
+    decay-per-day 0      // never forgotten
+    price 40             // base col value when sold
+    track-if "location.hidden"   // log propagation for hidden places
+}
+```
+
+### MVP fact kinds
+
+| Kind | Args | Value | Truth | Notes |
+|---|---|---|---|---|
+| `location-exists` | location | bool | yes | gates travel planning; hidden places need this |
+| `route` | location, location | minutes | yes | hidden edges |
+| `zone-danger` | location | level band | yes | learned by hunting there, or told |
+| `zone-material` | location, item kind | yield band | yes | where materials come from |
+| `quest-available` | location, quest | bool | yes | quest givers |
+| `vendor-price` | location, item kind | col | yes | learned by visiting |
+| `market-price` | item kind | col | rolling mean of recent player trades | merchants and smiths care |
+| `boss-pattern` | boss, phase | pattern id | yes | **beta testers hold stale values** |
+| `boss-strength` | boss | recommended raid power | yes | learned by scouting or failing |
+| `raid-meeting` | boss, location | window start (`SimTime`) | yes | when and where a raid sign-up meets |
+| `raid-organizer` | boss | player | yes | whom to propose to, to sign up |
+| `player-alive` | player | bool | yes | the Monument of Life reveals all |
+| `player-location` | player | location | yes | decays within a day |
+| `player-occupation` | player | occupation label | **none** (opinion) | "she's a smith": formed by seeing what someone does (upgrading, brokering, frontline hunting) or being told |
+| `player-skill` | player, skill | proficiency band | yes | "his upgrades usually work" |
+| `player-is-beta` | player | bool | yes | beta testers rarely volunteer this |
+| `reputation` | player, aspect | signed opinion | **none** | aspects: reliable, honest-info, fair-trader, strong-fighter |
+
+Seventeen kinds. Adding a kind is a content change plus, if it has truth, one
+`truth` arm in Rust.
+
+## 3. Beliefs
+
+```rust
+pub struct Belief {
+    pub key: FactKey,          // 12 B
+    pub value: i32,            // 4
+    pub confidence: Permille,  // 2
+    pub source: Source,        // 5: Observed | Told(PlayerId) | Book(ItemId) | Innate
+    pub hops: u8,              // 1: 0 = observed
+    pub learned: SimTime,      // 4
+    pub flags: u8,             // 1: contested, pinned, sold-to-someone
+}                              // ≈ 32 B with padding
+```
+
+Stored sorted by `key`; capped at **256 per player** with per-kind sub-caps from
+content (e.g. at most 40 `player-location` beliefs).
+
+### Acquiring beliefs
+
+| Route | Confidence | Source |
+|---|---|---|
+| Direct observation (resolver `learns` lists, perception) | 1000 | `Observed`, hops 0 |
+| Told by a player (gossip, message, sale) | `sender_conf × trust_factor(listener→sender) × hop_decay` | `Told(sender)`, hops + 1 |
+| Read in a guide | `trust_factor(author's honest-info reputation, default 600)` | `Book(item)` |
+| Beta knowledge at spawn | content-specified (high, e.g. 850) | `Innate` |
+
+`trust_factor` maps relationship trust (−1000..1000) through a content curve to
+0..1000. For strangers, the listener's `reputation(sender, honest-info)` belief
+is used, else a default.
+
+### Merging
+
+When a new belief arrives for a key the player already holds:
+
+- **Same value**: confidence combines as noisy-OR,
+  `c = c_old + (1000 − c_old) × c_new / 1000`; keep the more direct source.
+- **Different value, existing is a fresh observation**: keep the observation,
+  ignore the hearsay (but remember who said it: `contested` flag).
+- **Different value otherwise**: the higher-confidence one wins; the winner's
+  confidence drops by half the loser's. Contested beliefs are flagged.
+- **Observation contradicts a held belief**: replace with the observation, and
+  **blame the source** if it was `Told(p)` with hops 1: apply the
+  *misinformed-me* relationship rule to `p`, scaled by the confidence they
+  conveyed, and harsher if the bad information preceded harm in the same episode
+  (a party member died, the agent nearly died).
+
+Agents cannot tell a lie from an honest mistake; both look like misinformation.
+The simulation knows the difference and records it in the chronicle, so
+worldlab can.
+
+### Forgetting
+
+At daily review each belief loses `decay-per-day` confidence (per kind);
+below the kind's floor it is removed, unless pinned (referenced by the current
+intention's assumptions, or the subject is a friend). When the cap is hit, evict
+the belief with the lowest `confidence × news × recency`.
+
+## 4. Gossip
+
+Most information moves at taverns. Each safe town has a tavern with fixed
+**sessions** (content, e.g. 12:00–13:00, 19:00–21:00, 21:00–23:00).
+
+- `hang-out` is a verb whose episode ends at the end of the chosen session.
+  Arriving mid-session still counts.
+- At session end a single `TavernSession { location, slot }` event resolves
+  every attendee together, then wakes them in ascending `PlayerId`. One
+  resolution per session, no pairwise race conditions.
+
+### Session resolution
+
+1. **Pairing.** Each attendee wants `k` conversations, `k` from sociability
+   (1–4). Attendees are processed in ID order; each picks partners by
+   `familiarity + affinity + wants-something-from-them + jitter(Gossip stream)`
+   among those with remaining capacity.
+2. **Topics.** In each conversation, each side offers up to 3 facts, chosen by
+   `news(kind) × recency × significance-to-speaker`. Deaths, new places, boss
+   information and reputations of people both know rank high.
+3. **Share policy.** For each candidate fact the speaker chooses:
+   - **share truthfully** — the default;
+   - **withhold** — if `secrecy(kind) × competitive-value-to-me` exceeds the
+     listener's trust and the speaker's generosity (1000 − greed). A Scout who
+     hunts in a hidden hollow does not tell strangers about it;
+   - **sell** — if the speaker is a Broker/Scout and the listener is a plausible
+     buyer: becomes an offer instead (see §5);
+   - **lie** — only if the fact is competitive, greed ≥ 600, and trust in the
+     listener < 0, and the kind allows plausible false values (e.g.
+     `zone-danger` inflated to keep people away). Lies are recorded as such in
+     the chronicle.
+
+   These choices come from the speaker's `Policy` (traits for heuristic players;
+   set explicitly by external players, and never a lie on their behalf — see
+   [protocol.md §8](protocol.md#8-reflexes-and-policy)).
+4. **Reception** follows the merge rules in §3.
+5. **Relationship effects**: familiarity +10 per conversation; affinity moves
+   by trait compatibility (two sociable people warm to each other).
+
+Reputation spreads exactly like other facts: telling someone
+`reputation(Ren, reliable) = −600` is just sharing a belief.
+
+### Propagation tracking
+
+Fact kinds with `track-if` (hidden locations, boss patterns, raid meetings) emit a
+compact propagation record (~36 B) every time any player acquires them:
+`(time, learner, fact key, value, confidence, source)`. This is what lets worldlab draw
+"who knew about the hidden hollow, from whom, and when", including the branch
+that started from a beta tester's stale belief.
+
+## 5. Information as goods
+
+Facts are tradable goods alongside items and col:
+
+```rust
+pub enum Good { Col(u32), Items(ItemKindId, u16), Item(ItemId), Fact(FactKey) }
+pub struct Bundle(SmallVec<[Good; 4]>);
+pub struct Offer { pub give: Bundle, pub want: Bundle }
+```
+
+A buyer sees *which* fact is offered (the key: "where the hidden hollow is",
+"the boss's last phase") but not its value until the trade settles. Pricing:
+`price(kind) × secrecy multiplier × greed curve` for the seller;
+`fact-value-for-me(kind, goals) × trust(seller, honest-info)` for the buyer.
+
+Facts can be delivered by message at any distance; col and items require the two
+players to be in the same place (a trade window, as in canon). A remote sale
+therefore produces either a meeting or a debt (a `Pay` commitment).
+
+### Guidebooks
+
+A guide is a unique item carrying up to 16 facts:
+
+- `write-guide` (60 min, consumes one *blank page* from a vendor): copies the
+  author's beliefs above a confidence threshold, chosen by the author's share
+  policy. The author's stale or wrong beliefs go in too.
+- `copy-guide` (30 min, one page): duplicates a guide; the copy records the
+  author and the copier.
+- `read` (instant act): each fact enters the reader's beliefs with source
+  `Book(item)` and confidence from the author's `honest-info` reputation.
+- Guides are sold like any item. A Broker career is largely "observe, write,
+  copy, sell".
+
+### The Monument of Life
+
+The Town of Beginnings has the Monument of Life (as in canon): anyone present
+perceives `player-alive` truth for every player. It is the one place where
+deaths become certain, which makes visiting it, and spreading what you saw
+there, meaningful.
+
+## 6. Misinformation (three sources)
+
+1. **Stale beta knowledge.** The 10 beta testers spawn with `Innate` beliefs from
+   a content "beta pack": mostly correct (where good hunting is, the hidden
+   hollow, the quest), some deliberately wrong because "the game changed since
+   the beta" — above all the boss's final-phase pattern. They hold these at high
+   confidence, write them into guides, and share them.
+2. **Decay and hops.** Second- and third-hand facts arrive at low confidence and
+   stale player locations mislead.
+3. **Lies.** Rare, greed-driven, about competitive facts. Discovered only as
+   contradiction.
+
+The design target: in most seeds, at least one death is causally downstream of a
+wrong belief, and worldlab can show the chain from the original source.
+
+## 7. Relationships
+
+Directed edges, sparse, sorted by target:
+
+```rust
+pub struct Edge {
+    pub to: PlayerId,
+    pub familiarity: Permille,  // how well I know them
+    pub trust: Signed,          // do they keep promises / tell the truth
+    pub affinity: Signed,       // do I like them
+    pub respect: Permille,      // do I think they're good at things
+    pub friend: bool,           // on my friend list (messaging)
+    pub last_contact: u16,      // day
+    pub memories: [Memory; 4],  // most significant, ring with significance eviction
+}
+pub struct Memory { pub kind: MemoryKindId, pub day: u16, pub magnitude: i16, pub event: EventId }
+```
+
+Cap: **64 edges** per player; evict the lowest
+`familiarity + |trust| + |affinity|` non-friend. Four dimensions because each
+drives different decisions: trust → promises and information; affinity →
+companionship and party choice; respect → who to follow, who to commission;
+familiarity → who you even consider.
+
+### Update rules (content table, trait-modulated)
+
+| Event (from my point of view) | Familiarity | Trust | Affinity | Respect | Memory |
+|---|---|---|---|---|---|
+| hunted together (per episode) | +15 | +5 | +5 | ± by contribution | — |
+| a party member died beside us | +60 | | +40 | | yes |
+| they saved me (see below) | +40 | +100 | +150 | +60 | yes |
+| they kept a commitment to me | +10 | +40 | +10 | | if significant |
+| they broke a commitment to me | | −150 | −60 | | yes |
+| they withdrew in advance | | −50 | −10 | | — |
+| fair trade | +5 | +20 | | | — |
+| I later learned they overcharged me | | −40 | −20 | | — |
+| their information was wrong | | −(conveyed conf / 5) | | | if harm followed |
+| tavern conversation | +10 | | ± compatibility | | — |
+| they took the last-attack bonus | | | −(ambition / 10) | +80 | yes |
+| they refused my proposal | | | −10 | | — |
+| they upgraded my weapon successfully | +10 | +20 | +10 | +40 | if ≥ +3 |
+
+**"Saved"** is defined mechanically by the combat resolver: if X ends an
+encounter alive at ≤ 15% HP and Y dealt the killing blow of that encounter, Y
+saved X. Deterministic, observable, and it's how it would feel from inside.
+
+Modulation: high-loyalty agents gain trust faster and lose it slower; greedy
+agents weigh fairness more; ambitious agents resent being outdone.
+
+Daily decay: familiarity −2 without contact; trust drifts toward 0 at a rate
+proportional to `(1000 − loyalty)`; affinity drifts slowly. Memories persist
+until evicted by more significant ones.
+
+### Friend lists and messages
+
+- Friending is a proposal (both must accept), allowed above a familiarity
+  threshold. Friend cap 32.
+- **Friends can message at any distance**; strangers can only talk when
+  co-located. (Canon-compatible, and it means remote coordination requires a
+  relationship.)
+- Messages are delivered instantly to the inbox and processed at the recipient's
+  next wake. A player in a `wait` episode is woken by a message.
+- Inbox cap 32; overflow drops the oldest informational messages, never
+  proposals.
+
+## 8. Reputation
+
+Reputation is not a number on the player. It is what each player believes:
+`reputation(subject, aspect)` beliefs.
+
+- **Formed** from one's own experience: writing a memory about someone also
+  updates one's own `reputation` belief about them (observed).
+- **Spread** by gossip like any belief.
+- **Used** when evaluating proposals, choosing smiths, choosing sources:
+  for people one knows, the direct edge (weighted by familiarity) dominates;
+  for strangers, reputation beliefs decide.
+
+So a smith becomes "the best smith in Tolbana" when enough people hold high
+`player-skill(smith, smithing)` and `reputation(smith, reliable)` beliefs, which
+happens only because customers had good outcomes and talked about them.
+
+## 9. Commitments
+
+Commitments are first-class: they are the substrate for every promise, deal,
+debt, appointment and raid.
+
+```rust
+pub struct Commitment {
+    pub id: CommitmentId,
+    pub kind: CommitmentKind,
+    pub created: SimTime,
+    pub created_by: PlayerId,
+    pub window: (SimTime, SimTime),      // when it must happen
+    pub location: Option<LocationId>,
+    pub obligations: Vec<Obligation>,    // per participant; raids can have dozens
+    pub phase: CPhase,
+}
+pub struct Obligation { pub who: PlayerId, pub duty: Duty, pub status: OStatus }
+pub enum Duty { BePresent, Give(Bundle), Upgrade { item: ItemId, to: u8 }, ReturnItem(ItemId), Pay(u32) }
+
+// Each obligation ends in exactly one terminal status:
+pub enum OStatus { Pending, Met, Broken(BreakReason), Withdrawn, Void(VoidReason) }
+pub enum BreakReason { NoShow, GoodsUnavailable, InsufficientCol, LeftEarly }
+
+// The commitment as a whole only tracks negotiation and whether it is still open:
+pub enum CPhase { Proposed, Refused, Expired, Open, Closed }
+```
+
+A commitment is `Closed` when every obligation is terminal. Its outcome is
+derived, not stored: **kept** if every obligation is `Met` (or `Void`), **broken**
+if any is `Broken`, **mixed** for a raid kept by some and broken by others. The
+property test is per obligation: each ends in exactly one terminal status.
+
+### MVP commitment kinds
+
+| Kind | Obligations | Settles when |
+|---|---|---|
+| **Exchange** | each side `Give` a bundle, `BePresent` | both present in window → goods swap atomically |
+| **Commission** | customer `Give`s weapon + materials (+ col up front, or a linked `Pay`); smith `Upgrade` then `ReturnItem` | see below |
+| **Pay** | debtor `Pay(n)` | debtor and creditor co-located in window with enough col → transfer |
+| **Meet** | all `BePresent` | everyone present (used for "let's party tomorrow") → optional follow-up (party forms) |
+| **Raid sign-up** | all `BePresent` at the raid meeting | at `CommitmentWindowOpen` + 30 min grace, those present form the raid; absentees `Broken(NoShow)` individually |
+
+### Commissions in detail
+
+1. **Handover.** When customer and smith are both present in the window, the
+   customer's `Give` executes: weapon and materials (and any up-front col) move
+   into the smith's custody. Customer `Met`.
+2. **Work.** The smith now has a pending `Upgrade` obligation. It is just an
+   obligation: the smith's own controller chooses to perform it with the normal
+   `upgrade` action (bound to the commission), or not. The world never takes an
+   action on a player's behalf.
+3. **The roll.** Success or failure, the upgrade attempt fulfils `Upgrade`
+   (`Met`): the smith did the work. Materials are consumed either way and were
+   the customer's. Whether payment depends on success is a term of the proposal.
+4. **Return.** `ReturnItem` is met when the smith and customer are next
+   co-located within the window (the customer usually `wait`s nearby). Keeping
+   the weapon past the deadline is `Broken(NoShow)` — and is, in effect, theft
+   by default.
+
+### Lifecycle
+
+```
+Proposed ──accept──► Open ──every obligation terminal──► Closed (outcome derived)
+    │                   per obligation:
+    ├─refuse─► Refused     Pending ──duty done─────────────► Met
+    └─no reply─► Expired   Pending ──withdraw before window─► Withdrawn
+                           Pending ──deadline, duty unmet──► Broken(reason)
+                           Pending ──who died / target gone─► Void(reason)
+```
+
+- `CommitmentWindowOpen` fires at `window.start`: raid formation, and waking
+  participants already waiting.
+- `CommitmentDeadline` fires at `window.end` and resolves every `Pending`
+  obligation.
+- Obligations are checked eagerly whenever a participant arrives at the
+  location or wakes there during the window.
+
+### Effects
+
+On every terminal state, relationship rules apply to each pair of
+counterparties (kept, broken, withdrawn), memories are written when the stakes
+exceed a threshold, the wronged party forms an observed `reputation(…, reliable)`
+belief, and significant commitments (raids, commissions, debts ≥ 200 col) are
+chronicled with reason codes for any break (from the breaker's keep/alt
+decision; see [agents.md §11](agents.md#11-evaluating-proposals-and-keeping-promises)).
+
+## 10. Parties and raids
+
+```rust
+pub struct Party {
+    pub id: PartyId,
+    pub leader: PlayerId,
+    pub members: SmallVec<[PlayerId; 6]>,   // ≤ 6 (canon)
+    pub formed: SimTime,
+    pub hunts_together: u16,
+    pub loot_cursor: u8,                    // round-robin
+    pub activity: Activity,
+    pub wake_gen: u32,
+}
+```
+
+- **Forming**: `party-invite` is a proposal. Co-located → join immediately on
+  accept. Remote (friends) → a `Meet` commitment, and the party forms when it
+  settles.
+- **Acting**: the party is one actor for time-consuming verbs (travel, hunt,
+  explore, rest, hang-out, fight the boss). At each party wake the **leader
+  decides first**, with the leader's beliefs; then members decide in ID order,
+  seeing the party's next action. Members' actions are ignored; their acts
+  apply, including `leave-party` if the next action conflicts with their
+  obligations, exceeds their risk tolerance, or they've soured on the leader.
+  Leaving is chronicled when the party had ≥ 5 hunts together.
+- **Joining mid-episode**: an accepted co-located invite to a party that is in
+  an episode takes effect at the party's next wake; the joiner `wait`s.
+- **Leave-by**: each member's earliest obligation (minus travel time) is
+  visible to the leader and caps the party's episode durations
+  ([architecture.md §2](architecture.md#2-scheduler)).
+- **Loot**: item drops round-robin; col split evenly, remainder to the lowest
+  `PlayerId`.
+- **Rest**: a party in a safe town rests at the inn together; dissolving at that
+  point is common and cheap.
+
+**Recurring parties** (the same core members re-forming) are not a mechanic;
+they emerge from familiarity and affinity in partner selection. worldlab
+detects them, and they are the precursor data for guilds in Phase 2.
+
+### Raids
+
+```rust
+pub struct Raid {
+    pub id: RaidId,
+    pub boss: BossId,
+    pub leader: PlayerId,
+    pub members: Vec<PlayerId>,       // ≤ 48, sorted
+    pub signup: CommitmentId,
+    pub prepared: SmallVec<[(u8, PatternId); 4]>, // per phase, from the briefing
+    pub activity: Activity,
+    pub wake_gen: u32,
+}
+```
+
+A raid is announced by spreading `raid-meeting` and `raid-organizer` facts, and
+players join by proposing to the organizer, which creates obligations in one
+`Raid sign-up` commitment. When its window opens at the meeting place (Tolbana,
+by convention rather than rule) and the grace period passes, the present
+members become a **raid** led by the organizer (or, if absent, the present
+member with the highest respect among the rest, ties to lowest ID). Members'
+parties are suspended (not dissolved) while they are in the raid. The briefing
+runs ([floor1.md §11](floor1.md#11-the-boss)), and the raid then acts as one
+group, exactly like a party with up to 48 members: the leader decides travel to
+the boss room and `fight-boss`, members can only leave. The raid dissolves after
+the fight, or when fewer than 6 members remain. Who showed up, who didn't, and
+who died are all chronicled.

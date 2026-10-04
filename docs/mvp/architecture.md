@@ -1,0 +1,454 @@
+# Architecture: the simulation core
+
+This document specifies the kernel: time, scheduling, state layout, numbers,
+randomness, the decide/apply boundary, determinism, storage, and budgets. The
+agent model built on top of it is in [agents.md](agents.md).
+
+## 1. Time
+
+```rust
+pub struct SimTime(pub u32); // minutes since t0
+```
+
+- `t0` is **day 0, 18:00** — right after the announcement that logging out is
+  impossible. One year is 525,600 minutes, comfortably inside `u32`.
+- `day(t) = (t + 18*60) / 1440`, `minute_of_day(t) = (t + 18*60) % 1440`.
+- There is no global tick. Time jumps from event to event.
+
+Decisions happen at three timescales, but only two are scheduled explicitly:
+
+| Scale | When | What |
+|---|---|---|
+| Episode | an episode completes | resolve outcome, take the next step of the current intention |
+| Instant | inside a wake | process inbox, send messages, speech acts (cost no time) |
+| Daily review | first wake after a day boundary | re-score goals, career check, belief/relationship decay, intention validity |
+
+Week-scale behavior (career changes) is not a separate clock; it is daily review
+with strong hysteresis (see [agents.md](agents.md#4-careers)).
+
+## 2. Scheduler
+
+A single ordered queue of events keyed by `(time, seq)`, where `seq` is a
+global `u64` counter incremented every time an event is scheduled. The pair is a
+total order, so processing order is fully deterministic.
+
+The queue is a `BTreeMap<(SimTime, u64), EventKind>` — not a `BinaryHeap` —
+so its serialized form is canonical: a snapshot restored mid-run hashes and
+behaves exactly like the uninterrupted run.
+
+```rust
+enum EventKind {
+    Wake { player: PlayerId, gen: u32 },          // episode done, or wait woken
+    GroupWake { group: GroupRef, gen: u32 },      // party or raid episode done
+    CommitmentWindowOpen { id: CommitmentId },    // raid sign-ups form the raid; wakes waiting participants
+    CommitmentDeadline { id: CommitmentId },      // settle anything still open
+    TavernSession { location: LocationId, slot: u8 }, // gossip session ends: resolve all attendees
+    BossReset { boss: BossId },                   // boss HP/phase reset after a failed attempt
+    DayStart,                                     // daily snapshot, run metrics
+}
+pub enum GroupRef { Party(PartyId), Raid(RaidId) }
+```
+
+**Cancellation by generation.** Each player, party and raid has a
+`wake_gen: u32`. Scheduling a wake records the current generation; rescheduling
+bumps it. When a wake pops with a stale `gen`, it is discarded. This is how
+`wait` gets woken early without searching the queue.
+
+**What wakes a `wait`.** A player in `wait` is woken early (its wake
+rescheduled to now) by: a counterparty of one of its commitments arriving at
+its location; a message arriving in its inbox; a commitment window it is party
+to opening. `wait` is otherwise capped at 6 hours, like every episode.
+
+**Episodes never swallow an obligation.** When `apply` starts an action, its
+duration is truncated so that it ends no later than the player's
+*leave-by* time: the earliest open obligation's window start minus believed
+travel time. A party's leave-by is the earliest of its members' (each member's
+leave-by is shared with the party as part of membership), so a leader's
+4-hour hunt becomes a 2-hour hunt if someone has a meeting.
+
+### The loop
+
+```rust
+while let Some(((time, _seq), ev)) = world.queue.pop_first() {
+    if world.ended() { break; }
+    world.time = time;
+    match ev {
+        Wake { player, gen } if world.players[player].wake_gen == gen => {
+            world.complete_episode(player);        // resolver runs here, against truth
+            world.deliver_due_messages(player);
+            if world.players[player].is_alive() {
+                world.decide_and_apply(player);    // see below
+            }
+        }
+        GroupWake { group, gen } if world.group(group).wake_gen == gen => {
+            world.complete_group_episode(group);   // one resolver run for all members
+            // leader first, so members see the group's next action; then members in ID order
+            let leader = world.group(group).leader;
+            if world.players[leader].is_alive() { world.decide_and_apply(leader); }
+            for m in world.group(group).members_sorted_except(leader) {
+                world.decide_and_apply(m);         // members' actions ignored; acts (incl. leave) apply
+            }
+        }
+        TavernSession { location, slot } => {
+            world.resolve_tavern_session(location, slot); // gossip for every attendee at once
+            for p in world.session_attendees_sorted(location, slot) { world.decide_and_apply(p); }
+        }
+        CommitmentWindowOpen { id } => world.open_commitment_window(id),
+        CommitmentDeadline { id } => world.settle_commitment(id),
+        BossReset { boss } => world.reset_boss(boss),
+        DayStart => world.day_start(),
+        _ => {} // stale
+    }
+}
+```
+
+If a group's leader dies in the episode, the surviving member with the lowest
+`PlayerId` becomes leader before decisions are taken.
+
+`decide_and_apply` is the only place controllers differ:
+
+```rust
+fn decide_and_apply(&mut self, p: PlayerId) {
+    for attempt in 0..3 {
+        let view = AgentView::new(self, p);          // subjective; see §6
+        let turn = match self.players[p].controller {
+            Controller::Heuristic => agent::decide(&view, &self.content),
+            Controller::External(slot) => self.external.request(slot, attempt, &view), // blocks (lockstep)
+        };
+        // acts apply one by one (failures recorded, others continue);
+        // then the action is validated
+        if self.apply(p, turn).action_ok() { return; }  // schedules the next wake
+    }
+    self.start_wait(p, 30);                          // 3 invalid actions in a row
+}
+```
+
+Because the loop is single-threaded and strictly ordered, only one external
+decision can ever be pending, so lockstep needs no extra synchronization.
+
+### Why event-driven
+
+Agents spend almost all their time inside episodes. An agent hunting for three
+hours costs nothing for three hours. At 100 players a run of 60 days is on the
+order of 100 × 60 × ~10 wakes ≈ 60,000 decisions — trivially cheap, which leaves
+the budget for richer cognition per decision rather than more decisions.
+
+## 3. State layout
+
+One `World` owns all causal state. No globals, no interior mutability, no caches
+that affect results unless they are rebuilt deterministically.
+
+```rust
+pub struct World {
+    // identity of the run
+    pub seed: u64,
+    pub content_fp: [u8; 32],      // fingerprint of the content pack
+    pub time: SimTime,
+    pub seq: u64,
+    pub next_ids: IdCounters,
+
+    // entities (index = ID; never removed, tombstoned instead)
+    pub players: Vec<Player>,
+    pub items: Vec<ItemInstance>,       // unique items only (weapons, armor, guides)
+    pub parties: Vec<Party>,
+    pub raids: Vec<Raid>,
+    pub commitments: Vec<Commitment>,
+
+    // per-content-entity runtime state (index = content ID)
+    pub locations: Vec<LocationState>,  // tavern session attendance, discovered-by-anyone flags
+    pub bosses: Vec<BossState>,         // hp, phase, engaged-by
+    pub market: Vec<PriceRing>,         // per item kind: last 16 player-trade unit prices (truth of `market-price`)
+
+    // scheduling and history
+    pub queue: BTreeMap<(SimTime, u64), EventKind>,
+    pub messages: MessageStore,         // in-flight messages, per-recipient inboxes
+    pub chronicle: Chronicle,           // Tier 2
+    pub ended: Option<EndReason>,
+
+    #[serde(skip)] pub content: Arc<Content>,
+    #[serde(skip)] pub external: ExternalControllers,
+    #[serde(skip)] pub tracer: Option<Box<dyn TraceSink>>, // Tier 3, off by default
+}
+```
+
+Player state is split by how often it is touched, but stays a single struct in
+the MVP (100 players don't justify SoA; keep the split in the type so it can
+move later):
+
+```rust
+pub struct Player {
+    pub id: PlayerId,
+    pub name: NameId,                  // from content name tables
+    pub controller: Controller,
+    pub life: Life,                    // Alive | Dead { at, event }
+    pub is_beta: bool,
+
+    // hot: read every wake
+    pub body: Body,                    // level, xp, hp, hp_max, fatigue, location
+    pub activity: Activity,            // current episode (verb, started, ends, params)
+    pub wake_gen: u32,
+    pub party: Option<PartyId>,
+    pub raid: Option<RaidId>,
+    pub wallet: Col,
+    pub wealth_history: [Col; 7],      // wallet at the last 7 daily reviews (for "lost half my wealth")
+    pub policy: Policy,                // reflexes: potion/retreat thresholds, tavern behavior (protocol.md §8)
+    pub inventory: Inventory,          // SmallVec<[(ItemKindId, u16); 24]> + unique ItemIds
+    pub equipped: Equipped,            // weapon, armor
+
+    // mind: read at decisions
+    pub traits: Traits,                // see agents.md
+    pub skills: Skills,                // two slots + proficiencies
+    pub mind: Mind,                    // career, goals, intention, last review day
+    pub beliefs: Beliefs,              // bounded, see knowledge-and-social.md
+    pub social: Social,                // relationship edges, friend list
+    pub commitments: SmallVec<[CommitmentId; 8]>,
+}
+```
+
+### Collections rules
+
+- Entity tables: `Vec<T>` indexed by ID. IDs are never reused.
+- Small per-entity sets: `SmallVec`, kept **sorted by key**, binary-searched.
+- Sparse maps: `BTreeMap`.
+- `HashMap`/`HashSet` are banned in `sim` and `content` (clippy
+  `disallowed-types`).
+- Any iteration over a set of players that can affect results iterates in
+  ascending `PlayerId`.
+
+## 4. Identifiers
+
+Two families:
+
+- **Content IDs** (compiled, `u16`): `LocationId`, `EdgeId`, `MonsterId`,
+  `BossId`, `ItemKindId`, `VerbId`, `QuestId`, `SkillId`, `FactKindId`,
+  `GoalKindId`, `CareerId`, `MethodId`, `ConsiderationId`, `CurveId`,
+  `ChronicleKindId`, `NameId`, `TraitId`, `MemoryKindId`, `PatternId`,
+  `VendorId`, `TavernId`, `RelRuleId`, `DriftRuleId`. Assigned by Cardinal and
+  frozen in `ids.lock` (append-only).
+- **Runtime IDs** (`u32`): `PlayerId`, `ItemId`, `PartyId`, `RaidId`,
+  `CommitmentId`, `MessageId`, `EpisodeId`, `EventId` (chronicle). Allocated
+  from monotonic counters in `World::next_ids`.
+- **Fixed Rust enums with content parameters**: `CommitmentKind` and
+  `ReasonRef` are Rust enums (their behavior is code); content supplies their
+  tuning (base obligation, penalties) in tables indexed by discriminant.
+
+All are `#[repr(transparent)]` newtypes with `Ord`, no arithmetic.
+
+## 5. Numbers
+
+No floats in `sim` or `content` (`#![deny(clippy::float_arithmetic)]`).
+
+| Type | Repr | Range / meaning |
+|---|---|---|
+| `Permille` | `u16` | 0..=1000. Probabilities, confidence, trait values, skill proficiency |
+| `Signed` | `i16` | -1000..=1000. Relationship dimensions, trait drift |
+| `Score` | `i32` | Utility, ×1000 scale. Saturating adds |
+| `Col` | `u32` per wallet, `i64` for totals | Money |
+| `Power` | `u32` | Combat strength (see [floor1.md](floor1.md#5-combat-abstract)) |
+
+Helpers in `sim::fixed` (all floor-rounding, i64 intermediates):
+
+```rust
+fn mul_pm(x: i32, p: Permille) -> i32;          // x * p / 1000
+fn mul_div(a: i64, b: i64, c: i64) -> i64;      // floor(a*b/c), c > 0
+fn lerp(a: i32, b: i32, t: Permille) -> i32;
+fn clamp_pm(x: i32) -> Permille;
+```
+
+**Curves.** A `Curve` is up to 8 `(x: i32, y: i32)` points, x ascending,
+evaluated by linear interpolation with `mul_div`, clamped at the ends. All
+non-linear shapes (bells, thresholds, diminishing returns) are authored as
+curves in content. There are no `exp`, `log`, `pow`, or `sqrt` calls anywhere.
+
+## 6. The decide/apply boundary
+
+```
+ wake ──► complete_episode (resolver, truth) ──► deliver messages
+                                                       │
+                       AgentView (subjective, read-only)◄┘
+                                │
+                       decide(view) -> Turn         ◄── heuristic, human, or MCP
+                                │
+                       world.apply(player, turn)    ── validate vs truth, mutate,
+                                                       schedule next wake
+```
+
+`AgentView<'w>` borrows the world but exposes only:
+
+- the agent's own state (body, wallet, inventory, skills, mind, commitments);
+- its beliefs and relationships;
+- **perception** of its current location: which players are visibly present
+  (names, levels, equipped weapon kind and visible upgrade level), which system
+  vendors and quest givers are here, and its own inbox;
+- static content tables that every player could know (item stats, verb
+  definitions, the names of places they believe exist).
+
+It has no method that returns truth about anything not perceived. `decide` lives
+in a module that does not import `World`. This is the mechanical guarantee
+against accidental omniscience, and the same `AgentView` is what the MCP server
+serializes for AI agents.
+
+```rust
+pub struct Turn {
+    pub acts: SmallVec<[Act; 4]>, // instant: messages, replies, speech acts, equip, use item
+    pub action: Action,           // one time-consuming verb, or Wait
+}
+```
+
+`apply` validates each act and the action against truth. Invalid requests do
+not panic; they fail with a `Failure` reason that is fed back into the agent's
+next view and into replanning (and, for external controllers, returned over the
+protocol). Example: an agent believes a smith is in Tolbana and travels there;
+the smith is dead; the `propose` act fails with `TargetUnavailable`, and the
+agent's belief is corrected by perception.
+
+## 7. Conflicts
+
+Because events are processed one at a time in `(time, seq)` order, most
+conflicts resolve by "first processed wins" with a recorded reason:
+
+| Conflict | Rule |
+|---|---|
+| Two acceptances for one party slot | first processed wins; the second gets `PartyFull` |
+| An item promised to two buyers | whichever exchange settles first; in the other, the seller's obligation becomes `Broken(GoodsUnavailable)` — a betrayal, deliberately |
+| Two raids aiming for one boss | the first to enter the boss room fights; the second finds it occupied (`BossEngaged`) and waits or leaves |
+| Last-attack bonus | decided inside the boss resolver by contribution with an explicit RNG stream; ties to lowest `PlayerId` |
+
+Tie-breaks always end in ascending ID order. Hidden random selection is used
+only where the fiction is genuinely random (drops, hits), always from a keyed
+stream.
+
+## 8. Randomness
+
+```rust
+pub fn stream(seed: u64, tag: RngTag, a: u64, b: u64) -> Rng;
+```
+
+- **Keying**: `key = splitmix64(seed ^ splitmix64(tag as u64) ^
+  splitmix64(a).rotate_left(17) ^ splitmix64(b).rotate_left(41))`.
+- **Generator**: an in-house PCG32 (or xoshiro128++) seeded from `key`, ~30
+  lines, with its own test vectors. We do not use `rand`'s `SmallRng`/`StdRng`,
+  whose algorithms are not stability-guaranteed across versions.
+- **Draws**: `roll(p: Permille) -> bool` uses `(next_u32() as u64 * 1000) >> 32 <
+  p`; `range(lo, hi)` uses Lemire's method.
+- **Tags** name the purpose: `Spawn`, `Traits`, `Encounter`, `Combat`, `Drop`,
+  `Upgrade`, `Gossip`, `Boss`, `LastAttack`, `Names`, … Typical keys:
+  `(Combat, party_or_player, episode_id)`.
+
+Keyed streams mean a new draw in one system never shifts another system's
+results. A/B experiments therefore compare like with like (common random
+numbers), and code changes in one subsystem leave unrelated golden runs intact.
+
+## 9. Determinism checklist
+
+| Risk | Mitigation |
+|---|---|
+| Floats, libm differences | no floats; curves are integer tables |
+| Hash iteration | `HashMap`/`HashSet` banned |
+| Parallelism | none |
+| Event ordering ties | `(time, seq)` total order |
+| Planning ties | candidates sorted by `(score desc, id asc)` |
+| RNG algorithm drift | in-house generator with test vectors |
+| Serialization | `postcard` over `serde`; struct field order is the format; sorted containers only |
+| Wall clock | banned; no `std::time` in `sim` |
+| Pointer/address-dependent behavior | none (no `Rc` identity, no sorting by address) |
+| Native vs WASM integer widths | only fixed-width types (`u32`, `i64`…); never `usize` in serialized or hashed state |
+| External players | every submitted `Turn` is logged with `(time, seq, player, attempt)`; slot backend (live/replay) is outside hashed state |
+| Snapshot restore | queue is a `BTreeMap`, so restored state serializes identically |
+
+**World hash**: `blake3(postcard(World))` with skipped fields excluded.
+CI (`cargo xtask determinism`): run golden seeds twice natively and once as a
+`wasm32-wasip1` binary under wasmtime; all three hashes must match. Golden
+seeds also pin the hash in a file so unexpected behavioral drift fails CI and
+must be acknowledged by updating the file.
+
+## 10. Storage tiers
+
+| Tier | Content | When | Who reads it |
+|---|---|---|---|
+| 0 | `meta` (seed, content fingerprint, code version, params) + input log | always | replay |
+| 1 | snapshots: full `World` | every sim-day + at end | replay, saves, worldlab |
+| 2 | chronicle: significant events with reason codes | always, bounded | biographies, worldlab, later the game UI |
+| 3 | decision traces with full consideration breakdowns | on demand, by replaying between two snapshots with `tracer` set | worldlab only |
+
+A run lives in a directory:
+
+```
+runs/<name>/
+  meta.json          seed, content fingerprint, code git hash, params, end reason
+  inputs.log         postcard frames: (time, seq, player, Turn)  — empty if no externals
+  snapshots/d000.bin … dNNN.bin, final.bin
+  chronicle.bin      also embedded in snapshots; kept separate for fast queries
+```
+
+Tier 3 requires the same code version as the run (`meta.code`); worldlab
+refuses (with an explanation) otherwise. Tiers 0–2 remain readable across
+versions as long as the content pack and serialization format are compatible.
+
+## 11. Memory budget (per player, MVP)
+
+| Component | Cap | Bytes |
+|---|---|---|
+| Core (body, activity, wallet, equipped, ids, policy) | — | ~280 |
+| Wealth history | 7 × 4 B | 28 |
+| Traits + drift | 6 × 2 B × 2 | 24 |
+| Skills | 3 proficiencies + 2 slots | 8 |
+| Mind (career, ≤ 3 goals, intention with ≤ 8 bound steps, 3 reasons × 20 B) | — | ~600 |
+| Beliefs | 256 × 32 B (`FactKey` is 12 B) | 8,192 |
+| Relationships | 64 edges × 64 B (4 dims + friend flag + 4-memory ring) | 4,096 |
+| Inbox | 32 × 32 B | 1,024 |
+| Inventory | 24 stacks + 16 unique refs | ~200 |
+| Commitments refs | 8 × 4 B | 32 |
+| **Total** | | **~14.5 KB** (gate: < 64 KB) |
+
+A `Reason` is ~20 B (`ReasonRef` up to 16 B incl. a `FactKey`, plus an `i32`
+weight). Chronicle events are therefore ~100 B each (60 B of them reasons).
+Target < 2 KB per player per day, i.e. ≲ 20 significant events per player per
+day, which is still far above what significance filtering should produce.
+Propagation records are ~36 B (time, learner, `FactKey`, value, confidence,
+source).
+
+Every PR that adds per-agent state updates this table.
+
+## 12. Crates and dependencies
+
+```
+content   ← sim ← worldlab
+   ↑        ↑  ← mcp
+cardinal ───┘  ← wasm
+```
+
+- `content`: pack types, (de)serialization, fingerprint. Deps: `serde`,
+  `postcard`, `blake3`, `smallvec`.
+- `cardinal`: compiler. Deps: `content`, `sim` (only to validate function
+  registry names), `kdl`, `miette` for diagnostics.
+- `sim`: everything causal. Deps: `content`, `serde`, `postcard`, `blake3`,
+  `smallvec`. Nothing else without a decision entry.
+- `worldlab`: CLI. Deps: `sim`, `cardinal`, `clap`, `serde_json`.
+- `mcp`: MCP server. Deps: `sim`, `serde_json`, an MCP SDK (`rmcp` is the
+  candidate; confirm current state before adopting).
+- `wasm`: `wasm32-wasip1` runner for CI (and later `wasm-bindgen` for the
+  browser).
+
+Modules inside `sim`:
+
+```
+time  rng  fixed  ids  world  scheduler  apply
+player  body  item  location  vendor  quest  combat  boss
+belief  perception  gossip
+relation  commitment  party  message
+agent/{mod, view, decide, goals, careers, methods, considerations, selectors, review}
+verbs/{travel, rest, hunt, explore, trade, smith, quest, social, raid, wait}
+chronicle  trace  snapshot  protocol
+```
+
+## 13. Performance stance
+
+- The MVP gate is < 5 s for a full 100-player run in release. Expect far less;
+  if a run takes more than a second, profile before adding cognition.
+- Decisions are the cost center. Method scoring evaluates at most
+  `goals × methods × considerations` ≈ 3 × 6 × 6 = ~100 curve evaluations per
+  decision, plus selector queries over beliefs (bounded by belief caps).
+- Track in `worldlab bench`: decisions/sec, ns per decision, beliefs per agent
+  (p50/p99), edges per agent, chronicle bytes per day, snapshot size.
+- No new mechanic may raise ns-per-decision by > 2× without a decision entry.

@@ -1,0 +1,205 @@
+# worldlab: chronicle, inspection, experiments
+
+`worldlab` is the first real executable of the project. It runs simulations,
+reads their histories, explains outcomes, and compares rule sets across many
+seeds. The game client comes much later; worldlab is how we find out whether
+there is anything worth putting in it.
+
+## 1. The chronicle (Tier 2)
+
+The chronicle is the always-on record of significant things that happened. It is
+compact, structured and canonical; prose is generated from it, never stored as
+truth.
+
+```rust
+pub struct ChronicleEvent {
+    pub id: EventId,                  // u32, monotonic
+    pub time: SimTime,
+    pub kind: ChronicleKindId,
+    pub actors: [PlayerId; 3],        // NONE-padded; actors[0] is the subject
+    pub subject: SubjectRef,          // Location | Item | Commitment | Party | Boss | Fact | None
+    pub magnitude: i32,               // kind-specific (col amount, plus level, deaths…)
+    pub reasons: [Reason; 3],         // from the decision that caused it, if any
+    pub significance: u16,
+}                                     // ≈ 100 B (60 of it reasons)
+```
+
+### Chronicle kinds (MVP)
+
+| Area | Kinds |
+|---|---|
+| Life | death (with cause and the beliefs held about the place), near-death, level milestone (every 3 levels), trait shift, career change |
+| Goals | goal adopted (significant only), goal abandoned, goal achieved |
+| Discovery | first discovery of a location (global), personal discovery of a hidden place, boss pattern observed |
+| Knowledge | lie told (simulation-only truth), misinformation consequence (bad info preceded harm), guide written, fact sold |
+| Social | friendship formed, party formed/left/disbanded (when ≥ 5 hunts together), refused proposal (when reasons cite memory) |
+| Commitments | created/kept/broken/withdrawn for significant ones (raids, commissions, debts ≥ 200 col) |
+| Economy | upgrade success ≥ +3, upgrade failure ≥ +4, item changed owner (unique items), weapon taken from the dead |
+| Boss | raid formed, attempt (with attendance), retreat, deaths in raid, clear, last-attack bonus |
+| World | run ended (reason, day) |
+
+### Significance
+
+`significance = base(kind) + f(magnitude) + rarity bonus (first of its kind in
+the run) + participant weight (how many people know the actors) + reversal
+bonus (e.g. trust collapse between former friends)`. All weights in content.
+In the MVP significance is used to rank biography lines and summaries; in
+Phase 3 it drives what the game surfaces.
+
+### Separate stream: propagation records
+
+For tracked facts ([knowledge-and-social.md §4](knowledge-and-social.md#propagation-tracking)):
+`(time, learner, fact key, value, confidence, source)`, ~36 B each. Kept beside
+the chronicle, not in it.
+
+## 2. Commands
+
+```
+worldlab run      --seed 42 [--players 100] [--overlay x.kdl] [--day-cap 365] -o runs/s42
+worldlab verify   runs/s42                 # replay from scratch, compare final hash
+worldlab summary  runs/s42                 # the society at a glance
+worldlab bio      runs/s42 <player>        # one biography
+worldlab sample   runs/s42 --alive 5 --dead 5   # random biographies
+worldlab player   runs/s42 <player> [--at d12]  # full state at a time
+worldlab chronicle runs/s42 [--kind death] [--from d5 --to d9] [--actor 17]
+worldlab item     runs/s42 <item>          # provenance
+worldlab fact     runs/s42 location-exists hidden-hollow   # propagation tree
+worldlab rel      runs/s42 <a> <b>         # relationship both ways, memories, history
+worldlab why      runs/s42 <event-id> [--deep]
+worldlab trace    runs/s42 --player 17 --from d6 --to d7
+worldlab batch    --seeds 1..20 [--overlay x.kdl] -o batches/base
+worldlab compare  batches/base batches/hard-forest
+worldlab bench    [--players 100,1000] [--wasm]
+worldlab play     --as 17 --seed 42        # text client (protocol.md)
+```
+
+Player arguments accept an ID or a name.
+
+### `summary`
+
+End reason and day; deaths by cause, by zone, by day; career distribution and
+transitions; wealth distribution (Gini); top 5 smiths by upgrades done; top
+brokers by facts sold; the raids (attendance, kept/broken sign-ups, deaths,
+outcome); recurring parties; the 15 most significant events.
+
+### `bio`
+
+Chronological chronicle lines for one player, ranked lines kept, low-significance
+runs collapsed ("hunted in the West Field for 4 days"). Each line can show its
+reason codes with `--why`. Example target output:
+
+```
+Haru (17) — Hunter → Frontliner. Died day 41 in the Boss Room.
+d0  Logged in with Mei and Taro.
+d2  Took the Secret Medicine quest after hearing about it from Kana (beta).
+d6  Found a trail to the Hidden Hollow while hunting with Mei and Taro.
+d6  Ren didn't show up to buy hides as agreed.
+d9  Refused Ren's labyrinth party  [memory: Ren broke a deal −420]
+d14 Became a Frontliner  [ambition +310, friends-who-are-frontliners +190, weapon +3 +120]
+d22 Weapon upgraded to +4 by Sora (first try).
+d33 Signed up for Kaito's raid. Showed up.
+d33 Raid retreated in phase 3. Taro died. [raid was prepared for "talwar"; truth "nodachi"]
+d34 Became cautious (boldness −130 this week).
+d41 Joined the second raid anyway  [Clear Boss priority, Mei in raid]. Died in phase 2.
+```
+
+## 3. `why`
+
+**Shallow (Tier 2 only):** the event's stored reason codes, rendered, plus the
+chain of linked events they reference (memories point to events; beliefs point to
+sources and propagation records). Example: why did the first raid lose people
+in phase 3?
+
+```
+event 8812: raid retreat (d33) — 4 deaths in phase 3
+  prepared pattern(phase 3) = talwar  (conf 830)
+    ← briefing: Kana (beta, Innate, 850) shared at raid meeting
+  truth(phase 3) = nodachi
+  surprise multiplier applied to 6 exchanges
+  deaths: Taro, Rin, Gou, Asahi
+```
+
+**Deep (`--deep`, Tier 3):** loads the nearest snapshot before the decision,
+replays to it with tracing enabled, and prints the full scoring table of the
+decision: every candidate (goal, method) or (keep vs break), every consideration
+term, the inertia bonus, and the winner. Requires the run's code version.
+
+## 4. `trace`
+
+Replays a window with tracing on and prints every decision a player made in it:
+candidates, terms, winner, the resulting turn, and the resolver outcomes.
+This is the main debugging tool for cognition.
+
+## 5. Provenance and propagation
+
+- `item` prints an item's full history: created (vendor, quest, drop, boss),
+  every upgrade attempt and by whom, every owner and how they got it, kill count,
+  notable fights, the death of owners.
+- `fact` prints the propagation tree of a tracked fact: the root (observation,
+  beta innate, guide), every hop with time, confidence and channel (tavern,
+  message, sale, guide), and where wrong values entered and were corrected.
+
+## 6. Batch experiments
+
+`batch` runs N seeds with a content configuration and writes per-run metrics
+to CSV plus the run directories (Tiers 0–2; snapshots optional).
+
+`compare A B` prints, for every metric, the distributions side by side, the
+median difference with a bootstrap interval, and flags metrics whose change
+exceeds noise. Seeds are paired (seed k in A vs seed k in B), and keyed RNG
+streams make paired comparisons meaningful.
+
+### Standard metrics
+
+| Group | Metrics |
+|---|---|
+| Outcome | end reason; clear day; deaths (total, by cause, by zone); failed attempts |
+| Society | career distribution; career changes/agent; town-stayers; recurring parties; friendship count |
+| Economy | Gini; upgrades by player smiths vs NPC; median weapon plus of raiders; debts created/defaulted; material price spread |
+| Knowledge | hidden hollow knowledge share by day; median hops; misinformation-caused harms; lies; guides written/sold |
+| Commitments | created/kept/broken/withdrawn by kind; raid attendance rate |
+| Cognition | voluntary intention switches/agent-day; median intention duration; share of time career-aligned; method 5-gram diversity |
+| Cost | wall time; decisions/sec; beliefs/agent p50/p99; edges/agent; chronicle bytes/agent/day; snapshot size |
+
+## 7. `bench`
+
+Fixed-seed timing runs for the cost metrics above, native and (with `--wasm`)
+under wasmtime. Results append to `experiments/bench.csv` so regressions are
+visible across commits. The MVP gate is < 5 s per full 100-player run native;
+the 1,000-player row is informational.
+
+## 8. Evaluation
+
+The MVP's go/no-go ([README.md](README.md#success-criteria)) is decided here.
+
+### Biography review
+
+For 10 seeds: `worldlab sample --alive 5 --dead 5`. For each of the 100
+biographies, grade 0–2 on:
+
+| Criterion | Question |
+|---|---|
+| Distinct | Could this be swapped with another sampled life without anyone noticing? |
+| Coherent | Do the chapters follow from each other? |
+| Relational | Did specific other people change this life? |
+| Epistemic | Did what this person knew (or wrongly believed) change it? |
+| Material | Did money, items or skills shape it? |
+| Persistent | Are there multi-day pursuits, not just reactions? |
+
+Pass: median total ≥ 8/12, and < 10% of biographies score ≤ 4.
+
+### Blind lineup
+
+Run seeds with 2 LLM-controlled players each. Present a reader with 10
+biographies (2 LLM, 8 heuristic, matched for survival) without labels. If the
+LLM lives are reliably identifiable as *richer*, the heuristic cognition is
+missing something; the transcripts and decision traces of both are then
+compared to find out what. If they are indistinguishable, that is strong
+evidence the cognition works.
+
+### Emergence checklist
+
+Each item of the checklist in [README.md](README.md#success-criteria)
+has a detector query in worldlab (e.g. "a refusal whose top reason is a memory
+of a broken commitment by the proposer"), so the checklist is computed, not
+eyeballed.

@@ -1,0 +1,130 @@
+# Vision
+
+## The thesis
+
+aincrad2 is a single-player JRPG that takes place inside a simulated MMORPG.
+The MMO is a death game: the logout button is gone, dying in the game is dying
+for real, and the only way out is to clear all one hundred floors of Aincrad.
+
+Almost every person in it is a **simulated player**, not an NPC. A simulated
+player is the same kind of entity as the human: same rules, same verbs, same
+one life. Each one:
+
+- acts on **beliefs** that can be incomplete, stale or wrong;
+- pursues **goals** that last days or weeks, through **plans** it commits to;
+- makes **commitments** to other players and keeps or breaks them;
+- has **relationships** with memory of specific things that happened;
+- specializes, because skill slots and comparative advantage force it to;
+- can die, permanently, leaving consequences behind.
+
+Roles such as "the blacksmith", "the information broker", "the coward who never
+left town" or "the frontliner everyone resents" are never declared by content.
+They are outcomes of a simulated life.
+
+> **Simulate causes, not desired outcomes.**
+
+The world must make sense without the protagonist. The human is mechanically a
+participant, not the center.
+
+## Why the old prototype felt flat
+
+The original Aincrad experiment had many systems (combat, guilds, trade,
+crafting, crime, bosses) and still produced lives that read like
+`worked, fought, traded, fought, rested`. Agents made locally sensible
+reactive choices, which at scale looks like Brownian motion: lots of activity,
+little biography.
+
+aincrad2 therefore starts with the **agent model**, not the feature list:
+persistent intentions, a hard split between what is true and what an agent
+believes, explicit commitments, and relationships with memory. Features are
+added only when they create consequences for those.
+
+## Design principles
+
+1. **Depth over breadth, aggressively.** A tiny world whose systems interact
+   beats a big one whose systems coexist. Floor 1 must produce societies worth
+   reading before Floor 2 exists.
+2. **Every system earns its place.** One primitive with five downstream
+   consequences beats five isolated mechanics. No metabolism, no bathroom
+   schedules, no decorative skills.
+3. **Truth and belief are separate, mechanically.** Agents plan against beliefs;
+   the world resolves against truth. The gap between them is where the
+   information game, misinformation, scouting and betrayal live. Decision code
+   cannot see the world; it receives a subjective view.
+4. **The verb is the unit of the world.** Each verb (travel, hunt, upgrade,
+   propose, upgrade, fight the boss…) is defined once and used by simulated
+   agents, the human UI, external AI agents over MCP, the resolver, and the
+   chronicle. If an LLM can't live a plausible life through the verb list, the
+   verb list is wrong.
+5. **Determinism is foundational.** `code version + content fingerprint + seed +
+   input log` reproduces the run exactly, on native and WASM. This makes design
+   experimental (A/B over many seeds) and makes storage cheap (see 6).
+6. **Determinism is the compression algorithm.** Don't log every micro-decision;
+   regenerate it. Keep a compact chronicle of significant events with reason
+   codes always, and reconstruct full decision traces on demand by replaying from
+   a snapshot.
+7. **Fidelity never depends on the camera.** Coarse vs. detailed resolution may
+   depend on simulation state (e.g. where the human's avatar stands), never on
+   what anyone is looking at. Watching must not change history.
+8. **Three separated concerns.**
+   - *Simulation*: what objectively happens. Authoritative.
+   - *Presentation*: what the human sees, hears and does. Reads projections,
+     submits commands, never mutates.
+   - *Dramaturgy*: which true events deserve emphasis. Recognizes, never
+     manufactures.
+9. **Emergence is not quality.** The world needs editorial pressure: scarcity,
+   topology, incentives, pacing, and recognition of what is interesting. We do
+   not simulate everything and hope.
+10. **LLMs are never the canonical decision engine** for simulated players. They
+    may participate as *external players* whose actions are recorded inputs, and
+    may later realize dialogue from facts. The world never depends on an opaque
+    model deciding what happened.
+
+## Layers
+
+```
+          content (KDL) ──► Cardinal compiler ──► content pack
+                                                       │
+                                                       ▼
+                               deterministic Rust simulation (sim)
+                                │              │               │
+                     native tools          WASM build      controller protocol
+                 (worldlab, batch,       (browser game)    (heuristic / human /
+                   traces, tests)              │             MCP agents)
+                                               ▼
+                                         WebGPU client
+```
+
+## What "working" means
+
+The north star is unchanged from the original brainstorm:
+
+> A tiny deterministic world with a hundred simulated players produces histories
+> so coherent, varied and causally rich that reading random player biographies
+> is compelling before any JRPG layer exists.
+
+A biography that reads
+
+```
+logged in with two friends · hunted boars · friend died in the forest on day 4 ·
+became cautious · switched to smithing · upgraded the raid leader's sword to +4 ·
+was paid late, then not at all · refused the second raid · sold his notes on
+the kobold tiers to a broker · survived the first clear without ever entering
+the labyrinth
+```
+
+is success. A biography that reads `hunted, sold, rested, hunted, sold` is
+failure, however many systems produced it.
+
+## The experience we are ultimately building
+
+You arrive in Tolbana. Two parties are recruiting because members died
+yesterday. A smith is paying unusually well for kobold steel because the raid
+leader commissioned a +5 sword. A broker sells a guide to the boss room, and a
+beta tester swears the boss switches to a talwar at low health. Someone else
+insists that rumor got three people killed on the last attempt. The sword the
+raid leader carries was forged by a player you partied with on day two, who has
+since stopped answering messages.
+
+Nobody scripted any of that. It happened. The JRPG gives you the freedom to
+become part of it.

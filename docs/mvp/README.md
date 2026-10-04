@@ -1,0 +1,154 @@
+# MVP: Floor 1, headless
+
+## One-line summary
+
+Simulate the first floor of the death game — 100 players, from login day until
+the floor boss falls or nobody is left trying — with no renderer, and find out
+whether the lives it produces are worth reading.
+
+## What the MVP must answer
+
+1. **Does the thesis work?** Do persistent intentions, a truth/belief split,
+   commitments and gossip produce biographies that are distinct and causally
+   coherent, rather than Brownian motion?
+2. **Is the core API right?** Can an LLM agent, over MCP, live a plausible life
+   from login to death or to the first clear using only the verbs and its own
+   beliefs? If not, the verb set or the fact schema is wrong — and we learn that
+   before any client exists.
+3. **Is it cheap?** Does a full run fit comfortably in native and WASM budgets
+   with identical world hashes on both?
+
+Everything after the MVP (WebGPU, more floors, guilds, the JRPG layer) builds on
+those answers. A "no" to (1) means the next work is deeper cognition, not more
+content.
+
+## Fixed parameters
+
+| Parameter | Value |
+|---|---|
+| Players | 100 (10 beta testers) |
+| World | Floor 1 only, ~12 locations as a graph |
+| End condition | Floor boss defeated **or** all players dead; experiments also cap at 365 days ("stalled") |
+| Expected run length | 30–60 sim-days to first clear (tuning target) |
+| Death | Permanent for everyone, human included |
+| External controllers | Lockstep only |
+| Numbers | Integers / fixed-point only, single-threaded |
+| Content | KDL compiled by Cardinal; logic as named Rust functions |
+| Targets | Native (tools, tests) + `wasm32` (hash check only) |
+
+## In scope
+
+- **Kernel**: discrete-event scheduler, typed IDs, keyed RNG, fixed-point math,
+  snapshots, world hash. → [architecture.md](architecture.md)
+- **Cognition**: traits, careers, goals, methods (HTN-lite), considerations
+  (utility), intentions with inertia, replanning, reason codes, trait drift.
+  → [agents.md](agents.md)
+- **Knowledge**: compiled fact schema, bounded beliefs with confidence and
+  provenance, observation, gossip at the tavern, guidebooks, information sales,
+  lies, beta testers with stale knowledge, the Monument of Life.
+  → [knowledge-and-social.md](knowledge-and-social.md)
+- **Social**: 4-dimension relationships with memory rings, friend lists and
+  messages, commitments with a full lifecycle, parties, raid groups, decentralized
+  reputation. → [knowledge-and-social.md](knowledge-and-social.md)
+- **World**: Floor 1 locations, abstract combat, leveling, three skills in two
+  slots, materials, weapon upgrades and durability, system vendors and quests,
+  the labyrinth and the floor boss. → [floor1.md](floor1.md)
+- **Content pipeline**: Cardinal compiler, `ids.lock`, ~two dozen verbs, fingerprint,
+  overlays for experiments. → [content-cardinal.md](content-cardinal.md)
+- **Controllers**: one protocol for heuristic agents, a text client for humans,
+  and an MCP server for AI agents; input log; replay. → [protocol.md](protocol.md)
+- **Tooling**: `worldlab` with chronicle queries, biographies, provenance,
+  knowledge-propagation timelines, `why`, on-demand traces, batch runs and A/B
+  comparison. → [worldlab.md](worldlab.md)
+
+## Explicitly out of scope
+
+- Any renderer, WebGPU or otherwise. (WASM builds; nothing draws.)
+- Floors beyond 1.
+- Guilds (canon unlocks them on Floor 3) and any formal organization beyond
+  parties and raid groups.
+- Player-killing, orange players, theft. Betrayal comes from broken commitments,
+  unpaid debts and lies.
+- Tactical combat. Every fight is resolved abstractly inside an episode.
+- Tile maps or positions within a location.
+- Custom DSL syntax. Content is KDL data.
+- Hunger, cooking, tailoring, housing, marriage, mail attachments, auctions.
+- Narrative realization beyond one text template per chronicle kind.
+- Dramaturgy beyond a significance score.
+- LLM-generated dialogue. LLMs only appear as external players.
+- Scaling work beyond keeping per-agent budgets honest.
+- Parallelism.
+
+## Success criteria
+
+### Hard gates (must pass)
+
+| Gate | Threshold |
+|---|---|
+| Determinism | Same seed → identical world hash, twice native and once under `wasm32-wasip1` |
+| Replay | A run with an external player replays from its input log to the same hash |
+| Speed | 100-player run to first clear (or 365 days) in **< 5 s** native release build |
+| Memory | Peak simulation state **< 64 KB per player** (excluding chronicle) |
+| Chronicle | **< 2 KB per player per sim-day** average, Tier 2 |
+| External play | A Claude agent completes a run via MCP (dies or survives the clear) using only the tools, with no tool it needed missing |
+| Invariants | Property tests pass: col conserved except at documented sources/sinks, every item has exactly one owner or location, no player in two places, every commitment ends in exactly one terminal state |
+
+### Emergence checklist (across 20 seeds; each item must occur in ≥ 14 of them, none hardcoded)
+
+- At least one player whose career is smithing and who upgrades ≥ 5 other
+  players' weapons.
+- At least one player who sells information or guides to ≥ 5 other players.
+- A town-stayer group (never past the West Field after day 3) of ≥ 5 players,
+  correlated with low risk tolerance.
+- Stale beta-tester beliefs causing at least one death during a boss attempt or
+  in the labyrinth.
+- A broken commitment followed by the wronged player later refusing a proposal
+  from the breaker, with the broken commitment in the refusal's reason codes.
+- A recurring party (same ≥ 3 members, ≥ 5 hunts together).
+- A career change caused by a witnessed death (reason codes show it).
+- A hidden location's knowledge spreading through ≥ 3 hops, visible in the
+  propagation timeline.
+
+Across the 20 seeds as a whole: first-clear day varies by ≥ 10 days between
+the earliest and latest seed (different seeds must produce different histories).
+
+### Qualitative gate
+
+For 10 seeds, sample 5 survivors and 5 dead per seed (100 biographies), read
+them, and grade each: distinct / coherent / shaped by relationships / shaped by
+knowledge / shaped by material conditions / persistent across time. Then a
+blind lineup: mix 2 LLM-played lives into a set of 10 and see whether a reader
+can pick them out. Failing this gate means the next milestone is more cognition
+work, not Phase 1.
+
+## Milestones
+
+Rough estimate: 10–12 weeks for one strong systems programmer working with AI
+assistance. Each milestone has an acceptance test; don't start the next one
+without it.
+
+| # | Milestone | Weeks | Acceptance |
+|---|---|---|---|
+| **M0** | **Kernel.** Workspace, lints, CI, `fixed`, `rng`, IDs, time, scheduler, snapshot, world hash, `wasm32-wasip1` hash check | 1 | Empty world with dummy agents ticking 365 days produces the same hash twice native and once WASM |
+| **M1** | **Cardinal + Floor 1 data.** KDL parsing, schema validation, `ids.lock`, fingerprint, overlays; locations, edges, monsters, items, verbs, vendors | 1–2 | `cardinal build content/floor1` produces a pack; a broken reference fails with a file:line error |
+| **M2** | **Bodies.** Spawning, travel, hunt, rest, vendors, leveling, durability, death, Monument of Life, chronicle v0, `worldlab run/summary/bio`. Placeholder policy | 2–3 | `worldlab batch` over 20 seeds shows zone difficulty curves (death rate per hour by level band) inside target bands |
+| **M3** | **Cognition.** Traits, careers, goals, methods, considerations, intentions, inertia, replanning, `AgentView`, reason codes, `decide → Turn` | 3–5 | Sampled agents hold the same intention for ≥ 70% of their waking hours across a day; career distribution shifts measurably with trait distributions; thrash metric under budget |
+| **M4** | **Knowledge.** Fact schema, beliefs, observation, truth/belief split in planning, tavern gossip, beta beliefs, guidebooks, tracked facts | 5–6 | Two agents with identical state but different beliefs choose different plans; the hidden location's propagation timeline is visible in worldlab |
+| **M5** | **Social.** Relationships, memory rings, friend lists, messages, commitments, parties, reputation facts, trait drift, lies | 6–8 | Broken-commitment → refusal chain appears with reason codes; recurring parties appear |
+| **M6** | **Economy.** Material trade, smithing skill and upgrades, repair, merchants, information sales, deferred payment | 8–9 | Smith careers appear; killing the top smith in a seed (via a test overlay) measurably changes upgrade levels on the raid |
+| **M7** | **Boss and ending.** Labyrinth discovery, raid meetings, raid commitments, boss resolver with patterns, last-attack bonus, end condition | 9–10 | First clear happens in most seeds within 30–60 days; stale beliefs cause deaths in some attempts |
+| **M8** | **External controllers.** Protocol, text client, MCP server, input log, replay | 10–11 | A Claude agent plays a full run via MCP; the run replays to the same hash |
+| **M9** | **Evaluation.** Tier 3 traces, `why --deep`, `batch`/`compare`, the 100-biography review, blind lineup | 11–12 | All hard gates pass; emergence checklist evaluated; go/no-go recorded in `DECISIONS.md` |
+
+The controller protocol's types (`AgentView`, `Turn`, `Act`) are designed in M3
+so that M8 is an adapter, not a retrofit.
+
+## Order of reading
+
+1. [architecture.md](architecture.md) — the kernel everything sits on.
+2. [agents.md](agents.md) — the part most likely to decide success.
+3. [knowledge-and-social.md](knowledge-and-social.md)
+4. [floor1.md](floor1.md)
+5. [content-cardinal.md](content-cardinal.md)
+6. [protocol.md](protocol.md)
+7. [worldlab.md](worldlab.md)
