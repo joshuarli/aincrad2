@@ -13,6 +13,9 @@ tuning {
     variance-min 900
     variance-max 1100
     durability-per-encounter 6
+    // Additional encounter danger in levels: enemies beyond this count add one level each, up to the cap.
+    encounter-group-danger-after 2
+    encounter-group-danger-cap 2
     // Fatigue: points per hour; penalty threshold and attack multiplier are permille.
     hunt-fatigue 200
     explore-fatigue 120
@@ -35,10 +38,15 @@ tuning {
     npc-upgrade-fee 300
     npc-repair-fee 120
     player-repair-fee 20
+    // Player crafting success multiplier: permille base plus smithing proficiency divided by the positive divisor.
+    player-upgrade-success-base 500
+    player-upgrade-skill-divisor 2
     // Proficiency points gained through combat, searching and smithing.
     combat-skill-gain 30
     searching-skill-gain 20
     smithing-skill-gain 20
+    // Successful upgrades multiply the ordinary proficiency gain by this factor.
+    smithing-success-gain-multiplier 2
     // Boss combat: surprise attack multiplier in permille; reset delay in minutes.
     boss-surprise-multiplier 3000
     boss-reset-minutes 60
@@ -75,6 +83,10 @@ tuning {
     boss-surprise-exchanges 2
     // Confidence multiplier per information hop in permille; daily relationship decay weights in points.
     hop-decay 900
+    // Contradictory evidence reduces confidence by losing evidence divided by this positive divisor.
+    conflicting-evidence-divisor 2
+    // Misinformation reduces teller trust by conveyed confidence divided by this positive divisor.
+    misinformation-trust-divisor 5
     relationship-familiarity-decay 2
     relationship-trust-decay 2
     relationship-affinity-decay 1

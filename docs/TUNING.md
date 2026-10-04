@@ -90,23 +90,31 @@ run artifacts and matching binary/content identity when comparing or replaying;
 editing content does not make old snapshots compatible with the new pack.
 Content IDs are append-only: retire definitions rather than reusing IDs.
 
-## Remaining balance formulas in Rust
+## Shared balance coefficients
 
-The central content file covers shared authored settings and curves; these
-verified balance formulas still live in code and are migration candidates:
+These formulas now read required typed fields in
+[tuning.kdl](../content/floor1/tuning.kdl), rather than embedded balance literals:
 
-| Behavior | Current definition |
+| Behavior | Authored fields |
 |---|---|
-| Player upgrade success multiplier and successful Smithing proficiency bonus | [verbs.rs](../crates/sim/src/verbs.rs#L245): `500 + smithing / 2`, and successful gain × 2 |
-| Conflicting belief confidence penalty | [social.rs](../crates/sim/src/social.rs#L39): subtract half the losing evidence confidence |
-| Misinformation trust penalty | [social.rs](../crates/sim/src/social.rs#L85): conveyed confidence / 5 |
-| Extra danger from encounter group size | [combat.rs](../crates/sim/src/combat.rs#L53): `count.saturating_sub(2).min(2)` |
+| Player upgrade multiplier | `player-upgrade-success-base` plus Smithing proficiency divided by `player-upgrade-skill-divisor` |
+| Successful Smithing gain | `smithing-success-gain-multiplier` |
+| Conflicting belief confidence penalty | `conflicting-evidence-divisor` |
+| Misinformation trust penalty | `misinformation-trust-divisor` |
+| Extra danger from encounter group size | `encounter-group-danger-after`, `encounter-group-danger-cap` |
 
-These are code locations, not supported content overrides. Moving them requires
-precise typed parameters and preserving the existing formula unless a behavior
-change is intended. This inventory makes remaining work visible; it does not
-claim complete centralization or turn representation constants into balance
-knobs.
+All seven fields use `u16`. The three divisors must be positive; the base,
+gain multiplier, count threshold and cap may be zero within that representation.
+The success base contributes permille, divisors and the gain multiplier are
+integer coefficients, and the group fields describe monster count and added
+levels. Existing probability and gain clamps still apply. The migration
+preserves the prior formulas; it does not establish that all remaining engine
+literals are balance settings or that complete tuning coverage has been audited.
+
+These additions make the content pack format **3**. Rebuild packs and update
+older KDL sources to include every required field: format-2 packs are rejected,
+and older source without the fields fails compilation rather than receiving
+hidden defaults. Existing content IDs remain unchanged.
 
 ## Limits and developer settings
 

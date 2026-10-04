@@ -7,6 +7,7 @@ use crate::{World,EventKind,Controller,EndReason};
 
 pub(crate) fn fixture()->Content {
     let mut c=Content::empty("fixture");
+    c.tuning.player_upgrade_success_base=500;c.tuning.player_upgrade_skill_divisor=2;c.tuning.smithing_success_gain_multiplier=2;c.tuning.conflicting_evidence_divisor=2;c.tuning.misinformation_trust_divisor=5;c.tuning.encounter_group_danger_after=2;c.tuning.encounter_group_danger_cap=2;
     c.tuning.hp_base=200;c.tuning.hp_per_level=40;c.tuning.xp_per_level=1000;c.tuning.max_episode_minutes=360;
     c.tuning.rest_full_hp_minutes=360;c.tuning.rest_fatigue_per_hour=150;c.tuning.inn_stay_minutes=720;
     c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.confidence_tell=600;
@@ -26,6 +27,21 @@ pub(crate) fn fixture()->Content {
     c
 }
 fn wait(minutes:u16)->Turn {Turn {acts:Vec::new(),action:Action::Wait {minutes}}}
+
+#[test]
+fn authored_upgrade_success_and_skill_rewards_control_shared_resolver_outcomes() {
+    for (base,multiplier,expected_plus,expected_skill) in [(0,3,0,30),(1000,3,1,90),(1000,u16::MAX,1,1000)] {
+        let mut c=fixture();c.population.count=1;c.tuning.upgrade_minutes=60;c.tuning.smithing_skill_gain=30;
+        c.tuning.player_upgrade_success_base=base;c.tuning.player_upgrade_skill_divisor=2;c.tuning.smithing_success_gain_multiplier=multiplier;
+        c.upgrades.push(UpgradeDef {plus:1,needs:Vec::new(),base_success:Permille::ONE});
+        c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:"upgrade".into(),significance:10,template:"{actors} {value}".into(),magnitude_curve:None});
+        let mut w=World::new(&c,3);w.players[0].slots[1]=Some(SkillId(1));w.setup_external(PlayerId(0),0).unwrap();w.run_until(SimTime::ZERO);
+        let item=w.players[0].weapon.unwrap();let report=w.submit_external(PlayerId(0),Turn {acts:Vec::new(),action:Action::Upgrade {item,plus:1,commission:None}});
+        assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());w.run_until(SimTime(60));
+        assert_eq!(w.items[item.index()].plus,expected_plus);assert_eq!(w.items[item.index()].maker,if expected_plus==0 {None}else{Some(PlayerId(0))});
+        assert_eq!(w.players[0].proficiency[&SkillId(1)].get(),expected_skill);
+    }
+}
 
 #[test]
 fn scheduler_order_and_generation_cancel_stale_wakes() {

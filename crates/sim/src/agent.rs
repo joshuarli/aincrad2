@@ -679,7 +679,7 @@ pub fn valid_method_argument(operator: &str, argument: &str) -> bool {
 
 fn condition(view: &Observation, content: &Content, goal: &GoalStatus, name: &str) -> bool {
     match name {
-        "fatigue-high" => view.me.fatigue >= content.tuning.emergency_fatigue,
+        "fatigue-high" => view.me.fatigue >= content.tuning.emergency_fatigue || hunt_fatigue_budget_exhausted(view, content),
         "smithing-unslotted" => skill_id(content, Some("smithing")).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill.id == id)),
         "friend-unavailable" => {
             let id = match &goal.origin { GoalOrigin::Relationship(player) => Some(player.id), _ => friend(view) };
@@ -927,12 +927,21 @@ fn guide_facts(view: &Observation, content: &Content) -> Vec<FactRef> {
 
 // The episode's total fatigue applies during combat, so budget the entire hunt
 // against the first attack penalty as well as the emergency recovery threshold.
+fn hunt_fatigue_budget(view: &Observation, content: &Content) -> u16 {
+    content.tuning.emergency_fatigue.min(content.tuning.fatigue_penalty_at).saturating_sub(view.me.fatigue)
+}
+
+// An income hunt must finish its return and sale before recovery resets fatigue.
+// Its stopping condition and ordinary combat recovery share the same hour budget.
+fn hunt_fatigue_budget_exhausted(view: &Observation, content: &Content) -> bool {
+    content.tuning.hunt_fatigue > 0 && hunt_fatigue_budget(view, content) < content.tuning.hunt_fatigue
+}
+
 fn hunt_hours(view: &Observation, content: &Content) -> u8 {
     let verb = content.verbs.iter().find(|verb| verb.name == "hunt" && !content.is_retired(verb.id)).expect("hunt verb exists");
     let maximum = verb.max_minutes.min(content.tuning.max_episode_minutes);
     let max_hours = u8::try_from(mul_div(i64::from(maximum), 1, i64::from(MINUTES_PER_HOUR))).expect("hunt duration fits").max(1);
-    let limit = content.tuning.emergency_fatigue.min(content.tuning.fatigue_penalty_at);
-    let remaining = limit.saturating_sub(view.me.fatigue);
+    let remaining = hunt_fatigue_budget(view, content);
     let affordable = if content.tuning.hunt_fatigue == 0 { max_hours } else {
         u8::try_from(mul_div(i64::from(remaining), 1, i64::from(content.tuning.hunt_fatigue)).min(i64::from(max_hours))).expect("bounded fatigue duration").max(1)
     };
@@ -1293,17 +1302,30 @@ fn health_emergency(view: &Observation, content: &Content) -> bool {
         || view.me.fatigue >= content.tuning.emergency_fatigue
 }
 
-// Preparation interrupts only upcoming hunting, rather than imposing the combat
-// fatigue limit on social work or other ordinary activities. A zero fatigue cost
+// Known travel can lead to hunting, so recover before departing on a new hunt
+// cycle. Other time-consuming work stops this lookahead. A zero fatigue cost
 // needs no recovery budget, even when the authored attack threshold is zero.
 fn combat_recovery_needed(view: &Observation, content: &Content) -> bool {
-    let limit = content.tuning.emergency_fatigue.min(content.tuning.fatigue_penalty_at);
-    if content.tuning.hunt_fatigue == 0 || limit.saturating_sub(view.me.fatigue) >= content.tuning.hunt_fatigue { return false; }
+    if !hunt_fatigue_budget_exhausted(view, content) { return false; }
     view.mind.intention.as_ref().is_some_and(|intention| {
         intention.steps[usize::from(intention.step)..].iter().find_map(|step| match step {
             BoundStep::Act(_) => None,
-            BoundStep::Action(Action::Travel { to }) if *to == view.me.location.id => None,
+            BoundStep::Action(Action::Travel { to }) | BoundStep::Repeat { action: Action::Travel { to }, .. } => {
+                if route(view, content, *to).is_some() { None } else { Some(false) }
+            }
             BoundStep::Action(Action::Hunt { .. }) | BoundStep::Repeat { action: Action::Hunt { .. }, .. } => Some(true),
+            BoundStep::Pending { method, step, .. } => {
+                let definition = &content.methods[method.id.index()].steps[usize::from(*step)];
+                let StepOperator::Verb(id) = definition.operator else { return Some(false); };
+                let verb = &content.verbs[id.index()];
+                match verb.name.as_str() {
+                    "travel" => if location_selector(view, content, definition.selector.as_deref().unwrap_or("best-hunting-zone"))
+                        .and_then(|destination| route(view, content, destination)).is_some() { None } else { Some(false) },
+                    "hunt" => Some(true),
+                    _ if verb.kind == a2_content::VerbKind::Act => None,
+                    _ => Some(false),
+                }
+            }
             _ => Some(false),
         }).unwrap_or(false)
     })
@@ -2522,6 +2544,60 @@ mod tests {
         actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
         actor.here.location = actor.me.location.clone();
         assert!(matches!(decide(&actor, &content).action, Action::Hunt { .. }));
+    }
+
+    #[test]
+    fn hunting_for_income_sells_when_the_safe_hunt_budget_is_exhausted_before_recovering() {
+        let mut content = pack();
+        content.tuning.hunt_fatigue = 26;
+        content.tuning.emergency_fatigue = 1000;
+        content.tuning.fatigue_penalty_at = 700;
+        content.population.potion = ItemKindId(1);
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "hide".into(), kind: ItemKind::Material, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
+        content.goals[0].name = "earn-col".into();
+        content.goals[0].complete = "wallet-at-least".into();
+        content.methods[0].steps[1].until = Some("fatigue-high".into());
+        content.methods[0].steps.push(StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("nearest-safe-town".into()), argument: None, until: None });
+        content.verbs.push(VerbDef { id: VerbId(2), name: "sell".into(), kind: VerbKind::Act, resolver: "sell".into(), describe: "Sell".into(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
+        content.methods[0].steps.push(StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None });
+        let mut actor = view();
+        actor.me.col = 0;
+        actor.mind = review(&actor, &content);
+        let started = actor.mind.intention.as_ref().unwrap().started;
+        actor.time.minute_of_day += 20;
+        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.here.location = actor.me.location.clone();
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.mind = review(&actor, &content);
+        actor.time.minute_of_day += 60;
+        actor.me.fatigue = 673;
+        actor.last_outcome.as_mut().unwrap().action = Action::Hunt { hours: 1 };
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Hunt { hours: 1 });
+        actor.time.minute_of_day += 60;
+        actor.me.fatigue = 699;
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "hide".into() }, qty: 3, plus: 0, durability: 0 });
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
+        actor.time.minute_of_day += 20;
+        actor.me.location = NamedLocation { id: LocationId(0), name: "place-0".into() };
+        actor.here.location = actor.me.location.clone();
+        actor.here.inn.as_mut().unwrap().fee = 10;
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(1), name: "place-1".into() }, minutes: 20 }];
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "buyer".into() }, stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind.clone(), unit_price: 5 }], services: vec![] });
+        actor.last_outcome.as_mut().unwrap().action = Action::Travel { to: LocationId(0) };
+        actor.mind = review(&actor, &content);
+        let sale = decide(&actor, &content);
+        assert!(sale.acts.contains(&Act::Sell { vendor: VendorId(0), item: ItemKindId(0), qty: 3 }));
+        assert!(!matches!(sale.action, Action::Rest { .. }));
+        assert_eq!(actor.mind.intention.as_ref().unwrap().started, started);
+        actor.me.inventory.clear();
+        actor.me.col = 15;
+        actor.time.minute_of_day += 360;
+        actor.last_outcome.as_mut().unwrap().action = sale.action;
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Rest { hours: 6 });
     }
 
     #[test]

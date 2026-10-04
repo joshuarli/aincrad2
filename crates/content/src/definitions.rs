@@ -47,7 +47,8 @@ definition!(#[derive(Default)] TuningDef {
     offer_threshold:u16, proposal_threshold:u16, obligation_base:u16, obligation_loyalty_weight:u16,
     obligation_relationship_weight:u16, offer_trait_threshold:u16, raid_grace_minutes:u16, boss_surprise_exchanges:u16, hop_decay:u16, relationship_familiarity_decay:u16, relationship_trust_decay:u16, relationship_affinity_decay:u16, saved_hp_threshold:u16, last_attack_envy_divisor:u16,
     significance_rarity_bonus:u16, significance_participant_weight:u16, significance_reversal_bonus:u16,
-    narrow_survival_hp_threshold:u16, wealth_loss_threshold:u16, trait_drift_significance:u16, knowledge_sales_week_target:u16
+    narrow_survival_hp_threshold:u16, wealth_loss_threshold:u16, trait_drift_significance:u16, knowledge_sales_week_target:u16,
+    player_upgrade_success_base:u16, player_upgrade_skill_divisor:u16, smithing_success_gain_multiplier:u16, conflicting_evidence_divisor:u16, misinformation_trust_divisor:u16, encounter_group_danger_after:u16, encounter_group_danger_cap:u16
 });
 definition!(PopulationDef { count:u16, beta_count:u16, start:LocationId, start_minute:u32,
     wallet:u32, weapon:ItemKindId, potion:ItemKindId, potion_count:u16, combat_skill:SkillId,

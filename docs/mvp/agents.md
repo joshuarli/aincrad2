@@ -229,6 +229,14 @@ cannot fit, the agent uses quoted inn recovery while preserving its intention.
 This preparation does not lower the global health-emergency threshold; zero
 hourly hunt fatigue adds no fatigue-duration cap.
 
+Income hunt loops stop their repeated hunt when the emergency fatigue limit is
+reached or the safe budget cannot fit another hour, then return and sell before
+rest resets fatigue. A new hunting cycle prepares at the inn before departure
+when needed. Preparation looks through known planned travel to the next actual
+work step, including pending hunting steps; another time-consuming work step
+stops that lookahead. It never assumes an unknown route. Zero hourly hunting
+fatigue leaves the fatigue-duration behavior unchanged.
+
 ## 6. Methods (HTN-lite)
 
 A method is a content-defined template that achieves a goal:

@@ -373,6 +373,15 @@ pub struct Content {
   bytes (`include_bytes!`).
 - The fingerprint is recorded in every run's `meta.json` and checked on load.
 
+The current `PACK_FORMAT` is **3**. It adds seven required typed balance
+coefficients in `TuningDef`: player upgrade base/skill divisor, successful
+Smithing gain multiplier, conflicting-evidence divisor, misinformation-trust
+divisor, and encounter-group danger count threshold/cap. The three divisors
+must be positive; the other `u16` fields permit zero. There are no silent
+defaults. Rebuild older packs and add the required fields to older KDL sources;
+format-2 packs are rejected. This layout change preserves existing IDs and
+prior balance formulas.
+
 ## 8. Overlays (A/B experiments)
 
 An overlay is a KDL file applied after the base content:

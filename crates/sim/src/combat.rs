@@ -50,7 +50,7 @@ impl World {
     }
 
     fn danger_share(&self,members:&[PlayerId],monster:MonsterId,count:u16)->u16 {
-        let level=i32::from(self.content.monsters[monster.index()].level)+i32::from(count.saturating_sub(2).min(2));
+        let level=i32::from(self.content.monsters[monster.index()].level)+i32::from(count.saturating_sub(self.content.tuning.encounter_group_danger_after).min(self.content.tuning.encounter_group_danger_cap));
         let highest=members.iter().map(|id|i32::from(self.players[id.index()].body.level)).max().expect("combat group exists");
         self.content.tuning.xp_danger.iter().filter(|(danger,_)|i32::from(*danger)<=level-highest).map(|(_,share)|*share).next_back().unwrap_or(0)
     }
@@ -334,7 +334,7 @@ mod tests {
         let mut content=Content::empty("combat-test");
         content.names=(0..count).map(|n|format!("player-{n}")).collect();
         content.population=PopulationDef {count,potion:ItemKindId(1),potion_count:2,..PopulationDef::default()};
-        content.tuning=TuningDef {hp_base:200,attack_per_level:10,proficiency_attack_divisor:20,xp_per_level:1000,xp_danger:vec![(-3,0),(-2,50),(-1,120),(0,200),(1,300),(2,450),(3,650)],party_xp:vec![1000,750,600,500,450,400],combat_exchanges:10,variance_min:1000,variance_max:1000,combat_skill_gain:30,durability_per_encounter:6,fatigue_penalty_at:700,fatigue_attack_multiplier:850,potion_heal:150,belief_limit:64,relationship_limit:64,boss_surprise_multiplier:3000,boss_surprise_exchanges:2,boss_reset_minutes:60,saved_hp_threshold:150,last_attack_envy_divisor:10,trait_drift_limit:200,..TuningDef::default()};
+        content.tuning=TuningDef {encounter_group_danger_after:2,encounter_group_danger_cap:2,hp_base:200,attack_per_level:10,proficiency_attack_divisor:20,xp_per_level:1000,xp_danger:vec![(-3,0),(-2,50),(-1,120),(0,200),(1,300),(2,450),(3,650)],party_xp:vec![1000,750,600,500,450,400],combat_exchanges:10,variance_min:1000,variance_max:1000,combat_skill_gain:30,durability_per_encounter:6,fatigue_penalty_at:700,fatigue_attack_multiplier:850,potion_heal:150,belief_limit:64,relationship_limit:64,boss_surprise_multiplier:3000,boss_surprise_exchanges:2,boss_reset_minutes:60,saved_hp_threshold:150,last_attack_envy_divisor:10,trait_drift_limit:200,..TuningDef::default()};
         content.locations.push(LocationDef {id:LocationId(0),name:"field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:4,hidden:false,difficulty:0,inn_price:0,encounter_table:Some(EncounterTableId(0)),encounters_per_hour:4,spawn_pool:12,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
         content.items.push(ItemKindDef {id:ItemKindId(0),name:"weapon".into(),kind:ItemKind::Weapon,attack:30,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:0,sell_price:0});
         content.items.push(ItemKindDef {id:ItemKindId(1),name:"potion".into(),kind:ItemKind::Consumable,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:0,sell_price:0});
@@ -348,6 +348,13 @@ mod tests {
         world
     }
 
+    #[test]
+    fn authored_group_danger_changes_encounter_xp_rewards() {
+        let mut w=fixture(1);w.content.tuning.encounter_group_danger_after=2;w.content.tuning.encounter_group_danger_cap=0;
+        assert_eq!(w.danger_share(&[PlayerId(0)],MonsterId(0),4),200);
+        w.content.tuning.encounter_group_danger_after=1;w.content.tuning.encounter_group_danger_cap=3;
+        assert_eq!(w.danger_share(&[PlayerId(0)],MonsterId(0),4),650);
+    }
     #[test]
     fn defeated_monsters_stop_attacking_the_group() {
         let mut world=fixture(1);

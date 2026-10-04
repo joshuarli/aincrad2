@@ -36,7 +36,7 @@ impl World {
             } else {
                 let losing=old.confidence.min(incoming.confidence);
                 if old.confidence>=incoming.confidence {incoming=old;}
-                incoming.confidence=Permille::new(i32::from(incoming.confidence.get())-mul_div(i64::from(losing.get()),1,2) as i32);
+                incoming.confidence=Permille::new(i32::from(incoming.confidence.get())-mul_div(i64::from(losing.get()),1,i64::from(self.content.tuning.conflicting_evidence_divisor)) as i32);
                 incoming.contested=true;
             }
         }
@@ -82,7 +82,7 @@ impl World {
         // Commit this correction first so mutually sourced reputations cannot blame stale claims forever.
         if let Some((teller,event,confidence))=misinformation {
             self.relation_effect(player,teller,"misinformed-me",event,None);self.apply_drift(player,"betrayed");
-            if let Some(edge)=self.players[player.index()].relations.iter_mut().find(|r|r.to==teller) {edge.trust=Signed::new(i32::from(edge.trust.get())-mul_div(i64::from(confidence.get()),1,5) as i32);}
+            if let Some(edge)=self.players[player.index()].relations.iter_mut().find(|r|r.to==teller) {edge.trust=Signed::new(i32::from(edge.trust.get())-mul_div(i64::from(confidence.get()),1,i64::from(self.content.tuning.misinformation_trust_divisor)) as i32);}
         }
     }
 
@@ -708,7 +708,7 @@ mod tests {
         let mut c=Content::empty("social-tests");
         c.skills.push(SkillDef {id:SkillId(0),name:"combat".into()});
         c.population.count=3;c.population.wallet=300;c.population.potion=ItemKindId(1);c.names=vec!["One".into(),"Two".into(),"Three".into()];
-        c.tuning.hp_base=100;c.tuning.xp_per_level=100;c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.max_episode_minutes=240;c.tuning.confidence_tell=600;c.tuning.hop_decay=900;c.tuning.gossip_facts=3;c.tuning.raid_min_size=2;
+        c.tuning.conflicting_evidence_divisor=2;c.tuning.misinformation_trust_divisor=5;c.tuning.hp_base=100;c.tuning.xp_per_level=100;c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.max_episode_minutes=240;c.tuning.confidence_tell=600;c.tuning.hop_decay=900;c.tuning.gossip_facts=3;c.tuning.raid_min_size=2;
         for raw in 0..2 {c.locations.push(LocationDef {id:LocationId(raw),name:format!("Town {raw}"),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![(0,60)],monument:false});}
         for (raw,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Material)] {c.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("Item {raw}"),kind,attack:1,defense:0,per_plus:1,max_plus:8,durability:100,heal:0,buy_price:1,sell_price:1});}
         for (raw,name,args,value,truth) in [(0,"zone-danger",vec![FactType::Location],FactType::Level,Some("zone-danger")),(1,"reputation",vec![FactType::Player,FactType::Aspect],FactType::Opinion,None),(2,"raid-meeting",vec![FactType::Boss,FactType::Location],FactType::Time,Some("raid-meeting")),(3,"raid-organizer",vec![FactType::Boss],FactType::Player,Some("raid-organizer"))] {c.facts.push(FactKindDef {id:FactKindId(raw),name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:truth.map(str::to_owned),track:true,floor:1,cap:256});}
@@ -727,6 +727,14 @@ mod tests {
     fn window()->Window {Window {start:SimTime(10),end:SimTime(100)}}
     fn reply_latest(w:&mut World,to:PlayerId) {let msg=*w.players[to.index()].inbox.last().unwrap();w.reply(to,msg,true).unwrap();}
 
+    #[test]
+    fn authored_evidence_penalties_change_confidence_and_source_trust() {
+        let mut w=fixture();w.content.tuning.conflicting_evidence_divisor=4;w.content.tuning.misinformation_trust_divisor=10;w.players[0].beliefs.clear();
+        w.learn(PlayerId(0),belief(9,800,Source::Told(PlayerId(1))));w.learn(PlayerId(0),belief(1,400,Source::Told(PlayerId(2))));
+        let held=w.players[0].beliefs.iter().find(|b|b.key.kind==FactKindId(0)).unwrap();assert_eq!(held.value,9);assert_eq!(held.confidence.get(),700);assert!(held.contested);
+        w.learn(PlayerId(0),belief(1,1000,Source::Observed));
+        let edge=w.players[0].relations.iter().find(|edge|edge.to==PlayerId(1)).unwrap();assert_eq!(edge.trust.get(),-70);assert_eq!(edge.memories.len(),1);
+    }
     #[test]
     fn observed_contradiction_corrects_belief_and_blames_direct_source() {
         let mut w=fixture();w.players[0].beliefs.clear();w.learn(PlayerId(0),belief(9,800,Source::Told(PlayerId(1))));w.learn(PlayerId(0),belief(1,1000,Source::Observed));

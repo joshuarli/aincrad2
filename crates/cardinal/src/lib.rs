@@ -278,6 +278,39 @@ mod tests {
         let fixture=Fixture::new();fixture.replace("tuning.kdl","hunt-fatigue 200","hunt-fatigue 0");fixture.replace("tuning.kdl","fatigue-penalty-at 700","fatigue-penalty-at 0");fixture.replace("tuning.kdl","emergency-fatigue 850","emergency-fatigue 0");assert!(compile(&fixture.dir).is_ok());
     }
     #[test]
+    fn balance_coefficients_are_required_and_divisors_are_positive() {
+        let fields=[("player-upgrade-success-base",500),("player-upgrade-skill-divisor",2),("smithing-success-gain-multiplier",2),("conflicting-evidence-divisor",2),("misinformation-trust-divisor",5),("encounter-group-danger-after",2),("encounter-group-danger-cap",2)];
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();let tuning=&pack.tuning;
+        assert_eq!((tuning.player_upgrade_success_base,tuning.player_upgrade_skill_divisor,tuning.smithing_success_gain_multiplier,tuning.conflicting_evidence_divisor,tuning.misinformation_trust_divisor,tuning.encounter_group_danger_after,tuning.encounter_group_danger_cap),(500,2,2,2,5,2,2));
+        assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().tuning,pack.tuning);
+        for (name,value) in fields {
+            let fixture=Fixture::new();let path=fixture.dir.join("tuning.kdl");let source=std::fs::read_to_string(&path).unwrap();
+            let declaration=format!("    {name} {value}\n");
+            std::fs::write(path,source.replacen(&declaration,"",1)).unwrap();
+            let error=compile(&fixture.dir).expect_err("every balance coefficient must be authored").to_string();
+            assert!(error.contains("tuning.kdl:1:"));assert!(error.contains(&format!("missing integer {name}")),"{error}");
+        }
+        for (name,value) in [("player-upgrade-skill-divisor",2),("conflicting-evidence-divisor",2),("misinformation-trust-divisor",5)] {
+            let fixture=Fixture::new();fixture.replace("tuning.kdl",&format!("{name} {value}"),&format!("{name} 0"));
+            let error=compile(&fixture.dir).expect_err("division by zero must be rejected before simulation").to_string();
+            assert!(error.contains("tuning.kdl:1:"));assert!(error.contains(&format!("{name} must be positive")),"{error}");
+        }
+    }
+    #[test]
+    fn balance_coefficients_allow_zero_effects_and_clamped_ranges() {
+        let fixture=Fixture::new();
+        for (name,value) in [("player-upgrade-success-base",500),("smithing-success-gain-multiplier",2),("encounter-group-danger-after",2),("encounter-group-danger-cap",2)] {
+            fixture.replace("tuning.kdl",&format!("{name} {value}"),&format!("{name} 0"));
+        }
+        let pack=compile(&fixture.dir).unwrap();
+        assert_eq!((pack.tuning.player_upgrade_success_base,pack.tuning.smithing_success_gain_multiplier,pack.tuning.encounter_group_danger_after,pack.tuning.encounter_group_danger_cap),(0,0,0,0));
+        fixture.replace("tuning.kdl","player-upgrade-success-base 0","player-upgrade-success-base 65535");
+        fixture.replace("tuning.kdl","encounter-group-danger-cap 0","encounter-group-danger-cap 65535");
+        assert!(compile(&fixture.dir).is_ok(),"clamping mechanics do not impose arbitrary content bounds");
+        fixture.replace("tuning.kdl","player-upgrade-success-base 65535","player-upgrade-success-base 65536");
+        let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("tuning.kdl:1:"));assert!(error.contains("player-upgrade-success-base is outside its valid range"));
+    }
+    #[test]
     fn gossip_ranking_requires_active_nonnegative_bonus_curves() {
         for name in ["gossip-worth-by-price","gossip-stake-by-relevance"] {
             let fixture=Fixture::new();fixture.replace("tuning.kdl",&format!("curve {name:?} {{"),&format!("curve \"unused-{name}\" {{"));

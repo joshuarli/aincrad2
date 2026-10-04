@@ -134,6 +134,12 @@ module inside `sim`.
 | **Worker messages** | `web/packages/engine/src/messages.ts` | TS only (main ↔ worker) | structured clone; payloads are protocol types | follows `PROTOCOL_VERSION` |
 | **Determinism** | `tests/golden/hashes.txt` | CI | `seed hash` lines | blessed explicitly |
 
+The current content-pack boundary uses `PACK_FORMAT = 3`: seven required
+`u16` balance coefficients were added to `TuningDef`. Divisors are validated
+positive, while the remaining fields allow zero. Old format-2 packs are
+rejected and must be rebuilt; older KDL must author the new required fields
+rather than depend on fallback defaults. Runtime content IDs are unchanged.
+
 ### Wire rules for the controller protocol
 
 - Enums are **externally tagged** (serde's default): `{"hunt":{"hours":3}}`;

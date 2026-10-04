@@ -309,6 +309,8 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         significance_rarity_bonus: _, significance_participant_weight: _, significance_reversal_bonus: _,
         narrow_survival_hp_threshold: _, wealth_loss_threshold: _, trait_drift_significance: _,
         knowledge_sales_week_target: _,
+        player_upgrade_success_base: _, player_upgrade_skill_divisor: _, smithing_success_gain_multiplier: _,
+        conflicting_evidence_divisor: _, misinformation_trust_divisor: _, encounter_group_danger_after: _, encounter_group_danger_cap: _,
     } = value;
     vec_backing(xp_danger)
         + vec_backing(party_xp)
