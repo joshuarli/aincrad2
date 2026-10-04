@@ -58,7 +58,8 @@ tuning {
     confidence-tell 700
     belief-limit 128
     relationship-limit 64
-    gossip-facts 3
+    // Zero disables automatic knowledge exchange and unsolicited fact-sharing offers.
+    gossip-facts 0
     // Initial combat policy: remaining HP thresholds in permille.
     default-retreat-below 300
     default-potion-below 400

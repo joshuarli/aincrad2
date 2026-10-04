@@ -171,7 +171,7 @@ struct OfferFacts<'a> {
 impl<'a> OfferFacts<'a> {
     fn for_storylet(view: &'a Observation, content: &Content, storylet: &StoryletDef) -> Self {
         match storylet.offer {
-            Some(OfferKind::ShareFacts) => {
+            Some(OfferKind::ShareFacts) if content.tuning.gossip_facts>0 => {
                 let mut shared: Vec<_> = view.beliefs.iter().filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence
                     && content.facts[belief.fact.kind.index()].news.get() > 0).collect();
                 let context=crate::topics::TopicContext::from_view(view);let scorer=crate::topics::TopicScorer::new(content,&context);
@@ -392,6 +392,13 @@ mod tests {
         view.relationships[0].trust=0;content.storylets[0].offer=Some(OfferKind::Meet);assert_eq!(offers(&view,&content,42).len(),2);
     }
 
+    #[test]
+    fn disabled_gossip_suppresses_free_fact_offers_without_suppressing_sales() {
+        let (mut content,view)=fixture();content.tuning.gossip_facts=0;content.curves.retain(|curve|!curve.name.starts_with("gossip-"));
+        assert!(offers(&view,&content,42).is_empty());
+        content.storylets[0].offer=Some(OfferKind::SellFact);content.facts[0].price=10;
+        assert!(offers(&view,&content,42).iter().any(|offer|matches!(offer.act,Act::Propose {proposal:Proposal::Exchange {..},..})));
+    }
     #[test]
     fn shared_topics_rank_generic_information_worth_above_routine_stranger_status() {
         let (mut content, mut view)=fixture();content.tuning.gossip_facts=1;content.facts[0].news=Permille::new(300);

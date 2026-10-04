@@ -150,9 +150,19 @@ below the kind's floor it is removed, unless pinned (referenced by the current
 intention's assumptions, or the subject is a friend). When the cap is hit, evict
 the belief with the lowest `confidence × news × recency`.
 
-## 4. Gossip
+## 4. Gossip (deferred for the current MVP)
 
-Most information moves at taverns. Each safe town has a tavern with fixed
+Automatic tavern gossip and unsolicited ShareFacts opportunities are disabled
+by the authored `gossip-facts = 0` setting. HangOut still schedules valid social
+episodes; it does not automatically transfer facts. Explicit Tell, paid
+information exchanges, guidebooks, messages and direct perception remain.
+Hidden-location three-hop propagation is optional analysis, not an acceptance
+requirement. No disclosure ledger or new controller schema is introduced.
+
+The session mechanics below describe the retained implementation when gossip
+is enabled, rather than work required to accept the current MVP.
+
+When enabled, automatic gossip runs at taverns. Each safe town has a tavern with fixed
 **sessions** (content, e.g. 12:00–13:00, 19:00–21:00, 21:00–23:00).
 
 - `hang-out` is a verb whose episode ends at the end of the chosen session.

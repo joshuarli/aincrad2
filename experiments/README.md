@@ -24,8 +24,9 @@ Historical `player --at` queries use bounded clock progression.
 deterministic 95% bootstrap interval. Missing metrics stay missing. Absence of
 an event category is not evidence that an uninstrumented metric is zero.
 
-The evaluation artifact reports the eight emergence patterns directly from
-recorded events and their causal references. It also records native replay,
+The evaluation artifact checks the seven required emergence patterns from
+recorded events and their causal references. The three-hop knowledge detector
+remains available for optional analysis while automatic gossip is disabled. It also records native replay,
 invariants, chronology size, elapsed simulation time and a conservative bound on owned allocation sizes.
 The bound counts content and all world state except chronicle backing. It is
 sampled initially, daily and at the end, and excludes allocator overhead,

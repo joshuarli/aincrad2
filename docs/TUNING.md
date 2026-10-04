@@ -35,6 +35,11 @@ priorities, while method/offer gates determine admissibility. Increasing a
 weight cannot overcome a failed gate. Entity-local prices and rewards belong
 with that entity so a shared scalar never silently replaces a specific price.
 
+The current MVP authors `gossip-facts` as zero, disabling automatic tavern gossip
+and unsolicited ShareFacts opportunities. Keep explicit Tell, information
+exchanges, guides and perception available. Gossip curves describe retained
+optional behavior; tuning them while gossip is disabled does not enable it.
+
 ## Units and constraints
 
 Probabilities, confidence, traits and most fractional multipliers use permille:
@@ -52,8 +57,9 @@ the party-size table gives reward multipliers in permille. Fact decay is a confi
 
 Cardinal rejects invalid references, curve shapes and inconsistent content.
 Positive hourly hunt fatigue must fit within both attack-penalty onset and the
-emergency threshold, allowing at least one hour from full recovery. Gossip
-worth/stake curves must start at zero with nonnegative, nondecreasing bonuses.
+emergency threshold, allowing at least one hour from full recovery. When gossip
+is enabled, its worth/stake curves must start at zero with
+nonnegative, nondecreasing bonuses.
 Do not bypass validation or add silent defaults to make a tuning change fit.
 
 ## Compare histories, not one lucky run

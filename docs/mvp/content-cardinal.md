@@ -311,7 +311,8 @@ verb "rest" 1
 - Every reference resolves (locations, items, monsters, facts, curves, goals,
   methods, considerations, verbs, chronicle kinds, registry names).
 - Curves have ascending x and at least two points.
-- Shared gossip scoring requires active `gossip-worth-by-price` and
+- When automatic gossip is enabled, shared scoring requires active
+  `gossip-worth-by-price` and
   `gossip-stake-by-relevance` curves. Each starts at zero and has nonnegative,
   nondecreasing bonuses; their inputs are col and permille relevance respectively.
 - Every goal has ≥ 1 method; every method's steps reference valid verbs, goals,

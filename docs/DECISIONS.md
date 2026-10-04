@@ -224,3 +224,20 @@ original external-play and blind-lineup requirements without claiming that any
 remaining gate has passed.
 *Revisit:* only if external model trials become an explicitly requested research
 objective.
+
+
+### D24 — Defer automatic gossip to prioritize MVP acceptance
+The user reduced the current scope: authored `gossip-facts = 0` disables
+automatic tavern gossip and unsolicited ShareFacts offers. Explicit Tell,
+paid information exchanges, guidebooks and direct perception remain shared
+controller paths. The hidden-location three-hop emergence requirement is
+removed; its built detector remains optional analysis. The other seven
+emergence requirements, hard gates and human biography review remain.
+
+The uncommitted disclosure layer is removed rather than made a prerequisite.
+Current boundaries remain protocol 2, pack format 3 and save format 3. MCP
+implementation and scripted external replay remain; paid model trials stay
+optional. The one-run offline HTML history remains pending after core
+acceptance. This scope decision asserts no passing MVP verdict.
+*Revisit:* automatic gossip and disclosure tracking after the reduced MVP has
+been accepted, if they are explicitly prioritized again.

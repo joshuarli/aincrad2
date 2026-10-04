@@ -311,15 +311,21 @@ mod tests {
         let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("tuning.kdl:1:"));assert!(error.contains("player-upgrade-success-base is outside its valid range"));
     }
     #[test]
+    fn disabled_gossip_does_not_require_active_topic_bonus_curves() {
+        let fixture=Fixture::new();
+        for name in ["gossip-worth-by-price","gossip-stake-by-relevance"] {fixture.replace("tuning.kdl",&format!("curve {name:?} {{"),&format!("curve {name:?} retired=#true {{"));}
+        let content=compile(&fixture.dir).unwrap();assert_eq!(content.tuning.gossip_facts,0);
+    }
+    #[test]
     fn gossip_ranking_requires_active_nonnegative_bonus_curves() {
         for name in ["gossip-worth-by-price","gossip-stake-by-relevance"] {
-            let fixture=Fixture::new();fixture.replace("tuning.kdl",&format!("curve {name:?} {{"),&format!("curve \"unused-{name}\" {{"));
+            let fixture=Fixture::new();fixture.replace("tuning.kdl","gossip-facts 0","gossip-facts 3");fixture.replace("tuning.kdl",&format!("curve {name:?} {{"),&format!("curve \"unused-{name}\" {{"));
             let error=compile(&fixture.dir).expect_err("playable gossip requires both authored bonus curves").to_string();
             assert!(error.contains("tuning.kdl:"));assert!(error.contains(&format!("missing active gossip curve {name}")));
         }
-        let fixture=Fixture::new();fixture.replace("tuning.kdl","curve \"gossip-worth-by-price\" {","curve \"gossip-worth-by-price\" retired=#true {");
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","gossip-facts 0","gossip-facts 3");fixture.replace("tuning.kdl","curve \"gossip-worth-by-price\" {","curve \"gossip-worth-by-price\" retired=#true {");
         assert!(compile(&fixture.dir).unwrap_err().to_string().contains("missing active gossip curve gossip-worth-by-price"));
-        let fixture=Fixture::new();fixture.replace("tuning.kdl","point 120 6000","point 120 -1");
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","gossip-facts 0","gossip-facts 3");fixture.replace("tuning.kdl","point 120 6000","point 120 -1");
         assert!(compile(&fixture.dir).unwrap_err().to_string().contains("gossip bonuses must start at zero and remain nonnegative and nondecreasing"));
     }
     #[test]

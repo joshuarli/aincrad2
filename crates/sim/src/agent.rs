@@ -948,6 +948,27 @@ fn hunt_hours(view: &Observation, content: &Content) -> u8 {
     max_hours.min(affordable)
 }
 
+// Attendance lasts until the session ends. Wait for a join time that respects
+// the session calendar, verb duration bounds and episode budget; keep the actual
+// HangOut step in the intention so this intervening wait cannot complete it.
+fn tavern_attendance(view: &Observation, content: &Content) -> Option<(u8, Action)> {
+    let sessions = &content.locations[view.me.location.id.index()].tavern_sessions;
+    if sessions.is_empty() { return None; }
+    let verb = content.verbs.iter().find(|verb| verb.name == "hang-out" && !content.is_retired(verb.id)).expect("tavern attendance verb exists");
+    let maximum = verb.max_minutes.min(content.tuning.max_episode_minutes);
+    if maximum < verb.min_minutes || maximum == 0 { return None; }
+    let minute = view.time.minute_of_day;
+    let (slot, (start, end)) = sessions.iter().enumerate()
+        .filter(|(_, (_, end))| u32::from(*end) > minute && u32::from(*end) - minute >= u32::from(verb.min_minutes))
+        .min_by_key(|(slot, (start, end))| (*start, *end, *slot))?;
+    let slot = u8::try_from(slot).expect("bounded tavern sessions");
+    let join = u32::from((*start).max(end.saturating_sub(maximum)));
+    let action = if minute < join {
+        Action::Wait { minutes: u16::try_from((join - minute).min(u32::from(content.tuning.max_episode_minutes))).expect("bounded session wait") }
+    } else { Action::HangOut { slot } };
+    Some((slot, action))
+}
+
 fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &StepDef, depth: u8) -> Option<Vec<BoundStep>> {
     match step.operator {
         StepOperator::Attend => {
@@ -987,9 +1008,8 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
                     BoundStep::Action(Action::Explore)
                 },
                 "hang-out" => {
-                    let sessions = &content.locations[view.me.location.id.index()].tavern_sessions;
-                    let slot = sessions.iter().position(|(_, end)| u32::from(*end) > view.time.minute_of_day)?;
-                    BoundStep::Action(Action::HangOut { slot: u8::try_from(slot).expect("bounded sessions") })
+                    let (slot, _) = tavern_attendance(view, content)?;
+                    BoundStep::Action(Action::HangOut { slot })
                 },
                 "upgrade" => {
                     let skill = skill_id(content, Some("smithing"))?;
@@ -1172,7 +1192,7 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
                             .min_by_key(|player| (view.relationships.iter().find(|edge| edge.player.id == player.player.id).map_or(Permille::ZERO, |edge| edge.familiarity), player.player.id))?.player.id;
                         (to, vec![fact])
                     } else {
-                        (friend(view).filter(|id| view.here.players.iter().any(|player| player.player.id == *id))?, guide_facts(view, content).into_iter().take(3).collect())
+                        (friend(view).filter(|id| view.here.players.iter().any(|player| player.player.id == *id))?, guide_facts(view, content).into_iter().take(usize::from(content.tuning.gossip_facts)).collect())
                     };
                     if facts.is_empty() { return None; }
                     BoundStep::Act(Act::Tell { to, facts: facts.into_iter().map(|fact| Assertion { fact, value: None }).collect(), via: None })
@@ -1700,15 +1720,7 @@ fn next_action(view: &Observation, content: &Content, acts: &mut Vec<Act>) -> Op
                 }
                 return Some(Action::Hunt { hours: hunt_hours(view, content) });
             },
-            BoundStep::Action(Action::HangOut { .. }) => {
-                let sessions = &content.locations[view.me.location.id.index()].tavern_sessions;
-                let (slot, (start, end)) = sessions.iter().enumerate().find(|(_, (_, end))| u32::from(*end) > view.time.minute_of_day)?;
-                if u32::from(*end) - view.time.minute_of_day > u32::from(content.tuning.max_episode_minutes) {
-                    let delay = u32::from(*start).saturating_sub(view.time.minute_of_day).clamp(1, u32::from(content.tuning.max_episode_minutes));
-                    return Some(Action::Wait { minutes: u16::try_from(delay).expect("bounded session wait") });
-                }
-                return Some(Action::HangOut { slot: u8::try_from(slot).expect("bounded sessions") });
-            }
+            BoundStep::Action(Action::HangOut { .. }) | BoundStep::Repeat { action: Action::HangOut { .. }, .. } => return tavern_attendance(view, content).map(|(_, action)| action),
             BoundStep::Action(action) | BoundStep::Repeat { action, .. } => return Some(action.clone()),
         }
     }
@@ -2186,11 +2198,8 @@ fn decide_internal(view: &Observation, content: &Content, capture: bool) -> (Tur
         else if let Some((to, _)) = route(view, content, quest.2) { return finish_decision(view, content, acts, Action::Travel { to }, capture, false); }
     }
     let planned = next_action(view, content, &mut acts);
-    let action = planned.clone().unwrap_or_else(|| {
-        let sessions = &content.locations[view.me.location.id.index()].tavern_sessions;
-        sessions.iter().enumerate().find(|(_, (start, end))| u32::from(*start) <= view.time.minute_of_day && view.time.minute_of_day < u32::from(*end))
-            .map_or(Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, |(slot, _)| Action::HangOut { slot: u8::try_from(slot).expect("bounded tavern sessions") })
-    });
+    let action = planned.clone().unwrap_or_else(|| tavern_attendance(view, content)
+        .map_or(Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, |(_, action)| action));
     let mut offers: Vec<_> = view.opportunities.iter().map(|offer| {
         let storylet = &content.storylets[offer.storylet.id.index()];
         let (score, allowed, _) = scores(view, content, &storylet.considerations, i32::from(storylet.weight));
@@ -3459,10 +3468,51 @@ mod tests {
     }
 
     #[test]
+    fn a_tavern_plan_waits_until_attendance_fits_the_authored_verb_without_losing_its_intention() {
+        let mut content = pack();
+        content.goals[0].complete = "ongoing".into();
+        content.verbs[1].name = "hang-out".into();
+        content.verbs[1].min_minutes = 1;
+        content.verbs[1].max_minutes = 240;
+        content.locations[0].tavern_sessions = vec![(420, 780), (900, 960)];
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
+        let mut actor = view();
+        actor.time.day = 2;
+        actor.time.minute_of_day = 460;
+        actor.me.policy = policy(&actor, &content);
+        let original_policy = actor.me.policy.clone();
+        actor.mind = review(&actor, &content);
+        let started = actor.mind.intention.as_ref().unwrap().started;
+        let waiting = decide(&actor, &content);
+        assert_eq!(waiting.action, Action::Wait { minutes: 80 });
+        assert!(!waiting.acts.iter().any(|act| matches!(act, Act::SetPolicy { .. })));
+        actor.time.minute_of_day = 540;
+        actor.last_outcome = Some(ActionOutcome { action: waiting.action, minutes: 80, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.mind = review(&actor, &content);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().started, started);
+        assert_eq!(actor.mind.goals[0].failures, 0);
+        assert_eq!(actor.me.policy, original_policy);
+        assert_eq!(decide(&actor, &content).action, Action::HangOut { slot: 0 });
+        actor.mind.intention = None;
+        actor.time.minute_of_day = 460;
+        assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 80 });
+        actor.time.minute_of_day = 540;
+        assert_eq!(decide(&actor, &content).action, Action::HangOut { slot: 0 });
+        content.verbs[1].min_minutes = 30;
+        actor.time.minute_of_day = 760;
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 140 });
+        actor.time.minute_of_day = 900;
+        assert_eq!(decide(&actor, &content).action, Action::HangOut { slot: 1 });
+    }
+
+    #[test]
     fn a_tavern_plan_rebinds_a_session_that_elapsed_during_a_reply_wake() {
         let mut content = pack();
         content.goals[0].complete = "ongoing".into();
         content.verbs[1].name = "hang-out".into();
+        content.verbs[1].min_minutes = 1;
+        content.verbs[1].max_minutes = 240;
         content.locations[0].tavern_sessions = vec![(600, 660), (720, 780)];
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
         let mut actor = view();
@@ -3471,6 +3521,8 @@ mod tests {
         actor.mind = review(&actor, &content);
         assert_eq!(decide(&actor, &content).action, Action::HangOut { slot: 0 });
         actor.time.minute_of_day = 700;
+        assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 20 });
+        actor.time.minute_of_day = 720;
         assert_eq!(decide(&actor, &content).action, Action::HangOut { slot: 1 });
         actor.time.minute_of_day = 800;
         assert!(matches!(decide(&actor, &content).action, Action::Wait { .. }));

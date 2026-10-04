@@ -648,13 +648,14 @@ impl World {
 
     pub(crate) fn gossip(&mut self,location:LocationId,slot:u8) {
         let attendees:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location&&p.activity.as_ref().is_some_and(|a|a.ends==self.time&&matches!(a.action,Action::HangOut {slot:s} if s==slot))).map(|p|p.id).collect();
+        let exchange_facts=self.content.tuning.gossip_facts>0;
         // Everyone in this conversation can perceive these players directly;
         // traveling players are absent from the departure location's perception.
-        let visible:BTreeSet<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location&&!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel {..}))).map(|p|p.id).collect();
+        let visible:BTreeSet<PlayerId>=self.players.iter().filter(|p|exchange_facts&&p.is_alive()&&p.body.location==location&&!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel {..}))).map(|p|p.id).collect();
         let mut capacity:BTreeMap<PlayerId,u8>=attendees.iter().map(|p|(*p,self.players[p.index()].policy.tavern_talk.min(4))).collect();
-        let originals:BTreeMap<PlayerId,Vec<Belief>>=attendees.iter().map(|p|(*p,self.players[p.index()].beliefs.clone())).collect();
+        let originals:BTreeMap<PlayerId,Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|p|(*p,self.players[p.index()].beliefs.clone())).collect();
         // Earlier conversations cannot rewrite the stakes or beliefs used by later pairs.
-        let contexts:BTreeMap<_,_>=attendees.iter().map(|&id|{let player=&self.players[id.index()];(id,crate::topics::TopicContext {time:self.time,subjects:player.relations.iter().map(|edge|(edge.to,edge.familiarity.max(Permille::new(i32::from(edge.memories.iter().map(|memory|memory.magnitude.unsigned_abs()).max().unwrap_or(0)))))).collect(),assumptions:player.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())})}).collect();
+        let contexts:BTreeMap<_,_>=attendees.iter().filter(|_|exchange_facts).map(|&id|{let player=&self.players[id.index()];(id,crate::topics::TopicContext {time:self.time,subjects:player.relations.iter().map(|edge|(edge.to,edge.familiarity.max(Permille::new(i32::from(edge.memories.iter().map(|memory|memory.magnitude.unsigned_abs()).max().unwrap_or(0)))))).collect(),assumptions:player.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())})}).collect();
         let mut pairs=BTreeSet::new();
         for a in &attendees {
             while capacity[a]>0 {
@@ -668,7 +669,7 @@ impl World {
             }
         }
         for (a,b) in pairs {
-            for (speaker,listener) in [(a,b),(b,a)] {
+            for (speaker,listener) in [(a,b),(b,a)].into_iter().filter(|_|exchange_facts) {
                 let scorer=crate::topics::TopicScorer::new(&self.content,&contexts[&speaker]);let mut topics=originals[&speaker].clone();topics.sort_by_cached_key(|fact|(std::cmp::Reverse(scorer.score(&fact.key.into(),fact.value,fact.learned)),fact.key));
                 let share=self.players[speaker.index()].policy.share.clone();
                 for fact in topics.into_iter().filter(|f| {
@@ -898,6 +899,18 @@ mod tests {
         for player in [PlayerId(0),PlayerId(1)] {w.players[player.index()].activity=Some(Activity {id:EpisodeId(player.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});}
         w.players[0].policy.share=share;w.players[2].body.location=LocationId(1);
         if friend {w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});}w
+    }
+    #[test]
+    fn disabled_gossip_keeps_tavern_contacts_without_transmitting_beliefs() {
+        let mut w=gossip_pair(ShareMode::Open,false);w.content.tuning.gossip_facts=0;
+        w.content.curves.retain(|curve|!curve.name.starts_with("gossip-"));w.learn(PlayerId(0),belief(9,1000,Source::Innate));
+        let propagation=w.propagation.len();w.time=SimTime(60);w.gossip(LocationId(0),0);
+        assert!(w.players[1].beliefs.is_empty());assert_eq!(w.propagation.len(),propagation);
+        assert!(w.players[0].relations.iter().any(|edge|edge.to==PlayerId(1)&&edge.familiarity.get()>0));
+        for id in [PlayerId(0),PlayerId(1)] {assert!(w.players[id.index()].activity.is_none());assert!(w.players[id.index()].last_outcome.is_some());}
+        assert_eq!(w.queue.values().filter(|event|matches!(event,EventKind::Wake {..})).count(),2);
+        w.tell_fact(PlayerId(0),PlayerId(1),belief(9,1000,Source::Innate));
+        assert!(w.players[1].beliefs.iter().any(|held|held.value==9&&held.source==Source::Told(PlayerId(0))));
     }
     #[test]
     fn gossip_uses_the_speakers_information_worth_and_personal_stakes() {

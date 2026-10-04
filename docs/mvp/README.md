@@ -9,7 +9,7 @@ whether the lives it produces are worth reading.
 ## What the MVP must answer
 
 1. **Does the thesis work?** Do persistent intentions, a truth/belief split,
-   commitments and gossip produce biographies that are distinct and causally
+   commitments and explicit knowledge transfer produce biographies that are distinct and causally
    coherent, rather than Brownian motion?
 2. **Is the core API right?** Can an external controller act using only the
    shared verbs and its own beliefs, and replay its input log exactly? Verify
@@ -47,12 +47,13 @@ their single authored definitions and explains paired-seed experiments.
   (utility), intentions with inertia, replanning, reason codes, trait drift.
   → [agents.md](agents.md)
 - **Knowledge**: compiled fact schema, bounded beliefs with confidence and
-  provenance, observation, gossip at the tavern, guidebooks, information sales,
+  provenance, observation, explicit Tell, guidebooks, information sales,
   lies, beta testers with stale knowledge, the Monument of Life.
   → [knowledge-and-social.md](knowledge-and-social.md)
 - **Social**: 4-dimension relationships with memory rings, friend lists and
   messages, commitments with a full lifecycle, parties, raid groups, decentralized
-  reputation. → [knowledge-and-social.md](knowledge-and-social.md)
+  reputation. Automatic tavern gossip and unsolicited fact sharing are deferred.
+  → [knowledge-and-social.md](knowledge-and-social.md)
 - **World**: Floor 1 locations, abstract combat, leveling, three skills in two
   slots, materials, weapon upgrades and durability, system vendors and quests,
   the labyrinth and the floor boss. → [floor1.md](floor1.md)
@@ -112,8 +113,11 @@ their single authored definitions and explains paired-seed experiments.
   from the breaker, with the broken commitment in the refusal's reason codes.
 - A recurring party (same ≥ 3 members, ≥ 5 hunts together).
 - A career change caused by a witnessed death (reason codes show it).
-- A hidden location's knowledge spreading through ≥ 3 hops, visible in the
-  propagation timeline.
+
+Hidden-location knowledge spreading through three hops is optional analysis,
+not an acceptance requirement while automatic gossip is deferred. Its detector
+and propagation inspection remain available. The seven checklist items above
+and all other hard/qualitative gates retain their requirements.
 
 Across the 20 seeds as a whole: first-clear day varies by ≥ 10 days between
 the earliest and latest seed (different seeds must produce different histories).
@@ -141,7 +145,7 @@ without it.
 | **M1** | **Cardinal + Floor 1 data.** KDL parsing, schema validation, `ids.lock`, fingerprint, overlays; locations, edges, monsters, items, verbs, vendors | 1–2 | `cardinal build content/floor1` produces a pack; a broken reference fails with a file:line error |
 | **M2** | **Bodies.** Spawning, travel, hunt, rest, vendors, leveling, durability, death, Monument of Life, chronicle v0, `worldlab run/summary/bio`. Placeholder policy | 2–3 | `worldlab batch` over 20 seeds shows death rate per encounter by (level − zone band) and won fights per level inside target bands |
 | **M3** | **Cognition.** Traits, careers, goals, methods, considerations, intentions, inertia, replanning, `AgentView`, reason codes, `decide → Turn` | 3–5 | Sampled agents hold the same intention for ≥ 70% of their waking hours across a day; career distribution shifts measurably with trait distributions; thrash metric under budget |
-| **M4** | **Knowledge.** Fact schema, beliefs, observation, truth/belief split in planning, tavern gossip, beta beliefs, guidebooks, tracked facts | 5–6 | Two agents with identical state but different beliefs choose different plans; the hidden location's propagation timeline is visible in worldlab |
+| **M4** | **Knowledge.** Fact schema, beliefs, observation, truth/belief split in planning, explicit Tell, beta beliefs, guidebooks, tracked facts; automatic gossip deferred | 5–6 | Two agents with identical state but different beliefs choose different plans; explicit knowledge transfer and propagation can be inspected in worldlab |
 | **M5** | **Social.** Relationships, memory rings, friend lists, messages, commitments, parties, reputation facts, trait drift, lies, offer storylets | 6–8 | Broken-commitment → refusal chain appears with reason codes; recurring parties appear |
 | **M6** | **Economy.** Material trade, smithing skill and upgrades, repair, merchants, information sales, deferred payment | 8–9 | Smith careers appear; killing the top smith in a seed (via a test overlay) measurably changes upgrade levels on the raid |
 | **M7** | **Boss and ending.** Labyrinth discovery, raid meetings, raid commitments, boss resolver with patterns, last-attack bonus, end condition | 9–10 | First clear happens in most seeds within 30–60 days; stale beliefs cause deaths in some attempts |

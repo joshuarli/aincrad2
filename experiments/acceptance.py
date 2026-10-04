@@ -7,7 +7,7 @@ from pathlib import Path
 PATTERNS = (
     "specialist-smith", "information-broker", "low-risk-town-stayers",
     "stale-beta-belief-death", "broken-commitment-refusal", "recurring-party",
-    "death-caused-career-change", "hidden-location-three-hops",
+    "death-caused-career-change",
 )
 MEMORY_NOTE = (
     "Owned allocation upper bound, sampled initially, daily and finally; excludes "
