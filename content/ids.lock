@@ -1367,3 +1367,8 @@ method "sell-surplus-to-vendor" 38
 chronicle "wrong-belief-use" 70
 chronicle "misinformation-harm" 71
 chronicle "misinformation-attribution-unknown" 72
+curve "armor-preparation-value" 21
+consideration "armor-available" 34
+consideration "armor-benefit" 35
+method "buy-armor-for-training" 39
+method "buy-armor-for-boss" 40

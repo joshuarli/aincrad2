@@ -454,7 +454,10 @@ pub struct Party {
   they've soured on the leader; after leaving, their own action can proceed.
   Leaving is chronicled when the party had ≥ 5 hunts together.
 - **Joining mid-episode**: an accepted co-located invite to a party that is in
-  an episode takes effect at the party's next wake; the joiner `wait`s.
+  an episode takes effect at the party's next wake; the joiner `wait`s. Dead
+  members are pruned before deferred attachment. If the leader died, a living
+  successor leads the attachment; if no viable party remains, pending members
+  are released instead of joining a dead roster.
 - **Leave-by**: each member's earliest obligation (minus travel time) is
   visible to the leader and caps the party's episode durations
   ([architecture.md §2](architecture.md#2-scheduler)).

@@ -2,7 +2,7 @@ goal "level-up" {
     complete "level-at-least"
     abandon-after-failures 3
     abandon-if "no-safe-hunting-zone" days=0
-    methods "hunt-best-zone" "party-hunt" "level-by-quest" "find-training-ground"
+    methods "hunt-best-zone" "party-hunt" "level-by-quest" "find-training-ground" "buy-armor-for-training"
 }
 
 goal "upgrade-weapon" {
@@ -41,7 +41,7 @@ goal "discover" {
 goal "clear-boss" {
     complete "boss-defeated"
     abandon-after-failures 3
-    methods "scout-boss-room" "train-for-boss" "find-boss-training-ground" "organize-raid" "join-raid"
+    methods "scout-boss-room" "train-for-boss" "find-boss-training-ground" "organize-raid" "join-raid" "buy-armor-for-boss"
 }
 
 goal "sell-knowledge" {
@@ -70,4 +70,3 @@ goal "stay-safe" {
     abandon-after-failures 3
     methods "safe-hunt" "cheap-inn" "safe-tavern"
 }
-

@@ -59,9 +59,12 @@ probe: ## Fast three-seed population diagnostic; full acceptance checks remain r
 	@mkdir -p batches
 	@probe_dir=$$(mktemp -d batches/probe.XXXXXX); \
 		rmdir "$$probe_dir"; \
+		probe_source=$$(mktemp -d batches/probe-source.XXXXXX); \
+		cp -R content "$$probe_source/content"; \
+		cp target/iteration/worldlab "$$probe_source/worldlab"; \
 		status=0; \
-		target/iteration/worldlab batch --seeds 1,2,42 --day-cap 60 -o "$$probe_dir" || status=$$?; \
-		if test -d "$$probe_dir"; then cp target/iteration/worldlab "$$probe_dir/worldlab"; fi; \
+		"$$probe_source/worldlab" batch --content "$$probe_source/content/floor1" --seeds 1,2,42 --day-cap 60 -o "$$probe_dir" || status=$$?; \
+		if test -d "$$probe_dir"; then mv "$$probe_source/content" "$$probe_source/worldlab" "$$probe_dir/"; rmdir "$$probe_source"; fi; \
 		python3 experiments/acceptance.py --batch "$$probe_dir" --reference-run "$$probe_dir/s1" || status=$$?; \
 		exit $$status
 

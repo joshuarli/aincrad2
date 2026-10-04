@@ -343,6 +343,36 @@ fn known_page_vendor(view: &Observation, content: &Content) -> Option<LocationId
         }).min().map(|(_, _, location)| location)
 }
 
+fn owned_armor_defense(view: &Observation, content: &Content) -> u16 {
+    view.me.inventory.iter().filter(|entry| entry.item.is_some() && content.items[entry.kind.id.index()].kind == ItemKind::Armor)
+        .map(|entry| content.items[entry.kind.id.index()].defense)
+        .chain(view.me.armor.iter().map(|armor| content.items[armor.kind.id.index()].defense)).max().unwrap_or(0)
+}
+
+// Known prices and routes identify a supplier; the actor's own equipment sets
+// the improvement. An unequipped owned coat already meets that preparation need.
+fn armor_supply(view: &Observation, content: &Content) -> Option<(LocationId, ItemKindId, u16)> {
+    let owned = owned_armor_defense(view, content);
+    let affordable = uncommitted_col(view);
+    let candidate = |location: LocationId, kind: ItemKindId, price: u32| {
+        let item = content.items.get(kind.index())?;
+        if location.index() >= content.locations.len() || content.is_retired(location) || content.is_retired(kind) || item.kind != ItemKind::Armor || item.defense <= owned || price > affordable { return None; }
+        route(view, content, location).map(|(_, minutes)| (location, kind, item.defense - owned, price, minutes))
+    };
+    let mut supplies: Vec<_> = view.here.vendors.iter().flat_map(|vendor| &vendor.stock)
+        .filter_map(|quote| candidate(view.me.location.id, quote.kind.id, quote.buy_price)).collect();
+    if let Some(prices) = fact_kind(content, "vendor-price") {
+        supplies.extend(view.beliefs.iter().filter(|belief| belief.fact.kind == prices && belief.confidence.get() >= content.tuning.assumption_confidence)
+            .filter_map(|belief| {
+                let location = LocationId(u16::try_from(belief.fact.a).ok()?);
+                if location == view.me.location.id { return None; }
+                candidate(location, ItemKindId(u16::try_from(belief.fact.b).ok()?), u32::try_from(belief.value).ok()?)
+            }));
+    }
+    supplies.into_iter().min_by_key(|(location, kind, gain, price, minutes)| (std::cmp::Reverse(*gain), *minutes, *price, *location, *kind))
+        .map(|(location, kind, gain, _, _)| (location, kind, gain))
+}
+
 fn party_invite_available(view: &Observation, target: PlayerId) -> bool {
     target != view.me.id && view.me.raid.is_none()
         && view.me.party.as_ref().is_none_or(|party| !party.suspended && party.members.len() < 6 && !party.members.iter().any(|member| member.id == target))
@@ -354,6 +384,7 @@ fn party_invite_available(view: &Observation, target: PlayerId) -> bool {
 
 fn location_selector(view: &Observation, content: &Content, name: &str) -> Option<LocationId> {
     match name {
+        "known-armor-vendor-location" => armor_supply(view, content).map(|(location, _, _)| location),
         "best-hunting-zone" => hunting_zone(view, content, false),
         "best-training-zone" => training_zone(view, content),
         "safest-hunting-zone" => hunting_zone(view, content, true),
@@ -406,6 +437,8 @@ fn ratio(value: u32, maximum: u32) -> i32 {
 
 pub fn input(view: &Observation, content: &Content, name: &str, argument: Option<&ConsiderationArgument>) -> i32 {
     match name {
+        "armor-upgrade-available" => if armor_supply(view, content).is_some() { 1000 } else { 0 },
+        "armor-defense-gain" => armor_supply(view, content).map_or(0, |(_, _, gain)| i32::from(gain)),
         "trait" => {
             let Some(ConsiderationArgument::Trait(id)) = argument else { panic!("trait input requires a trait argument"); };
             view.mind.traits.iter().find(|t| t.kind.id == *id).map_or(0, |t| i32::from(t.value.get()))
@@ -599,7 +632,7 @@ fn goal_progress(view: &Observation, content: &Content, goal: &GoalStatus) -> Pe
 }
 
 pub const INPUTS: &[&str] = &[
-    "affinity", "believed-frontier-danger-minus-risk-tolerance", "believed-training-danger-minus-risk-tolerance", "believed-zone-danger", "believed-zone-danger-minus-risk-tolerance",
+    "affinity", "armor-defense-gain", "armor-upgrade-available", "believed-frontier-danger-minus-risk-tolerance", "believed-training-danger-minus-risk-tolerance", "believed-zone-danger", "believed-zone-danger-minus-risk-tolerance",
     "boss-pattern-confidence", "can-slot", "days-in-career", "days-since-betrayal",
     "days-since-witnessed-death", "fatigue", "friends-in-occupation", "frontier-information-gain", "hp-fraction",
     "known-reliability", "known-smith-count", "known-zone-information-gain", "knows-location", "knows-npc-smith", "level",
@@ -609,7 +642,7 @@ pub const INPUTS: &[&str] = &[
 ];
 pub const SELECTORS: &[&str] = &[
     "best-hunting-zone", "best-known-material-seller", "best-known-smith", "best-known-smith-location", "best-training-zone", "boss-room", "fact-buyers", "friend-to-accompany",
-    "frontier-target", "guide-content", "known-npc-smith-location", "known-page-vendor-location", "matching-target-item-seller", "nearest-safe-town", "own-weapon", "party-candidates",
+    "frontier-target", "guide-content", "known-armor-vendor-location", "known-npc-smith-location", "known-page-vendor-location", "matching-target-item-seller", "nearest-safe-town", "own-weapon", "party-candidates",
     "pending-commission", "quest-for", "quest-material-zone", "raid-meeting", "safest-hunting-zone", "service-customers", "tavern",
     "upgrade-material-zone", "upgrade-price-estimate", "upgraded-weapon-seller",
 ];
@@ -628,7 +661,7 @@ pub fn valid_method_argument(operator: &str, argument: &str) -> bool {
     match operator {
         "propose" => matches!(argument, "friend" | "party-invite" | "meet" | "raid-sign-up" | "commission" | "exchange" | "buy-upgraded-weapon" | "buy-materials" | "sell-materials" | "sell-guide" | "sell-fact" | "buy-target-item"),
         "tell" => matches!(argument, "own-occupation"),
-        "buy" => matches!(argument, "page" | "potion" | "material" | "weapon"),
+        "buy" => matches!(argument, "page" | "potion" | "material" | "weapon" | "armor"),
         "npc-service" => matches!(argument, "upgrade" | "repair"),
         _ => false,
     }
@@ -1098,12 +1131,13 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
                     if content.goals[goal.kind.id.index()].complete == "weapon-plus-at-least" { return None; }
                     let wanted = match step.argument.as_deref().unwrap_or("page") {
                         "page" => ItemKind::Page, "potion" => ItemKind::Consumable,
-                        "material" => ItemKind::Material, "weapon" => ItemKind::Weapon,
+                        "material" => ItemKind::Material, "weapon" => ItemKind::Weapon, "armor" => ItemKind::Armor,
                         unknown => panic!("unregistered purchase argument {unknown}"),
                     };
                     let candidate = view.here.vendors.iter().flat_map(|v| v.stock.iter().map(move |s| (v, s)))
-                        .filter(|(_, s)| content.items[s.kind.id.index()].kind == wanted && s.buy_price <= uncommitted_col(view) && (content.goals[goal.kind.id.index()].complete != "owns-target-item" || i32::from(s.kind.id.0) == goal.target))
-                        .min_by_key(|(v, s)| (s.buy_price, s.kind.id, v.vendor.id))?;
+                        .filter(|(_, s)| !content.is_retired(s.kind.id) && content.items[s.kind.id.index()].kind == wanted && s.buy_price <= uncommitted_col(view) && (content.goals[goal.kind.id.index()].complete != "owns-target-item" || i32::from(s.kind.id.0) == goal.target))
+                        .filter(|(_, stock)| wanted != ItemKind::Armor || content.items[stock.kind.id.index()].defense > owned_armor_defense(view, content))
+                        .min_by_key(|(vendor, stock)| (std::cmp::Reverse(if wanted == ItemKind::Armor { content.items[stock.kind.id.index()].defense } else { 0 }), stock.buy_price, stock.kind.id, vendor.vendor.id))?;
                     BoundStep::Act(Act::Buy { vendor: candidate.0.vendor.id, item: candidate.1.kind.id, qty: 1 })
                 }
                 "take-quest" | "turn-in" => {
@@ -1724,10 +1758,43 @@ fn policy(view: &Observation, content: &Content) -> Policy {
     Policy { potion_below: Permille::new(potion), retreat_below: Permille::new(retreat), tavern_talk: u8::try_from(talk).expect("validated talk capacity"), share }
 }
 
+// Broken weapons contribute half their listed attack. Compare effective attack
+// rather than plus labels so a stronger quest reward can replace a starting blade.
+fn weapon_attack(content: &Content, kind: ItemKindId, plus: u8, durability: u16) -> u32 {
+    let item = &content.items[kind.index()];
+    let attack = u32::from(item.attack) + u32::from(item.per_plus) * u32::from(plus);
+    if durability == 0 { u32::try_from(mul_div(i64::from(attack), 1, 2)).expect("weapon attack fits") } else { attack }
+}
+
+// Equip working owned weapons by effective attack and owned armor by base
+// defense. Armor has no wear penalty; item IDs resolve otherwise equal choices.
+fn equip_owned(view: &Observation, content: &Content, acts: &mut Vec<Act>) {
+    for kind in [ItemKind::Weapon, ItemKind::Armor] {
+        let candidate = view.me.inventory.iter().filter(|entry| entry.item.is_some() && !content.is_retired(entry.kind.id) && content.items[entry.kind.id.index()].kind == kind)
+            .filter(|entry| kind == ItemKind::Armor || entry.durability > 0)
+            .min_by_key(|entry| {
+                let (strength, durability) = match kind {
+                    ItemKind::Weapon => (weapon_attack(content, entry.kind.id, entry.plus, entry.durability), entry.durability),
+                    ItemKind::Armor => (u32::from(content.items[entry.kind.id.index()].defense), 0),
+                    _ => unreachable!("only wearable equipment is selected"),
+                };
+                (std::cmp::Reverse(strength), std::cmp::Reverse(durability), entry.item)
+            });
+        if let Some(best) = candidate {
+            let improves = match kind {
+                ItemKind::Weapon => view.me.weapon.as_ref().is_none_or(|weapon| weapon_attack(content, best.kind.id, best.plus, best.durability) > weapon_attack(content, weapon.kind.id, weapon.plus, weapon.durability)),
+                ItemKind::Armor => content.items[best.kind.id.index()].defense > view.me.armor.as_ref().map_or(0, |armor| content.items[armor.kind.id.index()].defense),
+                _ => unreachable!("only wearable equipment is selected"),
+            };
+            if improves { acts.push(Act::Equip { item: best.item.expect("filtered unique equipment") }); }
+        }
+    }
+}
+
 /// Maintenance borrows an episode without changing the intention that needs the equipment.
 fn maintain_weapon(view: &Observation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
     let weapon = view.me.weapon.as_ref().filter(|weapon| weapon.durability == 0)?;
-    if acts.iter().any(|act| matches!(act, Act::Equip { .. })) { return None; }
+    if acts.iter().any(|act| matches!(act, Act::Equip { item } if view.me.inventory.iter().any(|entry| entry.item == Some(*item) && content.items[entry.kind.id.index()].kind == ItemKind::Weapon))) { return None; }
     let own_smithing = skill_id(content, Some("smithing")).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill.id == skill));
     if content.locations[view.me.location.id.index()].safe {
         if own_smithing { return Some(Action::Repair { item: weapon.item }); }
@@ -1882,7 +1949,12 @@ fn replace_weapon(view: &Observation, content: &Content, acts: &mut Vec<Act>) ->
     }) {
         // A weapon entrusted for work is temporarily unavailable. Buying another
         // weapon before its promised return can consume the payment for that work.
+        // Its return happens at the agreed meeting, so waiting elsewhere cannot
+        // fulfill the customer's side of receiving the completed work.
         if group_follower(view) && !acts.contains(&Act::LeaveParty) { acts.push(Act::LeaveParty); }
+        if let Some(location) = &commission.location
+            && location.id != view.me.location.id
+            && let Some((to, _)) = route(view, content, location.id) { return Some(Action::Travel { to }); }
         let remaining = commission.window.as_ref().map_or(u32::from(content.tuning.max_episode_minutes), |window| window.end.0.saturating_sub(now(view).0));
         return Some(Action::Wait { minutes: u16::try_from(remaining.clamp(1, u32::from(content.tuning.max_episode_minutes))).expect("bounded weapon return wait") });
     }
@@ -2005,11 +2077,7 @@ fn decide_internal(view: &Observation, content: &Content, capture: bool) -> (Tur
         && let Some(slot) = skill_slot(view, skill) {
         acts.push(Act::SetSkillSlot { slot, skill });
     }
-    if let Some(best) = view.me.inventory.iter().filter(|entry| entry.item.is_some() && entry.durability > 0 && content.items[entry.kind.id.index()].kind == ItemKind::Weapon)
-        .min_by_key(|entry| (std::cmp::Reverse(entry.plus), std::cmp::Reverse(entry.durability), entry.item))
-        && view.me.weapon.as_ref().is_none_or(|weapon| best.plus > weapon.plus || weapon.durability == 0) {
-        acts.push(Act::Equip { item: best.item.expect("filtered unique weapon") });
-    }
+    equip_owned(view, content, &mut acts);
     if view.me.inventory.iter().filter(|i| i.kind.id == content.population.potion).map(|i| u32::from(i.qty)).sum::<u32>() == 0
         && let Some((vendor, stock)) = view.here.vendors.iter().flat_map(|v| v.stock.iter().map(move |s| (v, s)))
             .filter(|(_, s)| s.kind.id == content.population.potion && s.buy_price <= uncommitted_col(view))
@@ -2998,6 +3066,98 @@ mod tests {
     }
 
     #[test]
+    fn armor_preparation_buys_and_equips_an_improvement_without_repeating_or_spending_promised_cash() {
+        let mut content = pack();
+        content.population.potion = ItemKindId(2);
+        for (id, kind, defense, price) in [(0, ItemKind::Armor, 6, 150), (1, ItemKind::Armor, 12, 700), (2, ItemKind::Consumable, 0, 50)] {
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, attack: 0, defense, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 0 });
+        }
+        content.curves.push(CurveDef { id: CurveId(content.curves.len() as u16), name: "armor-value".into(), curve: Curve::new(&[(0, 0), (6, 1000), (20, 1000)]).unwrap() });
+        let curve = content.curves.last().unwrap().id;
+        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "armor-benefit".into(), input: "armor-defense-gain".into(), argument: None, curve, weight: 2000 });
+        content.verbs.push(VerbDef { id: VerbId(2), name: "buy".into(), kind: VerbKind::Act, resolver: "buy".into(), describe: "Buy".into(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
+        content.methods.push(MethodDef { id: MethodId(1), name: "buy-armor".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("known-armor-vendor-location".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: Some("armor".into()), until: None }] });
+        content.goals[0].methods.push(MethodId(1));
+        let mut actor = view();
+        actor.me.col = 150;
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "supplier".into() }, stock: vec![VendorStock { kind: NamedItemKind { id: ItemKindId(0), name: "coat".into() }, buy_price: 150, sell_price: 0 }, VendorStock { kind: NamedItemKind { id: ItemKindId(1), name: "better coat".into() }, buy_price: 700, sell_price: 0 }], buyback: vec![], services: vec![] });
+        actor.mind = review(&actor, &content);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(1));
+        assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: NamedItemKind { id: ItemKindId(0), name: "coat".into() }, qty: 1, plus: 0, durability: 0 });
+        actor.me.col = 0;
+        actor.mind = review(&actor, &content);
+        assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(0));
+        actor.me.inventory.clear();
+        actor.me.col = 150;
+        let customer = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: customer.clone(), recipient: NamedPlayer { id: PlayerId(1), name: "smith".into() }, proposal: Proposal::Pay { amount: 20, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Accepted,
+            obligations: vec![ObligationStatus { player: customer, duty: ObligationDuty::Give { goods: Bundle { goods: vec![Good::Col { amount: 20 }] } }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
+        actor.mind = review(&actor, &content);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(0));
+        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Buy { .. })));
+    }
+
+    #[test]
+    fn an_armor_supplier_requires_a_confident_price_and_a_known_affordable_route() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "coat".into(), kind: ItemKind::Armor, attack: 0, defense: 6, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 150, sell_price: 0 });
+        content.facts.push(FactKindDef { id: FactKindId(3), name: "vendor-price".into(), args: vec![], value: FactType::Col, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
+        let mut actor = view();
+        actor.me.col = 150;
+        assert_eq!(location_selector(&actor, &content, "known-armor-vendor-location"), None);
+        let mut price = zone_belief(2, 150);
+        price.fact = FactRef { kind: FactKindId(3), a: 2, b: 0 };
+        actor.beliefs.push(price);
+        assert_eq!(location_selector(&actor, &content, "known-armor-vendor-location"), Some(LocationId(2)));
+        assert_eq!(input(&actor, &content, "armor-defense-gain", None), 6);
+        actor.beliefs.last_mut().unwrap().confidence = Permille::new(499);
+        assert_eq!(input(&actor, &content, "armor-upgrade-available", None), 0);
+        actor.beliefs.last_mut().unwrap().confidence = Permille::ONE;
+        actor.me.col = 149;
+        assert_eq!(input(&actor, &content, "armor-upgrade-available", None), 0);
+        actor.me.col = 150;
+        actor.here.routes.retain(|route| route.to.id != LocationId(2));
+        assert_eq!(location_selector(&actor, &content, "known-armor-vendor-location"), None);
+    }
+
+    #[test]
+    fn a_stronger_owned_quest_weapon_replaces_the_starting_weapon_by_effective_attack() {
+        let mut content = pack();
+        for (id, attack, per_plus) in [(0, 20, 4), (1, 32, 5)] {
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("blade-{id}"), kind: ItemKind::Weapon, attack, defense: 0, per_plus, max_plus: 8, durability: 120, heal: 0, buy_price: 0, sell_price: 0 });
+        }
+        let mut actor = view();
+        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0), name: "starting blade".into() }, plus: 0, durability: 100 });
+        for item in [4, 3] {
+            actor.me.inventory.push(InventoryEntry { item: Some(ItemId(item)), kind: NamedItemKind { id: ItemKindId(1), name: "quest blade".into() }, qty: 1, plus: 0, durability: 120 });
+        }
+        assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
+        actor.me.weapon.as_mut().unwrap().plus = 4;
+        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Equip { .. })));
+        actor.me.weapon.as_mut().unwrap().durability = 0;
+        assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
+    }
+
+    #[test]
+    fn owned_armor_uses_base_defense_and_does_not_delay_broken_weapon_repairs() {
+        let mut content = pack();
+        for (id, kind, defense) in [(0, ItemKind::Weapon, 0), (1, ItemKind::Armor, 6), (2, ItemKind::Armor, 12)] {
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, attack: 20, defense, per_plus: 1, max_plus: 1, durability: 0, heal: 0, buy_price: 0, sell_price: 0 });
+        }
+        let mut actor = view();
+        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1), name: "smithing".into() }, proficiency: Permille::ONE });
+        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0), name: "blade".into() }, plus: 0, durability: 0 });
+        for (item, kind, plus) in [(5, 1, 1), (4, 2, 0), (3, 2, 0)] {
+            actor.me.inventory.push(InventoryEntry { item: Some(ItemId(item)), kind: NamedItemKind { id: ItemKindId(kind), name: "coat".into() }, qty: 1, plus, durability: 0 });
+        }
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&Act::Equip { item: ItemId(3) }));
+        assert_eq!(turn.action, Action::Repair { item: ItemId(0) });
+    }
+
+    #[test]
     fn a_weaponless_agent_buys_a_visible_replacement_then_equips_it() {
         let mut content = pack();
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
@@ -3301,6 +3461,14 @@ mod tests {
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: smith.clone(), proposal: Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![] }, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Return { item: ItemId(0) }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         assert!(matches!(decide(&actor, &content).action, Action::Wait { minutes: 360 }));
+        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.here.location = actor.me.location.clone();
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
+        actor.me.location = NamedLocation { id: LocationId(0), name: "place-0".into() };
+        actor.here.location = actor.me.location.clone();
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(1), name: "place-1".into() }, minutes: 20 }];
+        assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 360 });
         actor.commitments[0].state = CommitmentState::Broken;
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
     }

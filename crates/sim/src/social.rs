@@ -529,13 +529,19 @@ impl World {
         p.last_outcome=Some(a2_protocol::ActionOutcome {action:activity.action,minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,potions_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:Vec::new()});
     }
 
+    // Combat resolves before pending recruits join, so only living members
+    // can receive them. An empty party releases recruits at the episode boundary.
     pub(crate) fn activate_party_joins(&mut self,party:PartyId)->Vec<PlayerId> {
         if !self.parties[party.index()].active||self.parties[party.index()].suspended{return Vec::new();}
-        let leader=self.parties[party.index()].leader;let at=self.players[leader.index()].body.location;
+        let living:Vec<_>=self.parties[party.index()].members.iter().copied().filter(|player|self.players[player.index()].is_alive()).collect();
+        let old_leader=self.parties[party.index()].leader;let leader=if living.contains(&old_leader){Some(old_leader)}else{living.first().copied()};
+        self.parties[party.index()].members=living;
+        if let Some(leader)=leader {self.parties[party.index()].leader=leader;}else{self.parties[party.index()].active=false;}
+        let at=leader.map(|leader|self.players[leader.index()].body.location);
         let pending=std::mem::take(&mut self.parties[party.index()].pending_members);let mut joined=Vec::new();
         for player in pending {
             self.finish_wait(player);self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
-            if self.players[player.index()].is_alive()&&self.players[player.index()].body.location==at&&self.players[player.index()].party.is_none()&&self.players[player.index()].raid.is_none(){self.attach_party_member(party,player);joined.push(player);}
+            if self.players[player.index()].is_alive()&&Some(self.players[player.index()].body.location)==at&&self.players[player.index()].party.is_none()&&self.players[player.index()].raid.is_none(){self.attach_party_member(party,player);joined.push(player);}
             else if self.players[player.index()].is_alive(){let generation=self.players[player.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});}
         }
         joined
@@ -691,7 +697,7 @@ mod tests {
         for (raw,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Material)] {c.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("Item {raw}"),kind,attack:1,defense:0,per_plus:1,max_plus:8,durability:100,heal:0,buy_price:1,sell_price:1});}
         for (raw,name,args,value,truth) in [(0,"zone-danger",vec![FactType::Location],FactType::Level,Some("zone-danger")),(1,"reputation",vec![FactType::Player,FactType::Aspect],FactType::Opinion,None),(2,"raid-meeting",vec![FactType::Boss,FactType::Location],FactType::Time,Some("raid-meeting")),(3,"raid-organizer",vec![FactType::Boss],FactType::Player,Some("raid-organizer"))] {c.facts.push(FactKindDef {id:FactKindId(raw),name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:truth.map(str::to_owned),track:true,floor:1,cap:256});}
         for (raw,name,trust,memory) in [(0,"misinformed-me",0,true),(1,"commitment-kept",40,true),(2,"commitment-broken",-150,true),(3,"withdrew-in-advance",-50,false),(4,"conversation",0,false),(5,"fair-trade",20,false),(6,"refused-my-proposal",0,false)] {c.rel_rules.push(RelRuleDef {id:RelRuleId(raw),name:name.into(),trust,affinity:0,respect:0,familiarity:10,memory});c.memory_kinds.push(MemoryKindDef {id:MemoryKindId(raw),name:name.into()});}
-        for (raw,name) in ["misinformed","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-void","commitment-refused","fair-trade","friend-added","party-formed","party-left","raid-announced","raid-formed","conversation","fact-sold","guide-sold","item-transferred","fact-learned","raid-left"].iter().enumerate() {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(raw as u16),name:(*name).into(),significance:1,template:"{p0}".into(),magnitude_curve:None});}
+        for (raw,name) in ["misinformed","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-void","commitment-refused","fair-trade","friend-added","party-formed","party-left","raid-announced","raid-formed","conversation","fact-sold","guide-sold","item-transferred","fact-learned","raid-left","death"].iter().enumerate() {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(raw as u16),name:(*name).into(),significance:1,template:"{p0}".into(),magnitude_curve:None});}
         c.curves.push(CurveDef {id:CurveId(0),name:"trust-factor".into(),curve:Curve::new(&[(-1000,0),(0,600),(1000,1000)]).unwrap()});
         c.curves.push(CurveDef {id:CurveId(1),name:"friendship-eligibility".into(),curve:Curve::new(&[(0,0),(299,0),(300,1000),(1000,1000)]).unwrap()});
         c.curves.push(CurveDef {id:CurveId(2),name:"proposal-commercial-by-greed".into(),curve:Curve::new(&[(0,0),(1000,1000)]).unwrap()});
@@ -884,6 +890,21 @@ mod tests {
     fn repeated_join_at_episode_boundary_stays_pending_until_completion_without_roster_overlap() {
         let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(2)).unwrap();w.time=SimTime(60);w.join_party(PlayerId(0),PlayerId(2)).unwrap();
         assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.parties[0].pending_members,vec![PlayerId(2)]);assert_eq!(w.players[2].party,None);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();w.complete_episode(PlayerId(0));assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1),PlayerId(2)]);assert!(w.parties[0].pending_members.is_empty());assert_eq!(w.players[2].cognition.waking_minutes,50);w.validate_invariants().unwrap();
+    }
+    #[test]
+    fn pending_recruit_is_released_when_last_party_member_dies_before_attachment() {
+        let mut w=fixture();w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(1)).unwrap();
+        assert_eq!(w.parties[0].members,vec![PlayerId(0)]);assert_eq!(w.parties[0].pending_members,vec![PlayerId(1)]);assert_eq!(w.players[1].party,None);assert_eq!(w.players[1].activity.as_ref().unwrap().ends,SimTime(60));
+        w.time=SimTime(60);let event=w.record("death",vec![PlayerId(0)],LocationId(0),None,None,0);w.players[0].life=Life::Dead {at:w.time,event};w.players[0].body.hp=0;w.players[0].activity=None;let events=w.chronicle.len();let hp=w.players[1].body.hp;let xp=w.players[1].body.xp;
+        assert!(w.activate_party_joins(PartyId(0)).is_empty());assert!(!w.parties[0].active);assert!(w.parties[0].members.is_empty());assert!(w.parties[0].pending_members.is_empty());assert_eq!(w.players[1].party,None);assert!(w.players[1].activity.is_none());assert_eq!(w.players[1].body.hp,hp);assert_eq!(w.players[1].body.xp,xp);assert_eq!(w.players[1].last_outcome.as_ref().unwrap().minutes,50);assert_eq!(w.players[1].cognition.waking_minutes,50);
+        assert!(w.chronicle[events..].iter().all(|event|w.content.chronicle_kinds[event.kind.index()].name!="party-formed"));assert!(w.queue.iter().any(|((at,_),event)|*at==w.time&&matches!(event,EventKind::Wake {player,generation} if *player==PlayerId(1)&&*generation==w.players[1].wake_gen)));w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
+    }
+    #[test]
+    fn pending_recruit_attaches_to_living_successor_without_dead_party_actors() {
+        let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(2)).unwrap();
+        w.time=SimTime(60);let event=w.record("death",vec![PlayerId(0)],LocationId(0),None,None,0);w.players[0].life=Life::Dead {at:w.time,event};w.players[0].body.hp=0;w.players[0].activity=None;w.players[1].activity=None;let events=w.chronicle.len();
+        assert_eq!(w.activate_party_joins(PartyId(0)),vec![PlayerId(2)]);assert_eq!(w.parties[0].leader,PlayerId(1));assert_eq!(w.parties[0].members,vec![PlayerId(1),PlayerId(2)]);assert_eq!(w.players[2].party,Some(PartyId(0)));assert_eq!(w.players[2].last_outcome.as_ref().unwrap().action,Action::Wait {minutes:50});
+        let formed=w.chronicle[events..].iter().find(|event|w.content.chronicle_kinds[event.kind.index()].name=="party-formed").unwrap();assert_eq!(formed.actors,vec![PlayerId(1),PlayerId(2)]);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
     }
     #[test]
     fn departure_of_party_leader_transfers_episode_wake_to_remaining_member() {

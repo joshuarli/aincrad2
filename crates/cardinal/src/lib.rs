@@ -189,6 +189,37 @@ mod tests {
         assert!(trace.methods.iter().find(|method|method.id==scout.0).unwrap().allowed,"prepared players can still scout a subjectively safe novel frontier");
     }
     #[test]
+    fn authored_armor_preparation_buys_equips_and_keeps_training_available() {
+        use a2_base::{Permille,SimTime};
+        use a2_base::ids::PlayerId;
+        use a2_sim::{Belief,FactKey,Source,World};
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();let mut world=World::new(&pack,1);
+        let player=PlayerId(0);world.setup_external(player,0).unwrap();world.queue.clear();
+        let danger=pack.facts.iter().find(|fact|fact.name=="zone-danger").unwrap().id;
+        let field=pack.locations.iter().find(|location|location.name=="west-field").unwrap().id;
+        world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:danger,a:u32::from(field.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
+        let armor=pack.methods.iter().find(|method|method.name=="buy-armor-for-boss").expect("authored armor preparation is reachable from boss preparation").id;
+        let train=pack.methods.iter().find(|method|method.name=="train-for-boss").unwrap().id;
+        let mut view=world.observe(player);view.here.players.clear();view.opportunities.clear();
+        for value in &mut view.mind.traits {value.value=if matches!(value.kind.name.as_str(),"boldness"|"ambition"){Permille::ONE}else{Permille::ZERO};}
+        view.mind=a2_sim::agent::review(&view,&pack);
+        assert_eq!(view.mind.intention.as_ref().unwrap().method.id,armor);
+        let mut poor=view.clone();poor.me.col=0;poor.mind.intention=None;
+        let trace=a2_sim::agent::trace(&poor,&pack);
+        assert!(!trace.methods.iter().find(|method|method.id==armor.0).unwrap().allowed);
+        assert!(trace.methods.iter().find(|method|method.id==train.0).unwrap().allowed);
+        world.players[player.index()].mind=view.mind.clone();
+        let report=world.apply(player,a2_sim::agent::decide(&view,&pack));assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
+        let owned=world.players[player.index()].unique_items.iter().copied().filter(|id|pack.items[world.items[id.index()].kind.index()].kind==ItemKind::Armor).collect::<Vec<_>>();
+        assert_eq!(owned.len(),1);assert_eq!(world.items[owned[0].index()].durability,0);
+        let ends=world.players[player.index()].activity.as_ref().unwrap().ends;world.run_until(ends);
+        let mut view=world.observe(player);view.here.players.clear();view.opportunities.clear();view.mind=a2_sim::agent::review(&view,&pack);
+        assert!(!a2_sim::agent::trace(&view,&pack).methods.iter().any(|method|method.allowed && pack.methods[usize::from(method.id)].name.starts_with("buy-armor-for-")),"owned armor prevents a duplicate purchase before equipping");
+        let report=world.apply(player,a2_sim::agent::decide(&view,&pack));assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
+        assert_eq!(world.players[player.index()].armor,Some(owned[0]));
+        assert_eq!(world.players[player.index()].unique_items.iter().filter(|id|pack.items[world.items[id.index()].kind.index()].kind==ItemKind::Armor).count(),1);
+    }
+    #[test]
     fn references_and_registry_errors_have_source_lines() {
         let fixture=Fixture::new();fixture.replace("world.kdl","from \"town-of-beginnings\"","from \"missing-location\"");
         let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("world.kdl:"));assert!(error.contains("unknown location missing-location"));
@@ -251,6 +282,7 @@ mod tests {
     fn methods_and_quest_teachings_are_checked_against_executable_contracts() {
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();assert_eq!(pack.quests[0].teaches.len(),2);
         let fixture=Fixture::new();fixture.replace("methods.kdl","argument=\"buy-materials\"","argument=\"undefined-proposal\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unsupported propose argument"));
+        let fixture=Fixture::new();fixture.replace("methods.kdl","argument=\"armor\"","argument=\"undefined-armor\"");let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("methods.kdl:"));assert!(error.contains("unsupported buy argument undefined-armor"));
         let fixture=Fixture::new();fixture.replace("methods.kdl","step \"hunt\" until=\"level-at-least\"","step \"tell\" until=\"level-at-least\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("until can only repeat"));
         let fixture=Fixture::new();fixture.replace("quests.kdl","a \"horunka-forest\"","a \"undefined-zone\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unknown location undefined-zone"));
     }

@@ -293,6 +293,19 @@ location's existence does not prove information stock. Stored tavern plans
 select a local session that has not elapsed and wait within the maximum episode
 duration when the next session is farther away.
 
+Level Up and Clear Boss have optional two-step armor-preparation methods:
+travel to a known supplier, then buy armor. Suppliers come from visible local
+quotes or confident price beliefs with known routes. A purchase must fit
+uncommitted col and offer strictly greater base defense than the best owned or
+equipped armor; ordinary training remains available when funds are insufficient.
+Owned armor selection ranks base defense, including legal zero-durability armor,
+then ascending item ID. Equipping armor does not skip weapon repair.
+
+Working owned weapons are compared by actual base attack plus per-plus attack,
+against the worn weapon's effective contribution (halved when broken). A
+stronger quest reward can therefore replace a starting weapon at the same
+upgrade level. Both equipment paths use the shared Buy/Equip acts.
+
 Boss-room scouting additionally requires the authored raid-readiness level;
 under-level preparation uses training and frontier discovery. Party training
 proposes an invite, attends that exact agreement, then travels and hunts.
@@ -451,9 +464,10 @@ promised again by an optional same-turn offer. The commission's implicit unique
 weapon is reserved against another commission as well as an explicit item
 transfer.
 A player whose unavailable equipped weapon is awaiting another participant's
-pending commission return waits within the episode/window limit when no usable
-owned replacement or affordable local supply exists. The terminal commission
-releases that wait.
+pending commission return first travels by a known route to the agreed meeting,
+then waits within the episode/window limit when no usable owned replacement or
+affordable local supply exists. An unknown route receives no truth fallback.
+The terminal commission releases that wait.
 
 The MVP set (≈ 10–15 storylets) covers at least:
 

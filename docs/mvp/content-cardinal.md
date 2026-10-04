@@ -199,6 +199,13 @@ chronicle "career-change" {
 }
 ```
 
+Optional armor preparation is authored as ordinary Level Up and Clear Boss
+methods: travel through `known-armor-vendor-location`, then the shared buy act
+with an armor argument. `armor-upgrade-available` gates known, affordable,
+strictly better owned-defense choices; `armor-defense-gain` scores the gain.
+Their curves, considerations and methods use append-only content IDs and add
+no verbs or controller-specific equipment path.
+
 ## 3. The verb set (MVP)
 
 Each verb is declared once and drives: the heuristic planner (as an operator),

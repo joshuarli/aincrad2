@@ -296,6 +296,32 @@ accepts commands that map one-to-one to acts and actions:
 Its existence in the MVP proves the "no protagonist exceptions" rule before any
 UI exists. In Phase 1 the browser client replaces it with the same protocol.
 
+Run the local external replay verification with a binary built from the source
+being verified and the corresponding content directory:
+
+```sh
+python3 experiments/external_replay.py --worldlab target/release/worldlab \
+  --content content/floor1 --output runs/external-replay-final
+```
+
+The output directory must be new. The script copies the binary into it, reads
+the player's observations through `worldlab play`, checks that `look` leaves
+the observation unchanged, and submits four shared `Turn` objects. The first
+turn reapplies the player's observed policy and waits; subsequent turns alternate
+travel along a visible route with waiting. It accepts only successful turn
+reports, checks that the clock advanced, and quits at a pending external
+decision. It then checks the four framed inputs, runs the copied binary's
+`verify` command against the saved checkpoint, and checks that its replay trace
+contains the exact submitted turns and successful results. `report.json` records the exact
+code/content fingerprints and matching final hash; `transcript.jsonl`, stderr,
+the copied binary, replay trace, and the run files preserve the evidence. No model or network
+calls are involved.
+
+This finite checkpoint verifies the external input-log replay requirement.
+It does not claim a completed life, a floor clear, or qualitative controller
+evaluation. The separate resolver/replay regression checks the death boundary
+where same-minute survivor decisions must remain pending.
+
 ## 7. Failures fed back to controllers
 
 Resolvers and `apply` report structured failures (`TargetUnavailable`,

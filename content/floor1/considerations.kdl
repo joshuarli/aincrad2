@@ -341,3 +341,21 @@ consideration "needs-frontier-training" {
     curve "boolean-gate"
     weight 0
 }
+
+curve "armor-preparation-value" {
+    point 0 0
+    point 6 1000
+    point 20 1000
+}
+
+consideration "armor-available" {
+    input "armor-upgrade-available"
+    curve "boolean-gate"
+    weight 0
+}
+
+consideration "armor-benefit" {
+    input "armor-defense-gain"
+    curve "armor-preparation-value"
+    weight 2000
+}

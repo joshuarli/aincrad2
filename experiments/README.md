@@ -70,6 +70,9 @@ seeds 1, 2 and 42 to day 60 in a new `batches/probe.*` directory. Its compact
 JSON report labels the result `diagnostic-not-acceptance`; those elapsed times
 do not certify the full release speed gate. Short probes expose changed
 behavior and expensive seeds without replacing the final 20-seed experiment.
+Each probe preserves its executable and matching KDL sources in the batch
+directory. Use those copies for later controller trials so ongoing content
+edits cannot invalidate the archived experiment.
 
 `cautious-frontier.kdl` tests whether underestimated uncertainty on long unknown
 routes causes underprepared frontier deaths. It preserves the short-route

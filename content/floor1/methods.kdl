@@ -378,3 +378,21 @@ method "sell-surplus-to-vendor" {
     step "travel" selector="nearest-safe-town"
     step "sell"
 }
+
+method "buy-armor-for-training" {
+    for "level-up"
+    min-minutes 60
+    consider "armor-available" gate=#true
+    consider "armor-benefit"
+    step "travel" selector="known-armor-vendor-location"
+    step "buy" argument="armor"
+}
+
+method "buy-armor-for-boss" {
+    for "clear-boss"
+    min-minutes 60
+    consider "armor-available" gate=#true
+    consider "armor-benefit"
+    step "travel" selector="known-armor-vendor-location"
+    step "buy" argument="armor"
+}
