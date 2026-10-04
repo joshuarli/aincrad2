@@ -79,6 +79,18 @@ added only when they create consequences for those.
     may participate as *external players* whose actions are recorded inputs, and
     may later realize dialogue from facts. The world never depends on an opaque
     model deciding what happened.
+11. **No grind. Every fight is hard-fought and worth it.** Progress comes from a
+    small number of dangerous, decisive fights, from discovery, from trade and
+    from knowledge — never from repetition. Weak monsters give nothing; hunting
+    grounds run dry; every win pays out in something that matters; outcomes are
+    decided by preparation and knowledge more than dice; travel and waiting are
+    compressed away for the human. These rules bind simulated players too, so
+    their lives have the same economy of effort.
+12. **Authored content attaches to history as storylets.** Quests, recognizable
+    story beats and system events are storylets: authored situations matched
+    against what actually happened, casting their roles from the simulation.
+    They recognize or offer; only the game system itself may intervene, and only
+    through its own actors ([STORYLETS.md](STORYLETS.md)).
 
 ## Layers
 

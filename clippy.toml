@@ -1,0 +1,11 @@
+# Determinism guards (CLAUDE.md invariant 1). Applied workspace-wide; tool crates
+# that genuinely need one of these must `#[allow]` it locally with a comment.
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "nondeterministic iteration; use Vec-by-ID, BTreeMap or sorted SmallVec" },
+    { path = "std::collections::HashSet", reason = "nondeterministic iteration; use BTreeSet or sorted SmallVec" },
+    { path = "std::time::Instant", reason = "wall clock is banned in the simulation" },
+    { path = "std::time::SystemTime", reason = "wall clock is banned in the simulation" },
+]
+disallowed-methods = [
+    { path = "std::thread::spawn", reason = "the simulation is single-threaded" },
+]

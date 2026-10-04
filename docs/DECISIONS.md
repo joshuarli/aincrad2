@@ -105,3 +105,43 @@ Parties, repeated parties and raid groups give us organization-precursor data
 first. Betrayal arrives through broken commitments, unpaid debts and lies rather
 than player-killing.
 *Revisit:* Phase 2.
+
+### D16 — Monorepo with Rust-defined, generated contracts
+One repository: Rust workspace (`crates/<name>` holding package `a2-<name>`, plus `xtask`), pnpm workspace
+(`web/packages/*`, `web/apps/*`), content, docs. Every cross-boundary type is
+defined in `a2-protocol` and generated for TypeScript (ts-rs, branded IDs, no
+64-bit integers) and JSON Schema (schemars); generated files are committed and
+CI fails if they are stale. Wire format: externally tagged enums, kebab-case
+variants, snake_case fields. Every boundary has a version constant. The
+simulation runs in a Web Worker; low-frequency traffic is JSON, the per-frame
+projection is flat `u32` rows read zero-copy. TypeScript 7 (strict), Biome,
+Vitest, Vite. `make` is porcelain over `cargo xtask`. Spec: `docs/STRUCTURE.md`.
+*Revisit:* the UI framework is chosen at the start of Phase 1; the renderer
+language (TS + raw WebGPU vs Rust `wgpu`) likewise.
+
+### D17 — Storylets are how authored content meets simulated history
+Three kinds, declared explicitly: **offer** (social acts evaluated from a
+player's own view; quests between players are real commitments), **observe**
+(recognition written to a story log nothing in the simulation reads), and
+**event** (Cardinal's authored interventions through game-layer actors only).
+Matching is anchored and bounded, never a global query engine. No dependency on
+existing storylet libraries; storylets are a Cardinal content category. MVP:
+offer storylets replace the hand-written social-policy rules (M5); observe
+storylets implement the emergence detectors (M9). Spec: `docs/STORYLETS.md`.
+*Revisit:* a dedicated storylet syntax in Phase 4 if KDL strains.
+
+### D18 — No grind
+Progress comes from few, dangerous, rewarding fights plus discovery, trade and
+knowledge. Rules (same for every player): a level is 1000 XP and a won encounter
+pays a share of it scaled by danger to the party (measured against the party's
+highest level, nothing at 3+ levels below) and by a party-size factor, so
+carries and safe group farming don't pay; ~1–2 substantial encounter groups per
+hunting hour; hunting is tiring (~3 h a day); zones have finite spawn pools that
+respawn slowly; every win drops something that matters; skill proficiency is
+danger-scaled too; low combat variance so outcomes follow preparation and
+knowledge; physically reaching a new location pays 200‰ of a level (learning of
+it pays nothing); the human's travel and waiting are compressed. Floor 1
+target: 4–6 fair solo fights per level, a frontliner at level ~10 around day
+15–30 after 40–70 won fights, with the last stretch before the boss about gear,
+knowledge and the raid rather than levels. *Revisit:* if biographies show careers stalling for lack of
+progression, tune the curves — never add filler fights.

@@ -8,17 +8,20 @@ of them in the same change and say which.
 
 1. **Determinism.** `code version + content fingerprint + seed + input log`
    must reproduce a run bit-for-bit on native and on `wasm32`. CI checks this.
-   - No `f32`/`f64` anywhere in `crates/sim` or `crates/content`
-     (`#![deny(clippy::float_arithmetic)]`). Use `Permille`, `Score`, and
-     integer helpers from `sim::fixed`.
+   - No `f32`/`f64` anywhere in `crates/{base,content,protocol,sim,analysis}`
+     (`#![deny(clippy::float_arithmetic)]` plus `make lint-floats`, which bans
+     the tokens outright). Use `Permille`, `Score`, and the integer helpers in
+     `a2_base::fixed`.
    - No `HashMap`/`HashSet` in simulation state or in any iteration that affects
      results (`clippy.toml` `disallowed-types`). Use `Vec` indexed by ID,
      `BTreeMap`, or sorted `SmallVec`.
    - No wall clock, no `std::time`, no `thread_rng`, no `rand::SmallRng`.
-     All randomness comes from `sim::rng::stream(seed, RngTag, a, b)`.
+     All randomness comes from `a2_sim::rng::stream(seed, RngTag, a, b)`;
+     `RngTag` discriminants are append-only.
    - No threads in the simulation.
-   - Integer division rounds via the helpers in `sim::fixed` (floor semantics),
-     never ad hoc.
+   - Integer division rounds via the helpers in `a2_base::fixed` (floor
+     semantics), never ad hoc. Overflow checks are on in every profile; overflow
+     is a bug, not wraparound.
    - Tie-breaks are explicit and end in ascending ID order.
 2. **Agents cannot see the world.** Decision code receives `AgentView` and
    returns a `Turn`. It must not import `World` or call `truth()`. If you need
@@ -51,25 +54,48 @@ of them in the same change and say which.
 - Prefer data in content over constants in code. A tuning number in Rust is a
   bug unless it is a structural limit.
 
+## Contracts (docs/STRUCTURE.md)
+
+8. **Rust defines every cross-boundary type.** Protocol types live in
+   `crates/protocol`; TypeScript and JSON Schema are generated with
+   `make codegen` and committed. Never hand-edit `generated/` or `schemas/`.
+   Externally tagged enums, kebab-case variants, snake_case fields, no 64-bit
+   integers. Bump `PROTOCOL_VERSION` / `PROJECTION_VERSION` / `PACK_FORMAT` on
+   breaking changes.
+
+## Commands
+
+`make help` lists everything. Before pushing: `make check test determinism`.
+After changing `crates/protocol`: `make codegen`. After an intentional change
+to simulation behavior: `make bless` and say why in the commit.
+
 ## Testing
 
 - `cargo test` runs unit + property tests (money conservation, item ownership
   uniqueness, commitment lifecycle validity, no player in two places).
 - `cargo xtask determinism` runs the golden seeds twice natively and once under
-  `wasm32-wasip1` (wasmtime) and compares world hashes.
+  `wasm32-wasip1` (wasmtime) and compares world hashes with
+  `tests/golden/hashes.txt`.
 - Behavior changes should be checked with `worldlab batch` over ≥20 seeds and
   `worldlab compare`, not judged from one run.
 
 ## Layout
 
 ```
-crates/content    compiled pack types, loading, fingerprint      (wasm-ok)
-crates/cardinal   KDL → pack compiler, ids.lock, validation      (native)
-crates/sim        world, scheduler, agents, verbs, chronicle     (wasm-ok)
-crates/worldlab   CLI: run, inspect, trace, batch, play          (native)
-crates/mcp        MCP server over the controller protocol        (native)
-crates/wasm       wasm entry points (MVP: run + hash only)
+crates/base       a2-base: IDs, fixed-point, time, keyed RNG           (wasm-ok)
+crates/content    a2-content: compiled pack types, load, fingerprint    (wasm-ok)
+crates/protocol   a2-protocol: the cross-language contract              (wasm-ok)
+crates/sim        a2-sim: world, scheduler, agents, verbs, storylets    (wasm-ok)
+crates/analysis   a2-analysis: chronicle queries, bios, metrics         (wasm-ok)
+crates/cardinal   a2-cardinal: KDL → pack compiler, ids.lock            (native)
+crates/worldlab   worldlab CLI                                          (native)
+crates/mcp        MCP server over the controller protocol               (native)
+crates/runner     seed → hash, native and wasm32-wasip1                 (CI)
+crates/wasm       wasm-bindgen entry points for the browser             (wasm32)
+xtask/            codegen, determinism
+web/packages/     @aincrad2/protocol (generated), @aincrad2/engine, …
 content/floor1    Floor 1 content pack (KDL)
+tests/golden      pinned world hashes
 docs/             design
 experiments/      content overlays + batch configs for A/B runs
 ```

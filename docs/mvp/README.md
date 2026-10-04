@@ -53,6 +53,10 @@ content.
 - **World**: Floor 1 locations, abstract combat, leveling, three skills in two
   slots, materials, weapon upgrades and durability, system vendors and quests,
   the labyrinth and the floor boss. → [floor1.md](floor1.md)
+- **Storylets**: offer storylets as the agents' social initiatives (asks,
+  escorts, info sales, raid recruitment — player-to-player quests as real
+  commitments) and observe storylets as worldlab's pattern detectors.
+  → [../STORYLETS.md](../STORYLETS.md)
 - **Content pipeline**: Cardinal compiler, `ids.lock`, ~two dozen verbs, fingerprint,
   overlays for experiments. → [content-cardinal.md](content-cardinal.md)
 - **Controllers**: one protocol for heuristic agents, a text client for humans,
@@ -131,14 +135,14 @@ without it.
 |---|---|---|---|
 | **M0** | **Kernel.** Workspace, lints, CI, `fixed`, `rng`, IDs, time, scheduler, snapshot, world hash, `wasm32-wasip1` hash check | 1 | Empty world with dummy agents ticking 365 days produces the same hash twice native and once WASM |
 | **M1** | **Cardinal + Floor 1 data.** KDL parsing, schema validation, `ids.lock`, fingerprint, overlays; locations, edges, monsters, items, verbs, vendors | 1–2 | `cardinal build content/floor1` produces a pack; a broken reference fails with a file:line error |
-| **M2** | **Bodies.** Spawning, travel, hunt, rest, vendors, leveling, durability, death, Monument of Life, chronicle v0, `worldlab run/summary/bio`. Placeholder policy | 2–3 | `worldlab batch` over 20 seeds shows zone difficulty curves (death rate per hour by level band) inside target bands |
+| **M2** | **Bodies.** Spawning, travel, hunt, rest, vendors, leveling, durability, death, Monument of Life, chronicle v0, `worldlab run/summary/bio`. Placeholder policy | 2–3 | `worldlab batch` over 20 seeds shows death rate per encounter by (level − zone band) and won fights per level inside target bands |
 | **M3** | **Cognition.** Traits, careers, goals, methods, considerations, intentions, inertia, replanning, `AgentView`, reason codes, `decide → Turn` | 3–5 | Sampled agents hold the same intention for ≥ 70% of their waking hours across a day; career distribution shifts measurably with trait distributions; thrash metric under budget |
 | **M4** | **Knowledge.** Fact schema, beliefs, observation, truth/belief split in planning, tavern gossip, beta beliefs, guidebooks, tracked facts | 5–6 | Two agents with identical state but different beliefs choose different plans; the hidden location's propagation timeline is visible in worldlab |
-| **M5** | **Social.** Relationships, memory rings, friend lists, messages, commitments, parties, reputation facts, trait drift, lies | 6–8 | Broken-commitment → refusal chain appears with reason codes; recurring parties appear |
+| **M5** | **Social.** Relationships, memory rings, friend lists, messages, commitments, parties, reputation facts, trait drift, lies, offer storylets | 6–8 | Broken-commitment → refusal chain appears with reason codes; recurring parties appear |
 | **M6** | **Economy.** Material trade, smithing skill and upgrades, repair, merchants, information sales, deferred payment | 8–9 | Smith careers appear; killing the top smith in a seed (via a test overlay) measurably changes upgrade levels on the raid |
 | **M7** | **Boss and ending.** Labyrinth discovery, raid meetings, raid commitments, boss resolver with patterns, last-attack bonus, end condition | 9–10 | First clear happens in most seeds within 30–60 days; stale beliefs cause deaths in some attempts |
 | **M8** | **External controllers.** Protocol, text client, MCP server, input log, replay | 10–11 | A Claude agent plays a full run via MCP; the run replays to the same hash |
-| **M9** | **Evaluation.** Tier 3 traces, `why --deep`, `batch`/`compare`, the 100-biography review, blind lineup | 11–12 | All hard gates pass; emergence checklist evaluated; go/no-go recorded in `DECISIONS.md` |
+| **M9** | **Evaluation.** Tier 3 traces, `why --deep`, `batch`/`compare`, observe storylets as detectors, the 100-biography review, blind lineup | 11–12 | All hard gates pass; emergence checklist evaluated; go/no-go recorded in `DECISIONS.md` |
 
 The controller protocol's types (`AgentView`, `Turn`, `Act`) are designed in M3
 so that M8 is an adapter, not a retrofit.

@@ -1,0 +1,27 @@
+//! Random streams for the simulation: [`a2_base::rng`] keyed by purpose.
+
+use a2_base::rng::Pcg32;
+
+/// What a random draw is for. Part of every stream key, so the discriminants are
+/// **append-only**: renumbering one changes every run that uses it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u64)]
+pub enum RngTag {
+    Spawn = 1,
+    Traits = 2,
+    Names = 3,
+    Encounter = 4,
+    Combat = 5,
+    Drop = 6,
+    Upgrade = 7,
+    Gossip = 8,
+    Boss = 9,
+    LastAttack = 10,
+    Storylet = 11,
+}
+
+/// Opens the stream for `(seed, tag, a, b)`; `a`/`b` are usually entity and episode IDs.
+#[inline]
+pub fn stream(seed: u64, tag: RngTag, a: u64, b: u64) -> Pcg32 {
+    a2_base::rng::stream(seed, tag as u64, a, b)
+}

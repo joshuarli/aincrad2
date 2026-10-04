@@ -155,7 +155,7 @@ pub struct World {
     pub commitments: Vec<Commitment>,
 
     // per-content-entity runtime state (index = content ID)
-    pub locations: Vec<LocationState>,  // tavern session attendance, discovered-by-anyone flags
+    pub locations: Vec<LocationState>,  // spawn pool, tavern session attendance, discovered-by-anyone flags
     pub bosses: Vec<BossState>,         // hp, phase, engaged-by
     pub market: Vec<PriceRing>,         // per item kind: last 16 player-trade unit prices (truth of `market-price`)
 
@@ -163,6 +163,7 @@ pub struct World {
     pub queue: BTreeMap<(SimTime, u64), EventKind>,
     pub messages: MessageStore,         // in-flight messages, per-recipient inboxes
     pub chronicle: Chronicle,           // Tier 2
+    pub storylet_cooldowns: BTreeMap<(StoryletId, [u32; 4]), SimTime>, // offer/event cooldowns, keyed by exact cast (unused roles = u32::MAX)
     pub ended: Option<EndReason>,
 
     #[serde(skip)] pub content: Arc<Content>,
@@ -246,7 +247,7 @@ No floats in `sim` or `content` (`#![deny(clippy::float_arithmetic)]`).
 | `Col` | `u32` per wallet, `i64` for totals | Money |
 | `Power` | `u32` | Combat strength (see [floor1.md](floor1.md#5-combat-abstract)) |
 
-Helpers in `sim::fixed` (all floor-rounding, i64 intermediates):
+Helpers in `a2_base::fixed` (all floor-rounding, i64 intermediates):
 
 ```rust
 fn mul_pm(x: i32, p: Permille) -> i32;          // x * p / 1000
@@ -324,15 +325,17 @@ stream.
 pub fn stream(seed: u64, tag: RngTag, a: u64, b: u64) -> Rng;
 ```
 
-- **Keying**: `key = splitmix64(seed ^ splitmix64(tag as u64) ^
-  splitmix64(a).rotate_left(17) ^ splitmix64(b).rotate_left(41))`.
+- **Keying** (`a2_base::rng::stream_key`): `key = seed ^ splitmix64(tag) ^
+  splitmix64(a).rotate_left(17) ^ splitmix64(b).rotate_left(41)`; the stream is
+  `Pcg32::new(key, splitmix64(key))`. Tags are the append-only `RngTag` enum in
+  `a2_sim::rng`.
 - **Generator**: an in-house PCG32 (or xoshiro128++) seeded from `key`, ~30
   lines, with its own test vectors. We do not use `rand`'s `SmallRng`/`StdRng`,
   whose algorithms are not stability-guaranteed across versions.
 - **Draws**: `roll(p: Permille) -> bool` uses `(next_u32() as u64 * 1000) >> 32 <
   p`; `range(lo, hi)` uses Lemire's method.
 - **Tags** name the purpose: `Spawn`, `Traits`, `Encounter`, `Combat`, `Drop`,
-  `Upgrade`, `Gossip`, `Boss`, `LastAttack`, `Names`, … Typical keys:
+  `Upgrade`, `Gossip`, `Boss`, `LastAttack`, `Names`, `Storylet`, … Typical keys:
   `(Combat, party_or_player, episode_id)`.
 
 Keyed streams mean a new draw in one system never shifts another system's
@@ -368,7 +371,7 @@ must be acknowledged by updating the file.
 |---|---|---|---|
 | 0 | `meta` (seed, content fingerprint, code version, params) + input log | always | replay |
 | 1 | snapshots: full `World` | every sim-day + at end | replay, saves, worldlab |
-| 2 | chronicle: significant events with reason codes | always, bounded | biographies, worldlab, later the game UI |
+| 2 | chronicle: significant events with reason codes; story log: observe-storylet matches (never readable by agents) | always, bounded | biographies, worldlab, later the game UI |
 | 3 | decision traces with full consideration breakdowns | on demand, by replaying between two snapshots with `tracer` set | worldlab only |
 
 A run lives in a directory:
@@ -408,38 +411,32 @@ day, which is still far above what significance filtering should produce.
 Propagation records are ~36 B (time, learner, `FactKey`, value, confidence,
 source).
 
+World-level state outside this table: storylet cooldowns (~24 B each, bounded
+by storylets × active casts with an unexpired cooldown; pruned at expiry) and
+per-location spawn pools.
+
 Every PR that adds per-agent state updates this table.
 
 ## 12. Crates and dependencies
 
-```
-content   ← sim ← worldlab
-   ↑        ↑  ← mcp
-cardinal ───┘  ← wasm
-```
+The crate graph, dependency rules and cross-language contracts are specified in
+[STRUCTURE.md](../STRUCTURE.md). In short: `a2-base` (IDs, fixed-point, time,
+RNG) and `a2-protocol` (the contract) sit under `a2-content` and `a2-sim`; the
+simulation depends only on those plus `serde`, `postcard`, `blake3` and
+`smallvec`; `fixed`, `rng`, `ids` and `time` live in `a2-base` so the content
+pack, the protocol and the simulation share them.
 
-- `content`: pack types, (de)serialization, fingerprint. Deps: `serde`,
-  `postcard`, `blake3`, `smallvec`.
-- `cardinal`: compiler. Deps: `content`, `sim` (only to validate function
-  registry names), `kdl`, `miette` for diagnostics.
-- `sim`: everything causal. Deps: `content`, `serde`, `postcard`, `blake3`,
-  `smallvec`. Nothing else without a decision entry.
-- `worldlab`: CLI. Deps: `sim`, `cardinal`, `clap`, `serde_json`.
-- `mcp`: MCP server. Deps: `sim`, `serde_json`, an MCP SDK (`rmcp` is the
-  candidate; confirm current state before adopting).
-- `wasm`: `wasm32-wasip1` runner for CI (and later `wasm-bindgen` for the
-  browser).
-
-Modules inside `sim`:
+Modules inside `a2-sim`:
 
 ```
-time  rng  fixed  ids  world  scheduler  apply
+world  scheduler  apply
 player  body  item  location  vendor  quest  combat  boss
 belief  perception  gossip
-relation  commitment  party  message
+relation  commitment  party  raid  message
+storylet
 agent/{mod, view, decide, goals, careers, methods, considerations, selectors, review}
 verbs/{travel, rest, hunt, explore, trade, smith, quest, social, raid, wait}
-chronicle  trace  snapshot  protocol
+chronicle  trace  snapshot  registry
 ```
 
 ## 13. Performance stance

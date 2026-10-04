@@ -1,0 +1,19 @@
+[package]
+name = "a2-base"
+description = "Foundation types shared by every aincrad2 crate: IDs, fixed-point math, time, deterministic RNG"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# Derive TypeScript + JSON Schema for contract types (native tooling only).
+codegen = ["dep:ts-rs", "dep:schemars"]
+
+[dependencies]
+serde.workspace = true
+ts-rs = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }
+
+[lints]
+workspace = true

@@ -38,36 +38,48 @@ no human-only or AI-only verb, rule or information channel
 What an external controller receives at each decision point. The same structure
 backs `AgentView` for heuristic agents; the JSON is a projection of it.
 
+The target shape is below. It follows the wire rules
+([STRUCTURE.md §4](../STRUCTURE.md#4-the-contracts)): externally tagged enums,
+kebab-case variants, snake_case fields, numeric IDs, no 64-bit integers.
+**In observations every entity reference is an `{ "id", "name" }` pair** so
+humans and LLMs can read it; in turns, references are bare IDs. The Rust type
+(`a2_protocol::Observation`) is an M0 skeleton that grows into this through
+M2–M8.
+
 ```json
 {
-  "time": { "day": 6, "clock": "09:40" },
+  "protocol": 1,
+  "time": { "day": 6, "minute_of_day": 580 },
   "self": {
-    "id": 17, "name": "Haru", "level": 7, "xp": 812, "xp_next": 1960,
+    "id": 17, "name": "Haru", "level": 7, "xp": 140, "xp_next": 1000,
     "hp": 312, "hp_max": 480, "fatigue": 410, "col": 655,
-    "location": "horunka-forest",
-    "weapon": { "item": 3021, "kind": "small-sword", "plus": 2, "durability": 61 },
-    "armor": { "item": 3022, "kind": "leather-coat" },
-    "skills": [ { "skill": "combat", "proficiency": 214 }, { "skill": "searching", "proficiency": 133 } ],
-    "inventory": [ ["boar-hide", 9], ["wolf-fang", 3], ["healing-potion", 1] ],
+    "location": { "id": 3, "name": "Horunka Forest" },
+    "weapon": { "item": 3021, "kind": { "id": 5, "name": "Small Sword" }, "plus": 2, "durability": 61 },
+    "armor": { "item": 3022, "kind": { "id": 9, "name": "Leather Coat" } },
+    "skills": [ { "skill": { "id": 0, "name": "Combat" }, "proficiency": 214 } ],
+    "inventory": [ { "kind": { "id": 12, "name": "Boar Hide" }, "qty": 9 } ],
     "party": { "id": 44, "leader": 17, "members": [17, 23, 61] }
   },
   "last_outcome": {
-    "verb": "hunt", "minutes": 210,
-    "kills": [ ["little-nepent", 11], ["dire-wolf", 3] ],
-    "damage_taken": 288, "potions_used": 1,
-    "loot": [ ["wolf-fang", 2] ], "col": 74, "xp": 410,
-    "learned": [ { "fact": "location-exists", "args": ["hidden-hollow"], "value": true } ],
-    "events": [ "Taro (61) fell to 6% HP and survived." ]
+    "verb": "hunt", "minutes": 210, "encounters_won": 4,
+    "damage_taken": 288, "potions_used": 1, "col": 74, "xp": 940, "level_up": 7,
+    "loot": [ { "kind": { "id": 13, "name": "Wolf Fang" }, "qty": 2 } ],
+    "learned": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "text": "Hidden Hollow exists", "value": 1 } ],
+    "events": [ "Taro fell to 6% HP and survived." ]
   },
   "here": {
-    "players": [ { "id": 23, "name": "Mei", "level": 6, "weapon": "small-sword", "plus": 1 } ],
+    "players": [ { "id": 23, "name": "Mei", "level": 6, "weapon": "Small Sword", "plus": 1 } ],
     "vendors": [], "quest_givers": [], "landmarks": [],
-    "routes": [ { "to": "horunka", "minutes": 20 }, { "to": "hidden-hollow", "minutes": 40 } ]
+    "routes": [ { "to": { "id": 2, "name": "Horunka" }, "minutes": 20 },
+                { "to": { "id": 4, "name": "Hidden Hollow" }, "minutes": 40 } ]
   },
   "inbox": [
-    { "id": 912, "from": 40, "kind": "proposal",
-      "proposal": { "kind": "exchange", "give": [["col", 90]], "want": [["boar-hide", 9]],
-                    "where": "horunka", "window": ["d6 18:00", "d6 20:00"] } }
+    { "id": 912, "from": { "id": 40, "name": "Ren" },
+      "proposal": { "exchange": {
+        "give": { "goods": [ { "col": { "amount": 90 } } ] },
+        "want": { "goods": [ { "items": { "kind": 12, "qty": 9 } } ] },
+        "at": 2, "window": { "start": 8640, "end": 8760 } } },
+      "via": null }
   ],
   "commitments": [],
   "failures": []
@@ -77,25 +89,39 @@ backs `AgentView` for heuristic agents; the JSON is a projection of it.
 Beliefs, relationships and the player's own chronicle are large, so they are
 fetched on demand rather than pushed every turn (see the MCP tools below).
 
+From M5 the observation also lists `opportunities`: the offer storylets that
+match *this player's* view right now, each with its cast and the act it would
+submit (e.g. "ask Taro to escort you to Tolbana for 100 col"). Heuristic agents
+choose among exactly the same matches; for external players they are
+suggestions they can submit, edit or ignore.
+
 ## 3. The `Turn`
 
 ```json
 {
   "acts": [
-    { "reply": { "proposal": 912, "accept": true } },
-    { "tell": { "to": 23, "facts": [ { "fact": "location-exists", "args": ["hidden-hollow"] } ] } },
-    { "tell": { "to": 40, "facts": [ { "fact": "zone-danger", "args": ["hidden-hollow"], "value": 9 } ] } }
+    { "reply": { "message": 912, "accept": true } },
+    { "tell": { "to": 23, "facts": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "value": null } ], "via": null } },
+    { "tell": { "to": 40, "facts": [ { "fact": { "kind": 2, "a": 4, "b": 0 }, "value": 9 } ], "via": null } }
   ],
   "action": { "hunt": { "hours": 3 } }
 }
 ```
 
-- `acts`: zero or more instant acts, applied **in order**. Each act is validated
+This is exactly what `a2_protocol::Turn` serializes to (a wire-format test pins
+it). The second `tell` is a lie if Haru doesn't believe the Hollow's danger is 9.
+
+- `acts`: up to `MAX_ACTS_PER_TURN` (32) instant acts, applied **in order**. Each act is validated
   against truth when it is applied; a failing act has no effect, produces a
   `Failure`, and does not stop the acts after it.
 - `tell` without a `value` shares the teller's own belief; with a `value` it
   asserts that value, which is a lie if it differs from the teller's belief.
   Lies are only accepted for fact kinds with `lie-allowed`.
+- `propose` and `tell` may carry `via`: the offer storylet that produced them
+  ([STORYLETS.md](../STORYLETS.md)). It changes nothing mechanically; it lets
+  the recipient's client realize the message with authored flavor. `apply`
+  checks that the storylet really matches the sender's view, else
+  `invalid-params`.
 - `action`: exactly one time-consuming verb, or `wait`. If it fails
   validation, the failure is added to the view and the **same controller is
   asked again at the same instant** (acts already applied stay applied). After
@@ -122,12 +148,12 @@ which means the code, content or seed differ from the original run.
 
 Heuristic players are not logged; they are regenerated.
 
-## 5. The MCP server (`aincrad2-mcp`)
+## 5. The MCP server (`a2-mcp`)
 
 Runs a world in-process and exposes one or more external player slots.
 
 ```
-aincrad2-mcp --content content/floor1 --seed 42 --external 17 --run runs/mcp-42
+a2-mcp --content content/floor1 --seed 42 --external 17 --run runs/mcp-42
 ```
 
 Each MCP session binds to one slot. Tools:

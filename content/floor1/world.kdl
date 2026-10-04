@@ -1,0 +1,10 @@
+// Floor 1 content pack — places, routes, taverns, vendors.
+// Schemas: docs/mvp/content-cardinal.md. Authored in M1; this file is a seed.
+
+location "town-of-beginnings" {
+    kind "town"
+    safe #true
+    inn price=10
+    tavern sessions="12:00-13:00" "19:00-21:00" "21:00-23:00"
+    landmark "monument-of-life"
+}

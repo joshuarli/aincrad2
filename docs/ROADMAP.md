@@ -59,6 +59,8 @@ Make the living floor visible, without letting visibility touch causality.
 - **Inspector.** One panel (DOM), not a component per player: click a player for
   status, career, goals, intention with reasons, beliefs, relationships,
   commitments, biography. Chronicle feed. Fact propagation view. Item provenance.
+  **Story threads**: observe-storylet matches listed and pinned on the map
+  ([STORYLETS.md](STORYLETS.md)).
 - **Time controls.** Pause, step to next event, speed up to as-fast-as-possible.
 - **Browser play.** The human as an `External` controller through a turn-building
   UI (the text client's commands with buttons). Lockstep: the world waits for
@@ -110,8 +112,15 @@ Extend depth into institutions and conflict, and the world to three floors.
   rented rooms. Each must create demand for at least two existing activities.
 - **1,000 players.** Hot/cold split of player state if profiling demands it;
   hierarchical fidelity *only if measured* and only keyed to simulation state.
-- **Event-driven world content.** Field bosses, rare spawns, limited-time
-  quests — scarce opportunities that create competition and news.
+- **Event storylets (Cardinal events).** Field bosses, rare spawns, floor-clear
+  quests and seasonal events as authored interventions by the game layer, triggered
+  by world state — scarce opportunities that create competition and news
+  ([STORYLETS.md §1](STORYLETS.md#event-storylets--cardinal-acts)).
+- **Synthetic beta pre-history.** A cheap generator for the closed beta (who
+  partied, rivalries, legends, stale knowledge) seeding beta testers'
+  relationships and beliefs ([STORYLETS.md §7](STORYLETS.md#7-pre-history-the-beta)).
+- **Relationship band crossings** in the chronicle, enabling `held-for`
+  temporal storylet predicates.
 
 ### Gate
 
@@ -135,24 +144,32 @@ to the Floor 3 clear, as the human.
   current episodes. Positions are presentation unless the human interacts.
 - **Tactical combat for the human.** When the human's avatar is in an
   encounter, the fight runs on a tactical engine (sword skills, timing, party
-  positioning) for every participant in that encounter. Fidelity is chosen by
+  positioning) for every participant in that encounter. Fights are few, hard
+  and decisive ([D18](DECISIONS.md)): readable enemy patterns, outcomes decided
+  by preparation, knowledge and execution rather than dice, and every victory
+  paying out in something that matters. Fidelity is chosen by
   simulation state only — the avatar's location ([D12](DECISIONS.md)). The
   abstract resolver is recalibrated so that its outcome distributions match the
   tactical engine's (worldlab Monte Carlo of both, regression-tested), so the
   world doesn't behave differently around the human.
-- **Dramaturgy v1.** Recognition, not manufacture:
-  - significance-ranked surfacing of chronicle events relevant to the human
+- **Dramaturgy v1: the director.** Recognition, not manufacture
+  ([STORYLETS.md §5](STORYLETS.md#5-the-director-and-realization-phase-3)):
+  - significance-ranked and storylet-recognized events relevant to the human
     (people they know, places they've been, items they've held);
   - **story threads**: recognized patterns that persist (a rivalry, a debt
     spiral, a party falling apart, a smith's rise);
+  - **the quest journal**: commitments that came from offer storylets, shown as
+    quests, with their real stakes;
   - town chatter and the news board, **realized from beliefs that the speaking
     players actually hold** — so rumors in the game are the real rumors, true or
     not;
   - the Monument of Life as a UI, a journal, music cues on significant events.
 - **Dialogue.** The speech-act menu (tell, ask, propose, accept, refuse) as a
   JRPG conversation UI, with templated realization driven by the speaker's
-  traits, relationship to the human, and beliefs. A recognition-rule format for
-  threads (possibly the first real DSL, if KDL data is not enough).
+  traits, relationship to the human, and beliefs, keyed by storylet `present`
+  keys.
+- **Time compression for the human.** Travel, rest and waiting fast-forward;
+  attention goes to decisions, conversations and fights, never to walking.
 - **Presentation.** Art direction, animation, UI polish, audio v1 (location
   themes, battle layers, tension transitions).
 - **Save/ironman UX.** Continue, never reload.
@@ -175,9 +192,11 @@ the metrics).
   stale), materials tiers, hidden places, landmark floors with fully authored
   set-pieces. Aim for ~Floor 25, with the floor-25 boss as the major dramatic
   wall.
-- **DSL v2.** If the corpus of KDL methods, considerations and recognition rules
-  shows that data definitions are straining, design a real language from that
+- **DSL v2.** If the corpus of KDL methods, considerations and storylets shows
+  that data definitions are straining, design a real language from that
   evidence ([content-cardinal.md §9](mvp/content-cardinal.md#9-when-to-design-a-real-dsl)).
+  Storylets (roles, joins, temporal predicates) are the most likely first
+  candidate.
 - **Scale.** 2,000–10,000 players (canon is 10,000). Deterministic parallel
   decision passes on native if profiling demands (decide in parallel against a
   frozen view, apply serially by ID); browser stays single-threaded or uses a

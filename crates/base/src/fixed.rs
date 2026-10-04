@@ -1,0 +1,184 @@
+//! Fixed-point and integer helpers. All rounding is floor rounding.
+//!
+//! There are no floats anywhere in the simulation. Non-linear shapes are
+//! authored as piecewise-linear [`Curve`]s in content.
+
+use serde::{Deserialize, Serialize};
+
+/// 0..=1000. Probabilities, confidence, trait values, skill proficiency.
+#[derive(
+    Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
+#[cfg_attr(feature = "codegen", derive(ts_rs::TS, schemars::JsonSchema))]
+#[serde(transparent)]
+pub struct Permille(u16);
+
+impl Permille {
+    pub const ZERO: Permille = Permille(0);
+    pub const ONE: Permille = Permille(1000);
+
+    /// Clamps into 0..=1000.
+    #[inline]
+    pub const fn new(v: i32) -> Permille {
+        if v < 0 {
+            Permille(0)
+        } else if v > 1000 {
+            Permille(1000)
+        } else {
+            Permille(v as u16)
+        }
+    }
+
+    #[inline]
+    pub const fn get(self) -> u16 {
+        self.0
+    }
+}
+
+/// -1000..=1000. Relationship dimensions, trait drift.
+#[derive(
+    Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
+#[cfg_attr(feature = "codegen", derive(ts_rs::TS, schemars::JsonSchema))]
+#[serde(transparent)]
+pub struct Signed(i16);
+
+impl Signed {
+    #[inline]
+    pub const fn new(v: i32) -> Signed {
+        if v < -1000 {
+            Signed(-1000)
+        } else if v > 1000 {
+            Signed(1000)
+        } else {
+            Signed(v as i16)
+        }
+    }
+
+    #[inline]
+    pub const fn get(self) -> i16 {
+        self.0
+    }
+}
+
+/// Utility score, ×1000 scale. Saturating.
+#[derive(
+    Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
+#[cfg_attr(feature = "codegen", derive(ts_rs::TS, schemars::JsonSchema))]
+#[serde(transparent)]
+pub struct Score(pub i32);
+
+impl core::ops::Add for Score {
+    type Output = Score;
+    #[inline]
+    fn add(self, rhs: Score) -> Score {
+        Score(self.0.saturating_add(rhs.0))
+    }
+}
+
+/// `floor(a * b / c)` with a 128-bit intermediate. `c` must be positive.
+#[inline]
+pub fn mul_div(a: i64, b: i64, c: i64) -> i64 {
+    assert!(c > 0, "mul_div divisor must be positive");
+    let p = i128::from(a) * i128::from(b);
+    // div_euclid with a positive divisor is floor division
+    i64::try_from(p.div_euclid(i128::from(c))).expect("mul_div result overflows i64")
+}
+
+/// `floor(x * p / 1000)`.
+#[inline]
+pub fn mul_pm(x: i32, p: Permille) -> i32 {
+    // |x * p / 1000| <= |x|, so this always fits
+    i32::try_from(mul_div(i64::from(x), i64::from(p.get()), 1000)).expect("fits by construction")
+}
+
+/// Linear interpolation from `a` to `b` by `t`.
+#[inline]
+pub fn lerp(a: i32, b: i32, t: Permille) -> i32 {
+    let d = mul_div(i64::from(b) - i64::from(a), i64::from(t.get()), 1000);
+    i32::try_from(i64::from(a) + d).expect("between a and b by construction")
+}
+
+/// Piecewise-linear curve: up to 8 points with strictly ascending x,
+/// clamped at both ends. Validated by Cardinal at content build time.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Curve {
+    points: [(i32, i32); Curve::MAX_POINTS],
+    len: u8,
+}
+
+impl Curve {
+    pub const MAX_POINTS: usize = 8;
+
+    /// Returns `None` unless there are 2..=8 points with strictly ascending x.
+    pub fn new(pts: &[(i32, i32)]) -> Option<Curve> {
+        if pts.len() < 2 || pts.len() > Self::MAX_POINTS {
+            return None;
+        }
+        if pts.windows(2).any(|w| w[0].0 >= w[1].0) {
+            return None;
+        }
+        let mut points = [(0, 0); Self::MAX_POINTS];
+        points[..pts.len()].copy_from_slice(pts);
+        Some(Curve {
+            points,
+            len: pts.len() as u8,
+        })
+    }
+
+    pub fn eval(&self, x: i32) -> i32 {
+        let pts = &self.points[..usize::from(self.len)];
+        let (first, last) = (pts[0], pts[pts.len() - 1]);
+        if x <= first.0 {
+            return first.1;
+        }
+        if x >= last.0 {
+            return last.1;
+        }
+        for w in pts.windows(2) {
+            let ((x0, y0), (x1, y1)) = (w[0], w[1]);
+            if x < x1 {
+                let dy = i64::from(y1) - i64::from(y0);
+                let dx = i64::from(x) - i64::from(x0);
+                let y = i64::from(y0) + mul_div(dy, dx, i64::from(x1) - i64::from(x0));
+                return i32::try_from(y).expect("between y0 and y1 by construction");
+            }
+        }
+        last.1
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mul_div_floors_toward_negative_infinity() {
+        assert_eq!(mul_div(7, 1, 2), 3);
+        assert_eq!(mul_div(-7, 1, 2), -4);
+        assert_eq!(mul_div(i64::MAX, 2, 2), i64::MAX);
+    }
+
+    #[test]
+    fn permille_clamps() {
+        assert_eq!(Permille::new(-5).get(), 0);
+        assert_eq!(Permille::new(1234).get(), 1000);
+        assert_eq!(mul_pm(250, Permille::new(500)), 125);
+    }
+
+    #[test]
+    fn curve_interpolates_and_clamps() {
+        let c = Curve::new(&[(-300, 1000), (0, 800), (200, 100), (400, 0)]).unwrap();
+        assert_eq!(c.eval(-1000), 1000);
+        assert_eq!(c.eval(0), 800);
+        assert_eq!(c.eval(100), 450);
+        assert_eq!(c.eval(1000), 0);
+    }
+
+    #[test]
+    fn curve_rejects_bad_points() {
+        assert!(Curve::new(&[(0, 0)]).is_none());
+        assert!(Curve::new(&[(0, 0), (0, 1)]).is_none());
+    }
+}

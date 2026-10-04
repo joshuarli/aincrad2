@@ -76,7 +76,7 @@ Floor 1 players have **two skill slots** and three skills to choose from:
 
 | Skill | Use |
 |---|---|
-| **Combat** | adds to combat power; proficiency grows with kills |
+| **Combat** | adds to combat power; proficiency grows with won encounters, scaled by danger |
 | **Smithing** | weapon upgrades and repair; success chance scales with proficiency |
 | **Searching** | finds hidden locations and routes while exploring; reduces ambush damage; improves the accuracy of what is learned about zones |
 
@@ -324,9 +324,17 @@ zone difficulty and is deleted in M3.
 
 ## 10. Social policy (opportunistic acts)
 
-A small set of rules evaluated at step 5, each driven by traits and career:
+Step 5 evaluates **offer storylets** ([STORYLETS.md](../STORYLETS.md)): authored
+social situations matched against the agent's own view, each casting its roles
+from beliefs and perception and producing a `propose` or `tell` act. Every
+matching offer is a candidate act scored by its considerations (traits and
+career); the best one or two above a threshold are added to the turn, with
+ascending IDs only as the final tie-break. The
+human and MCP players see the same matches as suggestions.
 
-| Rule | Fires when |
+The MVP set (≈ 10–15 storylets) covers at least:
+
+| Storylet | Matches when |
 |---|---|
 | Offer facts for sale | Broker/Scout career, co-located players, unsold valuable facts |
 | Offer materials | Hunter/Merchant, co-located known buyer, holding materials above own needs |
@@ -334,8 +342,12 @@ A small set of rules evaluated at step 5, each driven by traits and career:
 | Propose meeting | needs something from a remote friend (trade, delivery) |
 | Warn / share news | witnessed a death or learned a high-danger fact, sociability high |
 | Announce raid | Frontliner, knows boss room, believes enough players are strong enough, boldness + ambition high |
+| Ask for material | own commission or upgrade is short of a material; a present player is believed to source it |
+| Ask for escort | wants to travel through a zone above own risk tolerance; a present, stronger, trusted player |
 
-These are intentionally few. Most social contact happens through the `hang-out`
+Because these are content, adding a new kind of social initiative ("ask a
+broker about the boss", "offer to repay a debt early") is an authoring task,
+not an engine change. They are intentionally few in the MVP. Most social contact happens through the `hang-out`
 verb at taverns, which the gossip resolver handles in bulk
 ([knowledge-and-social.md §4](knowledge-and-social.md#4-gossip)).
 
@@ -413,7 +425,7 @@ greed 220), day 6, career Hunter, slots Combat + Searching.
 - 06:10 wake in Horunka. Goals: Level Up (8), Keep Company (Mei), Earn Col (600
   for armor). Intention: party grind in the forest with Mei and Taro (method
   `party-grind`, protected until 10:00).
-- 06:10–09:40 party hunt in Horunka Forest. Resolver: 14 kills, Taro drops to
+- 06:10–09:40 party hunt in Horunka Forest. Resolver: four hard fights won (11 kills), Taro drops to
   6% HP, survives. Haru's Searching proficiency triggers the discovery of an
   unmarked trail → belief `location-exists(hidden-hollow)` (observed).
 - 09:40 wake. Inbox: Ren offers to buy boar hides. Accepts (trust 410, fair

@@ -1,0 +1,13 @@
+{
+  "name": "@aincrad2/protocol",
+  "private": true,
+  "type": "module",
+  "description": "Generated contract types (from crates/protocol) plus thin decode helpers. Zero runtime dependencies.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schemas/*": "./schemas/*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  }
+}

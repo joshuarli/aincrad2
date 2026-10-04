@@ -1,0 +1,22 @@
+[package]
+name = "a2-worldlab"
+description = "worldlab: run, inspect, explain and compare simulations"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "worldlab"
+path = "src/main.rs"
+
+[dependencies]
+a2-content.workspace = true
+a2-sim.workspace = true
+a2-analysis.workspace = true
+a2-cardinal.workspace = true
+clap.workspace = true
+miette.workspace = true
+
+[lints]
+workspace = true

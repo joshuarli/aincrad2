@@ -1,0 +1,224 @@
+//! What a controller submits at a decision point, and what it gets back.
+
+use a2_base::ids::{
+    BossId, CommitmentId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PlayerId, QuestId,
+    SkillId, StoryletId, VendorId,
+};
+use a2_base::{Permille, SimTime};
+use serde::{Deserialize, Serialize};
+
+/// Contract types: serde + (with `codegen`) TypeScript and JSON Schema.
+/// Fields stay snake_case on the wire; enums add `rename_all = "kebab-case"`
+/// so variants are kebab-case.
+macro_rules! contract {
+    ($($item:item)*) => {$(
+        #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+        #[cfg_attr(feature = "codegen", derive(ts_rs::TS, schemars::JsonSchema))]
+        $item
+    )*};
+}
+
+contract! {
+    /// One decision: any number of instant acts, then exactly one time-consuming action.
+    pub struct Turn {
+        pub acts: Vec<Act>,
+        pub action: Action,
+    }
+
+    /// Time-consuming verbs. Exactly one per turn. Ignored for party/raid members
+    /// (the leader's action drives the group); their acts still apply.
+    #[serde(rename_all = "kebab-case")]
+    pub enum Action {
+        Travel { to: LocationId },
+        Rest { hours: u8 },
+        Hunt { hours: u8 },
+        Explore,
+        HangOut { slot: u8 },
+        Upgrade { item: ItemId, plus: u8, commission: Option<CommitmentId> },
+        Repair { item: ItemId },
+        WriteGuide { facts: Vec<FactRef> },
+        CopyGuide { item: ItemId },
+        FightBoss,
+        Wait { minutes: u16 },
+    }
+
+    /// Instant verbs, applied in order. A failing act has no effect and does not
+    /// stop the acts after it.
+    #[serde(rename_all = "kebab-case")]
+    pub enum Act {
+        Buy { vendor: VendorId, item: ItemKindId, qty: u16 },
+        Sell { vendor: VendorId, item: ItemKindId, qty: u16 },
+        TakeQuest { quest: QuestId },
+        TurnIn { quest: QuestId },
+        Equip { item: ItemId },
+        Use { item: ItemId },
+        Read { item: ItemId },
+        SetSkillSlot { slot: u8, skill: SkillId },
+        SetPolicy { policy: Policy },
+        /// Without `value`, shares the teller's own belief; with it, asserts that value.
+        /// `via` names the offer storylet that produced it, if any (for realization).
+        Tell { to: PlayerId, facts: Vec<Assertion>, via: Option<StoryletId> },
+        /// `via` names the offer storylet that produced it, if any (for realization).
+        Propose { to: PlayerId, proposal: Proposal, via: Option<StoryletId> },
+        Reply { message: MessageId, accept: bool },
+        Withdraw { commitment: CommitmentId },
+        LeaveParty,
+        NpcService { vendor: VendorId, service: NpcService, item: ItemId },
+    }
+
+    #[serde(rename_all = "kebab-case")]
+    pub enum NpcService {
+        Upgrade { plus: u8 },
+        Repair,
+    }
+
+    /// Identifies a fact (mirror of the simulation's `FactKey`).
+    pub struct FactRef {
+        pub kind: FactKindId,
+        pub a: u32,
+        pub b: u32,
+    }
+
+    pub struct Assertion {
+        pub fact: FactRef,
+        pub value: Option<i32>,
+    }
+
+    /// Reflexes applied inside episodes (docs/mvp/protocol.md §8).
+    pub struct Policy {
+        pub potion_below: Permille,
+        pub retreat_below: Permille,
+        pub tavern_talk: u8,
+        pub share: ShareMode,
+    }
+
+    #[serde(rename_all = "kebab-case")]
+    pub enum ShareMode {
+        Open,
+        Guarded,
+        Secretive,
+    }
+
+    pub struct Window {
+        pub start: SimTime,
+        pub end: SimTime,
+    }
+
+    #[serde(rename_all = "kebab-case")]
+    pub enum Good {
+        Col { amount: u32 },
+        Items { kind: ItemKindId, qty: u16 },
+        Item { item: ItemId },
+        Fact { fact: FactRef },
+    }
+
+    pub struct Bundle {
+        pub goods: Vec<Good>,
+    }
+
+    /// Proposals become commitments when accepted (docs/mvp/knowledge-and-social.md §9).
+    #[serde(rename_all = "kebab-case")]
+    pub enum Proposal {
+        Exchange { give: Bundle, want: Bundle, at: LocationId, window: Window },
+        Commission { item: ItemId, plus: u8, materials: Bundle, payment: Bundle, at: LocationId, window: Window },
+        Pay { amount: u32, at: LocationId, window: Window },
+        Meet { at: LocationId, window: Window },
+        /// Travel together (as a party) to `to` within the window; `payment` on arrival.
+        Escort { to: LocationId, payment: Bundle, window: Window },
+        PartyInvite,
+        Friend,
+        RaidSignup { boss: BossId },
+    }
+
+    /// Why an act or action did not happen. Fed back into the next observation.
+    #[serde(rename_all = "kebab-case")]
+    pub enum Failure {
+        TargetUnavailable,
+        NotAtLocation,
+        NotAllowedHere,
+        UnknownRoute,
+        InsufficientCol,
+        MissingItems,
+        MissingSkill,
+        WeaponBroken,
+        PartyFull,
+        BossEngaged,
+        LieNotAllowed,
+        InvalidParams,
+    }
+
+    /// Result of applying a turn.
+    pub struct TurnReport {
+        /// `(index into acts, failure)` for each act that failed.
+        pub act_failures: Vec<(u8, Failure)>,
+        pub action_failure: Option<Failure>,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wire_format_is_externally_tagged_kebab_case() {
+        let t = Turn {
+            acts: vec![
+                Act::Reply {
+                    message: MessageId(912),
+                    accept: true,
+                },
+                Act::LeaveParty,
+            ],
+            action: Action::Hunt { hours: 3 },
+        };
+        let json = serde_json::to_string(&t).unwrap();
+        assert_eq!(
+            json,
+            r#"{"acts":[{"reply":{"message":912,"accept":true}},"leave-party"],"action":{"hunt":{"hours":3}}}"#
+        );
+        let back: Turn = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, t);
+    }
+
+    /// The `Turn` example in docs/mvp/protocol.md §3, verbatim.
+    #[test]
+    fn protocol_doc_example_matches() {
+        let doc = r#"{
+          "acts": [
+            { "reply": { "message": 912, "accept": true } },
+            { "tell": { "to": 23, "facts": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "value": null } ], "via": null } },
+            { "tell": { "to": 40, "facts": [ { "fact": { "kind": 2, "a": 4, "b": 0 }, "value": 9 } ], "via": null } }
+          ],
+          "action": { "hunt": { "hours": 3 } }
+        }"#;
+        let fact = |kind, value| Assertion {
+            fact: FactRef {
+                kind: FactKindId(kind),
+                a: 4,
+                b: 0,
+            },
+            value,
+        };
+        let expected = Turn {
+            acts: vec![
+                Act::Reply {
+                    message: MessageId(912),
+                    accept: true,
+                },
+                Act::Tell {
+                    to: PlayerId(23),
+                    facts: vec![fact(0, None)],
+                    via: None,
+                },
+                Act::Tell {
+                    to: PlayerId(40),
+                    facts: vec![fact(2, Some(9))],
+                    via: None,
+                },
+            ],
+            action: Action::Hunt { hours: 3 },
+        };
+        let parsed: Turn = serde_json::from_str(doc).unwrap();
+        assert_eq!(parsed, expected);
+    }
+}

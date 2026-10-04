@@ -34,6 +34,7 @@ content/
     verbs.kdl              the verb set
     social.kdl             relationship update rules, commitment kinds, memory kinds
     chronicle.kdl          chronicle kinds: significance + text template
+    storylets.kdl          offer and observe storylets (docs/STORYLETS.md)
     population.kdl         spawn distributions, friend groups, names
     beta-pack.kdl          beta testers' innate beliefs (some stale)
 experiments/
@@ -58,7 +59,8 @@ location "hidden-hollow" {
     kind "field"
     hidden difficulty=450        // Searching proficiency check
     band 4 7
-    encounters per-hour=5 table="hollow"
+    encounters per-hour=2 table="hollow"
+    spawn-pool size=12 respawn-per-hour=1
 }
 
 edge "horunka-forest" "hidden-hollow" minutes=40 hidden=#true encounter-rate=1
@@ -72,8 +74,7 @@ monster "frenzy-boar" {
     level 1
     hp 60
     attack 18
-    defense 2
-    xp 10
+    defense 2          // no XP field: XP comes from danger (floor1.md §5)
     col 2 6
     drops {
         item "boar-hide" chance=600
@@ -247,7 +248,7 @@ verb "hunt" {
 | `set-policy(policy)` | reflex thresholds and tavern behavior ([protocol.md §8](protocol.md#8-reflexes-and-policy)) |
 | `npc-service(vendor, upgrade \| repair, item)` | the system NPC smith in Tolbana: fixed fee, 60% of base upgrade success; expensive repair |
 | `tell(to, facts)` | send beliefs (friends anywhere, others co-located); may be false |
-| `propose(to, proposal)` | exchange · commission · pay · meet · party-invite · friend · raid-sign-up |
+| `propose(to, proposal)` | exchange · commission · pay · meet · escort · party-invite · friend · raid-sign-up |
 | `reply(proposal, accept / refuse)` | creates or declines a commitment |
 | `withdraw(commitment)` | early exit from an obligation |
 | `leave-party` | |
@@ -309,6 +310,9 @@ verb "rest" 1
 - Beta-pack facts are well-typed; at least one is deliberately false (warning
   if none — the design depends on it).
 - Population distributions have valid ranges; names ≥ population size.
+- Storylets declare a `kind`; every role is reachable from the anchor through an
+  indexed relation; offer storylets reference only view-level predicates (never
+  truth); at most 4 roles.
 
 ## 7. The compiled pack
 

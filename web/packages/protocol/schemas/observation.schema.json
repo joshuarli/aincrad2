@@ -1,0 +1,125 @@
+{
+  "$defs": {
+    "Clock": {
+      "properties": {
+        "day": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "minute_of_day": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "day",
+        "minute_of_day"
+      ],
+      "type": "object"
+    },
+    "Failure": {
+      "description": "Why an act or action did not happen. Fed back into the next observation.",
+      "enum": [
+        "target-unavailable",
+        "not-at-location",
+        "not-allowed-here",
+        "unknown-route",
+        "insufficient-col",
+        "missing-items",
+        "missing-skill",
+        "weapon-broken",
+        "party-full",
+        "boss-engaged",
+        "lie-not-allowed",
+        "invalid-params"
+      ],
+      "type": "string"
+    },
+    "SelfStatus": {
+      "properties": {
+        "col": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "fatigue": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "hp": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "hp_max": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "id": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "level": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "location": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "level",
+        "hp",
+        "hp_max",
+        "fatigue",
+        "col",
+        "location"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "failures": {
+      "items": {
+        "$ref": "#/$defs/Failure"
+      },
+      "type": "array"
+    },
+    "protocol": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "self": {
+      "$ref": "#/$defs/SelfStatus"
+    },
+    "time": {
+      "$ref": "#/$defs/Clock"
+    }
+  },
+  "required": [
+    "protocol",
+    "time",
+    "self",
+    "failures"
+  ],
+  "title": "Observation",
+  "type": "object"
+}

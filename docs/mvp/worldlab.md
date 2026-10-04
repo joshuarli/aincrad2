@@ -32,8 +32,8 @@ pub struct ChronicleEvent {
 | Goals | goal adopted (significant only), goal abandoned, goal achieved |
 | Discovery | first discovery of a location (global), personal discovery of a hidden place, boss pattern observed |
 | Knowledge | lie told (simulation-only truth), misinformation consequence (bad info preceded harm), guide written, fact sold |
-| Social | friendship formed, party formed/left/disbanded (when ≥ 5 hunts together), refused proposal (when reasons cite memory) |
-| Commitments | created/kept/broken/withdrawn for significant ones (raids, commissions, debts ≥ 200 col) |
+| Social | friendship formed, party formed/left/disbanded (when ≥ 5 hunts together), refused proposal (always when its reasons cite a memory), saved (by whom) |
+| Commitments | every break and withdrawal (significance by stakes); created/kept for significant ones (raids, commissions, escorts, debts ≥ 200 col) |
 | Economy | upgrade success ≥ +3, upgrade failure ≥ +4, item changed owner (unique items), weapon taken from the dead |
 | Boss | raid formed, attempt (with attendance), retreat, deaths in raid, clear, last-attack bonus |
 | World | run ended (reason, day) |
@@ -65,6 +65,7 @@ worldlab chronicle runs/s42 [--kind death] [--from d5 --to d9] [--actor 17]
 worldlab item     runs/s42 <item>          # provenance
 worldlab fact     runs/s42 location-exists hidden-hollow   # propagation tree
 worldlab rel      runs/s42 <a> <b>         # relationship both ways, memories, history
+worldlab stories  runs/s42 [--storylet saved-then-betrayed] [--actor 17]   # observe matches
 worldlab why      runs/s42 <event-id> [--deep]
 worldlab trace    runs/s42 --player 17 --from d6 --to d7
 worldlab batch    --seeds 1..20 [--overlay x.kdl] -o batches/base
@@ -200,6 +201,7 @@ evidence the cognition works.
 ### Emergence checklist
 
 Each item of the checklist in [README.md](README.md#success-criteria)
-has a detector query in worldlab (e.g. "a refusal whose top reason is a memory
-of a broken commitment by the proposer"), so the checklist is computed, not
-eyeballed.
+is an **observe storylet** ([STORYLETS.md](../STORYLETS.md)) — e.g. "a refusal
+whose top reason is a memory of a broken commitment by the proposer" — so the
+checklist is computed, not eyeballed, and the same patterns later become story
+beats in biographies and in the game.

@@ -15,9 +15,16 @@ from the agent model instead of the feature list.
 
 ## Status
 
-Design phase. No code yet. The first milestone is a **headless Floor 1
-simulation**: 100 players, from login day until the floor boss falls or nobody
-is left trying.
+Design done; M0 (kernel) in progress. The repository skeleton builds, the
+contracts generate, and the determinism check runs. The first milestone is a
+**headless Floor 1 simulation**: 100 players, from login day until the floor
+boss falls or nobody is left trying.
+
+```
+make setup     # once
+make help      # everything else
+make check test determinism
+```
 
 ## Documents
 
@@ -26,6 +33,8 @@ is left trying.
 | [docs/VISION.md](docs/VISION.md) | Thesis, design principles, what "working" means |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | The whole game, phase by phase, with gates |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions made so far and why |
+| [docs/STRUCTURE.md](docs/STRUCTURE.md) | Monorepo layout, crate graph, Rust ↔ WASM ↔ TypeScript contracts, Makefile |
+| [docs/STORYLETS.md](docs/STORYLETS.md) | Storylets: authored situations cast from simulated history (quests, recognition, events) |
 | [docs/mvp/README.md](docs/mvp/README.md) | MVP scope, success criteria, milestones |
 | [docs/mvp/architecture.md](docs/mvp/architecture.md) | Simulation core: time, scheduler, state, numbers, RNG, determinism, storage |
 | [docs/mvp/agents.md](docs/mvp/agents.md) | Agent cognition: traits, goals, careers, methods, intentions, replanning |

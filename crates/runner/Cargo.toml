@@ -1,0 +1,18 @@
+[package]
+name = "a2-runner"
+description = "Minimal headless runner: run a seed, print the world hash (native and wasm32-wasip1)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "a2-runner"
+path = "src/main.rs"
+
+[dependencies]
+a2-content.workspace = true
+a2-sim.workspace = true
+
+[lints]
+workspace = true

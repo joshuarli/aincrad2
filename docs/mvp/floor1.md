@@ -50,7 +50,7 @@ produce fights during travel (resolved inside the travel episode).
 
 ## 3. Daily rhythm: fatigue and rest
 
-- `fatigue` 0..1000. Hunting +100/h, exploring +80/h, travel +40/h.
+- `fatigue` 0..1000. Hunting +200/h, exploring +120/h, travel +40/h.
 - Above 700: combat penalty (−15% attack). At 1000: emergency, retreat to the
   nearest safe town.
 - `rest` at an inn (safe towns only, ≤ 6 h per episode): −150/h and full HP
@@ -69,8 +69,8 @@ happens.
 | HP max | 200 + 40 × level |
 | Attack | 10 × level + weapon base + weapon per-plus × plus + Combat proficiency / 20 |
 | Defense | 2 × level + armor defense |
-| XP to next level | content curve, ~level² × 40 |
-| Level range on Floor 1 | 1–15 realistic |
+| XP | a level is 1000 XP; a won fight pays a share of a level set by its danger (§5, *Progression without grind*) |
+| Level range on Floor 1 | 1–12 realistic; a frontliner reaches ~10 in 40–60 won fights |
 
 Leveling, weapon plus, armor tier and Combat proficiency are the four levers on
 combat power. Only one of them (weapon plus) is normally obtained from another
@@ -84,19 +84,30 @@ small deterministic loop.
 
 ### Encounters
 
+Encounters are **few and substantial**: a zone's rate is about 1–2 encounter
+groups per hour, each a coordinated group of 1–4 monsters, so a 3-hour hunt is a
+handful of real fights, not a stream of trash.
+
 An episode of `D` minutes in a zone produces `floor(rate_per_hour × D / 60)`
 encounters, plus one more with probability equal to the remainder (`Encounter`
-stream). All percentages in this document are permille multipliers applied
-with the floor-rounding helpers in `sim::fixed`; "±20%" means a uniform draw in
-800..=1200 permille. Each draws a monster
-group from the zone's weighted table.
+stream), capped by what the zone's **spawn pool** holds (below). All
+percentages in this document are permille multipliers applied with the
+floor-rounding helpers in `sim::fixed`; "±10%" means a uniform draw in
+900..=1100 permille. Each encounter draws a group from the zone's weighted
+table.
+
+**Spawn pools.** Each zone holds a finite number of encounter groups that
+Cardinal respawns at a fixed rate (content). Every group fought is taken from
+the pool; when it is empty, hunters find nothing. A zone cannot be farmed
+indefinitely, crowded hunting grounds yield less per player, and a secret
+hunting ground stays valuable only while it stays secret.
 
 ### One encounter
 
 ```
 exchanges = up to 10
 for each exchange:
-    party_damage = Σ member.attack − monster.defense (min 1 each) × variance(±20%)
+    party_damage = Σ member.attack − monster.defense (min 1 each) × variance(±10%)
     monster hp −= party_damage; if dead → loot, xp, end encounter
     target = weighted pick of a living member (Combat stream)
     damage = (monster.attack − target.defense, min 1) × variance × ambush(first exchange)
@@ -109,7 +120,11 @@ retreat rule: after an encounter, if any member is below the leader's
 
 - **Ambush**: the first exchange of an encounter is a free monster hit unless a
   member passes a Searching check.
-- **Durability**: −1 on the weapon per encounter. A weapon at 0 is *broken*
+- **Readable danger**: low variance (±10%) means outcomes are decided mostly by
+  level, gear, numbers, preparation and knowledge, not by dice. A death should be
+  explainable by what the party didn't know or didn't prepare for.
+- **Durability**: −6 on the weapon per encounter (a fresh weapon lasts ~15–20
+  fights, so a few repairs per floor). A weapon at 0 is *broken*
   (attack contribution halved) until repaired.
 - **Learning**: survivors observe `zone-danger` and `zone-material` for the zone
   (`learns` list of the verb).
@@ -117,16 +132,65 @@ retreat rule: after an encounter, if any member is below the leader's
   party members round-robin (chronicled: "took X's sword after X died"); a solo
   death loses them.
 
-Calibration priority: death rate per hour by (level − zone band) must land in
-target bands in M2 *before* any cognition exists, otherwise every later
-judgment about agent behavior is confounded.
+### Progression without grind
+
+Every fight should be hard-fought and worth it. These rules apply to every
+player, simulated or human — the simulation obeys the same economy of effort
+the human will feel.
+
+1. **XP is a share of a level, set by danger to the group.** A level is always
+   1000 XP.
+   - **Encounter level** = the strongest monster's level, +1 if the group has 3
+     monsters, +2 if it has 4.
+   - **Danger** = encounter level − the **highest** level in the party (a solo
+     player is a party of one). Carrying a weak friend through strong monsters
+     gives them almost nothing.
+   - Each member receives `share(danger) × party_factor(size)`:
+
+   | Danger | −3 or less | −2 | −1 | ±0 | +1 | +2 | +3 or more |
+   |---|---|---|---|---|---|---|---|
+   | Share of a level (‰) | 0 | 50 | 120 | 200 | 300 | 450 | 650 |
+
+   | Party size | 1 | 2 | 3 | 4 | 5 | 6 |
+   |---|---|---|---|---|---|---|
+   | Party factor (‰) | 1000 | 750 | 600 | 500 | 450 | 400 |
+
+   About five fair solo fights make a level, about eight in a party of three
+   (which is safer). Fighting up is faster and deadlier; fighting down is
+   worthless.
+2. **Every win pays out.** Encounter groups carry meaningful drop tables
+   (materials that upgrades actually need, col that matters against prices);
+   the rarest drops come from the most dangerous groups.
+3. **Discovery is progression.** The first time a player *physically reaches*
+   a location (or finds it with `explore`), they gain 200‰ of a level. Learning
+   that a place exists from a tell, a guide or a sale pays nothing — XP can't be
+   traded, only the knowledge that leads to it.
+4. **Zones run dry** (spawn pools), so the answer to "how do I get stronger" is
+   to go somewhere new, trade, or take a risk — not to repeat.
+5. **No filler fights.** Travel encounters happen only on dangerous edges and use
+   the destination zone's groups; safe routes are safe.
+6. **Fighting is tiring.** Hunting costs +200 fatigue per hour, so a player
+   fights about 3 hours a day (4–5 encounters) before needing rest. Together
+   with spawn pools shared by 100 players, this paces leveling: a frontliner
+   reaches level ~10 around day 15–30.
+7. **Levels top out before the floor does.** Floor 1 has nothing worth XP above
+   level ~12. The last stretch before the boss is about gear, knowledge,
+   discovery and organizing a raid — by design, not a grind wall.
+8. **Skills grow by danger too.** Combat proficiency grows per won encounter and
+   Searching per explore/hunt hour, both scaled by the same danger curve (zero at
+   −3 or less). Smithing grows per attempt, more for harder upgrades.
+
+Calibration priority: death rate per encounter by (level − zone band) and fights
+per level must land in target bands in M2 *before* any cognition exists,
+otherwise every later judgment about agent behavior is confounded.
 
 ## 6. Skills
 
 Two slots, three skills: **Combat**, **Smithing**, **Searching**
 ([agents.md §3](agents.md#3-skills-two-slots)). Proficiency 0..1000 grows with use
-along a diminishing-returns curve: Combat per kill, Smithing per attempt (double
-on success), Searching per explore/hunt hour. Unslotting resets proficiency.
+along a diminishing-returns curve: Combat per won encounter and Searching per
+explore/hunt hour, both scaled by danger (rule 8 above); Smithing per attempt
+(double on success, more for higher targets). Unslotting resets proficiency.
 
 ## 7. Items, vendors, quest
 
@@ -304,6 +368,9 @@ and often forces a retreat. The cost of stale beta knowledge is paid here.
 | Town-stayers (never past West Field after day 3) | 15–30% |
 | Raid size on the clearing attempt | 15–35 |
 | Raiders' median level at the clear | 9–12 |
+| Won fair fights per level (solo / party of 3) | 4–6 / 7–9 |
+| Won fights for a frontliner to reach level 10 (mostly in parties, discovery XP included) | 40–70 |
+| Day a frontliner reaches level 10 | 15–30 |
 | Seeds with ≥ 1 failed attempt before the clear | ≥ 50% |
 | Seeds with ≥ 1 death attributable to stale beta beliefs | ≥ 70% |
 | Seeds that stall (no clear by day 365) | ≤ 10% |

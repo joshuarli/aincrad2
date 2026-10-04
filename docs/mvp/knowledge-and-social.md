@@ -348,6 +348,7 @@ property test is per obligation: each ends in exactly one terminal status.
 | **Commission** | customer `Give`s weapon + materials (+ col up front, or a linked `Pay`); smith `Upgrade` then `ReturnItem` | see below |
 | **Pay** | debtor `Pay(n)` | debtor and creditor co-located in window with enough col → transfer |
 | **Meet** | all `BePresent` | everyone present (used for "let's party tomorrow") → optional follow-up (party forms) |
+| **Escort** | escort and client `BePresent` at the start; travel together as a party to the destination; client `Give`s payment on arrival | both arrive at the destination together within the window; a death on the way voids the client's payment and is chronicled with the escort's role |
 | **Raid sign-up** | all `BePresent` at the raid meeting | at `CommitmentWindowOpen` + 30 min grace, those present form the raid; absentees `Broken(NoShow)` individually |
 
 ### Commissions in detail
@@ -390,8 +391,11 @@ Proposed ──accept──► Open ──every obligation terminal──► Clo
 On every terminal state, relationship rules apply to each pair of
 counterparties (kept, broken, withdrawn), memories are written when the stakes
 exceed a threshold, the wronged party forms an observed `reputation(…, reliable)`
-belief, and significant commitments (raids, commissions, debts ≥ 200 col) are
-chronicled with reason codes for any break (from the breaker's keep/alt
+belief, and **every break and withdrawal** is chronicled with reason codes
+(significance scales with the stakes, so a 90-col deal is a minor line and a
+raid no-show a major one); kept commitments are chronicled only when
+significant (raids, commissions, debts ≥ 200 col). Breaks feed the betrayal
+storylets, so they must never be filtered out (from the breaker's keep/alt
 decision; see [agents.md §11](agents.md#11-evaluating-proposals-and-keeping-promises)).
 
 ## 10. Parties and raids

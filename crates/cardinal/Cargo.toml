@@ -1,0 +1,22 @@
+[package]
+name = "a2-cardinal"
+description = "Cardinal: compiles KDL content into a validated, fingerprinted pack"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "a2-cardinal"
+path = "src/main.rs"
+
+[dependencies]
+a2-content.workspace = true
+a2-sim.workspace = true
+kdl.workspace = true
+miette.workspace = true
+blake3 = { workspace = true, features = ["std"] }
+clap.workspace = true
+
+[lints]
+workspace = true
