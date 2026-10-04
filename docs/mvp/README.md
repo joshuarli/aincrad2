@@ -11,10 +11,9 @@ whether the lives it produces are worth reading.
 1. **Does the thesis work?** Do persistent intentions, a truth/belief split,
    commitments and gossip produce biographies that are distinct and causally
    coherent, rather than Brownian motion?
-2. **Is the core API right?** Can an LLM agent, over MCP, live a plausible life
-   from login to death or to the first clear using only the verbs and its own
-   beliefs? If not, the verb set or the fact schema is wrong — and we learn that
-   before any client exists.
+2. **Is the core API right?** Can an external controller act using only the
+   shared verbs and its own beliefs, and replay its input log exactly? Verify
+   this locally with scripted inputs; paid LLM or MCP trials are optional.
 3. **Is it cheap?** Does a full run fit comfortably in native and WASM budgets
    with identical world hashes on both?
 
@@ -94,7 +93,6 @@ content.
 | Speed | 100-player run to first clear (or 365 days) in **< 5 s** native release build |
 | Memory | Peak simulation state **< 64 KB per player** (excluding chronicle) |
 | Chronicle | **< 2 KB per player per sim-day** average, Tier 2 |
-| External play | A Claude agent completes a run via MCP (dies or survives the clear) using only the tools, with no tool it needed missing |
 | Invariants | Property tests pass: col conserved except at documented sources/sinks, every item has exactly one owner or location, no player in two places, every commitment ends in exactly one terminal state |
 
 ### Emergence checklist (across 20 seeds; each item must occur in ≥ 14 of them, none hardcoded)
@@ -120,10 +118,12 @@ the earliest and latest seed (different seeds must produce different histories).
 
 For 10 seeds, sample 5 survivors and 5 dead per seed (100 biographies), read
 them, and grade each: distinct / coherent / shaped by relationships / shaped by
-knowledge / shaped by material conditions / persistent across time. Then a
-blind lineup: mix 2 LLM-played lives into a set of 10 and see whether a reader
-can pick them out. Failing this gate means the next milestone is more cognition
-work, not Phase 1.
+knowledge / shaped by material conditions / persistent across time. Failing
+this gate means the next milestone is more cognition work, not Phase 1.
+
+The existing MCP server remains in scope. Paid LLM play trials and a blind
+lineup mixing LLM-played lives with simulated lives are optional experiments,
+not MVP verification requirements.
 
 ## Milestones
 
@@ -141,8 +141,8 @@ without it.
 | **M5** | **Social.** Relationships, memory rings, friend lists, messages, commitments, parties, reputation facts, trait drift, lies, offer storylets | 6–8 | Broken-commitment → refusal chain appears with reason codes; recurring parties appear |
 | **M6** | **Economy.** Material trade, smithing skill and upgrades, repair, merchants, information sales, deferred payment | 8–9 | Smith careers appear; killing the top smith in a seed (via a test overlay) measurably changes upgrade levels on the raid |
 | **M7** | **Boss and ending.** Labyrinth discovery, raid meetings, raid commitments, boss resolver with patterns, last-attack bonus, end condition | 9–10 | First clear happens in most seeds within 30–60 days; stale beliefs cause deaths in some attempts |
-| **M8** | **External controllers.** Protocol, text client, MCP server, input log, replay | 10–11 | A Claude agent plays a full run via MCP; the run replays to the same hash |
-| **M9** | **Evaluation.** Tier 3 traces, `why --deep`, `batch`/`compare`, observe storylets as detectors, the 100-biography review, blind lineup | 11–12 | All hard gates pass; emergence checklist evaluated; go/no-go recorded in `DECISIONS.md` |
+| **M8** | **External controllers.** Protocol, text client, MCP server, input log, replay | 10–11 | A scripted external-controller run replays from its input log to the same hash without paid services |
+| **M9** | **Evaluation.** Tier 3 traces, `why --deep`, `batch`/`compare`, observe storylets as detectors, the 100-biography review | 11–12 | All hard gates pass; emergence checklist evaluated; go/no-go recorded in `DECISIONS.md` |
 
 The controller protocol's types (`AgentView`, `Turn`, `Act`) are designed in M3
 so that M8 is an adapter, not a retrofit.
