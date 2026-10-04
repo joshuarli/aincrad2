@@ -1,0 +1,359 @@
+//! Behavioral checks for the shared resolver and lockstep boundary.
+use a2_base::ids::*;
+use a2_base::{Permille,SimTime};
+use a2_content::*;
+use a2_protocol::*;
+use crate::{World,EventKind,Controller,EndReason};
+
+pub(crate) fn fixture()->Content {
+    let mut c=Content::empty("fixture");
+    c.tuning.hp_base=200;c.tuning.hp_per_level=40;c.tuning.xp_per_level=1000;c.tuning.max_episode_minutes=360;
+    c.tuning.rest_full_hp_minutes=360;c.tuning.rest_fatigue_per_hour=150;c.tuning.inn_stay_minutes=720;
+    c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.confidence_tell=600;
+    c.tuning.default_potion_below=350;c.tuning.default_retreat_below=250;
+    c.tuning.raid_min_size=2;c.tuning.trait_drift_limit=200;
+    c.population.count=2;c.population.wallet=300;c.population.start=LocationId(0);
+    c.population.weapon=ItemKindId(0);c.population.potion=ItemKindId(1);c.population.potion_count=2;
+    c.population.combat_skill=SkillId(0);c.names=vec!["One".into(),"Two".into()];
+    c.locations=vec![LocationDef {id:LocationId(0),name:"Town".into(),kind:LocationKind::Town,safe:true,level_min:0,level_max:0,hidden:false,difficulty:0,inn_price:10,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false},LocationDef {id:LocationId(1),name:"Field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:3,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false}];
+    c.edges=vec![EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:20,hidden:false,encounter_rate:0}];
+    c.items=vec![ItemKindDef {id:ItemKindId(0),name:"Weapon".into(),kind:ItemKind::Weapon,attack:20,defense:0,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25},ItemKindDef {id:ItemKindId(1),name:"Potion".into(),kind:ItemKind::Consumable,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:50,sell_price:12}];
+    c.curves.push(CurveDef {id:CurveId(0),name:"proposal-commercial-by-greed".into(),curve:a2_base::Curve::new(&[(0,0),(1000,0)]).unwrap()});c.curves.push(CurveDef {id:CurveId(1),name:"proposal-exchange-surplus".into(),curve:a2_base::Curve::new(&[(-1000,-1000),(0,0),(1000,1000)]).unwrap()});
+    c.skills=vec![SkillDef {id:SkillId(0),name:"combat".into()},SkillDef {id:SkillId(1),name:"smithing".into()},SkillDef {id:SkillId(2),name:"searching".into()}];
+    c.vendors=vec![VendorDef {id:VendorId(0),name:"Vendor".into(),location:LocationId(0),smith:false,stock:vec![VendorStockDef {item:ItemKindId(1),price:50}]}];
+    for name in ["goal-achieved","goal-adopted","goal-abandoned","quest-completed","discovery","explore","storylet-offer","quest-taken","hunt","rest","run-ended","commitment-void","item-transferred","level-up","buy","sell","travel","travel-arrived","party-hunt","career-change","intention-change","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-refused","proposal-refused","fair-trade","party-formed","party-left","raid-formed","raid-announced","conversation","misinformed","fact-sold"] {let id=ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap());c.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:"{actors} {value}".into()});}
+    c
+}
+fn wait(minutes:u16)->Turn {Turn {acts:Vec::new(),action:Action::Wait {minutes}}}
+
+#[test]
+fn scheduler_order_and_generation_cancel_stale_wakes() {
+    let c=fixture();let mut w=World::new(&c,1);
+    w.queue.clear();w.players[0].wake_gen=2;
+    w.schedule(SimTime(10),EventKind::Wake {player:PlayerId(0),generation:1});
+    w.schedule(SimTime(20),EventKind::Wake {player:PlayerId(0),generation:2});
+    w.setup_external(PlayerId(0),0).unwrap();w.setup_external(PlayerId(1),1).unwrap();
+    w.run_until(SimTime(10));assert!(w.pending_decision().is_none());
+    w.run_until(SimTime(20));assert_eq!(w.pending_decision().unwrap().player,PlayerId(0));
+}
+
+#[test]
+fn invalid_act_has_no_effect_and_later_acts_continue() {
+    let c=fixture();let mut w=World::new(&c,2);
+    let turn=Turn {acts:vec![Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:100},Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:1}],action:Action::Wait {minutes:10}};
+    let report=w.apply(PlayerId(0),turn);
+    assert_eq!(report.act_failures,vec![(0,Failure::InsufficientCol)]);
+    assert_eq!(w.players[0].wallet,250);assert_eq!(w.players[0].inventory[&ItemKindId(1)],3);
+    w.validate_invariants().unwrap();
+}
+
+#[test]
+fn replacing_a_skill_resets_only_removed_proficiency() {
+    let c=fixture();let mut w=World::new(&c,2);
+    w.players[0].proficiency.insert(SkillId(0),Permille::new(400));
+    let report=w.apply(PlayerId(0),Turn {acts:vec![Act::SetSkillSlot {slot:0,skill:SkillId(1)}],action:Action::Wait {minutes:10}});
+    assert!(report.act_failures.is_empty());assert_eq!(w.players[0].proficiency[&SkillId(0)],Permille::ZERO);
+    assert_eq!(w.players[0].slots,[Some(SkillId(1)),None]);
+}
+
+#[test]
+fn external_lockstep_retry_and_snapshot_replay_preserve_hash() {
+    let c=fixture();let mut w=World::new(&c,3);for id in 0..2 {w.setup_external(PlayerId(id),u16::try_from(id+7).unwrap()).unwrap();}
+    let initial=w.snapshot();let first=w.advance_until_external().unwrap();let frozen=w.time;
+    w.run_until(SimTime(100));assert_eq!(w.time,frozen);
+    let invalid=w.submit_external(first,Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(99)}});assert_eq!(invalid.action_failure,Some(Failure::UnknownRoute));
+    assert_eq!(w.pending_decision().unwrap().attempt,1);
+    let _=w.submit_external(first,wait(10));let second=w.advance_until_external().unwrap();assert_ne!(first,second);let _=w.submit_external(second,wait(10));
+    // Keep the next decisions beyond the replay window so the recorded input is complete.
+    w.run_until(SimTime(9));let inputs=w.input_log.clone();let restored=World::replay_from_snapshot(&c,&initial,&inputs,SimTime(9)).unwrap();
+    assert_eq!(w.hash(),restored.hash());assert!(matches!(restored.players[0].controller,Controller::External(7)));
+}
+
+#[test]
+fn snapshot_version_and_content_mismatch_are_rejected() {
+    let c=fixture();let w=World::new(&c,3);let mut snapshot=w.snapshot();snapshot[4]=99;
+    assert!(World::restore(&c,&snapshot).unwrap_err().contains("format"));
+    let mut changed=c.clone();changed.population.wallet+=1;assert!(World::restore(&changed,&w.snapshot()).unwrap_err().contains("fingerprint"));
+}
+
+#[test]
+fn finite_run_cap_is_a_harness_decision() {let c=Content::empty("empty");let mut w=World::new(&c,1);w.run_until(SimTime(365*1440));assert_eq!(w.ended,None);w.finish_stalled();assert_eq!(w.ended,Some(EndReason::Stalled));}
+
+#[test]
+fn group_rest_charges_each_members_inn_and_prevalidates_all_fees() {
+    let c=fixture();let mut w=World::new(&c,3);w.join_party(PlayerId(0),PlayerId(1)).unwrap();
+    w.players[1].wallet=5;w.money_initial=305;
+    let failed=w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Rest {hours:1}});
+    assert_eq!(failed.action_failure,Some(Failure::InsufficientCol));assert_eq!(w.players[0].wallet,300);assert_eq!(w.players[1].wallet,5);assert_eq!(w.money_sinks,0);
+    w.players[1].wallet=300;w.money_initial=600;
+    let applied=w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Rest {hours:1}});
+    assert_eq!(applied.action_failure,None);assert_eq!(w.players[0].wallet,290);assert_eq!(w.players[1].wallet,290);assert_eq!(w.money_sinks,20);w.validate_invariants().unwrap();
+}
+
+#[test]
+fn obligations_cannot_make_travel_complete_in_less_than_route_time() {
+    let mut c=fixture();c.facts=vec![FactKindDef {id:FactKindId(0),name:"route".into(),args:vec![FactType::Location,FactType::Location],value:FactType::Minutes,secrecy:Permille::ZERO,news:Permille::ZERO,decay_per_day:0,price:0,lie_allowed:false,truth:Some("route".into()),track:false,floor:0,cap:256}];let mut w=World::new(&c,3);
+    w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(10),end:SimTime(30)}},None).unwrap();
+    w.reply(PlayerId(1),MessageId(0),true).unwrap();
+    let applied=w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}});
+    assert_eq!(applied.action_failure,Some(Failure::InvalidParams));assert_eq!(w.players[0].body.location,LocationId(0));assert!(w.players[0].activity.is_none());
+}
+
+#[test]
+fn terminal_run_voids_every_pending_obligation_once() {
+    let c=fixture();let mut w=World::new(&c,3);
+    w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(1),window:Window {start:SimTime(50),end:SimTime(80)}},None).unwrap();
+    w.reply(PlayerId(1),MessageId(0),true).unwrap();w.finish_stalled();
+    assert!(w.commitments[0].obligations.iter().all(|o|o.status==crate::OStatus::Void));let count=w.chronicle.len();w.finish_stalled();assert_eq!(w.chronicle.len(),count);
+}
+
+#[test]
+fn explicit_use_consumes_a_stack_and_has_identical_validation_for_every_controller() {
+    let c=fixture();let mut w=World::new(&c,3);w.setup_external(PlayerId(1),7).unwrap();
+    for raw in 0..2 {let id=PlayerId(raw);w.players[id.index()].body.hp=30;let report=w.apply(id,Turn {acts:vec![Act::Use {kind:ItemKindId(1)}],action:Action::Wait {minutes:10}});assert_eq!(report.act_failures,Vec::new());assert_eq!(w.players[id.index()].body.hp,180);assert_eq!(w.players[id.index()].inventory[&ItemKindId(1)],1);}
+}
+
+#[test]
+fn selling_unique_gear_selects_lowest_unequipped_item_and_keeps_equipment() {
+    let c=fixture();let mut w=World::new(&c,3);let first=w.create_item(ItemKindId(0),PlayerId(0));let second=w.create_item(ItemKindId(0),PlayerId(0));
+    let equipped=w.players[0].weapon.unwrap();let result=w.apply(PlayerId(0),Turn {acts:vec![Act::Sell {vendor:VendorId(0),item:ItemKindId(0),qty:1}],action:Action::Wait {minutes:10}});
+    assert_eq!(result.act_failures,Vec::new());assert_eq!(w.items[first.index()].owner,crate::ItemOwner::Destroyed);assert_eq!(w.items[second.index()].owner,crate::ItemOwner::Player(PlayerId(0)));assert_eq!(w.players[0].weapon,Some(equipped));assert_eq!(w.players[0].wallet,325);w.validate_invariants().unwrap();
+}
+
+#[test]
+fn journal_renders_names_and_locations_without_another_participants_private_reasons() {
+    let mut c=fixture();let kind=c.chronicle_kinds.iter_mut().find(|k|k.name=="conversation").unwrap();kind.template="{p0} talked to {p1} at {loc}: {reasons}.".into();
+    let mut w=World::new(&c,3);let event=w.record("conversation",vec![PlayerId(0),PlayerId(1)],LocationId(0),None,None,0);w.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"private-plan".into()},weight:100}];
+    let owner=w.journal(PlayerId(0));let other=w.journal(PlayerId(1));assert!(owner[0].text.contains("private-plan +100"));assert!(!other[0].text.contains("private-plan"));assert!(other[0].reasons.is_empty());assert!(other[0].text.contains("Town"));assert!(!other[0].text.contains('{'));
+}
+
+#[test]
+fn rest_completion_records_recovery_and_terminal_observation_has_no_local_players() {
+    let c=fixture();let mut w=World::new(&c,3);w.queue.clear();w.players[0].body.hp=10;w.players[0].body.fatigue=300;
+    let applied=w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Rest {hours:1}});assert_eq!(applied.action_failure,None);
+    let duplicate=w.apply(PlayerId(0),wait(10));assert_eq!(duplicate.action_failure,Some(Failure::InvalidParams));
+    w.time=SimTime(60);w.complete_episode(PlayerId(0));assert_eq!(w.players[0].body.hp,50);assert_eq!(w.players[0].body.fatigue,150);assert_eq!(w.chronicle.iter().filter(|e|c.chronicle_kinds[e.kind.index()].name=="rest").count(),1);assert_eq!(w.players[0].last_outcome.as_ref().unwrap().events,vec!["rest".to_owned()]);
+    w.finish_stalled();assert_eq!(w.observe(PlayerId(0)).run_end,Some(RunEnd::Stalled));w.players[0].life=crate::Life::Dead {at:w.time,event:EventId(0)};w.players[0].body.hp=0;assert!(w.observe(PlayerId(0)).here.players.is_empty());
+}
+
+#[test]
+fn searching_grows_per_hunting_hour_and_stops_for_trivial_monsters() {
+    let mut c=fixture();c.tuning.proficiency_attack_divisor=20;c.tuning.combat_exchanges=1;c.tuning.variance_min=1000;c.tuning.variance_max=1000;c.tuning.party_xp=vec![1000];c.tuning.xp_danger=vec![(-3,0),(0,200)];c.tuning.searching_skill_gain=50;
+    c.locations[1].encounter_table=Some(EncounterTableId(0));c.locations[1].encounters_per_hour=1;c.locations[1].spawn_pool=10;
+    c.monsters=vec![MonsterDef {id:MonsterId(0),name:"Practice target".into(),level:1,hp:1,attack:0,defense:0,col_min:0,col_max:0,drops:Vec::new()}];c.encounter_tables=vec![EncounterTableDef {id:EncounterTableId(0),name:"Targets".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]}];
+    let mut w=World::new(&c,3);w.queue.clear();w.players[0].body.location=LocationId(1);w.players[0].slots[1]=Some(SkillId(2));w.players[0].proficiency.insert(SkillId(2),Permille::ZERO);
+    let first=w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Hunt {hours:1}});assert_eq!(first.action_failure,None);w.time=SimTime(60);w.complete_episode(PlayerId(0));assert_eq!(w.players[0].proficiency[&SkillId(2)].get(),10);
+    w.players[0].body.level=4;w.players[0].body.hp_max=360;let second=w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Hunt {hours:2}});assert_eq!(second.action_failure,None);w.time=SimTime(180);w.complete_episode(PlayerId(0));assert_eq!(w.players[0].proficiency[&SkillId(2)].get(),10);assert_eq!(w.players[0].last_outcome.as_ref().unwrap().encounters_won,2);
+}
+
+#[test]
+fn beta_trait_overrides_keep_every_normal_trait() {
+    let mut c=fixture();c.population.beta_count=c.population.count;c.traits=vec![TraitDef {id:TraitId(0),name:"boldness".into()},TraitDef {id:TraitId(1),name:"loyalty".into()}];c.population.trait_ranges=vec![(TraitId(0),100,100,100),(TraitId(1),500,500,500)];c.population.beta_trait_ranges=vec![(TraitId(0),800,800,800)];
+    let w=World::new(&c,3);for player in &w.players {assert_eq!(player.traits.len(),2);assert_eq!(player.traits[&TraitId(0)].get(),800);assert_eq!(player.traits[&TraitId(1)].get(),500);assert_eq!(player.base_traits,player.traits);}
+}
+
+#[test]
+fn taking_a_quest_teaches_only_its_authored_truth_keys() {
+    let mut c=fixture();c.facts=vec![FactKindDef {id:FactKindId(0),name:"location-exists".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("location-exists".into()),track:false,floor:0,cap:256}];
+    c.quests=vec![QuestDef {id:QuestId(0),name:"Find a source".into(),location:LocationId(0),needs:ItemKindId(1),quantity:1,reward:ItemKindId(0),teaches:vec![QuestFactDef {kind:FactKindId(0),a:1,b:0}]}];
+    let mut w=World::new(&c,3);w.players[0].beliefs.clear();let result=w.apply(PlayerId(0),Turn {acts:vec![Act::TakeQuest {quest:QuestId(0)}],action:Action::Wait {minutes:10}});assert!(result.act_failures.is_empty());assert_eq!(w.players[0].quests,vec![QuestId(0)]);assert_eq!(w.players[0].beliefs.len(),1);let belief=&w.players[0].beliefs[0];assert_eq!(belief.key,crate::FactKey {kind:FactKindId(0),a:1,b:0});assert_eq!(belief.value,1);assert_eq!(belief.confidence,Permille::ONE);assert_eq!(belief.source,crate::Source::Observed);
+}
+
+#[test]
+fn successful_offer_logs_full_cast_once_and_mismatched_offer_has_no_story_effect() {
+    let mut c=fixture();c.population.count=4;c.names.extend(["Three".into(),"Four".into()]);c.tuning.gossip_facts=3;
+    c.facts=vec![FactKindDef {id:FactKindId(0),name:"location-exists".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("location-exists".into()),track:false,floor:0,cap:256}];
+    c.storylets=vec![StoryletDef {id:StoryletId(0),name:"News for a group".into(),kind:StoryletKind::Offer,anchor:"actor".into(),roles:(0..3).map(|index|StoryletRoleDef {name:format!("listener-{index}"),selector:"nearby-player".into(),requires:Vec::new()}).collect(),requires:Vec::new(),considerations:Vec::new(),verb:None,offer:Some(OfferKind::ShareFacts),window_minutes:60,quantity:0,price_multiplier:1000,base_price:0,weight:1,cooldown_minutes:60,present:"News".into()}];
+    let mut w=World::new(&c,3);let offer=w.observe(PlayerId(0)).opportunities.into_iter().next().unwrap();assert_eq!(offer.cast.len(),4);let mut invalid=w.clone();
+    let mut mismatched=offer.act.clone();if let Act::Tell {facts,..}=&mut mismatched{facts[0].value=Some(0);}else{panic!("expected tell offer");}
+    let failure=invalid.apply(PlayerId(0),Turn {acts:vec![mismatched],action:Action::Wait {minutes:10}});assert_eq!(failure.act_failures,vec![(0,Failure::InvalidParams)]);assert!(invalid.stories.is_empty());assert!(invalid.storylet_cooldowns.is_empty());
+    let report=w.apply(PlayerId(0),Turn {acts:vec![offer.act.clone()],action:Action::Wait {minutes:10}});assert!(report.act_failures.is_empty());assert_eq!(w.stories.len(),1);assert_eq!(w.stories[0].actors,offer.cast.iter().map(|player|player.id).collect::<Vec<_>>());assert_eq!(w.chronicle[w.stories[0].event.index()].kind,c.chronicle_kinds.iter().find(|kind|kind.name=="storylet-offer").unwrap().id);
+    let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().enumerate(){cast[slot]=player.id.0;}assert_eq!(w.storylet_cooldowns[&(StoryletId(0),cast)],SimTime(60));assert!(!w.observe(PlayerId(0)).opportunities.iter().any(|candidate|candidate.cast==offer.cast));
+}
+
+#[test]
+fn obligation_leave_by_allows_travel_toward_the_meeting() {
+    let mut c=fixture();c.facts=vec![FactKindDef {id:FactKindId(0),name:"route".into(),args:vec![FactType::Location,FactType::Location],value:FactType::Minutes,secrecy:Permille::ZERO,news:Permille::ZERO,decay_per_day:0,price:0,lie_allowed:false,truth:Some("route".into()),track:false,floor:0,cap:256}];
+    let mut w=World::new(&c,3);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(1),window:Window {start:SimTime(30),end:SimTime(90)}},None).unwrap();w.reply(PlayerId(1),MessageId(0),true).unwrap();
+    let report=w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}});assert_eq!(report.action_failure,None);assert_eq!(w.players[0].activity.as_ref().unwrap().ends,SimTime(20));
+}
+
+#[test]
+fn waiting_at_a_passed_leave_by_keeps_time_moving_for_both_controllers() {
+    let mut c=fixture();c.facts=vec![FactKindDef {id:FactKindId(0),name:"route".into(),args:vec![FactType::Location,FactType::Location],value:FactType::Minutes,secrecy:Permille::ZERO,news:Permille::ZERO,decay_per_day:0,price:0,lie_allowed:false,truth:Some("route".into()),track:false,floor:0,cap:256}];
+    for external in [false,true] {let mut w=World::new(&c,3);if external{w.setup_external(PlayerId(0),0).unwrap();}w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(1),window:Window {start:SimTime(30),end:SimTime(90)}},None).unwrap();w.reply(PlayerId(1),MessageId(0),true).unwrap();w.time=SimTime(10);assert_eq!(w.apply(PlayerId(0),wait(30)).action_failure,None);assert_eq!(w.players[0].activity.as_ref().unwrap().ends,SimTime(40));}
+}
+
+#[test]
+fn terminal_world_rejects_turns_without_mutation_or_new_offers() {
+    let c=fixture();let mut w=World::new(&c,3);w.finish_stalled();let before=w.hash();let report=w.apply(PlayerId(0),Turn {acts:vec![Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:1}],action:Action::Wait {minutes:10}});assert_eq!(report.action_failure,Some(Failure::InvalidParams));assert_eq!(w.hash(),before);assert!(w.observe(PlayerId(0)).opportunities.is_empty());
+}
+
+#[test]
+fn discovering_an_adjacent_hidden_location_does_not_mark_it_visited() {
+    let mut c=fixture();c.tuning.discovery_xp=10;c.tuning.explore_minutes=60;let mut hidden=c.locations[1].clone();hidden.id=LocationId(2);hidden.name="Hidden place".into();hidden.hidden=true;c.locations.push(hidden);c.edges.push(EdgeDef {id:EdgeId(1),from:LocationId(1),to:LocationId(2),minutes:20,hidden:true,encounter_rate:0});
+    let mut w=World::new(&c,3);w.queue.clear();assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);w.time=SimTime(80);w.complete_episode(PlayerId(0));
+    assert!(w.locations[2].discovered);assert_eq!(w.players[0].body.xp,20);assert_eq!(w.observe(PlayerId(0)).me.visited_locations.iter().map(|location|location.id).collect::<Vec<_>>(),vec![LocationId(0),LocationId(1)]);assert_eq!(w.observe(PlayerId(0)).me.explored_locations.iter().map(|location|location.id).collect::<Vec<_>>(),vec![LocationId(1)]);
+}
+
+#[test]
+fn local_quotes_cover_owned_goods_services_and_actual_inn_coverage() {
+    let mut c=fixture();c.vendors[0].smith=true;c.tuning.npc_repair_fee=10;c.tuning.npc_upgrade_fee=30;c.tuning.npc_success_multiplier=500;c.upgrades=vec![UpgradeDef {plus:1,needs:vec![(ItemKindId(1),2)],base_success:Permille::new(600)}];
+    let mut w=World::new(&c,3);let view=w.observe(PlayerId(0));assert_eq!(view.here.inn,Some(InnQuote {fee:10,minutes:720}));let vendor=&view.here.vendors[0];assert_eq!(vendor.buyback.iter().map(|quote|(quote.kind.id,quote.unit_price)).collect::<Vec<_>>(),vec![(ItemKindId(0),25),(ItemKindId(1),12)]);let weapon=w.players[0].weapon.unwrap();assert_eq!(vendor.services,vec![NpcServiceQuote::Repair {item:weapon,fee:10},NpcServiceQuote::Upgrade {item:weapon,plus:1,fee:30,needs:vec![ItemRequirement {kind:NamedItemKind {id:ItemKindId(1),name:"Potion".into()},qty:2}],success:Permille::new(300)}]);
+    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Rest {hours:1}}).action_failure,None);w.time=SimTime(60);assert_eq!(w.observe(PlayerId(0)).here.inn,Some(InnQuote {fee:0,minutes:660}));w.players[0].body.location=LocationId(1);let outside=w.observe(PlayerId(0));assert!(outside.here.inn.is_none());assert!(outside.here.vendors.is_empty());
+}
+
+#[test]
+fn accepted_quest_requirements_remain_known_away_from_the_giver() {
+    let mut c=fixture();c.quests=vec![QuestDef {id:QuestId(0),name:"Known task".into(),location:LocationId(0),needs:ItemKindId(1),quantity:2,reward:ItemKindId(0),teaches:Vec::new()},QuestDef {id:QuestId(1),name:"Unaccepted task".into(),location:LocationId(0),needs:ItemKindId(1),quantity:1,reward:ItemKindId(0),teaches:Vec::new()}];
+    let mut w=World::new(&c,3);w.queue.clear();let result=w.apply(PlayerId(0),Turn {acts:vec![Act::TakeQuest {quest:QuestId(0)}],action:Action::Travel {to:LocationId(1)}});assert_eq!(result.action_failure,None);assert!(result.act_failures.is_empty());w.time=SimTime(20);w.complete_episode(PlayerId(0));
+    let view=w.observe(PlayerId(0));assert!(view.here.quest_givers.is_empty());assert_eq!(view.me.quests.len(),1);let quest=&view.me.quests[0];assert_eq!(quest.quest.id,QuestId(0));assert_eq!(quest.location.id,LocationId(0));assert_eq!(quest.needs,ItemRequirement {kind:NamedItemKind {id:ItemKindId(1),name:"Potion".into()},qty:2});assert_eq!(quest.reward.id,ItemKindId(0));assert!(quest.accepted);assert!(!quest.completed);assert!(w.observe(PlayerId(1)).me.quests.is_empty());
+    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(0)}}).action_failure,None);w.time=SimTime(40);w.complete_episode(PlayerId(0));let completed=w.apply(PlayerId(0),Turn {acts:vec![Act::TurnIn {quest:QuestId(0)}],action:Action::Travel {to:LocationId(1)}});assert!(completed.act_failures.is_empty());assert_eq!(completed.action_failure,None);w.time=SimTime(60);w.complete_episode(PlayerId(0));let remembered=w.observe(PlayerId(0));assert!(remembered.here.quest_givers.is_empty());assert_eq!(remembered.me.quests.len(),1);assert!(remembered.me.quests[0].completed);assert!(!remembered.me.quests[0].accepted);
+}
+
+#[test]
+fn a_proposal_reveals_only_explicit_unique_goods_and_guide_fact_keys() {
+    let mut c=fixture();let mut guide=c.items[0].clone();guide.id=ItemKindId(2);guide.name="Guide".into();guide.kind=ItemKind::Guide;c.items.push(guide);c.facts=vec![FactKindDef {id:FactKindId(0),name:"location-exists".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("location-exists".into()),track:false,floor:0,cap:256}];
+    let mut w=World::new(&c,3);let guide=w.create_item(ItemKindId(2),PlayerId(0));let key=crate::FactKey {kind:FactKindId(0),a:1,b:0};w.items[guide.index()].author=Some(PlayerId(0));w.items[guide.index()].facts=vec![crate::Belief {key,value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:w.time,contested:false}];let private_weapon=w.create_item(ItemKindId(0),PlayerId(0));
+    w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item:guide}]},want:Bundle {goods:vec![Good::Col {amount:10}]},at:LocationId(0),window:Window {start:SimTime(10),end:SimTime(60)}},None).unwrap();
+    let view=w.observe(PlayerId(1));assert_eq!(view.commitments[0].offered_items,vec![OfferedItem {item:guide,kind:NamedItemKind {id:ItemKindId(2),name:"Guide".into()},plus:0,durability:100,facts:vec![key.into()],author:Some(w.named_player(PlayerId(0)))}]);assert!(!view.commitments[0].offered_items.iter().any(|item|item.item==private_weapon));assert!(!view.beliefs.iter().any(|belief|belief.fact==key.into()));assert_eq!(w.items[guide.index()].owner,crate::ItemOwner::Player(PlayerId(0)));
+}
+
+#[test]
+fn completed_proposals_do_not_reveal_later_changes_to_transferred_items() {
+    let mut c=fixture();for name in ["commitment-kept","fair-trade"]{c.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});}c.population.count=3;c.names.push("Three".into());let mut w=World::new(&c,3);let item=w.create_item(ItemKindId(0),PlayerId(0));
+    w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item}]},want:Bundle {goods:vec![Good::Col {amount:10}]},at:LocationId(0),window:Window {start:SimTime(10),end:SimTime(60)}},None).unwrap();w.reply(PlayerId(1),MessageId(0),true).unwrap();w.time=SimTime(10);w.open_commitment(CommitmentId(0));assert_eq!(w.commitments[0].phase,crate::CPhase::Closed);assert_eq!(w.items[item.index()].owner,crate::ItemOwner::Player(PlayerId(1)));
+    w.transfer_item(item,crate::ItemOwner::Player(PlayerId(2)));w.players[2].body.location=LocationId(1);w.items[item.index()].plus=5;w.items[item.index()].durability=7;
+    let view=w.observe(PlayerId(0));assert!(view.commitments[0].offered_items.is_empty());assert!(!view.me.inventory.iter().any(|owned|owned.item==Some(item)));
+}
+
+#[test]
+fn visits_and_pending_searches_do_not_imply_completed_exploration() {
+    let mut c=fixture();c.tuning.explore_minutes=60;let mut w=World::new(&c,3);w.queue.clear();w.join_party(PlayerId(0),PlayerId(1)).unwrap();
+    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));for player in [PlayerId(0),PlayerId(1)]{let view=w.observe(player);assert!(view.me.visited_locations.iter().any(|location|location.id==LocationId(1)));assert!(view.me.explored_locations.is_empty());}
+    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);assert!(w.observe(PlayerId(0)).me.explored_locations.is_empty());w.time=SimTime(80);w.complete_episode(PlayerId(0));
+    for player in [PlayerId(0),PlayerId(1)]{assert_eq!(w.observe(player).me.explored_locations.iter().map(|location|location.id).collect::<Vec<_>>(),vec![LocationId(1)]);}
+    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);w.time=SimTime(140);w.complete_episode(PlayerId(0));assert_eq!(w.players[0].explored_locations,vec![LocationId(1)]);
+}
+
+#[test]
+fn external_retry_exhaustion_preserves_rejection_when_fallback_wait_completes() {
+    let c=fixture();let mut w=World::new(&c,3);w.setup_external(PlayerId(0),0).unwrap();w.setup_external(PlayerId(1),1).unwrap();let player=w.advance_until_external().unwrap();assert_eq!(player,PlayerId(0));
+    for _ in 0..3 {let report=w.submit_external(player,Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(99)}});assert_eq!(report.action_failure,Some(Failure::UnknownRoute));}
+    assert_eq!(w.observe(player).failures,vec![Failure::UnknownRoute]);assert_eq!(w.players[0].activity.as_ref().unwrap().action,Action::Wait {minutes:30});let other=w.advance_until_external().unwrap();assert_eq!(other,PlayerId(1));assert_eq!(w.submit_external(other,wait(60)).action_failure,None);assert_eq!(w.advance_until_external(),Some(player));
+    let view=w.observe(player);assert_eq!(view.failures,vec![Failure::UnknownRoute]);assert_eq!(view.last_outcome.as_ref().unwrap().action,Action::Wait {minutes:30});assert_eq!(view.last_outcome.as_ref().unwrap().minutes,30);
+}
+
+#[test]
+fn followers_acknowledge_with_wait_or_leave_before_an_independent_action() {
+    for external in [false,true] {let mut c=fixture();c.locations[1].encounter_table=Some(EncounterTableId(0));c.encounter_tables=vec![EncounterTableDef {id:EncounterTableId(0),name:"Field encounters".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]}];c.monsters=vec![MonsterDef {id:MonsterId(0),name:"Field creature".into(),level:1,hp:1,attack:1,defense:0,col_min:0,col_max:0,drops:Vec::new()}];let mut w=World::new(&c,3);w.players[0].body.location=LocationId(1);w.players[1].body.location=LocationId(1);w.join_party(PlayerId(0),PlayerId(1)).unwrap();if external{w.setup_external(PlayerId(1),0).unwrap();}
+        assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Hunt {hours:1}}).action_failure,None);let activity=w.players[1].activity.clone();
+        let refused=w.apply(PlayerId(1),Turn {acts:Vec::new(),action:Action::Hunt {hours:1}});assert_eq!(refused.action_failure,Some(Failure::NotAllowedHere));assert_eq!(w.players[1].activity,activity);assert_eq!(w.observe(PlayerId(1)).failures,vec![Failure::NotAllowedHere]);
+        assert_eq!(w.apply(PlayerId(1),wait(30)).action_failure,None);assert_eq!(w.players[1].activity,activity);
+        let independent=w.apply(PlayerId(1),Turn {acts:vec![Act::LeaveParty],action:Action::Hunt {hours:1}});assert_eq!(independent.action_failure,None);assert!(independent.act_failures.is_empty());assert_eq!(w.players[1].party,None);assert_ne!(w.players[1].activity,activity);
+    }
+}
+
+#[test]
+fn heuristic_retry_exhaustion_keeps_the_failure_after_waiting() {
+    let c=false_route_plan_fixture();
+    let mut w=misinformed_route_world(&c);w.run_until(SimTime(0));assert_eq!(w.players[0].activity.as_ref().unwrap().action,Action::Wait {minutes:30});assert_eq!(w.observe(PlayerId(0)).failures,vec![Failure::UnknownRoute]);w.run_until(SimTime(30));let view=w.observe(PlayerId(0));assert_eq!(view.failures,vec![Failure::UnknownRoute]);assert_eq!(view.last_outcome.as_ref().unwrap().action,Action::Wait {minutes:30});assert_eq!(view.last_outcome.as_ref().unwrap().minutes,30);
+}
+
+fn persistent_plan_fixture()->Content {
+    let mut c=fixture();c.tuning.emergency_hp=200;c.tuning.emergency_fatigue=800;
+    for name in ["risk-levels-by-boldness","policy-potion-by-boldness","policy-retreat-by-boldness","policy-talk-by-sociability","policy-share-by-greed"] {c.curves.push(CurveDef {id:CurveId(u16::try_from(c.curves.len()).unwrap()),name:name.into(),curve:a2_base::Curve::new(&[(0,0),(1000,0)]).unwrap()});}
+    c.careers=vec![CareerDef {id:CareerId(0),name:"Practice".into(),slot:None,goals:vec![(GoalKindId(0),600)],considerations:Vec::new()}];c.goals=vec![GoalDef {id:GoalKindId(0),name:"level-up".into(),complete:"level-at-least".into(),abandon_after_failures:100,abandon_if:Vec::new(),methods:vec![MethodId(0)]}];c.verbs=vec![VerbDef {id:VerbId(0),name:"hunt".into(),kind:VerbKind::Action,resolver:"hunt".into(),describe:"Hunt".into(),min_minutes:60,max_minutes:60,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()}];c.methods=vec![MethodDef {id:MethodId(0),name:"Invalid safe-town hunting plan".into(),goal:GoalKindId(0),min_minutes:60,considerations:Vec::new(),steps:vec![StepDef {operator:StepOperator::Verb(VerbId(0)),selector:None,argument:None,until:None}]}];
+    c
+}
+
+fn false_route_plan_fixture()->Content {
+    let mut c=persistent_plan_fixture();c.edges.clear();c.verbs[0].name="travel".into();c.verbs[0].resolver="travel".into();c.verbs[0].min_minutes=20;c.verbs[0].max_minutes=20;c.methods[0].name="Travel to a believed training field".into();c.methods[0].steps[0].selector=Some("best-hunting-zone".into());
+    for (name,args,value) in [("location-exists",vec![FactType::Location],FactType::Bool),("route",vec![FactType::Location,FactType::Location],FactType::Minutes),("zone-danger",vec![FactType::Location],FactType::Level)] {c.facts.push(FactKindDef {id:FactKindId(u16::try_from(c.facts.len()).unwrap()),name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:Some(name.into()),track:false,floor:100,cap:40});}c
+}
+
+fn misinformed_route_world(content:&Content)->World {
+    let mut world=World::new(content,3);
+    for (kind,a,b,value) in [(FactKindId(0),1,0,1),(FactKindId(1),0,1,20),(FactKindId(2),1,0,1)] {world.learn(PlayerId(0),crate::Belief {key:crate::FactKey {kind,a,b},value,confidence:Permille::ONE,source:crate::Source::Told(PlayerId(1)),hops:1,learned:SimTime::ZERO,contested:false});}world
+}
+
+#[test]
+fn actual_goal_lifecycle_is_chronicled_without_mistaking_success_for_abandonment() {
+    let mut c=persistent_plan_fixture();c.verbs[0].name="wait".into();c.verbs[0].resolver="wait".into();c.verbs[0].min_minutes=30;c.verbs[0].max_minutes=30;
+    let curve=CurveId(u16::try_from(c.curves.len()).unwrap());c.curves.push(CurveDef {id:curve,name:"Observed level appeal".into(),curve:a2_base::Curve::new(&[(0,0),(1000,1000)]).unwrap()});c.considerations=vec![ConsiderationDef {id:ConsiderationId(0),name:"Level experience".into(),input:"level".into(),argument:None,curve,weight:1000}];c.careers[0].considerations=vec![WeightedConsideration {consideration:ConsiderationId(0),gate:false}];
+    for kind in &mut c.chronicle_kinds {if matches!(kind.name.as_str(),"goal-adopted"|"goal-abandoned"|"goal-achieved"){kind.template="{p0} {goal}: {reasons}.".into();}}
+    let mut w=World::new(&c,3);w.run_until(SimTime(0));assert_eq!(w.chronicle.iter().filter(|event|event.actors==vec![PlayerId(0)]&&c.chronicle_kinds[event.kind.index()].name=="goal-adopted").count(),1);
+    w.gain_xp(PlayerId(0),1000);w.run_until(SimTime(30));let goals:Vec<_>=w.chronicle.iter().filter(|event|event.actors==vec![PlayerId(0)]&&c.chronicle_kinds[event.kind.index()].name.starts_with("goal-")).collect();assert_eq!(goals.iter().map(|event|c.chronicle_kinds[event.kind.index()].name.as_str()).collect::<Vec<_>>(),vec!["goal-adopted","goal-achieved"]);assert!(goals.iter().all(|event|event.value==i32::from(GoalKindId(0).0)));assert!(goals.iter().all(|event|event.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Consideration {id:ConsiderationId(0),..}))));
+    let journal=w.journal(PlayerId(0));let achieved=journal.iter().find(|entry|entry.kind.name=="goal-achieved").unwrap();assert!(achieved.text.contains("level-up"));assert!(achieved.text.contains("Level experience"));assert!(!achieved.text.contains('{'));
+    let mut failures=false_route_plan_fixture();failures.goals[0].abandon_after_failures=1;let mut abandoned=misinformed_route_world(&failures);abandoned.run_until(SimTime(0));let events:Vec<_>=abandoned.chronicle.iter().filter(|event|event.actors==vec![PlayerId(0)]&&failures.chronicle_kinds[event.kind.index()].name.starts_with("goal-")).map(|event|failures.chronicle_kinds[event.kind.index()].name.as_str()).collect();assert_eq!(events,vec!["goal-adopted","goal-abandoned"]);
+}
+
+fn shock_fixture()->Content {
+    let mut c=fixture();c.tuning.narrow_survival_hp_threshold=100;c.tuning.wealth_loss_threshold=500;c.tuning.trait_drift_significance=100;
+    c.traits=vec![TraitDef {id:TraitId(0),name:"boldness".into()},TraitDef {id:TraitId(1),name:"greed".into()}];c.population.trait_ranges=vec![(TraitId(0),500,500,500),(TraitId(1),500,500,500)];
+    c.drift=vec![DriftRuleDef {id:DriftRuleId(0),name:"narrow-survival".into(),changes:vec![(TraitId(0),-50)]},DriftRuleDef {id:DriftRuleId(1),name:"wealth-loss".into(),changes:vec![(TraitId(1),40)]}];
+    for name in ["near-death","wealth-loss","trait-drift"] {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:100,magnitude_curve:None,template:"{p0}: {value} ({reasons})".into()});}c
+}
+
+#[test]
+fn fresh_episode_harm_queues_a_private_survival_shock_once() {
+    let c=shock_fixture();let mut w=World::new(&c,3);assert_eq!(w.apply(PlayerId(0),wait(30)).action_failure,None);w.players[0].body.hp=20;w.players[0].episode_damage=220;w.time=SimTime(30);w.complete_episode(PlayerId(0));
+    let shock=w.observe(PlayerId(0)).mind.recent_shock.unwrap();assert_eq!(c.chronicle_kinds[w.chronicle[shock.event.index()].kind.index()].name,"near-death");assert_eq!(w.players[0].pending_drift[&TraitId(0)],-50);assert!(w.observe(PlayerId(1)).mind.recent_shock.is_none());
+    assert_eq!(w.apply(PlayerId(0),wait(30)).action_failure,None);w.time=SimTime(60);w.complete_episode(PlayerId(0));assert_eq!(w.players[0].pending_drift[&TraitId(0)],-50);assert_eq!(w.chronicle.iter().filter(|event|c.chronicle_kinds[event.kind.index()].name=="near-death").count(),1);
+}
+
+#[test]
+fn weekly_drift_logs_only_actual_threshold_crossings_and_restores() {
+    let c=shock_fixture();let mut w=World::new(&c,3);w.queue.clear();
+    for day in 0..5 {w.time=SimTime(day*1440);w.apply_drift(PlayerId(0),"narrow-survival");w.apply_pending_drift(PlayerId(0));}
+    assert_eq!(w.players[0].traits[&TraitId(0)].get(),300);let events:Vec<_>=w.chronicle.iter().filter(|event|c.chronicle_kinds[event.kind.index()].name=="trait-drift").collect();assert_eq!(events.len(),1);assert_eq!(events[0].value,-150);
+    let restored=World::restore(&c,&w.snapshot()).unwrap();assert_eq!(w.hash(),restored.hash());w.time=SimTime(12*1440);w.apply_pending_drift(PlayerId(0));assert!(!w.players[0].drift_week[&TraitId(0)].above_threshold);assert_eq!(w.players[0].drift_week[&TraitId(0)].changes,[0;7]);
+}
+
+#[test]
+fn weekly_wealth_loss_triggers_once_until_recovery() {
+    let c=shock_fixture();let mut w=World::new(&c,3);w.setup_external(PlayerId(0),0).unwrap();w.setup_external(PlayerId(1),1).unwrap();assert_eq!(w.advance_until_external(),Some(PlayerId(0)));
+    assert_eq!(w.submit_external(PlayerId(0),Turn {acts:vec![Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:3}],action:Action::Wait {minutes:360}}).action_failure,None);w.time=SimTime(1440);
+    w.review_wealth(PlayerId(0));let shock=w.observe(PlayerId(0)).mind.recent_shock.unwrap();assert_eq!(c.chronicle_kinds[w.chronicle[shock.event.index()].kind.index()].name,"wealth-loss");assert_eq!(w.players[0].pending_drift[&TraitId(1)],40);w.review_wealth(PlayerId(0));assert_eq!(w.players[0].pending_drift[&TraitId(1)],40);
+    w.players[0].wallet=300;w.review_wealth(PlayerId(0));w.players[0].wallet=150;w.review_wealth(PlayerId(0));assert_eq!(w.players[0].pending_drift[&TraitId(1)],80);
+}
+
+#[test]
+fn external_daily_observation_contains_applied_drift_before_input() {
+    let c=shock_fixture();let mut w=World::new(&c,3);w.queue.clear();w.setup_external(PlayerId(0),0).unwrap();w.setup_external(PlayerId(1),1).unwrap();w.players[0].last_review_day=0;w.apply_drift(PlayerId(0),"narrow-survival");w.schedule(SimTime(1440),EventKind::Wake {player:PlayerId(0),generation:0});
+    assert_eq!(w.advance_until_external(),Some(PlayerId(0)));let view=w.observe(PlayerId(0));assert_eq!(view.mind.traits.iter().find(|trait_|trait_.kind.id==TraitId(0)).unwrap().value.get(),450);assert!(w.players[0].pending_drift.is_empty());assert!(w.input_log.is_empty());
+}
+
+fn profession_facts()->Vec<FactKindDef> {
+    vec![FactKindDef {id:FactKindId(0),name:"player-occupation".into(),args:vec![FactType::Player],value:FactType::Occupation,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:30,price:0,lie_allowed:false,truth:None,track:false,floor:100,cap:40},FactKindDef {id:FactKindId(1),name:"player-skill".into(),args:vec![FactType::Player,FactType::Skill],value:FactType::Proficiency,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:15,price:0,lie_allowed:false,truth:Some("player-skill".into()),track:false,floor:100,cap:40}]
+}
+
+#[test]
+fn chosen_profession_is_owned_then_shared_as_an_opinion_without_mind_access() {
+    let mut c=persistent_plan_fixture();c.facts=profession_facts();c.tuning.hop_decay=1000;c.verbs[0].name="wait".into();c.verbs[0].resolver="wait".into();c.verbs[0].min_minutes=30;c.verbs[0].max_minutes=30;
+    let mut w=World::new(&c,3);w.setup_external(PlayerId(1),0).unwrap();w.run_until(SimTime(0));let view=w.observe(PlayerId(0));let occupation=view.beliefs.iter().find(|belief|belief.fact.kind==FactKindId(0)&&belief.fact.a==0).unwrap();assert_eq!(occupation.value,0);assert_eq!(occupation.source,BeliefSource::Observed);assert!(w.observe(PlayerId(1)).beliefs.iter().all(|belief|belief.fact.kind!=FactKindId(0)));assert_eq!(w.truth(&crate::FactKey::from(&occupation.fact)),None);
+    let private_mind=w.players[1].mind.clone();w.time=SimTime(30);w.complete_episode(PlayerId(0));let report=w.apply(PlayerId(0),Turn {acts:vec![Act::Tell {to:PlayerId(1),facts:vec![Assertion {fact:occupation.fact.clone(),value:None}],via:None}],action:Action::Wait {minutes:30}});assert!(report.act_failures.is_empty());assert_eq!(report.action_failure,None);assert_eq!(w.players[1].mind,private_mind);
+    let receiver=w.observe(PlayerId(1));let learned=receiver.beliefs.iter().find(|belief|belief.fact==occupation.fact).unwrap();assert_eq!(learned.value,0);assert_eq!(learned.source,BeliefSource::Told {source:w.named_player(PlayerId(0))});
+}
+
+#[test]
+fn either_controller_can_observe_and_tell_its_own_slotted_skill() {
+    for external in [false,true] {let mut c=fixture();c.facts=profession_facts();c.tuning.hop_decay=1000;let mut w=World::new(&c,3);if external{w.setup_external(PlayerId(0),0).unwrap();}let receiver_mind=w.players[1].mind.clone();let fact=FactRef {kind:FactKindId(1),a:0,b:1};
+        let report=w.apply(PlayerId(0),Turn {acts:vec![Act::SetSkillSlot {slot:1,skill:SkillId(1)},Act::Tell {to:PlayerId(1),facts:vec![Assertion {fact:fact.clone(),value:None}],via:None}],action:Action::Wait {minutes:30}});assert!(report.act_failures.is_empty());assert_eq!(report.action_failure,None);let self_view=w.observe(PlayerId(0));assert!(self_view.beliefs.iter().any(|belief|belief.fact==fact&&belief.value==0&&belief.source==BeliefSource::Observed));assert!(w.observe(PlayerId(1)).beliefs.iter().any(|belief|belief.fact==fact&&belief.value==0));assert_eq!(w.players[1].mind,receiver_mind);
+    }
+}
+
+#[test]
+fn perceived_group_membership_stays_local_and_ignores_dead_players() {
+    let mut c=fixture();c.population.count=4;c.names=vec!["One".into(),"Two".into(),"Three".into(),"Four".into()];let mut w=World::new(&c,3);w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.join_party(PlayerId(2),PlayerId(3)).unwrap();w.players[2].body.location=LocationId(1);w.players[3].life=crate::Life::Dead {at:SimTime::ZERO,event:EventId(0)};w.players[3].body.hp=0;
+    let view=w.observe(PlayerId(0));assert_eq!(view.here.players.len(),1);assert_eq!(view.here.players[0].player.id,PlayerId(1));assert_eq!(view.here.players[0].party,Some(PartyId(0)));assert_eq!(view.here.players[0].raid,None);
+    w.players[1].body.location=LocationId(1);assert!(w.observe(PlayerId(0)).here.players.is_empty());
+}
+
+#[test]
+fn relationship_memory_uses_its_actual_event_minute_without_other_private_history() {
+    let mut c=fixture();c.population.count=3;c.names.push("Three".into());c.memory_kinds=vec![MemoryKindDef {id:MemoryKindId(0),name:"misinformed-me".into()}];c.rel_rules=vec![RelRuleDef {id:RelRuleId(0),name:"misinformed-me".into(),trust:-160,affinity:0,respect:0,familiarity:10,memory:true}];let mut w=World::new(&c,3);
+    w.time=SimTime(431);let witnessed=w.record("misinformed",vec![PlayerId(0),PlayerId(1)],LocationId(0),None,None,600);w.relation_effect(PlayerId(0),PlayerId(1),"misinformed-me",witnessed,None);
+    w.time=SimTime(453);let private=w.record("misinformed",vec![PlayerId(1),PlayerId(2)],LocationId(0),None,None,600);w.relation_effect(PlayerId(1),PlayerId(2),"misinformed-me",private,None);
+    let view=w.observe(PlayerId(0));let memory=&view.relationships[0].memories[0];assert_eq!(memory.event,witnessed);assert_eq!(memory.time,SimTime(431));assert!(view.relationships.iter().flat_map(|relation|&relation.memories).all(|memory|memory.event!=private));assert!(w.journal(PlayerId(0)).iter().all(|entry|entry.event!=private));assert_eq!(w.observe(PlayerId(1)).relationships[0].memories[0].time,SimTime(453));
+}

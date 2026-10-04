@@ -1,10 +1,7 @@
 //! Browser entry points. The JS side lives in `web/packages/engine`.
 //!
-//! Boundary rules (`docs/STRUCTURE.md` §4):
-//! - low-frequency calls (turns, observations, inspector queries) cross as JSON
-//!   strings of `a2-protocol` types;
-//! - the per-frame projection is a `u32` array in WASM memory, read zero-copy
-//!   by the renderer through `projection_ptr`/`projection_len`.
+//! These bootstrap exports report the shared contract versions and verify
+//! deterministic initialization across browser, native and WASI targets.
 
 use wasm_bindgen::prelude::*;
 

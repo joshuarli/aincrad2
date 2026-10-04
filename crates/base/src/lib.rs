@@ -2,7 +2,7 @@
 //!
 //! Everything here is deterministic across native and `wasm32` targets:
 //! no floats, no hashing-order dependence, no wall clock, no platform-width
-//! integers in anything serialized. See `docs/mvp/architecture.md`.
+//! integers in anything serialized.
 #![deny(clippy::float_arithmetic)]
 
 pub mod fixed;

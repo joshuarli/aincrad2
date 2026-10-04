@@ -1,0 +1,893 @@
+//! Belief acquisition, communication, and obligations resolved against truth.
+
+use std::collections::{BTreeMap, BTreeSet};
+use a2_base::fixed::{mul_div, Permille, Signed};
+use a2_base::ids::*;
+use a2_content::FactType;
+use a2_protocol::{Action, Bundle, Failure, Good, Proposal, ShareMode, Window};
+use crate::rng::{stream, RngTag};
+use crate::state::*;
+use crate::World;
+
+impl World {
+    pub(crate) fn learn(&mut self, player:PlayerId, mut incoming:Belief) {
+        let kind=self.content.facts.get(incoming.key.kind.index()).expect("belief kind exists");
+        let (kind_id,floor,cap,player_argument)=(kind.id,kind.floor,kind.cap,kind.args.first()==Some(&FactType::Player));
+        let tracked=kind.track&&(kind.name!="location-exists"||self.content.locations.get(incoming.key.a as usize).is_some_and(|l|l.hidden));
+        if incoming.confidence.get()<floor{return;}
+        let old=self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).ok().map(|i|self.players[player.index()].beliefs[i].clone());
+        if let Some(old)=old {
+            if old.value==incoming.value {
+                incoming.confidence=Permille::new(i32::from(old.confidence.get())+mul_div(i64::from(1000-old.confidence.get()),i64::from(incoming.confidence.get()),1000) as i32);
+                if source_rank(&old)<source_rank(&incoming) {incoming.source=old.source;incoming.hops=old.hops;incoming.learned=old.learned;}
+                incoming.contested|=old.contested;
+            } else if incoming.source==Source::Observed {
+                if let Source::Told(teller)=old.source && old.hops==1 {
+                    let location=self.players[player.index()].body.location;
+                    let event=self.record("misinformed",vec![player,teller],location,None,None,i32::from(old.confidence.get()));
+                    self.relation_effect(player,teller,"misinformed-me",event,None);self.apply_drift(player,"betrayed");
+                    if let Some(edge)=self.players[player.index()].relations.iter_mut().find(|r|r.to==teller) {edge.trust=Signed::new(i32::from(edge.trust.get())-mul_div(i64::from(old.confidence.get()),1,5) as i32);}
+                }
+                incoming.contested=true;
+            } else if old.source==Source::Observed && old.learned.day()==self.time.day() {
+                let mut retained=old;retained.contested=true;incoming=retained;
+            } else {
+                let losing=old.confidence.min(incoming.confidence);
+                if old.confidence>=incoming.confidence {incoming=old;}
+                incoming.confidence=Permille::new(i32::from(incoming.confidence.get())-mul_div(i64::from(losing.get()),1,2) as i32);
+                incoming.contested=true;
+            }
+        }
+        let beliefs=&self.players[player.index()].beliefs;
+        let existing=beliefs.binary_search_by_key(&incoming.key,|b|b.key);
+        let changed=existing.is_err()||existing.is_ok_and(|i|{let old=&beliefs[i];old.value!=incoming.value||old.confidence!=incoming.confidence||old.source!=incoming.source||old.hops!=incoming.hops||old.contested!=incoming.contested});
+        let limit=usize::from(self.content.tuning.belief_limit);
+        let kind_count=beliefs.partition_point(|b|b.key.kind<=kind_id)-beliefs.partition_point(|b|b.key.kind<kind_id);
+        // Replacing a retained key cannot increase either bound. Overfull pinned sets
+        // still need eviction when a friendship or intention stops protecting them.
+        if let Ok(index)=existing && incoming.confidence.get()>=floor&&beliefs.len()<=limit&&kind_count<=usize::from(cap) {
+            self.players[player.index()].beliefs[index]=incoming.clone();
+        } else {
+            let pinned:BTreeSet<FactKey>=self.players[player.index()].mind.intention.as_ref().map(|i|i.assumptions.iter().map(|a|FactKey::from(&a.fact)).collect()).unwrap_or_default();
+            let friends:BTreeSet<PlayerId>=self.players[player.index()].relations.iter().filter(|r|r.friend).map(|r|r.to).collect();
+            let beliefs=&mut self.players[player.index()].beliefs;
+            if incoming.confidence.get()<floor&&!pinned.contains(&incoming.key)&&!(player_argument&&friends.contains(&PlayerId(incoming.key.a))) {if let Ok(index)=existing{beliefs.remove(index);}return;}
+            match existing {Ok(i)=>beliefs[i]=incoming.clone(),Err(i)=>beliefs.insert(i,incoming.clone())}
+            while beliefs.iter().filter(|b|b.key.kind==kind_id).count()>usize::from(cap) {
+                let index=beliefs.iter().enumerate().filter(|(_,b)|b.key.kind==kind_id&&!pinned.contains(&b.key)&&!(player_argument&&friends.contains(&PlayerId(b.key.a)))).min_by_key(|(_,b)|(b.confidence,b.learned,b.key)).map(|(i,_)|i);
+                let Some(index)=index else {break;};beliefs.remove(index);
+            }
+            while beliefs.len()>limit {
+                let index=beliefs.iter().enumerate().filter(|(_,b)|!pinned.contains(&b.key)&&!(self.content.facts[b.key.kind.index()].args.first()==Some(&FactType::Player)&&friends.contains(&PlayerId(b.key.a)))).min_by_key(|(_,b)| {
+                    let news=self.content.facts[b.key.kind.index()].news.get();
+                    let freshness=mul_div(1000,1,i64::from(self.time.day().saturating_sub(b.learned.day()))+1) as u64;
+                    (u64::from(b.confidence.get())*u64::from(news)*freshness,b.learned,b.key)
+                }).map(|(i,_)|i).expect("overfull belief set");
+                beliefs.remove(index);
+            }
+        }
+        if changed && tracked && self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).is_ok() {
+            self.propagation.push(PropagationRecord {time:self.time,learner:player,key:incoming.key,value:incoming.value,confidence:incoming.confidence,source:incoming.source.clone(),hops:incoming.hops});
+            let event=self.record("fact-learned",vec![player],self.players[player.index()].body.location,None,None,incoming.value);
+            self.chronicle[event.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Belief(incoming.key.into()),weight:i32::from(incoming.confidence.get())});
+        }
+    }
+
+    pub(crate) fn truth(&self,key:&FactKey)->Option<i32> {
+        if !valid_fact(&self.content,&(*key).into()){return None;}
+        let def=self.content.facts.get(key.kind.index())?;
+        let name=def.truth.as_deref()?;
+        match name {
+            "location-exists"=>self.content.locations.get(usize::try_from(key.a).ok()?).map(|_|1),
+            "route"=>self.content.edges.iter().find(|e|(u32::from(e.from.0)==key.a&&u32::from(e.to.0)==key.b)||(u32::from(e.to.0)==key.a&&u32::from(e.from.0)==key.b)).map(|e|i32::from(e.minutes)),
+            "zone-danger"=> {
+                let location=self.content.locations.get(usize::try_from(key.a).ok()?)?;
+                if self.content.is_retired(location.id){return None;}
+                if location.safe{return Some(0);}
+                let Some(table_id)=location.encounter_table else {return Some(i32::from(location.level_max));};
+                if self.content.is_retired(table_id){return None;}
+                let table=self.content.encounter_tables.get(table_id.index())?;
+                let mut level_weight=0i64;let mut weight=0i64;
+                for group in &table.groups {if self.content.is_retired(group.monster)||group.count==0||group.weight==0{continue;}let monster=self.content.monsters.get(group.monster.index())?;level_weight+=i64::from(monster.level)*i64::from(group.weight);weight+=i64::from(group.weight);}
+                if weight==0{return None;}
+                Some(i32::try_from(mul_div(level_weight,1,weight)).expect("characteristic monster level fits fact"))
+            },
+            "zone-material"=> {
+                let location=self.content.locations.get(usize::try_from(key.a).ok()?)?;
+                let table=self.content.encounter_tables.get(location.encounter_table?.index())?;
+                Some(i32::from(table.groups.iter().filter_map(|g|self.content.monsters[g.monster.index()].drops.iter().find(|d|u32::from(d.item.0)==key.b).map(|d|d.quantity)).max().unwrap_or(0)))
+            },
+            "quest-available"=>self.content.quests.get(usize::try_from(key.b).ok()?).map(|q|i32::from(u32::from(q.location.0)==key.a)),
+            "vendor-price"=>self.content.vendors.iter().filter(|v|u32::from(v.location.0)==key.a).flat_map(|v|&v.stock).find(|s|u32::from(s.item.0)==key.b).map(|s|i32::from(s.price)),
+            "market-price"=> {let prices=self.market.get(usize::try_from(key.a).ok()?)?;if prices.is_empty(){None}else{Some(mul_div(prices.iter().map(|p|i64::from(*p)).sum(),1,prices.len() as i64) as i32)}},
+            "boss-pattern"=>self.content.bosses.get(usize::try_from(key.a).ok()?)?.phases.get(usize::try_from(key.b.checked_sub(1)?).ok()?).map(|p|i32::from(p.pattern.0)),
+            "boss-strength"=>self.content.bosses.get(usize::try_from(key.a).ok()?).map(|b|i32::try_from(b.recommended_power).expect("power fits fact")),
+            "raid-meeting"=>self.commitments.iter().filter(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)&&c.location.is_some_and(|l|u32::from(l.0)==key.b)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")).next(),
+            "raid-organizer"=>self.commitments.iter().find(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.recipient.0).expect("player fits fact")),
+            "player-alive"=>self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.is_alive())),
+            "player-location"=>self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.body.location.0)),
+            "player-skill"=>{let skill=SkillId(u16::try_from(key.b).ok()?);self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.proficiency.get(&skill).copied().unwrap_or(Permille::ZERO).get()))},
+            "player-is-beta"=>self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.is_beta)),
+            _=>panic!("unregistered truth function {name}"),
+        }
+    }
+
+    pub(crate) fn observe_facts(&mut self,player:PlayerId) {
+        let location=self.players[player.index()].body.location;
+        let defs=self.content.facts.clone();
+        let present:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location).map(|p|p.id).collect();
+        let mut keys=Vec::new();
+        for def in defs {
+            match def.name.as_str() {
+                "location-exists"|"zone-danger"=>keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0}),
+                "zone-material"=>if matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Hunt {..}|Action::Explore)) && let Some(table)=self.content.locations[location.index()].encounter_table {for group in &self.content.encounter_tables[table.index()].groups {for drop in &self.content.monsters[group.monster.index()].drops {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(drop.item.0)});}}},
+                "route"=>for edge in &self.content.edges {if !edge.hidden&&(edge.from==location||edge.to==location){keys.push(FactKey {kind:def.id,a:u32::from(edge.from.0),b:u32::from(edge.to.0)});}},
+                "quest-available"=>for quest in &self.content.quests {if quest.location==location{keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(quest.id.0)});}},
+                "vendor-price"=>for vendor in &self.content.vendors {if vendor.location==location{for stock in &vendor.stock {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}},
+                "player-alive"=>for p in &self.players {if self.content.locations[location.index()].monument||present.contains(&p.id){keys.push(FactKey {kind:def.id,a:p.id.0,b:0});}},
+                "player-location"=>for id in &present {keys.push(FactKey {kind:def.id,a:id.0,b:0});},
+                _=>{},
+            }
+        }
+        keys.sort();keys.dedup();
+        for key in keys {if let Some(value)=self.truth(&key){self.learn(player,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}}
+    }
+
+    pub(crate) fn social_can_talk(&self,from:PlayerId,to:PlayerId)->bool {
+        let (Some(a),Some(b))=(self.players.get(from.index()),self.players.get(to.index())) else {return false;};
+        let traveling=|p:&Player|matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel {..}));
+        from!=to&&a.is_alive()&&b.is_alive()&&(a.relations.iter().any(|r|r.to==to&&r.friend)||(a.body.location==b.body.location&&!traveling(a)&&!traveling(b)))
+    }
+
+    pub(crate) fn tell_fact(&mut self,from:PlayerId,to:PlayerId,mut belief:Belief) {
+        let trust=self.players[to.index()].relations.iter().find(|r|r.to==from).map(|r|i32::from(r.trust.get()));
+        let reputation=self.content.facts.iter().find(|f|f.name=="reputation").and_then(|f|self.players[to.index()].beliefs.iter().find(|b|b.key.kind==f.id&&b.key.a==from.0&&b.key.b==1)).map(|b|b.value);
+        let factor=trust.or(reputation).map(|t|self.content.curves.iter().find(|c|c.name=="trust-factor").expect("trust curve exists").curve.eval(t)).unwrap_or(i32::from(self.content.tuning.confidence_tell));
+        let trusted=mul_div(i64::from(belief.confidence.get()),i64::from(factor),1000);
+        belief.confidence=Permille::new(mul_div(trusted,i64::from(self.content.tuning.hop_decay),1000) as i32);
+        belief.source=Source::Told(from);belief.hops=belief.hops.saturating_add(1);belief.learned=self.time;
+        self.learn(to,belief);
+    }
+
+    pub(crate) fn relation_effect(&mut self,from:PlayerId,to:PlayerId,rule:&str,event:EventId,commitment:Option<CommitmentId>) {
+        if from==to{return;}
+        let rule=self.content.rel_rules.iter().find(|r|r.name==rule).unwrap_or_else(||panic!("missing relationship rule {rule}")).clone();
+        let limit=usize::from(self.content.tuning.relationship_limit);
+        let loyalty=self.content.traits.iter().find(|t|t.name=="loyalty").and_then(|t|self.players[from.index()].traits.get(&t.id)).copied().unwrap_or(Permille::ZERO);
+        let mut trust=i32::from(rule.trust);
+        if trust>0 {trust+=mul_div(i64::from(trust),i64::from(loyalty.get()),1000) as i32;}
+        else {trust=mul_div(i64::from(trust),i64::from(1000-loyalty.get()),1000) as i32;}
+        let memory_kind=self.content.memory_kinds.iter().find(|m|m.name==rule.name).map(|m|m.id);
+        let edges=&mut self.players[from.index()].relations;
+        if !edges.iter().any(|r|r.to==to) {
+            if edges.len()>=limit {
+                let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
+                if let Some(index)=eviction {edges.remove(index);}else{return;}
+            }
+            edges.push(Relationship {to,familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:self.time.day(),memories:Vec::new()});edges.sort_by_key(|r|r.to);
+        }
+        let edge=edges.iter_mut().find(|r|r.to==to).expect("edge inserted");
+        edge.familiarity=Permille::new(i32::from(edge.familiarity.get())+i32::from(rule.familiarity));
+        edge.trust=Signed::new(i32::from(edge.trust.get())+trust);edge.affinity=Signed::new(i32::from(edge.affinity.get())+i32::from(rule.affinity));
+        edge.respect=Permille::new(i32::from(edge.respect.get())+i32::from(rule.respect));edge.last_contact=self.time.day();
+        if rule.memory {
+            let kind=memory_kind.unwrap_or_else(||panic!("missing memory kind {}",rule.name));
+            let magnitude=rule.trust.unsigned_abs().max(rule.affinity.unsigned_abs()).max(rule.respect.unsigned_abs()) as i16;
+            if edge.memories.len()==4 {let weakest=edge.memories.iter().enumerate().min_by_key(|(_,m)|(m.magnitude.unsigned_abs(),m.day,m.event)).map(|(i,_)|i).unwrap();if edge.memories[weakest].magnitude.unsigned_abs()>magnitude.unsigned_abs(){return;}edge.memories.remove(weakest);}
+            edge.memories.push(Memory {kind,event,day:self.time.day(),magnitude,commitment});
+            let reputation=edge.trust.get();
+            if let Some(kind)=self.content.facts.iter().find(|f|f.name=="reputation").map(|f|f.id) {
+                self.learn(from,Belief {key:FactKey {kind,a:to.0,b:0},value:i32::from(reputation),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+            }
+        }
+    }
+
+    pub(crate) fn propose(&mut self,player:PlayerId,to:PlayerId,proposal:Proposal,via:Option<StoryletId>)->Result<(),Failure> {
+        if !self.social_can_talk(player,to) {return Err(Failure::TargetUnavailable);}
+        if self.players[to.index()].inbox.len()>=32 {return Err(Failure::TargetUnavailable);}
+        if let Proposal::RaidSignup {boss}=proposal {
+            let id=self.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by==to&&matches!(c.proposal,Proposal::RaidSignup {boss:b} if b==boss)&&self.time<c.window.start).map(|c|c.id).ok_or(Failure::TargetUnavailable)?;
+            if self.commitments[id.index()].obligations.iter().any(|o|o.who==player)||self.messages.iter().any(|m|m.from==player&&m.to==to&&m.commitment==id&&!m.read) {return Err(Failure::InvalidParams);}
+            self.send_proposal_message(player,to,id);
+            return Ok(());
+        }
+        self.validate_commitment_capacity(player)?;self.validate_commitment_capacity(to)?;
+        let (window,location,obligations)=match &proposal {
+            Proposal::Exchange {give,want,at,window}=> {
+                self.validate_bundle(player,give)?;self.validate_bundle(to,want)?;
+                if !self.bundle_fits(to,give,Some(want))||!self.bundle_fits(player,want,Some(give)){return Err(Failure::InvalidParams);}
+                (window.clone(),Some(*at),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent),obligation(player,Duty::Give(give.clone())),obligation(to,Duty::Give(want.clone()))])
+            },
+            Proposal::Commission {item,plus,materials,payment,at,window}=> {
+                let weapon=self.items.get(item.index()).ok_or(Failure::MissingItems)?;
+                if weapon.owner!=ItemOwner::Player(player)||u16::from(*plus)>self.content.items[weapon.kind.index()].max_plus||*plus!=weapon.plus+1 {return Err(Failure::InvalidParams);}
+                if materials.goods.iter().chain(&payment.goods).any(|g|matches!(g,Good::Item {item:id} if id==item)) {return Err(Failure::InvalidParams);}
+                let mut collateral=materials.clone();collateral.goods.extend(payment.goods.clone());collateral.goods.push(Good::Item {item:*item});self.validate_bundle(player,&collateral)?;
+                let mut handover=materials.clone();handover.goods.push(Good::Item {item:*item});
+                if !self.bundle_fits(to,&handover,None){return Err(Failure::InvalidParams);}
+                (window.clone(),Some(*at),vec![obligation(player,Duty::Give(handover)),obligation(to,Duty::Upgrade {item:*item,plus:*plus}),obligation(to,Duty::ReturnItem(*item)),obligation(player,Duty::Give(payment.clone()))])
+            },
+            Proposal::Pay {amount,at,window}=> {if *amount>i32::MAX as u32{return Err(Failure::InvalidParams);} (window.clone(),Some(*at),vec![obligation(player,Duty::Pay(*amount))])},
+            Proposal::Meet {at,window}=> (window.clone(),Some(*at),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent)]),
+            Proposal::Escort {to:destination,payment,window}=> {
+                self.validate_bundle(player,payment)?;
+                if destination.index()>=self.content.locations.len(){return Err(Failure::InvalidParams);}
+                (window.clone(),Some(*destination),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent),obligation(player,Duty::Give(payment.clone()))])
+            },
+            Proposal::PartyInvite=> {
+                self.validate_party_join(player,to)?;
+                (Window {start:self.time,end:self.time.plus_minutes(u32::from(self.content.tuning.max_episode_minutes))},Some(self.players[player.index()].body.location),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent)])
+            },
+            Proposal::Friend=> {
+                self.validate_friendship(player,to)?;
+                (Window {start:self.time,end:self.time.plus_minutes(u32::from(self.content.tuning.max_episode_minutes))},None,vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent)])
+            },
+            Proposal::RaidSignup {..}=>unreachable!(),
+        };
+        if window.start>window.end||window.end<=self.time||location.is_some_and(|l|l.index()>=self.content.locations.len()) {return Err(Failure::InvalidParams);}
+        let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
+        self.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:to,proposal,window:window.clone(),location,obligations,phase:CPhase::Proposed,via});
+        self.compact_commitment_refs(player);self.compact_commitment_refs(to);
+        self.players[player.index()].commitments.push(id);self.players[to.index()].commitments.push(id);
+        self.send_proposal_message(player,to,id);
+        self.schedule(window.end,EventKind::CommitmentDeadline {id});
+        self.record("commitment-proposed",vec![player,to],self.players[player.index()].body.location,None,Some(id),0);
+        Ok(())
+    }
+
+    fn send_proposal_message(&mut self,from:PlayerId,to:PlayerId,commitment:CommitmentId) {
+        let id=MessageId(u32::try_from(self.messages.len()).expect("messages fit"));
+        self.messages.push(Message {id,from,to,created:self.time,commitment,read:false});self.players[to.index()].inbox.push(id);
+        if matches!(self.players[to.index()].activity.as_ref().map(|a|&a.action),Some(Action::Wait {..})) {
+            self.finish_wait(to);self.players[to.index()].wake_gen+=1;
+            let generation=self.players[to.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:to,generation});
+        }
+    }
+
+    pub(crate) fn reply(&mut self,player:PlayerId,message:MessageId,accept:bool)->Result<(),Failure> {
+        let msg=self.messages.get(message.index()).ok_or(Failure::TargetUnavailable)?.clone();
+        if msg.to!=player||msg.read||accept&&!self.players[msg.from.index()].is_alive() {return Err(Failure::TargetUnavailable);}
+        let c=self.commitments[msg.commitment.index()].clone();
+        let proposal_reasons=crate::agent::trace(&self.observe(player),&self.content).proposals.into_iter().find(|p|p.message==message).map(|p|p.terms).unwrap_or_default();
+        if matches!(c.proposal,Proposal::RaidSignup {..})&&c.phase==CPhase::Open {
+            if self.time>=c.window.start {return Err(Failure::TargetUnavailable);}
+            if accept {
+                if self.players[msg.from.index()].raid.is_some()||!self.players[msg.from.index()].is_alive(){return Err(Failure::TargetUnavailable);}
+                if c.obligations.iter().filter(|o|o.status==OStatus::Pending).count()>=48{return Err(Failure::PartyFull);}
+                self.validate_commitment_capacity(msg.from)?;self.compact_commitment_refs(msg.from);
+                self.commitments[c.id.index()].obligations.push(obligation(msg.from,Duty::BePresent));self.players[msg.from.index()].commitments.push(c.id);
+            }
+        } else {
+            if c.phase!=CPhase::Proposed||self.time>=c.window.end {return Err(Failure::TargetUnavailable);}
+            if accept {
+                match c.proposal {Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
+                self.commitments[c.id.index()].phase=CPhase::Open;
+                if c.window.start>self.time {self.schedule(c.window.start,EventKind::CommitmentWindowOpen {id:c.id});}
+                else {self.open_commitment(c.id);}
+            } else {
+                let commitment=&mut self.commitments[c.id.index()];commitment.phase=CPhase::Refused;for o in &mut commitment.obligations {o.status=OStatus::Void;}
+                let event=self.record("commitment-refused",vec![player,c.created_by],self.players[player.index()].body.location,None,Some(c.id),0);
+                self.chronicle[event.index()].reasons=proposal_reasons.clone();
+                for reason in &proposal_reasons {if let a2_protocol::ReasonRef::Memory {about,slot}=&reason.reference && let Some(memory)=self.players[player.index()].relations.iter().find(|r|r.to==about.id).and_then(|r|r.memories.get(usize::from(*slot))) {self.chronicle[event.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(memory.event),weight:reason.weight});}}
+                self.relation_effect(c.created_by,player,"refused-my-proposal",event,Some(c.id));
+            }
+        }
+        self.messages[message.index()].read=true;self.players[player.index()].inbox.retain(|id|*id!=message);
+        Ok(())
+    }
+
+    pub(crate) fn announce_raid(&mut self,player:PlayerId,boss:BossId,at:LocationId,window:Window)->Result<(),Failure> {
+        if boss.index()>=self.content.bosses.len()||at.index()>=self.content.locations.len()||window.start<=self.time||window.end<window.start||self.commitments.iter().any(|c|c.created_by==player&&c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {..})) {return Err(Failure::InvalidParams);}
+        self.validate_commitment_capacity(player)?;
+        let meeting_time=i32::try_from(window.start.0).map_err(|_|Failure::InvalidParams)?;
+        let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
+        self.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:player,proposal:Proposal::RaidSignup {boss},window:window.clone(),location:Some(at),obligations:vec![obligation(player,Duty::BePresent)],phase:CPhase::Open,via:None});
+        self.compact_commitment_refs(player);self.players[player.index()].commitments.push(id);
+        self.schedule(window.start,EventKind::CommitmentWindowOpen {id});self.schedule(window.end,EventKind::CommitmentDeadline {id});
+        for (name,a,b,value) in [("raid-meeting",u32::from(boss.0),u32::from(at.0),meeting_time),("raid-organizer",u32::from(boss.0),0,i32::try_from(player.0).expect("player fact fits"))] {
+            let kind=self.content.facts.iter().find(|f|f.name==name).expect("raid fact kind exists").id;
+            self.learn(player,Belief {key:FactKey {kind,a,b},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+        }
+        self.record("raid-announced",vec![player],at,None,Some(id),0);Ok(())
+    }
+
+    pub(crate) fn withdraw(&mut self,player:PlayerId,id:CommitmentId)->Result<(),Failure> {
+        let c=self.commitments.get(id.index()).ok_or(Failure::TargetUnavailable)?;
+        if c.phase!=CPhase::Open||self.time>=c.window.start||!c.obligations.iter().any(|o|o.who==player&&o.status==OStatus::Pending) {return Err(Failure::InvalidParams);}
+        let indices:Vec<usize>=c.obligations.iter().enumerate().filter(|(_,o)|o.who==player&&o.status==OStatus::Pending).map(|(i,_)|i).collect();
+        for index in indices {self.terminal_obligation(id,index,OStatus::Withdrawn);}
+        if !matches!(self.commitments[id.index()].proposal,Proposal::RaidSignup {..}) {for index in 0..self.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}}Ok(())
+    }
+
+    pub(crate) fn terminal_obligation(&mut self,id:CommitmentId,index:usize,status:OStatus) {
+        if self.commitments[id.index()].obligations[index].status!=OStatus::Pending {return;}
+        assert!(status!=OStatus::Pending);
+        let who=self.commitments[id.index()].obligations[index].who;
+        self.commitments[id.index()].obligations[index].status=status.clone();
+        let (name,rule)=match status {OStatus::Met=>("commitment-kept","commitment-kept"),OStatus::Broken(_)=>("commitment-broken","commitment-broken"),OStatus::Withdrawn=>("commitment-withdrawn","withdrew-in-advance"),OStatus::Void=>("commitment-void", ""),OStatus::Pending=>unreachable!()};
+        let mut others:Vec<PlayerId>=self.commitments[id.index()].obligations.iter().map(|o|o.who).chain([self.commitments[id.index()].created_by,self.commitments[id.index()].recipient]).filter(|p|*p!=who).collect();others.sort();others.dedup();
+        let mut actors=vec![who];actors.extend(others.iter().copied());
+        let event=self.record(name,actors,self.players[who.index()].body.location,None,Some(id),0);
+        if !rule.is_empty() {for other in others {self.relation_effect(other,who,rule,event,Some(id));if matches!(status,OStatus::Broken(_)){self.apply_drift(other,"betrayed");}}}
+        if self.commitments[id.index()].obligations.iter().all(|o|o.status!=OStatus::Pending){self.commitments[id.index()].phase=CPhase::Closed;}
+    }
+
+    pub(crate) fn open_commitment(&mut self,id:CommitmentId) {
+        if self.commitments[id.index()].phase!=CPhase::Open{return;}
+        let c=self.commitments[id.index()].clone();
+        if matches!(c.proposal,Proposal::RaidSignup {..}) {
+            let grace=self.content.commitment_kinds.iter().find(|k|k.name=="raid-sign-up").expect("raid commitment kind exists").grace_minutes;
+            let formation=c.window.start.plus_minutes(u32::from(grace)).min(c.window.end);
+            if self.time<formation {self.schedule(formation,EventKind::CommitmentWindowOpen {id});return;}
+            self.form_raid(id);return;
+        }
+        if let Proposal::Friend=c.proposal {
+            for (a,b) in [(c.created_by,c.recipient),(c.recipient,c.created_by)] {
+                let event=self.record("friend-added",vec![a,b],self.players[a.index()].body.location,None,Some(id),0);
+                self.relation_effect(a,b,"conversation",event,Some(id));
+                self.players[a.index()].relations.iter_mut().find(|r|r.to==b).expect("friendship edge").friend=true;
+            }
+            for i in 0..c.obligations.len(){self.terminal_obligation(id,i,OStatus::Met);}return;
+        }
+        self.settle_one(id);
+    }
+
+    pub(crate) fn settle_commitments(&mut self,player:PlayerId) {
+        if let Some(party)=self.players[player.index()].party {self.refresh_suspended_party(party);}
+        let ids=self.players[player.index()].commitments.clone();
+        for id in ids {self.settle_one(id);}
+    }
+
+    fn settle_one(&mut self,id:CommitmentId) {
+        let c=self.commitments[id.index()].clone();
+        if c.phase!=CPhase::Open||self.time<c.window.start||self.time>c.window.end||matches!(c.proposal,Proposal::RaidSignup {..}|Proposal::Friend) {return;}
+        if !self.players[c.created_by.index()].is_alive()||!self.players[c.recipient.index()].is_alive() {
+            for (i,o) in c.obligations.iter().enumerate(){if o.status==OStatus::Pending {self.terminal_obligation(id,i,OStatus::Void);}}return;
+        }
+        let colocated=self.players[c.created_by.index()].body.location==self.players[c.recipient.index()].body.location;
+        let at=c.location.is_none_or(|at|self.players[c.created_by.index()].body.location==at);
+        if let Proposal::Escort {..}=c.proposal && colocated&&self.players[c.created_by.index()].party.is_none()&&self.join_party(c.recipient,c.created_by).is_err(){return;}
+        if !colocated||!at {return;}
+        match &c.proposal {
+            Proposal::Exchange {give,want,..}=> {
+                if self.validate_bundle(c.created_by,give).is_err()||self.validate_bundle(c.recipient,want).is_err()||!self.bundle_fits(c.recipient,give,Some(want))||!self.bundle_fits(c.created_by,want,Some(give)){return;}
+                let offered=self.players[c.created_by.index()].beliefs.clone();let requested=self.players[c.recipient.index()].beliefs.clone();
+                self.debit_bundle(c.created_by,give);self.debit_bundle(c.recipient,want);
+                self.credit_bundle(c.created_by,c.recipient,give,&offered);self.credit_bundle(c.recipient,c.created_by,want,&requested);
+                for i in 0..c.obligations.len(){self.terminal_obligation(id,i,OStatus::Met);}
+                self.record_paid_knowledge_exchange(c.created_by,c.recipient,give,want,id);self.record_paid_knowledge_exchange(c.recipient,c.created_by,want,give,id);
+                let event=self.record("fair-trade",vec![c.created_by,c.recipient],self.players[c.created_by.index()].body.location,None,Some(id),0);
+                self.relation_effect(c.created_by,c.recipient,"fair-trade",event,Some(id));self.relation_effect(c.recipient,c.created_by,"fair-trade",event,Some(id));
+            },
+            Proposal::Commission {item,..}=> {
+                if c.obligations[0].status==OStatus::Pending {
+                    let Duty::Give(bundle)=&c.obligations[0].duty else {unreachable!()};
+                    if self.validate_bundle(c.created_by,bundle).is_ok()&&self.bundle_fits(c.recipient,bundle,None){self.move_bundle(c.created_by,c.recipient,bundle);self.terminal_obligation(id,0,OStatus::Met);}
+                }
+                if self.commitments[id.index()].obligations[1].status==OStatus::Met&&self.commitments[id.index()].obligations[2].status==OStatus::Pending&&self.items[item.index()].owner==ItemOwner::Player(c.recipient) {
+                    self.transfer_item(*item,ItemOwner::Player(c.created_by));self.terminal_obligation(id,2,OStatus::Met);
+                }
+                if self.commitments[id.index()].obligations[2].status==OStatus::Met&&self.commitments[id.index()].obligations[3].status==OStatus::Pending {
+                    let Duty::Give(bundle)=&c.obligations[3].duty else {unreachable!()};
+                    if self.validate_bundle(c.created_by,bundle).is_ok()&&self.bundle_fits(c.recipient,bundle,None){self.move_bundle(c.created_by,c.recipient,bundle);self.terminal_obligation(id,3,OStatus::Met);}
+                }
+            },
+            Proposal::Pay {amount,..}=>if self.players[c.created_by.index()].wallet>=*amount {self.players[c.created_by.index()].wallet-=*amount;self.players[c.recipient.index()].wallet=self.players[c.recipient.index()].wallet.checked_add(*amount).expect("wallet overflow");self.terminal_obligation(id,0,OStatus::Met);},
+            Proposal::Meet {..}|Proposal::PartyInvite|Proposal::Escort {..}=> {
+                if self.join_party(c.created_by,c.recipient).is_err(){return;}
+                if self.players[c.created_by.index()].party.is_none()||self.players[c.created_by.index()].party!=self.players[c.recipient.index()].party{return;}
+                for (i,o) in c.obligations.iter().enumerate(){if o.status!=OStatus::Pending{continue;}
+        if let Duty::Give(bundle)=&o.duty {if self.validate_bundle(o.who,bundle).is_err(){return;}let other=if o.who==c.created_by {c.recipient}else{c.created_by};if !self.bundle_fits(other,bundle,None){return;}self.move_bundle(o.who,other,bundle);}self.terminal_obligation(id,i,OStatus::Met);}
+            },
+            Proposal::Friend|Proposal::RaidSignup {..}=>{},
+        }
+    }
+
+    pub(crate) fn deadline(&mut self,id:CommitmentId) {
+        let pending:Vec<(MessageId,PlayerId)>=self.messages.iter().filter(|m|m.commitment==id&&!m.read).map(|m|(m.id,m.to)).collect();
+        for (message,to) in pending {self.messages[message.index()].read=true;self.players[to.index()].inbox.retain(|m|*m!=message);}
+        if self.commitments[id.index()].phase==CPhase::Proposed {
+            self.commitments[id.index()].phase=CPhase::Expired;for o in &mut self.commitments[id.index()].obligations {o.status=OStatus::Void;}return;
+        }
+        self.settle_one(id);
+        let c=self.commitments[id.index()].clone();
+        if c.phase!=CPhase::Open{return;}
+        for (i,o) in c.obligations.iter().enumerate() {
+            if o.status!=OStatus::Pending {continue;}
+            let other=if o.who==c.created_by {c.recipient}else{c.created_by};
+            let dependency_void=matches!(c.proposal,Proposal::Commission {..})&&((i==1||i==2)&&c.obligations[0].status!=OStatus::Met||i==3&&c.obligations[2].status!=OStatus::Met);
+            let status=if dependency_void||!self.players[o.who.index()].is_alive()||!self.players[other.index()].is_alive(){OStatus::Void}else{
+                let reason=match &o.duty {Duty::Pay(n) if self.players[o.who.index()].wallet<*n=>BreakReason::InsufficientCol,Duty::Give(bundle) if self.validate_bundle(o.who,bundle).is_err()||!self.bundle_fits(other,bundle,match &c.proposal {Proposal::Exchange {give,want,..}=>Some(if o.who==c.created_by{want}else{give}),_=>None})=>BreakReason::GoodsUnavailable,_=>BreakReason::NoShow};OStatus::Broken(reason)
+            };
+            self.terminal_obligation(id,i,status);
+        }
+    }
+
+    fn validate_commitment_capacity(&self,player:PlayerId)->Result<(),Failure> {
+        if self.players[player.index()].commitments.iter().filter(|id|matches!(self.commitments[id.index()].phase,CPhase::Proposed|CPhase::Open)).count()>=8 {return Err(Failure::InvalidParams);}Ok(())
+    }
+
+    // Terminal commitments remain in the global history; only active work needs a per-player reference.
+    fn compact_commitment_refs(&mut self,player:PlayerId) {
+        if self.players[player.index()].commitments.len()>=8 {self.players[player.index()].commitments.retain(|id|matches!(self.commitments[id.index()].phase,CPhase::Proposed|CPhase::Open));}
+    }
+
+    fn validate_bundle(&self,player:PlayerId,bundle:&Bundle)->Result<(),Failure> {
+        let p=&self.players[player.index()];
+        let mut col=0u64;let mut stacks=BTreeMap::<ItemKindId,u32>::new();let mut items=BTreeSet::new();let mut facts=BTreeSet::new();
+        for good in &bundle.goods {match good {
+            Good::Col {amount}=>{if *amount>i32::MAX as u32{return Err(Failure::InvalidParams);}col=col.checked_add(u64::from(*amount)).ok_or(Failure::InvalidParams)?;},
+            Good::Items {kind,qty}=> {if *qty==0||kind.index()>=self.content.items.len(){return Err(Failure::InvalidParams);}*stacks.entry(*kind).or_default()+=u32::from(*qty);},
+            Good::Item {item}=>if !items.insert(*item)||self.items.get(item.index()).is_none_or(|i|i.owner!=ItemOwner::Player(player)){return Err(Failure::MissingItems);},
+            Good::Fact {fact}=> {let key=FactKey::from(fact);if !facts.insert(key)||!valid_fact(&self.content,fact)||!p.beliefs.iter().any(|b|b.key==key){return Err(Failure::InvalidParams);}},
+        }}
+        if col>u64::from(p.wallet){return Err(Failure::InsufficientCol);}
+        for (kind,qty) in stacks {if qty>u32::from(p.inventory.get(&kind).copied().unwrap_or(0)){return Err(Failure::MissingItems);}}
+        Ok(())
+    }
+
+    fn bundle_fits(&self,receiver:PlayerId,incoming:&Bundle,outgoing:Option<&Bundle>)->bool {
+        let p=&self.players[receiver.index()];let mut wallet=i64::from(p.wallet);let mut stacks:BTreeMap<ItemKindId,i64>=p.inventory.iter().map(|(k,q)|(*k,i64::from(*q))).collect();let mut unique=p.unique_items.len() as i64;
+        for (bundle,sign) in [(outgoing,-1),(Some(incoming),1)] {if let Some(bundle)=bundle {for good in &bundle.goods {match good {Good::Col {amount}=>wallet+=sign*i64::from(*amount),Good::Items {kind,qty}=>*stacks.entry(*kind).or_default()+=sign*i64::from(*qty),Good::Item {..}=>unique+=sign,Good::Fact {..}=>{}}}}}
+        (0..=i64::from(u32::MAX)).contains(&wallet)&&stacks.values().all(|q|(0..=i64::from(u16::MAX)).contains(q))&&(0..=16).contains(&unique)&&stacks.values().filter(|q|**q>0).count()<=24
+    }
+
+    // Both sides are validated before either mutates, so duplicate goods cannot spend collateral twice.
+    fn move_bundle(&mut self,from:PlayerId,to:PlayerId,bundle:&Bundle) {
+        let facts=self.players[from.index()].beliefs.clone();self.debit_bundle(from,bundle);self.credit_bundle(from,to,bundle,&facts);
+    }
+
+    fn debit_bundle(&mut self,from:PlayerId,bundle:&Bundle) {
+        for good in &bundle.goods {match good {Good::Col {amount}=>self.players[from.index()].wallet-=amount,Good::Items {kind,qty}=>*self.players[from.index()].inventory.get_mut(kind).expect("validated stock")-=qty,Good::Item {..}|Good::Fact {..}=>{}}}
+        self.players[from.index()].inventory.retain(|_,qty|*qty>0);
+    }
+
+    fn credit_bundle(&mut self,from:PlayerId,to:PlayerId,bundle:&Bundle,facts:&[Belief]) {
+        for good in &bundle.goods {match good {
+            Good::Col {amount}=>{self.players[to.index()].wallet=self.players[to.index()].wallet.checked_add(*amount).expect("wallet overflow");},
+            Good::Items {kind,qty}=>{let stack=self.players[to.index()].inventory.entry(*kind).or_default();*stack=stack.checked_add(*qty).expect("inventory overflow");},
+            Good::Item {item}=>self.transfer_item(*item,ItemOwner::Player(to)),
+            Good::Fact {fact}=>{let key=FactKey::from(fact);let belief=facts.iter().find(|b|b.key==key).expect("validated belief").clone();self.tell_fact(from,to,belief);},
+        }}
+    }
+
+    // A paid transaction is one sale even when several facts and guides change hands together.
+    fn record_paid_knowledge_exchange(&mut self,seller:PlayerId,buyer:PlayerId,give:&Bundle,received:&Bundle,commitment:CommitmentId) {
+        if !received.goods.iter().any(|good|matches!(good,Good::Col {amount} if *amount>0)){return;}
+        let facts:Vec<_>=give.goods.iter().filter_map(|good|if let Good::Fact {fact}=good{Some(fact.clone())}else{None}).collect();
+        let guides:Vec<_>=give.goods.iter().filter_map(|good|if let Good::Item {item}=good && self.content.items[self.items[item.index()].kind.index()].kind==a2_content::ItemKind::Guide{Some(*item)}else{None}).collect();
+        if facts.is_empty()&&guides.is_empty(){return;}
+        self.note_knowledge_sale(seller);
+        let location=self.players[seller.index()].body.location;
+        for fact in facts {let event=self.record("fact-sold",vec![seller,buyer],location,None,Some(commitment),0);self.chronicle[event.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Belief(fact),weight:0});}
+        for guide in guides {self.record("guide-sold",vec![seller,buyer],location,Some(guide),Some(commitment),0);}
+    }
+
+    fn validate_friendship(&self,a:PlayerId,b:PlayerId)->Result<(),Failure> {
+        let curve=&self.content.curves.iter().find(|c|c.name=="friendship-eligibility").expect("friendship curve exists").curve;
+        for (from,to) in [(a,b),(b,a)] {
+            let edges=&self.players[from.index()].relations;
+            if edges.iter().filter(|r|r.friend).count()>=32||edges.iter().find(|r|r.to==to).is_none_or(|r|r.friend||curve.eval(i32::from(r.familiarity.get()))==0) {return Err(Failure::TargetUnavailable);}
+        }
+        Ok(())
+    }
+
+    fn validate_party_join(&self,leader:PlayerId,member:PlayerId)->Result<(),Failure> {
+        let a=&self.players[leader.index()];let b=&self.players[member.index()];
+        if !a.is_alive()||!b.is_alive()||a.body.location!=b.body.location||a.raid.is_some()||b.raid.is_some(){return Err(Failure::NotAtLocation);}
+        if a.party.is_some_and(|id|self.parties[id.index()].suspended){return Err(Failure::TargetUnavailable);}
+        if a.party.is_some()&&a.party==b.party{return Ok(());}
+        if b.party.is_some(){return Err(Failure::PartyFull);}
+        if b.activity.as_ref().is_some_and(|activity|!matches!(activity.action,Action::Wait {..}|Action::HangOut {..})){return Err(Failure::InvalidParams);}
+        if let Some(id)=a.party && self.parties[id.index()].pending_members.contains(&member){return Ok(());}
+        if self.parties.iter().any(|party|party.pending_members.contains(&member)){return Err(Failure::PartyFull);}
+        if a.party.is_some_and(|id|self.parties[id.index()].members.len()+self.parties[id.index()].pending_members.len()>=6){return Err(Failure::PartyFull);}
+        Ok(())
+    }
+
+    pub(crate) fn join_party(&mut self,leader:PlayerId,member:PlayerId)->Result<(),Failure> {
+        self.validate_party_join(leader,member)?;
+        if self.players[leader.index()].party.is_some()&&self.players[leader.index()].party==self.players[member.index()].party{return Ok(());}
+        let id=if let Some(id)=self.players[leader.index()].party {id}else {
+            let id=PartyId(u32::try_from(self.parties.len()).expect("parties fit"));
+            self.parties.push(Party {id,leader,members:vec![leader],pending_members:Vec::new(),suspended:false,active:true,hunts:0,loot_cursor:0});self.players[leader.index()].party=Some(id);id
+        };
+        let party_leader=self.parties[id.index()].leader;
+        // A repeated acceptance must leave activation to the party's completion,
+        // including when another event runs at the episode-end timestamp first.
+        if self.parties[id.index()].pending_members.contains(&member){return Ok(());}
+        if let Some(activity)=self.players[party_leader.index()].activity.as_ref() && activity.ends>self.time {
+            let ends=activity.ends;self.finish_wait(member);
+            let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episode IDs exhausted");
+            let duration=u16::try_from(ends.0-self.time.0).expect("party episode duration fits");
+            let p=&mut self.players[member.index()];p.activity=Some(Activity {id:episode,action:Action::Wait {minutes:duration},started:self.time,ends});p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");let generation=p.wake_gen;
+            self.parties[id.index()].pending_members.push(member);self.parties[id.index()].pending_members.sort();self.schedule(ends,EventKind::Wake {player:member,generation});return Ok(());
+        }
+        self.finish_wait(member);self.attach_party_member(id,member);
+        self.players[member.index()].wake_gen=self.players[member.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
+        let generation=self.players[member.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:member,generation});Ok(())
+    }
+
+    fn attach_party_member(&mut self,id:PartyId,member:PlayerId) {
+        self.parties[id.index()].members.push(member);self.parties[id.index()].members.sort();self.players[member.index()].party=Some(id);
+        self.record("party-formed",self.parties[id.index()].members.clone(),self.players[member.index()].body.location,None,None,0);
+    }
+
+    // Cancelling a social wait accounts only the elapsed time; the old wake becomes stale.
+    fn finish_wait(&mut self,player:PlayerId) {
+        if !matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Wait {..}|Action::HangOut {..})){return;}
+        let activity=self.players[player.index()].activity.take().expect("waiting activity");let p=&mut self.players[player.index()];
+        crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);
+        p.last_outcome=Some(a2_protocol::ActionOutcome {action:activity.action,minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,potions_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:Vec::new()});
+    }
+
+    pub(crate) fn activate_party_joins(&mut self,party:PartyId)->Vec<PlayerId> {
+        if !self.parties[party.index()].active||self.parties[party.index()].suspended{return Vec::new();}
+        let leader=self.parties[party.index()].leader;let at=self.players[leader.index()].body.location;
+        let pending=std::mem::take(&mut self.parties[party.index()].pending_members);let mut joined=Vec::new();
+        for player in pending {
+            self.finish_wait(player);self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
+            if self.players[player.index()].is_alive()&&self.players[player.index()].body.location==at&&self.players[player.index()].party.is_none()&&self.players[player.index()].raid.is_none(){self.attach_party_member(party,player);joined.push(player);}
+            else if self.players[player.index()].is_alive(){let generation=self.players[player.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});}
+        }
+        joined
+    }
+
+    pub(crate) fn leave_party(&mut self,player:PlayerId) {
+        if let Some(raid)=self.players[player.index()].raid {
+            self.leave_raid(player,raid);return;
+        }
+        let Some(id)=self.players[player.index()].party.take() else {
+            for party in &mut self.parties {party.pending_members.retain(|p|*p!=player);}return;
+        };
+        let old_leader=self.parties[id.index()].leader;
+        if let Some(activity)=self.players[player.index()].activity.take(){let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}
+        self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
+        let party=&mut self.parties[id.index()];party.members.retain(|p|*p!=player);
+        if party.members.len()<2 {party.active=false;for member in party.members.clone(){self.players[member.index()].party=None;}}else if party.leader==player {party.leader=party.members[0];}
+        if old_leader==player && let Some(next)=self.parties[id.index()].members.first().copied(){self.reschedule_group_episode(next);}
+        if !self.parties[id.index()].active {for pending in std::mem::take(&mut self.parties[id.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}
+        self.record("party-left",vec![player],self.players[player.index()].body.location,None,None,0);
+        let commitments=self.players[player.index()].commitments.clone();
+        for cid in commitments {let c=self.commitments[cid.index()].clone();if c.phase==CPhase::Open&&matches!(c.proposal,Proposal::Escort {..})&&self.time>=c.window.start {for (i,o) in c.obligations.iter().enumerate(){if o.who==player&&o.status==OStatus::Pending{self.terminal_obligation(cid,i,OStatus::Broken(BreakReason::LeftEarly));}}}}
+    }
+
+    fn reschedule_group_episode(&mut self,leader:PlayerId) {
+        let Some(activity)=self.players[leader.index()].activity.as_ref() else {return;};
+        if matches!(activity.action,Action::HangOut {..}){return;}let ends=activity.ends.max(self.time);
+        self.players[leader.index()].wake_gen=self.players[leader.index()].wake_gen.checked_add(1).expect("wake generations exhausted");let generation=self.players[leader.index()].wake_gen;self.schedule(ends,EventKind::Wake {player:leader,generation});
+    }
+
+    fn respected_leader(&self,members:&[PlayerId])->PlayerId {
+        members.iter().copied().max_by_key(|candidate|{let respect:u32=members.iter().filter(|p|*p!=candidate).map(|p|self.players[p.index()].relations.iter().find(|r|r.to==*candidate).map_or(0,|r|u32::from(r.respect.get()))).sum();(respect,std::cmp::Reverse(*candidate))}).expect("group has members")
+    }
+
+    fn leave_raid(&mut self,player:PlayerId,raid:RaidId) {
+        let was_leader=self.raids[raid.index()].leader==player;self.players[player.index()].raid=None;
+        if let Some(activity)=self.players[player.index()].activity.take(){let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}
+        self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
+        self.raids[raid.index()].members.retain(|p|*p!=player);let members=self.raids[raid.index()].members.clone();
+        self.record("raid-left",vec![player],self.players[player.index()].body.location,None,None,0);
+        if members.len()<usize::from(self.content.tuning.raid_min_size){self.dissolve_raid(raid);for member in members {self.reschedule_group_episode(member);}}
+        else if was_leader {let leader=self.respected_leader(&members);self.raids[raid.index()].leader=leader;self.reschedule_group_episode(leader);}
+        if let Some(party)=self.players[player.index()].party {self.refresh_suspended_party(party);}
+    }
+
+    pub(crate) fn dissolve_raid(&mut self,raid:RaidId) {
+        self.raids[raid.index()].active=false;
+        let mut parties=Vec::new();for player in self.raids[raid.index()].members.clone(){self.players[player.index()].raid=None;if let Some(party)=self.players[player.index()].party{parties.push(party);}}
+        parties.sort();parties.dedup();for party in parties {self.refresh_suspended_party(party);}
+    }
+
+    fn refresh_suspended_party(&mut self,party:PartyId) {
+        if !self.parties[party.index()].suspended{return;}
+        let members=self.parties[party.index()].members.clone();let alive:Vec<_>=members.iter().copied().filter(|p|self.players[p.index()].is_alive()).collect();
+        if alive.iter().any(|p|self.players[p.index()].raid.is_some()){return;}
+        if alive.len()<2 {self.parties[party.index()].active=false;self.parties[party.index()].suspended=false;for player in alive{self.players[player.index()].party=None;}return;}
+        let leader=if alive.contains(&self.parties[party.index()].leader){self.parties[party.index()].leader}else{alive[0]};
+        if alive.iter().any(|p|self.players[p.index()].body.location!=self.players[leader.index()].body.location){return;}
+        self.parties[party.index()].members=alive;self.parties[party.index()].leader=leader;self.parties[party.index()].suspended=false;
+    }
+
+    fn form_raid(&mut self,id:CommitmentId) {
+        let c=self.commitments[id.index()].clone();let Proposal::RaidSignup {boss}=c.proposal else {unreachable!()};let at=c.location.expect("raid location");
+        let mut present=Vec::new();
+        for (i,o) in c.obligations.iter().enumerate() {
+            if o.status!=OStatus::Pending {continue;}
+            let player=&self.players[o.who.index()];
+            if !player.is_alive(){self.terminal_obligation(id,i,OStatus::Void);}
+            else if player.body.location!=at||player.activity.as_ref().is_some_and(|a|!matches!(a.action,Action::Wait {..}|Action::HangOut {..}))||player.raid.is_some(){self.terminal_obligation(id,i,OStatus::Broken(BreakReason::NoShow));}
+            else {present.push(o.who);self.terminal_obligation(id,i,OStatus::Met);}
+        }
+        present.sort();present.dedup();
+        if present.len()<usize::from(self.content.tuning.raid_min_size){return;}
+        let leader=if present.contains(&c.created_by){c.created_by}else{self.respected_leader(&present)};
+        let raid_id=RaidId(u32::try_from(self.raids.len()).expect("raids fit"));
+        let mut prepared=Vec::new();
+        let patterns:Vec<Belief>=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(|b|self.content.facts[b.key.kind.index()].name=="boss-pattern"&&b.key.a==u32::from(boss.0)).cloned()).collect();
+        for listener in &present {for belief in &patterns {let sender=present.iter().find(|p|self.players[p.index()].beliefs.iter().any(|b|b==belief)).copied().expect("pattern source");if sender!=*listener{self.tell_fact(sender,*listener,belief.clone());}}}
+        for phase in 0..self.content.bosses[boss.index()].phases.len() {
+            let best=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(move |b|b.key.a==u32::from(boss.0)&&b.key.b==phase as u32+1).map(move |b|(*p,b))).filter(|(_,b)|self.content.facts[b.key.kind.index()].name=="boss-pattern").max_by_key(|(p,b)|(b.confidence,std::cmp::Reverse(*p)));
+            if let Some((_,belief))=best {prepared.push((phase as u16+1,belief.value,belief.confidence));}
+        }
+        for p in &present {if let Some(party)=self.players[p.index()].party {self.parties[party.index()].suspended=true;for pending in std::mem::take(&mut self.parties[party.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}self.finish_wait(*p);self.players[p.index()].raid=Some(raid_id);}
+        self.raids.push(Raid {id:raid_id,leader,members:present.clone(),active:true,boss,prepared,loot_cursor:0});
+        self.record("raid-formed",present.clone(),at,None,Some(id),present.len() as i32);
+        present.sort_by_key(|p|(*p!=leader,*p));
+        for player in &present {self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");}
+        self.decision_queue.retain(|p|!present.contains(p));
+        self.decision_queue.splice(0..0,present);
+    }
+
+    pub(crate) fn gossip(&mut self,location:LocationId,slot:u8) {
+        let attendees:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location&&p.activity.as_ref().is_some_and(|a|a.ends==self.time&&matches!(a.action,Action::HangOut {slot:s} if s==slot))).map(|p|p.id).collect();
+        let mut capacity:BTreeMap<PlayerId,u8>=attendees.iter().map(|p|(*p,self.players[p.index()].policy.tavern_talk.min(4))).collect();
+        let originals:BTreeMap<PlayerId,Vec<Belief>>=attendees.iter().map(|p|(*p,self.players[p.index()].beliefs.clone())).collect();
+        let mut pairs=BTreeSet::new();
+        for a in &attendees {
+            while capacity[a]>0 {
+                let b=attendees.iter().copied().filter(|b|b!=a&&capacity[b]>0&&!pairs.contains(&((*a).min(*b),(*a).max(*b)))).max_by_key(|b| {
+                    let relation=self.players[a.index()].relations.iter().find(|r|r.to==*b);
+                    let base=relation.map(|r|i32::from(r.familiarity.get())+i32::from(r.affinity.get())).unwrap_or(0);
+                    let jitter=stream(self.seed,RngTag::Gossip,(u64::from(a.0)<<32)|u64::from(b.0),u64::from(self.time.0)).range(0,100) as i32;
+                    (base+jitter,std::cmp::Reverse(*b))
+                });
+                let Some(b)=b else {break;};*capacity.get_mut(a).expect("attendee")-=1;*capacity.get_mut(&b).expect("attendee")-=1;pairs.insert(((*a).min(b),(*a).max(b)));
+            }
+        }
+        for (a,b) in pairs {
+            for (speaker,listener) in [(a,b),(b,a)] {
+                let mut topics=originals[&speaker].clone();topics.sort_by_key(|f|(std::cmp::Reverse(u32::from(self.content.facts[f.key.kind.index()].news.get())*u32::from(f.confidence.get())),std::cmp::Reverse(f.learned),f.key));
+                let share=self.players[speaker.index()].policy.share.clone();
+                for fact in topics.into_iter().filter(|f|share==ShareMode::Open||self.content.facts[f.key.kind.index()].secrecy==Permille::ZERO||self.players[speaker.index()].relations.iter().any(|r|r.to==listener&&r.friend)).take(usize::from(self.content.tuning.gossip_facts)).collect::<Vec<_>>() {self.tell_fact(speaker,listener,fact);}
+            }
+            let event=self.record("conversation",vec![a,b],location,None,None,0);self.relation_effect(a,b,"conversation",event,None);self.relation_effect(b,a,"conversation",event,None);
+        }
+        for player in attendees {
+            let activity=self.players[player.index()].activity.take().expect("attended session");
+            let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);
+            self.players[player.index()].last_outcome=Some(a2_protocol::ActionOutcome {action:activity.action,minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,potions_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:vec!["conversation".into()]});
+            self.players[player.index()].activity=None;self.players[player.index()].wake_gen+=1;let generation=self.players[player.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});}
+    }
+}
+
+fn source_rank(b:&Belief)->(u8,u8) {let source=match b.source {Source::Observed=>0,Source::Innate=>1,Source::Book(_)=>2,Source::Told(_)=>3};(source,b.hops)}
+fn obligation(who:PlayerId,duty:Duty)->Obligation {Obligation {who,duty,status:OStatus::Pending}}
+
+pub(crate) fn valid_fact(content:&a2_content::Content,fact:&a2_protocol::FactRef)->bool {
+    let Some(def)=content.facts.get(fact.kind.index()) else {return false;};
+    let arguments=[fact.a,fact.b];
+    if def.args.len()>2||arguments.iter().skip(def.args.len()).any(|a|*a!=0){return false;}
+    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,_=>false})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::{Curve, SimTime};
+    use a2_content::*;
+
+    fn fixture()->World {
+        let mut c=Content::empty("social-tests");
+        c.skills.push(SkillDef {id:SkillId(0),name:"combat".into()});
+        c.population.count=3;c.population.wallet=300;c.population.potion=ItemKindId(1);c.names=vec!["One".into(),"Two".into(),"Three".into()];
+        c.tuning.hp_base=100;c.tuning.xp_per_level=100;c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.max_episode_minutes=240;c.tuning.confidence_tell=600;c.tuning.hop_decay=900;c.tuning.gossip_facts=3;c.tuning.raid_min_size=2;
+        for raw in 0..2 {c.locations.push(LocationDef {id:LocationId(raw),name:format!("Town {raw}"),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![(0,60)],monument:false});}
+        for (raw,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Material)] {c.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("Item {raw}"),kind,attack:1,defense:0,per_plus:1,max_plus:8,durability:100,heal:0,buy_price:1,sell_price:1});}
+        for (raw,name,args,value,truth) in [(0,"zone-danger",vec![FactType::Location],FactType::Level,Some("zone-danger")),(1,"reputation",vec![FactType::Player,FactType::Aspect],FactType::Opinion,None),(2,"raid-meeting",vec![FactType::Boss,FactType::Location],FactType::Time,Some("raid-meeting")),(3,"raid-organizer",vec![FactType::Boss],FactType::Player,Some("raid-organizer"))] {c.facts.push(FactKindDef {id:FactKindId(raw),name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:truth.map(str::to_owned),track:true,floor:1,cap:256});}
+        for (raw,name,trust,memory) in [(0,"misinformed-me",0,true),(1,"commitment-kept",40,true),(2,"commitment-broken",-150,true),(3,"withdrew-in-advance",-50,false),(4,"conversation",0,false),(5,"fair-trade",20,false),(6,"refused-my-proposal",0,false)] {c.rel_rules.push(RelRuleDef {id:RelRuleId(raw),name:name.into(),trust,affinity:0,respect:0,familiarity:10,memory});c.memory_kinds.push(MemoryKindDef {id:MemoryKindId(raw),name:name.into()});}
+        for (raw,name) in ["misinformed","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-void","commitment-refused","fair-trade","friend-added","party-formed","party-left","raid-announced","raid-formed","conversation","fact-sold","guide-sold","item-transferred","fact-learned","raid-left"].iter().enumerate() {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(raw as u16),name:(*name).into(),significance:1,template:"{p0}".into(),magnitude_curve:None});}
+        c.curves.push(CurveDef {id:CurveId(0),name:"trust-factor".into(),curve:Curve::new(&[(-1000,0),(0,600),(1000,1000)]).unwrap()});
+        c.curves.push(CurveDef {id:CurveId(1),name:"friendship-eligibility".into(),curve:Curve::new(&[(0,0),(299,0),(300,1000),(1000,1000)]).unwrap()});
+        c.curves.push(CurveDef {id:CurveId(2),name:"proposal-commercial-by-greed".into(),curve:Curve::new(&[(0,0),(1000,1000)]).unwrap()});
+        c.curves.push(CurveDef {id:CurveId(3),name:"proposal-exchange-surplus".into(),curve:Curve::new(&[(-1000,-1000),(0,0),(1000,1000)]).unwrap()});
+        c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:30,significance:1});
+        c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10});
+        let mut world=World::new(&c,1);world.queue.clear();world
+    }
+    fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}
+    fn window()->Window {Window {start:SimTime(10),end:SimTime(100)}}
+    fn reply_latest(w:&mut World,to:PlayerId) {let msg=*w.players[to.index()].inbox.last().unwrap();w.reply(to,msg,true).unwrap();}
+
+    #[test]
+    fn observed_contradiction_corrects_belief_and_blames_direct_source() {
+        let mut w=fixture();w.players[0].beliefs.clear();w.learn(PlayerId(0),belief(9,800,Source::Told(PlayerId(1))));w.learn(PlayerId(0),belief(1,1000,Source::Observed));
+        let held=w.players[0].beliefs.iter().find(|b|b.key.kind==FactKindId(0)).unwrap();assert_eq!(held.value,1);assert_eq!(held.source,Source::Observed);assert!(held.contested);
+        let relation=w.players[0].relations.iter().find(|r|r.to==PlayerId(1)).unwrap();assert_eq!(relation.trust.get(),-160);assert_eq!(relation.memories.len(),1);assert!(w.propagation.iter().any(|p|p.learner==PlayerId(0)&&p.source==Source::Told(PlayerId(1))));
+    }
+    #[test]
+    fn repeated_agreement_combines_confidence_and_keeps_direct_source() {
+        let mut w=fixture();w.players[0].beliefs.clear();w.learn(PlayerId(0),belief(1,500,Source::Observed));w.learn(PlayerId(0),belief(1,500,Source::Told(PlayerId(1))));
+        assert_eq!(w.players[0].beliefs[0].confidence.get(),750);assert_eq!(w.players[0].beliefs[0].source,Source::Observed);
+    }
+    #[test]
+    fn repeated_observation_refreshes_time_without_duplicate_propagation_or_losing_direct_source() {
+        let mut w=fixture();w.players[0].beliefs.clear();w.learn(PlayerId(0),belief(1,1000,Source::Observed));let propagated=w.propagation.len();let events=w.chronicle.len();w.time=SimTime(61);let mut observed=belief(1,1000,Source::Observed);observed.learned=w.time;w.learn(PlayerId(0),observed);assert_eq!(w.players[0].beliefs[0].learned,SimTime(61));assert_eq!(w.propagation.len(),propagated);assert_eq!(w.chronicle.len(),events);
+        w.time=SimTime(62);let mut told=belief(1,1000,Source::Told(PlayerId(1)));told.learned=w.time;w.learn(PlayerId(0),told);assert_eq!(w.players[0].beliefs[0].learned,SimTime(61));assert_eq!(w.players[0].beliefs[0].source,Source::Observed);assert_eq!(w.propagation.len(),propagated);
+    }
+    #[test]
+    fn existing_belief_update_still_applies_floor_and_unpinned_overfull_kind_retention() {
+        let mut w=fixture();w.players[0].beliefs.clear();w.content.facts[0].floor=100;w.learn(PlayerId(0),belief(1,100,Source::Told(PlayerId(1))));w.learn(PlayerId(0),belief(2,100,Source::Told(PlayerId(2))));assert!(w.players[0].beliefs.is_empty());
+        w.content.facts[1].cap=1;for player in [PlayerId(1),PlayerId(2)] {w.players[0].relations.push(Relationship {to:player,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});let mut known=belief(1,if player.0==1{100}else{1000},Source::Observed);known.key=FactKey {kind:FactKindId(1),a:player.0,b:0};w.learn(PlayerId(0),known);}assert_eq!(w.players[0].beliefs.len(),2);
+        for relation in &mut w.players[0].relations {relation.friend=false;}let mut known=belief(1,100,Source::Observed);known.key=FactKey {kind:FactKindId(1),a:1,b:0};w.learn(PlayerId(0),known);assert_eq!(w.players[0].beliefs.len(),1);assert_eq!(w.players[0].beliefs[0].key.a,2);
+    }
+    #[test]
+    fn duplicate_col_and_items_cannot_double_spend_bundle() {
+        let mut w=fixture();let before=w.snapshot();
+        let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount:200},Good::Col {amount:200}]},want:Bundle {goods:Vec::new()},at:LocationId(0),window:window()};
+        assert_eq!(w.propose(PlayerId(0),PlayerId(1),proposal,None),Err(Failure::InsufficientCol));assert_eq!(w.snapshot(),before);
+        w.players[0].inventory.insert(ItemKindId(1),2);
+        let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Items {kind:ItemKindId(1),qty:2},Good::Items {kind:ItemKindId(1),qty:2}]},want:Bundle {goods:Vec::new()},at:LocationId(0),window:window()};
+        assert_eq!(w.propose(PlayerId(0),PlayerId(1),proposal,None),Err(Failure::MissingItems));
+    }
+    #[test]
+    fn exchange_revalidates_both_sides_before_atomic_swap() {
+        let mut w=fixture();let item=w.players[0].weapon.unwrap();
+        let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item}]},want:Bundle {goods:vec![Good::Col {amount:200}]},at:LocationId(0),window:window()};
+        w.propose(PlayerId(0),PlayerId(1),proposal,None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(10);
+        w.players[1].wallet=0;w.money_sinks=300;w.settle_commitments(PlayerId(0));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));assert!(w.commitments[0].obligations.iter().all(|o|o.status==OStatus::Pending));
+        w.players[1].wallet=300;w.money_sinks=0;w.settle_commitments(PlayerId(0));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(1)));assert_eq!(w.players[0].wallet,500);assert_eq!(w.players[1].wallet,100);assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+    }
+    #[test]
+    fn commission_hands_over_custody_without_doing_work_then_returns_and_pays() {
+        let mut w=fixture();let item=w.players[0].weapon.unwrap();w.players[0].inventory.insert(ItemKindId(1),2);
+        let proposal=Proposal::Commission {item,plus:1,materials:Bundle {goods:vec![Good::Items {kind:ItemKindId(1),qty:2}]},payment:Bundle {goods:vec![Good::Col {amount:50}]},at:LocationId(0),window:window()};
+        w.propose(PlayerId(0),PlayerId(1),proposal,None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(10);w.settle_commitments(PlayerId(0));
+        assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(1)));assert_eq!(w.items[item.index()].plus,0);assert_eq!(w.commitments[0].obligations[1].status,OStatus::Pending);assert_eq!(w.players[0].wallet,300);
+        w.terminal_obligation(CommitmentId(0),1,OStatus::Met);w.settle_commitments(PlayerId(1));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));assert_eq!(w.players[0].wallet,250);assert_eq!(w.players[1].wallet,350);assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+    }
+    #[test]
+    fn raid_forms_only_from_accepted_present_attendees_after_grace() {
+        let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
+        for p in [PlayerId(1),PlayerId(2)] {w.propose(p,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
+        w.players[2].body.location=LocationId(1);w.time=SimTime(10);w.open_commitment(CommitmentId(0));assert!(w.raids.is_empty());w.time=SimTime(40);w.open_commitment(CommitmentId(0));
+        assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.players[2].raid,None);assert_eq!(w.commitments[0].obligations[2].status,OStatus::Broken(BreakReason::NoShow));assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+    }
+    #[test]
+    fn withdrawal_and_expiry_finish_every_obligation_once() {
+        let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.withdraw(PlayerId(0),CommitmentId(0)).unwrap();w.time=SimTime(100);w.deadline(CommitmentId(0));assert_eq!(w.commitments[0].obligations[0].status,OStatus::Withdrawn);assert!(w.commitments[0].obligations.iter().all(|o|o.status!=OStatus::Pending));
+        w.time=SimTime(101);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}},None).unwrap();w.time=SimTime(120);w.deadline(CommitmentId(1));assert_eq!(w.commitments[1].phase,CPhase::Expired);assert!(w.commitments[1].obligations.iter().all(|o|o.status==OStatus::Void));
+    }
+    #[test]
+    fn hops_reduce_confidence_and_kind_cap_evicts_lowest_value() {
+        let mut w=fixture();w.players[0].beliefs.clear();w.players[1].beliefs.clear();w.players[2].beliefs.clear();
+        w.learn(PlayerId(0),belief(9,1000,Source::Innate));let sent=w.players[0].beliefs[0].clone();w.tell_fact(PlayerId(0),PlayerId(1),sent);
+        assert_eq!(w.players[1].beliefs[0].confidence.get(),540);assert_eq!(w.players[1].beliefs[0].hops,2);
+        let sent=w.players[1].beliefs[0].clone();w.tell_fact(PlayerId(1),PlayerId(2),sent);assert_eq!(w.players[2].beliefs[0].confidence.get(),291);
+        w.content.facts[0].cap=1;let mut second=belief(2,800,Source::Observed);second.key.a=1;w.learn(PlayerId(1),second);assert_eq!(w.players[1].beliefs.len(),1);assert_eq!(w.players[1].beliefs[0].key.a,1);
+    }
+    #[test]
+    fn indirect_misinformation_correction_does_not_blame_last_teller() {
+        let mut w=fixture();w.players[0].beliefs.clear();let mut bad=belief(9,800,Source::Told(PlayerId(1)));bad.hops=2;w.learn(PlayerId(0),bad);w.learn(PlayerId(0),belief(1,1000,Source::Observed));assert!(w.players[0].relations.is_empty());
+    }
+    #[test]
+    fn tavern_session_is_bulk_deterministic_and_wakes_each_attendee_once() {
+        let mut w=fixture();for p in &mut w.players {p.policy.tavern_talk=2;p.beliefs.clear();p.activity=Some(Activity {id:EpisodeId(p.id.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60)});}
+        w.learn(PlayerId(0),belief(9,1000,Source::Innate));w.time=SimTime(60);let mut replay=w.clone();w.gossip(LocationId(0),0);replay.gossip(LocationId(0),0);assert_eq!(w.hash(),replay.hash());assert_eq!(w.queue.values().filter(|e|matches!(e,EventKind::Wake {..})).count(),3);assert!(w.players.iter().all(|p|p.activity.is_none()&&p.last_outcome.is_some()));
+    }
+    #[test]
+    fn undelivered_commission_does_not_blame_smith_for_work_they_could_not_do() {
+        let mut w=fixture();let item=w.players[0].weapon.unwrap();w.propose(PlayerId(0),PlayerId(1),Proposal::Commission {item,plus:1,materials:Bundle {goods:Vec::new()},payment:Bundle {goods:Vec::new()},at:LocationId(1),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(100);w.deadline(CommitmentId(0));assert!(matches!(w.commitments[0].obligations[0].status,OStatus::Broken(_)));assert!(w.commitments[0].obligations[1..].iter().all(|o|o.status==OStatus::Void));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));
+    }
+    #[test]
+    fn exchanges_conserve_money_and_finish_exactly_once_across_amounts() {
+        for amount in (0..=300).step_by(13) {
+            let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount}]},want:Bundle {goods:Vec::new()},at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(10);w.settle_commitments(PlayerId(0));let terminal=w.commitments[0].obligations.clone();w.time=SimTime(100);w.deadline(CommitmentId(0));assert_eq!(w.commitments[0].obligations,terminal);assert_eq!(w.players[0].wallet,300-amount);assert_eq!(w.players[1].wallet,300+amount);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+        }
+    }
+
+    #[test]
+    fn refusal_preserves_the_memory_and_original_break_event_as_reasons() {
+        let mut w=fixture();let cause=w.record("commitment-broken",vec![PlayerId(0)],LocationId(0),None,None,0);w.relation_effect(PlayerId(1),PlayerId(0),"commitment-broken",cause,None);
+        w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[1].inbox.last().unwrap();w.reply(PlayerId(1),message,false).unwrap();
+        let refusal=w.chronicle.iter().find(|e|w.content.chronicle_kinds[e.kind.index()].name=="commitment-refused").unwrap();assert!(refusal.reasons.iter().any(|r|matches!(r.reference,a2_protocol::ReasonRef::Memory {..})));assert!(refusal.reasons.iter().any(|r|r.reference==a2_protocol::ReasonRef::Event(cause)));
+    }
+
+    #[test]
+    fn commitment_references_are_bounded_while_terminal_history_is_preserved() {
+        let mut w=fixture();for _ in 0..8 {w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();}
+        let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None),Err(Failure::InvalidParams));assert_eq!(w.snapshot(),before);
+        w.time=SimTime(100);for raw in 0..8 {w.deadline(CommitmentId(raw));}w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}},None).unwrap();assert_eq!(w.commitments.len(),9);assert_eq!(w.players[0].commitments,vec![CommitmentId(8)]);assert_eq!(w.players[1].commitments,vec![CommitmentId(8)]);
+    }
+
+    #[test]
+    fn receiver_capacity_is_checked_before_any_exchange_good_moves() {
+        let mut w=fixture();w.players[0].inventory.insert(ItemKindId(1),1);w.players[1].inventory.insert(ItemKindId(1),u16::MAX-1);
+        w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount:10},Good::Items {kind:ItemKindId(1),qty:1}]},want:Bundle {goods:Vec::new()},at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.players[1].inventory.insert(ItemKindId(1),u16::MAX);w.time=SimTime(10);w.settle_commitments(PlayerId(0));assert_eq!(w.players[0].wallet,300);assert_eq!(w.players[1].wallet,300);assert_eq!(w.players[0].inventory[&ItemKindId(1)],1);assert_eq!(w.commitments[0].phase,CPhase::Open);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn simultaneous_exchange_frees_outgoing_capacity_before_receiving() {
+        let mut w=fixture();for p in [PlayerId(0),PlayerId(1)] {w.players[p.index()].inventory.insert(ItemKindId(1),u16::MAX);}
+        let bundle=Bundle {goods:vec![Good::Items {kind:ItemKindId(1),qty:1}]};w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:bundle.clone(),want:bundle,at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(10);w.settle_commitments(PlayerId(0));assert_eq!(w.players[0].inventory[&ItemKindId(1)],u16::MAX);assert_eq!(w.players[1].inventory[&ItemKindId(1)],u16::MAX);assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+    }
+    #[test]
+    fn proposing_goods_to_full_receiver_fails_without_mutating() {
+        let mut w=fixture();w.players[0].inventory.insert(ItemKindId(1),1);w.players[1].inventory.insert(ItemKindId(1),u16::MAX);let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Items {kind:ItemKindId(1),qty:1}]},want:Bundle {goods:Vec::new()},at:LocationId(0),window:window()},None),Err(Failure::InvalidParams));assert_eq!(w.snapshot(),before);
+    }
+
+    #[test]
+    fn party_join_during_travel_waits_without_retroactive_travel_rewards() {
+        let mut w=fixture();w.content.edges.push(EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:60,hidden:false,encounter_rate:0});w.content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(w.content.chronicle_kinds.len() as u16),name:"travel-arrived".into(),significance:1,template:"travel".into(),magnitude_curve:None});
+        w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}});w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(2)).unwrap();
+        assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.players[2].party,None);assert!(matches!(w.players[2].activity.as_ref().map(|a|&a.action),Some(Action::Wait {..})));
+        w.time=SimTime(60);w.complete_episode(PlayerId(0));assert_eq!(w.players[2].body.location,LocationId(0));assert!(w.players[2].last_outcome.as_ref().is_none_or(|o|!matches!(o.action,Action::Travel {..})));assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1)]);
+    }
+    #[test]
+    fn raid_suspends_existing_party_and_restores_it_on_dissolution() {
+        let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();w.propose(PlayerId(1),PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));w.time=SimTime(40);w.open_commitment(CommitmentId(0));
+        assert_eq!(w.players[0].party,Some(PartyId(0)));assert_eq!(w.players[1].party,Some(PartyId(0)));assert!(w.parties[0].suspended);w.dissolve_raid(RaidId(0));assert!(!w.parties[0].suspended);assert!(w.raids[0].members.iter().all(|p|w.players[p.index()].raid.is_none()));assert_eq!(w.group_members(PlayerId(0)),vec![PlayerId(0),PlayerId(1)]);
+    }
+    #[test]
+    fn absent_organizer_raid_uses_highest_peer_respect_then_lowest_id() {
+        let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();for p in [PlayerId(1),PlayerId(2)] {w.propose(p,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}w.players[0].body.location=LocationId(1);w.players[1].relations.push(Relationship {to:PlayerId(2),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ONE,friend:false,last_contact:0,memories:Vec::new()});w.time=SimTime(40);w.open_commitment(CommitmentId(0));assert_eq!(w.raids[0].leader,PlayerId(2));assert_eq!(w.raids[0].members,vec![PlayerId(1),PlayerId(2)]);
+    }
+    #[test]
+    fn leaving_raid_below_minimum_dissolves_it_and_restores_parties() {
+        let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();w.propose(PlayerId(1),PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));w.time=SimTime(40);w.open_commitment(CommitmentId(0));w.leave_party(PlayerId(1));assert!(!w.raids[0].active);assert!(w.players.iter().all(|p|p.raid.is_none()));
+    }
+
+    #[test]
+    fn deferred_party_join_attaches_only_after_current_episode_and_accounts_wait() {
+        let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();assert!(w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(2)).unwrap();assert_eq!(w.players[2].party,None);w.time=SimTime(60);w.complete_episode(PlayerId(0));assert_eq!(w.players[2].party,Some(PartyId(0)));assert_eq!(w.players[2].cognition.waking_minutes,50);assert_eq!(w.players[2].last_outcome.as_ref().unwrap().action,Action::Wait {minutes:50});assert!(w.parties[0].pending_members.is_empty());
+    }
+    #[test]
+    fn repeated_join_at_episode_boundary_stays_pending_until_completion_without_roster_overlap() {
+        let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(2)).unwrap();w.time=SimTime(60);w.join_party(PlayerId(0),PlayerId(2)).unwrap();
+        assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.parties[0].pending_members,vec![PlayerId(2)]);assert_eq!(w.players[2].party,None);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();w.complete_episode(PlayerId(0));assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1),PlayerId(2)]);assert!(w.parties[0].pending_members.is_empty());assert_eq!(w.players[2].cognition.waking_minutes,50);w.validate_invariants().unwrap();
+    }
+    #[test]
+    fn departure_of_party_leader_transfers_episode_wake_to_remaining_member() {
+        let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});w.time=SimTime(10);w.leave_party(PlayerId(0));assert_eq!(w.players[1].party,None);assert!(w.queue.iter().any(|((at,_),event)|*at==SimTime(60)&&matches!(event,EventKind::Wake {player,generation} if *player==PlayerId(1)&&*generation==w.players[1].wake_gen)));w.time=SimTime(60);w.complete_episode(PlayerId(1));assert!(w.players[1].activity.is_none());assert_eq!(w.players[1].cognition.waking_minutes,60);
+    }
+    #[test]
+    fn proposal_interrupts_wait_with_elapsed_outcome_and_metrics() {
+        let mut w=fixture();w.players[1].activity=Some(Activity {id:EpisodeId(0),action:Action::Wait {minutes:60},started:SimTime::ZERO,ends:SimTime(60)});w.time=SimTime(10);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();assert!(w.players[1].activity.is_none());assert_eq!(w.players[1].cognition.waking_minutes,10);assert_eq!(w.players[1].last_outcome.as_ref().unwrap().minutes,10);
+    }
+
+    #[test]
+    fn material_truth_is_observed_from_local_hunting_and_exploration() {
+        let mut w=fixture();let kind=FactKindId(w.content.facts.len() as u16);w.content.facts.push(FactKindDef {id:kind,name:"zone-material".into(),args:vec![FactType::Location,FactType::Item],value:FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:Some("zone-material".into()),track:false,floor:100,cap:40});w.content.locations[0].encounter_table=Some(EncounterTableId(0));w.content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"local".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});w.content.monsters.push(MonsterDef {id:MonsterId(0),name:"local monster".into(),level:1,hp:1,attack:1,defense:0,col_min:0,col_max:0,drops:vec![DropDef {item:ItemKindId(1),chance:Permille::ONE,quantity:3}]});
+        w.observe_facts(PlayerId(0));assert!(!w.players[0].beliefs.iter().any(|b|b.key.kind==kind));w.players[0].activity=Some(Activity {id:EpisodeId(0),action:Action::Hunt {hours:1},started:SimTime::ZERO,ends:SimTime(60)});w.observe_facts(PlayerId(0));let learned=w.players[0].beliefs.iter().find(|b|b.key.kind==kind).unwrap();assert_eq!(learned.value,3);assert_eq!(learned.source,Source::Observed);assert!(!w.players[1].beliefs.iter().any(|b|b.key.kind==kind));
+    }
+    #[test]
+    fn travel_does_not_leave_strangers_available_at_the_departure_town() {
+        let mut w=fixture();w.players[0].activity=Some(Activity {id:EpisodeId(0),action:Action::Travel {to:LocationId(1)},started:SimTime::ZERO,ends:SimTime(60)});assert!(!w.social_can_talk(PlayerId(0),PlayerId(1)));w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});assert!(w.social_can_talk(PlayerId(0),PlayerId(1)));
+    }
+
+    #[test]
+    fn formed_raid_leader_acts_first_without_losing_queued_member_acts() {
+        let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();w.propose(PlayerId(1),PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));w.time=SimTime(40);w.open_commitment(CommitmentId(0));assert_eq!(w.decision_queue.remove(0),PlayerId(0));w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:30}});assert_eq!(w.decision_queue.remove(0),PlayerId(1));let report=w.apply(PlayerId(1),a2_protocol::Turn {acts:vec![a2_protocol::Act::LeaveParty],action:Action::Wait {minutes:30}});assert!(report.act_failures.is_empty());assert!(!w.raids[0].active);assert_eq!(w.players[1].raid,None);
+    }
+
+    #[test]
+    fn refusal_journals_name_the_refuser_and_protect_their_private_reasoning() {
+        let mut w=fixture();w.content.chronicle_kinds.iter_mut().find(|k|k.name=="commitment-refused").unwrap().template="{p0} refused {p1}: {reasons}".into();let cause=w.record("commitment-broken",vec![PlayerId(0)],LocationId(0),None,None,0);w.relation_effect(PlayerId(1),PlayerId(0),"commitment-broken",cause,None);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[1].inbox.last().unwrap();w.reply(PlayerId(1),message,false).unwrap();
+        let refuser=w.journal(PlayerId(1)).into_iter().find(|event|event.kind.name=="commitment-refused").unwrap();let proposer=w.journal(PlayerId(0)).into_iter().find(|event|event.kind.name=="commitment-refused").unwrap();let expected=format!("{} refused {}:",w.named_player(PlayerId(1)).name,w.named_player(PlayerId(0)).name);assert!(refuser.text.starts_with(&expected));assert!(proposer.text.starts_with(&expected));assert!(refuser.reasons.iter().any(|r|matches!(r.reference,a2_protocol::ReasonRef::Memory {..})));assert!(proposer.reasons.is_empty());assert!(!proposer.text.contains("memory"));
+    }
+
+    #[test]
+    fn zone_danger_uses_weighted_encounter_levels_without_group_count_or_remote_revelation() {
+        let mut w=fixture();w.content.locations[0].safe=false;w.content.locations[0].level_max=3;w.content.locations[0].encounter_table=Some(EncounterTableId(0));
+        for (id,name,level) in [(MonsterId(0),"boar",1),(MonsterId(1),"wolf",3)] {w.content.monsters.push(MonsterDef {id,name:name.into(),level,hp:1,attack:1,defense:0,col_min:0,col_max:0,drops:Vec::new()});}
+        w.content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"mixed".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:85},EncounterGroupDef {monster:MonsterId(1),count:10,weight:15}]});
+        let key=FactKey {kind:FactKindId(0),a:0,b:0};assert_eq!(w.truth(&key),Some(1));w.players[0].beliefs.clear();w.observe_facts(PlayerId(0));assert_eq!(w.players[0].beliefs.iter().find(|b|b.key==key).unwrap().value,1);assert!(!w.players[0].beliefs.iter().any(|b|b.key.kind==FactKindId(0)&&b.key.a==1));
+        w.content.locations[0].safe=true;assert_eq!(w.truth(&key),Some(0));w.content.locations[0].safe=false;w.content.locations[0].encounter_table=None;assert_eq!(w.truth(&key),Some(3));
+        w.content.locations[0].encounter_table=Some(EncounterTableId(0));w.content.retired.push(RetiredId::Monster(MonsterId(1)));w.content.retired.sort();assert_eq!(w.truth(&key),Some(1));
+    }
+
+    fn exchange_at_next_minute(w:&mut World,give:Bundle,want:Bundle) {
+        let start=w.time.plus_minutes(1);w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give,want,at:LocationId(0),window:Window {start,end:start.plus_minutes(30)}},None).unwrap();reply_latest(w,PlayerId(1));w.time=start;w.settle_commitments(PlayerId(0));
+    }
+
+    #[test]
+    fn paid_knowledge_sales_count_transactions_not_gifts_assets_or_failed_attempts_and_reset_by_week() {
+        let mut w=fixture();let key=FactKey {kind:FactKindId(0),a:0,b:0};let second=FactKey {kind:FactKindId(0),a:1,b:0};let mut known=belief(3,1000,Source::Innate);known.key=second;w.learn(PlayerId(0),known);
+        let fact=Good::Fact {fact:key.into()};exchange_at_next_minute(&mut w,Bundle {goods:vec![fact.clone()]},Bundle {goods:Vec::new()});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);assert!(!w.chronicle.iter().any(|e|w.content.chronicle_kinds[e.kind.index()].name=="fact-sold"));
+        w.content.items.push(ItemKindDef {id:ItemKindId(2),name:"Guide".into(),kind:ItemKind::Guide,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:10,sell_price:1});let gifted=w.create_item(ItemKindId(2),PlayerId(0));exchange_at_next_minute(&mut w,Bundle {goods:vec![Good::Item {item:gifted}]},Bundle {goods:vec![Good::Col {amount:0}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);assert!(!w.chronicle.iter().any(|e|w.content.chronicle_kinds[e.kind.index()].name=="guide-sold"));let guide=w.create_item(ItemKindId(2),PlayerId(0));w.items[guide.index()].facts=w.players[0].beliefs.clone();
+        exchange_at_next_minute(&mut w,Bundle {goods:vec![fact.clone(),Good::Fact {fact:second.into()},Good::Item {item:guide}]},Bundle {goods:vec![Good::Col {amount:10}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);assert_eq!(w.observe(PlayerId(1)).me.knowledge_sales_this_week,0);assert_eq!(w.items[guide.index()].owner,ItemOwner::Player(PlayerId(1)));
+        let start=w.time.plus_minutes(1);w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![fact.clone()]},want:Bundle {goods:vec![Good::Col {amount:20}]},at:LocationId(0),window:Window {start,end:start.plus_minutes(30)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let wallet=w.players[1].wallet;w.players[1].wallet=0;w.money_sinks+=u64::from(wallet);w.time=start;w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);w.players[1].wallet=wallet;w.money_sinks-=u64::from(wallet);w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,2);w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,2);
+        w.time=SimTime(7*a2_base::time::MINUTES_PER_DAY-a2_base::time::T0_MINUTE_OF_DAY);assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);exchange_at_next_minute(&mut w,Bundle {goods:vec![fact]},Bundle {goods:vec![Good::Col {amount:10}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);
+    }
+
+}

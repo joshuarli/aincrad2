@@ -1,0 +1,104 @@
+//! Persistent entities and the ordered scheduler's payloads.
+
+use std::collections::BTreeMap;
+use a2_base::ids::*;
+use a2_base::{Permille, SimTime};
+use a2_protocol::{Action, Failure, Policy, Proposal, Turn};
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Controller { Heuristic, External(u16) }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Life { Alive, Dead { at: SimTime, event: EventId } }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Body { pub level:u8, pub xp:u32, pub hp:u32, pub hp_max:u32, pub fatigue:u16, pub location:LocationId }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Activity { pub id:EpisodeId, pub action:Action, pub started:SimTime, pub ends:SimTime }
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct DriftWeek { pub changes:[i16;7], pub above_threshold:bool }
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct KnowledgeSales { pub week:u32, pub count:u32 }
+pub(crate) fn calendar_week(time:SimTime)->u32 {u32::try_from(a2_base::fixed::mul_div(i64::from(time.day()),1,7)).expect("calendar week fits")}
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct EncounterCounts { pub attempts:u32, pub deaths:u32 }
+// These passive counters use encounter-start state and never feed decisions or combat.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct CombatMetrics {
+    pub bands:BTreeMap<(i32,u16),EncounterCounts>,
+    pub wins_by_level:BTreeMap<u8,u32>,
+}
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Player {
+    pub id:PlayerId, pub name:NameId, pub controller:Controller, pub life:Life, pub is_beta:bool,
+    pub body:Body, pub activity:Option<Activity>, pub wake_gen:u32,
+    pub party:Option<PartyId>, pub raid:Option<RaidId>, pub wallet:u32,
+    pub policy:Policy, pub inventory:BTreeMap<ItemKindId,u16>, pub unique_items:Vec<ItemId>,
+    pub weapon:Option<ItemId>, pub armor:Option<ItemId>, pub slots:[Option<SkillId>;2],
+    pub proficiency:BTreeMap<SkillId,Permille>, pub traits:BTreeMap<TraitId,Permille>,
+    pub base_traits:BTreeMap<TraitId,Permille>, pub trait_drift:BTreeMap<TraitId,a2_base::Signed>, pub pending_drift:BTreeMap<TraitId,i16>,
+    pub drift_week:BTreeMap<TraitId,DriftWeek>, pub drift_week_day:u32, pub wealth_loss_active:bool,
+    pub knowledge_sales:KnowledgeSales,
+    pub beliefs:Vec<Belief>, pub relations:Vec<Relationship>, pub commitments:Vec<CommitmentId>,
+    pub inbox:Vec<MessageId>, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
+    pub visited:Vec<LocationId>, pub explored_locations:Vec<LocationId>, pub rewarded_discoveries:Vec<LocationId>, pub failures:Vec<Failure>, pub last_inn:Option<SimTime>,
+    pub episode_damage:u32, pub episode_potions:u16,
+    pub mind:a2_protocol::MindStatus, pub last_outcome:Option<a2_protocol::ActionOutcome>,
+    pub cognition:crate::cognition_metrics::CognitionMetrics,
+    pub wealth_history:[u32;7], pub last_review_day:u32,
+}
+impl Player { pub fn is_alive(&self)->bool { self.life==Life::Alive } }
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub struct FactKey { pub kind:FactKindId, pub a:u32, pub b:u32 }
+impl From<&a2_protocol::FactRef> for FactKey { fn from(f:&a2_protocol::FactRef)->Self { Self {kind:f.kind,a:f.a,b:f.b} } }
+impl From<FactKey> for a2_protocol::FactRef { fn from(f:FactKey)->Self { Self {kind:f.kind,a:f.a,b:f.b} } }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Source { Observed, Told(PlayerId), Book(ItemId), Innate }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Belief { pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8, pub learned:SimTime, pub contested:bool }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Memory { pub kind:MemoryKindId, pub event:EventId, pub day:u32, pub magnitude:i16, pub commitment:Option<CommitmentId> }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Relationship { pub to:PlayerId, pub familiarity:Permille, pub trust:a2_base::Signed, pub affinity:a2_base::Signed, pub respect:Permille, pub friend:bool, pub last_contact:u32, pub memories:Vec<Memory> }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ItemOwner { Player(PlayerId), Location(LocationId), Destroyed }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ItemInstance { pub id:ItemId, pub kind:ItemKindId, pub owner:ItemOwner, pub plus:u8, pub durability:u16, pub created:SimTime, pub maker:Option<PlayerId>, pub owners:Vec<PlayerId>, pub upgrades:Vec<(SimTime,PlayerId,u8,bool)>, pub kills:u32, pub facts:Vec<Belief>, pub author:Option<PlayerId> }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Party { pub id:PartyId, pub leader:PlayerId, pub members:Vec<PlayerId>, pub pending_members:Vec<PlayerId>, pub active:bool, pub suspended:bool, pub hunts:u32, pub loot_cursor:u32 }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Raid { pub id:RaidId, pub leader:PlayerId, pub members:Vec<PlayerId>, pub active:bool, pub loot_cursor:u32, pub boss:BossId, pub prepared:Vec<(u16,i32,Permille)> }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Duty { BePresent, Give(a2_protocol::Bundle), Upgrade { item:ItemId, plus:u8 }, ReturnItem(ItemId), Pay(u32) }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum BreakReason { NoShow, GoodsUnavailable, InsufficientCol, LeftEarly }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum OStatus { Pending, Met, Broken(BreakReason), Withdrawn, Void }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Obligation { pub who:PlayerId, pub duty:Duty, pub status:OStatus }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum CPhase { Proposed, Refused, Expired, Open, Closed }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Commitment { pub id:CommitmentId, pub created:SimTime, pub created_by:PlayerId, pub recipient:PlayerId, pub proposal:Proposal, pub window:a2_protocol::Window, pub location:Option<LocationId>, pub obligations:Vec<Obligation>, pub phase:CPhase, pub via:Option<StoryletId> }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Message { pub id:MessageId, pub from:PlayerId, pub to:PlayerId, pub created:SimTime, pub commitment:CommitmentId, pub read:bool }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct LocationState { pub pool:u16, pub replenished:SimTime, pub discovered:bool }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct BossState { pub hp:u32, pub phase:u16, pub engaged_by:Option<PlayerId>, pub attempts:u32 }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum EventKind { Wake {player:PlayerId,generation:u32}, CommitmentWindowOpen {id:CommitmentId}, CommitmentDeadline {id:CommitmentId}, TavernSession {location:LocationId,slot:u8}, BossReset {boss:BossId}, DayStart }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum EndReason { FloorCleared {boss:BossId}, AllDead, Stalled }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct InputRecord { pub time:SimTime, pub seq:u64, pub player:PlayerId, pub attempt:u8, pub turn:Turn }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct PendingDecision { pub player:PlayerId, pub seq:u64, pub attempt:u8 }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct PropagationRecord { pub time:SimTime, pub learner:PlayerId, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8 }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ChronicleEvent { pub id:EventId, pub time:SimTime, pub kind:ChronicleKindId, pub actors:Vec<PlayerId>, pub location:LocationId, pub reasons:Vec<a2_protocol::Reason>, pub item:Option<ItemId>, pub commitment:Option<CommitmentId>, pub value:i32 }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct StoryMatch { pub storylet:StoryletId, pub time:SimTime, pub actors:Vec<PlayerId>, pub event:EventId }
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct DecisionRecord {pub time:SimTime,pub player:PlayerId,pub trace:crate::agent::DecisionTrace,pub turn:Turn,pub report:a2_protocol::TurnReport}

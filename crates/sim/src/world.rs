@@ -1,55 +1,266 @@
-//! The single owner of all causal state.
+//! The authoritative owner of causal state and lockstep event processing.
 
-use a2_base::SimTime;
+use std::collections::BTreeMap;
+use a2_base::ids::*;
+use a2_base::{Permille, SimTime};
 use a2_content::Content;
+use a2_protocol::{Action, Policy, ShareMode, Turn, TurnReport, Failure};
 use serde::{Deserialize, Serialize};
+use crate::rng::{stream,RngTag};
+pub use crate::state::*;
 
-/// M0 skeleton: identity of the run and the clock. Entities, the event queue
-/// and the chronicle arrive with M0's scheduler work (architecture.md §2–3).
+pub const SAVE_FORMAT:u32=2;
+const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
+
+fn empty_content()->Content { Content::empty("snapshot") }
+
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct World {
-    pub seed: u64,
-    pub content_fp: [u8; 32],
-    pub time: SimTime,
-    pub seq: u64,
+    pub seed:u64, pub content_fp:[u8;32], pub time:SimTime, pub seq:u64,
+    pub players:Vec<Player>, pub items:Vec<ItemInstance>, pub parties:Vec<Party>, pub raids:Vec<Raid>,
+    pub commitments:Vec<Commitment>, pub messages:Vec<Message>,
+    pub locations:Vec<LocationState>, pub bosses:Vec<BossState>,
+    pub market:Vec<Vec<u32>>, pub queue:BTreeMap<(SimTime,u64),EventKind>,
+    pub chronicle:Vec<ChronicleEvent>, pub propagation:Vec<PropagationRecord>, pub stories:Vec<StoryMatch>,
+    pub storylet_cooldowns:BTreeMap<(StoryletId,[u32;4]),SimTime>,
+    pub ended:Option<EndReason>, pub input_log:Vec<InputRecord>, pub pending:Option<PendingDecision>,
+    pub decision_queue:Vec<PlayerId>, pub next_episode:u32,
+    pub money_initial:u64, pub money_sources:u64, pub money_sinks:u64,
+    pub combat_metrics:CombatMetrics,
+    #[serde(skip)] pub trace_player:Option<PlayerId>,
+    #[serde(skip)] pub traces:Vec<DecisionRecord>,
+    #[serde(skip,default="empty_content")] pub content:Content,
 }
-
 impl World {
-    pub fn new(content: &Content, seed: u64) -> World {
-        World {
-            seed,
-            content_fp: content.fingerprint(),
-            time: SimTime::ZERO,
-            seq: 0,
+    pub fn new(content:&Content,seed:u64)->Self {
+        validate_content_functions(content).expect("compiled content references an unavailable function");
+        let mut world=Self { seed,content_fp:content.fingerprint(),time:SimTime::ZERO,seq:0,
+            players:Vec::new(),items:Vec::new(),parties:Vec::new(),raids:Vec::new(),commitments:Vec::new(),messages:Vec::new(),
+            locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
+            bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0}).collect(),
+            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),propagation:Vec::new(),stories:Vec::new(),
+            storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,decision_queue:Vec::new(),next_episode:0,
+            trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),content:content.clone() };
+        world.spawn(); world
+    }
+    fn spawn(&mut self) {
+        let population=self.content.population.clone();
+        let mut beta:Vec<u32>=(0..u32::from(population.count)).collect();
+        let mut rng=stream(self.seed,RngTag::Spawn,0,0);
+        for i in (1..beta.len()).rev() { let j=rng.range(0,u32::try_from(i+1).expect("population fits")) as usize; beta.swap(i,j); }
+        beta.truncate(usize::from(population.beta_count)); beta.sort();
+        let mut names:Vec<NameId>=(0..self.content.names.len()).map(|i|NameId(u16::try_from(i).expect("name fits"))).filter(|id|!self.content.is_retired(*id)).collect();
+        let mut name_rng=stream(self.seed,RngTag::Names,0,0);for i in (1..names.len()).rev(){let j=name_rng.range(0,u32::try_from(i+1).expect("names fit")) as usize;names.swap(i,j);}
+        assert!(names.len()>=usize::from(population.count),"population requires distinct names");
+        for raw in 0..u32::from(population.count) {
+            let id=PlayerId(raw); let is_beta=beta.binary_search(&raw).is_ok();
+            let mut traits=BTreeMap::new();
+            let mut rng=stream(self.seed,RngTag::Traits,u64::from(raw),0);
+            for &normal in &population.trait_ranges {
+                let (kind,lo,mode,hi)=if is_beta {population.beta_trait_ranges.iter().find(|range|range.0==normal.0).copied().unwrap_or(normal)}else{normal};
+                let value=if lo==hi {u32::from(lo)} else {sample_triangle(&mut rng,lo,mode,hi)};
+                traits.insert(kind,Permille::new(i32::try_from(value).expect("trait fits")));
+            }
+            let hp=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level);
+            let name=names[raw as usize];
+            let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:a2_protocol::NamedTrait{id:*id,name:self.content.traits[id.index()].name.clone()},value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:Vec::new(),intention:None,recent_shock:None};
+            self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,is_beta,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
+                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX});
+            let weapon=self.create_item(population.weapon,id); self.players[id.index()].weapon=Some(weapon);
+            if is_beta {for fact in self.content.beta_pack.clone() {self.learn(id,Belief {key:FactKey {kind:fact.kind,a:fact.a,b:fact.b},value:fact.value,confidence:fact.confidence,source:Source::Innate,hops:0,learned:self.time,contested:false});}}
+            self.observe_facts(id);self.schedule(self.time,EventKind::Wake {player:id,generation:0});
+        }
+        let mut grouped=0u16;
+        while grouped<population.friend_count.min(population.count) {
+            let size=if population.friend_min==population.friend_max {population.friend_min} else {u16::try_from(rng.range(u32::from(population.friend_min),u32::from(population.friend_max)+1)).expect("group fits")};
+            if size==0 {break;} let end=(grouped+size).min(population.friend_count).min(population.count);
+            for raw in grouped..end {for other in grouped..end {if raw!=other {self.players[usize::from(raw)].relations.push(Relationship {to:PlayerId(u32::from(other)),familiarity:Permille::new(600),trust:a2_base::Signed::new(400),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});}}} grouped=end;
+        }
+        if !self.players.is_empty() {self.schedule(SimTime(360),EventKind::DayStart);}
+    }
+    pub fn hash(&self)->[u8;32] { *blake3::hash(&self.snapshot()).as_bytes() }
+    pub fn snapshot(&self)->Vec<u8> {let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
+    pub fn restore(content:&Content,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let mut world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}world.content=content.clone();world.validate_invariants()?;Ok(world)}
+    pub fn setup_external(&mut self,player:PlayerId,slot:u16)->Result<(),String> {let p=self.players.get_mut(player.index()).ok_or("unknown player")?;if !p.is_alive(){return Err("player is dead".into());}p.controller=Controller::External(slot);Ok(())}
+    pub fn pending_decision(&self)->Option<&PendingDecision>{self.pending.as_ref()}
+    pub(crate) fn schedule(&mut self,time:SimTime,event:EventKind) {assert!(time>=self.time,"events cannot travel backward");self.seq=self.seq.checked_add(1).expect("scheduler sequence exhausted");self.queue.insert((time,self.seq),event);}
+    pub fn finish_stalled(&mut self) {if self.ended.is_none()&&self.pending.is_none(){self.finish(EndReason::Stalled);}}
+    pub(crate) fn finish(&mut self,reason:EndReason) {
+        if self.ended.is_some(){return;}
+        for raw in 0..self.commitments.len(){let id=CommitmentId(u32::try_from(raw).expect("commitments fit"));let phase=self.commitments[raw].phase.clone();let pending:Vec<_>=self.commitments[raw].obligations.iter().enumerate().filter_map(|(index,o)|(o.status==OStatus::Pending).then_some(index)).collect();for index in pending{self.terminal_obligation(id,index,OStatus::Void);}
+        if phase==CPhase::Proposed{self.commitments[raw].phase=CPhase::Expired;}else if phase==CPhase::Open{self.commitments[raw].phase=CPhase::Closed;}}
+        let value=match &reason{EndReason::FloorCleared {..}=>1,EndReason::AllDead=>2,EndReason::Stalled=>3};self.ended=Some(reason);if !self.content.chronicle_kinds.is_empty(){self.record("run-ended",Vec::new(),self.content.population.start,None,None,value);}
+    }
+    pub fn run_until(&mut self,until:SimTime) {self.advance_to(until);}
+    pub fn advance_until_external(&mut self)->Option<PlayerId> {if !self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){return None;}self.advance_to(SimTime(u32::MAX));self.pending.as_ref().map(|p|p.player)}
+    fn advance_to(&mut self,until:SimTime) {
+        loop {
+            if self.ended.is_some()||self.pending.is_some(){break;}
+            if until.0==u32::MAX&&!self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){break;}
+            if let Some(player)=self.decision_queue.first().copied() {self.decision_queue.remove(0);self.decide_player(player);continue;}
+            let Some((&(time,_),_))=self.queue.first_key_value() else {if self.time<until&&until.0!=u32::MAX {self.time=until;}break;};
+            if time>until {self.time=until;break;}
+            let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.time=time;
+            match event {
+                EventKind::Wake {player,generation} if self.players[player.index()].wake_gen==generation=> {let completed=self.players[player.index()].activity.is_some();self.complete_episode(player);self.settle_commitments(player);if !completed&&self.players[player.index()].is_alive(){self.decision_queue.insert(0,player);}}
+                EventKind::CommitmentWindowOpen {id}=>self.open_commitment(id),
+                EventKind::CommitmentDeadline {id}=>self.deadline(id),
+                EventKind::TavernSession {location,slot}=>self.gossip(location,slot),
+                EventKind::BossReset {boss}=>{let state=&mut self.bosses[boss.index()];state.hp=self.content.bosses[boss.index()].phases.iter().map(|p|p.hp).sum();state.phase=0;state.engaged_by=None;},
+                EventKind::DayStart=>{self.day_start();},
+                _=>{}
+            }
+            // Sequence identifies the precise event that requested the external decision.
+            if let Some(player)=self.decision_queue.first().copied() && matches!(self.players[player.index()].controller,Controller::External(_)) {self.daily_review(player);self.pending=Some(PendingDecision {player,seq:event_seq,attempt:0});self.decision_queue.remove(0);}
+            if !self.players.is_empty()&&self.players.iter().all(|p|!p.is_alive()){self.finish(EndReason::AllDead);}
         }
     }
-
-    /// `blake3(postcard(World))` — the determinism fingerprint of a run state.
-    pub fn hash(&self) -> [u8; 32] {
-        let bytes = postcard::to_allocvec(self).expect("world serialization cannot fail");
-        *blake3::hash(&bytes).as_bytes()
+    fn decide_player(&mut self,player:PlayerId) {
+        if !self.players[player.index()].is_alive(){return;}
+        self.daily_review(player);
+        if matches!(self.players[player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player,seq:self.seq,attempt:0});return;}
+        for _ in 0..3 {
+            let mut view=self.observe_state(player);let old_career=view.mind.career.clone();let old_intention=view.mind.intention.as_ref().map(|i|(i.method.id,i.started));
+            let (mind,cause,goal_transitions)=crate::agent::review_with_transitions(&view,&self.content);crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&view,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);self.players[player.index()].mind=mind;
+            if let Some(career)=self.players[player.index()].mind.career.as_ref().map(|career|career.id) && let Some(kind)=self.content.facts.iter().find(|kind|kind.name=="player-occupation").map(|kind|kind.id) {
+                self.learn(player,Belief {key:FactKey {kind,a:player.0,b:0},value:i32::from(career.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+            }
+            if old_career!=self.players[player.index()].mind.career{let career=self.players[player.index()].mind.career.as_ref().expect("review adopts a career").id;let reasons=crate::agent::career_reasons(&view,&self.content,career);let event=self.record("career-change",vec![player],self.players[player.index()].body.location,None,None,i32::from(career.0));self.chronicle[event.index()].reasons=reasons;}
+            for transition in goal_transitions {
+                let (kind,goal)=match transition {crate::agent::GoalTransition::Adopted(goal)=>("goal-adopted",goal),crate::agent::GoalTransition::Achieved(goal)=>("goal-achieved",goal),crate::agent::GoalTransition::Abandoned(goal)=>("goal-abandoned",goal)};
+                let reasons=crate::agent::goal_reasons(&view,&self.content,&goal);
+                let event=self.record(kind,vec![player],self.players[player.index()].body.location,None,None,i32::from(goal.kind.id.0));self.chronicle[event.index()].reasons=reasons;
+            }
+            if old_intention!=self.players[player.index()].mind.intention.as_ref().map(|i|(i.method.id,i.started)){self.record("intention-change",vec![player],self.players[player.index()].body.location,None,None,self.players[player.index()].mind.intention.as_ref().map_or(-1,|i|i32::from(i.method.id.0)));}
+            view.mind=self.players[player.index()].mind.clone();view.beliefs=self.players[player.index()].beliefs.iter().map(|belief|self.belief_status(belief)).collect();view.opportunities=self.offer_opportunities(&view);let trace=(self.trace_player==Some(player)).then(||crate::agent::trace(&view,&self.content));let turn=crate::agent::decide(&view,&self.content);let report=self.apply(player,turn.clone());
+            if let Some(trace)=trace {self.traces.push(DecisionRecord {time:self.time,player,trace,turn,report:report.clone()});}
+            if report.action_failure.is_none(){return;}
+        }
+        self.wait_after_rejection(player);
     }
+    // The fallback advances time without replacing the rejected turn's diagnostic.
+    fn wait_after_rejection(&mut self,player:PlayerId) {
+        let failures=std::mem::take(&mut self.players[player.index()].failures);
+        let _=self.apply(player,Turn {acts:Vec::new(),action:Action::Wait {minutes:30}});
+        self.players[player.index()].failures=failures;
+    }
+    pub fn submit_external(&mut self,player:PlayerId,turn:Turn)->TurnReport {
+        let Some(pending)=self.pending.clone() else {return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};};
+        if pending.player!=player {return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
+        self.daily_review(player);
+        self.input_log.push(InputRecord {time:self.time,seq:pending.seq,player,attempt:pending.attempt,turn:turn.clone()});
+        let report=self.apply(player,turn);
+        if report.action_failure.is_none(){self.pending=None;}else if pending.attempt>=2 {self.pending=None;self.wait_after_rejection(player);}else {self.pending.as_mut().expect("pending").attempt+=1;}
+        report
+    }
+    pub fn replay_from_snapshot(content:&Content,snapshot:&[u8],inputs:&[InputRecord],until:SimTime)->Result<Self,String> {let mut world=Self::restore(content,snapshot)?;world.replay_inputs(inputs,until)?;Ok(world)}
+    pub fn replay_inputs(&mut self,inputs:&[InputRecord],until:SimTime)->Result<(),String> {for (index,input) in inputs.iter().enumerate(){self.advance_to(until);let pending=self.pending.as_ref().ok_or_else(||format!("replay divergence at input {index}: no decision"))?;if pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt||self.time!=input.time{return Err(format!("replay divergence at input {index}"));}let _=self.submit_external(input.player,input.turn.clone());}self.advance_to(until);if self.pending.is_some(){return Err("replay input log ended before decision".into());}Ok(())}
+    pub fn replay(content:&Content,seed:u64,inputs:&[InputRecord],until:SimTime)->Result<Self,String> {
+        let mut world=Self::new(content,seed);let mut external:Vec<PlayerId>=inputs.iter().map(|i|i.player).collect();external.sort();external.dedup();for (slot,p) in external.into_iter().enumerate(){world.setup_external(p,u16::try_from(slot).map_err(|e|e.to_string())?)?;}
+        for (index,input) in inputs.iter().enumerate() {world.advance_to(until);let pending=world.pending.as_ref().ok_or_else(||format!("replay divergence at input {index}: no decision"))?;if pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt||world.time!=input.time {return Err(format!("replay divergence at input {index}"));}let _=world.submit_external(input.player,input.turn.clone());}
+        world.advance_to(until);if world.pending.is_some(){return Err("replay input log ended before decision".into());}Ok(world)
+    }
+    fn day_start(&mut self) {for (state,def) in self.locations.iter_mut().zip(&self.content.locations){let elapsed=self.time.0-state.replenished.0;let groups=a2_base::fixed::mul_div(i64::from(def.respawn_per_hour),i64::from(elapsed),60);state.pool=u16::try_from((i64::from(state.pool)+groups).min(i64::from(def.spawn_pool))).expect("pool fits");state.replenished=self.time;}self.schedule(SimTime(self.time.0.checked_add(1440).expect("time fits")),EventKind::DayStart);}
+    pub(crate) fn review_wealth(&mut self,id:PlayerId) {
+        let p=&self.players[id.index()];let baseline=p.wealth_history[0];let wallet=p.wallet;
+        let lost=self.content.tuning.wealth_loss_threshold>0&&baseline>0&&wallet<=baseline&&i64::from(wallet)*1000<=i64::from(baseline)*i64::from(self.content.tuning.wealth_loss_threshold);
+        if lost&&!p.wealth_loss_active {self.own_shock(id,"wealth-loss",i32::try_from(baseline-wallet).expect("wealth loss fits fact"));self.apply_drift(id,"wealth-loss");}
+        self.players[id.index()].wealth_loss_active=lost;
+    }
+    pub(crate) fn note_knowledge_sale(&mut self,id:PlayerId) {
+        let week=calendar_week(self.time);let sales=&mut self.players[id.index()].knowledge_sales;
+        if sales.week!=week{*sales=KnowledgeSales {week,count:0};}
+        sales.count=sales.count.checked_add(1).expect("knowledge sales count fits");
+    }
+    pub(crate) fn observe_own_skills(&mut self,id:PlayerId) {
+        let Some(kind)=self.content.facts.iter().find(|kind|kind.name=="player-skill").map(|kind|kind.id) else{return;};
+        let skills:Vec<_>=self.players[id.index()].proficiency.iter().map(|(&skill,&value)|(skill,value)).collect();
+        for (skill,value) in skills {self.learn(id,Belief {key:FactKey {kind,a:id.0,b:u32::from(skill.0)},value:i32::from(value.get()),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+    }
+    fn daily_review(&mut self,id:PlayerId) {
+        let day=self.time.day();if self.players[id.index()].last_review_day==day{return;}
+        self.players[id.index()].last_review_day=day;self.review_wealth(id);self.apply_pending_drift(id);self.observe_facts(id);self.observe_own_skills(id);
+        let p=&mut self.players[id.index()];p.wealth_history.rotate_left(1);p.wealth_history[6]=p.wallet;
+        for belief in &mut p.beliefs {let decay=self.content.facts[belief.key.kind.index()].decay_per_day;belief.confidence=Permille::new(i32::from(belief.confidence.get())-i32::from(decay));}
+        let pinned:std::collections::BTreeSet<_>=p.mind.intention.iter().flat_map(|i|&i.assumptions).map(|a|FactKey::from(&a.fact)).collect();
+        p.beliefs.retain(|b|b.confidence.get()>=self.content.facts[b.key.kind.index()].floor||pinned.contains(&b.key)||self.content.facts[b.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&p.relations.iter().any(|r|r.friend&&r.to.0==b.key.a));
+        let loyalty=self.content.traits.iter().find(|t|t.name=="loyalty").and_then(|t|p.traits.get(&t.id)).copied().unwrap_or(Permille::ZERO);
+        for relation in &mut p.relations {if relation.last_contact>=day {continue;}relation.familiarity=Permille::new(i32::from(relation.familiarity.get())-i32::from(self.content.tuning.relationship_familiarity_decay));let trust_decay=i32::try_from(a2_base::fixed::mul_div(i64::from(self.content.tuning.relationship_trust_decay),1000-i64::from(loyalty.get()),1000)).expect("decay fits");let trust=i32::from(relation.trust.get());relation.trust=a2_base::Signed::new(trust-trust.signum()*trust.abs().min(trust_decay));let affinity=i32::from(relation.affinity.get());let decay=i32::from(self.content.tuning.relationship_affinity_decay);relation.affinity=a2_base::Signed::new(affinity-affinity.signum()*affinity.abs().min(decay));}
+
+    }
+    pub(crate) fn create_item(&mut self,kind:ItemKindId,player:PlayerId)->ItemId {let id=ItemId(u32::try_from(self.items.len()).expect("items fit"));let durability=self.content.items[kind.index()].durability;self.items.push(ItemInstance {id,kind,owner:ItemOwner::Player(player),plus:0,durability,created:self.time,maker:None,owners:vec![player],upgrades:Vec::new(),kills:0,facts:Vec::new(),author:None});self.players[player.index()].unique_items.push(id);id}
+    pub(crate) fn transfer_item(&mut self,item:ItemId,owner:ItemOwner) {if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
+        if self.players[old.index()].armor==Some(item){self.players[old.index()].armor=None;}}
+        if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}self.items[item.index()].owner=owner.clone();let actors=self.items[item.index()].owners.last().copied().into_iter().collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start};self.record("item-transferred",actors,location,Some(item),None,0);}
+    pub(crate) fn record(&mut self,name:&str,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32)->EventId {let kind=self.content.chronicle_kinds.iter().find(|k|k.name==name).unwrap_or_else(||panic!("missing chronicle kind {name}"));let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));let reasons=actors.first().and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|i|i.reasons.clone()).unwrap_or_default();self.chronicle.push(ChronicleEvent {id,time:self.time,kind:kind.id,actors,location,reasons,item,commitment,value});id}
+    pub fn validate_invariants(&self)->Result<(),String> {
+        let total:u64=self.players.iter().map(|p|u64::from(p.wallet)).sum();
+        let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
+        let expected=available.checked_sub(self.money_sinks).ok_or("money sinks exceed sources")?;
+        if total!=expected {return Err("money conservation violated".into());}
+        if self.queue.keys().any(|(time,_)|*time<self.time) {return Err("event queue contains past events".into());}
+        for (index,item) in self.items.iter().enumerate() {
+            if item.id.index()!=index||item.kind.index()>=self.content.items.len() {return Err("item identity violated".into());}
+            let count=self.players.iter().filter(|p|p.unique_items.contains(&item.id)).count();
+            match item.owner {
+                ItemOwner::Player(owner)=>{
+                    if count!=1||!self.players.get(owner.index()).is_some_and(|p|p.unique_items.contains(&item.id)) {return Err("item ownership violated".into());}
+                },
+                ItemOwner::Location(location)=>{
+                    if count!=0||location.index()>=self.locations.len(){return Err("dropped item ownership violated".into());}
+                },
+                ItemOwner::Destroyed=>if count!=0{return Err("destroyed item ownership violated".into());},
+            }
+            if item.owners.len()>16||item.upgrades.len()>16||item.facts.len()>16 {return Err("item history budget violated".into());}
+        }
+        for (index,p) in self.players.iter().enumerate() {
+            if p.id.index()!=index||p.name.index()>=self.content.names.len()||p.body.level==0||p.body.hp>p.body.hp_max||p.body.location.index()>=self.locations.len() {return Err("player body invariant violated".into());}
+            if p.is_alive()!=(p.body.hp>0) {return Err("life and HP disagree".into());}
+            let required_traits:Vec<_>=self.content.traits.iter().filter(|def|!self.content.is_retired(def.id)).map(|def|def.id).collect();
+            if p.traits.len()!=required_traits.len()||p.base_traits.len()!=required_traits.len()||required_traits.iter().any(|id|!p.traits.contains_key(id)||!p.base_traits.contains_key(id)) {return Err("player trait set incomplete".into());}
+            if p.drift_week.len()>required_traits.len()||p.drift_week.keys().chain(p.trait_drift.keys()).chain(p.pending_drift.keys()).any(|id|!required_traits.contains(id))||p.drift_week_day>self.time.day() {return Err("trait drift history violated".into());}
+            if let Some(shock)=&p.mind.recent_shock && (!self.chronicle.get(shock.event.index()).is_some_and(|event|event.time==shock.time&&event.actors==vec![p.id]&&matches!(self.content.chronicle_kinds[event.kind.index()].name.as_str(),"near-death"|"wealth-loss"))||shock.time>self.time) {return Err("own shock reference violated".into());}
+            if p.inventory.len()>24||p.unique_items.len()>16||p.commitments.len()>8||p.inbox.len()>32||p.beliefs.len()>usize::from(self.content.tuning.belief_limit).min(256)||p.relations.len()>usize::from(self.content.tuning.relationship_limit).min(64) {return Err("per-player state budget violated".into());}
+            if p.inventory.iter().any(|(kind,quantity)|kind.index()>=self.content.items.len()||*quantity==0)||p.unique_items.windows(2).any(|ids|ids[0]>=ids[1]) {return Err("inventory invariant violated".into());}
+            if p.visited.windows(2).any(|ids|ids[0]>=ids[1])||p.explored_locations.windows(2).any(|ids|ids[0]>=ids[1])||p.rewarded_discoveries.windows(2).any(|ids|ids[0]>=ids[1])||p.visited.iter().chain(&p.explored_locations).chain(&p.rewarded_discoveries).any(|id|id.index()>=self.locations.len()) {return Err("personal location history violated".into());}
+            if p.beliefs.windows(2).any(|pair|pair[0].key>=pair[1].key)||p.beliefs.iter().any(|b|b.key.kind.index()>=self.content.facts.len()) {return Err("belief ordering violated".into());}
+            if p.relations.windows(2).any(|pair|pair[0].to>=pair[1].to)||p.relations.iter().any(|r|r.to.index()>=self.players.len()||r.memories.len()>4)||p.relations.iter().filter(|r|r.friend).count()>32 {return Err("relationship budget or ordering violated".into());}
+            if p.mind.goals.len()>3||p.mind.intention.as_ref().is_some_and(|i|i.steps.len()>crate::agent::MAX_INTENTION_STEPS||i.assumptions.len()>4||i.reasons.len()>3) {return Err("mind budget violated".into());}
+            if p.slots[0].is_some()&&p.slots[0]==p.slots[1]||p.slots.iter().flatten().any(|id|id.index()>=self.content.skills.len()) {return Err("skill slots violated".into());}
+            for item in [p.weapon,p.armor].into_iter().flatten() {if !self.items.get(item.index()).is_some_and(|i|i.owner==ItemOwner::Player(p.id)){return Err("equipped item ownership violated".into());}}
+            if let Some(id)=p.party && p.is_alive()&&!self.parties.get(id.index()).is_some_and(|g|g.active&&g.members.contains(&p.id)){return Err("party membership violated".into());}
+            if let Some(id)=p.raid && p.is_alive()&&!self.raids.get(id.index()).is_some_and(|g|g.active&&g.members.contains(&p.id)){return Err("raid membership violated".into());}
+        }
+        for (index,party) in self.parties.iter().enumerate() {
+            if party.id.index()!=index||party.members.len()+party.pending_members.len()>6||party.members.windows(2).any(|pair|pair[0]>=pair[1])||party.pending_members.windows(2).any(|pair|pair[0]>=pair[1])||party.pending_members.iter().any(|id|party.members.contains(id)||id.index()>=self.players.len()) {return Err("party roster invariant violated".into());}
+            if party.active&&!party.members.contains(&party.leader){return Err("party leader absent from roster".into());}
+        }
+        for c in &self.commitments {
+            if c.created_by.index()>=self.players.len()||c.recipient.index()>=self.players.len()||c.obligations.iter().any(|o|o.who.index()>=self.players.len()) {return Err("commitment participants violated".into());}
+            if matches!(c.phase,CPhase::Closed|CPhase::Refused|CPhase::Expired)&&c.obligations.iter().any(|o|o.status==OStatus::Pending) {return Err("terminal commitment contains pending duty".into());}
+        }
+        if self.ended.is_some()&&self.commitments.iter().any(|c|c.obligations.iter().any(|o|o.status==OStatus::Pending)){return Err("ended run contains pending duty".into());}
+        if self.combat_metrics.bands.iter().any(|((_,size),counts)|*size==0||usize::from(*size)>self.players.len()||counts.attempts==0||counts.deaths>counts.attempts)||self.combat_metrics.wins_by_level.iter().any(|(&level,&wins)|level==0||wins==0) {return Err("combat metric invariant violated".into());}
+        let deaths:u64=self.combat_metrics.bands.values().map(|counts|u64::from(counts.deaths)).sum();
+        if deaths>self.players.iter().filter(|player|!player.is_alive()).count() as u64 {return Err("combat death count exceeds tombstones".into());}
+        let attempts:u64=self.combat_metrics.bands.values().map(|counts|u64::from(counts.attempts)).sum();let wins:u64=self.combat_metrics.wins_by_level.values().map(|&wins|u64::from(wins)).sum();
+        if wins.checked_add(deaths).ok_or("combat counter sum overflow")?>attempts {return Err("combat terminal counts exceed attempts".into());}
+        Ok(())
+    }
+
 }
 
-/// Lowercase hex, for logs and golden files.
-pub fn hex(bytes: &[u8; 32]) -> String {
-    const DIGITS: &[u8; 16] = b"0123456789abcdef";
-    let mut s = String::with_capacity(64);
-    for b in bytes {
-        s.push(char::from(DIGITS[usize::from(b >> 4)]));
-        s.push(char::from(DIGITS[usize::from(b & 0xf)]));
+fn validate_content_functions(content:&Content)->Result<(),String> {
+    let refs=&content.registry_refs;
+    for (category,names) in [("input",&refs.inputs),("selector",&refs.selectors),("condition",&refs.conditions),("resolver",&refs.resolvers),("truth",&refs.truths),("predicate",&refs.predicates)] {
+        for name in names {if !crate::registry::contains(category,name){return Err(format!("content references unavailable {category} function {name}"));}}
     }
-    s
+    Ok(())
 }
+
+fn sample_triangle(rng:&mut a2_base::rng::Pcg32,lo:u16,mode:u16,hi:u16)->u32 {assert!(lo<=mode&&mode<=hi,"invalid trait distribution");let weights:Vec<(u32,u32)>=(u32::from(lo)..=u32::from(hi)).map(|v|{let w=if v<=u32::from(mode){u32::try_from(a2_base::fixed::mul_div(i64::from(v-u32::from(lo)+1),1000,i64::from(mode-lo)+1)).expect("weight fits")}else{u32::try_from(a2_base::fixed::mul_div(i64::from(u32::from(hi)-v+1),1000,i64::from(hi-mode)+1)).expect("weight fits")};(v,w)}).collect();let total:u32=weights.iter().map(|(_,w)|*w).sum();let roll=rng.range(0,total);let mut sum=0;weights.into_iter().find_map(|(v,w)|{sum+=w;(roll<sum).then_some(v)}).expect("weighted trait sample")}
+
+pub fn hex(bytes:&[u8;32])->String {const DIGITS:&[u8;16]=b"0123456789abcdef";let mut s=String::with_capacity(64);for b in bytes {s.push(char::from(DIGITS[usize::from(b>>4)]));s.push(char::from(DIGITS[usize::from(b&15)]));}s}
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn same_seed_same_hash() {
-        let c = Content::empty("test");
-        assert_eq!(World::new(&c, 42).hash(), World::new(&c, 42).hash());
-        assert_ne!(World::new(&c, 42).hash(), World::new(&c, 43).hash());
-    }
-}
+mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=Content::empty("test");assert_eq!(World::new(&c,42).hash(),World::new(&c,42).hash());assert_ne!(World::new(&c,42).hash(),World::new(&c,43).hash());}#[test]fn snapshot_roundtrip(){let c=Content::empty("test");let mut w=World::new(&c,9);w.run_until(SimTime(1440));let restored=World::restore(&c,&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}

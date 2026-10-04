@@ -1,0 +1,14 @@
+quest "secret-medicine-of-the-forest" {
+    location "horunka"
+    needs "nepent-ovule"
+    quantity 1
+    reward "anneal-blade"
+    teach "zone-material" {
+        a "horunka-forest"
+        b "nepent-ovule"
+    }
+    teach "location-exists" {
+        a "horunka-forest"
+    }
+}
+

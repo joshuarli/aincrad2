@@ -1,10 +1,277 @@
-// Floor 1 content pack — places, routes, taverns, vendors.
-// Schemas: docs/mvp/content-cardinal.md. Authored in M1; this file is a seed.
-
 location "town-of-beginnings" {
     kind "town"
     safe #true
-    inn price=10
-    tavern sessions="12:00-13:00" "19:00-21:00" "21:00-23:00"
-    landmark "monument-of-life"
+    level-min 0
+    level-max 0
+    inn-price 10
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+    monument #true
+}
+
+location "west-field" {
+    kind "field"
+    safe #false
+    level-min 1
+    level-max 3
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "west-field"
+}
+
+location "horunka" {
+    kind "village"
+    safe #true
+    level-min 0
+    level-max 0
+    inn-price 30
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "horunka-forest" {
+    kind "field"
+    safe #false
+    level-min 3
+    level-max 6
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 40
+    respawn-per-hour 10
+    encounter-table "forest"
+}
+
+location "hidden-hollow" {
+    kind "field"
+    safe #false
+    level-min 4
+    level-max 7
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 12
+    respawn-per-hour 1
+    encounter-table "hollow"
+    hidden #true
+    difficulty 450
+}
+
+location "east-hills" {
+    kind "field"
+    safe #false
+    level-min 5
+    level-max 8
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 32
+    respawn-per-hour 8
+    encounter-table "hills"
+}
+
+location "tolbana" {
+    kind "town"
+    safe #true
+    level-min 0
+    level-max 0
+    inn-price 60
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "labyrinth-t1" {
+    kind "labyrinth"
+    safe #false
+    level-min 6
+    level-max 8
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "labyrinth-t1"
+}
+
+location "labyrinth-t2" {
+    kind "labyrinth"
+    safe #false
+    level-min 7
+    level-max 9
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "labyrinth-t2"
+}
+
+location "labyrinth-t3" {
+    kind "labyrinth"
+    safe #false
+    level-min 8
+    level-max 10
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "labyrinth-t3"
+}
+
+location "labyrinth-t4" {
+    kind "labyrinth"
+    safe #false
+    level-min 9
+    level-max 11
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "labyrinth-t4"
+}
+
+location "boss-room" {
+    kind "boss"
+    safe #false
+    level-min 0
+    level-max 0
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "route-0" {
+    from "town-of-beginnings"
+    to "west-field"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "route-1" {
+    from "west-field"
+    to "horunka"
+    minutes 60
+    hidden #false
+    encounter-rate 1
+}
+
+edge "route-2" {
+    from "horunka"
+    to "horunka-forest"
+    minutes 20
+    hidden #false
+    encounter-rate 1
+}
+
+edge "route-3" {
+    from "horunka-forest"
+    to "hidden-hollow"
+    minutes 40
+    hidden #true
+    encounter-rate 1
+}
+
+edge "route-4" {
+    from "horunka"
+    to "east-hills"
+    minutes 90
+    hidden #false
+    encounter-rate 1
+}
+
+edge "route-5" {
+    from "town-of-beginnings"
+    to "east-hills"
+    minutes 240
+    hidden #false
+    encounter-rate 1
+}
+
+edge "route-6" {
+    from "east-hills"
+    to "tolbana"
+    minutes 60
+    hidden #false
+    encounter-rate 1
+}
+
+edge "route-7" {
+    from "tolbana"
+    to "labyrinth-t1"
+    minutes 30
+    hidden #false
+    encounter-rate 1
+}
+
+edge "route-8" {
+    from "labyrinth-t1"
+    to "labyrinth-t2"
+    minutes 30
+    hidden #true
+    encounter-rate 1
+}
+
+edge "route-9" {
+    from "labyrinth-t2"
+    to "labyrinth-t3"
+    minutes 30
+    hidden #true
+    encounter-rate 1
+}
+
+edge "route-10" {
+    from "labyrinth-t3"
+    to "labyrinth-t4"
+    minutes 30
+    hidden #true
+    encounter-rate 1
+}
+
+edge "route-11" {
+    from "labyrinth-t4"
+    to "boss-room"
+    minutes 30
+    hidden #true
+    encounter-rate 1
+}
+
+vendor "tob-general" {
+    location "town-of-beginnings"
+    smith #false
+    stock "small-sword" price=100
+    stock "leather-coat" price=150
+    stock "healing-potion" price=50
+    stock "blank-page" price=20
+}
+
+vendor "horunka-potions" {
+    location "horunka"
+    smith #false
+    stock "healing-potion" price=50
+    stock "blank-page" price=20
+}
+
+vendor "tolbana-general" {
+    location "tolbana"
+    smith #false
+    stock "tolbana-iron-sword" price=900
+    stock "studded-leather" price=700
+    stock "healing-potion" price=50
+    stock "blank-page" price=20
+}
+
+vendor "tolbana-smith" {
+    location "tolbana"
+    smith #true
 }

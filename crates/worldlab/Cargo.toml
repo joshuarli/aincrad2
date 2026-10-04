@@ -11,6 +11,12 @@ name = "worldlab"
 path = "src/main.rs"
 
 [dependencies]
+a2-base.workspace = true
+a2-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+postcard.workspace = true
+blake3.workspace = true
 a2-content.workspace = true
 a2-sim.workspace = true
 a2-analysis.workspace = true

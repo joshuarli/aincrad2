@@ -1,0 +1,69 @@
+beta-fact "location-exists" {
+    a "hidden-hollow"
+    value 1
+    confidence 850
+}
+
+beta-fact "location-exists" {
+    a "horunka"
+    value 1
+    confidence 850
+}
+
+beta-fact "location-exists" {
+    a "tolbana"
+    value 1
+    confidence 850
+}
+
+beta-fact "location-exists" {
+    a "labyrinth-t1"
+    value 1
+    confidence 850
+}
+
+beta-fact "boss-pattern" {
+    a "illfang-the-kobold-lord"
+    b 1
+    value "axe-and-buckler"
+    confidence 850
+    stale #false
+}
+
+beta-fact "boss-pattern" {
+    a "illfang-the-kobold-lord"
+    b 2
+    value "sentinels"
+    confidence 850
+    stale #false
+}
+
+beta-fact "boss-pattern" {
+    a "illfang-the-kobold-lord"
+    b 3
+    value "talwar"
+    confidence 850
+    stale #true
+}
+
+
+beta-fact "route" {
+    a "horunka-forest"
+    b "hidden-hollow"
+    value 40
+    confidence 850
+}
+
+beta-fact "zone-material" {
+    a "horunka-forest"
+    b "nepent-ovule"
+    value 1
+    confidence 850
+}
+
+beta-fact "quest-available" {
+    a "horunka"
+    b "secret-medicine-of-the-forest"
+    value 1
+    confidence 850
+}

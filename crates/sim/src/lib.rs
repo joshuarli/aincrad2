@@ -1,28 +1,20 @@
-//! The aincrad2 simulation. Authoritative, deterministic, single-threaded.
-//!
-//! Spec: `docs/mvp/architecture.md` (kernel), `docs/mvp/agents.md`
-//! (cognition), `docs/mvp/knowledge-and-social.md`, `docs/mvp/floor1.md`.
-//!
-//! Module plan (filled in milestone by milestone):
-//!
-//! ```text
-//! world  scheduler  apply                       M0
-//! player body item location vendor quest combat M2
-//! agent/{view, decide, goals, careers, methods,
-//!        considerations, selectors, review}     M3
-//! belief perception gossip                      M4
-//! relation commitment party raid message        M5
-//! storylet                                      M5 (opportunity), M9 (observe)
-//! verbs/*  boss                                 M2–M7
-//! chronicle trace snapshot                      M2, M9
-//! ```
-//!
-//! Invariants (AGENTS.md): no floats, no hash-ordered collections, no wall
-//! clock, no threads; agent decisions see `AgentView`, never `World`.
+//! Authoritative, deterministic, single-threaded simulation.
 #![deny(clippy::float_arithmetic)]
-
+pub const CODE_IDENTITY: &str = env!("A2_CODE_IDENTITY");
 pub mod registry;
 pub mod rng;
+pub mod state;
+pub mod memory;
+pub mod cognition_metrics;
 pub mod world;
-
+pub mod agent;
+pub mod storylet;
+mod observation;
+mod verbs;
+mod combat;
+mod social;
 pub use world::World;
+pub use state::*;
+
+#[cfg(test)]
+mod tests;

@@ -1,0 +1,64 @@
+career "frontliner" {
+    goal "level-up" weight=900
+    goal "upgrade-weapon" weight=800
+    goal "discover" weight=600
+    goal "clear-boss" weight=1000
+    consider "bold"
+    consider "ambitious"
+    consider "combat-experience"
+}
+
+career "hunter" {
+    goal "level-up" weight=700
+    goal "earn-col" weight=800
+    consider "bold"
+    consider "greedy"
+}
+
+career "scout" {
+    slot "searching"
+    goal "discover" weight=1000
+    goal "sell-knowledge" weight=500
+    consider "curious"
+    consider "bold"
+    consider "search-slot-cost"
+}
+
+career "smith" {
+    slot "smithing"
+    goal "practice-craft" weight=900
+    goal "earn-col" weight=500
+    goal "upgrade-weapon" weight=400
+    consider "can-slot-smithing" gate=#true
+    consider "smith-interest" gate=#true
+    consider "smith-motivation"
+    consider "smith-independence"
+    consider "smith-experience"
+    consider "smith-slot-cost"
+}
+
+career "broker" {
+    slot "searching"
+    goal "sell-knowledge" weight=900
+    goal "keep-company" weight=600
+    goal "discover" weight=500
+    consider "curious"
+    consider "social"
+    consider "search-slot-cost"
+}
+
+career "merchant" {
+    goal "trade-for-profit" weight=900
+    goal "earn-col" weight=700
+    consider "greedy"
+    consider "social"
+}
+
+career "townie" {
+    goal "stay-safe" weight=900
+    goal "earn-col" weight=300
+    goal "keep-company" weight=500
+    consider "timid"
+    consider "loyal"
+}
+

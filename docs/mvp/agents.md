@@ -67,8 +67,24 @@ script. Drift events are a content table:
 | was saved (ended an encounter at ≤ 15% HP; someone else dealt the killing blow) | sociability +30 |
 | lost ≥ 50% of wealth in a week | greed +40 |
 
-Drift is applied at the next daily review and recorded in the chronicle when
-the cumulative change in a week exceeds 100 (a "became cautious" beat).
+Drift is applied at the next daily review. Each trait retains seven daily
+buckets of effective signed changes after clamping; elapsed days rotate and
+clear those buckets. A `trait-drift` event records a crossing where the absolute
+seven-day sum exceeds the authored threshold (100 in the pack). It can cross
+again only after falling back to or below the threshold. A shock that cannot
+change an already clamped trait does not create a drift beat.
+
+Near-death requires fresh damage in the completed episode and a survivor ending
+below the authored HP threshold (10% in the pack); waiting while wounded does
+not repeat it. Wealth loss compares the current wallet with the oldest of seven
+daily-review wallet samples. A positive baseline losing at least the authored
+50%, compared by exact integer cross-products, triggers a `wealth-loss` event
+and drift once on crossing; recovery or a
+changed rolling baseline clears the latch. Both events retain actual cause
+references in the player's subjective shock metadata. Daily body, belief and
+trait review happens before either controller receives its decision view, so
+external players see the same effective drift timing as heuristic players.
+External career and goal choices remain under their controller's control.
 
 ## 3. Skills: two slots
 
@@ -127,7 +143,9 @@ The current career keeps its place unless an alternative beats it by the
 **switch margin** (content: e.g. +150 score) on **3 consecutive reviews**. Shock
 events (a witnessed death, a near death, a betrayal, financial ruin) halve the
 margin and the day requirement for that review, which is how sudden life
-changes happen, with a recorded cause.
+changes happen, with a recorded cause. The persisted own `recent_shock` stores
+its event and time; like witnessed death/betrayal memories, it applies when
+its day falls inclusively between the previous review day and the current day.
 
 Day 0: every agent picks an initial career from traits alone, with beta testers
 also using their beliefs (they know where the good hunting is). Many will pick
@@ -142,13 +160,18 @@ breaks in a biography.
 pub struct Goal {
     pub kind: GoalKindId,
     pub params: GoalParams,     // e.g. target level, ItemKindId, LocationId, amount
-    pub origin: Cause,          // Career(c) | Event(EventId) | Commitment(id) | Relationship(PlayerId)
+    pub origin: GoalOrigin,     // Career | Event | Commitment | Relationship
     pub priority: Score,        // recomputed at review
     pub created: SimTime,
     pub progress: Permille,
     pub failures: u8,           // method failures toward this goal
 }
 ```
+
+The persisted protocol `GoalOrigin` records the adoption cause as
+`Career(NamedCareer)`, `Event(EventId)`, `Commitment(CommitmentId)` or
+`Relationship(NamedPlayer)`. Origin survives projection and snapshot/replay;
+re-scoring a goal does not rewrite its original cause.
 
 At most **3 active goals**. Goal generation runs at daily review: the career
 proposes goals with weights; traits and state add or suppress some (low HP adds
@@ -160,22 +183,38 @@ falls below a threshold, or when displaced by a much higher-priority goal.
 
 | Goal | Completion | Abandon when | Example methods |
 |---|---|---|---|
-| **Level Up** (target L) | level ≥ L | 3 failures; boldness drop makes all believed zones too risky | grind best known zone · party grind · do quest |
+| **Level Up** (target L) | level ≥ L | 3 failures; boldness drop makes all believed zones too risky | train in a rewarding known zone · party training · find a new training ground · do quest |
 | **Upgrade Weapon** (+N) | weapon at +N | no smith known for 3 days and own Smithing absent | commission known smith · self-upgrade · buy upgraded weapon |
 | **Acquire Item** (kind) | owns one | believed source exhausted | buy from vendor · do the quest · buy from player |
 | **Earn Col** (amount, purpose) | wallet ≥ amount | purpose gone | hunt and sell · sell services · sell knowledge · arbitrage |
 | **Practice Craft** (proficiency P) | proficiency ≥ P | Smithing unslotted | take commissions · upgrade own spare weapons |
 | **Discover** (frontier) | the target is known | 3 failed explorations | explore zone · explore labyrinth tier · buy a guide |
 | **Clear Boss** | boss defeated | (in the MVP the clear ends the run; the final event records who had this goal and wasn't there) | scout boss room · organize raid · join raid |
-| **Sell Knowledge** | sold K facts/guides this week | nothing sellable for 3 days | write guide and sell · offer facts at tavern · sell to known buyers |
+| **Sell Knowledge** | completed K paid knowledge exchanges this calendar week (5 in the pack) | nothing sellable for 3 days | write guide and sell · offer facts at tavern · sell to known buyers |
 | **Trade for Profit** | margin target | no spread believed | buy materials in field towns, sell to smiths |
 | **Keep Company** (friend) | — (ongoing while affinity high) | affinity drops; friend dies | invite to party · go where they are · hang out |
 | **Stay Safe** | — (ongoing) | boldness rises past threshold | low-risk hunts in the West Field · cheap inn · tavern |
 
+Paid knowledge progress counts one completed paid `Exchange` selling facts or
+a guide, even if it transfers multiple fact keys. Gifts do not count. The
+player's counter resets when `floor(day / 7)` changes, is exposed as
+`knowledge_sales_this_week`, and prevents re-adopting an already completed weekly
+goal until the next week.
+
 **Emergencies** are not goals. Low HP, high fatigue or an empty potion stock
 preempt everything with a fixed Recover routine (retreat, rest, restock) and do
 not displace the current intention; it resumes afterwards. This keeps survival
-behavior from eroding plan persistence.
+behavior from eroding plan persistence. Recovery rest uses a visible inn quote.
+When short of col, the controller sells only enough owned stack goods at actual
+local buyback quotes to cover that fee and already selected purchases. It sells
+surplus before reserved materials; urgent recovery can then consume reserved
+goods. After an observed group-rest `InsufficientCol`, a member that can fund
+its own quoted inn may leave the group and rest alone. This is a response to
+the failed shared payment, rather than a rule to dissolve resting parties.
+A recovering follower keeps a compatible advertised group route when it
+matches its own known safe recovery/supply first hop, or a safe group rest
+that its own quote makes affordable. Incompatible or unadvertised recovery
+can require leaving.
 
 ## 6. Methods (HTN-lite)
 
@@ -202,9 +241,20 @@ method "commission-known-smith" for="upgrade-weapon" {
   `AgentView` (e.g. `best-known-smith`, `best-hunting-zone`,
   `nearest-safe-town`). Selectors read beliefs, never truth.
 - **Binding** happens when a step starts (late binding), so a plan adapts to
-  new information without being thrown away.
-- **Repetition**: a step may carry `until=(cond)"…"`, e.g. hunt until fatigue
-  is high or the bag is full.
+  new information without being thrown away. Child-method pending steps capture
+  their own `goal` and `target`; repetition retains that same child goal and
+  target when bound. Subgoal conditions therefore use the child's completion
+  threshold rather than the parent intention's target, including after replay.
+- **Repetition**: an action step may carry `until="…"`, a registered
+  subjective condition. It binds as protocol `BoundStep::Repeat { action,
+  until, goal, target }`. After each completed episode, the next decision evaluates the
+  condition against the refreshed subjective view: advance when true; otherwise
+  repeat the action. Repetition never reads world truth and survives emergency
+  recovery and snapshot/replay. Instant acts, attendance macros and subgoals
+  cannot carry `until`. A repeated hunt resumes at its previous bound travel
+  destination after a recovery detour; recovery never silently changes the
+  hunting ground. Cardinal rejects unknown or inadmissible conditions
+  rather than accepting an unevaluated string.
 - **`attend(commitment)`** is not a verb but a built-in step macro: travel to
   the commitment's location (if not there), then `wait` until the player's
   obligations in it are terminal or the window closes. Exchanges, payments and
@@ -213,6 +263,30 @@ method "commission-known-smith" for="upgrade-weapon" {
 - **`min-minutes`** is the minimum time an intention using this method is
   protected from voluntary re-selection (failures and emergencies still break
   it).
+
+Training methods select `best-training-zone` from known danger beliefs and
+route knowledge, checking the authored danger-to-XP curve against the agent's
+level and visible party maximum. A zone with zero expected training XP is
+inadmissible for training; a cash hunt there can still be worthwhile. A bound
+level-training hunt rechecks its current source against the highest visible
+own-party level and replans when its subjective XP share becomes zero.
+Material/cash hunts and completed child goals keep their distinct purposes. With no
+rewarding training source, Level Up and boss preparation can travel to and
+explore an admissible frontier. Discover may use one Level Up subgoal before
+travel and exploration when the frontier needs more training; ordinary risk
+gates still apply. Information purchases require a missing relevant fact and
+affordable payment rather than repeating purchases of known information. The
+requested key must be advertised in the buyer's inbox or come from a remembered
+Told/Guide source that is presently local; knowing someone's occupation or a
+location's existence does not prove information stock. Stored tavern plans
+select a local session that has not elapsed and wait within the maximum episode
+duration when the next session is farther away.
+
+Boss-room scouting additionally requires the authored raid-readiness level;
+under-level preparation uses training and frontier discovery. Party training
+proposes an invite, attends that exact agreement, then travels and hunts.
+Delivery alone does not complete the agreement: refusal, expiry or break counts
+as a plan failure.
 
 The MVP needs roughly 25–35 methods across the 11 goal kinds.
 
@@ -241,6 +315,15 @@ consideration "zone-risk-fits-boldness" {
 
 Self: `level`, `hp-fraction`, `fatigue`, `wallet`, `weapon-plus`,
 `weapon-durability`, `proficiency(skill)`, `slot-switch-cost(skill)`, `days-in-career`, `trait(t)`.
+For an unknown unsafe destination, risk starts with the lowest positive
+high-confidence wilderness danger belief, or the player's own level if none
+exists. It adds the content-authored uncertainty curve evaluated at the known
+route's travel duration. A safe origin's zero danger never becomes the
+wilderness baseline; no remote encounter truth enters this estimate. Reliable positive remembered routes
+keep both endpoint locations known, including a safe waypoint after returning
+home. `friend-to-accompany` selects an actual friend; it has no stranger
+fallback, while party recruitment can select local players.
+
 Beliefs: `believed-zone-danger(z)`, `believed-zone-danger-minus-risk-tolerance`,
 `knows-location(l)`, `known-smith-count`, `believed-upgrade-price`,
 `believed-material-price(item)`, `unsold-valuable-facts`,
@@ -289,6 +372,18 @@ pub struct Intention {
    beats the current intention's score plus the **inertia bonus** (content,
    e.g. +200).
 
+When a method cycle ends but its goal remains unfinished, the same method may
+renew its steps if its consideration gates and assumptions remain valid and
+its first executable step is feasible. Renewal refreshes bindings and
+assumptions while preserving `started` and `protected_until`; it grants no new
+protection window. Ordinary alternatives can still replace it by the usual
+margin once protection expires. A retained refusal blocks the identical
+proposal to that peer until its actual window ends; a different purpose or
+partner can still bind. After the exact record is evicted, a refusal memory
+provides only a bounded peer pause from its actual response timestamp, using
+the authored maximum episode duration. Real goal completion, failure or broken
+assumptions ends that intention identity.
+
 Otherwise the agent takes the next step. This is the whole anti-thrash
 mechanism: persistence is the default and has to be beaten, with the reason
 recorded.
@@ -330,7 +425,15 @@ from beliefs and perception and producing a `propose` or `tell` act. Every
 matching offer is a candidate act scored by its considerations (traits and
 career); the best one or two above a threshold are added to the turn, with
 ascending IDs only as the final tie-break. The
-human and MCP players see the same matches as suggestions.
+human and MCP players see the same matches as suggestions. Optional offers
+respect resources already selected in the turn as well as existing promises.
+Material reservations are the maximum of the owner's next upgrade recipe and
+the aggregate pending material transfers plus pending commission work recipes.
+Proposed, accepted and active transfers reserve goods; accepted and active work
+reserve its recipe. Chosen commission items, materials and payment cannot be
+promised again by an optional same-turn offer. The commission's implicit unique
+weapon is reserved against another commission as well as an explicit item
+transfer.
 
 The MVP set (≈ 10–15 storylets) covers at least:
 
@@ -338,7 +441,7 @@ The MVP set (≈ 10–15 storylets) covers at least:
 |---|---|
 | Offer facts for sale | Broker/Scout career, co-located players, unsold valuable facts |
 | Offer materials | Hunter/Merchant, co-located known buyer, holding materials above own needs |
-| Invite to party | about to hunt, sociability high or zone risk above solo tolerance, candidates present |
+| Invite to party | remaining bound plan includes hunt, exploration, boss combat or unsafe travel; actor ungrouped or an unsuspended party leader with fewer than 6 members; no raid; candidates present |
 | Propose meeting | needs something from a remote friend (trade, delivery) |
 | Warn / share news | witnessed a death or learned a high-danger fact, sociability high |
 | Announce raid | Frontliner, knows boss room, believes enough players are strong enough, boldness + ambition high |
@@ -366,7 +469,9 @@ accept if accept_score ≥ threshold(kind)
 
 The terms are recorded as reason codes on the reply. A refusal whose top reason
 is a memory of a broken commitment is exactly the "Bob refuses Alice" chain from
-the vision, and worldlab can show it.
+the vision, and worldlab can show it. Selling the sole equipped weapon also
+includes lost progress on gear-dependent goals in the opportunity cost; enough
+compensation can still make the sale worthwhile.
 
 ### Keeping a commitment
 

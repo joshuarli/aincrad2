@@ -1,54 +1,284 @@
-//! Cardinal, the content compiler (`docs/mvp/content-cardinal.md`).
-//!
-//! M0: parses every `.kdl` file in a pack directory (syntax only) and records
-//! source hashes in the pack envelope. Schemas, `ids.lock`, validation and
-//! tables arrive in M1.
+//! Cardinal compiles authored KDL into validated, stable content tables.
 
-use std::path::Path;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use a2_content::*;
+use kdl::{KdlDocument, KdlNode};
+use miette::{IntoDiagnostic, Result, WrapErr, miette};
 
-use a2_content::{Content, PACK_FORMAT, PackMeta, SourceFile};
-use miette::{IntoDiagnostic, Result, WrapErr};
+mod tables;
 
-/// Compiles the pack in `dir` (e.g. `content/floor1`).
-pub fn compile(dir: &Path) -> Result<Content> {
-    let mut files: Vec<_> = std::fs::read_dir(dir)
-        .into_diagnostic()
-        .wrap_err_with(|| format!("reading {}", dir.display()))?
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.extension().is_some_and(|x| x == "kdl"))
-        .collect();
-    files.sort(); // deterministic pack regardless of directory order
+#[derive(Clone)]
+struct SourceNode { node:KdlNode, path:String, line:usize }
+impl SourceNode {
+    fn error(&self, message:impl std::fmt::Display)->miette::Report {
+        miette!("{}:{}: {}",self.path,self.line,message)
+    }
+    fn category(&self)->&str { self.node.name().value() }
+    fn name(&self)->Result<&str> { string(&self.node,0).filter(|name|!name.is_empty()).ok_or_else(||self.error("expected a nonempty entity name")) }
+}
 
-    let mut sources = Vec::with_capacity(files.len());
-    for path in &files {
-        // normalize line endings so a CRLF checkout fingerprints identically
-        let text = std::fs::read_to_string(path)
-            .into_diagnostic()?
-            .replace("\r\n", "\n");
-        let _doc: kdl::KdlDocument = text
-            .parse()
-            .map_err(|e: kdl::KdlError| miette::Report::new(e).with_source_code(text.clone()))
-            .wrap_err_with(|| format!("parsing {}", path.display()))?;
-        let rel = path
-            .strip_prefix(dir)
-            .unwrap_or(path)
-            .to_string_lossy()
-            .replace('\\', "/");
-        sources.push(SourceFile {
-            path: rel,
-            blake3: *blake3::hash(text.as_bytes()).as_bytes(),
-        });
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name"];
+
+/// Compile a base pack, assigning new stable IDs only after validation succeeds.
+pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
+
+/// Patches are applied in argument order and become part of the fingerprint.
+pub fn compile_with_overlays(dir:&Path, overlays:&[PathBuf])->Result<Content> {
+    let mut files=Vec::new();
+    for entry in std::fs::read_dir(dir).into_diagnostic().wrap_err_with(||format!("reading {}",dir.display()))? {
+        let path=entry.into_diagnostic()?.path();
+        if path.extension().is_some_and(|extension|extension=="kdl") { files.push(path); }
+    }
+    files.sort();
+    let mut nodes=Vec::new();
+    let mut sources=Vec::new();
+    for path in &files { read_source(path,dir,false,&mut nodes,&mut sources)?; }
+    for path in overlays { read_source(path,dir,true,&mut nodes,&mut sources)?; }
+    let lock_path=dir.parent().unwrap_or(dir).join("ids.lock");
+    let (ids,lock)=assign_ids(&nodes,&lock_path)?;
+    let mut pack=Content::empty(&dir.file_name().map(|n|n.to_string_lossy().into_owned()).unwrap_or_default());
+    pack.meta.sources=sources;
+    tables::compile(&nodes,&ids,&mut pack)?;
+    tables::validate(&nodes,&pack)?;
+    let previous=if lock_path.exists() {std::fs::read_to_string(&lock_path).into_diagnostic()?} else {String::new()};
+    if previous!=lock {
+        static NEXT_LOCK:std::sync::atomic::AtomicU32=std::sync::atomic::AtomicU32::new(0);
+        let temporary=lock_path.with_extension(format!("lock.{}.{}.tmp",std::process::id(),NEXT_LOCK.fetch_add(1,std::sync::atomic::Ordering::Relaxed)));
+        std::fs::write(&temporary,lock).into_diagnostic().wrap_err_with(||format!("writing {}",temporary.display()))?;
+        std::fs::rename(&temporary,&lock_path).into_diagnostic().wrap_err_with(||format!("replacing {}",lock_path.display()))?;
+    }
+    Ok(pack)
+}
+
+fn read_source(path:&Path,dir:&Path,overlay:bool,nodes:&mut Vec<SourceNode>,sources:&mut Vec<SourceFile>)->Result<()> {
+    let text=std::fs::read_to_string(path).into_diagnostic()?.replace("\r\n","\n");
+    let doc:KdlDocument=text.parse().map_err(|error:kdl::KdlError|miette::Report::new(error).with_source_code(text.clone())).wrap_err_with(||format!("parsing {}",path.display()))?;
+    let rel=if overlay { format!("overlay/{}",path.file_name().unwrap_or_default().to_string_lossy()) } else {path.strip_prefix(dir).unwrap_or(path).to_string_lossy().replace('\\',"/")};
+    sources.push(SourceFile {path:rel,blake3:*blake3::hash(text.as_bytes()).as_bytes()});
+    for node in doc.nodes() {
+        let source=SourceNode {node:node.clone(),path:path.display().to_string(),line:text[..node.span().offset()].bytes().filter(|byte|*byte==b'\n').count()+1};
+        if source.category()=="patch" {
+            if !overlay { return Err(source.error("patch is allowed only in an overlay")); }
+            let category=string(node,0).ok_or_else(||source.error("patch requires a category"))?;
+            let name=string(node,1).ok_or_else(||source.error("patch requires an entity name"))?;
+            let target=nodes.iter_mut().find(|existing|existing.category()==category && existing.name().ok()==Some(name)).ok_or_else(||source.error(format!("cannot patch missing {category} {name}")))?;
+            let changes=node.children().ok_or_else(||source.error("patch requires fields"))?;
+            let target_children=target.node.ensure_children();
+            for change in changes.nodes() {
+                let key=change.name().value();
+                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"beta-trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if");
+                let candidates:Vec<_>=target_children.nodes().iter().enumerate().filter(|(_,field)|field.name().value()==key && (!repeated || field.get(0)==change.get(0)) && (key!="group" || field.get("count")==change.get("count")) && (key!="step" || change.get("selector").is_none() || field.get("selector")==change.get("selector"))).map(|(index,_)|index).collect();
+                if candidates.len()>1 {return Err(source.error(format!("ambiguous patch field {key}")));}
+                let matching=candidates.first().copied();
+                if let Some(index)=matching {target_children.nodes_mut()[index]=change.clone();} else {target_children.nodes_mut().push(change.clone());}
+            }
+            target.path=source.path;target.line=source.line;
+        } else {
+            if !CATEGORIES.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"upgrade"|"beta-fact"|"commitment"|"template") {return Err(source.error(format!("unknown category {}",source.category())));}
+            if (CATEGORIES.contains(&source.category()) || matches!(source.category(),"template"|"commitment")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
+            nodes.push(source);
+        }
+    }
+    Ok(())
+}
+
+struct Ids { values:BTreeMap<(String,String),u16>, retired:BTreeSet<(String,String)> }
+fn assign_ids(nodes:&[SourceNode],path:&Path)->Result<(Ids,String)> {
+    let mut ids=Ids{values:BTreeMap::new(),retired:BTreeSet::new()};let mut next=BTreeMap::<String,u16>::new();let mut numeric_ids=BTreeSet::new();let mut lock=String::new();
+    if path.exists() {
+        lock=std::fs::read_to_string(path).into_diagnostic()?;
+        let doc:KdlDocument=lock.parse().map_err(|error:kdl::KdlError|miette::Report::new(error)).wrap_err("parsing ids.lock")?;
+        for node in doc.nodes() {
+            let category=node.name().value().to_owned();
+            if !CATEGORIES.contains(&category.as_str()) || node.entries().iter().filter(|entry|entry.name().is_none()).count()!=2 || node.children().is_some() {return Err(miette!("{}: invalid ID lock declaration",path.display()));}
+            for entry in node.entries(){if let Some(property)=entry.name() && (property.value()!="retired" || entry.value().as_bool().is_none()){return Err(miette!("{}: invalid ID lock property",path.display()));}}
+            let name=string(node,0).ok_or_else(||miette!("{}: invalid name in ids.lock",path.display()))?.to_owned();
+            let id=u16::try_from(integer(node,1).ok_or_else(||miette!("invalid ID in ids.lock"))?).into_diagnostic()?;
+            if !numeric_ids.insert((category.clone(),id)) {return Err(miette!("{}: duplicate numeric ID in {category}",path.display()));}
+            let key=(category.clone(),name);
+            if node.get("retired").and_then(|value|value.as_bool())==Some(true){ids.retired.insert(key.clone());}
+            if ids.values.insert(key,id).is_some() {return Err(miette!("duplicate entry in ids.lock"));}
+            let cursor=next.entry(category).or_default(); *cursor=(*cursor).max(id.checked_add(1).ok_or_else(||miette!("content ID capacity exhausted"))?);
+        }
+        for (category,count) in &next {if numeric_ids.iter().filter(|(entry,_)|entry==category).count()!=usize::from(*count){return Err(miette!("{}: {category} IDs must be contiguous from zero",path.display()));}}
+    } else {lock.push_str("// generated by cardinal; IDs are append-only\n");}
+    for source in nodes.iter().filter(|source|CATEGORIES.contains(&source.category())) {
+        let key=(source.category().to_owned(),source.name()?.to_owned());
+        if !ids.values.contains_key(&key) {
+            let cursor=next.entry(key.0.clone()).or_default();let id=*cursor;
+            *cursor=cursor.checked_add(1).ok_or_else(||source.error("content ID capacity exhausted"))?;
+            ids.values.insert(key.clone(),id);lock.push_str(&format!("{} {:?} {}\n",key.0,key.1,id));
+        }
+    }
+    for source in nodes.iter().filter(|source|CATEGORIES.contains(&source.category())) {
+        let key=(source.category().to_owned(),source.name()?.to_owned());
+        let retired=source.node.get("retired").and_then(|value|value.as_bool()).unwrap_or(false);
+        if ids.retired.contains(&key) && !retired {return Err(source.error("retired IDs cannot become active again"));}
+        if retired && ids.retired.insert(key.clone()) {
+            let id=ids.values[&key];let row=format!("{} {:?} {}",key.0,key.1,id);
+            lock=lock.replace(&format!("{row}\n"),&format!("{row} retired=#true\n"));
+        }
+    }
+    let active:BTreeSet<_>=nodes.iter().filter(|source|CATEGORIES.contains(&source.category())).map(|source|Ok((source.category().to_owned(),source.name()?.to_owned()))).collect::<Result<_>>()?;
+    for key in ids.values.keys() { if !active.contains(key) {return Err(miette!("{}: removed {} {}; retain its definition as a tombstone to preserve direct table indexing",path.display(),key.0,key.1));} }
+    Ok((ids,lock))
+}
+fn string(node:&KdlNode,index:usize)->Option<&str> {node.get(index).and_then(|value|value.as_string())}
+fn integer(node:&KdlNode,index:usize)->Option<i128> {node.get(index).and_then(|value|value.as_integer())}
+fn children(node:&KdlNode)->&[KdlNode] {node.children().map_or(&[],|doc|doc.nodes())}
+fn field<'a>(node:&'a KdlNode,name:&str)->Option<&'a KdlNode> {children(node).iter().find(|child|child.name().value()==name)}
+fn text(node:&KdlNode,name:&str)->Option<String> {field(node,name).and_then(|child|string(child,0)).map(str::to_owned)}
+fn number(node:&KdlNode,name:&str)->Option<i128> {field(node,name).and_then(|child|integer(child,0))}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static NEXT:AtomicU32=AtomicU32::new(0);
+    struct Fixture { root:PathBuf, dir:PathBuf }
+    impl Fixture {
+        fn new()->Self {
+            let root=std::env::temp_dir().join(format!("a2-cardinal-{}-{}",std::process::id(),NEXT.fetch_add(1,Ordering::Relaxed)));
+            let dir=root.join("floor1");std::fs::create_dir_all(&dir).unwrap();
+            let original=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1");
+            for entry in std::fs::read_dir(original).unwrap() {let entry=entry.unwrap();std::fs::copy(entry.path(),dir.join(entry.file_name())).unwrap();}
+            Self {root,dir}
+        }
+        fn replace(&self,file:&str,from:&str,to:&str) {let path=self.dir.join(file);let text=std::fs::read_to_string(&path).unwrap();assert!(text.contains(from));std::fs::write(path,text.replace(from,to)).unwrap();}
+    }
+    impl Drop for Fixture {fn drop(&mut self){std::fs::remove_dir_all(&self.root).unwrap();}}
+
+    #[test]
+    fn floor_pack_roundtrip_and_stable_ids() {
+        let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
+        let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
+        assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
+        assert_eq!(first.locations.len(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),17);assert_eq!(first.verbs.len(),27);
+        assert!(first.beta_pack.iter().any(|fact|fact.stale));
+        assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
+        assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
+        for entry in std::fs::read_dir(&fixture.dir).unwrap() {let path=entry.unwrap().path();let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
+        assert_eq!(first,compile(&fixture.dir).unwrap());
+        for (index,location) in first.locations.iter().enumerate(){assert_eq!(location.id.index(),index);}
+    }
+    #[test]
+    fn boss_scouting_waits_for_preparation_in_the_authored_pack() {
+        use a2_base::{Permille,SimTime};
+        use a2_base::ids::PlayerId;
+        use a2_sim::{Belief,FactKey,Source,World};
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();let mut world=World::new(&pack,1);
+        let player=PlayerId(0);
+        let danger=pack.facts.iter().find(|fact|fact.name=="zone-danger").unwrap().id;
+        let field=pack.locations.iter().find(|location|location.name=="west-field").unwrap().id;
+        world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:danger,a:u32::from(field.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
+        let scout=pack.methods.iter().find(|method|method.name=="scout-boss-room").unwrap().id;
+        let train=pack.methods.iter().find(|method|method.name=="train-for-boss").unwrap().id;
+        let mut view=world.observe(player);
+        for value in &mut view.mind.traits {value.value=if matches!(value.kind.name.as_str(),"boldness"|"ambition"){Permille::ONE}else{Permille::ZERO};}
+        view.mind=a2_sim::agent::review(&view,&pack);assert_eq!(view.mind.career.as_ref().unwrap().name,"frontliner");
+        let trace=a2_sim::agent::trace(&view,&pack);
+        assert!(!trace.methods.iter().find(|method|method.id==scout.0).unwrap().allowed,"boss scouting must not eclipse its level prerequisite");
+        assert!(trace.methods.iter().find(|method|method.id==train.0).unwrap().allowed,"a known rewarding training source must remain available");
+        view.me.level=u8::try_from(pack.tuning.raid_min_level).unwrap();view.mind.intention=None;
+        let trace=a2_sim::agent::trace(&view,&pack);
+        assert!(trace.methods.iter().find(|method|method.id==scout.0).unwrap().allowed,"prepared players can still scout a subjectively safe novel frontier");
+    }
+    #[test]
+    fn references_and_registry_errors_have_source_lines() {
+        let fixture=Fixture::new();fixture.replace("world.kdl","from \"town-of-beginnings\"","from \"missing-location\"");
+        let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("world.kdl:"));assert!(error.contains("unknown location missing-location"));
+        assert!(!fixture.root.join("ids.lock").exists());
+        let fixture=Fixture::new();fixture.replace("chronicle.kdl","magnitude-curve \"chronicle-upgrade-magnitude\"","magnitude-curve \"missing-magnitude-curve\"");
+        let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("chronicle.kdl:"));assert!(error.contains("unknown curve missing-magnitude-curve"));
+        let fixture=Fixture::new();fixture.replace("verbs.kdl","resolver \"hunt\"","resolver \"unimplemented\"");
+        let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("verbs.kdl:"));assert!(error.contains("unknown resolver function unimplemented"));
+    }
+    #[test]
+    fn remembered_relationship_rules_require_an_active_memory_kind() {
+        let fixture=Fixture::new();fixture.replace("social.kdl","memory \"refused-my-proposal\" {","memory \"unmatched-refusal\" {");
+        let error=compile(&fixture.dir).expect_err("remembered rules must resolve their memory kind").to_string();
+        assert!(error.contains("social.kdl:"));assert!(error.contains("missing active memory kind refused-my-proposal"));
+        let fixture=Fixture::new();fixture.replace("social.kdl","memory \"refused-my-proposal\" {","memory \"refused-my-proposal\" retired=#true {");
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("missing active memory kind refused-my-proposal"));
+    }
+    #[test]
+    fn overlay_changes_values_and_fingerprint_without_renumbering() {
+        let fixture=Fixture::new();let base=compile(&fixture.dir).unwrap();
+        let overlay=fixture.root.join("hard-field.kdl");std::fs::write(&overlay,"patch monster \"dire-wolf\" { attack 99 }\npatch curve \"risk-acceptance\" { point 200 50 }\n").unwrap();
+        let patched=compile_with_overlays(&fixture.dir,&[overlay]).unwrap();let original=base.monsters.iter().find(|monster|monster.name=="dire-wolf").unwrap();let changed=&patched.monsters[original.id.index()];
+        assert_eq!(changed.attack,99);assert_eq!(changed.id,original.id);assert_ne!(base.fingerprint(),patched.fingerprint());
+        assert_eq!(patched.curves.iter().find(|curve|curve.name=="risk-acceptance").unwrap().curve.eval(200),50);
+    }
+    #[test]
+    fn invalid_curves_unknown_fields_and_missing_tuning_fail() {
+        let fixture=Fixture::new();fixture.replace("considerations.kdl","point 200 100","point 0 100");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("strictly ascending"));
+        let fixture=Fixture::new();fixture.replace("world.kdl","inn-price 10","inn-price 10\n    typo 7");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unknown field typo"));
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","    hp-base 200\n","");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("missing integer hp-base"));
+        let fixture=Fixture::new();fixture.replace("items.kdl","attack 20","attack \"invalid\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("attack must be an integer"));
+        let fixture=Fixture::new();fixture.replace("careers.kdl","gate=#true","gate=1");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("invalid property type gate"));
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","wealth-loss-threshold 500","wealth-loss-threshold 1001");let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("tuning.kdl:"));assert!(error.contains("shock thresholds"));
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","knowledge-sales-week-target 5","knowledge-sales-week-target 0");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("weekly knowledge sales target must be positive"));
+    }
+    #[test]
+    fn removed_entities_are_rejected_and_additions_append() {
+        let fixture=Fixture::new();let base=compile(&fixture.dir).unwrap();let path=fixture.dir.join("skills.kdl");let source=std::fs::read_to_string(&path).unwrap();
+        std::fs::write(&path,format!("{source}\nskill \"fourth-skill\" {{}}\n")).unwrap();let extended=compile(&fixture.dir).unwrap();assert_eq!(extended.skills.len(),base.skills.len()+1);for skill in &base.skills{assert_eq!(&extended.skills[skill.id.index()],skill);}
+        std::fs::write(&path,source).unwrap();assert!(compile(&fixture.dir).unwrap_err().to_string().contains("removed skill fourth-skill"));
+    }
+    #[test]
+    fn offers_cannot_read_history_and_disconnected_maps_fail() {
+        let fixture=Fixture::new();fixture.replace("storylets.kdl","require \"needs-party\"","require \"recurring-party\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("truth or history"));
+        let fixture=Fixture::new();fixture.replace("world.kdl","to \"boss-room\"","to \"labyrinth-t4\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("disconnected"));
+    }
+    #[test]
+    fn methods_and_quest_teachings_are_checked_against_executable_contracts() {
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();assert_eq!(pack.quests[0].teaches.len(),2);
+        let fixture=Fixture::new();fixture.replace("methods.kdl","argument=\"buy-materials\"","argument=\"undefined-proposal\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unsupported propose argument"));
+        let fixture=Fixture::new();fixture.replace("methods.kdl","step \"hunt\" until=\"level-at-least\"","step \"tell\" until=\"level-at-least\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("until can only repeat"));
+        let fixture=Fixture::new();fixture.replace("quests.kdl","a \"horunka-forest\"","a \"undefined-zone\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unknown location undefined-zone"));
+    }
+    #[test]
+    fn raw_and_expanded_methods_fit_the_intention_budget() {
+        let method=|name:&str,goal:&str,count:usize|format!("method {name:?} {{\n for {goal:?}\n min-minutes 60\n{}\n}}\n", " step \"wait\"\n".repeat(count));
+        let fixture=Fixture::new();let path=fixture.dir.join("methods.kdl");let source=std::fs::read_to_string(&path).unwrap();
+        std::fs::write(&path,format!("{source}{}",method("too-long","level-up",9))).unwrap();
+        let error=compile(&fixture.dir).expect_err("nine authored steps must fail").to_string();
+        assert!(error.contains("methods.kdl:"));assert!(error.contains("authored steps exceed 8"));
+
+        let fixture=Fixture::new();let path=fixture.dir.join("methods.kdl");let source=std::fs::read_to_string(&path).unwrap();
+        let parent="method \"expanded-parent\" {\n for \"level-up\"\n min-minutes 60\n step \"wait\"\n step \"acquire-item\" kind=\"subgoal\"\n step \"wait\"\n}\n";
+        fixture.replace("goals.kdl","methods \"buy-from-vendor\" \"quest-reward\" \"buy-from-player\"", "methods \"buy-from-vendor\" \"quest-reward\" \"buy-from-player\" \"bounded-child\"");
+        std::fs::write(&path,format!("{source}{parent}{}",method("bounded-child","acquire-item",6))).unwrap();
+        assert!(compile(&fixture.dir).is_ok());
+        std::fs::write(&path,format!("{source}{parent}{}",method("bounded-child","acquire-item",7))).unwrap();
+        let error=compile(&fixture.dir).expect_err("nine expanded steps must fail").to_string();
+        assert!(error.contains("methods.kdl:"));assert!(error.contains("expanded steps exceed 8"));
+    }
+    #[test]
+    fn extra_scalar_arguments_and_duplicate_numeric_ids_are_rejected() {
+        let fixture=Fixture::new();fixture.replace("items.kdl","attack 20","attack 20 999");
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("attack requires 1 positional argument"));
+        let fixture=Fixture::new();compile(&fixture.dir).unwrap();let path=fixture.root.join("ids.lock");
+        let lock=std::fs::read_to_string(&path).unwrap();std::fs::write(&path,format!("{lock}name \"duplicate-name\" 0\n")).unwrap();
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("duplicate numeric ID"));
+    }
+    #[test]
+    fn calibration_warnings_do_not_prevent_experiments() {
+        let fixture=Fixture::new();fixture.replace("monsters.kdl","level 3","level 20");assert!(compile(&fixture.dir).is_ok());
+        let fixture=Fixture::new();fixture.replace("beta-pack.kdl","stale #true","stale #false");assert!(compile(&fixture.dir).is_ok());
+    }
+    #[test]
+    fn retirement_keeps_table_slots_and_rejects_live_references() {
+        let fixture=Fixture::new();let path=fixture.dir.join("skills.kdl");
+        let source=std::fs::read_to_string(&path).unwrap();std::fs::write(&path,format!("{source}\nskill \"retired-skill\" {{}}\n")).unwrap();
+        let before=compile(&fixture.dir).unwrap();let id=before.skills.last().unwrap().id;
+        fixture.replace("skills.kdl","skill \"retired-skill\" {}","skill \"retired-skill\" retired=#true {}");
+        let retired=compile(&fixture.dir).unwrap();assert_eq!(retired.skills.len(),before.skills.len());assert!(retired.is_retired(id));
+        assert!(std::fs::read_to_string(fixture.root.join("ids.lock")).unwrap().contains("retired=#true"));
+        fixture.replace("skills.kdl","retired=#true", "retired=#false");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("cannot become active"));
+        let fixture=Fixture::new();compile(&fixture.dir).unwrap();fixture.replace("skills.kdl","skill \"smithing\"", "skill \"smithing\" retired=#true");
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("reference to retired skill smithing"));
     }
 
-    let name = dir
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_default();
-    Ok(Content {
-        meta: PackMeta {
-            name,
-            format: PACK_FORMAT,
-            sources,
-        },
-    })
 }

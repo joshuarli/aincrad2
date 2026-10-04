@@ -13,6 +13,7 @@
           "additionalProperties": false,
           "properties": {
             "buy": {
+              "additionalProperties": false,
               "properties": {
                 "item": {
                   "format": "uint16",
@@ -50,6 +51,7 @@
           "additionalProperties": false,
           "properties": {
             "sell": {
+              "additionalProperties": false,
               "properties": {
                 "item": {
                   "format": "uint16",
@@ -87,6 +89,7 @@
           "additionalProperties": false,
           "properties": {
             "take-quest": {
+              "additionalProperties": false,
               "properties": {
                 "quest": {
                   "format": "uint16",
@@ -110,6 +113,7 @@
           "additionalProperties": false,
           "properties": {
             "turn-in": {
+              "additionalProperties": false,
               "properties": {
                 "quest": {
                   "format": "uint16",
@@ -133,6 +137,7 @@
           "additionalProperties": false,
           "properties": {
             "equip": {
+              "additionalProperties": false,
               "properties": {
                 "item": {
                   "format": "uint32",
@@ -155,15 +160,17 @@
           "additionalProperties": false,
           "properties": {
             "use": {
+              "additionalProperties": false,
               "properties": {
-                "item": {
-                  "format": "uint32",
+                "kind": {
+                  "format": "uint16",
+                  "maximum": 65535,
                   "minimum": 0,
                   "type": "integer"
                 }
               },
               "required": [
-                "item"
+                "kind"
               ],
               "type": "object"
             }
@@ -177,6 +184,7 @@
           "additionalProperties": false,
           "properties": {
             "read": {
+              "additionalProperties": false,
               "properties": {
                 "item": {
                   "format": "uint32",
@@ -199,6 +207,7 @@
           "additionalProperties": false,
           "properties": {
             "set-skill-slot": {
+              "additionalProperties": false,
               "properties": {
                 "skill": {
                   "format": "uint16",
@@ -229,6 +238,7 @@
           "additionalProperties": false,
           "properties": {
             "set-policy": {
+              "additionalProperties": false,
               "properties": {
                 "policy": {
                   "$ref": "#/$defs/Policy"
@@ -250,6 +260,7 @@
           "description": "Without `value`, shares the teller's own belief; with it, asserts that value.\n`via` names the offer storylet that produced it, if any (for realization).",
           "properties": {
             "tell": {
+              "additionalProperties": false,
               "properties": {
                 "facts": {
                   "items": {
@@ -289,6 +300,7 @@
           "description": "`via` names the offer storylet that produced it, if any (for realization).",
           "properties": {
             "propose": {
+              "additionalProperties": false,
               "properties": {
                 "proposal": {
                   "$ref": "#/$defs/Proposal"
@@ -324,6 +336,7 @@
           "additionalProperties": false,
           "properties": {
             "reply": {
+              "additionalProperties": false,
               "properties": {
                 "accept": {
                   "type": "boolean"
@@ -350,6 +363,7 @@
           "additionalProperties": false,
           "properties": {
             "withdraw": {
+              "additionalProperties": false,
               "properties": {
                 "commitment": {
                   "format": "uint32",
@@ -371,7 +385,43 @@
         {
           "additionalProperties": false,
           "properties": {
+            "announce-raid": {
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "boss": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "window": {
+                  "$ref": "#/$defs/Window"
+                }
+              },
+              "required": [
+                "boss",
+                "at",
+                "window"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "announce-raid"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
             "npc-service": {
+              "additionalProperties": false,
               "properties": {
                 "item": {
                   "format": "uint32",
@@ -417,6 +467,7 @@
           "additionalProperties": false,
           "properties": {
             "travel": {
+              "additionalProperties": false,
               "properties": {
                 "to": {
                   "format": "uint16",
@@ -440,6 +491,7 @@
           "additionalProperties": false,
           "properties": {
             "rest": {
+              "additionalProperties": false,
               "properties": {
                 "hours": {
                   "format": "uint8",
@@ -463,6 +515,7 @@
           "additionalProperties": false,
           "properties": {
             "hunt": {
+              "additionalProperties": false,
               "properties": {
                 "hours": {
                   "format": "uint8",
@@ -486,6 +539,7 @@
           "additionalProperties": false,
           "properties": {
             "hang-out": {
+              "additionalProperties": false,
               "properties": {
                 "slot": {
                   "format": "uint8",
@@ -509,6 +563,7 @@
           "additionalProperties": false,
           "properties": {
             "upgrade": {
+              "additionalProperties": false,
               "properties": {
                 "commission": {
                   "format": "uint32",
@@ -546,6 +601,7 @@
           "additionalProperties": false,
           "properties": {
             "repair": {
+              "additionalProperties": false,
               "properties": {
                 "item": {
                   "format": "uint32",
@@ -568,6 +624,7 @@
           "additionalProperties": false,
           "properties": {
             "write-guide": {
+              "additionalProperties": false,
               "properties": {
                 "facts": {
                   "items": {
@@ -591,6 +648,7 @@
           "additionalProperties": false,
           "properties": {
             "copy-guide": {
+              "additionalProperties": false,
               "properties": {
                 "item": {
                   "format": "uint32",
@@ -613,6 +671,7 @@
           "additionalProperties": false,
           "properties": {
             "wait": {
+              "additionalProperties": false,
               "properties": {
                 "minutes": {
                   "format": "uint16",
@@ -635,6 +694,7 @@
       ]
     },
     "Assertion": {
+      "additionalProperties": false,
       "properties": {
         "fact": {
           "$ref": "#/$defs/FactRef"
@@ -653,6 +713,7 @@
       "type": "object"
     },
     "Bundle": {
+      "additionalProperties": false,
       "properties": {
         "goods": {
           "items": {
@@ -667,6 +728,7 @@
       "type": "object"
     },
     "FactRef": {
+      "additionalProperties": false,
       "description": "Identifies a fact (mirror of the simulation's `FactKey`).",
       "properties": {
         "a": {
@@ -699,6 +761,7 @@
           "additionalProperties": false,
           "properties": {
             "col": {
+              "additionalProperties": false,
               "properties": {
                 "amount": {
                   "format": "uint32",
@@ -721,6 +784,7 @@
           "additionalProperties": false,
           "properties": {
             "items": {
+              "additionalProperties": false,
               "properties": {
                 "kind": {
                   "format": "uint16",
@@ -751,6 +815,7 @@
           "additionalProperties": false,
           "properties": {
             "item": {
+              "additionalProperties": false,
               "properties": {
                 "item": {
                   "format": "uint32",
@@ -773,6 +838,7 @@
           "additionalProperties": false,
           "properties": {
             "fact": {
+              "additionalProperties": false,
               "properties": {
                 "fact": {
                   "$ref": "#/$defs/FactRef"
@@ -803,6 +869,7 @@
           "additionalProperties": false,
           "properties": {
             "upgrade": {
+              "additionalProperties": false,
               "properties": {
                 "plus": {
                   "format": "uint8",
@@ -827,12 +894,13 @@
     "Permille": {
       "description": "0..=1000. Probabilities, confidence, trait values, skill proficiency.",
       "format": "uint16",
-      "maximum": 65535,
+      "maximum": 1000,
       "minimum": 0,
       "type": "integer"
     },
     "Policy": {
-      "description": "Reflexes applied inside episodes (docs/mvp/protocol.md §8).",
+      "additionalProperties": false,
+      "description": "Reflexes applied inside episodes without consulting a controller.",
       "properties": {
         "potion_below": {
           "$ref": "#/$defs/Permille"
@@ -859,7 +927,7 @@
       "type": "object"
     },
     "Proposal": {
-      "description": "Proposals become commitments when accepted (docs/mvp/knowledge-and-social.md §9).",
+      "description": "Accepted proposals create commitments with explicit obligations.",
       "oneOf": [
         {
           "enum": [
@@ -872,6 +940,7 @@
           "additionalProperties": false,
           "properties": {
             "exchange": {
+              "additionalProperties": false,
               "properties": {
                 "at": {
                   "format": "uint16",
@@ -907,6 +976,7 @@
           "additionalProperties": false,
           "properties": {
             "commission": {
+              "additionalProperties": false,
               "properties": {
                 "at": {
                   "format": "uint16",
@@ -955,6 +1025,7 @@
           "additionalProperties": false,
           "properties": {
             "pay": {
+              "additionalProperties": false,
               "properties": {
                 "amount": {
                   "format": "uint32",
@@ -988,6 +1059,7 @@
           "additionalProperties": false,
           "properties": {
             "meet": {
+              "additionalProperties": false,
               "properties": {
                 "at": {
                   "format": "uint16",
@@ -1016,6 +1088,7 @@
           "description": "Travel together (as a party) to `to` within the window; `payment` on arrival.",
           "properties": {
             "escort": {
+              "additionalProperties": false,
               "properties": {
                 "payment": {
                   "$ref": "#/$defs/Bundle"
@@ -1047,6 +1120,7 @@
           "additionalProperties": false,
           "properties": {
             "raid-signup": {
+              "additionalProperties": false,
               "properties": {
                 "boss": {
                   "format": "uint16",
@@ -1077,6 +1151,7 @@
       "type": "string"
     },
     "Window": {
+      "additionalProperties": false,
       "properties": {
         "end": {
           "format": "uint32",
@@ -1097,6 +1172,7 @@
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
   "description": "One decision: any number of instant acts, then exactly one time-consuming action.",
   "properties": {
     "action": {
@@ -1106,6 +1182,7 @@
       "items": {
         "$ref": "#/$defs/Act"
       },
+      "maxItems": 32,
       "type": "array"
     }
   },

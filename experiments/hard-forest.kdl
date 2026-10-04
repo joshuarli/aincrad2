@@ -1,0 +1,4 @@
+// Does higher early forest damage change survival, cautious careers, and preparation?
+patch monster "dire-wolf" {
+    attack 36
+}

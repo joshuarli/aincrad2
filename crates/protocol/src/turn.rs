@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 macro_rules! contract {
     ($($item:item)*) => {$(
         #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+        #[serde(deny_unknown_fields)]
         #[cfg_attr(feature = "codegen", derive(ts_rs::TS, schemars::JsonSchema))]
         $item
     )*};
@@ -21,6 +22,7 @@ macro_rules! contract {
 contract! {
     /// One decision: any number of instant acts, then exactly one time-consuming action.
     pub struct Turn {
+        #[cfg_attr(feature = "codegen", schemars(length(max = 32)))]
         pub acts: Vec<Act>,
         pub action: Action,
     }
@@ -51,7 +53,7 @@ contract! {
         TakeQuest { quest: QuestId },
         TurnIn { quest: QuestId },
         Equip { item: ItemId },
-        Use { item: ItemId },
+        Use { kind: ItemKindId },
         Read { item: ItemId },
         SetSkillSlot { slot: u8, skill: SkillId },
         SetPolicy { policy: Policy },
@@ -63,6 +65,7 @@ contract! {
         Reply { message: MessageId, accept: bool },
         Withdraw { commitment: CommitmentId },
         LeaveParty,
+        AnnounceRaid { boss: BossId, at: LocationId, window: Window },
         NpcService { vendor: VendorId, service: NpcService, item: ItemId },
     }
 
@@ -84,7 +87,7 @@ contract! {
         pub value: Option<i32>,
     }
 
-    /// Reflexes applied inside episodes (docs/mvp/protocol.md §8).
+    /// Reflexes applied inside episodes without consulting a controller.
     pub struct Policy {
         pub potion_below: Permille,
         pub retreat_below: Permille,
@@ -116,7 +119,7 @@ contract! {
         pub goods: Vec<Good>,
     }
 
-    /// Proposals become commitments when accepted (docs/mvp/knowledge-and-social.md §9).
+    /// Accepted proposals create commitments with explicit obligations.
     #[serde(rename_all = "kebab-case")]
     pub enum Proposal {
         Exchange { give: Bundle, want: Bundle, at: LocationId, window: Window },
@@ -160,6 +163,40 @@ mod tests {
     use super::*;
 
     #[test]
+    fn consumable_use_names_a_stack_kind() {
+        let value = serde_json::json!({"use":{"kind":4}});
+        let act: Act = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(serde_json::to_value(act).unwrap(), value);
+        assert!(serde_json::from_value::<Act>(serde_json::json!({"use":{"item":4}})).is_err());
+    }
+
+    #[test]
+    fn raid_announcement_carries_an_explicit_meeting() {
+        let value = serde_json::json!({"announce-raid":{"boss":0,"at":2,"window":{"start":60,"end":120}}});
+        let act: Act = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(serde_json::to_value(act).unwrap(), value);
+        assert!(serde_json::from_value::<Act>(serde_json::json!({"announce-raid":{"boss":0}})).is_err());
+    }
+
+    #[test]
+    fn shared_conformance_fixture_roundtrips() {
+        let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/turn.json")).unwrap();
+        let turn: Turn = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(serde_json::to_value(turn).unwrap(), value);
+    }
+
+    #[test]
+    fn invalid_policy_and_unknown_turn_fields_are_rejected() {
+        let mut value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/turn.json")).unwrap();
+        value["acts"][2]["set-policy"]["policy"]["potion_below"] = serde_json::json!(1001);
+        assert!(serde_json::from_value::<Turn>(value).is_err());
+        let value = serde_json::json!({"acts":[],"action":{"hunt":{"hours":3,"cheat":true}}});
+        assert!(serde_json::from_value::<Turn>(value).is_err());
+        let value = serde_json::json!({"acts":[],"action":"explore","truth":true});
+        assert!(serde_json::from_value::<Turn>(value).is_err());
+    }
+
+    #[test]
     fn wire_format_is_externally_tagged_kebab_case() {
         let t = Turn {
             acts: vec![
@@ -180,7 +217,7 @@ mod tests {
         assert_eq!(back, t);
     }
 
-    /// The `Turn` example in docs/mvp/protocol.md §3, verbatim.
+    /// Telling a belief and explicitly asserting another value share one wire shape.
     #[test]
     fn protocol_doc_example_matches() {
         let doc = r#"{

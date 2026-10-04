@@ -1,16 +1,13 @@
-//! The compiled content pack.
-//!
-//! Cardinal (`a2-cardinal`) compiles KDL into a [`Content`]; the simulation only
-//! ever loads packs. Tables are indexed by content ID. The pack's fingerprint
-//! is part of every run's identity (`docs/mvp/content-cardinal.md`).
-//!
-//! M0: only the pack envelope exists. Tables are added in M1.
+//! Validated, deterministic content packs with stable direct-indexed tables.
 #![deny(clippy::float_arithmetic)]
 
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 1;
+pub const PACK_FORMAT: u32 = 2;
+
+mod definitions;
+pub use definitions::*;
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SourceFile {
@@ -27,7 +24,39 @@ pub struct PackMeta {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Content {
+    pub retired: Vec<RetiredId>,
     pub meta: PackMeta,
+    pub tuning: TuningDef,
+    pub population: PopulationDef,
+    pub locations: Vec<LocationDef>,
+    pub edges: Vec<EdgeDef>,
+    pub monsters: Vec<MonsterDef>,
+    pub encounter_tables: Vec<EncounterTableDef>,
+    pub patterns: Vec<PatternDef>,
+    pub bosses: Vec<BossDef>,
+    pub items: Vec<ItemKindDef>,
+    pub upgrades: Vec<UpgradeDef>,
+    pub vendors: Vec<VendorDef>,
+    pub quests: Vec<QuestDef>,
+    pub skills: Vec<SkillDef>,
+    pub facts: Vec<FactKindDef>,
+    pub traits: Vec<TraitDef>,
+    pub drift: Vec<DriftRuleDef>,
+    pub curves: Vec<CurveDef>,
+    pub considerations: Vec<ConsiderationDef>,
+    pub careers: Vec<CareerDef>,
+    pub goals: Vec<GoalDef>,
+    pub methods: Vec<MethodDef>,
+    pub verbs: Vec<VerbDef>,
+    pub rel_rules: Vec<RelRuleDef>,
+    pub memory_kinds: Vec<MemoryKindDef>,
+    pub commitment_kinds: Vec<CommitmentKindDef>,
+    pub chronicle_kinds: Vec<ChronicleKindDef>,
+    pub storylets: Vec<StoryletDef>,
+    pub templates: Vec<TemplateDef>,
+    pub names: Vec<String>,
+    pub beta_pack: Vec<BetaFactDef>,
+    pub registry_refs: RegistryRefs,
 }
 
 /// Every pack starts with `MAGIC` followed by `PACK_FORMAT` as little-endian
@@ -57,12 +86,49 @@ impl Content {
     /// An empty pack, for kernel tests that need no content.
     pub fn empty(name: &str) -> Content {
         Content {
+            retired: Vec::new(),
             meta: PackMeta {
                 name: name.into(),
                 format: PACK_FORMAT,
                 sources: Vec::new(),
             },
+            tuning: TuningDef::default(),
+            population: PopulationDef::default(),
+            locations: Vec::new(),
+            edges: Vec::new(),
+            monsters: Vec::new(),
+            encounter_tables: Vec::new(),
+            patterns: Vec::new(),
+            bosses: Vec::new(),
+            items: Vec::new(),
+            upgrades: Vec::new(),
+            vendors: Vec::new(),
+            quests: Vec::new(),
+            skills: Vec::new(),
+            facts: Vec::new(),
+            traits: Vec::new(),
+            drift: Vec::new(),
+            curves: Vec::new(),
+            considerations: Vec::new(),
+            careers: Vec::new(),
+            goals: Vec::new(),
+            methods: Vec::new(),
+            verbs: Vec::new(),
+            rel_rules: Vec::new(),
+            memory_kinds: Vec::new(),
+            commitment_kinds: Vec::new(),
+            chronicle_kinds: Vec::new(),
+            storylets: Vec::new(),
+            templates: Vec::new(),
+            names: Vec::new(),
+            beta_pack: Vec::new(),
+            registry_refs: RegistryRefs::default(),
+
         }
+    }
+
+    pub fn is_retired(&self, id:impl Into<RetiredId>) -> bool {
+        self.retired.binary_search(&id.into()).is_ok()
     }
 
     pub fn to_bytes(&self) -> Vec<u8> {

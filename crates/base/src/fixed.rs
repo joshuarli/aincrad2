@@ -7,11 +7,21 @@ use serde::{Deserialize, Serialize};
 
 /// 0..=1000. Probabilities, confidence, trait values, skill proficiency.
 #[derive(
-    Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+    Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize,
 )]
 #[cfg_attr(feature = "codegen", derive(ts_rs::TS, schemars::JsonSchema))]
 #[serde(transparent)]
-pub struct Permille(u16);
+pub struct Permille(#[cfg_attr(feature = "codegen", schemars(range(min = 0, max = 1000)))] u16);
+
+impl<'de> Deserialize<'de> for Permille {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = u16::deserialize(deserializer)?;
+        if value > 1000 {
+            return Err(serde::de::Error::custom("permille must be in 0..=1000"));
+        }
+        Ok(Self(value))
+    }
+}
 
 impl Permille {
     pub const ZERO: Permille = Permille(0);
@@ -37,11 +47,21 @@ impl Permille {
 
 /// -1000..=1000. Relationship dimensions, trait drift.
 #[derive(
-    Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+    Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize,
 )]
 #[cfg_attr(feature = "codegen", derive(ts_rs::TS, schemars::JsonSchema))]
 #[serde(transparent)]
-pub struct Signed(i16);
+pub struct Signed(#[cfg_attr(feature = "codegen", schemars(range(min = -1000, max = 1000)))] i16);
+
+impl<'de> Deserialize<'de> for Signed {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = i16::deserialize(deserializer)?;
+        if !(-1000..=1000).contains(&value) {
+            return Err(serde::de::Error::custom("signed value must be in -1000..=1000"));
+        }
+        Ok(Self(value))
+    }
+}
 
 impl Signed {
     #[inline]
@@ -165,6 +185,16 @@ mod tests {
         assert_eq!(Permille::new(-5).get(), 0);
         assert_eq!(Permille::new(1234).get(), 1000);
         assert_eq!(mul_pm(250, Permille::new(500)), 125);
+    }
+
+    #[test]
+    fn deserialization_preserves_numeric_invariants() {
+        use serde::de::value::{Error, I16Deserializer, U16Deserializer};
+        assert!(Permille::deserialize(U16Deserializer::<Error>::new(1001)).is_err());
+        assert_eq!(Permille::deserialize(U16Deserializer::<Error>::new(1000)).unwrap(), Permille::ONE);
+        assert!(Signed::deserialize(I16Deserializer::<Error>::new(-1001)).is_err());
+        assert!(Signed::deserialize(I16Deserializer::<Error>::new(1001)).is_err());
+        assert_eq!(Signed::deserialize(I16Deserializer::<Error>::new(-1000)).unwrap().get(), -1000);
     }
 
     #[test]

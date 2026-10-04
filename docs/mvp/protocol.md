@@ -43,42 +43,64 @@ The target shape is below. It follows the wire rules
 kebab-case variants, snake_case fields, numeric IDs, no 64-bit integers.
 **In observations every entity reference is an `{ "id", "name" }` pair** so
 humans and LLMs can read it; in turns, references are bare IDs. The Rust type
-(`a2_protocol::Observation`) is an M0 skeleton that grows into this through
-M2–M8.
+(`a2_protocol::Observation`) is versioned independently of the compiled pack.
+Protocol version 2 adds the player's inventory, skills, policy, persistent mind,
+local perception, outcomes, beliefs, relationships, inbox, commitments and
+offer opportunities. References in observations carry typed IDs and names;
+commands continue to use bare typed IDs. The mind retains at most one recent
+shock, identified by the player's own chronicle event and time, so career review
+can cite an actual near-death or wealth loss. It reveals no other player's private
+shocks. `self.knowledge_sales_this_week` counts the player's completed paid
+fact/guide exchanges in the current calendar week (`floor(day / 7)`), once per
+exchange regardless of the number of topics or books. The count resets with
+the week and reveals no other player's sales.
 
 ```json
 {
-  "protocol": 1,
+  "protocol": 2,
+  "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
-    "id": 17, "name": "Haru", "level": 7, "xp": 140, "xp_next": 1000,
-    "hp": 312, "hp_max": 480, "fatigue": 410, "col": 655,
+    "id": 17, "name": "Haru", "alive": true, "level": 7, "xp": 140, "xp_next": 1000,
+    "hp": 312, "hp_max": 480, "fatigue": 410, "col": 655, "knowledge_sales_this_week": 2,
     "location": { "id": 3, "name": "Horunka Forest" },
+    "visited_locations": [ { "id": 3, "name": "Horunka Forest" } ],
+    "explored_locations": [],
     "weapon": { "item": 3021, "kind": { "id": 5, "name": "Small Sword" }, "plus": 2, "durability": 61 },
-    "armor": { "item": 3022, "kind": { "id": 9, "name": "Leather Coat" } },
-    "skills": [ { "skill": { "id": 0, "name": "Combat" }, "proficiency": 214 } ],
-    "inventory": [ { "kind": { "id": 12, "name": "Boar Hide" }, "qty": 9 } ],
-    "party": { "id": 44, "leader": 17, "members": [17, 23, 61] }
+    "armor": { "item": 3022, "kind": { "id": 9, "name": "Leather Coat" }, "plus": 0, "durability": 80 },
+    "skills": [ { "slot": 0, "skill": { "id": 0, "name": "Combat" }, "proficiency": 214 } ],
+    "inventory": [ { "item": null, "kind": { "id": 12, "name": "Boar Hide" }, "qty": 9, "plus": 0, "durability": 0 } ],
+    "quests": [],
+    "party": { "id": 44, "suspended": false,
+               "leader": { "id": 17, "name": "Haru" },
+               "members": [ { "id": 17, "name": "Haru" }, { "id": 23, "name": "Mei" }, { "id": 61, "name": "Taro" } ],
+               "next_action": { "hunt": { "hours": 3 } } },
+    "raid": null,
+    "policy": { "potion_below": 450, "retreat_below": 250, "tavern_talk": 2, "share": "guarded" }
   },
   "last_outcome": {
-    "verb": "hunt", "minutes": 210, "encounters_won": 4,
-    "damage_taken": 288, "potions_used": 1, "col": 74, "xp": 940, "level_up": 7,
-    "loot": [ { "kind": { "id": 13, "name": "Wolf Fang" }, "qty": 2 } ],
-    "learned": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "text": "Hidden Hollow exists", "value": 1 } ],
-    "events": [ "Taro fell to 6% HP and survived." ]
+    "action": { "hunt": { "hours": 3 } }, "minutes": 210, "encounters_won": 4,
+    "damage_taken": 288, "potions_used": 1, "col": 74, "xp": 940,
+    "loot": [ { "item": null, "kind": { "id": 13, "name": "Wolf Fang" }, "qty": 2, "plus": 0, "durability": 0 } ],
+    "learned": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "text": "Hidden Hollow exists", "value": 1,
+                   "confidence": 1000, "source": "observed", "learned": 8580, "last_confirmed": 8580, "hops": 0 } ],
+    "events": [ "saved" ]
   },
   "here": {
-    "players": [ { "id": 23, "name": "Mei", "level": 6, "weapon": "Small Sword", "plus": 1 } ],
+    "location": { "id": 3, "name": "Horunka Forest" },
+    "inn": null,
+    "players": [ { "player": { "id": 23, "name": "Mei" }, "level": 6, "party": 44, "raid": null,
+                   "weapon": { "item": 4000, "kind": { "id": 5, "name": "Small Sword" }, "plus": 1, "durability": 61 } } ],
     "vendors": [], "quest_givers": [], "landmarks": [],
     "routes": [ { "to": { "id": 2, "name": "Horunka" }, "minutes": 20 },
                 { "to": { "id": 4, "name": "Hidden Hollow" }, "minutes": 40 } ]
   },
   "inbox": [
-    { "id": 912, "from": { "id": 40, "name": "Ren" },
-      "proposal": { "exchange": {
+    { "id": 912, "from": { "id": 40, "name": "Ren" }, "time": 8640,
+      "content": { "proposal": { "exchange": {
         "give": { "goods": [ { "col": { "amount": 90 } } ] },
         "want": { "goods": [ { "items": { "kind": 12, "qty": 9 } } ] },
-        "at": 2, "window": { "start": 8640, "end": 8760 } } },
+        "at": 2, "window": { "start": 8640, "end": 8760 } } } },
       "via": null }
   ],
   "commitments": [],
@@ -86,8 +108,25 @@ M2–M8.
 }
 ```
 
-Beliefs, relationships and the player's own chronicle are large, so they are
+Version 2 includes bounded beliefs and relationships in each observation so the
+heuristic and external controller receive the same subjective decision state.
+The MCP tools also filter these records on demand. The player's chronicle is
 fetched on demand rather than pushed every turn (see the MCP tools below).
+The example above illustrates the local-perception portion; the generated
+observation schema is the complete wire contract.
+
+`run_end` is the public terminal notification: `"floor-cleared"`, `"all-dead"`,
+`"stalled"`, or `null` while the run continues. A player's death is separately
+reported by `self.alive = false`; its local perception then has no current
+players, vendors, quests or routes. A controller stops submitting turns after
+its death or a terminal notification.
+
+Own party and raid rosters include named members and the leader's committed
+`next_action`, when there is one. They never reveal another group's plan.
+A party's `suspended` flag preserves membership during a raid while ordinary
+party actions are suspended. Persistent goals expose their origin and
+abandonment timers; intention steps retain bound actions and repetition
+conditions so the same subjective state supports every controller.
 
 From M5 the observation also lists `opportunities`: the offer storylets that
 match *this player's* view right now, each with its cast and the act it would
@@ -111,17 +150,19 @@ suggestions they can submit, edit or ignore.
 This is exactly what `a2_protocol::Turn` serializes to (a wire-format test pins
 it). The second `tell` is a lie if Haru doesn't believe the Hollow's danger is 9.
 
-- `acts`: up to `MAX_ACTS_PER_TURN` (32) instant acts, applied **in order**. Each act is validated
+- `acts`: up to `MAX_ACTS_PER_TURN` (32) instant acts, applied **in order**. An
+  oversized turn from an active player applies no acts and starts no action;
+  its rejection updates only the player's failure feedback. Each act is validated
   against truth when it is applied; a failing act has no effect, produces a
   `Failure`, and does not stop the acts after it.
 - `tell` without a `value` shares the teller's own belief; with a `value` it
   asserts that value, which is a lie if it differs from the teller's belief.
   Lies are only accepted for fact kinds with `lie-allowed`.
 - `propose` and `tell` may carry `via`: the offer storylet that produced them
-  ([STORYLETS.md](../STORYLETS.md)). It changes nothing mechanically; it lets
-  the recipient's client realize the message with authored flavor. `apply`
-  checks that the storylet really matches the sender's view, else
-  `invalid-params`.
+  ([STORYLETS.md](../STORYLETS.md)). It identifies the authored offer behind
+  the message and consumes its cooldown after successful application. `apply`
+  checks that the offer exactly matches the sender's view and submitted act,
+  else `invalid-params`.
 - `action`: exactly one time-consuming verb, or `wait`. If it fails
   validation, the failure is added to the view and the **same controller is
   asked again at the same instant** (acts already applied stay applied). After
@@ -129,12 +170,23 @@ it). The second `tell` is a lie if Haru doesn't believe the Hollow's danger is 9
   identical for heuristic and external controllers: a heuristic agent sees the
   failure, marks its plan step failed and replans, so it does not loop, and the
   cap guarantees termination either way.
-- Party members submit turns too. While in a party (or raid), a member's
-  `action` is ignored — the leader's action drives the group — but the member's
-  acts apply, including `leave-party`.
+- Party and raid followers submit turns too. Their acts apply first. A
+  nonzero `wait` acknowledges the leader's group action without scheduling a
+  separate episode; any other action returns `not-allowed-here`. Zero-minute
+  `wait` is invalid. After `leave-party` releases membership, the same turn's
+  action is validated normally as the player's own episode.
 
 Verb names, parameter schemas and descriptions are generated from content
 ([content-cardinal.md §3](content-cardinal.md#3-the-verb-set-mvp)).
+
+Version 2 also adds the instant `announce-raid` act with `boss`, `at` and
+`window` fields. It establishes a meeting before other players send
+`raid-signup` proposals to the organizer. An announcement is a player action;
+raid formation follows accepted sign-ups and actual attendance.
+
+The `use` act in version 2 takes `kind: ItemKindId` and consumes one stackable
+consumable. Stack entries have no unique item ID; their observation `item`
+field is `null`. Equipment and guide references continue to use `ItemId`.
 
 ## 4. Input log and replay
 
@@ -150,11 +202,41 @@ Heuristic players are not logged; they are regenerated.
 
 ## 5. The MCP server (`a2-mcp`)
 
-Runs a world in-process and exposes one or more external player slots.
+Runs a world in-process and exposes one external player slot per stdio session.
 
 ```
 a2-mcp --content content/floor1 --seed 42 --external 17 --run runs/mcp-42
 ```
+
+The stdio server supports the MCP `2025-11-25` initialization lifecycle,
+with one JSON-RPC message per line and diagnostics on stderr. Clients send
+`protocolVersion`, `capabilities` and `clientInfo` when initializing.
+Tool input schemas are generated from Rust and committed alongside the
+observation schema. Enum variants without parameters use JSON strings;
+variants with parameters use objects with one variant-name key. Malformed messages and unknown methods produce JSON-RPC
+errors; malformed tool arguments are rejected before turn submission.
+Typed turns that fail simulation validation retain failure feedback in the
+next observation. See the
+[MCP lifecycle specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle).
+
+Visible local players disclose only their current party and raid IDs alongside
+public equipment and level. These memberships reveal no distant players,
+other group rosters, or private intentions.
+
+The observation includes the player's own visited and explored locations in
+ID order. Travel history distinguishes visited places from locations merely
+learned about; exploration history records completed searches at their actual
+location, separately from arrival.
+Local perception also contains the visible inn's fee and coverage duration,
+local vendors' buyback quotes for the player's inventory, and repair/upgrade
+quotes for their weapons. Upgrade quotes include required materials and the
+advertised success chance. These quotes are absent when no corresponding
+local service is visible; they reveal no distant vendors or other inventories.
+Accepted/completed quests stay in `self.quests` away from their giver, retaining
+the known location, required material and quantity, and reward. Active commitments
+summarize only unique items explicitly offered in their proposal: item kind,
+condition and public author metadata. Offered guides list fact keys, never
+unread fact values.
 
 Each MCP session binds to one slot. Tools:
 
@@ -162,16 +244,20 @@ Each MCP session binds to one slot. Tools:
 |---|---|
 | `status` | the current observation (§2) |
 | `beliefs(kind?, about?, min_confidence?)` | own beliefs: key, value, confidence, source, age |
-| `relationships(player?)` | own edges: dimensions and memories, in words |
+| `relationships(player?)` | own edges: dimensions and memories |
 | `commitments` | own commitments and their states |
 | `journal(days?)` | own chronicle entries — the player's biography so far |
-| `verbs` | every verb with description and parameter schema |
-| `act(turn)` | applies the turn; **blocks** while the world advances to this player's next decision point; returns the new observation (§2), or `Rejected` |
+| `verbs` | every verb with description, duration/fatigue bounds and parameter schema |
+| `act(turn)` | applies the turn; **blocks** while the world advances to this player's next decision point; returns the new observation (§2), including any failures |
 
 `act` doing "apply and advance" in one call keeps tool use simple for LLMs: one
 call is one decision. Everything an MCP agent can learn about the world it
 learns the way any player does — by being there, by being told, by reading.
-There is no tool that reveals truth.
+There is no tool that reveals truth. The server writes the compiled pack,
+initial and final snapshots, a framed input log including rejected turns,
+chronicle, propagation and story matches, and compiled-code/content fingerprints into
+`--run`. The directory must be new; missing parent directories are created.
+`worldlab verify <directory>` checks the saved replay.
 
 ### Things this server is for
 

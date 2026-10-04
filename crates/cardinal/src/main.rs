@@ -17,13 +17,15 @@ enum Cmd {
         dir: PathBuf,
         #[arg(short, long)]
         out: PathBuf,
+        #[arg(long)]
+        overlay: Vec<PathBuf>,
     },
 }
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
-        Cmd::Build { dir, out } => {
-            let pack = a2_cardinal::compile(&dir)?;
+        Cmd::Build { dir, out, overlay } => {
+            let pack = a2_cardinal::compile_with_overlays(&dir, &overlay)?;
             if let Some(parent) = out.parent() {
                 std::fs::create_dir_all(parent).into_diagnostic()?;
             }

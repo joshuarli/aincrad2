@@ -1,0 +1,318 @@
+storylet "invite-hunting-party" {
+    kind "offer"
+    anchor "actor"
+    require "needs-party"
+    role "counterparty" from="nearby-player" { require "trustworthy"; }
+    verb "propose"
+    offer "invite-party"
+    window-minutes 0
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "invite-hunting-party"
+}
+
+template "invite-hunting-party" {
+    text "{p0} offers invite party to {p1}."
+}
+
+storylet "share-useful-discovery" {
+    kind "offer"
+    anchor "actor"
+    require "knows-valuable-fact"
+    role "counterparty" from="friend" { }
+    verb "tell"
+    offer "share-facts"
+    window-minutes 0
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "share-useful-discovery"
+}
+
+template "share-useful-discovery" {
+    text "{p0} offers share facts to {p1}."
+}
+
+storylet "broker-offers-fact" {
+    kind "offer"
+    anchor "actor"
+    require "occupation-broker"
+    require "knows-valuable-fact"
+    role "counterparty" from="known-buyer" { }
+    verb "propose"
+    offer "sell-fact"
+    window-minutes 1440
+    quantity 1
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "broker-offers-fact"
+}
+
+template "broker-offers-fact" {
+    text "{p0} offers sell fact to {p1}."
+}
+
+storylet "hunter-sells-material" {
+    kind "offer"
+    anchor "actor"
+    require "has-materials"
+    role "counterparty" from="known-smith" { require "trustworthy"; }
+    verb "propose"
+    offer "sell-materials"
+    window-minutes 1440
+    quantity 0
+    price-multiplier 800
+    weight 500
+    cooldown-minutes 1440
+    present "hunter-sells-material"
+}
+
+template "hunter-sells-material" {
+    text "{p0} offers sell materials to {p1}."
+}
+
+storylet "smith-asks-material" {
+    kind "offer"
+    anchor "actor"
+    require "occupation-smith"
+    require "needs-material"
+    role "counterparty" from="nearby-player" { require "trustworthy"; }
+    verb "propose"
+    offer "ask-materials"
+    window-minutes 2880
+    quantity 3
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "smith-asks-material"
+}
+
+template "smith-asks-material" {
+    text "{p0} offers ask materials to {p1}."
+}
+
+storylet "meet-friend" {
+    kind "offer"
+    anchor "actor"
+    require "loyal"
+    role "counterparty" from="friend" { }
+    verb "propose"
+    offer "meet"
+    window-minutes 1440
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "meet-friend"
+}
+
+template "meet-friend" {
+    text "{p0} offers meet to {p1}."
+}
+
+storylet "ask-safe-escort" {
+    kind "offer"
+    anchor "actor"
+    require "needs-escort"
+    role "counterparty" from="nearby-player" { require "trustworthy"; }
+    verb "propose"
+    offer "ask-escort"
+    base-price 100
+    window-minutes 1440
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "ask-safe-escort"
+}
+
+template "ask-safe-escort" {
+    text "{p0} offers ask escort to {p1}."
+}
+
+storylet "commission-upgrade" {
+    kind "offer"
+    anchor "actor"
+    require "needs-upgrade"
+    role "counterparty" from="known-smith" { require "trustworthy"; }
+    verb "propose"
+    offer "commission"
+    window-minutes 2880
+    quantity 1
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "commission-upgrade"
+}
+
+template "commission-upgrade" {
+    text "{p0} offers commission to {p1}."
+}
+
+storylet "join-announced-raid" {
+    kind "offer"
+    anchor "actor"
+    require "occupation-frontliner"
+    require "knows-boss"
+    role "counterparty" from="known-raid-organizer" { require "trustworthy"; }
+    verb "propose"
+    offer "raid-signup"
+    window-minutes 2880
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "join-announced-raid"
+}
+
+template "join-announced-raid" {
+    text "{p0} offers raid signup to {p1}."
+}
+
+storylet "make-new-friend" {
+    kind "offer"
+    anchor "actor"
+    require "loyal"
+    role "counterparty" from="nearby-player" { require "trustworthy"; }
+    verb "propose"
+    offer "friend"
+    window-minutes 0
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "make-new-friend"
+}
+
+template "make-new-friend" {
+    text "{p0} offers friend to {p1}."
+}
+
+storylet "frontliner-organizes-raid" {
+    kind "offer"
+    anchor "actor"
+    require "occupation-frontliner"
+    require "can-recruit-raid"
+    require "safe-town"
+    verb "announce-raid"
+    offer "announce-raid"
+    window-minutes 2880
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "frontliner-organizes-raid"
+}
+
+template "frontliner-organizes-raid" {
+    text "{p0} offers announce raid to {p1}."
+}
+
+storylet "specialist-smith" {
+    kind "observe"
+    anchor "upgrade"
+    require "specialist-smith"
+    weight 800
+    cooldown-minutes 1440
+    present "specialist-smith"
+}
+
+template "specialist-smith" {
+    text "{p0}: specialist smith."
+}
+
+storylet "information-broker" {
+    kind "observe"
+    anchor "fact-sold"
+    require "information-broker"
+    weight 800
+    cooldown-minutes 1440
+    present "information-broker"
+}
+
+template "information-broker" {
+    text "{p0}: information broker."
+}
+
+storylet "low-risk-town-stayers" {
+    kind "observe"
+    anchor "run-ended"
+    require "low-risk-town-stayers"
+    weight 800
+    cooldown-minutes 1440
+    present "low-risk-town-stayers"
+}
+
+template "low-risk-town-stayers" {
+    text "{p0}: low risk town stayers."
+}
+
+storylet "stale-beta-belief-death" {
+    kind "observe"
+    anchor "death"
+    require "stale-beta-belief-death"
+    weight 800
+    cooldown-minutes 1440
+    present "stale-beta-belief-death"
+}
+
+template "stale-beta-belief-death" {
+    text "{p0}: stale beta belief death."
+}
+
+storylet "broken-commitment-refusal" {
+    kind "observe"
+    anchor "commitment-refused"
+    require "broken-commitment-refusal"
+    weight 800
+    cooldown-minutes 1440
+    present "broken-commitment-refusal"
+}
+
+template "broken-commitment-refusal" {
+    text "{p0}: broken commitment refusal."
+}
+
+storylet "recurring-party" {
+    kind "observe"
+    anchor "party-hunt"
+    require "recurring-party"
+    weight 800
+    cooldown-minutes 1440
+    present "recurring-party"
+}
+
+template "recurring-party" {
+    text "{p0}: recurring party."
+}
+
+storylet "death-caused-career-change" {
+    kind "observe"
+    anchor "career-change"
+    require "death-caused-career-change"
+    weight 800
+    cooldown-minutes 1440
+    present "death-caused-career-change"
+}
+
+template "death-caused-career-change" {
+    text "{p0}: death caused career change."
+}
+
+storylet "hidden-location-three-hops" {
+    kind "observe"
+    anchor "fact-learned"
+    require "hidden-location-three-hops"
+    weight 800
+    cooldown-minutes 1440
+    present "hidden-location-three-hops"
+}
+
+template "hidden-location-three-hops" {
+    text "{p0}: hidden location three hops."
+}
+

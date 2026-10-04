@@ -127,7 +127,9 @@ retreat rule: after an encounter, if any member is below the leader's
   fights, so a few repairs per floor). A weapon at 0 is *broken*
   (attack contribution halved) until repaired.
 - **Learning**: survivors observe `zone-danger` and `zone-material` for the zone
-  (`learns` list of the verb).
+  (`learns` list of the verb). Danger is the floor-rounded encounter-weighted
+  mean monster level, ignoring group multiplicity, rather than the location
+  band maximum. This local observation does not reveal remote zone danger.
 - **Death**: permanent. The dead player's unique items are taken by surviving
   party members round-robin (chronicled: "took X's sword after X died"); a solo
   death loses them.
@@ -180,8 +182,10 @@ the human will feel.
    Searching per explore/hunt hour, both scaled by the same danger curve (zero at
    −3 or less). Smithing grows per attempt, more for harder upgrades.
 
-Calibration priority: death rate per encounter by (level − zone band) and fights
-per level must land in target bands in M2 *before* any cognition exists,
+Calibration priority: regular-encounter participant death rate by
+(pre-fight player level − encountered monster base level, initial living group
+size), and participant victories by pre-XP starting level, must land in target
+bands in M2 *before* any cognition exists,
 otherwise every later judgment about agent behavior is confounded.
 
 ## 6. Skills
@@ -270,8 +274,11 @@ gives smiths steady repeat demand.
 
 The normal way a non-smith gets an upgrade: a `Commission` commitment
 ([knowledge-and-social.md §9](knowledge-and-social.md#9-commitments)). Payment
-can be up front, on completion, or deferred as a `Pay` commitment. Deferred
-payment is how debts — and unpaid debts — enter the world.
+in the MVP `Commission` settles only after the smith actually attempts the
+upgrade and returns the item; the attempt earns payment whether it succeeds or
+fails. An up-front transfer is a separate `Exchange`, and deferred payment is
+an explicit `Pay` commitment. Deferred payment is how debts — and unpaid debts —
+enter the world.
 
 ## 9. Economy
 
@@ -336,9 +343,11 @@ lied about.
    ends, the final event applies everything a clear causes, so it appears in
    biographies and the final snapshot: the last-attack bonus (Coat of Midnight)
    to one member by a contribution-weighted draw from the `LastAttack` stream,
-   with its respect and envy effects; clear-participation drift; relationship
-   effects among the raid; and chronicle entries for who had the Clear Boss
-   goal and wasn't there.
+   with its respect and envy effects. If the designated winner has no room
+   for another unique item, the bonus remains in the boss room; the award
+   chronicle still identifies the winner and the item. The clear also applies
+   participation drift, relationship effects among the raid, and chronicle
+   entries for players who had the Clear Boss goal and weren't there.
 
 Only one raid can engage the boss at a time; a second raid arriving finds the
 room occupied.

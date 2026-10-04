@@ -20,12 +20,17 @@ pub fn export_typescript(dir: &Path) -> Result<(), ts_rs::ExportError> {
     Turn::export_all(&cfg)?;
     TurnReport::export_all(&cfg)?;
     Observation::export_all(&cfg)?;
+    crate::tools::EmptyQuery::export_all(&cfg)?;
+    crate::tools::BeliefsQuery::export_all(&cfg)?;
+    crate::tools::RelationshipsQuery::export_all(&cfg)?;
+    crate::tools::JournalQuery::export_all(&cfg)?;
+    crate::tools::ActRequest::export_all(&cfg)?;
     Ok(())
 }
 
 /// JSON Schemas for the MCP server's tool inputs and for external validators.
 pub fn json_schemas() -> Vec<(&'static str, serde_json::Value)> {
-    vec![
+    let mut schemas = vec![
         (
             "turn",
             serde_json::to_value(schemars::schema_for!(Turn)).expect("schema"),
@@ -38,7 +43,17 @@ pub fn json_schemas() -> Vec<(&'static str, serde_json::Value)> {
             "observation",
             serde_json::to_value(schemars::schema_for!(Observation)).expect("schema"),
         ),
-    ]
+    ];
+    schemas.extend(tool_input_schemas().into_iter().map(|(name, schema)| {
+        let file = match name {
+            "status" => "tool-status", "beliefs" => "tool-beliefs",
+            "relationships" => "tool-relationships", "commitments" => "tool-commitments",
+            "journal" => "tool-journal", "verbs" => "tool-verbs", "act" => "tool-act",
+            _ => unreachable!("known tool"),
+        };
+        (file, schema)
+    }));
+    schemas
 }
 
 /// The projection layout as TypeScript constants.
@@ -80,4 +95,105 @@ pub fn projection_ts() -> String {
     );
     s.push_str("} as const;\n");
     s
+}
+
+/// Each tool input is generated from its Rust request type.
+pub fn tool_input_schemas() -> Vec<(&'static str, serde_json::Value)> {
+    let empty = serde_json::to_value(schemars::schema_for!(crate::tools::EmptyQuery)).expect("schema");
+    vec![
+        ("status", empty.clone()),
+        ("beliefs", serde_json::to_value(schemars::schema_for!(crate::tools::BeliefsQuery)).expect("schema")),
+        ("relationships", serde_json::to_value(schemars::schema_for!(crate::tools::RelationshipsQuery)).expect("schema")),
+        ("commitments", empty.clone()),
+        ("journal", serde_json::to_value(schemars::schema_for!(crate::tools::JournalQuery)).expect("schema")),
+        ("verbs", empty),
+        ("act", serde_json::to_value(schemars::schema_for!(crate::tools::ActRequest)).expect("schema")),
+    ]
+}
+
+/// Extracts each variant's input schema without duplicating the Rust verb definitions.
+pub fn verb_parameter_schemas() -> Vec<(String, serde_json::Value)> {
+    use serde_json::{Value, json};
+    let turn = serde_json::to_value(schemars::schema_for!(Turn)).expect("turn schema");
+    let mut verbs = Vec::new();
+    for kind in ["Action", "Act"] {
+        let variants = turn["$defs"][kind]["oneOf"].as_array().expect("externally tagged enum schema");
+        for variant in variants {
+            if let Some(names) = variant.get("enum").and_then(Value::as_array) {
+                for name in names {
+                    verbs.push((name.as_str().expect("unit variant name").to_owned(), json!({"type":"object","additionalProperties":false})));
+                }
+            } else if let Some(properties) = variant.get("properties").and_then(Value::as_object) {
+                for (name, parameters) in properties {
+                    verbs.push((name.clone(), scoped_parameters(parameters.clone(), &turn["$defs"])));
+                }
+            }
+        }
+    }
+    verbs.sort_by(|left, right| left.0.cmp(&right.0));
+    verbs
+}
+
+
+// A verb listing must remain readable: include only the definitions its parameters use.
+fn scoped_parameters(mut parameters: serde_json::Value, definitions: &serde_json::Value) -> serde_json::Value {
+    fn references(value: &serde_json::Value, pending: &mut std::collections::BTreeSet<String>) {
+        match value {
+            serde_json::Value::Object(object) => {
+                if let Some(reference) = object.get("$ref").and_then(serde_json::Value::as_str) {
+                    pending.insert(reference.strip_prefix("#/$defs/").expect("local schema definition").to_owned());
+                }
+                for value in object.values() { references(value, pending); }
+            }
+            serde_json::Value::Array(values) => for value in values { references(value, pending); },
+            _ => {}
+        }
+    }
+    let mut pending = std::collections::BTreeSet::new();
+    let mut included = serde_json::Map::new();
+    references(&parameters, &mut pending);
+    while let Some(name) = pending.pop_first() {
+        if included.contains_key(&name) { continue; }
+        let definition = definitions.get(&name).expect("referenced schema definition");
+        references(definition, &mut pending);
+        included.insert(name, definition.clone());
+    }
+    if !included.is_empty() { parameters["$defs"] = serde_json::Value::Object(included); }
+    parameters
+}
+
+#[cfg(test)]
+mod tests {
+    fn collect_references(value: &serde_json::Value, names: &mut std::collections::BTreeSet<String>) {
+        match value {
+            serde_json::Value::Object(object) => {
+                if let Some(reference) = object.get("$ref").and_then(serde_json::Value::as_str) {
+                    names.insert(reference.strip_prefix("#/$defs/").expect("local definition").to_owned());
+                }
+                for value in object.values() { collect_references(value, names); }
+            }
+            serde_json::Value::Array(values) => for value in values { collect_references(value, names); },
+            _ => {}
+        }
+    }
+
+    #[test]
+    fn verb_schemas_include_unit_and_struct_parameters() {
+        let schemas = super::verb_parameter_schemas();
+        let explore = &schemas.iter().find(|(name, _)| name == "explore").unwrap().1;
+        assert_eq!(explore["type"], "object");
+        assert_eq!(explore["additionalProperties"], false);
+        let raid = &schemas.iter().find(|(name, _)| name == "announce-raid").unwrap().1;
+        assert!(raid["required"].as_array().unwrap().iter().any(|field| field == "window"));
+        assert!(raid["$defs"]["Window"].is_object());
+        assert!(raid["$defs"].get("Action").is_none());
+        let hunt = &schemas.iter().find(|(name, _)| name == "hunt").unwrap().1;
+        assert!(hunt.get("$defs").is_none());
+        for (_, schema) in &schemas {
+            let mut referenced = std::collections::BTreeSet::new();
+            collect_references(schema, &mut referenced);
+            for name in referenced { assert!(schema["$defs"].get(&name).is_some(), "unresolved schema definition {name}"); }
+        }
+        assert_eq!(schemas.len(), 27);
+    }
 }

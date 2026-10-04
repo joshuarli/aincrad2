@@ -19,6 +19,16 @@ and live in different places:
 Some fact kinds are **opinions** (e.g. reputation) and have no truth; the world
 returns `None` and they can never be "corrected", only outweighed.
 
+For `zone-danger`, a safe location reports zero. An unsafe location with an
+active encounter table reports the floor-rounded weighted mean of active
+monster levels: `sum(group.weight × monster.level) / sum(group.weight)`.
+Group multiplicity does not weight this statistic; zero-count groups and
+retired monsters/tables/locations are excluded. An unsafe location without an
+encounter table uses its authored maximum level; no active positive-weight
+groups produces no value. Direct observation teaches only the player's current
+location's danger. Knowing that a remote location exists reveals no danger
+truth there.
+
 ## 2. The fact schema
 
 Fact kinds are declared in content and compiled. Every fact is a key of a kind
@@ -46,7 +56,7 @@ fact "location-exists" {
 |---|---|---|---|---|
 | `location-exists` | location | bool | yes | gates travel planning; hidden places need this |
 | `route` | location, location | minutes | yes | hidden edges |
-| `zone-danger` | location | level band | yes | learned by hunting there, or told |
+| `zone-danger` | location | characteristic encounter level | yes | learned locally by hunting/scouting, or told |
 | `zone-material` | location, item kind | yield band | yes | where materials come from |
 | `quest-available` | location, quest | bool | yes | quest givers |
 | `vendor-price` | location, item kind | col | yes | learned by visiting |
@@ -345,7 +355,7 @@ property test is per obligation: each ends in exactly one terminal status.
 | Kind | Obligations | Settles when |
 |---|---|---|
 | **Exchange** | each side `Give` a bundle, `BePresent` | both present in window → goods swap atomically |
-| **Commission** | customer `Give`s weapon + materials (+ col up front, or a linked `Pay`); smith `Upgrade` then `ReturnItem` | see below |
+| **Commission** | customer `Give`s weapon + materials; smith `Upgrade` then `ReturnItem`; customer `Give`s the payment | see below |
 | **Pay** | debtor `Pay(n)` | debtor and creditor co-located in window with enough col → transfer |
 | **Meet** | all `BePresent` | everyone present (used for "let's party tomorrow") → optional follow-up (party forms) |
 | **Escort** | escort and client `BePresent` at the start; travel together as a party to the destination; client `Give`s payment on arrival | both arrive at the destination together within the window; a death on the way voids the client's payment and is chronicled with the escort's role |
@@ -354,19 +364,27 @@ property test is per obligation: each ends in exactly one terminal status.
 ### Commissions in detail
 
 1. **Handover.** When customer and smith are both present in the window, the
-   customer's `Give` executes: weapon and materials (and any up-front col) move
-   into the smith's custody. Customer `Met`.
+   customer's handover `Give` executes: weapon and materials move into the
+   smith's custody. That handover obligation becomes `Met`.
 2. **Work.** The smith now has a pending `Upgrade` obligation. It is just an
    obligation: the smith's own controller chooses to perform it with the normal
    `upgrade` action (bound to the commission), or not. The world never takes an
    action on a player's behalf.
 3. **The roll.** Success or failure, the upgrade attempt fulfils `Upgrade`
    (`Met`): the smith did the work. Materials are consumed either way and were
-   the customer's. Whether payment depends on success is a term of the proposal.
+   the customer's. Payment is for an actual attempt, regardless of its outcome;
+   the MVP proposal has no success-contingent payment term.
 4. **Return.** `ReturnItem` is met when the smith and customer are next
    co-located within the window (the customer usually `wait`s nearby). Keeping
    the weapon past the deadline is `Broken(NoShow)` — and is, in effect, theft
    by default.
+5. **Payment.** Only after the upgrade attempt and return are both `Met` does
+   the customer's separate payment `Give` execute. Merely accepting the
+   commission or handing over materials never earns payment.
+
+Monetary `Pay` amounts and individual `Col` goods in bundles above `i32::MAX`
+are rejected as invalid parameters, even though wallets use `u32`. Bundle
+validation also checks aggregate affordability and recipient capacity.
 
 ### Lifecycle
 
@@ -385,6 +403,11 @@ Proposed ──accept──► Open ──every obligation terminal──► Clo
   obligation.
 - Obligations are checked eagerly whenever a participant arrives at the
   location or wakes there during the window.
+- At first clear, all-dead or the experiment day cap, every remaining `Pending`
+  obligation becomes `Void`, including duties whose windows are still in the
+  future. Proposed commitments become `Expired`; open ones become `Closed`.
+  Terminal duties are never transitioned again, so repeat settlement cannot
+  duplicate transfers or terminal relationship effects.
 
 ### Effects
 
@@ -413,15 +436,19 @@ pub struct Party {
 }
 ```
 
-- **Forming**: `party-invite` is a proposal. Co-located → join immediately on
-  accept. Remote (friends) → a `Meet` commitment, and the party forms when it
-  settles.
+- **Forming**: `party-invite` requires co-location and joins on acceptance,
+  subject to the episode rule below. Remote friends first propose an explicit
+  `Meet` with a location and window; the party forms when that meeting settles.
+  A unit `PartyInvite` carries no appointment terms and does not create an
+  implicit meeting.
 - **Acting**: the party is one actor for time-consuming verbs (travel, hunt,
   explore, rest, hang-out, fight the boss). At each party wake the **leader
   decides first**, with the leader's beliefs; then members decide in ID order,
-  seeing the party's next action. Members' actions are ignored; their acts
-  apply, including `leave-party` if the next action conflicts with their
-  obligations, exceeds their risk tolerance, or they've soured on the leader.
+  seeing the party's next action. Members' acts apply first. A nonzero `wait`
+  acknowledges the leader's group action without a separate episode; other
+  actions fail with `NotAllowedHere`. A member may `leave-party` if the next
+  action conflicts with their obligations, exceeds their risk tolerance, or
+  they've soured on the leader; after leaving, their own action can proceed.
   Leaving is chronicled when the party had ≥ 5 hunts together.
 - **Joining mid-episode**: an accepted co-located invite to a party that is in
   an episode takes effect at the party's next wake; the joiner `wait`s.
@@ -452,7 +479,12 @@ pub struct Raid {
 }
 ```
 
-A raid is announced by spreading `raid-meeting` and `raid-organizer` facts, and
+A raid organizer first uses `announce-raid(boss, at, window)` to establish an
+open sign-up commitment with their own attendance obligation. This validates
+the boss, meeting place and future window through the same resolver for every
+controller. A second open meeting for the same organizer and boss is rejected.
+The organizer observes `raid-meeting` and `raid-organizer` facts; they are then
+spread by ordinary messages and gossip, and
 players join by proposing to the organizer, which creates obligations in one
 `Raid sign-up` commitment. When its window opens at the meeting place (Tolbana,
 by convention rather than rule) and the grace period passes, the present

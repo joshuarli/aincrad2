@@ -1,0 +1,230 @@
+use a2_base::ids::{EventId, PlayerId};
+use a2_base::SimTime;
+use a2_content::Content;
+use a2_sim::state::ChronicleEvent;
+use a2_sim::World;
+
+#[derive(Default)]
+pub struct ChronicleFilter<'a> {
+    pub kind: Option<&'a str>,
+    pub actor: Option<PlayerId>,
+    pub from: Option<SimTime>,
+    pub to: Option<SimTime>,
+}
+
+pub fn query<'a>(world: &'a World, content: &Content, filter: &ChronicleFilter<'_>) -> Vec<&'a ChronicleEvent> {
+    world.chronicle.iter().filter(|event| {
+        filter.kind.is_none_or(|kind| content.chronicle_kinds[event.kind.index()].name == kind)
+            && filter.actor.is_none_or(|actor| event.actors.contains(&actor))
+            && filter.from.is_none_or(|from| event.time >= from)
+            && filter.to.is_none_or(|to| event.time <= to)
+    }).collect()
+}
+
+pub fn player_name<'a>(world: &World, content: &'a Content, player: PlayerId) -> &'a str {
+    &content.names[world.players[player.index()].name.index()]
+}
+
+pub fn render(world: &World, content: &Content, event: &ChronicleEvent) -> String {
+    let definition = &content.chronicle_kinds[event.kind.index()];
+    let actors: Vec<&str> = event.actors.iter().map(|id| player_name(world, content, *id)).collect();
+    let mut text = definition.template.clone();
+    let location = &content.locations[event.location.index()].name;
+    for (token, value) in [("{actor}", actors.first().copied().unwrap_or("system")),
+        ("{other}", actors.get(1).copied().unwrap_or("system")), ("{location}", location), ("{loc}", location)] {
+        text = text.replace(token, value);
+    }
+    for index in 0..3 {
+        text = text.replace(&format!("{{p{index}}}"), actors.get(index).copied().unwrap_or("system"));
+    }
+    text = text.replace("{reasons}", &event.reasons.iter().map(reason_text).collect::<Vec<_>>().join(", "));
+    text = text.replace("{value}", &event.value.to_string());
+    if text.contains("{goal}") {
+        let goal=content.goals.get(usize::try_from(event.value).expect("goal chronicle value is nonnegative")).expect("goal chronicle references an authored goal");
+        text=text.replace("{goal}",&goal.name);
+    }
+    format!("d{} #{:<6} {} [{}]", event.time.day(), event.id.0, text, definition.name)
+}
+
+pub fn reason_text(reason: &a2_protocol::Reason) -> String {
+    use a2_protocol::ReasonRef;
+    let reference = match &reason.reference {
+        ReasonRef::Consideration { name, .. } => name.clone(),
+        ReasonRef::Belief(fact) => format!("belief {}({},{})",fact.kind.0,fact.a,fact.b),
+        ReasonRef::Memory { about, slot } => format!("memory of {} (slot {})",about.name,slot),
+        ReasonRef::Commitment(id) => format!("commitment {}",id.0),
+        ReasonRef::Event(id) => format!("event {}",id.0),
+        ReasonRef::Trait(kind) => kind.name.clone(),
+    };
+    format!("{reference} {:+}",reason.weight)
+}
+
+/// Rank events using authored base and signed magnitude curves, first-kind rarity,
+/// current inbound familiarity of distinct actors, and explicit negative memories.
+/// Scores follow chronicle order and are computed in one pass over relations and events.
+pub fn significance_scores(world:&World,content:&Content)->Vec<i64> {
+    use a2_protocol::ReasonRef;
+    let mut known_by=vec![0u32;world.players.len()];
+    for player in &world.players {for edge in &player.relations {if edge.familiarity.get()>0{known_by[edge.to.index()]+=1;}}}
+    let mut first_kind=vec![true;content.chronicle_kinds.len()];let mut seen_actors=vec![false;world.players.len()];
+    world.chronicle.iter().map(|event| {
+        let kind=&content.chronicle_kinds[event.kind.index()];
+        let mut score=i64::from(kind.significance);
+        if let Some(curve)=kind.magnitude_curve{score+=i64::from(content.curves[curve.index()].curve.eval(event.value));}
+        if first_kind[event.kind.index()]{score+=i64::from(content.tuning.significance_rarity_bonus);first_kind[event.kind.index()]=false;}
+        for actor in &event.actors {if !seen_actors[actor.index()]{score+=i64::from(known_by[actor.index()])*i64::from(content.tuning.significance_participant_weight);seen_actors[actor.index()]=true;}}
+        for actor in &event.actors {seen_actors[actor.index()]=false;}
+        if event.reasons.iter().any(|reason|reason.weight<0&&matches!(reason.reference,ReasonRef::Memory{..})){score+=i64::from(content.tuning.significance_reversal_bonus);}
+        score
+    }).collect()
+}
+
+pub fn biography(world:&World,content:&Content,player:PlayerId,why:bool)->Vec<String> {
+    biography_with_scores(world,content,player,why,&significance_scores(world,content))
+}
+
+pub fn biography_with_scores(world: &World, content: &Content, player: PlayerId, why: bool, scores:&[i64]) -> Vec<String> {
+    use a2_protocol::ReasonRef;
+    assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
+    let threshold=crate::statistics::median(scores).unwrap_or(0);
+    let mut lines=Vec::new();let mut ordinary=Vec::new();
+    fn flush(lines:&mut Vec<String>,ordinary:&mut Vec<&ChronicleEvent>,content:&Content) {
+        let Some(first)=ordinary.first() else{return;};
+        let last=ordinary.last().expect("ordinary events exist");
+        let mut counts=std::collections::BTreeMap::new();
+        for event in ordinary.iter(){*counts.entry(content.chronicle_kinds[event.kind.index()].name.as_str()).or_insert(0u32)+=1;}
+        let days=if first.time.day()==last.time.day(){format!("d{}",first.time.day())}else{format!("d{}–d{}",first.time.day(),last.time.day())};
+        lines.push(format!("{}  {}",days,counts.iter().map(|(kind,count)|format!("{kind} ×{count}")).collect::<Vec<_>>().join(", ")));
+        ordinary.clear();
+    }
+    for (event,score) in world.chronicle.iter().zip(scores).filter(|(event,_)|event.actors.contains(&player)) {
+        let causal=event.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Memory{..}|ReasonRef::Commitment(_)|ReasonRef::Event(_)));
+        if *score<threshold && !causal {
+            ordinary.push(event);continue;
+        }
+        flush(&mut lines,&mut ordinary,content);
+        let mut line=render(world,content,event);
+        if why && !event.reasons.is_empty() && !content.chronicle_kinds[event.kind.index()].template.contains("{reasons}") {
+            line.push_str(&format!("  [{}]",event.reasons.iter().map(reason_text).collect::<Vec<_>>().join(", ")));
+        }
+        lines.push(line);
+    }
+    flush(&mut lines,&mut ordinary,content);lines
+}
+
+/// References preserve causal evidence; a repeated reference is visited once.
+pub fn causal_chain(world: &World, event: EventId) -> Vec<&ChronicleEvent> {
+    use a2_protocol::ReasonRef;
+    let mut pending = vec![event];
+    let mut visited = std::collections::BTreeSet::new();
+    let mut events = Vec::new();
+    while let Some(id) = pending.pop() {
+        if !visited.insert(id) { continue; }
+        let Some(event) = world.chronicle.iter().find(|event| event.id == id) else { continue; };
+        events.push(event);
+        for reason in &event.reasons {
+            match &reason.reference {
+                ReasonRef::Event(id) => pending.push(*id),
+                ReasonRef::Commitment(id) => {
+                    pending.extend(world.chronicle.iter().filter(|prior| prior.time <= event.time
+                        && prior.commitment == Some(*id) && prior.id != event.id).map(|prior| prior.id));
+                }
+                ReasonRef::Memory { about, slot } => {
+                    if let Some(actor) = event.actors.first()
+                        && let Some(edge) = world.players[actor.index()].relations.iter().find(|edge| edge.to == about.id)
+                        && let Some(memory) = edge.memories.get(usize::from(*slot)) {
+                        pending.push(memory.event);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    events
+}
+
+/// Follow the value actually received through earlier tracked records, stopping at
+/// observations or innate roots. Index ordering also disambiguates simultaneous gossip.
+pub fn propagation_chain(world: &World, learner: PlayerId, key: a2_sim::state::FactKey, at: SimTime) -> Vec<&a2_sim::state::PropagationRecord> {
+    use a2_sim::state::Source;
+    let Some(mut index)=world.propagation.iter().rposition(|record|record.learner==learner&&record.key==key&&record.time<=at) else{return Vec::new();};
+    let mut chain=Vec::new();
+    loop {
+        let record=&world.propagation[index];chain.push(record);
+        let source=match record.source {
+            Source::Told(player)=>Some(player),
+            Source::Book(item)=>world.items.get(item.index()).and_then(|book|book.author),
+            Source::Observed|Source::Innate=>None,
+        };
+        let Some(source)=source else{break;};
+        let Some(prior)=world.propagation[..index].iter().rposition(|prior|prior.learner==source&&prior.key==record.key&&prior.value==record.value&&prior.time<=record.time) else{break;};
+        index=prior;
+    }
+    chain
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::ids::{ChronicleKindId, LocationId};
+    use a2_content::ChronicleKindDef;
+    use a2_protocol::{Reason, ReasonRef};
+
+    fn event(id: u32, time: u32, actor: u32, reason: Option<EventId>) -> ChronicleEvent {
+        ChronicleEvent { id:EventId(id), time:SimTime(time), kind:ChronicleKindId(0),
+            actors:vec![PlayerId(actor)], location:LocationId(0),
+            reasons:reason.into_iter().map(|id|Reason {reference:ReasonRef::Event(id),weight:100}).collect(),
+            item:None,commitment:None,value:0 }
+    }
+    #[test]
+    fn chronicle_queries_respect_actor_kind_and_inclusive_time_bounds() {
+        let mut content=Content::empty("query");
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(0),name:"death".into(),significance:10,magnitude_curve:None,template:"{actor} died".into()});
+        let mut world=World::new(&content,1);
+        world.chronicle=vec![event(0,10,1,None),event(1,20,2,None),event(2,30,1,None)];
+        let matches=query(&world,&content,&ChronicleFilter{kind:Some("death"),actor:Some(PlayerId(1)),from:Some(SimTime(10)),to:Some(SimTime(20))});
+        assert_eq!(matches.iter().map(|event|event.id).collect::<Vec<_>>(),vec![EventId(0)]);
+        assert!(query(&world,&content,&ChronicleFilter{kind:Some("upgrade"),..Default::default()}).is_empty());
+    }
+    #[test]
+    fn causal_references_survive_cycles_without_duplicate_events() {
+        let content=Content::empty("causes");let mut world=World::new(&content,1);
+        world.chronicle=vec![event(0,10,1,Some(EventId(1))),event(1,20,1,Some(EventId(0)))];
+        assert_eq!(causal_chain(&world,EventId(1)).iter().map(|event|event.id).collect::<Vec<_>>(),vec![EventId(1),EventId(0)]);
+    }
+    #[test]
+    fn propagation_causes_keep_the_received_value_before_later_corrections() {
+        use a2_base::ids::FactKindId;
+        use a2_sim::state::{FactKey,PropagationRecord,Source};
+        let mut world=World::new(&Content::empty("propagation"),1);
+        let key=FactKey {kind:FactKindId(0),a:0,b:0};
+        for (time,learner,value,source) in [(1,0,7,Source::Innate),(2,1,7,Source::Told(PlayerId(0))),(3,0,9,Source::Observed),(4,2,7,Source::Told(PlayerId(1)))] {
+            world.propagation.push(PropagationRecord {time:SimTime(time),learner:PlayerId(learner),key,value,confidence:a2_base::Permille::new(800),source,hops:0});
+        }
+        let chain=propagation_chain(&world,PlayerId(2),key,SimTime(4));
+        assert_eq!(chain.iter().map(|record|(record.learner,record.value)).collect::<Vec<_>>(),vec![(PlayerId(2),7),(PlayerId(1),7),(PlayerId(0),7)]);
+        assert_eq!(propagation_chain(&world,PlayerId(0),key,SimTime(4))[0].value,9);
+    }
+
+    #[test]
+    fn significance_ranks_stakes_rarity_familiarity_and_explicit_reversals() {
+        use a2_base::ids::CurveId;
+        use a2_content::CurveDef;
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+        content.population.count=2;content.population.beta_count=0;
+        let mut world=World::new(&content,1);
+        for player in &mut world.players {player.relations.clear();}
+        world.players[1].relations.push(a2_sim::state::Relationship {to:PlayerId(0),familiarity:a2_base::Permille::new(500),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories:vec![]});
+        content.tuning.significance_rarity_bonus=10;content.tuning.significance_participant_weight=3;content.tuning.significance_reversal_bonus=11;
+        content.curves=vec![CurveDef {id:CurveId(0),name:"stakes".into(),curve:a2_base::fixed::Curve::new(&[(0,0),(10,50)]).unwrap()}];
+        content.chronicle_kinds=vec![ChronicleKindDef {id:ChronicleKindId(0),name:"upgrade".into(),significance:10,magnitude_curve:Some(CurveId(0)),template:"upgrade".into()},ChronicleKindDef {id:ChronicleKindId(1),name:"proposal-refused".into(),significance:20,magnitude_curve:None,template:"refusal".into()}];
+        let mut small=event(0,1,0,None);small.value=1;
+        let mut large=event(1,2,0,None);large.value=10;large.actors.push(PlayerId(0));
+        let mut refusal=event(2,3,0,None);refusal.kind=ChronicleKindId(1);refusal.value=1000000;
+        refusal.reasons.push(Reason {reference:ReasonRef::Memory {about:a2_protocol::NamedPlayer {id:PlayerId(1),name:"other".into()},slot:0},weight:-1});
+        let mut positive=refusal.clone();positive.id=EventId(3);positive.reasons[0].weight=1;
+        world.chronicle=vec![small,large,refusal,positive];
+        assert_eq!(significance_scores(&world,&content),vec![28,63,44,23]);
+    }
+
+}

@@ -1,0 +1,2 @@
+//! Native run storage shared by command-line controller adapters.
+pub mod storage;

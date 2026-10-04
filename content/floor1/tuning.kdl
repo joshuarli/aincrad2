@@ -1,0 +1,81 @@
+tuning {
+    hp-base 200
+    hp-per-level 40
+    attack-per-level 10
+    defense-per-level 2
+    proficiency-attack-divisor 20
+    xp-per-level 1000
+    discovery-xp 200
+    combat-exchanges 10
+    variance-min 900
+    variance-max 1100
+    durability-per-encounter 6
+    hunt-fatigue 200
+    explore-fatigue 120
+    travel-fatigue 40
+    fatigue-penalty-at 700
+    fatigue-attack-multiplier 850
+    rest-fatigue-per-hour 150
+    rest-full-hp-minutes 360
+    inn-stay-minutes 720
+    explore-minutes 120
+    upgrade-minutes 60
+    repair-minutes 20
+    write-guide-minutes 60
+    copy-guide-minutes 30
+    max-episode-minutes 360
+    potion-heal 150
+    npc-success-multiplier 600
+    npc-upgrade-fee 300
+    npc-repair-fee 120
+    player-repair-fee 20
+    combat-skill-gain 30
+    searching-skill-gain 20
+    smithing-skill-gain 20
+    boss-surprise-multiplier 3000
+    boss-reset-minutes 60
+    career-margin 150
+    method-margin 100
+    trait-drift-limit 200
+    confidence-tell 700
+    belief-limit 128
+    relationship-limit 64
+    gossip-facts 3
+    default-retreat-below 300
+    default-potion-below 400
+    raid-min-level 8
+    raid-min-size 6
+    career-reviews 3
+    assumption-confidence 500
+    emergency-hp 300
+    emergency-fatigue 850
+    offer-threshold 200
+    proposal-threshold 400
+    obligation-base 1500
+    obligation-loyalty-weight 500
+    obligation-relationship-weight 300
+    offer-trait-threshold 600
+    raid-grace-minutes 60
+    boss-surprise-exchanges 2
+    hop-decay 900
+    relationship-familiarity-decay 2
+    relationship-trust-decay 2
+    relationship-affinity-decay 1
+    saved-hp-threshold 150
+    last-attack-envy-divisor 10
+    significance-rarity-bonus 150
+    significance-participant-weight 40
+    significance-reversal-bonus 150
+    narrow-survival-hp-threshold 100
+    wealth-loss-threshold 500
+    trait-drift-significance 100
+    knowledge-sales-week-target 5
+    xp-danger -3 0
+    xp-danger -2 50
+    xp-danger -1 120
+    xp-danger 0 200
+    xp-danger 1 300
+    xp-danger 2 450
+    xp-danger 3 650
+    party-xp 1000 750 600 500 450 400
+}

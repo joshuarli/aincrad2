@@ -11,6 +11,7 @@ name = "a2-cardinal"
 path = "src/main.rs"
 
 [dependencies]
+a2-base.workspace = true
 a2-content.workspace = true
 a2-sim.workspace = true
 kdl.workspace = true

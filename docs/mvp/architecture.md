@@ -64,7 +64,12 @@ duration is truncated so that it ends no later than the player's
 *leave-by* time: the earliest open obligation's window start minus believed
 travel time. A party's leave-by is the earliest of its members' (each member's
 leave-by is shared with the party as part of membership), so a leader's
-4-hour hunt becomes a 2-hour hunt if someone has a meeting.
+4-hour hunt becomes a 2-hour hunt if someone has a meeting. Atomic travel,
+upgrade, repair, guide creation/copying and boss actions are rejected if they
+cannot fit their full duration; truncation never accelerates completed work.
+When a leave-by time has already arrived, a nonzero `wait` is still allowed to
+advance the clock: a player may knowingly miss a promise, and its deadline
+settles the violation.
 
 ### The loop
 
@@ -86,7 +91,7 @@ while let Some(((time, _seq), ev)) = world.queue.pop_first() {
             let leader = world.group(group).leader;
             if world.players[leader].is_alive() { world.decide_and_apply(leader); }
             for m in world.group(group).members_sorted_except(leader) {
-                world.decide_and_apply(m);         // members' actions ignored; acts (incl. leave) apply
+                world.decide_and_apply(m);         // acts first; follower wait acknowledges the group
             }
         }
         TavernSession { location, slot } => {
@@ -193,7 +198,7 @@ pub struct Player {
     pub wallet: Col,
     pub wealth_history: [Col; 7],      // wallet at the last 7 daily reviews (for "lost half my wealth")
     pub policy: Policy,                // reflexes: potion/retreat thresholds, tavern behavior (protocol.md §8)
-    pub inventory: Inventory,          // SmallVec<[(ItemKindId, u16); 24]> + unique ItemIds
+    pub inventory: Inventory,          // ordered stack map + sorted unique ItemIds
     pub equipped: Equipped,            // weapon, armor
 
     // mind: read at decisions
@@ -202,14 +207,14 @@ pub struct Player {
     pub mind: Mind,                    // career, goals, intention, last review day
     pub beliefs: Beliefs,              // bounded, see knowledge-and-social.md
     pub social: Social,                // relationship edges, friend list
-    pub commitments: SmallVec<[CommitmentId; 8]>,
+    pub commitments: Vec<CommitmentId>, // bounded active references
 }
 ```
 
 ### Collections rules
 
 - Entity tables: `Vec<T>` indexed by ID. IDs are never reused.
-- Small per-entity sets: `SmallVec`, kept **sorted by key**, binary-searched.
+- Small per-entity sets: bounded `Vec`, kept **sorted by key**, binary-searched.
 - Sparse maps: `BTreeMap`.
 - `HashMap`/`HashSet` are banned in `sim` and `content` (clippy
   `disallowed-types`).
@@ -291,7 +296,7 @@ serializes for AI agents.
 
 ```rust
 pub struct Turn {
-    pub acts: SmallVec<[Act; 4]>, // instant: messages, replies, speech acts, equip, use item
+    pub acts: Vec<Act>,           // at most 32 instant acts
     pub action: Action,           // one time-consuming verb, or Wait
 }
 ```
@@ -387,56 +392,94 @@ runs/<name>/
 Tier 3 requires the same code version as the run (`meta.code`); worldlab
 refuses (with an explanation) otherwise. Tiers 0–2 remain readable across
 versions as long as the content pack and serialization format are compatible.
+The code identity is embedded at compilation from sorted workspace Rust sources,
+manifests, the lockfile and toolchain configuration. Executables retain their
+actual build identity when working-tree sources later change.
 
 ## 11. Memory budget (per player, MVP)
 
-| Component | Cap | Bytes |
-|---|---|---|
-| Core (body, activity, wallet, equipped, ids, policy) | — | ~280 |
-| Wealth history | 7 × 4 B | 28 |
-| Traits + drift | 6 × 2 B × 2 | 24 |
-| Skills | 3 proficiencies + 2 slots | 8 |
-| Mind (career, ≤ 3 goals, intention with ≤ 8 bound steps, 3 reasons × 20 B) | — | ~600 |
-| Beliefs | 256 × 32 B (`FactKey` is 12 B) | 8,192 |
-| Relationships | 64 edges × 64 B (4 dims + friend flag + 4-memory ring) | 4,096 |
-| Inbox | 32 × 32 B | 1,024 |
-| Inventory | 24 stacks + 16 unique refs | ~200 |
-| Commitments refs | 8 × 4 B | 32 |
-| **Total** | | **~14.5 KB** (gate: < 64 KB) |
+The following describes the implemented resident state, rather than a fixed
+serialized-size estimate. Inline sizes use `size_of` for the compilation target;
+collection backing includes spare capacity and nested owned allocations.
 
-A `Reason` is ~20 B (`ReasonRef` up to 16 B incl. a `FactKey`, plus an `i32`
-weight). Chronicle events are therefore ~100 B each (60 B of them reasons).
-Target < 2 KB per player per day, i.e. ≲ 20 significant events per player per
-day, which is still far above what significance filtering should produce.
-Propagation records are ~36 B (time, learner, `FactKey`, value, confidence,
-source).
+| Component | Bounds / allocation accounting |
+|---|---|
+| Core `Player` | `size_of::<Player>()`, including body, activity handle, equipment, policy, episode damage and potion counts, collection handles and inline mind/metrics state |
+| Wealth history | 7 × 4 B inline, plus review day |
+| Paid knowledge sales | `KnowledgeSales { week: u32, count: u32 }`, 8 B inline, no heap |
+| Recent shock | `ShockStatus { event: EventId, time: SimTime }` is 8 B; its `Option` is 12 B on the pinned native target, inline with no heap |
+| Traits and drift | Current/base traits, cumulative/pending drift ordered maps plus per-trait weekly drift buckets; all tree backing counted. Native weekly-map handle is 24 B; each `DriftWeek` is 16 B (14 B buckets, flag and padding). Inline review day is 4 B and wealth-loss latch is 1 B |
+| Skills and inventory | Two inline skill slots; proficiency and stack inventory ordered maps; unique item reference vector |
+| Mind | Trait projections, career and candidate career, goals, bound intention steps, assumptions and reasons; vector capacity and every owned name/condition string counted |
+| Beliefs | Content-bounded (256 target); vector capacity × actual belief size |
+| Relationships | Content-bounded (64 target); relationship vector plus each edge's separately allocated memory ring (≤ 4 memories) |
+| Commitments and inbox | ≤ 8 active commitment refs, ≤ 32 inbox refs; terminal commitment history remains world-owned |
+| Quest, exploration and failures | Active/completed quest refs, actual visited locations, completed explorations, separately rewarded discoveries, failures and last action outcome, including nested owned names and reasons |
+| Passive cognition metrics | Decision/switch/intention counters; duration-frequency ordered map, daily persistence vector (12 B per day entry before capacity), current-day intention vector; all resident backing counted |
 
-World-level state outside this table: storylet cooldowns (~24 B each, bounded
-by storylets × active casts with an unexpired cooldown; pruned at expiry) and
-per-location spawn pools.
+On the pinned native target, the current inline sizes are `Player` 1,144 B,
+`MindStatus` 272 B and `World` 1,744 B. Mind and its inline shock are already
+included in `Player`; these sizes must not be added twice. The weekly drift map
+uses the conservative tree bound (422 B × `N(entries)` on that target),
+which is an allocation estimate rather than a measurement of actual nodes.
 
-Every PR that adds per-agent state updates this table.
+The passive metrics are never controller inputs. Duration-frequency entries grow
+with distinct completed intention durations; daily entries grow with run length.
+They are causal snapshot state and are not excluded from memory accounting.
+Persistent `MindStatus` and action outcomes contain named protocol projections,
+so their strings are real heap allocations even though runtime identity uses IDs.
+Rewarded discoveries use a separate `Vec<LocationId>` because finding an adjacent
+hidden place does not mean entering it. Its handle is 24 B on native 64-bit
+targets or 12 B on WASM, plus capacity × 2 B for IDs. Completed explorations
+use another `Vec<LocationId>` (`explored_locations`) with the same handle and
+2 B per allocated location slot. It distinguishes entering a place from
+completing its scouting episode, so planners do not repeat completed scouting.
+
+`a2_sim::memory::state_allocation_bound` counts the world, collection capacity,
+owned content, tombstones and nested allocations. Only chronicle backing is
+excluded: propagation records, story logs, input turns, enabled traces, scheduler,
+item histories and global commitment history remain counted. Its conservative
+B-tree estimate depends on the pinned standard-library node layout. Its
+verified minimum of five entries per non-root node gives
+`N(0) = 1`, `N(n > 0) = 1 + floor((n - 1) / 5)`; each possible node is charged
+the conservative full internal-node allocation. Tightening this estimate
+changes accounting evidence, not allocations or simulation policy. Worldlab
+samples the bound initially, daily and at the end and divides the peak sample by
+the player count against the **< 64 KB per player** gate. A successful result is a
+sampled allocation-bound check, not measured RSS or proof of the true peak:
+allocator metadata, fragmentation, temporary allocations, caller-owned copies
+and unsampled intra-day peaks are outside that evidence.
+
+Passive world-level `CombatMetrics` adds two ordered maps, with a combined
+48 B inline handle on the pinned native target. Encounter bands use
+`(i32, u16)` keys and 8 B attempt/death values; victories use `u8` level keys
+and `u32` counts. The memory bound counts their backing as
+`400 B × N(bands.len()) + 279 B × N(wins_by_level.len())` on that
+target. These are global resident allocations, not new per-player fields;
+controllers never read them. They remain in snapshots and world hashes.
+
+Chronicle storage is measured separately against **< 2 KB per player per
+sim-day** using the actual serialized Tier 2 events. World-level storylet
+cooldowns retain their map entries after expiry; matching checks the timestamp
+and can reuse the cast key. These retained entries, location pools and all
+other resident tables are included in state accounting. Every change that adds per-agent state updates
+this table.
 
 ## 12. Crates and dependencies
 
 The crate graph, dependency rules and cross-language contracts are specified in
 [STRUCTURE.md](../STRUCTURE.md). In short: `a2-base` (IDs, fixed-point, time,
 RNG) and `a2-protocol` (the contract) sit under `a2-content` and `a2-sim`; the
-simulation depends only on those plus `serde`, `postcard`, `blake3` and
-`smallvec`; `fixed`, `rng`, `ids` and `time` live in `a2-base` so the content
+simulation depends only on those plus `serde`, `postcard` and `blake3`;
+`fixed`, `rng`, `ids` and `time` live in `a2-base` so the content
 pack, the protocol and the simulation share them.
 
 Modules inside `a2-sim`:
 
 ```
-world  scheduler  apply
-player  body  item  location  vendor  quest  combat  boss
-belief  perception  gossip
-relation  commitment  party  raid  message
-storylet
-agent/{mod, view, decide, goals, careers, methods, considerations, selectors, review}
-verbs/{travel, rest, hunt, explore, trade, smith, quest, social, raid, wait}
-chronicle  trace  snapshot  registry
+world        state        rng          registry
+agent        observation  storylet     cognition_metrics
+verbs        combat       social       memory
 ```
 
 ## 13. Performance stance

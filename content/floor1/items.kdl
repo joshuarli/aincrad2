@@ -1,0 +1,142 @@
+item "boar-hide" {
+    kind "material"
+    buy-price 20
+    sell-price 5
+}
+
+item "wolf-fang" {
+    kind "material"
+    buy-price 32
+    sell-price 8
+}
+
+item "nepent-ovule" {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+
+item "hollow-amber" {
+    kind "material"
+    buy-price 100
+    sell-price 25
+}
+
+item "kobold-iron" {
+    kind "material"
+    buy-price 120
+    sell-price 30
+}
+
+item "small-sword" {
+    kind "weapon"
+    attack 20
+    per-plus 4
+    max-plus 6
+    durability 100
+    buy-price 100
+    sell-price 25
+}
+
+item "anneal-blade" {
+    kind "weapon"
+    attack 32
+    per-plus 5
+    max-plus 8
+    durability 120
+    buy-price 0
+    sell-price 0
+}
+
+item "tolbana-iron-sword" {
+    kind "weapon"
+    attack 30
+    per-plus 4
+    max-plus 6
+    durability 120
+    buy-price 900
+    sell-price 225
+}
+
+item "leather-coat" {
+    kind "armor"
+    defense 6
+    buy-price 150
+    sell-price 37
+}
+
+item "studded-leather" {
+    kind "armor"
+    defense 12
+    buy-price 700
+    sell-price 175
+}
+
+item "coat-of-midnight" {
+    kind "armor"
+    defense 20
+    buy-price 0
+    sell-price 0
+}
+
+item "healing-potion" {
+    kind "consumable"
+    heal 150
+    buy-price 50
+    sell-price 12
+}
+
+item "blank-page" {
+    kind "page"
+    buy-price 20
+    sell-price 5
+}
+
+item "guide" {
+    kind "guide"
+    buy-price 0
+    sell-price 0
+}
+
+upgrade 1 {
+    needs "boar-hide" 4
+    base-success 900
+}
+
+upgrade 2 {
+    needs "wolf-fang" 4
+    base-success 800
+}
+
+upgrade 3 {
+    needs "wolf-fang" 3
+    needs "hollow-amber" 1
+    base-success 650
+}
+
+upgrade 4 {
+    needs "hollow-amber" 2
+    needs "kobold-iron" 2
+    base-success 500
+}
+
+upgrade 5 {
+    needs "kobold-iron" 3
+    base-success 380
+}
+
+upgrade 6 {
+    needs "kobold-iron" 4
+    base-success 280
+}
+
+upgrade 7 {
+    needs "kobold-iron" 5
+    base-success 200
+}
+
+upgrade 8 {
+    needs "kobold-iron" 6
+    base-success 140
+}
+

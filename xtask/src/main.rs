@@ -225,9 +225,13 @@ const GOLDEN_FILE: &str = "tests/golden/hashes.txt";
 fn determinism(require_wasm: bool, bless: bool) -> Result<(), String> {
     let root = root();
     run(Command::new("cargo")
-        .args(["build", "--release", "-p", "a2-runner"])
+        .args(["build", "--release", "-p", "a2-runner", "-p", "a2-cardinal"])
         .current_dir(&root))?;
     let native = root.join("target/release/a2-runner");
+    let pack = root.join("target/content/floor1.pack");
+    run(Command::new(root.join("target/release/a2-cardinal"))
+        .arg("build").arg(root.join("content/floor1")).arg("-o").arg(&pack)
+        .current_dir(&root))?;
 
     let wasm = root.join("target/wasm32-wasip1/release/a2-runner.wasm");
     let quiet = |c: &mut Command| {
@@ -259,13 +263,14 @@ fn determinism(require_wasm: bool, bless: bool) -> Result<(), String> {
     let mut lines = String::new();
     for &seed in GOLDEN_SEEDS {
         let s = seed.to_string();
-        let a = output(Command::new(&native).arg(&s))?;
-        let b = output(Command::new(&native).arg(&s))?;
+        let a = output(Command::new(&native).arg(&s).arg(&pack))?;
+        let b = output(Command::new(&native).arg(&s).arg(&pack))?;
         if a != b {
             return Err(format!("seed {seed}: native runs differ: {a} vs {b}"));
         }
         if wasm_ok {
-            let w = output(Command::new("wasmtime").arg(&wasm).arg(&s))?;
+            let w = output(Command::new("wasmtime").arg("--dir").arg(&root)
+                .arg(&wasm).arg(&s).arg(&pack))?;
             if w != a {
                 return Err(format!("seed {seed}: native {a} vs wasm32-wasip1 {w}"));
             }

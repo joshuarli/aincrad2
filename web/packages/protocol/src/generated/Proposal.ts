@@ -6,6 +6,6 @@ import type { LocationId } from "./LocationId.js";
 import type { Window } from "./Window.js";
 
 /**
- * Proposals become commitments when accepted (docs/mvp/knowledge-and-social.md §9).
+ * Accepted proposals create commitments with explicit obligations.
  */
 export type Proposal = { "exchange": { give: Bundle, want: Bundle, at: LocationId, window: Window, } } | { "commission": { item: ItemId, plus: number, materials: Bundle, payment: Bundle, at: LocationId, window: Window, } } | { "pay": { amount: number, at: LocationId, window: Window, } } | { "meet": { at: LocationId, window: Window, } } | { "escort": { to: LocationId, payment: Bundle, window: Window, } } | "party-invite" | "friend" | { "raid-signup": { boss: BossId, } };

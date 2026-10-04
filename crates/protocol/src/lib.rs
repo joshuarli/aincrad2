@@ -4,12 +4,12 @@
 //!
 //! - **controllers ↔ simulation**: [`Turn`], [`Act`], [`Action`], [`Failure`],
 //!   [`Observation`] — used identically by heuristic agents, the text client,
-//!   the MCP server and the browser (`docs/mvp/protocol.md`);
+//!   the MCP server and the browser;
 //! - **simulation → renderer**: the flat [`projection`] layout read by the
 //!   WebGPU client straight out of WASM memory.
 //!
 //! TypeScript types and JSON Schemas are generated from these definitions by
-//! `make codegen` (see `docs/STRUCTURE.md`). Never hand-edit the generated
+//! `make codegen`. Never hand-edit the generated
 //! files; change the Rust and regenerate.
 //!
 //! ## Wire rules
@@ -25,18 +25,19 @@
 pub mod observation;
 pub mod projection;
 pub mod turn;
+pub mod tools;
 
 #[cfg(feature = "codegen")]
 pub mod codegen;
 
-pub use observation::{Clock, Observation, SelfStatus};
+pub use observation::*;
 pub use turn::{
     Act, Action, Assertion, Bundle, FactRef, Failure, Good, NpcService, Policy, Proposal,
     ShareMode, Turn, TurnReport, Window,
 };
 
 /// Version of the wire contract. Checked by every client at connect time.
-pub const PROTOCOL_VERSION: u32 = 1;
+pub const PROTOCOL_VERSION: u32 = 2;
 
 /// Maximum instant acts per turn (so `TurnReport` can index them with a `u8`).
 pub const MAX_ACTS_PER_TURN: usize = 32;

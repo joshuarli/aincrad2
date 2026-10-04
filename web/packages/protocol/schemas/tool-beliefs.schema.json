@@ -1,0 +1,44 @@
+{
+  "$defs": {
+    "Permille": {
+      "description": "0..=1000. Probabilities, confidence, trait values, skill proficiency.",
+      "format": "uint16",
+      "maximum": 1000,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "about": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "kind": {
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "min_confidence": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Permille"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "title": "BeliefsQuery",
+  "type": "object"
+}

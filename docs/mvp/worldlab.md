@@ -42,7 +42,11 @@ pub struct ChronicleEvent {
 
 `significance = base(kind) + f(magnitude) + rarity bonus (first of its kind in
 the run) + participant weight (how many people know the actors) + reversal
-bonus (e.g. trust collapse between former friends)`. All weights in content.
+bonus`. All weights are in content. A kind's optional magnitude curve handles
+signed quantities; identity values such as career IDs have no magnitude curve.
+Participant weight counts incoming relationships with nonzero familiarity for
+each distinct actor at the inspected snapshot. A negative memory reason marks
+a reversal. Scores are recomputed for inspection and never affect decisions.
 In the MVP significance is used to rank biography lines and summaries; in
 Phase 3 it drives what the game surfaces.
 
@@ -155,12 +159,23 @@ streams make paired comparisons meaningful.
 | Group | Metrics |
 |---|---|
 | Outcome | end reason; clear day; deaths (total, by cause, by zone); failed attempts |
+| Combat | regular-encounter participant attempts/deaths by level difference and initial group size; death rate; participant victories by starting level |
 | Society | career distribution; career changes/agent; town-stayers; recurring parties; friendship count |
 | Economy | Gini; upgrades by player smiths vs NPC; median weapon plus of raiders; debts created/defaulted; material price spread |
 | Knowledge | hidden hollow knowledge share by day; median hops; misinformation-caused harms; lies; guides written/sold |
 | Commitments | created/kept/broken/withdrawn by kind; raid attendance rate |
 | Cognition | voluntary intention switches/agent-day; median intention duration; share of time career-aligned; method 5-gram diversity |
 | Cost | wall time; decisions/sec; beliefs/agent p50/p99; edges/agent; chronicle bytes/agent/day; snapshot size |
+
+Combat calibration uses passive counters rather than reconstructing encounters
+from filtered chronicle events. `encounters.band.<difference>.group.<size>`
+contains `attempts`, `deaths` and `death_rate_permille`, where difference is each
+participant's pre-fight level minus the encountered monster's base level and
+size is the initial living group size. This is neither the location maximum
+nor its weighted characteristic danger. Every initial participant counts once
+per regular encounter, including ambush deaths, retreats and losses. Boss
+combat is excluded. `victories.starting_level.<level>` counts living winning
+participants at their level before encounter XP is awarded.
 
 ## 7. `bench`
 

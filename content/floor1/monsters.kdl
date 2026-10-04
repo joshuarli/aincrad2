@@ -1,0 +1,167 @@
+monster "frenzy-boar" {
+    level 1
+    hp 60
+    attack 18
+    defense 2
+    col-min 2
+    col-max 6
+    drop "boar-hide" chance=600 quantity=1
+}
+
+monster "dire-wolf" {
+    level 3
+    hp 130
+    attack 30
+    defense 5
+    col-min 8
+    col-max 16
+    drop "wolf-fang" chance=700 quantity=1
+}
+
+monster "little-nepent" {
+    level 4
+    hp 180
+    attack 40
+    defense 8
+    col-min 12
+    col-max 24
+    drop "wolf-fang" chance=300 quantity=1
+}
+
+monster "flowering-nepent" {
+    level 5
+    hp 240
+    attack 48
+    defense 10
+    col-min 20
+    col-max 40
+    drop "nepent-ovule" chance=1000 quantity=1
+}
+
+monster "hollow-stalker" {
+    level 6
+    hp 280
+    attack 55
+    defense 12
+    col-min 25
+    col-max 50
+    drop "hollow-amber" chance=700 quantity=1
+}
+
+monster "thornback-wasp" {
+    level 6
+    hp 260
+    attack 58
+    defense 12
+    col-min 24
+    col-max 48
+    drop "wolf-fang" chance=500 quantity=1
+}
+
+monster "hill-wolf" {
+    level 7
+    hp 320
+    attack 64
+    defense 14
+    col-min 28
+    col-max 56
+    drop "wolf-fang" chance=800 quantity=1
+}
+
+monster "ruin-kobold-trooper-1" {
+    level 6
+    hp 300
+    attack 50
+    defense 12
+    col-min 25
+    col-max 50
+    drop "kobold-iron" chance=650 quantity=1
+}
+
+monster "ruin-kobold-trooper-2" {
+    level 7
+    hp 360
+    attack 58
+    defense 14
+    col-min 30
+    col-max 60
+    drop "kobold-iron" chance=700 quantity=1
+}
+
+monster "ruin-kobold-trooper-3" {
+    level 8
+    hp 420
+    attack 66
+    defense 16
+    col-min 35
+    col-max 70
+    drop "kobold-iron" chance=750 quantity=1
+}
+
+monster "ruin-kobold-trooper-4" {
+    level 9
+    hp 480
+    attack 74
+    defense 18
+    col-min 40
+    col-max 80
+    drop "kobold-iron" chance=800 quantity=1
+}
+
+monster "ruin-kobold-sentinel" {
+    level 10
+    hp 600
+    attack 95
+    defense 25
+    col-min 80
+    col-max 120
+    drop "kobold-iron" chance=1000 quantity=1
+}
+
+encounter-table "west-field" {
+    group "frenzy-boar" count=1 weight=60
+    group "frenzy-boar" count=2 weight=20
+    group "dire-wolf" count=1 weight=20
+}
+
+encounter-table "forest" {
+    group "little-nepent" count=1 weight=65
+    group "little-nepent" count=2 weight=20
+    group "flowering-nepent" count=1 weight=5
+    group "dire-wolf" count=2 weight=10
+}
+
+encounter-table "hollow" {
+    group "hollow-stalker" count=1 weight=60
+    group "hollow-stalker" count=2 weight=40
+}
+
+encounter-table "hills" {
+    group "thornback-wasp" count=2 weight=60
+    group "hill-wolf" count=2 weight=40
+}
+
+encounter-table "labyrinth-t1" {
+    group "ruin-kobold-trooper-1" count=1 weight=50
+    group "ruin-kobold-trooper-1" count=2 weight=35
+    group "ruin-kobold-trooper-1" count=3 weight=15
+}
+
+encounter-table "labyrinth-t2" {
+    group "ruin-kobold-trooper-2" count=1 weight=50
+    group "ruin-kobold-trooper-2" count=2 weight=35
+    group "ruin-kobold-trooper-2" count=3 weight=15
+}
+
+encounter-table "labyrinth-t3" {
+    group "ruin-kobold-trooper-3" count=1 weight=50
+    group "ruin-kobold-trooper-3" count=2 weight=35
+    group "ruin-kobold-trooper-3" count=3 weight=15
+}
+
+encounter-table "labyrinth-t4" {
+    group "ruin-kobold-trooper-4" count=1 weight=50
+    group "ruin-kobold-trooper-4" count=2 weight=35
+    group "ruin-kobold-trooper-4" count=3 weight=15
+}
+

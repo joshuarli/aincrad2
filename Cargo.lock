@@ -7,7 +7,12 @@ name = "a2-analysis"
 version = "0.0.0"
 dependencies = [
  "a2-base",
+ "a2-cardinal",
+ "a2-content",
+ "a2-protocol",
  "a2-sim",
+ "postcard",
+ "serde",
 ]
 
 [[package]]
@@ -23,6 +28,7 @@ dependencies = [
 name = "a2-cardinal"
 version = "0.0.0"
 dependencies = [
+ "a2-base",
  "a2-content",
  "a2-sim",
  "blake3",
@@ -45,8 +51,16 @@ dependencies = [
 name = "a2-mcp"
 version = "0.0.0"
 dependencies = [
+ "a2-analysis",
+ "a2-base",
+ "a2-cardinal",
+ "a2-content",
  "a2-protocol",
  "a2-sim",
+ "clap",
+ "postcard",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -64,6 +78,7 @@ dependencies = [
 name = "a2-runner"
 version = "0.0.0"
 dependencies = [
+ "a2-base",
  "a2-content",
  "a2-sim",
 ]
@@ -78,7 +93,6 @@ dependencies = [
  "blake3",
  "postcard",
  "serde",
- "smallvec",
 ]
 
 [[package]]
@@ -96,11 +110,17 @@ name = "a2-worldlab"
 version = "0.0.0"
 dependencies = [
  "a2-analysis",
+ "a2-base",
  "a2-cardinal",
  "a2-content",
+ "a2-protocol",
  "a2-sim",
+ "blake3",
  "clap",
  "miette",
+ "postcard",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -764,9 +784,6 @@ name = "smallvec"
 version = "1.16.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f9395f0f0eee849a9b707b2f06bb92a6a422090e2123bb2ef8e87a0e61892a8e"
-dependencies = [
- "serde",
-]
 
 [[package]]
 name = "stable_deref_trait"

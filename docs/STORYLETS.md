@@ -43,7 +43,7 @@ powers and different risks.
 
 | Kind | Evaluated against | May do | Must never |
 |---|---|---|---|
-| **offer** | one player's `AgentView` only: beliefs, perception, own state, own relationship edges and memories | produce acts that player could perform anyway (`propose`, `tell`) | read truth or the chronicle; target the human specially |
+| **offer** | one player's `AgentView` only: beliefs, perception, own state, own relationship edges and memories | produce acts that player could perform anyway (`propose`, `tell`, `announce-raid`) | read truth or the chronicle; target the human specially |
 | **observe** | truth and the chronicle (read-only) | write a match to the story log; feed worldlab, biographies, the director | influence any agent's decisions |
 | **event** | truth | cause effects through **game-layer actors only** (spawn a monster, open a system quest, start a field boss) | edit any player's beliefs, relationships, goals or inventory directly |
 
@@ -160,12 +160,15 @@ a general Datalog engine. Matching is:
   per-player chronicle indexes. Cardinal rejects a storylet whose role can't be
   reached from the anchor (no cross products), and an offer storylet that uses a
   truth- or chronicle-level predicate.
-- **Bounded and fair.** At most 4 roles. Each `from` selector yields at most 16
-  candidates; when more exist, 16 are **sampled** with the `Storylet` RNG stream
-  (keyed by anchor and time), not truncated by ID, so low IDs get no advantage.
-  Every complete cast is scored (offers by their considerations, observes by
-  weight); the best `max-matches` (default 1) win, with ascending IDs only as
-  the final tie-break. Deterministic and cheap.
+- **Bounded and fair.** At most 4 roles. Each `from` selector yields at most
+  16 candidates. Crowded candidate lists are sampled uniformly using the
+  `Storylet` stream keyed by run seed, deciding actor and simulation time, then
+  sorted by ID for deterministic expansion. Low IDs receive no selection
+  advantage. In the MVP, expansion returns at most 64 opportunities per
+  storylet to heuristic and external controllers. This structural cap is not
+  a promise to score every possible cast or a configurable `max-matches=1`
+  rule. The heuristic scores the returned opportunity set and chooses acts
+  within the shared 32-act turn limit, after reserving room for planned work.
 - **Typed.** Roles have types (player, location, item kind, commitment…);
   predicates are registry functions with typed parameters, checked by Cardinal.
 

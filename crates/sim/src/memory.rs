@@ -1,0 +1,827 @@
+//! Resident allocation accounting for the simulation's memory gate.
+
+use std::collections::BTreeMap;
+use std::mem::{align_of, size_of};
+use a2_content::Content;
+use a2_protocol::{Action, ActionOutcome, Act, BeliefSource, BeliefStatus, BoundStep, Bundle, GoalOrigin, MindStatus, Proposal, Reason, ReasonRef, Turn};
+use crate::state::{Duty, Player};
+use crate::World;
+
+/// Conservative upper bound on the World's live allocation requests, including its
+/// inline storage, spare collection capacity, owned content clone and tombstones.
+/// Only chronicle backing is excluded. Propagation, stories, inputs and enabled
+/// traces remain resident in World and are counted. This is not measured RSS:
+/// allocator metadata, fragmentation, stack temporaries and caller-owned copies
+/// are outside this accounting. The tree bound assumes the pinned standard
+/// library node layout described below; native and WebAssembly sizes differ.
+pub fn state_allocation_bound(world: &World) -> u64 {
+    let World {
+        seed: _, content_fp: _, time: _, seq: _, players, items, parties, raids,
+        commitments, messages, locations, bosses, market, queue, chronicle: _,
+        propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _,
+        decision_queue, next_episode: _, money_initial: _, money_sources: _,
+        money_sinks: _, combat_metrics, trace_player: _, traces, content,
+    } = world;
+    bytes(1, size_of::<World>())
+        + table(players, player_backing)
+        + table(items, |item| vec_backing(&item.owners) + vec_backing(&item.upgrades) + vec_backing(&item.facts))
+        + table(parties, |party| {
+            let crate::state::Party {id: _, leader: _, members, pending_members, active: _, suspended: _, hunts: _, loot_cursor: _} = party;
+            vec_backing(members) + vec_backing(pending_members)
+        })
+        + table(raids, |raid| {
+            let crate::state::Raid {id: _, leader: _, members, active: _, loot_cursor: _, boss: _, prepared} = raid;
+            vec_backing(members) + vec_backing(prepared)
+        })
+        + table(commitments, |commitment| proposal_backing(&commitment.proposal)
+            + table(&commitment.obligations, |obligation| match &obligation.duty {
+                Duty::Give(bundle) => bundle_backing(bundle),
+                Duty::BePresent | Duty::Upgrade {..} | Duty::ReturnItem(_) | Duty::Pay(_) => 0,
+            }))
+        + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses)
+        + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns)
+        + vec_backing(propagation) + table(stories, |story| vec_backing(&story.actors))
+        + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue)
+        + table(traces, |record| {
+            let trace = &record.trace;
+            table(&trace.careers, |candidate| table(&candidate.terms, reason_backing))
+                + table(&trace.methods, |candidate| table(&candidate.terms, reason_backing))
+                + table(&trace.proposals, |proposal| table(&proposal.terms, reason_backing))
+                + vec_backing(&trace.obligations) + turn_backing(&record.turn)
+                + vec_backing(&record.report.act_failures)
+        })
+        + combat_metrics_backing(combat_metrics) + content_backing(content)
+}
+
+fn combat_metrics_backing(metrics: &crate::state::CombatMetrics) -> u64 {
+    let crate::state::CombatMetrics {bands, wins_by_level} = metrics;
+    tree_backing(bands) + bands.values().map(encounter_counts_backing).sum::<u64>()
+        + tree_backing(wins_by_level)
+}
+
+fn encounter_counts_backing(counts: &crate::state::EncounterCounts) -> u64 {
+    let crate::state::EncounterCounts {attempts: _, deaths: _} = counts;
+    0
+}
+
+fn bytes(count: usize, width: usize) -> u64 {
+    u64::try_from(count).expect("allocation count fits u64")
+        .checked_mul(u64::try_from(width).expect("allocation width fits u64"))
+        .expect("allocation accounting overflow")
+}
+
+// Parent object storage already includes Vec/String handles and child objects;
+// these helpers count only their separately allocated backing, exactly once.
+fn vec_backing<T>(values: &Vec<T>) -> u64 { bytes(values.capacity(), size_of::<T>()) }
+fn string_backing(value: &String) -> u64 { bytes(value.capacity(), 1) }
+fn optional_string_backing(value: &Option<String>) -> u64 { value.as_ref().map_or(0, string_backing) }
+fn table<T>(values: &Vec<T>, child: impl Fn(&T) -> u64) -> u64 {
+    vec_backing(values) + values.iter().map(child).sum::<u64>()
+}
+
+// The pinned Rust 1.100 nightly-2026-09-15 stores at most 11 keys and values per B-tree
+// node, with a parent pointer, two u16 header fields and at most 12 child
+// pointers. Every non-root node holds at least five entries and a nonempty
+// root holds at least one, so n entries permit at most 1 + floor((n - 1) / 5)
+// nodes. An empty map can retain one empty leaf root. Charge each possible node
+// the full internal layout. Eight pointer widths cover the header;
+// eight maximum alignments cover array, header and trailing padding. This
+// intentionally overcounts empty/unallocated maps and leaf nodes. Revisit
+// these structural constants if the toolchain's B-tree node layout changes.
+fn tree_backing<K, V>(values: &BTreeMap<K, V>) -> u64 {
+    let pointer = size_of::<usize>();
+    let alignment = align_of::<K>().max(align_of::<V>()).max(align_of::<usize>());
+    let node = 11 * (size_of::<K>() + size_of::<V>()) + 12 * pointer + 8 * pointer + 8 * alignment;
+    bytes(tree_node_bound(values.len()), node)
+}
+
+fn tree_node_bound(entries: usize) -> usize {
+    if entries == 0 { return 1; }
+    let remaining = i64::try_from(entries - 1).expect("tree entry count fits i64");
+    1 + usize::try_from(a2_base::fixed::mul_div(remaining, 1, 5)).expect("tree node count fits usize")
+}
+
+fn player_backing(player: &Player) -> u64 {
+    let Player {
+        id: _, name: _, controller: _, life: _, is_beta: _, body: _, activity,
+        episode_damage: _, episode_potions: _,
+        wake_gen: _, party: _, raid: _, wallet: _, policy: _, inventory, unique_items,
+        weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
+        pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, beliefs, relations, commitments, inbox, quests, completed_quests,
+        visited, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _,
+    } = player;
+    activity.as_ref().map_or(0, |activity| action_backing(&activity.action))
+        + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
+        + tree_backing(traits) + tree_backing(base_traits) + tree_backing(trait_drift)
+        + tree_backing(pending_drift) + tree_backing(drift_week) + knowledge_sales_backing(knowledge_sales)
+        + drift_week.values().map(drift_week_backing).sum::<u64>() + vec_backing(beliefs)
+        + table(relations, |relation| vec_backing(&relation.memories))
+        + vec_backing(commitments) + vec_backing(inbox) + vec_backing(quests)
+        + vec_backing(completed_quests) + vec_backing(visited) + vec_backing(rewarded_discoveries)
+        + vec_backing(explored_locations) + vec_backing(failures)
+        + mind_backing(mind) + last_outcome.as_ref().map_or(0, outcome_backing)
+        + cognition_backing(cognition)
+}
+
+fn drift_week_backing(week: &crate::state::DriftWeek) -> u64 {
+    let crate::state::DriftWeek {changes: _, above_threshold: _} = week;
+    0
+}
+
+fn knowledge_sales_backing(sales: &crate::state::KnowledgeSales) -> u64 {
+    let crate::state::KnowledgeSales {week: _, count: _} = sales;
+    0
+}
+
+fn cognition_backing(cognition: &crate::cognition_metrics::CognitionMetrics) -> u64 {
+    let crate::cognition_metrics::CognitionMetrics {
+        decisions: _, voluntary_switches: _, intentions_started: _, intentions_completed: _,
+        completed_intention_minutes: _, intention_durations, waking_minutes: _, career_aligned_minutes: _,
+        days, current_day: _, current_intentions,
+    } = cognition;
+    tree_backing(intention_durations) + vec_backing(days) + vec_backing(current_intentions)
+}
+
+fn mind_backing(mind: &MindStatus) -> u64 {
+    let MindStatus {
+        traits, career, career_since: _, candidate_career, candidate_reviews: _, last_review_day: _,
+        recent_shock: _, goals, intention,
+    } = mind;
+    table(traits, |status| string_backing(&status.kind.name))
+        + career.as_ref().map_or(0, |career| string_backing(&career.name))
+        + candidate_career.as_ref().map_or(0, |career| string_backing(&career.name))
+        + table(goals, goal_backing)
+        + intention.as_ref().map_or(0, |intention| {
+            string_backing(&intention.method.name)
+                + table(&intention.steps, |step| match step {
+                    BoundStep::Action(action) => action_backing(action),
+                    BoundStep::Repeat {action,until,goal,target:_} => action_backing(action) + string_backing(until) + string_backing(&goal.name),
+                    BoundStep::Act(act) => act_backing(act),
+                    BoundStep::Attend {..} => 0,
+                    BoundStep::Pending {method,step:_,goal,target:_} => string_backing(&method.name) + string_backing(&goal.name),
+                })
+                + vec_backing(&intention.assumptions) + table(&intention.reasons, reason_backing)
+        })
+}
+
+fn goal_backing(goal: &a2_protocol::GoalStatus) -> u64 {
+    let a2_protocol::GoalStatus {
+        kind, origin, target: _, priority: _, progress: _, failures: _, abandonment, created: _,
+    } = goal;
+    string_backing(&kind.name) + vec_backing(abandonment) + match origin {
+        GoalOrigin::Career(career) => string_backing(&career.name),
+        GoalOrigin::Relationship(player) => string_backing(&player.name),
+        GoalOrigin::Event(_) | GoalOrigin::Commitment(_) => 0,
+    }
+}
+
+fn reason_backing(reason: &Reason) -> u64 {
+    match &reason.reference {
+        ReasonRef::Consideration {name,..} => string_backing(name),
+        ReasonRef::Memory {about,..} => string_backing(&about.name),
+        ReasonRef::Trait(kind) => string_backing(&kind.name),
+        ReasonRef::Belief(_) | ReasonRef::Commitment(_) | ReasonRef::Event(_) => 0,
+    }
+}
+
+fn turn_backing(turn: &Turn) -> u64 { table(&turn.acts, act_backing) + action_backing(&turn.action) }
+
+fn action_backing(action: &Action) -> u64 {
+    match action {
+        Action::WriteGuide {facts} => vec_backing(facts),
+        Action::Travel {..} | Action::Rest {..} | Action::Hunt {..} | Action::Explore
+        | Action::HangOut {..} | Action::Upgrade {..} | Action::Repair {..}
+        | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..} => 0,
+    }
+}
+
+fn act_backing(act: &Act) -> u64 {
+    match act {
+        Act::Tell {facts,..} => vec_backing(facts),
+        Act::Propose {proposal,..} => proposal_backing(proposal),
+        Act::Buy {..} | Act::Sell {..} | Act::TakeQuest {..} | Act::TurnIn {..}
+        | Act::Equip {..} | Act::Use {..} | Act::Read {..} | Act::SetSkillSlot {..}
+        | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
+        | Act::AnnounceRaid {..} | Act::NpcService {..} => 0,
+    }
+}
+
+fn bundle_backing(bundle: &Bundle) -> u64 { vec_backing(&bundle.goods) }
+
+fn proposal_backing(proposal: &Proposal) -> u64 {
+    match proposal {
+        Proposal::Exchange {give,want,..} => bundle_backing(give) + bundle_backing(want),
+        Proposal::Commission {materials,payment,..} => bundle_backing(materials) + bundle_backing(payment),
+        Proposal::Escort {payment,..} => bundle_backing(payment),
+        Proposal::Pay {..} | Proposal::Meet {..} | Proposal::PartyInvite | Proposal::Friend
+        | Proposal::RaidSignup {..} => 0,
+    }
+}
+
+fn belief_status_backing(belief: &BeliefStatus) -> u64 {
+    string_backing(&belief.text) + match &belief.source {
+        BeliefSource::Told {source} => string_backing(&source.name),
+        BeliefSource::Guide {author,..} => string_backing(&author.name),
+        BeliefSource::Observed | BeliefSource::Beta | BeliefSource::Inferred => 0,
+    }
+}
+
+fn outcome_backing(outcome: &ActionOutcome) -> u64 {
+    action_backing(&outcome.action)
+        + table(&outcome.loot, |entry| string_backing(&entry.kind.name))
+        + table(&outcome.learned, belief_status_backing) + table(&outcome.events, string_backing)
+}
+
+// Exhaustive child destructures make added content fields a compile-time audit:
+// each field must be classified as inline storage or separately owned backing.
+fn content_backing(content: &Content) -> u64 {
+    let Content {
+        retired, meta, tuning, population, locations, edges, monsters, encounter_tables,
+        patterns, bosses, items, upgrades, vendors, quests, skills, facts,
+        traits, drift, curves, considerations, careers, goals, methods, verbs,
+        rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names, beta_pack,
+        registry_refs,
+    } = content;
+    vec_backing(retired)
+        + pack_meta_backing(meta)
+        + tuning_def_backing(tuning)
+        + population_def_backing(population)
+        + table(locations, location_def_backing)
+        + table(edges, edge_def_backing)
+        + table(monsters, monster_def_backing)
+        + table(encounter_tables, encounter_table_def_backing)
+        + table(patterns, pattern_def_backing)
+        + table(bosses, boss_def_backing)
+        + table(items, item_kind_def_backing)
+        + table(upgrades, upgrade_def_backing)
+        + table(vendors, vendor_def_backing)
+        + table(quests, quest_def_backing)
+        + table(skills, skill_def_backing)
+        + table(facts, fact_kind_def_backing)
+        + table(traits, trait_def_backing)
+        + table(drift, drift_rule_def_backing)
+        + table(curves, curve_def_backing)
+        + table(considerations, consideration_def_backing)
+        + table(careers, career_def_backing)
+        + table(goals, goal_def_backing)
+        + table(methods, method_def_backing)
+        + table(verbs, verb_def_backing)
+        + table(rel_rules, rel_rule_def_backing)
+        + table(memory_kinds, memory_kind_def_backing)
+        + table(commitment_kinds, commitment_kind_def_backing)
+        + table(chronicle_kinds, chronicle_kind_def_backing)
+        + table(storylets, storylet_def_backing)
+        + table(templates, template_def_backing)
+        + table(names, string_backing)
+        + table(beta_pack, beta_fact_def_backing)
+        + registry_refs_backing(registry_refs)
+}
+
+fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
+    let a2_content::TuningDef {
+        hp_base: _, hp_per_level: _, attack_per_level: _, defense_per_level: _, proficiency_attack_divisor: _, xp_per_level: _,
+        discovery_xp: _, xp_danger, party_xp, combat_exchanges: _, variance_min: _, variance_max: _,
+        durability_per_encounter: _, hunt_fatigue: _, explore_fatigue: _, travel_fatigue: _, fatigue_penalty_at: _, fatigue_attack_multiplier: _,
+        rest_fatigue_per_hour: _, rest_full_hp_minutes: _, inn_stay_minutes: _, explore_minutes: _, upgrade_minutes: _, repair_minutes: _,
+        write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, potion_heal: _, npc_success_multiplier: _, npc_upgrade_fee: _,
+        npc_repair_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _, boss_surprise_multiplier: _,
+        boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,
+        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, raid_min_level: _, raid_min_size: _,
+        career_reviews: _, assumption_confidence: _, emergency_hp: _, emergency_fatigue: _, offer_threshold: _, proposal_threshold: _,
+        obligation_base: _, obligation_loyalty_weight: _, obligation_relationship_weight: _, offer_trait_threshold: _, raid_grace_minutes: _, boss_surprise_exchanges: _,
+        hop_decay: _, relationship_familiarity_decay: _, relationship_trust_decay: _, relationship_affinity_decay: _, saved_hp_threshold: _, last_attack_envy_divisor: _,
+        significance_rarity_bonus: _, significance_participant_weight: _, significance_reversal_bonus: _,
+        narrow_survival_hp_threshold: _, wealth_loss_threshold: _, trait_drift_significance: _,
+        knowledge_sales_week_target: _,
+    } = value;
+    vec_backing(xp_danger)
+        + vec_backing(party_xp)
+}
+
+fn population_def_backing(value: &a2_content::PopulationDef) -> u64 {
+    let a2_content::PopulationDef {
+        count: _, beta_count: _, start: _, start_minute: _, wallet: _, weapon: _,
+        potion: _, potion_count: _, combat_skill: _, friend_count: _, friend_min: _, friend_max: _,
+        trait_ranges, beta_trait_ranges,
+    } = value;
+    vec_backing(trait_ranges)
+        + vec_backing(beta_trait_ranges)
+}
+
+fn location_def_backing(value: &a2_content::LocationDef) -> u64 {
+    let a2_content::LocationDef {
+        id: _, name, kind: _, safe: _, level_min: _, level_max: _,
+        hidden: _, difficulty: _, inn_price: _, encounter_table: _, encounters_per_hour: _, spawn_pool: _,
+        respawn_per_hour: _, tavern_sessions, monument: _,
+    } = value;
+    string_backing(name)
+        + vec_backing(tavern_sessions)
+}
+
+fn edge_def_backing(value: &a2_content::EdgeDef) -> u64 {
+    let a2_content::EdgeDef {
+        id: _, from: _, to: _, minutes: _, hidden: _, encounter_rate: _,
+    } = value;
+    0
+}
+
+fn drop_def_backing(value: &a2_content::DropDef) -> u64 {
+    let a2_content::DropDef {
+        item: _, chance: _, quantity: _,
+    } = value;
+    0
+}
+
+fn monster_def_backing(value: &a2_content::MonsterDef) -> u64 {
+    let a2_content::MonsterDef {
+        id: _, name, level: _, hp: _, attack: _, defense: _,
+        col_min: _, col_max: _, drops,
+    } = value;
+    string_backing(name)
+        + table(drops, drop_def_backing)
+}
+
+fn encounter_group_def_backing(value: &a2_content::EncounterGroupDef) -> u64 {
+    let a2_content::EncounterGroupDef {
+        monster: _, count: _, weight: _,
+    } = value;
+    0
+}
+
+fn encounter_table_def_backing(value: &a2_content::EncounterTableDef) -> u64 {
+    let a2_content::EncounterTableDef {
+        id: _, name, groups,
+    } = value;
+    string_backing(name)
+        + table(groups, encounter_group_def_backing)
+}
+
+fn pattern_def_backing(value: &a2_content::PatternDef) -> u64 {
+    let a2_content::PatternDef {
+        id: _, name,
+    } = value;
+    string_backing(name)
+}
+
+fn boss_phase_def_backing(value: &a2_content::BossPhaseDef) -> u64 {
+    let a2_content::BossPhaseDef {
+        below_hp: _, pattern: _, hp: _, attack: _, targets: _,
+    } = value;
+    0
+}
+
+fn boss_def_backing(value: &a2_content::BossDef) -> u64 {
+    let a2_content::BossDef {
+        id: _, name, location: _, phases, sentinel: _, reward: _,
+        recommended_power: _,
+    } = value;
+    string_backing(name)
+        + table(phases, boss_phase_def_backing)
+}
+
+fn item_kind_def_backing(value: &a2_content::ItemKindDef) -> u64 {
+    let a2_content::ItemKindDef {
+        id: _, name, kind: _, attack: _, defense: _, per_plus: _,
+        max_plus: _, durability: _, heal: _, buy_price: _, sell_price: _,
+    } = value;
+    string_backing(name)
+}
+
+fn upgrade_def_backing(value: &a2_content::UpgradeDef) -> u64 {
+    let a2_content::UpgradeDef {
+        plus: _, needs, base_success: _,
+    } = value;
+    vec_backing(needs)
+}
+
+fn vendor_stock_def_backing(value: &a2_content::VendorStockDef) -> u64 {
+    let a2_content::VendorStockDef {
+        item: _, price: _,
+    } = value;
+    0
+}
+
+fn vendor_def_backing(value: &a2_content::VendorDef) -> u64 {
+    let a2_content::VendorDef {
+        id: _, name, location: _, smith: _, stock,
+    } = value;
+    string_backing(name)
+        + table(stock, vendor_stock_def_backing)
+}
+
+fn quest_fact_def_backing(value: &a2_content::QuestFactDef) -> u64 {
+    let a2_content::QuestFactDef {
+        kind: _, a: _, b: _,
+    } = value;
+    0
+}
+
+fn quest_def_backing(value: &a2_content::QuestDef) -> u64 {
+    let a2_content::QuestDef {
+        id: _, name, location: _, needs: _, quantity: _, reward: _,
+        teaches,
+    } = value;
+    string_backing(name)
+        + table(teaches, quest_fact_def_backing)
+}
+
+fn skill_def_backing(value: &a2_content::SkillDef) -> u64 {
+    let a2_content::SkillDef {
+        id: _, name,
+    } = value;
+    string_backing(name)
+}
+
+fn fact_kind_def_backing(value: &a2_content::FactKindDef) -> u64 {
+    let a2_content::FactKindDef {
+        id: _, name, args, value: _, secrecy: _, news: _,
+        decay_per_day: _, price: _, lie_allowed: _, truth, track: _, floor: _,
+        cap: _,
+    } = value;
+    string_backing(name)
+        + vec_backing(args)
+        + optional_string_backing(truth)
+}
+
+fn trait_def_backing(value: &a2_content::TraitDef) -> u64 {
+    let a2_content::TraitDef {
+        id: _, name,
+    } = value;
+    string_backing(name)
+}
+
+fn drift_rule_def_backing(value: &a2_content::DriftRuleDef) -> u64 {
+    let a2_content::DriftRuleDef {
+        id: _, name, changes,
+    } = value;
+    string_backing(name)
+        + vec_backing(changes)
+}
+
+fn curve_def_backing(value: &a2_content::CurveDef) -> u64 {
+    let a2_content::CurveDef {
+        id: _, name, curve: _,
+    } = value;
+    string_backing(name)
+}
+
+fn consideration_def_backing(value: &a2_content::ConsiderationDef) -> u64 {
+    let a2_content::ConsiderationDef {
+        id: _, name, input, argument: _, curve: _, weight: _,
+    } = value;
+    string_backing(name)
+        + string_backing(input)
+}
+
+fn weighted_consideration_backing(value: &a2_content::WeightedConsideration) -> u64 {
+    let a2_content::WeightedConsideration {
+        consideration: _, gate: _,
+    } = value;
+    0
+}
+
+fn career_def_backing(value: &a2_content::CareerDef) -> u64 {
+    let a2_content::CareerDef {
+        id: _, name, slot: _, goals, considerations,
+    } = value;
+    string_backing(name)
+        + vec_backing(goals)
+        + table(considerations, weighted_consideration_backing)
+}
+
+fn goal_abandon_def_backing(value: &a2_content::GoalAbandonDef) -> u64 {
+    let a2_content::GoalAbandonDef {
+        condition, days: _,
+    } = value;
+    string_backing(condition)
+}
+
+fn goal_def_backing(value: &a2_content::GoalDef) -> u64 {
+    let a2_content::GoalDef {
+        id: _, name, complete, abandon_after_failures: _, abandon_if, methods,
+    } = value;
+    string_backing(name)
+        + string_backing(complete)
+        + table(abandon_if, goal_abandon_def_backing)
+        + vec_backing(methods)
+}
+
+fn step_def_backing(value: &a2_content::StepDef) -> u64 {
+    let a2_content::StepDef {
+        operator, selector, argument, until,
+    } = value;
+    let operator_backing = match operator {
+        a2_content::StepOperator::Verb(_) | a2_content::StepOperator::Subgoal(_) | a2_content::StepOperator::Attend => 0,
+    };
+    operator_backing + optional_string_backing(selector)
+        + optional_string_backing(argument)
+        + optional_string_backing(until)
+}
+
+fn method_def_backing(value: &a2_content::MethodDef) -> u64 {
+    let a2_content::MethodDef {
+        id: _, name, goal: _, min_minutes: _, considerations, steps,
+    } = value;
+    string_backing(name)
+        + table(considerations, weighted_consideration_backing)
+        + table(steps, step_def_backing)
+}
+
+fn verb_def_backing(value: &a2_content::VerbDef) -> u64 {
+    let a2_content::VerbDef {
+        id: _, name, kind: _, resolver, describe, min_minutes: _,
+        max_minutes: _, fatigue_per_hour: _, learns, chronicles,
+    } = value;
+    string_backing(name)
+        + string_backing(resolver)
+        + string_backing(describe)
+        + vec_backing(learns)
+        + vec_backing(chronicles)
+}
+
+fn rel_rule_def_backing(value: &a2_content::RelRuleDef) -> u64 {
+    let a2_content::RelRuleDef {
+        id: _, name, trust: _, affinity: _, respect: _, familiarity: _,
+        memory: _,
+    } = value;
+    string_backing(name)
+}
+
+fn memory_kind_def_backing(value: &a2_content::MemoryKindDef) -> u64 {
+    let a2_content::MemoryKindDef {
+        id: _, name,
+    } = value;
+    string_backing(name)
+}
+
+fn commitment_kind_def_backing(value: &a2_content::CommitmentKindDef) -> u64 {
+    let a2_content::CommitmentKindDef {
+        name, grace_minutes: _, significance: _,
+    } = value;
+    string_backing(name)
+}
+
+fn chronicle_kind_def_backing(value: &a2_content::ChronicleKindDef) -> u64 {
+    let a2_content::ChronicleKindDef {
+        id: _, name, significance: _, template, magnitude_curve: _,
+    } = value;
+    string_backing(name)
+        + string_backing(template)
+}
+
+fn storylet_role_def_backing(value: &a2_content::StoryletRoleDef) -> u64 {
+    let a2_content::StoryletRoleDef {
+        name, selector, requires,
+    } = value;
+    string_backing(name)
+        + string_backing(selector)
+        + table(requires, string_backing)
+}
+
+fn storylet_def_backing(value: &a2_content::StoryletDef) -> u64 {
+    let a2_content::StoryletDef {
+        id: _, name, kind: _, anchor, roles, requires,
+        considerations, verb: _, offer: _, window_minutes: _, quantity: _, price_multiplier: _,
+        base_price: _, weight: _, cooldown_minutes: _, present,
+    } = value;
+    string_backing(name)
+        + string_backing(anchor)
+        + table(roles, storylet_role_def_backing)
+        + table(requires, string_backing)
+        + table(considerations, weighted_consideration_backing)
+        + string_backing(present)
+}
+
+fn template_def_backing(value: &a2_content::TemplateDef) -> u64 {
+    let a2_content::TemplateDef {
+        name, text,
+    } = value;
+    string_backing(name)
+        + string_backing(text)
+}
+
+fn beta_fact_def_backing(value: &a2_content::BetaFactDef) -> u64 {
+    let a2_content::BetaFactDef {
+        kind: _, a: _, b: _, value: _, confidence: _, stale: _,
+    } = value;
+    0
+}
+
+fn registry_refs_backing(value: &a2_content::RegistryRefs) -> u64 {
+    let a2_content::RegistryRefs {
+        inputs, selectors, conditions, predicates, resolvers, truths,
+    } = value;
+    table(inputs, string_backing)
+        + table(selectors, string_backing)
+        + table(conditions, string_backing)
+        + table(predicates, string_backing)
+        + table(resolvers, string_backing)
+        + table(truths, string_backing)
+}
+
+fn source_file_backing(value: &a2_content::SourceFile) -> u64 {
+    let a2_content::SourceFile {
+        path, blake3: _,
+    } = value;
+    string_backing(path)
+}
+
+fn pack_meta_backing(value: &a2_content::PackMeta) -> u64 {
+    let a2_content::PackMeta {
+        name, format: _, sources,
+    } = value;
+    string_backing(name)
+        + table(sources, source_file_backing)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::state::*;
+    use a2_base::ids::*;
+    use a2_base::{Permille, SimTime, Signed};
+    use a2_protocol::*;
+
+    fn world() -> World { World::new(&crate::tests::fixture(), 7) }
+
+    #[test]
+    fn spare_capacity_and_beliefs_are_resident() {
+        let mut world = world();
+        let before = state_allocation_bound(&world);
+        let capacity = world.players[0].beliefs.capacity();
+        world.players[0].beliefs.reserve_exact(capacity + 10);
+        let reserved = state_allocation_bound(&world);
+        assert_eq!(reserved - before, u64::try_from(world.players[0].beliefs.capacity() - capacity).unwrap() * u64::try_from(std::mem::size_of::<Belief>()).unwrap());
+        world.players[0].beliefs.push(Belief { key: FactKey {kind:FactKindId(0),a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false });
+        assert_eq!(state_allocation_bound(&world), reserved);
+        let before = state_allocation_bound(&world);
+        let capacity = world.players[0].rewarded_discoveries.capacity();
+        world.players[0].rewarded_discoveries.reserve_exact(capacity + 10);
+        assert_eq!(state_allocation_bound(&world) - before,
+            u64::try_from((world.players[0].rewarded_discoveries.capacity() - capacity) * std::mem::size_of::<LocationId>()).unwrap());
+        let before = state_allocation_bound(&world);
+        let capacity = world.players[0].explored_locations.capacity();
+        world.players[0].explored_locations.reserve_exact(capacity + 10);
+        assert_eq!(state_allocation_bound(&world) - before,
+            u64::try_from((world.players[0].explored_locations.capacity() - capacity) * std::mem::size_of::<LocationId>()).unwrap());
+    }
+
+    #[test]
+    fn relationships_include_memory_backing() {
+        let mut world = world();
+        let before = state_allocation_bound(&world);
+        world.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(1),affinity:Signed::new(1),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new()});
+        let relation = state_allocation_bound(&world);
+        assert!(relation > before);
+        world.players[0].relations[0].memories.reserve_exact(8);
+        assert_eq!(state_allocation_bound(&world) - relation, u64::try_from(world.players[0].relations[0].memories.capacity() * std::mem::size_of::<Memory>()).unwrap());
+    }
+
+    #[test]
+    fn content_clone_and_nested_names_are_counted() {
+        let mut world = world();
+        let before = state_allocation_bound(&world);
+        let capacity = world.content.names[0].capacity();
+        world.content.names[0].reserve_exact(capacity + 100);
+        assert_eq!(state_allocation_bound(&world) - before, u64::try_from(world.content.names[0].capacity() - capacity).unwrap());
+        world.content.quests.push(a2_content::QuestDef {id:QuestId(0),name:"quest".into(),location:LocationId(0),needs:ItemKindId(0),quantity:1,reward:ItemKindId(1),teaches:Vec::new()});
+        let before = state_allocation_bound(&world);
+        world.content.quests.last_mut().unwrap().teaches.reserve_exact(8);
+        assert_eq!(state_allocation_bound(&world) - before,
+            u64::try_from(world.content.quests.last().unwrap().teaches.capacity() * std::mem::size_of::<a2_content::QuestFactDef>()).unwrap());
+    }
+
+    #[test]
+    fn only_chronicle_backing_is_excluded() {
+        let mut world = world();
+        let before = state_allocation_bound(&world);
+        world.chronicle.push(ChronicleEvent {id:EventId(0),time:SimTime::ZERO,kind:ChronicleKindId(0),actors:vec![PlayerId(0);100],location:LocationId(0),reasons:Vec::with_capacity(100),item:None,commitment:None,value:0});
+        world.chronicle.reserve_exact(100);
+        assert_eq!(state_allocation_bound(&world), before);
+        world.propagation.reserve_exact(5);
+        let propagation = state_allocation_bound(&world);
+        assert_eq!(propagation - before, u64::try_from(world.propagation.capacity() * std::mem::size_of::<PropagationRecord>()).unwrap());
+        world.stories.reserve_exact(5);
+        let stories = state_allocation_bound(&world);
+        assert_eq!(stories - propagation, u64::try_from(world.stories.capacity() * std::mem::size_of::<StoryMatch>()).unwrap());
+        world.input_log.reserve_exact(5);
+        let inputs = state_allocation_bound(&world);
+        assert_eq!(inputs - stories, u64::try_from(world.input_log.capacity() * std::mem::size_of::<InputRecord>()).unwrap());
+        world.traces.reserve_exact(5);
+        assert_eq!(state_allocation_bound(&world) - inputs, u64::try_from(world.traces.capacity() * std::mem::size_of::<DecisionRecord>()).unwrap());
+    }
+
+    #[test]
+    fn tree_entries_and_cognition_backing_are_resident() {
+        let mut world = world();
+        let before = state_allocation_bound(&world);
+        for raw in 2..7 { world.players[0].inventory.insert(ItemKindId(raw), 1); }
+        assert!(state_allocation_bound(&world) > before);
+        let before = state_allocation_bound(&world);
+        for raw in 0..6 { world.players[0].drift_week.insert(TraitId(raw), DriftWeek::default()); }
+        assert!(state_allocation_bound(&world) > before);
+        let before = state_allocation_bound(&world);
+        world.players[0].mind.recent_shock = Some(ShockStatus {event:EventId(0),time:SimTime::ZERO});
+        assert_eq!(state_allocation_bound(&world), before);
+        let tree = state_allocation_bound(&world);
+        world.players[0].cognition.days.reserve_exact(20);
+        world.players[0].cognition.current_intentions.reserve_exact(4);
+        let cognition = &world.players[0].cognition;
+        assert_eq!(state_allocation_bound(&world) - tree,
+            u64::try_from(cognition.days.capacity() * std::mem::size_of::<crate::cognition_metrics::DayPersistence>()
+                + cognition.current_intentions.capacity() * std::mem::size_of::<(MethodId,SimTime,u32)>()).unwrap());
+        let buffers = state_allocation_bound(&world);
+        for raw in 1..7 { world.players[0].cognition.intention_durations.insert(raw * 30, 1); }
+        assert!(state_allocation_bound(&world) > buffers);
+    }
+
+    #[test]
+    fn tree_node_bound_covers_empty_root_and_minimum_occupancy_boundaries() {
+        assert_eq!(tree_node_bound(0), 1);
+        assert_eq!(tree_node_bound(1), 1);
+        assert_eq!(tree_node_bound(5), 1);
+        assert_eq!(tree_node_bound(6), 2);
+        assert_eq!(tree_node_bound(10), 2);
+        assert_eq!(tree_node_bound(11), 3);
+        assert_eq!(tree_node_bound(100), 20);
+        assert_eq!(tree_node_bound(101), 21);
+    }
+
+    #[test]
+    fn global_combat_metric_maps_count_backing_but_not_counter_magnitude() {
+        let mut world = world();
+        let before = state_allocation_bound(&world);
+        for difference in -1..5 { world.combat_metrics.bands.insert((difference, 1), EncounterCounts {attempts:1,deaths:0}); }
+        let bands = state_allocation_bound(&world);
+        assert!(bands > before);
+        for level in 1..7 { world.combat_metrics.wins_by_level.insert(level, 1); }
+        let wins = state_allocation_bound(&world);
+        assert!(wins > bands);
+        let counts = world.combat_metrics.bands.get_mut(&(-1, 1)).unwrap();
+        counts.attempts = 100;
+        counts.deaths = 10;
+        *world.combat_metrics.wins_by_level.get_mut(&1).unwrap() = 100;
+        assert_eq!(state_allocation_bound(&world), wins);
+    }
+
+    #[test]
+    fn goal_origins_include_owned_names() {
+        let mut world = world();
+        world.players[0].mind.goals.push(GoalStatus {kind:NamedGoal {id:GoalKindId(0),name:"goal".into()},origin:GoalOrigin::Career(NamedCareer {id:CareerId(0),name:"career".into()}),target:0,priority:0,progress:Permille::ZERO,failures:0,abandonment:Vec::new(),created:SimTime::ZERO});
+        let before = state_allocation_bound(&world);
+        let GoalOrigin::Career(career) = &mut world.players[0].mind.goals[0].origin else {panic!("career origin")};
+        let capacity = career.name.capacity();
+        career.name.reserve_exact(capacity + 20);
+        let increase = career.name.capacity() - capacity;
+        assert_eq!(state_allocation_bound(&world) - before, u64::try_from(increase).unwrap());
+        world.players[0].mind.goals[0].origin = GoalOrigin::Relationship(NamedPlayer {id:PlayerId(1),name:String::with_capacity(40)});
+        let before = state_allocation_bound(&world);
+        let GoalOrigin::Relationship(player) = &mut world.players[0].mind.goals[0].origin else {panic!("relationship origin")};
+        let capacity = player.name.capacity();
+        player.name.reserve_exact(capacity + 20);
+        let increase = player.name.capacity() - capacity;
+        assert_eq!(state_allocation_bound(&world) - before, u64::try_from(increase).unwrap());
+        let before = state_allocation_bound(&world);
+        world.players[0].mind.goals[0].abandonment.reserve_exact(4);
+        assert_eq!(state_allocation_bound(&world) - before,
+            u64::try_from(world.players[0].mind.goals[0].abandonment.capacity() * std::mem::size_of::<GoalAbandonStatus>()).unwrap());
+    }
+
+    #[test]
+    fn intention_steps_count_nested_acts_proposals_and_strings() {
+        let mut world = world();
+        let before = state_allocation_bound(&world);
+        world.players[0].mind.intention = Some(IntentionStatus {goal:0,method:NamedMethod {id:MethodId(0),name:"method".into()},step:0,steps:vec![BoundStep::Act(Act::Propose {to:PlayerId(1),proposal:Proposal::Exchange {give:Bundle {goods:Vec::with_capacity(8)},want:Bundle {goods:Vec::with_capacity(9)},at:LocationId(0),window:Window {start:SimTime::ZERO,end:SimTime(60)}},via:None}),BoundStep::Action(Action::WriteGuide {facts:Vec::with_capacity(10)})],last_step_at:SimTime::ZERO,assumptions:Vec::new(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"reason".into()},weight:1}]});
+        world.players[0].mind.intention.as_mut().unwrap().steps.push(BoundStep::Repeat {action:Action::WriteGuide {facts:Vec::with_capacity(12)},until:String::with_capacity(20),goal:NamedGoal {id:GoalKindId(0),name:"repeat goal".into()},target:0});
+        world.players[0].mind.intention.as_mut().unwrap().steps.push(BoundStep::Pending {method:NamedMethod {id:MethodId(0),name:"pending method".into()},step:0,goal:NamedGoal {id:GoalKindId(0),name:"pending goal".into()},target:0});
+        let nested = state_allocation_bound(&world);
+        assert!(nested > before);
+        let intention = world.players[0].mind.intention.as_mut().unwrap();
+        let BoundStep::Act(Act::Propose {proposal:Proposal::Exchange {give,..},..}) = &mut intention.steps[0] else {panic!("proposal step")};
+        let capacity = give.goods.capacity();
+        give.goods.reserve_exact(capacity + 10);
+        let increase = (give.goods.capacity() - capacity) * std::mem::size_of::<Good>();
+        assert_eq!(state_allocation_bound(&world) - nested, u64::try_from(increase).unwrap());
+        let nested = state_allocation_bound(&world);
+        let BoundStep::Repeat {action:Action::WriteGuide {facts},until,goal,target:_} = &mut world.players[0].mind.intention.as_mut().unwrap().steps[2] else {panic!("repeat step")};
+        let capacity = facts.capacity();
+        facts.reserve_exact(capacity + 10);
+        let fact_bytes = (facts.capacity() - capacity) * std::mem::size_of::<FactRef>();
+        let capacity = until.capacity();
+        until.reserve_exact(capacity + 10);
+        let condition_bytes = until.capacity() - capacity;
+        let capacity = goal.name.capacity();
+        goal.name.reserve_exact(capacity + 10);
+        let goal_bytes = goal.name.capacity() - capacity;
+        assert_eq!(state_allocation_bound(&world) - nested, u64::try_from(fact_bytes + condition_bytes + goal_bytes).unwrap());
+        let nested = state_allocation_bound(&world);
+        let BoundStep::Pending {method,step:_,goal,target:_} = &mut world.players[0].mind.intention.as_mut().unwrap().steps[3] else {panic!("pending step")};
+        let capacity = method.name.capacity();
+        method.name.reserve_exact(capacity + 10);
+        let method_bytes = method.name.capacity() - capacity;
+        let capacity = goal.name.capacity();
+        goal.name.reserve_exact(capacity + 10);
+        let goal_bytes = goal.name.capacity() - capacity;
+        assert_eq!(state_allocation_bound(&world) - nested, u64::try_from(method_bytes + goal_bytes).unwrap());
+    }
+}

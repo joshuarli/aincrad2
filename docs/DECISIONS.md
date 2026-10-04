@@ -147,3 +147,69 @@ target: 4–6 fair solo fights per level, a frontliner at level ~10 around day
 15–30 after 40–70 won fights, with the last stretch before the boss about gear,
 knowledge and the raid rather than levels. *Revisit:* if biographies show careers stalling for lack of
 progression, tune the curves — never add filler fights.
+
+
+### D19 — Version the implemented headless boundaries
+The implemented controller contract is `PROTOCOL_VERSION = 2`, the compiled
+content format is `PACK_FORMAT = 2`, and snapshots use `SAVE_FORMAT = 2` with an
+explicit magic/version header. Breaking boundary changes require version bumps
+and regenerated Rust-defined contracts. Snapshot restore rejects a different
+content fingerprint; replay additionally requires the matching code identity.
+This supersedes assumptions that the original kernel-only wire shapes remain
+compatible with complete Floor 1 state.
+*Revisit:* at the next breaking type, pack or snapshot change.
+
+### D20 — Explicit social work and terminal settlement
+An organizer's `AnnounceRaid` creates the open sign-up and their attendance
+obligation; recruitment adds duties to that commitment. `Use` consumes a
+stackable consumable by item-kind ID. Commissions pay after an actual upgrade
+attempt and return, regardless of upgrade success. Monetary `Pay` and individual
+bundle `Col` amounts above `i32::MAX` are invalid. World termination voids all
+future pending duties exactly once rather than leaving unreachable deadlines.
+`PartyInvite` requires co-location; remote friends use an explicit `Meet`
+with a location and window before forming a party. These contracts apply to
+heuristic and external controllers alike.
+*Revisit:* if gameplay needs new proposal terms, change the protocol and
+resolver together rather than adding controller-specific rules.
+
+Malformed turns rejected before instant acts preserve body, inventory,
+commitments and scheduling effects, and record a bounded failure diagnostic
+for the active player. Domain failures after instant acts preserve those acts.
+Retry exhaustion
+advances through a real waiting episode while preserving the last diagnostic
+for the next observation. Party followers acknowledge the leader's action with
+a nonzero `Wait`; other actions fail explicitly after their instant acts apply.
+
+### D21 — MVP go/no-go remains pending evidence
+The headless implementation and evaluation tools are available; implementation
+alone does not establish the thesis or authorize Phase 1. Party formation is
+evaluated through co-located invitations and explicit `Meet` commitments for
+remote friends, rather than implicit appointments without proposal terms.
+Record a verdict only
+after full hard-gate validation, a recorded 20-seed emergence evaluation, a real
+Claude run through MCP, the human 100-biography review and the blind lineup.
+Sampled allocation accounting is not RSS measurement, and generated biographies
+are not a human qualitative review. No passing verdict is asserted here.
+*Revisit:* when those artifacts and reviews are complete; failed emergence or
+qualitative gates call for deeper cognition before a renderer.
+
+
+### D22 — 2026-10-04 baseline fails the MVP gates; corrected evaluation pending
+The 20 full 365-day runs in the v6 baseline all stalled. The median native
+release simulation time was 12.4547475 s, exceeding the 5 s gate. The maximum
+sampled owned-allocation bound was 143,730 B per player (140.361 KiB), exceeding
+the 64 KB memory gate. Seeds 7, 10 and 11 failed the party-roster invariant;
+that pending-join defect has since been fixed, so this baseline is not valid
+acceptance evidence for the corrected implementation.
+
+Raw pattern presence was broken-commitment refusal in 19 seeds, town-stayers in
+20, information broker in 8 and recurring party in 5; the other checklist
+patterns occurred in none. These counts do not establish the required emergence
+checklist. The source artifact is
+[`batches/mvp-v6-base/metrics.json`](../batches/mvp-v6-base/metrics.json).
+Biography generation and evaluation correctly rejected invalid snapshots;
+there has been no complete human biography review or passing verdict. A
+corrected full rerun, hard gates, real Claude play and qualitative review remain
+pending. This failed baseline does not authorize Phase 1.
+*Revisit:* after the corrected implementation is frozen and evaluated over the
+full seed set with valid snapshots.

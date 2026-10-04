@@ -1,10 +1,157 @@
-//! MCP server (`docs/mvp/protocol.md` §5). Lands in M8; the MCP SDK dependency
-//! is added then. Tool input schemas come from `a2_protocol::codegen::json_schemas`.
+//! A stdio controller session backed by the shared lockstep simulation.
+
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+#[allow(clippy::disallowed_types, reason = "Host elapsed time is diagnostic metadata, outside simulation state.")]
+use std::time::Instant;
+
+use a2_base::ids::PlayerId;
+use a2_content::Content;
+use a2_mcp::{ControllerSession, verb_parameter_schemas};
+use a2_protocol::{JournalEntry, Observation, Turn};
+use a2_sim::{World, world::hex};
+use clap::Parser;
+use serde_json::{Value, json};
+
+#[derive(Parser)]
+#[command(about = "Control a player through subjective MCP tools over stdio")]
+struct Args {
+    #[arg(long)] content: PathBuf,
+    #[arg(long)] seed: u64,
+    #[arg(long)] external: u32,
+    #[arg(long)] run: PathBuf,
+}
+
+struct Session {
+    world: World,
+    player: PlayerId,
+    root: PathBuf,
+    #[allow(clippy::disallowed_types, reason = "Host elapsed time is diagnostic metadata, outside simulation state.")]
+    started: Instant,
+    code: String,
+}
+
+impl Session {
+    fn save(&self) -> Result<(), String> {
+        let write = |name: &str, bytes: Vec<u8>| fs::write(self.root.join(name), bytes).map_err(|err| err.to_string());
+        write("snapshots/final.bin", self.world.snapshot())?;
+        write("chronicle.bin", postcard::to_allocvec(&self.world.chronicle).map_err(|err| err.to_string())?)?;
+        write("propagation.bin", postcard::to_allocvec(&self.world.propagation).map_err(|err| err.to_string())?)?;
+        write("story-log.bin", postcard::to_allocvec(&a2_analysis::stories::observe(&self.world, &self.world.content)).map_err(|err| err.to_string())?)?;
+        let mut inputs = Vec::new();
+        for input in &self.world.input_log {
+            let frame = postcard::to_allocvec(input).map_err(|err| err.to_string())?;
+            let length = u32::try_from(frame.len()).map_err(|err| err.to_string())?;
+            inputs.extend_from_slice(&length.to_le_bytes());
+            inputs.extend_from_slice(&frame);
+        }
+        write("inputs.log", inputs)?;
+        let end_reason = match &self.world.ended {
+            Some(a2_sim::state::EndReason::FloorCleared { .. }) => "floor-cleared",
+            Some(a2_sim::state::EndReason::AllDead) => "all-dead",
+            Some(a2_sim::state::EndReason::Stalled) => "stalled",
+            None if !self.world.players[self.player.index()].is_alive() => "external-dead",
+            None => "external-pending",
+        };
+        let meta = json!({
+            "format":1,"seed":self.world.seed,"content_fingerprint":hex(&self.world.content_fp),
+            "code":self.code,"players":self.world.players.len(),"day_cap":365,
+            "end_reason":end_reason,"final_hash":hex(&self.world.hash()),
+            "elapsed_micros":u64::try_from(self.started.elapsed().as_micros()).map_err(|err| err.to_string())?
+        });
+        write("meta.json", serde_json::to_vec_pretty(&meta).map_err(|err| err.to_string())?)
+    }
+}
+
+impl ControllerSession for Session {
+    fn observation(&self) -> Result<Observation, String> { Ok(self.world.observe(self.player)) }
+
+    fn submit(&mut self, turn: Turn) -> Result<Observation, String> {
+        let pending = self.world.pending_decision().ok_or("run has no pending decision")?;
+        if pending.player != self.player { return Err("another external player has the pending decision".into()); }
+        let _report = self.world.submit_external(self.player, turn);
+        self.world.advance_until_external();
+        self.save()?;
+        self.observation()
+    }
+
+    fn journal(&self, days: Option<u32>) -> Result<Vec<JournalEntry>, String> {
+        let minimum = days.map(|days| self.world.time.day().saturating_sub(days));
+        Ok(self.world.journal(self.player).into_iter()
+            .filter(|event| minimum.is_none_or(|day| event.time.day() >= day)).collect())
+    }
+
+    fn verbs(&self) -> Result<Value, String> {
+        let schemas = verb_parameter_schemas();
+        let mut authored: Vec<_> = self.world.content.verbs.iter().map(|verb| verb.name.as_str()).collect();
+        authored.sort();
+        let expected: Vec<_> = schemas.iter().map(|(name, _)| name.as_str()).collect();
+        if authored != expected { return Err("content and protocol verb sets differ".into()); }
+        let mut verbs = Vec::new();
+        for verb in self.world.content.verbs.iter().filter(|verb| !self.world.content.is_retired(verb.id)) {
+            let schema = &schemas.iter().find(|(name, _)| *name == verb.name)
+                .ok_or_else(|| format!("content verb {} has no protocol schema", verb.name))?.1;
+            verbs.push(json!({"id":verb.id,"name":verb.name,"description":verb.describe,"kind":verb.kind,"min_minutes":verb.min_minutes,"max_minutes":verb.max_minutes,"fatigue_per_hour":verb.fatigue_per_hour,"parameters":schema}));
+        }
+
+        Ok(Value::Array(verbs))
+    }
+}
+
+// Reserve a fresh run directory so earlier artifacts cannot be overwritten.
+fn create_run_directory(root: &Path) -> Result<(), String> {
+    if let Some(parent) = root.parent().filter(|parent| !parent.as_os_str().is_empty()) {
+        fs::create_dir_all(parent).map_err(|err| err.to_string())?;
+    }
+    fs::create_dir(root).map_err(|err| err.to_string())?;
+    fs::create_dir(root.join("snapshots")).map_err(|err| err.to_string())
+}
+
+fn run(args: Args) -> Result<(), String> {
+    let content = if args.content.is_dir() {
+        a2_cardinal::compile(&args.content).map_err(|err| format!("{err:?}"))?
+    } else {
+        Content::from_bytes(&fs::read(&args.content).map_err(|err| err.to_string())?).map_err(|err| err.to_string())?
+    };
+    let mut world = World::new(&content, args.seed);
+    let player = PlayerId(args.external);
+    world.setup_external(player, 0)?;
+    let initial = world.snapshot();
+    let code = a2_sim::CODE_IDENTITY.to_owned();
+    create_run_directory(&args.run)?;
+    fs::write(args.run.join("content.pack"), content.to_bytes()).map_err(|err| err.to_string())?;
+    fs::write(args.run.join("snapshots/d000.bin"), initial).map_err(|err| err.to_string())?;
+    world.advance_until_external();
+    #[allow(clippy::disallowed_types, reason = "Host elapsed time is diagnostic metadata, outside simulation state.")]
+    let started = Instant::now();
+    let mut session = Session { world, player, root: args.run, started, code };
+    session.save()?;
+    a2_mcp::serve(&mut session, io::stdin().lock(), io::stdout().lock()).map_err(|err| err.to_string())?;
+    session.save()
+}
 
 fn main() {
-    eprintln!(
-        "a2-mcp: not implemented until M8 (protocol v{})",
-        a2_protocol::PROTOCOL_VERSION
-    );
-    std::process::exit(2);
+    if let Err(err) = run(Args::parse()) {
+        eprintln!("a2-mcp: {err}");
+        std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_run_creates_missing_parents_and_preserves_existing_artifacts() {
+        let base = std::env::temp_dir().join(format!("a2-mcp-directory-{}", std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let root = base.join("missing-parent/run");
+        create_run_directory(&root).unwrap();
+        fs::write(root.join("existing"), b"preserve").unwrap();
+        assert!(create_run_directory(&root).is_err());
+        assert_eq!(fs::read(root.join("existing")).unwrap(), b"preserve");
+        assert!(root.join("snapshots").is_dir());
+        fs::remove_dir_all(base).unwrap();
+    }
 }

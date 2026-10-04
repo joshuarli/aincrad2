@@ -15,16 +15,40 @@ from the agent model instead of the feature list.
 
 ## Status
 
-Design done; M0 (kernel) in progress. The repository skeleton builds, the
-contracts generate, and the determinism check runs. The first milestone is a
-**headless Floor 1 simulation**: 100 players, from login day until the floor
-boss falls or nobody is left trying.
+The headless Floor 1 implementation includes content compilation, deterministic
+simulation, cognition, knowledge and social commitments, economy, the boss,
+persistent runs and replay, causal inspection, batch evaluation, a text client
+and an MCP controller. Runs contain 100 players by default and end at the first
+clear, everyone dying, or the experiment day cap.
+
+Implementation is not an MVP verdict: full hard-gate validation, the 20-seed
+emergence assessment, real Claude play over MCP and the human 100-biography
+review remain pending. See [the success criteria](docs/mvp/README.md).
 
 ```
 make setup     # once
 make help      # everything else
 make check test determinism
 ```
+
+## Headless tools
+
+```sh
+cargo run -p a2-cardinal -- build content/floor1 --out /tmp/floor1.pack
+cargo run -p a2-worldlab -- run --seed 1 --output runs/seed-1
+cargo run -p a2-worldlab -- summary runs/seed-1
+cargo run -p a2-worldlab -- sample runs/seed-1 --alive 5 --dead 5 --why
+cargo run -p a2-worldlab -- verify runs/seed-1
+cargo run -p a2-worldlab -- batch --seeds 1..20 --output runs/baseline
+cargo run -p a2-worldlab -- compare runs/baseline runs/variant
+cargo run -p a2-worldlab -- play --as 0 --seed 1 --output runs/human
+cargo run -p a2-mcp -- --content content/floor1 --seed 1 --external 0 --run runs/mcp
+```
+
+Use `worldlab --help` for chronicle, item provenance, fact propagation,
+relationships, stories, `why --deep`, replay traces and benchmarks. Run output
+paths must be new directories. MCP uses stdio JSON-RPC; connect it to an MCP
+client. Its external player's turns use the same rules as heuristic turns.
 
 ## Documents
 

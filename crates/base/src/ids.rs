@@ -37,6 +37,7 @@ macro_rules! define_id {
 define_id!(LocationId(u16));
 define_id!(EdgeId(u16));
 define_id!(MonsterId(u16));
+define_id!(EncounterTableId(u16));
 define_id!(BossId(u16));
 define_id!(ItemKindId(u16));
 define_id!(VerbId(u16));

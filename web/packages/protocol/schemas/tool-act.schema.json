@@ -1,0 +1,1207 @@
+{
+  "$defs": {
+    "Act": {
+      "description": "Instant verbs, applied in order. A failing act has no effect and does not\nstop the acts after it.",
+      "oneOf": [
+        {
+          "enum": [
+            "leave-party"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "buy": {
+              "additionalProperties": false,
+              "properties": {
+                "item": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "qty": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "vendor": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "vendor",
+                "item",
+                "qty"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "buy"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "sell": {
+              "additionalProperties": false,
+              "properties": {
+                "item": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "qty": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "vendor": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "vendor",
+                "item",
+                "qty"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "sell"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "take-quest": {
+              "additionalProperties": false,
+              "properties": {
+                "quest": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "quest"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "take-quest"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "turn-in": {
+              "additionalProperties": false,
+              "properties": {
+                "quest": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "quest"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "turn-in"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "equip": {
+              "additionalProperties": false,
+              "properties": {
+                "item": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "item"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "equip"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "use": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "use"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "read": {
+              "additionalProperties": false,
+              "properties": {
+                "item": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "item"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "read"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "set-skill-slot": {
+              "additionalProperties": false,
+              "properties": {
+                "skill": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "slot": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "slot",
+                "skill"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "set-skill-slot"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "set-policy": {
+              "additionalProperties": false,
+              "properties": {
+                "policy": {
+                  "$ref": "#/$defs/Policy"
+                }
+              },
+              "required": [
+                "policy"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "set-policy"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Without `value`, shares the teller's own belief; with it, asserts that value.\n`via` names the offer storylet that produced it, if any (for realization).",
+          "properties": {
+            "tell": {
+              "additionalProperties": false,
+              "properties": {
+                "facts": {
+                  "items": {
+                    "$ref": "#/$defs/Assertion"
+                  },
+                  "type": "array"
+                },
+                "to": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "via": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "to",
+                "facts"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "tell"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "`via` names the offer storylet that produced it, if any (for realization).",
+          "properties": {
+            "propose": {
+              "additionalProperties": false,
+              "properties": {
+                "proposal": {
+                  "$ref": "#/$defs/Proposal"
+                },
+                "to": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "via": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "to",
+                "proposal"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "propose"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "reply": {
+              "additionalProperties": false,
+              "properties": {
+                "accept": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "message",
+                "accept"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "reply"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "withdraw": {
+              "additionalProperties": false,
+              "properties": {
+                "commitment": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "commitment"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "withdraw"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "announce-raid": {
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "boss": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "window": {
+                  "$ref": "#/$defs/Window"
+                }
+              },
+              "required": [
+                "boss",
+                "at",
+                "window"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "announce-raid"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "npc-service": {
+              "additionalProperties": false,
+              "properties": {
+                "item": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "service": {
+                  "$ref": "#/$defs/NpcService"
+                },
+                "vendor": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "vendor",
+                "service",
+                "item"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "npc-service"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Action": {
+      "description": "Time-consuming verbs. Exactly one per turn. Ignored for party/raid members\n(the leader's action drives the group); their acts still apply.",
+      "oneOf": [
+        {
+          "enum": [
+            "explore",
+            "fight-boss"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "travel": {
+              "additionalProperties": false,
+              "properties": {
+                "to": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "to"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "travel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "rest": {
+              "additionalProperties": false,
+              "properties": {
+                "hours": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "hours"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "rest"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "hunt": {
+              "additionalProperties": false,
+              "properties": {
+                "hours": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "hours"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "hunt"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "hang-out": {
+              "additionalProperties": false,
+              "properties": {
+                "slot": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "slot"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "hang-out"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "upgrade": {
+              "additionalProperties": false,
+              "properties": {
+                "commission": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "item": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "plus": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "item",
+                "plus"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "upgrade"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "repair": {
+              "additionalProperties": false,
+              "properties": {
+                "item": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "item"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "repair"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "write-guide": {
+              "additionalProperties": false,
+              "properties": {
+                "facts": {
+                  "items": {
+                    "$ref": "#/$defs/FactRef"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "facts"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "write-guide"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "copy-guide": {
+              "additionalProperties": false,
+              "properties": {
+                "item": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "item"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "copy-guide"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "wait": {
+              "additionalProperties": false,
+              "properties": {
+                "minutes": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "minutes"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "wait"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Assertion": {
+      "additionalProperties": false,
+      "properties": {
+        "fact": {
+          "$ref": "#/$defs/FactRef"
+        },
+        "value": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "fact"
+      ],
+      "type": "object"
+    },
+    "Bundle": {
+      "additionalProperties": false,
+      "properties": {
+        "goods": {
+          "items": {
+            "$ref": "#/$defs/Good"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "goods"
+      ],
+      "type": "object"
+    },
+    "FactRef": {
+      "additionalProperties": false,
+      "description": "Identifies a fact (mirror of the simulation's `FactKey`).",
+      "properties": {
+        "a": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "b": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "kind": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "a",
+        "b"
+      ],
+      "type": "object"
+    },
+    "Good": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "col": {
+              "additionalProperties": false,
+              "properties": {
+                "amount": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "amount"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "col"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "qty": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "qty"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "item": {
+              "additionalProperties": false,
+              "properties": {
+                "item": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "item"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "item"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "fact": {
+              "additionalProperties": false,
+              "properties": {
+                "fact": {
+                  "$ref": "#/$defs/FactRef"
+                }
+              },
+              "required": [
+                "fact"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "fact"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "NpcService": {
+      "oneOf": [
+        {
+          "enum": [
+            "repair"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "upgrade": {
+              "additionalProperties": false,
+              "properties": {
+                "plus": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "plus"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "upgrade"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Permille": {
+      "description": "0..=1000. Probabilities, confidence, trait values, skill proficiency.",
+      "format": "uint16",
+      "maximum": 1000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "Policy": {
+      "additionalProperties": false,
+      "description": "Reflexes applied inside episodes without consulting a controller.",
+      "properties": {
+        "potion_below": {
+          "$ref": "#/$defs/Permille"
+        },
+        "retreat_below": {
+          "$ref": "#/$defs/Permille"
+        },
+        "share": {
+          "$ref": "#/$defs/ShareMode"
+        },
+        "tavern_talk": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "potion_below",
+        "retreat_below",
+        "tavern_talk",
+        "share"
+      ],
+      "type": "object"
+    },
+    "Proposal": {
+      "description": "Accepted proposals create commitments with explicit obligations.",
+      "oneOf": [
+        {
+          "enum": [
+            "party-invite",
+            "friend"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "exchange": {
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "give": {
+                  "$ref": "#/$defs/Bundle"
+                },
+                "want": {
+                  "$ref": "#/$defs/Bundle"
+                },
+                "window": {
+                  "$ref": "#/$defs/Window"
+                }
+              },
+              "required": [
+                "give",
+                "want",
+                "at",
+                "window"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "exchange"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "commission": {
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "item": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "materials": {
+                  "$ref": "#/$defs/Bundle"
+                },
+                "payment": {
+                  "$ref": "#/$defs/Bundle"
+                },
+                "plus": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "window": {
+                  "$ref": "#/$defs/Window"
+                }
+              },
+              "required": [
+                "item",
+                "plus",
+                "materials",
+                "payment",
+                "at",
+                "window"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "commission"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "pay": {
+              "additionalProperties": false,
+              "properties": {
+                "amount": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "at": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "window": {
+                  "$ref": "#/$defs/Window"
+                }
+              },
+              "required": [
+                "amount",
+                "at",
+                "window"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "pay"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "meet": {
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "window": {
+                  "$ref": "#/$defs/Window"
+                }
+              },
+              "required": [
+                "at",
+                "window"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "meet"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Travel together (as a party) to `to` within the window; `payment` on arrival.",
+          "properties": {
+            "escort": {
+              "additionalProperties": false,
+              "properties": {
+                "payment": {
+                  "$ref": "#/$defs/Bundle"
+                },
+                "to": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "window": {
+                  "$ref": "#/$defs/Window"
+                }
+              },
+              "required": [
+                "to",
+                "payment",
+                "window"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "escort"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "raid-signup": {
+              "additionalProperties": false,
+              "properties": {
+                "boss": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "boss"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "raid-signup"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ShareMode": {
+      "enum": [
+        "open",
+        "guarded",
+        "secretive"
+      ],
+      "type": "string"
+    },
+    "Turn": {
+      "additionalProperties": false,
+      "description": "One decision: any number of instant acts, then exactly one time-consuming action.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "acts": {
+          "items": {
+            "$ref": "#/$defs/Act"
+          },
+          "maxItems": 32,
+          "type": "array"
+        }
+      },
+      "required": [
+        "acts",
+        "action"
+      ],
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "start": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "turn": {
+      "$ref": "#/$defs/Turn"
+    }
+  },
+  "required": [
+    "turn"
+  ],
+  "title": "ActRequest",
+  "type": "object"
+}

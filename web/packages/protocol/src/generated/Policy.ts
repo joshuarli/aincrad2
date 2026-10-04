@@ -3,6 +3,6 @@ import type { Permille } from "./Permille.js";
 import type { ShareMode } from "./ShareMode.js";
 
 /**
- * Reflexes applied inside episodes (docs/mvp/protocol.md §8).
+ * Reflexes applied inside episodes without consulting a controller.
  */
 export type Policy = { potion_below: Permille, retreat_below: Permille, tavern_talk: number, share: ShareMode, };

@@ -1,0 +1,238 @@
+fact "location-exists" {
+    args "location"
+    value "bool"
+    truth "location-exists"
+    secrecy 200
+    news 300
+    floor 100
+    cap 40
+    decay-per-day 0
+    price 40
+    lie-allowed #true
+    track #true
+}
+
+fact "route" {
+    args "location" "location"
+    value "minutes"
+    truth "route"
+    secrecy 300
+    news 400
+    floor 100
+    cap 40
+    decay-per-day 0
+    price 60
+    lie-allowed #true
+    track #false
+}
+
+fact "zone-danger" {
+    args "location"
+    value "level"
+    truth "zone-danger"
+    secrecy 100
+    news 400
+    floor 100
+    cap 40
+    decay-per-day 2
+    price 30
+    lie-allowed #true
+    track #false
+}
+
+fact "zone-material" {
+    args "location" "item"
+    value "yield"
+    truth "zone-material"
+    secrecy 300
+    news 300
+    floor 100
+    cap 40
+    decay-per-day 5
+    price 60
+    lie-allowed #true
+    track #false
+}
+
+fact "quest-available" {
+    args "location" "quest"
+    value "bool"
+    truth "quest-available"
+    secrecy 200
+    news 500
+    floor 100
+    cap 40
+    decay-per-day 0
+    price 40
+    lie-allowed #true
+    track #false
+}
+
+fact "vendor-price" {
+    args "location" "item"
+    value "col"
+    truth "vendor-price"
+    secrecy 0
+    news 100
+    floor 100
+    cap 40
+    decay-per-day 10
+    price 10
+    lie-allowed #true
+    track #false
+}
+
+fact "market-price" {
+    args "item"
+    value "col"
+    truth "market-price"
+    secrecy 100
+    news 200
+    floor 100
+    cap 40
+    decay-per-day 50
+    price 20
+    lie-allowed #true
+    track #false
+}
+
+fact "boss-pattern" {
+    args "boss" "phase"
+    value "pattern"
+    truth "boss-pattern"
+    secrecy 300
+    news 900
+    floor 100
+    cap 40
+    decay-per-day 5
+    price 120
+    lie-allowed #false
+    track #true
+}
+
+fact "boss-strength" {
+    args "boss"
+    value "power"
+    truth "boss-strength"
+    secrecy 100
+    news 800
+    floor 100
+    cap 40
+    decay-per-day 5
+    price 80
+    lie-allowed #false
+    track #false
+}
+
+fact "raid-meeting" {
+    args "boss" "location"
+    value "time"
+    truth "raid-meeting"
+    secrecy 0
+    news 1000
+    floor 100
+    cap 40
+    decay-per-day 100
+    price 0
+    lie-allowed #false
+    track #true
+}
+
+fact "raid-organizer" {
+    args "boss"
+    value "player"
+    truth "raid-organizer"
+    secrecy 0
+    news 900
+    floor 100
+    cap 40
+    decay-per-day 100
+    price 0
+    lie-allowed #false
+    track #false
+}
+
+fact "player-alive" {
+    args "player"
+    value "bool"
+    truth "player-alive"
+    secrecy 0
+    news 800
+    floor 100
+    cap 40
+    decay-per-day 0
+    price 0
+    lie-allowed #false
+    track #false
+}
+
+fact "player-location" {
+    args "player"
+    value "location"
+    truth "player-location"
+    secrecy 100
+    news 200
+    floor 100
+    cap 40
+    decay-per-day 100
+    price 0
+    lie-allowed #true
+    track #false
+}
+
+fact "player-occupation" {
+    args "player"
+    value "occupation"
+    truth "none"
+    secrecy 50
+    news 300
+    floor 100
+    cap 40
+    decay-per-day 30
+    price 10
+    lie-allowed #true
+    track #false
+}
+
+fact "player-skill" {
+    args "player" "skill"
+    value "proficiency"
+    truth "player-skill"
+    secrecy 100
+    news 400
+    floor 100
+    cap 40
+    decay-per-day 15
+    price 20
+    lie-allowed #true
+    track #false
+}
+
+fact "player-is-beta" {
+    args "player"
+    value "bool"
+    truth "player-is-beta"
+    secrecy 600
+    news 600
+    floor 100
+    cap 40
+    decay-per-day 0
+    price 40
+    lie-allowed #true
+    track #false
+}
+
+fact "reputation" {
+    args "player" "aspect"
+    value "opinion"
+    truth "none"
+    secrecy 0
+    news 700
+    floor 100
+    cap 40
+    decay-per-day 10
+    price 0
+    lie-allowed #true
+    track #false
+}
+

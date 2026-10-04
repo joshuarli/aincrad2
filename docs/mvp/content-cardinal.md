@@ -243,17 +243,18 @@ verb "hunt" {
 |---|---|
 | `buy(vendor, item, qty)` / `sell(vendor, item, qty)` | system vendor trade (co-located) |
 | `take-quest(quest)` / `turn-in(quest)` | system quest giver (co-located) |
-| `equip(item)` / `use(item)` / `read(guide)` | own inventory |
+| `equip(item)` / `use(kind)` / `read(guide)` | equip/read use unique item IDs; use consumes one owned stackable consumable by item-kind ID |
 | `set-skill-slot(slot, skill)` | resets the replaced skill's proficiency |
 | `set-policy(policy)` | reflex thresholds and tavern behavior ([protocol.md §8](protocol.md#8-reflexes-and-policy)) |
 | `npc-service(vendor, upgrade \| repair, item)` | the system NPC smith in Tolbana: fixed fee, 60% of base upgrade success; expensive repair |
 | `tell(to, facts)` | send beliefs (friends anywhere, others co-located); may be false |
 | `propose(to, proposal)` | exchange · commission · pay · meet · escort · party-invite · friend · raid-sign-up |
+| `announce-raid(boss, at, window)` | establishes an organizer's meeting and sign-up commitment; the announcement spreads as ordinary beliefs |
 | `reply(proposal, accept / refuse)` | creates or declines a commitment |
 | `withdraw(commitment)` | early exit from an obligation |
 | `leave-party` | |
 
-Eleven actions and fifteen acts. `attend` (used in methods) is a step macro over `travel` + `wait`, not a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The MCP tool list is generated from this table
+Eleven actions and sixteen acts. `attend` (used in methods) is a step macro over `travel` + `wait`, not a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The MCP tool list is generated from this table
 ([protocol.md](protocol.md)).
 
 ## 4. The Rust function registry
@@ -289,8 +290,12 @@ verb "rest" 1
 ```
 
 - New entities get the next free ID per category, appended.
-- Removing an entity from content requires marking it `retired` in the lock; its
-  ID is never reused.
+- Retire an entity by retaining its source declaration with `retired=#true`.
+  Cardinal marks the existing lock row retired and retains its direct-indexed
+  pack slot. Do not delete the declaration or hand-edit the lock.
+- An active reference to a retired entity is an error. Retirement is permanent:
+  rebuilding with an active declaration for that ID is rejected. IDs are never
+  reused or renumbered.
 - Snapshots and chronicles therefore stay meaningful across content edits.
 
 ## 6. Validation (errors with file:line spans via `miette`)
@@ -303,6 +308,8 @@ verb "rest" 1
 - Every verb has a resolver (actions) or an apply handler (acts), a `describe`
   string, and every chronicle kind it can emit has a template.
 - Fact kinds whose truth is not `none` have a registered truth function.
+- An active relationship rule with `memory=true` has an active same-name
+  memory kind; a missing or retired kind is a file:line validation error.
 - The location graph is connected from the start town; the boss room is
   reachable; every labyrinth tier is reachable only through the previous one.
 - Encounter tables are non-empty; level bands overlap sensibly with monster

@@ -1,0 +1,73 @@
+goal "level-up" {
+    complete "level-at-least"
+    abandon-after-failures 3
+    abandon-if "no-safe-hunting-zone" days=0
+    methods "hunt-best-zone" "party-hunt" "level-by-quest" "find-training-ground"
+}
+
+goal "upgrade-weapon" {
+    complete "weapon-plus-at-least"
+    abandon-after-failures 3
+    abandon-if "no-upgrade-path" days=3
+    methods "commission-known-smith" "self-upgrade" "npc-upgrade" "buy-player-weapon" "gather-upgrade-materials"
+}
+
+goal "acquire-item" {
+    complete "owns-target-item"
+    abandon-after-failures 3
+    abandon-if "source-exhausted" days=0
+    methods "buy-from-vendor" "quest-reward" "buy-from-player"
+}
+
+goal "earn-col" {
+    complete "wallet-at-least"
+    abandon-after-failures 3
+    methods "hunt-and-sell" "sell-services" "sell-facts" "arbitrage" "sell-surplus-to-vendor"
+}
+
+goal "practice-craft" {
+    complete "proficiency-at-least"
+    abandon-after-failures 3
+    abandon-if "smithing-unslotted" days=0
+    methods "take-commissions" "upgrade-own-weapon"
+}
+
+goal "discover" {
+    complete "known-locations-at-least"
+    abandon-after-failures 3
+    methods "explore-frontier" "explore-known-zone" "buy-frontier-information" "prepare-to-explore"
+}
+
+goal "clear-boss" {
+    complete "boss-defeated"
+    abandon-after-failures 3
+    methods "scout-boss-room" "train-for-boss" "find-boss-training-ground" "organize-raid" "join-raid"
+}
+
+goal "sell-knowledge" {
+    complete "knowledge-sales-at-least"
+    abandon-after-failures 3
+    abandon-if "nothing-sellable" days=3
+    methods "write-and-sell-guide" "offer-facts-at-tavern" "sell-to-known-buyers"
+}
+
+goal "trade-for-profit" {
+    complete "wallet-at-least"
+    abandon-after-failures 3
+    abandon-if "no-profitable-trade" days=0
+    methods "carry-materials"
+}
+
+goal "keep-company" {
+    complete "ongoing"
+    abandon-after-failures 3
+    abandon-if "friend-unavailable" days=0
+    methods "invite-friend" "visit-friend" "tavern-company"
+}
+
+goal "stay-safe" {
+    complete "ongoing"
+    abandon-after-failures 3
+    methods "safe-hunt" "cheap-inn" "safe-tavern"
+}
+
