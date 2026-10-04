@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=2;
+pub const SAVE_FORMAT:u32=3;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
 fn empty_content()->Content { Content::empty("snapshot") }
@@ -27,6 +27,7 @@ pub struct World {
     pub decision_queue:Vec<PlayerId>, pub next_episode:u32,
     pub money_initial:u64, pub money_sources:u64, pub money_sinks:u64,
     pub combat_metrics:CombatMetrics,
+    pub misinformation_metrics:MisinformationMetrics,
     #[serde(skip)] pub trace_player:Option<PlayerId>,
     #[serde(skip)] pub traces:Vec<DecisionRecord>,
     #[serde(skip,default="empty_content")] pub content:Content,
@@ -40,7 +41,7 @@ impl World {
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0}).collect(),
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,decision_queue:Vec::new(),next_episode:0,
-            trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),content:content.clone() };
+            trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),content:content.clone() };
         world.spawn(); world
     }
     fn spawn(&mut self) {
@@ -132,7 +133,8 @@ impl World {
                 let event=self.record(kind,vec![player],self.players[player.index()].body.location,None,None,i32::from(goal.kind.id.0));self.chronicle[event.index()].reasons=reasons;
             }
             if old_intention!=self.players[player.index()].mind.intention.as_ref().map(|i|(i.method.id,i.started)){self.record("intention-change",vec![player],self.players[player.index()].body.location,None,None,self.players[player.index()].mind.intention.as_ref().map_or(-1,|i|i32::from(i.method.id.0)));}
-            view.mind=self.players[player.index()].mind.clone();view.beliefs=self.players[player.index()].beliefs.iter().map(|belief|self.belief_status(belief)).collect();view.opportunities=self.offer_opportunities(&view);let trace=(self.trace_player==Some(player)).then(||crate::agent::trace(&view,&self.content));let turn=crate::agent::decide(&view,&self.content);let report=self.apply(player,turn.clone());
+            view.mind=self.players[player.index()].mind.clone();view.beliefs=self.players[player.index()].beliefs.iter().map(|belief|self.belief_status(belief)).collect();view.opportunities=self.offer_opportunities(&view);let trace=(self.trace_player==Some(player)).then(||crate::agent::trace(&view,&self.content));let (turn,uses)=crate::agent::decide_with_evidence(&view,&self.content);let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
+            if report.action_failure.is_none(){self.capture_decision_evidence(player,first_episode,&turn.action,uses);}
             if let Some(trace)=trace {self.traces.push(DecisionRecord {time:self.time,player,trace,turn,report:report.clone()});}
             if report.action_failure.is_none(){return;}
         }
@@ -213,8 +215,14 @@ impl World {
             }
             if item.owners.len()>16||item.upgrades.len()>16||item.facts.len()>16 {return Err("item history budget violated".into());}
         }
+        let metrics=&self.misinformation_metrics;
+        if u64::from(metrics.attributed_harms)+u64::from(metrics.unknown_episodes)>u64::from(metrics.injured_episodes) {return Err("misinformation counters disagree".into());}
         for (index,p) in self.players.iter().enumerate() {
             if p.id.index()!=index||p.name.index()>=self.content.names.len()||p.body.level==0||p.body.hp>p.body.hp_max||p.body.location.index()>=self.locations.len() {return Err("player body invariant violated".into());}
+            if let Some(activity)=&p.activity {
+                let attribution=&activity.attribution;
+                if attribution.wrong_belief_causes.len()>crate::agent::MAX_DECISION_BELIEF_USES||(!attribution.known&&!attribution.wrong_belief_causes.is_empty())||attribution.harm.is_some()&&(!attribution.injured||attribution.wrong_belief_causes.is_empty())||attribution.wrong_belief_causes.iter().any(|id|!self.chronicle.get(id.index()).is_some_and(|event|self.content.chronicle_kinds[event.kind.index()].name=="wrong-belief-use"))||attribution.harm.is_some_and(|id|!self.chronicle.get(id.index()).is_some_and(|event|event.actors==vec![p.id]&&self.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm")) {return Err("episode attribution violated".into());}
+            }
             if p.is_alive()!=(p.body.hp>0) {return Err("life and HP disagree".into());}
             let required_traits:Vec<_>=self.content.traits.iter().filter(|def|!self.content.is_retired(def.id)).map(|def|def.id).collect();
             if p.traits.len()!=required_traits.len()||p.base_traits.len()!=required_traits.len()||required_traits.iter().any(|id|!p.traits.contains_key(id)||!p.base_traits.contains_key(id)) {return Err("player trait set incomplete".into());}

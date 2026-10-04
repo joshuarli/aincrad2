@@ -1814,6 +1814,17 @@ fn replace_weapon(view: &Observation, content: &Content, acts: &mut Vec<Act>) ->
     let action = if let Some((vendor, quote)) = local {
         acts.push(Act::Buy { vendor, item: quote.kind.id, qty: 1 });
         Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }
+    } else if let Some(commission) = view.commitments.iter().find(|commitment| {
+        let Proposal::Commission { item, .. } = commitment.proposal else { return false; };
+        commitment.proposer.id == view.me.id && matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active)
+            && commitment.obligations.iter().any(|obligation| obligation.player.id != view.me.id && obligation.state == ObligationState::Pending
+                && matches!(obligation.duty, ObligationDuty::Return { item: returning } if returning == item))
+    }) {
+        // A weapon entrusted for work is temporarily unavailable. Its outstanding
+        // return makes waiting useful; dangerous unarmed work does not recover it.
+        if group_follower(view) && !acts.contains(&Act::LeaveParty) { acts.push(Act::LeaveParty); }
+        let remaining = commission.window.as_ref().map_or(u32::from(content.tuning.max_episode_minutes), |window| window.end.0.saturating_sub(now(view).0));
+        Action::Wait { minutes: u16::try_from(remaining.clamp(1, u32::from(content.tuning.max_episode_minutes))).expect("bounded weapon return wait") }
     } else {
         let fact = fact_kind(content, "vendor-price")?;
         let destination = view.beliefs.iter().filter(|belief| belief.fact.kind == fact && belief.confidence.get() >= content.tuning.assumption_confidence)
@@ -1889,12 +1900,11 @@ fn finish_decision(view: &Observation, content: &Content, acts: Vec<Act>, action
             if selected != Some(actual) { continue; }
             if let Some(danger) = belief(view, content, "zone-danger", u32::from(actual.0), 0)
                 .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence) { used.push(danger); }
-            else if consideration.input == "believed-frontier-danger-minus-risk-tolerance" {
-                if let Some(baseline) = content.locations.iter().filter(|location| !location.safe)
+            else if consideration.input == "believed-frontier-danger-minus-risk-tolerance"
+                && let Some(baseline) = content.locations.iter().filter(|location| !location.safe)
                     .filter_map(|location| belief(view, content, "zone-danger", u32::from(location.id.0), 0))
                     .filter(|belief| belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
                     .min_by_key(|belief| (belief.value, belief.fact.a)) { used.push(baseline); }
-            }
         }
     }
     used.sort_by_key(|belief| (belief.fact.kind, belief.fact.a, belief.fact.b));
@@ -3013,6 +3023,67 @@ mod tests {
         assert!(!offer_respects_resources(&actor, &content, &duplicate, &[planned]));
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: NamedPlayer { id: PlayerId(1), name: "smith".into() }, proposal: proposal.clone(), state: CommitmentState::Proposed, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         assert!(!can_propose(&actor, &content, PlayerId(2), &proposal));
+    }
+
+    #[test]
+    fn evidence_covers_the_selected_risk_input_but_excludes_unused_and_recovery_facts() {
+        let mut content = pack();
+        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "selected-risk".into(), input: "believed-zone-danger-minus-risk-tolerance".into(), argument: None, curve: CurveId(1), weight: 1000 });
+        content.methods[0].considerations.push(WeightedConsideration { consideration: ConsiderationId(2), gate: true });
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        let (turn, evidence) = decide_with_evidence(&actor, &content);
+        assert_eq!(turn, decide(&actor, &content));
+        assert_eq!(evidence, vec![DecisionBeliefUse { decision_maker: actor.me.id, fact: FactRef { kind: FactKindId(1), a: 1, b: 0 }, value: 4 }]);
+        content.methods[0].considerations.clear();
+        assert!(decide_with_evidence(&actor, &content).1.is_empty());
+        content.methods[0].considerations.push(WeightedConsideration { consideration: ConsiderationId(2), gate: true });
+        actor.me.hp = 1;
+        assert!(decide_with_evidence(&actor, &content).1.is_empty());
+    }
+
+    #[test]
+    fn route_evidence_records_only_the_used_first_hop_and_not_a_matching_public_quote() {
+        let content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        for (a, b, minutes) in [(0, 1, 5), (1, 2, 10)] {
+            let mut route = zone_belief(a, minutes);
+            route.fact = FactRef { kind: FactKindId(2), a, b };
+            actor.beliefs.push(route);
+        }
+        let (turn, evidence) = decide_with_evidence(&actor, &content);
+        assert_eq!(turn.action, Action::Travel { to: LocationId(1) });
+        assert_eq!(evidence, vec![DecisionBeliefUse { decision_maker: actor.me.id, fact: FactRef { kind: FactKindId(2), a: 0, b: 1 }, value: 5 }]);
+        actor.beliefs.iter_mut().find(|belief| belief.fact == evidence[0].fact).unwrap().value = 20;
+        assert!(decide_with_evidence(&actor, &content).1.is_empty());
+    }
+
+    #[test]
+    fn boss_pattern_evidence_is_left_to_the_actual_phase_resolver() {
+        let mut content = pack();
+        content.verbs[1].name = "fight-boss".into();
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        let (turn, evidence) = decide_with_evidence(&actor, &content);
+        assert_eq!(turn.action, Action::FightBoss);
+        assert!(evidence.is_empty());
+    }
+
+    #[test]
+    fn a_weapon_return_pending_from_a_smith_prevents_unarmed_dangerous_work() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
+        let mut actor = view();
+        actor.me.col = 0;
+        actor.mind = review(&actor, &content);
+        let smith = NamedPlayer { id: PlayerId(1), name: "smith".into() };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: smith.clone(), proposal: Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![] }, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Active,
+            obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Return { item: ItemId(0) }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
+        assert!(matches!(decide(&actor, &content).action, Action::Wait { minutes: 360 }));
+        actor.commitments[0].state = CommitmentState::Broken;
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
     }
 
 }

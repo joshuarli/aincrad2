@@ -177,6 +177,22 @@ per regular encounter, including ambush deaths, retreats and losses. Boss
 combat is excluded. `victories.starting_level.<level>` counts living winning
 participants at their level before encounter XP is awarded.
 
+Misinformation metrics count distinct injured player/episode pairs with actual
+positive HP damage. `misinformation_caused_harms` is a conservative lower bound:
+a recorded fact used for the selected current action was wrong against truth at
+action start, or a wrong supplied boss briefing actually added HP damage. Merely
+holding a wrong belief, a future plan assumption, or lacking a briefing does not
+establish attribution. This evidence is not a counterfactual estimate of all
+avoidable harm, and selected-step instrumentation is not exhaustive read coverage.
+
+`misinformation_injured_episodes` counts all injured pairs;
+`misinformation_harm_attribution_unknown_episodes` counts injured pairs without
+an instrumented decision context. A later direct boss proof can resolve that
+unknown attribution. Coverage is `(injured - unknown) / injured` in permille,
+available when at least one episode was injured. Diagnostic wrong-belief-use and
+unknown-attribution events stay out of controller journals, outcomes and
+biographies; an actual attributed harm can appear in a biography.
+
 ## 7. `bench`
 
 Fixed-seed timing runs for the cost metrics above, native and (with `--wasm`)

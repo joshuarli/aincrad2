@@ -70,7 +70,7 @@ impl World {
     }
     pub(crate) fn knows_route(&self,player:PlayerId,from:LocationId,to:LocationId)->bool {self.players[player.index()].beliefs.iter().any(|b|self.content.facts[b.key.kind.index()].name=="route"&&((b.key.a==u32::from(from.0)&&b.key.b==u32::from(to.0))||(b.key.b==u32::from(from.0)&&b.key.a==u32::from(to.0)))&&b.confidence>a2_base::Permille::ZERO)}
     pub fn journal(&self,player:PlayerId)->Vec<JournalEntry> {
-        self.chronicle.iter().filter(|event|event.actors.contains(&player)).map(|event|{
+        self.chronicle.iter().filter(|event|event.actors.contains(&player)&&!self.truth_diagnostic(event.kind)).map(|event|{
             let kind=&self.content.chronicle_kinds[event.kind.index()];
             let names:Vec<_>=event.actors.iter().map(|&id|self.named_player(id).name).collect();
             let location=&self.content.locations[event.location.index()].name;

@@ -1364,3 +1364,6 @@ method "find-training-ground" 35
 method "find-boss-training-ground" 36
 method "prepare-to-explore" 37
 method "sell-surplus-to-vendor" 38
+chronicle "wrong-belief-use" 70
+chronicle "misinformation-harm" 71
+chronicle "misinformation-attribution-unknown" 72

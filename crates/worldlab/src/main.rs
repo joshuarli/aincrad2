@@ -313,14 +313,14 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
             "native_determinism":{"status":if native_determinism {"pass"}else{"fail"}},
             "wasm_determinism":{"status":"pending","required":"cargo xtask determinism under wasmtime"},
             "replay":{"status":if replay_ok {"pass"}else{"fail"},"external_input_runs":rows.iter().filter(|r|storage::load(&root.join(format!("s{}",r.seed))).is_ok_and(|saved|!saved.inputs.is_empty())).count(),"external_replay_status":"pending"},
-            "speed":{"status":if cfg!(debug_assertions) {"pending-release-build"} else if speed_pass {"pass"}else{"fail"},"maximum_micros":rows.iter().map(|r|r.elapsed_micros).max(),"threshold_micros":5_000_000},
+            "speed":{"status":if a2_sim::BUILD_PROFILE!="release" {"pending-release-build"} else if speed_pass {"pass"}else{"fail"},"maximum_micros":rows.iter().map(|r|r.elapsed_micros).max(),"threshold_micros":5_000_000},
             "memory":{"status":if state_per_player.iter().all(|bytes|*bytes<65536) {"pass-sampled-allocation-bound"}else{"fail-sampled-allocation-bound"},"peak_allocation_bound_bytes_per_player":state_per_player.iter().max(),"threshold_bytes_per_player":65536,"note":"conservative owned allocation bound includes all world state and content except chronicle backing; sampled initially, daily and at the end; excludes allocator metadata, fragmentation and temporary allocations; an unsampled intra-day peak may be missed"},
             "chronicle":{"status":if chronicle_pass {"pass"}else{"fail"},"maximum_bytes_per_player_day":rows.iter().filter_map(|r|r.metrics.values.get("chronicle_bytes_per_player_day")).max(),"threshold_bytes":2048},
             "invariants":{"status":if rows.iter().all(|r|r.invariant_error.is_none()) {"pass"}else{"fail"},"errors":rows.iter().filter_map(|r|r.invariant_error.as_ref()).collect::<Vec<_>>()},
             "external_claude_play":{"status":"pending-live-agent","required":"complete a live Claude run over MCP and review missing tools"}
         }, "emergence":emergence,
         "qualitative":{"biography_review":"pending-human-grades","blind_lineup":"pending-human-review","required_biographies":100},
-        "unavailable_metrics":rows.first().map(|r|&r.metrics.unavailable),"go_no_go":if !native_determinism||!replay_ok||(!cfg!(debug_assertions)&&!speed_pass)||!chronicle_pass||state_per_player.iter().any(|bytes|*bytes>=65536)||rows.iter().any(|row|row.invariant_error.is_some())||(rows.len()>=20&&(!emergence_pass||!variation.is_some_and(|range|range>=10))) {"no-go-automated-gates-failed"}else{"pending-hard-and-human-gates"}
+        "unavailable_metrics":rows.first().map(|r|&r.metrics.unavailable),"go_no_go":if !native_determinism||!replay_ok||(a2_sim::BUILD_PROFILE=="release"&&!speed_pass)||!chronicle_pass||state_per_player.iter().any(|bytes|*bytes>=65536)||rows.iter().any(|row|row.invariant_error.is_some())||(rows.len()>=20&&(!emergence_pass||!variation.is_some_and(|range|range>=10))) {"no-go-automated-gates-failed"}else{"pending-hard-and-human-gates"}
     });
     fs::write(root.join("evaluation.json"),serde_json::to_vec_pretty(&result).into_diagnostic()?).into_diagnostic()?;
     println!("evaluation: {}",root.join("evaluation.json").display());Ok(())

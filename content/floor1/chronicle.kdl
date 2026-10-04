@@ -351,3 +351,18 @@ chronicle "wealth-loss" {
     significance 100
     template "{p0} lost wealth at {loc}: {reasons}."
 }
+
+chronicle "wrong-belief-use" {
+    significance 0
+    template "{p0} acted on a wrong belief at {loc}; the actual value was {value}."
+}
+
+chronicle "misinformation-harm" {
+    significance 0
+    template "{p0} suffered {value} HP damage after acting on misinformation at {loc}."
+}
+
+chronicle "misinformation-attribution-unknown" {
+    significance 0
+    template "{p0} suffered {value} HP damage at {loc}; misinformation attribution was unavailable."
+}

@@ -11,7 +11,7 @@ SEED ?= 1
 PACK ?= floor1
 
 .PHONY: help setup wasm-tools check lint lint-floats typecheck test codegen \
-        contracts-check content wasm-check wasm wasip1 determinism bless run web ci clean
+        contracts-check content wasm-check wasm wasip1 determinism bless run probe web ci clean
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -53,6 +53,17 @@ codegen: ## Regenerate TS types, JSON Schemas and projection constants from crat
 
 contracts-check: ## Fail if generated contracts are stale
 	cargo xtask codegen --check
+
+probe: ## Fast three-seed population diagnostic; full acceptance checks remain required
+	cargo build --profile iteration -p a2-worldlab
+	@mkdir -p batches
+	@probe_dir=$$(mktemp -d batches/probe.XXXXXX); \
+		rmdir "$$probe_dir"; \
+		status=0; \
+		target/iteration/worldlab batch --seeds 1,2,42 --day-cap 60 -o "$$probe_dir" || status=$$?; \
+		if test -d "$$probe_dir"; then cp target/iteration/worldlab "$$probe_dir/worldlab"; fi; \
+		python3 experiments/acceptance.py --batch "$$probe_dir" --reference-run "$$probe_dir/s1" || status=$$?; \
+		exit $$status
 
 # ── builds ────────────────────────────────────────────────────────────────────
 content: ## Compile content/$(PACK) into target/content/$(PACK).pack

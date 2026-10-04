@@ -61,3 +61,12 @@ inherits = "release"
 debug = 0
 opt-level = "s"
 lto = "fat"
+
+# Keep population probes optimized while avoiding whole-program relinking on edits.
+# Acceptance benchmarks continue to use the release profile.
+[profile.iteration]
+inherits = "release"
+opt-level = 2
+codegen-units = 16
+lto = false
+incremental = true

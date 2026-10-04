@@ -98,6 +98,9 @@ pub fn biography_with_scores(world: &World, content: &Content, player: PlayerId,
         ordinary.clear();
     }
     for (event,score) in world.chronicle.iter().zip(scores).filter(|(event,_)|event.actors.contains(&player)) {
+        // Capture diagnostics describe instrumentation coverage, not a character's life.
+        // Keep their causal references inspectable without exposing them in biographies.
+        if matches!(content.chronicle_kinds[event.kind.index()].name.as_str(),"wrong-belief-use"|"misinformation-attribution-unknown") {continue;}
         let causal=event.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Memory{..}|ReasonRef::Commitment(_)|ReasonRef::Event(_)));
         if *score<threshold && !causal {
             ordinary.push(event);continue;
@@ -225,6 +228,25 @@ mod tests {
         let mut positive=refusal.clone();positive.id=EventId(3);positive.reasons[0].weight=1;
         world.chronicle=vec![small,large,refusal,positive];
         assert_eq!(significance_scores(&world,&content),vec![28,63,44,23]);
+    }
+
+    #[test]
+    fn biographies_keep_misinformation_harm_without_exposing_capture_diagnostics() {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+        content.population.count=1;content.population.beta_count=0;
+        let mut world=World::new(&content,1);
+        world.chronicle=["wrong-belief-use","misinformation-attribution-unknown","misinformation-harm"].iter().enumerate().map(|(index,name)| {
+            let mut recorded=event(index as u32,index as u32,0,None);
+            recorded.kind=content.chronicle_kinds.iter().find(|kind|kind.name==*name).unwrap().id;
+            recorded.location=world.players[0].body.location;
+            if *name=="misinformation-harm" {recorded.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:1});}
+            recorded
+        }).collect();
+        let lines=biography_with_scores(&world,&content,PlayerId(0),true,&[1000,1000,1000]);
+        assert_eq!(lines.len(),1);
+        assert!(lines[0].contains("[misinformation-harm]"));
+        assert_eq!(query(&world,&content,&ChronicleFilter {kind:Some("misinformation-attribution-unknown"),..Default::default()}).len(),1);
+        assert_eq!(causal_chain(&world,EventId(2)).iter().map(|recorded|recorded.id).collect::<Vec<_>>(),vec![EventId(2),EventId(0)]);
     }
 
 }

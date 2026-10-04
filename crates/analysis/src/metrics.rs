@@ -153,12 +153,19 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         values.insert(format!("victories.starting_level.{level}"),i64::from(wins));victories+=i64::from(wins);
     }
     values.insert("normal_encounter_participant_victories".into(),victories);
-    // Wrong-belief deaths have causal evidence, but nonfatal harms lack an aggregate counter.
-    metrics.unavailable.push("misinformation_caused_harms".into());
+    let misinformation=&world.misinformation_metrics;
+    values.insert("misinformation_caused_harms".into(),i64::from(misinformation.attributed_harms));
+    values.insert("misinformation_injured_episodes".into(),i64::from(misinformation.injured_episodes));
+    values.insert("misinformation_harm_attribution_unknown_episodes".into(),i64::from(misinformation.unknown_episodes));
+    if misinformation.injured_episodes>0 {
+        let known=misinformation.injured_episodes.checked_sub(misinformation.unknown_episodes).expect("unknown injuries are a subset of injured episodes");
+        values.insert("misinformation_recorded_context_coverage_permille".into(),mul_div(i64::from(known),1000,i64::from(misinformation.injured_episodes)));
+    }
     for name in ["clear_day","propagation_hops_p50","career_aligned_waking_share_permille",
         "completed_intention_duration_p50_minutes","daily_intention_persistence_p50_permille",
         "agent_days_above_seventy_percent_persistence_permille","method_5gram_diversity_permille",
-        "raid_attendance_rate_permille","raider_weapon_plus_p50","normal_encounter_death_rate_permille"] {
+        "raid_attendance_rate_permille","raider_weapon_plus_p50","normal_encounter_death_rate_permille",
+        "misinformation_recorded_context_coverage_permille"] {
         if !values.contains_key(name){metrics.unavailable.push(name.into());}
     }
     for item in content.items.iter().filter(|item|item.kind==a2_content::ItemKind::Material) {
@@ -221,11 +228,17 @@ mod tests {
         assert_eq!(measured.values["normal_encounter_participant_attempts"],2);
         assert_eq!(measured.values["normal_encounter_participant_victories"],2);
         assert_eq!(measured.values["normal_encounter_death_rate_permille"],0);
-        assert!(measured.unavailable.iter().any(|name|name=="misinformation_caused_harms"));
+        assert_eq!(measured.values["misinformation_caused_harms"],0);
+        assert_eq!(measured.values["misinformation_injured_episodes"],1);
+        assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],1);
+        assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],0);
         let empty_content=Content::empty("no encounters");let empty=measure(&World::new(&empty_content,0),&empty_content);
         assert_eq!(empty.values["normal_encounter_participant_attempts"],0);
         assert!(!empty.values.contains_key("normal_encounter_death_rate_permille"));
         assert!(empty.unavailable.iter().any(|name|name=="normal_encounter_death_rate_permille"));
+        assert_eq!(empty.values["misinformation_injured_episodes"],0);
+        assert!(!empty.values.contains_key("misinformation_recorded_context_coverage_permille"));
+        assert!(empty.unavailable.iter().any(|name|name=="misinformation_recorded_context_coverage_permille"));
     }
 
     #[test]
@@ -235,9 +248,18 @@ mod tests {
         assert_eq!(measured.values["misinformation_injured_episodes"],2);
         assert_eq!(measured.values["misinformation_caused_harms"],0);
         assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],2);
-        assert_eq!(measured.values["misinformation_harm_attribution_coverage_permille"],0);
+        assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],0);
         assert!(!measured.unavailable.iter().any(|name|name=="misinformation_caused_harms"));
         let restored=World::restore(&world.content,&world.snapshot()).unwrap();
         assert_eq!(measure(&restored,&restored.content).values,measured.values);
+    }
+
+    #[test]
+    fn recorded_context_coverage_includes_known_context_without_attributed_harm() {
+        let content=Content::empty("coverage");let mut world=World::new(&content,0);
+        world.misinformation_metrics=a2_sim::state::MisinformationMetrics {injured_episodes:3,attributed_harms:1,unknown_episodes:1};
+        let measured=measure(&world,&content);
+        assert_eq!(measured.values["misinformation_caused_harms"],1);
+        assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],666);
     }
 }

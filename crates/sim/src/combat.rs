@@ -341,7 +341,7 @@ mod tests {
         content.skills=vec![SkillDef {id:SkillId(0),name:"combat".into()},SkillDef {id:SkillId(1),name:"searching".into()}];
         content.monsters.push(MonsterDef {id:MonsterId(0),name:"monster".into(),level:1,hp:40,attack:15,defense:0,col_min:5,col_max:5,drops:vec![DropDef {item:ItemKindId(1),chance:Permille::ONE,quantity:1}]});
         content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
-        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","item-transferred","level-up","fact-learned","run-ended","saved"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
+        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","item-transferred","level-up","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
         for name in ["party-hunt","hunted-together","party-member-died","boss-clear","last-attack-envy","saved"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:10,familiarity:1,memory:false});}
         let mut world=World::new(&content,4);
         for player in &mut world.players {player.slots[1]=Some(SkillId(1));player.proficiency.insert(SkillId(1),Permille::ONE);}
@@ -575,6 +575,64 @@ mod tests {
         let mut world=boss_fixture();world.fight_boss(PlayerId(0),EpisodeId(0));
         assert!(matches!(world.ended,Some(EndReason::FloorCleared {..})));
         assert_eq!(world.combat_metrics,CombatMetrics::default());
+    }
+
+    fn attribution_episode(world:&mut World,action:a2_protocol::Action) {
+        for player in &mut world.players {player.activity=Some(Activity {id:EpisodeId(0),action:action.clone(),started:SimTime::ZERO,ends:SimTime(60),attribution:EpisodeAttribution::default()});}
+    }
+
+    #[test]
+    fn regular_injury_is_counted_once_even_with_multiple_monster_hits() {
+        let mut world=fixture(1);world.players[0].slots[1]=None;world.content.monsters[0].hp=80;
+        attribution_episode(&mut world,a2_protocol::Action::Hunt {hours:1});
+        assert!(world.combat(&[PlayerId(0)],LocationId(0),MonsterId(0),1,EpisodeId(0),0));
+        assert_eq!(world.players[0].episode_damage,30);
+        assert_eq!(world.misinformation_metrics,MisinformationMetrics {injured_episodes:1,attributed_harms:0,unknown_episodes:1});
+    }
+
+    #[test]
+    fn a_lethal_ambush_preserves_selected_wrong_belief_evidence() {
+        let mut world=fixture(1);world.players[0].slots[1]=None;world.content.monsters[0].attack=250;
+        world.content.facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("zone-danger".into()),track:true,floor:0,cap:1000});
+        attribution_episode(&mut world,a2_protocol::Action::Travel {to:LocationId(0)});
+        let cause=world.record("wrong-belief-use",vec![PlayerId(0)],LocationId(0),None,None,1);
+        world.chronicle[cause.index()].reasons.push(Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:FactKindId(0),a:0,b:0}),weight:0});
+        let attribution=&mut world.players[0].activity.as_mut().unwrap().attribution;
+        attribution.known=true;attribution.wrong_belief_causes=vec![cause];
+        assert!(!world.combat(&[PlayerId(0)],LocationId(0),MonsterId(0),1,EpisodeId(0),0));
+        assert!(world.players[0].activity.is_none());
+        assert_eq!(world.misinformation_metrics,MisinformationMetrics {injured_episodes:1,attributed_harms:1,unknown_episodes:0});
+        let harm=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm").unwrap();
+        assert_eq!(harm.value,200);
+        assert!(harm.reasons.iter().any(|reason|reason.reference==ReasonRef::Event(cause)));
+        let Life::Dead {event,..}=world.players[0].life else {panic!("ambush must be lethal");};
+        assert!(harm.id<event);
+    }
+
+    #[test]
+    fn briefed_wrong_patterns_attribute_only_the_surprise_damage() {
+        let mut stale=boss_fixture();stale.raids[0].prepared[2].1=99;
+        attribution_episode(&mut stale,a2_protocol::Action::FightBoss);
+        stale.fight_boss(PlayerId(0),EpisodeId(0));
+        assert_eq!(stale.misinformation_metrics,MisinformationMetrics {injured_episodes:2,attributed_harms:2,unknown_episodes:0});
+        let harms:Vec<_>=stale.chronicle.iter().filter(|event|stale.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm").collect();
+        assert_eq!(harms.len(),2);
+        assert!(harms.iter().all(|event|event.value==20));
+        let mut missing=boss_fixture();missing.raids[0].prepared.pop();
+        attribution_episode(&mut missing,a2_protocol::Action::FightBoss);
+        missing.fight_boss(PlayerId(0),EpisodeId(0));
+        assert_eq!(missing.misinformation_metrics,MisinformationMetrics {injured_episodes:2,attributed_harms:0,unknown_episodes:2});
+        assert_eq!(missing.players.iter().map(|player|player.episode_damage).collect::<Vec<_>>(),stale.players.iter().map(|player|player.episode_damage).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn wrong_boss_preparation_is_not_blamed_when_base_damage_was_already_lethal() {
+        let mut world=boss_fixture();world.raids[0].prepared[0].1=99;
+        for player in &mut world.players {player.body.hp=5;}
+        attribution_episode(&mut world,a2_protocol::Action::FightBoss);
+        world.fight_boss(PlayerId(0),EpisodeId(0));
+        assert!(world.players.iter().all(|player|!player.is_alive()));
+        assert_eq!(world.misinformation_metrics,MisinformationMetrics {injured_episodes:2,attributed_harms:0,unknown_episodes:2});
     }
 
 }

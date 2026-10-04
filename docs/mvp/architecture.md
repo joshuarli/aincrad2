@@ -396,6 +396,10 @@ The code identity is embedded at compilation from sorted workspace Rust sources,
 manifests, the lockfile and toolchain configuration. Executables retain their
 actual build identity when working-tree sources later change.
 
+Snapshot format 3 includes per-episode belief-use attribution and the global
+injury counters. Restoring an older format fails explicitly; archived runs
+require the executable that wrote their snapshots.
+
 ## 11. Memory budget (per player, MVP)
 
 The following describes the implemented resident state, rather than a fixed
@@ -405,6 +409,7 @@ collection backing includes spare capacity and nested owned allocations.
 | Component | Bounds / allocation accounting |
 |---|---|
 | Core `Player` | `size_of::<Player>()`, including body, activity handle, equipment, policy, episode damage and potion counts, collection handles and inline mind/metrics state |
+| Episode attribution | `EpisodeAttribution` is 40 B native within the 80 B `Activity`/`Option<Activity>`; at most 4 logical cause `EventId` refs with separately counted vector capacity × 4 B |
 | Wealth history | 7 × 4 B inline, plus review day |
 | Paid knowledge sales | `KnowledgeSales { week: u32, count: u32 }`, 8 B inline, no heap |
 | Recent shock | `ShockStatus { event: EventId, time: SimTime }` is 8 B; its `Option` is 12 B on the pinned native target, inline with no heap |
@@ -417,8 +422,8 @@ collection backing includes spare capacity and nested owned allocations.
 | Quest, exploration and failures | Active/completed quest refs, actual visited locations, completed explorations, separately rewarded discoveries, failures and last action outcome, including nested owned names and reasons |
 | Passive cognition metrics | Decision/switch/intention counters; duration-frequency ordered map, daily persistence vector (12 B per day entry before capacity), current-day intention vector; all resident backing counted |
 
-On the pinned native target, the current inline sizes are `Player` 1,144 B,
-`MindStatus` 272 B and `World` 1,744 B. Mind and its inline shock are already
+On the pinned native target, the current inline sizes are `Player` 1,184 B,
+`MindStatus` 272 B and `World` 1,752 B. Mind and its inline shock are already
 included in `Player`; these sizes must not be added twice. The weekly drift map
 uses the conservative tree bound (422 B × `N(entries)` on that target),
 which is an allocation estimate rather than a measurement of actual nodes.
@@ -457,6 +462,12 @@ and `u32` counts. The memory bound counts their backing as
 `400 B × N(bands.len()) + 279 B × N(wins_by_level.len())` on that
 target. These are global resident allocations, not new per-player fields;
 controllers never read them. They remain in snapshots and world hashes.
+
+Global `MisinformationMetrics` adds three inline `u32` counters (12 B):
+injured episodes, causally attributed harms and injured episodes with unknown
+decision attribution. The world and activity sizes above include their inline
+metadata; cause-vector backing is additional resident allocation. These passive
+counters never feed controller decisions.
 
 Chronicle storage is measured separately against **< 2 KB per player per
 sim-day** using the actual serialized Tier 2 events. World-level storylet

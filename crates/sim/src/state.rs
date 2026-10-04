@@ -13,7 +13,13 @@ pub enum Life { Alive, Dead { at: SimTime, event: EventId } }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Body { pub level:u8, pub xp:u32, pub hp:u32, pub hp_max:u32, pub fatigue:u16, pub location:LocationId }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Activity { pub id:EpisodeId, pub action:Action, pub started:SimTime, pub ends:SimTime }
+pub struct Activity { pub id:EpisodeId, pub action:Action, pub started:SimTime, pub ends:SimTime, pub attribution:EpisodeAttribution }
+// These flags deduplicate passive injury measurements for each participant's episode.
+// Cause references preserve the claims used at action start after beliefs are corrected.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct EpisodeAttribution { pub known:bool, pub injured:bool, pub harm:Option<EventId>, pub wrong_belief_causes:Vec<EventId> }
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct MisinformationMetrics { pub injured_episodes:u32, pub attributed_harms:u32, pub unknown_episodes:u32 }
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct DriftWeek { pub changes:[i16;7], pub above_threshold:bool }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

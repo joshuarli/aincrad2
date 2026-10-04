@@ -20,7 +20,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         commitments, messages, locations, bosses, market, queue, chronicle: _,
         propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
-        money_sinks: _, combat_metrics, trace_player: _, traces, content,
+        money_sinks: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content,
     } = world;
     bytes(1, size_of::<World>())
         + table(players, player_backing)
@@ -50,7 +50,13 @@ pub fn state_allocation_bound(world: &World) -> u64 {
                 + vec_backing(&trace.obligations) + turn_backing(&record.turn)
                 + vec_backing(&record.report.act_failures)
         })
-        + combat_metrics_backing(combat_metrics) + content_backing(content)
+        + combat_metrics_backing(combat_metrics) + misinformation_metrics_backing(misinformation_metrics)
+        + content_backing(content)
+}
+
+fn misinformation_metrics_backing(metrics: &crate::state::MisinformationMetrics) -> u64 {
+    let crate::state::MisinformationMetrics {injured_episodes: _, attributed_harms: _, unknown_episodes: _} = metrics;
+    0
 }
 
 fn combat_metrics_backing(metrics: &crate::state::CombatMetrics) -> u64 {
@@ -110,7 +116,7 @@ fn player_backing(player: &Player) -> u64 {
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, beliefs, relations, commitments, inbox, quests, completed_quests,
         visited, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _,
     } = player;
-    activity.as_ref().map_or(0, |activity| action_backing(&activity.action))
+    activity.as_ref().map_or(0, activity_backing)
         + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
         + tree_backing(traits) + tree_backing(base_traits) + tree_backing(trait_drift)
         + tree_backing(pending_drift) + tree_backing(drift_week) + knowledge_sales_backing(knowledge_sales)
@@ -121,6 +127,16 @@ fn player_backing(player: &Player) -> u64 {
         + vec_backing(explored_locations) + vec_backing(failures)
         + mind_backing(mind) + last_outcome.as_ref().map_or(0, outcome_backing)
         + cognition_backing(cognition)
+}
+
+fn activity_backing(activity: &crate::state::Activity) -> u64 {
+    let crate::state::Activity {id: _, action, started: _, ends: _, attribution} = activity;
+    action_backing(action) + episode_attribution_backing(attribution)
+}
+
+fn episode_attribution_backing(attribution: &crate::state::EpisodeAttribution) -> u64 {
+    let crate::state::EpisodeAttribution {known: _, injured: _, harm: _, wrong_belief_causes} = attribution;
+    vec_backing(wrong_belief_causes)
 }
 
 fn drift_week_backing(week: &crate::state::DriftWeek) -> u64 {
@@ -745,6 +761,30 @@ mod tests {
         assert_eq!(tree_node_bound(11), 3);
         assert_eq!(tree_node_bound(100), 20);
         assert_eq!(tree_node_bound(101), 21);
+    }
+
+    #[test]
+    fn episode_attribution_counts_reserved_causes_and_fixed_metrics_inline() {
+        let mut world = world();
+        world.players[0].activity = Some(Activity {
+            id: EpisodeId(0), action: Action::Wait {minutes:1}, started: SimTime::ZERO,
+            ends: SimTime(1), attribution: EpisodeAttribution::default(),
+        });
+        let before = state_allocation_bound(&world);
+        let attribution = &mut world.players[0].activity.as_mut().unwrap().attribution;
+        attribution.wrong_belief_causes.reserve_exact(4);
+        let capacity = attribution.wrong_belief_causes.capacity();
+        let reserved = state_allocation_bound(&world);
+        assert_eq!(reserved - before, bytes(capacity, size_of::<EventId>()));
+        let attribution = &mut world.players[0].activity.as_mut().unwrap().attribution;
+        attribution.wrong_belief_causes.push(EventId(0));
+        attribution.known = true;
+        attribution.injured = true;
+        attribution.harm = Some(EventId(0));
+        world.misinformation_metrics = MisinformationMetrics {
+            injured_episodes:100, attributed_harms:50, unknown_episodes:25,
+        };
+        assert_eq!(state_allocation_bound(&world), reserved);
     }
 
     #[test]

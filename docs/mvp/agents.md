@@ -434,6 +434,10 @@ reserve its recipe. Chosen commission items, materials and payment cannot be
 promised again by an optional same-turn offer. The commission's implicit unique
 weapon is reserved against another commission as well as an explicit item
 transfer.
+A player whose unavailable equipped weapon is awaiting another participant's
+pending commission return waits within the episode/window limit when no usable
+owned replacement or affordable local supply exists. The terminal commission
+releases that wait.
 
 The MVP set (≈ 10–15 storylets) covers at least:
 

@@ -57,6 +57,34 @@ After the final binary and content freeze, run paired release batches:
 target/release/worldlab batch --seeds 1..20 --day-cap 365 -o batches/final-base
 target/release/worldlab batch --seeds 1..20 --day-cap 365 --overlay experiments/hard-forest.kdl -o batches/final-hard-forest
 target/release/worldlab compare batches/final-base batches/final-hard-forest > batches/final-compare.txt
+python3 experiments/acceptance.py --batch batches/final-base \
+    --batch batches/final-hard-forest --reference-run batches/final-base/s1 \
+    > batches/final-acceptance.json
+```
+
+During development, run `make probe`. It builds the optimized iteration profile
+once, saves a matching executable with the diagnostic batch, and runs fixed
+seeds 1, 2 and 42 to day 60 in a new `batches/probe.*` directory. Its compact
+JSON report labels the result `diagnostic-not-acceptance`; those elapsed times
+do not certify the full release speed gate. Short probes expose changed
+behavior and expensive seeds without replacing the final 20-seed experiment.
+
+The report helper requires a fresh `--reference-run` from the executable used
+for the batch. It rejects mismatched source identities, mixed content within a
+batch, conflicting saved hashes/timings/populations, duplicate seeds and stale
+evaluation evidence. Paired batches must use the same seeds; overlays may
+have distinct content fingerprints. It preserves absent metrics and pending
+evidence instead of assigning zeroes. The helper reads artifact metadata; it
+does not itself replay snapshots or prove the binary matches mutable sources.
+Native determinism and replay results come from the saved evaluation; missing
+results remain pending. Cross-target determinism, external replay, live Claude
+play and human review stay pending until separately verified. Passing a sampled
+allocation bound cannot establish an unsampled peak.
+
+Check the report's threshold and provenance fixtures independently of Cargo:
+
+```sh
+python3 -B -m unittest discover -s experiments -p 'test_acceptance.py'
 ```
 
 Each batch already extracts biographies from its first ten seeds and writes
@@ -105,6 +133,23 @@ absent rather than manufactured zeroes. These measurements expose calibration
 evidence without changing combat tuning or deciding that target bands passed.
 
 `Metrics.unavailable` also names undefined rates/medians when their denominator
-or observations are absent. Aggregate misinformation-caused harms remain
-unavailable: stale-belief death evidence exists, but all nonfatal harms are not
-instrumented as one aggregate counter.
+or observations are absent. `misinformation_caused_harms` counts distinct
+injured participant episodes with recorded use of an incorrect factual belief.
+Normal encounters use the selected decision branch's saved evidence; boss
+preparation also supplies evidence when a wrong existing briefing adds actual
+HP damage. Holding an unused wrong belief, a future-step assumption, missing
+boss preparation, or taking no HP damage does not qualify. Multiple hits in one
+episode count once, including fatal injury, and later correction preserves the
+original evidence.
+
+`misinformation_injured_episodes` counts all injured participant episodes.
+`misinformation_harm_attribution_unknown_episodes` counts injured episodes
+without recorded decision context; a later direct boss attribution reconciles
+that count. `misinformation_recorded_context_coverage_permille` is the share
+with recorded context and is absent when no episodes were injured. This is
+context coverage, not proof of complete attribution: selected-branch capture
+does not cover every possible belief read, and the harm count remains a
+conservative lower bound even when context coverage is 1000. It does not assert
+counterfactual harm. Capture diagnostics stay out of biographies and controller
+observations; actual misinformation consequences remain available to biography
+readers and causal inspection.
