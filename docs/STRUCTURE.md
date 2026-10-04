@@ -34,15 +34,15 @@ aincrad2/
 ├── Cargo.lock              committed
 ├── rust-toolchain.toml     pinned Rust + wasm32-unknown-unknown + wasm32-wasip1
 ├── clippy.toml             determinism guards (no HashMap/HashSet/Instant/SystemTime/thread::spawn)
-├── rustfmt.toml
 ├── .gitattributes          LF everywhere (content fingerprints must not depend on checkout)
 ├── .cargo/config.toml      `cargo xtask` alias
 ├── Makefile                developer porcelain (`make help`)
-├── package.json            pnpm workspace root (pinned packageManager), biome, typescript, vitest
+├── package.json            pnpm workspace root (pinned packageManager), oxlint, typescript, vitest
 ├── pnpm-workspace.yaml     web/packages/*, web/apps/*
-├── pnpm-lock.yaml          committed
+├── pnpm-lock.yaml          committed (sole npm dependency + lockfile authority)
+├── deno.json               TS task layer: lint/typecheck/test/check (delegates to pnpm binaries)
+├── .oxlintrc.json          type-aware lint for TS (generated dirs excluded)
 ├── tsconfig.base.json      strict settings every TS package extends
-├── biome.json              lint + format for TS/JSON (generated dirs excluded)
 ├── .nvmrc                  Node major
 │
 ├── crates/
@@ -200,11 +200,16 @@ content/<pack> ──make content────► target/content/<pack>.pack (not
 Conventions:
 
 - **TypeScript 7**, `strict` plus `exactOptionalPropertyTypes`,
-  `noUncheckedIndexedAccess`, `verbatimModuleSyntax`; `moduleResolution:
-  bundler`. Packages export their TypeScript source (`exports: ./src/index.ts`);
-  apps bundle with Vite. No build step for internal packages.
-- **Biome** for lint and format (generated directories excluded). **Vitest** for
-  tests. **pnpm** workspaces with `workspace:*` links.
+  `noUncheckedIndexedAccess`, `noUncheckedSideEffectImports`,
+  `erasableSyntaxOnly`, `verbatimModuleSyntax`; `moduleResolution: bundler`.
+  Packages export their TypeScript source (`exports: ./src/index.ts`); apps
+  bundle with Vite. No build step for internal packages.
+- **Deno** is the TS task layer (`deno task lint|typecheck|test|check`,
+  defined in `deno.json`); **pnpm** installs and locks every npm binary, so
+  there is no `deno.lock`. **Oxlint + oxlint-tsgolint** for type-aware lint
+  (generated directories excluded). **Vitest** for tests. **pnpm** workspaces
+  with `workspace:*` links. No formatter is configured anywhere: neither Rust
+  (`rustfmt.toml` deleted, no `cargo fmt` targets) nor TypeScript.
 - **No per-entity UI components.** The renderer draws all players from
   projection buffers; the DOM shows one inspector at a time.
 - **UI framework**: deliberately undecided until Phase 1 (lean: a
@@ -229,8 +234,8 @@ Conventions:
 | Target | Does |
 |---|---|
 | `setup` | toolchain, wasm targets, `wasm-bindgen-cli` (pinned), `pnpm install` |
-| `check` | `fmt-check` + `lint` (clippy, float ban, `biome check`) + `typecheck` + `contracts-check` |
-| `test` | cargo tests + vitest |
+| `check` | `lint` (clippy, float ban, `oxlint --type-aware`) + `typecheck` + `contracts-check` |
+| `test` | cargo tests + vitest (via `deno task test`) |
 | `codegen` | regenerate contracts |
 | `content` | compile `content/$(PACK)` |
 | `wasm-check` | the wasm-ok crates build for `wasm32-unknown-unknown` |
@@ -245,9 +250,10 @@ Conventions:
 |---|---|---|
 | Rust 1.97 + wasm targets | `rust-toolchain.toml` | `rustup` installs on first use |
 | `wasm-bindgen` | `Cargo.toml` (`=0.2.129`) **and** `Makefile` (`WASM_BINDGEN_VERSION`) | crate and CLI must match exactly; CI installs the CLI via `make wasm-tools`, so there is no third copy |
-| Node 22 | `.nvmrc` | |
-| pnpm | `package.json` `packageManager` | via corepack |
-| TypeScript 7, Biome 2, Vitest 5 | `package.json` + `pnpm-lock.yaml` | |
+| Node 22 | `.nvmrc` | executes the pnpm-installed binaries; not the task interface |
+| pnpm | `package.json` `packageManager` | via corepack; sole npm dependency + lockfile authority |
+| Deno 2 | CI action, `make setup` note | TS task layer (`deno.json`); owns no dependencies |
+| TypeScript 7, Oxlint, Vitest 5 | `package.json` + `pnpm-lock.yaml` | |
 | wasmtime | CI action | local install optional |
 
 ## 10. Checklists

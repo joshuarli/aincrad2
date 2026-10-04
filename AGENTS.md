@@ -63,6 +63,22 @@ of them in the same change and say which.
    integers. Bump `PROTOCOL_VERSION` / `PROJECTION_VERSION` / `PACK_FORMAT` on
    breaking changes.
 
+## TypeScript / web tooling
+
+- Deno is the TS task layer (`deno task lint|typecheck|test|check`);
+  `make lint|typecheck|test` delegates to it. Deno owns no dependencies.
+- pnpm is the sole npm dependency + lockfile authority (`pnpm-lock.yaml`
+  committed, `packageManager` pinned). Never add another package manager or
+  lockfile; never run npm/yarn/bun install commands.
+- Lint is Oxlint type-aware (`.oxlintrc.json`); typecheck is TypeScript 7
+  (`tsconfig.base.json`, full strict incl. `erasableSyntaxOnly`). Tests are
+  Vitest for TS logic. There is no formatter anywhere — do not add
+  rustfmt/Biome/Prettier/ESLint config, `cargo fmt`, or format targets.
+- No frontend framework exists yet (observer arrives Phase 1); when it does,
+  the stack is Solid 2 via Start mode in `@solidjs/vite-plugin` + Vite 8, and
+  Effect 4 at I/O boundaries. Do not introduce React, SolidStart, Jest,
+  ESLint, or CommonJS.
+
 ## Commands
 
 `make help` lists everything. Before pushing: `make check test determinism`.

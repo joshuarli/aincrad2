@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Canonical TS lint: `deno task lint` (Makefile `lint` delegates to it).
+  // Type-aware rules run through oxlint-tsgolint; the TypeScript 7 compiler
+  // in `deno task typecheck` remains the authoritative type checker.
+  "options": {
+    "typeAware": true
+  },
+  "plugins": ["typescript", "import", "vitest"],
+  // Generated contracts and build outputs are never hand-edited: exclude them.
+  "ignorePatterns": [
+    "web/packages/*/src/generated/**",
+    "web/packages/*/schemas/**",
+    "web/packages/*/pkg/**",
+    "**/dist/**"
+  ],
+  "rules": {
+    // Parity with the previous Biome gate: no `any`, `import type` for types.
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": "error",
+    // Type-aware: catches awaited-but-unhandled promises the compiler allows.
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error"
+  }
+}

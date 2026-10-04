@@ -114,8 +114,10 @@ defined in `a2-protocol` and generated for TypeScript (ts-rs, branded IDs, no
 CI fails if they are stale. Wire format: externally tagged enums, kebab-case
 variants, snake_case fields. Every boundary has a version constant. The
 simulation runs in a Web Worker; low-frequency traffic is JSON, the per-frame
-projection is flat `u32` rows read zero-copy. TypeScript 7 (strict), Biome,
-Vitest, Vite. `make` is porcelain over `cargo xtask`. Spec: `docs/STRUCTURE.md`.
+projection is flat `u32` rows read zero-copy. TypeScript 7 (strict), Oxlint
+(type-aware), Vitest, Vite. Deno is the TS task layer, pnpm owns npm
+dependencies, no formatter is configured. `make` is porcelain over
+`cargo xtask`. Spec: `docs/STRUCTURE.md`.
 *Revisit:* the UI framework is chosen at the start of Phase 1; the renderer
 language (TS + raw WebGPU vs Rust `wgpu`) likewise.
 

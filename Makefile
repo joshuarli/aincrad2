@@ -10,7 +10,7 @@ WASM_BINDGEN_VERSION := 0.2.129   # must equal the wasm-bindgen pin in Cargo.tom
 SEED ?= 1
 PACK ?= floor1
 
-.PHONY: help setup wasm-tools check fmt fmt-check lint lint-floats typecheck test codegen \
+.PHONY: help setup wasm-tools check lint lint-floats typecheck test codegen \
         contracts-check content wasm-check wasm wasip1 determinism bless run web ci clean
 
 help: ## List targets
@@ -21,6 +21,7 @@ setup: ## Install toolchains and dependencies (rust targets, wasm-bindgen-cli, p
 	rustup show active-toolchain   # installs the pinned toolchain + wasm targets from rust-toolchain.toml
 	$(MAKE) wasm-tools
 	corepack enable && pnpm install --frozen-lockfile
+	@command -v deno >/dev/null || echo "note: install Deno for the TS task layer (deno task lint|typecheck|test) (https://deno.com)"
 	@command -v wasmtime >/dev/null || echo "note: install wasmtime for the wasip1 determinism check (https://wasmtime.dev)"
 
 wasm-tools: ## Install wasm-bindgen-cli at the pinned version (the single source for CI too)
@@ -30,28 +31,21 @@ wasm-tools: ## Install wasm-bindgen-cli at the pinned version (the single source
 	fi
 
 # ── quality ───────────────────────────────────────────────────────────────────
-check: fmt-check lint typecheck contracts-check ## Everything static: formatting, lints, floats, types, contract freshness
+check: lint typecheck contracts-check ## Everything static: lints, floats, types, contract freshness
 
-fmt: ## Format Rust and TypeScript
-	cargo fmt --all
-	pnpm exec biome format --write .
-
-fmt-check:
-	cargo fmt --all --check
-
-lint: lint-floats ## clippy (deny warnings) + float ban + biome check (format, lint, imports)
+lint: lint-floats ## clippy (deny warnings) + float ban + oxlint (type-aware)
 	cargo clippy --workspace --all-targets --all-features -- -D warnings
-	pnpm exec biome check .
+	deno task lint
 
 lint-floats: ## No f32/f64 tokens in the deterministic crates
 	cargo xtask lint-floats
 
 typecheck: ## TypeScript typecheck of every web package
-	pnpm typecheck
+	deno task typecheck
 
 test: ## Rust unit/property tests + vitest
 	cargo test --workspace --all-features
-	pnpm test
+	deno task test
 
 # ── contracts ─────────────────────────────────────────────────────────────────
 codegen: ## Regenerate TS types, JSON Schemas and projection constants from crates/protocol

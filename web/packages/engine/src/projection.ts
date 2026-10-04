@@ -6,7 +6,10 @@ import { NONE, PLAYER_STRIDE, PlayerField, PlayerFlags } from "@aincrad2/protoco
  * transferred copy; renderers upload `rows` to GPU buffers as-is.
  */
 export class PlayerRows {
-  constructor(readonly rows: Uint32Array) {
+  readonly rows: Uint32Array;
+
+  constructor(rows: Uint32Array) {
+    this.rows = rows;
     if (rows.length % PLAYER_STRIDE !== 0) {
       throw new RangeError(
         `projection length ${rows.length} is not a multiple of ${PLAYER_STRIDE}`,
