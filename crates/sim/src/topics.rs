@@ -1,0 +1,82 @@
+//! Subjective topic importance shared by offers and conversation resolution.
+use a2_base::fixed::{mul_div,Curve};
+use a2_base::ids::PlayerId;
+use a2_base::{Permille,SimTime};
+use a2_content::{Content,FactType};
+use a2_protocol::{FactRef,Observation};
+
+// Only the speaker's retained relationships and plan references enter this
+// context. No listener knowledge or global event history is needed to rank news.
+#[derive(Default)]
+pub struct TopicContext {
+    pub time:SimTime,
+    pub subjects:Vec<(PlayerId,Permille)>,
+    pub assumptions:Vec<FactRef>,
+}
+impl TopicContext {
+    pub fn from_view(view:&Observation)->Self {
+        let time=SimTime(view.time.day.checked_mul(a2_base::time::MINUTES_PER_DAY).expect("clock fits").checked_add(view.time.minute_of_day).expect("clock fits").checked_sub(a2_base::time::T0_MINUTE_OF_DAY).expect("clock follows login"));
+        Self {time,subjects:view.relationships.iter().map(|edge|(edge.player.id,edge.familiarity.max(Permille::new(i32::from(edge.memories.iter().map(|memory|memory.weight.unsigned_abs()).max().unwrap_or(0)))))).collect(),assumptions:view.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())}
+    }
+}
+
+// The neutral unit keeps unrelated news eligible; authored curves map monetary
+// worth and personal relevance separately before their dimensionless bonuses combine.
+pub struct TopicScorer<'a> { content:&'a Content, context:&'a TopicContext, worth:&'a Curve, stake:&'a Curve }
+impl<'a> TopicScorer<'a> {
+    pub fn new(content:&'a Content,context:&'a TopicContext)->Self {
+        let curve=|name|&content.curves.iter().find(|curve|curve.name==name&&!content.is_retired(curve.id)).unwrap_or_else(||panic!("missing active topic curve {name}")).curve;
+        Self {content,context,worth:curve("gossip-worth-by-price"),stake:curve("gossip-stake-by-relevance")}
+    }
+    pub fn score(&self,fact:&FactRef,value:i32,learned:SimTime)->i64 {
+        let kind=&self.content.facts[fact.kind.index()];
+        let mut relevance=Permille::ZERO;
+        if self.context.assumptions.contains(fact){relevance=Permille::ONE;}
+        let mut subject=|id:u32| {for &(player,stake) in &self.context.subjects {if player.0==id{relevance=relevance.max(stake);}}};
+        for (&id,arg) in [fact.a,fact.b].iter().zip(&kind.args) {if *arg==FactType::Player{subject(id);}}
+        if kind.value==FactType::Player && let Ok(id)=u32::try_from(value){subject(id);}
+        let worth=self.worth.eval(i32::from(kind.price));let stake=self.stake.eval(i32::from(relevance.get()));
+        assert!(worth>=0&&stake>=0,"topic bonuses cannot be negative");
+        let significance=1000+i64::from(worth)+i64::from(stake);
+        let age=self.context.time.day().saturating_sub(learned.day());
+        let recency=mul_div(1000,1,i64::from(age)+1);
+        let news=mul_div(i64::from(kind.news.get()),recency,1000);
+        mul_div(news,significance,1000)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::ids::*;
+    use a2_content::{CurveDef,FactKindDef};
+    fn content()->Content {
+        let mut content=Content::empty("topics");
+        for (id,args,price,news) in [(0,vec![FactType::Location],40,300),(1,vec![FactType::Player],0,800),(2,vec![FactType::Boss],0,800)] {
+            content.facts.push(FactKindDef {id:FactKindId(id),name:format!("fact-{id}"),args,value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::new(news),decay_per_day:0,price,lie_allowed:false,truth:None,track:false,floor:0,cap:40});
+        }
+        for (id,name,points) in [(0,"gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),(1,"gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {content.curves.push(CurveDef {id:CurveId(id),name:name.into(),curve:Curve::new(&points).unwrap()});}
+        content
+    }
+    #[test]
+    fn generic_worth_and_personal_stakes_can_reverse_topic_priority() {
+        let content=content();let place=FactRef {kind:FactKindId(0),a:7,b:0};let person=FactRef {kind:FactKindId(1),a:7,b:0};
+        let mut context=TopicContext::default();let scorer=TopicScorer::new(&content,&context);
+        assert!(scorer.score(&place,1,SimTime::ZERO)>scorer.score(&person,1,SimTime::ZERO));
+        context.subjects.push((PlayerId(7),Permille::ONE));let scorer=TopicScorer::new(&content,&context);
+        assert!(scorer.score(&person,1,SimTime::ZERO)>scorer.score(&place,1,SimTime::ZERO));
+        assert_eq!(scorer.score(&place,1,SimTime::ZERO),900);
+    }
+    #[test]
+    fn fresh_stranger_news_can_outweigh_old_valuable_information() {
+        let content=content();let context=TopicContext {time:SimTime(360+3*1440),..Default::default()};let scorer=TopicScorer::new(&content,&context);
+        assert!(scorer.score(&FactRef {kind:FactKindId(1),a:9,b:0},0,context.time)>scorer.score(&FactRef {kind:FactKindId(0),a:7,b:0},1,SimTime::ZERO));
+    }
+    #[test]
+    fn exact_plan_references_and_typed_subjects_control_personal_relevance() {
+        let content=content();let place=FactRef {kind:FactKindId(0),a:7,b:0};let other=FactRef {kind:FactKindId(0),a:8,b:0};
+        let context=TopicContext {assumptions:vec![place.clone()],subjects:vec![(PlayerId(8),Permille::ONE)],..Default::default()};let scorer=TopicScorer::new(&content,&context);
+        assert!(scorer.score(&place,1,SimTime::ZERO)>scorer.score(&other,1,SimTime::ZERO));
+        assert_eq!(scorer.score(&other,1,SimTime::ZERO),900);
+    }
+}

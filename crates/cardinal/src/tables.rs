@@ -314,6 +314,16 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     let talk=policy_curve("policy-talk-by-sociability")?;let share=policy_curve("policy-share-by-greed")?;
     let risk=policy_curve("risk-levels-by-boldness")?;
     for value in 0..=1000 {let p=potion.curve.eval(value);let r=retreat.curve.eval(value);if !(0..=1000).contains(&p) || !(0..=1000).contains(&r) || p<r || !(0..=4).contains(&talk.curve.eval(value)) || !(0..=2).contains(&share.curve.eval(value)) || !(0..=2).contains(&risk.curve.eval(value)){return Err(fail("trait policy curves violate potion, retreat, talk, share or risk bounds"));}}
+    for name in ["gossip-worth-by-price","gossip-stake-by-relevance"] {
+        let source=nodes.iter().find(|source|source.category()=="curve" && source.name().ok()==Some(name))
+            .or_else(||nodes.iter().find(|source|source.category()=="curve")).expect("validated policy curve source");
+        if !pack.curves.iter().any(|curve|curve.name==name && !pack.is_retired(curve.id)){return Err(source.error(format!("missing active gossip curve {name}")));}
+        let points=children(&source.node).iter().filter(|point|point.name().value()=="point").map(|point|(integer(point,0).expect("validated curve input"),integer(point,1).expect("validated curve output"))).collect::<Vec<_>>();
+        if points.first()!=Some(&(0,0)) || points.iter().any(|(input,bonus)|*input<0 || *bonus<0) || points.windows(2).any(|pair|pair[0].1>pair[1].1) {
+            return Err(source.error("gossip bonuses must start at zero and remain nonnegative and nondecreasing"));
+        }
+        if name=="gossip-stake-by-relevance" && points.iter().any(|(input,_)|*input>1000){return Err(source.error("gossip relevance inputs must remain within 0..1000"));}
+    }
     for storylet in pack.storylets.iter().filter(|def|!pack.is_retired(def.id)) {
         if storylet.roles.len()>3{return Err(fail("storylet casts are bounded to four roles including their anchor"));}
         if !pack.templates.iter().any(|template|template.name==storylet.present){return Err(fail("storylet presentation template is missing"));}

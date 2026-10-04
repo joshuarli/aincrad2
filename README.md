@@ -56,6 +56,7 @@ client. Its external player's turns use the same rules as heuristic turns.
 |---|---|
 | [docs/VISION.md](docs/VISION.md) | Thesis, design principles, what "working" means |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | The whole game, phase by phase, with gates |
+| [docs/TUNING.md](docs/TUNING.md) | Central balance/settings index, units and deterministic experiment workflow |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions made so far and why |
 | [docs/STRUCTURE.md](docs/STRUCTURE.md) | Monorepo layout, crate graph, Rust ↔ WASM ↔ TypeScript contracts, Makefile |
 | [docs/STORYLETS.md](docs/STORYLETS.md) | Storylets: authored situations cast from simulated history (quests, recognition, events) |

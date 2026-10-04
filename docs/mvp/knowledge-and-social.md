@@ -92,6 +92,13 @@ pub struct Belief {
 Stored sorted by `key`; capped at **256 per player** with per-kind sub-caps from
 content (e.g. at most 40 `player-location` beliefs).
 
+For a new key at capacity, victim selection evaluates the held set plus the
+incoming candidate before allocation. It uses the existing per-kind/global
+ordering, evicts selected held victims first, and inserts only if the candidate
+survives. This avoids a transient vector growth beyond a full authored cap
+without changing selected beliefs or learning events. Intention assumptions and
+friend-related facts keep their existing protection exceptions.
+
 ### Acquiring beliefs
 
 | Route | Confidence | Source |
@@ -110,7 +117,13 @@ is used, else a default.
 When a new belief arrives for a key the player already holds:
 
 - **Same value**: confidence combines as noisy-OR,
-  `c = c_old + (1000 − c_old) × c_new / 1000`; keep the more direct source.
+  `c = c_old + (1000 − c_old) × c_new / 1000`. Provenance ranks Observed,
+  Innate, Book, Told, then fewer hops, then ascending typed source ID. An equal
+  or weaker incoming source keeps the selected existing provenance and receipt
+  time. Equal direct observations refresh freshness; genuinely better directness
+  or a lower tied source ID changes provenance and records that transition.
+  A fully confident identical selected claim creates no duplicate propagation
+  or history and does not renew its receipt time.
 - **Different value, existing is a fresh observation**: keep the observation,
   ignore the hearsay (but remember who said it: `contested` flag).
 - **Different value otherwise**: the higher-confidence one wins; the winner's
@@ -120,6 +133,11 @@ When a new belief arrives for a key the player already holds:
   *misinformed-me* relationship rule to `p`, scaled by the confidence they
   conveyed, and harsher if the bad information preceded harm in the same episode
   (a party member died, the agent nearly died).
+
+Observed corrections are committed and their propagation recorded before
+secondary relationship, drift and trust feedback. The original teller and
+confidence are captured first, so blame retains its evidence while feedback
+cannot recursively re-correct a still-uncommitted reputation belief.
 
 Agents cannot tell a lie from an honest mistake; both look like misinformation.
 The simulation knows the difference and records it in the chronicle, so
@@ -150,8 +168,16 @@ Most information moves at taverns. Each safe town has a tavern with fixed
    `familiarity + affinity + wants-something-from-them + jitter(Gossip stream)`
    among those with remaining capacity.
 2. **Topics.** In each conversation, each side offers up to 3 facts, chosen by
-   `news(kind) × recency × significance-to-speaker`. Deaths, new places, boss
-   information and reputations of people both know rank high.
+   the shared score
+   `news(kind) × inverse-age × (1000 + worth(price) + stake(relevance))`, with
+   fixed-point floor rounding at each stage. Inverse age is
+   `floor(1000 / (age_in_days + 1))`. The authored worth curve takes col; the
+   stake curve takes permille relevance. Relevance uses only the speaker's
+   familiarity or retained memory magnitude for declared player-typed subjects;
+   an exact current intention fact assumption has relevance 1000. No listener
+   mind is read. Gossip and ShareFacts use the same ordering; sales keep their
+   separate ordering. Bulk-session topic contexts are frozen before conversation
+   learning.
 3. **Share policy.** The shared episode policy filters the speaker's held
    beliefs for every controller: **Open** allows any eligible held fact;
    **Guarded** withholds secrecy ≥ 300 even from friends; **Secretive** allows
@@ -369,7 +395,9 @@ property test is per obligation: each ends in exactly one terminal status.
 2. **Work.** The smith now has a pending `Upgrade` obligation. It is just an
    obligation: the smith's own controller chooses to perform it with the normal
    `upgrade` action (bound to the commission), or not. The world never takes an
-   action on a player's behalf.
+   action on a player's behalf. A heuristic smith with custody and materials
+   can travel to a known safe workshop before working, then return to the
+   original agreed meeting; neither handover nor return moves to that workshop.
 3. **The roll.** Success or failure, the upgrade attempt fulfils `Upgrade`
    (`Met`): the smith did the work. Materials are consumed either way and were
    the customer's. Payment is for an actual attempt, regardless of its outcome;
@@ -444,6 +472,12 @@ pub struct Party {
   invitation without interrupting their episode, then decides at their next
   wake. Proposal validation checks membership, raid and capacity eligibility;
   acceptance additionally requires idle, waiting or tavern readiness.
+- **Willingness**: heuristic invitation proposals and matching invite storylets
+  require no own relationship edge to the recipient, or own trust plus affinity
+  at least zero. A soured relationship can block another invitation after the
+  refusal pause ends; repaired relations can restore willingness without
+  deleting refusal memory. This is subjective selection, not a permanent
+  blacklist or new resolver restriction on explicit external proposals.
 - **Acting**: the party is one actor for time-consuming verbs (travel, hunt,
   explore, rest, hang-out, fight the boss). At each party wake the **leader
   decides first**, with the leader's beliefs; then members decide in ID order,

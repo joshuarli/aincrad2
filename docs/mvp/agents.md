@@ -212,7 +212,9 @@ behavior from eroding plan persistence. Recovery rest uses a visible inn quote.
 When short of col, the controller sells only enough owned stack goods at actual
 local buyback quotes to cover that fee and already selected purchases. It sells
 surplus before reserved materials; urgent recovery can then consume reserved
-goods. After an observed group-rest `InsufficientCol`, a member that can fund
+goods. Needed recovery reserves the current safe inn's quoted fee before
+optional potions, and skips optional armor. It uses the actual wallet, without
+assuming future sales or inventing free rest. After an observed group-rest `InsufficientCol`, a member that can fund
 its own quoted inn may leave the group and rest alone. This is a response to
 the failed shared payment, rather than a rule to dissolve resting parties.
 A recovering follower keeps a compatible advertised group route when it
@@ -305,6 +307,21 @@ Working owned weapons are compared by actual base attack plus per-plus attack,
 against the worn weapon's effective contribution (halved when broken). A
 stronger quest reward can therefore replace a starting weapon at the same
 upgrade level. Both equipment paths use the shared Buy/Equip acts.
+
+An accepted upgrade obligation becomes ready only with actual weapon custody,
+the next-plus recipe materials and slotted Smithing. The smith travels through
+known routes to a safe workshop and performs the shared upgrade before
+returning to the original agreed meeting. Handover and return retain that
+meeting even if it is unsafe. A follower can leave for preferred ready own work
+in the same town; a compatible advertised workshop trip may keep the party.
+The keep-versus-alternative decision still applies.
+
+Material gathering targets the first missing kind in the next recipe, requiring
+a positive, sufficiently confident held `zone-material` fact, an acceptable
+subjective risk and a known route. `upgrade-material-source-unavailable` also covers known sources that are
+unreachable or too risky. With no feasible matching source, the authored
+find-source method travels to an admissible frontier and explores; unrelated
+hunting is not treated as progress toward the missing material.
 
 Boss-room scouting additionally requires the authored raid-readiness level;
 under-level preparation uses training and frontier discovery. Party training
@@ -468,6 +485,17 @@ pending commission return first travels by a known route to the agreed meeting,
 then waits within the episode/window limit when no usable owned replacement or
 affordable local supply exists. An unknown route receives no truth fallback.
 The terminal commission releases that wait.
+
+Party invitation selection also requires own trust plus affinity at least
+zero, or no relationship edge. Expired refusal cooldowns do not erase a soured
+relationship; actual relationship repair can restore eligibility. The same own
+view predicate governs leaving for a soured relationship, and explicit external
+proposal permissions remain unchanged.
+
+Service occupation announcements use ordinary Tell acts to local recipients
+outside the speaker's own party, ordered by the speaker's familiarity (absent
+edge means zero) and then player ID. They do not inspect recipients' minds or
+maintain an introduction ledger.
 
 The MVP set (≈ 10–15 storylets) covers at least:
 

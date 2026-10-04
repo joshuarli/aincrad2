@@ -162,7 +162,9 @@ impl World {
         for (index,input) in inputs.iter().enumerate() {world.advance_to(until);let pending=world.pending.as_ref().ok_or_else(||format!("replay divergence at input {index}: no decision"))?;if pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt||world.time!=input.time {return Err(format!("replay divergence at input {index}"));}let _=world.submit_external(input.player,input.turn.clone());}
         world.advance_to(until);if world.pending.is_some(){return Err("replay input log ended before decision".into());}Ok(world)
     }
-    fn day_start(&mut self) {for (state,def) in self.locations.iter_mut().zip(&self.content.locations){let elapsed=self.time.0-state.replenished.0;let groups=a2_base::fixed::mul_div(i64::from(def.respawn_per_hour),i64::from(elapsed),60);state.pool=u16::try_from((i64::from(state.pool)+groups).min(i64::from(def.spawn_pool))).expect("pool fits");state.replenished=self.time;}self.schedule(SimTime(self.time.0.checked_add(1440).expect("time fits")),EventKind::DayStart);}
+    // Expired cooldowns allow the same offers as absent entries. Keep only
+    // active restrictions; the separate story history retains successful casts.
+    fn day_start(&mut self) {self.storylet_cooldowns.retain(|_,until|*until>self.time);for (state,def) in self.locations.iter_mut().zip(&self.content.locations){let elapsed=self.time.0-state.replenished.0;let groups=a2_base::fixed::mul_div(i64::from(def.respawn_per_hour),i64::from(elapsed),60);state.pool=u16::try_from((i64::from(state.pool)+groups).min(i64::from(def.spawn_pool))).expect("pool fits");state.replenished=self.time;}self.schedule(SimTime(self.time.0.checked_add(1440).expect("time fits")),EventKind::DayStart);}
     pub(crate) fn review_wealth(&mut self,id:PlayerId) {
         let p=&self.players[id.index()];let baseline=p.wealth_history[0];let wallet=p.wallet;
         let lost=self.content.tuning.wealth_loss_threshold>0&&baseline>0&&wallet<=baseline&&i64::from(wallet)*1000<=i64::from(baseline)*i64::from(self.content.tuning.wealth_loss_threshold);

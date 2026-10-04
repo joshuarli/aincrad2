@@ -19,6 +19,7 @@ pub(crate) fn fixture()->Content {
     c.edges=vec![EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:20,hidden:false,encounter_rate:0}];
     c.items=vec![ItemKindDef {id:ItemKindId(0),name:"Weapon".into(),kind:ItemKind::Weapon,attack:20,defense:0,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25},ItemKindDef {id:ItemKindId(1),name:"Potion".into(),kind:ItemKind::Consumable,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:50,sell_price:12}];
     c.curves.push(CurveDef {id:CurveId(0),name:"proposal-commercial-by-greed".into(),curve:a2_base::Curve::new(&[(0,0),(1000,0)]).unwrap()});c.curves.push(CurveDef {id:CurveId(1),name:"proposal-exchange-surplus".into(),curve:a2_base::Curve::new(&[(-1000,-1000),(0,0),(1000,1000)]).unwrap()});
+    for (name,points) in [("gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),("gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {c.curves.push(CurveDef {id:CurveId(u16::try_from(c.curves.len()).unwrap()),name:name.into(),curve:a2_base::Curve::new(&points).unwrap()});}
     c.skills=vec![SkillDef {id:SkillId(0),name:"combat".into()},SkillDef {id:SkillId(1),name:"smithing".into()},SkillDef {id:SkillId(2),name:"searching".into()}];
     c.vendors=vec![VendorDef {id:VendorId(0),name:"Vendor".into(),location:LocationId(0),smith:false,stock:vec![VendorStockDef {item:ItemKindId(1),price:50}]}];
     for name in ["wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","goal-achieved","goal-adopted","goal-abandoned","quest-completed","discovery","explore","storylet-offer","quest-taken","hunt","rest","run-ended","commitment-void","item-transferred","level-up","buy","sell","travel","travel-arrived","party-hunt","career-change","intention-change","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-refused","proposal-refused","fair-trade","party-formed","party-left","raid-formed","raid-announced","conversation","misinformed","fact-sold"] {let id=ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap());c.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:"{actors} {value}".into()});}
@@ -169,6 +170,19 @@ fn successful_offer_logs_full_cast_once_and_mismatched_offer_has_no_story_effect
     let failure=invalid.apply(PlayerId(0),Turn {acts:vec![mismatched],action:Action::Wait {minutes:10}});assert_eq!(failure.act_failures,vec![(0,Failure::InvalidParams)]);assert!(invalid.stories.is_empty());assert!(invalid.storylet_cooldowns.is_empty());
     let report=w.apply(PlayerId(0),Turn {acts:vec![offer.act.clone()],action:Action::Wait {minutes:10}});assert!(report.act_failures.is_empty());assert_eq!(w.stories.len(),1);assert_eq!(w.stories[0].actors,offer.cast.iter().map(|player|player.id).collect::<Vec<_>>());assert_eq!(w.chronicle[w.stories[0].event.index()].kind,c.chronicle_kinds.iter().find(|kind|kind.name=="storylet-offer").unwrap().id);
     let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().enumerate(){cast[slot]=player.id.0;}assert_eq!(w.storylet_cooldowns[&(StoryletId(0),cast)],SimTime(60));assert!(!w.observe(PlayerId(0)).opportunities.iter().any(|candidate|candidate.cast==offer.cast));
+}
+
+#[test]
+fn daily_cleanup_preserves_offer_availability_at_the_expiry_boundary() {
+    let c=fixture();let mut world=World::new(&c,3);world.queue.clear();world.decision_queue.clear();
+    let offer=Opportunity {storylet:NamedStorylet {id:StoryletId(0),name:"news".into()},cast:vec![world.named_player(PlayerId(0)),world.named_player(PlayerId(1))],act:Act::Tell {to:PlayerId(1),facts:Vec::new(),via:Some(StoryletId(0))},description:"news".into()};
+    let expired=(StoryletId(0),[0,1,u32::MAX,u32::MAX]);let active=(StoryletId(1),[0,1,u32::MAX,u32::MAX]);
+    world.storylet_cooldowns.insert(expired,SimTime(360));world.storylet_cooldowns.insert(active,SimTime(361));
+    world.time=SimTime(359);assert!(!world.offer_available(&offer));world.time=SimTime(360);assert!(world.offer_available(&offer));
+    let mut active_offer=offer.clone();active_offer.storylet.id=StoryletId(1);assert!(!world.offer_available(&active_offer));
+    world.schedule(SimTime(360),EventKind::DayStart);world.run_until(SimTime(360));
+    assert!(!world.storylet_cooldowns.contains_key(&expired));assert_eq!(world.storylet_cooldowns.get(&active),Some(&SimTime(361)));
+    assert!(world.offer_available(&offer));assert!(!world.offer_available(&active_offer));
 }
 
 #[test]

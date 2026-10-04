@@ -1,36 +1,3 @@
-curve "linear" {
-    point 0 0
-    point 1000 1000
-}
-
-curve "inverse" {
-    point 0 1000
-    point 1000 0
-}
-
-curve "boolean-gate" {
-    point 0 0
-    point 1 1000
-}
-
-curve "risk-acceptance" {
-    point -300 1000
-    point 0 800
-    point 200 100
-    point 400 0
-}
-
-curve "slot-cost" {
-    point 0 0
-    point 1000 -1000
-}
-
-curve "wallet-need" {
-    point 0 1000
-    point 300 600
-    point 1000 0
-}
-
 consideration "bold" {
     input "trait"
     argument "boldness"
@@ -151,27 +118,6 @@ consideration "boss-prepared" {
     weight 700
 }
 
-curve "trust-factor" {
-    point -1000 0
-    point 0 500
-    point 1000 1000
-}
-
-curve "friendship-eligibility" {
-    point 0 0
-    point 299 0
-    point 300 1000
-    point 1000 1000
-}
-
-
-curve "specialist-interest" {
-    point 0 0
-    point 799 0
-    point 800 1000
-    point 1000 1000
-}
-
 consideration "smith-interest" {
     input "trait"
     argument "greed"
@@ -193,27 +139,6 @@ consideration "smith-independence" {
     weight 600
 }
 
-curve "policy-potion-by-boldness" {
-    point 0 600
-    point 1000 250
-}
-
-curve "policy-retreat-by-boldness" {
-    point 0 600
-    point 1000 150
-}
-
-curve "policy-talk-by-sociability" {
-    point 0 1
-    point 1000 4
-}
-
-curve "policy-share-by-greed" {
-    point 0 0
-    point 1000 2
-}
-
-
 consideration "frontier-risk-fits" {
     input "believed-frontier-danger-minus-risk-tolerance"
     curve "risk-acceptance"
@@ -224,25 +149,6 @@ consideration "knows-npc-smith" {
     input "knows-npc-smith"
     curve "boolean-gate"
     weight 0
-}
-
-curve "readiness-needed" {
-    point 0 0
-    point 1 1000
-}
-
-curve "readiness-met" {
-    point 0 1000
-    point 1 0
-}
-
-curve "risk-levels-by-boldness" {
-    point 0 0
-    point 300 0
-    point 301 1
-    point 699 1
-    point 700 2
-    point 1000 2
 }
 
 consideration "frontier-information-gain" {
@@ -287,37 +193,6 @@ consideration "weapon-upgrade-possible" {
     weight 0
 }
 
-curve "proposal-commercial-by-greed" {
-    point 0 0
-    point 1000 1000
-}
-
-curve "proposal-exchange-surplus" {
-    point -1000 -1000
-    point 1000 1000
-}
-
-curve "chronicle-upgrade-magnitude" {
-    point -8 200
-    point -1 25
-    point 0 0
-    point 1 25
-    point 8 200
-}
-
-curve "chronicle-col-magnitude" {
-    point 0 0
-    point 100 25
-    point 1000 100
-    point 10000 300
-}
-
-curve "uncertainty-danger-by-travel-minutes" {
-    point 20 1
-    point 60 2
-    point 240 4
-}
-
 consideration "training-source-known" {
     input "needs-new-training-zone"
     curve "inverse"
@@ -342,12 +217,6 @@ consideration "needs-frontier-training" {
     weight 0
 }
 
-curve "armor-preparation-value" {
-    point 0 0
-    point 6 1000
-    point 20 1000
-}
-
 consideration "armor-available" {
     input "armor-upgrade-available"
     curve "boolean-gate"
@@ -358,4 +227,10 @@ consideration "armor-benefit" {
     input "armor-defense-gain"
     curve "armor-preparation-value"
     weight 2000
+}
+
+consideration "upgrade-material-source-unknown" {
+    input "upgrade-material-source-unavailable"
+    curve "boolean-gate"
+    weight 0
 }

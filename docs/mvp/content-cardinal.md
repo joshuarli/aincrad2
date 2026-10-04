@@ -30,7 +30,8 @@ content/
     careers.kdl
     goals.kdl
     methods.kdl
-    considerations.kdl     considerations + curves
+    tuning.kdl             global scalars, XP tables, named response curves
+    considerations.kdl     inputs, typed arguments, curve references, weights
     verbs.kdl              the verb set
     social.kdl             relationship update rules, commitment kinds, memory kinds
     chronicle.kdl          chronicle kinds: significance + text template
@@ -310,6 +311,9 @@ verb "rest" 1
 - Every reference resolves (locations, items, monsters, facts, curves, goals,
   methods, considerations, verbs, chronicle kinds, registry names).
 - Curves have ascending x and at least two points.
+- Shared gossip scoring requires active `gossip-worth-by-price` and
+  `gossip-stake-by-relevance` curves. Each starts at zero and has nonnegative,
+  nondecreasing bonuses; their inputs are col and permille relevance respectively.
 - Every goal has ≥ 1 method; every method's steps reference valid verbs, goals,
   selectors and conditions; subgoal depth ≤ 1.
 - Every verb has a resolver (actions) or an apply handler (acts), a `describe`

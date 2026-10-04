@@ -241,3 +241,38 @@ is an **observe storylet** ([STORYLETS.md](../STORYLETS.md)) — e.g. "a refusal
 whose top reason is a memory of a broken commitment by the proposer" — so the
 checklist is computed, not eyeballed, and the same patterns later become story
 beats in biographies and in the game.
+
+
+## 9. Pending after MVP acceptance: one-run world history
+
+The requested `make mvp` presentation is not implemented yet. After core MVP
+acceptance, it will run one Floor 1 simulation once and produce a polished,
+self-contained offline HTML history with roughly 1,000 words of natural,
+high-level narrative. It must curate the society's story rather than dump
+chronicle lines, require neither new dependencies nor paid model calls, and
+reuse the completed run instead of simulating again for presentation.
+
+The data flow is completed run and content → observe-storylet matches and
+explicit causal evidence → ranked, deduplicated world-level story arcs →
+natural narrative and offline HTML. Observe storylets remain the recognition
+layer: recurring groups, information networks, careers, betrayals, losses and
+boss outcomes are drawn from recorded history. Significance helps choose
+between real arcs; routine work becomes brief context. Each selected arc keeps
+its evidence IDs so an unobtrusive evidence view can explain its claims.
+The report includes the actual ending, including an honest stalled ending,
+and must not invent motives, dialogue, causal links or a successful clear.
+All presentation assets are embedded; the result opens without a server or
+network connection.
+
+Existing analysis already provides authored significance scores, detection
+casts with evidence IDs, observe matches, event rendering and causal-chain
+queries. It does not yet provide a world-level editorial selector, connected
+natural prose or HTML export. Current event templates and biography summaries
+are inspection output, not the requested narrative. Significance uses the
+inspected snapshot's relationship familiarity; memory-slot links can disappear
+or change as bounded memory rings rotate. Explicit event/commitment references
+and detector evidence therefore anchor claims, while unsupported links remain
+unknown. Pattern detectors cover a small authored checklist, so their absence
+must not erase important recorded deaths, economic changes or the run ending.
+These are limits for the pending implementation, not completed acceptance
+results.

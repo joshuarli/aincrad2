@@ -1372,3 +1372,7 @@ consideration "armor-available" 34
 consideration "armor-benefit" 35
 method "buy-armor-for-training" 39
 method "buy-armor-for-boss" 40
+curve "gossip-worth-by-price" 22
+curve "gossip-stake-by-relevance" 23
+consideration "upgrade-material-source-unknown" 36
+method "find-upgrade-material-source" 41

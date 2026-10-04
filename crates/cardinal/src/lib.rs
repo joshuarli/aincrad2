@@ -198,6 +198,8 @@ mod tests {
         let danger=pack.facts.iter().find(|fact|fact.name=="zone-danger").unwrap().id;
         let field=pack.locations.iter().find(|location|location.name=="west-field").unwrap().id;
         world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:danger,a:u32::from(field.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
+        let material=pack.facts.iter().find(|fact|fact.name=="zone-material").unwrap().id;let needed=pack.upgrades[0].needs[0].0;
+        world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:material,a:u32::from(field.0),b:u32::from(needed.0)},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
         let armor=pack.methods.iter().find(|method|method.name=="buy-armor-for-boss").expect("authored armor preparation is reachable from boss preparation").id;
         let train=pack.methods.iter().find(|method|method.name=="train-for-boss").unwrap().id;
         let mut view=world.observe(player);view.here.players.clear();view.opportunities.clear();
@@ -218,6 +220,34 @@ mod tests {
         let report=world.apply(player,a2_sim::agent::decide(&view,&pack));assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
         assert_eq!(world.players[player.index()].armor,Some(owned[0]));
         assert_eq!(world.players[player.index()].unique_items.iter().filter(|id|pack.items[world.items[id.index()].kind.index()].kind==ItemKind::Armor).count(),1);
+    }
+    #[test]
+    fn an_accepted_quest_teaches_its_source_and_earned_weapon_is_equipped() {
+        use a2_base::ids::PlayerId;
+        use a2_sim::World;
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();let mut world=World::new(&pack,1);
+        let player=PlayerId(0);let quest=&pack.quests[0];world.setup_external(player,0).unwrap();
+        world.players[player.index()].body.location=quest.location;world.players[player.index()].visited.push(quest.location);
+        assert_eq!(world.advance_until_external(),Some(player));world.queue.clear();
+        let mut view=world.observe(player);view.here.players.clear();view.opportunities.clear();view.mind=a2_sim::agent::review(&view,&pack);
+        let acquire=pack.goals.iter().find(|goal|goal.name=="acquire-item").unwrap();let mut goal=view.mind.goals[0].clone();
+        goal.kind.id=acquire.id;goal.kind.name=acquire.name.clone();goal.target=i32::from(quest.reward.0);goal.failures=0;goal.abandonment.clear();
+        view.mind.goals=vec![goal];view.mind.intention=None;view.mind.last_review_day=Some(view.time.day);view.mind=a2_sim::agent::review(&view,&pack);
+        assert_eq!(view.mind.intention.as_ref().unwrap().method.name,"quest-reward");world.players[player.index()].mind=view.mind.clone();
+        let report=world.submit_external(player,a2_sim::agent::decide(&view,&pack));assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
+        assert!(world.players[player.index()].quests.contains(&quest.id));
+        let source=quest.teaches.iter().find(|fact|pack.facts[fact.kind.index()].name=="zone-material").unwrap();
+        assert!(world.players[player.index()].beliefs.iter().any(|belief|belief.key.kind==source.kind && belief.key.a==source.a && belief.key.b==source.b && belief.value>0));
+        let ends=world.players[player.index()].activity.as_ref().unwrap().ends;world.run_until(ends);
+        world.players[player.index()].inventory.insert(quest.needs,quest.quantity);
+        let mut view=world.observe(player);view.here.players.clear();view.opportunities.clear();view.mind=a2_sim::agent::review(&view,&pack);
+        let report=world.submit_external(player,a2_sim::agent::decide(&view,&pack));assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
+        assert!(world.players[player.index()].completed_quests.contains(&quest.id));
+        let earned=world.players[player.index()].unique_items.iter().copied().find(|id|world.items[id.index()].kind==quest.reward).unwrap();assert_eq!(world.items[earned.index()].plus,0);
+        let ends=world.players[player.index()].activity.as_ref().unwrap().ends;world.run_until(ends);
+        let mut view=world.observe(player);view.here.players.clear();view.opportunities.clear();view.mind=a2_sim::agent::review(&view,&pack);
+        let report=world.submit_external(player,a2_sim::agent::decide(&view,&pack));assert!(report.act_failures.is_empty());
+        assert_eq!(world.players[player.index()].weapon,Some(earned));
     }
     #[test]
     fn references_and_registry_errors_have_source_lines() {
@@ -248,6 +278,18 @@ mod tests {
         let fixture=Fixture::new();fixture.replace("tuning.kdl","hunt-fatigue 200","hunt-fatigue 0");fixture.replace("tuning.kdl","fatigue-penalty-at 700","fatigue-penalty-at 0");fixture.replace("tuning.kdl","emergency-fatigue 850","emergency-fatigue 0");assert!(compile(&fixture.dir).is_ok());
     }
     #[test]
+    fn gossip_ranking_requires_active_nonnegative_bonus_curves() {
+        for name in ["gossip-worth-by-price","gossip-stake-by-relevance"] {
+            let fixture=Fixture::new();fixture.replace("tuning.kdl",&format!("curve {name:?} {{"),&format!("curve \"unused-{name}\" {{"));
+            let error=compile(&fixture.dir).expect_err("playable gossip requires both authored bonus curves").to_string();
+            assert!(error.contains("tuning.kdl:"));assert!(error.contains(&format!("missing active gossip curve {name}")));
+        }
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","curve \"gossip-worth-by-price\" {","curve \"gossip-worth-by-price\" retired=#true {");
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("missing active gossip curve gossip-worth-by-price"));
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","point 120 6000","point 120 -1");
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("gossip bonuses must start at zero and remain nonnegative and nondecreasing"));
+    }
+    #[test]
     fn overlay_changes_values_and_fingerprint_without_renumbering() {
         let fixture=Fixture::new();let base=compile(&fixture.dir).unwrap();
         let overlay=fixture.root.join("hard-field.kdl");std::fs::write(&overlay,"patch monster \"dire-wolf\" { attack 99 }\npatch curve \"risk-acceptance\" { point 200 50 }\npatch curve \"uncertainty-danger-by-travel-minutes\" {\npoint 90 5\npoint 240 6\n}\n").unwrap();
@@ -259,7 +301,7 @@ mod tests {
     }
     #[test]
     fn invalid_curves_unknown_fields_and_missing_tuning_fail() {
-        let fixture=Fixture::new();fixture.replace("considerations.kdl","point 200 100","point 0 100");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("strictly ascending"));
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","point 200 100","point 0 100");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("strictly ascending"));
         let fixture=Fixture::new();fixture.replace("world.kdl","inn-price 10","inn-price 10\n    typo 7");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unknown field typo"));
         let fixture=Fixture::new();fixture.replace("tuning.kdl","    hp-base 200\n","");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("missing integer hp-base"));
         let fixture=Fixture::new();fixture.replace("items.kdl","attack 20","attack \"invalid\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("attack must be an integer"));
@@ -281,6 +323,7 @@ mod tests {
     #[test]
     fn methods_and_quest_teachings_are_checked_against_executable_contracts() {
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();assert_eq!(pack.quests[0].teaches.len(),2);
+        let fixture=Fixture::new();fixture.replace("considerations.kdl","input \"upgrade-material-source-unavailable\"","input \"undefined-material-source\"");let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("considerations.kdl:"));assert!(error.contains("unknown input function undefined-material-source"));
         let fixture=Fixture::new();fixture.replace("methods.kdl","argument=\"buy-materials\"","argument=\"undefined-proposal\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unsupported propose argument"));
         let fixture=Fixture::new();fixture.replace("methods.kdl","argument=\"armor\"","argument=\"undefined-armor\"");let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("methods.kdl:"));assert!(error.contains("unsupported buy argument undefined-armor"));
         let fixture=Fixture::new();fixture.replace("methods.kdl","step \"hunt\" until=\"level-at-least\"","step \"tell\" until=\"level-at-least\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("until can only repeat"));

@@ -428,6 +428,11 @@ included in `Player`; these sizes must not be added twice. The weekly drift map
 uses the conservative tree bound (422 B × `N(entries)` on that target),
 which is an allocation estimate rather than a measurement of actual nodes.
 
+Belief insertion selects eviction victims before inserting a new retained key,
+so a full authored cap does not trigger temporary vector growth merely to evict
+a belief afterwards. Protection exceptions remain unchanged; allocated spare
+capacity is still counted, and no new persistent state is added.
+
 The passive metrics are never controller inputs. Duration-frequency entries grow
 with distinct completed intention durations; daily entries grow with run length.
 They are causal snapshot state and are not excluded from memory accounting.
@@ -471,9 +476,10 @@ counters never feed controller decisions.
 
 Chronicle storage is measured separately against **< 2 KB per player per
 sim-day** using the actual serialized Tier 2 events. World-level storylet
-cooldowns retain their map entries after expiry; matching checks the timestamp
-and can reuse the cast key. These retained entries, location pools and all
-other resident tables are included in state accounting. Every change that adds per-agent state updates
+cooldowns are pruned at daily review when their expiry is at or before current
+time. Pruning changes neither eligibility nor retained story history;
+unexpired entries, location pools and all other resident tables are included
+in state accounting. Every change that adds per-agent state updates
 this table.
 
 ## 12. Crates and dependencies

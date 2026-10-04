@@ -307,15 +307,22 @@ fn upgrade_deficit(view: &Observation, content: &Content) -> u32 {
     }).sum())
 }
 
+fn missing_upgrade_material(view: &Observation, content: &Content) -> Option<ItemKindId> {
+    let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
+    let recipe = content.upgrades.iter().find(|recipe| recipe.plus == plus)?;
+    recipe.needs.iter().find(|(kind, required)| view.me.inventory.iter().filter(|entry| entry.kind.id == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() < u32::from(*required)).map(|(kind, _)| *kind)
+}
+
+// A familiar hunting zone does not establish a source for a different material.
+// Gathering requires a positive, confident yield belief and a feasible route.
 fn material_zone(view: &Observation, content: &Content, kind: ItemKindId) -> Option<LocationId> {
-    let known = fact_kind(content, "zone-material").and_then(|fact| view.beliefs.iter()
+    fact_kind(content, "zone-material").and_then(|fact| view.beliefs.iter()
         .filter(|belief| belief.fact.kind == fact && belief.fact.b == u32::from(kind.0) && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
         .filter_map(|belief| {
             let location = LocationId(u16::try_from(belief.fact.a).ok()?);
             if location.index() >= content.locations.len() || risk(view, content, location) > 0 { return None; }
             route(view, content, location).map(|(_, minutes)| (std::cmp::Reverse(belief.value), minutes, location))
-        }).min().map(|(_, _, location)| location));
-    known.or_else(|| hunting_zone(view, content, false))
+        }).min().map(|(_, _, location)| location))
 }
 
 fn information_gain(view: &Observation, content: &Content, location: LocationId) -> i32 {
@@ -373,6 +380,13 @@ fn armor_supply(view: &Observation, content: &Content) -> Option<(LocationId, It
         .map(|(location, kind, gain, _, _)| (location, kind, gain))
 }
 
+// Recruitment and continued company use the actor's own relationship;
+// later positive interactions can restore willingness after a refusal.
+pub(crate) fn willing_to_party(view: &Observation, target: PlayerId) -> bool {
+    view.relationships.iter().find(|edge|edge.player.id==target)
+        .is_none_or(|edge|i32::from(edge.trust)+i32::from(edge.affinity)>=0)
+}
+
 fn party_invite_available(view: &Observation, target: PlayerId) -> bool {
     target != view.me.id && view.me.raid.is_none()
         && view.me.party.as_ref().is_none_or(|party| !party.suspended && party.members.len() < 6 && !party.members.iter().any(|member| member.id == target))
@@ -393,12 +407,7 @@ fn location_selector(view: &Observation, content: &Content, name: &str) -> Optio
         "known-page-vendor-location" => known_page_vendor(view, content),
         "tavern" => safe_town(view, content, true),
         "frontier-target" => frontier(view, content),
-        "upgrade-material-zone" => {
-            let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
-            let recipe = content.upgrades.iter().find(|recipe| recipe.plus == plus)?;
-            let (kind, _) = recipe.needs.iter().find(|(kind, required)| view.me.inventory.iter().filter(|entry| entry.kind.id == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() < u32::from(*required))?;
-            material_zone(view, content, *kind)
-        }
+        "upgrade-material-zone" => material_zone(view, content, missing_upgrade_material(view, content)?),
         "quest-material-zone" => {
             let quest = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && !quest_ready(view, quest)).min_by_key(|quest| quest.quest.id)?;
             material_zone(view, content, quest.needs.kind.id)
@@ -453,6 +462,7 @@ pub fn input(view: &Observation, content: &Content, name: &str, argument: Option
         "raid-level-gap" => i32::from(content.tuning.raid_min_level.saturating_sub(u16::from(view.me.level))),
         "raid-level-ready" => if u16::from(view.me.level) >= content.tuning.raid_min_level { 1000 } else { 0 },
         "upgrade-material-deficit" => i32::try_from(upgrade_deficit(view, content)).expect("material deficit fits input"),
+        "upgrade-material-source-unavailable" => if missing_upgrade_material(view, content).is_some_and(|kind| material_zone(view, content, kind).is_none()) { 1000 } else { 0 },
         "weapon-upgrade-possible" => {
             let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
             if content.upgrades.iter().any(|recipe| recipe.plus == plus) { 1000 } else { 0 }
@@ -637,7 +647,7 @@ pub const INPUTS: &[&str] = &[
     "days-since-witnessed-death", "fatigue", "friends-in-occupation", "frontier-information-gain", "hp-fraction",
     "known-reliability", "known-smith-count", "known-zone-information-gain", "knows-location", "knows-npc-smith", "level",
     "minutes-until-next-obligation", "needs-new-training-zone", "needs-training-for-frontier", "obligation-value", "party-size", "proficiency", "raid-level-gap", "raid-level-ready",
-    "slot-switch-cost", "trait", "trust", "unsold-valuable-facts", "upgrade-material-deficit", "wallet",
+    "slot-switch-cost", "trait", "trust", "unsold-valuable-facts", "upgrade-material-deficit", "upgrade-material-source-unavailable", "wallet",
     "weapon-durability", "weapon-plus", "weapon-upgrade-possible",
 ];
 pub const SELECTORS: &[&str] = &[
@@ -790,6 +800,7 @@ fn same_proposal_purpose(first: &Proposal, second: &Proposal) -> bool {
 fn can_propose(view: &Observation, content: &Content, to: PlayerId, proposal: &Proposal) -> bool {
     let active = |commitment: &&CommitmentStatus| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active);
     view.commitments.iter().filter(active).count() < 8
+        && (!matches!(proposal,Proposal::PartyInvite)||willing_to_party(view,to))
         && !matches!(proposal, Proposal::Commission { item, .. } if view.commitments.iter().filter(active).any(|commitment| {
             commitment.proposer.id == view.me.id && (matches!(commitment.proposal, Proposal::Commission { item: pledged, .. } if pledged == *item)
                 || commitment.obligations.iter().any(|obligation| obligation.player.id == view.me.id && obligation.state == ObligationState::Pending
@@ -1149,7 +1160,7 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
                         let fact = belief(view, content, "player-occupation", view.me.id.0, 0)?.fact.clone();
                         let to = view.here.players.iter().filter(|player| player.player.id != view.me.id)
                             .filter(|player| !view.me.party.as_ref().is_some_and(|party| party.members.iter().any(|member| member.id == player.player.id)))
-                            .min_by_key(|player| player.player.id)?.player.id;
+                            .min_by_key(|player| (view.relationships.iter().find(|edge| edge.player.id == player.player.id).map_or(Permille::ZERO, |edge| edge.familiarity), player.player.id))?.player.id;
                         (to, vec![fact])
                     } else {
                         (friend(view).filter(|id| view.here.players.iter().any(|player| player.player.id == *id))?, guide_facts(view, content).into_iter().take(3).collect())
@@ -1609,23 +1620,31 @@ fn quest_ready(view: &Observation, quest: &QuestStatus) -> bool {
     view.me.inventory.iter().filter(|entry| entry.kind.id == quest.needs.kind.id).map(|entry| u32::from(entry.qty)).sum::<u32>() >= u32::from(quest.needs.qty)
 }
 
+// After handover, custody and supplied materials enable an independent work trip.
+// The agreed meeting remains the place for returning the completed weapon.
+fn commission_work(view: &Observation, content: &Content, commitment: &CommitmentStatus) -> Option<Action> {
+    let obligation = commitment.obligations.iter().find(|obligation| obligation.player.id == view.me.id && obligation.state == ObligationState::Pending && matches!(obligation.duty, ObligationDuty::Upgrade { .. }))?;
+    let ObligationDuty::Upgrade { item, plus } = obligation.duty else { unreachable!("filtered upgrade duty"); };
+    let smithing = skill_id(content, Some("smithing"))?;
+    if !view.me.skills.iter().any(|skill| skill.skill.id == smithing)
+        || !view.me.inventory.iter().any(|entry| entry.item == Some(item) && entry.plus.checked_add(1) == Some(plus))
+        || !content.upgrades.iter().find(|recipe| recipe.plus == u16::from(plus)).is_some_and(|recipe| recipe.needs.iter().all(|(kind, quantity)| {
+            view.me.inventory.iter().filter(|entry| entry.kind.id == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() >= u32::from(*quantity)
+        })) { return None; }
+    if content.locations[view.me.location.id.index()].safe { return Some(Action::Upgrade { item, plus, commission: Some(commitment.id) }); }
+    let workshop = safe_town(view, content, false)?;
+    route(view, content, workshop).map(|(to, _)| Action::Travel { to })
+}
+
 fn attend(view: &Observation, content: &Content, commitment: CommitmentId) -> Option<Action> {
     let c = view.commitments.iter().find(|c| c.id == commitment)?;
     if c.state == CommitmentState::Proposed {
         return Some(Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) });
     }
     if !matches!(c.state, CommitmentState::Accepted | CommitmentState::Active) { return None; }
+    if let Some(work) = commission_work(view, content, c) { return Some(work); }
     if let Some(location) = &c.location && location.id != view.me.location.id {
         return route(view, content, location.id).map(|(to, _)| Action::Travel { to });
-    }
-    if let Some(obligation) = c.obligations.iter().find(|obligation| obligation.player.id == view.me.id && obligation.state == ObligationState::Pending && matches!(obligation.duty, ObligationDuty::Upgrade { .. }))
-        && let ObligationDuty::Upgrade { item, plus } = obligation.duty {
-        let ready = view.me.inventory.iter().any(|entry| entry.item == Some(item))
-            && content.locations[view.me.location.id.index()].safe
-            && content.upgrades.iter().find(|recipe| recipe.plus == u16::from(plus)).is_some_and(|recipe| recipe.needs.iter().all(|(kind, quantity)| {
-                view.me.inventory.iter().filter(|entry| entry.kind.id == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() >= u32::from(*quantity)
-            }));
-        if ready { return Some(Action::Upgrade { item, plus, commission: Some(c.id) }); }
     }
     // Once attendance has started, another participant's arrival or the deadline
     // resolves it. Polling the already-passed start cannot hasten either event.
@@ -1713,13 +1732,24 @@ fn leaves_group(view: &Observation, content: &Content) -> bool {
         };
         return !compatible;
     }
+    let alternative = view.mind.intention.as_ref().map_or(0, |intention| intention.utility);
+    let preferred = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
+        .filter_map(|commitment| {
+            let score = obligation_score(view, content, commitment, alternative);
+            if !score.due || score.keep < score.alternative { return None; }
+            attend(view, content, commitment.id).map(|chosen| (score.keep, commitment, chosen))
+        }).min_by_key(|(keep, commitment, _)| (std::cmp::Reverse(*keep), commitment.id));
+    if let Some((_, commitment, chosen)) = preferred
+        && commission_work(view, content, commitment).is_some() {
+        let compatible_travel = matches!((&chosen, action), (Action::Travel { to: own }, Some(Action::Travel { to: group })) if own == group);
+        if !compatible_travel { return true; }
+    }
     let Some(action) = action else { return false; };
-    if view.relationships.iter().find(|edge| edge.player.id == leader.id).is_some_and(|edge| i32::from(edge.affinity) + i32::from(edge.trust) < 0) { return true; }
+    if !willing_to_party(view,leader.id) { return true; }
     let destination = match action { Action::Travel { to } => *to, _ => view.me.location.id };
     let hazardous = !content.locations[destination.index()].safe && matches!(action, Action::Travel { .. } | Action::Hunt { .. } | Action::Explore | Action::FightBoss);
     if hazardous && (risk(view, content, destination) > 0 || emergency(view, content)) { return true; }
     if matches!(action, Action::FightBoss) && u16::from(view.me.level) < content.tuning.raid_min_level { return true; }
-    let alternative = view.mind.intention.as_ref().map_or(0, |intention| intention.utility);
     if let Some(planned) = next_action(view, content, &mut Vec::new()) {
         let compatible = match (&planned, action) {
             (Action::Travel { to: own }, Action::Travel { to: group }) => own == group,
@@ -2078,9 +2108,16 @@ fn decide_internal(view: &Observation, content: &Content, capture: bool) -> (Tur
         acts.push(Act::SetSkillSlot { slot, skill });
     }
     equip_owned(view, content, &mut acts);
+    let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content);
+    // Recovery needs its quoted fee before optional stock purchases. Only the
+    // current inn quote reserves cash; future sales or remote fees are unknown.
+    let recovery_fee = if needs_rest && content.locations[view.me.location.id.index()].safe {
+        view.here.inn.as_ref().map_or(0, |quote| quote.fee)
+    } else { 0 };
+    let potion_budget = uncommitted_col(view).min(view.me.col.saturating_sub(recovery_fee));
     if view.me.inventory.iter().filter(|i| i.kind.id == content.population.potion).map(|i| u32::from(i.qty)).sum::<u32>() == 0
         && let Some((vendor, stock)) = view.here.vendors.iter().flat_map(|v| v.stock.iter().map(move |s| (v, s)))
-            .filter(|(_, s)| s.kind.id == content.population.potion && s.buy_price <= uncommitted_col(view))
+            .filter(|(_, s)| s.kind.id == content.population.potion && s.buy_price <= potion_budget)
             .min_by_key(|(v, s)| (s.buy_price, v.vendor.id)) {
         acts.push(Act::Buy { vendor: vendor.vendor.id, item: stock.kind.id, qty: 1 });
     }
@@ -2090,7 +2127,6 @@ fn decide_internal(view: &Observation, content: &Content, capture: bool) -> (Tur
     if group_follower(view) && !acts.contains(&Act::LeaveParty) {
         return finish_decision(view, content, acts, Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, capture, false);
     }
-    let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content);
     if emergency(view, content) || needs_rest {
         let action = if !needs_rest && let Some(target) = potion_supply(view, content) {
             route(view, content, target).map_or(Action::Wait { minutes: content.tuning.max_episode_minutes }, |(to, _)| Action::Travel { to })
@@ -2581,6 +2617,53 @@ mod tests {
     }
 
     #[test]
+    fn upgrading_discovers_an_unknown_material_source_before_gathering_it() {
+        let mut content = pack();
+        for id in 0..2 {
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("material-{id}"), kind: ItemKind::Material, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
+        }
+        content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 1)], base_success: Permille::ONE });
+        content.facts.push(FactKindDef { id: FactKindId(3), name: "zone-material".into(), args: vec![], value: FactType::Yield, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 40, price: 0, lie_allowed: true, truth: None, track: false });
+        content.goals[0].name = "upgrade-weapon".into();
+        content.goals[0].complete = "ongoing".into();
+        content.methods[0].steps[0].selector = Some("upgrade-material-zone".into());
+        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "unknown-source".into(), input: "upgrade-material-source-unavailable".into(), argument: None, curve: CurveId(0), weight: 0 });
+        content.verbs.push(VerbDef { id: VerbId(2), name: "explore".into(), kind: VerbKind::Action, resolver: "explore".into(), describe: "Explore".into(), min_minutes: 30, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
+        content.methods.push(MethodDef { id: MethodId(1), name: "find-upgrade-material-source".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("frontier-target".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None }] });
+        content.goals[0].methods.push(MethodId(1));
+        let mut actor = view();
+        let mut unrelated_source = zone_belief(1, 100);
+        unrelated_source.fact = FactRef { kind: FactKindId(3), a: 1, b: 1 };
+        actor.beliefs.push(unrelated_source);
+        assert_eq!(location_selector(&actor, &content, "upgrade-material-zone"), None);
+        assert_eq!(input(&actor, &content, "upgrade-material-source-unavailable", None), 1000);
+        actor.mind = review(&actor, &content);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(1));
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
+        actor.time.minute_of_day += 20;
+        actor.me.location = NamedLocation { id: LocationId(1), name: content.locations[1].name.clone() };
+        actor.here.location = actor.me.location.clone();
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Explore);
+        assert_eq!(location_selector(&actor, &content, "upgrade-material-zone"), None);
+        actor.time.minute_of_day += 30;
+        actor.me.explored_locations.push(actor.me.location.clone());
+        let mut learned_source = zone_belief(1, 50);
+        learned_source.fact = FactRef { kind: FactKindId(3), a: 1, b: 0 };
+        actor.last_outcome.as_mut().unwrap().action = Action::Explore;
+        actor.last_outcome.as_mut().unwrap().learned.push(learned_source.clone());
+        actor.beliefs.push(learned_source);
+        actor.mind = review(&actor, &content);
+        assert_eq!(input(&actor, &content, "upgrade-material-source-unavailable", None), 0);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(0));
+        assert_eq!(decide(&actor, &content).action, Action::Hunt { hours: 1 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "material-0".into() }, qty: 1, plus: 0, durability: 0 });
+        assert_eq!(input(&actor, &content, "upgrade-material-source-unavailable", None), 0);
+        assert_eq!(location_selector(&actor, &content, "upgrade-material-zone"), None);
+    }
+
+    #[test]
     fn quest_hunting_selects_the_believed_material_source_over_the_nearest_zone() {
         let mut content = pack();
         content.methods[0].steps[0].selector = Some("quest-material-zone".into());
@@ -2804,6 +2887,19 @@ mod tests {
         actor.mind = review(&actor, &content);
         let turn = decide(&actor, &content);
         assert!(turn.acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(1), facts, .. } if facts.len() == 1 && facts[0].fact.kind == FactKindId(3) && facts[0].fact.a == actor.me.id.0 && facts[0].value.is_none())));
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(2), name: "unfamiliar customer".into() }, level: 1, weapon: None, party: None, raid: None });
+        actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player.clone(), trust: 0, affinity: 0, respect: 0, familiarity: Permille::new(100), friend: false, memories: vec![] });
+        actor.mind.intention = None;
+        actor.mind = review(&actor, &content);
+        assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(2), .. })));
+        actor.relationships[0].familiarity = Permille::ZERO;
+        actor.mind.intention = None;
+        actor.mind = review(&actor, &content);
+        assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(1), .. })));
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, members: vec![actor.here.players[0].player.clone()], next_action: None });
+        actor.mind.intention = None;
+        actor.mind = review(&actor, &content);
+        assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(2), .. })));
     }
 
     #[test]
@@ -2867,6 +2963,27 @@ mod tests {
         actor.mind.last_review_day = None;
         actor.mind = review(&actor, &content);
         assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::Exchange { give, want, .. }, .. } if give.goods == vec![Good::Col { amount: 30 }] && matches!(want.goods[0], Good::Fact { .. }))));
+    }
+
+    #[test]
+    fn urgent_inn_recovery_reserves_its_quote_before_optional_potions() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "potion".into(), kind: ItemKind::Consumable, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 50, buy_price: 50, sell_price: 0 });
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        let intention = actor.mind.intention.clone();
+        actor.me.col = 50;
+        actor.me.fatigue = 1000;
+        actor.here.inn.as_mut().unwrap().fee = 10;
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "supplier".into() }, stock: vec![VendorStock { kind: NamedItemKind { id: ItemKindId(0), name: "potion".into() }, buy_price: 50, sell_price: 0 }], buyback: vec![], services: vec![] });
+        let recovery = decide(&actor, &content);
+        assert_eq!(recovery.action, Action::Rest { hours: 6 });
+        assert!(!recovery.acts.iter().any(|act| matches!(act, Act::Buy { .. })));
+        actor.me.col = 60;
+        let stocked_recovery = decide(&actor, &content);
+        assert_eq!(stocked_recovery.action, Action::Rest { hours: 6 });
+        assert!(stocked_recovery.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
+        assert_eq!(actor.mind.intention, intention);
     }
 
     #[test]
@@ -2967,6 +3084,68 @@ mod tests {
         actor.mind.traits.push(TraitStatus { kind: NamedTrait { id: TraitId(2), name: "greed".into() }, value: Permille::new(500) });
         actor.inbox.push(InboxMessage { id: MessageId(0), from: NamedPlayer { id: PlayerId(1), name: "buyer".into() }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: 100 }] }, want: Bundle { goods: vec![Good::Item { item: ItemId(0) }] }, at: actor.me.location.id, window: window(&actor, &content) }), via: None });
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
+    }
+
+    #[test]
+    fn a_ready_commission_uses_a_safe_workshop_then_returns_to_the_unsafe_meeting() {
+        let mut content = pack();
+        content.tuning.obligation_base = 2000;
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
+        content.items.push(ItemKindDef { id: ItemKindId(1), name: "blade".into(), kind: ItemKind::Weapon, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
+        content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 4)], base_success: Permille::ONE });
+        let mut actor = view();
+        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1), name: "smithing".into() }, proficiency: Permille::ONE });
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: NamedItemKind { id: ItemKindId(1), name: "blade".into() }, qty: 1, plus: 0, durability: 100 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "ore".into() }, qty: 4, plus: 0, durability: 0 });
+        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.here.location = actor.me.location.clone();
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        let smith = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: PlayerId(1), name: "client".into() }, recipient: smith.clone(), proposal: Proposal::Commission { item: ItemId(3), plus: 1, materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![] }, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Active,
+            obligations: vec![ObligationStatus { player: smith.clone(), duty: ObligationDuty::Upgrade { item: ItemId(3), plus: 1 }, state: ObligationState::Pending }, ObligationStatus { player: smith, duty: ObligationDuty::Return { item: ItemId(3) }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
+        actor.mind = review(&actor, &content);
+        let mut before_handover = actor.clone();
+        before_handover.me.inventory.remove(0);
+        before_handover.me.location = NamedLocation { id: LocationId(0), name: "place-0".into() };
+        before_handover.here.location = before_handover.me.location.clone();
+        before_handover.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(1), name: "place-1".into() }, minutes: 20 }];
+        assert_eq!(decide(&before_handover, &content).action, Action::Travel { to: LocationId(1) });
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
+        actor.me.location = NamedLocation { id: LocationId(0), name: "place-0".into() };
+        actor.here.location = actor.me.location.clone();
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(1), name: "place-1".into() }, minutes: 20 }];
+        assert_eq!(decide(&actor, &content).action, Action::Upgrade { item: ItemId(3), plus: 1, commission: Some(CommitmentId(0)) });
+        actor.commitments[0].obligations[0].state = ObligationState::Kept;
+        actor.me.inventory[0].plus = 1;
+        actor.me.inventory[1].qty = 0;
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
+        actor.me.location = actor.commitments[0].location.clone().unwrap();
+        actor.here.location = actor.me.location.clone();
+        assert!(matches!(decide(&actor, &content).action, Action::Wait { .. }));
+    }
+
+    #[test]
+    fn a_follower_leaves_to_perform_preferred_ready_commission_work_at_the_same_town() {
+        let mut content = pack();
+        content.tuning.obligation_base = 2000;
+        content.tuning.method_margin = 1000;
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
+        content.upgrades.push(UpgradeDef { plus: 1, needs: vec![], base_success: Permille::ONE });
+        let mut actor = view();
+        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1), name: "smithing".into() }, proficiency: Permille::ONE });
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: NamedItemKind { id: ItemKindId(0), name: "blade".into() }, qty: 1, plus: 0, durability: 100 });
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(2), name: "leader".into() }, members: vec![], next_action: Some(Action::HangOut { slot: 0 }) });
+        let smith = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: PlayerId(1), name: "client".into() }, recipient: smith.clone(), proposal: Proposal::Commission { item: ItemId(3), plus: 1, materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![] }, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Active,
+            obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Upgrade { item: ItemId(3), plus: 1 }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
+        actor.mind = review(&actor, &content);
+        let working = decide(&actor, &content);
+        assert!(working.acts.contains(&Act::LeaveParty));
+        assert_eq!(working.action, Action::Upgrade { item: ItemId(3), plus: 1, commission: Some(CommitmentId(0)) });
+        content.tuning.obligation_base = 0;
+        let staying = decide(&actor, &content);
+        assert!(!staying.acts.contains(&Act::LeaveParty));
+        assert!(matches!(staying.action, Action::Wait { .. }));
     }
 
     #[test]
@@ -3084,6 +3263,12 @@ mod tests {
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(1));
         assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
+        actor.me.fatigue = 1000;
+        actor.here.inn.as_mut().unwrap().fee = 10;
+        let recovery = decide(&actor, &content);
+        assert_eq!(recovery.action, Action::Rest { hours: 6 });
+        assert!(!recovery.acts.iter().any(|act| matches!(act, Act::Buy { .. })));
+        actor.me.fatigue = 0;
         actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: NamedItemKind { id: ItemKindId(0), name: "coat".into() }, qty: 1, plus: 0, durability: 0 });
         actor.me.col = 0;
         actor.mind = review(&actor, &content);
@@ -3245,6 +3430,22 @@ mod tests {
         let turn = decide(&actor, &content);
         assert!(turn.acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(2), proposal: Proposal::PartyInvite, .. })));
         assert!(!turn.acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(1), .. })));
+    }
+
+    #[test]
+    fn souring_from_refusals_changes_party_partner_until_own_relationship_recovers() {
+        let mut content=pack();content.goals[0].complete="ongoing".into();content.verbs[1].name="propose".into();
+        content.methods[0].steps=vec![StepDef {operator:StepOperator::Verb(VerbId(1)),selector:Some("party-candidates".into()),argument:Some("party-invite".into()),until:None},StepDef {operator:StepOperator::Attend,selector:None,argument:None,until:None}];
+        let mut actor=view();for id in 1..3 {actor.here.players.push(PerceivedPlayer {player:NamedPlayer {id:PlayerId(id),name:format!("partner-{id}")},level:3,weapon:None,party:None,raid:None});}
+        let response=now(&actor);actor.time.minute_of_day+=u32::from(content.tuning.max_episode_minutes);
+        actor.relationships.push(RelationshipStatus {player:actor.here.players[0].player.clone(),trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:response,weight:10,text:"declined".into()}]});
+        actor.mind=review(&actor,&content);let turn=decide(&actor,&content);
+        assert!(turn.acts.iter().any(|act|matches!(act,Act::Propose {to:PlayerId(2),proposal:Proposal::PartyInvite,..})));assert!(!turn.acts.iter().any(|act|matches!(act,Act::Propose {to:PlayerId(1),proposal:Proposal::PartyInvite,..})));
+        assert!(can_propose(&actor,&content,PlayerId(1),&Proposal::Friend));
+        actor.relationships[0].affinity=0;actor.mind.intention=None;actor.mind=review(&actor,&content);
+        assert!(decide(&actor,&content).acts.iter().any(|act|matches!(act,Act::Propose {to:PlayerId(1),proposal:Proposal::PartyInvite,..})));
+        actor.relationships[0].affinity = -20;actor.relationships[0].trust=20;actor.mind.intention=None;actor.mind=review(&actor,&content);
+        assert!(decide(&actor,&content).acts.iter().any(|act|matches!(act,Act::Propose {to:PlayerId(1),proposal:Proposal::PartyInvite,..})));
     }
 
     #[test]

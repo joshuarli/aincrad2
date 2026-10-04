@@ -10,6 +10,7 @@ pub mod cognition_metrics;
 pub mod world;
 pub mod agent;
 pub mod storylet;
+pub(crate) mod topics;
 mod attribution;
 mod observation;
 mod verbs;

@@ -1,20 +1,25 @@
 tuning {
+    // Player progression: HP, attack, defense and proficiency scaling use integer points.
     hp-base 200
     hp-per-level 40
     attack-per-level 10
     defense-per-level 2
     proficiency-attack-divisor 20
+    // Experience points: level cost and discovery reward; encounter XP tables follow below.
     xp-per-level 1000
     discovery-xp 200
+    // Combat: exchange count, damage variance in permille, durability points per encounter.
     combat-exchanges 10
     variance-min 900
     variance-max 1100
     durability-per-encounter 6
+    // Fatigue: points per hour; penalty threshold and attack multiplier are permille.
     hunt-fatigue 200
     explore-fatigue 120
     travel-fatigue 40
     fatigue-penalty-at 700
     fatigue-attack-multiplier 850
+    // Recovery and activity durations: fatigue points per hour; durations in simulation minutes.
     rest-fatigue-per-hour 150
     rest-full-hp-minutes 360
     inn-stay-minutes 720
@@ -24,52 +29,69 @@ tuning {
     write-guide-minutes 60
     copy-guide-minutes 30
     max-episode-minutes 360
+    // Healing and crafting: HP restored, NPC success multiplier in permille, fees in Col.
     potion-heal 150
     npc-success-multiplier 600
     npc-upgrade-fee 300
     npc-repair-fee 120
     player-repair-fee 20
+    // Proficiency points gained through combat, searching and smithing.
     combat-skill-gain 30
     searching-skill-gain 20
     smithing-skill-gain 20
+    // Boss combat: surprise attack multiplier in permille; reset delay in minutes.
     boss-surprise-multiplier 3000
     boss-reset-minutes 60
+    // Decision hysteresis margins: integer utility points.
     career-margin 150
     method-margin 100
+    // Knowledge and personality: trait points, confidence in permille and bounded record counts.
     trait-drift-limit 200
     confidence-tell 700
     belief-limit 128
     relationship-limit 64
     gossip-facts 3
+    // Initial combat policy: remaining HP thresholds in permille.
     default-retreat-below 300
     default-potion-below 400
+    // Raid preparation: minimum player level and participating player count.
     raid-min-level 8
     raid-min-size 6
+    // Career review count; assumed confidence and emergency HP/fatigue thresholds in permille.
     career-reviews 3
     assumption-confidence 500
     emergency-hp 300
     emergency-fatigue 850
+    // Social decisions: integer utility thresholds and obligation weights.
     offer-threshold 200
     proposal-threshold 400
     obligation-base 1500
     obligation-loyalty-weight 500
     obligation-relationship-weight 300
+    // Social opportunity trait threshold in permille; raid meeting grace in minutes.
     offer-trait-threshold 600
     raid-grace-minutes 60
+    // Boss surprise duration: combat exchange count.
     boss-surprise-exchanges 2
+    // Confidence multiplier per information hop in permille; daily relationship decay weights in points.
     hop-decay 900
     relationship-familiarity-decay 2
     relationship-trust-decay 2
     relationship-affinity-decay 1
+    // Rescue HP threshold in permille; envy scales by the authored divisor.
     saved-hp-threshold 150
     last-attack-envy-divisor 10
+    // Chronicle significance: integer score bonuses for rarity, participants and reversal.
     significance-rarity-bonus 150
     significance-participant-weight 40
     significance-reversal-bonus 150
+    // Shock thresholds: surviving HP and seven-day wealth loss in permille; weekly absolute trait delta in points.
     narrow-survival-hp-threshold 100
     wealth-loss-threshold 500
     trait-drift-significance 100
+    // Weekly knowledge-sale target: count of actual paid fact or guide transactions.
     knowledge-sales-week-target 5
+    // Encounter XP by signed effective enemy-level difference; reward in XP points.
     xp-danger -3 0
     xp-danger -2 50
     xp-danger -1 120
@@ -77,5 +99,164 @@ tuning {
     xp-danger 1 300
     xp-danger 2 450
     xp-danger 3 650
+    // Party XP multipliers in permille, ordered by party size from one through six.
     party-xp 1000 750 600 500 450 400
+}
+
+// Utility response curves: inputs and outputs are integer points; point inputs must ascend.
+curve "linear" {
+    point 0 0
+    point 1000 1000
+}
+
+curve "inverse" {
+    point 0 1000
+    point 1000 0
+}
+
+curve "boolean-gate" {
+    point 0 0
+    point 1 1000
+}
+
+// Signed subjective danger-versus-tolerance input maps to utility points.
+curve "risk-acceptance" {
+    point -300 1000
+    point 0 800
+    point 200 100
+    point 400 0
+}
+
+curve "slot-cost" {
+    point 0 0
+    point 1000 -1000
+}
+
+// Available Col maps to urgency points.
+curve "wallet-need" {
+    point 0 1000
+    point 300 600
+    point 1000 0
+}
+
+// Signed trust points map to a confidence multiplier in permille.
+curve "trust-factor" {
+    point -1000 0
+    point 0 500
+    point 1000 1000
+}
+
+// Familiarity points map to friendship eligibility in permille.
+curve "friendship-eligibility" {
+    point 0 0
+    point 299 0
+    point 300 1000
+    point 1000 1000
+}
+
+// Trait permille maps to specialist eligibility in permille.
+curve "specialist-interest" {
+    point 0 0
+    point 799 0
+    point 800 1000
+    point 1000 1000
+}
+
+// Boldness permille maps to potion and retreat HP thresholds in permille.
+curve "policy-potion-by-boldness" {
+    point 0 600
+    point 1000 250
+}
+
+curve "policy-retreat-by-boldness" {
+    point 0 600
+    point 1000 150
+}
+
+// Sociability permille maps to conversation capacity, from one through four partners.
+curve "policy-talk-by-sociability" {
+    point 0 1
+    point 1000 4
+}
+
+// Greed permille maps to sharing policy: zero open, one guarded, two secretive.
+curve "policy-share-by-greed" {
+    point 0 0
+    point 1000 2
+}
+
+// Prerequisite deficit maps to utility points; zero deficit is ready.
+curve "readiness-needed" {
+    point 0 0
+    point 1 1000
+}
+
+curve "readiness-met" {
+    point 0 1000
+    point 1 0
+}
+
+// Boldness permille maps to tolerated enemy levels above the player.
+curve "risk-levels-by-boldness" {
+    point 0 0
+    point 300 0
+    point 301 1
+    point 699 1
+    point 700 2
+    point 1000 2
+}
+
+// Greed and normalized exchange surplus map to proposal utility points.
+curve "proposal-commercial-by-greed" {
+    point 0 0
+    point 1000 1000
+}
+
+curve "proposal-exchange-surplus" {
+    point -1000 -1000
+    point 1000 1000
+}
+
+// Signed upgrade result in plus levels maps to significance points.
+curve "chronicle-upgrade-magnitude" {
+    point -8 200
+    point -1 25
+    point 0 0
+    point 1 25
+    point 8 200
+}
+
+// Col amount maps to significance points.
+curve "chronicle-col-magnitude" {
+    point 0 0
+    point 100 25
+    point 1000 100
+    point 10000 300
+}
+
+// Shortest known travel time in minutes maps to uncertain frontier danger in levels.
+curve "uncertainty-danger-by-travel-minutes" {
+    point 20 1
+    point 60 2
+    point 240 4
+}
+
+// Affordable armor defense gain in points maps to preparation utility points.
+curve "armor-preparation-value" {
+    point 0 0
+    point 6 1000
+    point 20 1000
+}
+
+// Fact price in Col maps to a dimensionless gossip-worth bonus.
+curve "gossip-worth-by-price" {
+    point 0 0
+    point 40 2000
+    point 120 6000
+}
+
+// Own topic relevance in permille maps to a dimensionless gossip-stake bonus.
+curve "gossip-stake-by-relevance" {
+    point 0 0
+    point 1000 2000
 }

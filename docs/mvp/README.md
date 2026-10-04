@@ -21,6 +21,10 @@ Everything after the MVP (WebGPU, more floors, guilds, the JRPG layer) builds on
 those answers. A "no" to (1) means the next work is deeper cognition, not more
 content.
 
+For practical balance changes, start with [the central tuning guide](../TUNING.md).
+It maps shared parameters, curves, policy weights and entity-local values to
+their single authored definitions and explains paired-seed experiments.
+
 ## Fixed parameters
 
 | Parameter | Value |

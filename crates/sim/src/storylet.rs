@@ -174,7 +174,8 @@ impl<'a> OfferFacts<'a> {
             Some(OfferKind::ShareFacts) => {
                 let mut shared: Vec<_> = view.beliefs.iter().filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence
                     && content.facts[belief.fact.kind.index()].news.get() > 0).collect();
-                shared.sort_by_key(|belief| (std::cmp::Reverse(content.facts[belief.fact.kind.index()].news), belief.fact.kind, belief.fact.a, belief.fact.b));
+                let context=crate::topics::TopicContext::from_view(view);let scorer=crate::topics::TopicScorer::new(content,&context);
+                shared.sort_by_cached_key(|belief| (std::cmp::Reverse(scorer.score(&belief.fact,belief.value,belief.learned)), belief.fact.kind, belief.fact.a, belief.fact.b));
                 shared.truncate(usize::from(content.tuning.gossip_facts));
                 Self { shared, valuable: Vec::new() }
             }
@@ -204,7 +205,10 @@ fn build(view: &Observation, content: &Content, storylet: &StoryletDef, cast: &[
         return Some(Act::Tell { to, facts: facts.shared.iter().map(|belief| Assertion { fact: belief.fact.clone(), value: None }).collect(), via: Some(storylet.id) });
     }
     let proposal = match kind {
-        OfferKind::InviteParty => Proposal::PartyInvite,
+        OfferKind::InviteParty => {
+            if !crate::agent::willing_to_party(view,to){return None;}
+            Proposal::PartyInvite
+        },
         OfferKind::Friend => Proposal::Friend,
         OfferKind::SellFact => {
             let fact = facts.valuable.iter().copied().find(|belief| !view.commitments.iter().any(|commitment| {
@@ -320,6 +324,7 @@ mod tests {
 
     fn fixture() -> (Content, Observation) {
         let mut content = Content::empty("offers");
+        for (id,name,points) in [(0,"gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),(1,"gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {content.curves.push(a2_content::CurveDef {id:CurveId(id),name:name.into(),curve:a2_base::Curve::new(&points).unwrap()});}
         content.tuning.assumption_confidence = 300;
         content.tuning.gossip_facts = 3;
         content.facts.push(FactKindDef { id: FactKindId(0), name: "location-exists".into(), args: vec![FactType::Location], value: FactType::Bool,
@@ -374,6 +379,39 @@ mod tests {
         view.me.party.as_mut().unwrap().suspended = false;
         view.me.party.as_mut().unwrap().members = (0..6).map(|id| NamedPlayer { id: PlayerId(id), name: format!("member-{id}") }).collect();
         assert!(offers(&view, &content, 42).is_empty());
+    }
+
+    #[test]
+    fn party_offer_uses_own_relationship_willingness_and_can_recover_without_forgetting() {
+        let (mut content,mut view)=fixture();content.storylets[0].offer=Some(OfferKind::InviteParty);content.storylets[0].roles[0].requires.push("trustworthy".into());
+        view.relationships.push(RelationshipStatus {player:view.here.players[0].player.clone(),trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:SimTime::ZERO,weight:10,text:"declined".into()}]});
+        view.here.players.push(PerceivedPlayer {player:NamedPlayer {id:PlayerId(2),name:"another partner".into()},level:1,weapon:None,party:None,raid:None});
+        let eligible=offers(&view,&content,42);assert_eq!(eligible.len(),1);assert_eq!(eligible[0].cast[1].id,PlayerId(2));assert_eq!(offers_for_storylet(&view,&content,42,StoryletId(0)),eligible);
+        view.relationships[0].affinity=0;assert_eq!(offers(&view,&content,42).len(),2);assert_eq!(view.relationships[0].memories.len(),1);
+        view.relationships[0].affinity = -20;view.relationships[0].trust=20;assert_eq!(offers(&view,&content,42).len(),2);
+        view.relationships[0].trust=0;content.storylets[0].offer=Some(OfferKind::Meet);assert_eq!(offers(&view,&content,42).len(),2);
+    }
+
+    #[test]
+    fn shared_topics_rank_generic_information_worth_above_routine_stranger_status() {
+        let (mut content, mut view)=fixture();content.tuning.gossip_facts=1;content.facts[0].news=Permille::new(300);
+        content.facts.push(FactKindDef {id:FactKindId(1),name:"player-alive".into(),args:vec![FactType::Player],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::new(800),decay_per_day:0,floor:100,cap:40,price:0,lie_allowed:false,truth:None,track:false});
+        let mut status=view.beliefs[0].clone();status.fact=FactRef {kind:FactKindId(1),a:9,b:0};view.beliefs.push(status);
+        let matches=offers(&view,&content,42);
+        let Act::Tell {facts,..}=&matches[0].act else{panic!("shared information offer");};
+        assert_eq!(facts[0].fact.kind,FactKindId(0));
+        view.relationships.push(RelationshipStatus {player:NamedPlayer {id:PlayerId(9),name:"known person".into()},affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![MemoryStatus {kind:"saved".into(),event:EventId(0),time:SimTime::ZERO,weight:1000,text:"remembered help".into()}]});
+        let matches=offers(&view,&content,42);let Act::Tell {facts,..}=&matches[0].act else{panic!("shared information offer");};
+        assert_eq!(facts[0].fact.kind,FactKindId(1));
+    }
+
+    #[test]
+    fn shared_topic_limit_and_id_ties_are_independent_of_belief_input_order() {
+        let (mut content,mut view)=fixture();content.tuning.gossip_facts=1;
+        let mut second=view.beliefs[0].clone();second.fact.a=6;view.beliefs.push(second);
+        let selected=offers(&view,&content,42);let Act::Tell {facts,..}=&selected[0].act else{panic!("shared information offer");};
+        assert_eq!(facts.len(),1);assert_eq!(facts[0].fact.a,6);
+        view.beliefs.reverse();assert_eq!(offers(&view,&content,42),selected);
     }
 
     #[test]

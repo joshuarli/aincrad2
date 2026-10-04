@@ -327,7 +327,7 @@ method "train-for-boss" {
     min-minutes 60
     consider "training-source-known" gate=#true
     consider "raid-training-needed" gate=#true
-    consider "training-risk-fits" gate=#true gate=#true
+    consider "training-risk-fits" gate=#true
     step "travel" selector="best-training-zone"
     step "hunt" until="raid-level-ready"
 }
@@ -395,4 +395,17 @@ method "buy-armor-for-boss" {
     consider "armor-benefit"
     step "travel" selector="known-armor-vendor-location"
     step "buy" argument="armor"
+}
+
+method "find-upgrade-material-source" {
+    for "upgrade-weapon"
+    min-minutes 60
+    consider "weapon-upgrade-possible" gate=#true
+    consider "upgrade-materials-needed" gate=#true
+    consider "upgrade-material-source-unknown" gate=#true
+    consider "frontier-information-gain" gate=#true
+    consider "frontier-risk-fits" gate=#true
+    consider "curious"
+    step "travel" selector="frontier-target"
+    step "explore"
 }
