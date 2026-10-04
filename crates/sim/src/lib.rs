@@ -17,7 +17,7 @@
 //! chronicle trace snapshot                      M2, M9
 //! ```
 //!
-//! Invariants (CLAUDE.md): no floats, no hash-ordered collections, no wall
+//! Invariants (AGENTS.md): no floats, no hash-ordered collections, no wall
 //! clock, no threads; agent decisions see `AgentView`, never `World`.
 #![deny(clippy::float_arithmetic)]
 

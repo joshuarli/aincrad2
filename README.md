@@ -43,7 +43,7 @@ make check test determinism
 | [docs/mvp/content-cardinal.md](docs/mvp/content-cardinal.md) | Cardinal: KDL content, verbs, the compiler |
 | [docs/mvp/protocol.md](docs/mvp/protocol.md) | Controllers, lockstep, the MCP server, the text client |
 | [docs/mvp/worldlab.md](docs/mvp/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation |
-| [CLAUDE.md](CLAUDE.md) | Engineering invariants for anyone (human or AI) writing code here |
+| [AGENTS.md](AGENTS.md) | Engineering invariants for anyone (human or AI) writing code here |
 | [docs/reference/original-brainstorm.md](docs/reference/original-brainstorm.md) | The original long-form brainstorm, kept for reference |
 
 ## Note on IP

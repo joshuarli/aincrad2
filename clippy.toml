@@ -1,4 +1,4 @@
-# Determinism guards (CLAUDE.md invariant 1). Applied workspace-wide; tool crates
+# Determinism guards (AGENTS.md invariant 1). Applied workspace-wide; tool crates
 # that genuinely need one of these must `#[allow]` it locally with a comment.
 disallowed-types = [
     { path = "std::collections::HashMap", reason = "nondeterministic iteration; use Vec-by-ID, BTreeMap or sorted SmallVec" },

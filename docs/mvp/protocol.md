@@ -21,7 +21,7 @@ not of the world, so a replayed run hashes identically to the original.
 The simulation asks a controller for a `Turn` when the player reaches a
 decision point, giving it an `AgentView`. That is the entire contract. There is
 no human-only or AI-only verb, rule or information channel
-([D6](../DECISIONS.md), [CLAUDE.md](../../CLAUDE.md) invariant 5).
+([D6](../DECISIONS.md), [AGENTS.md](../../AGENTS.md) invariant 5).
 
 ## 1. Lockstep
 

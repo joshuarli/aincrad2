@@ -104,7 +104,7 @@ so nothing else claims those names.
 | Rule | Why |
 |---|---|
 | `base`, `content`, `protocol`, `sim`, `analysis` must build for `wasm32-unknown-unknown` (CI builds them) | the browser runs the same simulation and the same analysis |
-| `base`, `content`, `protocol`, `sim`, `analysis` contain no floats (`clippy::float_arithmetic` + `make lint-floats` token ban); workspace clippy bans hash-ordered collections and the wall clock; overflow checks on in every profile | determinism (CLAUDE.md invariant 1) |
+| `base`, `content`, `protocol`, `sim`, `analysis` contain no floats (`clippy::float_arithmetic` + `make lint-floats` token ban); workspace clippy bans hash-ordered collections and the wall clock; overflow checks on in every profile | determinism (AGENTS.md invariant 1) |
 | `sim` may depend only on `base`, `content`, `protocol`, `serde`, `postcard`, `blake3`, `smallvec`; additions need a `DECISIONS.md` entry | every dependency is a determinism and wasm-size risk |
 | Nothing below `sim` in the graph depends on `sim` | the contract and foundation crates stay light and stable |
 | `protocol` depends only on `base` (+ codegen-only deps behind the `codegen` feature) | the contract must be importable by anything, including future out-of-process tools |
@@ -260,7 +260,7 @@ old clients would misread it → commit the generated files with the change.
 reorder) → bump `PROJECTION_VERSION` → `make codegen` → teach the renderer.
 
 **New verb.** Content definition + `Action`/`Act` variant (`make codegen`) +
-resolver + resolver tests + chronicle templates + MCP schema test (CLAUDE.md).
+resolver + resolver tests + chronicle templates + MCP schema test (AGENTS.md).
 
 **New crate.** Justify it against §3 "When to add a crate"; inherit workspace
 package/lints; add it to the CI wasm build if it is meant to be wasm-ok.
