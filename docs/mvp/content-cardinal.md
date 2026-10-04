@@ -317,6 +317,9 @@ verb "rest" 1
 - Beta-pack facts are well-typed; at least one is deliberately false (warning
   if none — the design depends on it).
 - Population distributions have valid ranges; names ≥ population size.
+- A positive hourly hunt-fatigue cost is no greater than the smaller of the
+  emergency threshold and attack-penalty onset. This guarantees a fully
+  recovered player can prepare at least one hunting hour. Zero cost is valid.
 - Storylets declare a `kind`; every role is reachable from the anchor through an
   indexed relation; offer storylets reference only view-level predicates (never
   truth); at most 4 roles.

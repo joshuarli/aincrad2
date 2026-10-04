@@ -146,6 +146,10 @@ margin and the day requirement for that review, which is how sudden life
 changes happen, with a recorded cause. The persisted own `recent_shock` stores
 its event and time; like witnessed death/betrayal memories, it applies when
 its day falls inclusively between the previous review day and the current day.
+Witnessed death means the actual `party-member-died` memory from shared combat,
+not merely news of a friend dying. Career-change reasons retain the most recent
+actual shock event and two leading utility terms within the existing three-slot
+limit, weighted by the actual margin reduction.
 
 Day 0: every agent picks an initial career from traits alone, with beta testers
 also using their beliefs (they know where the good hunting is). Many will pick
@@ -215,6 +219,13 @@ A recovering follower keeps a compatible advertised group route when it
 matches its own known safe recovery/supply first hop, or a safe group rest
 that its own quote makes affordable. Incompatible or unadvertised recovery
 can require leaving.
+
+Ordinary hunt preparation budgets fatigue only to the earlier of the emergency
+threshold and attack-penalty onset. Hunt hours use that remaining budget, the
+authored hourly fatigue cost and existing episode/verb caps. If even one hour
+cannot fit, the agent uses quoted inn recovery while preserving its intention.
+This preparation does not lower the global health-emergency threshold; zero
+hourly hunt fatigue adds no fatigue-duration cap.
 
 ## 6. Methods (HTN-lite)
 
@@ -430,7 +441,12 @@ respect resources already selected in the turn as well as existing promises.
 Material reservations are the maximum of the owner's next upgrade recipe and
 the aggregate pending material transfers plus pending commission work recipes.
 Proposed, accepted and active transfers reserve goods; accepted and active work
-reserve its recipe. Chosen commission items, materials and payment cannot be
+reserve its recipe. Own accepted/active pending `Give` duties also reserve
+their actual col for routine purchases, services and optional commercial offers;
+multiple same-turn purchases share the remaining budget. Proposed or terminal
+duties do not reserve cash. This is planning rather than escrow: urgent quoted
+inn recovery can spend that wallet and legitimately preempt payment.
+Chosen commission items, materials and payment cannot be
 promised again by an optional same-turn offer. The commission's implicit unique
 weapon is reserved against another commission as well as an explicit item
 transfer.

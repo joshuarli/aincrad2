@@ -31,8 +31,10 @@ The bound counts content and all world state except chronicle backing. It is
 sampled initially, daily and at the end, and excludes allocator overhead,
 fragmentation and temporary allocations; it can miss an intra-day peak. Speed gates require a
 release build. Cross-target determinism requires `cargo xtask determinism`.
-Live Claude play, biography grades and the blind lineup remain explicit
-pending gates until the corresponding experiments and reviews take place.
+Biography grades remain a required pending gate until a reader reviews them.
+Deterministic replay of local scripted external inputs also remains required.
+MCP play, paid model trials and the LLM blind lineup are optional experiments;
+they do not block MVP acceptance.
 
 For the qualitative review, use `worldlab sample <run> --alive 5 --dead 5 --why`
 on ten seeds. Grade distinctness, coherence, relationships, knowledge,
@@ -69,6 +71,15 @@ JSON report labels the result `diagnostic-not-acceptance`; those elapsed times
 do not certify the full release speed gate. Short probes expose changed
 behavior and expensive seeds without replacing the final 20-seed experiment.
 
+`cautious-frontier.kdl` tests whether underestimated uncertainty on long unknown
+routes causes underprepared frontier deaths. It preserves the short-route
+points (20 minutes → 1 level; 60 → 2) and changes the longer-route estimates
+to 90 → 5 and 240 → 6. This changes subjective willingness to travel, leaving
+actual combat and XP unchanged. Compare paired seeds 1, 2 and 42 to day 60
+using the same saved executable. This is an exploratory diagnostic, not the
+20-seed acceptance experiment; inspect deaths, progression and stalled plans
+before considering a default change.
+
 The report helper requires a fresh `--reference-run` from the executable used
 for the batch. It rejects mismatched source identities, mixed content within a
 batch, conflicting saved hashes/timings/populations, duplicate seeds and stale
@@ -77,14 +88,15 @@ have distinct content fingerprints. It preserves absent metrics and pending
 evidence instead of assigning zeroes. The helper reads artifact metadata; it
 does not itself replay snapshots or prove the binary matches mutable sources.
 Native determinism and replay results come from the saved evaluation; missing
-results remain pending. Cross-target determinism, external replay, live Claude
-play and human review stay pending until separately verified. Passing a sampled
-allocation bound cannot establish an unsampled peak.
+results remain pending. Cross-target determinism, local scripted external replay
+and biography review stay pending until separately verified. MCP and paid model
+play and the blind lineup are listed as optional, not pending requirements.
+Passing a sampled allocation bound cannot establish an unsampled peak.
 
 Check the report's threshold and provenance fixtures independently of Cargo:
 
 ```sh
-python3 -B -m unittest discover -s experiments -p 'test_acceptance.py'
+python3 -B -m unittest discover -s experiments -p 'test_*.py'
 ```
 
 Each batch already extracts biographies from its first ten seeds and writes
@@ -92,7 +104,7 @@ blank `biography-grades.csv` plus pending review status. Inspect
 `qualitative-review.json`: fewer than five deaths or survivors in any seed
 means the required 100-life sample is incomplete.
 
-After both actual external lives have completed, prepare the human review:
+Prepare the required human biography review without external lives or paid calls:
 
 ```sh
 review_args=()
@@ -101,15 +113,19 @@ for seed in {1..10}; do
 done
 python3 experiments/review.py --worldlab target/release/worldlab \
     "${review_args[@]}" \
-    --external-run runs/claude-final-hy_c_x5g/life-1:17 \
-    --external-run runs/claude-final-hy_c_x5g/life-2:18 \
     --output experiments/final-review
 ```
 
 The helper requires ten distinct baseline seeds, five survivors and five dead
-from each, and exactly two actual external lives that died or survived a clear.
-It verifies the external runs using the supplied executable and requires the
-same code and content fingerprints across review sources. The lineup pairs
+from each, and the same code and content fingerprints across review sources.
+It writes 100 biographies, blank grades, grading instructions and private source
+provenance. Grades remain pending until a reader supplies them.
+
+For the optional blind lineup, repeat the command with a new output directory
+and exactly two `--external-run PATH:PLAYER` arguments for completed actual
+Claude lives. This option makes no paid calls itself; the external runs must
+already exist and have ended in death or a clear. The helper verifies them
+using the supplied executable. The lineup pairs
 each external life with four heuristic lives of the same survival outcome,
 selected from players excluded from the 100-biography sample. It selects and
 orders them deterministically and replaces all roster names.
@@ -118,7 +134,8 @@ Give biography reviewers `biographies.txt`, `biography-grades.csv` and the
 grading instructions. Give blind lineup reviewers only `lineup.txt`,
 `lineup-responses.csv` and the lineup instructions; keep the other material
 separate until responses are submitted. All grades and lineup responses remain
-blank; generating material does not pass either human gate.
+blank; generating material does not pass the required biography review or
+complete the optional lineup experiment.
 
 Normal encounter telemetry reports participant attempts and deaths under
 `encounters.band.<difference>.group.<size>`, with `death_rate_permille` computed

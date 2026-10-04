@@ -186,8 +186,8 @@ alone does not establish the thesis or authorize Phase 1. Party formation is
 evaluated through co-located invitations and explicit `Meet` commitments for
 remote friends, rather than implicit appointments without proposal terms.
 Record a verdict only
-after full hard-gate validation, a recorded 20-seed emergence evaluation, a real
-Claude run through MCP, the human 100-biography review and the blind lineup.
+after full hard-gate validation, a recorded 20-seed emergence evaluation,
+deterministic scripted external replay and the human 100-biography review.
 Sampled allocation accounting is not RSS measurement, and generated biographies
 are not a human qualitative review. No passing verdict is asserted here.
 *Revisit:* when those artifacts and reviews are complete; failed emergence or
@@ -209,7 +209,18 @@ checklist. The source artifact is
 [`batches/mvp-v6-base/metrics.json`](../batches/mvp-v6-base/metrics.json).
 Biography generation and evaluation correctly rejected invalid snapshots;
 there has been no complete human biography review or passing verdict. A
-corrected full rerun, hard gates, real Claude play and qualitative review remain
+corrected full rerun, hard gates, scripted external replay and qualitative review remain
 pending. This failed baseline does not authorize Phase 1.
 *Revisit:* after the corrected implementation is frozen and evaluated over the
 full seed set with valid snapshots.
+
+
+### D23 — Scripted external replay verifies the controller boundary
+The user removed model-driven external life trials from MVP verification.
+MCP remains implemented, and deterministic scripted external turns must replay
+from their input log to the same hash. Paid model trials and the LLM blind
+lineup are optional research; neither blocks the MVP. This supersedes the
+original external-play and blind-lineup requirements without claiming that any
+remaining gate has passed.
+*Revisit:* only if external model trials become an explicitly requested research
+objective.

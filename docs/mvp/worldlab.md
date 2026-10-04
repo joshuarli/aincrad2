@@ -188,7 +188,8 @@ avoidable harm, and selected-step instrumentation is not exhaustive read coverag
 `misinformation_injured_episodes` counts all injured pairs;
 `misinformation_harm_attribution_unknown_episodes` counts injured pairs without
 an instrumented decision context. A later direct boss proof can resolve that
-unknown attribution. Coverage is `(injured - unknown) / injured` in permille,
+unknown attribution. `misinformation_recorded_context_coverage_permille` is
+`(injured - unknown) / injured` in permille,
 available when at least one episode was injured. Diagnostic wrong-belief-use and
 unknown-attribution events stay out of controller journals, outcomes and
 biographies; an actual attributed harm can appear in a biography.
@@ -220,7 +221,11 @@ biographies, grade 0–2 on:
 
 Pass: median total ≥ 8/12, and < 10% of biographies score ≤ 4.
 
-### Blind lineup
+### Optional blind lineup
+
+Model-driven external life trials and this comparison are optional research,
+not MVP verification requirements. External-controller verification instead
+uses deterministic scripted inputs and input-log replay to the same hash.
 
 Run seeds with 2 LLM-controlled players each. Present a reader with 10
 biographies (2 LLM, 8 heuristic, matched for survival) without labels. If the

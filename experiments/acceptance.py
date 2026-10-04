@@ -184,8 +184,11 @@ def main():
         parser.error(str(error))
     print(json.dumps({"format": 1, "freshness_reference": str(args.reference_run.resolve()),
                       "batches": reports,
-                      "pending": ["cross-target-determinism", "external-input-replay", "live-Claude-play",
-                                  "100-biography-human-grades", "blind-lineup-human-review", "unsampled-memory-peak"],
+                      "pending": ["cross-target-determinism", "external-input-replay",
+                                  "100-biography-human-grades", "unsampled-memory-peak"],
+                      "optional": {"live-Claude-play": "not-required-for-mvp",
+                                   "blind-lineup-human-review": "not-required-for-mvp"},
+                      "external_replay_requirement": "Local scripted external inputs must replay to the same hash; no MCP or paid model required.",
                       "note": "Metadata consistency does not replace worldlab verify or cross-target determinism."}, separators=(",", ":")))
 
 

@@ -31,8 +31,9 @@ parties and raids, the material and information economy, the boss, worldlab,
 the text client and the MCP server.
 
 **Gate:** hard gates pass; each emergence-checklist item met in ≥ 14/20 seeds; the
-100-biography review passes; the blind lineup has been run and its findings
-recorded. Go/no-go written into [DECISIONS.md](DECISIONS.md).
+100-biography review passes; deterministic scripted external replay passes.
+MCP remains available, while model-driven life trials and blind lineups are
+optional research. Go/no-go written into [DECISIONS.md](DECISIONS.md).
 
 **If it fails:** the next iteration is more cognition (better goals, methods,
 considerations, social policy), not Phase 1.

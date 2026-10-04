@@ -22,7 +22,7 @@ and an MCP controller. Runs contain 100 players by default and end at the first
 clear, everyone dying, or the experiment day cap.
 
 Implementation is not an MVP verdict: full hard-gate validation, the 20-seed
-emergence assessment, real Claude play over MCP and the human 100-biography
+emergence assessment, deterministic scripted external replay and the human 100-biography
 review remain pending. See [the success criteria](docs/mvp/README.md).
 
 ```

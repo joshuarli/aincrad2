@@ -221,6 +221,11 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     for (_,min,mode,max) in pack.population.trait_ranges.iter().chain(&pack.population.beta_trait_ranges) {if min>mode || mode>max || *max>1000{return Err(fail("trait ranges require min <= mode <= max <= 1000"));}}
     let tuning=&pack.tuning;
     if tuning.proficiency_attack_divisor==0 || tuning.xp_per_level==0 || tuning.combat_exchanges==0 || tuning.rest_full_hp_minutes==0 || tuning.last_attack_envy_divisor==0 || tuning.career_reviews==0 {return Err(fail("tuning divisors and episode limits must be positive"));}
+    // Recovery must leave enough fatigue budget for the smallest permitted hunt, or preparation never finishes.
+    if tuning.hunt_fatigue>0 && tuning.hunt_fatigue>tuning.emergency_fatigue.min(tuning.fatigue_penalty_at) {
+        let source=nodes.iter().find(|source|source.category()=="tuning").expect("validated tuning source");
+        return Err(source.error("hunt-fatigue must permit one full hour within emergency-fatigue and fatigue-penalty-at"));
+    }
     if tuning.narrow_survival_hp_threshold>1000 || tuning.wealth_loss_threshold>1000 || tuning.knowledge_sales_week_target==0 {
         let source=nodes.iter().find(|source|source.category()=="tuning").expect("validated tuning source");
         return Err(source.error("shock thresholds must be within 0..1000 and weekly knowledge sales target must be positive"));

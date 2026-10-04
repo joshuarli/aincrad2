@@ -261,6 +261,10 @@ chronicle, propagation and story matches, and compiled-code/content fingerprints
 
 ### Things this server is for
 
+These model-driven trials are optional research. MVP verification uses
+deterministic scripted external turns and exact input-log replay; it does not
+require a paid model or an MCP life trial.
+
 1. **API validation.** If a capable model cannot play a coherent life with
    these tools, the verb set or the observation is wrong. Transcripts show which
    information or verbs it kept looking for.
@@ -319,10 +323,15 @@ pub struct Policy {
 
 - Heuristic players derive their `Policy` from traits at each daily review.
 - External players start with a default policy and change it with the act
-  `set-policy`. In tavern sessions their shares follow `share` (Open: share the
-  top topics; Guarded: withhold facts of secrecy ≥ 300; Secretive: share only
-  deaths and reputations). The resolver **never lies on behalf of an external
-  player**: lying is only ever an explicit `tell` with a `value`.
+  `set-policy`. Tavern sharing follows the same `share` rules for every
+  controller: Open allows eligible held facts; Guarded withholds secrecy ≥ 300
+  even from friends; Secretive allows only deaths (`player-alive = 0`) and
+  reputation. Held values are shared unchanged, including misinformation. The
+  resolver never fabricates a value: lying requires an explicit `tell` with a
+  supplied `value`.
+- Before the gossip topic budget, local perception suppresses positive survival
+  and current-location reports about visibly present non-traveling players.
+  Remote reports, traveling-player reports and deaths remain eligible.
 
 This keeps "no protagonist exceptions" honest: the human has the same
 reflexes as everyone else, and controls them through the same verb set.

@@ -2,6 +2,8 @@
 import json
 import tempfile
 import unittest
+import subprocess
+import sys
 from pathlib import Path
 
 import acceptance
@@ -124,6 +126,17 @@ class AcceptanceTests(unittest.TestCase):
                     self.save(root / "evaluation.json", evaluation)
                 self.save(root / "metrics.json", rows)
                 with self.assertRaises(ValueError): acceptance.report_batch(root, self.code)
+
+    def test_required_evidence_keeps_local_external_replay_without_paid_trials(self):
+        root, _ = self.batch()
+        result = subprocess.run([sys.executable, "-B", str(Path(acceptance.__file__)), "--batch", str(root),
+                                 "--reference-run", str(root / "s1")], capture_output=True, text=True, check=True)
+        report = json.loads(result.stdout)
+        self.assertIn("external-input-replay", report["pending"])
+        self.assertIn("100-biography-human-grades", report["pending"])
+        self.assertNotIn("live-Claude-play", report["pending"])
+        self.assertNotIn("blind-lineup-human-review", report["pending"])
+        self.assertEqual(report["optional"]["blind-lineup-human-review"], "not-required-for-mvp")
 
 
 if __name__ == "__main__":

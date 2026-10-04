@@ -152,21 +152,21 @@ Most information moves at taverns. Each safe town has a tavern with fixed
 2. **Topics.** In each conversation, each side offers up to 3 facts, chosen by
    `news(kind) × recency × significance-to-speaker`. Deaths, new places, boss
    information and reputations of people both know rank high.
-3. **Share policy.** For each candidate fact the speaker chooses:
-   - **share truthfully** — the default;
-   - **withhold** — if `secrecy(kind) × competitive-value-to-me` exceeds the
-     listener's trust and the speaker's generosity (1000 − greed). A Scout who
-     hunts in a hidden hollow does not tell strangers about it;
-   - **sell** — if the speaker is a Broker/Scout and the listener is a plausible
-     buyer: becomes an offer instead (see §5);
-   - **lie** — only if the fact is competitive, greed ≥ 600, and trust in the
-     listener < 0, and the kind allows plausible false values (e.g.
-     `zone-danger` inflated to keep people away). Lies are recorded as such in
-     the chronicle.
+3. **Share policy.** The shared episode policy filters the speaker's held
+   beliefs for every controller: **Open** allows any eligible held fact;
+   **Guarded** withholds secrecy ≥ 300 even from friends; **Secretive** allows
+   only death reports (`player-alive = 0`) and reputation. Accepted facts retain
+   their held values, including misinformation. The gossip resolver never
+   invents false values on a speaker's behalf. Lying requires an explicit
+   `Tell` with a supplied value through the ordinary controller path; an
+   automatic heuristic choice to fabricate gossip is not implemented.
 
-   These choices come from the speaker's `Policy` (traits for heuristic players;
-   set explicitly by external players, and never a lie on their behalf — see
-   [protocol.md §8](protocol.md#8-reflexes-and-policy)).
+   Before the topic budget, local perception suppresses positive survival and
+   current-location reports about visibly present non-traveling players. Remote
+   reports, reports about traveling players and deaths remain eligible. These
+   filters use the speaker's perception and policy, not the listener's private
+   mind. Information sales remain separate proposal opportunities rather than
+   automatic substitutions for gossip.
 4. **Reception** follows the merge rules in §3.
 5. **Relationship effects**: familiarity +10 per conversation; affinity moves
    by trait compatibility (two sociable people warm to each other).
@@ -440,7 +440,10 @@ pub struct Party {
   subject to the episode rule below. Remote friends first propose an explicit
   `Meet` with a location and window; the party forms when that meeting settles.
   A unit `PartyInvite` carries no appointment terms and does not create an
-  implicit meeting.
+  implicit meeting. An eligible busy solo recipient can receive the queued
+  invitation without interrupting their episode, then decides at their next
+  wake. Proposal validation checks membership, raid and capacity eligibility;
+  acceptance additionally requires idle, waiting or tavern readiness.
 - **Acting**: the party is one actor for time-consuming verbs (travel, hunt,
   explore, rest, hang-out, fight the boss). At each party wake the **leader
   decides first**, with the leader's beliefs; then members decide in ID order,

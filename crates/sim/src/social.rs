@@ -215,7 +215,7 @@ impl World {
                 (window.clone(),Some(*destination),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent),obligation(player,Duty::Give(payment.clone()))])
             },
             Proposal::PartyInvite=> {
-                self.validate_party_join(player,to)?;
+                self.validate_party_invitation(player,to)?;
                 (Window {start:self.time,end:self.time.plus_minutes(u32::from(self.content.tuning.max_episode_minutes))},Some(self.players[player.index()].body.location),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent)])
             },
             Proposal::Friend=> {
@@ -472,16 +472,24 @@ impl World {
         Ok(())
     }
 
-    fn validate_party_join(&self,leader:PlayerId,member:PlayerId)->Result<(),Failure> {
+    // Invitation delivery queues a decision; it does not interrupt an episode.
+    fn validate_party_invitation(&self,leader:PlayerId,member:PlayerId)->Result<(),Failure> {
         let a=&self.players[leader.index()];let b=&self.players[member.index()];
         if !a.is_alive()||!b.is_alive()||a.body.location!=b.body.location||a.raid.is_some()||b.raid.is_some(){return Err(Failure::NotAtLocation);}
         if a.party.is_some_and(|id|self.parties[id.index()].suspended){return Err(Failure::TargetUnavailable);}
         if a.party.is_some()&&a.party==b.party{return Ok(());}
         if b.party.is_some(){return Err(Failure::PartyFull);}
-        if b.activity.as_ref().is_some_and(|activity|!matches!(activity.action,Action::Wait {..}|Action::HangOut {..})){return Err(Failure::InvalidParams);}
         if let Some(id)=a.party && self.parties[id.index()].pending_members.contains(&member){return Ok(());}
         if self.parties.iter().any(|party|party.pending_members.contains(&member)){return Err(Failure::PartyFull);}
         if a.party.is_some_and(|id|self.parties[id.index()].members.len()+self.parties[id.index()].pending_members.len()>=6){return Err(Failure::PartyFull);}
+        Ok(())
+    }
+
+    fn validate_party_join(&self,leader:PlayerId,member:PlayerId)->Result<(),Failure> {
+        self.validate_party_invitation(leader,member)?;
+        let a=&self.players[leader.index()];let b=&self.players[member.index()];
+        if a.party.is_some()&&a.party==b.party{return Ok(());}
+        if b.activity.as_ref().is_some_and(|activity|!matches!(activity.action,Action::Wait {..}|Action::HangOut {..})){return Err(Failure::InvalidParams);}
         Ok(())
     }
 
@@ -621,6 +629,9 @@ impl World {
 
     pub(crate) fn gossip(&mut self,location:LocationId,slot:u8) {
         let attendees:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location&&p.activity.as_ref().is_some_and(|a|a.ends==self.time&&matches!(a.action,Action::HangOut {slot:s} if s==slot))).map(|p|p.id).collect();
+        // Everyone in this conversation can perceive these players directly;
+        // traveling players are absent from the departure location's perception.
+        let visible:BTreeSet<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location&&!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel {..}))).map(|p|p.id).collect();
         let mut capacity:BTreeMap<PlayerId,u8>=attendees.iter().map(|p|(*p,self.players[p.index()].policy.tavern_talk.min(4))).collect();
         let originals:BTreeMap<PlayerId,Vec<Belief>>=attendees.iter().map(|p|(*p,self.players[p.index()].beliefs.clone())).collect();
         let mut pairs=BTreeSet::new();
@@ -639,7 +650,11 @@ impl World {
             for (speaker,listener) in [(a,b),(b,a)] {
                 let mut topics=originals[&speaker].clone();topics.sort_by_key(|f|(std::cmp::Reverse(u32::from(self.content.facts[f.key.kind.index()].news.get())*u32::from(f.confidence.get())),std::cmp::Reverse(f.learned),f.key));
                 let share=self.players[speaker.index()].policy.share.clone();
-                for fact in topics.into_iter().filter(|f|share==ShareMode::Open||self.content.facts[f.key.kind.index()].secrecy==Permille::ZERO||self.players[speaker.index()].relations.iter().any(|r|r.to==listener&&r.friend)).take(usize::from(self.content.tuning.gossip_facts)).collect::<Vec<_>>() {self.tell_fact(speaker,listener,fact);}
+                for fact in topics.into_iter().filter(|f| {
+                    let kind=&self.content.facts[f.key.kind.index()];
+                    if visible.contains(&PlayerId(f.key.a))&&(kind.name=="player-alive"&&f.value==1||kind.name=="player-location"&&f.value==i32::from(location.0)){return false;}
+                    match share {ShareMode::Open=>true,ShareMode::Guarded=>kind.secrecy.get()<300,ShareMode::Secretive=>kind.name=="reputation"||kind.name=="player-alive"&&f.value==0}
+                }).take(usize::from(self.content.tuning.gossip_facts)).collect::<Vec<_>>() {self.tell_fact(speaker,listener,fact);}
             }
             let event=self.record("conversation",vec![a,b],location,None,None,0);self.relation_effect(a,b,"conversation",event,None);self.relation_effect(b,a,"conversation",event,None);
         }
@@ -765,6 +780,40 @@ mod tests {
         let mut w=fixture();for p in &mut w.players {p.policy.tavern_talk=2;p.beliefs.clear();p.activity=Some(Activity {id:EpisodeId(p.id.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});}
         w.learn(PlayerId(0),belief(9,1000,Source::Innate));w.time=SimTime(60);let mut replay=w.clone();w.gossip(LocationId(0),0);replay.gossip(LocationId(0),0);assert_eq!(w.hash(),replay.hash());assert_eq!(w.queue.values().filter(|e|matches!(e,EventKind::Wake {..})).count(),3);assert!(w.players.iter().all(|p|p.activity.is_none()&&p.last_outcome.is_some()));
     }
+    fn gossip_pair(share:ShareMode,friend:bool)->World {
+        let mut w=fixture();for p in &mut w.players {p.beliefs.clear();p.policy.tavern_talk=1;}
+        for player in [PlayerId(0),PlayerId(1)] {w.players[player.index()].activity=Some(Activity {id:EpisodeId(player.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});}
+        w.players[0].policy.share=share;w.players[2].body.location=LocationId(1);
+        if friend {w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});}w
+    }
+    #[test]
+    fn guarded_gossip_shares_below_secrecy_cutoff_and_friends_do_not_bypass_it() {
+        for friend in [false,true] {let mut w=gossip_pair(ShareMode::Guarded,friend);w.content.facts[0].secrecy=Permille::new(299);w.content.facts[1].secrecy=Permille::new(300);w.learn(PlayerId(0),belief(7,1000,Source::Innate));let mut secret=belief(8,1000,Source::Innate);secret.key=FactKey {kind:FactKindId(1),a:2,b:0};w.learn(PlayerId(0),secret);w.time=SimTime(60);w.gossip(LocationId(0),0);assert!(w.players[1].beliefs.iter().any(|b|b.key.kind==FactKindId(0)&&b.value==7));assert!(!w.players[1].beliefs.iter().any(|b|b.key.kind==FactKindId(1)));}
+    }
+    #[test]
+    fn secretive_gossip_shares_only_deaths_and_reputations_for_every_controller() {
+        for controller in [Controller::Heuristic,Controller::External(0)] {let mut w=gossip_pair(ShareMode::Secretive,true);w.players[0].controller=controller;let alive=FactKindId(w.content.facts.len() as u16);w.content.facts.push(FactKindDef {id:alive,name:"player-alive".into(),args:vec![FactType::Player],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("player-alive".into()),track:true,floor:1,cap:40});w.content.tuning.gossip_facts=4;
+            for (kind,a,value) in [(FactKindId(0),1,7),(alive,2,0),(alive,0,1),(FactKindId(1),2,-100)] {let mut fact=belief(value,1000,Source::Innate);fact.key=FactKey {kind,a,b:0};w.learn(PlayerId(0),fact);}w.time=SimTime(60);w.gossip(LocationId(0),0);assert_eq!(w.players[1].beliefs.iter().map(|b|(b.key,b.value)).collect::<Vec<_>>(),vec![(FactKey {kind:FactKindId(1),a:2,b:0},-100),(FactKey {kind:alive,a:2,b:0},0)]);
+        }
+    }
+    #[test]
+    fn open_gossip_shares_held_secret_values_without_inventing_lies() {
+        for controller in [Controller::Heuristic,Controller::External(0)] {let mut w=gossip_pair(ShareMode::Open,false);w.players[0].controller=controller;w.content.facts[0].secrecy=Permille::ONE;w.learn(PlayerId(0),belief(9,1000,Source::Innate));w.time=SimTime(60);w.gossip(LocationId(0),0);assert_eq!(w.players[1].beliefs[0].value,9);assert_eq!(w.players[1].beliefs[0].source,Source::Told(PlayerId(0)));}
+    }
+    #[test]
+    fn visible_local_statuses_do_not_crowd_remote_news_out_of_gossip() {
+        let mut w=gossip_pair(ShareMode::Open,false);w.players[2].body.location=LocationId(0);w.content.facts[0].news=Permille::new(400);let alive=FactKindId(w.content.facts.len() as u16);let location=FactKindId(alive.0+1);
+        for (id,name,value,news) in [(alive,"player-alive",FactType::Bool,800),(location,"player-location",FactType::Location,700)] {w.content.facts.push(FactKindDef {id,name:name.into(),args:vec![FactType::Player],value,secrecy:Permille::ZERO,news:Permille::new(news),decay_per_day:0,price:0,lie_allowed:false,truth:Some(name.into()),track:true,floor:1,cap:40});}
+        for raw in 0..3 {for (kind,value) in [(alive,1),(location,0)] {let mut fact=belief(value,1000,Source::Observed);fact.key=FactKey {kind,a:raw,b:0};w.learn(PlayerId(0),fact);}}
+        let mut remote=belief(7,1000,Source::Innate);remote.key.a=1;w.learn(PlayerId(0),remote);w.time=SimTime(60);w.gossip(LocationId(0),0);assert_eq!(w.players[1].beliefs.iter().map(|b|(b.key,b.value)).collect::<Vec<_>>(),vec![(FactKey {kind:FactKindId(0),a:1,b:0},7)]);
+    }
+    #[test]
+    fn remote_and_traveling_players_remain_eligible_survival_and_location_news() {
+        for traveling in [false,true] {let mut w=gossip_pair(ShareMode::Open,false);if traveling {w.players[2].body.location=LocationId(0);w.players[2].activity=Some(Activity {id:EpisodeId(2),action:Action::Travel {to:LocationId(1)},started:SimTime::ZERO,ends:SimTime(120),attribution:Default::default()});}
+            let alive=FactKindId(w.content.facts.len() as u16);let location=FactKindId(alive.0+1);for (id,name,value) in [(alive,"player-alive",FactType::Bool),(location,"player-location",FactType::Location)] {w.content.facts.push(FactKindDef {id,name:name.into(),args:vec![FactType::Player],value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some(name.into()),track:true,floor:1,cap:40});}
+            let at=if traveling {0}else{1};for (kind,value) in [(alive,1),(location,at)] {let mut fact=belief(value,1000,Source::Observed);fact.key=FactKey {kind,a:2,b:0};w.learn(PlayerId(0),fact);}w.time=SimTime(60);w.gossip(LocationId(0),0);assert_eq!(w.players[1].beliefs.iter().map(|b|(b.key,b.value)).collect::<Vec<_>>(),vec![(FactKey {kind:alive,a:2,b:0},1),(FactKey {kind:location,a:2,b:0},at)]);
+        }
+    }
     #[test]
     fn undelivered_commission_does_not_blame_smith_for_work_they_could_not_do() {
         let mut w=fixture();let item=w.players[0].weapon.unwrap();w.propose(PlayerId(0),PlayerId(1),Proposal::Commission {item,plus:1,materials:Bundle {goods:Vec::new()},payment:Bundle {goods:Vec::new()},at:LocationId(1),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(100);w.deadline(CommitmentId(0));assert!(matches!(w.commitments[0].obligations[0].status,OStatus::Broken(_)));assert!(w.commitments[0].obligations[1..].iter().all(|o|o.status==OStatus::Void));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));
@@ -843,6 +892,27 @@ mod tests {
     #[test]
     fn proposal_interrupts_wait_with_elapsed_outcome_and_metrics() {
         let mut w=fixture();w.players[1].activity=Some(Activity {id:EpisodeId(0),action:Action::Wait {minutes:60},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});w.time=SimTime(10);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();assert!(w.players[1].activity.is_none());assert_eq!(w.players[1].cognition.waking_minutes,10);assert_eq!(w.players[1].last_outcome.as_ref().unwrap().minutes,10);
+    }
+    #[test]
+    fn busy_solo_recipient_gets_party_request_and_joins_only_after_own_episode_completes() {
+        for action in [Action::Rest {hours:1},Action::Hunt {hours:1}] {
+            let mut w=fixture();w.content.tuning.rest_full_hp_minutes=60;
+            let name=if matches!(action,Action::Hunt {..}) {w.content.locations[0].safe=false;w.content.locations[0].encounter_table=Some(EncounterTableId(0));w.content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"quiet field".into(),groups:Vec::new()});"hunt"}else{"rest"};
+            w.content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(w.content.chronicle_kinds.len() as u16),name:name.into(),significance:1,template:"{p0}".into(),magnitude_curve:None});
+            assert!(w.apply(PlayerId(1),a2_protocol::Turn {acts:Vec::new(),action:action.clone()}).action_failure.is_none());let episode=w.players[1].activity.as_ref().unwrap().id;let generation=w.players[1].wake_gen;w.time=SimTime(10);
+            w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None).unwrap();let message=w.players[1].inbox[0];assert_eq!(w.players[1].activity.as_ref().unwrap().id,episode);assert_eq!(w.players[1].wake_gen,generation);assert!(w.players[1].party.is_none());assert_eq!(w.commitments[0].phase,CPhase::Proposed);
+            let before=w.snapshot();assert_eq!(w.reply(PlayerId(1),message,true),Err(Failure::InvalidParams));assert_eq!(w.snapshot(),before);
+            w.time=SimTime(60);w.complete_episode(PlayerId(1));assert!(w.players[1].activity.is_none());assert_eq!(w.players[1].last_outcome.as_ref().unwrap().action,action);assert_eq!(w.players[1].last_outcome.as_ref().unwrap().minutes,60);
+            w.reply(PlayerId(1),message,true).unwrap();assert_eq!(w.players[0].party,w.players[1].party);assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.commitments[0].phase,CPhase::Closed);assert!(w.players[1].inbox.is_empty());w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
+        }
+    }
+    #[test]
+    fn busy_recipient_party_request_keeps_life_location_group_and_capacity_guards() {
+        let mut w=fixture();w.players[1].activity=Some(Activity {id:EpisodeId(0),action:Action::Rest {hours:1},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});w.players[1].body.location=LocationId(1);let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None),Err(Failure::TargetUnavailable));assert_eq!(w.snapshot(),before);
+        w.players[1].body.location=LocationId(0);w.players[1].life=Life::Dead {at:SimTime::ZERO,event:EventId(0)};let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None),Err(Failure::TargetUnavailable));assert_eq!(w.snapshot(),before);
+        let mut w=fixture();w.join_party(PlayerId(1),PlayerId(2)).unwrap();w.apply(PlayerId(1),a2_protocol::Turn {acts:Vec::new(),action:Action::Rest {hours:1}});let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None),Err(Failure::PartyFull));assert_eq!(w.snapshot(),before);
+        let mut w=fixture();w.announce_raid(PlayerId(1),BossId(0),LocationId(0),window()).unwrap();w.propose(PlayerId(2),PlayerId(1),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(40);w.open_commitment(CommitmentId(0));w.apply(PlayerId(1),a2_protocol::Turn {acts:Vec::new(),action:Action::Rest {hours:1}});let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None),Err(Failure::NotAtLocation));assert_eq!(w.snapshot(),before);
+        let mut content=fixture().content;content.population.count=7;content.names=(0..7).map(|id|format!("Player {id}")).collect();let mut w=World::new(&content,1);w.queue.clear();for raw in 1..6 {w.join_party(PlayerId(0),PlayerId(raw)).unwrap();}w.apply(PlayerId(6),a2_protocol::Turn {acts:Vec::new(),action:Action::Rest {hours:1}});let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(6),Proposal::PartyInvite,None),Err(Failure::PartyFull));assert_eq!(w.snapshot(),before);
     }
 
     #[test]

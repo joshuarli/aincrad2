@@ -71,7 +71,11 @@ fn read_source(path:&Path,dir:&Path,overlay:bool,nodes:&mut Vec<SourceNode>,sour
                 let candidates:Vec<_>=target_children.nodes().iter().enumerate().filter(|(_,field)|field.name().value()==key && (!repeated || field.get(0)==change.get(0)) && (key!="group" || field.get("count")==change.get("count")) && (key!="step" || change.get("selector").is_none() || field.get("selector")==change.get("selector"))).map(|(index,_)|index).collect();
                 if candidates.len()>1 {return Err(source.error(format!("ambiguous patch field {key}")));}
                 let matching=candidates.first().copied();
-                if let Some(index)=matching {target_children.nodes_mut()[index]=change.clone();} else {target_children.nodes_mut().push(change.clone());}
+                if let Some(index)=matching {target_children.nodes_mut()[index]=change.clone();} else {
+                    // Curve points are keyed by input and must remain ordered when an overlay adds an interior point.
+                    let insertion=if key=="point" {integer(change,0).and_then(|input|target_children.nodes().iter().position(|field|field.name().value()=="point" && integer(field,0).is_some_and(|existing|existing>input)))}else{None};
+                    if let Some(index)=insertion {target_children.nodes_mut().insert(index,change.clone());}else{target_children.nodes_mut().push(change.clone());}
+                }
             }
             target.path=source.path;target.line=source.line;
         } else {
@@ -203,11 +207,23 @@ mod tests {
         assert!(compile(&fixture.dir).unwrap_err().to_string().contains("missing active memory kind refused-my-proposal"));
     }
     #[test]
+    fn recovered_players_can_fund_one_full_hunting_hour() {
+        for (field,value) in [("hunt-fatigue 200","hunt-fatigue 701"),("emergency-fatigue 850","emergency-fatigue 199")] {
+            let fixture=Fixture::new();fixture.replace("tuning.kdl",field,value);
+            let error=compile(&fixture.dir).expect_err("impossible hunting preparation must fail").to_string();
+            assert!(error.contains("tuning.kdl:1:"));assert!(error.contains("hunt-fatigue must permit one full hour within emergency-fatigue and fatigue-penalty-at"));
+        }
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","hunt-fatigue 200","hunt-fatigue 700");assert!(compile(&fixture.dir).is_ok());
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","hunt-fatigue 200","hunt-fatigue 0");fixture.replace("tuning.kdl","fatigue-penalty-at 700","fatigue-penalty-at 0");fixture.replace("tuning.kdl","emergency-fatigue 850","emergency-fatigue 0");assert!(compile(&fixture.dir).is_ok());
+    }
+    #[test]
     fn overlay_changes_values_and_fingerprint_without_renumbering() {
         let fixture=Fixture::new();let base=compile(&fixture.dir).unwrap();
-        let overlay=fixture.root.join("hard-field.kdl");std::fs::write(&overlay,"patch monster \"dire-wolf\" { attack 99 }\npatch curve \"risk-acceptance\" { point 200 50 }\n").unwrap();
+        let overlay=fixture.root.join("hard-field.kdl");std::fs::write(&overlay,"patch monster \"dire-wolf\" { attack 99 }\npatch curve \"risk-acceptance\" { point 200 50 }\npatch curve \"uncertainty-danger-by-travel-minutes\" {\npoint 90 5\npoint 240 6\n}\n").unwrap();
         let patched=compile_with_overlays(&fixture.dir,&[overlay]).unwrap();let original=base.monsters.iter().find(|monster|monster.name=="dire-wolf").unwrap();let changed=&patched.monsters[original.id.index()];
         assert_eq!(changed.attack,99);assert_eq!(changed.id,original.id);assert_ne!(base.fingerprint(),patched.fingerprint());
+        let uncertainty=patched.curves.iter().find(|curve|curve.name=="uncertainty-danger-by-travel-minutes").unwrap();
+        for (minutes,levels) in [(20,1),(60,2),(90,5),(240,6)] {assert_eq!(uncertainty.curve.eval(minutes),levels);}
         assert_eq!(patched.curves.iter().find(|curve|curve.name=="risk-acceptance").unwrap().curve.eval(200),50);
     }
     #[test]

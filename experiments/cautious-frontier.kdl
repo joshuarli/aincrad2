@@ -1,0 +1,5 @@
+// Does greater uncertainty on long unknown routes reduce underprepared frontier deaths?
+patch curve "uncertainty-danger-by-travel-minutes" {
+    point 90 5
+    point 240 6
+}

@@ -57,8 +57,8 @@ def main():
     parser.add_argument("--worldlab", type=Path, required=True)
     parser.add_argument("--run", type=Path, action="append", required=True,
                         help="Baseline saved run; specify ten distinct seeds")
-    parser.add_argument("--external-run", action="append", required=True, metavar="PATH:PLAYER",
-                        help="Completed actual Claude life; specify exactly twice")
+    parser.add_argument("--external-run", action="append", default=[], metavar="PATH:PLAYER",
+                        help="Optional blind lineup: completed actual Claude life; specify exactly twice")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--key", default="aincrad-review-1", help="Deterministic selection/order key")
     args = parser.parse_args()
@@ -66,8 +66,8 @@ def main():
     runs = sorted((path.resolve(strict=True) for path in args.run), key=lambda path: metadata(path)["seed"])
     if len(runs) != 10 or len({metadata(run)["seed"] for run in runs}) != 10:
         parser.error("exactly ten baseline runs with distinct seeds are required")
-    if len(args.external_run) != 2:
-        parser.error("exactly two completed actual Claude lives are required")
+    if len(args.external_run) not in (0, 2):
+        parser.error("optional blind lineup requires exactly two completed actual Claude lives")
     if args.output.exists():
         parser.error("output already exists; choose a new review directory")
 
@@ -109,7 +109,7 @@ def main():
         if len(matches) != 1:
             raise ValueError(f"external life absent from roster: {reference}")
         external.append(matches[0])
-    if (external[0]["run"], external[0]["player"]) == (external[1]["run"], external[1]["player"]):
+    if external and (external[0]["run"], external[0]["player"]) == (external[1]["run"], external[1]["player"]):
         raise ValueError("external lives must be distinct")
     if len({meta["code"] for meta in metas.values()}) != 1:
         raise ValueError("review runs must use the same compiled source identity")
@@ -118,7 +118,7 @@ def main():
 
     sampled_ids = {(life["run"], life["player"]) for life in sampled}
     candidates = []
-    for run in runs:
+    for run in (runs if external else ()):
         for life in roster(run):
             if (run, life["player"]) not in sampled_ids:
                 candidates.append(dict(life, seed=metas[run]["seed"]))
@@ -165,11 +165,12 @@ def main():
     (output / "private").mkdir(mode=0o700)
     (output / "biographies.txt").write_text("\n\n".join(f"Biography {index:03}\n{life['text']}" for index, life in enumerate(sampled, 1)) + "\n")
     write_grades(output / "biography-grades.csv", [f"Biography {index:03}" for index in range(1, 101)])
-    (output / "lineup.txt").write_text("\n\n".join(review_text) + "\n")
-    with (output / "lineup-responses.csv").open("w", newline="") as file:
-        writer = csv.writer(file)
-        writer.writerow(("life", "likely_llm", "confidence_0_to_2", "richer_why"))
-        writer.writerows((f"Life {chr(65 + index)}", "", "", "") for index in range(10))
+    if lineup:
+        (output / "lineup.txt").write_text("\n\n".join(review_text) + "\n")
+        with (output / "lineup-responses.csv").open("w", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(("life", "likely_llm", "confidence_0_to_2", "richer_why"))
+            writer.writerows((f"Life {chr(65 + index)}", "", "", "") for index in range(len(lineup)))
     (output / "instructions.txt").write_text(
         "Biography review: grade each criterion 0 (absent), 1 (limited or ambiguous), or 2 (clear evidence).\n"
         "Distinct: would swapping this life with another sampled life be noticeable?\n"
@@ -179,7 +180,7 @@ def main():
         "Material: did money, items or skills shape it?\n"
         "Persistent: are there multi-day pursuits beyond immediate reactions?\n"
         "Pass requires median total ≥8/12 and fewer than 10% scoring ≤4. Leave grades blank until a reader reviews them.\n\n"
-        "Blind lineup: identify exactly two lives you believe came from LLM controllers and explain whether they are richer. "
+        "Optional blind lineup (not required for MVP): when lineup files are present, identify exactly two lives you believe came from LLM controllers and explain whether they are richer. "
         "Use confidence 0 (guess), 1 (some evidence), or 2 (strong evidence). "
         "Lineup NPC lives are excluded from the biography sample. Give lineup reviewers only lineup.txt and lineup-responses.csv; "
         "keep the biography material and private/ separate until all responses are submitted. "
@@ -188,7 +189,7 @@ def main():
     (output / "private/answer-key.json").write_text(json.dumps(private, indent=2) + "\n")
     (output / "private").chmod(0o700)
     (output / "private/answer-key.json").chmod(0o600)
-    (output / "status.json").write_text(json.dumps({"biographies": 100, "lineup_lives": 10, "biography_review": "pending-human-grades", "blind_lineup": "pending-human-review"}, indent=2) + "\n")
+    (output / "status.json").write_text(json.dumps({"biographies": 100, "lineup_lives": len(lineup), "biography_review": "pending-human-grades", "blind_lineup": "optional-pending-human-review" if lineup else "optional-not-requested", "blind_lineup_required_for_mvp": False}, indent=2) + "\n")
     print(output)
 
 
