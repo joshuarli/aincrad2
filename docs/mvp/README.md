@@ -35,7 +35,7 @@ their single authored definitions and explains paired-seed experiments.
 | Expected run length | 30–60 sim-days to first clear (tuning target) |
 | Death | Permanent for everyone, human included |
 | External controllers | Lockstep only |
-| Numbers | Integers / fixed-point only, single-threaded |
+| Numbers | Integers / fixed-point only; ordered mutation, native parallel calculations |
 | Content | KDL compiled by Cardinal; logic as named Rust functions |
 | Targets | Native (tools, tests) + `wasm32` (hash check only) |
 
@@ -65,6 +65,10 @@ their single authored definitions and explains paired-seed experiments.
   overlays for experiments. → [content-cardinal.md](content-cardinal.md)
 - **Controllers**: one protocol for heuristic agents, a text client for humans,
   and an MCP server for AI agents; input log; replay. → [protocol.md](protocol.md)
+- **Performance**: bounded native workers for independent seed runs and
+  verification, with frozen-input calculations permitted inside a simulation
+  when measurements justify them. Preserve ordered event application and
+  cross-target hashes.
 - **Tooling**: `worldlab` with chronicle queries, biographies, provenance,
   knowledge-propagation timelines, `why`, on-demand traces, batch runs and A/B
   comparison. → [worldlab.md](worldlab.md)
@@ -86,7 +90,9 @@ their single authored definitions and explains paired-seed experiments.
 - Dramaturgy beyond a significance score.
 - LLM-generated dialogue. LLMs only appear as external players.
 - Scaling work beyond keeping per-agent budgets honest.
-- Parallelism.
+- Parallel causal mutation or concurrent scheduler event application.
+  Native independent calculations and independent simulation runs may use threads;
+  WASM keeps a serial calculation with identical results.
 
 ## Success criteria
 

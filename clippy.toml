@@ -7,5 +7,5 @@ disallowed-types = [
     { path = "std::time::SystemTime", reason = "wall clock is banned in the simulation" },
 ]
 disallowed-methods = [
-    { path = "std::thread::spawn", reason = "the simulation is single-threaded" },
+    { path = "std::thread::spawn", reason = "use bounded workers for frozen-input calculations; causal mutations remain ordered" },
 ]

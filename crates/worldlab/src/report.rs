@@ -44,10 +44,10 @@ fn pill(saved:&SavedRun,token:&str,scores:&[i64])->String {
         _=>escape(token),
     }
 }
-fn rich(saved:&SavedRun,text:&str,scores:&[i64])->String {
+fn rich(saved:&SavedRun,text:&str,scores:&[i64],pills:&mut BTreeMap<String,String>)->String {
     let mut out=String::new();let mut token=false;
     for part in text.split('\0') {
-        if token {out.push_str(&pill(saved,part,scores));} else {out.push_str(&escape(part));}
+        if token {out.push_str(pills.entry(part.to_owned()).or_insert_with(||pill(saved,part,scores)));} else {out.push_str(&escape(part));}
         token=!token;
     }
     out
@@ -317,14 +317,17 @@ fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64])->String {
     out.push_str(STYLE);out.push_str(PILLS);out.push_str("</style></head><body><main><header><p class=\"eyebrow\">A single world · A recorded history</p><h1>The lives between<br>the first and last day</h1>");
     write!(out,"<p class=\"dek\">A history of {} players, through day {}.</p><div class=\"facts\"><span>{}</span><span>{} words</span><span>Seed {}</span></div></header><nav aria-label=\"Chapters\">",saved.world.players.len(),saved.world.time.day(),escape(ending),words,saved.meta.seed).expect("string write");
     for (index,chapter) in chapters.iter().enumerate(){write!(out,"<a href=\"#chapter-{index}\">{}</a>",escape(chapter.title)).expect("string write");}out.push_str("</nav><article>");
+    // A completed snapshot gives every repeated mention the same card. Build
+    // each card once, including its biography, and reuse the escaped markup.
+    let mut pills=BTreeMap::new();
     let mut seen=BTreeSet::new();
     for (index,chapter) in chapters.iter().enumerate() {
         write!(out,"<section id=\"chapter-{index}\"><p class=\"number\">{:02}</p><h2>{}</h2>",index+1,escape(chapter.title)).expect("string write");
-        for paragraph in &chapter.paragraphs {write!(out,"<p>{}</p>",rich(saved,paragraph,scores)).expect("string write");}
+        for paragraph in &chapter.paragraphs {write!(out,"<p>{}</p>",rich(saved,paragraph,scores,&mut pills)).expect("string write");}
         let ids:BTreeSet<_>=chapter.evidence.iter().copied().collect();
         if !ids.is_empty(){write!(out,"<details><summary>Recorded evidence · {} entries</summary><ol>",ids.len()).expect("string write");
             for id in ids {let event=&saved.world.chronicle[id.index()];
-                if seen.insert(id){write!(out,"<li id=\"event-{}\">{}</li>",id.0,rich(saved,&event_html(saved,event),scores)).expect("string write");}
+                if seen.insert(id){write!(out,"<li id=\"event-{}\">{}</li>",id.0,rich(saved,&event_html(saved,event),scores,&mut pills)).expect("string write");}
                 else{write!(out,"<li><a href=\"#event-{}\">Event {} · day {}</a></li>",id.0,id.0,event.time.day()).expect("string write");}
             }out.push_str("</ol></details>");
         }out.push_str("</section>");
@@ -374,6 +377,14 @@ mod tests {
     fn event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32)->EventId {
         let id=EventId(saved.world.chronicle.len() as u32);
         saved.world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:saved.content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:saved.content.population.start,reasons:vec![],item:None,commitment:None,value:0});id
+    }
+    #[test]
+    fn cached_mentions_preserve_escaped_names_and_identical_detail_cards() {
+        let mut saved=fixture();saved.content.names[saved.world.players[0].name.index()]="<reader> & friend".into();
+        event(&mut saved,"death",vec![PlayerId(0)],100);
+        let scores=history::significance_scores(&saved.world,&saved.content);
+        let card=pill(&saved,"P0",&scores);let mut cache=BTreeMap::new();
+        assert_eq!(rich(&saved,"Before \0P0\0 & after \0P0\0",&scores,&mut cache),format!("Before {card} &amp; after {card}"));
     }
     #[test]
     fn history_is_offline_escaped_repeatable_and_honest_about_stalling() {

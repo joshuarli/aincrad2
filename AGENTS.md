@@ -18,7 +18,10 @@ of them in the same change and say which.
    - No wall clock, no `std::time`, no `thread_rng`, no `rand::SmallRng`.
      All randomness comes from `a2_sim::rng::stream(seed, RngTag, a, b)`;
      `RngTag` discriminants are append-only.
-   - No threads in the simulation.
+   - Native threads may evaluate independent work against frozen inputs. Apply
+     causal mutations and scheduler events in their existing total order; collect
+     parallel results in input order with explicit ties. WASM uses the serial
+     calculation and must produce the same hash.
    - Integer division rounds via the helpers in `a2_base::fixed` (floor
      semantics), never ad hoc. Overflow checks are on in every profile; overflow
      is a bug, not wraparound.

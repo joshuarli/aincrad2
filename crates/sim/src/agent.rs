@@ -1488,6 +1488,15 @@ fn obligation_score(view: &Observation, content: &Content, c: &CommitmentStatus,
     ObligationScore { commitment: c.id, keep, alternative, due }
 }
 
+// Resolving one reply needs only that proposal's evidence. Reconstructing all
+// career and method candidates adds unrelated planning work to every reply.
+pub(crate) fn reply_reasons(view: &Observation, content: &Content, message: MessageId) -> Vec<Reason> {
+    view.inbox.iter().find(|entry| entry.id == message).and_then(|entry| match &entry.content {
+        MessageContent::Proposal(proposal) => Some(proposal_score(view, content, entry, proposal).terms),
+        _ => None,
+    }).unwrap_or_default()
+}
+
 pub fn trace(view: &Observation, content: &Content) -> DecisionTrace {
     let methods = method_candidates(view, content);
     let alternative = methods.iter().find(|c| c.allowed).map_or(0, |c| c.utility);
@@ -2435,6 +2444,19 @@ mod tests {
     use super::*;
     use a2_base::fixed::Curve;
     use a2_content::*;
+
+    #[test]
+    fn reply_evidence_preserves_the_matching_proposals_memory_reasons() {
+        let content=pack();let mut actor=view();actor.mind=review(&actor,&content);
+        let sender=NamedPlayer {id:PlayerId(1),name:"counterparty".into()};
+        actor.relationships.push(RelationshipStatus {player:sender.clone(),trust:0,affinity:0,respect:0,familiarity:Permille::ONE,friend:false,
+            memories:vec![MemoryStatus {kind:"broken-promise".into(),event:EventId(3),time:SimTime::ZERO,weight:70,text:"broken promise".into()}]});
+        actor.inbox.push(InboxMessage {id:MessageId(9),from:sender,time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::Friend),via:None});
+        let expected=trace(&actor,&content).proposals.into_iter().find(|proposal|proposal.message==MessageId(9)).unwrap().terms;
+        assert_eq!(expected.len(),1);assert_eq!(expected[0].weight,-70);
+        assert_eq!(reply_reasons(&actor,&content,MessageId(9)),expected);
+        assert!(reply_reasons(&actor,&content,MessageId(10)).is_empty());
+    }
 
     fn pack() -> Content {
         let mut content = Content::empty("cognition-test");

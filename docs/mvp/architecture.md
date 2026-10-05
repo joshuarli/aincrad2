@@ -359,7 +359,7 @@ numbers), and code changes in one subsystem leave unrelated golden runs intact.
 |---|---|
 | Floats, libm differences | no floats; curves are integer tables |
 | Hash iteration | `HashMap`/`HashSet` banned |
-| Parallelism | none |
+| Parallelism | native calculations read frozen inputs; results collected in input order; scheduler and causal mutation remain serial; WASM serial path matches |
 | Event ordering ties | `(time, seq)` total order |
 | Planning ties | candidates sorted by `(score desc, id asc)` |
 | RNG algorithm drift | in-house generator with test vectors |

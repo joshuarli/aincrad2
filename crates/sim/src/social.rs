@@ -267,7 +267,7 @@ impl World {
         let msg=self.messages.get(message.index()).ok_or(Failure::TargetUnavailable)?.clone();
         if msg.to!=player||msg.read||accept&&!self.players[msg.from.index()].is_alive() {return Err(Failure::TargetUnavailable);}
         let c=self.commitments[msg.commitment.index()].clone();
-        let proposal_reasons=crate::agent::trace(&self.observe(player),&self.content).proposals.into_iter().find(|p|p.message==message).map(|p|p.terms).unwrap_or_default();
+        let proposal_reasons=crate::agent::reply_reasons(&self.observe(player),&self.content,message);
         if matches!(c.proposal,Proposal::RaidSignup {..})&&c.phase==CPhase::Open {
             if self.time>=c.window.start {return Err(Failure::TargetUnavailable);}
             if accept {

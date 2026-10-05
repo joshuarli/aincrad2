@@ -10,6 +10,22 @@ with debug assertions enabled, followed by the TypeScript tests. Overflow
 checks remain enabled. `make check test` is the normal integration loop;
 release timing and cross-target determinism remain separate verification steps.
 
+Native parallel calculations may read a frozen subjective view and retain the
+existing utility and ID tie breaks. Current method scoring stays serial: its
+small candidate batches did not improve loaded-host timings with two workers.
+The native tools share a worker pool capped at four workers by default (or fewer
+on a smaller host). Set `RAYON_NUM_THREADS=1` for serial work on a busy host, or a positive
+higher count for larger batches. Nested independent work reuses that pool.
+WASM calculates serially; event application stays in its existing order on both
+targets.
+
+`batch` compiles its content once, runs independent seeds concurrently, and
+checks replay and duplicate runs concurrently. Seed logs, metrics rows and
+verification errors retain the requested seed order. `cargo xtask determinism`
+runs independent golden-seed checks concurrently and prints the ordered result.
+Elapsed timing still includes host contention and worker overhead; release
+acceptance timing should use one worker on an otherwise quiet host.
+
 ## 1. The chronicle (Tier 2)
 
 The chronicle is the always-on record of significant things that happened. It is
@@ -267,6 +283,8 @@ worldlab history runs/my-world -o runs/my-world/history.html
 ```
 
 `mvp` invokes the simulation once, saves it, then renders that completed run.
+Repeated entity mentions reuse each completed detail card during rendering,
+so each referenced player biography is generated once per report.
 `history` only reads a saved run; it does not simulate or replay. Read-only
 presentation accepts a different current source fingerprint when the saved pack
 and snapshot formats remain compatible. The report preserves the original run's

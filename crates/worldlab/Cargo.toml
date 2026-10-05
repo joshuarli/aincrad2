@@ -27,5 +27,8 @@ a2-cardinal.workspace = true
 clap.workspace = true
 miette.workspace = true
 
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rayon.workspace = true
+
 [lints]
 workspace = true

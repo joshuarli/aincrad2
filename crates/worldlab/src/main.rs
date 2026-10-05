@@ -20,6 +20,7 @@ use a2_worldlab::storage::{self, RunMeta, SavedRun};
 use clap::{Args, Parser, Subcommand};
 use miette::{IntoDiagnostic, Result, miette};
 use serde::{Deserialize, Serialize};
+use rayon::prelude::*;
 
 #[derive(Parser)]
 #[command(name="worldlab", about="Run, inspect, explain and compare simulations")]
@@ -140,8 +141,11 @@ fn compile(options:&RunOptions)->Result<Content> {
     Ok(content)
 }
 fn run(options:&RunOptions)->Result<(World,u64,u64)> {
-    let content=compile(options)?; let mut world=World::new(&content,options.seed);
-    if let Some(root)=&options.output {storage::create(root,&content,&world)?;}
+    let content=compile(options)?; run_with_content(options,&content)
+}
+fn run_with_content(options:&RunOptions,content:&Content)->Result<(World,u64,u64)> {
+    let mut world=World::new(content,options.seed);
+    if let Some(root)=&options.output {storage::create(root,content,&world)?;}
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);
     for day in 1..=options.day_cap {
         #[allow(clippy::disallowed_types)]
@@ -152,7 +156,7 @@ fn run(options:&RunOptions)->Result<(World,u64,u64)> {
     }
     world.finish_stalled();peak=peak.max(state_bytes(&world));
     let elapsed=u64::try_from(elapsed.as_micros()).into_diagnostic()?;
-    if let Some(root)=&options.output {save_final(root,&content,&world,options.day_cap,elapsed,peak)?;}
+    if let Some(root)=&options.output {save_final(root,content,&world,options.day_cap,elapsed,peak)?;}
     Ok((world,elapsed,peak))
 }
 fn state_bytes(world:&World)->u64 {a2_sim::memory::state_allocation_bound(world)}
@@ -276,21 +280,25 @@ fn seeds(value:&str)->Result<Vec<u64>> {
 fn batch(seed_text:&str,options:&RunOptions)->Result<()> {
     let root=options.output.as_ref().ok_or_else(||miette!("batch requires --output"))?;
     if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()){fs::create_dir_all(parent).into_diagnostic()?;}
-    fs::create_dir(root).into_diagnostic()?;let mut rows=Vec::new();
-    let mut seen=BTreeSet::new();
-    for seed in seeds(seed_text)? {
-        if !seen.insert(seed) {return Err(miette!("duplicate seed {seed}"));}
+    let seeds=seeds(seed_text)?;let mut seen=BTreeSet::new();
+    for &seed in &seeds {if !seen.insert(seed) {return Err(miette!("duplicate seed {seed}"));}}
+    let content=compile(options)?;
+    fs::create_dir(root).into_diagnostic()?;
+    let results:Vec<Result<(BatchRow,String)>>=a2_sim::native_parallel::with_workers(|| seeds.par_iter().map(|&seed| {
         let mut per_run=options.clone();per_run.seed=seed;per_run.output=Some(root.join(format!("s{seed}")));
-        let (world,elapsed,peak)=run(&per_run)?;
+        let (world,elapsed,peak)=run_with_content(&per_run,&content)?;
         let mut measured=metrics::measure(&world,&world.content);
         measured.values.insert("elapsed_micros".into(),i64::try_from(elapsed).into_diagnostic()?);
         if elapsed>0{measured.values.insert("decisions_per_second".into(),a2_base::fixed::mul_div(measured.values["decision_count"],1_000_000,i64::try_from(elapsed).into_diagnostic()?));}
         if measured.values["decision_count"]>0{measured.values.insert("ns_per_decision".into(),a2_base::fixed::mul_div(i64::try_from(elapsed).into_diagnostic()?,1000,measured.values["decision_count"]));}
         measured.values.insert("peak_allocation_bound_bytes".into(),i64::try_from(peak).into_diagnostic()?);
         let mut patterns:Vec<_>=stories::detect(&world,&world.content).into_iter().map(|d|d.pattern).collect();patterns.sort();patterns.dedup();
-        rows.push(BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()});
-        println!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);
-    }
+        let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
+        let message=format!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);
+        Ok((row,message))
+    }).collect());
+    let mut rows=Vec::with_capacity(results.len());
+    for result in results {let (row,message)=result?;rows.push(row);println!("{message}");}
     fs::write(root.join("metrics.json"),serde_json::to_vec_pretty(&rows).into_diagnostic()?).into_diagnostic()?;
     let names:BTreeSet<_>=rows.iter().flat_map(|row|row.metrics.values.keys().cloned()).collect();
     let mut csv=String::from("seed");for name in &names {csv.push(',');csv.push_str(&csv_cell(name));}csv.push('\n');
@@ -325,14 +333,14 @@ fn biography_review(root:&Path,rows:&[BatchRow])->Result<()> {
 fn csv_cell(value:&str)->String {if value.contains([',','"','\n']) {format!("\"{}\"",value.replace('"',"\"\""))}else{value.into()}}
 fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
     let mut native_determinism=true;let mut replay_ok=true;let mut full_acceptance=rows.len()>=20;
-    for row in rows {
+    let checks:Vec<Result<(bool,bool,bool,bool)>>=a2_sim::native_parallel::with_workers(|| rows.par_iter().map(|row| {
         let saved=storage::load(&root.join(format!("s{}",row.seed)))?;
-        full_acceptance &= saved.meta.players==100&&saved.meta.day_cap==365;
         let replayed=replay(&saved,None,saved.world.time)?;
-        replay_ok &= replayed.hash()==saved.world.hash();
         let mut duplicate=World::new(&saved.content,saved.meta.seed);duplicate.run_until(cap_time(saved.meta.day_cap)?);duplicate.finish_stalled();
-        native_determinism &= duplicate.hash()==saved.world.hash();
-    }
+        Ok((saved.meta.players==100&&saved.meta.day_cap==365,replayed.hash()==saved.world.hash(),duplicate.hash()==saved.world.hash(),!saved.inputs.is_empty()))
+    }).collect());
+    let mut external_runs=0;
+    for check in checks {let (full,replay,native,external)=check?;full_acceptance &= full;replay_ok &= replay;native_determinism &= native;external_runs+=usize::from(external);}
     let diagnostic_patterns:Vec<_>=stories::EMERGENCE_PATTERNS.iter().filter(|name|!stories::MVP_REQUIRED_PATTERNS.contains(name))
         .chain(stories::OPTIONAL_EMERGENCE_PATTERNS.iter()).copied().collect();
     let counts:BTreeMap<String,usize>=stories::EMERGENCE_PATTERNS.iter().chain(stories::OPTIONAL_EMERGENCE_PATTERNS.iter())
@@ -360,7 +368,7 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
         "source":storage::code_identity()?, "hard_gates": {
             "native_determinism":{"status":if native_determinism {"pass"}else{"fail"}},
             "wasm_determinism":{"status":"pending","required":"cargo xtask determinism under wasmtime"},
-            "replay":{"status":if replay_ok {"pass"}else{"fail"},"external_input_runs":rows.iter().filter(|r|storage::load(&root.join(format!("s{}",r.seed))).is_ok_and(|saved|!saved.inputs.is_empty())).count(),"external_replay_status":"pending-local-scripted-inputs","external_replay_requirement":"local scripted external inputs replay to the same hash; no MCP or paid model required"},
+            "replay":{"status":if replay_ok {"pass"}else{"fail"},"external_input_runs":external_runs,"external_replay_status":"pending-local-scripted-inputs","external_replay_requirement":"local scripted external inputs replay to the same hash; no MCP or paid model required"},
             "speed":{"status":if a2_sim::BUILD_PROFILE!="release" {"pending-release-build"} else if speed_pass {"pass"}else{"fail"},"maximum_micros":rows.iter().map(|r|r.elapsed_micros).max(),"threshold_micros":5_000_000},
             "memory":{"status":if state_per_player.iter().all(|bytes|*bytes<65536) {"pass-sampled-allocation-bound"}else{"fail-sampled-allocation-bound"},"peak_allocation_bound_bytes_per_player":state_per_player.iter().max(),"threshold_bytes_per_player":65536,"note":"conservative owned allocation bound includes all world state and content except chronicle backing; sampled initially, daily and at the end; excludes allocator metadata, fragmentation and temporary allocations; an unsampled intra-day peak may be missed"},
             "chronicle":{"status":if chronicle_pass {"pass"}else{"fail"},"maximum_bytes_per_player_day":rows.iter().filter_map(|r|r.metrics.values.get("chronicle_bytes_per_player_day")).max(),"threshold_bytes":2048},
@@ -522,6 +530,22 @@ mod tests {
         let actual:BTreeSet<_>=world.observe(beta.id).mind.traits.iter().map(|trait_|trait_.kind.id).collect();
         let expected:BTreeSet<_>=content.population.trait_ranges.iter().map(|(kind,_,_,_)|*kind).collect();
         assert_eq!(actual,expected,"beta overrides must preserve every ordinary trait");
+    }
+    #[test]
+    fn concurrent_batch_preserves_requested_seed_order_and_serial_world_hashes() {
+        let root=std::env::temp_dir().join(format!("a2-batch-order-{}",std::process::id()));
+        let options=RunOptions {seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1"),players:Some(6),overlay:vec![],day_cap:1,output:Some(root.clone())};
+        batch("42,1",&options).unwrap();let rows=read_rows(&root).unwrap();
+        assert_eq!(rows.iter().map(|row|row.seed).collect::<Vec<_>>(),vec![42,1]);
+        let content=compile(&options).unwrap();
+        for row in rows {let mut world=World::new(&content,row.seed);world.run_until(cap_time(1).unwrap());world.finish_stalled();assert_eq!(row.final_hash,a2_sim::world::hex(&world.hash()));}
+        fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn duplicate_batch_seeds_fail_before_creating_run_outputs() {
+        let root=std::env::temp_dir().join(format!("a2-batch-duplicates-{}",std::process::id()));
+        let options=RunOptions {seed:1,content:"unused".into(),players:None,overlay:vec![],day_cap:1,output:Some(root.clone())};
+        assert!(batch("1,1",&options).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
     }
     #[test]
     fn mvp_writes_history_from_one_completed_saved_simulation() {

@@ -1,4 +1,4 @@
-//! Authoritative, deterministic, single-threaded simulation.
+//! Authoritative, deterministic simulation with ordered causal mutation.
 #![deny(clippy::float_arithmetic)]
 pub const CODE_IDENTITY: &str = env!("A2_CODE_IDENTITY");
 pub const BUILD_PROFILE: &str = env!("A2_BUILD_PROFILE");
@@ -21,3 +21,6 @@ pub use state::*;
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub mod native_parallel;

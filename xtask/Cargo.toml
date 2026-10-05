@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 a2-protocol = { workspace = true, features = ["codegen"] }
 serde_json.workspace = true
+rayon.workspace = true
 
 [lints]
 workspace = true

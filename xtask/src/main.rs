@@ -11,6 +11,7 @@
 //!   that file after an intentional behavior change.
 #![allow(clippy::print_stdout)]
 
+use rayon::prelude::*;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
@@ -18,6 +19,9 @@ use std::process::{Command, ExitCode, Stdio};
 #[cfg(test)]
 #[path = "../../crates/sim/build_profile.rs"]
 mod simulation_build_profile;
+
+#[path = "../../crates/sim/src/native_parallel.rs"]
+mod native_parallel;
 
 const GOLDEN_SEEDS: &[u64] = &[1, 2, 3, 42, 1337];
 
@@ -264,11 +268,10 @@ fn determinism(require_wasm: bool, bless: bool) -> Result<(), String> {
         return Err("wasm32-wasip1 build or wasmtime unavailable".into());
     }
 
-    let mut lines = String::new();
-    for &seed in GOLDEN_SEEDS {
+    let results: Vec<Result<(u64, String), String>> = native_parallel::with_workers(|| GOLDEN_SEEDS.par_iter().map(|&seed| {
         let s = seed.to_string();
-        let a = output(Command::new(&native).arg(&s).arg(&pack))?;
-        let b = output(Command::new(&native).arg(&s).arg(&pack))?;
+        let a = output(Command::new(&native).env("RAYON_NUM_THREADS", "1").arg(&s).arg(&pack))?;
+        let b = output(Command::new(&native).env("RAYON_NUM_THREADS", "1").arg(&s).arg(&pack))?;
         if a != b {
             return Err(format!("seed {seed}: native runs differ: {a} vs {b}"));
         }
@@ -279,11 +282,13 @@ fn determinism(require_wasm: bool, bless: bool) -> Result<(), String> {
                 return Err(format!("seed {seed}: native {a} vs wasm32-wasip1 {w}"));
             }
         }
-        lines.push_str(&format!("{seed} {a}\n"));
-        println!(
-            "seed {seed:>5}  {a}{}",
-            if wasm_ok { "  (native = wasip1)" } else { "" }
-        );
+        Ok((seed, a))
+    }).collect());
+    let mut lines = String::new();
+    for result in results {
+        let (seed, hash) = result?;
+        lines.push_str(&format!("{seed} {hash}\n"));
+        println!("seed {seed:>5}  {hash}{}", if wasm_ok { "  (native = wasip1)" } else { "" });
     }
     if !wasm_ok {
         println!("note: wasm32-wasip1 comparison skipped (target or wasmtime missing)");

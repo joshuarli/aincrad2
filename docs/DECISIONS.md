@@ -34,13 +34,15 @@ The one exception to atomicity is `wait`, which is woken early by a
 counterparty's arrival, a message, or a commitment window opening.
 *Revisit:* when the tactical layer (Phase 3) needs to enter an in-progress episode.
 
-### D5 — No floats in the simulation; single-threaded
+### D5 — No floats; deterministic parallel calculations
 All simulation numbers are integers or fixed-point (permille / scaled integers).
-Curves are piecewise-linear tables. No transcendental functions. The simulation is
-single-threaded; WASM threads would need SharedArrayBuffer and cross-origin
-isolation, and an event-driven scheduler at this scale doesn't need parallelism.
-*Revisit:* deterministic parallelism may be added later as a native-only
-optimization if profiling demands it.
+Curves are piecewise-linear tables. No transcendental functions. Native workers
+may calculate independent candidates against the same frozen subjective view.
+Results retain their input order and existing stable tie breaks. Causal mutation
+and scheduler events retain their serial total order, so a later decision still
+sees all earlier effects. Independent seed runs may also run concurrently.
+WASM uses the serial calculation, avoiding browser thread requirements while
+producing the same world hashes.
 
 ### D6 — Permadeath for every player; the human is just a controller
 There is no distinction between the human and a simulated player beyond who
