@@ -97,6 +97,12 @@ pub const SUMMARY_COVERAGE: u64 = 900;
 pub const BEAT_KINDS: usize = 8;
 /// Sentences of one full-tier narration that repeat an earlier one stay under this share, permille.
 pub const REPEATED_SHARE: usize = 100;
+/// Five-word runs of a full-tier narration that an earlier sentence of the same fight already used, permille over the corpus.
+pub const ECHOED_RUNS: u64 = 150;
+/// Verbs for a landed blow, of all the pack offers, that the corpus must reach.
+pub const VERBS_USED: usize = 80;
+/// Mean sentences of a summary over the corpus, in tenths: enough to tell a fight, few enough to read.
+pub const SUMMARY_LENGTH: (u64, u64) = (40, 120);
 
 /// The company a floor's lord is measured against, told the truth about him, clears him
 /// in this share of fights, permille: a real chance, and nothing like a sure thing.

@@ -125,6 +125,10 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
     let mut coverage = Coverage::new(lab);
     let (mut weighty, mut kept) = (0u64, 0u64);
     let mut worst_repeats = 0;
+    // Every verb the pack can use for a blow, to see how many of them fights actually reach.
+    let vocabulary: std::collections::BTreeSet<&str> = text.verbs.iter().flat_map(|table| table.tiers.iter().flatten().chain(&table.finishers)).map(String::as_str).collect();
+    let mut used: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
+    let (mut runs, mut repeated_runs, mut summary_sentences) = (0u64, 0u64, 0u64);
     for name in crate::bounds::QUALITY_SCENARIOS {
         let scenario = lab.scenario(name).map_err(|error| error.to_string())?;
         let cell = scenario.cells().remove(0);
@@ -142,6 +146,21 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
             let repeats = (full.sentences.len() - distinct.len()) * 1000 / full.sentences.len().max(1);
             if repeats >= crate::bounds::REPEATED_SHARE { return Err(format!("{name} seed {seed}: {repeats}‰ of the full tier's {} sentences repeat an earlier one", full.sentences.len())); }
             worst_repeats = worst_repeats.max(repeats);
+            // Five words in a row that an earlier sentence of the same telling already used: the
+            // reader hears the template. Names are part of the count; a fight has few of them.
+            let mut seen: std::collections::BTreeSet<[&str; 5]> = std::collections::BTreeSet::new();
+            for sentence in &full.sentences {
+                let words: Vec<&str> = sentence.text.split_whitespace().collect();
+                let mut fresh = Vec::new();
+                for run in words.windows(5) {
+                    let run: [&str; 5] = run.try_into().expect("five words");
+                    runs += 1;
+                    if seen.contains(&run) { repeated_runs += 1; } else { fresh.push(run); }
+                }
+                seen.extend(fresh);
+                for verb in &vocabulary { if !used.contains(verb) && sentence.text.contains(verb) { used.insert(verb); } }
+            }
+            summary_sentences += summary.sentences.len() as u64;
             let heavy: std::collections::BTreeSet<a2_battle::EventId> = reading.beats.iter().filter(|beat| beat.significance >= text.beat_threshold).flat_map(|beat| beat.evidence.iter().copied()).collect();
             weighty += heavy.len() as u64;
             kept += heavy.iter().filter(|event| summary.covers(**event)).count() as u64;
@@ -152,8 +171,13 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
     let share = kept * 1000 / weighty.max(1);
     if share < crate::bounds::SUMMARY_COVERAGE { return Err(format!("summaries cover {share}‰ of the {weighty} events in beats at or above the beat threshold; {}‰ are required", crate::bounds::SUMMARY_COVERAGE)); }
     if coverage.keys.len() < crate::bounds::BEAT_KINDS { return Err(format!("only {} distinct beat kinds appear across the corpus", coverage.keys.len())); }
+    let echo = repeated_runs * 1000 / runs.max(1);
+    if echo > crate::bounds::ECHOED_RUNS { return Err(format!("{echo}‰ of five-word runs in the full tier repeat an earlier sentence of the same fight; at most {}‰ allowed", crate::bounds::ECHOED_RUNS)); }
+    if used.len() < crate::bounds::VERBS_USED { return Err(format!("only {} of the pack's {} verbs for a blow appear across the corpus; {} wanted", used.len(), vocabulary.len(), crate::bounds::VERBS_USED)); }
+    let per_fight = summary_sentences * 10 / coverage.fights.max(1) as u64;
+    if !(crate::bounds::SUMMARY_LENGTH.0..=crate::bounds::SUMMARY_LENGTH.1).contains(&per_fight) { return Err(format!("a summary runs to {}.{} sentences on average; {}.{} to {}.{} wanted", per_fight / 10, per_fight % 10, crate::bounds::SUMMARY_LENGTH.0 / 10, crate::bounds::SUMMARY_LENGTH.0 % 10, crate::bounds::SUMMARY_LENGTH.1 / 10, crate::bounds::SUMMARY_LENGTH.1 % 10)); }
     let bookkeeping: Vec<&str> = silent.iter().map(|kind| EVENT_KEYS[*kind]).collect();
     let fired = coverage.fired.iter().filter(|count| **count > 0).count();
-    Ok(format!("{} fights: every event kind that occurred is told except bookkeeping below the line threshold ({}); summaries cover {share}‰ of weighty events; {} beat kinds; {fired} of {} storylets fired; at most {worst_repeats}‰ repeated sentences in a fight",
-        coverage.fights, bookkeeping.join(", "), coverage.keys.len(), coverage.fired.len()))
+    Ok(format!("{} fights: every event kind that occurred is told except bookkeeping below the line threshold ({}); summaries cover {share}‰ of weighty events; {} beat kinds; {fired} of {} storylets fired; at most {worst_repeats}‰ repeated sentences in a fight; {echo}‰ of five-word runs echo an earlier sentence; {} of {} verbs used; summaries average {}.{} sentences",
+        coverage.fights, bookkeeping.join(", "), coverage.keys.len(), coverage.fired.len(), used.len(), vocabulary.len(), per_fight / 10, per_fight % 10))
 }
