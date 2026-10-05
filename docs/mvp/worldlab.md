@@ -111,24 +111,47 @@ outcome); recurring parties; the 15 most significant events.
 
 ### `bio`
 
-Chronological chronicle lines for one player, ranked lines kept, low-significance
-runs collapsed ("hunted in the West Field for 4 days"). Each line can show its
-reason codes with `--why`. Example target output:
+A curated life of at most twelve chronological beats, authored through the pack's
+biography and observe-storylet templates. Career turns, losses, broken promises,
+explicit consequences, discoveries and boss outcomes take precedence over routine
+activity. Repeated hunting, trading, conversation and equipment work are compressed
+into readable summaries of recorded activity. These spans do not imply continuous
+activity, and overlapping event receipts are not counted as separate expeditions
+or transactions. A player's own death and factual ending remain visible even when
+the life contains more notable events than the card can hold.
+
+Narrative causal language requires an earlier explicit event link or a stable
+commitment reference. An earlier death followed by a career change is not enough.
+Historical memory-ring slots are not resolved against the final relationship
+snapshot. Shared floor outcomes are distinct from a player's recorded participation.
+A player with no recorded events has no fabricated biography.
+
+`--why` adds a short list of evidence event IDs; raw kind labels, reason weights,
+belief coordinates and capture diagnostics belong to `chronicle`, `why` and
+`trace`. The complete chronicle and all evidence IDs remain available: biography
+compression changes presentation, not simulation recording or metrics.
+
+For example, when supported by the recorded events:
 
 ```
 Haru (17) — Hunter → Frontliner. Died day 41 in the Boss Room.
-d0  Logged in with Mei and Taro.
-d2  Took the Secret Medicine quest after hearing about it from Kana (beta).
-d6  Found a trail to the Hidden Hollow while hunting with Mei and Taro.
-d6  Ren didn't show up to buy hides as agreed.
-d9  Refused Ren's labyrinth party  [memory: Ren broke a deal −420]
-d14 Became a Frontliner  [ambition +310, friends-who-are-frontliners +190, weapon +3 +120]
-d22 Weapon upgraded to +4 by Sora (first try).
-d33 Signed up for Kaito's raid. Showed up.
-d33 Raid retreated in phase 3. Taro died. [raid was prepared for "Talwar"; truth "Nodachi"]
-d34 Became cautious (boldness −130 this week).
-d41 Joined the second raid anyway  [Clear Boss priority, Mei in raid]. Died in phase 2.
+Day 0 · Haru took up the hunter profession.
+Days 2–6 · Haru hunted in West Field and Hidden Hollow.
+Day 6 · Ren broke a promise involving Haru.
+Day 9 · Haru refused a proposal from Ren. The refusal cites Ren's earlier broken promise.
+Day 14 · Haru took up the frontliner profession.
+Day 22 · Haru successfully upgraded equipment as far as +4 in Tolbana.
+Day 33 · Haru retreated from an encounter in Boss Room.
+Day 34 · Haru's boldness decreased.
+Day 41 · Haru died in Boss Room.
+Day 41 · Haru did not survive this first-floor history.
 ```
+
+`BiographyIndex` indexes player events and recognizes story patterns once per run,
+then exposes structured lines with text, time bounds and complete evidence IDs.
+Newly compiled content packs include `biographies.kdl`; biography presentation
+requires those authored templates. This requirement changes presentation content,
+without changing protocol types or saved world state.
 
 ## 3. `why`
 

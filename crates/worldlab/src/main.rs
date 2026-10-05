@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 #[allow(clippy::disallowed_types)]
 use std::time::Instant;
 
-use a2_analysis::{history::{self, ChronicleFilter}, metrics::{self, Metrics}, statistics, stories};
+use a2_analysis::{biography::BiographyIndex,history::{self, ChronicleFilter}, metrics::{self, Metrics}, statistics, stories};
 use a2_base::ids::{EventId, ItemId, PlayerId};
 use a2_base::SimTime;
 use a2_content::Content;
@@ -75,12 +75,12 @@ fn main() -> Result<()> {
             if replayed.hash()!=saved.world.hash() { return Err(miette!("replay final hash differs: {} != {}",a2_sim::world::hex(&replayed.hash()),saved.meta.final_hash)); }
             println!("verified {}",saved.meta.final_hash); }
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
-        Cmd::Bio { run,player,why } => { let saved=storage::load(&run)?; print_bio(&saved,resolve_player(&saved,&player)?,why,&history::significance_scores(&saved.world,&saved.content)); }
-        Cmd::Sample { run,alive,dead,why } => { let saved=storage::load(&run)?;let scores=history::significance_scores(&saved.world,&saved.content);
+        Cmd::Bio { run,player,why } => { let saved=storage::load(&run)?;let biographies=BiographyIndex::new(&saved.world,&saved.content,&history::significance_scores(&saved.world,&saved.content)); print_bio(&saved,resolve_player(&saved,&player)?,why,&biographies); }
+        Cmd::Sample { run,alive,dead,why } => { let saved=storage::load(&run)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=BiographyIndex::new(&saved.world,&saved.content,&scores);
             for (living,count) in [(true,alive),(false,dead)] { let mut players:Vec<PlayerId>=saved.world.players.iter().filter(|p|p.is_alive()==living).map(|p|p.id).collect();
                 let mut rng=a2_sim::rng::stream(saved.meta.seed,a2_sim::rng::RngTag::Storylet,u64::from(living),0);
                 for i in (1..players.len()).rev() { let j=rng.range(0,(i+1) as u32) as usize; players.swap(i,j); }
-                for player in players.iter().take(count) { print_bio(&saved,*player,why,&scores); }
+                for player in players.iter().take(count) { print_bio(&saved,*player,why,&biographies); }
                 if players.len()<count { println!("Only {} {} players available for {} requested biographies",players.len(),if living {"living"} else {"dead"},count); }
             }
         }
@@ -226,13 +226,13 @@ fn resolve_player(saved:&SavedRun,value:&str)->Result<PlayerId> {
     let ids:Vec<_>=saved.world.players.iter().filter(|p|saved.content.names[p.name.index()]==value).map(|p|p.id).collect();
     match ids.as_slice() {[id]=>Ok(*id),[]=>Err(miette!("unknown player {value}")),_=>Err(miette!("player name {value} is ambiguous; use an ID"))}
 }
-fn print_bio(saved:&SavedRun,player:PlayerId,why:bool,scores:&[i64]) {
+fn print_bio(saved:&SavedRun,player:PlayerId,why:bool,biographies:&BiographyIndex) {
     let p=&saved.world.players[player.index()];
     let mut careers:Vec<_>=saved.world.chronicle.iter().filter(|event|event.actors.first()==Some(&player)&&saved.content.chronicle_kinds[event.kind.index()].name=="career-change")
         .filter_map(|event|u16::try_from(event.value).ok().and_then(|id|saved.content.careers.get(usize::from(id))).map(|career|career.name.as_str())).collect();careers.dedup();
     let outcome=match p.life {a2_sim::state::Life::Alive=>format!("survived to day {}",saved.world.time.day()),a2_sim::state::Life::Dead{at,..}=>format!("died day {}",at.day())};
     println!("{} ({}) — {}; {}",history::player_name(&saved.world,&saved.content,player),player.0,careers.join(" → "),outcome);
-    for line in history::biography_with_scores(&saved.world,&saved.content,player,why,scores) {println!("{line}");}println!();
+    for line in biographies.lines(player) {println!("{}",line.render(why));}println!();
 }
 fn print_summary(saved:&SavedRun)->Result<()> {
     println!("Seed {}: {} at day {}; hash {}",saved.meta.seed,saved.meta.end_reason,saved.world.time.day(),saved.meta.final_hash);
@@ -312,7 +312,7 @@ fn biography_review(root:&Path,rows:&[BatchRow])->Result<()> {
     let mut grades=String::from("seed,player,alive,distinct,coherent,relational,epistemic,material,persistent\n");
     let mut sampled=0;
     for row in rows.iter().take(10) {
-        let saved=storage::load(&root.join(format!("s{}",row.seed)))?;let scores=history::significance_scores(&saved.world,&saved.content);
+        let saved=storage::load(&root.join(format!("s{}",row.seed)))?;let scores=history::significance_scores(&saved.world,&saved.content);let index=BiographyIndex::new(&saved.world,&saved.content,&scores);
         for living in [true,false] {
             let mut players:Vec<_>=saved.world.players.iter().filter(|player|player.is_alive()==living).map(|player|player.id).collect();
             let mut rng=a2_sim::rng::stream(row.seed,a2_sim::rng::RngTag::Storylet,u64::from(living),0);
@@ -320,7 +320,7 @@ fn biography_review(root:&Path,rows:&[BatchRow])->Result<()> {
             for player in players.into_iter().take(5) {
                 sampled+=1;
                 biographies.push_str(&format!("Seed {} / {} ({}) / {}\n",row.seed,history::player_name(&saved.world,&saved.content,player),player.0,if living {"survived"}else{"died"}));
-                for line in history::biography_with_scores(&saved.world,&saved.content,player,true,&scores){biographies.push_str(&line);biographies.push('\n');}
+                for line in index.lines(player){biographies.push_str(&line.render(true));biographies.push('\n');}
                 biographies.push('\n');grades.push_str(&format!("{},{},{},,,,,,\n",row.seed,player.0,living));
             }
         }

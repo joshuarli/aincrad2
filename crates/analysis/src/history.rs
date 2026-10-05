@@ -84,35 +84,7 @@ pub fn biography(world:&World,content:&Content,player:PlayerId,why:bool)->Vec<St
 }
 
 pub fn biography_with_scores(world: &World, content: &Content, player: PlayerId, why: bool, scores:&[i64]) -> Vec<String> {
-    use a2_protocol::ReasonRef;
-    assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
-    let threshold=crate::statistics::median(scores).unwrap_or(0);
-    let mut lines=Vec::new();let mut ordinary=Vec::new();
-    fn flush(lines:&mut Vec<String>,ordinary:&mut Vec<&ChronicleEvent>,content:&Content) {
-        let Some(first)=ordinary.first() else{return;};
-        let last=ordinary.last().expect("ordinary events exist");
-        let mut counts=std::collections::BTreeMap::new();
-        for event in ordinary.iter(){*counts.entry(content.chronicle_kinds[event.kind.index()].name.as_str()).or_insert(0u32)+=1;}
-        let days=if first.time.day()==last.time.day(){format!("d{}",first.time.day())}else{format!("d{}–d{}",first.time.day(),last.time.day())};
-        lines.push(format!("{}  {}",days,counts.iter().map(|(kind,count)|format!("{kind} ×{count}")).collect::<Vec<_>>().join(", ")));
-        ordinary.clear();
-    }
-    for (event,score) in world.chronicle.iter().zip(scores).filter(|(event,_)|event.actors.contains(&player)) {
-        // Capture diagnostics describe instrumentation coverage, not a character's life.
-        // Keep their causal references inspectable without exposing them in biographies.
-        if matches!(content.chronicle_kinds[event.kind.index()].name.as_str(),"wrong-belief-use"|"misinformation-attribution-unknown") {continue;}
-        let causal=event.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Memory{..}|ReasonRef::Commitment(_)|ReasonRef::Event(_)));
-        if *score<threshold && !causal {
-            ordinary.push(event);continue;
-        }
-        flush(&mut lines,&mut ordinary,content);
-        let mut line=render(world,content,event);
-        if why && !event.reasons.is_empty() && !content.chronicle_kinds[event.kind.index()].template.contains("{reasons}") {
-            line.push_str(&format!("  [{}]",event.reasons.iter().map(reason_text).collect::<Vec<_>>().join(", ")));
-        }
-        lines.push(line);
-    }
-    flush(&mut lines,&mut ordinary,content);lines
+    crate::biography::BiographyIndex::new(world,content,scores).lines(player).iter().map(|line|line.render(why)).collect()
 }
 
 /// References preserve causal evidence; a repeated reference is visited once.
@@ -242,9 +214,11 @@ mod tests {
             if *name=="misinformation-harm" {recorded.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:1});}
             recorded
         }).collect();
+        world.time=SimTime(3);
         let lines=biography_with_scores(&world,&content,PlayerId(0),true,&[1000,1000,1000]);
-        assert_eq!(lines.len(),1);
-        assert!(lines[0].contains("[misinformation-harm]"));
+        assert_eq!(lines.len(),2);
+        assert!(lines[0].contains("misinformation"));
+        assert!(!lines[0].contains("[misinformation-harm]"));
         assert_eq!(query(&world,&content,&ChronicleFilter {kind:Some("misinformation-attribution-unknown"),..Default::default()}).len(),1);
         assert_eq!(causal_chain(&world,EventId(2)).iter().map(|recorded|recorded.id).collect::<Vec<_>>(),vec![EventId(2),EventId(0)]);
     }

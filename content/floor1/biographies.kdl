@@ -1,0 +1,108 @@
+template "biography-death" {
+    text "{actor} died in {location}."
+}
+template "biography-career" {
+    text "{actor} took up the {career} profession."
+}
+template "biography-near-death" {
+    text "{actor} narrowly survived an encounter in {location}."
+}
+template "biography-wealth-loss" {
+    text "{actor} lost {value} col from their recent savings."
+}
+template "biography-broken-promise" {
+    text "{actor} broke a promise involving {other}."
+}
+template "biography-trait-change" {
+    text "{actor}'s {trait} {direction}."
+}
+template "biography-misinformation-harm" {
+    text "{actor} suffered {value} HP damage after acting on misinformation in {location}."
+}
+template "biography-boss-clear" {
+    text "{actor} took part in defeating the floor boss."
+}
+template "biography-retreat" {
+    text "{actor} retreated from an encounter in {location}."
+}
+template "biography-boss-attempt" {
+    text "{actor} joined an attempt on the floor boss."
+}
+template "biography-boss-surprise" {
+    text "{actor}'s raid encountered an unexpected boss weapon in {location}."
+}
+template "biography-discovery" {
+    text "{actor} discovered {location}."
+}
+template "biography-friendship" {
+    text "{actor} became friends with {other}."
+}
+template "biography-rescue" {
+    text "{actor} rescued {other} in {location}."
+}
+template "biography-lie-discovered" {
+    text "{actor} discovered that some information was wrong."
+}
+template "biography-goal-achieved" {
+    text "{actor} achieved their goal: {goal}."
+}
+template "biography-quest-completed" {
+    text "{actor} completed a quest in {location}."
+}
+template "biography-inheritance" {
+    text "{actor} collected possessions left by a dead player in {location}."
+}
+template "biography-missed-clear" {
+    text "{actor} missed the floor clear."
+}
+template "biography-refusal" {
+    text "{actor} refused a proposal from {other}."
+}
+template "biography-hunting" {
+    text "{actor} hunted in {locations}."
+}
+template "biography-trading" {
+    text "{actor} {activities} in {locations}."
+}
+template "biography-conversations" {
+    text "{actor} exchanged news in {locations}."
+}
+template "biography-upgrades" {
+    text "{actor} successfully upgraded equipment as far as +{value} in {locations}."
+}
+template "biography-failed-upgrades" {
+    text "{actor} spent materials on failed upgrades in {locations}."
+}
+template "biography-levels" {
+    text "{actor} reached level {value}."
+}
+template "biography-cites-death" {
+    text "The recorded choice cites the death of {other}."
+}
+template "biography-cites-broken-promise" {
+    text "The refusal cites {other}'s earlier broken promise."
+}
+template "biography-cites-loss" {
+    text "The recorded change cites this loss: {cause}"
+}
+template "biography-ending-clear" {
+    text "{actor} was alive at level {level} when the floor was cleared."
+}
+template "biography-ending-alive" {
+    text "At the end of this record, {actor} was alive at level {level}."
+}
+template "biography-ending-dead" {
+    text "{actor} did not survive this first-floor history."
+}
+template "biography-activity-buy" {
+    text "bought supplies"
+}
+template "biography-activity-sell" {
+    text "sold loot"
+}
+template "biography-activity-trade" {
+    text "exchanged goods"
+}
+template "biography-activity-information" {
+    text "sold information"
+}

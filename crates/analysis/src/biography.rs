@@ -1,0 +1,278 @@
+//! Curated lives assembled from recorded events and authored presentation templates.
+use std::collections::{BTreeMap,BTreeSet};
+use a2_base::{SimTime,ids::{EventId,PlayerId}};
+use a2_content::{Content,StoryletKind};
+use a2_protocol::ReasonRef;
+use a2_sim::{World,state::{ChronicleEvent,EndReason,Life}};
+use crate::{history,stories::{self,Detection}};
+
+// A life card has room for twelve beats. The underlying chronicle remains complete.
+pub const MAX_BIOGRAPHY_LINES:usize=12;
+
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct BiographyLine {
+    pub from:SimTime,
+    pub to:SimTime,
+    pub text:String,
+    pub evidence:Vec<EventId>,
+}
+impl BiographyLine {
+    pub fn render(&self,why:bool)->String {
+        let days=if self.from.day()==self.to.day(){format!("Day {}",self.from.day())}else{format!("Days {}–{}",self.from.day(),self.to.day())};
+        let mut line=format!("{days} · {}",self.text);
+        if why&&!self.evidence.is_empty() {
+            line.push_str(&format!(" (evidence: {})",self.evidence.iter().take(3).map(|id|format!("#{}",id.0)).collect::<Vec<_>>().join(", ")));
+            if self.evidence.len()>3 {line.push_str(&format!("; {} more recorded events",self.evidence.len()-3));}
+        }
+        line
+    }
+}
+
+/// Build once per saved run so all cards share event indexing and story recognition.
+/// Text never uses current memory-ring slots to explain an earlier decision.
+pub struct BiographyIndex {players:Vec<Vec<BiographyLine>>}
+impl BiographyIndex {
+    pub fn new(world:&World,content:&Content,scores:&[i64])->Self {
+        Self::with_detections(world,content,scores,&stories::detect(world,content))
+    }
+    pub fn with_detections(world:&World,content:&Content,scores:&[i64],detections:&[Detection])->Self {
+        assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
+        let mut events=vec![Vec::new();world.players.len()];
+        let mut by_id=BTreeMap::new();let mut commitments=BTreeMap::<_,Vec<_>>::new();
+        for (index,event) in world.chronicle.iter().enumerate() {
+            assert!(by_id.insert(event.id,event).is_none(),"chronicle event IDs are unique");
+            let actors:BTreeSet<_>=event.actors.iter().copied().collect();
+            for actor in actors {events[actor.index()].push((event,scores[index]));}
+            if let Some(commitment)=event.commitment {commitments.entry(commitment).or_default().push(event);}
+        }
+        let templates:BTreeMap<_,_>=content.templates.iter().map(|template|(template.name.as_str(),template.text.as_str())).collect();
+        let context=Context {world,content,templates,by_id,commitments};
+        let players=events.iter().enumerate().map(|(index,events)|context.life(PlayerId(u32::try_from(index).expect("player ID fits")),events,detections)).collect();
+        Self {players}
+    }
+    pub fn lines(&self,player:PlayerId)->&[BiographyLine] {&self.players[player.index()]}
+}
+
+#[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
+enum Emphasis {Routine,Milestone,Recognition,Change,Consequence,Death}
+struct Candidate {line:BiographyLine,emphasis:Emphasis,score:i64,mandatory:bool}
+struct Context<'a> {
+    world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a str>,
+    by_id:BTreeMap<EventId,&'a ChronicleEvent>,commitments:BTreeMap<a2_base::ids::CommitmentId,Vec<&'a ChronicleEvent>>,
+}
+impl Context<'_> {
+    fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
+    fn template(&self,name:&str,values:&[(&str,String)])->String {
+        let mut text=self.templates.get(name).unwrap_or_else(||panic!("missing biography presentation template {name}")).to_string();
+        for (token,value) in values {text=text.replace(token,value);}
+        assert!(!text.contains('{'),"unresolved biography template token in {name}");text
+    }
+    fn name(&self,player:PlayerId)->String {history::player_name(self.world,self.content,player).to_owned()}
+    fn event_line(&self,event:&ChronicleEvent,template:&str)->BiographyLine {
+        let career=if self.kind(event)=="career-change" {
+            self.content.careers.get(usize::try_from(event.value).expect("career ID is nonnegative")).expect("career event references an authored career").name.replace('-'," ")
+        }else{String::new()};
+        let goal=if self.kind(event)=="goal-achieved" {
+            self.content.goals.get(usize::try_from(event.value).expect("goal ID is nonnegative")).expect("goal event references an authored goal").name.replace('-'," ")
+        }else{String::new()};
+        let trait_=event.reasons.iter().find_map(|reason|match &reason.reference {ReasonRef::Trait(trait_)=>Some(trait_.name.replace('-'," ")),_=>None}).unwrap_or_else(||"temperament".into());
+        let actor=event.actors.first().map(|id|self.name(*id)).unwrap_or_else(||"The players".into());
+        let other=event.actors.get(1).map(|id|self.name(*id)).unwrap_or_else(||"another player".into());
+        let text=self.template(template,&[("{actor}",actor),("{other}",other),("{location}",self.content.locations[event.location.index()].name.clone()),
+            ("{value}",event.value.to_string()),("{career}",career),("{goal}",goal),("{trait}",trait_),
+            ("{direction}",if event.value<0{"decreased"}else{"increased"}.into())]);
+        BiographyLine {from:event.time,to:event.time,text,evidence:vec![event.id]}
+    }
+    // Event links and commitment IDs survive history. A final memory-ring slot does not.
+    fn causes(&self,event:&ChronicleEvent)->Vec<&ChronicleEvent> {
+        let mut pending=vec![event];let mut visited=BTreeSet::from([event.id]);let mut causes=Vec::new();
+        while let Some(current)=pending.pop() {
+            for reason in &current.reasons {
+                let prior:Vec<_>=match &reason.reference {
+                    ReasonRef::Event(id)=>self.by_id.get(id).copied().into_iter().collect(),
+                    ReasonRef::Commitment(id)=>self.commitments.get(id).cloned().unwrap_or_default(),
+                    _=>Vec::new(),
+                };
+                for prior in prior {if (prior.time,prior.id)<(current.time,current.id)&&visited.insert(prior.id){causes.push(prior);pending.push(prior);}}
+            }
+        }
+        causes.sort_by_key(|event|(event.time,event.id));causes
+    }
+    fn life(&self,player:PlayerId,events:&[(&ChronicleEvent,i64)],detections:&[Detection])->Vec<BiographyLine> {
+        if events.is_empty(){return Vec::new();}
+        let mut candidates=Vec::new();let mut activities=BTreeMap::<&str,Vec<(&ChronicleEvent,i64)>>::new();
+        for (event,score) in events {
+            let kind=self.kind(event);
+            let (template,emphasis)=match kind {
+                "death"=>("biography-death",Emphasis::Death),"career-change"=>("biography-career",Emphasis::Change),
+                "near-death"=>("biography-near-death",Emphasis::Consequence),"wealth-loss"=>("biography-wealth-loss",Emphasis::Consequence),
+                "commitment-broken"=>("biography-broken-promise",Emphasis::Consequence),"trait-drift"=>("biography-trait-change",Emphasis::Change),
+                "misinformation-harm"=>("biography-misinformation-harm",Emphasis::Consequence),
+                "boss-clear"|"boss-cleared"=>("biography-boss-clear",Emphasis::Consequence),"boss-retreat"|"retreated"=>("biography-retreat",Emphasis::Change),
+                "boss-attempt"=>("biography-boss-attempt",Emphasis::Recognition),"boss-surprise"=>("biography-boss-surprise",Emphasis::Change),
+                "discovery"=>("biography-discovery",Emphasis::Recognition),"friend-added"=>("biography-friendship",Emphasis::Recognition),
+                "saved"=>("biography-rescue",Emphasis::Consequence),"lie-detected"|"misinformed"=>("biography-lie-discovered",Emphasis::Recognition),
+                "goal-achieved"=>("biography-goal-achieved",Emphasis::Recognition),"quest-completed"=>("biography-quest-completed",Emphasis::Milestone),
+                "loot-after-death"|"inheritance"=>("biography-inheritance",Emphasis::Recognition),
+                "clear-missed"|"missed-clear"=>("biography-missed-clear",Emphasis::Recognition),
+                "commitment-refused"|"proposal-refused"=>("biography-refusal",Emphasis::Routine),
+                "hunt"=>{activities.entry("biography-hunting").or_default().push((*event,*score));continue;},
+                "trade"|"fair-trade"|"buy"|"sell"|"fact-sold"|"guide-sold"=>{activities.entry("biography-trading").or_default().push((*event,*score));continue;},
+                "conversation"=>{activities.entry("biography-conversations").or_default().push((*event,*score));continue;},
+                "upgrade"|"npc-upgrade"=>{activities.entry(if event.value>0{"biography-upgrades"}else{"biography-failed-upgrades"}).or_default().push((*event,*score));continue;},
+                "upgrade-success"=>{activities.entry("biography-upgrades").or_default().push((*event,*score));continue;},
+                "upgrade-failure"=>{activities.entry("biography-failed-upgrades").or_default().push((*event,*score));continue;},
+                "level-up"=>{activities.entry("biography-levels").or_default().push((*event,*score));continue;},
+                _=>continue,
+            };
+            let mut line=self.event_line(event,template);let mut emphasis=emphasis;
+            let causes=self.causes(event);
+            if kind=="career-change"&&let Some(death)=causes.iter().rev().find(|cause|self.kind(cause)=="death"&&!cause.actors.is_empty()) {
+                line.text.push(' ');line.text.push_str(&self.template("biography-cites-death",&[("{other}",self.name(death.actors[0]))]));
+                line.evidence.push(death.id);emphasis=Emphasis::Consequence;
+            }
+            if matches!(kind,"commitment-refused"|"proposal-refused")&&event.actors.len()>=2
+                &&let Some(broken)=causes.iter().rev().find(|cause|self.kind(cause)=="commitment-broken"&&cause.actors.first()==event.actors.get(1)&&cause.actors.contains(&event.actors[0])) {
+                line.text.push(' ');line.text.push_str(&self.template("biography-cites-broken-promise",&[("{other}",self.name(event.actors[1]))]));
+                line.evidence.push(broken.id);emphasis=Emphasis::Consequence;
+            }
+            if kind=="trait-drift"&&let Some(cause)=causes.iter().rev().find(|cause|matches!(self.kind(cause),"near-death"|"wealth-loss")) {
+                let cause_text=self.event_line(cause,if self.kind(cause)=="near-death"{"biography-near-death"}else{"biography-wealth-loss"}).text;
+                line.text.push(' ');line.text.push_str(&self.template("biography-cites-loss",&[("{cause}",cause_text)]));line.evidence.push(cause.id);
+            }
+            candidates.push(Candidate {line,emphasis,score:*score,mandatory:kind=="death"&&event.actors.first()==Some(&player)});
+        }
+        for (template,mut activity) in activities {
+            activity.sort_by_key(|(event,_)|(event.time,event.id));
+            let first=activity[0].0;let last=activity.last().expect("activity is nonempty").0;
+            let locations:BTreeSet<_>=activity.iter().map(|(event,_)|event.location).collect();
+            let locations=locations.into_iter().map(|id|self.content.locations[id.index()].name.as_str()).collect::<Vec<_>>().join(", ");
+            let activity_templates:BTreeSet<_>=activity.iter().filter_map(|(event,_)|match self.kind(event) {
+                "buy"=>Some("biography-activity-buy"),"sell"=>Some("biography-activity-sell"),
+                "trade"|"fair-trade"=>Some("biography-activity-trade"),"fact-sold"|"guide-sold"=>Some("biography-activity-information"),_=>None,
+            }).collect();
+            let descriptions=activity_templates.into_iter().map(|template|self.template(template,&[])).collect::<Vec<_>>();
+            let descriptions=descriptions.join(" and ");
+            let highest=activity.iter().map(|(event,_)|event.value).max().expect("activity is nonempty");
+            let text=self.template(template,&[("{actor}",self.name(player)),("{count}",activity.len().to_string()),("{locations}",locations),("{activities}",descriptions),("{value}",highest.to_string())]);
+            candidates.push(Candidate {line:BiographyLine {from:first.time,to:last.time,text,evidence:activity.iter().map(|(event,_)|event.id).collect()},
+                emphasis:if template=="biography-failed-upgrades"{Emphasis::Change}else if template=="biography-levels"{Emphasis::Milestone}else{Emphasis::Routine},score:activity.iter().map(|(_,score)|*score).max().expect("activity is nonempty"),mandatory:false});
+        }
+        let mut recognized=BTreeMap::<&str,&Detection>::new();
+        for detection in detections.iter().filter(|detection|detection.actors.contains(&player)&&!detection.evidence.is_empty()) {
+            // These consequences are recognized above using durable causal references.
+            if matches!(detection.pattern.as_str(),"death-caused-career-change"|"broken-commitment-refusal"|"stale-beta-belief-death"){continue;}
+            let replace=recognized.get(detection.pattern.as_str()).is_none_or(|prior|detection.evidence.len()>prior.evidence.len());
+            if replace {recognized.insert(&detection.pattern,detection);}
+        }
+        for detection in recognized.into_values() {
+            let Some(definition)=self.content.storylets.iter().find(|definition|definition.kind==StoryletKind::Observe&&definition.requires==[detection.pattern.clone()])else{continue;};
+            let evidence:Vec<_>=detection.evidence.iter().filter_map(|id|self.by_id.get(id).copied()).collect();
+            let Some(first)=evidence.iter().min_by_key(|event|(event.time,event.id))else{continue;};
+            let last=evidence.iter().max_by_key(|event|(event.time,event.id)).expect("story has evidence");
+            let companions=detection.actors.iter().filter(|id|**id!=player).map(|id|self.name(*id)).collect::<Vec<_>>().join(" and ");
+            let text=self.template(&definition.present,&[("{p0}",self.name(player)),("{companions}",companions)]);
+            candidates.push(Candidate {line:BiographyLine {from:first.time,to:last.time,text,evidence:detection.evidence.clone()},emphasis:Emphasis::Recognition,score:i64::from(definition.weight),mandatory:false});
+        }
+        let person=&self.world.players[player.index()];
+        let ending=match (&person.life,&self.world.ended) {
+            (Life::Alive,Some(EndReason::FloorCleared {..}))=>"biography-ending-clear",
+            (Life::Alive,_)=>"biography-ending-alive",(Life::Dead {..},_)=>"biography-ending-dead",
+        };
+        let text=self.template(ending,&[("{actor}",self.name(player)),("{level}",person.body.level.to_string())]);
+        let evidence=self.world.chronicle.iter().rev().find(|event|self.kind(event)=="run-ended").map(|event|vec![event.id]).unwrap_or_default();
+        candidates.push(Candidate {line:BiographyLine {from:self.world.time,to:self.world.time,text,evidence},emphasis:Emphasis::Routine,score:0,mandatory:true});
+        candidates.sort_by_key(|candidate|(std::cmp::Reverse(candidate.mandatory),std::cmp::Reverse(candidate.emphasis),std::cmp::Reverse(candidate.score),candidate.line.from,candidate.line.evidence.clone()));
+        let mut selected=Vec::new();let mut covered=BTreeSet::new();let mut texts=BTreeSet::new();
+        for candidate in candidates {
+            if selected.len()==MAX_BIOGRAPHY_LINES{break;}
+            if !candidate.mandatory&&(!candidate.line.evidence.is_empty()&&candidate.line.evidence.iter().all(|id|covered.contains(id))||!texts.insert(candidate.line.text.clone())){continue;}
+            covered.extend(candidate.line.evidence.iter().copied());selected.push(candidate.line);
+        }
+        selected.sort_by_key(|line|(line.from,line.evidence.first().copied().unwrap_or(EventId(u32::MAX))));selected
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::ids::LocationId;
+    use a2_protocol::{NamedPlayer,Reason};
+
+    fn fixture()->(Content,World) {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+        content.population.count=4;content.population.beta_count=0;
+        let mut world=World::new(&content,1);world.chronicle.clear();(content,world)
+    }
+    fn recorded(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],value:i32)->ChronicleEvent {
+        ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
+            actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value}
+    }
+    fn index(world:&World,content:&Content)->BiographyIndex {BiographyIndex::new(world,content,&vec![100;world.chronicle.len()])}
+
+    #[test]
+    fn repeated_activity_is_compressed_with_complete_inspectable_evidence() {
+        let (content,mut world)=fixture();
+        for id in 0..80 {world.chronicle.push(recorded(&content,id,id,"conversation",&[0,1],0));}
+        world.time=SimTime(81);
+        let biography=index(&world,&content);let lines=biography.lines(PlayerId(0));
+        assert_eq!(lines.len(),2);assert_eq!(lines[0].evidence.len(),80);
+        assert!(lines[0].text.contains("exchanged news"));assert!(!lines[0].text.contains("80"));
+        let readable=lines[0].render(true);
+        assert!(!readable.contains("conversation ×"));assert!(!readable.contains("[conversation]"));
+        assert!(readable.contains("77 more recorded events"));assert!(readable.len()<350);
+        assert_eq!(world.chronicle.len(),80);
+    }
+    #[test]
+    fn real_hunt_receipts_and_party_summary_do_not_claim_multiple_expeditions() {
+        let (content,mut world)=fixture();
+        world.chronicle=vec![recorded(&content,0,60,"hunt",&[0,1],2),recorded(&content,1,60,"party-hunt",&[0,1],1),recorded(&content,2,60,"hunt",&[0,1],1),
+            recorded(&content,3,70,"upgrade",&[0],2),recorded(&content,4,80,"npc-upgrade",&[0],-3)];
+        world.time=SimTime(90);let biography=index(&world,&content);let lines=biography.lines(PlayerId(0));
+        let hunt=lines.iter().find(|line|line.text.contains("hunted in")).unwrap();
+        assert_eq!(hunt.evidence,vec![EventId(0),EventId(2)]);assert!(!hunt.text.contains("expeditions"));
+        assert!(lines.iter().any(|line|line.text.contains("successfully upgraded equipment as far as +2")));
+        assert!(lines.iter().any(|line|line.text.contains("spent materials on failed upgrades")));
+    }
+    #[test]
+    fn only_durable_explicit_causes_can_explain_a_career_change() {
+        let (content,mut world)=fixture();
+        let death=recorded(&content,0,10,"death",&[1],0);
+        let mut career=recorded(&content,1,10,"career-change",&[0],0);
+        career.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:100});
+        world.chronicle=vec![death,career];world.time=SimTime(20);
+        let biography=index(&world,&content);let linked=biography.lines(PlayerId(0)).iter().find(|line|line.text.contains("profession")).unwrap();
+        assert!(linked.text.contains("recorded choice cites the death"));assert_eq!(linked.evidence,vec![EventId(1),EventId(0)]);
+        world.chronicle[1].reasons=vec![Reason {reference:ReasonRef::Memory {about:NamedPlayer {id:PlayerId(1),name:"Someone".into()},slot:0},weight:-100}];
+        let biography=index(&world,&content);let unlinked=biography.lines(PlayerId(0)).iter().find(|line|line.text.contains("profession")).unwrap();
+        assert!(!unlinked.text.contains("death"));assert!(!unlinked.text.contains("grief"));
+        world.chronicle[1].reasons=vec![Reason {reference:ReasonRef::Event(EventId(0)),weight:100}];world.chronicle[0].time=SimTime(11);
+        let biography=index(&world,&content);assert!(!biography.lines(PlayerId(0)).iter().any(|line|line.text.contains("cites the death")));
+    }
+    #[test]
+    fn crowded_lives_keep_death_and_ending_and_order_simultaneous_beats_by_id() {
+        let (content,mut world)=fixture();
+        for id in 0..25 {world.chronicle.push(recorded(&content,id,id,"wealth-loss",&[0],i32::try_from(id+1).unwrap()));}
+        world.chronicle.push(recorded(&content,25,30,"wealth-loss",&[0],50));
+        world.chronicle.push(recorded(&content,26,30,"death",&[0],0));
+        world.players[0].life=Life::Dead {at:SimTime(30),event:EventId(26)};world.time=SimTime(30);
+        let mut scores=vec![100;world.chronicle.len()];scores[25]=999;
+        let biography=BiographyIndex::new(&world,&content,&scores);let lines=biography.lines(PlayerId(0));
+        assert_eq!(lines.len(),MAX_BIOGRAPHY_LINES);assert!(lines.iter().any(|line|line.evidence==vec![EventId(26)]));
+        assert!(lines.last().unwrap().text.contains("did not survive"));
+        let loss=lines.iter().position(|line|line.evidence==vec![EventId(25)]).unwrap();
+        let death=lines.iter().position(|line|line.evidence==vec![EventId(26)]).unwrap();assert!(loss<death);
+    }
+    #[test]
+    fn diagnostic_scores_are_excluded_even_when_requested_and_floor_clear_is_shared() {
+        let (content,mut world)=fixture();
+        let mut harm=recorded(&content,2,20,"misinformation-harm",&[0],5);
+        harm.reasons.push(Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:a2_base::ids::FactKindId(0),a:12,b:0}),weight:998});
+        world.chronicle=vec![recorded(&content,0,10,"wrong-belief-use",&[0],0),recorded(&content,1,11,"misinformation-attribution-unknown",&[0],0),harm];
+        world.time=SimTime(30);world.ended=Some(EndReason::FloorCleared {boss:a2_base::ids::BossId(0)});
+        let biography=index(&world,&content);let text=biography.lines(PlayerId(0)).iter().map(|line|line.render(true)).collect::<Vec<_>>().join("\n");
+        assert!(text.contains("misinformation"));assert!(text.contains("when the floor was cleared"));
+        for diagnostic in ["wrong-belief-use","misinformation-attribution-unknown","belief 0(12,0)","+998","[misinformation-harm]","took part in defeating"] {assert!(!text.contains(diagnostic),"{diagnostic}");}
+        assert!(biography.lines(PlayerId(3)).is_empty());
+    }
+}

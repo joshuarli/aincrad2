@@ -222,7 +222,7 @@ storylet "specialist-smith" {
 }
 
 template "specialist-smith" {
-    text "{p0} is the floor's most sought-after smith."
+    text "{p0} worked as a smith and upgraded equipment for at least five different players."
 }
 
 storylet "information-broker" {
@@ -235,7 +235,7 @@ storylet "information-broker" {
 }
 
 template "information-broker" {
-    text "{p0} is the floor's whisper network, dealing in secrets."
+    text "{p0} sold information to at least five different players."
 }
 
 storylet "low-risk-town-stayers" {
@@ -248,7 +248,7 @@ storylet "low-risk-town-stayers" {
 }
 
 template "low-risk-town-stayers" {
-    text "{p0} counts among those who never left the town's shadow."
+    text "After the third day, {p0} stayed within town and the lowest-level field."
 }
 
 storylet "stale-beta-belief-death" {
@@ -261,7 +261,7 @@ storylet "stale-beta-belief-death" {
 }
 
 template "stale-beta-belief-death" {
-    text "{p0} died trusting beta knowledge that the floor had outgrown."
+    text "{p0}'s fatal encounter included a wrong belief traced to stale beta knowledge."
 }
 
 storylet "broken-commitment-refusal" {
@@ -274,7 +274,7 @@ storylet "broken-commitment-refusal" {
 }
 
 template "broken-commitment-refusal" {
-    text "{p0} carries a grudge born of a broken promise."
+    text "{p0} refused a proposal with a recorded link to an earlier broken promise."
 }
 
 storylet "recurring-party" {
@@ -287,7 +287,7 @@ storylet "recurring-party" {
 }
 
 template "recurring-party" {
-    text "{p0} belongs to a band that keeps hunting together."
+    text "{p0} repeatedly hunted alongside {companions}."
 }
 
 storylet "death-caused-career-change" {
@@ -300,7 +300,7 @@ storylet "death-caused-career-change" {
 }
 
 template "death-caused-career-change" {
-    text "{p0} turned their life around after a death."
+    text "{p0} changed profession with a recorded link to an earlier death."
 }
 
 storylet "hidden-location-three-hops" {
@@ -313,6 +313,6 @@ storylet "hidden-location-three-hops" {
 }
 
 template "hidden-location-three-hops" {
-    text "{p0} learned a hidden place third-hand, through whispers."
+    text "{p0} learned of a hidden location through an information chain at least three transfers long."
 }
 
