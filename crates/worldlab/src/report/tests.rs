@@ -1,8 +1,8 @@
 use super::*;
 use crate::storage::{RunMeta,RUN_FORMAT};
-use a2_base::{SimTime,ids::{BattleId,FightId}};
+use a2_base::{SimTime,ids::FightId};
 use a2_sim::bridge::{FightRecord,FightResult};
-use a2_sim::{World,state::{BattleCombatant,BattleEquipment,BattleHit,BattleRecord,BattleResult,BattleStep,ChronicleEvent,EndReason}};
+use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 
 /// The shipped battle rules and their narration, compiled once.
 fn battle()->&'static (a2_battle::BattlePack,a2_battle_text::NarrationPack) {
@@ -26,20 +26,6 @@ fn event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32)->EventId {
     let id=EventId(saved.world.chronicle.len() as u32);
     saved.world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:saved.content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:saved.content.population.start,reasons:vec![],item:None,commitment:None,value:0});id
 }
-/// Legacy: a boss attempt as the exchange resolver records one.
-fn recorded_battle(saved:&SavedRun,events:Vec<EventId>)->BattleRecord {
-    use a2_base::{Permille,ids::{EpisodeId,PatternId}};
-    use a2_sim::state::BattleParticipant;
-    let item=saved.world.players[0].weapon.unwrap();let kind=saved.world.items[item.index()].kind;
-    BattleRecord {id:BattleId(0),time:SimTime(100),episode:EpisodeId(9),location:saved.content.population.start,raid:None,boss:BossId(0),boss_hp:500,
-        participants:vec![BattleParticipant {player:PlayerId(0),level:7,hp:31,hp_max:80,fatigue:613,attack:37,defense:19,combat_proficiency:450,searching_proficiency:120,potion_count:1,potion_below:Permille::new(600),retreat_below:Permille::new(200),
-            weapon:Some(BattleEquipment {item,kind,plus:3,durability:17,attack:22,defense:0}),armor:None}],
-        steps:vec![BattleStep::Phase {phase:1,pattern:PatternId(0),hp:500,attack:40,targets:1,surprise:true,prepared_pattern:None,prepared_confidence:None},
-            BattleStep::Hit(BattleHit {exchange:1,phase:Some(1),attacker:BattleCombatant::Boss,target:BattleCombatant::Player(PlayerId(0)),attack:40,defense:19,variance:1000,multiplier:1000,surprise:true,damage:11,hp_before:31,hp_after:20}),
-            BattleStep::Potion {player:PlayerId(0),item:saved.content.population.potion,healed:13,hp_before:20,hp_after:33},
-            BattleStep::Hit(BattleHit {exchange:2,phase:Some(1),attacker:BattleCombatant::Boss,target:BattleCombatant::Player(PlayerId(0)),attack:40,defense:19,variance:1000,multiplier:1000,surprise:false,damage:40,hp_before:33,hp_after:0}),
-            BattleStep::Death {player:PlayerId(0),event:events[0]}],events,result:BattleResult::Defeated}
-}
 /// An encounter the run kept: the first two players, the first hurt, against two hill wolves.
 fn kept_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
     use a2_base::ids::{EpisodeId,MonsterId};
@@ -48,7 +34,15 @@ fn kept_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
     let players=vec![PlayerId(0),PlayerId(1)];
     let setup=world.encounter_setup(&players,monster,2,EpisodeId(9),0);
     let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
-    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster,count:2,players,setup,result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new()}
+    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster,count:2,players,setup,boss:None,result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new()}
+}
+/// An attempt on the floor boss the run kept: the first player alone, beaten.
+fn boss_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
+    use a2_base::ids::{EpisodeId,MonsterId};
+    let players=vec![PlayerId(0)];
+    let setup=saved.world.boss_setup(&players,BossId(0),EpisodeId(9),0);
+    let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
+    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new()}
 }
 fn context(saved:&SavedRun)->Ctx<'_> {
     let scores=history::significance_scores(&saved.world,&saved.content);
@@ -59,7 +53,6 @@ fn sheet(ctx:&Ctx,target:Ref)->String {
     ctx.mention(target);let library=ctx.library();
     library.split(&format!("data-sheet=\"{}\"",target.key())).nth(1).expect("the mention queued its sheet").split("</template>").next().unwrap().to_owned()
 }
-fn battle_sheet(saved:&SavedRun)->String {sheet(&context(saved),Ref::Battle(BattleId(0)))}
 fn fight_sheet(saved:&SavedRun)->String {sheet(&context(saved),Ref::Fight(FightId(0)))}
 fn sheet_in<'a>(html:&'a str,key:&str)->&'a str {
     html.split(&format!("data-sheet=\"{key}\"")).nth(1).expect("the sheet is in the library").split("</template>").next().unwrap()
@@ -105,41 +98,6 @@ fn a_fight_sheet_switches_tiers_and_keeps_each_calculation_inside_its_blow() {
     assert!(include_str!("app.js").contains("[data-battle-sheet] [data-tier]"));
 }
 #[test]
-fn boss_combat_log_keeps_the_calculation_inside_each_hit_until_opened() {
-    let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
-    saved.world.battles.push(recorded_battle(&saved,vec![death]));
-    let sheet=battle_sheet(&saved);
-    assert!(sheet.contains("Level 7</span>"));assert!(sheet.contains("HP 31 / 80"));
-    assert!(sheet.contains("<dt>Fatigue</dt><dd>613</dd>"));
-    assert!(sheet.contains("<dt>Attack</dt><dd>37</dd>"));assert!(sheet.contains("<dt>Combat</dt><dd>450‰</dd>"));assert!(sheet.contains("<dt>Searching</dt><dd>120‰</dd>"));
-    assert!(sheet.contains("<dt>Initial HP</dt><dd>500</dd>"));
-    let log=sheet.split("<div class=\"log\">").nth(1).unwrap();
-    assert_eq!(log.matches("<details class=\"hit\"").count(),2,"each hit expands in place");
-    assert!(log.contains("<h4>Round 1</h4>")&&log.contains("<h4>Round 2</h4>"));
-    assert!(log.contains("data-direction=\"taken\""));
-    assert!(log.contains("HP 31 → 20")&&log.contains("HP 33 → 0"));
-    assert!(log.contains("<dt>Rolled damage</dt><dd>40</dd>"));
-    assert!(log.contains("<dt>Applied</dt><dd>min(40, HP 33) = 33</dd>"));assert!(log.contains("<dt>Overkill</dt><dd>7</dd>"));
-    assert!(log.contains("Base: max(attack 40 − defense 19, 1)."));
-    let hit=log.find("−11<").unwrap();let heal=log.find("drank").unwrap();let fatal=log.find("−40<").unwrap();let died=log.find("fell.").unwrap();
-    assert!(hit<heal&&heal<fatal&&fatal<died);
-    assert_eq!(log.matches("caught its target off guard").count(),1,"surprise is explained for the ambush hit only");
-    assert!(!log.contains("Exchange")&&!log.contains("recorded event #"));
-    assert!(sheet.contains("data-result=\"defeated\">Defeated"));
-}
-#[test]
-fn boss_damage_details_use_the_recorded_attack_cap() {
-    let mut saved=fixture();let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0)],100);
-    let mut battle=recorded_battle(&saved,vec![attempt]);
-    battle.steps=vec![battle.steps[0].clone(),BattleStep::Hit(BattleHit {exchange:1,phase:Some(1),attacker:BattleCombatant::Player(PlayerId(0)),target:BattleCombatant::Boss,attack:118,defense:0,variance:1000,multiplier:1000,surprise:false,damage:10,hp_before:10,hp_after:0})];
-    saved.world.battles.push(battle);
-    let sheet=battle_sheet(&saved);
-    assert!(sheet.contains("min(attack 118, remaining HP 10) = 10 damage"));
-    assert!(sheet.contains("<dt>Resolved damage</dt><dd>10</dd>")&&sheet.contains("<dt>Overkill</dt><dd>0</dd>"));
-    assert!(sheet.contains("data-direction=\"dealt\""));
-    assert!(!sheet.contains("Base: max"));
-}
-#[test]
 fn a_linked_hunting_retreat_preserves_the_fight_victory() {
     let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
     let retreat=event(&mut saved,"retreated",vec![PlayerId(0),PlayerId(1)],100);
@@ -155,22 +113,62 @@ fn a_linked_hunting_retreat_preserves_the_fight_victory() {
 }
 #[test]
 fn fight_chips_use_explicit_event_ids_and_deduplicate_each_fight() {
-    let mut saved=fixture();saved.world.battles.push(recorded_battle(&saved,vec![EventId(901),EventId(902)]));
-    saved.world.fights.push(kept_fight(&saved,vec![EventId(903)]));
+    let mut saved=fixture();
+    saved.world.fights.push(boss_fight(&saved,vec![EventId(901),EventId(902)]));
+    let mut hunt=kept_fight(&saved,vec![EventId(903)]);hunt.id=FightId(1);saved.world.fights.push(hunt);
     let ctx=context(&saved);
     assert_eq!(ctx.fights(&[EventId(901),EventId(902),EventId(901)],&mut BTreeSet::new()).matches("class=\"chip\"").count(),1);
     assert_eq!(ctx.fights(&[EventId(901),EventId(903)],&mut BTreeSet::new()).matches("class=\"chip\"").count(),2,"a boss attempt and a kept encounter are separate fights");
-    assert!(ctx.fights(&[EventId(903)],&mut BTreeSet::new()).contains("data-ref=\"e0\""));
+    assert!(ctx.fights(&[EventId(903)],&mut BTreeSet::new()).contains("data-ref=\"e1\""));
     assert!(ctx.fights(&[EventId(0)],&mut BTreeSet::new()).is_empty());
     let mut shown=BTreeSet::new();
     assert!(!ctx.fights(&[EventId(902)],&mut shown).is_empty());
     assert!(ctx.fights(&[EventId(901)],&mut shown).is_empty(),"a fight already shown is not repeated");
-    assert!(ctx.library().contains("HP 31 → 20"));
+    assert!(ctx.library().contains("data-battle-sheet"),"a fight that was linked has its sheet");
+}
+#[test]
+fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
+    use a2_base::ids::RaidId;
+    for raid in [None,Some(RaidId(0))] {
+        let mut saved=fixture();let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0)],100);
+        let mut fight=boss_fight(&saved,vec![attempt]);fight.raid=raid;fight.result=FightResult::Fled;
+        saved.world.fights.push(fight);let html=render(&saved);
+        let label=if raid.is_some() {"Raid battle"} else {"Boss battle"};
+        assert!(html.contains(&format!("{label} · Retreated</a>")),"the chip says what kind of fight it was");
+        let sheet=fight_sheet(&saved);
+        assert!(sheet.contains("One fighter faced Illfang the Kobold Lord."),"a boss is named, not counted: {sheet}");
+        let boss_paragraph=html.split("The floor boss was challenged").nth(1).unwrap().split("</p>").next().unwrap();
+        assert!(boss_paragraph.contains("class=\"chip\""),"chapter text keeps a link to the boss fight");
+        assert!(sheet_in(&html,"p0").contains("class=\"chip\""),"the life story links the same fight");
+    }
+}
+#[test]
+fn a_boss_fight_sheet_tells_the_turns_the_fight_took() {
+    use a2_base::ids::{EpisodeId,MonsterId};
+    let mut saved=fixture();let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0),PlayerId(1),PlayerId(2)],100);
+    let players=vec![PlayerId(0),PlayerId(1),PlayerId(2)];
+    for player in &players {let body=&mut saved.world.players[player.index()].body;body.level=11;}
+    // The first seeded attempt these three win: far enough to have seen everything he does.
+    let (setup,outcome)=(0..200).find_map(|episode|{
+        let setup=saved.world.boss_setup(&players,BossId(0),EpisodeId(episode),0);
+        let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
+        (!outcome.carryover[3].alive).then_some((setup,outcome))
+    }).expect("three of the eleventh level beat him in some attempt");
+    saved.world.fights.push(FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new()});
+    let sheet=fight_sheet(&saved);
+    let told=|any:&[&str]|any.iter().any(|words|sheet.contains(words));
+    assert!(sheet.contains("the Kobold Lord")&&!sheet.contains("the illfang"),"the telling calls him what people call him");
+    assert!(told(&["backed to the middle of the room","gave ground for the first time","drew back, covered up"]),"past half he holds back, and the sheet says so");
+    assert!(told(&["came through it at a run","with its poleaxe leveled","Armor rang on stone"]),"his sentinel is seen arriving");
+    assert!(told(&["It was no longer the company against one","did not mean to finish this alone","what the stories meant by the lord"]),"and what its coming means is said");
+    assert!(told(&["drew the long blade from its back","came on with the long blade","What the Kobold Lord drew in its place was longer"]),"the last quarter is marked");
+    assert!(told(&["That was the blow that ended","had struck last","the last blow had a name on it"]),"and so is whose blow ended it");
+    assert!(!sheet.contains("Something outside the fight")&&!sheet.contains("omeone"),"nothing in it is unnamed");
 }
 #[test]
 fn chapter_fight_chips_deduplicate_across_paragraphs_without_receipt_ids() {
     let mut saved=fixture();let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0)],100);
-    saved.world.battles.push(recorded_battle(&saved,vec![attempt]));
+    saved.world.fights.push(boss_fight(&saved,vec![attempt]));
     let mut chapter=Chapter::new("The attempt");
     chapter.add("The party entered the arena.".into(),[attempt]);
     chapter.add("The party withdrew.".into(),[attempt]);
@@ -179,26 +177,6 @@ fn chapter_fight_chips_deduplicate_across_paragraphs_without_receipt_ids() {
     let chapter=html.split("<section id=\"chapter-0\">").nth(1).unwrap().split("</section>").next().unwrap();
     assert_eq!(chapter.matches("class=\"chip\"").count(),1);
     assert!(!chapter.contains("event-0")&&!chapter.contains("recorded event #0"));
-}
-#[test]
-fn boss_and_raid_beats_link_their_phase_records_in_lives_and_chapters() {
-    use a2_base::{Permille,ids::{PatternId,RaidId}};
-    for raid in [None,Some(RaidId(0))] {
-        let mut saved=fixture();let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0)],100);
-        let mut battle=recorded_battle(&saved,vec![attempt]);battle.raid=raid;
-        battle.result=BattleResult::Retreated;
-        battle.steps=vec![BattleStep::Phase {phase:1,pattern:PatternId(0),hp:500,attack:49,targets:2,surprise:true,prepared_pattern:Some(0),prepared_confidence:Some(Permille::new(750))}];
-        saved.world.battles.push(battle);let html=render(&saved);
-        let label=if raid.is_some() {"Raid battle"} else {"Boss battle"};
-        assert!(html.contains(&format!("{label} · Retreated</a>")));
-        let sheet=battle_sheet(&saved);
-        assert!(sheet.contains("HP 500 · attack 49 · 2 targets · surprised"),"phase facts stay visible in the log");
-        assert!(sheet.contains(if raid.is_some() {"The raid was caught off guard."} else {"The fighters were caught off guard."}));
-        assert!(sheet.contains("at 750‰ confidence"));
-        let boss_paragraph=html.split("The floor boss was challenged").nth(1).unwrap().split("</p>").next().unwrap();
-        assert!(boss_paragraph.contains("class=\"chip\""),"chapter text keeps a link to the boss fight");
-        assert!(sheet_in(&html,"p0").contains("class=\"chip\""),"the life story links the same fight");
-    }
 }
 #[test]
 fn routine_hunts_have_no_battle_details_and_levels_need_no_chronicle_events() {
@@ -211,7 +189,7 @@ fn routine_hunts_have_no_battle_details_and_levels_need_no_chronicle_events() {
 fn repeated_mentions_share_one_link_and_one_sheet_that_reaches_nested_entities() {
     let mut saved=fixture();saved.content.names[saved.world.players[0].name.index()]="<reader> & friend".into();
     let death=event(&mut saved,"death",vec![PlayerId(0)],100);
-    saved.world.battles.push(recorded_battle(&saved,vec![death]));
+    saved.world.fights.push(kept_fight(&saved,vec![death]));
     let ctx=context(&saved);
     let link=ctx.mention(Ref::Player(PlayerId(0)));
     assert_eq!(rich(&ctx,"Before \0P0\0 & after \0P0\0"),format!("Before {link} &amp; after {link}"));
@@ -219,7 +197,7 @@ fn repeated_mentions_share_one_link_and_one_sheet_that_reaches_nested_entities()
     let library=ctx.library();
     assert_eq!(library.matches("data-sheet=\"p0\"").count(),1);
     // The life story links the fight, and the fight links its place: both sheets exist.
-    assert_eq!(library.matches("data-sheet=\"f0\"").count(),1);
+    assert_eq!(library.matches("data-sheet=\"e0\"").count(),1);
     assert!(library.contains(&format!("data-sheet=\"l{}\"",saved.content.population.start.0)));
 }
 #[test]
@@ -316,33 +294,6 @@ fn equipment_links_keep_authored_rarity_instance_details_and_escaping() {
     let gear=sheet_in(&html,&format!("g{}",weapon.0));
     assert!(gear.contains("<dt>Durability</dt><dd>17 /"));assert!(gear.contains("<dt>Upgrade</dt><dd>+3</dd>"));
     assert!(!html.contains("<forged & blade>"));
-}
-#[test]
-fn boss_blows_name_each_fighters_weapon_once() {
-    let mut saved=fixture();let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0)],100);
-    let mut battle=recorded_battle(&saved,vec![attempt]);
-    let player_hit=|exchange,damage,before,after|BattleStep::Hit(BattleHit {exchange,phase:Some(1),attacker:BattleCombatant::Player(PlayerId(0)),target:BattleCombatant::Boss,attack:37,defense:0,variance:1000,multiplier:1000,surprise:false,damage,hp_before:before,hp_after:after});
-    battle.steps=vec![battle.steps[0].clone(),player_hit(1,3,91,88),player_hit(2,12,88,76),player_hit(3,76,76,0)];battle.result=BattleResult::Retreated;
-    saved.world.battles.push(battle);
-    let sheet=battle_sheet(&saved);
-    let log=sheet.split("<div class=\"log\">").nth(1).unwrap();
-    let lines:Vec<_>=log.split("<span class=\"line\">").skip(1).map(|line|line.split("</span></span>").next().unwrap()).collect();
-    assert_eq!(lines.len(),3);
-    assert!(lines[0].contains(" struck ")&&lines[2].contains(" struck down "));
-    assert_eq!(log.matches(" with <span class=\"gear\"").count(),1,"the weapon is named with the first blow only");
-    assert!(lines[0].contains(" with <span class=\"gear\""));
-}
-#[test]
-fn boss_health_bars_measure_the_phase_pool_not_the_whole_fight() {
-    use a2_base::{Permille,ids::PatternId};
-    let mut saved=fixture();let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0)],100);
-    let mut battle=recorded_battle(&saved,vec![attempt]);
-    battle.boss_hp=2500;battle.result=BattleResult::Retreated;
-    battle.steps=vec![BattleStep::Phase {phase:1,pattern:PatternId(0),hp:500,attack:49,targets:1,surprise:false,prepared_pattern:None,prepared_confidence:Some(Permille::new(0))},
-        BattleStep::Hit(BattleHit {exchange:1,phase:Some(1),attacker:BattleCombatant::Player(PlayerId(0)),target:BattleCombatant::Boss,attack:100,defense:0,variance:1000,multiplier:1000,surprise:false,damage:100,hp_before:500,hp_after:400})];
-    saved.world.battles.push(battle);
-    let sheet=battle_sheet(&saved);
-    assert!(sheet.contains("style=\"--before:100;--after:80\""),"a phase starts with a full bar: {sheet}");
 }
 #[test]
 fn podium_players_carry_rank_styling_in_mentions_and_sheets() {

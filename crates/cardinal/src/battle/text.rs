@@ -209,6 +209,10 @@ fn storylet<'a>(source: &'a SourceNode, names: &PackNames<'_>) -> Result<Draft<'
             "survived" => of(Require::Survived)?,
             "fell" => of(Require::Fell)?,
             "knew" => of(Require::Knew)?,
+            "tagged" => {
+                require.allow(&["of", "tag"], &[])?;
+                Require::Tagged(role_named(require, "of")?, names.tag(require, require.need_str("tag")?)?)
+            }
             "degree" => {
                 require.allow(&["is", "at-least"], &[])?;
                 if anchor_key != "attack-resolved" { return Err(require.error(format!("degree is asked of a blow; this storylet is anchored on {anchor_key}"))); }
@@ -218,7 +222,7 @@ fn storylet<'a>(source: &'a SourceNode, names: &PackNames<'_>) -> Result<Draft<'
                     _ => return Err(require.error("degree needs exactly one of is= and at-least=")),
                 }
             }
-            other => return Err(require.error(format!("unknown predicate {other}; known: first-of-kind, same-side, different-side, distinct, trailed, desperate, last-standing, outnumbered, out-of-fight, side-won, side-lost, was-endangered, survived, fell, degree"))),
+            other => return Err(require.error(format!("unknown predicate {other}; known: first-of-kind, same-side, different-side, distinct, trailed, desperate, last-standing, outnumbered, out-of-fight, side-won, side-lost, was-endangered, survived, fell, knew, tagged, degree"))),
         });
     }
 

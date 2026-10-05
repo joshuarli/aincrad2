@@ -51,7 +51,7 @@ body-plan "kobold-lord" engage=4 {
         capacity "balance" 1000
     }
     // The tail has a moment of its own to strike in, and loses it when it is broken.
-    part "tail" parent="torso" weight=11 integrity=60 tags="limb tail" severable=#true vital-share=400 source=1 {
+    part "tail" parent="torso" weight=11 integrity=24 tags="limb tail" severable=#true vital-share=400 source=1 {
         slot "tail"
     }
     threshold "wounded" share=300
@@ -209,13 +209,21 @@ ability "talwar-drop" tags="melee heavy talwar" {
     aimable
 }
 
+// Past half he stops pressing, holds the middle of the room and makes them come to him.
+status "lord-wary" tags="wary" {
+    // Longer than any fight lasts.
+    duration 6000
+    modifier stat="guard" kind="stage" amount=1 category="stance"
+}
+
 // The last quarter: faster and harder, and past caring what it costs him.
 status "lord-enraged" tags="rage" {
     // Longer than any fight lasts once he is this far gone.
     duration 6000
     modifier stat="power" kind="stage" amount=1 category="rage"
     modifier stat="rate" kind="permille" amount=150 category="rage"
-    modifier stat="guard" kind="stage" amount=-1 category="rage"
+    // What he gained by holding back he throws away, and more.
+    modifier stat="guard" kind="stage" amount=-2 category="rage"
 }
 
 // ── how he fights ────────────────────────────────────────────────────────────────
@@ -234,11 +242,9 @@ doctrine "lord-axe" {
 // With his guard around him he holds the middle and lets them come.
 doctrine "lord-guarded" {
     rule do="tail-sweep"
-    rule do="advance" target="nearest" when="not(in-range(engaged))"
     rule do="guard" target="self" when="and(cmp(threat-read, ge, const(1)), cmp(threat-eta, le, const(12)), cmp(gauge-share(stamina), ge, const(300)))"
-    rule do="skull-splitter" target="highest(threat)" aim="limb"
     rule do="cleave" target="highest(threat)"
-    utility damage=900 defense=500 mobility=300 idle=10
+    utility damage=600 defense=800 mobility=100 idle=10
     boldness 1000
 }
 doctrine "lord-nodachi" {
@@ -261,7 +267,7 @@ species "illfang" body="kobold-lord" doctrine="lord-axe" bulk=12000 tags="kobold
     gauges "blood" "stamina" "shock" "poise" "control"
     // Half again a man's height and several times his weight: it takes that much more to
     // bleed him out, to make him reel, to knock him off his feet or to hold him.
-    scale "vitality" 16000
+    scale "vitality" 4000
     scale "blood" 6000
     scale "shock" 5000
     scale "poise" 4000

@@ -1,0 +1,132 @@
+// The lord of the first floor: what he and his things are called, how his turns are
+// told, and the shapes a fight with him takes.
+
+term "species" "illfang" "Kobold Lord"
+
+term "family" "lord-axe" "axe"
+term "family" "lord-tail" "tail"
+term "family" "nodachi" "long blade"
+term "family" "talwar" "talwar"
+
+term "equipment" "lord-axe" "bone axe"
+term "equipment" "lord-nodachi" "long blade"
+term "equipment" "lord-talwar" "talwar"
+term "equipment" "lord-tail" "tail"
+term "equipment" "lord-mail" "mail"
+
+term "ability" "cleave" "sweep of the axe"
+term "ability" "skull-splitter" "overhead chop" known="Skull Splitter"
+term "ability" "tail-sweep" "sweep of the tail" known="Tail Sweep"
+term "ability" "gengetsu" "rising cut" known="Gengetsu"
+term "ability" "tsumujiguruma" "whirling cut" known="Tsumujiguruma"
+term "ability" "ukifune" "lifting cut" known="Ukifune"
+term "ability" "talwar-arc" "wide curving cut" known="Talwar Arc"
+term "ability" "talwar-drop" "dropping cut" known="Talwar Drop"
+
+term "cue" "axe-hauled-back" "the axe hauled back"
+term "cue" "axe-overhead" "the axe going up overhead"
+term "cue" "axe-falling" "the axe already falling"
+term "cue" "tail-coiled" "the tail coiling"
+term "cue" "tail-whipping" "the tail already coming round"
+term "cue" "long-blade-low" "the long blade held low"
+term "cue" "long-blade-turning" "the long blade turning"
+term "cue" "long-blade-rising" "the long blade rising"
+term "cue" "curved-blade-high" "a curved blade held high"
+term "cue" "curved-blade-falling" "a curved blade falling"
+
+term "status" "lord-wary" "holding back"
+term "status" "lord-enraged" "past all caution"
+
+// ── his turns, as they are seen ──────────────────────────────────────────────────
+
+phrase "status-applied" when="status=lord-wary" {
+    text "{actor} stopped pressing. It backed to the middle of the room, set its guard, and waited to be come for."
+    text "{actor} gave ground for the first time, to the middle of the room, and stood there behind its guard."
+    text "Half its strength was gone, and {actor} knew it: it drew back, covered up, and made them come to it."
+}
+phrase "status-applied" when="status=lord-enraged" {
+    text "{actor} flung the axe away across the floor and drew the long blade from its back."
+    text "{actor} roared, cast the axe aside, and came on with the long blade in both hands."
+    text "The axe went spinning into the dark. What {actor} drew in its place was longer, and it was done being careful."
+}
+phrase "summoned" when="species=ruin-kobold-sentinel" {
+    text "A door banged open at the back of the room, and {actor} came through it at a run."
+    text "{actor} came out of the dark behind the throne with its poleaxe leveled."
+    text "Armor rang on stone somewhere behind the lord, and then {actor} was in the fight."
+}
+phrase "part-condition-changed" when="condition=crippled part-tag=tail" {
+    text "{actor}'s tail hung dead behind it."
+    text "Something in {actor}'s tail gave, and it dragged on the stone after that."
+    text "{actor}'s tail would not answer it any more."
+}
+
+// ── the shapes of the fight ──────────────────────────────────────────────────────
+
+storylet "lord-called-his-guard" kind="observe" {
+    anchor on="summoned"
+    role "guard" from="event-actor"
+    role "lord" from="ally-of" of="guard"
+    require "tagged" of="lord" tag="boss"
+    weight 700
+    present "lord-called-his-guard"
+}
+phrase "lord-called-his-guard" {
+    text "{lord} had called, and {guard} had come. It was no longer the company against one."
+    text "So {lord} did not mean to finish this alone. {guard} stood between it and the company now."
+    text "That was what the stories meant by the lord's guard: {guard}, fresh, when everyone else in the room was not."
+}
+
+storylet "lord-tail-broken" kind="observe" {
+    anchor on="part-condition-changed" where="broken" tagged="tail"
+    role "lord" from="event-actor"
+    require "tagged" of="lord" tag="boss"
+    weight 760
+    present "lord-tail-broken"
+}
+phrase "lord-tail-broken" {
+    text "Half of what made {lord} dangerous to stand behind had just been taken from it. Nothing more would come from that side."
+    text "The sweeps that had been clearing the floor around {lord} were over. There was a way round it now."
+    text "Whoever went home from this would have something of {lord}'s to show for it."
+}
+
+storylet "lord-exposed" kind="observe" {
+    anchor on="status-applied" tagged="control"
+    role "lord" from="event-actor"
+    require "tagged" of="lord" tag="boss"
+    weight 720
+    present "lord-exposed"
+}
+phrase "lord-exposed" {
+    text "For a few breaths {lord} could do nothing but stand there. It was the opening the company had been bleeding for."
+    text "It takes a great deal to make something that size miss a step. They had done it, and for a moment {lord} was only a target."
+    text "{lord} was open, really open, and would not be for long."
+}
+
+storylet "lord-enraged" kind="observe" {
+    anchor on="status-applied" tagged="rage"
+    role "lord" from="event-actor"
+    require "tagged" of="lord" tag="boss"
+    weight 800
+    present "lord-enraged"
+}
+phrase "lord-enraged" {
+    text "This was the last quarter of {lord}, and it would be fought on other terms: faster, harder, and with nothing held back for afterwards."
+    text "Whatever anyone had been told about {lord}, this was the part they had been told to fear."
+    text "Three quarters of {lord} lay on the floor in its own blood. The quarter still standing was the worst of it."
+}
+
+storylet "lord-felled" kind="observe" {
+    anchor on="attack-resolved" where="landed"
+    role "slayer" from="event-actor"
+    role "lord" from="event-target"
+    require "tagged" of="lord" tag="boss"
+    require "different-side" a="slayer" b="lord"
+    after ticks=1 kind="died" on="lord"
+    weight 900
+    present "lord-felled"
+}
+phrase "lord-felled" {
+    text "That was the blow that ended {lord}, and it was {slayer}'s. Everyone in the room knew what the last blow was worth."
+    text "{slayer} had struck last. Whatever {lord} had kept in that room belonged to {slayer.them} now, and nobody there would forget whose hand it had been."
+    text "It was over, and {slayer} was the one standing closest when it ended. The floor's lord was dead and the last blow had a name on it."
+}

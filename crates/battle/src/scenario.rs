@@ -273,7 +273,8 @@ impl Scenario {
         // A boss brings its own script: what arrives with its phases takes the ids after everyone named.
         for (name, boss, side) in &bosses {
             let (Some(id), Some(mapping)) = (id_of(name), pack.bridge.as_ref().and_then(|bridge| bridge.bosses.get(usize::from(*boss)))) else { continue; };
-            let steps = mapping.script(pack, id, *side, next);
+            let against = combatants.iter().filter(|combatant| combatant.side != *side).count();
+            let steps = mapping.script(pack, id, *side, next, against);
             next += steps.iter().filter(|step| matches!(step.action, ScriptAction::Spawn(_))).count() as u16;
             script.extend(steps);
         }

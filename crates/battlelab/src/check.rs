@@ -39,6 +39,8 @@ pub fn suites() -> Vec<Suite> {
         Suite { name: "flight-vs-numbers", full_only: false, run: crate::relations::flight_against_numbers },
         Suite { name: "morale-cascade", full_only: false, run: crate::relations::morale_cascade },
         Suite { name: "wolves", full_only: false, run: crate::relations::wolves },
+        Suite { name: "boss-clears", full_only: false, run: crate::boss::clears },
+        Suite { name: "boss-tail", full_only: false, run: crate::boss::tail },
         Suite { name: "recognition", full_only: false, run: crate::knowing::recognition },
         Suite { name: "misinformation", full_only: false, run: crate::knowing::misinformation },
         Suite { name: "conditioning", full_only: false, run: crate::knowing::conditioning },

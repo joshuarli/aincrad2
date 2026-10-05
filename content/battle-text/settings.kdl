@@ -32,7 +32,7 @@ weight "fled" 750
 weight "routed" 700
 weight "surrendered" 750
 weight "objective-met" 300
-weight "script-event" 400
+weight "script-event" 80
 weight "trigger-capped" 0
 weight "battle-ended" 950
 weight "engaged" 20

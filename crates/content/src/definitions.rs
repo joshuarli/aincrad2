@@ -31,8 +31,8 @@ pub enum OfferKind { InviteParty, ShareFacts, SellFact, SellMaterials, AskMateri
 definition!(#[derive(Default)] TuningDef {
     hp_base: u16, hp_per_level: u16, attack_per_level: u16, defense_per_level: u16,
     proficiency_attack_divisor: u16, xp_per_level: u16, discovery_xp: u16,
-    xp_danger: Vec<(i16, u16)>, party_xp: Vec<u16>, combat_exchanges: u16,
-    variance_min: u16, variance_max: u16, durability_per_encounter: u16,
+    xp_danger: Vec<(i16, u16)>, party_xp: Vec<u16>,
+
     hunt_fatigue: u16, explore_fatigue: u16, travel_fatigue: u16,
     fatigue_penalty_at: u16, fatigue_attack_multiplier: u16,
     rest_fatigue_per_hour: u16, rest_full_hp_minutes: u16, inn_stay_minutes: u16,
@@ -40,14 +40,14 @@ definition!(#[derive(Default)] TuningDef {
     write_guide_minutes: u16, copy_guide_minutes: u16, max_episode_minutes: u16,
     potion_heal: u16, npc_success_multiplier: u16, npc_upgrade_fee: u16, npc_repair_fee: u16, prosthetic_fee: u16,
     player_repair_fee: u16, combat_skill_gain: u16, searching_skill_gain: u16,
-    smithing_skill_gain: u16, boss_surprise_multiplier: u16, boss_reset_minutes: u16,
+    smithing_skill_gain: u16, boss_reset_minutes: u16,
     career_margin: u16, method_margin: u16,
     trait_drift_limit: u16, confidence_tell: u16, belief_limit: u16, relationship_limit: u16,
     gossip_facts: u16, default_retreat_below: u16, default_potion_below: u16,
     raid_min_level: u16, raid_min_size: u16,
     career_reviews:u8, assumption_confidence:u16, emergency_hp:u16, emergency_fatigue:u16,
     offer_threshold:u16, proposal_threshold:u16, obligation_base:u16, obligation_loyalty_weight:u16,
-    obligation_relationship_weight:u16, offer_trait_threshold:u16, raid_grace_minutes:u16, boss_surprise_exchanges:u16, hop_decay:u16, relationship_familiarity_decay:u16, relationship_trust_decay:u16, relationship_affinity_decay:u16, saved_hp_threshold:u16, last_attack_envy_divisor:u16,
+    obligation_relationship_weight:u16, offer_trait_threshold:u16, raid_grace_minutes:u16, raid_notice_minutes:u16, hop_decay:u16, relationship_familiarity_decay:u16, relationship_trust_decay:u16, relationship_affinity_decay:u16, saved_hp_threshold:u16, last_attack_envy_divisor:u16,
     significance_rarity_bonus:u16, significance_participant_weight:u16, significance_reversal_bonus:u16,
     narrow_survival_hp_threshold:u16, wealth_loss_threshold:u16, trait_drift_significance:u16, knowledge_sales_week_target:u16,
     player_upgrade_success_base:u16, player_upgrade_skill_divisor:u16, smithing_success_gain_multiplier:u16, conflicting_evidence_divisor:u16, misinformation_trust_divisor:u16, encounter_group_danger_after:u16, encounter_group_danger_cap:u16

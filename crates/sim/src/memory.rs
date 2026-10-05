@@ -57,7 +57,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         commitments, messages, locations, bosses, market, queue, chronicle: _,
         propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
-        money_sinks: _, battles, fights, fight_count: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
+        money_sinks: _, fights, fight_count: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
     } = world;
     bytes(1, size_of::<World>())
         + table(players, player_backing)
@@ -87,7 +87,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
                 + vec_backing(&trace.obligations) + turn_backing(&record.turn)
                 + vec_backing(&record.report.act_failures)
         })
-        + table(battles, battle_backing) + table(fights, fight_backing)
+        + table(fights, fight_backing)
         + combat_metrics_backing(combat_metrics) + misinformation_metrics_backing(misinformation_metrics)
         + content_backing(content)
         // The battle pack is carried beside the content pack and counted the same way; its
@@ -96,13 +96,8 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables) + table(&links.techniques, vec_backing)
 }
 
-fn battle_backing(battle: &crate::state::BattleRecord) -> u64 {
-    let crate::state::BattleRecord {id: _, time: _, episode: _, location: _, raid: _, boss: _, boss_hp: _, participants, steps, events, result: _} = battle;
-    vec_backing(participants) + vec_backing(steps) + vec_backing(events)
-}
-
 fn fight_backing(fight: &crate::bridge::FightRecord) -> u64 {
-    let crate::bridge::FightRecord {id: _, time: _, episode: _, encounter_index: _, location: _, raid: _, monster: _, count: _, players, setup, result: _, events, significance: _, digest: _, choices} = fight;
+    let crate::bridge::FightRecord {id: _, time: _, episode: _, encounter_index: _, location: _, raid: _, monster: _, count: _, boss: _, players, setup, result: _, events, significance: _, digest: _, choices} = fight;
     vec_backing(players) + setup.heap_bytes() + vec_backing(events) + vec_backing(choices)
 }
 
@@ -356,15 +351,15 @@ fn content_backing(content: &Content) -> u64 {
 fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
     let a2_content::TuningDef {
         hp_base: _, hp_per_level: _, attack_per_level: _, defense_per_level: _, proficiency_attack_divisor: _, xp_per_level: _,
-        discovery_xp: _, xp_danger, party_xp, combat_exchanges: _, variance_min: _, variance_max: _,
-        durability_per_encounter: _, hunt_fatigue: _, explore_fatigue: _, travel_fatigue: _, fatigue_penalty_at: _, fatigue_attack_multiplier: _,
+        discovery_xp: _, xp_danger, party_xp,
+        hunt_fatigue: _, explore_fatigue: _, travel_fatigue: _, fatigue_penalty_at: _, fatigue_attack_multiplier: _,
         rest_fatigue_per_hour: _, rest_full_hp_minutes: _, inn_stay_minutes: _, explore_minutes: _, upgrade_minutes: _, repair_minutes: _,
         write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, potion_heal: _, npc_success_multiplier: _, npc_upgrade_fee: _,
-        npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _, boss_surprise_multiplier: _,
+        npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _,
         boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,
         relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, raid_min_level: _, raid_min_size: _,
         career_reviews: _, assumption_confidence: _, emergency_hp: _, emergency_fatigue: _, offer_threshold: _, proposal_threshold: _,
-        obligation_base: _, obligation_loyalty_weight: _, obligation_relationship_weight: _, offer_trait_threshold: _, raid_grace_minutes: _, boss_surprise_exchanges: _,
+        obligation_base: _, obligation_loyalty_weight: _, obligation_relationship_weight: _, offer_trait_threshold: _, raid_grace_minutes: _, raid_notice_minutes: _,
         hop_decay: _, relationship_familiarity_decay: _, relationship_trust_decay: _, relationship_affinity_decay: _, saved_hp_threshold: _, last_attack_envy_divisor: _,
         significance_rarity_bonus: _, significance_participant_weight: _, significance_reversal_bonus: _,
         narrow_survival_hp_threshold: _, wealth_loss_threshold: _, trait_drift_significance: _,
@@ -836,16 +831,6 @@ mod tests {
     }
 
     #[test]
-    fn retained_battles_include_record_and_nested_backing() {
-        let mut world=world();let before=state_allocation_bound(&world);
-        world.battles.push(BattleRecord {id:BattleId(0),time:SimTime::ZERO,episode:EpisodeId(0),location:LocationId(0),raid:None,boss:BossId(0),boss_hp:10,
-            participants:Vec::with_capacity(8),steps:Vec::with_capacity(16),events:Vec::with_capacity(4),result:BattleResult::Defeated});
-        let battle=&world.battles[0];
-        let expected=world.battles.capacity()*size_of::<BattleRecord>()+battle.participants.capacity()*size_of::<BattleParticipant>()+battle.steps.capacity()*size_of::<BattleStep>()+battle.events.capacity()*size_of::<EventId>();
-        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-    }
-
-    #[test]
     fn kept_fights_include_record_setup_and_nested_backing() {
         use a2_battle::{ActorId,Arena,Build,CombatantSetup,Limits,Placement,Setup,SideId};
         let mut world=world();let before=state_allocation_bound(&world);
@@ -853,7 +838,7 @@ mod tests {
             equipment:Vec::with_capacity(2),consumables:Vec::new(),injuries:Vec::with_capacity(3),start_shares:Vec::with_capacity(2),start_gauges:Vec::new(),knowledge:Vec::new(),
             doctrine:a2_battle::DoctrineId(0),placement:Placement::default(),leader:false,retreat_below:0,potion_below:0};
         let mut combatants=Vec::with_capacity(4);combatants.push(combatant);
-        world.fights.push(crate::bridge::FightRecord {id:FightId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,monster:MonsterId(0),count:1,
+        world.fights.push(crate::bridge::FightRecord {id:FightId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,boss:None,monster:MonsterId(0),count:1,
             players:Vec::with_capacity(2),setup:Setup {seed:0,limits:Limits {max_events:1,max_ticks:1},arena:Arena::default(),sides:Vec::with_capacity(2),combatants,script:Vec::new()},
             result:crate::bridge::FightResult::Defeated,events:Vec::with_capacity(4),significance:1,digest:[0;32],choices:Vec::new()});
         let fight=&world.fights[0];let entered=&fight.setup.combatants[0];

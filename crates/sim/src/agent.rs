@@ -1136,7 +1136,7 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
                     }
                     if !can_announce_raid(view, content, boss.id) { return None; }
                     let at = safe_town(view, content, false)?;
-                    let start = now(view).plus_minutes(u32::from(content.tuning.max_episode_minutes));
+                    let start = now(view).plus_minutes(u32::from(content.tuning.raid_notice_minutes));
                     BoundStep::Act(Act::AnnounceRaid { boss: boss.id, at, window: Window { start, end: start.plus_minutes(u32::from(content.tuning.max_episode_minutes)) } })
                 }
                 "propose" => {
@@ -1913,20 +1913,22 @@ fn group_follower(view: &Observation) -> bool {
         || view.me.party.as_ref().is_some_and(|party| !party.suspended && party.leader.id != view.me.id)
 }
 
-// Raid membership has value when the advertised work advances an existing own
-// goal. A known first hop or a fight at the matching room proves that progress;
-// unrelated travel, waiting and unknown routes supply no mission benefit.
+// Raid membership has value when the advertised work takes the raid toward its boss:
+// a known first hop or a fight at the matching room proves that progress; unrelated
+// travel, waiting and unknown routes supply none. Having mustered is an obligation
+// like any other that was accepted, and whoever also wants the boss dead has their own
+// reason on top of it.
 fn raid_goal_progress_value(view: &Observation, content: &Content, action: &Action) -> i32 {
-    let priority = view.mind.goals.iter().filter(|goal| !content.is_retired(goal.kind.id) && content.goals[goal.kind.id.index()].name == "clear-boss")
-        .map(|goal| goal.priority).max().unwrap_or(0);
-    if priority == 0 { return 0; }
     let Some(room) = location_selector(view, content, "own-raid-boss-room") else { return 0; };
     let advances = match action {
         Action::Travel { to } if room != view.me.location.id => route(view, content, room).is_some_and(|(first, _)| first == *to),
         Action::FightBoss => room == view.me.location.id,
         _ => false,
     };
-    if advances { priority } else { 0 }
+    if !advances { return 0; }
+    let priority = view.mind.goals.iter().filter(|goal| !content.is_retired(goal.kind.id) && content.goals[goal.kind.id.index()].name == "clear-boss")
+        .map(|goal| goal.priority).max().unwrap_or(0);
+    priority + i32::from(content.tuning.obligation_base)
 }
 
 fn leaves_group(view: &Observation, content: &Content) -> bool {
@@ -3230,6 +3232,8 @@ mod tests {
         content.tuning.hunt_fatigue = 200;
         content.tuning.fatigue_penalty_at = 700;
         content.tuning.emergency_fatigue = 850;
+        // The raid in these views is on a boss, so the pack has one.
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
         for in_raid in [false, true] {
             let mut actor = view();
             actor.mind = review(&actor, &content);
@@ -3271,6 +3275,8 @@ mod tests {
     fn colocated_waits_with_different_durations_keep_the_group_without_missing_a_duty() {
         let mut content = pack();
         content.tuning.obligation_base = 1000;
+        // The raid in these views is on a boss, so the pack has one.
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
         for in_raid in [false, true] {
             let mut actor = view();
             actor.mind = review(&actor, &content);
@@ -3329,6 +3335,18 @@ mod tests {
         let mut stronger = actor.clone();
         stronger.mind.intention.as_mut().unwrap().utility = 1500;
         assert!(decide(&stronger, &content).acts.contains(&Act::LeaveParty));
+        // Having mustered is an obligation of its own, on top of wanting the boss dead, and
+        // it holds those who came along without wanting it for themselves. It holds nobody
+        // to a raid that is not going there.
+        let mut bound = content.clone();
+        bound.tuning.obligation_base = 1000;
+        assert!(!decide(&stronger, &bound).acts.contains(&Act::LeaveParty));
+        let mut along = actor.clone();
+        along.mind.goals.retain(|goal| goal.kind.name != "clear-boss");
+        assert!(decide(&along, &content).acts.contains(&Act::LeaveParty));
+        assert!(!decide(&along, &bound).acts.contains(&Act::LeaveParty));
+        along.me.raid.as_mut().unwrap().next_action = Some(Action::Wait { minutes: 120 });
+        assert!(decide(&along, &bound).acts.contains(&Act::LeaveParty));
         for action in [Action::Travel { to: LocationId(3) }, Action::Wait { minutes: 120 }, Action::FightBoss] {
             let mut unrelated = actor.clone();
             unrelated.me.raid.as_mut().unwrap().next_action = Some(action);
@@ -4737,6 +4755,7 @@ mod tests {
     #[test]
     fn a_planned_raid_announcement_reserves_its_slot_and_prevents_another_offer() {
         let (mut content, mut actor) = raid_planning_fixture();
+        content.tuning.raid_notice_minutes = 360;
         actor.beliefs.retain(|belief| belief.fact.kind.0 < 3);
         actor.here.players.clear();
         content.storylets.push(StoryletDef { id: StoryletId(0), name: "announce-meeting".into(), kind: StoryletKind::Offer, anchor: "here".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::AnnounceRaid), window_minutes: 60, quantity: 0, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "announce-meeting".into() });

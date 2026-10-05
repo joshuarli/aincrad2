@@ -6,6 +6,9 @@ listed. Nothing here waits for feedback.
 
 ## Known gaps
 
+- World raids are two to six people and nobody prepares for the boss as for something
+  other than a hunt (see M7). The boss is tuned to the raids worlds send, not to the
+  raid the design describes.
 - The `wasm32-wasip1` determinism comparison is wired but not run at gates (owner's
   instruction; see DEVIATIONS.md).
 - Balance of the first duel content is relational, not tuned for feel: armor is very
@@ -225,6 +228,44 @@ listed. Nothing here waits for feedback.
   repairs redirecting a company; a leader tending themself mid-company). The milestone
   is marked PARTIAL for that reason alone.
 - Artifacts in `runs/battle-review/m6/`: `batch-1-40.txt`, `stall-rates.txt`.
+
+## M7. Boss and raid layer
+
+- The lord of the first floor is fought by the same engine as a boar. An attempt is a
+  kept fight like any other and is read back and told the same way; the old exchange
+  loop, its record types and its sheet are gone.
+- What he is, in content: a body with a tail that acts on its own clock; three phases
+  that begin as his life falls (axe, then holding back behind his guard with a sentinel
+  for every three raiders, then the long blade and no caution); a tail that can be
+  broken, which ends its sweeps and yields a spine nothing else drops; and the old
+  story of a talwar, whose techniques start exactly like the long blade's and land at
+  a different moment.
+- What knowing does: the pair the boss is measured against clears him 61% of the time
+  told the truth, 19% told the old story and 9% told nothing. A wrong story is worse
+  than none because people act on it.
+- What changed in the world around him, and why it is in this milestone: with a boss
+  that takes about two attempts instead of one, worlds stopped clearing (2 of 20) for
+  reasons that were never his. Raids were called six hours ahead and attended by their
+  organizer; members left on the road for any better errand; and he was whole again an
+  hour after every attempt. Raids are now called two days ahead, having mustered is an
+  obligation while the raid is going to the door, and he keeps his wounds for a week.
+  Seeds 1..40 clear 39 of 40, as before the boss moved.
+- In those worlds first attempts win about one time in five and later ones about
+  seven in ten. Attempts are made by two people 65% of the time.
+- To look at: `runs/battle-review/m7/boss-summary.txt` and `boss-full.txt` (three
+  veterans, the sentinel, the long blade, a hand lost to it, and the last blow),
+  `world-calibration.txt` (every batch behind the numbers above),
+  `boss-floor1.json` and `boss-floor1-veterans.json` (the sweeps). Regenerate with
+  `battlelab narrate boss-floor1-veterans --seed 2 --cell 1 --tier summary|full` and
+  `battlelab sweep boss-floor1 --json`.
+- Known gaps: world raids are still small (the design's target for the clearing raid is
+  15 to 35 people; worlds send 2 to 6), so raid roles and orders are engine vocabulary
+  that no world raid uses. Raiders go in as they are: 72% of those who stepped through
+  the door in one batch carried an injury, with one draught each and gear at 79% of
+  its integrity at the median. Nobody prepares for the boss as for something different
+  from a hunt. One world in forty never gets a raid to the door at all (seed 11: nine
+  raids formed, none arrived). The boss's lines in the calculation view still name him
+  by his species key.
 
 ## M9. Human interface
 

@@ -117,7 +117,9 @@ end in ascending ID. It never steps empty ticks; cost scales with events.
 
 - **ActionSource.** Anything that acts on its own clock: each actor, plus each
   independently acting part of a large body (a boss's two heads, a tail). Each
-  source has `ready_at` and an effective speed.
+  source has `ready_at` and an effective speed. A technique belongs to the clock of
+  the part that carries its gear: a tail's sweep is chosen on the tail's moments and
+  by nothing else, and is gone when the tail is.
 - **Phased actions.** Every action has **startup → resolve (optionally an active
   interval) → recovery**. Startup is the vulnerable, telegraphed, interruptible
   window; recovery is the punish window. The actor is committed until recovery ends.
@@ -412,6 +414,18 @@ state, unseen enemies, true intentions or any RNG state.
   the skill would: whoever has set a stance against the cue is caught set. They need
   no rule of their own; what makes them work is an opponent who has learned to answer
   early (`expects`).
+- **Reading is per clock and per person covered.** A body that acts in two places at
+  once is read in two places at once, and a blow that sweeps an area is coming at
+  everyone it covers, not only at whoever it was pointed at.
+- **Look-alikes.** A cue shared by two techniques is read as the one the watcher is
+  sure of. Someone who knows only the wrong one times the blow for the wrong moment
+  and keeps that timing until a later cue shows otherwise; that is how a stale
+  briefing does harm without any rule of its own.
+- **A timing is worth something in the pipeline.** A watcher who has had a blow timed
+  to within `read-slack` ticks of when it lands gains `read-evasion` against it; one
+  who had it timed for some other moment loses `misread-evasion`. Either applies only
+  to a timing held for at least `read-lead` ticks: a quick cut read as it arrives is
+  not a warning.
 - Expert knowledge stays qualitative but precise ("very resistant", "about 20 ticks of
   recovery", "left knee unarmored"), never raw numbers.
 
@@ -430,7 +444,10 @@ ActionIntent = ability + target selection + aim + stance | Wait | Flee | Surrend
   and scavenging. Boss doctrines add phases and exposure windows as data.
 - **Orders**: a leader issues *intent* ("hold rear", "focus the horn", "retreat at half
   strength") that modifies allies' utilities; it never puppeteers. Role switching is a
-  doctrine swap, not a job change.
+  doctrine swap, not a job change. An order to go for a part is the one order that
+  overrides a doctrine's own aim: whoever has it places their blow there when the
+  target has such a part, taking a technique that can be aimed in place of one that
+  cannot when both would be used on the same target.
 - **Objectives** are per side, not just "kill all": kill, incapacitate, rout,
   surrender, escape, protect, capture, seize an objective, break a part, survive until
   reinforcement, stall. Surrender and prisoner-taking are real outcomes (incapacitated
@@ -710,7 +727,9 @@ on all axes, and damage-per-tick outliers.
 Bosses are not special engines. They are large body plans with part graphs, several
 ActionSources, doctrines with phase predicates, exposure windows and event-storylet
 scripts. No categorical immunity: stronger layers, odd anatomy, resistance and control
-protection instead.
+protection instead. Size is a `scale` on a species' gauges (their maxima and what they
+recover per upkeep); the lint refuses a species tagged `boss` that lacks the poise or
+shock gauge, or that has a technique taking control off itself.
 
 ## 9. The world boundary
 
@@ -729,6 +748,14 @@ The bridge is the only code that knows both worlds.
   doctrine parameters, so current agents keep working through the bridge.
 - Simulated episodes stay atomic (resolved at completion). A human encounter uses the
   pause API.
+- **Bosses.** The bridge's `boss` block ties a world boss to a species and says what
+  its phases are as a fight: for each of the world's own thresholds, a doctrine, an
+  optional lasting status, and how many of the world's sentinels arrive (optionally
+  for every so many who came against it). It also maps the world's pattern names to
+  technique tags and broken parts to the items they yield. `BossBridge::script` turns
+  that into the fight's script. What a group believes of a phase enters as knowledge
+  of the techniques carrying that pattern's tag; `Carryover.broken` says which parts
+  ended the fight past use. An attempt is kept like any fight (`sim::boss`).
 - `BattleRecord` / `BattleStep`, the world's combat metrics and `sim::combat` are
   replaced. The report's battle sheet is rewritten to read the new Log, Trace and
   beats, which also removes combat rules from the report.
@@ -1834,6 +1861,13 @@ pub struct Contribution { pub actor: ActorId, pub damage_share: u16,
     pub assists: u16, pub rescues: u16, pub last_hit: bool }
 ```
 
+Extended since, compatibly: `Setup.script` (steps fired at a tick or once a predicate
+first holds of a combatant: remove, spawn, apply an effect, change doctrine);
+`CombatantSetup.start_shares`, `leader`, `retreat_below`, `potion_below`;
+`Carryover.vitality_max`, `vitality_start`, `dropped`, `broken` (parts that ended the
+fight crippled or gone), `statuses`, `kills`. `Order` is `FocusTarget`, `FocusPart`,
+`RetreatAt`, `HoldRear`.
+
 ### C.2 Events (initial append-only set)
 
 `BattleStarted`, `ActionIntentObserved{observer,source,cue,specificity}`,
@@ -1868,6 +1902,11 @@ pub struct CombatView {
     pub legal: Vec<LegalIntent>,                     // abilities x targets I may choose, bounded
 }
 ```
+
+An `ObservedIntent` names the `source` and which of its action `clock`s the blow is
+on, the `cue` and `specificity`, the technique if the reading named it, whether it is
+coming `at_me`, and, when the reading could time it, the landing tick (`eta`) and the
+tick from which the watcher has believed that timing (`timed`).
 
 ### C.5 Knowledge and Dossier
 
@@ -1905,16 +1944,26 @@ Storylet vocabulary beyond the example, all closed and checked by Cardinal:
 
 - `where=` qualifiers on a pattern: `landed`, `missed` (a blow); `timed` (an intent
   observation that told the watcher when it would land); `overturning` (a fact learned
-  that replaced one held on someone's word).
-- `tagged="<ability tag>"` on any pattern: the technique the event belongs to carries
-  the tag. An event's technique is the one it names or the one behind its nearest
-  cause, so a stagger belongs to the feint that caused it.
+  that replaced one held on someone's word); `broken` (a `part-condition-changed` by
+  which a part that worked stopped working).
+- `tagged="<tag>"` on any pattern: the event is tagged if the technique it belongs to
+  carries the tag, or the status it puts on or lifts does, or the part it happens to
+  does. An event's technique is the one it names or the one behind its nearest cause,
+  so a stagger belongs to the feint that caused it.
+- `require "tagged" of="<role>" tag="<tag>"`: the role is of a species carrying the
+  tag (`boss`).
 - `same-technique=#true` on a temporal line: only events of the anchor's technique count
   (`before kind="action-started" by="habit" same-technique=#true count=3`).
 - `require "knew" of="<role>"`: the role was sure of the look of the anchor's technique
   by then, from a briefing or from earlier in the same fight.
 - `supersedes "<storylet>"`: where both read the same anchor about the same people,
   only the superseding storylet is told. Both must anchor on the same event kind.
+
+Arrivals and scripted turns. Narration knows everyone who is ever in a fight, those a
+script brings in as well as those there at the start, by the same names and terms. A
+scripted step is told through what it did: the heaviest thing it caused (someone
+arriving, a status coming over someone) leads its beat, and a step that caused
+nothing worth a line is not told.
 
 Recall. Just before the ending, a telling may say one thing known of the fight's
 principal from before it. The phrase keys are fixed and tried in this order:
@@ -1936,7 +1985,9 @@ offered as a line in the life of everyone cast in it.
 | `party-guarded-rear`, `party-3v3-wolves`, `party-vs-kobolds`, `party-leader-death` | M3 | Party behavior |
 | `duel-caster-vs-veteran`, `party-wrong-briefing`, `duel-conditioning`, `duel-feint` | M5 | Recognition, misinformation, pattern memory, feints |
 | `party-voices` | M6 | Speech acts chosen by doctrine |
-| `boss-floor1` | M7 | The Floor 1 boss |
+| `boss-floor1` | M7 | The Floor 1 boss against the reference company (two of the eighth level), told the truth, the stale story or nothing; and one alone |
+| `boss-floor1-veterans` | M7 | The same boss against what a world usually sends: two or three of the eleventh level, told nothing |
+| `boss-floor1-tail` | M7 | A company ordered to take the tail: what breaking it removes |
 
 A scenario declares sides, combatant templates (species, equipment, doctrine, knowledge),
 a seed range and named metrics; see Appendix D.
@@ -1995,6 +2046,21 @@ scenario "duel-armor-ladder" determinism=#true {
 //   matrix "watcher.doctrine" "anticipator" "reader"
 // and one combatant's confidence in a fact can follow a `vary`:
 //   bind confidence="signature" about="ability:firebolt"
+// or how many of it there are:
+//   bind count=#true
+
+// a person of the world: attributes as the bridge gives a player of that level, and
+// the thresholds a policy would give them (permille of vitality)
+//   combatant "raider" species="human" doctrine="adventurer" level=8 retreat-below=300 potion-below=400
+
+// a boss: the combatant brings the script the bridge's `boss` block gives it (phase
+// doctrines, statuses, sentinels for the size of the company against it)
+//   combatant "illfang" species="illfang" boss="Illfang the Kobold Lord"
+
+// standing orders of a side
+//   side "raid" objective="kill" {
+//       order "focus-part" "tail"       // also: order "retreat-at" 500, order "hold-rear"
+//   }
 ```
 
 Sweep output (`--json`) is `{ scenario, seeds, runs: [{vary, matrix, side_wins, timeouts,
@@ -2066,6 +2132,27 @@ prosthetic "iron-hand" mirrors-item="Iron Hand" {
     part-tags "hand"                      // the lost part must carry every tag
     capacity "grip" 600                   // permille of what the natural part and all below it gave
     integrity 1500                        // permille of the natural part's
+}
+species "illfang" body="kobold-lord" doctrine="lord-axe" bulk=12000 tags="kobold boss" {
+    gauges "blood" "stamina" "shock" "poise" "control"
+    scale "vitality" 4000                 // permille: this gauge's maximum, and what it recovers per upkeep
+    source "lord"                         // one line per action clock; the first is the body's own
+    source "tail"                         // a part with source=1 anchors the second; gear on it acts there
+}
+bridge {
+    boss mirrors-boss="Illfang the Kobold Lord" species="illfang" sentinel="ruin-kobold-sentinel" {
+        phase below=1000 doctrine="lord-axe"                               // permille of vitality; the world's own thresholds
+        phase below=500 doctrine="lord-guarded" adds=1 per=3 status="lord-wary"   // one sentinel per three who came
+        phase below=250 doctrine="lord-nodachi" status="lord-enraged"
+        pattern "Nodachi" tag="nodachi"   // a world pattern name is the techniques carrying this tag
+        drop part="tail" item="Lord's Tail Spine"                         // a part broken off yields a world item
+    }
+}
+rules {
+    read-evasion 80                       // gained against a blow timed to within read-slack ticks
+    misread-evasion 160                   // lost against a blow timed for another moment
+    read-slack 2
+    read-lead 12                          // ticks a timing must have been held for either to apply
 }
 body-plan "humanoid" {
     part "torso" parent="" weight=40 integrity=100 tags="vital"

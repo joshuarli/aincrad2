@@ -12,7 +12,7 @@
 use a2_battle::ids::*;
 use a2_battle::record::{Degree, EVENT_KINDS, Event, EventKind};
 use a2_battle::setup::{SideResult, Subject};
-use a2_battle::{Battle, Recorder};
+use a2_battle::Condition;
 use serde::{Deserialize, Serialize};
 
 use crate::pack::{KeyId, Role, roles};
@@ -74,10 +74,12 @@ pub enum Qualifier {
     Timed,
     /// `fact-learned`: what was seen replaced something held on another's word.
     Overturning,
+    /// `part-condition-changed`: the part stopped working, having worked until then.
+    Broken,
 }
 
 impl Qualifier {
-    pub const NAMES: [(&'static str, Qualifier); 4] = [("landed", Qualifier::Landed), ("missed", Qualifier::Missed), ("timed", Qualifier::Timed), ("overturning", Qualifier::Overturning)];
+    pub const NAMES: [(&'static str, Qualifier); 5] = [("landed", Qualifier::Landed), ("missed", Qualifier::Missed), ("timed", Qualifier::Timed), ("overturning", Qualifier::Overturning), ("broken", Qualifier::Broken)];
 
     /// The event kind key this qualifier narrows.
     pub fn kind(self) -> &'static str {
@@ -85,6 +87,7 @@ impl Qualifier {
             Qualifier::Landed | Qualifier::Missed => "attack-resolved",
             Qualifier::Timed => "action-intent-observed",
             Qualifier::Overturning => "fact-learned",
+            Qualifier::Broken => "part-condition-changed",
         }
     }
 
@@ -94,6 +97,7 @@ impl Qualifier {
             (Qualifier::Missed, EventKind::AttackResolved { degree, .. }) => *degree == Degree::Miss,
             (Qualifier::Timed, EventKind::ActionIntentObserved { eta, .. }) => eta.is_some(),
             (Qualifier::Overturning, EventKind::FactLearned { overturned, .. }) => overturned.is_some(),
+            (Qualifier::Broken, EventKind::PartConditionChanged { from, to, .. }) => *from < Condition::Crippled && *to >= Condition::Crippled,
             _ => false,
         }
     }
@@ -103,9 +107,23 @@ impl Pattern {
     fn fits(&self, source: Source<'_>, position: usize) -> bool {
         let kind = &source.log.events[position].kind;
         kind.index() == usize::from(self.kind) && self.qualifier.is_none_or(|qualifier| qualifier.holds(kind))
-            && self.tagged.is_none_or(|tag| technique(source, position).is_some_and(|ability| source.pack.abilities[ability.index()].tags.contains(&tag)))
+            && self.tagged.is_none_or(|tag| tagged(source, position, tag))
     }
 }
+
+/// Whether an event is tagged: its technique carries the tag, or the status it puts on
+/// or lifts does, or the part it happens to does.
+fn tagged(source: Source<'_>, position: usize, tag: TagId) -> bool {
+    let pack = source.pack;
+    if technique(source, position).is_some_and(|ability| pack.abilities[ability.index()].tags.contains(&tag)) { return true; }
+    match source.log.events[position].kind {
+        EventKind::StatusApplied { status, .. } | EventKind::StatusExpired { status, .. } => pack.statuses[status.index()].tags.contains(&tag),
+        EventKind::PartConditionChanged { actor, part, .. } | EventKind::PartSevered { actor, part, .. } =>
+            source.body(actor).is_some_and(|body| body.parts[part.index()].tags.contains(&tag)),
+        _ => false,
+    }
+}
+
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct CastRole {
@@ -165,6 +183,8 @@ pub enum Require {
     /// The role knew the look of the anchor's technique by then: came in sure of it, or
     /// became sure of it earlier in this fight.
     Knew(u8),
+    /// The role is of a kind that carries this tag.
+    Tagged(u8, TagId),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -202,7 +222,7 @@ impl Require {
             Require::FirstOfKind | Require::Degree(..) => None,
             Require::SameSide(a, b) | Require::DifferentSide(a, b) | Require::Distinct(a, b) | Require::Trailed(a, b, _) => Some(a.max(b)),
             Require::Desperate(role) | Require::LastStanding(role) | Require::Outnumbered(role) | Require::OutOfFight(role) | Require::SideWon(role) | Require::SideLost(role)
-            | Require::WasEndangered(role) | Require::Survived(role) | Require::Fell(role) | Require::Knew(role) => Some(role),
+            | Require::WasEndangered(role) | Require::Survived(role) | Require::Fell(role) | Require::Knew(role) | Require::Tagged(role, _) => Some(role),
         }
     }
 }
@@ -341,7 +361,7 @@ impl<'a> Matcher<'a> {
     pub fn new(source: Source<'a>, opening: &[(ActorId, i32, i32)]) -> Matcher<'a> {
         let pack = source.pack;
         let events = &source.log.events;
-        let mut courses: Vec<Course> = source.setup.combatants.iter().map(|combatant| {
+        let mut courses: Vec<Course> = source.entrants().map(|combatant| {
             let (current, max) = opening.iter().find(|(actor, _, _)| *actor == combatant.id).map_or((1, 1), |&(_, current, max)| (current, max.max(1)));
             Course { actor: combatant.id, side: combatant.side, vitality_max: max, vitality: vec![(0, current)], fighting: vec![(0, true)], first_hurt: None, died: false }
         }).collect();
@@ -374,7 +394,7 @@ impl<'a> Matcher<'a> {
 
     /// Indexes the log, reading opening vitality from the engine's own opening state.
     pub fn open(source: Source<'a>) -> Matcher<'a> {
-        let opening = Battle::new(source.pack, source.setup, Recorder::Off);
+        let opening = source.opening();
         let vitality = source.pack.core.vitality.index();
         let vitals: Vec<(ActorId, i32, i32)> = opening.state().actors.iter().map(|fighter| (fighter.id, fighter.gauges[vitality].cur, fighter.gauges[vitality].max)).collect();
         Matcher::new(source, &vitals)
@@ -461,6 +481,7 @@ impl<'a> Matcher<'a> {
                 let trails = |position: usize| matches!((self.band(who(behind), position), self.band(who(ahead), position)), (Some(low), Some(high)) if high >= low + i32::from(bands));
                 moments(who(behind)).chain(moments(who(ahead))).any(trails)
             }
+            Require::Tagged(role, tag) => self.source.species(who(role)).is_some_and(|species| self.source.pack.species[species.index()].tags.contains(&tag)),
             Require::Knew(role) => {
                 let (pack, setup) = (self.source.pack, self.source.setup);
                 let (Some(signature), Some(ability)) = (pack.core.signature, technique(self.source, anchor)) else { return false; };

@@ -669,7 +669,7 @@ bridge {
     // each is said here. The world's "Talwar" is a pattern nobody will ever see him use.
     boss mirrors-boss="Illfang the Kobold Lord" species="illfang" sentinel="ruin-kobold-sentinel" {
         phase below=1000 doctrine="lord-axe"
-        phase below=500 doctrine="lord-guarded" adds=1
+        phase below=500 doctrine="lord-guarded" adds=1 per=3 status="lord-wary"
         phase below=250 doctrine="lord-nodachi" status="lord-enraged"
         pattern "Axe and Buckler" tag="lord-axe"
         pattern "Sentinels" tag="lord-guard"

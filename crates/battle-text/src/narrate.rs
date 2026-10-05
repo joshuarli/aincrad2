@@ -120,7 +120,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let source = self.reading.source;
         if let Some(card) = source.dossier.person(actor) && !card.name.is_empty() { return card.name.clone(); }
         let Some(species) = source.species(actor) else { return "someone".to_owned(); };
-        let alike: Vec<ActorId> = source.setup.combatants.iter().filter(|combatant| combatant.species == species && !self.named(combatant.id)).map(|combatant| combatant.id).collect();
+        let alike: Vec<ActorId> = source.entrants().filter(|combatant| combatant.species == species && !self.named(combatant.id)).map(|combatant| combatant.id).collect();
         let term = self.species_term(species, false);
         if alike.len() <= 1 { return format!("the {term}"); }
         const ORDINALS: [&str; 8] = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
@@ -150,7 +150,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
     }
 
     fn side_members(&self, side: SideId) -> Vec<ActorId> {
-        self.reading.source.setup.combatants.iter().filter(|combatant| combatant.side == side).map(|combatant| combatant.id).collect()
+        self.reading.source.entrants().filter(|combatant| combatant.side == side).map(|combatant| combatant.id).collect()
     }
 
     fn results(&self) -> Vec<(SideId, SideResult)> {

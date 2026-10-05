@@ -476,7 +476,7 @@ else about a person's attributes changes with level. Hit points remain the world
 measure between fights and move by the same share vitality moved in the fight.
 People carry injuries, stress and what their weapon has taught them between fights.
 *Revisit:* when the boss moves to the engine, delete the legacy module and the
-tuning keys only it reads.
+tuning keys only it reads. Done in D46.
 
 ### D38 — A kept fight is its setup
 
@@ -625,3 +625,60 @@ sees what a doctrine sees and nothing more.
 
 *Revisit:* if worlds grow large enough that a copy per decision is felt, copy only
 the group and what its fights can touch.
+
+### D46 — The boss is a fight like any other, and the old loop is gone
+
+The boss fight moved onto the battle engine, which completes D37. An attempt is
+`World::attempt_boss` (`sim::boss`): it goes through the same `engage` path as every
+encounter and is always kept as a fight that names its boss. The legacy module, its
+record types, the world's separate list of boss records, `battles.bin`, the old
+battle sheet and the tuning keys only that loop read (`combat-exchanges`, the
+variance bounds, the surprise multiplier and its exchange count) are deleted.
+
+What the world keeps for itself is small: what a group goes in believing, what the
+boss still has left from earlier attempts, and what follows from how it ends. A
+believed pattern becomes knowledge of the look of that pattern's techniques, so a
+wrong belief costs what misreading a blow costs and nothing is added by rule. The
+stale story is authored as techniques that begin like the real ones and land later.
+Phases are a script the boss brings to the fight (a doctrine, a status and
+reinforcements at each threshold), and the thresholds are the world's own.
+
+A boss is bigger, not exempt. Its gauges carry a `scale`; the lint refuses a
+`boss`-tagged species without the poise and shock gauges or with a technique that
+takes control off itself. Reinforcements may be authored per so many raiders, so a
+small raid meets the boss alone and a large one meets its guard.
+
+The alternative kept was none: two resolvers meant two records, two sheets and two
+sets of rules about wounds, draughts and flight. The cost is that the boss can no
+longer be tuned in isolation from the world's raids; it is measured against a
+reference company in a scenario and then judged by a world batch.
+
+*Revisit:* when a second floor's boss is authored, check that nothing in
+`sim::boss` knows which boss it is.
+
+### D47 — Raids are called ahead, mustering binds, and a boss keeps its wounds
+
+With a boss that takes real attempts, three world rules that the old first-try
+clears never exercised had to become true.
+
+A raid is called `raid-notice-minutes` ahead (two days shipped). It used to be
+called one episode ahead, six hours, which is less time than word takes to go round
+and people take to arrive; most meetings were attended by their organizer alone.
+
+Having mustered is an obligation. While the raid's next move takes it toward its
+boss room, a member weighs leaving against `obligation-base` on top of whatever the
+boss is worth to them. Before, only someone who personally held the clear-boss goal
+had any reason to stay, and raids shed everyone else on the road.
+
+A failed attempt leaves the room open at once and the boss as it was left. It is
+whole again only after `boss-reset-minutes` (a week shipped) with no further
+attempt; a later failure starts the wait over. The room used to stay locked for an
+hour and then hold a boss at full strength, which made every attempt the first.
+
+In a 150-day batch over seeds 1 to 20, 19 worlds clear with these rules and a boss
+that takes about two attempts; with the same boss and the old six-hour notice, 17.
+Raid cohesion is still fragile in ways these do not touch: leaders drift to other
+plans, and members hurt on the road turn back.
+
+*Revisit:* if raids of more than a handful become usual, re-measure the reference
+company the boss is tuned against.

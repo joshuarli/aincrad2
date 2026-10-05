@@ -252,7 +252,7 @@ fn rest_completion_records_recovery_and_terminal_observation_has_no_local_player
 
 #[test]
 fn searching_grows_per_hunting_hour_and_stops_for_trivial_monsters() {
-    let mut c=fixture();c.tuning.proficiency_attack_divisor=20;c.tuning.combat_exchanges=1;c.tuning.variance_min=1000;c.tuning.variance_max=1000;c.tuning.party_xp=vec![1000];c.tuning.xp_danger=vec![(-3,0),(0,200)];c.tuning.searching_skill_gain=50;
+    let mut c=fixture();c.tuning.proficiency_attack_divisor=20;c.tuning.party_xp=vec![1000];c.tuning.xp_danger=vec![(-3,0),(0,200)];c.tuning.searching_skill_gain=50;
     c.locations[1].encounter_table=Some(EncounterTableId(0));c.locations[1].encounters_per_hour=1;c.locations[1].spawn_pool=10;
     c.monsters=vec![MonsterDef {id:MonsterId(0),name:"Frenzy Boar".into(),level:1,hp:1,attack:0,defense:0,col_min:0,col_max:0,drops:Vec::new()}];c.encounter_tables=vec![EncounterTableDef {id:EncounterTableId(0),name:"Targets".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]}];
     let mut w=World::new(&c,crate::combat::tests::battle_pack(),3);w.queue.clear();w.players[0].body.location=LocationId(1);w.players[0].slots[1]=Some(SkillId(2));w.players[0].proficiency.insert(SkillId(2),Permille::ZERO);

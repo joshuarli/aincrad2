@@ -75,10 +75,10 @@ fight is decided by the battle rules (`content/battle`, `docs/BATTLE.md`): a lev
 is a point of the battle attribute `experience`, which adds to accuracy, evasion,
 power, toughness, sturdiness of limb and fleetness of foot. Weapon kind and plus,
 armor kind, Combat proficiency and Searching proficiency all enter the fight
-through the bridge (§5). Attack and defense as single numbers survive only in the
-boss fight, which is still resolved by the old exchange loop (§11): there attack is
-`10 × level + weapon base + per-plus × plus + Combat / 20` and defense is
-`2 × level + armor defense`.
+through the bridge (§5). No fight is decided by attack and defense as single
+numbers any more, the boss fight included (§11); an item's authored attack and
+per-plus survive as what its plus is worth (the quality a weapon enters a fight at)
+and as what people compare when they choose between two blades.
 
 A body also carries what fights leave on it: **injuries** (a part, a wound, when
 it mends, or that it never will), **stress**, and what its weapon family has taught
@@ -107,7 +107,7 @@ parts wait for the boss's blade.
 Combat happens inside `hunt`, `explore`, `travel` (field edges) and `fight-boss`
 episodes, resolved when the episode completes. Every encounter is a real fight in
 the battle engine: the same timeline, anatomy, wounds, doctrines and narration as
-any other battle. The boss fight alone still uses the old exchange loop.
+any other battle. An attempt on the boss is one more such fight (§11).
 
 The boss episode uses the authored `fight-boss` verb's maximum duration, bounded
 by the global episode cap. Its local verb budget must not be replaced by the
@@ -202,10 +202,10 @@ trace, whenever someone wants to read it. Every invariant check does exactly tha
 and compares the end. Kept fights link the chronicle events they produced
 (deaths, rescues, flights, lasting injuries, the retreat that followed).
 
-Every boss attempt is kept as a legacy battle record of the exchange loop:
-participants' level, HP, fatigue, attack, defense, proficiencies, equipment and
-policy; phases with the preparation used; ordered hits with their arithmetic;
-draughts and deaths.
+Every attempt on the boss is kept, whatever became of it, and in the same form: a
+kept fight that names its boss. Everything the attempt left in the chronicle (the
+attempt itself, each surprise, the retreat or the clear, the last attack, deaths)
+is linked to it, so whoever reads the fight reads the attempt.
 
 Routine level gains update XP, level and maximum/current HP without emitting a
 chronicle event.
@@ -406,63 +406,97 @@ lied about.
 
 **Illfang the Kobold Lord**, with Ruin Kobold Sentinels.
 
-| Phase | Resolution budget | True pattern | Beta-pack belief |
-|---|---|---|---|
-| 1 | first authored phase HP pool | Axe and Buckler | correct |
-| 2 | second authored phase HP pool | Sentinels pattern | correct |
-| 3 | third authored phase HP pool | **Nodachi** | **Talwar** (stale) |
+| Phase | Begins when his vitality falls below | What he does | True pattern | Beta-pack belief |
+|---|---|---|---|---|
+| 1 | (the fight opens in it) | presses with the axe: a plain cleave, and the slow Skull Splitter aimed at a limb | Axe and Buckler | correct |
+| 2 | 50% | stops pressing, holds the middle of the room behind his guard (`lord-wary`), and one sentinel arrives for every three who came against him | Sentinels | correct |
+| 3 | 25% | throws the axe away and draws the long blade (`lord-enraged`: harder, faster, guard thrown away): Gengetsu, the whirling Tsumujiguruma, the lifting Ukifune | **Nodachi** | **Talwar** (stale) |
 
-The resolver consumes authored phase HP pools sequentially. `below-hp` is
-retained content metadata, not a percentage trigger in the current resolver.
-Each phase uses its authored attack and target count; the sentinel label does
-not spawn a separate set of sentinel combatants. Numeric budgets live in
-[boss.kdl](../../content/floor1/boss.kdl).
+The thresholds are the world's own (`below-hp` in
+[boss.kdl](../../content/floor1/boss.kdl)); what he is and does in each phase is
+battle content ([boss1.kdl](../../content/battle/boss1.kdl) and the `boss` block of
+the bridge in [floor1.kdl](../../content/battle/floor1.kdl)). `a2-cardinal
+check-bridge` refuses a battle pack whose phases, sentinel, patterns or part drops
+do not match the world's boss. The world's per-phase `hp` is only how his remaining
+strength is counted between attempts; `attack` and `targets` are no longer read.
 
-### Resolution
+He is one body with two things acting in it. His **tail** strikes on its own moment
+for as long as it is whole: a sweep at knee height that catches everyone in front of
+him. Break the tail and the sweeps stop for the rest of the fight, and someone who
+lived carries home a **Lord's Tail Spine**, which nothing else yields. He is several
+times a man's size (`scale` on his gauges): it takes that much more to bleed him,
+make him reel, knock him off his feet or hold him, but nothing that can befall
+anyone else is beyond befalling him.
 
-1. **Briefing.** The raid records a phase-by-phase snapshot from members'
-   `boss-pattern` beliefs, choosing highest confidence and ascending player ID
-   ties. This resolver preparation remains when automatic tavern gossip is
-   disabled. A survivor who learned a phase can contribute its true pattern;
-   stale beta knowledge can instead win the confidence comparison.
-2. **Fight.** This is the one fight still resolved by the old exchange loop,
-   until the raid layer of the battle system replaces it. Phase by phase, up to
-   ten exchanges each, every living member deals their attack (§4) to the phase's
-   HP pool; the boss then strikes its authored number of targets, picked in
-   proportion to their attack, for `attack − defense` (at least 1) times a ±10%
-   variance. A member below `policy.potion_below` drinks, for +150 HP; a weapon
-   loses 6 durability per attempt and deals half at zero. If the prepared pattern for a phase is wrong, the first exchanges of
-   that phase take the authored **surprise multiplier** on incoming damage.
-   Missing preparation also triggers surprise; proving misinformation harm
-   requires an actually supplied wrong belief that adds damage.
-3. **Retreat.** If losses exceed the raid leader's `policy.retreat_below` tolerance,
-   the raid retreats; the boss resets after 60 minutes.
-4. **Learning.** Survivors observe the true pattern of every phase reached.
-   Failed attempts teach, if anyone survives to tell.
-5. **Victory.** The floor is cleared and **the run ends** (MVP). Before it
-   ends, the final event applies everything a clear causes, so it appears in
-   biographies and the final snapshot: the last-attack bonus (Coat of Midnight)
-   to one member by a contribution-weighted draw from the `LastAttack` stream,
-   with its respect and envy effects. If the designated winner has no room
-   for another unique item, the bonus remains in the boss room; the award
-   chronicle still identifies the winner and the item. The clear also applies
-   participation drift, relationship effects among the raid, and chronicle
-   entries for players who had the Clear Boss goal and weren't there.
+The **Talwar** is a pattern nobody will ever see him use. Its techniques are slower
+than what he really does with the long blade and begin with the same sights (a great
+blade turning, a great blade rising). Whoever was told to expect them takes the long
+blade for them and is still waiting when it arrives: a stale briefing is worse than
+none.
 
-Only one raid can engage the boss at a time; a second raid arriving finds the
-room occupied.
+### An attempt
 
-Current calibration deliberately uses gentler regular enemies: roughly half the
-original attack and four-fifths of original HP/defense. Boss phase pools and
-attacks are reduced so a small prepared raid can plausibly finish
-within the existing ten-exchange phase budget. Surprise, target counts, levels,
-encounter rates and rewards retain their rules, so stale or missing preparation
-can still be fatal. This is calibration intent, not evidence of a clear or a
-passing MVP gate. Exact values remain defined once in
-[monsters.kdl](../../content/floor1/monsters.kdl) and
-[boss.kdl](../../content/floor1/boss.kdl); the
-[original-difficulty overlay](../../experiments/original-difficulty.kdl) restores
-the earlier combat budgets for paired-seed comparison.
+An attempt is a fight like any other (§5), resolved by the battle engine through the
+same bridge, with these additions.
+
+1. **What they go in believing.** A raid fights on the plan agreed when it formed:
+   for each phase, the `boss-pattern` belief held most surely among those who
+   mustered (ascending player id on ties). A group that is not a raid uses what its
+   surest member believes now. Believing a phase follows a pattern is knowing the
+   look of that pattern's techniques: every member enters with that knowledge, as
+   sure as the plan was. A phase nobody believes anything about is fought blind.
+2. **The fight.** Everyone enters as they are (level, gear, wounds, draughts,
+   `policy`). Each member drinks and breaks off by their own thresholds; one member
+   leaving does not end the attempt for the rest, and those who left before a clear
+   still share in it. The boss enters with whatever earlier attempts left of him (5).
+   Someone fighting by hand is asked for each choice exactly as in any fight.
+3. **What it teaches.** Every phase the fight reached is now something everyone who
+   lived has seen: an observed `boss-pattern` belief at full confidence. Where the
+   plan said otherwise, or nothing, a `boss-surprise` is chronicled with the attempt
+   and the belief as its reasons. Harm taken in an attempt made on a wrong plan for
+   a phase it reached is laid to that belief and to whose plan it was
+   (`misinformation-harm`); having no plan is ignorance and is attributed to nothing.
+4. **Parts.** A part of him broken off in the fight goes to someone who lived, by
+   the group's loot turn.
+5. **Failure.** If he is alive at the end, or nobody is, the attempt is a
+   `boss-retreat` and the raid is over. The room is open at once to whoever comes
+   next. He keeps his wounds until he has been left alone for `boss-reset-minutes`
+   (a week); a later failed attempt starts that time over.
+6. **Victory.** The floor is cleared and **the run ends** (MVP). Before it ends,
+   the final event applies everything a clear causes, so it appears in biographies
+   and the final snapshot: the last-attack bonus (Coat of Midnight) to whoever
+   struck the blow that ended it, or failing that to whoever of the living did the
+   most damage, with its respect and envy effects. If the winner has no room for
+   another unique item, the bonus remains in the boss room; the award chronicle
+   still identifies the winner and the item. The clear also applies participation
+   drift, relationship effects among those who lived, and chronicle entries for
+   players who had the Clear Boss goal and weren't there.
+
+Only one group can be in the room at a time; a second arriving while a fight is
+under way finds it occupied. Boss attempts stay out of the encounter calibration
+bands and pay no experience.
+
+### Raids
+
+A raid is called `raid-notice-minutes` ahead (two days): long enough for word to go
+round and for those who hear it to finish what they are doing and get there. Having
+mustered is an obligation like any other that was accepted: while the raid's next
+move takes it toward its boss room, a member weighs leaving against
+`obligation-base` on top of their own wish to see the boss dead. A raid that is
+waiting, or going somewhere else, holds nobody.
+
+### Calibration
+
+The boss is measured against the least the floor lets through the door as a raid:
+two adventurers of the eighth level with the sword the floor's smiths sell, in the
+cloaks they started in, one draught each
+([boss.kdl scenarios](../../tests/battle/scenarios/boss.kdl), `battlelab check
+--only boss-clears`). Told the truth they clear him in 61% of fights; told the
+Talwar story, 19%; told nothing, 9%; one of them alone, never. In a 150-day world
+batch over seeds 1 to 20, 19 worlds clear, the median clear is on day 24, and a
+world makes about two attempts. Exact values remain defined once in
+[monsters.kdl](../../content/floor1/monsters.kdl),
+[boss.kdl](../../content/floor1/boss.kdl) and the battle pack.
 
 ## 12. Population and calibration targets
 

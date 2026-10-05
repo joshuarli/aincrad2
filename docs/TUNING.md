@@ -10,9 +10,9 @@ constant has been moved into content.
 
 | Desired change | Source of truth |
 |---|---|
-| HP, attack/defense scaling, XP, party rewards, combat variance, fatigue, recovery, episode durations, service fees, proficiency gains | [tuning.kdl](../content/floor1/tuning.kdl), shared scalar fields and XP tables |
+| HP, XP, party rewards, fatigue, recovery, episode durations, service fees, proficiency gains | [tuning.kdl](../content/floor1/tuning.kdl), shared scalar fields and XP tables |
 | Risk tolerance, uncertainty, utility shapes, gossip worth/stake and other nonlinear response curves | [tuning.kdl](../content/floor1/tuning.kdl), named `curve` declarations |
-| Career/plan inertia, review thresholds, confidence, drift, raid readiness, social thresholds and global significance bonuses | [tuning.kdl](../content/floor1/tuning.kdl), shared scalar fields |
+| Career/plan inertia, review thresholds, confidence, drift, raid readiness, how far ahead a raid is called (`raid-notice-minutes`), what an accepted obligation is worth (`obligation-base`, which also holds a mustered raid together), how long a boss keeps its wounds (`boss-reset-minutes`), social thresholds and global significance bonuses | [tuning.kdl](../content/floor1/tuning.kdl), shared scalar fields |
 | Influence of an input on career, method or offer choice | [considerations.kdl](../content/floor1/considerations.kdl), input, curve reference and weight |
 | Career goal priorities and preferred skills | [careers.kdl](../content/floor1/careers.kdl) |
 | Goal completion, abandonment and available plans; plan gates, steps and minimum protection | [goals.kdl](../content/floor1/goals.kdl), [methods.kdl](../content/floor1/methods.kdl) |
@@ -22,7 +22,9 @@ constant has been moved into content.
 | Monster stats, rewards, material drops and encounter group weights/counts | [monsters.kdl](../content/floor1/monsters.kdl) |
 | Equipment, consumables, item prices, vendor stock/quotes and upgrade recipes | [items.kdl](../content/floor1/items.kdl) |
 | Quest requirements and rewards | [quests.kdl](../content/floor1/quests.kdl) |
-| Boss phases, power, damage, targets, patterns and rewards | [boss.kdl](../content/floor1/boss.kdl) |
+| Boss phase thresholds, pattern names, sentinel, reward and recommended power (the world's side) | [boss.kdl](../content/floor1/boss.kdl) |
+| How any fight goes: weapons, armor, techniques, creatures' bodies and doctrines, wounds, the rules of reading a blow | [content/battle](../content/battle), tuned with `battlelab sweep` and judged with a world batch ([BATTLE.md](BATTLE.md)) |
+| What the boss is and does in each phase: body, tail, techniques, gauge `scale`, phase doctrines and statuses, sentinels per raider, part drops | [boss1.kdl](../content/battle/boss1.kdl) and the `boss` block of the bridge in [floor1.kdl](../content/battle/floor1.kdl); measured by the `boss-floor1` scenarios ([boss.kdl](../tests/battle/scenarios/boss.kdl)) |
 | Fact news/secrecy/price, confidence floor, retention cap and daily decay | [facts.kdl](../content/floor1/facts.kdl) |
 | Relationship changes and commitment-specific parameters | [social.kdl](../content/floor1/social.kdl) |
 | Offer/observe matching, price/quantity terms, windows, cooldown and recognition weight | [storylets.kdl](../content/floor1/storylets.kdl) |
@@ -66,17 +68,19 @@ Do not bypass validation or add silent defaults to make a tuning change fit.
 
 ## Current difficulty calibration
 
-The chosen defaults reduce ordinary monster attack to roughly half and HP/defense
-to roughly four-fifths of the original budgets. Raid formation now needs two
-participants, and reduced boss HP/attacks target viable small prepared groups
-within the existing ten-exchange phase budget while retaining dangerous surprise
-and permanent death. Levels, encounter
-rates, rewards and surprise rules are unchanged. Exact numbers belong in
-[monsters.kdl](../content/floor1/monsters.kdl) and
-[boss.kdl](../content/floor1/boss.kdl), not a duplicate defaults table here.
-Compare the chosen pack with
-[original-difficulty.kdl](../experiments/original-difficulty.kdl) over the same
-seed set. Diagnostic survivorship does not establish clear-rate or acceptance
+A world monster's `hp`, `attack` and `defense` are what people estimate danger
+from; what it does in a fight is its battle species. Raid formation needs two
+participants, and the boss is tuned against that least raid: two adventurers of the
+eighth level, told the truth about him, clear him in 35 to 75% of fights (61%
+shipped), far less often on the stale story, and one alone never
+(`battlelab check --only boss-clears`). Exact numbers belong in
+[monsters.kdl](../content/floor1/monsters.kdl),
+[boss.kdl](../content/floor1/boss.kdl) and the battle pack, not a duplicate
+defaults table here.
+[original-difficulty.kdl](../experiments/original-difficulty.kdl) patches the world
+pack only; since every fight, the boss's included, is resolved from the battle pack,
+it changes what people believe about danger and no longer restores the earlier
+fight budgets. Diagnostic survivorship does not establish clear-rate or acceptance
 success; the reduced emergence requirements and all hard checks still apply.
 
 ## Compare histories, not one lucky run

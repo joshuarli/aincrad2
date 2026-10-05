@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 5;
+pub const BATTLE_PACK_FORMAT: u32 = 6;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -129,6 +129,9 @@ pub struct BossPhase {
     pub doctrine: DoctrineId,
     /// How many of the world boss's sentinels arrive when the phase begins.
     pub adds: u16,
+    /// If not zero, that many arrive for every this many who came against the boss, and
+    /// a company smaller than this meets the boss alone.
+    pub adds_per: u16,
     /// A lasting status the phase puts on the boss (an enrage).
     pub status: Option<StatusId>,
 }
@@ -142,7 +145,7 @@ impl BossBridge {
     /// up that phase's way of fighting, its lasting status takes hold, and its company
     /// arrives on the boss's side with ids from `next` on. Everything here acts through
     /// the script, so the log records it as authored and not as anyone's doing.
-    pub fn script(&self, pack: &BattlePack, boss: ActorId, side: SideId, next: u16) -> Vec<crate::setup::ScriptStep> {
+    pub fn script(&self, pack: &BattlePack, boss: ActorId, side: SideId, next: u16, against: usize) -> Vec<crate::setup::ScriptStep> {
         use crate::expr::{Op, Predicate, Quantity};
         use crate::setup::{CombatantSetup, Equipped, ScriptAction, ScriptStep, ScriptWhen};
         let mut steps = Vec::new();
@@ -153,7 +156,8 @@ impl BossBridge {
             if let Some(status) = phase.status { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::ApplyStatus { status, ticks: 0, stacks: 1, who: Who::Target }) }); }
             let Some(sentinel) = self.sentinel else { continue; };
             let species = &pack.species[sentinel.index()];
-            for _ in 0..phase.adds {
+            let arrive = if phase.adds_per == 0 { usize::from(phase.adds) } else { usize::from(phase.adds) * (against / usize::from(phase.adds_per)) };
+            for _ in 0..arrive {
                 let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped { slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
                 steps.push(ScriptStep { when: when(), action: ScriptAction::Spawn(Box::new(CombatantSetup {
                     id: ActorId(arriving), side, species: sentinel, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), injuries: Vec::new(),

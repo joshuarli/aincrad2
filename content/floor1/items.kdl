@@ -179,3 +179,11 @@ item "Peg Leg" {
     buy-price 0
     sell-price 0
 }
+
+// What is left when the lord's tail is broken off him: nothing drops it but that.
+item "Lord's Tail Spine" {
+    rarity "rare"
+    kind "material"
+    buy-price 0
+    sell-price 400
+}

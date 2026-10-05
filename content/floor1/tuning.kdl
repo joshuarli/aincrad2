@@ -8,11 +8,6 @@ tuning {
     // Experience points: level cost and discovery reward; encounter XP tables follow below.
     xp-per-level 1000
     discovery-xp 200
-    // Combat: exchange count, damage variance in permille, durability points per encounter.
-    combat-exchanges 10
-    variance-min 900
-    variance-max 1100
-    durability-per-encounter 6
     // Additional encounter danger in levels: enemies beyond this count add one level each, up to the cap.
     encounter-group-danger-after 2
     encounter-group-danger-cap 2
@@ -49,9 +44,8 @@ tuning {
     smithing-skill-gain 20
     // Successful upgrades multiply the ordinary proficiency gain by this factor.
     smithing-success-gain-multiplier 2
-    // Boss combat: surprise attack multiplier in permille; reset delay in minutes.
-    boss-surprise-multiplier 3000
-    boss-reset-minutes 60
+    // Minutes a boss must be left alone after a failed attempt before it is whole again.
+    boss-reset-minutes 10080
     // Decision hysteresis margins: integer utility points.
     career-margin 150
     method-margin 100
@@ -82,8 +76,9 @@ tuning {
     // Social opportunity trait threshold in permille; raid meeting grace in minutes.
     offer-trait-threshold 600
     raid-grace-minutes 60
-    // Boss surprise duration: combat exchange count.
-    boss-surprise-exchanges 2
+    // How far ahead a raid is called, in minutes: long enough for word to go round the
+    // taverns and for those who hear it to finish what they are doing and get there.
+    raid-notice-minutes 2880
     // Confidence multiplier per information hop in permille; daily relationship decay weights in points.
     hop-decay 900
     // Contradictory evidence reduces confidence by losing evidence divided by this positive divisor.

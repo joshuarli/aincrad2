@@ -199,7 +199,6 @@ fn save_final(root:&Path,content:&Content,world:&World,day_cap:u32,elapsed:u64,p
     let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,
         end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:elapsed};
     storage::write_binary(&root.join("chronicle.bin"),&world.chronicle)?;
-    storage::write_binary(&root.join("battles.bin"),&world.battles)?;
     storage::write_binary(&root.join("fights.bin"),&world.fights)?;
     storage::write_binary(&root.join("propagation.bin"),&world.propagation)?;
     storage::write_binary(&root.join("story-log.bin"),&stories::observe(world,content))?;
@@ -588,8 +587,8 @@ mod tests {
         assert_eq!(saved.world.ended,Some(a2_sim::state::EndReason::Stalled));
         assert_eq!(saved.world.chronicle.iter().filter(|event|saved.content.chronicle_kinds[event.kind.index()].name=="run-ended").count(),1);
         assert_eq!(saved.meta.final_hash,a2_sim::world::hex(&saved.world.hash()));
-        let battles:Vec<a2_sim::state::BattleRecord>=storage::read_binary(&root.join("battles.bin")).unwrap();
-        assert_eq!(battles,saved.world.battles);
+        let fights:Vec<a2_sim::bridge::FightRecord>=storage::read_binary(&root.join("fights.bin")).unwrap();
+        assert_eq!(fights,saved.world.fights);
         fs::remove_dir_all(root).unwrap();
     }
     #[test]

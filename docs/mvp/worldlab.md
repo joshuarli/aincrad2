@@ -77,7 +77,7 @@ a reversal. Scores are recomputed for inspection and never affect decisions.
 In the MVP significance is used to rank biography lines and summaries; in
 Phase 3 it drives what the game surfaces.
 
-### Kept fights and boss records
+### Kept fights
 
 Most encounters are fought and forgotten. One is kept when someone died in it,
 someone was maimed, a raid fought it, or people did something to each other in
@@ -89,21 +89,20 @@ every reader gets them. Kept fights carry explicit chronicle event IDs, so a
 biography or evidence entry can identify the fight without treating an event ID
 as a chronicle array offset.
 
-Boss attempts are still resolved by the old exchange loop and keep their ordered
-breakdown as before: starting participants (level, HP, equipment, attack, defense,
-fatigue, proficiencies, potions, retreat policy), phases with the preparation
-used, hits with their HP changes, healing and deaths, then the result.
+An attempt on the boss is a fight like any other and is always kept, as a kept
+fight that names its boss ([floor1.md §11](floor1.md#11-the-boss)). The chronicle
+events of the attempt (the attempt, each surprise, the retreat or clear, the last
+attack) are among its event IDs.
 
 A run directory holds, beside the world pack, the compiled battle pack
 (`battle.pack`) and the narration pack fights are told with
 (`battle-text.pack`); `run`, `batch`, `mvp` and `play` take `--battle-content`
 (default `content/battle`) and `--battle-text` (default `content/battle-text`)
 and refuse a battle pack that does not cover the world pack. Final run exports
-include `fights.bin` (kept fights) and `battles.bin` (boss records) as typed
-Postcard files alongside the chronicle; snapshots retain both. Saved run format
-3 and snapshot format 5 reject older directories, which lack the battle pack and
-the new records. Existing archived runs remain inspectable with their preserved
-executable.
+include `fights.bin` (kept fights, boss attempts among them) as a typed Postcard
+file alongside the chronicle; snapshots retain it. Saved run format 5 and snapshot
+format 8 reject older directories, which hold the removed boss records. Existing
+archived runs remain inspectable with their preserved executable.
 
 ### Separate stream: propagation records
 
@@ -277,9 +276,10 @@ participants still on the field at their level before encounter XP is awarded.
 Misinformation metrics count distinct injured player/episode pairs with actual
 positive HP damage. `misinformation_caused_harms` is a conservative lower bound:
 a recorded fact used for the selected current action was wrong against truth at
-action start, or a wrong supplied boss briefing actually added HP damage. Merely
-holding a wrong belief, a future plan assumption, or lacking a briefing does not
-establish attribution. This evidence is not a counterfactual estimate of all
+action start, or a boss attempt was made on a plan that was wrong about a phase the
+fight reached, in which case what the fight cost each member is laid to that plan.
+Merely holding a wrong belief, a future plan assumption, a plan wrong about a phase
+never reached, or lacking a briefing does not establish attribution. This evidence is not a counterfactual estimate of all
 avoidable harm, and selected-step instrumentation is not exhaustive read coverage.
 
 `misinformation_injured_episodes` counts all injured pairs;
@@ -381,10 +381,11 @@ for what they carried, how much strength they had left and what their policy
 was), then the fight as the battle narrator tells it from the record resolved
 again: a headline, a summary, and the blow-by-blow in exchanges, switched in
 place. A blow that wounded opens onto its own calculation (margin, guard, armor,
-wound) taken from the engine's trace, never recomputed. The sheet of a boss
-attempt keeps the old layout: fighters, the boss, and the log by phase and round,
-each hit a row with its damage, an HP bar that traces what the blow removed (a
-boss bar measures its current phase) and the recorded arithmetic on opening.
+wound) taken from the engine's trace, never recomputed. A boss attempt has the
+same sheet: its chip reads "Boss battle" (or "Raid battle" when a raid fought it),
+the boss is named rather than counted, and the telling carries the turns the fight
+took (the lord drawing back behind his guard, his sentinel arriving, the long blade
+drawn, the tail broken, whose blow ended it).
 Repeated evidence for the same fight produces one chip per biography line and
 per chapter. Routine fights have no retained battle
 detail. XP and levels come from the final body state; the chronicle contains no

@@ -130,7 +130,7 @@ mod tests {
         use a2_content::{MonsterDef,EncounterTableDef,EncounterGroupDef};
         let mut world=world();
         world.content.tuning.proficiency_attack_divisor=20;world.content.tuning.attack_per_level=10;
-        world.content.tuning.party_xp=vec![1000];world.content.tuning.combat_exchanges=10;world.content.tuning.variance_min=1000;world.content.tuning.variance_max=1000;
+        world.content.tuning.party_xp=vec![1000];
         world.content.monsters.push(MonsterDef {id:MonsterId(0),name:"Dire Wolf".into(),level:3,hp:40,attack:15,defense:0,col_min:0,col_max:0,drops:vec![]});
         world.links=crate::bridge::Links::new(&world.content,&world.battle);
         world.content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});

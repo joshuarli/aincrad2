@@ -17,6 +17,11 @@ pub(crate) struct EncounterOutcome {pub wins:u16,pub retreated:bool,pub danger_s
 /// How one encounter ended for the group that met it. A group that neither won nor
 /// died broke off, and its episode ends there.
 pub(crate) struct Fought {pub won:bool,pub broke_off:bool}
+/// What a group has met.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Met {Monsters {monster:MonsterId,count:u16},Boss(BossId)}
+/// How a meeting came out, and for a boss what the fight left, for whoever settles the attempt.
+pub(crate) struct Engaged {pub fought:Fought,pub outcome:Option<Box<a2_battle::Outcome>>,pub party:Vec<PlayerId>}
 
 impl World {
     pub(crate) fn living_members(&self,members:&[PlayerId])->Vec<PlayerId> {
@@ -73,18 +78,28 @@ impl World {
     /// behind: hit points, wounds, wear, what was drunk, who died, how people treated
     /// each other, and for the winners experience, col and drops.
     pub(crate) fn combat(&mut self,members:&[PlayerId],location:LocationId,monster:MonsterId,count:u16,episode:EpisodeId,index:u16)->Fought {
-        let definition=self.content.monsters[monster.index()].clone();
+        self.engage(members,location,Met::Monsters {monster,count},episode,index).fought
+    }
+
+    /// Resolves a meeting, whatever was met, and applies everything the fight left on the
+    /// people in it. What only a kind of meeting has (a hunt's experience and drops, a
+    /// boss's phases and prize) is settled around this, not inside the fight.
+    pub(crate) fn engage(&mut self,members:&[PlayerId],location:LocationId,met:Met,episode:EpisodeId,index:u16)->Engaged {
+        let hunted=match met {Met::Monsters {monster,count}=>Some((monster,count,self.content.monsters[monster.index()].clone())),Met::Boss(_)=>None};
         let event_start=self.chronicle.len();
         let party=self.living_members(members);
         let levels:Vec<_>=party.iter().map(|&id|(id,self.players[id.index()].body.level)).collect();
         let party_size=u16::try_from(party.len()).expect("party fits population limit");
-        for &(_,level) in &levels {
-            let band=(i32::from(level)-i32::from(definition.level),party_size);
-            let counts=self.combat_metrics.bands.entry(band).or_default();
-            counts.attempts=counts.attempts.checked_add(1).expect("combat attempts fit");
+        // A boss is not an encounter of a level: it is left out of what the floor's fights are calibrated by.
+        if let Some((_,_,definition))=&hunted {
+            for &(_,level) in &levels {
+                let band=(i32::from(level)-i32::from(definition.level),party_size);
+                let counts=self.combat_metrics.bands.entry(band).or_default();
+                counts.attempts=counts.attempts.checked_add(1).expect("combat attempts fit");
+            }
         }
-        let share=self.danger_share(members,monster,count);
-        let setup=self.encounter_setup(&party,monster,count,episode,index);
+        let share=hunted.as_ref().map_or(0,|&(monster,count,_)|self.danger_share(members,monster,count));
+        let setup=match met {Met::Monsters {monster,count}=>self.encounter_setup(&party,monster,count,episode,index),Met::Boss(boss)=>self.boss_setup(&party,boss,episode,index)};
         // Whoever fights by hand fights by the choices they have made; everyone else by habit.
         let choosers:Vec<ActorId>=party.iter().enumerate().filter(|(_,id)|self.players[id.index()].policy.fights==a2_protocol::FightMode::ByHand).map(|(slot,_)|ActorId(u16::try_from(slot).expect("party fits"))).collect();
         let choices:Vec<(ActorId,a2_battle::ActionIntent)>=self.battle_inputs.iter().filter(|input|input.episode==episode&&input.index==index).map(|input|(ActorId(input.actor),input.intent.clone())).collect();
@@ -95,13 +110,15 @@ impl World {
                 // The fight cannot go on without a choice. Nothing of it is applied: the caller is
                 // working on a copy of the world, and will throw it away on seeing the question.
                 self.pending_battle=Some(crate::state::PendingBattle {player:party[usize::from(actor.0)],episode,index,actor:actor.0,view:Box::new(view),party:party.clone()});
-                return Fought {won:false,broke_off:true};
+                return Engaged {fought:Fought {won:false,broke_off:true},outcome:None,party};
             }
             outcome
         };
         let fight=FightId(self.fight_count);self.fight_count=self.fight_count.checked_add(1).expect("fight count fits");
         let zone_reasons:Vec<_>=self.content.facts.iter().find(|fact|fact.name=="zone-danger").into_iter().map(|fact|Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:fact.id,a:u32::from(location.0),b:0}),weight:0}).collect();
-        let cause=i32::from(monster.0);
+        let cause=match met {Met::Monsters {monster,..}=>i32::from(monster.0),Met::Boss(boss)=>i32::from(boss.0)};
+        // Harm taken on a briefing that was wrong about a phase the fight reached is laid to that briefing.
+        let misled=match met {Met::Boss(boss)=>self.misleading_briefing(boss,&party,&outcome),Met::Monsters {..}=>None};
         let bridge=self.bridge();
         let (use_gain,injury_limit,weights,stress_gauge)=(bridge.use_gain,usize::from(bridge.injury_limit),bridge.retain,self.battle.core.stress);
         // Whoever is still on the field when it ends shares what was won and inherits what the dead carried.
@@ -111,7 +128,7 @@ impl World {
             let (carry,entered)=(&outcome.carryover[slot],&setup.combatants[slot]);
             assert_eq!(carry.actor,entered.id,"carryover follows the order combatants entered in");
             let aftermath=self.aftermath(id,carry,entered);
-            self.record_combat_belief_harm(id,aftermath.harm,!carry.alive,None);
+            self.record_combat_belief_harm(id,aftermath.harm,!carry.alive,misled);
             for &(item,spent) in &carry.consumed {
                 let kind=ItemKindId(u16::try_from(self.links.consumables.iter().position(|known|*known==Some(item)).expect("what was drunk was carried in")).expect("item kinds fit"));
                 self.consume(id,kind,spent).expect("what was drunk was carried in");
@@ -161,7 +178,7 @@ impl World {
         }
         // What the living watched closely enough to know better next time becomes belief:
         // seen with their own eyes, as sure as the fight left them.
-        if let (Some(kind),Some(signature))=(self.links.technique_fact,self.battle.core.signature) {
+        if let (Some(kind),Some(signature),Some(&(monster,_,_)))=(self.links.technique_fact,self.battle.core.signature,hunted.as_ref()) {
             let key=FactKey {kind,a:u32::from(monster.0),b:0};
             for (slot,&id) in party.iter().enumerate() {
                 if !outcome.carryover[slot].alive {continue;}
@@ -185,13 +202,16 @@ impl World {
             }
             if carry.alive {continue;}
             self.die(id,location,members,&held,&zone_reasons,cause);
-            let counts=self.combat_metrics.bands.get_mut(&(i32::from(level)-i32::from(definition.level),party_size)).expect("combat attempt recorded");
-            counts.deaths=counts.deaths.checked_add(1).expect("combat deaths fit");
+            if let Some((_,_,definition))=&hunted {
+                let counts=self.combat_metrics.bands.get_mut(&(i32::from(level)-i32::from(definition.level),party_size)).expect("combat attempt recorded");
+                counts.deaths=counts.deaths.checked_add(1).expect("combat deaths fit");
+            }
         }
         let survivors=self.living_members(&party);
         let won=outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won)&&!survivors.is_empty();
         let mut hunt=None;
-        if won {
+        if won&&let Some((monster,_,definition))=&hunted {
+            let monster=*monster;
             let winners=self.living_members(&held);
             for &(member,level) in &levels {
                 if winners.contains(&member) {
@@ -257,8 +277,14 @@ impl World {
         let significance=deaths*weights.death+maimed*weights.maimed+u32::from(raid.is_some())*weights.raid+social*weights.social;
         let result=if won {FightResult::Won}else if survivors.is_empty() {FightResult::Defeated}else if outcome.stalled {FightResult::Stalemate}else{FightResult::Fled};
         let events=self.chronicle[event_start..].iter().filter(|event|event.location==location&&event.actors.iter().any(|id|party.contains(id))).map(|event|event.id).collect();
-        self.retain_fight(FightRecord {id:fight,time:self.time,episode,encounter_index:index,location,raid,monster,count,players:party,setup,result,events,significance,digest:outcome.state_digest,choices});
-        Fought {won,broke_off:!won&&!survivors.is_empty()}
+        // A boss fight is always worth keeping: it is the floor's one fight everyone will ask about.
+        let (monster,count,boss,significance)=match met {
+            Met::Monsters {monster,count}=>(monster,count,None,significance),
+            Met::Boss(boss)=>(self.content.bosses[boss.index()].sentinel,1,Some(boss),significance.max(weights.raid.max(1))),
+        };
+        self.retain_fight(FightRecord {id:fight,time:self.time,episode,encounter_index:index,location,raid,monster,count,boss,players:party.clone(),setup,result,events,significance,digest:outcome.state_digest,choices});
+        let fought=Fought {won,broke_off:!won&&!survivors.is_empty()};
+        Engaged {fought,outcome:boss.map(|_|Box::new(outcome)),party}
     }
 
     pub(crate) fn loot_owner(&mut self,members:&[PlayerId],accept:impl Fn(&Player)->bool)->Option<PlayerId> {
@@ -277,7 +303,7 @@ impl World {
     /// Hands one drop to whoever's turn it is. A thing of its own (a blade, a coat) keeps
     /// where it came from: `won` is who did most to win it and from what. When the turn
     /// falls to someone else, the one with the claim sees it go, and remembers.
-    fn combat_drop(&mut self,members:&[PlayerId],location:LocationId,kind:ItemKindId,won:Option<(PlayerId,MonsterId)>) {
+    pub(crate) fn combat_drop(&mut self,members:&[PlayerId],location:LocationId,kind:ItemKindId,won:Option<(PlayerId,MonsterId)>) {
         let unique=matches!(self.content.items[kind.index()].kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide);
         let owner=self.loot_owner(members,|player|if unique {player.unique_items.len()<16}else{player.inventory.get(&kind).is_some_and(|qty|*qty<u16::MAX)||(!player.inventory.contains_key(&kind)&&player.inventory.len()<24)});
         if let Some(owner)=owner {
@@ -331,17 +357,17 @@ pub(crate) mod tests {
     /// A small world whose monsters and gear carry Floor 1 names, so the battle pack knows them.
     pub(crate) fn fixture(count:u16)->World {world_of(&fixture_content(count))}
 
-    fn world_of(content:&Content)->World {
+    pub(crate) fn world_of(content:&Content)->World {
         let mut world=World::new(content,battle_pack(),4);
         for player in &mut world.players {player.slots[1]=Some(SkillId(1));player.proficiency.insert(SkillId(1),Permille::ONE);}
         world
     }
 
-    fn fixture_content(count:u16)->Content {
+    pub(crate) fn fixture_content(count:u16)->Content {
         let mut content=Content::empty("combat-test");
         content.names=(0..count).map(|n|format!("player-{n}")).collect();
         content.population=PopulationDef {count,potion:ItemKindId(1),potion_count:2,..PopulationDef::default()};
-        content.tuning=TuningDef {encounter_group_danger_after:2,encounter_group_danger_cap:2,hp_base:200,attack_per_level:10,proficiency_attack_divisor:20,xp_per_level:1000,xp_danger:vec![(-3,0),(-2,50),(-1,120),(0,200),(1,300),(2,450),(3,650)],party_xp:vec![1000,750,600,500,450,400],combat_exchanges:10,variance_min:1000,variance_max:1000,combat_skill_gain:30,durability_per_encounter:6,fatigue_penalty_at:700,fatigue_attack_multiplier:850,potion_heal:150,belief_limit:64,relationship_limit:64,boss_surprise_multiplier:3000,boss_surprise_exchanges:2,boss_reset_minutes:60,saved_hp_threshold:150,last_attack_envy_divisor:10,trait_drift_limit:200,..TuningDef::default()};
+        content.tuning=TuningDef {encounter_group_danger_after:2,encounter_group_danger_cap:2,hp_base:200,attack_per_level:10,proficiency_attack_divisor:20,xp_per_level:1000,xp_danger:vec![(-3,0),(-2,50),(-1,120),(0,200),(1,300),(2,450),(3,650)],party_xp:vec![1000,750,600,500,450,400],combat_skill_gain:30,fatigue_penalty_at:700,fatigue_attack_multiplier:850,potion_heal:150,belief_limit:64,relationship_limit:64,boss_reset_minutes:60,saved_hp_threshold:150,last_attack_envy_divisor:10,trait_drift_limit:200,..TuningDef::default()};
         content.locations.push(LocationDef {id:LocationId(0),name:"field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:4,hidden:false,difficulty:0,inn_price:0,encounter_table:Some(EncounterTableId(0)),encounters_per_hour:4,spawn_pool:12,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
         content.items.push(ItemKindDef {id:ItemKindId(0),name:"Recruit's Practice Blade".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:30,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:0,sell_price:0});
         content.items.push(ItemKindDef {id:ItemKindId(1),name:"Herbal Draught".into(),kind:ItemKind::Consumable, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:0,sell_price:0});

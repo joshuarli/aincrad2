@@ -35,6 +35,8 @@ pub struct Links {
     pub technique_fact:Option<FactKindId>,
     /// For each world item kind, the made part it is in a fight, if it is one.
     pub prosthetics:Vec<Option<ProstheticId>>,
+    /// For each world boss, which of the battle pack's boss mappings it fights as.
+    pub bosses:Vec<Option<u16>>,
 }
 
 impl Links {
@@ -48,6 +50,7 @@ impl Links {
             consumables:content.items.iter().map(|item|consumable(&item.name)).collect(),
             techniques:content.monsters.iter().map(|monster|species(&monster.name).map_or_else(Vec::new,|id|techniques(battle,id))).collect(),
             technique_fact:content.facts.iter().find(|fact|fact.name=="monster-technique").map(|fact|fact.id),
+            bosses:content.bosses.iter().map(|boss|battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().position(|mapped|mapped.mirrors==boss.name)).map(|index|u16::try_from(index).expect("bosses fit"))).collect(),
             prosthetics:content.items.iter().map(|item|battle.prosthetics.iter().position(|prosthetic|prosthetic.mirrors.as_deref()==Some(item.name.as_str())).map(|index|ProstheticId(u8::try_from(index).expect("prosthetics fit")))).collect(),
         }
     }
@@ -112,6 +115,8 @@ pub enum FightResult {Won,Fled,Defeated,Stalemate}
 pub struct FightRecord {
     pub id:FightId,pub time:SimTime,pub episode:EpisodeId,pub encounter_index:u16,
     pub location:LocationId,pub raid:Option<RaidId>,pub monster:MonsterId,pub count:u16,
+    /// The boss this was an attempt on. `monster` is then its sentinel and `count` the boss alone.
+    pub boss:Option<BossId>,
     /// The party's combatants, in actor order.
     pub players:Vec<PlayerId>,
     pub setup:Setup,

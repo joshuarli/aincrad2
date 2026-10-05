@@ -225,3 +225,69 @@ What: `Policy` gained `fights: habit | by-hand`. A fight waits only for someone 
 Why: The plan suspends for any external participant. A controller playing a hundred days would then answer some thirty questions in each of thousands of fights with no way to decline, and existing external sessions and tests would change meaning. A policy is the place the protocol already keeps reflexes "applied inside episodes without consulting a controller", and reading it keeps the rule free of any check on who is playing.
 Evidence: `an_episode_stops_inside_a_fight_for_whoever_chooses_for_themself_and_its_turns_replay_the_world` sets the policy with `set-policy` and is asked from then on; `actual_victories_use_starting_levels_before_encounter_xp` (an external player at habit) is unchanged.
 Undo: Default external controllers to by-hand in `setup_external`.
+
+### 2026-10-05 The reference company is a pair, and half of it is one  [ASSUMPTION]
+What: The plan measures the boss against "a well-briefed party of level-appropriate players" and "half the reference party" without fixing either. `boss-floor1` fixes it as the least the floor lets through the door as a raid: two adventurers of the eighth level (the content's `raid-min-level`, and `raid-min-size 2`) with the sword the floor's smiths sell, the cloak everyone starts in and one draught each, who leave and drink at the world's default thresholds. Half of it is one of them alone.
+Why: Worlds send pairs. Of the 40 attempts in a 20-seed batch, 26 were made by two people, 8 by three, and five by more. A boss measured against a company the world never musters would say nothing about the world. The plan's larger company remains the content's `recommended-power`, which the world still reports as the boss's believed strength.
+Evidence: `battlelab check --only boss-clears`: told the truth 61.0%, told the old story 18.7%, told nothing 9.0%, one alone 0.0%. `boss-floor1-veterans` (what worlds usually send: level 11, starting blades, one draught, told nothing): two clear 47%, three 73%.
+Undo: Change the scenario's `vary "company"` and its raider, then retune the species' `scale "vitality"` until `BOSS_CLEAR` holds again.
+
+### 2026-10-05 The lord's sentinels come one for every three raiders  [ASSUMPTION]
+What: A boss phase's reinforcements may be authored `adds=N per=M`: N arrive for every M who came against the boss, and a company smaller than M meets the boss alone. Illfang's second phase is `adds=1 per=3`.
+Why: One fresh armored sentinel arriving at half his strength was a wall for two tired people: no tuning of the lord made a pair's chances anything but nil while a company of three stayed near even. The authored phase is "Sentinels", so it stays; what it brings follows who came.
+Evidence: With a fixed sentinel a pair of level-11 veterans cleared 2% and three cleared 77% at the same tuning; with `per=3`, 47% and 73% (`boss-floor1-veterans`).
+Undo: Drop `per=` from the phase in `content/battle/floor1.kdl`.
+
+### 2026-10-05 A boss keeps its wounds for a week and its room is open as soon as a fight ends  [ASSUMPTION]
+What: `boss-reset-minutes` is 10080 (it was 60). After a failed attempt the boss stays as that fight left it until that long has passed with no further attempt; a later failed attempt starts the wait over. The room no longer stays engaged after the fight: only a fight in progress occupies it.
+Why: The old resolver's hour made every attempt a fresh fight, which suited a boss that fell to the first. A boss that takes real attempts needs what an attempt cost him to matter to the next, or a failed attempt leaves nothing but knowledge. Keeping the room locked for a week would have stopped the next attempt instead.
+Evidence: `a_failed_attempt_teaches_only_the_phases_it_reached_and_leaves_the_lord_hurt_until_he_is_left_alone`. World batches at the same boss: reset 60, 35 of 40 seeds clear; reset 10080, 36 of 40; with the raid notice below, 39 of 40.
+Undo: Set `boss-reset-minutes` back in `content/floor1/tuning.kdl`; restore the lock by not clearing `engaged_by` in the failure branch of `attempt_boss`.
+
+### 2026-10-05 Raids are called two days ahead, and having mustered is an obligation  [ASSUMPTION]
+What: Two changes to how raids gather, both outside the battle engine. A raid's meeting is announced `raid-notice-minutes` ahead (2880; it reused `max-episode-minutes`, six hours). And while a raid's advertised action takes it toward its boss room, a member's reason to stay includes `obligation-base`, as for any accepted commitment, on top of their own goal's priority.
+Why: The boss now takes about two attempts per world where it took one, which exposed how raids gather: with six hours' notice a call was attended by its organizer and whoever stood beside them, and members with no boss goal of their own left on the road for any better errand. Stalled worlds were worlds whose raids never reached the door (seed 11: nine raids formed, no attempt).
+Evidence: 40-seed batches at one boss tuning: notice 360, 36 clear; 1440, 36; 2880, 39 (`runs/battle-review/m7/world-calibration.txt`). `raid_progress_values_the_followers_own_clear_goal_against_an_npc_upgrade` covers the obligation. Tried and dropped because they did not help or hurt: a leader with other plans stepping down, a "raid under way" consideration on the method, a higher `abandon-after-failures` for the boss goal.
+Undo: `raid-notice-minutes 360`; remove `obligation_base` from `raid_goal_progress_value`.
+
+### 2026-10-05 All harm in an attempt made on a wrong plan is laid to the plan  [ASSUMPTION]
+What: The old resolver attributed to a wrong briefing only the extra damage of its surprise exchanges, and nothing when the plain damage was already lethal. Now, if the group went in with a plan for a phase the fight reached and that phase was something else, every member's harm in that fight is attributed to that belief. Having no plan for a phase is ignorance and attributes nothing.
+Why: There is no surprise multiplier any more to separate out. A wrong plan changes how the whole fight goes (who reads what, who steps into what), and the fight is one fight.
+Evidence: `harm_taken_on_a_wrong_plan_is_laid_to_the_plan_and_having_no_plan_is_not_being_misled`.
+Undo: Attribute only harm taken during phases the plan had wrong, by splitting the fight's log at phase changes in `misleading_briefing`.
+
+### 2026-10-05 Rules that existed only in the old boss loop are gone  [ASSUMPTION]
+What: Removed with the resolver: the killing blow saving every member under a hit-point threshold (rescues now happen inside the fight, by reaching whoever is down), the boss fight's own potion rule, the attack cap, phase pools of hit points, and the tuning keys `combat-exchanges`, `variance-min`, `variance-max`, `durability-per-encounter`, `boss-surprise-multiplier` and `boss-surprise-exchanges` (`PACK_FORMAT` 8). The authored `hp`, `attack` and `targets` of a boss phase remain in the world pack: `hp` still sets where the phases begin and how much of him is left between attempts; the other two are read by nothing in a fight.
+Why: Each was arithmetic of the exchange loop. Their intent is carried by engine behavior and listed test by test in `TEST-MIGRATION.md`.
+Evidence: `git grep -E "fight_boss|legacy_boss|BattleRecord|BattleStep|begin_battle|retain_battle|battle_damage"` returns nothing outside `docs/`.
+Undo: None wanted; the phase `attack` and `targets` fields can be deleted from the world pack when nothing reports them.
+
+### 2026-10-05 Knowing a technique is being able to time it; a look-alike is read as its twin  [ASSUMPTION]
+What: Three engine rules give the stale story its bite. A watcher who read an attack's timing and acted on it within `read-lead` ticks is harder to hit by `read-evasion`; one who settled on the wrong technique is easier to hit by `misread-evasion`. Two abilities whose early cues are the same are read as whichever of them the watcher knows, until a cue that differs. And an area blow is aimed at everyone it covers.
+Why: The plan asks that a party briefed with the stale pattern clear at least 20 points less often. With readings affecting only the choice to dodge, the stale story cost nothing measurable: a wrong belief has to make someone act wrongly, at a moment that matters.
+Evidence: `boss-clears`: 61.0% against 18.7%. The wolves, limits, conditioning and feinting suites were re-run after the change and hold.
+Undo: Set `read-evasion` and `misread-evasion` to 0 in `content/battle/rules.kdl`.
+
+### 2026-10-05 An order to go for a part changes the blow, not only its aim  [ASSUMPTION]
+What: A side's focus-part order now outranks a doctrine rule's standing aim, and a fighter whose chosen attack cannot be aimed swaps it for one that can, at the same target.
+Why: The adventurer doctrine's rules choose plain cuts and skills, none of which can be placed, so the order was followed by nobody. The part-break property needs a company that can actually go for the tail.
+Evidence: `boss-tail`: the tail breaks in 94 of 200 fights, after 174 sweeps and before none. The tail's integrity is 24 (a hand's is 45) so that four people told to take it can.
+Undo: Revert the `ordered` closure in `crates/battle/src/decide.rs`.
+
+### 2026-10-05 "No categorical immunity" is two checks  [ASSUMPTION]
+What: The lint fails a species tagged `boss` that lacks the poise or shock gauge (nothing could ever stagger or drop it) or that has an ability removing control-tagged statuses from its user. Resistance is expressed by `scale` on a gauge.
+Why: The engine has no immunity flag to forbid. These are the two ways content can reach the same end.
+Evidence: The lint test cases "a boss cannot be immune by lacking the poise gauge" and "a boss cannot shake off control at will" in `crates/cardinal/src/battle.rs`.
+Undo: Remove the block in `crates/cardinal/src/battle/lint.rs`.
+
+### 2026-10-05 The storylet vocabulary grew by three words  [ASSUMPTION]
+What: An anchor's `tagged=` matches the tags of the event's technique, of the status it puts on or lifts, or of the part it happens to. `where="broken"` narrows `part-condition-changed` to the moment a part stops working. `require "tagged" of=<role> tag=<tag>` asks the role's species for a tag.
+Why: The boss beats (his tail broken, his enrage, his guard called, the blow that felled him) could not be said in the M4 and M5 vocabulary, which had no way to speak of a part, a status or a kind of creature.
+Evidence: `content/battle-text/boss.kdl`; `a_boss_fight_sheet_tells_the_turns_the_fight_took`.
+Undo: Remove the storylets, then the three arms in `crates/battle-text/src/storylet.rs` and `crates/cardinal/src/battle/text.rs` (`NARRATION_FORMAT` 6).
+
+### 2026-10-05 Raid doctrines stop at orders  [PARTIAL]
+What: M7.4 asks for raid doctrines with roles, orders as utility modifiers, focus-part orders, retreat thresholds and failed-attempt knowledge carry-over. Orders (focus target, focus part, retreat at a share, hold the rear), per-member retreat thresholds and knowledge carry-over exist and are used. Roles as such (tank, striker, support assigned across a raid) are not authored for world raids: every raider fights by the `adventurer` doctrine, and no world raid issues an order.
+Why: World raids are two or three people; a role system would have nobody to assign. The engine vocabulary is in place for when raids are larger.
+Evidence: `boss-floor1-tail` exercises a focus-part order end to end.
+Undo: Not applicable; follow-up when raids of six or more are common.

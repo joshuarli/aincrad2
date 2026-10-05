@@ -169,6 +169,21 @@ pub(crate) fn check(pack: &BattlePack, nodes: &[SourceNode]) -> Result<()> {
             if !def.natural { return Err(source.error(format!("{} is not natural equipment", def.name))); }
             if !body.parts.iter().any(|part| part.slots.contains(&def.slot)) { return Err(source.error(format!("body plan {} has no part with the slot {} needs", body.name, def.name))); }
         }
+        // A boss is harder to bring to a state, never beyond it: what holds a state on
+        // everyone else must be able to hold it on a boss, and nothing of the boss's own
+        // may simply take such a state off again.
+        if !pack.tags.iter().position(|tag| tag == "boss").is_some_and(|boss| species.tags.contains(&TagId(boss as u16))) { continue; }
+        for gauge in [pack.core.poise, pack.core.shock].into_iter().flatten() {
+            if species.gauges.contains(&gauge) { continue; }
+            return Err(source.error(format!("a boss cannot be immune by lacking the {0} gauge: nothing could ever stagger or drop it. Give it the gauge, and a `scale` if it should take more", pack.gauges[gauge.index()].name)));
+        }
+        let own = species.abilities.iter().chain(species.equipment.iter().chain(&species.loadout).flat_map(|equipment| &pack.equipment[equipment.index()].abilities));
+        for &ability in own {
+            let def = &pack.abilities[ability.index()];
+            let mut shed = None;
+            walk(&def.effects, &mut |effect| if let Effect::RemoveStatus { tag, who: Who::Actor } = effect && let Some(status) = pack.statuses.iter().find(|status| status.control && status.tags.contains(tag)) { shed = Some(status.name.as_str()); });
+            if let Some(status) = shed { return Err(source.error(format!("a boss cannot shake off control at will: {} takes {status} off whoever uses it. Use resistance or a `scale` instead", def.name))); }
+        }
     }
     Ok(())
 }

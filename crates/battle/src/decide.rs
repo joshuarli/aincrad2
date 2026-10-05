@@ -188,6 +188,19 @@ impl Decider for Doctrine<'_> {
         let doctrine = &pack.doctrines[view.me.doctrine.index()];
         self.last = (None, 0, view.legal.len() as u16);
         let lens = ViewLens { view, other: None, rules: &pack.rules, pack };
+        // An order to go for a part is followed with whatever blow can be placed: the chosen
+        // technique if it can be aimed, or else a measured blow at the same target in its
+        // stead. It outranks whatever the doctrine would have aimed at.
+        let ordered = |legal: LegalIntent| -> (LegalIntent, Option<TagId>) {
+            let has = |tag: &TagId| legal.target.and_then(|id| view.other(id)).is_some_and(|target| pack.bodies[pack.species[target.species.index()].body.index()].parts.iter().any(|part| part.tags.contains(tag)));
+            let Some(tag) = view.me.orders.iter().find_map(|order| match order { Order::FocusPart(tag) => Some(*tag), _ => None }).filter(has) else { return (legal, None); };
+            if pack.abilities[legal.ability.index()].aimable { return (legal, Some(tag)); }
+            if !pack.abilities[legal.ability.index()].intents.contains(&IntentKind::Damage) { return (legal, None); }
+            match view.legal.iter().find(|other| other.target == legal.target && pack.abilities[other.ability.index()].aimable && pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) {
+                Some(&placed) => (placed, Some(tag)),
+                None => (legal, None),
+            }
+        };
         let mut options: Vec<LegalIntent> = Vec::new();
         for (index, rule) in doctrine.rules.iter().enumerate() {
             if !holds(&rule.when, &lens) { continue; }
@@ -206,6 +219,8 @@ impl Decider for Doctrine<'_> {
                 let aimable = pack.abilities[legal.ability.index()].aimable;
                 // A rule's standing aim only means something against a body that has such a part.
                 let standing = rule.aim.filter(|tag| legal.target.and_then(|id| view.other(id)).is_some_and(|other| pack.bodies[pack.species[other.species.index()].body.index()].parts.iter().any(|part| part.tags.contains(tag))));
+                let (placed, part) = ordered(legal);
+                if part.is_some() { return self.intent(placed, part); }
                 return self.intent(legal, if aimable { aim.or(standing) } else { None });
             }
         }
@@ -218,10 +233,7 @@ impl Decider for Doctrine<'_> {
         }
         let (score, legal) = best.expect("waiting is always legal");
         self.last.1 = score;
-        // An order to go for a part is followed when the chosen technique can be aimed at one the target has.
-        let aim = view.me.orders.iter().find_map(|order| match order { Order::FocusPart(tag) => Some(*tag), _ => None }).filter(|tag| {
-            pack.abilities[legal.ability.index()].aimable && legal.target.and_then(|id| view.other(id)).is_some_and(|target| pack.bodies[pack.species[target.species.index()].body.index()].parts.iter().any(|part| part.tags.contains(tag)))
-        });
+        let (legal, aim) = ordered(legal);
         self.intent(legal, aim)
     }
 }

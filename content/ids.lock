@@ -178,6 +178,7 @@ item "Guide" 13
 item "Iron Hand" 14
 item "Braced Arm" 15
 item "Peg Leg" 16
+item "Lord's Tail Spine" 17
 method "hunt-best-zone" 0
 method "party-hunt" 1
 method "level-by-quest" 2

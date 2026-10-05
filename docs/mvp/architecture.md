@@ -43,7 +43,7 @@ enum EventKind {
     CommitmentWindowOpen { id: CommitmentId },    // raid sign-ups form the raid; wakes waiting participants
     CommitmentDeadline { id: CommitmentId },      // settle anything still open
     TavernSession { location: LocationId, slot: u8 }, // gossip session ends: resolve all attendees
-    BossReset { boss: BossId },                   // boss HP/phase reset after a failed attempt
+    BossReset { boss: BossId },                   // boss whole again, a set time after the last failed attempt
     DayStart,                                     // daily snapshot, run metrics
 }
 pub enum GroupRef { Party(PartyId), Raid(RaidId) }
@@ -327,7 +327,7 @@ conflicts resolve by "first processed wins" with a recorded reason:
 | Two acceptances for one party slot | first processed wins; the second gets `PartyFull` |
 | An item promised to two buyers | whichever exchange settles first; in the other, the seller's obligation becomes `Broken(GoodsUnavailable)` — a betrayal, deliberately |
 | Two raids aiming for one boss | the first to enter the boss room fights; the second finds it occupied (`BossEngaged`) and waits or leaves |
-| Last-attack bonus | decided inside the boss resolver by contribution with an explicit RNG stream; ties to lowest `PlayerId` |
+| Last-attack bonus | whoever of the living struck the blow that ended the fight, by the fight's own record; failing that the largest share of damage, ties to lowest `PlayerId`. No draw is made (`Combat` and `LastAttack` stay defined, since tags are append-only, and are unused) |
 
 Tie-breaks always end in ascending ID order. Hidden random selection is used
 only where the fiction is genuinely random (drops, hits), always from a keyed
@@ -445,8 +445,9 @@ against three monsters is 1.4 KB), so a run of 100 players spends under 2 KB per
 player on them at the bound. They hold what went into a fight, not its log; the
 log is produced by resolving the setup again. **The battle pack**: 115 KB as
 compiled from `content/battle`, 1.15 KB per player at 100 players, counted by
-`BattlePack::memory_bytes`. The legacy boss records keep their own accounting
-until the boss fight moves to the engine.
+`BattlePack::memory_bytes`. A boss attempt is a kept fight like any other and is
+counted with them; its setup also carries the script that brings the boss through
+its phases, each arriving sentinel as one more combatant's backing.
 
 Belief insertion selects eviction victims before inserting a new retained key,
 so a full authored cap does not trigger temporary vector growth merely to evict
@@ -507,18 +508,10 @@ and `u32` counts. The memory bound counts their backing as
 target. These are global resident allocations, not new per-player fields;
 controllers never read them. They remain in snapshots and world hashes.
 
-Significant battle diagnostics add one world-owned `Vec<BattleRecord>` handle
-(24 B on native 64-bit targets, 12 B on WASM), with no per-player field. Every
-boss attempt, encounter fought by an active raid, and encounter with a player
-death is retained. Successful routine encounters and nonfatal routine retreats
-are discarded at resolution. Each retained record owns initial participant
-snapshots, an ordered step vector and chronicle event IDs; equipment snapshots
-are inline and contain typed IDs and integer stats. The allocation bound counts
-record-vector capacity and all three nested vector capacities using target
-`size_of` values. These diagnostics are passive snapshot state, included in
-world hashes, and never controller inputs. A routine encounter's temporary
-record is released before returning; stack and resolver temporaries remain
-outside the resident allocation bound.
+The world owns no other record of a fight. Routine encounters are resolved and
+released before returning; stack and resolver temporaries remain outside the
+resident allocation bound. Kept fights are passive snapshot state, included in
+world hashes, and never controller inputs.
 
 Global `MisinformationMetrics` adds three inline `u32` counters (12 B):
 injured episodes, causally attributed harms and injured episodes with unknown

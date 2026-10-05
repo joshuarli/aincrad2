@@ -691,3 +691,35 @@ fn a_telling_recalls_only_what_the_dossier_holds_and_says_whose_work_a_mended_bl
     assert!(!bare.bears_out(&fight, Citation::Maker(1)) && !bare.bears_out(&fight, Citation::Relation(ActorId(0), ActorId(1), Relation::Friend)));
     assert!(!bare.bears_out(&fight, Citation::CarriedWound(ActorId(0), ARM)));
 }
+
+/// The beats of a boss fight are told in the fights where they happen: every fight in
+/// which the lord's tail breaks says what that took from him, and being staggered is
+/// told as the opening it is.
+#[test]
+fn the_lords_turns_are_told_when_they_happen() {
+    let lab = lab();
+    let scenario = lab.scenario("boss-floor1-tail").unwrap();
+    let cell = scenario.cells().remove(0);
+    let key = |name: &str| lab.text.keys.iter().position(|key| key == name).unwrap_or_else(|| panic!("the narration pack has the phrase {name}"));
+    let (tail_broken, exposed, enraged) = (key("lord-tail-broken"), key("lord-exposed"), key("lord-enraged"));
+    let (mut broke, mut opened, mut raged) = (0, 0, 0);
+    for seed in 1..=40 {
+        let (instance, outcome) = lab.fight(scenario, seed, &cell, Recorder::Log);
+        let dossier = lab.dossier(&instance);
+        let source = Source { pack: &lab.pack, text: &lab.text, setup: &instance.setup, dossier: &dossier, log: &outcome.log, trace: None };
+        let reading = Reading::new(source);
+        let told = |phrase: usize| reading.beats.iter().any(|beat| beat.storylet.is_some() && lab.text.keys.iter().position(|key| key == beat.key) == Some(phrase));
+        let lord = instance.actors.iter().find(|(name, _)| name == "illfang").unwrap().1;
+        let body = &lab.pack.bodies[source.body(lord).map(|body| lab.pack.bodies.iter().position(|known| std::ptr::eq(known, body)).unwrap()).unwrap()];
+        let tail_gone = outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::PartConditionChanged { actor, part, to, .. } if actor == lord && body.parts[part.index()].name == "tail" && to >= Condition::Crippled));
+        assert_eq!(told(tail_broken), tail_gone, "seed {seed}: the tail beat is told exactly when the tail breaks");
+        let wild = outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::StatusApplied { actor, status, .. } if actor == lord && lab.pack.statuses[status.index()].name == "lord-enraged"));
+        assert_eq!(told(enraged), wild, "seed {seed}: the last quarter is marked exactly when it begins");
+        broke += usize::from(tail_gone);
+        opened += usize::from(told(exposed));
+        raged += usize::from(wild);
+        // Whatever is said of him is said by name.
+        for sentence in narrate(&reading, Tier::Summary, Viewpoint::Omniscient).sentences { assert!(!sentence.text.contains("illfang") && !sentence.text.contains("omeone"), "seed {seed}: {}", sentence.text); }
+    }
+    assert!(broke >= 8 && opened >= 3 && raged >= 20, "across 40 fights the tail broke in {broke}, he was caught open in {opened} and reached his last quarter in {raged}");
+}

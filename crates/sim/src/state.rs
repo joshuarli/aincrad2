@@ -40,44 +40,6 @@ pub struct CombatMetrics {
 // mends, one that keeps a person from full use of a part for days, and the rest.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct InjuryCounts { pub permanent:u32, pub serious:u32, pub light:u32 }
-// Legacy: the record of a boss attempt under the exchange resolver. Encounters keep a
-// `FightRecord` instead. Diagnostics preserve resolved facts only; controllers never receive them.
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct BattleRecord {
-    pub id:BattleId, pub time:SimTime, pub episode:EpisodeId,
-    pub location:LocationId, pub raid:Option<RaidId>, pub boss:BossId, pub boss_hp:u32,
-    pub participants:Vec<BattleParticipant>, pub steps:Vec<BattleStep>,
-    pub events:Vec<EventId>, pub result:BattleResult,
-}
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct BattleParticipant {
-    pub player:PlayerId, pub level:u8, pub hp:u32, pub hp_max:u32, pub fatigue:u16,
-    pub attack:u32, pub defense:u32, pub combat_proficiency:u16, pub searching_proficiency:u16,
-    pub potion_count:u16, pub potion_below:Permille, pub retreat_below:Permille,
-    pub weapon:Option<BattleEquipment>, pub armor:Option<BattleEquipment>,
-}
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct BattleEquipment {
-    pub item:ItemId, pub kind:ItemKindId, pub plus:u8, pub durability:u16,
-    pub attack:u32, pub defense:u32,
-}
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum BattleCombatant { Player(PlayerId), Boss }
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct BattleHit {
-    pub exchange:u16, pub phase:Option<u16>, pub attacker:BattleCombatant, pub target:BattleCombatant,
-    pub attack:u32, pub defense:u32, pub variance:u16, pub multiplier:u16, pub surprise:bool,
-    pub damage:u32, pub hp_before:u32, pub hp_after:u32,
-}
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum BattleStep {
-    Phase {phase:u16,pattern:PatternId,hp:u32,attack:u32,targets:u16,surprise:bool,prepared_pattern:Option<i32>,prepared_confidence:Option<Permille>},
-    Hit(BattleHit),
-    Potion {player:PlayerId,item:ItemKindId,healed:u32,hp_before:u32,hp_after:u32},
-    Death {player:PlayerId,event:EventId},
-}
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum BattleResult { Won, Unresolved, Retreated, Defeated }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Player {
     pub id:PlayerId, pub name:NameId, pub controller:Controller, pub life:Life, pub is_beta:bool,

@@ -757,14 +757,16 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
             let mut mapped = BossBridge { mirrors: boss.need_str("mirrors-boss")?.to_owned(), species: SpeciesId(names.get(boss, "species", boss.need_str("species")?)?),
                 sentinel: boss.prop_str("sentinel").map(|species| names.get(boss, "species", species).map(SpeciesId)).transpose()?, ..BossBridge::default() };
             for phase in boss.named("phase") {
-                phase.allow(&["below", "doctrine", "adds", "status"], &[])?;
+                phase.allow(&["below", "doctrine", "adds", "per", "status"], &[])?;
                 let below: i32 = phase.need_int("below")?;
                 if !(1..=1000).contains(&below) || mapped.phases.last().is_some_and(|earlier| earlier.below <= below) { return Err(phase.error("phases begin at falling shares of vitality, the first at 1000")); }
                 if mapped.phases.is_empty() && below != 1000 { return Err(phase.error("the first phase is the one the fight opens in: below=1000")); }
                 let adds: u16 = phase.int_or("adds", 0)?;
+                let adds_per: u16 = phase.int_or("per", 0)?;
+                if adds == 0 && adds_per > 0 { return Err(phase.error("`per` scales the company a phase brings, and this phase brings none")); }
                 if adds > 0 && mapped.sentinel.is_none() { return Err(phase.error("a phase that brings company needs the boss to name its `sentinel`")); }
                 mapped.phases.push(BossPhase {
-                    below, doctrine: DoctrineId(names.get(phase, "doctrine", phase.need_str("doctrine")?)?), adds,
+                    below, doctrine: DoctrineId(names.get(phase, "doctrine", phase.need_str("doctrine")?)?), adds, adds_per,
                     status: phase.prop_str("status").map(|status| names.get(phase, "status", status).map(StatusId)).transpose()?,
                 });
             }
@@ -1123,6 +1125,26 @@ pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()
         let known = world.monsters.iter().any(|monster| monster.name == name) || world.items.iter().any(|item| item.name == name);
         if !known { problems.push(format!("battle {what} mirrors \"{name}\", which the world pack does not define")); }
     }
+    // Every world boss fights as exactly one mapped species, phase for phase at the world's
+    // own thresholds, with the world's sentinel for company and the world's names for
+    // what its patterns and broken parts are.
+    let bridge = pack.bridge.as_ref().expect("checked above");
+    for boss in world.bosses.iter().filter(|boss| !world.is_retired(boss.id)) {
+        let mapped: Vec<_> = bridge.bosses.iter().filter(|mapped| mapped.mirrors == boss.name).collect();
+        let [mapped] = mapped[..] else { problems.push(format!("boss \"{}\" has {} battle counterparts", boss.name, mapped.len())); continue; };
+        let thresholds: Vec<i32> = boss.phases.iter().map(|phase| i32::from(phase.below_hp.get())).collect();
+        if mapped.phases.iter().map(|phase| phase.below).collect::<Vec<_>>() != thresholds { problems.push(format!("boss \"{}\": the battle pack's phases do not begin at the world's thresholds {thresholds:?}", boss.name)); }
+        let sentinel = &world.monsters[boss.sentinel.index()].name;
+        if mapped.sentinel.is_some_and(|species| pack.species[species.index()].mirrors.as_deref() != Some(sentinel.as_str())) { problems.push(format!("boss \"{}\": its company in the battle pack is not the world's sentinel \"{sentinel}\"", boss.name)); }
+        for phase in &boss.phases {
+            let pattern = &world.patterns[phase.pattern.index()].name;
+            if !mapped.patterns.iter().any(|(name, _)| name == pattern) { problems.push(format!("boss \"{}\": pattern \"{pattern}\" is knowledge of nothing in the battle pack", boss.name)); }
+        }
+        for (name, _) in &mapped.patterns { if !world.patterns.iter().any(|pattern| pattern.name == *name) { problems.push(format!("boss \"{}\": the battle pack names a pattern \"{name}\" the world does not have", boss.name)); } }
+        for (_, item) in &mapped.drops { if !world.items.iter().any(|kind| kind.name == *item) { problems.push(format!("boss \"{}\": a broken part yields \"{item}\", which the world pack does not define", boss.name)); } }
+        if !pack.species[mapped.species.index()].tags.iter().any(|tag| pack.tags[tag.index()] == "boss") { problems.push(format!("boss \"{}\": species `{}` is not tagged boss", boss.name, pack.species[mapped.species.index()].name)); }
+    }
+    for mapped in &bridge.bosses { if !world.bosses.iter().any(|boss| boss.name == mapped.mirrors) { problems.push(format!("the battle pack maps a boss \"{}\" the world pack does not define", mapped.mirrors)); } }
     if problems.is_empty() { Ok(()) } else { Err(miette!("the battle pack does not cover the world pack:\n  {}", problems.join("\n  "))) }
 }
 
@@ -1222,6 +1244,9 @@ mod tests {
             // A build node of bare numbers, and one strictly worse than another.
             ("spec \"plus-two\" {\n    modifier stat=\"accuracy\" kind=\"flat\" amount=2\n}\n", "must grant an ability"),
             ("spec \"lesser\" {\n    ability \"guard\"\n}\nspec \"greater\" {\n    ability \"guard\"\n    ability \"dodge\"\n}\n", "dominated on every axis by spec node greater"),
+            // A boss that cannot be staggered because it has nothing to stagger, and one that shrugs control off.
+            ("species \"unmoved\" body=\"humanoid\" doctrine=\"adventurer\" tags=\"boss\" {\n    gauges \"blood\" \"stamina\" \"shock\"\n    natural \"fists\"\n}\n", "a boss cannot be immune by lacking the poise gauge"),
+            ("ability \"shrug\" tags=\"defensive\" {\n    intent \"defense\"\n    phases startup=2 active=2 recovery=2\n    effect \"remove-status\" tag=\"control\" who=\"actor\"\n}\nspecies \"unheld\" body=\"humanoid\" doctrine=\"adventurer\" tags=\"boss\" {\n    gauges \"blood\" \"stamina\" \"shock\" \"poise\"\n    natural \"fists\"\n    ability \"shrug\"\n}\n", "a boss cannot shake off control at will"),
         ] {
             let fixture = Fixture::new("lint");
             fixture.append(extra);

@@ -2,6 +2,7 @@
 //! narration, checks and benchmarks, all without the world simulation.
 
 pub mod bench;
+pub mod boss;
 pub mod bounds;
 pub mod check;
 pub mod coverage;

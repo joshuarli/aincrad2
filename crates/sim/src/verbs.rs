@@ -343,7 +343,7 @@ impl World {
                 let result=self.complete_copy_guide(id,item);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}
             },
             Action::HangOut {slot}=>self.gossip(location,slot),
-            Action::FightBoss=>self.fight_boss(id,activity.id),
+            Action::FightBoss=>self.attempt_boss(id,activity.id),
             Action::Wait {..}=>{},
             Action::BattleMove {..}=>unreachable!("a move in a fight is never an episode"),
         }

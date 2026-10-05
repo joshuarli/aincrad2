@@ -5,7 +5,7 @@
 use a2_battle::ids::*;
 use a2_battle::pack::{BattlePack, EquipKind, GuardKind, Leave};
 use a2_battle::record::{Condition, Degree, Event, EventKind, Log, Trace};
-use a2_battle::setup::{Setup, SideResult, Subject};
+use a2_battle::setup::{CombatantSetup, ScriptAction, Setup, SideResult, Subject};
 use a2_battle::{Battle, Recorder};
 
 use crate::dossier::Dossier;
@@ -125,9 +125,26 @@ pub struct Reading<'a> {
 
 impl<'a> Source<'a> {
     pub fn index_of(&self, id: EventId) -> Option<usize> { self.log.events.binary_search_by_key(&id, |event| event.id).ok() }
-    pub fn species(&self, actor: ActorId) -> Option<SpeciesId> { self.setup.combatants.iter().find(|combatant| combatant.id == actor).map(|combatant| combatant.species) }
-    pub fn body(&self, actor: ActorId) -> Option<&'a a2_battle::pack::BodyPlanDef> { self.setup.combatants.iter().find(|combatant| combatant.id == actor).map(|combatant| &self.pack.bodies[combatant.body.index()]) }
-    pub fn side(&self, actor: ActorId) -> Option<SideId> { self.setup.combatants.iter().find(|combatant| combatant.id == actor).map(|combatant| combatant.side) }
+    /// A combatant as it entered the fight, whether it stood there at the start or was
+    /// brought in by the fight's script.
+    pub fn entrant(&self, actor: ActorId) -> Option<&'a CombatantSetup> { self.entrants().find(|combatant| combatant.id == actor) }
+    /// Everyone who is ever in the fight: those there at the start, then those who arrive.
+    pub fn entrants(&self) -> impl Iterator<Item = &'a CombatantSetup> + 'a {
+        let setup = self.setup;
+        setup.combatants.iter().chain(setup.script.iter().filter_map(|step| match &step.action { ScriptAction::Spawn(combatant) => Some(&**combatant), _ => None }))
+    }
+    /// The fight as it would open with everyone who is ever in it already there. The
+    /// engine's opening state supplies what the log cannot: gauge maxima and what each
+    /// entrant carries.
+    pub fn opening(&self) -> Battle<'a> {
+        let mut all = self.setup.clone();
+        all.combatants = self.entrants().cloned().collect();
+        all.script.clear();
+        Battle::new(self.pack, &all, Recorder::Off)
+    }
+    pub fn species(&self, actor: ActorId) -> Option<SpeciesId> { self.entrant(actor).map(|combatant| combatant.species) }
+    pub fn body(&self, actor: ActorId) -> Option<&'a a2_battle::pack::BodyPlanDef> { self.entrant(actor).map(|combatant| &self.pack.bodies[combatant.body.index()]) }
+    pub fn side(&self, actor: ActorId) -> Option<SideId> { self.entrant(actor).map(|combatant| combatant.side) }
 
     /// Whether `viewpoint` knows the ability by name by `event`.
     pub fn knows(&self, viewpoint: Viewpoint, ability: AbilityId, upto: usize) -> bool {
@@ -159,8 +176,7 @@ impl<'a> Reading<'a> {
     pub fn new(source: Source<'a>) -> Reading<'a> {
         let pack = source.pack;
         let events = &source.log.events;
-        // The engine's own opening state supplies what the log cannot: gauge maxima.
-        let opening = Battle::new(pack, source.setup, Recorder::Off);
+        let opening = source.opening();
         let mut holdings: Vec<Holding> = opening.state().actors.iter().map(|fighter| {
             let weapon = fighter.gear.iter().find(|gear| !gear.lost && !pack.equipment[gear.def.index()].natural && weapon_family(pack, gear.def).is_some()).map(|gear| (gear.def, gear.provenance, gear.part));
             let natural = fighter.gear.iter().find(|gear| pack.equipment[gear.def.index()].natural && weapon_family(pack, gear.def).is_some()).map(|gear| gear.def);
@@ -398,8 +414,9 @@ impl<'a> Reading<'a> {
                     _ => base,
                 }
             };
-            let lead_is_action = matches!(events[beat.lead].kind, EventKind::ActionResolved { .. });
-            // A plain action is named for what it did (fled, recovered a weapon, raised a guard).
+            let lead_is_action = matches!(events[beat.lead].kind, EventKind::ActionResolved { .. } | EventKind::ScriptEvent { .. });
+            // A plain action is named for what it did (fled, recovered a weapon, raised a guard),
+            // and so is a turn the fight was scripted to take (who arrived, what came over whom).
             if lead_is_action && let Some(&best) = positions.iter().skip(1).max_by_key(|&&index| (weight(index), std::cmp::Reverse(index))) && weight(best) > weight(beat.lead) {
                 beat.lead = best;
                 beat.key = events[best].kind.key();

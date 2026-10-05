@@ -581,7 +581,9 @@ pub struct Raid {
 ```
 
 A raid organizer first uses `announce-raid(boss, at, window)` to establish an
-open sign-up commitment with their own attendance obligation. This validates
+open sign-up commitment with their own attendance obligation. Heuristic organizers
+call the meeting `raid-notice-minutes` ahead (two days shipped), so that word can go
+round and those who hear it can get there. This validates
 the boss, meeting place and future window through the same resolver for every
 controller. A second open meeting for the same organizer and boss is rejected.
 The organizer observes `raid-meeting` and `raid-organizer` facts; they are then
@@ -595,11 +597,15 @@ automatic tavern gossip is disabled. When its window opens at the meeting place
 (Tolbana, by convention rather than rule) and the grace period passes, the present
 members become a **raid** led by the organizer (or, if absent, the present
 member with the highest respect among the rest, ties to lowest ID). Members'
-parties are suspended (not dissolved) while they are in the raid. The briefing
-runs ([floor1.md §11](floor1.md#11-the-boss)), and the raid then acts as one
+parties are suspended (not dissolved) while they are in the raid. The plan is
+fixed as it forms: for each phase, the `boss-pattern` belief held most surely among
+those present ([floor1.md §11](floor1.md#11-the-boss)). The raid then acts as one
 group, exactly like a party with up to 48 members: the leader decides travel to
-the boss room and `fight-boss`, members can only leave. The raid dissolves after
-the fight, or when fewer than the authored minimum participants remain. Who showed up, who didn't, and
+the boss room and `fight-boss`, members can only leave. Having mustered is an
+obligation: while the leader's next move takes the raid toward its boss room, a
+member weighs leaving against `obligation-base` on top of their own wish to see the
+boss dead; a raid that waits or goes elsewhere holds nobody. The raid dissolves after
+the attempt, or when fewer than the authored minimum participants remain. Who showed up, who didn't, and
 who died are all chronicled.
 
 An agent already signed up reuses that meeting rather than creating a competing

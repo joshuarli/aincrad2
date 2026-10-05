@@ -155,10 +155,16 @@ module inside `sim`.
 | **Runs and saves** (snapshots, chronicle, input log, meta) | `crates/sim` | worldlab, browser saves | postcard + `meta.json` | `SAVE_FORMAT` + code version |
 | **Worker messages** | `web/packages/engine/src/messages.ts` | TS only (main ↔ worker) | structured clone; payloads are protocol types | follows `PROTOCOL_VERSION` |
 
-The current content-pack boundary uses `PACK_FORMAT = 4`: every item kind now
-has a required `ItemRarity` enum (`Poor`, `Common`, `Uncommon`, `Rare`, `Epic`,
-`Legendary`). Format-3 and older packs are rejected before decoding and must
-be rebuilt from KDL with authored rarity values. Population sources author
+Current versions: `PACK_FORMAT = 8`, `BATTLE_PACK_FORMAT = 6`,
+`NARRATION_FORMAT = 6` (the battle narration pack, `crates/battle-text`),
+`SCENARIO_FORMAT = 2`, `SAVE_FORMAT = 8`, and worldlab's `RUN_FORMAT = 5` for a
+run directory. Any other value is rejected before decoding; packs are rebuilt
+from KDL, and runs and snapshots are not migrated. The last content-pack change
+removed the tuning keys only the old boss loop read and added
+`raid-notice-minutes`; the last save change removed the separate boss records, a
+boss attempt now being a kept fight like any other. Every item kind has a
+required `ItemRarity` enum (`Poor`, `Common`, `Uncommon`, `Rare`, `Epic`,
+`Legendary`). Population sources author
 required given/family name pools; Cardinal generates candidate names, and the
 simulation selects unique identities through its seeded name stream.
 
