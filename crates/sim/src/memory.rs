@@ -55,7 +55,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
         seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids,
         commitments, messages, locations, bosses, market, queue, chronicle: _,
-        propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _,
+        propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, battles, fights, fight_count: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
     } = world;
@@ -78,7 +78,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses)
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns)
         + vec_backing(propagation) + table(stories, |story| vec_backing(&story.actors))
-        + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue)
+        + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
         + table(traces, |record| {
             let trace = &record.trace;
             table(&trace.careers, |candidate| table(&candidate.terms, reason_backing))
@@ -102,8 +102,8 @@ fn battle_backing(battle: &crate::state::BattleRecord) -> u64 {
 }
 
 fn fight_backing(fight: &crate::bridge::FightRecord) -> u64 {
-    let crate::bridge::FightRecord {id: _, time: _, episode: _, encounter_index: _, location: _, raid: _, monster: _, count: _, players, setup, result: _, events, significance: _, digest: _} = fight;
-    vec_backing(players) + setup.heap_bytes() + vec_backing(events)
+    let crate::bridge::FightRecord {id: _, time: _, episode: _, encounter_index: _, location: _, raid: _, monster: _, count: _, players, setup, result: _, events, significance: _, digest: _, choices} = fight;
+    vec_backing(players) + setup.heap_bytes() + vec_backing(events) + vec_backing(choices)
 }
 
 fn misinformation_metrics_backing(metrics: &crate::state::MisinformationMetrics) -> u64 {
@@ -267,6 +267,7 @@ fn action_backing(action: &Action) -> u64 {
         | Action::HangOut {..} | Action::Upgrade {..} | Action::Repair {..}
         | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..}
         | Action::Treat {..} | Action::RestToHeal {..} | Action::CraftProsthetic {..} => 0,
+        Action::BattleMove {aim, ..} => aim.as_ref().map_or(0, |aim| bytes(aim.capacity(), 1)),
     }
 }
 
@@ -854,7 +855,7 @@ mod tests {
         let mut combatants=Vec::with_capacity(4);combatants.push(combatant);
         world.fights.push(crate::bridge::FightRecord {id:FightId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,monster:MonsterId(0),count:1,
             players:Vec::with_capacity(2),setup:Setup {seed:0,limits:Limits {max_events:1,max_ticks:1},arena:Arena::default(),sides:Vec::with_capacity(2),combatants,script:Vec::new()},
-            result:crate::bridge::FightResult::Defeated,events:Vec::with_capacity(4),significance:1,digest:[0;32]});
+            result:crate::bridge::FightResult::Defeated,events:Vec::with_capacity(4),significance:1,digest:[0;32],choices:Vec::new()});
         let fight=&world.fights[0];let entered=&fight.setup.combatants[0];
         let expected=world.fights.capacity()*size_of::<crate::bridge::FightRecord>()+fight.players.capacity()*size_of::<PlayerId>()+fight.events.capacity()*size_of::<EventId>()
             +fight.setup.sides.capacity()*size_of::<a2_battle::SideSetup>()+fight.setup.combatants.capacity()*size_of::<CombatantSetup>()

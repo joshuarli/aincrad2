@@ -377,6 +377,81 @@ contract! {
     pub enum RunEnd { FloorCleared, AllDead, Stalled }
 
     /// Includes self-state, subjective knowledge and public terminal notifications.
+    /// How badly a part is hurt, as anyone looking can tell.
+    #[serde(rename_all = "kebab-case")]
+    pub enum BattleCondition { Wounded, Crippled, Gone }
+
+    pub struct BattlePart { pub name: String, pub condition: BattleCondition }
+
+    pub struct BattleGauge { pub name: String, pub current: i32, pub maximum: i32 }
+
+    /// The deciding combatant's own state, exactly.
+    pub struct BattleSelf {
+        pub gauges: Vec<BattleGauge>,
+        pub statuses: Vec<String>,
+        pub hurt_parts: Vec<BattlePart>,
+        pub morale: String,
+        /// Distance band from the middle of the field.
+        pub band: u8,
+    }
+
+    /// Another combatant, as the decider perceives them: never their exact state.
+    pub struct BattleOther {
+        /// The id options name as a target.
+        pub actor: u16,
+        /// A person's name, or empty for a creature.
+        pub name: String,
+        pub kind: String,
+        /// Health in coarse bands, `health_bands` when unhurt and 0 when nearly gone.
+        pub health: u8,
+        pub health_bands: u8,
+        /// Down, dead, fled or otherwise out of the fight.
+        pub out: bool,
+        pub distance: u8,
+        pub engaged_with_me: bool,
+        pub guarding: bool,
+        /// Left open by something just done, or helpless.
+        pub open: bool,
+        pub hurt_parts: Vec<BattlePart>,
+    }
+
+    /// A blow being readied, as far as the decider could read it.
+    pub struct BattleIntent {
+        pub source: u16,
+        pub cue: String,
+        /// 1 something is coming, 2 its timing is known, 3 its name is.
+        pub specificity: u8,
+        pub ability: Option<String>,
+        /// Ticks until it lands, when the reading could time it.
+        pub lands_in: Option<u32>,
+        pub at_me: bool,
+    }
+
+    /// One thing the decider may do now.
+    pub struct BattleOption {
+        pub ability: String,
+        pub target: Option<u16>,
+        /// Kinds of body part the blow may be aimed at; empty when it cannot be aimed.
+        pub aims: Vec<String>,
+    }
+
+    /// A fight waiting on this player. The view is theirs alone: what they perceive,
+    /// what they know, and what they may do. The answer is `Action::BattleMove`.
+    pub struct BattleRequest {
+        /// Which encounter of the episode this is.
+        pub encounter: u16,
+        /// The player's own id in the fight.
+        pub actor: u16,
+        pub tick: u32,
+        #[serde(rename = "self")]
+        pub me: BattleSelf,
+        pub allies: Vec<BattleOther>,
+        pub enemies: Vec<BattleOther>,
+        pub intents: Vec<BattleIntent>,
+        #[cfg_attr(feature = "codegen", schemars(length(max = 48)))]
+        pub options: Vec<BattleOption>,
+    }
+
     pub struct Observation {
         pub protocol: u32,
         pub run_end: Option<RunEnd>,
@@ -392,5 +467,7 @@ contract! {
         pub commitments: Vec<CommitmentStatus>,
         pub opportunities: Vec<Opportunity>,
         pub failures: Vec<Failure>,
+        /// Present while a fight waits on this player's choice.
+        pub battle: Option<BattleRequest>,
     }
 }

@@ -50,6 +50,11 @@ contract! {
         /// Make and fit a part for someone here who has lost one (`part` as their
         /// injuries name it). Needs Smithing; the patient pays unless it is the smith.
         CraftProsthetic { patient: PlayerId, part: u8 },
+        /// One choice in a fight that is waiting on this player: `option` indexes the
+        /// `options` of the observation's `battle`, and `aim` is one of that option's
+        /// `aims`. It is the only action accepted while a fight waits, and is refused
+        /// at any other time.
+        BattleMove { option: u16, aim: Option<String> },
     }
 
     /// Instant verbs, applied in order. A failing act has no effect and does not
@@ -101,6 +106,17 @@ contract! {
         pub retreat_below: Permille,
         pub tavern_talk: u8,
         pub share: ShareMode,
+        pub fights: FightMode,
+    }
+
+    /// Who makes this player's choices inside a fight.
+    #[serde(rename_all = "kebab-case")]
+    pub enum FightMode {
+        /// Habit: the fighting doctrine every combatant has. A fight never waits.
+        Habit,
+        /// Each of the player's decisions in a fight is put to their controller as a
+        /// `battle` request and answered with `battle-move`.
+        ByHand,
     }
 
     #[serde(rename_all = "kebab-case")]
@@ -184,6 +200,19 @@ mod tests {
         let act: Act = serde_json::from_value(value.clone()).unwrap();
         assert_eq!(serde_json::to_value(act).unwrap(), value);
         assert!(serde_json::from_value::<Act>(serde_json::json!({"announce-raid":{"boss":0}})).is_err());
+    }
+
+    #[test]
+    fn a_move_in_a_fight_is_a_turn_like_any_other_on_the_wire() {
+        let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/battle-move.json")).unwrap();
+        let turn: Turn = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(turn, Turn { acts: Vec::new(), action: Action::BattleMove { option: 2, aim: Some("limb".into()) } });
+        assert_eq!(serde_json::to_value(turn).unwrap(), value);
+        // A blow that is not aimed says so with nothing, written or left out.
+        for unaimed in [serde_json::json!({"battle-move":{"option":2}}), serde_json::json!({"battle-move":{"option":2,"aim":null}})] {
+            assert_eq!(serde_json::from_value::<Action>(unaimed).unwrap(), Action::BattleMove { option: 2, aim: None });
+        }
+        assert!(serde_json::from_value::<Action>(serde_json::json!({"battle-move":{"option":2,"target":1}})).is_err(), "the option already names its target");
     }
 
     #[test]

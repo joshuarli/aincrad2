@@ -120,9 +120,55 @@ pub struct FightRecord {
     pub events:Vec<EventId>,
     pub significance:u32,
     pub digest:[u8;32],
+    /// The choices made in it by whoever chose for themself, in the order they were made.
+    /// Everyone else fought by habit, which needs no record.
+    pub choices:Vec<(ActorId,a2_battle::ActionIntent)>,
+}
+
+/// Who decides in a fight: habit for whoever leaves it to habit, and for those who choose
+/// for themselves the choices they have made so far, in order. Asked for a choice that has
+/// not been made yet, it keeps the question and lets habit answer so the fight can run to
+/// an end; the caller sees `waiting` and throws that end away. Past this point the two
+/// kinds of combatant are the same to the engine.
+pub struct Chosen<'p> {
+    habit:a2_battle::Doctrine<'p>,
+    /// Per choosing combatant, the choices still to be played, first next.
+    queued:Vec<(ActorId,std::collections::VecDeque<a2_battle::ActionIntent>)>,
+    asked:ActorId,
+    pub waiting:Option<(ActorId,a2_battle::CombatView)>,
+}
+
+impl<'p> Chosen<'p> {
+    pub fn new(pack:&'p BattlePack,choosers:&[ActorId],made:impl IntoIterator<Item=(ActorId,a2_battle::ActionIntent)>)->Chosen<'p> {
+        let mut queued:Vec<_>=choosers.iter().map(|&actor|(actor,std::collections::VecDeque::new())).collect();
+        for (actor,intent) in made {queued.iter_mut().find(|(known,_)|*known==actor).expect("a choice belongs to someone who chooses").1.push_back(intent);}
+        Chosen {habit:a2_battle::Doctrine::new(pack),queued,asked:ActorId(0),waiting:None}
+    }
+}
+
+impl a2_battle::Deciders for Chosen<'_> {
+    fn decider(&mut self,actor:ActorId)->&mut dyn a2_battle::Decider {self.asked=actor;self}
+}
+
+impl a2_battle::Decider for Chosen<'_> {
+    fn choose(&mut self,view:&a2_battle::CombatView)->a2_battle::ActionIntent {
+        let Some((_,queue))=self.queued.iter_mut().find(|(actor,_)|*actor==self.asked) else {return self.habit.choose(view);};
+        if let Some(intent)=queue.pop_front() {return intent;}
+        if self.waiting.is_none() {self.waiting=Some((self.asked,view.clone()));}
+        self.habit.choose(view)
+    }
 }
 
 impl FightRecord {
+    /// The fight again, from what went into it and the choices made in it.
+    pub fn resolve(&self,pack:&BattlePack,recorder:a2_battle::Recorder)->a2_battle::Outcome {
+        if self.choices.is_empty() {return a2_battle::resolve(pack,&self.setup,&mut a2_battle::Doctrine::new(pack),recorder);}
+        let mut choosers:Vec<ActorId>=self.choices.iter().map(|(actor,_)|*actor).collect();choosers.sort();choosers.dedup();
+        let mut deciders=Chosen::new(pack,&choosers,self.choices.iter().cloned());
+        let outcome=a2_battle::resolve(pack,&self.setup,&mut deciders,recorder);
+        assert!(deciders.waiting.is_none(),"a kept fight holds every choice that was made in it");
+        outcome
+    }
     pub fn actor(&self,player:PlayerId)->Option<ActorId> {self.players.iter().position(|id|*id==player).map(|index|ActorId(u16::try_from(index).expect("party fits")))}
     pub fn player(&self,actor:ActorId)->Option<PlayerId> {self.players.get(usize::from(actor.0)).copied()}
 }
@@ -305,7 +351,7 @@ impl World {
                 if !self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time==fight.time&&event.location==fight.location&&event.actors.iter().any(|actor|fight.players.contains(actor))) {return Err("kept fight event link violated".into());}
             }
             // The record is the fight: resolving it again must end in the state it ended in.
-            let outcome=a2_battle::resolve(&self.battle,&fight.setup,&mut a2_battle::Doctrine::new(&self.battle),a2_battle::Recorder::Off);
+            let outcome=fight.resolve(&self.battle,a2_battle::Recorder::Off);
             if outcome.state_digest!=fight.digest {return Err("kept fight does not resolve to its recorded end".into());}
             let dead=outcome.carryover.iter().take(fight.players.len()).filter(|carry|carry.status==LifeState::Dead).count();
             let recorded=fight.events.iter().filter(|id|self.content.chronicle_kinds[self.chronicle[id.index()].kind.index()].name=="death").count();

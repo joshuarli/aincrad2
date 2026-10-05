@@ -770,6 +770,37 @@
             "craft-prosthetic"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "One choice in a fight that is waiting on this player: `option` indexes the\n`options` of the observation's `battle`, and `aim` is one of that option's\n`aims`. It is the only action accepted while a fight waits, and is refused\nat any other time.",
+          "properties": {
+            "battle-move": {
+              "additionalProperties": false,
+              "properties": {
+                "aim": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "option": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "option"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "battle-move"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -834,6 +865,21 @@
         "b"
       ],
       "type": "object"
+    },
+    "FightMode": {
+      "description": "Who makes this player's choices inside a fight.",
+      "oneOf": [
+        {
+          "const": "habit",
+          "description": "Habit: the fighting doctrine every combatant has. A fight never waits.",
+          "type": "string"
+        },
+        {
+          "const": "by-hand",
+          "description": "Each of the player's decisions in a fight is put to their controller as a\n`battle` request and answered with `battle-move`.",
+          "type": "string"
+        }
+      ]
     },
     "Good": {
       "oneOf": [
@@ -982,6 +1028,9 @@
       "additionalProperties": false,
       "description": "Reflexes applied inside episodes without consulting a controller.",
       "properties": {
+        "fights": {
+          "$ref": "#/$defs/FightMode"
+        },
         "potion_below": {
           "$ref": "#/$defs/Permille"
         },
@@ -1002,7 +1051,8 @@
         "potion_below",
         "retreat_below",
         "tavern_talk",
-        "share"
+        "share",
+        "fights"
       ],
       "type": "object"
     },

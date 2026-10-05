@@ -16,6 +16,13 @@ struct EpisodeBefore {id:PlayerId,event_start:usize,col:u32,xp:u32,level:u8,inve
 impl World {
     pub fn apply(&mut self,id:PlayerId,turn:Turn)->TurnReport {
         if self.ended.is_some()||!self.players.get(id.index()).is_some_and(Player::is_alive){return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
+        // In the middle of a fight there is one thing to do: choose. Nothing else is done
+        // while it waits, and the choice is checked against what was offered.
+        if self.pending_battle.as_ref().is_some_and(|waiting|waiting.player==id) {
+            let act_failures=(0..turn.acts.len()).map(|index|(u8::try_from(index).expect("acts fit"),Failure::NotAllowedHere)).collect();
+            let action_failure=match &turn.action {Action::BattleMove {option,aim}=>self.battle_move(*option,aim.as_deref()).err(),_=>Some(Failure::NotAllowedHere)};
+            return TurnReport {act_failures,action_failure};
+        }
         if turn.acts.len()>MAX_ACTS_PER_TURN||self.players[id.index()].activity.is_some()&&self.group_leader(id).is_none_or(|leader|leader==id){
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.players[id.index()].failures=vec![Failure::InvalidParams];
@@ -165,9 +172,11 @@ impl World {
             Action::RestToHeal {hours}=>{if !safe{return Err(Failure::NotAllowedHere);}
         if *hours==0||*hours>6{return Err(Failure::InvalidParams);}u32::from(*hours)*60},
             Action::CraftProsthetic {patient,part}=>{if !safe{return Err(Failure::NotAllowedHere);}self.fittable(id,*patient,*part)?;self.verb_minutes("craft-prosthetic")},
+            // A move in a fight is answered where the fight is waiting, never begun as an episode.
+            Action::BattleMove {..}=>return Err(Failure::NotAllowedHere),
         };
         if duration==0 {return Err(Failure::InvalidParams);}
-        let verb_name=match &action {Action::Travel {..}=>"travel",Action::Rest {..}=>"rest",Action::Hunt {..}=>"hunt",Action::Explore=>"explore",Action::HangOut {..}=>"hang-out",Action::Upgrade {..}=>"upgrade",Action::Repair {..}=>"repair",Action::WriteGuide {..}=>"write-guide",Action::CopyGuide {..}=>"copy-guide",Action::FightBoss=>"fight-boss",Action::Wait {..}=>"wait",Action::Treat {..}=>"treat",Action::RestToHeal {..}=>"rest-to-heal",Action::CraftProsthetic {..}=>"craft-prosthetic"};
+        let verb_name=match &action {Action::Travel {..}=>"travel",Action::Rest {..}=>"rest",Action::Hunt {..}=>"hunt",Action::Explore=>"explore",Action::HangOut {..}=>"hang-out",Action::Upgrade {..}=>"upgrade",Action::Repair {..}=>"repair",Action::WriteGuide {..}=>"write-guide",Action::CopyGuide {..}=>"copy-guide",Action::FightBoss=>"fight-boss",Action::Wait {..}=>"wait",Action::Treat {..}=>"treat",Action::RestToHeal {..}=>"rest-to-heal",Action::CraftProsthetic {..}=>"craft-prosthetic",Action::BattleMove {..}=>unreachable!("refused above")};
         if let Some(verb)=self.content.verbs.iter().find(|v|v.name==verb_name) && (duration<u32::from(verb.min_minutes)||duration>u32::from(verb.max_minutes)){return Err(Failure::InvalidParams);}
         let full_duration=duration;
 
@@ -195,6 +204,32 @@ impl World {
             let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_potions=0;p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default()});}
         let generation=self.players[id.index()].wake_gen;if let Action::HangOut {slot}=action {let exists=self.queue.iter().any(|(&(time,_),event)|time==ends&&matches!(event,EventKind::TavernSession {location:l,slot:s} if *l==location&&*s==slot));if !exists{self.schedule(ends,EventKind::TavernSession {location,slot});}}else{self.schedule(ends,EventKind::Wake {player:id,generation});}
         Ok(())
+    }
+    /// Takes one choice in the fight that is waiting: an offered option, aimed only where the
+    /// option allows. The episode the fight belongs to ends again from its start with it.
+    pub(crate) fn battle_move(&mut self,option:u16,aim:Option<&str>)->Result<(),Failure> {
+        let waiting=self.pending_battle.as_ref().expect("checked by the caller");
+        let legal=*waiting.view.legal.get(usize::from(option)).ok_or(Failure::InvalidParams)?;
+        let aim=match aim {
+            None=>None,
+            Some(name)=>{
+                let tag=self.battle.tag(name).ok_or(Failure::InvalidParams)?;
+                if !self.battle_aims(&waiting.view,legal).contains(&tag) {return Err(Failure::InvalidParams);}
+                Some(tag)
+            }
+        };
+        let targets=legal.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target]));
+        let input=BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent:a2_battle::ActionIntent {ability:legal.ability,targets,aim,stance:None}};
+        self.battle_inputs.push(input);self.pending_battle=None;
+        Ok(())
+    }
+    /// The kinds of part an offered blow may be aimed at: those its target's body has, when the technique can be aimed at all.
+    pub(crate) fn battle_aims(&self,view:&a2_battle::CombatView,legal:a2_battle::LegalIntent)->Vec<a2_battle::TagId> {
+        let pack=&self.battle;
+        if !pack.abilities[legal.ability.index()].aimable {return Vec::new();}
+        let Some(target)=legal.target.and_then(|target|view.other(target)) else {return Vec::new();};
+        let body=&pack.bodies[pack.species[target.species.index()].body.index()];
+        let mut tags:Vec<_>=body.parts.iter().flat_map(|part|part.tags.iter().copied()).collect();tags.sort();tags.dedup();tags
     }
     /// What sleep restores: breath and blood, by the time spent.
     fn rest(&mut self,members:&[PlayerId],minutes:u32) {
@@ -310,6 +345,7 @@ impl World {
             Action::HangOut {slot}=>self.gossip(location,slot),
             Action::FightBoss=>self.fight_boss(id,activity.id),
             Action::Wait {..}=>{},
+            Action::BattleMove {..}=>unreachable!("a move in a fight is never an episode"),
         }
         self.finish_episode(id,activity,minutes,wins,before);
     }

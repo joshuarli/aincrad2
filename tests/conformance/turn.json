@@ -2,7 +2,7 @@
   "acts": [
     { "reply": { "message": 912, "accept": true } },
     { "tell": { "to": 23, "facts": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "value": null } ], "via": null } },
-    { "set-policy": { "policy": { "potion_below": 450, "retreat_below": 250, "tavern_talk": 2, "share": "guarded" } } }
+    { "set-policy": { "policy": { "potion_below": 450, "retreat_below": 250, "tavern_talk": 2, "share": "guarded", "fights": "habit" } } }
   ],
   "action": { "hunt": { "hours": 3 } }
 }

@@ -1,6 +1,6 @@
 //! Kept fights, read back: who was in them for the narrator, and what an injury is called.
 
-use a2_battle::{BattlePack, Doctrine, Outcome, Recorder};
+use a2_battle::{BattlePack, Outcome, Recorder};
 use a2_battle_text::{Dossier, History, ItemCard, PersonCard, Pronouns, Relation};
 use a2_content::Content;
 use a2_sim::World;
@@ -9,9 +9,10 @@ use a2_sim::bridge::{FightRecord, injury_of_value};
 use crate::history::player_name;
 
 /// Resolves a kept fight again, this time writing everything down. The record holds
-/// what went into the fight, so this is the fight itself, not a retelling of it.
+/// what went into the fight and every choice made in it, so this is the fight itself,
+/// not a retelling of it.
 pub fn replay(pack: &BattlePack, fight: &FightRecord) -> Outcome {
-    a2_battle::resolve(pack, &fight.setup, &mut Doctrine::new(pack), Recorder::Full)
+    fight.resolve(pack, Recorder::Full)
 }
 
 /// Who the narrator is told the combatants are: people by name, what they met by its
@@ -101,7 +102,7 @@ pub fn recollection(world: &World, content: &Content, text: &a2_battle_text::Nar
     let pack = &world.battle;
     let mut found = Recollection::default();
     for fight in &world.fights {
-        let outcome = a2_battle::resolve(pack, &fight.setup, &mut Doctrine::new(pack), Recorder::Log);
+        let outcome = fight.resolve(pack, Recorder::Log);
         let dossier = dossier(world, content, fight);
         let reading = Reading::new(Source { pack, text, setup: &fight.setup, dossier: &dossier, log: &outcome.log, trace: None });
         let summary = narrate(&reading, Tier::Summary, Viewpoint::Omniscient);
@@ -139,7 +140,7 @@ pub fn promoted(world: &World, content: &Content, text: &a2_battle_text::Narrati
     let pack = &world.battle;
     let mut lines = Vec::new();
     for fight in &world.fights {
-        let outcome = a2_battle::resolve(pack, &fight.setup, &mut Doctrine::new(pack), Recorder::Log);
+        let outcome = fight.resolve(pack, Recorder::Log);
         let dossier = dossier(world, content, fight);
         let reading = Reading::new(Source { pack, text, setup: &fight.setup, dossier: &dossier, log: &outcome.log, trace: None });
         let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);

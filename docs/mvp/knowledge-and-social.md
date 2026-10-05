@@ -114,6 +114,24 @@ friend-related facts keep their existing protection exceptions.
 0..1000. For strangers, the listener's `reputation(sender, honest-info)` belief
 is used, else a default.
 
+### Beliefs and combat facts
+
+A fight has its own, smaller store of what a combatant knows (`docs/BATTLE.md`
+§4.10). The bridge is the only translator between the two:
+
+- **Going in.** A belief `monster-technique(kind) = true` becomes, for each
+  telegraphed technique of that kind's battle species, a `signature` fact at the
+  belief's confidence (permille to 0..255). Its provenance is the belief's source:
+  observed, innate (trained), told at first hand (briefed), or further removed (rumor).
+  A wrong or stale belief goes in exactly like a right one.
+- **Coming out.** What a living fighter ends a fight sure of about those techniques
+  comes back as an observed belief at the surest reading. It replaces the confidence
+  held and is not combined with it, because the fight started from that belief.
+- **In between.** Whoever fights by hand sees a `BattleRequest` built from the view the
+  engine gave their decision: the blows they could read, as specifically as they could
+  read them, and nothing the view did not hold. What a doctrine cannot see, a
+  controller cannot either.
+
 ### Merging
 
 When a new belief arrives for a key the player already holds:

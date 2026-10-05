@@ -327,3 +327,16 @@ verb "craft-prosthetic" {
     learns 
     chronicle "prosthetic-made"
 }
+
+// It takes no time of its own (the fight's time is the episode's), so it is authored as
+// instant; in a turn it stands where the action stands, because a turn has exactly one.
+verb "battle-move" {
+    kind "act"
+    resolver "battle-move"
+    describe "Choose what to do next in a fight that is waiting on you: one of the options your view of the fight offers, aimed if it can be."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}

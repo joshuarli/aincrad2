@@ -770,6 +770,37 @@
             "craft-prosthetic"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "One choice in a fight that is waiting on this player: `option` indexes the\n`options` of the observation's `battle`, and `aim` is one of that option's\n`aims`. It is the only action accepted while a fight waits, and is refused\nat any other time.",
+          "properties": {
+            "battle-move": {
+              "additionalProperties": false,
+              "properties": {
+                "aim": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "option": {
+                  "format": "uint16",
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "option"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "battle-move"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -878,6 +909,302 @@
         "fact",
         "value",
         "confidence_min"
+      ],
+      "type": "object"
+    },
+    "BattleCondition": {
+      "description": "Includes self-state, subjective knowledge and public terminal notifications.\nHow badly a part is hurt, as anyone looking can tell.",
+      "enum": [
+        "wounded",
+        "crippled",
+        "gone"
+      ],
+      "type": "string"
+    },
+    "BattleGauge": {
+      "properties": {
+        "current": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "maximum": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "current",
+        "maximum"
+      ],
+      "type": "object"
+    },
+    "BattleIntent": {
+      "description": "A blow being readied, as far as the decider could read it.",
+      "properties": {
+        "ability": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at_me": {
+          "type": "boolean"
+        },
+        "cue": {
+          "type": "string"
+        },
+        "lands_in": {
+          "description": "Ticks until it lands, when the reading could time it.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "source": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "specificity": {
+          "description": "1 something is coming, 2 its timing is known, 3 its name is.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source",
+        "cue",
+        "specificity",
+        "at_me"
+      ],
+      "type": "object"
+    },
+    "BattleOption": {
+      "description": "One thing the decider may do now.",
+      "properties": {
+        "ability": {
+          "type": "string"
+        },
+        "aims": {
+          "description": "Kinds of body part the blow may be aimed at; empty when it cannot be aimed.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "ability",
+        "aims"
+      ],
+      "type": "object"
+    },
+    "BattleOther": {
+      "description": "Another combatant, as the decider perceives them: never their exact state.",
+      "properties": {
+        "actor": {
+          "description": "The id options name as a target.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "distance": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "engaged_with_me": {
+          "type": "boolean"
+        },
+        "guarding": {
+          "type": "boolean"
+        },
+        "health": {
+          "description": "Health in coarse bands, `health_bands` when unhurt and 0 when nearly gone.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "health_bands": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "hurt_parts": {
+          "items": {
+            "$ref": "#/$defs/BattlePart"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "description": "A person's name, or empty for a creature.",
+          "type": "string"
+        },
+        "open": {
+          "description": "Left open by something just done, or helpless.",
+          "type": "boolean"
+        },
+        "out": {
+          "description": "Down, dead, fled or otherwise out of the fight.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "actor",
+        "name",
+        "kind",
+        "health",
+        "health_bands",
+        "out",
+        "distance",
+        "engaged_with_me",
+        "guarding",
+        "open",
+        "hurt_parts"
+      ],
+      "type": "object"
+    },
+    "BattlePart": {
+      "properties": {
+        "condition": {
+          "$ref": "#/$defs/BattleCondition"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "condition"
+      ],
+      "type": "object"
+    },
+    "BattleRequest": {
+      "description": "A fight waiting on this player. The view is theirs alone: what they perceive,\nwhat they know, and what they may do. The answer is `Action::BattleMove`.",
+      "properties": {
+        "actor": {
+          "description": "The player's own id in the fight.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "allies": {
+          "items": {
+            "$ref": "#/$defs/BattleOther"
+          },
+          "type": "array"
+        },
+        "encounter": {
+          "description": "Which encounter of the episode this is.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "enemies": {
+          "items": {
+            "$ref": "#/$defs/BattleOther"
+          },
+          "type": "array"
+        },
+        "intents": {
+          "items": {
+            "$ref": "#/$defs/BattleIntent"
+          },
+          "type": "array"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/BattleOption"
+          },
+          "maxItems": 48,
+          "type": "array"
+        },
+        "self": {
+          "$ref": "#/$defs/BattleSelf"
+        },
+        "tick": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "encounter",
+        "actor",
+        "tick",
+        "self",
+        "allies",
+        "enemies",
+        "intents",
+        "options"
+      ],
+      "type": "object"
+    },
+    "BattleSelf": {
+      "description": "The deciding combatant's own state, exactly.",
+      "properties": {
+        "band": {
+          "description": "Distance band from the middle of the field.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "gauges": {
+          "items": {
+            "$ref": "#/$defs/BattleGauge"
+          },
+          "type": "array"
+        },
+        "hurt_parts": {
+          "items": {
+            "$ref": "#/$defs/BattlePart"
+          },
+          "type": "array"
+        },
+        "morale": {
+          "type": "string"
+        },
+        "statuses": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "gauges",
+        "statuses",
+        "hurt_parts",
+        "morale",
+        "band"
       ],
       "type": "object"
     },
@@ -1308,6 +1635,21 @@
         "invalid-params"
       ],
       "type": "string"
+    },
+    "FightMode": {
+      "description": "Who makes this player's choices inside a fight.",
+      "oneOf": [
+        {
+          "const": "habit",
+          "description": "Habit: the fighting doctrine every combatant has. A fight never waits.",
+          "type": "string"
+        },
+        {
+          "const": "by-hand",
+          "description": "Each of the player's decisions in a fight is put to their controller as a\n`battle` request and answered with `battle-move`.",
+          "type": "string"
+        }
+      ]
     },
     "GoalAbandonStatus": {
       "properties": {
@@ -2656,6 +2998,9 @@
       "additionalProperties": false,
       "description": "Reflexes applied inside episodes without consulting a controller.",
       "properties": {
+        "fights": {
+          "$ref": "#/$defs/FightMode"
+        },
         "potion_below": {
           "$ref": "#/$defs/Permille"
         },
@@ -2676,7 +3021,8 @@
         "potion_below",
         "retreat_below",
         "tavern_talk",
-        "share"
+        "share",
+        "fights"
       ],
       "type": "object"
     },
@@ -3486,8 +3832,18 @@
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Includes self-state, subjective knowledge and public terminal notifications.",
   "properties": {
+    "battle": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BattleRequest"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Present while a fight waits on this player's choice."
+    },
     "beliefs": {
       "items": {
         "$ref": "#/$defs/BeliefStatus"

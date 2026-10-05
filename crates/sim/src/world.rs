@@ -5,12 +5,12 @@ use a2_base::ids::*;
 use a2_base::{Permille, SimTime};
 use a2_battle::BattlePack;
 use a2_content::Content;
-use a2_protocol::{Action, Policy, ShareMode, Turn, TurnReport, Failure};
+use a2_protocol::{Action, FightMode, Policy, ShareMode, Turn, TurnReport, Failure};
 use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=6;
+pub const SAVE_FORMAT:u32=7;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
 fn empty_content()->Content { Content::empty("snapshot") }
@@ -29,6 +29,9 @@ pub struct World {
     pub fights:Vec<crate::bridge::FightRecord>, pub fight_count:u32, pub propagation:Vec<PropagationRecord>, pub stories:Vec<StoryMatch>,
     pub storylet_cooldowns:BTreeMap<(StoryletId,[u32;4]),SimTime>,
     pub ended:Option<EndReason>, pub input_log:Vec<InputRecord>, pub pending:Option<PendingDecision>,
+    /// The fight the pending decision is about, when it is a choice inside one, and the
+    /// choices already made in fights of the episode it belongs to.
+    pub pending_battle:Option<PendingBattle>, pub battle_inputs:Vec<BattleInput>,
     pub decision_queue:Vec<PlayerId>, pub next_episode:u32,
     pub money_initial:u64, pub money_sources:u64, pub money_sinks:u64,
     pub combat_metrics:CombatMetrics,
@@ -47,7 +50,7 @@ impl World {
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0}).collect(),
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),battles:Vec::new(),fights:Vec::new(),fight_count:0,propagation:Vec::new(),stories:Vec::new(),
-            storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,decision_queue:Vec::new(),next_episode:0,
+            storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),content:content.clone() };
         world.spawn();
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
@@ -75,7 +78,7 @@ impl World {
             let name=names[raw as usize];
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:a2_protocol::NamedTrait{id:*id,name:self.content.traits[id.index()].name.clone()},value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:Vec::new(),intention:None,recent_shock:None};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,is_beta,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
-                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX});
+                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX});
             let weapon=self.create_item(population.weapon,id); self.players[id.index()].weapon=Some(weapon);
             if is_beta {for fact in self.content.beta_pack.clone() {self.learn(id,Belief {key:FactKey {kind:fact.kind,a:fact.a,b:fact.b},value:fact.value,confidence:fact.confidence,source:Source::Innate,hops:0,learned:self.time,contested:false});}}
             self.observe_facts(id);self.schedule(self.time,EventKind::Wake {player:id,generation:0});
@@ -98,6 +101,18 @@ impl World {
         Ok(world)}
     pub fn setup_external(&mut self,player:PlayerId,slot:u16)->Result<(),String> {let p=self.players.get_mut(player.index()).ok_or("unknown player")?;if !p.is_alive(){return Err("player is dead".into());}p.controller=Controller::External(slot);Ok(())}
     pub fn pending_decision(&self)->Option<&PendingDecision>{self.pending.as_ref()}
+    pub fn pending_battle(&self)->Option<&PendingBattle>{self.pending_battle.as_ref()}
+    /// Whether the episode `player` is about to finish could stop inside a fight: it is one
+    /// that meets things, and someone living in the group fights by hand.
+    fn fights_may_wait(&self,player:PlayerId)->bool {
+        let meets=self.players[player.index()].activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Travel {..}|Action::Hunt {..}|Action::Explore));
+        meets&&self.group_members(player).iter().any(|member|self.players[member.index()].is_alive()&&self.players[member.index()].policy.fights==FightMode::ByHand)
+    }
+    /// Lets habit take the choice a fight is waiting for.
+    fn fight_by_habit(&mut self,waiting:PendingBattle) {
+        let intent=a2_battle::Decider::choose(&mut a2_battle::Doctrine::new(&self.battle),&waiting.view);
+        self.battle_inputs.push(BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent});
+    }
     pub(crate) fn schedule(&mut self,time:SimTime,event:EventKind) {assert!(time>=self.time,"events cannot travel backward");self.seq=self.seq.checked_add(1).expect("scheduler sequence exhausted");self.queue.insert((time,self.seq),event);}
     pub fn finish_stalled(&mut self) {if self.ended.is_none()&&self.pending.is_none(){self.finish(EndReason::Stalled);}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
@@ -121,7 +136,29 @@ impl World {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.time=time;
             match event {
-                EventKind::Wake {player,generation} if self.players[player.index()].wake_gen==generation=> {let completed=self.players[player.index()].activity.is_some();self.complete_episode(player);self.settle_commitments(player);if !completed&&self.players[player.index()].is_alive(){self.decision_queue.insert(0,player);}}
+                EventKind::Wake {player,generation} if self.players[player.index()].wake_gen==generation=> {
+                    let completed=self.players[player.index()].activity.is_some();
+                    // An episode with fights in it may need a choice from someone who decides for
+                    // themself. It is tried on a copy first: if a fight stops for want of a choice,
+                    // nothing has happened yet, the question is put, and the episode ends again from
+                    // its start once it is answered, every earlier choice replayed.
+                    if completed&&self.fights_may_wait(player) {
+                        let mut trial=self.clone();trial.complete_episode(player);
+                        if let Some(waiting)=trial.pending_battle.take() {
+                            self.queue.insert((time,event_seq),EventKind::Wake {player,generation});
+                            // Only a controller outside the world can be asked. Anyone else who
+                            // fights by hand has habit for a hand.
+                            if matches!(self.players[waiting.player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player:waiting.player,seq:event_seq,attempt:0});self.pending_battle=Some(waiting);}
+                            else {self.fight_by_habit(waiting);}
+                            continue;
+                        }
+                    }
+                    let episode=self.players[player.index()].activity.as_ref().map(|activity|activity.id);
+                    self.complete_episode(player);
+                    assert!(self.pending_battle.is_none(),"an episode that was tried through to its end asks nothing when it is run");
+                    if let Some(episode)=episode {self.battle_inputs.retain(|input|input.episode!=episode);}
+                    self.settle_commitments(player);if !completed&&self.players[player.index()].is_alive(){self.decision_queue.insert(0,player);}
+                }
                 EventKind::CommitmentWindowOpen {id}=>self.open_commitment(id),
                 EventKind::CommitmentDeadline {id}=>self.deadline(id),
                 EventKind::TavernSession {location,slot}=>self.gossip(location,slot),
@@ -175,7 +212,16 @@ impl World {
         self.daily_review(player);
         self.input_log.push(InputRecord {time:self.time,seq:pending.seq,player,attempt:pending.attempt,turn:turn.clone()});
         let report=self.apply(player,turn);
-        if report.action_failure.is_none(){self.pending=None;}else if pending.attempt>=2 {self.pending=None;self.wait_after_rejection(player);}else {self.pending.as_mut().expect("pending").attempt+=1;}
+        if report.action_failure.is_none(){self.pending=None;}
+        else if pending.attempt>=2 {
+            self.pending=None;
+            // Refused three times: time moves on without them. In a fight that means habit
+            // takes the choice, as it does for anyone who leaves fighting to habit.
+            match self.pending_battle.take() {
+                Some(waiting)=>self.fight_by_habit(waiting),
+                None=>self.wait_after_rejection(player),
+            }
+        }else {self.pending.as_mut().expect("pending").attempt+=1;}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         report
     }

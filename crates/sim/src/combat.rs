@@ -85,7 +85,20 @@ impl World {
         }
         let share=self.danger_share(members,monster,count);
         let setup=self.encounter_setup(&party,monster,count,episode,index);
-        let outcome=a2_battle::resolve(&self.battle,&setup,&mut a2_battle::Doctrine::new(&self.battle),Recorder::Off);
+        // Whoever fights by hand fights by the choices they have made; everyone else by habit.
+        let choosers:Vec<ActorId>=party.iter().enumerate().filter(|(_,id)|self.players[id.index()].policy.fights==a2_protocol::FightMode::ByHand).map(|(slot,_)|ActorId(u16::try_from(slot).expect("party fits"))).collect();
+        let choices:Vec<(ActorId,a2_battle::ActionIntent)>=self.battle_inputs.iter().filter(|input|input.episode==episode&&input.index==index).map(|input|(ActorId(input.actor),input.intent.clone())).collect();
+        let outcome=if choosers.is_empty() {a2_battle::resolve(&self.battle,&setup,&mut a2_battle::Doctrine::new(&self.battle),Recorder::Off)}else{
+            let mut deciders=crate::bridge::Chosen::new(&self.battle,&choosers,choices.iter().cloned());
+            let outcome=a2_battle::resolve(&self.battle,&setup,&mut deciders,Recorder::Off);
+            if let Some((actor,view))=deciders.waiting {
+                // The fight cannot go on without a choice. Nothing of it is applied: the caller is
+                // working on a copy of the world, and will throw it away on seeing the question.
+                self.pending_battle=Some(crate::state::PendingBattle {player:party[usize::from(actor.0)],episode,index,actor:actor.0,view:Box::new(view),party:party.clone()});
+                return Fought {won:false,broke_off:true};
+            }
+            outcome
+        };
         let fight=FightId(self.fight_count);self.fight_count=self.fight_count.checked_add(1).expect("fight count fits");
         let zone_reasons:Vec<_>=self.content.facts.iter().find(|fact|fact.name=="zone-danger").into_iter().map(|fact|Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:fact.id,a:u32::from(location.0),b:0}),weight:0}).collect();
         let cause=i32::from(monster.0);
@@ -244,7 +257,7 @@ impl World {
         let significance=deaths*weights.death+maimed*weights.maimed+u32::from(raid.is_some())*weights.raid+social*weights.social;
         let result=if won {FightResult::Won}else if survivors.is_empty() {FightResult::Defeated}else if outcome.stalled {FightResult::Stalemate}else{FightResult::Fled};
         let events=self.chronicle[event_start..].iter().filter(|event|event.location==location&&event.actors.iter().any(|id|party.contains(id))).map(|event|event.id).collect();
-        self.retain_fight(FightRecord {id:fight,time:self.time,episode,encounter_index:index,location,raid,monster,count,players:party,setup,result,events,significance,digest:outcome.state_digest});
+        self.retain_fight(FightRecord {id:fight,time:self.time,episode,encounter_index:index,location,raid,monster,count,players:party,setup,result,events,significance,digest:outcome.state_digest,choices});
         Fought {won,broke_off:!won&&!survivors.is_empty()}
     }
 
@@ -752,6 +765,110 @@ pub(crate) mod tests {
         assert_eq!(world.players[1].body.xp,0);
         assert_eq!(world.players[1].proficiency[&SkillId(0)],Permille::ZERO);
         world.validate_invariants().unwrap();
+    }
+
+    /// What someone playing a fight by hand might pick, and habit would not: a guard every
+    /// third time they are asked, otherwise a cut at whatever is in front of them, otherwise
+    /// the first thing offered.
+    fn pick(request:&a2_protocol::BattleRequest,asked:usize)->Action {
+        let enemies:Vec<u16>=request.enemies.iter().map(|enemy|enemy.actor).collect();
+        let guard=request.options.iter().position(|option|option.ability=="guard").filter(|_|asked%3==2);
+        let cut=request.options.iter().position(|option|option.ability=="slash"&&option.target.is_some_and(|target|enemies.contains(&target)));
+        Action::BattleMove {option:u16::try_from(guard.or(cut).unwrap_or(0)).unwrap(),aim:None}
+    }
+
+    #[test]
+    fn a_fight_played_by_hand_through_turns_is_the_fight_the_same_choices_make_in_the_engine() {
+        let mut world=boss_fixture();let members=[PlayerId(0),PlayerId(1)];
+        world.setup_external(PlayerId(0),0).unwrap();world.players[0].policy.fights=a2_protocol::FightMode::ByHand;
+        // The fight stops at each of the first player's decisions and is resolved again with one more choice.
+        let mut asked=0;
+        let fought=loop {
+            let fought=world.combat(&members,LocationId(0),BOAR,2,EpisodeId(0),0);
+            let Some(waiting)=world.pending_battle().cloned() else {break fought;};
+            assert_eq!((waiting.player,waiting.actor,waiting.party.clone()),(PlayerId(0),0,members.to_vec()));
+            assert!(world.fights.is_empty()&&world.chronicle.is_empty(),"a fight that is waiting has not happened yet");
+            let view=world.observe(PlayerId(0));let request=view.battle.expect("the one asked sees the question");
+            assert!(world.observe(PlayerId(1)).battle.is_none(),"and nobody else does");
+            assert_eq!((request.actor,request.options.len(),request.allies.len(),request.enemies.len()),(0,waiting.view.legal.len(),1,2));
+            assert_eq!(request.allies[0].name,world.observe(PlayerId(1)).me.name);
+            assert!(request.enemies.iter().all(|enemy|enemy.name.is_empty()&&enemy.kind=="frenzy-boar"),"what was met is known by its kind");
+            // What is offered is exactly what the engine offers, by name.
+            for (option,legal) in request.options.iter().zip(&waiting.view.legal) {assert_eq!((option.ability.as_str(),option.target),(world.battle.abilities[legal.ability.index()].name.as_str(),legal.target.map(|target|target.0)));}
+            let Action::BattleMove {option,aim}=pick(&request,asked) else {unreachable!()};
+            world.battle_move(option,aim.as_deref()).unwrap();
+            asked+=1;
+            assert!(asked<2000,"the fight ends");
+        };
+        assert!(asked>3&&world.battle_inputs.len()==asked,"each answer is one more choice: {asked}");
+        // A raid's fight is kept, with every choice made in it.
+        let fight=world.fights[0].clone();
+        assert_eq!(fight.choices.len(),asked);
+        assert_eq!(fight.result==FightResult::Won,fought.won);
+        // The same choices handed straight to the engine, with habit deciding for the rest, are the same fight.
+        struct ByHand<'p> {habit:a2_battle::Doctrine<'p>,mine:std::collections::VecDeque<a2_battle::ActionIntent>,asked:ActorId}
+        impl a2_battle::Deciders for ByHand<'_> {fn decider(&mut self,actor:ActorId)->&mut dyn a2_battle::Decider {self.asked=actor;self}}
+        impl a2_battle::Decider for ByHand<'_> {fn choose(&mut self,view:&a2_battle::CombatView)->a2_battle::ActionIntent {if self.asked==ActorId(0) {self.mine.pop_front().expect("one choice per question")}else{self.habit.choose(view)}}}
+        let mut by_hand=ByHand {habit:a2_battle::Doctrine::new(&world.battle),mine:fight.choices.iter().map(|(_,intent)|intent.clone()).collect(),asked:ActorId(0)};
+        let direct=a2_battle::resolve(&world.battle,&fight.setup,&mut by_hand,Recorder::Off);
+        assert!(by_hand.mine.is_empty());
+        assert_eq!(direct.state_digest,fight.digest);
+        assert_eq!(fight.resolve(&world.battle,Recorder::Log).state_digest,fight.digest,"and the kept record resolves to it again");
+        world.validate_invariants().unwrap();
+        // Habit alone would have fought it differently: the choices mattered.
+        assert_ne!(a2_battle::resolve(&world.battle,&fight.setup,&mut a2_battle::Doctrine::new(&world.battle),Recorder::Off).state_digest,fight.digest);
+    }
+
+    #[test]
+    fn an_episode_stops_inside_a_fight_for_whoever_chooses_for_themself_and_its_turns_replay_the_world() {
+        let mut content=fixture_content(1);content.tuning.max_episode_minutes=360;let me=PlayerId(0);
+        let turn=|action:Action|a2_protocol::Turn {acts:Vec::new(),action};
+        let mut world=World::new(&content,battle_pack(),4);
+        world.setup_external(me,0).unwrap();
+        assert_eq!(world.advance_until_external(),Some(me));
+        assert!(world.observe(me).battle.is_none());
+        assert_eq!(world.submit_external(me,turn(Action::BattleMove {option:0,aim:None})).action_failure,Some(Failure::NotAllowedHere),"there is no fight to move in");
+        // Fighting by hand is a policy anyone may set; until it is set, habit fights and nothing waits.
+        let by_hand=a2_protocol::Policy {fights:a2_protocol::FightMode::ByHand,..world.players[0].policy.clone()};
+        let hunt=world.submit_external(me,a2_protocol::Turn {acts:vec![a2_protocol::Act::SetPolicy {policy:by_hand}],action:Action::Hunt {hours:1}});
+        assert_eq!((hunt.act_failures.len(),hunt.action_failure),(0,None));
+        let (mut asked,mut refused)=(0usize,false);
+        while world.advance_until_external()==Some(me) {
+            let Some(request)=world.observe(me).battle else {break;};
+            let waiting=world.pending_battle().cloned().expect("the question is a fight's");
+            assert!(world.players[0].activity.is_some(),"the episode has not ended: it is waiting inside a fight");
+            if !refused {
+                // Nothing but a choice is taken while a fight waits, and only a choice that was offered.
+                let hash=world.hash();
+                let hold=world.submit_external(me,a2_protocol::Turn {acts:vec![a2_protocol::Act::LeaveParty],action:Action::Wait {minutes:30}});
+                assert_eq!((hold.act_failures,hold.action_failure),(vec![(0,Failure::NotAllowedHere)],Some(Failure::NotAllowedHere)));
+                assert_eq!(world.submit_external(me,turn(Action::BattleMove {option:999,aim:None})).action_failure,Some(Failure::InvalidParams));
+                assert_eq!(world.pending_battle(),Some(&waiting),"a refused answer leaves the question standing");
+                assert_ne!(world.hash(),hash,"but it was said, and the log has it");
+                // The world can be put away and taken out again in the middle of the fight.
+                let restored=World::restore(&content,battle_pack(),&world.snapshot()).unwrap();
+                assert_eq!((restored.hash(),restored.observe(me).battle),(world.hash(),Some(request.clone())));
+                // Refused a third time, habit takes the choice and the fight goes on.
+                let mut left=world.clone();
+                assert_eq!(left.submit_external(me,turn(Action::Wait {minutes:30})).action_failure,Some(Failure::NotAllowedHere));
+                assert!(left.pending_battle().is_none()&&left.pending_decision().is_none()&&left.battle_inputs.len()==1);
+                refused=true;
+            }
+            assert_eq!(world.submit_external(me,turn(pick(&request,asked))).action_failure,None);
+            asked+=1;
+            assert!(asked<5000,"the hunt ends");
+        }
+        assert!(asked>3,"the hunt was fought by hand: {asked} choices");
+        assert!(world.pending_battle().is_none()&&world.battle_inputs.is_empty(),"a finished episode keeps no loose choices");
+        assert!(world.fight_count>0);
+        let moves=world.input_log.iter().filter(|input|matches!(input.turn.action,Action::BattleMove {..})).count();
+        assert_eq!(moves,asked+2,"every answer is in the log, the two refused ones too");
+        world.validate_invariants().unwrap();
+        // The log of turns, with nothing else, makes the same world again. It is compared at a
+        // moment when nobody is being asked anything.
+        if world.pending_decision().is_some() {assert_eq!(world.submit_external(me,turn(Action::Wait {minutes:30})).action_failure,None);world.run_until(SimTime(world.time.0+10));}
+        let again=World::replay(&content,battle_pack(),4,&world.input_log,world.time).unwrap();
+        assert_eq!(again.hash(),world.hash());
     }
 
     #[test]

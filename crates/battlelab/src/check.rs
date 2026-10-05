@@ -136,27 +136,57 @@ fn order_independence(lab: &Lab, _: bool) -> SuiteResult {
 }
 
 /// A battle snapshotted at every decision and resumed from the bytes ends exactly as
-/// the uninterrupted one does.
+/// the uninterrupted one does. A snapshot has to carry everything later decisions read:
+/// what each combatant knows, what they have watched an opponent make a habit of, and
+/// what they were told, so the fights about knowing are resumed alongside the random ones.
 fn snapshot_resume(lab: &Lab, full: bool) -> SuiteResult {
+    /// Resolves `setup` with a snapshot and restore before every choice. Returns the outcome
+    /// and whether any combatant was carrying a watched habit when it was put away.
+    fn resumed(lab: &Lab, setup: &a2_battle::Setup) -> Result<(a2_battle::Outcome, bool), &'static str> {
+        let mut battle = Battle::new(&lab.pack, setup, Recorder::Log);
+        let mut doctrine = Doctrine::new(&lab.pack);
+        let mut habits = false;
+        loop {
+            match battle.advance() {
+                Step::Done(outcome) => return Ok((*outcome, habits)),
+                Step::Need(request) => {
+                    habits |= battle.state().actors.iter().any(|fighter| !fighter.patterns.is_empty());
+                    battle = Battle::restore(&lab.pack, &battle.snapshot());
+                    let intent = a2_battle::Decider::choose(&mut doctrine, &request.view);
+                    if battle.submit(request.actor, intent).is_err() { return Err("the doctrine's own choice was rejected after a resume"); }
+                }
+            }
+        }
+    }
+    let same = |straight: &a2_battle::Outcome, again: &a2_battle::Outcome| again.state_digest == straight.state_digest && again.log_digest == straight.log_digest;
     let count: u64 = if full { 500 } else { 60 };
     let failure = (0..count).into_par_iter().find_map_first(|seed| {
         let setup = fuzz::random_setup(&lab.pack, seed);
         let straight = resolve(&lab.pack, &setup, &mut Doctrine::new(&lab.pack), Recorder::Log);
-        let mut battle = Battle::new(&lab.pack, &setup, Recorder::Log);
-        let mut doctrine = Doctrine::new(&lab.pack);
-        let resumed = loop {
-            match battle.advance() {
-                Step::Done(outcome) => break outcome,
-                Step::Need(request) => {
-                    battle = Battle::restore(&lab.pack, &battle.snapshot());
-                    let intent = a2_battle::Decider::choose(&mut doctrine, &request.view);
-                    if battle.submit(request.actor, intent).is_err() { return Some(format!("fuzz seed {seed}: the doctrine's own choice was rejected after a resume")); }
-                }
-            }
-        };
-        (resumed.state_digest != straight.state_digest || resumed.log_digest != straight.log_digest).then(|| format!("fuzz seed {seed}: resuming from snapshots changed the result"))
+        match resumed(lab, &setup) {
+            Ok((again, _)) => (!same(&straight, &again)).then(|| format!("fuzz seed {seed}: resuming from snapshots changed the result")),
+            Err(why) => Some(format!("fuzz seed {seed}: {why}")),
+        }
     });
-    failure.map_or_else(|| Ok(format!("{count} battles survive a snapshot at every decision")), Err)
+    if let Some(failure) = failure { return Err(failure); }
+    let seeds: u64 = if full { 25 } else { 5 };
+    let (mut knowing, mut learned, mut habits) = (0u64, 0u64, 0u64);
+    for name in ["duel-caster-vs-veteran", "party-wrong-briefing", "duel-conditioning", "duel-feint"] {
+        let scenario = lab.scenario(name).map_err(|error| error.to_string())?;
+        for cell in scenario.cells() {
+            for seed in 1..=seeds {
+                let setup = scenario.instantiate(&lab.pack, seed, &cell).setup;
+                let straight = resolve(&lab.pack, &setup, &mut Doctrine::new(&lab.pack), Recorder::Log);
+                let (again, watched) = resumed(lab, &setup).map_err(|why| format!("{name} seed {seed}: {why}"))?;
+                if !same(&straight, &again) { return Err(format!("{name} seed {seed}: resuming from snapshots changed the result")); }
+                knowing += 1;
+                learned += u64::from(!again.learned.is_empty());
+                habits += u64::from(watched);
+            }
+        }
+    }
+    if learned == 0 || habits == 0 { return Err(format!("the fights about knowing taught nothing to resume: {learned} with learned facts, {habits} with watched habits")); }
+    Ok(format!("{} battles survive a snapshot at every decision, {learned} of them with facts learned and {habits} with habits watched", count + knowing))
 }
 
 /// Structural limits end stuck fights as stalemates, and scenarios stay under their timeout allowance.

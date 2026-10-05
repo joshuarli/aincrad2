@@ -63,6 +63,11 @@ pub fn parse(line:&str,view:&Observation,content:&Content)->Result<Command> {
         "fight-boss"=>Command::Action(Action::FightBoss),
         "upgrade"=>Command::Action(Action::Upgrade{item:ItemId(number(arg(1,"item ID")?,"item ID")?),plus:number(arg(2,"plus")?,"plus")?,commission:words.get(3).map(|value|number(value,"commission ID").map(CommitmentId)).transpose()?}),
         "repair"=>Command::Action(Action::Repair{item:ItemId(number(arg(1,"item ID")?,"item ID")?)}),
+        "treat"=>Command::Action(Action::Treat{patient:words.get(1).map_or(Ok(view.me.id),|value|number(value,"player ID").map(PlayerId))?}),
+        "rest-to-heal"=>Command::Action(Action::RestToHeal{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
+        "craft-prosthetic"=>Command::Action(Action::CraftProsthetic{patient:PlayerId(number(arg(1,"player ID")?,"player ID")?),part:number(arg(2,"part")?,"part")?}),
+        // In a fight: the number of one of the options shown, and where to aim if it can be aimed.
+        "battle-move"|"move"=>Command::Action(Action::BattleMove{option:number(arg(1,"option")?,"option")?,aim:words.get(2).map(|aim|(*aim).to_owned())}),
         "write-guide"=>Command::Action(Action::WriteGuide{facts:serde_json::from_str(json_tail(1)?).into_diagnostic()?}),
         "copy-guide"=>Command::Action(Action::CopyGuide{item:ItemId(number(arg(1,"item ID")?,"item ID")?)}),
         "buy"|"sell"=>{

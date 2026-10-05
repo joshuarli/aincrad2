@@ -48,7 +48,7 @@ fn kept_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
     let players=vec![PlayerId(0),PlayerId(1)];
     let setup=world.encounter_setup(&players,monster,2,EpisodeId(9),0);
     let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
-    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster,count:2,players,setup,result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest}
+    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster,count:2,players,setup,result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new()}
 }
 fn context(saved:&SavedRun)->Ctx<'_> {
     let scores=history::significance_scores(&saved.world,&saved.content);

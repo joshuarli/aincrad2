@@ -600,3 +600,28 @@ world state, a copy edit would change the world hash.
 A recalled fact is a `Citation`, and a telling is checked against its dossier by its
 citations alone, so "never says what it was not given" is a property with a test and
 not a habit of the phrasebook.
+
+### D45 — A fight that waits is replayed with one more choice, never held half-run
+
+An external controller plays a fight through the protocol by answering one decision
+at a time. The world does not keep a suspended `Battle`: it tries the ending episode
+on a copy, and if a fight in it needs a choice that has not been made, discards the
+copy and asks. Each answer is appended to the episode's choices and the episode ends
+again from its start, every fight resolved from its setup with the choices so far.
+
+The alternative was to make the episode's encounter loop resumable and store a battle
+snapshot in the world. That touches every action that meets things, puts a second
+kind of in-flight state in snapshots, and gives replay a second kind of input. With
+replay-on-a-copy the engine's determinism does the work: the world is always between
+fights, mid-fight snapshots are ordinary ones, and the input log is still a list of
+turns. The cost is a world copy and a re-resolution per human decision, which is
+nothing at the pace humans decide.
+
+The choice is the turn's action, `battle-move`. A turn has exactly one action and a
+fight in progress has none other to give; the verb is authored as instant because it
+takes no world time of its own. The observation's `BattleRequest` names everything
+(abilities, statuses, parts) and is built from the `CombatView` alone, so a human
+sees what a doctrine sees and nothing more.
+
+*Revisit:* if worlds grow large enough that a copy per decision is felt, copy only
+the group and what its fights can touch.

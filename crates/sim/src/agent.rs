@@ -1886,6 +1886,8 @@ fn action_minutes(view: &Observation, content: &Content, action: &Action) -> u32
     match action {
         Action::Travel { to } => route(view, content, *to).map_or(u32::from(content.tuning.max_episode_minutes), |(_, minutes)| minutes),
         Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
+        // A choice in a fight takes no time of its own: the fight's time is the episode's.
+        Action::BattleMove { .. } => 0,
         Action::Treat { .. } => verb_minutes(content, "treat"),
         Action::CraftProsthetic { .. } => verb_minutes(content, "craft-prosthetic"),
         Action::Explore => u32::from(content.tuning.explore_minutes),
@@ -1999,7 +2001,8 @@ fn policy(view: &Observation, content: &Content) -> Policy {
         0 => ShareMode::Open, 1 => ShareMode::Guarded, 2 => ShareMode::Secretive,
         other => panic!("invalid authored share mode {other}"),
     };
-    Policy { potion_below: Permille::new(potion), retreat_below: Permille::new(retreat), tavern_talk: u8::try_from(talk).expect("validated talk capacity"), share }
+    // How fights are fought is not this controller's to change: it keeps whatever is set.
+    Policy { potion_below: Permille::new(potion), retreat_below: Permille::new(retreat), tavern_talk: u8::try_from(talk).expect("validated talk capacity"), share, fights: view.me.policy.fights.clone() }
 }
 
 // Broken weapons contribute half their listed attack. Compare effective attack
@@ -2561,10 +2564,10 @@ mod tests {
         Observation { protocol: PROTOCOL_VERSION, run_end: None, time: Clock { day: 0, minute_of_day: T0_MINUTE_OF_DAY },
             me: SelfStatus { id: PlayerId(0), name: "player".into(), alive: true, level: 3, xp: 0, xp_next: 100, hp: 100, hp_max: 100, fatigue: 0, col: 100, location: location.clone(), knowledge_sales_this_week: 0, quests: Vec::new(), explored_locations: Vec::new(), visited_locations: vec![location.clone()], weapon: None, armor: None, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX, raid: None,
                 skills: vec![SkillStatus { slot: 0, skill: NamedSkill { id: SkillId(0), name: "combat".into() }, proficiency: Permille::new(800) }], inventory: vec![], party: None,
-                policy: Policy { potion_below: Permille::new(300), retreat_below: Permille::new(200), tavern_talk: 1, share: ShareMode::Open } },
+                policy: Policy { potion_below: Permille::new(300), retreat_below: Permille::new(200), tavern_talk: 1, share: ShareMode::Open, fights: FightMode::Habit } },
             mind: MindStatus { traits: vec![TraitStatus { kind: NamedTrait { id: TraitId(0), name: "boldness".into() }, value: Permille::new(600) }, TraitStatus { kind: NamedTrait { id: TraitId(1), name: "sociability".into() }, value: Permille::new(500) }], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: vec![], intention: None },
             here: LocalPerception { location, inn: Some(InnQuote { fee: 0, minutes: 360 }), players: vec![], vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![RouteStatus { to: NamedLocation { id: LocationId(1), name: "place-1".into() }, minutes: 20 }, RouteStatus { to: NamedLocation { id: LocationId(2), name: "place-2".into() }, minutes: 30 }] },
-            last_outcome: None, beliefs: vec![zone_belief(1, 4), zone_belief(2, 8)], relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![] }
+            last_outcome: None, beliefs: vec![zone_belief(1, 4), zone_belief(2, 8)], relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None }
     }
 
     fn zone_belief(location: u32, value: i32) -> BeliefStatus {

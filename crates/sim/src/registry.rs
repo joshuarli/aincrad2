@@ -4,7 +4,7 @@ pub use crate::agent::{CONDITIONS, INPUTS, SELECTORS};
 
 pub const REQUIRES: &[&str] = &[];
 pub const RESOLVERS: &[&str] = &[
-    "announce-raid", "buy", "copy-guide", "craft-prosthetic", "equip", "explore", "fight-boss", "hang-out",
+    "announce-raid", "battle-move", "buy", "copy-guide", "craft-prosthetic", "equip", "explore", "fight-boss", "hang-out",
     "hunt", "leave-party", "npc-service", "propose", "read", "repair", "reply", "rest", "rest-to-heal",
     "sell", "set-policy", "set-skill-slot", "take-quest", "tell", "travel", "treat", "turn-in",
     "upgrade", "use", "wait", "withdraw", "write-guide",

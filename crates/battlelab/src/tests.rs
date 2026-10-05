@@ -708,3 +708,21 @@ fn a_medic_stabilizes_once_and_can_get_the_fallen_back_up_when_nothing_is_near()
     assert_eq!(roused.status, LifeState::Active, "the fallen fighter was got back up");
     assert_eq!(roused.vitality, 15, "they rise with what rousing gives and no more");
 }
+
+/// The engine knows combatants, not who is behind them. Who decides for whom is the
+/// business of whatever calls it, so nothing in the engine may branch on a controller.
+#[test]
+fn the_engine_never_names_a_kind_of_controller() {
+    let source = root().join("crates/battle/src");
+    let mut read = 0;
+    for entry in std::fs::read_dir(&source).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|extension| extension != "rs") { continue; }
+        let text = std::fs::read_to_string(&path).unwrap();
+        for word in ["External", "Heuristic", "Controller", "is_human", "human_player"] {
+            assert!(!text.contains(word), "{} names `{word}`: the engine must not know who is deciding", path.display());
+        }
+        read += 1;
+    }
+    assert!(read >= 15, "the engine's sources were read: {read} files");
+}

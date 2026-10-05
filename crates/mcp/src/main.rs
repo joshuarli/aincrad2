@@ -151,6 +151,64 @@ fn main() {
 mod tests {
     use super::*;
 
+    /// One `tools/call` over the wire, and what the tool returned.
+    fn call(session: &mut Session, name: &str, arguments: Value) -> Value {
+        let line = json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":arguments}}).to_string();
+        let response = a2_mcp::handle_line(session, &line).expect("a call is answered");
+        assert_eq!(response["result"]["isError"], false, "{name}: {response}");
+        response["result"]["structuredContent"]["data"].clone()
+    }
+
+    #[test]
+    fn a_fight_is_played_to_its_end_through_the_tools_every_controller_has() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let content = a2_cardinal::compile(&root.join("content/floor1")).unwrap();
+        let battle = a2_cardinal::battle::compile_battle_unlocked(&root.join("content/battle")).unwrap().0;
+        let mut world = World::new(&content, &battle, 1);
+        let player = PlayerId(0);
+        world.setup_external(player, 0).unwrap();
+        world.advance_until_external();
+        let run = std::env::temp_dir().join(format!("a2-mcp-fight-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&run);
+        create_run_directory(&run).unwrap();
+        #[allow(clippy::disallowed_types, reason = "Host elapsed time is diagnostic metadata, outside simulation state.")]
+        let mut session = Session { world, player, root: run.clone(), started: Instant::now(), code: String::new() };
+        // Out to the nearest place where things are met, and an hour's hunting there.
+        let status = call(&mut session, "status", json!({}));
+        assert!(status["battle"].is_null());
+        let field = status["here"]["routes"].as_array().unwrap().iter().map(|route| route["to"]["id"].as_u64().unwrap())
+            .find(|id| { let place = &content.locations[*id as usize]; !place.safe && place.encounter_table.is_some() }).expect("a field lies next to the first town");
+        // Fighting by hand is a policy, set like any other; the rest of the policy stays as it was.
+        let mut policy = status["self"]["policy"].clone();
+        assert_eq!(policy["fights"], "habit");
+        policy["fights"] = json!("by-hand");
+        let arrived = call(&mut session, "act", json!({"turn":{"acts":[{"set-policy":{"policy":policy}}],"action":{"travel":{"to":field}}}}));
+        // The road itself may be fought over: every question, on the road or in the field, is answered the same way.
+        let mut view = arrived;
+        let (mut answered, mut hunted) = (0, false);
+        for _ in 0..3000 {
+            if view["self"]["alive"] == false { break; }
+            if let Some(request) = view["battle"].as_object() {
+                let options = request["options"].as_array().unwrap();
+                assert!(!options.is_empty() && options.len() <= 48);
+                let foes: Vec<u64> = request["enemies"].as_array().unwrap().iter().map(|enemy| enemy["actor"].as_u64().unwrap()).collect();
+                let cut = options.iter().position(|option| option["target"].as_u64().is_some_and(|target| foes.contains(&target)) && option["ability"] == "slash").unwrap_or(0);
+                view = call(&mut session, "act", json!({"turn":{"acts":[],"action":{"battle-move":{"option":cut,"aim":null}}}}));
+                answered += 1;
+            } else if !hunted {
+                view = call(&mut session, "act", json!({"turn":{"acts":[],"action":{"hunt":{"hours":1}}}}));
+                hunted = true;
+            } else { break; }
+        }
+        assert!(hunted && answered > 3, "fights were played by hand through the tools: {answered} choices");
+        assert!(session.world.pending_battle().is_none(), "and played to their end");
+        assert!(session.world.fight_count > 0);
+        let moves = session.world.input_log.iter().filter(|input| matches!(input.turn.action, a2_protocol::Action::BattleMove { .. })).count();
+        assert_eq!(moves, answered, "each choice is one logged turn");
+        session.world.validate_invariants().unwrap();
+        fs::remove_dir_all(run).unwrap();
+    }
+
     #[test]
     fn new_run_creates_missing_parents_and_preserves_existing_artifacts() {
         let base = std::env::temp_dir().join(format!("a2-mcp-directory-{}", std::process::id()));

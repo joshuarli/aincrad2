@@ -225,3 +225,26 @@ listed. Nothing here waits for feedback.
   repairs redirecting a company; a leader tending themself mid-company). The milestone
   is marked PARTIAL for that reason alone.
 - Artifacts in `runs/battle-review/m6/`: `batch-1-40.txt`, `stall-rates.txt`.
+
+## M9. Human interface
+
+- A fight can be played by hand through the same protocol as everything else. Whoever
+  sets their policy to fight by hand is asked at each of their decisions: the
+  observation carries a `battle` request (their own state exactly, everyone else as
+  they perceive them, the blows they can read, and what they may do, all by name), and
+  the answer is a turn whose action is `battle-move`. Habit remains the default for
+  every controller, so nobody is asked who did not ask to be.
+- The world never holds a half-run battle. The ending episode is tried on a copy; a
+  fight that needs a choice discards the copy and asks; each answer re-resolves the
+  episode's fights with the choices so far. Mid-fight snapshots are ordinary snapshots
+  and the input log is still a list of turns, which alone reproduce the world hash.
+- A kept fight stores the choices made in it, so a fight a human played is read back
+  and told exactly as it was played.
+- The engine does not know who decides. It is handed one `Deciders` per fight; a test
+  fails if its sources ever name a kind of controller.
+- To try it: `worldlab play --player 0`, then
+  `set-policy {"potion_below":400,"retreat_below":300,"tavern_talk":1,"share":"open","fights":"by-hand"}`,
+  travel to a field, `hunt 1`, and answer each request with `battle-move <option>`.
+- Known gaps: the request shows hurt parts and health bands but not armor or weapons
+  seen on others; a by-hand member of a heuristic leader's party is asked like anyone
+  else, which pauses the whole world for them (it is lockstep, as all decisions are).

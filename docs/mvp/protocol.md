@@ -76,7 +76,7 @@ the week and reveals no other player's sales.
                "members": [ { "id": 17, "name": "Haru" }, { "id": 23, "name": "Mei" }, { "id": 61, "name": "Taro" } ],
                "next_action": { "hunt": { "hours": 3 } } },
     "raid": null,
-    "policy": { "potion_below": 450, "retreat_below": 250, "tavern_talk": 2, "share": "guarded" }
+    "policy": { "potion_below": 450, "retreat_below": 250, "tavern_talk": 2, "share": "guarded", "fights": "habit" }
   },
   "last_outcome": {
     "action": { "hunt": { "hours": 3 } }, "minutes": 210, "encounters_won": 4,
@@ -203,6 +203,44 @@ attempt), replay stops with a **divergence error** pointing at the frame —
 which means the code, content or seed differ from the original run.
 
 Heuristic players are not logged; they are regenerated.
+
+### Fights that wait for a choice
+
+A fight is resolved inside the episode that meets it, and for anyone who leaves
+fighting to habit that is all there is to say. For a player who decides for
+themself it has to stop and ask. The design, in four statements:
+
+1. **The question is an ordinary pending decision.** When an episode that meets
+   things is about to end and someone living in the group decides for themself,
+   the episode is first tried on a copy of the world. If a fight in it reaches one
+   of that player's decisions with no choice to play, the copy is thrown away,
+   nothing has happened, and the world stops with the usual pending decision for
+   that player plus `pending_battle`: which fight, who they are in it, and the
+   exact `CombatView` the engine built for the decision. The observation carries it
+   as `battle`, a `BattleRequest`: the player's own state exactly, everyone else as
+   they perceive them, the blows they can see coming, and up to 48 `options` by
+   ability name and target.
+2. **The answer is a `Turn`.** Its action is `battle-move { option, aim }`: an index
+   into `options`, and an aim from that option's `aims` when the blow can be aimed.
+   While a fight waits no act is taken and no other action is accepted
+   (`not-allowed-here`); a choice that was not offered is `invalid-params` and the
+   question stands. Outside a fight `battle-move` is refused. A third refusal lets
+   habit take the choice, as a third refusal elsewhere lets time pass.
+3. **Choices are replayed, not resumed.** Each accepted choice is appended to the
+   world's `battle_inputs` for that episode and the episode ends again from its
+   start: every fight in it is resolved from its `Setup` with the choices made so
+   far, until one needs another or the episode completes. Then the choices are
+   dropped, except that a kept fight stores its own. The engine is deterministic,
+   so this is the same fight each time; it means a world never holds a half-run
+   battle, a snapshot taken mid-fight is an ordinary snapshot, and the input log
+   needs no new frame type.
+4. **Past the decider, there is one path.** The engine is given a `Deciders` that
+   answers with habit for some combatants and with the stored choices for others.
+   It validates, begins and resolves every intent the same way and never learns
+   which kind it was given (`the_engine_never_names_a_kind_of_controller`).
+
+The input log is unchanged: battle moves are turns, logged with the time and
+sequence of the episode's end, and replay matches them like any others.
 
 ## 5. The MCP server (`a2-mcp`)
 
@@ -348,6 +386,7 @@ pub struct Policy {
     pub retreat_below: Permille,    // HP fraction (any member) at which a led group retreats
     pub tavern_talk: u8,            // conversations wanted per session (0–4)
     pub share: ShareMode,           // Open | Guarded | Secretive
+    pub fights: FightMode,          // Habit (a fight never waits) | ByHand (each choice is asked for)
 }
 ```
 

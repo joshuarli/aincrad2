@@ -377,6 +377,7 @@ verb "announce-raid" 26
 verb "treat" 27
 verb "rest-to-heal" 28
 verb "craft-prosthetic" 29
+verb "battle-move" 30
 location "Town of Beginnings" 0
 location "West Field" 1
 location "Horunka" 2

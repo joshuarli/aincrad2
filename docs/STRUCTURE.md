@@ -116,7 +116,9 @@ so nothing else claims those names.
 
 `a2-battle` and `a2-battle-text` never depend on `a2-sim`, `a2-content` or
 `a2-cardinal`; `battlelab check` asserts it from `cargo metadata`. The world reaches
-the battle engine only through the bridge.
+the battle engine only through the bridge. The engine does not know who is deciding
+for a combatant: the bridge hands it one `Deciders` for the fight, and a test fails
+if the engine's sources ever name a kind of controller.
 
 ### Rules
 
@@ -259,6 +261,7 @@ Conventions:
 | Contract freshness | xtask | `make contracts-check` |
 | Determinism (native ×2, wasip1; no stored hashes) | xtask | `make determinism` |
 | TS unit tests (projection decoding, message handling) | `web/packages/*` | `make test` |
+| Battle through the protocol | `crates/sim` (an episode suspended inside a fight, replay from the turn log), `crates/mcp` (a fight played to its end through `act`) | `make test` |
 | **Conformance fixtures** | `tests/conformance/*.json` | Rust and TS tests both load the same JSON (sample turns, observations, projection frames) and assert they parse and round-trip | `make test` (from M8) |
 
 ## 8. Makefile

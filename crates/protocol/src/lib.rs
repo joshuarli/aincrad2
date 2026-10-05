@@ -32,12 +32,12 @@ pub mod codegen;
 
 pub use observation::*;
 pub use turn::{
-    Act, Action, Assertion, Bundle, FactRef, Failure, Good, NpcService, Policy, Proposal,
+    Act, Action, Assertion, Bundle, FactRef, Failure, FightMode, Good, NpcService, Policy, Proposal,
     ShareMode, Turn, TurnReport, Window,
 };
 
 /// Version of the wire contract. Checked by every client at connect time.
-pub const PROTOCOL_VERSION: u32 = 3;
+pub const PROTOCOL_VERSION: u32 = 4;
 
 /// Maximum instant acts per turn (so `TurnReport` can index them with a `u8`).
 pub const MAX_ACTS_PER_TURN: usize = 32;

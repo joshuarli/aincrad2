@@ -151,6 +151,18 @@ pub enum EndReason { FloorCleared {boss:BossId}, AllDead, Stalled }
 pub struct InputRecord { pub time:SimTime, pub seq:u64, pub player:PlayerId, pub attempt:u8, pub turn:Turn }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct PendingDecision { pub player:PlayerId, pub seq:u64, pub attempt:u8 }
+/// One choice someone made in a fight of the episode now ending, in the order it was
+/// made. The fight is resolved again from its start each time a choice is added, so the
+/// choices are the whole of what has to be kept.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct BattleInput { pub episode:EpisodeId, pub index:u16, pub actor:u16, pub intent:a2_battle::ActionIntent }
+/// A fight that cannot go on until `player` chooses: which fight, who they are in it, and
+/// exactly what they could see and do when it stopped.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct PendingBattle { pub player:PlayerId, pub episode:EpisodeId, pub index:u16, pub actor:u16, pub view:Box<a2_battle::CombatView>,
+    /// The people in the fight, in the order of their ids in it. Earlier fights of the same
+    /// episode may already have cost the group someone, so this is not read from the group.
+    pub party:Vec<PlayerId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct PropagationRecord { pub time:SimTime, pub learner:PlayerId, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8 }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
