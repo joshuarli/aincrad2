@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Cliff Vulture. Cliff Vulture belongs to the bird family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Cliff Vulture" {
+        level 26
+        hp 1248
+        attack 112
+        defense 52
+        col-min 524
+        col-max 1048
+        drop "Redscale Plate" chance=650 quantity=1
+        drop "Golem Chiselstone" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "golem-chisel-back"
+    cue "golem-chisel-level"
+
+    // chisel-arm blow
+    ability "golem-chisel-blow" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=-3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=56
+            }
+        }
+        telegraph at=0 cue="golem-chisel-back" specificity=1
+        telegraph at=15 cue="golem-chisel-level" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "cliff-vulture-beak" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "golem-chisel-blow"
+    }
+
+    equipment "cliff-vulture-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // Watch golem chisel blow: its late tell is the safest moment to commit a dodge or counter.
+    species "cliff-vulture" body="bird" doctrine="cautious" bulk=500 tags="bird ambusher" mirrors-monster="Cliff Vulture" {
+        attribute "might" 11
+        attribute "agility" 13
+        attribute "endurance" 11
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cliff-vulture-beak"
+        natural "cliff-vulture-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "golem-chisel-back" "the chisel arm drawing back square to the shoulder"
+    term "cue" "golem-chisel-level" "the stone point leveling dead ahead"
+    term "ability" "golem-chisel-blow" "chisel-arm blow"
+    term "equipment" "cliff-vulture-beak" "beak"
+    term "species" "cliff-vulture" "cliff vulture" plural="cliff vultures"
+}

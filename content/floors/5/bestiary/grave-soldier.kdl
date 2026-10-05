@@ -1,0 +1,66 @@
+// Imported from content cards.
+// Grave Soldier. Grave Soldier belongs to the dead family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Grave Soldier" {
+        level 23
+        hp 1104
+        attack 100
+        defense 46
+        col-min 328
+        col-max 656
+        drop "Grave Bone" chance=650 quantity=1
+        drop "Old Bronze Clasp" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "grave-shield-close"
+    cue "grave-shield-edge-forward"
+
+    // grave shield bash
+    ability "grave-shield-bash" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2450 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=13
+            }
+        }
+        telegraph at=0 cue="grave-shield-close" specificity=2
+        telegraph at=12 cue="grave-shield-edge-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "grave-soldier-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=40 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "grave-shield-bash"
+    }
+
+    // Watch grave shield bash: its late tell is the safest moment to commit a dodge or counter.
+    species "grave-soldier" body="humanoid" doctrine="guard-when-low" bulk=950 tags="humanoid guardian" mirrors-monster="Grave Soldier" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 12
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        carries "grave-soldier-blade"
+        carries "grave-mail"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "grave-shield-close" "a corroded shield drawn tight to the chest"
+    term "cue" "grave-shield-edge-forward" "the shield edge turning toward the target"
+    term "ability" "grave-shield-bash" "grave shield bash"
+    term "equipment" "grave-soldier-blade" "grave weapon"
+    term "species" "grave-soldier" "grave soldier" plural="grave soldiers"
+}

@@ -1,0 +1,245 @@
+pack "battle"
+
+// Imported from content cards.
+// Body plans a pack of cards brought. What each part can do (see, carry, hold) and where
+// natural weapons sit follow from the part's tags.
+
+slot "horns"
+slot "wings"
+
+// A long body with a vulnerable head and a tail that can be cut away.
+body-plan "serpent" engage=2 {
+    part "body" weight=45 integrity=140 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" parent="body" weight=10 integrity=55 tags="vital head sense" vital-share=1300 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "neck" parent="body" weight=8 integrity=45 tags="limb" vital-share=700 {
+    }
+    part "tail" parent="body" weight=24 integrity=70 tags="tail limb" severable=#true vital-share=350 {
+        capacity "mobility" 1000
+        capacity "balance" 1000
+        slot "tail"
+    }
+}
+
+// A flying body whose wings are separate fighting parts.
+body-plan "bird" engage=2 {
+    part "body" weight=38 integrity=95 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" parent="body" weight=9 integrity=35 tags="vital head sense" vital-share=1300 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-wing" parent="body" weight=18 integrity=35 tags="wing limb" severable=#true vital-share=250 side="left" {
+        capacity "mobility" 333
+        slot "wings"
+    }
+    part "right-wing" parent="body" weight=18 integrity=35 tags="wing limb" severable=#true vital-share=250 side="right" {
+        capacity "mobility" 333
+    }
+    part "legs" parent="body" weight=10 integrity=28 tags="leg limb" vital-share=350 {
+        capacity "mobility" 333
+        capacity "balance" 1000
+        slot "claws"
+    }
+}
+
+// A tall humanoid frame scaled for blows that can cripple individual limbs.
+body-plan "giant" engage=3 {
+    part "torso" weight=45 integrity=220 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" parent="torso" weight=9 integrity=90 tags="vital head sense" vital-share=1400 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-arm" parent="torso" weight=12 integrity=95 tags="arm limb" severable=#true vital-share=300 side="left" {
+        capacity "grip" 500
+    }
+    part "right-arm" parent="torso" weight=12 integrity=95 tags="arm limb" severable=#true vital-share=300 side="right" {
+        capacity "grip" 500
+    }
+    part "left-leg" parent="torso" weight=11 integrity=120 tags="leg limb" vital-share=450 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "right-leg" parent="torso" weight=11 integrity=120 tags="leg limb" vital-share=450 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+}
+
+// A heavy quadruped whose horns and tail can be broken separately.
+body-plan "ox" engage=3 {
+    part "body" weight=40 integrity=170 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" parent="body" weight=9 integrity=75 tags="vital head sense" vital-share=1300 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "horns" parent="head" weight=6 integrity=55 tags="horn" severable=#true vital-share=100 {
+        slot "horns"
+    }
+    part "forelegs" parent="body" weight=12 integrity=65 tags="leg limb" vital-share=450 {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "hindlegs" parent="body" weight=12 integrity=70 tags="leg limb" vital-share=450 {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "tail" parent="body" weight=4 integrity=20 tags="tail" severable=#true vital-share=100 {
+        slot "tail"
+    }
+}
+
+// A low many-legged body with a distinct abdomen, thorax and spinnerets.
+body-plan "spider" engage=3 {
+    part "abdomen" weight=34 integrity=95 tags="vital abdomen torso" vital-share=1100 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "thorax" parent="abdomen" weight=25 integrity=105 tags="vital thorax torso" vital-share=1000 {
+    }
+    part "head" parent="thorax" weight=7 integrity=35 tags="head sense" vital-share=700 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-legs" parent="thorax" weight=16 integrity=45 tags="leg limb" vital-share=250 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "right-legs" parent="thorax" weight=16 integrity=45 tags="leg limb" vital-share=250 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "spinnerets" parent="abdomen" weight=5 integrity=22 tags="tail" severable=#true vital-share=120 {
+        slot "tail"
+    }
+}
+
+// A water body driven by fins and tail; on land its movement is poor unless the creature is amphibious.
+body-plan "fish" engage=2 {
+    part "body" weight=52 integrity=110 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" parent="body" weight=12 integrity=45 tags="vital head sense" vital-share=1300 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "fins" parent="body" weight=10 integrity=22 tags="limb" severable=#true vital-share=200 {
+    }
+    part "tail" parent="body" weight=22 integrity=50 tags="tail limb" severable=#true vital-share=300 {
+        capacity "mobility" 1000
+        capacity "balance" 1000
+        slot "tail"
+    }
+}
+
+// A light flying body that depends on two fragile wings.
+body-plan "bat" engage=2 {
+    part "body" weight=36 integrity=70 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" parent="body" weight=10 integrity=28 tags="vital head sense" vital-share=1400 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-wing" parent="body" weight=22 integrity=30 tags="wing limb" severable=#true vital-share=220 side="left" {
+        capacity "mobility" 333
+        slot "wings"
+    }
+    part "right-wing" parent="body" weight=22 integrity=30 tags="wing limb" severable=#true vital-share=220 side="right" {
+        capacity "mobility" 333
+    }
+    part "legs" parent="body" weight=8 integrity=18 tags="leg limb" vital-share=250 {
+        capacity "mobility" 333
+        capacity "balance" 1000
+        slot "claws"
+    }
+}
+
+// A low body under a very tough shell, with the head exposed when it attacks.
+body-plan "turtle" engage=2 {
+    part "body" weight=38 integrity=150 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "shell" parent="body" weight=34 integrity=220 tags="shell" vital-share=80 {
+    }
+    part "head" parent="body" weight=8 integrity=50 tags="vital head sense" vital-share=1300 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "forelegs" parent="body" weight=10 integrity=55 tags="leg limb" vital-share=300 {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "hindlegs" parent="body" weight=10 integrity=55 tags="leg limb" vital-share=300 {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+}
+
+// A low, fast quadruped with a disposable tail.
+body-plan "lizard" engage=2 {
+    part "body" weight=42 integrity=115 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" parent="body" weight=10 integrity=48 tags="vital head sense" vital-share=1300 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "forelegs" parent="body" weight=12 integrity=45 tags="leg limb" vital-share=350 {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "hindlegs" parent="body" weight=12 integrity=50 tags="leg limb" vital-share=350 {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "tail" parent="body" weight=18 integrity=42 tags="tail limb" severable=#true vital-share=180 {
+        slot "tail"
+    }
+}
+
+// A soft body organized around a tougher core rather than bones or limbs.
+body-plan "ooze" engage=2 {
+    part "body" weight=70 integrity=170 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "core" parent="body" weight=10 integrity=40 tags="vital" vital-share=1800 {
+    }
+    part "pseudopods" parent="body" weight=20 integrity=55 tags="limb" vital-share=200 {
+        capacity "mobility" 1000
+        capacity "balance" 1000
+    }
+}

@@ -1,0 +1,66 @@
+// Imported from content cards.
+// Serpent Castle Duelist. Serpent Castle Duelist belongs to the warrior family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Serpent Castle Duelist" {
+        level 45
+        hp 2160
+        attack 188
+        defense 90
+        col-min 3436
+        col-max 6872
+        drop "White-Coil Fang" chance=650 quantity=1
+        drop "Bamboo Viper Venom" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "samurai-blade-high"
+    cue "samurai-shoulder-drops"
+
+    // armored shoulder cut
+    ability "samurai-shoulder-cut" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=21 resolve=2 recovery=33
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 channel="slash" {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="samurai-blade-high" specificity=1
+        telegraph at=13 cue="samurai-shoulder-drops" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "serpent-castle-duelist-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "samurai-shoulder-cut"
+    }
+
+    // Watch samurai shoulder cut: its late tell is the safest moment to commit a dodge or counter.
+    species "serpent-castle-duelist" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Serpent Castle Duelist" {
+        attribute "might" 13
+        attribute "agility" 15
+        attribute "endurance" 13
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        carries "serpent-castle-duelist-blade"
+        carries "white-coil-cloak"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "samurai-blade-high" "the katana lifting beside the helmet"
+    term "cue" "samurai-shoulder-drops" "the lead shoulder dropping beneath the edge"
+    term "ability" "samurai-shoulder-cut" "armored shoulder cut"
+    term "equipment" "serpent-castle-duelist-blade" "weapon"
+    term "species" "serpent-castle-duelist" "serpent castle duelist" plural="serpent castle duelists"
+}

@@ -1,0 +1,183 @@
+// Imported from content cards.
+// The katana: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+battle {
+    cue "katana-sheathed-grip"
+    cue "draw-cut-thumb"
+    cue "rising-cut-knee"
+    cue "katana-side-guard"
+    cue "crossing-cut-step"
+    cue "katana-high-guard"
+    cue "falling-reed-katana-line"
+
+    // A precise two-handed cutter built around draw timing and decisive single arcs; it is unforgiving when forced into repeated blocks.
+    family "katana" {
+        ability "katana-cut"
+        ability "katana-placed-cut"
+        ability "katana-passing-cut"
+        ability "draw-cut"
+        ability "rising-cut"
+        ability "crossing-cut"
+        ability "falling-reed-katana"
+    }
+
+    // The plain katana attack.
+    ability "katana-cut" tags="melee basic edged" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=17
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 accuracy=5
+    }
+
+    // A measured katana attack placed on a chosen body part.
+    ability "katana-placed-cut" tags="melee aimed edged" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=19
+        cost stamina=7 focus=15
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=8
+        aimable
+    }
+
+    // A retreating check meant to punish pursuit without holding the line.
+    ability "katana-passing-cut" tags="melee counter edged" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=850 accuracy=5
+        reaction on="leaves-reach" delay=6
+    }
+
+    // Draw Cut is a practised katana technique whose commitment becomes clear only late in the wind-up.
+    ability "draw-cut" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=10 {
+            on-hit {
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="katana-sheathed-grip" specificity=1
+        telegraph at=6 cue="draw-cut-thumb" specificity=3
+        interrupt by="stagger"
+        proficiency 260
+        aimable
+    }
+
+    // Rising Cut is a practised katana technique whose commitment becomes clear only late in the wind-up.
+    ability "rising-cut" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=8 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=24
+            }
+        }
+        telegraph at=0 cue="katana-sheathed-grip" specificity=1
+        telegraph at=6 cue="rising-cut-knee" specificity=3
+        interrupt by="stagger"
+        proficiency 430
+    }
+
+    // Crossing Cut is a practised katana technique whose commitment becomes clear only late in the wind-up.
+    ability "crossing-cut" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=7 {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=33
+            }
+        }
+        telegraph at=0 cue="katana-side-guard" specificity=2
+        telegraph at=10 cue="crossing-cut-step" specificity=3
+        interrupt by="stagger"
+        proficiency 650
+        aimable
+    }
+
+    // Falling Reed is a practised katana technique whose commitment becomes clear only late in the wind-up.
+    ability "falling-reed-katana" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=19
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=6 {
+            on-hit {
+                effect "apply-status" "staggered" ticks=13
+            }
+        }
+        telegraph at=0 cue="katana-high-guard" specificity=2
+        telegraph at=13 cue="falling-reed-katana-line" specificity=3
+        interrupt by="stagger"
+        proficiency 850
+    }
+
+    // The plain katana: numbers derived from the timing of its basic attack.
+    equipment "katana" slot="main-hand" integrity=140 encumbrance=15 {
+        weapon family="katana" power=15 channel="slash" penetration=0 reach=0 hands=2 block=7
+    }
+}
+
+text {
+    term "family" "katana" "katana"
+    term "equipment" "katana" "katana"
+    term "ability" "katana-cut" "clean two-handed cut"
+    term "ability" "katana-placed-cut" "placed two-handed cut"
+    term "ability" "katana-passing-cut" "passing parting cut"
+    term "ability" "draw-cut" "single draw cut" known="Draw Cut"
+    term "ability" "rising-cut" "rising unsheathed cut" known="Rising Cut"
+    term "ability" "crossing-cut" "fast diagonal passing cut" known="Crossing Cut"
+    term "ability" "falling-reed-katana" "narrow overhead cut" known="Falling Reed"
+    term "cue" "katana-sheathed-grip" "one hand settling on the hilt while the blade stays sheathed"
+    term "cue" "draw-cut-thumb" "the thumb easing the guard free of the scabbard"
+    term "cue" "rising-cut-knee" "the lead knee dipping under the draw"
+    term "cue" "katana-side-guard" "the blade held beside the shoulder with the point back"
+    term "cue" "crossing-cut-step" "the hips passing the target before the edge turns"
+    term "cue" "katana-high-guard" "the blade raised straight above the crown"
+    term "cue" "falling-reed-katana-line" "the hands drawing onto a single vertical line"
+    verbs "katana" family="katana" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "cut" "sliced" "hewed"
+        tier 2 "cut" "sliced" "hewed"
+        tier 3 "split" "cut down" "hewed"
+        finisher "cut down" "felled"
+    }
+    verbs "katana-placed-cut" ability="katana-placed-cut" {
+        tier 1 "cut" "opened" "sliced"
+        tier 2 "cut" "opened" "sliced"
+        tier 3 "cut" "opened" "sliced"
+    }
+    verbs "katana-passing-cut" ability="katana-passing-cut" {
+        tier 1 "passed through" "sliced" "checked"
+        tier 2 "passed through" "sliced" "checked"
+        tier 3 "passed through" "sliced" "checked"
+    }
+    verbs "draw-cut" ability="draw-cut" {
+        tier 1 "drew through" "sliced" "opened"
+        tier 2 "drew through" "sliced" "opened"
+        tier 3 "drew through" "sliced" "opened"
+    }
+    verbs "rising-cut" ability="rising-cut" {
+        tier 1 "rose through" "sliced" "cut"
+        tier 2 "rose through" "sliced" "cut"
+        tier 3 "rose through" "sliced" "cut"
+    }
+    verbs "crossing-cut" ability="crossing-cut" {
+        tier 1 "crossed" "carved" "sliced"
+        tier 2 "crossed" "carved" "sliced"
+        tier 3 "crossed" "carved" "sliced"
+    }
+    verbs "falling-reed-katana" ability="falling-reed-katana" {
+        tier 1 "split" "cut down" "hewed"
+        tier 2 "split" "cut down" "hewed"
+        tier 3 "split" "cut down" "hewed"
+    }
+}

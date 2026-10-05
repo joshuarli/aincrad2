@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Redstone Burrower. Redstone Burrower belongs to the stone family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Redstone Burrower" {
+        level 13
+        hp 624
+        attack 60
+        defense 26
+        col-min 80
+        col-max 160
+        drop "Hornet Venom Sac" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "redstone-crouch"
+    cue "redstone-surge"
+
+    // stone-burst lunge
+    ability "redstone-burrow" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=23 resolve=3 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=-3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=27
+            }
+        }
+        telegraph at=0 cue="redstone-crouch" specificity=2
+        telegraph at=14 cue="redstone-surge" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "redstone-burrower-fist" slot="tusks" natural=#true {
+        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "redstone-burrow"
+    }
+
+    equipment "redstone-burrower-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Watch redstone burrow: its late tell is the safest moment to commit a dodge or counter.
+    species "redstone-burrower" body="tusker" doctrine="guard-when-low" bulk=1100 tags="tusker guardian" mirrors-monster="Redstone Burrower" {
+        attribute "might" 11
+        attribute "agility" 9
+        attribute "endurance" 11
+        attribute "perception" 9
+        attribute "experience" 13
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "redstone-burrower-fist"
+        natural "redstone-burrower-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "redstone-crouch" "the burrower flattening close to the stones"
+    term "cue" "redstone-surge" "loose stone kicking backward under its hind legs"
+    term "ability" "redstone-burrow" "stone-burst lunge"
+    term "equipment" "redstone-burrower-fist" "stone limb"
+    term "species" "redstone-burrower" "redstone burrower" plural="redstone burrowers"
+}

@@ -1,0 +1,114 @@
+// Imported from content cards.
+// Orun The Canopy King, lord of floor 8. The floor lord of The Giant Trees. Its size and body plan make the breakable left-arm a raid objective rather than incidental damage.
+
+world {
+    pattern "Opening Measure (Orun The Canopy King)" {
+    }
+
+    pattern "Broken Rhythm (Orun The Canopy King)" {
+    }
+
+    pattern "Last Gate (Orun The Canopy King)" {
+    }
+
+    pattern "False Pattern (Orun The Canopy King)" {
+    }
+
+    boss "Orun The Canopy King" {
+        location "Crown Heart"
+        sentinel "Branch Ape"
+        reward "Canopy King's Axe"
+        recommended-power 7800
+        phase 1 below-hp=1000 pattern="Opening Measure (Orun The Canopy King)" hp=6912 attack=260 targets=1
+        phase 2 below-hp=600 pattern="Broken Rhythm (Orun The Canopy King)" hp=5184 attack=268 targets=2
+        phase 3 below-hp=300 pattern="Last Gate (Orun The Canopy King)" hp=5184 attack=276 targets=3
+    }
+}
+
+battle {
+    equipment "orun-the-canopy-king-weapon" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "orun-branch-rip"
+        grants "orun-rope-swing"
+        grants "orun-groundbeat"
+        grants "orun-bite-crush"
+    }
+
+    equipment "orun-the-canopy-king-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 6
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    // The dangerous phase change comes after half vitality; watch the late cue on orun groundbeat rather than trusting old route notes.
+    species "orun-the-canopy-king" body="giant" doctrine="captain" bulk=12500 tags="giant boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 14
+        attribute "endurance" 18
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 9000
+        scale "blood" 6750
+        scale "shock" 4500
+        scale "poise" 4500
+        natural "orun-the-canopy-king-weapon"
+        natural "orun-the-canopy-king-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    doctrine "orun-the-canopy-king-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="orun-branch-rip" target="highest(threat)"
+        rule do="orun-rope-swing"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Shortens the pause between commitments and changes targets after every miss.
+    doctrine "orun-the-canopy-king-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="orun-rope-swing"
+        rule do="orun-groundbeat"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    doctrine "orun-the-canopy-king-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="orun-bite-crush" target="highest(threat)"
+        rule do="orun-groundbeat"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Orun The Canopy King" species="orun-the-canopy-king" sentinel="branch-ape" {
+        phase below=1000 doctrine="orun-the-canopy-king-phase-1"
+        phase below=600 doctrine="orun-the-canopy-king-phase-2" adds=1 per=5
+        phase below=300 doctrine="orun-the-canopy-king-phase-3" status="berserk"
+        pattern "Opening Measure (Orun The Canopy King)" tag="opening-measure-orun-the-canopy-king"
+        pattern "Broken Rhythm (Orun The Canopy King)" tag="broken-rhythm-orun-the-canopy-king"
+        pattern "Last Gate (Orun The Canopy King)" tag="last-gate-orun-the-canopy-king"
+        pattern "False Pattern (Orun The Canopy King)" tag="false-pattern-orun-the-canopy-king"
+        drop part="left-arm" item="Orun Crown Tooth"
+    }
+}
+
+text {
+    term "equipment" "orun-the-canopy-king-weapon" "boss weapon"
+    term "species" "orun-the-canopy-king" "orun the canopy king" plural="orun the canopy kings"
+}

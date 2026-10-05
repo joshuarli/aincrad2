@@ -1,0 +1,12 @@
+pack "world"
+
+// Imported from content cards.
+
+// A local request tied to sluve bridge mark and the route toward the labyrinth.
+quest "Marks on the Bridges" {
+    location "Frieven"
+    needs "Sluve Bridge Mark"
+    quantity 4
+    reward "Crown Halberd"
+}
+

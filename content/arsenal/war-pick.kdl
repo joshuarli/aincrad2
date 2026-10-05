@@ -1,0 +1,184 @@
+// Imported from content cards.
+// The war pick: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+battle {
+    cue "war-pick-tight-cock"
+    cue "nail-driver-line"
+    cue "raven-pick-hook"
+    cue "war-pick-cross-body"
+    cue "plate-cracker-turn"
+    cue "war-pick-high-cock"
+    cue "quarry-stroke-drop"
+
+    // A narrow armor-breaking point with excellent penetration and poor forgivingness: misses leave the wielder badly open.
+    family "war-pick" {
+        ability "war-pick-strike"
+        ability "war-pick-placed-strike"
+        ability "war-pick-backstep-blow"
+        ability "nail-driver"
+        ability "raven-pick"
+        ability "plate-cracker"
+        ability "quarry-stroke"
+    }
+
+    // The plain war pick attack.
+    ability "war-pick-strike" tags="melee basic pointed" {
+        intent "damage" "single"
+        phases startup=11 resolve=1 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=-2
+    }
+
+    // A measured war pick attack placed on a chosen body part.
+    ability "war-pick-placed-strike" tags="melee aimed pointed" {
+        intent "damage" "single"
+        phases startup=13 resolve=1 recovery=22
+        cost stamina=8 focus=15
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=2
+        aimable
+    }
+
+    // A retreating check meant to punish pursuit without holding the line.
+    ability "war-pick-backstep-blow" tags="melee counter blunt" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=800 channel="blunt"
+        reaction on="leaves-reach" delay=6
+    }
+
+    // Nail Driver is a practised war pick technique whose commitment becomes clear only late in the wind-up.
+    ability "nail-driver" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=14 resolve=1 recovery=25
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=36
+            }
+        }
+        telegraph at=0 cue="war-pick-tight-cock" specificity=1
+        telegraph at=9 cue="nail-driver-line" specificity=3
+        interrupt by="stagger"
+        proficiency 260
+        aimable
+    }
+
+    // Raven Pick is a practised war pick technique whose commitment becomes clear only late in the wind-up.
+    ability "raven-pick" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=1 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=24
+            }
+        }
+        telegraph at=0 cue="war-pick-tight-cock" specificity=1
+        telegraph at=9 cue="raven-pick-hook" specificity=3
+        interrupt by="stagger"
+        proficiency 440
+    }
+
+    // Plate Cracker is a practised war pick technique whose commitment becomes clear only late in the wind-up.
+    ability "plate-cracker" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=17 resolve=2 recovery=29
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=1750 accuracy=-1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=90
+            }
+        }
+        telegraph at=0 cue="war-pick-cross-body" specificity=2
+        telegraph at=12 cue="plate-cracker-turn" specificity=3
+        interrupt by="stagger"
+        proficiency 650
+        aimable
+    }
+
+    // Quarry Stroke is a practised war pick technique whose commitment becomes clear only late in the wind-up.
+    ability "quarry-stroke" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=21
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=-5 {
+            on-hit {
+                effect "drain" gauge="poise" amount=190
+                effect "apply-status" "staggered" ticks=14
+            }
+        }
+        telegraph at=0 cue="war-pick-high-cock" specificity=2
+        telegraph at=17 cue="quarry-stroke-drop" specificity=3
+        interrupt by="stagger"
+        proficiency 860
+    }
+
+    // The plain war pick: numbers derived from the timing of its basic attack.
+    equipment "war-pick" slot="main-hand" integrity=120 encumbrance=5 {
+        weapon family="war-pick" power=16 channel="pierce" penetration=300 reach=0 hands=1 block=7
+    }
+}
+
+text {
+    term "family" "war-pick" "war pick"
+    term "equipment" "war-pick" "war pick"
+    term "ability" "war-pick-strike" "short pick strike"
+    term "ability" "war-pick-placed-strike" "placed pick strike"
+    term "ability" "war-pick-backstep-blow" "backstep hammer blow"
+    term "ability" "nail-driver" "straight armor punch" known="Nail Driver"
+    term "ability" "raven-pick" "descending hooked strike" known="Raven Pick"
+    term "ability" "plate-cracker" "two-beat pick and hammer blow" known="Plate Cracker"
+    term "ability" "quarry-stroke" "full overhead pick blow" known="Quarry Stroke"
+    term "cue" "war-pick-tight-cock" "the pick held tight beside the shoulder"
+    term "cue" "nail-driver-line" "the point settling into a straight line"
+    term "cue" "raven-pick-hook" "the wrist rolling the point downward"
+    term "cue" "war-pick-cross-body" "the haft laid across the chest"
+    term "cue" "plate-cracker-turn" "the hammer face turning forward after the point feint"
+    term "cue" "war-pick-high-cock" "the pick rising behind the head"
+    term "cue" "quarry-stroke-drop" "the shoulders folding into the point"
+    verbs "war-pick" family="war-pick" {
+        tier 0 "pricked" "grazed"
+        tier 1 "punctured" "spiked" "picked"
+        tier 2 "punctured" "spiked" "picked"
+        tier 3 "spiked" "punched through" "cracked"
+        finisher "ran through" "felled"
+    }
+    verbs "war-pick-placed-strike" ability="war-pick-placed-strike" {
+        tier 1 "punctured" "spiked" "pierced"
+        tier 2 "punctured" "spiked" "pierced"
+        tier 3 "punctured" "spiked" "pierced"
+    }
+    verbs "war-pick-backstep-blow" ability="war-pick-backstep-blow" {
+        tier 1 "checked" "hammered" "knocked"
+        tier 2 "checked" "hammered" "knocked"
+        tier 3 "checked" "hammered" "knocked"
+    }
+    verbs "nail-driver" ability="nail-driver" {
+        tier 1 "punched through" "spiked" "pierced"
+        tier 2 "punched through" "spiked" "pierced"
+        tier 3 "punched through" "spiked" "pierced"
+    }
+    verbs "raven-pick" ability="raven-pick" {
+        tier 1 "hooked" "punctured" "tore"
+        tier 2 "hooked" "punctured" "tore"
+        tier 3 "hooked" "punctured" "tore"
+    }
+    verbs "plate-cracker" ability="plate-cracker" {
+        tier 1 "cracked" "battered" "smashed"
+        tier 2 "cracked" "battered" "smashed"
+        tier 3 "cracked" "battered" "smashed"
+    }
+    verbs "quarry-stroke" ability="quarry-stroke" {
+        tier 1 "spiked" "punched through" "cracked"
+        tier 2 "spiked" "punched through" "cracked"
+        tier 3 "spiked" "punched through" "cracked"
+    }
+}

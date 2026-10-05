@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Canyon Bat. Canyon Bat belongs to the crawler family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Canyon Bat" {
+        level 25
+        hp 1200
+        attack 108
+        defense 50
+        col-min 524
+        col-max 1048
+        drop "Golem Chiselstone" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "cube-rises-flat"
+    cue "cube-gap-opens"
+
+    // whole-body floor slam
+    ability "cube-floor-slam" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=28 resolve=3 recovery=41
+        cost stamina=17
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1350 accuracy=-5 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=55
+            }
+        }
+        telegraph at=0 cue="cube-rises-flat" specificity=1
+        telegraph at=18 cue="cube-gap-opens" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "canyon-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "cube-floor-slam"
+    }
+
+    equipment "canyon-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // Watch cube floor slam: its late tell is the safest moment to commit a dodge or counter.
+    species "canyon-bat" body="bat" doctrine="bold" bulk=500 tags="bat swarm" mirrors-monster="Canyon Bat" {
+        attribute "might" 11
+        attribute "agility" 11
+        attribute "endurance" 11
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "canyon-bat-fangs"
+        natural "canyon-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cube-rises-flat" "the cube rising unusually flat from the floor"
+    term "cue" "cube-gap-opens" "a dark gap opening beneath the whole lower face"
+    term "ability" "cube-floor-slam" "whole-body floor slam"
+    term "equipment" "canyon-bat-fangs" "fangs"
+    term "species" "canyon-bat" "canyon bat" plural="canyon bats"
+}

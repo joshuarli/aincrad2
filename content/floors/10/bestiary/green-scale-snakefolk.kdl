@@ -1,0 +1,64 @@
+// Imported from content cards.
+// Green-Scale Snakefolk. Green-Scale Snakefolk belongs to the snakefolk family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Green-Scale Snakefolk" {
+        level 41
+        hp 1968
+        attack 172
+        defense 82
+        col-min 3436
+        col-max 6872
+        drop "Green-Scale Plate" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "snakefolk-tail-side"
+    cue "snakefolk-point-still"
+
+    // tail trip into thrust
+    ability "snakefolk-tail-trip" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=23
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=37
+            }
+        }
+        telegraph at=0 cue="snakefolk-tail-side" specificity=1
+        telegraph at=9 cue="snakefolk-point-still" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "green-scale-snakefolk-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "snakefolk-tail-trip"
+    }
+
+    // Watch snakefolk tail trip: its late tell is the safest moment to commit a dodge or counter.
+    species "green-scale-snakefolk" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Green-Scale Snakefolk" {
+        attribute "might" 13
+        attribute "agility" 15
+        attribute "endurance" 13
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        carries "green-scale-snakefolk-blade"
+        carries "sazanka-headguard"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "snakefolk-tail-side" "the tail sliding silently to one side"
+    term "cue" "snakefolk-point-still" "the weapon point holding still as the hips turn"
+    term "ability" "snakefolk-tail-trip" "tail trip into thrust"
+    term "equipment" "green-scale-snakefolk-blade" "weapon"
+    term "species" "green-scale-snakefolk" "green-scale snakefolk" plural="green-scale snakefolk"
+}

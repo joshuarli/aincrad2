@@ -1,0 +1,65 @@
+// Imported from content cards.
+// Forest Elf Lancer. Forest Elf Lancer belongs to the elf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Forest Elf Lancer" {
+        level 17
+        hp 816
+        attack 76
+        defense 34
+        col-min 128
+        col-max 256
+        drop "Spider Venom Sac" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "soil-bulges-line"
+    cue "roots-show-white"
+
+    // rising root spike
+    ability "nerius-root-spike" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=25 resolve=2 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=-1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=12
+            }
+        }
+        telegraph at=0 cue="soil-bulges-line" specificity=1
+        telegraph at=17 cue="roots-show-white" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "forest-elf-lancer-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "nerius-root-spike"
+    }
+
+    // Watch nerius root spike: its late tell is the safest moment to commit a dodge or counter.
+    species "forest-elf-lancer" body="humanoid" doctrine="guard-when-low" bulk=950 tags="humanoid guardian" mirrors-monster="Forest Elf Lancer" {
+        attribute "might" 11
+        attribute "agility" 9
+        attribute "endurance" 11
+        attribute "perception" 9
+        attribute "experience" 17
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        carries "forest-elf-lancer-blade"
+        carries "glassweb-bracers"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "soil-bulges-line" "the soil bulging in a line toward the target"
+    term "cue" "roots-show-white" "white root tips breaking through the earth"
+    term "ability" "nerius-root-spike" "rising root spike"
+    term "equipment" "forest-elf-lancer-blade" "weapon"
+    term "species" "forest-elf-lancer" "forest elf lancer" plural="forest elf lancers"
+}

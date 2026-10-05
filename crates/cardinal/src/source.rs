@@ -45,7 +45,11 @@ pub(crate) fn source_files(dir:&Path)->Result<Vec<std::path::PathBuf>> {
     }
     let mut files=Vec::new();
     walk(dir,&mut files)?;
-    files.sort_by_key(|path|path.strip_prefix(dir).unwrap_or(path).components().map(|part|part.as_os_str().to_owned()).collect::<Vec<_>>());
+    // A directory named by a number sorts as that number, so floor 2 comes before floor 10.
+    files.sort_by_key(|path|path.strip_prefix(dir).unwrap_or(path).components().map(|part|{
+        let name=part.as_os_str().to_string_lossy().into_owned();
+        (name.parse::<u32>().ok(),name)
+    }).collect::<Vec<_>>());
     Ok(files)
 }
 

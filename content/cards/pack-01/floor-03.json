@@ -1,0 +1,2867 @@
+{
+  "part": "floor-03",
+  "cards": [
+    {
+      "card": "floor",
+      "id": "floor-03",
+      "floor": 3,
+      "name": "The Wavering Mists",
+      "theme": {
+        "environment": "great misty forest",
+        "climate": "cool, wet and still",
+        "mood": "watchful and divided",
+        "hazards": [
+          "thick mist shortens sight lines between trees",
+          "roots and wet leaves turn sudden retreats into bad footing"
+        ]
+      },
+      "summary": "Ancient trunks swallow the sky and mist pools waist-deep between their roots. Two elf kingdoms patrol the same paths, while wolves and spiders own the ground between them.",
+      "level_min": 13,
+      "level_max": 19,
+      "towns": [
+        "zumfut",
+        "dessel"
+      ],
+      "labyrinth": "mist-labyrinth",
+      "boss": "nerius-the-evil-treant",
+      "field_bosses": [
+        "nephila-regina"
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "zumfut",
+      "floor": 3,
+      "name": "Zumfut",
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 13,
+      "level_max": 13,
+      "description": "A walled town built through three enormous hollow trees.",
+      "connects": [
+        {
+          "to": "south-mistwood",
+          "minutes": 20
+        },
+        {
+          "to": "dessel",
+          "minutes": 15
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 64
+    },
+    {
+      "card": "zone",
+      "id": "dessel",
+      "floor": 3,
+      "name": "Dessel",
+      "kind": "village",
+      "safe": true,
+      "hidden": false,
+      "level_min": 13,
+      "level_max": 13,
+      "description": "A damp logging village at the edge of the northern roots.",
+      "connects": [
+        {
+          "to": "zumfut",
+          "minutes": 15
+        },
+        {
+          "to": "rootway",
+          "minutes": 25
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 64
+    },
+    {
+      "card": "zone",
+      "id": "south-mistwood",
+      "floor": 3,
+      "name": "South Mistwood",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 13,
+      "level_max": 16,
+      "description": "Pale trunks vanish after twenty paces in the standing fog.",
+      "connects": [
+        {
+          "to": "zumfut",
+          "minutes": 25
+        },
+        {
+          "to": "rootway",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "mist-wolf",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 3
+        },
+        {
+          "monster": "greyback-wolf",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "fog-bat",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "rootway",
+      "floor": 3,
+      "name": "Rootway",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 14,
+      "level_max": 17,
+      "description": "A maze of giant roots forming bridges, walls and sudden hollows.",
+      "connects": [
+        {
+          "to": "south-mistwood",
+          "minutes": 25
+        },
+        {
+          "to": "elf-frontier",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "glassweb-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "brood-spider",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 2
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "elf-frontier",
+      "floor": 3,
+      "name": "Elf Frontier",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 15,
+      "level_max": 18,
+      "description": "Marked trees and abandoned camps show where the two elf patrols cross.",
+      "connects": [
+        {
+          "to": "rootway",
+          "minutes": 25
+        },
+        {
+          "to": "spider-glade",
+          "minutes": 30
+        },
+        {
+          "to": "moonroot-grove",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "mist-wolf",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 3
+        },
+        {
+          "monster": "greyback-wolf",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "walking-sapling",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "spider-glade",
+      "floor": 3,
+      "name": "Spider Glade",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 16,
+      "level_max": 19,
+      "description": "A clearing roofed in old web, too quiet even for birds.",
+      "connects": [
+        {
+          "to": "elf-frontier",
+          "minutes": 25
+        },
+        {
+          "to": "queen-spider-cave",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "glassweb-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "brood-spider",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 2
+        },
+        {
+          "monster": "forest-elf-scout",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "queen-spider-cave",
+      "floor": 3,
+      "name": "Queen Spider Cave",
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 17,
+      "level_max": 19,
+      "description": "A low cave where web sheets divide the passages into chambers.",
+      "connects": [
+        {
+          "to": "spider-glade",
+          "minutes": 25
+        },
+        {
+          "to": "mist-labyrinth",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "walking-sapling",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "ironbark-treant",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "moonroot-grove",
+      "floor": 3,
+      "name": "Moonroot Grove",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 18,
+      "level_max": 19,
+      "description": "A ring of silver-barked trees reached only through a false wall of roots.",
+      "connects": [
+        {
+          "to": "elf-frontier",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "nephila-regina",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "mist-labyrinth",
+      "floor": 3,
+      "name": "Mist Labyrinth",
+      "kind": "labyrinth",
+      "safe": false,
+      "hidden": false,
+      "level_min": 19,
+      "level_max": 19,
+      "description": "A timber and stone tower whose halls are open to drifting fog.",
+      "connects": [
+        {
+          "to": "queen-spider-cave",
+          "minutes": 40
+        },
+        {
+          "to": "treant-sanctum",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "forest-elf-scout",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "forest-elf-lancer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "dark-elf-skirmisher",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "treant-sanctum",
+      "floor": 3,
+      "name": "Treant Sanctum",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 19,
+      "level_max": 19,
+      "description": "A roofless circular court built around a black-rooted stump.",
+      "connects": [
+        {
+          "to": "mist-labyrinth",
+          "minutes": 45
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "move",
+      "id": "mist-pounce",
+      "name": "mist-hidden pounce",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2450,
+      "accuracy": 2,
+      "startup": 19,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wolf-fades-sideways",
+          "looks_like": "the wolf slipping sideways into the mist",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "wolf-shoulders-rise",
+          "looks_like": "two shoulders rising out of the fog",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pounced on",
+        "raked",
+        "bowled"
+      ],
+      "description": "mist-hidden pounce"
+    },
+    {
+      "card": "move",
+      "id": "web-cast",
+      "name": "thrown web sheet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 15,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spinnerets-raised",
+          "looks_like": "the spider lifting its abdomen",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "web-sheet-bright",
+          "looks_like": "a pale sheet gathering between the spinnerets",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "webbed",
+        "snared",
+        "bound"
+      ],
+      "description": "thrown web sheet"
+    },
+    {
+      "card": "move",
+      "id": "spider-drop",
+      "name": "webline drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 1,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "webline-tight",
+          "looks_like": "a webline above drawing suddenly taut",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "spider-folds-legs",
+          "looks_like": "the spider folding its legs tight to the body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "pierced"
+      ],
+      "description": "webline drop"
+    },
+    {
+      "card": "move",
+      "id": "root-hammer",
+      "name": "root hammer",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2750,
+      "accuracy": -4,
+      "startup": 25,
+      "active": 3,
+      "recovery": 37,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 170
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "root-hauls-free",
+          "looks_like": "a heavy root pulling free of the earth",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "root-overhead",
+          "looks_like": "the root lifting overhead like a club",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hammered",
+        "crushed",
+        "clubbed"
+      ],
+      "description": "root hammer"
+    },
+    {
+      "card": "move",
+      "id": "branch-feint",
+      "name": "branch feint into thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 15,
+      "active": 1,
+      "recovery": 23,
+      "stamina": 11,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 55,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elf-point-low",
+          "looks_like": "an elf point held low behind the hip",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "elf-front-foot-still",
+          "looks_like": "the front foot staying planted while the shoulder turns",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pierced",
+        "threaded",
+        "thrust"
+      ],
+      "description": "branch feint into thrust"
+    },
+    {
+      "card": "move",
+      "id": "mist-lunge",
+      "name": "long mist lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1650,
+      "accuracy": 4,
+      "startup": 17,
+      "active": 1,
+      "recovery": 26,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 110
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elf-point-low",
+          "looks_like": "an elf point held low behind the hip",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "elf-front-foot-slides",
+          "looks_like": "the front foot sliding silently through the mist",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "branch-feint",
+      "verbs": [
+        "ran through",
+        "pierced",
+        "drove into"
+      ],
+      "description": "long mist lunge"
+    },
+    {
+      "card": "move",
+      "id": "nerius-branch-cleave",
+      "name": "black branch cleave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1450,
+      "accuracy": -3,
+      "startup": 22,
+      "active": 3,
+      "recovery": 33,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-branch-drawn",
+          "looks_like": "a black branch drawing far across the trunk",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "black-leaves-shiver",
+          "looks_like": "dead leaves shivering along the branch",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "reaped",
+        "hewed",
+        "swept"
+      ],
+      "description": "black branch cleave"
+    },
+    {
+      "card": "move",
+      "id": "nerius-root-spike",
+      "name": "rising root spike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": -1,
+      "startup": 25,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "soil-bulges-line",
+          "looks_like": "the soil bulging in a line toward the target",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "roots-show-white",
+          "looks_like": "white root tips breaking through the earth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "impaled",
+        "spiked",
+        "pinned"
+      ],
+      "description": "rising root spike"
+    },
+    {
+      "card": "move",
+      "id": "nerius-trunk-fall",
+      "name": "falling trunk blow",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": -6,
+      "startup": 30,
+      "active": 3,
+      "recovery": 43,
+      "stamina": 18,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 34,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "treant-leans-back",
+          "looks_like": "the whole treant leaning away from the target",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "treant-shadow-falls",
+          "looks_like": "its crown tipping forward and filling the ground with shadow",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crushed",
+        "flattened",
+        "hammered"
+      ],
+      "description": "falling trunk blow"
+    },
+    {
+      "card": "move",
+      "id": "nerius-splinter-rake",
+      "name": "splintering rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2600,
+      "accuracy": 1,
+      "startup": 20,
+      "active": 3,
+      "recovery": 31,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "twig-hand-spreads",
+          "looks_like": "a branch-hand spreading into hooked twigs",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "splinters-angle",
+          "looks_like": "the twig points angling across the target",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "tore",
+        "shredded"
+      ],
+      "description": "splintering rake"
+    },
+    {
+      "card": "move",
+      "id": "false-nerius-bloom",
+      "name": "believed blossom burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "blinded",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-branch-drawn",
+          "looks_like": "a black branch drawing far across the trunk",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "false-buds-show",
+          "looks_like": "pale false buds seeming to gather along the branch",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "nerius-branch-cleave",
+      "verbs": [
+        "blinded",
+        "dazzled",
+        "covered"
+      ],
+      "description": "believed blossom burst"
+    },
+    {
+      "card": "move",
+      "id": "regina-silk-lance",
+      "name": "hardened silk lance",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 35,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spinnerets-point-forward",
+          "looks_like": "the spinnerets curling beneath the abdomen",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "silk-cord-stiffens",
+          "looks_like": "a single white cord stiffening like a spear",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "skewered",
+        "bound",
+        "pierced"
+      ],
+      "description": "hardened silk lance"
+    },
+    {
+      "card": "item",
+      "id": "mist-wolf-pelt",
+      "name": "Mist Wolf Pelt",
+      "floor": 3,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 77,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "mist-wolf"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 3 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "greyback-fang",
+      "name": "Greyback Fang",
+      "floor": 3,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 93,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "greyback-wolf"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 3 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "glassweb-silk",
+      "name": "Glassweb Silk",
+      "floor": 3,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 109,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "glassweb-spider"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 3 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "spider-venom-sac",
+      "name": "Spider Venom Sac",
+      "floor": 3,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 125,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "brood-spider"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 3 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "ironbark-knot",
+      "name": "Ironbark Knot",
+      "floor": 3,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 141,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "walking-sapling"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 3 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "elf-tempered-rivet",
+      "name": "Elf-Tempered Rivet",
+      "floor": 3,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 157,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "ironbark-treant"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 3 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "mist-draught",
+      "name": "Mist Draught",
+      "floor": 3,
+      "kind": "consumable",
+      "rarity": "common",
+      "buy_price": 192,
+      "sell_price": 64,
+      "effect": {
+        "use": "heal",
+        "amount": 195
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-general"
+        }
+      ],
+      "used_for": "Routine healing for this floor's hunting routes."
+    },
+    {
+      "card": "item",
+      "id": "antivenom-paste",
+      "name": "Antivenom Paste",
+      "floor": 3,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 256,
+      "sell_price": 83,
+      "effect": {
+        "use": "cure",
+        "tag": "poison"
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-apothecary"
+        }
+      ],
+      "used_for": "Carried for the floor's common disabling injuries."
+    },
+    {
+      "card": "item",
+      "id": "clear-sight-tonic",
+      "name": "Clear-Sight Tonic",
+      "floor": 3,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 320,
+      "sell_price": 96,
+      "effect": {
+        "use": "grant",
+        "status": "flowing",
+        "ticks": 120
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-apothecary"
+        }
+      ],
+      "used_for": "A short combat tonic used before difficult pulls."
+    },
+    {
+      "card": "item",
+      "id": "split-banner-token",
+      "name": "Split Banner Token",
+      "floor": 3,
+      "kind": "quest",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 0,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "forest-elf-scout"
+        }
+      ],
+      "used_for": "Quest proof tied to the floor's guarded routes."
+    },
+    {
+      "card": "item",
+      "id": "regina-silk-heart",
+      "name": "Regina Silk Heart",
+      "floor": 3,
+      "kind": "trophy",
+      "rarity": "rare",
+      "buy_price": null,
+      "sell_price": 512,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "nephila-regina"
+        }
+      ],
+      "used_for": "A field-boss trophy valued by local craftsmen."
+    },
+    {
+      "card": "item",
+      "id": "nerius-black-heartwood",
+      "name": "Nerius Black Heartwood",
+      "floor": 3,
+      "kind": "trophy",
+      "rarity": "epic",
+      "buy_price": null,
+      "sell_price": 960,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "nerius-the-evil-treant"
+        }
+      ],
+      "used_for": "A breakable part from the floor boss, used for a prestige upgrade."
+    },
+    {
+      "card": "weapon",
+      "id": "fog-needle",
+      "name": "Fog Needle",
+      "type": "rapier",
+      "floor": 3,
+      "rarity": "common",
+      "power": 4,
+      "channel": "pierce",
+      "accuracy": 7,
+      "penetration": 140,
+      "durability": 186,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 384,
+      "sell_price": 128,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-smith"
+        }
+      ],
+      "flavor": "A Floor 3 rapier shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "root-crescent",
+      "name": "Root Crescent",
+      "type": "curved-sword",
+      "floor": 3,
+      "rarity": "common",
+      "power": 4,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 60,
+      "durability": 192,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 403,
+      "sell_price": 134,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-smith"
+        }
+      ],
+      "flavor": "A Floor 3 curved sword shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "mistwood-staff",
+      "name": "Mistwood Staff",
+      "type": "staff",
+      "floor": 3,
+      "rarity": "common",
+      "power": 4,
+      "channel": "blunt",
+      "accuracy": 4,
+      "penetration": 20,
+      "durability": 198,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 422,
+      "sell_price": 141,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-smith"
+        }
+      ],
+      "flavor": "A Floor 3 staff shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "silk-cutter",
+      "name": "Silk Cutter",
+      "type": "hand-axe",
+      "floor": 3,
+      "rarity": "common",
+      "power": 4,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 80,
+      "durability": 204,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 442,
+      "sell_price": 147,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-smith"
+        }
+      ],
+      "flavor": "A Floor 3 hand axe shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "elf-pike",
+      "name": "Elf Pike",
+      "type": "spear",
+      "floor": 3,
+      "rarity": "uncommon",
+      "power": 5,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 150,
+      "durability": 210,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 461,
+      "sell_price": 154,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-smith"
+        }
+      ],
+      "flavor": "A Floor 3 spear shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "blackbark-maul",
+      "name": "Blackbark Maul",
+      "type": "hammer",
+      "floor": 3,
+      "rarity": "uncommon",
+      "power": 5,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 160,
+      "durability": 216,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 480,
+      "sell_price": 160,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-smith"
+        }
+      ],
+      "flavor": "A Floor 3 hammer shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "sentinel-greatsword",
+      "name": "Sentinel Greatsword",
+      "type": "greatsword",
+      "floor": 3,
+      "rarity": "rare",
+      "power": 5,
+      "channel": "slash",
+      "accuracy": -3,
+      "penetration": 100,
+      "durability": 222,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 205,
+      "sources": [
+        {
+          "how": "quest",
+          "from": "silk-for-the-weaver"
+        }
+      ],
+      "flavor": "A Floor 3 greatsword shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "nerius-cleaver",
+      "name": "Nerius Cleaver",
+      "type": "greataxe",
+      "floor": 3,
+      "rarity": "epic",
+      "power": 6,
+      "channel": "slash",
+      "accuracy": -5,
+      "penetration": 100,
+      "durability": 228,
+      "encumbrance": 12,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 205,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "nerius-the-evil-treant"
+        }
+      ],
+      "flavor": "A Floor 3 greataxe shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "armor",
+      "id": "mist-hood",
+      "name": "Mist Hood",
+      "floor": 3,
+      "rarity": "common",
+      "slot": "head",
+      "class": "cloth",
+      "protection": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 1
+      },
+      "coverage": 760,
+      "encumbrance": 3,
+      "durability": 194,
+      "buy_price": 1265,
+      "sell_price": 422,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-armorer"
+        }
+      ],
+      "flavor": "Regional cloth protection made for the hazards of Floor 3."
+    },
+    {
+      "card": "armor",
+      "id": "wolfhide-coat",
+      "name": "Wolfhide Coat",
+      "floor": 3,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 795,
+      "encumbrance": 5,
+      "durability": 204,
+      "buy_price": 1420,
+      "sell_price": 473,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-armorer"
+        }
+      ],
+      "flavor": "Regional hide protection made for the hazards of Floor 3."
+    },
+    {
+      "card": "armor",
+      "id": "glassweb-bracers",
+      "name": "Glassweb Bracers",
+      "floor": 3,
+      "rarity": "uncommon",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 830,
+      "encumbrance": 7,
+      "durability": 214,
+      "buy_price": 1576,
+      "sell_price": 525,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-armorer"
+        }
+      ],
+      "flavor": "Regional leather protection made for the hazards of Floor 3."
+    },
+    {
+      "card": "armor",
+      "id": "elf-mail-chausses",
+      "name": "Elf Mail Chausses",
+      "floor": 3,
+      "rarity": "uncommon",
+      "slot": "legs",
+      "class": "mail",
+      "protection": {
+        "slash": 6,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 865,
+      "encumbrance": 9,
+      "durability": 224,
+      "buy_price": 1732,
+      "sell_price": 577,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-armorer"
+        }
+      ],
+      "flavor": "Regional mail protection made for the hazards of Floor 3."
+    },
+    {
+      "card": "armor",
+      "id": "barkward-cloak",
+      "name": "Barkward Cloak",
+      "floor": 3,
+      "rarity": "uncommon",
+      "slot": "cloak",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 900,
+      "encumbrance": 11,
+      "durability": 234,
+      "buy_price": 1887,
+      "sell_price": 629,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "zumfut-armorer"
+        }
+      ],
+      "flavor": "Regional leather protection made for the hazards of Floor 3."
+    },
+    {
+      "card": "quest",
+      "id": "silk-for-the-weaver",
+      "name": "Silk for the Weaver",
+      "floor": 3,
+      "giver": "zumfut",
+      "summary": "A local request tied to glassweb silk and the route toward the labyrinth.",
+      "min_level": 13,
+      "needs": [
+        {
+          "item": "glassweb-silk",
+          "quantity": 6
+        }
+      ],
+      "reward_col": 896,
+      "reward_xp": 585,
+      "reward_item": "sentinel-greatsword"
+    },
+    {
+      "card": "quest",
+      "id": "between-two-banners",
+      "name": "Between Two Banners",
+      "floor": 3,
+      "giver": "zumfut",
+      "summary": "A local request tied to split banner token and the route toward the labyrinth.",
+      "min_level": 15,
+      "needs": [
+        {
+          "item": "split-banner-token",
+          "quantity": 2
+        }
+      ],
+      "reward_col": 1152,
+      "reward_xp": 630,
+      "reward_item": null
+    },
+    {
+      "card": "quest",
+      "id": "black-heartwood",
+      "name": "Black Heartwood",
+      "floor": 3,
+      "giver": "zumfut",
+      "summary": "A local request tied to ironbark knot and the route toward the labyrinth.",
+      "min_level": 17,
+      "needs": [
+        {
+          "item": "ironbark-knot",
+          "quantity": 4
+        }
+      ],
+      "reward_col": 1408,
+      "reward_xp": 675,
+      "reward_item": null
+    },
+    {
+      "card": "vendor",
+      "id": "zumfut-smith",
+      "name": "Zumfut Smithy",
+      "floor": 3,
+      "zone": "zumfut",
+      "kind": "smith",
+      "stock": [
+        {
+          "sells": "fog-needle",
+          "price": 384
+        },
+        {
+          "sells": "root-crescent",
+          "price": 403
+        },
+        {
+          "sells": "mistwood-staff",
+          "price": 422
+        },
+        {
+          "sells": "silk-cutter",
+          "price": 442
+        },
+        {
+          "sells": "elf-pike",
+          "price": 461
+        },
+        {
+          "sells": "blackbark-maul",
+          "price": 480
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "zumfut-armorer",
+      "name": "Zumfut Armorer",
+      "floor": 3,
+      "zone": "zumfut",
+      "kind": "armorer",
+      "stock": [
+        {
+          "sells": "mist-hood",
+          "price": 1265
+        },
+        {
+          "sells": "wolfhide-coat",
+          "price": 1420
+        },
+        {
+          "sells": "glassweb-bracers",
+          "price": 1576
+        },
+        {
+          "sells": "elf-mail-chausses",
+          "price": 1732
+        },
+        {
+          "sells": "barkward-cloak",
+          "price": 1887
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "zumfut-general",
+      "name": "Zumfut General Store",
+      "floor": 3,
+      "zone": "zumfut",
+      "kind": "general",
+      "stock": [
+        {
+          "sells": "mist-draught",
+          "price": 192
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "zumfut-apothecary",
+      "name": "Zumfut Apothecary",
+      "floor": 3,
+      "zone": "zumfut",
+      "kind": "apothecary",
+      "stock": [
+        {
+          "sells": "antivenom-paste",
+          "price": 256
+        },
+        {
+          "sells": "clear-sight-tonic",
+          "price": 320
+        }
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mist-wolf",
+      "name": "Mist Wolf",
+      "plural": "Mist Wolves",
+      "floor": 3,
+      "zones": [
+        "south-mistwood",
+        "elf-frontier"
+      ],
+      "level": 14,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 900,
+      "attributes": {
+        "might": 9,
+        "agility": 11,
+        "endurance": 9,
+        "perception": 9,
+        "will": 9,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "mist-wolf-jaws",
+          "name": "jaws",
+          "type": "wolf-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "parting-snap",
+        "mist-pounce"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Uses mist pounce as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 5,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "mist-wolf-pelt",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "mist-wolf-pelt",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128,
+      "col_max": 256,
+      "world": {
+        "hp": 672,
+        "attack": 64,
+        "defense": 28
+      },
+      "lore": "Mist Wolf belongs to the wolf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch mist pounce: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "greyback-wolf",
+      "name": "Greyback Wolf",
+      "plural": "Greyback Wolves",
+      "floor": 3,
+      "zones": [
+        "south-mistwood",
+        "elf-frontier"
+      ],
+      "level": 16,
+      "role": "bruiser",
+      "body": "quadruped",
+      "bulk": 900,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 9,
+        "perception": 9,
+        "will": 9,
+        "experience": 16
+      },
+      "natural_weapons": [
+        {
+          "id": "greyback-wolf-jaws",
+          "name": "jaws",
+          "type": "wolf-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "parting-snap",
+        "web-cast"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses web cast as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "mist-wolf-pelt",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "greyback-fang",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128,
+      "col_max": 256,
+      "world": {
+        "hp": 768,
+        "attack": 72,
+        "defense": 32
+      },
+      "lore": "Greyback Wolf belongs to the wolf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch web cast: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "glassweb-spider",
+      "name": "Glassweb Spider",
+      "plural": "Glassweb Spiders",
+      "floor": 3,
+      "zones": [
+        "rootway",
+        "spider-glade"
+      ],
+      "level": 14,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 500,
+      "attributes": {
+        "might": 9,
+        "agility": 11,
+        "endurance": 9,
+        "perception": 10,
+        "will": 9,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "glassweb-spider-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "spider-drop"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses spider drop as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 120
+        }
+      ],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "greyback-fang",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "glassweb-silk",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128,
+      "col_max": 256,
+      "world": {
+        "hp": 672,
+        "attack": 64,
+        "defense": 28
+      },
+      "lore": "Glassweb Spider belongs to the spider family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch spider drop: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "brood-spider",
+      "name": "Brood Spider",
+      "plural": "Brood Spiders",
+      "floor": 3,
+      "zones": [
+        "rootway",
+        "spider-glade"
+      ],
+      "level": 15,
+      "role": "swarm",
+      "body": "spider",
+      "bulk": 500,
+      "attributes": {
+        "might": 9,
+        "agility": 9,
+        "endurance": 9,
+        "perception": 9,
+        "will": 9,
+        "experience": 15
+      },
+      "natural_weapons": [
+        {
+          "id": "brood-spider-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "root-hammer"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses root hammer as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 5,
+      "resists": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 120
+        }
+      ],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "greyback-fang",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "spider-venom-sac",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128,
+      "col_max": 256,
+      "world": {
+        "hp": 720,
+        "attack": 68,
+        "defense": 30
+      },
+      "lore": "Brood Spider belongs to the spider family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch root hammer: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "walking-sapling",
+      "name": "Walking Sapling",
+      "plural": "Walking Saplings",
+      "floor": 3,
+      "zones": [
+        "elf-frontier",
+        "queen-spider-cave"
+      ],
+      "level": 15,
+      "role": "fodder",
+      "body": "plant",
+      "bulk": 900,
+      "attributes": {
+        "might": 9,
+        "agility": 9,
+        "endurance": 9,
+        "perception": 9,
+        "will": 9,
+        "experience": 15
+      },
+      "natural_weapons": [
+        {
+          "id": "walking-sapling-limb",
+          "name": "heavy limb",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "body-shove",
+        "branch-feint"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses branch feint as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "glassweb-silk",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "ironbark-knot",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128,
+      "col_max": 256,
+      "world": {
+        "hp": 720,
+        "attack": 68,
+        "defense": 30
+      },
+      "lore": "Walking Sapling belongs to the treant family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch branch feint: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ironbark-treant",
+      "name": "Ironbark Treant",
+      "plural": "Ironbark Treants",
+      "floor": 3,
+      "zones": [
+        "elf-frontier",
+        "queen-spider-cave"
+      ],
+      "level": 18,
+      "role": "elite",
+      "body": "plant",
+      "bulk": 900,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 11,
+        "perception": 9,
+        "will": 11,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "ironbark-treant-limb",
+          "name": "heavy limb",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "body-shove",
+        "mist-lunge"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses mist lunge as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "glassweb-silk",
+          "chance": 450,
+          "quantity": 1
+        },
+        {
+          "item": "elf-tempered-rivet",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128,
+      "col_max": 384,
+      "world": {
+        "hp": 1296,
+        "attack": 100,
+        "defense": 45
+      },
+      "lore": "Ironbark Treant belongs to the treant family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch mist lunge: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "forest-elf-scout",
+      "name": "Forest Elf Scout",
+      "plural": "Forest Elf Scouts",
+      "floor": 3,
+      "zones": [
+        "spider-glade",
+        "mist-labyrinth"
+      ],
+      "level": 15,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 9,
+        "agility": 11,
+        "endurance": 9,
+        "perception": 10,
+        "will": 9,
+        "experience": 15
+      },
+      "natural_weapons": [
+        {
+          "id": "forest-elf-scout-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "wolfhide-coat"
+      ],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "nerius-branch-cleave"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses nerius branch cleave as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "spider-venom-sac",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128,
+      "col_max": 256,
+      "world": {
+        "hp": 720,
+        "attack": 68,
+        "defense": 30
+      },
+      "lore": "Forest Elf Scout belongs to the elf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch nerius branch cleave: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "forest-elf-lancer",
+      "name": "Forest Elf Lancer",
+      "plural": "Forest Elf Lancers",
+      "floor": 3,
+      "zones": [
+        "spider-glade",
+        "mist-labyrinth"
+      ],
+      "level": 17,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 11,
+        "perception": 9,
+        "will": 9,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "forest-elf-lancer-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "glassweb-bracers"
+      ],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "nerius-root-spike"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses nerius root spike as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "spider-venom-sac",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128,
+      "col_max": 256,
+      "world": {
+        "hp": 816,
+        "attack": 76,
+        "defense": 34
+      },
+      "lore": "Forest Elf Lancer belongs to the elf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch nerius root spike: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dark-elf-skirmisher",
+      "name": "Dark Elf Skirmisher",
+      "plural": "Dark Elf Skirmishers",
+      "floor": 3,
+      "zones": [
+        "spider-glade",
+        "mist-labyrinth"
+      ],
+      "level": 16,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 9,
+        "agility": 11,
+        "endurance": 9,
+        "perception": 10,
+        "will": 9,
+        "experience": 16
+      },
+      "natural_weapons": [
+        {
+          "id": "dark-elf-skirmisher-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "elf-mail-chausses"
+      ],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "nerius-trunk-fall"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses nerius trunk fall as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "spider-venom-sac",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128,
+      "col_max": 256,
+      "world": {
+        "hp": 768,
+        "attack": 72,
+        "defense": 32
+      },
+      "lore": "Dark Elf Skirmisher belongs to the elf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch nerius trunk fall: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dark-elf-sentinel",
+      "name": "Dark Elf Sentinel",
+      "plural": "Dark Elf Sentinels",
+      "floor": 3,
+      "zones": [
+        "spider-glade",
+        "mist-labyrinth"
+      ],
+      "level": 18,
+      "role": "elite",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 11,
+        "perception": 9,
+        "will": 11,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "dark-elf-sentinel-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "barkward-cloak"
+      ],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "nerius-splinter-rake"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses nerius splinter rake as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "spider-venom-sac",
+          "chance": 450,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128,
+      "col_max": 384,
+      "world": {
+        "hp": 1296,
+        "attack": 100,
+        "defense": 45
+      },
+      "lore": "Dark Elf Sentinel belongs to the elf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch nerius splinter rake: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fog-bat",
+      "name": "Fog Bat",
+      "plural": "Fog Bats",
+      "floor": 3,
+      "zones": [
+        "south-mistwood",
+        "elf-frontier"
+      ],
+      "level": 13,
+      "role": "swarm",
+      "body": "bat",
+      "bulk": 500,
+      "attributes": {
+        "might": 9,
+        "agility": 9,
+        "endurance": 9,
+        "perception": 9,
+        "will": 9,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "fog-bat-jaws",
+          "name": "jaws",
+          "type": "wolf-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "parting-snap",
+        "false-nerius-bloom"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses false nerius bloom as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 5,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "mist-wolf-pelt",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128,
+      "col_max": 256,
+      "world": {
+        "hp": 624,
+        "attack": 60,
+        "defense": 26
+      },
+      "lore": "Fog Bat belongs to the wolf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch false nerius bloom: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "nephila-regina",
+      "name": "Nephila Regina",
+      "plural": "Nephila Reginae",
+      "floor": 3,
+      "zones": [
+        "moonroot-grove"
+      ],
+      "level": 19,
+      "role": "field-boss",
+      "body": "spider",
+      "bulk": 1800,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 11,
+        "perception": 9,
+        "will": 11,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "nephila-regina-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "regina-silk-lance",
+        "nerius-splinter-rake"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses regina silk lance as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 120
+        }
+      ],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "disables": [
+            "regina-silk-lance"
+          ],
+          "drop": "regina-silk-heart"
+        }
+      ],
+      "drops": [
+        {
+          "item": "greyback-fang",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "regina-silk-heart",
+          "chance": 1000,
+          "quantity": 1
+        }
+      ],
+      "col_min": 128,
+      "col_max": 256,
+      "world": {
+        "hp": 2918,
+        "attack": 122,
+        "defense": 51
+      },
+      "lore": "Nephila Regina belongs to the spider family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch regina silk lance: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "nerius-the-evil-treant",
+      "title": "Nerius The Evil Treant",
+      "floor": 3,
+      "room": "treant-sanctum",
+      "creature": {
+        "id": "nerius-the-evil-treant",
+        "name": "Nerius The Evil Treant",
+        "plural": "Nerius The Evil Treants",
+        "floor": 3,
+        "zones": [
+          "treant-sanctum"
+        ],
+        "level": 20,
+        "role": "field-boss",
+        "body": "plant",
+        "bulk": 11250,
+        "attributes": {
+          "might": 17,
+          "agility": 13,
+          "endurance": 17,
+          "perception": 13,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "nerius-the-evil-treant-weapon",
+            "name": "boss weapon",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 180
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "nerius-branch-cleave",
+          "nerius-root-spike",
+          "nerius-trunk-fall",
+          "nerius-splinter-rake"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 1000,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Changes target after every heavy commitment and punishes raiders who crowd one side of the room."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "blunt",
+            "share": 120
+          }
+        ],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-vine",
+            "disables": [
+              "nerius-splinter-rake"
+            ],
+            "drop": "nerius-black-heartwood"
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 8640,
+          "attack": 136,
+          "defense": 58
+        },
+        "lore": "The floor lord of The Wavering Mists. Its size and body plan make the breakable left-vine a raid objective rather than incidental damage.",
+        "tell": "The dangerous phase change comes after half vitality; watch the late cue on nerius trunk fall rather than trusting old route notes.",
+        "verbs": [
+          "crushed",
+          "cut",
+          "struck"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Opening Measure",
+          "moves": [
+            "nerius-branch-cleave",
+            "nerius-root-spike"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Tests the raid with the two most readable attacks and turns toward the highest threat."
+        },
+        {
+          "below": 600,
+          "pattern": "Broken Rhythm",
+          "moves": [
+            "nerius-root-spike",
+            "nerius-trunk-fall"
+          ],
+          "adds": {
+            "monster": "mist-wolf",
+            "count": 1,
+            "per_raiders": 5
+          },
+          "status": null,
+          "behavior": "Shortens the pause between commitments and changes targets after every miss."
+        },
+        {
+          "below": 300,
+          "pattern": "Last Gate",
+          "moves": [
+            "nerius-trunk-fall",
+            "nerius-splinter-rake"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Stops yielding ground and chains its heaviest attack whenever the raid bunches together."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "False Pattern",
+        "moves": [
+          "false-nerius-bloom"
+        ]
+      },
+      "reward": "nerius-cleaver",
+      "recommended_party": 8,
+      "recommended_level": 19
+    }
+  ]
+}

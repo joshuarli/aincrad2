@@ -1,0 +1,12 @@
+pack "world"
+
+// Imported from content cards.
+
+// A local request tied to ossuary tablet and the route toward the labyrinth.
+quest "Names on the Tablet" {
+    location "Karluin"
+    needs "Ossuary Tablet"
+    quantity 3
+    reward "Ossuary Hammer"
+}
+

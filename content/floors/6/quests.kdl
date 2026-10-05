@@ -1,0 +1,12 @@
+pack "world"
+
+// Imported from content cards.
+
+// A local request tied to mason mark and the route toward the labyrinth.
+quest "Marks of the Masons" {
+    location "Stachion"
+    needs "Mason Mark"
+    quantity 4
+    reward "Golem Splitter"
+}
+

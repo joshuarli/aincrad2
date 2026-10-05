@@ -1,0 +1,81 @@
+// Imported from content cards.
+// Green Tree Serpent. Green Tree Serpent belongs to the serpent family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Green Tree Serpent" {
+        level 34
+        hp 1632
+        attack 144
+        defense 68
+        col-min 1342
+        col-max 2684
+        drop "Resin Shell" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "orun-grabs-branch"
+    cue "orun-branch-cracks"
+
+    // ripped branch club
+    ability "orun-branch-rip" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=41
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=-5 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=19
+            }
+        }
+        telegraph at=0 cue="orun-grabs-branch" specificity=1
+        telegraph at=18 cue="orun-branch-cracks" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "green-tree-serpent-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "orun-branch-rip"
+    }
+
+    equipment "green-tree-serpent-tail" slot="tail" natural=#true {
+        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "green-tree-serpent-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // Watch orun branch rip: its late tell is the safest moment to commit a dodge or counter.
+    species "green-tree-serpent" body="serpent" doctrine="cautious" bulk=1100 tags="serpent ambusher" mirrors-monster="Green Tree Serpent" {
+        attribute "might" 12
+        attribute "agility" 14
+        attribute "endurance" 12
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "green-tree-serpent-fangs"
+        natural "green-tree-serpent-tail"
+        natural "green-tree-serpent-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "orun-grabs-branch" "the canopy king seizing a living branch with both hands"
+    term "cue" "orun-branch-cracks" "the branch fibers beginning to split free"
+    term "ability" "orun-branch-rip" "ripped branch club"
+    term "equipment" "green-tree-serpent-fangs" "fangs"
+    term "equipment" "green-tree-serpent-tail" "tail"
+    term "species" "green-tree-serpent" "green tree serpent" plural="green tree serpents"
+}

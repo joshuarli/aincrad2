@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Lake Serpent. Lake Serpent belongs to the serpent family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Lake Serpent" {
+        level 22
+        hp 1584
+        attack 120
+        defense 55
+        col-min 204
+        col-max 612
+        drop "Iron-Shell Plate" chance=450 quantity=1
+        drop "Lake Serpent Fang" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "fishman-net-wide"
+    cue "fishman-weights-swing"
+
+    // net and drag
+    ability "net-drag" tags="melee utility pointed natural" {
+        intent "control" "single"
+        phases startup=16 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "apply-status" "netted" ticks=65
+        effect "apply-status" "off-balance" ticks=27
+        telegraph at=0 cue="fishman-net-wide" specificity=2
+        telegraph at=10 cue="fishman-weights-swing" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "lake-serpent-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "net-drag"
+    }
+
+    equipment "lake-serpent-tail" slot="tail" natural=#true {
+        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "lake-serpent-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Watch net drag: its late tell is the safest moment to commit a dodge or counter.
+    species "lake-serpent" body="serpent" doctrine="captain" bulk=1100 tags="serpent elite" mirrors-monster="Lake Serpent" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 12
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lake-serpent-fangs"
+        natural "lake-serpent-tail"
+        natural "lake-serpent-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fishman-net-wide" "a weighted net spreading between both hands"
+    term "cue" "fishman-weights-swing" "the edge weights starting their forward swing"
+    term "ability" "net-drag" "net and drag"
+    term "equipment" "lake-serpent-fangs" "fangs"
+    term "equipment" "lake-serpent-tail" "tail"
+    term "species" "lake-serpent" "lake serpent" plural="lake serpents"
+}

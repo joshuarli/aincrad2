@@ -1,0 +1,2933 @@
+{
+  "part": "floor-04",
+  "cards": [
+    {
+      "card": "floor",
+      "id": "floor-04",
+      "floor": 4,
+      "name": "The Waterways",
+      "theme": {
+        "environment": "canals, lakes and reed marsh",
+        "climate": "mild, humid and bright",
+        "mood": "open water hiding close danger",
+        "hazards": [
+          "deep channels turn knockback into separation",
+          "reeds conceal low creatures until they are nearly in reach"
+        ]
+      },
+      "summary": "Roads become towpaths and narrow boats carry parties between stone quays. Fish-men hold the deeper channels while crabs and water snakes crowd the reeds.",
+      "level_min": 17,
+      "level_max": 23,
+      "towns": [
+        "rovia",
+        "usco"
+      ],
+      "labyrinth": "floodgate-labyrinth",
+      "boss": "wythege-the-hippocampus",
+      "field_bosses": [
+        "great-shellback"
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "rovia",
+      "floor": 4,
+      "name": "Rovia",
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 17,
+      "level_max": 17,
+      "description": "A canal town of low bridges, mooring posts and wet stone.",
+      "connects": [
+        {
+          "to": "canal-reach",
+          "minutes": 20
+        },
+        {
+          "to": "usco",
+          "minutes": 15
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 102
+    },
+    {
+      "card": "zone",
+      "id": "usco",
+      "floor": 4,
+      "name": "Usco",
+      "kind": "village",
+      "safe": true,
+      "hidden": false,
+      "level_min": 17,
+      "level_max": 17,
+      "description": "A reed-cutters' village standing on timber piles above the shallows.",
+      "connects": [
+        {
+          "to": "rovia",
+          "minutes": 15
+        },
+        {
+          "to": "caldera-lake",
+          "minutes": 25
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 102
+    },
+    {
+      "card": "zone",
+      "id": "canal-reach",
+      "floor": 4,
+      "name": "Canal Reach",
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 17,
+      "level_max": 20,
+      "description": "Straight old canals where there is nowhere to land between quays.",
+      "connects": [
+        {
+          "to": "rovia",
+          "minutes": 25
+        },
+        {
+          "to": "caldera-lake",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "reed-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "iron-shell-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "caldera-lake",
+      "floor": 4,
+      "name": "Caldera Lake",
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 18,
+      "level_max": 21,
+      "description": "A broad clear lake whose black center drops beyond sight.",
+      "connects": [
+        {
+          "to": "canal-reach",
+          "minutes": 25
+        },
+        {
+          "to": "reed-marsh",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "marsh-serpent",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "lake-serpent",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "reed-marsh",
+      "floor": 4,
+      "name": "Reed Marsh",
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 19,
+      "level_max": 22,
+      "description": "Channels barely wider than a boat wind through head-high reeds.",
+      "connects": [
+        {
+          "to": "caldera-lake",
+          "minutes": 25
+        },
+        {
+          "to": "drowned-orchard",
+          "minutes": 30
+        },
+        {
+          "to": "sunken-chapel",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "reed-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "iron-shell-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "reed-fishman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "drowned-orchard",
+      "floor": 4,
+      "name": "Drowned Orchard",
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 20,
+      "level_max": 23,
+      "description": "Rows of old fruit trees stand half-submerged in green water.",
+      "connects": [
+        {
+          "to": "reed-marsh",
+          "minutes": 25
+        },
+        {
+          "to": "crab-pot-grotto",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "marsh-serpent",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "lake-serpent",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "mud-turtle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "crab-pot-grotto",
+      "floor": 4,
+      "name": "Crab-Pot Grotto",
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 21,
+      "level_max": 23,
+      "description": "A limestone inlet where tide pools connect into dry chambers.",
+      "connects": [
+        {
+          "to": "drowned-orchard",
+          "minutes": 25
+        },
+        {
+          "to": "floodgate-labyrinth",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "reed-fishman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "fishman-netter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "fishman-spearman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "sunken-chapel",
+      "floor": 4,
+      "name": "Sunken Chapel",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 22,
+      "level_max": 23,
+      "description": "A roofless stone chapel reached through a submerged arch.",
+      "connects": [
+        {
+          "to": "reed-marsh",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "great-shellback",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "floodgate-labyrinth",
+      "floor": 4,
+      "name": "Floodgate Labyrinth",
+      "kind": "labyrinth",
+      "safe": false,
+      "hidden": false,
+      "level_min": 23,
+      "level_max": 23,
+      "description": "Tiered sluice halls where gates alter which passages are dry.",
+      "connects": [
+        {
+          "to": "crab-pot-grotto",
+          "minutes": 40
+        },
+        {
+          "to": "hippocampus-basin",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "mud-turtle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "reed-heron",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "canal-leech",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hippocampus-basin",
+      "floor": 4,
+      "name": "Hippocampus Basin",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 23,
+      "level_max": 23,
+      "description": "A stone basin ringed by waist-deep water and four raised platforms.",
+      "connects": [
+        {
+          "to": "floodgate-labyrinth",
+          "minutes": 45
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "move",
+      "id": "crab-clamp",
+      "name": "crushing claw clamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": -2,
+      "startup": 20,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "claw-opens-wide",
+          "looks_like": "one claw opening wider than a normal snap",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "claw-turns-flat",
+          "looks_like": "the claw turning flat across the target",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clamped",
+        "crushed",
+        "caught"
+      ],
+      "description": "crushing claw clamp"
+    },
+    {
+      "card": "move",
+      "id": "shell-rush",
+      "name": "shell-first rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": -6,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shellback-tucks-head",
+          "looks_like": "the creature tucking its head under the shell rim",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "shellback-scrapes-forward",
+          "looks_like": "its forefeet scraping for traction",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "bowled",
+        "crushed"
+      ],
+      "description": "shell-first rush"
+    },
+    {
+      "card": "move",
+      "id": "watercoil-strike",
+      "name": "coiled water strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "serpent-neck-s",
+          "looks_like": "the serpent's neck folding into a tight S",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "serpent-mouth-parts",
+          "looks_like": "the jaw parting as the head stops moving",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "pierced",
+        "struck"
+      ],
+      "description": "coiled water strike"
+    },
+    {
+      "card": "move",
+      "id": "net-drag",
+      "name": "net and drag",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 650
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fishman-net-wide",
+          "looks_like": "a weighted net spreading between both hands",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "fishman-weights-swing",
+          "looks_like": "the edge weights starting their forward swing",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snared",
+        "dragged",
+        "tangled"
+      ],
+      "description": "net and drag"
+    },
+    {
+      "card": "move",
+      "id": "fishman-pole-sweep",
+      "name": "polearm water sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1250,
+      "accuracy": -2,
+      "startup": 16,
+      "active": 3,
+      "recovery": 25,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 420
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fishman-pole-low",
+          "looks_like": "the polearm lowering parallel to the water",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "fishman-hips-turn",
+          "looks_like": "the hips beginning a broad turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "knocked",
+        "tripped"
+      ],
+      "description": "polearm water sweep"
+    },
+    {
+      "card": "move",
+      "id": "heron-spear-dive",
+      "name": "beak-first dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2450,
+      "accuracy": 4,
+      "startup": 18,
+      "active": 2,
+      "recovery": 27,
+      "stamina": 11,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 90
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heron-rises-still",
+          "looks_like": "the heron climbing without beating its wings",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "heron-neck-locks",
+          "looks_like": "the long neck locking straight beneath it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "speared",
+        "pierced",
+        "dived into"
+      ],
+      "description": "beak-first dive"
+    },
+    {
+      "card": "move",
+      "id": "wythege-water-rear",
+      "name": "rearing foreleg smash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -4,
+      "startup": 27,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 17,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hippocampus-rears",
+          "looks_like": "the hippocampus rising high on its coiled rear body",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "forehooves-fold",
+          "looks_like": "both forehooves folding beneath the chest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crushed",
+        "stamped",
+        "hammered"
+      ],
+      "description": "rearing foreleg smash"
+    },
+    {
+      "card": "move",
+      "id": "wythege-tail-wave",
+      "name": "broad tail wave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": -3,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hippocampus-tail-coils",
+          "looks_like": "the scaled tail coiling against the basin floor",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "water-draws-back",
+          "looks_like": "water drawing away from the sweeping side",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "flung",
+        "washed aside"
+      ],
+      "description": "broad tail wave"
+    },
+    {
+      "card": "move",
+      "id": "wythege-lance",
+      "name": "straight horn lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 25,
+      "active": 2,
+      "recovery": 37,
+      "stamina": 16,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hippocampus-head-tucks",
+          "looks_like": "the long head tucking behind one shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "horn-lines-forward",
+          "looks_like": "the brow horn settling level with the target",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gored",
+        "pierced",
+        "ran through"
+      ],
+      "description": "straight horn lunge"
+    },
+    {
+      "card": "move",
+      "id": "wythege-platform-charge",
+      "name": "basin-crossing charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": -6,
+      "startup": 29,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hippocampus-tail-braces",
+          "looks_like": "the tail bracing hard against the basin wall",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "forebody-levels",
+          "looks_like": "the whole forebody leveling over the water",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "bowled",
+        "crushed"
+      ],
+      "description": "basin-crossing charge"
+    },
+    {
+      "card": "move",
+      "id": "false-wythege-dive",
+      "name": "believed submerging dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": -1,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 25,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hippocampus-tail-coils",
+          "looks_like": "the scaled tail coiling against the basin floor",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "false-head-dips",
+          "looks_like": "the head dipping below the waterline",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "wythege-tail-wave",
+      "verbs": [
+        "speared",
+        "dragged under",
+        "gored"
+      ],
+      "description": "believed submerging dive"
+    },
+    {
+      "card": "move",
+      "id": "leech-latch",
+      "name": "blood latch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 1,
+      "startup": 19,
+      "active": 2,
+      "recovery": 29,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leech-mouth-rounds",
+          "looks_like": "the leech's mouth opening into a round disk",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "leech-body-bunches",
+          "looks_like": "the whole body bunching behind the mouth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "latched onto",
+        "bit",
+        "drained"
+      ],
+      "description": "blood latch"
+    },
+    {
+      "card": "item",
+      "id": "reed-crab-shell",
+      "name": "Reed Crab Shell",
+      "floor": 4,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 122,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "reed-crab"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 4 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "iron-shell-plate",
+      "name": "Iron-Shell Plate",
+      "floor": 4,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 148,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "iron-shell-crab"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 4 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "serpent-scale",
+      "name": "Marsh Serpent Scale",
+      "floor": 4,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 173,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "marsh-serpent"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 4 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "lake-serpent-fang",
+      "name": "Lake Serpent Fang",
+      "floor": 4,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 199,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "lake-serpent"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 4 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "fishman-cord",
+      "name": "Fishman Cord",
+      "floor": 4,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 224,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "reed-fishman"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 4 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "marsh-oil",
+      "name": "Marsh Oil",
+      "floor": 4,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 250,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "fishman-netter"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 4 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "canal-draught",
+      "name": "Canal Draught",
+      "floor": 4,
+      "kind": "consumable",
+      "rarity": "common",
+      "buy_price": 306,
+      "sell_price": 102,
+      "effect": {
+        "use": "heal",
+        "amount": 230
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-general"
+        }
+      ],
+      "used_for": "Routine healing for this floor's hunting routes."
+    },
+    {
+      "card": "item",
+      "id": "marsh-antivenom",
+      "name": "Marsh Antivenom",
+      "floor": 4,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 408,
+      "sell_price": 133,
+      "effect": {
+        "use": "cure",
+        "tag": "poison"
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-apothecary"
+        }
+      ],
+      "used_for": "Carried for the floor's common disabling injuries."
+    },
+    {
+      "card": "item",
+      "id": "boatmans-tonic",
+      "name": "Boatman's Tonic",
+      "floor": 4,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 510,
+      "sell_price": 153,
+      "effect": {
+        "use": "grant",
+        "status": "hasted",
+        "ticks": 120
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-apothecary"
+        }
+      ],
+      "used_for": "A short combat tonic used before difficult pulls."
+    },
+    {
+      "card": "item",
+      "id": "floodgate-key-tooth",
+      "name": "Floodgate Key Tooth",
+      "floor": 4,
+      "kind": "quest",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 0,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "fishman-spearman"
+        }
+      ],
+      "used_for": "Quest proof tied to the floor's guarded routes."
+    },
+    {
+      "card": "item",
+      "id": "shellback-keel",
+      "name": "Shellback Keel",
+      "floor": 4,
+      "kind": "trophy",
+      "rarity": "rare",
+      "buy_price": null,
+      "sell_price": 816,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "great-shellback"
+        }
+      ],
+      "used_for": "A field-boss trophy valued by local craftsmen."
+    },
+    {
+      "card": "item",
+      "id": "wythege-fin-spine",
+      "name": "Wythege Fin Spine",
+      "floor": 4,
+      "kind": "trophy",
+      "rarity": "epic",
+      "buy_price": null,
+      "sell_price": 1530,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "wythege-the-hippocampus"
+        }
+      ],
+      "used_for": "A breakable part from the floor boss, used for a prestige upgrade."
+    },
+    {
+      "card": "weapon",
+      "id": "rovia-rapier",
+      "name": "Rovia Rapier",
+      "type": "rapier",
+      "floor": 4,
+      "rarity": "common",
+      "power": 5,
+      "channel": "pierce",
+      "accuracy": 7,
+      "penetration": 140,
+      "durability": 208,
+      "encumbrance": 3,
+      "upgrade_cap": 6,
+      "buy_price": 614,
+      "sell_price": 205,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "A Floor 4 rapier shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "reed-sabre",
+      "name": "Reed Sabre",
+      "type": "curved-sword",
+      "floor": 4,
+      "rarity": "common",
+      "power": 5,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 60,
+      "durability": 214,
+      "encumbrance": 4,
+      "upgrade_cap": 6,
+      "buy_price": 645,
+      "sell_price": 215,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "A Floor 4 curved sword shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "boat-hook-axe",
+      "name": "Boat-Hook Axe",
+      "type": "hand-axe",
+      "floor": 4,
+      "rarity": "common",
+      "power": 5,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 80,
+      "durability": 220,
+      "encumbrance": 5,
+      "upgrade_cap": 6,
+      "buy_price": 676,
+      "sell_price": 225,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "A Floor 4 hand axe shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "floodgate-mace",
+      "name": "Floodgate Mace",
+      "type": "mace",
+      "floor": 4,
+      "rarity": "common",
+      "power": 5,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 180,
+      "durability": 226,
+      "encumbrance": 6,
+      "upgrade_cap": 6,
+      "buy_price": 707,
+      "sell_price": 236,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "A Floor 4 mace shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "long-channel-spear",
+      "name": "Long-Channel Spear",
+      "type": "spear",
+      "floor": 4,
+      "rarity": "uncommon",
+      "power": 6,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 150,
+      "durability": 232,
+      "encumbrance": 5,
+      "upgrade_cap": 6,
+      "buy_price": 737,
+      "sell_price": 246,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "A Floor 4 spear shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "shell-pick",
+      "name": "Shell Pick",
+      "type": "war-pick",
+      "floor": 4,
+      "rarity": "uncommon",
+      "power": 6,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 320,
+      "durability": 238,
+      "encumbrance": 6,
+      "upgrade_cap": 6,
+      "buy_price": 768,
+      "sell_price": 256,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "A Floor 4 war pick shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "quay-halberd",
+      "name": "Quay Halberd",
+      "type": "halberd",
+      "floor": 4,
+      "rarity": "rare",
+      "power": 6,
+      "channel": "slash",
+      "accuracy": -2,
+      "penetration": 140,
+      "durability": 244,
+      "encumbrance": 9,
+      "upgrade_cap": 6,
+      "buy_price": null,
+      "sell_price": 328,
+      "sources": [
+        {
+          "how": "quest",
+          "from": "shells-for-the-quay"
+        }
+      ],
+      "flavor": "A Floor 4 halberd shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "hippocampus-glaive",
+      "name": "Hippocampus Glaive",
+      "type": "halberd",
+      "floor": 4,
+      "rarity": "epic",
+      "power": 7,
+      "channel": "slash",
+      "accuracy": -2,
+      "penetration": 140,
+      "durability": 250,
+      "encumbrance": 9,
+      "upgrade_cap": 6,
+      "buy_price": null,
+      "sell_price": 328,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "wythege-the-hippocampus"
+        }
+      ],
+      "flavor": "A Floor 4 halberd shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "armor",
+      "id": "reed-cap",
+      "name": "Reed Cap",
+      "floor": 4,
+      "rarity": "common",
+      "slot": "head",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 760,
+      "encumbrance": 3,
+      "durability": 222,
+      "buy_price": 2023,
+      "sell_price": 674,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-armorer"
+        }
+      ],
+      "flavor": "Regional leather protection made for the hazards of Floor 4."
+    },
+    {
+      "card": "armor",
+      "id": "shell-lamellar",
+      "name": "Shell Lamellar",
+      "floor": 4,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "scale",
+      "protection": {
+        "slash": 7,
+        "pierce": 5,
+        "blunt": 6,
+        "fire": 1
+      },
+      "coverage": 795,
+      "encumbrance": 5,
+      "durability": 232,
+      "buy_price": 2272,
+      "sell_price": 757,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-armorer"
+        }
+      ],
+      "flavor": "Regional scale protection made for the hazards of Floor 4."
+    },
+    {
+      "card": "armor",
+      "id": "canal-mail-sleeves",
+      "name": "Canal Mail Sleeves",
+      "floor": 4,
+      "rarity": "uncommon",
+      "slot": "arms",
+      "class": "mail",
+      "protection": {
+        "slash": 7,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 830,
+      "encumbrance": 7,
+      "durability": 242,
+      "buy_price": 2521,
+      "sell_price": 840,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-armorer"
+        }
+      ],
+      "flavor": "Regional mail protection made for the hazards of Floor 4."
+    },
+    {
+      "card": "armor",
+      "id": "boatmans-leggings",
+      "name": "Boatman's Leggings",
+      "floor": 4,
+      "rarity": "uncommon",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 865,
+      "encumbrance": 9,
+      "durability": 252,
+      "buy_price": 2771,
+      "sell_price": 924,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-armorer"
+        }
+      ],
+      "flavor": "Regional leather protection made for the hazards of Floor 4."
+    },
+    {
+      "card": "armor",
+      "id": "floodgate-buckler",
+      "name": "Floodgate Buckler",
+      "floor": 4,
+      "rarity": "uncommon",
+      "slot": "shield",
+      "class": "plate",
+      "protection": {
+        "slash": 8,
+        "pierce": 6,
+        "blunt": 7,
+        "fire": 1
+      },
+      "coverage": 900,
+      "encumbrance": 11,
+      "durability": 262,
+      "buy_price": 3020,
+      "sell_price": 1007,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-armorer"
+        }
+      ],
+      "flavor": "Regional plate protection made for the hazards of Floor 4."
+    },
+    {
+      "card": "quest",
+      "id": "shells-for-the-quay",
+      "name": "Shells for the Quay",
+      "floor": 4,
+      "giver": "rovia",
+      "summary": "A local request tied to reed crab shell and the route toward the labyrinth.",
+      "min_level": 17,
+      "needs": [
+        {
+          "item": "reed-crab-shell",
+          "quantity": 6
+        }
+      ],
+      "reward_col": 1428,
+      "reward_xp": 765,
+      "reward_item": "quay-halberd"
+    },
+    {
+      "card": "quest",
+      "id": "teeth-of-the-gate",
+      "name": "Teeth of the Gate",
+      "floor": 4,
+      "giver": "rovia",
+      "summary": "A local request tied to floodgate key tooth and the route toward the labyrinth.",
+      "min_level": 19,
+      "needs": [
+        {
+          "item": "floodgate-key-tooth",
+          "quantity": 3
+        }
+      ],
+      "reward_col": 1836,
+      "reward_xp": 810,
+      "reward_item": null
+    },
+    {
+      "card": "quest",
+      "id": "venom-in-the-reeds",
+      "name": "Venom in the Reeds",
+      "floor": 4,
+      "giver": "rovia",
+      "summary": "A local request tied to lake serpent fang and the route toward the labyrinth.",
+      "min_level": 21,
+      "needs": [
+        {
+          "item": "lake-serpent-fang",
+          "quantity": 2
+        }
+      ],
+      "reward_col": 2244,
+      "reward_xp": 855,
+      "reward_item": null
+    },
+    {
+      "card": "vendor",
+      "id": "rovia-smith",
+      "name": "Rovia Smithy",
+      "floor": 4,
+      "zone": "rovia",
+      "kind": "smith",
+      "stock": [
+        {
+          "sells": "rovia-rapier",
+          "price": 614
+        },
+        {
+          "sells": "reed-sabre",
+          "price": 645
+        },
+        {
+          "sells": "boat-hook-axe",
+          "price": 676
+        },
+        {
+          "sells": "floodgate-mace",
+          "price": 707
+        },
+        {
+          "sells": "long-channel-spear",
+          "price": 737
+        },
+        {
+          "sells": "shell-pick",
+          "price": 768
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "rovia-armorer",
+      "name": "Rovia Armorer",
+      "floor": 4,
+      "zone": "rovia",
+      "kind": "armorer",
+      "stock": [
+        {
+          "sells": "reed-cap",
+          "price": 2023
+        },
+        {
+          "sells": "shell-lamellar",
+          "price": 2272
+        },
+        {
+          "sells": "canal-mail-sleeves",
+          "price": 2521
+        },
+        {
+          "sells": "boatmans-leggings",
+          "price": 2771
+        },
+        {
+          "sells": "floodgate-buckler",
+          "price": 3020
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "rovia-general",
+      "name": "Rovia General Store",
+      "floor": 4,
+      "zone": "rovia",
+      "kind": "general",
+      "stock": [
+        {
+          "sells": "canal-draught",
+          "price": 306
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "rovia-apothecary",
+      "name": "Rovia Apothecary",
+      "floor": 4,
+      "zone": "rovia",
+      "kind": "apothecary",
+      "stock": [
+        {
+          "sells": "marsh-antivenom",
+          "price": 408
+        },
+        {
+          "sells": "boatmans-tonic",
+          "price": 510
+        }
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "reed-crab",
+      "name": "Reed Crab",
+      "plural": "Reed Crabs",
+      "floor": 4,
+      "zones": [
+        "canal-reach",
+        "reed-marsh"
+      ],
+      "level": 18,
+      "role": "fodder",
+      "body": "turtle",
+      "bulk": 1500,
+      "attributes": {
+        "might": 10,
+        "agility": 10,
+        "endurance": 10,
+        "perception": 10,
+        "will": 10,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "reed-crab-claw",
+          "name": "claw",
+          "type": "mandible",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 4,
+        "blunt": 7,
+        "fire": 1
+      },
+      "moves": [
+        "mandible-shear",
+        "crab-clamp"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses crab clamp as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "reed-crab-shell",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "reed-crab-shell",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 204,
+      "col_max": 408,
+      "world": {
+        "hp": 864,
+        "attack": 80,
+        "defense": 36
+      },
+      "lore": "Reed Crab belongs to the crab family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch crab clamp: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "iron-shell-crab",
+      "name": "Iron-Shell Crab",
+      "plural": "Iron-Shell Crabs",
+      "floor": 4,
+      "zones": [
+        "canal-reach",
+        "reed-marsh"
+      ],
+      "level": 21,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 1500,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 12,
+        "perception": 10,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "iron-shell-crab-claw",
+          "name": "claw",
+          "type": "mandible",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 4,
+        "blunt": 7,
+        "fire": 1
+      },
+      "moves": [
+        "mandible-shear",
+        "shell-rush"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses shell rush as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "reed-crab-shell",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "iron-shell-plate",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 204,
+      "col_max": 408,
+      "world": {
+        "hp": 1008,
+        "attack": 92,
+        "defense": 42
+      },
+      "lore": "Iron-Shell Crab belongs to the crab family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch shell rush: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "marsh-serpent",
+      "name": "Marsh Serpent",
+      "plural": "Marsh Serpents",
+      "floor": 4,
+      "zones": [
+        "caldera-lake",
+        "drowned-orchard"
+      ],
+      "level": 18,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 10,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 11,
+        "will": 10,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "marsh-serpent-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 80
+        },
+        {
+          "id": "marsh-serpent-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "watercoil-strike"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses watercoil strike as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "iron-shell-plate",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "serpent-scale",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 204,
+      "col_max": 408,
+      "world": {
+        "hp": 864,
+        "attack": 80,
+        "defense": 36
+      },
+      "lore": "Marsh Serpent belongs to the serpent family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch watercoil strike: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lake-serpent",
+      "name": "Lake Serpent",
+      "plural": "Lake Serpents",
+      "floor": 4,
+      "zones": [
+        "caldera-lake",
+        "drowned-orchard"
+      ],
+      "level": 22,
+      "role": "elite",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 12,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lake-serpent-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 80
+        },
+        {
+          "id": "lake-serpent-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "net-drag"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses net drag as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "iron-shell-plate",
+          "chance": 450,
+          "quantity": 1
+        },
+        {
+          "item": "lake-serpent-fang",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 204,
+      "col_max": 612,
+      "world": {
+        "hp": 1584,
+        "attack": 120,
+        "defense": 55
+      },
+      "lore": "Lake Serpent belongs to the serpent family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch net drag: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "reed-fishman",
+      "name": "Reed Fishman",
+      "plural": "Reed Fishmen",
+      "floor": 4,
+      "zones": [
+        "reed-marsh",
+        "crab-pot-grotto"
+      ],
+      "level": 18,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 10,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 11,
+        "will": 10,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "reed-fishman-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "floodgate-buckler"
+      ],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "fishman-pole-sweep"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses fishman pole sweep as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "serpent-scale",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "fishman-cord",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 204,
+      "col_max": 408,
+      "world": {
+        "hp": 864,
+        "attack": 80,
+        "defense": 36
+      },
+      "lore": "Reed Fishman belongs to the fishman family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch fishman pole sweep: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fishman-netter",
+      "name": "Fishman Netter",
+      "plural": "Fishman Netters",
+      "floor": 4,
+      "zones": [
+        "reed-marsh",
+        "crab-pot-grotto"
+      ],
+      "level": 19,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 10,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 11,
+        "will": 10,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "fishman-netter-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "reed-cap"
+      ],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "heron-spear-dive"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses heron spear dive as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "serpent-scale",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "marsh-oil",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 204,
+      "col_max": 408,
+      "world": {
+        "hp": 912,
+        "attack": 84,
+        "defense": 38
+      },
+      "lore": "Fishman Netter belongs to the fishman family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch heron spear dive: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fishman-spearman",
+      "name": "Fishman Spearman",
+      "plural": "Fishman Spearmen",
+      "floor": 4,
+      "zones": [
+        "reed-marsh",
+        "crab-pot-grotto"
+      ],
+      "level": 20,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 12,
+        "perception": 10,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fishman-spearman-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "shell-lamellar"
+      ],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "wythege-water-rear"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses wythege water rear as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "serpent-scale",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 204,
+      "col_max": 408,
+      "world": {
+        "hp": 960,
+        "attack": 88,
+        "defense": 40
+      },
+      "lore": "Fishman Spearman belongs to the fishman family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch wythege water rear: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fishman-captain",
+      "name": "Fishman Captain",
+      "plural": "Fishman Captains",
+      "floor": 4,
+      "zones": [
+        "reed-marsh",
+        "crab-pot-grotto"
+      ],
+      "level": 22,
+      "role": "elite",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 12,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fishman-captain-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "canal-mail-sleeves"
+      ],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "wythege-tail-wave"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses wythege tail wave as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "serpent-scale",
+          "chance": 450,
+          "quantity": 1
+        }
+      ],
+      "col_min": 204,
+      "col_max": 612,
+      "world": {
+        "hp": 1584,
+        "attack": 120,
+        "defense": 55
+      },
+      "lore": "Fishman Captain belongs to the fishman family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch wythege tail wave: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mud-turtle",
+      "name": "Mud Turtle",
+      "plural": "Mud Turtles",
+      "floor": 4,
+      "zones": [
+        "drowned-orchard",
+        "floodgate-labyrinth"
+      ],
+      "level": 19,
+      "role": "bruiser",
+      "body": "turtle",
+      "bulk": 1500,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 10,
+        "perception": 10,
+        "will": 10,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "mud-turtle-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 4,
+        "blunt": 7,
+        "fire": 1
+      },
+      "moves": [
+        "bite",
+        "wythege-lance"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses wythege lance as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lake-serpent-fang",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 204,
+      "col_max": 408,
+      "world": {
+        "hp": 912,
+        "attack": 84,
+        "defense": 38
+      },
+      "lore": "Mud Turtle belongs to the marsh family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch wythege lance: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "reed-heron",
+      "name": "Reed Heron",
+      "plural": "Reed Herons",
+      "floor": 4,
+      "zones": [
+        "drowned-orchard",
+        "floodgate-labyrinth"
+      ],
+      "level": 17,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 500,
+      "attributes": {
+        "might": 10,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 11,
+        "will": 10,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "reed-heron-beak",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "beak-jab",
+        "wythege-platform-charge"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses wythege platform charge as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "lake-serpent-fang",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 204,
+      "col_max": 408,
+      "world": {
+        "hp": 816,
+        "attack": 76,
+        "defense": 34
+      },
+      "lore": "Reed Heron belongs to the marsh family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch wythege platform charge: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "canal-leech",
+      "name": "Canal Leech",
+      "plural": "Canal Leeches",
+      "floor": 4,
+      "zones": [
+        "drowned-orchard",
+        "floodgate-labyrinth"
+      ],
+      "level": 20,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 10,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 11,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "canal-leech-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "false-wythege-dive"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses false wythege dive as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "lake-serpent-fang",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 204,
+      "col_max": 408,
+      "world": {
+        "hp": 960,
+        "attack": 88,
+        "defense": 40
+      },
+      "lore": "Canal Leech belongs to the marsh family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch false wythege dive: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "great-shellback",
+      "name": "Great Shellback",
+      "plural": "Great Shellbacks",
+      "floor": 4,
+      "zones": [
+        "sunken-chapel"
+      ],
+      "level": 23,
+      "role": "field-boss",
+      "body": "turtle",
+      "bulk": 1500,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 12,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "great-shellback-claw",
+          "name": "claw",
+          "type": "mandible",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 4,
+        "blunt": 7,
+        "fire": 1
+      },
+      "moves": [
+        "mandible-shear",
+        "leech-latch",
+        "wythege-platform-charge"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses leech latch as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "reed-crab-shell",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "shellback-keel",
+          "chance": 1000,
+          "quantity": 1
+        }
+      ],
+      "col_min": 204,
+      "col_max": 408,
+      "world": {
+        "hp": 3533,
+        "attack": 145,
+        "defense": 62
+      },
+      "lore": "Great Shellback belongs to the crab family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch leech latch: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "wythege-the-hippocampus",
+      "title": "Wythege The Hippocampus",
+      "floor": 4,
+      "room": "hippocampus-basin",
+      "creature": {
+        "id": "wythege-the-hippocampus",
+        "name": "Wythege The Hippocampus",
+        "plural": "Wythege The Hippocampuss",
+        "floor": 4,
+        "zones": [
+          "hippocampus-basin"
+        ],
+        "level": 24,
+        "role": "field-boss",
+        "body": "serpent",
+        "bulk": 11500,
+        "attributes": {
+          "might": 17,
+          "agility": 13,
+          "endurance": 17,
+          "perception": 13,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "wythege-the-hippocampus-weapon",
+            "name": "boss weapon",
+            "type": "tail",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 180
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 7,
+          "pierce": 5,
+          "blunt": 7,
+          "fire": 1
+        },
+        "moves": [
+          "wythege-water-rear",
+          "wythege-tail-wave",
+          "wythege-lance",
+          "wythege-platform-charge"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 1000,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Changes target after every heavy commitment and punishes raiders who crowd one side of the room."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 100
+          }
+        ],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "tail",
+            "disables": [
+              "wythege-platform-charge"
+            ],
+            "drop": "wythege-fin-spine"
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 10368,
+          "attack": 161,
+          "defense": 70
+        },
+        "lore": "The floor lord of The Waterways. Its size and body plan make the breakable tail a raid objective rather than incidental damage.",
+        "tell": "The dangerous phase change comes after half vitality; watch the late cue on wythege lance rather than trusting old route notes.",
+        "verbs": [
+          "crushed",
+          "cut",
+          "struck"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Opening Measure",
+          "moves": [
+            "wythege-water-rear",
+            "wythege-tail-wave"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Tests the raid with the two most readable attacks and turns toward the highest threat."
+        },
+        {
+          "below": 600,
+          "pattern": "Broken Rhythm",
+          "moves": [
+            "wythege-tail-wave",
+            "wythege-lance"
+          ],
+          "adds": {
+            "monster": "reed-crab",
+            "count": 1,
+            "per_raiders": 5
+          },
+          "status": null,
+          "behavior": "Shortens the pause between commitments and changes targets after every miss."
+        },
+        {
+          "below": 300,
+          "pattern": "Last Gate",
+          "moves": [
+            "wythege-lance",
+            "wythege-platform-charge"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Stops yielding ground and chains its heaviest attack whenever the raid bunches together."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "False Pattern",
+        "moves": [
+          "false-wythege-dive"
+        ]
+      },
+      "reward": "hippocampus-glaive",
+      "recommended_party": 8,
+      "recommended_level": 23
+    }
+  ]
+}

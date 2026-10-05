@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Catacomb Guardian. Catacomb Guardian belongs to the stone family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Catacomb Guardian" {
+        level 26
+        hp 1872
+        attack 140
+        defense 65
+        col-min 328
+        col-max 984
+        drop "Old Bronze Clasp" chance=450 quantity=1
+        drop "Reaver Buckle" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "reaver-blade-reversed"
+    cue "reaver-knee-turns"
+
+    // low ruin cut
+    ability "reaver-low-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=30
+            }
+        }
+        telegraph at=0 cue="reaver-blade-reversed" specificity=2
+        telegraph at=9 cue="reaver-knee-turns" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "catacomb-guardian-fist" slot="natural" natural=#true {
+        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "reaver-low-cut"
+    }
+
+    equipment "catacomb-guardian-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 4
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    // Watch reaver low cut: its late tell is the safest moment to commit a dodge or counter.
+    species "catacomb-guardian" body="giant" doctrine="captain" bulk=2600 tags="giant elite" mirrors-monster="Catacomb Guardian" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 12
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "catacomb-guardian-fist"
+        natural "catacomb-guardian-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "reaver-blade-reversed" "the blade dropping into a reverse low grip"
+    term "cue" "reaver-knee-turns" "the lead knee turning toward the target's legs"
+    term "ability" "reaver-low-cut" "low ruin cut"
+    term "equipment" "catacomb-guardian-fist" "stone limb"
+    term "species" "catacomb-guardian" "catacomb guardian" plural="catacomb guardians"
+}

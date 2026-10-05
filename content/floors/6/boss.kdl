@@ -1,0 +1,114 @@
+// Imported from content cards.
+// The Irrational Cube, lord of floor 6. The floor lord of The Stone Canyons. Its size and body plan make the breakable left-arm a raid objective rather than incidental damage.
+
+world {
+    pattern "Opening Measure (The Irrational Cube)" {
+    }
+
+    pattern "Broken Rhythm (The Irrational Cube)" {
+    }
+
+    pattern "Last Gate (The Irrational Cube)" {
+    }
+
+    pattern "False Pattern (The Irrational Cube)" {
+    }
+
+    boss "The Irrational Cube" {
+        location "Cube Court"
+        sentinel "Quarry Lizard"
+        reward "Right-Angle Blade"
+        recommended-power 6200
+        phase 1 below-hp=1000 pattern="Opening Measure (The Irrational Cube)" hp=5529 attack=211 targets=1
+        phase 2 below-hp=600 pattern="Broken Rhythm (The Irrational Cube)" hp=4147 attack=219 targets=2
+        phase 3 below-hp=300 pattern="Last Gate (The Irrational Cube)" hp=4147 attack=227 targets=3
+    }
+}
+
+battle {
+    equipment "the-irrational-cube-weapon" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cube-face-drop"
+        grants "cube-edge-sweep"
+        grants "cube-corner-thrust"
+        grants "cube-floor-slam"
+    }
+
+    equipment "the-irrational-cube-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    // The dangerous phase change comes after half vitality; watch the late cue on cube corner thrust rather than trusting old route notes.
+    species "the-irrational-cube" body="giant" doctrine="captain" bulk=12000 tags="giant boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 14
+        attribute "endurance" 18
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 9000
+        scale "blood" 6750
+        scale "shock" 4500
+        scale "poise" 4500
+        natural "the-irrational-cube-weapon"
+        natural "the-irrational-cube-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    doctrine "the-irrational-cube-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="cube-face-drop" target="highest(threat)"
+        rule do="cube-edge-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Shortens the pause between commitments and changes targets after every miss.
+    doctrine "the-irrational-cube-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="cube-corner-thrust" target="highest(threat)"
+        rule do="cube-edge-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    doctrine "the-irrational-cube-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="cube-corner-thrust" target="highest(threat)"
+        rule do="cube-floor-slam"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Irrational Cube" species="the-irrational-cube" sentinel="quarry-lizard" {
+        phase below=1000 doctrine="the-irrational-cube-phase-1"
+        phase below=600 doctrine="the-irrational-cube-phase-2" adds=1 per=5
+        phase below=300 doctrine="the-irrational-cube-phase-3" status="berserk"
+        pattern "Opening Measure (The Irrational Cube)" tag="opening-measure-the-irrational-cube"
+        pattern "Broken Rhythm (The Irrational Cube)" tag="broken-rhythm-the-irrational-cube"
+        pattern "Last Gate (The Irrational Cube)" tag="last-gate-the-irrational-cube"
+        pattern "False Pattern (The Irrational Cube)" tag="false-pattern-the-irrational-cube"
+        drop part="left-arm" item="Irrational Cornerstone"
+    }
+}
+
+text {
+    term "equipment" "the-irrational-cube-weapon" "boss weapon"
+    term "species" "the-irrational-cube" "the irrational cube" plural="the irrational cubes"
+}

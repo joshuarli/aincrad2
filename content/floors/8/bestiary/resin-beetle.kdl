@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Resin Beetle. Resin Beetle belongs to the insect family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Resin Beetle" {
+        level 34
+        hp 1632
+        attack 144
+        defense 68
+        col-min 1342
+        col-max 2684
+        drop "Ironarm Knuckle" chance=650 quantity=1
+        drop "Mantis Blade" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "beetle-head-tucks"
+    cue "beetle-legs-scrape"
+
+    // resin shell ram
+    ability "beetle-shell-ram" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=33
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="beetle-head-tucks" specificity=2
+        telegraph at=13 cue="beetle-legs-scrape" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "resin-beetle-sting" slot="stinger" natural=#true {
+        weapon family="sting" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "beetle-shell-ram"
+    }
+
+    equipment "resin-beetle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // Watch beetle shell ram: its late tell is the safest moment to commit a dodge or counter.
+    species "resin-beetle" body="insect" doctrine="guard-when-low" bulk=500 tags="insect guardian" mirrors-monster="Resin Beetle" {
+        attribute "might" 14
+        attribute "agility" 12
+        attribute "endurance" 14
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "resin-beetle-sting"
+        natural "resin-beetle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "beetle-head-tucks" "the beetle tucking its head beneath the shell lip"
+    term "cue" "beetle-legs-scrape" "all six legs scraping backward at once"
+    term "ability" "beetle-shell-ram" "resin shell ram"
+    term "equipment" "resin-beetle-sting" "stinger"
+    term "species" "resin-beetle" "resin beetle" plural="resin beetles"
+}

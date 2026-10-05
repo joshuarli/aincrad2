@@ -1,0 +1,102 @@
+// Imported from content cards.
+// Kagachi The Samurai Lord, lord of floor 10. The floor lord of The Thousand Serpents. Its size and body plan make the breakable right-arm a raid objective rather than incidental damage.
+
+world {
+    pattern "Opening Measure (Kagachi The Samurai Lord)" {
+    }
+
+    pattern "Broken Rhythm (Kagachi The Samurai Lord)" {
+    }
+
+    pattern "Last Gate (Kagachi The Samurai Lord)" {
+    }
+
+    pattern "False Pattern (Kagachi The Samurai Lord)" {
+    }
+
+    boss "Kagachi The Samurai Lord" {
+        location "Serpent Banner Hall"
+        sentinel "Green-Scale Snakefolk"
+        reward "Kagachi Katana"
+        recommended-power 9600
+        phase 1 below-hp=1000 pattern="Opening Measure (Kagachi The Samurai Lord)" hp=8467 attack=316 targets=1
+        phase 2 below-hp=600 pattern="Broken Rhythm (Kagachi The Samurai Lord)" hp=6350 attack=324 targets=2
+        phase 3 below-hp=300 pattern="Last Gate (Kagachi The Samurai Lord)" hp=6350 attack=332 targets=3
+    }
+}
+
+battle {
+    equipment "kagachi-the-samurai-lord-weapon" slot="main-hand" integrity=100 {
+        weapon family="katana" power=6 channel="slash" penetration=180 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "kagachi-draw-cut"
+        grants "kagachi-rising-draw"
+        grants "kagachi-banner-cleave"
+        grants "kagachi-hilt-crush"
+    }
+
+    // The dangerous phase change comes after half vitality; watch the late cue on kagachi banner cleave rather than trusting old route notes.
+    species "kagachi-the-samurai-lord" body="humanoid" doctrine="captain" bulk=13000 tags="humanoid boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 15
+        attribute "endurance" 19
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 19
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 9000
+        scale "blood" 6750
+        scale "shock" 4500
+        scale "poise" 4500
+        carries "kagachi-the-samurai-lord-weapon"
+        carries "white-coil-cloak"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    doctrine "kagachi-the-samurai-lord-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="kagachi-draw-cut" target="highest(threat)"
+        rule do="kagachi-rising-draw" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Shortens the pause between commitments and changes targets after every miss.
+    doctrine "kagachi-the-samurai-lord-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="kagachi-rising-draw" target="highest(threat)"
+        rule do="kagachi-banner-cleave"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    doctrine "kagachi-the-samurai-lord-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="kagachi-hilt-crush" target="highest(threat)"
+        rule do="kagachi-banner-cleave"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Kagachi The Samurai Lord" species="kagachi-the-samurai-lord" sentinel="green-scale-snakefolk" {
+        phase below=1000 doctrine="kagachi-the-samurai-lord-phase-1"
+        phase below=600 doctrine="kagachi-the-samurai-lord-phase-2" adds=1 per=5
+        phase below=300 doctrine="kagachi-the-samurai-lord-phase-3" status="berserk"
+        pattern "Opening Measure (Kagachi The Samurai Lord)" tag="opening-measure-kagachi-the-samurai-lord"
+        pattern "Broken Rhythm (Kagachi The Samurai Lord)" tag="broken-rhythm-kagachi-the-samurai-lord"
+        pattern "Last Gate (Kagachi The Samurai Lord)" tag="last-gate-kagachi-the-samurai-lord"
+        pattern "False Pattern (Kagachi The Samurai Lord)" tag="false-pattern-kagachi-the-samurai-lord"
+        drop part="right-arm" item="Kagachi Serpent Crest"
+    }
+}
+
+text {
+    term "equipment" "kagachi-the-samurai-lord-weapon" "boss weapon"
+    term "species" "kagachi-the-samurai-lord" "kagachi the samurai lord" plural="kagachi the samurai lords"
+}

@@ -1,0 +1,12 @@
+pack "world"
+
+// Imported from content cards.
+
+// A local request tied to forge seal and the route toward the labyrinth.
+quest "Seal of the Hidden Forge" {
+    location "Sazanka"
+    needs "Hidden Forge Seal"
+    quantity 1
+    reward "White-Coil Nodachi"
+}
+

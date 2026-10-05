@@ -1,0 +1,72 @@
+// Imported from content cards.
+// Canal Leech. Canal Leech belongs to the marsh family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Canal Leech" {
+        level 20
+        hp 960
+        attack 88
+        defense 40
+        col-min 204
+        col-max 408
+        drop "Lake Serpent Fang" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "false-head-dips"
+
+    // believed submerging dive
+    ability "false-wythege-dive" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=-1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=8
+            }
+        }
+        telegraph at=0 cue="hippocampus-tail-coils" specificity=1
+        telegraph at=15 cue="false-head-dips" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "canal-leech-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "false-wythege-dive"
+    }
+
+    equipment "canal-leech-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Watch false wythege dive: its late tell is the safest moment to commit a dodge or counter.
+    species "canal-leech" body="serpent" doctrine="cautious" bulk=1100 tags="serpent ambusher" mirrors-monster="Canal Leech" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "canal-leech-jaws"
+        natural "canal-leech-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "false-head-dips" "the head dipping below the waterline"
+    term "ability" "false-wythege-dive" "believed submerging dive"
+    term "equipment" "canal-leech-jaws" "jaws"
+    term "species" "canal-leech" "canal leech" plural="canal leeches"
+}

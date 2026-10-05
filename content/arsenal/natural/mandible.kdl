@@ -1,0 +1,59 @@
+// Imported from content cards.
+// The mandible, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "mandibles-spread"
+    cue "mandibles-angle-in"
+
+    // Hard insect or crustacean jaws cut and clamp at close range, threatening restraint more than reach.
+    family "mandible" {
+        ability "mandible-shear"
+        ability "mandible-clamp"
+    }
+
+    // The paired jaws close across flesh or armor edges.
+    ability "mandible-shear" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 accuracy=2 channel="slash"
+    }
+
+    // The jaws close and hold rather than releasing after the hit.
+    ability "mandible-clamp" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=55
+            }
+        }
+        telegraph at=0 cue="mandibles-spread" specificity=2
+        telegraph at=12 cue="mandibles-angle-in" specificity=3
+        cooldown 400
+    }
+}
+
+text {
+    term "family" "mandible" "mandible"
+    term "ability" "mandible-shear" "shearing bite"
+    term "ability" "mandible-clamp" "locking clamp"
+    term "cue" "mandibles-spread" "the jaws spreading far wider than for a normal bite"
+    term "cue" "mandibles-angle-in" "both jaw tips angling inward at once"
+    verbs "mandible" family="mandible" {
+        tier 0 "pricked" "grazed"
+        tier 1 "sheared" "bit" "snipped"
+        tier 2 "sheared" "bit" "snipped"
+        tier 3 "clamped" "pinned" "crushed"
+        finisher "ran through" "felled"
+    }
+    verbs "mandible-clamp" ability="mandible-clamp" {
+        tier 1 "clamped" "pinned" "crushed"
+        tier 2 "clamped" "pinned" "crushed"
+        tier 3 "clamped" "pinned" "crushed"
+    }
+}

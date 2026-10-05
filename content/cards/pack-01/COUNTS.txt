@@ -1,0 +1,10 @@
+floor-01: armor 4, item 8, monster 5, quest 3, vendor 1, weapon 7
+floor-02: armor 5, boss 1, floor 1, item 12, monster 12, move 12, quest 3, vendor 4, weapon 8, zone 10
+floor-03: armor 5, boss 1, floor 1, item 12, monster 12, move 12, quest 3, vendor 4, weapon 8, zone 10
+floor-04: armor 5, boss 1, floor 1, item 12, monster 12, move 12, quest 3, vendor 4, weapon 8, zone 10
+floor-05: armor 5, boss 1, floor 1, item 12, monster 12, move 12, quest 3, vendor 4, weapon 8, zone 10
+floor-06: armor 5, boss 1, floor 1, item 12, monster 12, move 12, quest 3, vendor 4, weapon 8, zone 10
+floor-07: armor 5, boss 1, floor 1, item 12, monster 12, move 12, quest 3, vendor 4, weapon 8, zone 10
+floor-08: armor 5, boss 1, floor 1, item 12, monster 12, move 12, quest 3, vendor 4, weapon 8, zone 10
+floor-09: armor 5, boss 1, floor 1, item 12, monster 12, move 12, quest 3, vendor 4, weapon 8, zone 10
+floor-10: armor 5, boss 1, floor 1, item 12, monster 12, move 12, quest 3, vendor 4, weapon 8, zone 10

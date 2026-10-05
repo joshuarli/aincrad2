@@ -1,0 +1,393 @@
+//! The floor half of a card import: one directory per floor, holding its places, its
+//! gear, its quests, a bestiary entry per creature and its boss, each written with its
+//! world side, its fighting side and its words together.
+//!
+//! Numbers a card states on a design scale (a weapon's tier, a creature's weapon "for
+//! its level") are turned into the engine's by rules stated where they are applied. They
+//! are a place to start: a floor is tuned with `battlelab sweep` before it is built.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+
+use crate::cards::{ArmorCard, ArmorClass, ArmorSlot, BodyPlanCard, BossCard, Card, FloorCard, ItemCard, ItemKind, ItemUse, Kind, MonsterCard, MoveCard, MoveKind, PackPart, Protection, QuestCard, Rarity, Reach, VendorCard, VendorKind, WeaponCard, WeaponTypeCard, ZoneCard, ZoneKind};
+use crate::import::{Importer, MARK, Written, channel, held};
+
+/// Everything a pack says about one floor.
+#[derive(Default)]
+struct Floor<'a> {
+    card: Option<&'a FloorCard>,
+    zones: Vec<&'a ZoneCard>,
+    monsters: Vec<&'a MonsterCard>,
+    bosses: Vec<&'a BossCard>,
+    weapons: Vec<&'a WeaponCard>,
+    armor: Vec<&'a ArmorCard>,
+    items: Vec<&'a ItemCard>,
+    quests: Vec<&'a QuestCard>,
+    vendors: Vec<&'a VendorCard>,
+}
+
+/// What things are called in the world, by card id: the world pack knows names, not ids.
+struct Names<'a> {
+    names: BTreeMap<(Kind, &'a str), &'a str>,
+    have: &'a crate::cards::Inventory,
+}
+
+impl Names<'_> {
+    fn of(&self, kinds: &[Kind], id: &str) -> String {
+        kinds.iter().find_map(|kind| self.names.get(&(*kind, id)).map(|name| (*name).to_owned())
+            .or_else(|| self.have.entries.get(kind).and_then(|list| list.iter().find(|(known, _)| known == id)).map(|(_, name)| name.clone())))
+            .unwrap_or_else(|| id.to_owned())
+    }
+}
+
+fn rarity(rarity: Rarity) -> &'static str {
+    match rarity { Rarity::Common => "common", Rarity::Uncommon => "uncommon", Rarity::Rare => "rare", Rarity::Epic | Rarity::Unique => "epic" }
+}
+
+/// The world has five kinds of place; a cave or a marsh is a field to it.
+fn place(kind: ZoneKind) -> &'static str {
+    match kind { ZoneKind::Town => "town", ZoneKind::Village => "village", ZoneKind::Labyrinth => "labyrinth", ZoneKind::BossRoom => "boss", _ => "field" }
+}
+
+fn protection(out: &mut String, indent: &str, protection: &Protection) {
+    for (name, value) in [("slash", protection.slash), ("pierce", protection.pierce), ("blunt", protection.blunt), ("fire", protection.fire)] {
+        if value > 0 { let _ = writeln!(out, "{indent}protection {name:?} {value}"); }
+    }
+}
+
+/// A plain weapon's power for a weapon type: what `import` gives the stock piece.
+fn stock_power(kind: &WeaponTypeCard, moves: &[&MoveCard]) -> u32 {
+    let basic = moves.iter().find(|card| card.id == kind.basic_move);
+    let swing = basic.map_or(28, |card| u32::from(card.startup) + u32::from(card.recovery));
+    (14 * swing + 14) / 28 + u32::from(kind.hands == 2) * 2
+}
+
+struct Writer<'a, 'b> {
+    importer: &'b mut Importer<'a>,
+    names: Names<'a>,
+    types: &'b [&'a WeaponTypeCard],
+    plans: &'b [&'a BodyPlanCard],
+    /// Techniques a weapon type grants: defined with the type, not with a creature.
+    owned: &'b BTreeSet<&'a str>,
+    /// Statuses the shared part already carries.
+    shared: &'b BTreeSet<&'a str>,
+    /// Techniques and statuses already written by an earlier floor or creature.
+    written: BTreeSet<String>,
+}
+
+impl<'a> Writer<'a, '_> {
+    /// The slots a body plan's parts carry, whether the engine has the plan or the pack brings it.
+    fn slots(&self, body: &str) -> Vec<String> {
+        if let Some((_, slots)) = self.importer.engine.bodies.iter().find(|(name, _)| name == body) { return slots.clone(); }
+        let Some(plan) = self.plans.iter().find(|plan| plan.id == body) else { return Vec::new(); };
+        let has = |tag: &str| plan.parts.iter().any(|part| part.tags.iter().any(|known| known == tag));
+        [("head", "jaws"), ("horn", "horns"), ("tail", "tail"), ("wing", "wings"), ("leg", "claws")].iter().filter(|(tag, _)| has(tag)).map(|(_, slot)| (*slot).to_owned())
+            .chain(["natural".to_owned(), "hide".to_owned()]).collect()
+    }
+
+    /// Where on a body a natural weapon of a type sits: the slot meant for it if the
+    /// body has one, or else the body's catch-all.
+    fn mount(&self, body: &str, weapon_type: &str, taken: &[String]) -> Option<String> {
+        let slots = self.slots(body);
+        let wanted: &[&str] = match weapon_type {
+            "horn" => &["horns", "jaws"], "tail" | "lord-tail" => &["tail"], "claw" => &["claws"], "sting" => &["stinger", "tail"], "tusk" => &["tusks", "jaws"],
+            "lash" => &["vines"], "slam" | "unarmed" => &["natural"], _ => &["jaws"],
+        };
+        wanted.iter().map(|slot| (*slot).to_owned()).chain(["natural".to_owned()]).chain(slots.iter().filter(|slot| !matches!(slot.as_str(), "hide" | "belt")).cloned())
+            .find(|slot| slots.contains(slot) && !taken.contains(slot))
+    }
+
+    /// A creature as the three packs hold it. `boss` marks the floor's lord, whose
+    /// life is scaled rather than taken from a creature of its level.
+    fn creature(&mut self, card: &'a MonsterCard, floor: u8, boss: bool, world: &mut String, battle: &mut String, text: &mut String) {
+        // The world's view: how strong it looks before anyone has fought it, and what it leaves.
+        if !boss {
+            let _ = writeln!(world, "    monster {:?} {{\n        level {}\n        hp {}\n        attack {}\n        defense {}\n        col-min {}\n        col-max {}", card.name, card.level, card.world.hp, card.world.attack, card.world.defense, card.col_min, card.col_max);
+            let mut seen = BTreeSet::new();
+            for drop in card.drops.iter().filter(|drop| seen.insert(drop.item.as_str())) {
+                let _ = writeln!(world, "        drop {:?} chance={} quantity={}", self.names.of(&[Kind::Item, Kind::Weapon, Kind::Armor], &drop.item), drop.chance, drop.quantity);
+            }
+            let _ = writeln!(world, "    }}");
+        }
+        // Its own techniques: those no weapon type grants, written once where first met.
+        let mine: Vec<&MoveCard> = card.moves.iter().filter(|id| !self.owned.contains(id.as_str())).filter_map(|id| self.importer.moves.iter().copied().find(|known| known.id == *id)).collect();
+        let fresh: Vec<&MoveCard> = mine.iter().copied().filter(|known| self.written.insert(known.id.clone())).collect();
+        let causes: Vec<&str> = fresh.iter().flat_map(|known| &known.effects).filter_map(|effect| match effect { crate::cards::MoveEffect::ApplyStatus { status, .. } => Some(status.as_str()), _ => None }).collect();
+        for status in causes {
+            if self.shared.contains(status) || self.importer.have.has(Kind::Status, status) || !self.written.insert(format!("status:{status}")) { continue; }
+            if let Some(found) = self.importer.statuses.iter().copied().find(|known| known.id == status) { self.importer.status(found, battle, text); battle.push('\n'); }
+        }
+        let mut cues = String::new();
+        for tell in fresh.iter().flat_map(|known| &known.tells) {
+            if self.importer.have.has(Kind::Cue, &tell.cue) || !self.importer.cues.insert(tell.cue.clone()) { continue; }
+            let _ = writeln!(cues, "    cue {:?}", tell.cue);
+            let _ = writeln!(text, "    term \"cue\" {:?} {:?}", tell.cue, tell.looks_like);
+        }
+        if !cues.is_empty() { battle.push_str(&cues); battle.push('\n'); }
+        // A technique of its own is thrown with whatever it fights with: a stand-in type says so.
+        let first = card.natural_weapons.first();
+        let stand_in = WeaponTypeCard { id: String::new(), name: String::new(), plural: String::new(), hands: 1, reach: Reach::Short, channels: first.map(|weapon| vec![weapon.channel]).unwrap_or_default(), identity: String::new(), basic_move: String::new(), moves: Vec::new(), first_floor: floor };
+        for known in &fresh {
+            self.importer.ability(known, &stand_in, true, battle);
+            battle.push('\n');
+            let _ = writeln!(text, "    term \"ability\" {:?} {:?}", known.id, known.name);
+        }
+        // What it fights with. The card's power is "for its level" on 1 to 10 with 5
+        // ordinary; the engine's natural weapons run 2 to 8 with 4 ordinary, and a
+        // creature's blows start from -50 accuracy as the first floor's do.
+        let mut taken: Vec<String> = Vec::new();
+        let (mut natural, mut carried) = (Vec::new(), Vec::new());
+        for (index, weapon) in card.natural_weapons.iter().enumerate() {
+            let kind = self.types.iter().copied().find(|kind| kind.id == weapon.weapon_type);
+            let moves: Vec<&MoveCard> = kind.map(|kind| kind.moves.iter().filter_map(|id| self.importer.moves.iter().copied().find(|known| known.id == *id)).collect()).unwrap_or_default();
+            let in_hand = matches!(weapon.weapon_type.as_str(), "sword" | "spear" | "hammer" | "knife") || kind.is_some_and(|kind| held(kind, &moves));
+            let power = (u32::from(weapon.power) * 4 + 2) / 5;
+            let penetration = if weapon.penetration > 0 { format!(" penetration={}", weapon.penetration) } else { String::new() };
+            let grants: String = if index == 0 { mine.iter().map(|known| format!("        grants {:?}\n", known.id)).collect() } else { String::new() };
+            if in_hand {
+                let (hands, block) = kind.map_or((1, 6), |kind| (kind.hands, if kind.hands == 2 { 5 } else { 6 }));
+                let _ = write!(battle, "    equipment {:?} slot=\"main-hand\" integrity=100 {{\n        weapon family={:?} power={} channel={:?}{penetration} hands={hands} block={block}\n        modifier stat=\"accuracy\" kind=\"flat\" amount={}\n{grants}    }}\n\n", weapon.id, weapon.weapon_type, power.clamp(2, 8), channel(weapon.channel), -50 + i32::from(weapon.accuracy));
+                carried.push(weapon.id.clone());
+            } else {
+                let Some(slot) = self.mount(&card.body, &weapon.weapon_type, &taken) else {
+                    self.importer.notes.push(format!("creature {}: its body has nowhere left to carry {}; left out", card.id, weapon.id));
+                    continue;
+                };
+                let _ = write!(battle, "    equipment {:?} slot={slot:?} natural=#true {{\n        weapon family={:?} power={} channel={:?}{penetration} hands=0\n        modifier stat=\"accuracy\" kind=\"flat\" amount={}\n{grants}    }}\n\n", weapon.id, weapon.weapon_type, power.clamp(2, 8), channel(weapon.channel), -50 + i32::from(weapon.accuracy));
+                taken.push(slot);
+                natural.push(weapon.id.clone());
+            }
+            let _ = writeln!(text, "    term \"equipment\" {:?} {:?}", weapon.id, weapon.name);
+        }
+        // Its own hide, if it wears nothing: armor it is born in, over the whole of it.
+        if let Some(hide) = card.hide.filter(|_| card.wears.is_empty()) && [hide.slash, hide.pierce, hide.blunt, hide.fire].iter().any(|value| *value > 0) && self.slots(&card.body).iter().any(|slot| slot == "hide") {
+            let id = format!("{}-hide", card.id);
+            let _ = write!(battle, "    equipment {id:?} slot=\"hide\" natural=#true {{\n        armor layer=1 {{\n            covers \"vital\" 900\n            covers \"limb\" 700\n");
+            protection(battle, "            ", &hide);
+            battle.push_str("        }\n    }\n\n");
+            natural.push(id);
+        }
+        for id in &card.wears { if !carried.contains(id) { carried.push(id.clone()); } }
+        let humanoid = matches!(card.body.as_str(), "humanoid" | "giant");
+        let role = format!("{:?}", card.role).to_lowercase();
+        let mirrors = if boss { String::new() } else { format!(" mirrors-monster={:?}", card.name) };
+        let _ = writeln!(battle, "    // {}", card.tell);
+        let _ = writeln!(battle, "    species {:?} body={:?} doctrine={:?} bulk={} tags={:?}{mirrors} {{", card.id, card.body, card.behavior.doctrine, card.bulk, format!("{}{} {role}", card.body, if boss { " boss" } else { "" }));
+        for (name, value) in [("might", card.attributes.might), ("agility", card.attributes.agility), ("endurance", card.attributes.endurance), ("perception", card.attributes.perception), ("experience", card.attributes.experience), ("will", card.attributes.will)] {
+            let _ = writeln!(battle, "        attribute {name:?} {value}");
+        }
+        let _ = writeln!(battle, "        gauges \"blood\" \"stamina\" \"shock\" \"poise\"");
+        if boss {
+            // A lord takes as much more killing as the world says: its hit points against a
+            // creature of its level, which has about 48 a level.
+            let scale = (u64::from(card.world.hp) * 1000 / (48 * u64::from(card.level.max(1)))).clamp(2000, 12_000);
+            let _ = writeln!(battle, "        scale \"vitality\" {scale}\n        scale \"blood\" {}\n        scale \"shock\" {}\n        scale \"poise\" {}", scale * 3 / 4, scale / 2, scale / 2);
+        }
+        for id in &natural { let _ = writeln!(battle, "        natural {id:?}"); }
+        if humanoid && carried.iter().all(|id| self.importer.have.has(Kind::Armor, id) || card.wears.contains(id)) { let _ = writeln!(battle, "        natural \"fists\""); }
+        for id in &carried { let _ = writeln!(battle, "        carries {id:?}"); }
+        let _ = writeln!(battle, "        ability \"advance\"");
+        if humanoid { let _ = writeln!(battle, "        ability \"guard\""); }
+        let _ = writeln!(battle, "    }}");
+        let _ = writeln!(text, "    term \"species\" {:?} {:?} plural={:?}", card.id, card.name.to_lowercase(), card.plural.to_lowercase());
+        if !card.resists.is_empty() || !card.weak_to.is_empty() { self.importer.notes.push(format!("creature {}: what it resists and is weak to is not carried over; give its hide or armor the difference", card.id)); }
+        for part in card.breakable.iter().filter(|part| part.drop.is_some() && !boss) { self.importer.notes.push(format!("creature {}: breaking its {} yields nothing in the world; only a boss's parts drop", card.id, part.part)); }
+    }
+
+    fn bestiary(&mut self, floor: u8, card: &'a MonsterCard) -> Written {
+        let (mut world, mut battle, mut text) = (String::new(), String::new(), String::new());
+        self.creature(card, floor, false, &mut world, &mut battle, &mut text);
+        Written { path: format!("floors/{floor}/bestiary/{}.kdl", card.id), text: format!("{MARK}\n// {}. {}\n\nworld {{\n{world}}}\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n", card.name, card.lore) }
+    }
+
+    fn boss(&mut self, floor: u8, card: &'a BossCard, fallback: Option<&'a MonsterCard>) -> Written {
+        let (mut world, mut battle, mut text) = (String::new(), String::new(), String::new());
+        let creature = &card.creature;
+        // The world knows patterns by name, and two bosses may not share one: a name already
+        // taken is told apart by whose it is.
+        let mut own = |pattern: &str| if self.written.insert(format!("pattern:{pattern}")) { pattern.to_owned() } else { format!("{pattern} ({})", card.title) };
+        let named: Vec<String> = card.phases.iter().map(|phase| phase.pattern.as_str()).chain([card.rumor.believed.as_str()]).map(&mut own).collect();
+        let patterns: Vec<&str> = named.iter().map(String::as_str).collect();
+        let mut seen = BTreeSet::new();
+        for pattern in patterns.iter().filter(|pattern| seen.insert(**pattern)) { let _ = writeln!(world, "    pattern {pattern:?} {{\n    }}\n"); }
+        let sentinel = card.phases.iter().find_map(|phase| phase.adds.as_ref().map(|adds| adds.monster.as_str())).or(fallback.map(|monster| monster.id.as_str()));
+        let _ = writeln!(world, "    boss {:?} {{\n        location {:?}", card.title, self.names.of(&[Kind::Zone], &card.room));
+        if let Some(sentinel) = sentinel { let _ = writeln!(world, "        sentinel {:?}", self.names.of(&[Kind::Monster], sentinel)); }
+        let _ = writeln!(world, "        reward {:?}\n        recommended-power {}", self.names.of(&[Kind::Weapon, Kind::Armor, Kind::Item], &card.reward), u32::from(card.recommended_party) * u32::from(card.recommended_level) * 20);
+        for (index, phase) in card.phases.iter().enumerate() {
+            let next = card.phases.get(index + 1).map_or(0, |next| u32::from(next.below));
+            let hp = creature.world.hp * (u32::from(phase.below) - next) / 1000;
+            let _ = writeln!(world, "        phase {} below-hp={} pattern={:?} hp={} attack={} targets={}", index + 1, phase.below, patterns[index], hp.max(1), u32::from(creature.world.attack) + 8 * index as u32, 1 + index);
+        }
+        let _ = writeln!(world, "    }}");
+        self.creature(creature, floor, true, &mut world, &mut battle, &mut text);
+        // How it fights in each phase: its phase's techniques when it can, its plain blow when it cannot.
+        for (index, phase) in card.phases.iter().enumerate() {
+            let _ = write!(battle, "\n    // {}\n    doctrine \"{}-phase-{}\" {{\n        rule do=\"advance\" target=\"nearest\" when=\"not(in-range(engaged))\"\n", phase.behavior, card.id, index + 1);
+            let mut ordered: Vec<&MoveCard> = phase.moves.iter().filter_map(|id| self.importer.moves.iter().copied().find(|known| known.id == *id)).collect();
+            ordered.sort_by_key(|known| std::cmp::Reverse(known.damage));
+            for known in ordered.iter().filter(|known| !matches!(known.kind, MoveKind::Basic | MoveKind::Defensive)) {
+                let target = if known.area { String::new() } else { " target=\"highest(threat)\"".to_owned() };
+                let _ = writeln!(battle, "        rule do={:?}{target}", known.id);
+            }
+            let _ = write!(battle, "        rule do=\"tag:basic\" target=\"highest(threat)\"\n        utility damage=1000 defense={} mobility=300 idle=10\n        boldness 1000\n    }}\n", if index == 0 { 400 } else { 200 });
+        }
+        let guard = sentinel.map(|id| format!(" sentinel={id:?}")).unwrap_or_default();
+        let _ = writeln!(battle, "\n    boss mirrors-boss={:?} species={:?}{guard} {{", card.title, creature.id);
+        for (index, phase) in card.phases.iter().enumerate() {
+            let adds = phase.adds.as_ref().map(|adds| format!(" adds={}{}", adds.count, if adds.per_raiders > 0 { format!(" per={}", adds.per_raiders) } else { String::new() })).unwrap_or_default();
+            let status = phase.status.as_ref().map(|status| format!(" status={status:?}")).unwrap_or_default();
+            let _ = writeln!(battle, "        phase below={} doctrine=\"{}-phase-{}\"{adds}{status}", phase.below, card.id, index + 1);
+        }
+        for pattern in patterns.iter().filter(|pattern| seen.remove(**pattern)) { let _ = writeln!(battle, "        pattern {pattern:?} tag={:?}", crate::cards::slug(pattern)); }
+        for part in &creature.breakable { if let Some(drop) = &part.drop { let _ = writeln!(battle, "        drop part={:?} item={:?}", part.part, self.names.of(&[Kind::Item], drop)); } }
+        let _ = writeln!(battle, "    }}");
+        self.importer.notes.push(format!("boss {}: its patterns are named but its techniques do not carry their tags yet, so a briefing about a phase teaches nothing; tag the phase's techniques by hand", card.id));
+        Written { path: format!("floors/{floor}/boss.kdl"), text: format!("{MARK}\n// {}, lord of floor {floor}. {}\n\nworld {{\n{world}}}\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n", card.title, creature.lore) }
+    }
+
+    /// Places, the ways between them, who sells what, and what is met where.
+    fn world(&mut self, number: u8, floor: &Floor<'a>, below: Option<String>) -> Written {
+        let mut out = String::new();
+        for zone in &floor.zones {
+            let _ = writeln!(out, "// {}\nlocation {:?} {{\n    kind {:?}\n    safe #{}\n    level-min {}\n    level-max {}", zone.description, zone.name, place(zone.kind), zone.safe, zone.level_min, zone.level_max);
+            if zone.hidden { let _ = writeln!(out, "    hidden #true"); }
+            let wild = !zone.safe && !zone.encounters.is_empty();
+            let _ = writeln!(out, "    inn-price {}\n    encounters-per-hour {}\n    spawn-pool {}\n    respawn-per-hour {}", zone.inn_price.unwrap_or(0), zone.encounters_per_hour, if wild { 60 } else { 0 }, if wild { 15 } else { 0 });
+            if zone.safe && zone.inn_price.is_some() { let _ = writeln!(out, "    tavern-session 720 780\n    tavern-session 1140 1260\n    tavern-session 1260 1380"); }
+            if wild { let _ = writeln!(out, "    encounter-table {:?}", zone.name); }
+            let _ = writeln!(out, "}}\n");
+        }
+        // Every way between two places once, whichever of them names it.
+        let mut ways: BTreeSet<(&str, &str)> = BTreeSet::new();
+        let mut route = 0;
+        for zone in &floor.zones {
+            for way in &zone.connects {
+                let pair = if zone.id.as_str() <= way.to.as_str() { (zone.id.as_str(), way.to.as_str()) } else { (way.to.as_str(), zone.id.as_str()) };
+                if !ways.insert(pair) { continue; }
+                let hidden = floor.zones.iter().any(|other| (other.id == pair.0 || other.id == pair.1) && other.hidden);
+                let _ = writeln!(out, "edge \"floor-{number}-route-{route}\" {{\n    from {:?}\n    to {:?}\n    minutes {}\n    hidden #{hidden}\n    encounter-rate 0\n}}\n", self.names.of(&[Kind::Zone], pair.0), self.names.of(&[Kind::Zone], pair.1), way.minutes);
+                route += 1;
+            }
+        }
+        // The stair up from the floor below: its boss's room opens onto this floor's first town.
+        if let (Some(below), Some(town)) = (below, floor.card.and_then(|card| card.towns.first())) {
+            let _ = writeln!(out, "edge \"floor-{number}-stair\" {{\n    from {below:?}\n    to {:?}\n    minutes 30\n    hidden #false\n    encounter-rate 0\n}}\n", self.names.of(&[Kind::Zone], town));
+        }
+        for vendor in &floor.vendors {
+            let _ = writeln!(out, "vendor {:?} {{\n    location {:?}\n    smith #{}", vendor.id, self.names.of(&[Kind::Zone], &vendor.zone), vendor.kind == VendorKind::Smith);
+            for stock in &vendor.stock { let _ = writeln!(out, "    stock {:?} price={}", self.names.of(&[Kind::Weapon, Kind::Armor, Kind::Item], &stock.sells), stock.price); }
+            let _ = writeln!(out, "}}\n");
+        }
+        for zone in floor.zones.iter().filter(|zone| !zone.safe && !zone.encounters.is_empty()) {
+            let _ = writeln!(out, "encounter-table {:?} {{", zone.name);
+            for encounter in &zone.encounters {
+                let sizes = u16::from(encounter.count_max - encounter.count_min) + 1;
+                for count in encounter.count_min..=encounter.count_max {
+                    // Smaller groups are met more often than larger ones of the same creature.
+                    let weight = (encounter.weight * (sizes - u16::from(count - encounter.count_min)) * 2 / (sizes * (sizes + 1))).max(1);
+                    let _ = writeln!(out, "    group {:?} count={count} weight={weight}", self.names.of(&[Kind::Monster], &encounter.monster));
+                }
+            }
+            let _ = writeln!(out, "}}\n");
+        }
+        let about = floor.card.map_or(String::new(), |card| format!("// {}: {}\n// {}\n", card.name, card.theme.environment, card.summary));
+        Written { path: format!("floors/{number}/world.kdl"), text: format!("pack \"world\"\n\n{MARK}\n{about}\n{out}") }
+    }
+
+    /// What can be owned: the world's item, and for what is carried into a fight, the
+    /// piece it is there and what it is called.
+    fn gear(&mut self, number: u8, floor: &Floor<'a>) -> Written {
+        let (mut world, mut battle, mut text) = (String::new(), String::new(), String::new());
+        for item in &floor.items {
+            let (kind, heal) = match (&item.kind, &item.effect) { (ItemKind::Consumable, Some(ItemUse::Heal { amount })) => ("consumable", Some(*amount)), _ => ("material", None) };
+            let _ = writeln!(world, "    // {}\n    item {:?} {{\n        rarity {:?}\n        kind {kind:?}", item.used_for, item.name, rarity(item.rarity));
+            if let Some(heal) = heal { let _ = writeln!(world, "        heal {heal}"); }
+            let _ = writeln!(world, "        buy-price {}\n        sell-price {}\n    }}\n", item.buy_price.unwrap_or(0), item.sell_price);
+            if heal.is_some() { let _ = writeln!(battle, "    item {:?} ability=\"drink-draught\" mirrors-item={:?}", item.id, item.name); }
+            if item.kind == ItemKind::Consumable && heal.is_none() { self.importer.notes.push(format!("item {}: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material", item.id)); }
+        }
+        for weapon in &floor.weapons {
+            // The world's attack number follows the tier as the first floor's does: 22 at tier 1, 8 more a tier.
+            let _ = writeln!(world, "    // {}\n    item {:?} {{\n        rarity {:?}\n        kind \"weapon\"\n        attack {}\n        per-plus 4\n        max-plus {}\n        durability {}\n        buy-price {}\n        sell-price {}\n    }}\n", weapon.flavor, weapon.name, rarity(weapon.rarity), 14 + 8 * u32::from(weapon.power), weapon.upgrade_cap, weapon.durability, weapon.buy_price.unwrap_or(0), weapon.sell_price);
+            let kind = self.types.iter().copied().find(|kind| kind.id == weapon.weapon_type);
+            let moves: Vec<&MoveCard> = kind.map(|kind| kind.moves.iter().filter_map(|id| self.importer.moves.iter().copied().find(|known| known.id == *id)).collect()).unwrap_or_default();
+            // In a fight a tier is two points of power, around what the plain weapon of its type has.
+            let base = kind.map_or(14, |kind| stock_power(kind, &moves));
+            let power = (base + 2 * u32::from(weapon.power)).saturating_sub(5);
+            let (reach, hands, block) = kind.map_or((0, 1, 7), |kind| (u8::from(kind.reach == Reach::Long), kind.hands, match kind.reach { Reach::Short => 4, Reach::Medium => 7, Reach::Long => 5 }));
+            let _ = write!(battle, "\n    equipment {:?} slot=\"main-hand\" integrity={} encumbrance={} mirrors-item={:?} {{\n        weapon family={:?} power={power} channel={:?} penetration={} reach={reach} hands={hands} block={block}\n", weapon.id, weapon.durability, weapon.encumbrance, weapon.name, weapon.weapon_type, channel(weapon.channel), weapon.penetration);
+            if weapon.accuracy != 0 { let _ = writeln!(battle, "        modifier stat=\"accuracy\" kind=\"flat\" amount={}", weapon.accuracy); }
+            battle.push_str("    }\n");
+            let _ = writeln!(text, "    term \"equipment\" {:?} {:?}", weapon.id, weapon.name);
+        }
+        for armor in &floor.armor {
+            let best = [armor.protection.slash, armor.protection.pierce, armor.protection.blunt].into_iter().max().unwrap_or(0);
+            let _ = writeln!(world, "    // {}\n    item {:?} {{\n        rarity {:?}\n        kind \"armor\"\n        defense {}\n        durability {}\n        buy-price {}\n        sell-price {}\n    }}\n", armor.flavor, armor.name, rarity(armor.rarity), 3 * u32::from(best), armor.durability, armor.buy_price.unwrap_or(0), armor.sell_price);
+            let (slot, covers): (&str, &[(&str, u16)]) = match armor.slot {
+                ArmorSlot::Head => ("head", &[("head", 1000)]), ArmorSlot::Torso => ("torso", &[("torso", 1000)]), ArmorSlot::Arms => ("arms", &[("arm", 1000)]),
+                ArmorSlot::Legs => ("legs", &[("leg", 1000)]), ArmorSlot::Shield => ("off-hand", &[("arm", 500), ("torso", 400)]), ArmorSlot::Cloak => ("torso", &[("torso", 700), ("arm", 400)]),
+            };
+            let layer = match armor.class { ArmorClass::Cloth | ArmorClass::Leather | ArmorClass::Hide => 1, ArmorClass::Mail | ArmorClass::Scale => 2, ArmorClass::Plate => 3 };
+            let _ = write!(battle, "\n    equipment {:?} slot={slot:?} integrity={} encumbrance={} mirrors-item={:?} {{\n        armor layer={layer} {{\n", armor.id, armor.durability.max(1), armor.encumbrance, armor.name);
+            for (tag, share) in covers { let _ = writeln!(battle, "            covers {tag:?} {}", u32::from(*share) * u32::from(armor.coverage) / 1000); }
+            protection(&mut battle, "            ", &armor.protection);
+            battle.push_str("        }\n    }\n");
+            let _ = writeln!(text, "    term \"equipment\" {:?} {:?}", armor.id, armor.name);
+        }
+        Written { path: format!("floors/{number}/items.kdl"), text: format!("{MARK}\n// What can be owned on floor {number}: the world's items, and for what is carried into a\n// fight, the piece it is there and what it is called.\n\nworld {{\n{world}}}\n\nbattle {{{battle}}}\n\ntext {{\n{text}}}\n") }
+    }
+
+    fn quests(&mut self, number: u8, floor: &Floor<'a>) -> Option<Written> {
+        let mut out = String::new();
+        for quest in &floor.quests {
+            let (Some(need), Some(reward)) = (quest.needs.first(), quest.reward_item.as_ref()) else {
+                self.importer.notes.push(format!("quest {}: the world's quests ask for one thing and give one thing; this one lacks {} and is left out", quest.id, if quest.needs.is_empty() { "something to bring" } else { "an item to give" }));
+                continue;
+            };
+            if quest.needs.len() > 1 { self.importer.notes.push(format!("quest {}: asks for {} things; only the first is carried over", quest.id, quest.needs.len())); }
+            let _ = writeln!(out, "// {}\nquest {:?} {{\n    location {:?}\n    needs {:?}\n    quantity {}\n    reward {:?}\n}}\n", quest.summary, quest.name, self.names.of(&[Kind::Zone], &quest.giver), self.names.of(&[Kind::Item], &need.item), need.quantity, self.names.of(&[Kind::Weapon, Kind::Armor, Kind::Item], reward));
+        }
+        (!out.is_empty()).then(|| Written { path: format!("floors/{number}/quests.kdl"), text: format!("pack \"world\"\n\n{MARK}\n\n{out}") })
+    }
+}
+
+/// Writes every floor a pack describes whole (with its `floor` card). A part that only
+/// adds to a floor the tree already has by hand is named in the notes and left for a
+/// person: what it adds has to be weighed against a floor that is already tuned.
+pub(crate) fn floors<'a>(parts: &'a [PackPart], importer: &mut Importer<'a>, types: &[&'a WeaponTypeCard], plans: &[&'a BodyPlanCard], owned: &BTreeSet<&'a str>, shared: &BTreeSet<&'a str>, files: &mut Vec<Written>) {
+    let mut by_floor: BTreeMap<u8, Floor<'a>> = BTreeMap::new();
+    let mut names: BTreeMap<(Kind, &'a str), &'a str> = BTreeMap::new();
+    for card in parts.iter().flat_map(|part| &part.cards) {
+        match card {
+            Card::Floor(card) => by_floor.entry(card.floor).or_default().card = Some(card),
+            Card::Zone(card) => { names.insert((Kind::Zone, &card.id), &card.name); by_floor.entry(card.floor).or_default().zones.push(card); }
+            Card::Monster(card) => { names.insert((Kind::Monster, &card.id), &card.name); by_floor.entry(card.floor).or_default().monsters.push(card); }
+            Card::Boss(card) => { names.insert((Kind::Boss, &card.id), &card.title); by_floor.entry(card.floor).or_default().bosses.push(card); }
+            Card::Weapon(card) => { names.insert((Kind::Weapon, &card.id), &card.name); by_floor.entry(card.floor).or_default().weapons.push(card); }
+            Card::Armor(card) => { names.insert((Kind::Armor, &card.id), &card.name); by_floor.entry(card.floor).or_default().armor.push(card); }
+            Card::Item(card) => { names.insert((Kind::Item, &card.id), &card.name); by_floor.entry(card.floor).or_default().items.push(card); }
+            Card::Quest(card) => by_floor.entry(card.floor).or_default().quests.push(card),
+            Card::Vendor(card) => by_floor.entry(card.floor).or_default().vendors.push(card),
+            Card::WeaponType(_) | Card::Move(_) | Card::Status(_) | Card::BodyPlan(_) => {}
+        }
+    }
+    let have = importer.have;
+    let mut writer = Writer { importer, names: Names { names, have }, types, plans, owned, shared, written: BTreeSet::new() };
+    // The room a floor's stair is climbed from: the boss room of the floor below.
+    let mut below: Option<String> = have.entries.get(&Kind::Boss).and_then(|_| have.entries.get(&Kind::Zone)).and_then(|zones| zones.iter().find(|(id, _)| id.contains("chamber")).map(|(_, name)| name.clone()));
+    for (number, floor) in &by_floor {
+        if floor.card.is_none() {
+            let count = floor.monsters.len() + floor.weapons.len() + floor.armor.len() + floor.items.len() + floor.quests.len() + floor.vendors.len() + floor.zones.len();
+            writer.importer.notes.push(format!("floor {number}: {count} cards add to a floor the tree already has; they are not imported, because a tuned floor is changed by hand"));
+            continue;
+        }
+        files.push(writer.world(*number, floor, below.take()));
+        files.push(writer.gear(*number, floor));
+        files.extend(writer.quests(*number, floor));
+        for monster in &floor.monsters { files.push(writer.bestiary(*number, monster)); }
+        let fallback = floor.monsters.first().copied();
+        for boss in &floor.bosses { files.push(writer.boss(*number, boss, fallback)); }
+        below = floor.bosses.first().map(|boss| writer.names.of(&[Kind::Zone], &boss.room));
+    }
+}

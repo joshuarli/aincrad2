@@ -1,0 +1,358 @@
+// Imported from content cards.
+// What can be owned on floor 7: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // Smiths and armorers on Floor 7 use it in local gear.
+    item "Lizardman Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 503
+    }
+
+    // Smiths and armorers on Floor 7 use it in local gear.
+    item "Shieldbearer Rivet" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 608
+    }
+
+    // Smiths and armorers on Floor 7 use it in local gear.
+    item "Palm Ape Sinew" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 712
+    }
+
+    // Smiths and armorers on Floor 7 use it in local gear.
+    item "Crocodile Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 817
+    }
+
+    // Smiths and armorers on Floor 7 use it in local gear.
+    item "Tide Shell" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 922
+    }
+
+    // Smiths and armorers on Floor 7 use it in local gear.
+    item "Red-Dune Hide" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 1027
+    }
+
+    // Routine healing for this floor's hunting routes.
+    item "Coast Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 335
+        buy-price 1257
+        sell-price 419
+    }
+
+    // Carried for the floor's common disabling injuries.
+    item "Salt-Bite Salve" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 1676
+        sell-price 545
+    }
+
+    // A short combat tonic used before difficult pulls.
+    item "Riverwind Tonic" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 2095
+        sell-price 628
+    }
+
+    // Quest proof tied to the floor's guarded routes.
+    item "Volupta Gaming Token" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 0
+    }
+
+    // A field-boss trophy valued by local craftsmen.
+    item "Sunscale Jawplate" {
+        rarity "rare"
+        kind "material"
+        buy-price 0
+        sell-price 3352
+    }
+
+    // A breakable part from the floor boss, used for a prestige upgrade.
+    item "Aghiera Ember Scale" {
+        rarity "epic"
+        kind "material"
+        buy-price 0
+        sell-price 6285
+    }
+
+    // A Floor 7 curved sword shaped by the materials and fighting of this region.
+    item "Rixio Sabre" {
+        rarity "common"
+        kind "weapon"
+        attack 78
+        per-plus 4
+        max-plus 7
+        durability 274
+        buy-price 2517
+        sell-price 839
+    }
+
+    // A Floor 7 spear shaped by the materials and fighting of this region.
+    item "River Pike" {
+        rarity "common"
+        kind "weapon"
+        attack 78
+        per-plus 4
+        max-plus 7
+        durability 280
+        buy-price 2642
+        sell-price 881
+    }
+
+    // A Floor 7 rapier shaped by the materials and fighting of this region.
+    item "Volupta Rapier" {
+        rarity "common"
+        kind "weapon"
+        attack 78
+        per-plus 4
+        max-plus 7
+        durability 286
+        buy-price 2768
+        sell-price 923
+    }
+
+    // A Floor 7 mace shaped by the materials and fighting of this region.
+    item "Tide Mace" {
+        rarity "common"
+        kind "weapon"
+        attack 78
+        per-plus 4
+        max-plus 7
+        durability 292
+        buy-price 2894
+        sell-price 965
+    }
+
+    // A Floor 7 war pick shaped by the materials and fighting of this region.
+    item "Crocodile Pick" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 86
+        per-plus 4
+        max-plus 7
+        durability 298
+        buy-price 3020
+        sell-price 1007
+    }
+
+    // A Floor 7 staff shaped by the materials and fighting of this region.
+    item "Palmwood Staff" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 86
+        per-plus 4
+        max-plus 7
+        durability 304
+        buy-price 3146
+        sell-price 1049
+    }
+
+    // A Floor 7 halberd shaped by the materials and fighting of this region.
+    item "Estuary Halberd" {
+        rarity "rare"
+        kind "weapon"
+        attack 86
+        per-plus 4
+        max-plus 7
+        durability 310
+        buy-price 0
+        sell-price 1342
+    }
+
+    // A Floor 7 greatsword shaped by the materials and fighting of this region.
+    item "Igneous Greatblade" {
+        rarity "epic"
+        kind "weapon"
+        attack 94
+        per-plus 4
+        max-plus 7
+        durability 316
+        buy-price 0
+        sell-price 1342
+    }
+
+    // Regional mail protection made for the hazards of Floor 7.
+    item "Riverguard Helm" {
+        rarity "common"
+        kind "armor"
+        defense 24
+        durability 306
+        buy-price 8288
+        sell-price 2763
+    }
+
+    // Regional scale protection made for the hazards of Floor 7.
+    item "Lizard Scale Coat" {
+        rarity "common"
+        kind "armor"
+        defense 24
+        durability 316
+        buy-price 9308
+        sell-price 3103
+    }
+
+    // Regional leather protection made for the hazards of Floor 7.
+    item "Tide Bracers" {
+        rarity "uncommon"
+        kind "armor"
+        defense 12
+        durability 326
+        buy-price 10328
+        sell-price 3443
+    }
+
+    // Regional hide protection made for the hazards of Floor 7.
+    item "Dune Greaves" {
+        rarity "uncommon"
+        kind "armor"
+        defense 15
+        durability 336
+        buy-price 11348
+        sell-price 3783
+    }
+
+    // Regional plate protection made for the hazards of Floor 7.
+    item "Sunscale Shield" {
+        rarity "uncommon"
+        kind "armor"
+        defense 27
+        durability 346
+        buy-price 12368
+        sell-price 4123
+    }
+
+}
+
+battle {    item "coast-draught" ability="drink-draught" mirrors-item="Coast Draught"
+
+    equipment "rixio-sabre" slot="main-hand" integrity=274 encumbrance=4 mirrors-item="Rixio Sabre" {
+        weapon family="curved-sword" power=24 channel="slash" penetration=60 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "river-pike" slot="main-hand" integrity=280 encumbrance=5 mirrors-item="River Pike" {
+        weapon family="spear" power=25 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "volupta-rapier" slot="main-hand" integrity=286 encumbrance=3 mirrors-item="Volupta Rapier" {
+        weapon family="rapier" power=21 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=7
+    }
+
+    equipment "tide-mace" slot="main-hand" integrity=292 encumbrance=6 mirrors-item="Tide Mace" {
+        weapon family="mace" power=25 channel="blunt" penetration=180 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "crocodile-pick" slot="main-hand" integrity=298 encumbrance=6 mirrors-item="Crocodile Pick" {
+        weapon family="war-pick" power=29 channel="pierce" penetration=320 reach=0 hands=1 block=7
+    }
+
+    equipment "palmwood-staff" slot="main-hand" integrity=304 encumbrance=5 mirrors-item="Palmwood Staff" {
+        weapon family="staff" power=27 channel="blunt" penetration=20 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "estuary-halberd" slot="main-hand" integrity=310 encumbrance=9 mirrors-item="Estuary Halberd" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "igneous-greatblade" slot="main-hand" integrity=316 encumbrance=10 mirrors-item="Igneous Greatblade" {
+        weapon family="greatsword" power=35 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "riverguard-helm" slot="head" integrity=306 encumbrance=3 mirrors-item="Riverguard Helm" {
+        armor layer=2 {
+            covers "head" 760
+            protection "slash" 8
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "lizard-scale-coat" slot="torso" integrity=316 encumbrance=5 mirrors-item="Lizard Scale Coat" {
+        armor layer=2 {
+            covers "torso" 795
+            protection "slash" 8
+            protection "pierce" 5
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "tide-bracers" slot="arms" integrity=326 encumbrance=7 mirrors-item="Tide Bracers" {
+        armor layer=1 {
+            covers "arm" 830
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "dune-greaves" slot="legs" integrity=336 encumbrance=9 mirrors-item="Dune Greaves" {
+        armor layer=1 {
+            covers "leg" 865
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "sunscale-shield" slot="off-hand" integrity=346 encumbrance=11 mirrors-item="Sunscale Shield" {
+        armor layer=3 {
+            covers "arm" 450
+            covers "torso" 360
+            protection "slash" 9
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "rixio-sabre" "Rixio Sabre"
+    term "equipment" "river-pike" "River Pike"
+    term "equipment" "volupta-rapier" "Volupta Rapier"
+    term "equipment" "tide-mace" "Tide Mace"
+    term "equipment" "crocodile-pick" "Crocodile Pick"
+    term "equipment" "palmwood-staff" "Palmwood Staff"
+    term "equipment" "estuary-halberd" "Estuary Halberd"
+    term "equipment" "igneous-greatblade" "Igneous Greatblade"
+    term "equipment" "riverguard-helm" "Riverguard Helm"
+    term "equipment" "lizard-scale-coat" "Lizard Scale Coat"
+    term "equipment" "tide-bracers" "Tide Bracers"
+    term "equipment" "dune-greaves" "Dune Greaves"
+    term "equipment" "sunscale-shield" "Sunscale Shield"
+}

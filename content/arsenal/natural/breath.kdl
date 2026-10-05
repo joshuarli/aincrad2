@@ -1,0 +1,67 @@
+// Imported from content cards.
+// The breath weapon, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "deep-chest-inhale"
+    cue "throat-glowing-red"
+    cue "jaw-aimed-low"
+
+    // A rare creature weapon that burns a visible lane or cone after a long intake of breath.
+    family "breath" {
+        ability "fire-breath-gout"
+        ability "fire-breath-line"
+    }
+
+    // A short cone of fire follows a deep, unmistakable inhalation.
+    ability "fire-breath-gout" tags="melee area fire natural" {
+        intent "damage" "area"
+        phases startup=28 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1250 accuracy=-3 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=45
+            }
+        }
+        telegraph at=0 cue="deep-chest-inhale" specificity=1
+        telegraph at=17 cue="throat-glowing-red" specificity=3
+        cooldown 300
+    }
+
+    // A narrow sustained blast that shares its first tell with the wider gout.
+    ability "fire-breath-line" tags="melee heavy fire natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-1 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=72
+            }
+        }
+        telegraph at=0 cue="deep-chest-inhale" specificity=1
+        telegraph at=19 cue="jaw-aimed-low" specificity=3
+        cooldown 400
+    }
+}
+
+text {
+    term "family" "breath" "breath weapon"
+    term "ability" "fire-breath-gout" "gout of flame"
+    term "ability" "fire-breath-line" "narrow line of flame"
+    term "cue" "deep-chest-inhale" "the chest swelling with a deep intake"
+    term "cue" "throat-glowing-red" "a red glow showing behind the throat"
+    term "cue" "jaw-aimed-low" "the jaw lowering until the throat points straight ahead"
+    verbs "breath" family="breath" {
+        tier 0 "singed" "licked"
+        tier 1 "scorched" "burned" "seared"
+        tier 2 "scorched" "burned" "seared"
+        tier 3 "seared" "scorched" "burned through"
+        finisher "burned down" "felled"
+    }
+    verbs "fire-breath-line" ability="fire-breath-line" {
+        tier 1 "seared" "scorched" "burned through"
+        tier 2 "seared" "scorched" "burned through"
+        tier 3 "seared" "scorched" "burned through"
+    }
+}

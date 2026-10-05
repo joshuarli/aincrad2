@@ -1,0 +1,358 @@
+// Imported from content cards.
+// What can be owned on floor 8: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // Smiths and armorers on Floor 8 use it in local gear.
+    item "Ape Sinew" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 805
+    }
+
+    // Smiths and armorers on Floor 8 use it in local gear.
+    item "Ironarm Knuckle" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 973
+    }
+
+    // Smiths and armorers on Floor 8 use it in local gear.
+    item "Resin Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 1141
+    }
+
+    // Smiths and armorers on Floor 8 use it in local gear.
+    item "Mantis Blade" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 1308
+    }
+
+    // Smiths and armorers on Floor 8 use it in local gear.
+    item "Tree Serpent Scale" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 1476
+    }
+
+    // Smiths and armorers on Floor 8 use it in local gear.
+    item "Canopy Feather" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 1644
+    }
+
+    // Routine healing for this floor's hunting routes.
+    item "Canopy Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 370
+        buy-price 2013
+        sell-price 671
+    }
+
+    // Carried for the floor's common disabling injuries.
+    item "Venom-Leaf Paste" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 2684
+        sell-price 872
+    }
+
+    // A short combat tonic used before difficult pulls.
+    item "Bridgewalker Tonic" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 3355
+        sell-price 1006
+    }
+
+    // Quest proof tied to the floor's guarded routes.
+    item "Sluve Bridge Mark" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 0
+    }
+
+    // A field-boss trophy valued by local craftsmen.
+    item "Matron Silk Bundle" {
+        rarity "rare"
+        kind "material"
+        buy-price 0
+        sell-price 5368
+    }
+
+    // A breakable part from the floor boss, used for a prestige upgrade.
+    item "Orun Crown Tooth" {
+        rarity "epic"
+        kind "material"
+        buy-price 0
+        sell-price 10065
+    }
+
+    // A Floor 8 rapier shaped by the materials and fighting of this region.
+    item "Frieven Fleuret" {
+        rarity "common"
+        kind "weapon"
+        attack 86
+        per-plus 4
+        max-plus 8
+        durability 296
+        buy-price 4027
+        sell-price 1342
+    }
+
+    // A Floor 8 curved sword shaped by the materials and fighting of this region.
+    item "Branch Sabre" {
+        rarity "common"
+        kind "weapon"
+        attack 86
+        per-plus 4
+        max-plus 8
+        durability 302
+        buy-price 4228
+        sell-price 1409
+    }
+
+    // A Floor 8 mace shaped by the materials and fighting of this region.
+    item "Resin Mace" {
+        rarity "common"
+        kind "weapon"
+        attack 86
+        per-plus 4
+        max-plus 8
+        durability 308
+        buy-price 4429
+        sell-price 1476
+    }
+
+    // A Floor 8 war pick shaped by the materials and fighting of this region.
+    item "Mantis Pick" {
+        rarity "common"
+        kind "weapon"
+        attack 86
+        per-plus 4
+        max-plus 8
+        durability 314
+        buy-price 4631
+        sell-price 1544
+    }
+
+    // A Floor 8 spear shaped by the materials and fighting of this region.
+    item "Canopy Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 94
+        per-plus 4
+        max-plus 8
+        durability 320
+        buy-price 4832
+        sell-price 1611
+    }
+
+    // A Floor 8 staff shaped by the materials and fighting of this region.
+    item "Ironarm Staff" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 94
+        per-plus 4
+        max-plus 8
+        durability 326
+        buy-price 5033
+        sell-price 1678
+    }
+
+    // A Floor 8 halberd shaped by the materials and fighting of this region.
+    item "Crown Halberd" {
+        rarity "rare"
+        kind "weapon"
+        attack 94
+        per-plus 4
+        max-plus 8
+        durability 332
+        buy-price 0
+        sell-price 2147
+    }
+
+    // A Floor 8 greataxe shaped by the materials and fighting of this region.
+    item "Canopy King's Axe" {
+        rarity "epic"
+        kind "weapon"
+        attack 102
+        per-plus 4
+        max-plus 8
+        durability 338
+        buy-price 0
+        sell-price 2147
+    }
+
+    // Regional leather protection made for the hazards of Floor 8.
+    item "Canopy Cap" {
+        rarity "common"
+        kind "armor"
+        defense 12
+        durability 334
+        buy-price 13261
+        sell-price 4420
+    }
+
+    // Regional scale protection made for the hazards of Floor 8.
+    item "Resin-Shell Vest" {
+        rarity "common"
+        kind "armor"
+        defense 27
+        durability 344
+        buy-price 14893
+        sell-price 4964
+    }
+
+    // Regional hide protection made for the hazards of Floor 8.
+    item "Ironarm Bracers" {
+        rarity "uncommon"
+        kind "armor"
+        defense 15
+        durability 354
+        buy-price 16525
+        sell-price 5508
+    }
+
+    // Regional leather protection made for the hazards of Floor 8.
+    item "Bridgewalker Greaves" {
+        rarity "uncommon"
+        kind "armor"
+        defense 12
+        durability 364
+        buy-price 18157
+        sell-price 6052
+    }
+
+    // Regional hide protection made for the hazards of Floor 8.
+    item "Barkcloak" {
+        rarity "uncommon"
+        kind "armor"
+        defense 15
+        durability 374
+        buy-price 19789
+        sell-price 6596
+    }
+
+}
+
+battle {    item "canopy-draught" ability="drink-draught" mirrors-item="Canopy Draught"
+
+    equipment "frieven-fleuret" slot="main-hand" integrity=296 encumbrance=3 mirrors-item="Frieven Fleuret" {
+        weapon family="rapier" power=23 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=7
+    }
+
+    equipment "branch-sabre" slot="main-hand" integrity=302 encumbrance=4 mirrors-item="Branch Sabre" {
+        weapon family="curved-sword" power=26 channel="slash" penetration=60 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "resin-mace" slot="main-hand" integrity=308 encumbrance=6 mirrors-item="Resin Mace" {
+        weapon family="mace" power=27 channel="blunt" penetration=180 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "mantis-pick" slot="main-hand" integrity=314 encumbrance=6 mirrors-item="Mantis Pick" {
+        weapon family="war-pick" power=29 channel="pierce" penetration=320 reach=0 hands=1 block=7
+    }
+
+    equipment "canopy-spear" slot="main-hand" integrity=320 encumbrance=5 mirrors-item="Canopy Spear" {
+        weapon family="spear" power=29 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "ironarm-staff" slot="main-hand" integrity=326 encumbrance=5 mirrors-item="Ironarm Staff" {
+        weapon family="staff" power=29 channel="blunt" penetration=20 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "crown-halberd" slot="main-hand" integrity=332 encumbrance=9 mirrors-item="Crown Halberd" {
+        weapon family="halberd" power=34 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "canopy-kings-axe" slot="main-hand" integrity=338 encumbrance=12 mirrors-item="Canopy King's Axe" {
+        weapon family="greataxe" power=39 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-5
+    }
+
+    equipment "canopy-cap" slot="head" integrity=334 encumbrance=3 mirrors-item="Canopy Cap" {
+        armor layer=1 {
+            covers "head" 760
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "resin-shell-vest" slot="torso" integrity=344 encumbrance=5 mirrors-item="Resin-Shell Vest" {
+        armor layer=2 {
+            covers "torso" 795
+            protection "slash" 9
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    equipment "ironarm-bracers" slot="arms" integrity=354 encumbrance=7 mirrors-item="Ironarm Bracers" {
+        armor layer=1 {
+            covers "arm" 830
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "bridgewalker-greaves" slot="legs" integrity=364 encumbrance=9 mirrors-item="Bridgewalker Greaves" {
+        armor layer=1 {
+            covers "leg" 865
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "barkcloak" slot="torso" integrity=374 encumbrance=11 mirrors-item="Barkcloak" {
+        armor layer=1 {
+            covers "torso" 630
+            covers "arm" 360
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "frieven-fleuret" "Frieven Fleuret"
+    term "equipment" "branch-sabre" "Branch Sabre"
+    term "equipment" "resin-mace" "Resin Mace"
+    term "equipment" "mantis-pick" "Mantis Pick"
+    term "equipment" "canopy-spear" "Canopy Spear"
+    term "equipment" "ironarm-staff" "Ironarm Staff"
+    term "equipment" "crown-halberd" "Crown Halberd"
+    term "equipment" "canopy-kings-axe" "Canopy King's Axe"
+    term "equipment" "canopy-cap" "Canopy Cap"
+    term "equipment" "resin-shell-vest" "Resin-Shell Vest"
+    term "equipment" "ironarm-bracers" "Ironarm Bracers"
+    term "equipment" "bridgewalker-greaves" "Bridgewalker Greaves"
+    term "equipment" "barkcloak" "Barkcloak"
+}

@@ -1,0 +1,911 @@
+{
+  "part": "floor-01",
+  "cards": [
+    {
+      "card": "item",
+      "id": "hare-pelt",
+      "name": "Field Hare Pelt",
+      "floor": 1,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 8,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "field-hare"
+        }
+      ],
+      "used_for": "Light leather for gloves and caps."
+    },
+    {
+      "card": "item",
+      "id": "ruin-rat-tail",
+      "name": "Ruin Rat Tail",
+      "floor": 1,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 6,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "ruin-rat"
+        }
+      ],
+      "used_for": "Alchemists use the tough sinew for bindings."
+    },
+    {
+      "card": "item",
+      "id": "moss-turtle-shell",
+      "name": "Moss Turtle Shell",
+      "floor": 1,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 18,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "moss-turtle"
+        }
+      ],
+      "used_for": "Cut into small shield plates and reinforced bracers."
+    },
+    {
+      "card": "item",
+      "id": "kobold-bronze-rivet",
+      "name": "Kobold Bronze Rivet",
+      "floor": 1,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 20,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "kobold-slinger"
+        }
+      ],
+      "used_for": "Smiths reuse the soft bronze in low-tier fittings."
+    },
+    {
+      "card": "item",
+      "id": "burrow-iron-tooth",
+      "name": "Burrow Iron Tooth",
+      "floor": 1,
+      "kind": "material",
+      "rarity": "rare",
+      "buy_price": null,
+      "sell_price": 45,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "ironjaw-burrower"
+        }
+      ],
+      "used_for": "A hard tooth used for pick heads and serrated grips."
+    },
+    {
+      "card": "item",
+      "id": "field-draught",
+      "name": "Field Draught",
+      "floor": 1,
+      "kind": "consumable",
+      "rarity": "common",
+      "buy_price": 28,
+      "sell_price": 10,
+      "effect": {
+        "use": "heal",
+        "amount": 75
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tolbana-general"
+        }
+      ],
+      "used_for": "Cheap healing for long hunts away from Horunka."
+    },
+    {
+      "card": "item",
+      "id": "venom-cleanse",
+      "name": "Venom Cleanse",
+      "floor": 1,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 45,
+      "sell_price": 18,
+      "effect": {
+        "use": "cure",
+        "tag": "poison"
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "horunka-potions"
+        }
+      ],
+      "used_for": "A bitter wash carried against wasp venom."
+    },
+    {
+      "card": "item",
+      "id": "watch-token",
+      "name": "Town Watch Token",
+      "floor": 1,
+      "kind": "quest",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 0,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "kobold-slinger"
+        }
+      ],
+      "used_for": "Proof that a raider was taken near the watch road."
+    },
+    {
+      "card": "monster",
+      "id": "field-hare",
+      "name": "Field Hare",
+      "plural": "Field Hares",
+      "floor": 1,
+      "zones": [
+        "west-field",
+        "east-hills"
+      ],
+      "level": 3,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 220,
+      "attributes": {
+        "might": 7,
+        "agility": 7,
+        "endurance": 6,
+        "perception": 7,
+        "will": 6,
+        "experience": 3
+      },
+      "natural_weapons": [
+        {
+          "id": "field-hare-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 2,
+          "channel": "pierce",
+          "accuracy": 5,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "flee"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 700,
+        "retreat_below": 200,
+        "focus": "nearest",
+        "notes": "It bolts below half vitality; do not waste a long-recovery skill chasing it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "hare-pelt",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 4,
+      "col_max": 18,
+      "world": {
+        "hp": 144,
+        "attack": 20,
+        "defense": 6
+      },
+      "lore": "Field Hare is common on the first floor but dangerous when its favored opening is ignored. It bolts below half vitality; do not waste a long-recovery skill chasing it.",
+      "tell": "It bolts below half vitality; do not waste a long-recovery skill chasing it.",
+      "verbs": [
+        "struck",
+        "bit",
+        "battered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ruin-rat",
+      "name": "Ruin Rat",
+      "plural": "Ruin Rats",
+      "floor": 1,
+      "zones": [
+        "kobold-warrens",
+        "burrow-depths"
+      ],
+      "level": 4,
+      "role": "swarm",
+      "body": "quadruped",
+      "bulk": 280,
+      "attributes": {
+        "might": 8,
+        "agility": 8,
+        "endurance": 6,
+        "perception": 7,
+        "will": 6,
+        "experience": 4
+      },
+      "natural_weapons": [
+        {
+          "id": "ruin-rat-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "parting-snap"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "A pack circles before biting; the one that stops moving is the one about to commit."
+      },
+      "group_min": 2,
+      "group_max": 5,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ruin-rat-tail",
+          "chance": 620,
+          "quantity": 1
+        }
+      ],
+      "col_min": 8,
+      "col_max": 24,
+      "world": {
+        "hp": 192,
+        "attack": 24,
+        "defense": 8
+      },
+      "lore": "Ruin Rat is common on the first floor but dangerous when its favored opening is ignored. A pack circles before biting; the one that stops moving is the one about to commit.",
+      "tell": "A pack circles before biting; the one that stops moving is the one about to commit.",
+      "verbs": [
+        "struck",
+        "bit",
+        "battered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "moss-turtle",
+      "name": "Moss Turtle",
+      "plural": "Moss Turtles",
+      "floor": 1,
+      "zones": [
+        "horunka-forest",
+        "hidden-hollow"
+      ],
+      "level": 6,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 800,
+      "attributes": {
+        "might": 8,
+        "agility": 8,
+        "endurance": 7,
+        "perception": 8,
+        "will": 7,
+        "experience": 6
+      },
+      "natural_weapons": [
+        {
+          "id": "moss-turtle-jaw",
+          "name": "beak",
+          "type": "beak",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 3,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "beak-jab",
+        "body-shove"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Its shell turns cuts; hit the head as it extends to bite."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "moss-turtle-shell",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 16,
+      "col_max": 36,
+      "world": {
+        "hp": 288,
+        "attack": 32,
+        "defense": 12
+      },
+      "lore": "Moss Turtle is common on the first floor but dangerous when its favored opening is ignored. Its shell turns cuts; hit the head as it extends to bite.",
+      "tell": "Its shell turns cuts; hit the head as it extends to bite.",
+      "verbs": [
+        "struck",
+        "bit",
+        "battered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "kobold-slinger",
+      "name": "Kobold Slinger",
+      "plural": "Kobold Slingers",
+      "floor": 1,
+      "zones": [
+        "town-watch-beat",
+        "kobold-warrens"
+      ],
+      "level": 7,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 850,
+      "attributes": {
+        "might": 8,
+        "agility": 8,
+        "endurance": 7,
+        "perception": 8,
+        "will": 7,
+        "experience": 7
+      },
+      "natural_weapons": [
+        {
+          "id": "kobold-slinger-knife",
+          "name": "knife",
+          "type": "knife",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "stab",
+        "withdraw",
+        "feint"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 700,
+        "retreat_below": 200,
+        "focus": "nearest",
+        "notes": "It gives ground after every stab; corner it before spending stamina on a chase."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "kobold-bronze-rivet",
+          "chance": 300,
+          "quantity": 1
+        },
+        {
+          "item": "watch-token",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 20,
+      "col_max": 42,
+      "world": {
+        "hp": 336,
+        "attack": 36,
+        "defense": 14
+      },
+      "lore": "Kobold Slinger is common on the first floor but dangerous when its favored opening is ignored. It gives ground after every stab; corner it before spending stamina on a chase.",
+      "tell": "It gives ground after every stab; corner it before spending stamina on a chase.",
+      "verbs": [
+        "struck",
+        "bit",
+        "battered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ironjaw-burrower",
+      "name": "Ironjaw Burrower",
+      "plural": "Ironjaw Burrowers",
+      "floor": 1,
+      "zones": [
+        "burrow-depths"
+      ],
+      "level": 9,
+      "role": "elite",
+      "body": "tusker",
+      "bulk": 1400,
+      "attributes": {
+        "might": 9,
+        "agility": 9,
+        "endurance": 7,
+        "perception": 8,
+        "will": 7,
+        "experience": 9
+      },
+      "natural_weapons": [
+        {
+          "id": "ironjaw-tusks",
+          "name": "tusks",
+          "type": "tusk",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": -2,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "gore",
+        "charge",
+        "savage"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "The iron teeth are breakable in practice even though the hide is not; blunt blows stagger it before a charge."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "burrow-iron-tooth",
+          "chance": 120,
+          "quantity": 1
+        }
+      ],
+      "col_min": 28,
+      "col_max": 54,
+      "world": {
+        "hp": 648,
+        "attack": 55,
+        "defense": 22
+      },
+      "lore": "Ironjaw Burrower is common on the first floor but dangerous when its favored opening is ignored. The iron teeth are breakable in practice even though the hide is not; blunt blows stagger it before a charge.",
+      "tell": "The iron teeth are breakable in practice even though the hide is not; blunt blows stagger it before a charge.",
+      "verbs": [
+        "struck",
+        "bit",
+        "battered"
+      ]
+    },
+    {
+      "card": "weapon",
+      "id": "tolbana-fleuret",
+      "name": "Tolbana Fleuret",
+      "type": "rapier",
+      "floor": 1,
+      "rarity": "common",
+      "power": 2,
+      "channel": "pierce",
+      "accuracy": 6,
+      "penetration": 90,
+      "durability": 80,
+      "encumbrance": 3,
+      "upgrade_cap": 4,
+      "buy_price": 165,
+      "sell_price": 55,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tolbana-smith"
+        }
+      ],
+      "flavor": "A narrow first-floor thrusting sword built for accuracy."
+    },
+    {
+      "card": "weapon",
+      "id": "horunka-crescent",
+      "name": "Horunka Crescent",
+      "type": "curved-sword",
+      "floor": 1,
+      "rarity": "common",
+      "power": 2,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 40,
+      "durability": 85,
+      "encumbrance": 4,
+      "upgrade_cap": 4,
+      "buy_price": 160,
+      "sell_price": 55,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tolbana-smith"
+        }
+      ],
+      "flavor": "A forward-curved cutter favored in the forest road."
+    },
+    {
+      "card": "weapon",
+      "id": "watch-hatchet",
+      "name": "Watch Hatchet",
+      "type": "hand-axe",
+      "floor": 1,
+      "rarity": "common",
+      "power": 2,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 55,
+      "durability": 100,
+      "encumbrance": 5,
+      "upgrade_cap": 4,
+      "buy_price": 170,
+      "sell_price": 60,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tolbana-smith"
+        }
+      ],
+      "flavor": "A compact axe with a reinforced poll."
+    },
+    {
+      "card": "weapon",
+      "id": "bronze-mace",
+      "name": "Bronze Mace",
+      "type": "mace",
+      "floor": 1,
+      "rarity": "common",
+      "power": 2,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 100,
+      "durability": 110,
+      "encumbrance": 6,
+      "upgrade_cap": 4,
+      "buy_price": 175,
+      "sell_price": 60,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tolbana-smith"
+        }
+      ],
+      "flavor": "Simple bronze flanges make it useful against mail."
+    },
+    {
+      "card": "weapon",
+      "id": "horunka-staff",
+      "name": "Horunka Staff",
+      "type": "staff",
+      "floor": 1,
+      "rarity": "common",
+      "power": 2,
+      "channel": "blunt",
+      "accuracy": 4,
+      "penetration": 15,
+      "durability": 95,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 140,
+      "sell_price": 50,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tolbana-smith"
+        }
+      ],
+      "flavor": "Straight ash wood, iron-shod at both ends."
+    },
+    {
+      "card": "weapon",
+      "id": "ironjaw-pick",
+      "name": "Ironjaw Pick",
+      "type": "war-pick",
+      "floor": 1,
+      "rarity": "rare",
+      "power": 3,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 240,
+      "durability": 120,
+      "encumbrance": 6,
+      "upgrade_cap": 6,
+      "buy_price": null,
+      "sell_price": 120,
+      "sources": [
+        {
+          "how": "quest",
+          "from": "teeth-for-the-smith"
+        }
+      ],
+      "flavor": "A narrow pick forged around an Ironjaw Burrower's tooth."
+    },
+    {
+      "card": "weapon",
+      "id": "hollow-greatsword",
+      "name": "Hollow Greatsword",
+      "type": "greatsword",
+      "floor": 1,
+      "rarity": "uncommon",
+      "power": 3,
+      "channel": "slash",
+      "accuracy": -3,
+      "penetration": 60,
+      "durability": 140,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 110,
+      "sources": [
+        {
+          "how": "chest",
+          "from": "hidden-hollow"
+        }
+      ],
+      "flavor": "A long old blade found wrapped in oilcloth below the hollow."
+    },
+    {
+      "card": "armor",
+      "id": "watch-leather-cap",
+      "name": "Watch Leather Cap",
+      "floor": 1,
+      "rarity": "common",
+      "slot": "head",
+      "class": "leather",
+      "protection": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 1
+      },
+      "coverage": 760,
+      "encumbrance": 2,
+      "durability": 70,
+      "buy_price": 120,
+      "sell_price": 45,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tolbana-smith"
+        }
+      ],
+      "flavor": "Stamped with the Tolbana watch mark."
+    },
+    {
+      "card": "armor",
+      "id": "moss-shell-vest",
+      "name": "Moss-Shell Vest",
+      "floor": 1,
+      "rarity": "uncommon",
+      "slot": "torso",
+      "class": "scale",
+      "protection": {
+        "slash": 5,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 7,
+      "durability": 110,
+      "buy_price": null,
+      "sell_price": 105,
+      "sources": [
+        {
+          "how": "craft",
+          "from": "moss-turtle"
+        }
+      ],
+      "flavor": "Small overlapping shell plates sewn to hide."
+    },
+    {
+      "card": "armor",
+      "id": "kobold-rivet-bracers",
+      "name": "Kobold-Rivet Bracers",
+      "floor": 1,
+      "rarity": "uncommon",
+      "slot": "arms",
+      "class": "mail",
+      "protection": {
+        "slash": 5,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 95,
+      "buy_price": null,
+      "sell_price": 90,
+      "sources": [
+        {
+          "how": "craft",
+          "from": "kobold-slinger"
+        }
+      ],
+      "flavor": "Short mail sleeves repaired with scavenged bronze rivets."
+    },
+    {
+      "card": "armor",
+      "id": "fieldrunner-leggings",
+      "name": "Fieldrunner Leggings",
+      "floor": 1,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 1
+      },
+      "coverage": 720,
+      "encumbrance": 3,
+      "durability": 75,
+      "buy_price": 150,
+      "sell_price": 55,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tolbana-smith"
+        }
+      ],
+      "flavor": "Light leggings cut for long marches across the west field."
+    },
+    {
+      "card": "quest",
+      "id": "teeth-for-the-smith",
+      "name": "Teeth for the Smith",
+      "floor": 1,
+      "giver": "tolbana",
+      "summary": "The smith wants a Burrower tooth hard enough to make a true armor pick.",
+      "min_level": 8,
+      "needs": [
+        {
+          "item": "burrow-iron-tooth",
+          "quantity": 1
+        }
+      ],
+      "reward_col": 180,
+      "reward_xp": 220,
+      "reward_item": "ironjaw-pick"
+    },
+    {
+      "card": "quest",
+      "id": "watch-road-raiders",
+      "name": "Watch Road Raiders",
+      "floor": 1,
+      "giver": "town-watch-beat",
+      "summary": "The watch pays for tokens taken from kobold skirmishers harassing the road.",
+      "min_level": 6,
+      "needs": [
+        {
+          "item": "watch-token",
+          "quantity": 4
+        }
+      ],
+      "reward_col": 140,
+      "reward_xp": 160,
+      "reward_item": null
+    },
+    {
+      "card": "quest",
+      "id": "shells-from-the-hollow",
+      "name": "Shells from the Hollow",
+      "floor": 1,
+      "giver": "horunka",
+      "summary": "A leatherworker wants intact moss turtle shell for light plates.",
+      "min_level": 5,
+      "needs": [
+        {
+          "item": "moss-turtle-shell",
+          "quantity": 3
+        }
+      ],
+      "reward_col": 120,
+      "reward_xp": 140,
+      "reward_item": null
+    },
+    {
+      "card": "vendor",
+      "id": "tolbana-arms-extension",
+      "name": "Tolbana Arms Annex",
+      "floor": 1,
+      "zone": "tolbana",
+      "kind": "smith",
+      "stock": [
+        {
+          "sells": "tolbana-fleuret",
+          "price": 165
+        },
+        {
+          "sells": "horunka-crescent",
+          "price": 160
+        },
+        {
+          "sells": "watch-hatchet",
+          "price": 170
+        },
+        {
+          "sells": "bronze-mace",
+          "price": 175
+        },
+        {
+          "sells": "horunka-staff",
+          "price": 140
+        }
+      ]
+    }
+  ]
+}

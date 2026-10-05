@@ -1,0 +1,405 @@
+//! Turns content cards into the content tree's own files.
+//!
+//! A card says what a thing is; the tree says how the packs are to hold it. Importing
+//! writes one file per weapon type (its techniques and tells, a plain weapon of the
+//! kind, and the words for all of it), and the statuses and body plans a pack brings.
+//! Where a card says something the engine has no word for, the import says what it did
+//! instead in its notes rather than guessing silently. The files it writes are ordinary
+//! source: they are meant to be read, tuned and kept.
+
+use std::collections::BTreeSet;
+use std::fmt::Write as _;
+
+use crate::cards::{BodyPlanCard, Card, Channel, Inventory, Kind, ModifierKind, MoveCard, MoveEffect, MoveKind, PackPart, Reach, StatusCard, WeaponTypeCard};
+
+/// The first line of every imported file. While it stands, importing again replaces
+/// the file; remove it to keep a file that has been taken over by hand.
+pub const MARK: &str = "// Imported from content cards.";
+
+/// One file to write, by its path from the content tree's root.
+pub struct Written {
+    pub path: String,
+    pub text: String,
+}
+
+/// What an import produced: the files, and what it left out or changed and why.
+pub struct Imported {
+    pub files: Vec<Written>,
+    pub notes: Vec<String>,
+}
+
+/// Names the engine already has that cards do not list by kind.
+pub struct Engine {
+    pub slots: Vec<String>,
+    /// For each body plan the engine has, the slots its parts carry.
+    pub bodies: Vec<(String, Vec<String>)>,
+}
+
+impl Engine {
+    /// What a compiled battle pack already has.
+    pub fn of(pack: &a2_battle::BattlePack) -> Engine {
+        let bodies = pack.bodies.iter().map(|body| (body.name.clone(), body.parts.iter().flat_map(|part| part.slots.iter().map(|slot| pack.slots[usize::from(slot.0)].clone())).collect())).collect();
+        Engine { slots: pack.slots.clone(), bodies }
+    }
+}
+
+pub(crate) fn channel(channel: Channel) -> &'static str {
+    match channel { Channel::Slash => "slash", Channel::Pierce => "pierce", Channel::Blunt => "blunt", Channel::Fire => "fire" }
+}
+
+/// The tag a technique carries for the kind of harm it does, as doctrines and phrases know it.
+fn harm(channel: Channel) -> &'static str {
+    match channel { Channel::Slash => "edged", Channel::Pierce => "pointed", Channel::Blunt => "blunt", Channel::Fire => "fire" }
+}
+
+/// Whether a weapon type is something held and practised: one of its techniques asks for skill.
+pub(crate) fn held(kind: &WeaponTypeCard, moves: &[&MoveCard]) -> bool {
+    moves.iter().any(|card| card.user == kind.id && card.min_proficiency > 0)
+}
+
+pub(crate) struct Importer<'a> {
+    pub(crate) have: &'a Inventory,
+    pub(crate) engine: &'a Engine,
+    pub(crate) moves: Vec<&'a MoveCard>,
+    pub(crate) statuses: Vec<&'a StatusCard>,
+    /// Cues already given a definition in this import.
+    pub(crate) cues: BTreeSet<String>,
+    pub(crate) notes: Vec<String>,
+}
+
+impl Importer<'_> {
+    fn controls(&self, status: &str) -> bool {
+        self.statuses.iter().any(|card| card.id == status && card.control) || matches!(status, "stunned" | "netted")
+    }
+
+    /// One technique as the battle pack writes it.
+    pub(crate) fn ability(&mut self, card: &MoveCard, kind: &WeaponTypeCard, natural: bool, out: &mut String) {
+        let weapon = kind.channels.first().copied();
+        let place = if card.kind == MoveKind::Basic && card.id != kind.basic_move && card.aimable { "aimed" } else {
+            match card.kind { MoveKind::Basic => "basic", MoveKind::Skill => "skill", MoveKind::Heavy => "heavy", MoveKind::Area => "area", MoveKind::Defensive => "counter", MoveKind::Mobility => "movement", MoveKind::Utility => "utility" }
+        };
+        let mut tags = vec!["melee", place];
+        if let Some(channel) = card.channel.or(weapon) { tags.push(harm(channel)); }
+        if card.area && place != "area" { tags.push("area"); }
+        if natural { tags.push("natural"); }
+        let _ = writeln!(out, "    // {}", card.description);
+        let _ = writeln!(out, "    ability {:?} tags={:?} {{", card.id, tags.join(" "));
+        let control = card.effects.iter().any(|effect| matches!(effect, MoveEffect::ApplyStatus { status, on_self: false, .. } if self.controls(status)));
+        // A technique that does no harm but does something to others is aimed at them all the same.
+        let afflicts = card.damage == 0 && card.effects.iter().any(|effect| !matches!(effect, MoveEffect::ApplyStatus { on_self: true, .. } | MoveEffect::Summon { .. } | MoveEffect::Heal { .. }));
+        let intents = if afflicts { format!("\"control\" {}", if card.area { "\"area\"" } else { "\"single\"" }) } else if card.damage == 0 { "\"defense\"".to_owned() } else { format!("\"damage\"{} {}", if control { " \"control\"" } else { "" }, if card.area { "\"area\"" } else { "\"single\"" }) };
+        let _ = writeln!(out, "        intent {intents}");
+        // A parting blow is thrown at whoever turns to leave: it has no wind-up of its own.
+        let parting = card.kind == MoveKind::Defensive && card.damage > 0;
+        if !parting { let _ = writeln!(out, "        phases startup={} resolve={} recovery={}", card.startup, card.active.max(1), card.recovery); }
+        let focus = if place == "aimed" && !natural { " focus=15" } else { "" };
+        let _ = writeln!(out, "        cost stamina={}{focus}", if parting { card.stamina.min(4) } else { card.stamina });
+        if place == "basic" { let _ = writeln!(out, "        overdraw"); }
+        if card.damage > 0 || afflicts { let _ = writeln!(out, "        selector \"enemy\"{}", if card.area { " shape=\"row(front)\"" } else { "" }); }
+        let mut on_hit = String::new();
+        let mut after = String::new();
+        for effect in &card.effects {
+            match effect {
+                MoveEffect::ApplyStatus { status, ticks, on_self, chance } => {
+                    // The engine applies a status or does not; a chance becomes that share of its time.
+                    let lasts = (u32::from(*ticks) * u32::from(*chance) / 1000).max(1);
+                    if *chance < 1000 { self.notes.push(format!("move {}: {status} at {chance}‰ for {ticks} ticks became {lasts} ticks every time it lands", card.id)); }
+                    if *on_self { let _ = writeln!(after, "        effect \"apply-status\" {status:?} ticks={lasts} who=\"actor\""); }
+                    else { let _ = writeln!(on_hit, "                effect \"apply-status\" {status:?} ticks={lasts}"); }
+                }
+                MoveEffect::Drain { gauge, amount } => {
+                    // Pain is a gauge that fills; taking from it would be a kindness.
+                    let verb = if gauge == "shock" { "restore" } else { "drain" };
+                    let _ = writeln!(on_hit, "                effect {verb:?} gauge={gauge:?} amount={amount}");
+                }
+                MoveEffect::Push { bands } => { let _ = writeln!(on_hit, "                effect \"push\" bands={bands}"); }
+                MoveEffect::Summon { monster, count } => { let _ = writeln!(after, "        effect \"summon\" species={monster:?} count={count}"); }
+                MoveEffect::Heal { amount } => { let _ = writeln!(after, "        effect \"heal\" share={amount} who=\"actor\""); }
+            }
+        }
+        if card.damage > 0 {
+            let other = card.channel.filter(|channel| Some(*channel) != weapon || natural).map(|channel| format!(" channel={:?}", self::channel(channel))).unwrap_or_default();
+            let accuracy = if card.accuracy != 0 { format!(" accuracy={}", card.accuracy) } else { String::new() };
+            if on_hit.is_empty() { let _ = writeln!(out, "        effect \"damage\" scale={}{accuracy}{other}", card.damage); }
+            else { let _ = write!(out, "        effect \"damage\" scale={}{accuracy}{other} {{\n            on-hit {{\n{on_hit}            }}\n        }}\n", card.damage); }
+        } else if afflicts {
+            // With no blow to carry them, its effects land of themselves.
+            for line in on_hit.lines() { let _ = writeln!(out, "        {}", line.trim_start()); }
+        } else if card.kind == MoveKind::Defensive {
+            let _ = writeln!(out, "        effect \"apply-status\" \"guarding\" ticks={} who=\"actor\"", card.active.max(1));
+        }
+        out.push_str(&after);
+        if parting { let _ = writeln!(out, "        reaction on=\"leaves-reach\" delay=6"); }
+        else {
+            for tell in &card.tells { let _ = writeln!(out, "        telegraph at={} cue={:?} specificity={}", tell.at, tell.cue, tell.specificity); }
+            if card.interruptible { let _ = writeln!(out, "        interrupt by=\"stagger\""); }
+        }
+        // A creature's heavy blow with no rest between would be its only blow.
+        let rest = if card.cooldown == 0 && natural && matches!(card.kind, MoveKind::Heavy | MoveKind::Area) { 300 + u16::from(card.kind == MoveKind::Heavy) * 100 } else { card.cooldown };
+        if rest != card.cooldown { self.notes.push(format!("move {}: given a cooldown of {rest} ticks; the card had none", card.id)); }
+        if rest > 0 && !parting { let _ = writeln!(out, "        cooldown {rest}"); }
+        if card.min_proficiency > 0 { let _ = writeln!(out, "        proficiency {}", card.min_proficiency); }
+        if card.aimable && !parting { let _ = writeln!(out, "        aimable"); }
+        let _ = writeln!(out, "    }}");
+    }
+
+    /// One weapon type: its file, or nothing if every technique of it is missing.
+    fn weapon_type(&mut self, kind: &WeaponTypeCard) -> Option<Written> {
+        let moves: Vec<&MoveCard> = kind.moves.iter().filter_map(|id| self.moves.iter().copied().find(|card| card.id == *id)).collect();
+        if moves.is_empty() { self.notes.push(format!("weapon type {}: none of its moves are in the pack; left out", kind.id)); return None; }
+        let natural = !held(kind, &moves);
+        let first = kind.channels.first().copied().unwrap_or(Channel::Blunt);
+        let mut battle = String::new();
+        let mut terms = String::new();
+        for card in &moves {
+            if card.kind == MoveKind::Defensive && card.damage > 0 && !card.tells.is_empty() { self.notes.push(format!("move {}: a parting blow has no wind-up to read, so its tells are not used", card.id)); continue; }
+            for tell in &card.tells {
+                if self.have.has(Kind::Cue, &tell.cue) || !self.cues.insert(tell.cue.clone()) { continue; }
+                let _ = writeln!(battle, "    cue {:?}", tell.cue);
+                let _ = writeln!(terms, "    term \"cue\" {:?} {:?}", tell.cue, tell.looks_like);
+            }
+        }
+        if !battle.is_empty() { battle.push('\n'); }
+        let _ = writeln!(battle, "    // {}", kind.identity);
+        let _ = writeln!(battle, "    family {:?} {{", kind.id);
+        // The plain attack comes first: it is what "a basic attack" means for this weapon.
+        let mut ordered: Vec<&MoveCard> = moves.iter().copied().filter(|card| card.id == kind.basic_move).collect();
+        ordered.extend(moves.iter().copied().filter(|card| card.id != kind.basic_move));
+        for card in &ordered { let _ = writeln!(battle, "        ability {:?}", card.id); }
+        let _ = writeln!(battle, "    }}");
+        for card in &ordered {
+            battle.push('\n');
+            self.ability(card, kind, natural, &mut battle);
+        }
+        let mut text = String::new();
+        let _ = writeln!(text, "    term \"family\" {:?} {:?}", kind.id, kind.name);
+        if !natural {
+            // A plain weapon of the kind, so the type can be held before any named piece exists.
+            // Its numbers follow from how the basic attack is timed and are a place to start.
+            let basic = ordered[0];
+            let swing = u32::from(basic.startup) + u32::from(basic.recovery);
+            let power = (14 * swing + 14) / 28 + u32::from(kind.hands == 2) * 2;
+            let penetration = match first { Channel::Pierce => 300, Channel::Blunt => 100, Channel::Slash | Channel::Fire => 0 };
+            let (reach, block) = match kind.reach { Reach::Short => (0, 4), Reach::Medium => (0, 7), Reach::Long => (1, 5) };
+            let _ = write!(battle, "\n    // The plain {}: numbers derived from the timing of its basic attack.\n    equipment {:?} slot=\"main-hand\" integrity={} encumbrance={} {{\n        weapon family={:?} power={power} channel={:?} penetration={penetration} reach={reach} hands={} block={block}\n    }}\n",
+                kind.name, kind.id, if kind.hands == 2 { 140 } else { 120 }, if kind.hands == 2 { 15 } else { 5 }, kind.id, channel(first), kind.hands);
+            let _ = writeln!(text, "    term \"equipment\" {:?} {:?}", kind.id, kind.name);
+        }
+        for card in &ordered {
+            match &card.known_as { Some(known) => { let _ = writeln!(text, "    term \"ability\" {:?} {:?} known={known:?}", card.id, card.name); } None => { let _ = writeln!(text, "    term \"ability\" {:?} {:?}", card.id, card.name); } }
+        }
+        text.push_str(&terms);
+        // Words for a blow landing: the weapon's own for most, and each technique's for itself.
+        let quote = |verbs: &[String]| verbs.iter().map(|verb| format!("{verb:?}")).collect::<Vec<_>>().join(" ");
+        let (graze, finish) = match first {
+            Channel::Slash => ("\"nicked\" \"grazed\" \"scored\"", "\"cut down\" \"felled\""),
+            Channel::Pierce => ("\"pricked\" \"grazed\"", "\"ran through\" \"felled\""),
+            Channel::Blunt => ("\"clipped\" \"glanced off\"", "\"struck down\" \"felled\""),
+            Channel::Fire => ("\"singed\" \"licked\"", "\"burned down\" \"felled\""),
+        };
+        let strongest = ordered.iter().copied().filter(|card| card.damage > 0).max_by_key(|card| card.damage).unwrap_or(ordered[0]);
+        let _ = write!(text, "    verbs {:?} family={:?} {{\n        tier 0 {graze}\n        tier 1 {}\n        tier 2 {}\n        tier 3 {}\n        finisher {finish}\n    }}\n", kind.id, kind.id, quote(&ordered[0].verbs), quote(&ordered[0].verbs), quote(&strongest.verbs));
+        for card in ordered.iter().skip(1).filter(|card| card.damage > 0 && !card.verbs.is_empty()) {
+            let _ = write!(text, "    verbs {:?} ability={:?} {{\n        tier 1 {}\n        tier 2 {}\n        tier 3 {}\n    }}\n", card.id, card.id, quote(&card.verbs), quote(&card.verbs), quote(&card.verbs));
+        }
+        let path = if natural { format!("arsenal/natural/{}.kdl", kind.id) } else { format!("arsenal/{}.kdl", kind.id) };
+        let what = if natural { format!("The {}, a weapon creatures are born with: its techniques, how they look coming, and the words for them.", kind.name) } else { format!("The {}: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.", kind.name) };
+        Some(Written { path, text: format!("{MARK}\n// {what}\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n") })
+    }
+
+    /// One status as the two packs write it.
+    pub(crate) fn status(&mut self, card: &StatusCard, battle: &mut String, text: &mut String) {
+        if !battle.is_empty() { battle.push('\n'); }
+        let _ = writeln!(battle, "    status {:?} tags={:?} {{\n        duration {}", card.id, card.tags.join(" "), card.duration);
+        let category = card.tags.first().map_or("state", String::as_str);
+        for modifier in &card.modifiers {
+            let kind = match modifier.kind { ModifierKind::Flat => "flat", ModifierKind::Permille => "permille", ModifierKind::Stage => "stage" };
+            let _ = writeln!(battle, "        modifier stat={:?} kind={kind:?} amount={} category={category:?}", modifier.stat, modifier.amount);
+        }
+        if card.damage_over_time > 0 { let _ = write!(battle, "        every 20 {{\n            effect \"damage\" power={} channel=\"blunt\" unavoidable=#true\n        }}\n", card.damage_over_time); }
+        if card.control { let _ = writeln!(battle, "        control immunity={}", card.immunity); }
+        else if card.immunity > 0 { self.notes.push(format!("status {}: only a control status has an immunity window; its {} ticks are not used", card.id, card.immunity)); }
+        let _ = writeln!(battle, "    }}");
+        let _ = writeln!(text, "    term \"status\" {:?} {:?}", card.id, card.seen_as);
+    }
+
+    /// The statuses a shared technique applies. One that only a floor's creatures cause
+    /// goes with that floor; one nothing causes is named in the notes.
+    fn statuses(&mut self, shared: &BTreeSet<&str>) -> Option<Written> {
+        let (mut battle, mut text) = (String::new(), String::new());
+        for card in self.statuses.clone() {
+            if shared.contains(card.id.as_str()) { self.status(card, &mut battle, &mut text); }
+        }
+        if battle.is_empty() { return None; }
+        Some(Written { path: "rules/statuses.kdl".to_owned(), text: format!("{MARK}\n// States a pack of cards brought, and how each reads on someone.\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n") })
+    }
+
+    fn bodies(&mut self, plans: &[&BodyPlanCard]) -> Option<Written> {
+        if plans.is_empty() { return None; }
+        let mut slots: BTreeSet<&str> = BTreeSet::new();
+        let mut battle = String::new();
+        for plan in plans {
+            let tagged = |tag: &str| -> Vec<usize> { plan.parts.iter().enumerate().filter(|(_, part)| part.tags.iter().any(|known| known == tag)).map(|(index, _)| index).collect() };
+            let root = plan.parts.iter().position(|part| part.parent.is_none()).unwrap_or(0);
+            // What carries it about: legs if it has them, wings beside them, and failing both whatever limbs it has.
+            let mut movers = tagged("leg");
+            movers.extend(tagged("wing"));
+            if movers.is_empty() { movers = tagged("tail"); }
+            if movers.is_empty() { movers = tagged("limb"); }
+            if movers.is_empty() { movers = vec![root]; }
+            let stance = if tagged("leg").is_empty() { movers.clone() } else { tagged("leg") };
+            let (eyes, arms) = (tagged("sense"), tagged("arm"));
+            let share = |parts: &[usize], index: usize| if parts.contains(&index) { 1000 / parts.len().max(1) } else { 0 };
+            // Where its weapons sit: the first part of each kind carries the slot for it.
+            let mount = |tag: &str, slot: &'static str| tagged(tag).first().map(|&index| (index, slot));
+            let mounts: Vec<(usize, &'static str)> = [mount("head", "jaws"), mount("horn", "horns"), mount("tail", "tail"), mount("wing", "wings"), mount("leg", "claws"), Some((root, "natural")), Some((root, "hide"))].into_iter().flatten().collect();
+            if !battle.is_empty() { battle.push('\n'); }
+            let _ = writeln!(battle, "// {}", plan.notes);
+            let _ = writeln!(battle, "body-plan {:?} engage={} {{", plan.id, (plan.parts.len() / 2).clamp(2, 4));
+            for (index, part) in plan.parts.iter().enumerate() {
+                let parent = part.parent.as_ref().map(|parent| format!(" parent={parent:?}")).unwrap_or_default();
+                let side = if part.id.starts_with("left-") { " side=\"left\"" } else if part.id.starts_with("right-") { " side=\"right\"" } else { "" };
+                let _ = writeln!(battle, "    part {:?}{parent} weight={} integrity={} tags={:?}{} vital-share={}{side} {{", part.id, part.weight, part.integrity, part.tags.join(" "), if part.severable { " severable=#true" } else { "" }, part.vital_share);
+                if index == root { let _ = writeln!(battle, "        capacity \"breath\" 1000"); }
+                for (name, amount) in [("vision", share(&eyes, index)), ("mobility", share(&movers, index)), ("balance", share(&stance, index)), ("grip", share(&arms, index))] {
+                    if amount > 0 { let _ = writeln!(battle, "        capacity {name:?} {amount}"); }
+                }
+                for (_, slot) in mounts.iter().filter(|(at, _)| *at == index) {
+                    let _ = writeln!(battle, "        slot {slot:?}");
+                    if !self.engine.slots.iter().any(|known| known == slot) { slots.insert(slot); }
+                }
+                let _ = writeln!(battle, "    }}");
+            }
+            let _ = writeln!(battle, "}}");
+        }
+        let defined: String = slots.iter().map(|slot| format!("slot {slot:?}\n")).collect();
+        Some(Written { path: "rules/battle/body-plans.kdl".to_owned(), text: format!("pack \"battle\"\n\n{MARK}\n// Body plans a pack of cards brought. What each part can do (see, carry, hold) and where\n// natural weapons sit follow from the part's tags.\n\n{defined}{}{battle}", if defined.is_empty() { "" } else { "\n" }) })
+    }
+}
+
+/// The statuses a set of techniques puts on anyone.
+fn applied<'a>(moves: impl Iterator<Item = &'a MoveCard>) -> BTreeSet<&'a str> {
+    moves.flat_map(|card| &card.effects).filter_map(|effect| match effect { MoveEffect::ApplyStatus { status, .. } => Some(status.as_str()), _ => None }).collect()
+}
+
+/// The files a pack becomes: its shared weapon types, statuses and body plans, and one
+/// directory for each floor it describes beyond those the tree already has by hand.
+pub fn import(parts: &[PackPart], have: &Inventory, engine: &Engine) -> Imported {
+    let cards = || parts.iter().flat_map(|part| &part.cards);
+    let mut importer = Importer {
+        have, engine,
+        moves: cards().filter_map(|card| match card { Card::Move(card) => Some(card), _ => None }).collect(),
+        statuses: cards().filter_map(|card| match card { Card::Status(card) => Some(card), _ => None }).collect(),
+        cues: BTreeSet::new(), notes: Vec::new(),
+    };
+    let mut files = Vec::new();
+    let types: Vec<&WeaponTypeCard> = cards().filter_map(|card| match card { Card::WeaponType(card) => Some(card), _ => None }).collect();
+    for kind in &types { files.extend(importer.weapon_type(kind)); }
+    let owned: BTreeSet<&str> = types.iter().flat_map(|kind| kind.moves.iter().map(String::as_str)).collect();
+    let shared = applied(importer.moves.iter().copied().filter(|card| owned.contains(card.id.as_str())));
+    files.extend(importer.statuses(&shared));
+    let plans: Vec<&BodyPlanCard> = cards().filter_map(|card| match card { Card::BodyPlan(card) => Some(card), _ => None }).collect();
+    files.extend(importer.bodies(&plans));
+    crate::import_floors::floors(parts, &mut importer, &types, &plans, &owned, &shared, &mut files);
+    files.sort_by(|a, b| a.path.cmp(&b.path));
+    Imported { files, notes: importer.notes }
+}
+
+/// Removes every file of a content tree that an earlier import wrote and nobody has
+/// taken over, so that what exists can be read without the pack being imported: a
+/// pack is always imported against the tree as people wrote it.
+pub fn clear(tree: &std::path::Path) -> Result<usize, String> {
+    fn walk(dir: &std::path::Path, removed: &mut usize) -> Result<(), String> {
+        for entry in std::fs::read_dir(dir).map_err(|error| format!("{}: {error}", dir.display()))? {
+            let path = entry.map_err(|error| error.to_string())?.path();
+            if path.is_dir() { walk(&path, removed)?; continue; }
+            if path.extension().is_none_or(|extension| extension != "kdl") { continue; }
+            let text = std::fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+            if text.lines().take(4).any(|line| line == MARK) { std::fs::remove_file(&path).map_err(|error| format!("{}: {error}", path.display()))?; *removed += 1; }
+        }
+        Ok(())
+    }
+    let mut removed = 0;
+    walk(tree, &mut removed)?;
+    Ok(removed)
+}
+
+/// Writes an import into a content tree. A file already there is replaced only if it
+/// still carries the import's mark; anything else is somebody's work and is left alone.
+pub fn write(tree: &std::path::Path, imported: &Imported) -> Result<Vec<String>, String> {
+    let mut kept = Vec::new();
+    for file in &imported.files {
+        let path = tree.join(&file.path);
+        if let Ok(existing) = std::fs::read_to_string(&path) && !existing.contains(MARK) { kept.push(file.path.clone()); continue; }
+        if let Some(parent) = path.parent() { std::fs::create_dir_all(parent).map_err(|error| format!("{}: {error}", parent.display()))?; }
+        std::fs::write(&path, &file.text).map_err(|error| format!("{}: {error}", path.display()))?;
+    }
+    Ok(kept)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::{Path, PathBuf};
+
+    fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
+
+    /// A scratch copy of the shipped content tree's source files, without the card packs.
+    fn tree(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("a2-import-{name}-{}", std::process::id())).join("content");
+        let _ = std::fs::remove_dir_all(&dir);
+        let shipped = root().join("content");
+        for path in crate::source::source_files(&shipped).unwrap() {
+            let to = dir.join(path.strip_prefix(&shipped).unwrap());
+            std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+            std::fs::copy(&path, to).unwrap();
+        }
+        dir
+    }
+
+    /// Builds the named floors of a tree as all three packs and checks them against one another.
+    fn builds(dir: &Path, floors: &str) {
+        let manifest = std::fs::read_to_string(dir.join("pack.kdl")).unwrap();
+        std::fs::write(dir.join("pack.kdl"), manifest.replace("floors 1\n", &format!("floors {floors}\n"))).unwrap();
+        let world = crate::compile(dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
+        let battle = crate::battle::compile_battle(dir).unwrap_or_else(|error| panic!("the battle pack compiles: {error:?}"));
+        crate::battle::text::compile_text(dir, &battle).unwrap_or_else(|error| panic!("the narration pack compiles: {error:?}"));
+        crate::battle::check_bridge(&world, &battle).unwrap_or_else(|error| panic!("every world thing has its battle counterpart: {error:?}"));
+    }
+
+    #[test]
+    fn a_checked_pack_becomes_source_that_compiles_as_all_three_packs() {
+        let dir = tree("sample");
+        // Only the tree as people wrote it: what an earlier import left, and its floors, go.
+        clear(&dir).unwrap();
+        let (world, battle) = (crate::compile(&dir).unwrap(), crate::battle::compile_battle(&dir).unwrap());
+        let have = Inventory::of(&world, &battle);
+        let parts = crate::cards::read(&root().join("tests/cards/sample")).unwrap();
+        assert_eq!(crate::cards::check(&parts, &have), Vec::<String>::new());
+        let imported = import(&parts, &have, &Engine::of(&battle));
+        let paths: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).collect();
+        assert_eq!(paths, ["arsenal/estoc.kdl", "arsenal/natural/antler.kdl", "floors/2/bestiary/trembling-elk.kdl", "floors/2/boss.kdl", "floors/2/items.kdl", "floors/2/quests.kdl", "floors/2/world.kdl", "rules/battle/body-plans.kdl", "rules/statuses.kdl"]);
+        assert!(imported.files.iter().all(|file| file.text.lines().take(4).any(|line| line == MARK)));
+        assert_eq!(write(&dir, &imported).unwrap(), Vec::<String>::new());
+        builds(&dir, "1 2");
+        // A creature's entry holds all three of its sides, and a file somebody took over is kept.
+        let entry = std::fs::read_to_string(dir.join("floors/2/bestiary/trembling-elk.kdl")).unwrap();
+        for part in ["world {", "monster \"Trembling Elk\"", "battle {", "species \"trembling-elk\"", "mirrors-monster=\"Trembling Elk\"", "text {", "term \"species\" \"trembling-elk\""] { assert!(entry.contains(part), "the entry has {part}"); }
+        let estoc = dir.join("arsenal/estoc.kdl");
+        std::fs::write(&estoc, std::fs::read_to_string(&estoc).unwrap().replace(MARK, "// Mine now.")).unwrap();
+        assert_eq!(write(&dir, &imported).unwrap(), ["arsenal/estoc.kdl"]);
+        assert_eq!(clear(&dir).unwrap(), imported.files.len() - 1);
+        assert!(estoc.exists());
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    }
+
+    #[test]
+    fn every_floor_in_the_tree_compiles_though_only_the_first_is_built() {
+        let dir = tree("floors");
+        let mut floors: Vec<u32> = std::fs::read_dir(dir.join("floors")).unwrap().filter_map(|entry| entry.unwrap().file_name().to_string_lossy().parse().ok()).collect();
+        floors.sort();
+        assert!(floors.len() > 1, "the tree holds floors beyond the first: {floors:?}");
+        builds(&dir, &floors.iter().map(u32::to_string).collect::<Vec<_>>().join(" "));
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    }
+}

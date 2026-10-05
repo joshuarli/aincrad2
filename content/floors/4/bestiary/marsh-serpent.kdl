@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Marsh Serpent. Marsh Serpent belongs to the serpent family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Marsh Serpent" {
+        level 18
+        hp 864
+        attack 80
+        defense 36
+        col-min 204
+        col-max 408
+        drop "Iron-Shell Plate" chance=650 quantity=1
+        drop "Marsh Serpent Scale" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "serpent-neck-s"
+    cue "serpent-mouth-parts"
+
+    // coiled water strike
+    ability "watercoil-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=30
+            }
+        }
+        telegraph at=0 cue="serpent-neck-s" specificity=1
+        telegraph at=12 cue="serpent-mouth-parts" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "marsh-serpent-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "watercoil-strike"
+    }
+
+    equipment "marsh-serpent-tail" slot="tail" natural=#true {
+        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "marsh-serpent-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Watch watercoil strike: its late tell is the safest moment to commit a dodge or counter.
+    species "marsh-serpent" body="serpent" doctrine="cautious" bulk=1100 tags="serpent ambusher" mirrors-monster="Marsh Serpent" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 11
+        attribute "experience" 18
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "marsh-serpent-fangs"
+        natural "marsh-serpent-tail"
+        natural "marsh-serpent-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "serpent-neck-s" "the serpent's neck folding into a tight S"
+    term "cue" "serpent-mouth-parts" "the jaw parting as the head stops moving"
+    term "ability" "watercoil-strike" "coiled water strike"
+    term "equipment" "marsh-serpent-fangs" "fangs"
+    term "equipment" "marsh-serpent-tail" "tail"
+    term "species" "marsh-serpent" "marsh serpent" plural="marsh serpents"
+}

@@ -1,0 +1,66 @@
+// Imported from content cards.
+// Fishman Netter. Fishman Netter belongs to the fishman family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Fishman Netter" {
+        level 19
+        hp 912
+        attack 84
+        defense 38
+        col-min 204
+        col-max 408
+        drop "Marsh Serpent Scale" chance=650 quantity=1
+        drop "Marsh Oil" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "heron-rises-still"
+    cue "heron-neck-locks"
+
+    // beak-first dive
+    ability "heron-spear-dive" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=27
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=2450 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="poise" amount=90
+            }
+        }
+        telegraph at=0 cue="heron-rises-still" specificity=2
+        telegraph at=11 cue="heron-neck-locks" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "fishman-netter-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "heron-spear-dive"
+    }
+
+    // Watch heron spear dive: its late tell is the safest moment to commit a dodge or counter.
+    species "fishman-netter" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Fishman Netter" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 11
+        attribute "experience" 19
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        carries "fishman-netter-blade"
+        carries "reed-cap"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "heron-rises-still" "the heron climbing without beating its wings"
+    term "cue" "heron-neck-locks" "the long neck locking straight beneath it"
+    term "ability" "heron-spear-dive" "beak-first dive"
+    term "equipment" "fishman-netter-blade" "weapon"
+    term "species" "fishman-netter" "fishman netter" plural="fishman netters"
+}

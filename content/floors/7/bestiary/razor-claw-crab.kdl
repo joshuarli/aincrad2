@@ -1,0 +1,73 @@
+// Imported from content cards.
+// Razor-Claw Crab. Razor-Claw Crab belongs to the crab family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Razor-Claw Crab" {
+        level 33
+        hp 1584
+        attack 140
+        defense 66
+        col-min 838
+        col-max 1676
+        drop "Crocodile Tooth" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "false-jaw-puffs"
+
+    // believed fireball spit
+    ability "false-aghiera-fireball" tags="melee heavy fire natural" {
+        intent "damage" "single"
+        phases startup=27 resolve=2 recovery=35
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2850 accuracy=1 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=45
+            }
+        }
+        telegraph at=0 cue="wyrm-throat-swells" specificity=1
+        telegraph at=17 cue="false-jaw-puffs" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "razor-claw-crab-claw" slot="jaws" natural=#true {
+        weapon family="mandible" power=5 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "false-aghiera-fireball"
+    }
+
+    equipment "razor-claw-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 5
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    // Watch false aghiera fireball: its late tell is the safest moment to commit a dodge or counter.
+    species "razor-claw-crab" body="turtle" doctrine="bold" bulk=1500 tags="turtle bruiser" mirrors-monster="Razor-Claw Crab" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 11
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "razor-claw-crab-claw"
+        natural "razor-claw-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "false-jaw-puffs" "the cheeks seeming to tighten for a single projectile"
+    term "ability" "false-aghiera-fireball" "believed fireball spit"
+    term "equipment" "razor-claw-crab-claw" "claw"
+    term "species" "razor-claw-crab" "razor-claw crab" plural="razor-claw crabs"
+}

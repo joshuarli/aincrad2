@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Brood Spider. Brood Spider belongs to the spider family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Brood Spider" {
+        level 15
+        hp 720
+        attack 68
+        defense 30
+        col-min 128
+        col-max 256
+        drop "Greyback Fang" chance=650 quantity=1
+        drop "Spider Venom Sac" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "root-hauls-free"
+    cue "root-overhead"
+
+    // root hammer
+    ability "root-hammer" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=25 resolve=3 recovery=37
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2750 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=170
+            }
+        }
+        telegraph at=0 cue="root-hauls-free" specificity=1
+        telegraph at=16 cue="root-overhead" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "brood-spider-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "root-hammer"
+    }
+
+    equipment "brood-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Watch root hammer: its late tell is the safest moment to commit a dodge or counter.
+    species "brood-spider" body="spider" doctrine="bold" bulk=500 tags="spider swarm" mirrors-monster="Brood Spider" {
+        attribute "might" 9
+        attribute "agility" 9
+        attribute "endurance" 9
+        attribute "perception" 9
+        attribute "experience" 15
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "brood-spider-fangs"
+        natural "brood-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "root-hauls-free" "a heavy root pulling free of the earth"
+    term "cue" "root-overhead" "the root lifting overhead like a club"
+    term "ability" "root-hammer" "root hammer"
+    term "equipment" "brood-spider-fangs" "fangs"
+    term "species" "brood-spider" "brood spider" plural="brood spiders"
+}

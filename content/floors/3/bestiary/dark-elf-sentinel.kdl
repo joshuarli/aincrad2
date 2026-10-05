@@ -1,0 +1,65 @@
+// Imported from content cards.
+// Dark Elf Sentinel. Dark Elf Sentinel belongs to the elf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Dark Elf Sentinel" {
+        level 18
+        hp 1296
+        attack 100
+        defense 45
+        col-min 128
+        col-max 384
+        drop "Spider Venom Sac" chance=450 quantity=1
+    }
+}
+
+battle {
+    cue "twig-hand-spreads"
+    cue "splinters-angle"
+
+    // splintering rake
+    ability "nerius-splinter-rake" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=31
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=1 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=54
+            }
+        }
+        telegraph at=0 cue="twig-hand-spreads" specificity=2
+        telegraph at=12 cue="splinters-angle" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "dark-elf-sentinel-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "nerius-splinter-rake"
+    }
+
+    // Watch nerius splinter rake: its late tell is the safest moment to commit a dodge or counter.
+    species "dark-elf-sentinel" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="Dark Elf Sentinel" {
+        attribute "might" 11
+        attribute "agility" 9
+        attribute "endurance" 11
+        attribute "perception" 9
+        attribute "experience" 18
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        carries "dark-elf-sentinel-blade"
+        carries "barkward-cloak"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "twig-hand-spreads" "a branch-hand spreading into hooked twigs"
+    term "cue" "splinters-angle" "the twig points angling across the target"
+    term "ability" "nerius-splinter-rake" "splintering rake"
+    term "equipment" "dark-elf-sentinel-blade" "weapon"
+    term "species" "dark-elf-sentinel" "dark elf sentinel" plural="dark elf sentinels"
+}

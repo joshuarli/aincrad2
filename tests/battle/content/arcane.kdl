@@ -229,9 +229,8 @@ ability "quick-throw" tags="ranged thrown" {
     telegraph at=0 cue="arm-cocked-low" specificity=1
 }
 
-slot "hide"
 // Low to the ground, under a shell that turns any point or edge. Fire goes through it.
-body-plan "lizard" engage=2 {
+body-plan "shell-lizard" engage=2 {
     part "body" weight=44 integrity=100 tags="vital torso" vital-share=1000 {
         capacity "breath" 1000
         slot "hide"
@@ -269,7 +268,7 @@ equipment "shell" slot="hide" integrity=4000 natural=#true {
         protection "blunt" 4
     }
 }
-species "shellback" body="lizard" doctrine="creep" bulk=1000 tags="beast" {
+species "shellback" body="shell-lizard" doctrine="creep" bulk=1000 tags="beast" {
     attribute "might" 9
     attribute "agility" 6
     attribute "endurance" 5

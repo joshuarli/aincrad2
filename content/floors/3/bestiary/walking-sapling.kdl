@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Walking Sapling. Walking Sapling belongs to the treant family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Walking Sapling" {
+        level 15
+        hp 720
+        attack 68
+        defense 30
+        col-min 128
+        col-max 256
+        drop "Glassweb Silk" chance=650 quantity=1
+        drop "Ironbark Knot" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "elf-point-low"
+    cue "elf-front-foot-still"
+
+    // branch feint into thrust
+    ability "branch-feint" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=1 recovery=23
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=19
+            }
+        }
+        telegraph at=0 cue="elf-point-low" specificity=1
+        telegraph at=9 cue="elf-front-foot-still" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "walking-sapling-limb" slot="jaws" natural=#true {
+        weapon family="slam" power=5 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "branch-feint"
+    }
+
+    equipment "walking-sapling-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Watch branch feint: its late tell is the safest moment to commit a dodge or counter.
+    species "walking-sapling" body="plant" doctrine="bold" bulk=900 tags="plant fodder" mirrors-monster="Walking Sapling" {
+        attribute "might" 9
+        attribute "agility" 9
+        attribute "endurance" 9
+        attribute "perception" 9
+        attribute "experience" 15
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "walking-sapling-limb"
+        natural "walking-sapling-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "elf-point-low" "an elf point held low behind the hip"
+    term "cue" "elf-front-foot-still" "the front foot staying planted while the shoulder turns"
+    term "ability" "branch-feint" "branch feint into thrust"
+    term "equipment" "walking-sapling-limb" "heavy limb"
+    term "species" "walking-sapling" "walking sapling" plural="walking saplings"
+}

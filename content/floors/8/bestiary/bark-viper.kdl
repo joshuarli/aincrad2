@@ -1,0 +1,81 @@
+// Imported from content cards.
+// Bark Viper. Bark Viper belongs to the serpent family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Bark Viper" {
+        level 37
+        hp 1776
+        attack 156
+        defense 74
+        col-min 1342
+        col-max 2684
+        drop "Resin Shell" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "orun-fists-together"
+    cue "orun-knees-drop"
+
+    // branch-shaking groundbeat
+    ability "orun-groundbeat" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=-5 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=58
+            }
+        }
+        telegraph at=0 cue="orun-fists-together" specificity=2
+        telegraph at=17 cue="orun-knees-drop" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "bark-viper-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "orun-groundbeat"
+    }
+
+    equipment "bark-viper-tail" slot="tail" natural=#true {
+        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "bark-viper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // Watch orun groundbeat: its late tell is the safest moment to commit a dodge or counter.
+    species "bark-viper" body="serpent" doctrine="cautious" bulk=1100 tags="serpent ambusher" mirrors-monster="Bark Viper" {
+        attribute "might" 12
+        attribute "agility" 14
+        attribute "endurance" 12
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bark-viper-fangs"
+        natural "bark-viper-tail"
+        natural "bark-viper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "orun-fists-together" "both fists drawing together above the head"
+    term "cue" "orun-knees-drop" "the great ape dropping onto bent knees"
+    term "ability" "orun-groundbeat" "branch-shaking groundbeat"
+    term "equipment" "bark-viper-fangs" "fangs"
+    term "equipment" "bark-viper-tail" "tail"
+    term "species" "bark-viper" "bark viper" plural="bark vipers"
+}

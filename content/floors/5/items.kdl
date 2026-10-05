@@ -1,0 +1,358 @@
+// Imported from content cards.
+// What can be owned on floor 5: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // Smiths and armorers on Floor 5 use it in local gear.
+    item "Grave Bone" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 197
+    }
+
+    // Smiths and armorers on Floor 5 use it in local gear.
+    item "Old Bronze Clasp" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 238
+    }
+
+    // Smiths and armorers on Floor 5 use it in local gear.
+    item "Gargoyle Stone" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 279
+    }
+
+    // Smiths and armorers on Floor 5 use it in local gear.
+    item "Guardian Core" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 320
+    }
+
+    // Smiths and armorers on Floor 5 use it in local gear.
+    item "Ash Scorpion Stinger" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 361
+    }
+
+    // Smiths and armorers on Floor 5 use it in local gear.
+    item "Reaver Buckle" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 402
+    }
+
+    // Routine healing for this floor's hunting routes.
+    item "Dust Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 265
+        buy-price 492
+        sell-price 164
+    }
+
+    // Carried for the floor's common disabling injuries.
+    item "Shock Salts" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 656
+        sell-price 213
+    }
+
+    // A short combat tonic used before difficult pulls.
+    item "Stoneguard Tonic" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 820
+        sell-price 246
+    }
+
+    // Quest proof tied to the floor's guarded routes.
+    item "Ossuary Tablet" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 0
+    }
+
+    // A field-boss trophy valued by local craftsmen.
+    item "Centurion Crested Helm" {
+        rarity "rare"
+        kind "material"
+        buy-price 0
+        sell-price 1312
+    }
+
+    // A breakable part from the floor boss, used for a prestige upgrade.
+    item "Fuscus Empty Mask" {
+        rarity "epic"
+        kind "material"
+        buy-price 0
+        sell-price 2460
+    }
+
+    // A Floor 5 war pick shaped by the materials and fighting of this region.
+    item "Karluin Pick" {
+        rarity "common"
+        kind "weapon"
+        attack 62
+        per-plus 4
+        max-plus 6
+        durability 230
+        buy-price 983
+        sell-price 328
+    }
+
+    // A Floor 5 mace shaped by the materials and fighting of this region.
+    item "Grave Mace" {
+        rarity "common"
+        kind "weapon"
+        attack 62
+        per-plus 4
+        max-plus 6
+        durability 236
+        buy-price 1032
+        sell-price 344
+    }
+
+    // A Floor 5 curved sword shaped by the materials and fighting of this region.
+    item "Reaver Sabre" {
+        rarity "common"
+        kind "weapon"
+        attack 62
+        per-plus 4
+        max-plus 6
+        durability 242
+        buy-price 1081
+        sell-price 360
+    }
+
+    // A Floor 5 spear shaped by the materials and fighting of this region.
+    item "Bronze-Leaf Spear" {
+        rarity "common"
+        kind "weapon"
+        attack 62
+        per-plus 4
+        max-plus 6
+        durability 248
+        buy-price 1130
+        sell-price 377
+    }
+
+    // A Floor 5 greatsword shaped by the materials and fighting of this region.
+    item "Catacomb Greatsword" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 70
+        per-plus 4
+        max-plus 6
+        durability 254
+        buy-price 1180
+        sell-price 393
+    }
+
+    // A Floor 5 halberd shaped by the materials and fighting of this region.
+    item "Ash Halberd" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 70
+        per-plus 4
+        max-plus 6
+        durability 260
+        buy-price 1229
+        sell-price 410
+    }
+
+    // A Floor 5 hammer shaped by the materials and fighting of this region.
+    item "Ossuary Hammer" {
+        rarity "rare"
+        kind "weapon"
+        attack 70
+        per-plus 4
+        max-plus 6
+        durability 266
+        buy-price 0
+        sell-price 524
+    }
+
+    // A Floor 5 greatsword shaped by the materials and fighting of this region.
+    item "Vacant Edge" {
+        rarity "epic"
+        kind "weapon"
+        attack 78
+        per-plus 4
+        max-plus 6
+        durability 272
+        buy-price 0
+        sell-price 524
+    }
+
+    // Regional cloth protection made for the hazards of Floor 5.
+    item "Dust Veil" {
+        rarity "common"
+        kind "armor"
+        defense 6
+        durability 250
+        buy-price 3237
+        sell-price 1079
+    }
+
+    // Regional mail protection made for the hazards of Floor 5.
+    item "Grave Mail" {
+        rarity "common"
+        kind "armor"
+        defense 21
+        durability 260
+        buy-price 3636
+        sell-price 1212
+    }
+
+    // Regional plate protection made for the hazards of Floor 5.
+    item "Stoneguard Vambraces" {
+        rarity "uncommon"
+        kind "armor"
+        defense 24
+        durability 270
+        buy-price 4034
+        sell-price 1345
+    }
+
+    // Regional mail protection made for the hazards of Floor 5.
+    item "Reaver Greaves" {
+        rarity "uncommon"
+        kind "armor"
+        defense 21
+        durability 280
+        buy-price 4433
+        sell-price 1478
+    }
+
+    // Regional plate protection made for the hazards of Floor 5.
+    item "Ossuary Shield" {
+        rarity "uncommon"
+        kind "armor"
+        defense 24
+        durability 290
+        buy-price 4831
+        sell-price 1610
+    }
+
+}
+
+battle {    item "dust-draught" ability="drink-draught" mirrors-item="Dust Draught"
+
+    equipment "karluin-pick" slot="main-hand" integrity=230 encumbrance=6 mirrors-item="Karluin Pick" {
+        weapon family="war-pick" power=23 channel="pierce" penetration=320 reach=0 hands=1 block=7
+    }
+
+    equipment "grave-mace" slot="main-hand" integrity=236 encumbrance=6 mirrors-item="Grave Mace" {
+        weapon family="mace" power=21 channel="blunt" penetration=180 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "reaver-sabre" slot="main-hand" integrity=242 encumbrance=4 mirrors-item="Reaver Sabre" {
+        weapon family="curved-sword" power=20 channel="slash" penetration=60 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "bronze-leaf-spear" slot="main-hand" integrity=248 encumbrance=5 mirrors-item="Bronze-Leaf Spear" {
+        weapon family="spear" power=21 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "catacomb-greatsword" slot="main-hand" integrity=254 encumbrance=10 mirrors-item="Catacomb Greatsword" {
+        weapon family="greatsword" power=29 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "ash-halberd" slot="main-hand" integrity=260 encumbrance=9 mirrors-item="Ash Halberd" {
+        weapon family="halberd" power=28 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "ossuary-hammer" slot="main-hand" integrity=266 encumbrance=10 mirrors-item="Ossuary Hammer" {
+        weapon family="hammer" power=23 channel="blunt" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "vacant-edge" slot="main-hand" integrity=272 encumbrance=10 mirrors-item="Vacant Edge" {
+        weapon family="greatsword" power=31 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "dust-veil" slot="head" integrity=250 encumbrance=3 mirrors-item="Dust Veil" {
+        armor layer=1 {
+            covers "head" 760
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+            protection "fire" 1
+        }
+    }
+
+    equipment "grave-mail" slot="torso" integrity=260 encumbrance=5 mirrors-item="Grave Mail" {
+        armor layer=2 {
+            covers "torso" 795
+            protection "slash" 7
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "stoneguard-vambraces" slot="arms" integrity=270 encumbrance=7 mirrors-item="Stoneguard Vambraces" {
+        armor layer=3 {
+            covers "arm" 830
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    equipment "reaver-greaves" slot="legs" integrity=280 encumbrance=9 mirrors-item="Reaver Greaves" {
+        armor layer=2 {
+            covers "leg" 865
+            protection "slash" 7
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "ossuary-shield" slot="off-hand" integrity=290 encumbrance=11 mirrors-item="Ossuary Shield" {
+        armor layer=3 {
+            covers "arm" 450
+            covers "torso" 360
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "karluin-pick" "Karluin Pick"
+    term "equipment" "grave-mace" "Grave Mace"
+    term "equipment" "reaver-sabre" "Reaver Sabre"
+    term "equipment" "bronze-leaf-spear" "Bronze-Leaf Spear"
+    term "equipment" "catacomb-greatsword" "Catacomb Greatsword"
+    term "equipment" "ash-halberd" "Ash Halberd"
+    term "equipment" "ossuary-hammer" "Ossuary Hammer"
+    term "equipment" "vacant-edge" "Vacant Edge"
+    term "equipment" "dust-veil" "Dust Veil"
+    term "equipment" "grave-mail" "Grave Mail"
+    term "equipment" "stoneguard-vambraces" "Stoneguard Vambraces"
+    term "equipment" "reaver-greaves" "Reaver Greaves"
+    term "equipment" "ossuary-shield" "Ossuary Shield"
+}

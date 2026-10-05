@@ -1,0 +1,2972 @@
+{
+  "part": "floor-08",
+  "cards": [
+    {
+      "card": "floor",
+      "id": "floor-08",
+      "floor": 8,
+      "name": "The Giant Trees",
+      "theme": {
+        "environment": "giant trees above a flooded forest floor",
+        "climate": "warm, wet and green",
+        "mood": "high, precarious and enclosed",
+        "hazards": [
+          "a fall from a branch can drop a fighter several range bands into water",
+          "narrow rope bridges prevent wide formations and easy flanking"
+        ]
+      },
+      "summary": "The ground is drowned beneath dark water and travel happens along branches, bridges and hollow trunks. Apes, immense insects and tree serpents make every crossing a fight for footing.",
+      "level_min": 33,
+      "level_max": 39,
+      "towns": [
+        "frieven",
+        "sluve"
+      ],
+      "labyrinth": "black-crown-tree",
+      "boss": "orun-the-canopy-king",
+      "field_bosses": [
+        "silk-matron"
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "frieven",
+      "floor": 8,
+      "name": "Frieven",
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 33,
+      "level_max": 33,
+      "description": "A branch-town built around a ring of platforms above the outer lake.",
+      "connects": [
+        {
+          "to": "canopy-road",
+          "minutes": 20
+        },
+        {
+          "to": "sluve",
+          "minutes": 15
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 671
+    },
+    {
+      "card": "zone",
+      "id": "sluve",
+      "floor": 8,
+      "name": "Sluve",
+      "kind": "village",
+      "safe": true,
+      "hidden": false,
+      "level_min": 33,
+      "level_max": 33,
+      "description": "A guarded tree settlement near the managed inner forest.",
+      "connects": [
+        {
+          "to": "frieven",
+          "minutes": 15
+        },
+        {
+          "to": "bridge-grove",
+          "minutes": 25
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 671
+    },
+    {
+      "card": "zone",
+      "id": "canopy-road",
+      "floor": 8,
+      "name": "Canopy Road",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 33,
+      "level_max": 36,
+      "description": "Huge limbs form a road wider than a town street, with nothing below but water.",
+      "connects": [
+        {
+          "to": "frieven",
+          "minutes": 25
+        },
+        {
+          "to": "bridge-grove",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "branch-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "red-faced-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "ironarm-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "bridge-grove",
+      "floor": 8,
+      "name": "Bridge Grove",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 34,
+      "level_max": 37,
+      "description": "Rope and plank bridges bind together a stand of closely grown giants.",
+      "connects": [
+        {
+          "to": "canopy-road",
+          "minutes": 25
+        },
+        {
+          "to": "flooded-roots",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "resin-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "saw-wing-cicada",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 2
+        },
+        {
+          "monster": "bridge-mantis",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "flooded-roots",
+      "floor": 8,
+      "name": "Flooded Roots",
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 35,
+      "level_max": 38,
+      "description": "The only low route, threading boats between roots thicker than houses.",
+      "connects": [
+        {
+          "to": "bridge-grove",
+          "minutes": 25
+        },
+        {
+          "to": "resin-glade",
+          "minutes": 30
+        },
+        {
+          "to": "high-nest",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "branch-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "red-faced-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "ironarm-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "resin-glade",
+      "floor": 8,
+      "name": "Resin Glade",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 36,
+      "level_max": 39,
+      "description": "Amber resin runs down pale bark and draws swarms of heavy insects.",
+      "connects": [
+        {
+          "to": "flooded-roots",
+          "minutes": 25
+        },
+        {
+          "to": "hollow-trunk",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "resin-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "saw-wing-cicada",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 2
+        },
+        {
+          "monster": "bridge-mantis",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hollow-trunk",
+      "floor": 8,
+      "name": "Hollow Trunk",
+      "kind": "dungeon",
+      "safe": false,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 39,
+      "description": "A vertical dungeon inside a dead giant tree, climbed by shelves and knots.",
+      "connects": [
+        {
+          "to": "resin-glade",
+          "minutes": 25
+        },
+        {
+          "to": "black-crown-tree",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "green-tree-serpent",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "ringed-tree-serpent",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 2
+        },
+        {
+          "monster": "bark-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "high-nest",
+      "floor": 8,
+      "name": "High Nest",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 38,
+      "level_max": 39,
+      "description": "A woven platform hidden above the ordinary branch line.",
+      "connects": [
+        {
+          "to": "flooded-roots",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "silk-matron",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "black-crown-tree",
+      "floor": 8,
+      "name": "Black Crown Tree",
+      "kind": "labyrinth",
+      "safe": false,
+      "hidden": false,
+      "level_min": 39,
+      "level_max": 39,
+      "description": "A charcoal-barked giant whose hollow crown contains stacked natural chambers.",
+      "connects": [
+        {
+          "to": "hollow-trunk",
+          "minutes": 40
+        },
+        {
+          "to": "crown-heart",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "canopy-hornbill",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "root-turtle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "crown-heart",
+      "floor": 8,
+      "name": "Crown Heart",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 39,
+      "level_max": 39,
+      "description": "A wide chamber where five main limbs meet around a living central column.",
+      "connects": [
+        {
+          "to": "black-crown-tree",
+          "minutes": 45
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "move",
+      "id": "ape-branch-charge",
+      "name": "branch-line charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": -4,
+      "startup": 23,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ape-knuckles-down",
+          "looks_like": "both knuckles dropping to the branch",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "ape-back-level",
+          "looks_like": "the ape's back flattening into a running line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "bowled",
+        "rammed"
+      ],
+      "description": "branch-line charge"
+    },
+    {
+      "card": "move",
+      "id": "ironarm-hammer",
+      "name": "ironarm double hammer",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -4,
+      "startup": 25,
+      "active": 3,
+      "recovery": 37,
+      "stamina": 16,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 550
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ape-arms-high",
+          "looks_like": "both long arms rising together",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "ape-hands-clasp",
+          "looks_like": "the hands clasping overhead",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hammered",
+        "crushed",
+        "smashed"
+      ],
+      "description": "ironarm double hammer"
+    },
+    {
+      "card": "move",
+      "id": "mantis-cross-cut",
+      "name": "crossing mantis cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2700,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 31,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mantis-arms-fold",
+          "looks_like": "both blade-arms folding tight to the chest",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "mantis-elbows-wide",
+          "looks_like": "the arm joints spreading into a crossing line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sheared",
+        "cut",
+        "scissored"
+      ],
+      "description": "crossing mantis cut"
+    },
+    {
+      "card": "move",
+      "id": "beetle-shell-ram",
+      "name": "resin shell ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": -4,
+      "startup": 22,
+      "active": 3,
+      "recovery": 33,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beetle-head-tucks",
+          "looks_like": "the beetle tucking its head beneath the shell lip",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "beetle-legs-scrape",
+          "looks_like": "all six legs scraping backward at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "bowled",
+        "battered"
+      ],
+      "description": "resin shell ram"
+    },
+    {
+      "card": "move",
+      "id": "serpent-branch-drop",
+      "name": "branch-drop bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 3,
+      "startup": 19,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 110,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "serpent-loops-branch",
+          "looks_like": "the serpent looping twice around the branch above",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "serpent-head-hangs",
+          "looks_like": "the head hanging motionless beneath the coil",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "pierced"
+      ],
+      "description": "branch-drop bite"
+    },
+    {
+      "card": "move",
+      "id": "hornbill-beak-drive",
+      "name": "hornbill beak drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2450,
+      "accuracy": 4,
+      "startup": 18,
+      "active": 2,
+      "recovery": 27,
+      "stamina": 11,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hornbill-wings-lock",
+          "looks_like": "the hornbill's wings locking flat behind",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "hornbill-beak-level",
+          "looks_like": "the heavy beak leveling straight ahead",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "speared",
+        "jabbed",
+        "drove into"
+      ],
+      "description": "hornbill beak drive"
+    },
+    {
+      "card": "move",
+      "id": "orun-branch-rip",
+      "name": "ripped branch club",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": -5,
+      "startup": 28,
+      "active": 3,
+      "recovery": 41,
+      "stamina": 17,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 32,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-grabs-branch",
+          "looks_like": "the canopy king seizing a living branch with both hands",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "orun-branch-cracks",
+          "looks_like": "the branch fibers beginning to split free",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clubbed",
+        "crushed",
+        "battered"
+      ],
+      "description": "ripped branch club"
+    },
+    {
+      "card": "move",
+      "id": "orun-rope-swing",
+      "name": "swinging body kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": -3,
+      "startup": 23,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-one-arm-high",
+          "looks_like": "one long arm reaching far above the fight",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "orun-feet-lift",
+          "looks_like": "both feet leaving the branch together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked",
+        "swept",
+        "flung"
+      ],
+      "description": "swinging body kick"
+    },
+    {
+      "card": "move",
+      "id": "orun-groundbeat",
+      "name": "branch-shaking groundbeat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": -5,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-fists-together",
+          "looks_like": "both fists drawing together above the head",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "orun-knees-drop",
+          "looks_like": "the great ape dropping onto bent knees",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shook",
+        "jarred",
+        "knocked"
+      ],
+      "description": "branch-shaking groundbeat"
+    },
+    {
+      "card": "move",
+      "id": "orun-bite-crush",
+      "name": "canopy king bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 110,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-lips-draw",
+          "looks_like": "the ape's lips drawing back from its teeth",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "orun-head-sideways",
+          "looks_like": "the head turning sideways for a crushing bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "crunched",
+        "tore"
+      ],
+      "description": "canopy king bite"
+    },
+    {
+      "card": "move",
+      "id": "false-orun-chest-roar",
+      "name": "believed stunning chest roar",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-fists-together",
+          "looks_like": "both fists drawing together above the head",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "false-orun-chest-open",
+          "looks_like": "the arms seeming to spread for a chest-beating roar",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "orun-groundbeat",
+      "verbs": [
+        "stunned",
+        "rattled",
+        "roared down"
+      ],
+      "description": "believed stunning chest roar"
+    },
+    {
+      "card": "move",
+      "id": "matron-silk-drop",
+      "name": "matron silk drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 35,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 130,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-webline-taut",
+          "looks_like": "three thick web lines drawing taut above",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "matron-legs-fold",
+          "looks_like": "the matron folding all legs under the abdomen",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bound",
+        "pierced"
+      ],
+      "description": "matron silk drop"
+    },
+    {
+      "card": "item",
+      "id": "ape-sinew",
+      "name": "Ape Sinew",
+      "floor": 8,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 805,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "branch-ape"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 8 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "ironarm-knuckle",
+      "name": "Ironarm Knuckle",
+      "floor": 8,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 973,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "red-faced-ape"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 8 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "resin-shell",
+      "name": "Resin Shell",
+      "floor": 8,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 1141,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "ironarm-ape"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 8 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "mantis-blade",
+      "name": "Mantis Blade",
+      "floor": 8,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 1308,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "resin-beetle"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 8 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "tree-serpent-scale",
+      "name": "Tree Serpent Scale",
+      "floor": 8,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 1476,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "saw-wing-cicada"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 8 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "canopy-feather",
+      "name": "Canopy Feather",
+      "floor": 8,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 1644,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "bridge-mantis"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 8 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "canopy-draught",
+      "name": "Canopy Draught",
+      "floor": 8,
+      "kind": "consumable",
+      "rarity": "common",
+      "buy_price": 2013,
+      "sell_price": 671,
+      "effect": {
+        "use": "heal",
+        "amount": 370
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-general"
+        }
+      ],
+      "used_for": "Routine healing for this floor's hunting routes."
+    },
+    {
+      "card": "item",
+      "id": "venom-leaf-paste",
+      "name": "Venom-Leaf Paste",
+      "floor": 8,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 2684,
+      "sell_price": 872,
+      "effect": {
+        "use": "cure",
+        "tag": "poison"
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-apothecary"
+        }
+      ],
+      "used_for": "Carried for the floor's common disabling injuries."
+    },
+    {
+      "card": "item",
+      "id": "bridgewalker-tonic",
+      "name": "Bridgewalker Tonic",
+      "floor": 8,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 3355,
+      "sell_price": 1006,
+      "effect": {
+        "use": "grant",
+        "status": "hasted",
+        "ticks": 120
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-apothecary"
+        }
+      ],
+      "used_for": "A short combat tonic used before difficult pulls."
+    },
+    {
+      "card": "item",
+      "id": "sluve-bridge-mark",
+      "name": "Sluve Bridge Mark",
+      "floor": 8,
+      "kind": "quest",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 0,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "green-tree-serpent"
+        }
+      ],
+      "used_for": "Quest proof tied to the floor's guarded routes."
+    },
+    {
+      "card": "item",
+      "id": "matron-silk-bundle",
+      "name": "Matron Silk Bundle",
+      "floor": 8,
+      "kind": "trophy",
+      "rarity": "rare",
+      "buy_price": null,
+      "sell_price": 5368,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "silk-matron"
+        }
+      ],
+      "used_for": "A field-boss trophy valued by local craftsmen."
+    },
+    {
+      "card": "item",
+      "id": "orun-crown-tooth",
+      "name": "Orun Crown Tooth",
+      "floor": 8,
+      "kind": "trophy",
+      "rarity": "epic",
+      "buy_price": null,
+      "sell_price": 10065,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "orun-the-canopy-king"
+        }
+      ],
+      "used_for": "A breakable part from the floor boss, used for a prestige upgrade."
+    },
+    {
+      "card": "weapon",
+      "id": "frieven-fleuret",
+      "name": "Frieven Fleuret",
+      "type": "rapier",
+      "floor": 8,
+      "rarity": "common",
+      "power": 9,
+      "channel": "pierce",
+      "accuracy": 7,
+      "penetration": 140,
+      "durability": 296,
+      "encumbrance": 3,
+      "upgrade_cap": 8,
+      "buy_price": 4027,
+      "sell_price": 1342,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "A Floor 8 rapier shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "branch-sabre",
+      "name": "Branch Sabre",
+      "type": "curved-sword",
+      "floor": 8,
+      "rarity": "common",
+      "power": 9,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 60,
+      "durability": 302,
+      "encumbrance": 4,
+      "upgrade_cap": 8,
+      "buy_price": 4228,
+      "sell_price": 1409,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "A Floor 8 curved sword shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "resin-mace",
+      "name": "Resin Mace",
+      "type": "mace",
+      "floor": 8,
+      "rarity": "common",
+      "power": 9,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 180,
+      "durability": 308,
+      "encumbrance": 6,
+      "upgrade_cap": 8,
+      "buy_price": 4429,
+      "sell_price": 1476,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "A Floor 8 mace shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "mantis-pick",
+      "name": "Mantis Pick",
+      "type": "war-pick",
+      "floor": 8,
+      "rarity": "common",
+      "power": 9,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 320,
+      "durability": 314,
+      "encumbrance": 6,
+      "upgrade_cap": 8,
+      "buy_price": 4631,
+      "sell_price": 1544,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "A Floor 8 war pick shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "canopy-spear",
+      "name": "Canopy Spear",
+      "type": "spear",
+      "floor": 8,
+      "rarity": "uncommon",
+      "power": 10,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 150,
+      "durability": 320,
+      "encumbrance": 5,
+      "upgrade_cap": 8,
+      "buy_price": 4832,
+      "sell_price": 1611,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "A Floor 8 spear shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "ironarm-staff",
+      "name": "Ironarm Staff",
+      "type": "staff",
+      "floor": 8,
+      "rarity": "uncommon",
+      "power": 10,
+      "channel": "blunt",
+      "accuracy": 4,
+      "penetration": 20,
+      "durability": 326,
+      "encumbrance": 5,
+      "upgrade_cap": 8,
+      "buy_price": 5033,
+      "sell_price": 1678,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "A Floor 8 staff shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "crown-halberd",
+      "name": "Crown Halberd",
+      "type": "halberd",
+      "floor": 8,
+      "rarity": "rare",
+      "power": 10,
+      "channel": "slash",
+      "accuracy": -2,
+      "penetration": 140,
+      "durability": 332,
+      "encumbrance": 9,
+      "upgrade_cap": 8,
+      "buy_price": null,
+      "sell_price": 2147,
+      "sources": [
+        {
+          "how": "quest",
+          "from": "marks-on-the-bridges"
+        }
+      ],
+      "flavor": "A Floor 8 halberd shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "canopy-kings-axe",
+      "name": "Canopy King's Axe",
+      "type": "greataxe",
+      "floor": 8,
+      "rarity": "epic",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": -5,
+      "penetration": 100,
+      "durability": 338,
+      "encumbrance": 12,
+      "upgrade_cap": 8,
+      "buy_price": null,
+      "sell_price": 2147,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "orun-the-canopy-king"
+        }
+      ],
+      "flavor": "A Floor 8 greataxe shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "armor",
+      "id": "canopy-cap",
+      "name": "Canopy Cap",
+      "floor": 8,
+      "rarity": "common",
+      "slot": "head",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 760,
+      "encumbrance": 3,
+      "durability": 334,
+      "buy_price": 13261,
+      "sell_price": 4420,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-armorer"
+        }
+      ],
+      "flavor": "Regional leather protection made for the hazards of Floor 8."
+    },
+    {
+      "card": "armor",
+      "id": "resin-shell-vest",
+      "name": "Resin-Shell Vest",
+      "floor": 8,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "scale",
+      "protection": {
+        "slash": 9,
+        "pierce": 6,
+        "blunt": 7,
+        "fire": 1
+      },
+      "coverage": 795,
+      "encumbrance": 5,
+      "durability": 344,
+      "buy_price": 14893,
+      "sell_price": 4964,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-armorer"
+        }
+      ],
+      "flavor": "Regional scale protection made for the hazards of Floor 8."
+    },
+    {
+      "card": "armor",
+      "id": "ironarm-bracers",
+      "name": "Ironarm Bracers",
+      "floor": 8,
+      "rarity": "uncommon",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 830,
+      "encumbrance": 7,
+      "durability": 354,
+      "buy_price": 16525,
+      "sell_price": 5508,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-armorer"
+        }
+      ],
+      "flavor": "Regional hide protection made for the hazards of Floor 8."
+    },
+    {
+      "card": "armor",
+      "id": "bridgewalker-greaves",
+      "name": "Bridgewalker Greaves",
+      "floor": 8,
+      "rarity": "uncommon",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 865,
+      "encumbrance": 9,
+      "durability": 364,
+      "buy_price": 18157,
+      "sell_price": 6052,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-armorer"
+        }
+      ],
+      "flavor": "Regional leather protection made for the hazards of Floor 8."
+    },
+    {
+      "card": "armor",
+      "id": "barkcloak",
+      "name": "Barkcloak",
+      "floor": 8,
+      "rarity": "uncommon",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 900,
+      "encumbrance": 11,
+      "durability": 374,
+      "buy_price": 19789,
+      "sell_price": 6596,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-armorer"
+        }
+      ],
+      "flavor": "Regional hide protection made for the hazards of Floor 8."
+    },
+    {
+      "card": "quest",
+      "id": "marks-on-the-bridges",
+      "name": "Marks on the Bridges",
+      "floor": 8,
+      "giver": "frieven",
+      "summary": "A local request tied to sluve bridge mark and the route toward the labyrinth.",
+      "min_level": 33,
+      "needs": [
+        {
+          "item": "sluve-bridge-mark",
+          "quantity": 4
+        }
+      ],
+      "reward_col": 9394,
+      "reward_xp": 1485,
+      "reward_item": "crown-halberd"
+    },
+    {
+      "card": "quest",
+      "id": "blades-of-the-mantis",
+      "name": "Blades of the Mantis",
+      "floor": 8,
+      "giver": "frieven",
+      "summary": "A local request tied to mantis blade and the route toward the labyrinth.",
+      "min_level": 35,
+      "needs": [
+        {
+          "item": "mantis-blade",
+          "quantity": 3
+        }
+      ],
+      "reward_col": 12078,
+      "reward_xp": 1530,
+      "reward_item": null
+    },
+    {
+      "card": "quest",
+      "id": "scales-in-the-canopy",
+      "name": "Scales in the Canopy",
+      "floor": 8,
+      "giver": "frieven",
+      "summary": "A local request tied to tree serpent scale and the route toward the labyrinth.",
+      "min_level": 37,
+      "needs": [
+        {
+          "item": "tree-serpent-scale",
+          "quantity": 5
+        }
+      ],
+      "reward_col": 14762,
+      "reward_xp": 1575,
+      "reward_item": null
+    },
+    {
+      "card": "vendor",
+      "id": "frieven-smith",
+      "name": "Frieven Smithy",
+      "floor": 8,
+      "zone": "frieven",
+      "kind": "smith",
+      "stock": [
+        {
+          "sells": "frieven-fleuret",
+          "price": 4027
+        },
+        {
+          "sells": "branch-sabre",
+          "price": 4228
+        },
+        {
+          "sells": "resin-mace",
+          "price": 4429
+        },
+        {
+          "sells": "mantis-pick",
+          "price": 4631
+        },
+        {
+          "sells": "canopy-spear",
+          "price": 4832
+        },
+        {
+          "sells": "ironarm-staff",
+          "price": 5033
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "frieven-armorer",
+      "name": "Frieven Armorer",
+      "floor": 8,
+      "zone": "frieven",
+      "kind": "armorer",
+      "stock": [
+        {
+          "sells": "canopy-cap",
+          "price": 13261
+        },
+        {
+          "sells": "resin-shell-vest",
+          "price": 14893
+        },
+        {
+          "sells": "ironarm-bracers",
+          "price": 16525
+        },
+        {
+          "sells": "bridgewalker-greaves",
+          "price": 18157
+        },
+        {
+          "sells": "barkcloak",
+          "price": 19789
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "frieven-general",
+      "name": "Frieven General Store",
+      "floor": 8,
+      "zone": "frieven",
+      "kind": "general",
+      "stock": [
+        {
+          "sells": "canopy-draught",
+          "price": 2013
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "frieven-apothecary",
+      "name": "Frieven Apothecary",
+      "floor": 8,
+      "zone": "frieven",
+      "kind": "apothecary",
+      "stock": [
+        {
+          "sells": "venom-leaf-paste",
+          "price": 2684
+        },
+        {
+          "sells": "bridgewalker-tonic",
+          "price": 3355
+        }
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "branch-ape",
+      "name": "Branch Ape",
+      "plural": "Branch Apes",
+      "floor": 8,
+      "zones": [
+        "canopy-road",
+        "flooded-roots"
+      ],
+      "level": 33,
+      "role": "bruiser",
+      "body": "giant",
+      "bulk": 2600,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 12,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "branch-ape-fists",
+          "name": "fists",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 9,
+        "pierce": 5,
+        "blunt": 9,
+        "fire": 1
+      },
+      "moves": [
+        "body-shove",
+        "ape-branch-charge"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses ape branch charge as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ape-sinew",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "ape-sinew",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1342,
+      "col_max": 2684,
+      "world": {
+        "hp": 1584,
+        "attack": 140,
+        "defense": 66
+      },
+      "lore": "Branch Ape belongs to the ape family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch ape branch charge: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "red-faced-ape",
+      "name": "Red-Faced Ape",
+      "plural": "Red-Faced Apes",
+      "floor": 8,
+      "zones": [
+        "canopy-road",
+        "flooded-roots"
+      ],
+      "level": 35,
+      "role": "skirmisher",
+      "body": "giant",
+      "bulk": 2600,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "red-faced-ape-fists",
+          "name": "fists",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 9,
+        "pierce": 5,
+        "blunt": 9,
+        "fire": 1
+      },
+      "moves": [
+        "body-shove",
+        "ironarm-hammer"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses ironarm hammer as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ape-sinew",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "ironarm-knuckle",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1342,
+      "col_max": 2684,
+      "world": {
+        "hp": 1680,
+        "attack": 148,
+        "defense": 70
+      },
+      "lore": "Red-Faced Ape belongs to the ape family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch ironarm hammer: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ironarm-ape",
+      "name": "Ironarm Ape",
+      "plural": "Ironarm Apes",
+      "floor": 8,
+      "zones": [
+        "canopy-road",
+        "flooded-roots"
+      ],
+      "level": 38,
+      "role": "elite",
+      "body": "giant",
+      "bulk": 2600,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 12,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ironarm-ape-fists",
+          "name": "fists",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 9,
+        "pierce": 5,
+        "blunt": 9,
+        "fire": 1
+      },
+      "moves": [
+        "body-shove",
+        "mantis-cross-cut"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses mantis cross cut as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ape-sinew",
+          "chance": 450,
+          "quantity": 1
+        },
+        {
+          "item": "resin-shell",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1342,
+      "col_max": 4026,
+      "world": {
+        "hp": 2736,
+        "attack": 200,
+        "defense": 95
+      },
+      "lore": "Ironarm Ape belongs to the ape family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch mantis cross cut: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "resin-beetle",
+      "name": "Resin Beetle",
+      "plural": "Resin Beetles",
+      "floor": 8,
+      "zones": [
+        "bridge-grove",
+        "resin-glade"
+      ],
+      "level": 34,
+      "role": "guardian",
+      "body": "insect",
+      "bulk": 500,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "resin-beetle-sting",
+          "name": "stinger",
+          "type": "sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "sting",
+        "beetle-shell-ram"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses beetle shell ram as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 120
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ironarm-knuckle",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "mantis-blade",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1342,
+      "col_max": 2684,
+      "world": {
+        "hp": 1632,
+        "attack": 144,
+        "defense": 68
+      },
+      "lore": "Resin Beetle belongs to the insect family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch beetle shell ram: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "saw-wing-cicada",
+      "name": "Saw-Wing Cicada",
+      "plural": "Saw-Wing Cicadas",
+      "floor": 8,
+      "zones": [
+        "bridge-grove",
+        "resin-glade"
+      ],
+      "level": 35,
+      "role": "swarm",
+      "body": "insect",
+      "bulk": 500,
+      "attributes": {
+        "might": 12,
+        "agility": 12,
+        "endurance": 12,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "saw-wing-cicada-sting",
+          "name": "stinger",
+          "type": "sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "sting",
+        "serpent-branch-drop"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses serpent branch drop as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 5,
+      "resists": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 120
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ironarm-knuckle",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "tree-serpent-scale",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1342,
+      "col_max": 2684,
+      "world": {
+        "hp": 1680,
+        "attack": 148,
+        "defense": 70
+      },
+      "lore": "Saw-Wing Cicada belongs to the insect family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch serpent branch drop: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bridge-mantis",
+      "name": "Bridge Mantis",
+      "plural": "Bridge Mantises",
+      "floor": 8,
+      "zones": [
+        "bridge-grove",
+        "resin-glade"
+      ],
+      "level": 38,
+      "role": "elite",
+      "body": "insect",
+      "bulk": 500,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 12,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bridge-mantis-sting",
+          "name": "stinger",
+          "type": "sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "sting",
+        "hornbill-beak-drive"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses hornbill beak drive as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 120
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ironarm-knuckle",
+          "chance": 450,
+          "quantity": 1
+        },
+        {
+          "item": "canopy-feather",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1342,
+      "col_max": 4026,
+      "world": {
+        "hp": 2736,
+        "attack": 200,
+        "defense": 95
+      },
+      "lore": "Bridge Mantis belongs to the insect family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch hornbill beak drive: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "green-tree-serpent",
+      "name": "Green Tree Serpent",
+      "plural": "Green Tree Serpents",
+      "floor": 8,
+      "zones": [
+        "flooded-roots",
+        "hollow-trunk"
+      ],
+      "level": 34,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "green-tree-serpent-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 80
+        },
+        {
+          "id": "green-tree-serpent-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "orun-branch-rip"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses orun branch rip as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "resin-shell",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1342,
+      "col_max": 2684,
+      "world": {
+        "hp": 1632,
+        "attack": 144,
+        "defense": 68
+      },
+      "lore": "Green Tree Serpent belongs to the serpent family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch orun branch rip: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ringed-tree-serpent",
+      "name": "Ringed Tree Serpent",
+      "plural": "Ringed Tree Serpents",
+      "floor": 8,
+      "zones": [
+        "flooded-roots",
+        "hollow-trunk"
+      ],
+      "level": 36,
+      "role": "pack-hunter",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ringed-tree-serpent-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 80
+        },
+        {
+          "id": "ringed-tree-serpent-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "orun-rope-swing"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Uses orun rope swing as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 5,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "resin-shell",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1342,
+      "col_max": 2684,
+      "world": {
+        "hp": 1728,
+        "attack": 152,
+        "defense": 72
+      },
+      "lore": "Ringed Tree Serpent belongs to the serpent family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch orun rope swing: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bark-viper",
+      "name": "Bark Viper",
+      "plural": "Bark Vipers",
+      "floor": 8,
+      "zones": [
+        "flooded-roots",
+        "hollow-trunk"
+      ],
+      "level": 37,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bark-viper-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 80
+        },
+        {
+          "id": "bark-viper-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "orun-groundbeat"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses orun groundbeat as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "resin-shell",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1342,
+      "col_max": 2684,
+      "world": {
+        "hp": 1776,
+        "attack": 156,
+        "defense": 74
+      },
+      "lore": "Bark Viper belongs to the serpent family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch orun groundbeat: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "canopy-hornbill",
+      "name": "Canopy Hornbill",
+      "plural": "Canopy Hornbills",
+      "floor": 8,
+      "zones": [
+        "resin-glade",
+        "black-crown-tree"
+      ],
+      "level": 33,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 500,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "canopy-hornbill-beak",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "beak-jab",
+        "orun-bite-crush"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses orun bite crush as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "mantis-blade",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1342,
+      "col_max": 2684,
+      "world": {
+        "hp": 1584,
+        "attack": 140,
+        "defense": 66
+      },
+      "lore": "Canopy Hornbill belongs to the canopy family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch orun bite crush: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "root-turtle",
+      "name": "Root Turtle",
+      "plural": "Root Turtles",
+      "floor": 8,
+      "zones": [
+        "resin-glade",
+        "black-crown-tree"
+      ],
+      "level": 36,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 1500,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "root-turtle-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 9,
+        "pierce": 5,
+        "blunt": 9,
+        "fire": 1
+      },
+      "moves": [
+        "bite",
+        "false-orun-chest-roar"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses false orun chest roar as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "mantis-blade",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1342,
+      "col_max": 2684,
+      "world": {
+        "hp": 1728,
+        "attack": 152,
+        "defense": 72
+      },
+      "lore": "Root Turtle belongs to the canopy family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch false orun chest roar: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "silk-matron",
+      "name": "Silk Matron",
+      "plural": "Silk Matrons",
+      "floor": 8,
+      "zones": [
+        "high-nest"
+      ],
+      "level": 39,
+      "role": "field-boss",
+      "body": "spider",
+      "bulk": 1800,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 12,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "silk-matron-sting",
+          "name": "stinger",
+          "type": "sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "sting",
+        "matron-silk-drop",
+        "orun-bite-crush"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses matron silk drop as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 120
+        }
+      ],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "disables": [
+            "matron-silk-drop"
+          ],
+          "drop": "matron-silk-bundle"
+        }
+      ],
+      "drops": [
+        {
+          "item": "ironarm-knuckle",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "matron-silk-bundle",
+          "chance": 1000,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1342,
+      "col_max": 2684,
+      "world": {
+        "hp": 5990,
+        "attack": 238,
+        "defense": 105
+      },
+      "lore": "Silk Matron belongs to the insect family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch matron silk drop: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "orun-the-canopy-king",
+      "title": "Orun The Canopy King",
+      "floor": 8,
+      "room": "crown-heart",
+      "creature": {
+        "id": "orun-the-canopy-king",
+        "name": "Orun The Canopy King",
+        "plural": "Orun The Canopy Kings",
+        "floor": 8,
+        "zones": [
+          "crown-heart"
+        ],
+        "level": 40,
+        "role": "field-boss",
+        "body": "giant",
+        "bulk": 12500,
+        "attributes": {
+          "might": 18,
+          "agility": 14,
+          "endurance": 18,
+          "perception": 14,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "orun-the-canopy-king-weapon",
+            "name": "boss weapon",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 180
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 9,
+          "pierce": 6,
+          "blunt": 9,
+          "fire": 1
+        },
+        "moves": [
+          "orun-branch-rip",
+          "orun-rope-swing",
+          "orun-groundbeat",
+          "orun-bite-crush"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 1000,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Changes target after every heavy commitment and punishes raiders who crowd one side of the room."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 100
+          }
+        ],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-arm",
+            "disables": [
+              "orun-bite-crush"
+            ],
+            "drop": "orun-crown-tooth"
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 17280,
+          "attack": 260,
+          "defense": 116
+        },
+        "lore": "The floor lord of The Giant Trees. Its size and body plan make the breakable left-arm a raid objective rather than incidental damage.",
+        "tell": "The dangerous phase change comes after half vitality; watch the late cue on orun groundbeat rather than trusting old route notes.",
+        "verbs": [
+          "crushed",
+          "cut",
+          "struck"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Opening Measure",
+          "moves": [
+            "orun-branch-rip",
+            "orun-rope-swing"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Tests the raid with the two most readable attacks and turns toward the highest threat."
+        },
+        {
+          "below": 600,
+          "pattern": "Broken Rhythm",
+          "moves": [
+            "orun-rope-swing",
+            "orun-groundbeat"
+          ],
+          "adds": {
+            "monster": "branch-ape",
+            "count": 1,
+            "per_raiders": 5
+          },
+          "status": null,
+          "behavior": "Shortens the pause between commitments and changes targets after every miss."
+        },
+        {
+          "below": 300,
+          "pattern": "Last Gate",
+          "moves": [
+            "orun-groundbeat",
+            "orun-bite-crush"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Stops yielding ground and chains its heaviest attack whenever the raid bunches together."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "False Pattern",
+        "moves": [
+          "false-orun-chest-roar"
+        ]
+      },
+      "reward": "canopy-kings-axe",
+      "recommended_party": 10,
+      "recommended_level": 39
+    }
+  ]
+}

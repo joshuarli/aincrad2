@@ -1,0 +1,66 @@
+// Imported from content cards.
+// Block Warden. Block Warden belongs to the golem family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Block Warden" {
+        level 30
+        hp 2160
+        attack 160
+        defense 75
+        col-min 524
+        col-max 1572
+        drop "Cliff Vulture Quill" chance=450 quantity=1
+    }
+}
+
+battle {
+    cue "cube-rotation-starts"
+    cue "cube-edge-level"
+
+    // rotating edge sweep
+    ability "cube-edge-sweep" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=35
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1450 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="cube-rotation-starts" specificity=1
+        telegraph at=15 cue="cube-edge-level" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "block-warden-fist" slot="natural" natural=#true {
+        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "cube-edge-sweep"
+    }
+
+    // Watch cube edge sweep: its late tell is the safest moment to commit a dodge or counter.
+    species "block-warden" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="Block Warden" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 13
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "block-warden-fist"
+        natural "fists"
+        carries "mason-bracers"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "cube-rotation-starts" "one carved face beginning a slow rotation"
+    term "cue" "cube-edge-level" "a long stone edge leveling at chest height"
+    term "ability" "cube-edge-sweep" "rotating edge sweep"
+    term "equipment" "block-warden-fist" "stone limb"
+    term "species" "block-warden" "block warden" plural="block wardens"
+}

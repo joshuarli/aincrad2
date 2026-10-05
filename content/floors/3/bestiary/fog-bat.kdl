@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Fog Bat. Fog Bat belongs to the wolf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Fog Bat" {
+        level 13
+        hp 624
+        attack 60
+        defense 26
+        col-min 128
+        col-max 256
+        drop "Mist Wolf Pelt" chance=650 quantity=1
+    }
+}
+
+battle {
+    status "blinded" tags="sight" {
+        duration 100
+        modifier stat="accuracy" kind="permille" amount=-320 category="sight"
+        modifier stat="perception" kind="stage" amount=-3 category="sight"
+    }
+
+    cue "false-buds-show"
+
+    // believed blossom burst
+    ability "false-nerius-bloom" tags="melee area pointed natural" {
+        intent "control" "area"
+        phases startup=24 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "blinded" ticks=58
+        telegraph at=0 cue="black-branch-drawn" specificity=1
+        telegraph at=15 cue="false-buds-show" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "fog-bat-jaws" slot="jaws" natural=#true {
+        weapon family="wolf-jaws" power=4 channel="pierce" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "false-nerius-bloom"
+    }
+
+    equipment "fog-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Watch false nerius bloom: its late tell is the safest moment to commit a dodge or counter.
+    species "fog-bat" body="bat" doctrine="bold" bulk=500 tags="bat swarm" mirrors-monster="Fog Bat" {
+        attribute "might" 9
+        attribute "agility" 9
+        attribute "endurance" 9
+        attribute "perception" 9
+        attribute "experience" 13
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fog-bat-jaws"
+        natural "fog-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "status" "blinded" "unable to see cleanly"
+    term "cue" "false-buds-show" "pale false buds seeming to gather along the branch"
+    term "ability" "false-nerius-bloom" "believed blossom burst"
+    term "equipment" "fog-bat-jaws" "jaws"
+    term "species" "fog-bat" "fog bat" plural="fog bats"
+}

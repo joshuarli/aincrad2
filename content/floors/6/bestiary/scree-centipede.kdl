@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Scree Centipede. Scree Centipede belongs to the crawler family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Scree Centipede" {
+        level 26
+        hp 1248
+        attack 112
+        defense 52
+        col-min 524
+        col-max 1048
+        drop "Golem Chiselstone" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "cube-corner-points"
+    cue "cube-rear-face-lifts"
+
+    // driving corner thrust
+    ability "cube-corner-thrust" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=25 resolve=2 recovery=37
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=67
+            }
+        }
+        telegraph at=0 cue="cube-corner-points" specificity=2
+        telegraph at=16 cue="cube-rear-face-lifts" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+        aimable
+    }
+
+    equipment "scree-centipede-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "cube-corner-thrust"
+    }
+
+    equipment "scree-centipede-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // Watch cube corner thrust: its late tell is the safest moment to commit a dodge or counter.
+    species "scree-centipede" body="insect" doctrine="bold" bulk=500 tags="insect swarm" mirrors-monster="Scree Centipede" {
+        attribute "might" 11
+        attribute "agility" 11
+        attribute "endurance" 11
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "scree-centipede-fangs"
+        natural "scree-centipede-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cube-corner-points" "one corner settling toward the target"
+    term "cue" "cube-rear-face-lifts" "the opposite face lifting from the floor"
+    term "ability" "cube-corner-thrust" "driving corner thrust"
+    term "equipment" "scree-centipede-fangs" "fangs"
+    term "species" "scree-centipede" "scree centipede" plural="scree centipedes"
+}

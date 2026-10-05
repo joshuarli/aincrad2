@@ -1,0 +1,81 @@
+// Imported from content cards.
+// Red-Dune Monitor. Red-Dune Monitor belongs to the river family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Red-Dune Monitor" {
+        level 32
+        hp 1536
+        attack 136
+        defense 64
+        col-min 838
+        col-max 1676
+        drop "Palm Ape Sinew" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "wyrm-throat-swells"
+    cue "wyrm-jaw-straight"
+
+    // narrow fire breath
+    ability "aghiera-flame-line" tags="melee heavy fire natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=41
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-1 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=66
+            }
+        }
+        telegraph at=0 cue="wyrm-throat-swells" specificity=1
+        telegraph at=19 cue="wyrm-jaw-straight" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "red-dune-monitor-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "aghiera-flame-line"
+    }
+
+    equipment "red-dune-monitor-tail" slot="tail" natural=#true {
+        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "red-dune-monitor-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // Watch aghiera flame line: its late tell is the safest moment to commit a dodge or counter.
+    species "red-dune-monitor" body="lizard" doctrine="cautious" bulk=1100 tags="lizard skirmisher" mirrors-monster="Red-Dune Monitor" {
+        attribute "might" 11
+        attribute "agility" 13
+        attribute "endurance" 11
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "red-dune-monitor-jaws"
+        natural "red-dune-monitor-tail"
+        natural "red-dune-monitor-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wyrm-throat-swells" "the wyrm's throat swelling with a deep breath"
+    term "cue" "wyrm-jaw-straight" "the jaw lowering into a narrow straight line"
+    term "ability" "aghiera-flame-line" "narrow fire breath"
+    term "equipment" "red-dune-monitor-jaws" "jaws"
+    term "equipment" "red-dune-monitor-tail" "tail"
+    term "species" "red-dune-monitor" "red-dune monitor" plural="red-dune monitors"
+}

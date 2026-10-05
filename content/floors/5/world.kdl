@@ -1,0 +1,322 @@
+pack "world"
+
+// Imported from content cards.
+// The Dry Ruins: old ruins and catacombs under dry hills
+// Dry hills are cut by roads older than the towns built beside them. Beneath the ruins, catacombs hold restless dead and stone guardians that fight without fear.
+
+// A market town built inside the surviving walls of an old forum.
+location "Karluin" {
+    kind "town"
+    safe #true
+    level-min 21
+    level-max 21
+    inn-price 164
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// A small hill village whose houses use stones taken from nearby ruins.
+location "Shiyaya" {
+    kind "village"
+    safe #true
+    level-min 21
+    level-max 21
+    inn-price 164
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// Dry slopes of grey grass and pale dust under a hard sun.
+location "Ash Hills" {
+    kind "field"
+    safe #false
+    level-min 21
+    level-max 24
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Ash Hills"
+}
+
+// Fallen columns form lanes and blind corners across an abandoned plaza.
+location "Broken Forum" {
+    kind "field"
+    safe #false
+    level-min 22
+    level-max 25
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Broken Forum"
+}
+
+// A stony riverbed used as the safest road until things climb from its banks.
+location "Dry Wash" {
+    kind "field"
+    safe #false
+    level-min 23
+    level-max 26
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Dry Wash"
+}
+
+// Low stone markers run in ranks across a treeless ridge.
+location "Grave Field" {
+    kind "field"
+    safe #false
+    level-min 24
+    level-max 27
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Grave Field"
+}
+
+// Tight burial corridors descend through several generations of tombs.
+location "Lower Catacombs" {
+    kind "field"
+    safe #false
+    level-min 25
+    level-max 27
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lower Catacombs"
+}
+
+// A white-stone chamber behind a wall that sounds hollow when struck.
+location "Sealed Ossuary" {
+    kind "field"
+    safe #false
+    level-min 26
+    level-max 27
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Sealed Ossuary"
+}
+
+// A square tower of dead courts, cisterns and oversized guardian statues.
+location "Colossus Labyrinth" {
+    kind "labyrinth"
+    safe #false
+    level-min 27
+    level-max 27
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Colossus Labyrinth"
+}
+
+// A broad sunken court with one empty giant throne.
+location "Vacant Court" {
+    kind "boss"
+    safe #false
+    level-min 27
+    level-max 27
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-5-route-0" {
+    from "Ash Hills"
+    to "Karluin"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-5-route-1" {
+    from "Karluin"
+    to "Shiyaya"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-5-route-2" {
+    from "Broken Forum"
+    to "Shiyaya"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-5-route-3" {
+    from "Ash Hills"
+    to "Broken Forum"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-5-route-4" {
+    from "Broken Forum"
+    to "Dry Wash"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-5-route-5" {
+    from "Dry Wash"
+    to "Grave Field"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-5-route-6" {
+    from "Dry Wash"
+    to "Sealed Ossuary"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-5-route-7" {
+    from "Grave Field"
+    to "Lower Catacombs"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-5-route-8" {
+    from "Colossus Labyrinth"
+    to "Lower Catacombs"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-5-route-9" {
+    from "Colossus Labyrinth"
+    to "Vacant Court"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-5-stair" {
+    from "Hippocampus Basin"
+    to "Karluin"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+vendor "karluin-smith" {
+    location "Karluin"
+    smith #true
+    stock "Karluin Pick" price=983
+    stock "Grave Mace" price=1032
+    stock "Reaver Sabre" price=1081
+    stock "Bronze-Leaf Spear" price=1130
+    stock "Catacomb Greatsword" price=1180
+    stock "Ash Halberd" price=1229
+}
+
+vendor "karluin-armorer" {
+    location "Karluin"
+    smith #false
+    stock "Dust Veil" price=3237
+    stock "Grave Mail" price=3636
+    stock "Stoneguard Vambraces" price=4034
+    stock "Reaver Greaves" price=4433
+    stock "Ossuary Shield" price=4831
+}
+
+vendor "karluin-general" {
+    location "Karluin"
+    smith #false
+    stock "Dust Draught" price=492
+}
+
+vendor "karluin-apothecary" {
+    location "Karluin"
+    smith #false
+    stock "Shock Salts" price=656
+    stock "Stoneguard Tonic" price=820
+}
+
+encounter-table "Ash Hills" {
+    group "Dust Skeleton" count=1 weight=2
+    group "Dust Skeleton" count=2 weight=1
+    group "Grave Soldier" count=1 weight=1
+    group "Grave Soldier" count=2 weight=1
+    group "Ossuary Hound" count=1 weight=1
+    group "Ossuary Hound" count=2 weight=1
+    group "Ossuary Hound" count=3 weight=1
+}
+
+encounter-table "Broken Forum" {
+    group "Stone Page" count=1 weight=2
+    group "Stone Page" count=2 weight=1
+    group "Ruin Gargoyle" count=1 weight=1
+    group "Ruin Gargoyle" count=2 weight=1
+    group "Catacomb Guardian" count=1 weight=1
+    group "Catacomb Guardian" count=2 weight=1
+}
+
+encounter-table "Dry Wash" {
+    group "Dust Skeleton" count=1 weight=2
+    group "Dust Skeleton" count=2 weight=1
+    group "Grave Soldier" count=1 weight=1
+    group "Grave Soldier" count=2 weight=1
+    group "Ossuary Hound" count=1 weight=1
+    group "Ossuary Hound" count=2 weight=1
+    group "Ossuary Hound" count=3 weight=1
+}
+
+encounter-table "Grave Field" {
+    group "Stone Page" count=1 weight=2
+    group "Stone Page" count=2 weight=1
+    group "Ruin Gargoyle" count=1 weight=1
+    group "Ruin Gargoyle" count=2 weight=1
+    group "Catacomb Guardian" count=1 weight=1
+    group "Catacomb Guardian" count=2 weight=1
+}
+
+encounter-table "Lower Catacombs" {
+    group "Ash Scorpion" count=1 weight=2
+    group "Ash Scorpion" count=2 weight=1
+    group "Tomb Beetle" count=1 weight=1
+    group "Tomb Beetle" count=2 weight=1
+    group "Tomb Beetle" count=3 weight=1
+    group "Ruin Jackal" count=1 weight=1
+    group "Ruin Jackal" count=2 weight=1
+    group "Ruin Jackal" count=3 weight=1
+}
+
+encounter-table "Sealed Ossuary" {
+    group "The Buried Centurion" count=1 weight=1
+}
+
+encounter-table "Colossus Labyrinth" {
+    group "Dry-Hill Reaver" count=1 weight=2
+    group "Dry-Hill Reaver" count=2 weight=1
+    group "Reaver Champion" count=1 weight=1
+    group "Reaver Champion" count=2 weight=1
+}
+

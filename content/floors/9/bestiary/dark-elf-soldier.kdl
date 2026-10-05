@@ -1,0 +1,66 @@
+// Imported from content cards.
+// Dark Elf Soldier. Dark Elf Soldier belongs to the elf family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Dark Elf Soldier" {
+        level 38
+        hp 1824
+        attack 160
+        defense 76
+        col-min 2148
+        col-max 4296
+        drop "Wyvern Membrane" chance=650 quantity=1
+        drop "Basalt Horn" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "ram-hoof-scrape"
+    cue "ram-horns-level"
+
+    // basalt ram charge
+    ability "basalt-ram-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=-6 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="ram-hoof-scrape" specificity=1
+        telegraph at=15 cue="ram-horns-level" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "dark-elf-soldier-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "basalt-ram-charge"
+    }
+
+    // Watch basalt ram charge: its late tell is the safest moment to commit a dodge or counter.
+    species "dark-elf-soldier" body="humanoid" doctrine="guard-when-low" bulk=950 tags="humanoid guardian" mirrors-monster="Dark Elf Soldier" {
+        attribute "might" 14
+        attribute "agility" 12
+        attribute "endurance" 14
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        carries "dark-elf-soldier-blade"
+        carries "black-iron-coif"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "ram-hoof-scrape" "a black hoof scraping sparks from basalt"
+    term "cue" "ram-horns-level" "both horns leveling with the ridge"
+    term "ability" "basalt-ram-charge" "basalt ram charge"
+    term "equipment" "dark-elf-soldier-blade" "weapon"
+    term "species" "dark-elf-soldier" "dark elf soldier" plural="dark elf soldiers"
+}

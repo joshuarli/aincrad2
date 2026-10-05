@@ -1,0 +1,12 @@
+pack "world"
+
+// Imported from content cards.
+
+// A local request tied to ox horn and the route toward the labyrinth.
+quest "Horns for the Smith" {
+    location "Urbus"
+    needs "Ox Horn"
+    quantity 5
+    reward "Gale Staff"
+}
+

@@ -1,0 +1,321 @@
+pack "world"
+
+// Imported from content cards.
+// The Stone Canyons: stone canyons and quarries
+// The floor is a cut landscape of quarries, ravines and stone towns. Lizards own the sunlit shelves, cliff birds strike from above, and golems walk wherever fresh rock has been quarried.
+
+// A planned stone city of square courts and numbered streets.
+location "Stachion" {
+    kind "town"
+    safe #true
+    level-min 25
+    level-max 25
+    inn-price 262
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// A quarry settlement built into a deep amphitheater of worked rock.
+location "Gosukai" {
+    kind "village"
+    safe #true
+    level-min 25
+    level-max 25
+    inn-price 262
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// White quarry benches glare in the day and offer little cover.
+location "Sun Quarry" {
+    kind "field"
+    safe #false
+    level-min 25
+    level-max 28
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Sun Quarry"
+}
+
+// Two narrow shelves face each other across a deep crack.
+location "Split Ravine" {
+    kind "field"
+    safe #false
+    level-min 26
+    level-max 29
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Split Ravine"
+}
+
+// Wind has cut red stone into ribs, spires and short blind gullies.
+location "Red Canyon" {
+    kind "field"
+    safe #false
+    level-min 27
+    level-max 30
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Red Canyon"
+}
+
+// A cart road clings to a sheer wall under nesting ledges.
+location "Cliff Road" {
+    kind "field"
+    safe #false
+    level-min 28
+    level-max 31
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Cliff Road"
+}
+
+// A cool underground store of half-finished statues and quarried blocks.
+location "Mason Vault" {
+    kind "field"
+    safe #false
+    level-min 29
+    level-max 31
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Mason Vault"
+}
+
+// A wind-cut crack behind a hanging slab, audible before it is visible.
+location "Gale Cleft" {
+    kind "field"
+    safe #false
+    level-min 30
+    level-max 31
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Gale Cleft"
+}
+
+// A five-sided tower assembled from interlocking stone chambers.
+location "Pentagonal Labyrinth" {
+    kind "labyrinth"
+    safe #false
+    level-min 31
+    level-max 31
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Pentagonal Labyrinth"
+}
+
+// A bare pentagonal chamber scored by straight grooves in the floor.
+location "Cube Court" {
+    kind "boss"
+    safe #false
+    level-min 31
+    level-max 31
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-6-route-0" {
+    from "Stachion"
+    to "Sun Quarry"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-6-route-1" {
+    from "Gosukai"
+    to "Stachion"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-6-route-2" {
+    from "Gosukai"
+    to "Split Ravine"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-6-route-3" {
+    from "Split Ravine"
+    to "Sun Quarry"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-6-route-4" {
+    from "Red Canyon"
+    to "Split Ravine"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-6-route-5" {
+    from "Cliff Road"
+    to "Red Canyon"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-6-route-6" {
+    from "Gale Cleft"
+    to "Red Canyon"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-6-route-7" {
+    from "Cliff Road"
+    to "Mason Vault"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-6-route-8" {
+    from "Mason Vault"
+    to "Pentagonal Labyrinth"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-6-route-9" {
+    from "Cube Court"
+    to "Pentagonal Labyrinth"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-6-stair" {
+    from "Vacant Court"
+    to "Stachion"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+vendor "stachion-smith" {
+    location "Stachion"
+    smith #true
+    stock "Stachion War Pick" price=1573
+    stock "Quarry Maul" price=1652
+    stock "Redscale Sabre" price=1730
+    stock "Cliff Pike" price=1809
+    stock "Mason Staff" price=1887
+    stock "Block Halberd" price=1966
+}
+
+vendor "stachion-armorer" {
+    location "Stachion"
+    smith #false
+    stock "Quarry Helm" price=5180
+    stock "Redscale Vest" price=5817
+    stock "Mason Bracers" price=6455
+    stock "Cliffwalker Greaves" price=7093
+    stock "Block-Ward Shield" price=7730
+}
+
+vendor "stachion-general" {
+    location "Stachion"
+    smith #false
+    stock "Quarry Draught" price=786
+}
+
+vendor "stachion-apothecary" {
+    location "Stachion"
+    smith #false
+    stock "Dust Eye Wash" price=1048
+    stock "Surefoot Tonic" price=1310
+}
+
+encounter-table "Sun Quarry" {
+    group "Quarry Lizard" count=1 weight=2
+    group "Quarry Lizard" count=2 weight=1
+    group "Redscale Lizard" count=1 weight=1
+    group "Redscale Lizard" count=2 weight=1
+    group "Stoneback Gecko" count=1 weight=1
+    group "Stoneback Gecko" count=2 weight=1
+}
+
+encounter-table "Split Ravine" {
+    group "Cliff Vulture" count=1 weight=2
+    group "Cliff Vulture" count=2 weight=1
+    group "Razor Kite" count=1 weight=1
+    group "Razor Kite" count=2 weight=1
+}
+
+encounter-table "Red Canyon" {
+    group "Quarry Lizard" count=1 weight=2
+    group "Quarry Lizard" count=2 weight=1
+    group "Redscale Lizard" count=1 weight=1
+    group "Redscale Lizard" count=2 weight=1
+    group "Stoneback Gecko" count=1 weight=1
+    group "Stoneback Gecko" count=2 weight=1
+}
+
+encounter-table "Cliff Road" {
+    group "Cliff Vulture" count=1 weight=2
+    group "Cliff Vulture" count=2 weight=1
+    group "Razor Kite" count=1 weight=1
+    group "Razor Kite" count=2 weight=1
+    group "Scree Centipede" count=1 weight=1
+    group "Scree Centipede" count=2 weight=1
+    group "Scree Centipede" count=3 weight=1
+}
+
+encounter-table "Mason Vault" {
+    group "Quarry Golem" count=1 weight=2
+    group "Quarry Golem" count=2 weight=1
+    group "Chisel Golem" count=1 weight=1
+    group "Chisel Golem" count=2 weight=1
+    group "Block Warden" count=1 weight=1
+    group "Block Warden" count=2 weight=1
+}
+
+encounter-table "Gale Cleft" {
+    group "Great Stoneback" count=1 weight=1
+}
+
+encounter-table "Pentagonal Labyrinth" {
+    group "Scree Centipede" count=1 weight=1
+    group "Scree Centipede" count=2 weight=1
+    group "Scree Centipede" count=3 weight=1
+    group "Canyon Bat" count=1 weight=1
+    group "Canyon Bat" count=2 weight=1
+    group "Canyon Bat" count=3 weight=1
+    group "Stone Tick" count=1 weight=1
+    group "Stone Tick" count=2 weight=1
+}
+

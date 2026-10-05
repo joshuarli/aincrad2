@@ -1,0 +1,183 @@
+// Imported from content cards.
+// The curved sword: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+battle {
+    cue "curved-sword-low-draw"
+    cue "crescent-draw-rise"
+    cue "wheel-cut-turn"
+    cue "curved-sword-wide-guard"
+    cue "hooking-moon-return"
+    cue "curved-sword-high-draw"
+    cue "falling-reed-drop"
+
+    // A mobile cutting blade that carries through arcs and disengages well, at the cost of weaker thrusts and armor work.
+    family "curved-sword" {
+        ability "curved-sword-cut"
+        ability "curved-sword-placed-cut"
+        ability "curved-sword-parting-arc"
+        ability "crescent-draw"
+        ability "wheel-cut"
+        ability "hooking-moon"
+        ability "falling-reed"
+    }
+
+    // The plain curved sword attack.
+    ability "curved-sword-cut" tags="melee basic edged" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3
+    }
+
+    // A measured curved sword attack placed on a chosen body part.
+    ability "curved-sword-placed-cut" tags="melee aimed edged" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=7 focus=15
+        selector "enemy"
+        effect "damage" scale=950 accuracy=6
+        aimable
+    }
+
+    // A retreating check meant to punish pursuit without holding the line.
+    ability "curved-sword-parting-arc" tags="melee counter edged" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=850 accuracy=2
+        reaction on="leaves-reach" delay=6
+    }
+
+    // Crescent Draw is a practised curved sword technique whose commitment becomes clear only late in the wind-up.
+    ability "crescent-draw" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=23
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=7 {
+            on-hit {
+                effect "drain" gauge="poise" amount=80
+            }
+        }
+        telegraph at=0 cue="curved-sword-low-draw" specificity=1
+        telegraph at=8 cue="crescent-draw-rise" specificity=3
+        interrupt by="stagger"
+        proficiency 240
+        aimable
+    }
+
+    // Wheel Cut is a practised curved sword technique whose commitment becomes clear only late in the wind-up.
+    ability "wheel-cut" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=13 resolve=3 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=28
+            }
+        }
+        telegraph at=0 cue="curved-sword-low-draw" specificity=1
+        telegraph at=8 cue="wheel-cut-turn" specificity=3
+        interrupt by="stagger"
+        proficiency 420
+    }
+
+    // Hooking Moon is a practised curved sword technique whose commitment becomes clear only late in the wind-up.
+    ability "hooking-moon" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=27
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=1650 accuracy=4 {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=36
+            }
+        }
+        telegraph at=0 cue="curved-sword-wide-guard" specificity=2
+        telegraph at=11 cue="hooking-moon-return" specificity=3
+        interrupt by="stagger"
+        proficiency 640
+        aimable
+    }
+
+    // Falling Reed is a practised curved sword technique whose commitment becomes clear only late in the wind-up.
+    ability "falling-reed" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=17 resolve=2 recovery=29
+        cost stamina=19
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=6 {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="curved-sword-high-draw" specificity=2
+        telegraph at=12 cue="falling-reed-drop" specificity=3
+        interrupt by="stagger"
+        proficiency 830
+    }
+
+    // The plain curved sword: numbers derived from the timing of its basic attack.
+    equipment "curved-sword" slot="main-hand" integrity=120 encumbrance=5 {
+        weapon family="curved-sword" power=13 channel="slash" penetration=0 reach=0 hands=1 block=7
+    }
+}
+
+text {
+    term "family" "curved-sword" "curved sword"
+    term "equipment" "curved-sword" "curved sword"
+    term "ability" "curved-sword-cut" "drawn cut"
+    term "ability" "curved-sword-placed-cut" "placed draw cut"
+    term "ability" "curved-sword-parting-arc" "parting arc"
+    term "ability" "crescent-draw" "rising draw cut" known="Crescent Draw"
+    term "ability" "wheel-cut" "turning wheel cut" known="Wheel Cut"
+    term "ability" "hooking-moon" "hooking return cut" known="Hooking Moon"
+    term "ability" "falling-reed" "descending diagonal cut" known="Falling Reed"
+    term "cue" "curved-sword-low-draw" "the blade low beside the trailing hip"
+    term "cue" "crescent-draw-rise" "the edge beginning to rise outside-in"
+    term "cue" "wheel-cut-turn" "the shoulders rolling into a full turn"
+    term "cue" "curved-sword-wide-guard" "the blade held wide with the wrist loose"
+    term "cue" "hooking-moon-return" "the wrist folding for the returning edge"
+    term "cue" "curved-sword-high-draw" "the blade lifted behind one shoulder"
+    term "cue" "falling-reed-drop" "the point dipping before the diagonal fall"
+    verbs "curved-sword" family="curved-sword" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "sliced" "cut" "slashed"
+        tier 2 "sliced" "cut" "slashed"
+        tier 3 "cleaved" "split" "hewed"
+        finisher "cut down" "felled"
+    }
+    verbs "curved-sword-placed-cut" ability="curved-sword-placed-cut" {
+        tier 1 "sliced" "opened" "cut"
+        tier 2 "sliced" "opened" "cut"
+        tier 3 "sliced" "opened" "cut"
+    }
+    verbs "curved-sword-parting-arc" ability="curved-sword-parting-arc" {
+        tier 1 "checked" "slashed" "clipped"
+        tier 2 "checked" "slashed" "clipped"
+        tier 3 "checked" "slashed" "clipped"
+    }
+    verbs "crescent-draw" ability="crescent-draw" {
+        tier 1 "carved" "sliced" "opened"
+        tier 2 "carved" "sliced" "opened"
+        tier 3 "carved" "sliced" "opened"
+    }
+    verbs "wheel-cut" ability="wheel-cut" {
+        tier 1 "hewed" "swept" "cut"
+        tier 2 "hewed" "swept" "cut"
+        tier 3 "hewed" "swept" "cut"
+    }
+    verbs "hooking-moon" ability="hooking-moon" {
+        tier 1 "hooked" "raked" "sliced"
+        tier 2 "hooked" "raked" "sliced"
+        tier 3 "hooked" "raked" "sliced"
+    }
+    verbs "falling-reed" ability="falling-reed" {
+        tier 1 "cleaved" "split" "hewed"
+        tier 2 "cleaved" "split" "hewed"
+        tier 3 "cleaved" "split" "hewed"
+    }
+}

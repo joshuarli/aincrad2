@@ -1,0 +1,319 @@
+pack "world"
+
+// Imported from content cards.
+// The Thousand Serpents: eastern hills and a serpent castle
+// Eastern hills rise through bamboo, terraces and tiled roads toward the Thousand Snake Castle. Armored warriors and snake-folk guard the approaches, and the first katanas appear in their hands.
+
+// A tiled hill town of straight streets, timber gates and stone drains.
+location "Sazanka" {
+    kind "town"
+    safe #true
+    level-min 41
+    level-max 41
+    inn-price 1718
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// A small fortified village where the castle road begins to climb.
+location "Kuroe" {
+    kind "village"
+    safe #true
+    level-min 41
+    level-max 41
+    inn-price 1718
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// Dense bamboo turns every path into a green corridor.
+location "Bamboo Hills" {
+    kind "field"
+    safe #false
+    level-min 41
+    level-max 44
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Bamboo Hills"
+}
+
+// Dry stepped fields overlook long stairways and retaining walls.
+location "Stone Terraces" {
+    kind "field"
+    safe #false
+    level-min 42
+    level-max 45
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Stone Terraces"
+}
+
+// A paved road coils around the mountain in narrow exposed turns.
+location "Serpent Road" {
+    kind "field"
+    safe #false
+    level-min 43
+    level-max 46
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Serpent Road"
+}
+
+// A high gate and switchback path watched from stone ledges.
+location "Red Gate Pass" {
+    kind "field"
+    safe #false
+    level-min 44
+    level-max 47
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Red Gate Pass"
+}
+
+// An abandoned hill shrine with training courts and low timber halls.
+location "Ronin Shrine" {
+    kind "field"
+    safe #false
+    level-min 45
+    level-max 48
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Ronin Shrine"
+}
+
+// A small smithy concealed behind a waterfall and a split rock door.
+location "Hidden Forge" {
+    kind "field"
+    safe #false
+    level-min 46
+    level-max 48
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Hidden Forge"
+}
+
+// A many-courted castle full of serpent carvings, stairs and narrow galleries.
+location "Thousand Snake Castle" {
+    kind "labyrinth"
+    safe #false
+    level-min 47
+    level-max 48
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Thousand Snake Castle"
+}
+
+// A long polished hall beneath hanging banners, with no cover between the pillars.
+location "Serpent Banner Hall" {
+    kind "boss"
+    safe #false
+    level-min 48
+    level-max 48
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-10-route-0" {
+    from "Bamboo Hills"
+    to "Sazanka"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-10-route-1" {
+    from "Kuroe"
+    to "Sazanka"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-10-route-2" {
+    from "Kuroe"
+    to "Stone Terraces"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-10-route-3" {
+    from "Bamboo Hills"
+    to "Stone Terraces"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-10-route-4" {
+    from "Serpent Road"
+    to "Stone Terraces"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-10-route-5" {
+    from "Red Gate Pass"
+    to "Serpent Road"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-10-route-6" {
+    from "Hidden Forge"
+    to "Serpent Road"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-10-route-7" {
+    from "Red Gate Pass"
+    to "Ronin Shrine"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-10-route-8" {
+    from "Ronin Shrine"
+    to "Thousand Snake Castle"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-10-route-9" {
+    from "Serpent Banner Hall"
+    to "Thousand Snake Castle"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-10-stair" {
+    from "Iron Audience"
+    to "Sazanka"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+vendor "sazanka-smith" {
+    location "Sazanka"
+    smith #true
+    stock "Sazanka Rapier" price=10308
+    stock "Kuroe Spear" price=10823
+    stock "Serpent-Guard Mace" price=11339
+    stock "Red-Gate Halberd" price=11854
+    stock "Hidden Forge Katana" price=12370
+    stock "Iron-Mask Katana" price=12885
+}
+
+vendor "sazanka-armorer" {
+    location "Sazanka"
+    smith #false
+    stock "Sazanka Headguard" price=33947
+    stock "Serpent Scale Do" price=38126
+    stock "Castle Kote" price=42304
+    stock "Hill Traveler Greaves" price=46482
+    stock "White-Coil Cloak" price=50660
+}
+
+vendor "sazanka-general" {
+    location "Sazanka"
+    smith #false
+    stock "Eastern Draught" price=5154
+}
+
+vendor "sazanka-apothecary" {
+    location "Sazanka"
+    smith #false
+    stock "Viper Antidote" price=6872
+    stock "Steady-Hand Tonic" price=8590
+}
+
+encounter-table "Bamboo Hills" {
+    group "Green-Scale Snakefolk" count=1 weight=2
+    group "Green-Scale Snakefolk" count=2 weight=1
+    group "Snakefolk Spearman" count=1 weight=1
+    group "Snakefolk Spearman" count=2 weight=1
+    group "White-Coil Sentinel" count=1 weight=1
+    group "White-Coil Sentinel" count=2 weight=1
+}
+
+encounter-table "Stone Terraces" {
+    group "Castle Ashigaru" count=1 weight=2
+    group "Castle Ashigaru" count=2 weight=1
+    group "Serpent Castle Duelist" count=1 weight=1
+    group "Serpent Castle Duelist" count=2 weight=1
+    group "Iron-Mask Samurai" count=1 weight=1
+    group "Iron-Mask Samurai" count=2 weight=1
+}
+
+encounter-table "Serpent Road" {
+    group "Green-Scale Snakefolk" count=1 weight=2
+    group "Green-Scale Snakefolk" count=2 weight=1
+    group "Snakefolk Spearman" count=1 weight=1
+    group "Snakefolk Spearman" count=2 weight=1
+    group "White-Coil Sentinel" count=1 weight=1
+    group "White-Coil Sentinel" count=2 weight=1
+}
+
+encounter-table "Red Gate Pass" {
+    group "Castle Ashigaru" count=1 weight=2
+    group "Castle Ashigaru" count=2 weight=1
+    group "Serpent Castle Duelist" count=1 weight=1
+    group "Serpent Castle Duelist" count=2 weight=1
+    group "Iron-Mask Samurai" count=1 weight=1
+    group "Iron-Mask Samurai" count=2 weight=1
+}
+
+encounter-table "Ronin Shrine" {
+    group "Bamboo Viper" count=1 weight=2
+    group "Bamboo Viper" count=2 weight=1
+    group "Red-Ring Serpent" count=1 weight=1
+    group "Red-Ring Serpent" count=2 weight=1
+    group "Red-Ring Serpent" count=3 weight=1
+    group "Castle Constrictor" count=1 weight=1
+    group "Castle Constrictor" count=2 weight=1
+}
+
+encounter-table "Hidden Forge" {
+    group "White-Coil General" count=1 weight=1
+}
+
+encounter-table "Thousand Snake Castle" {
+    group "Hill Boar" count=1 weight=2
+    group "Hill Boar" count=2 weight=1
+    group "Razorback Boar" count=1 weight=1
+    group "Razorback Boar" count=2 weight=1
+}
+

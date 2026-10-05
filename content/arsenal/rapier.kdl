@@ -1,0 +1,183 @@
+// Imported from content cards.
+// The rapier: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+battle {
+    cue "rapier-narrow-guard"
+    cue "needle-line-flash"
+    cue "glass-step-turn"
+    cue "rapier-high-line"
+    cue "piercing-rain-beat"
+    cue "rapier-long-lunge"
+    cue "last-measure-flash"
+
+    // The quickest point weapon: high accuracy and low commitment, but poor against crowds and hard blocks.
+    family "rapier" {
+        ability "rapier-thrust"
+        ability "rapier-placed-thrust"
+        ability "rapier-slip"
+        ability "needle-line"
+        ability "glass-step"
+        ability "piercing-rain"
+        ability "last-measure"
+    }
+
+    // The plain rapier attack.
+    ability "rapier-thrust" tags="melee basic pointed" {
+        intent "damage" "single"
+        phases startup=7 resolve=1 recovery=12
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=8
+    }
+
+    // A measured rapier attack placed on a chosen body part.
+    ability "rapier-placed-thrust" tags="melee aimed pointed" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=14
+        cost stamina=6 focus=15
+        selector "enemy"
+        effect "damage" scale=900 accuracy=12
+        aimable
+    }
+
+    // A retreating check meant to punish pursuit without holding the line.
+    ability "rapier-slip" tags="melee counter pointed" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=800 accuracy=5
+        reaction on="leaves-reach" delay=6
+    }
+
+    // Needle Line is a practised rapier technique whose commitment becomes clear only late in the wind-up.
+    ability "needle-line" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=11 resolve=1 recovery=21
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=12 {
+            on-hit {
+                effect "drain" gauge="poise" amount=90
+            }
+        }
+        telegraph at=0 cue="rapier-narrow-guard" specificity=1
+        telegraph at=6 cue="needle-line-flash" specificity=3
+        interrupt by="stagger"
+        proficiency 220
+        aimable
+    }
+
+    // Glass Step is a practised rapier technique whose commitment becomes clear only late in the wind-up.
+    ability "glass-step" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=11 resolve=1 recovery=20
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=15 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=27
+            }
+        }
+        telegraph at=0 cue="rapier-narrow-guard" specificity=1
+        telegraph at=6 cue="glass-step-turn" specificity=3
+        interrupt by="stagger"
+        proficiency 400
+    }
+
+    // Piercing Rain is a practised rapier technique whose commitment becomes clear only late in the wind-up.
+    ability "piercing-rain" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=1650 accuracy=9 {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="rapier-high-line" specificity=2
+        telegraph at=10 cue="piercing-rain-beat" specificity=3
+        interrupt by="stagger"
+        proficiency 620
+        aimable
+    }
+
+    // Last Measure is a practised rapier technique whose commitment becomes clear only late in the wind-up.
+    ability "last-measure" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=18 resolve=1 recovery=30
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=10 {
+            on-hit {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="rapier-long-lunge" specificity=2
+        telegraph at=13 cue="last-measure-flash" specificity=3
+        interrupt by="stagger"
+        proficiency 820
+    }
+
+    // The plain rapier: numbers derived from the timing of its basic attack.
+    equipment "rapier" slot="main-hand" integrity=120 encumbrance=5 {
+        weapon family="rapier" power=10 channel="pierce" penetration=300 reach=0 hands=1 block=7
+    }
+}
+
+text {
+    term "family" "rapier" "rapier"
+    term "equipment" "rapier" "rapier"
+    term "ability" "rapier-thrust" "quick thrust"
+    term "ability" "rapier-placed-thrust" "placed thrust"
+    term "ability" "rapier-slip" "slipping parting thrust"
+    term "ability" "needle-line" "driving straight thrust" known="Needle Line"
+    term "ability" "glass-step" "sidestepping thrust" known="Glass Step"
+    term "ability" "piercing-rain" "three-beat thrust" known="Piercing Rain"
+    term "ability" "last-measure" "full-extension lunge" known="Last Measure"
+    term "cue" "rapier-narrow-guard" "the point held close beside the cheek"
+    term "cue" "needle-line-flash" "a white line running down the blade"
+    term "cue" "glass-step-turn" "the lead foot turning outward"
+    term "cue" "rapier-high-line" "the hilt lifted under the chin"
+    term "cue" "piercing-rain-beat" "three quick points of light"
+    term "cue" "rapier-long-lunge" "the rear heel lifting for a long drive"
+    term "cue" "last-measure-flash" "the whole blade shining from guard to tip"
+    verbs "rapier" family="rapier" {
+        tier 0 "pricked" "grazed"
+        tier 1 "pricked" "pierced" "pinked"
+        tier 2 "pricked" "pierced" "pinked"
+        tier 3 "ran through" "transfixed" "drove into"
+        finisher "ran through" "felled"
+    }
+    verbs "rapier-placed-thrust" ability="rapier-placed-thrust" {
+        tier 1 "pierced" "picked" "threaded"
+        tier 2 "pierced" "picked" "threaded"
+        tier 3 "pierced" "picked" "threaded"
+    }
+    verbs "rapier-slip" ability="rapier-slip" {
+        tier 1 "pricked" "checked" "caught"
+        tier 2 "pricked" "checked" "caught"
+        tier 3 "pricked" "checked" "caught"
+    }
+    verbs "needle-line" ability="needle-line" {
+        tier 1 "drove through" "transfixed" "pierced"
+        tier 2 "drove through" "transfixed" "pierced"
+        tier 3 "drove through" "transfixed" "pierced"
+    }
+    verbs "glass-step" ability="glass-step" {
+        tier 1 "slipped past" "threaded" "stabbed"
+        tier 2 "slipped past" "threaded" "stabbed"
+        tier 3 "slipped past" "threaded" "stabbed"
+    }
+    verbs "piercing-rain" ability="piercing-rain" {
+        tier 1 "peppered" "pierced" "riddled"
+        tier 2 "peppered" "pierced" "riddled"
+        tier 3 "peppered" "pierced" "riddled"
+    }
+    verbs "last-measure" ability="last-measure" {
+        tier 1 "ran through" "transfixed" "drove into"
+        tier 2 "ran through" "transfixed" "drove into"
+        tier 3 "ran through" "transfixed" "drove into"
+    }
+}

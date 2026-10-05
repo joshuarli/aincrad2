@@ -1,0 +1,318 @@
+pack "world"
+
+// Imported from content cards.
+// The Table Mountains: table mountains and highland pasture
+// Flat-topped mesas rise from long grass, joined by switchbacks and bare stone saddles. Herd beasts own the open ground while bull-men guard the northern road.
+
+// A town hollowed into the crown of a broad mesa.
+location "Urbus" {
+    kind "town"
+    safe #true
+    level-min 9
+    level-max 9
+    inn-price 40
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// A stockaded village nearest the northern labyrinth road.
+location "Taran" {
+    kind "village"
+    safe #true
+    level-min 9
+    level-max 9
+    inn-price 40
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// Knee-high yellow grass with no cover from a charging herd.
+location "South Pasture" {
+    kind "field"
+    safe #false
+    level-min 9
+    level-max 12
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "South Pasture"
+}
+
+// A long ledge where the wind blows dust straight across the path.
+location "Windcut Shelf" {
+    kind "field"
+    safe #false
+    level-min 10
+    level-max 13
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Windcut Shelf"
+}
+
+// A dry cut between mesas, littered with loose red stone.
+location "Redstone Gully" {
+    kind "field"
+    safe #false
+    level-min 11
+    level-max 14
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Redstone Gully"
+}
+
+// Broad grazing ground below the labyrinth mesa.
+location "North Table" {
+    kind "field"
+    safe #false
+    level-min 12
+    level-max 15
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "North Table"
+}
+
+// A shallow limestone cave warmed by dense hornet nests.
+location "Hornet Cave" {
+    kind "field"
+    safe #false
+    level-min 13
+    level-max 15
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Hornet Cave"
+}
+
+// A trampled hollow behind a split boulder, marked by broken horns.
+location "Bullbous Den" {
+    kind "field"
+    safe #false
+    level-min 14
+    level-max 15
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Bullbous Den"
+}
+
+// Blue-veined ramps and chambers built at the scale of horned giants.
+location "Lapis Labyrinth" {
+    kind "labyrinth"
+    safe #false
+    level-min 15
+    level-max 15
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lapis Labyrinth"
+}
+
+// A round hall of pillars and deep hoof-scored grooves.
+location "Taurus Throne" {
+    kind "boss"
+    safe #false
+    level-min 15
+    level-max 15
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-2-route-0" {
+    from "South Pasture"
+    to "Urbus"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-2-route-1" {
+    from "Taran"
+    to "Urbus"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-2-route-2" {
+    from "Taran"
+    to "Windcut Shelf"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-2-route-3" {
+    from "South Pasture"
+    to "Windcut Shelf"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-2-route-4" {
+    from "Redstone Gully"
+    to "Windcut Shelf"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-2-route-5" {
+    from "North Table"
+    to "Redstone Gully"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-2-route-6" {
+    from "Bullbous Den"
+    to "Redstone Gully"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-2-route-7" {
+    from "Hornet Cave"
+    to "North Table"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-2-route-8" {
+    from "Hornet Cave"
+    to "Lapis Labyrinth"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-2-route-9" {
+    from "Lapis Labyrinth"
+    to "Taurus Throne"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-2-stair" {
+    from "Illfang's Chamber"
+    to "Urbus"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+vendor "urbus-smith" {
+    location "Urbus"
+    smith #true
+    stock "Mesa Fleuret" price=240
+    stock "Wind Hook" price=252
+    stock "Herdsman Mace" price=264
+    stock "Redstone Spear" price=276
+    stock "Ur Broadblade" price=288
+    stock "Taurus Pick" price=300
+}
+
+vendor "urbus-armorer" {
+    location "Urbus"
+    smith #false
+    stock "Windward Cap" price=790
+    stock "Highland Jerkin" price=888
+    stock "Taurus Mail Sleeves" price=985
+    stock "Redstone Greaves" price=1082
+    stock "Mesa Guard" price=1180
+}
+
+vendor "urbus-general" {
+    location "Urbus"
+    smith #false
+    stock "Highland Draught" price=120
+}
+
+vendor "urbus-apothecary" {
+    location "Urbus"
+    smith #false
+    stock "Sting Salve" price=160
+    stock "Wind Tonic" price=200
+}
+
+encounter-table "South Pasture" {
+    group "Trembling Ox" count=1 weight=2
+    group "Trembling Ox" count=2 weight=1
+    group "Rocky Cow" count=1 weight=1
+    group "Rocky Cow" count=2 weight=1
+    group "Mesa Goat" count=1 weight=1
+    group "Mesa Goat" count=2 weight=1
+}
+
+encounter-table "Windcut Shelf" {
+    group "Windwasp" count=1 weight=1
+    group "Windwasp" count=2 weight=1
+    group "Windwasp" count=3 weight=1
+    group "Storm Hornet" count=1 weight=1
+    group "Storm Hornet" count=2 weight=1
+}
+
+encounter-table "Redstone Gully" {
+    group "Trembling Ox" count=1 weight=2
+    group "Trembling Ox" count=2 weight=1
+    group "Rocky Cow" count=1 weight=1
+    group "Rocky Cow" count=2 weight=1
+    group "Mesa Goat" count=1 weight=1
+    group "Mesa Goat" count=2 weight=1
+}
+
+encounter-table "North Table" {
+    group "Windwasp" count=1 weight=1
+    group "Windwasp" count=2 weight=1
+    group "Windwasp" count=3 weight=1
+    group "Storm Hornet" count=1 weight=1
+    group "Storm Hornet" count=2 weight=1
+    group "Jagged Worm" count=1 weight=1
+    group "Jagged Worm" count=2 weight=1
+}
+
+encounter-table "Hornet Cave" {
+    group "Lesser Taurus Striker" count=1 weight=2
+    group "Lesser Taurus Striker" count=2 weight=1
+    group "Taurus Ringhurler" count=1 weight=1
+    group "Taurus Ringhurler" count=2 weight=1
+    group "Taurus Ironguard" count=1 weight=1
+    group "Taurus Ironguard" count=2 weight=1
+}
+
+encounter-table "Bullbous Den" {
+    group "Bullbous Bow" count=1 weight=1
+}
+
+encounter-table "Lapis Labyrinth" {
+    group "Jagged Worm" count=1 weight=2
+    group "Jagged Worm" count=2 weight=1
+    group "Redstone Burrower" count=1 weight=1
+    group "Redstone Burrower" count=2 weight=1
+}
+

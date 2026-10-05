@@ -1,0 +1,4867 @@
+{
+ "part": "shared",
+ "cards": [
+  {
+   "card": "status",
+   "id": "off-balance",
+   "name": "off balance",
+   "tags": [
+    "balance"
+   ],
+   "duration": 90,
+   "modifiers": [
+    {
+     "stat": "footing",
+     "kind": "permille",
+     "amount": -250
+    },
+    {
+     "stat": "evasion",
+     "kind": "permille",
+     "amount": -120
+    }
+   ],
+   "damage_over_time": 0,
+   "control": false,
+   "immunity": 0,
+   "seen_as": "off balance"
+  },
+  {
+   "card": "status",
+   "id": "pinned",
+   "name": "pinned",
+   "tags": [
+    "restraint"
+   ],
+   "duration": 40,
+   "modifiers": [
+    {
+     "stat": "evasion",
+     "kind": "permille",
+     "amount": -500
+    },
+    {
+     "stat": "guard",
+     "kind": "permille",
+     "amount": -300
+    }
+   ],
+   "damage_over_time": 0,
+   "control": true,
+   "immunity": 120,
+   "seen_as": "pinned in place"
+  },
+  {
+   "card": "status",
+   "id": "dazed",
+   "name": "dazed",
+   "tags": [
+    "head",
+    "disorientation"
+   ],
+   "duration": 80,
+   "modifiers": [
+    {
+     "stat": "accuracy",
+     "kind": "permille",
+     "amount": -180
+    },
+    {
+     "stat": "perception",
+     "kind": "stage",
+     "amount": -2
+    }
+   ],
+   "damage_over_time": 0,
+   "control": false,
+   "immunity": 60,
+   "seen_as": "dazed"
+  },
+  {
+   "card": "status",
+   "id": "exhausted",
+   "name": "exhausted",
+   "tags": [
+    "fatigue"
+   ],
+   "duration": 180,
+   "modifiers": [
+    {
+     "stat": "rate",
+     "kind": "permille",
+     "amount": -180
+    },
+    {
+     "stat": "power",
+     "kind": "permille",
+     "amount": -100
+    }
+   ],
+   "damage_over_time": 0,
+   "control": false,
+   "immunity": 0,
+   "seen_as": "spent and slow"
+  },
+  {
+   "card": "status",
+   "id": "armor-cracked",
+   "name": "armor cracked",
+   "tags": [
+    "armor"
+   ],
+   "duration": 240,
+   "modifiers": [
+    {
+     "stat": "guard",
+     "kind": "stage",
+     "amount": -2
+    }
+   ],
+   "damage_over_time": 0,
+   "control": false,
+   "immunity": 0,
+   "seen_as": "open through broken armor"
+  },
+  {
+   "card": "status",
+   "id": "hamstrung",
+   "name": "hamstrung",
+   "tags": [
+    "leg",
+    "mobility"
+   ],
+   "duration": 220,
+   "modifiers": [
+    {
+     "stat": "fleet",
+     "kind": "permille",
+     "amount": -350
+    },
+    {
+     "stat": "evasion",
+     "kind": "permille",
+     "amount": -160
+    }
+   ],
+   "damage_over_time": 0,
+   "control": false,
+   "immunity": 0,
+   "seen_as": "dragging one leg"
+  },
+  {
+   "card": "status",
+   "id": "rattled",
+   "name": "rattled",
+   "tags": [
+    "morale"
+   ],
+   "duration": 140,
+   "modifiers": [
+    {
+     "stat": "resolve",
+     "kind": "permille",
+     "amount": -200
+    },
+    {
+     "stat": "accuracy",
+     "kind": "permille",
+     "amount": -70
+    }
+   ],
+   "damage_over_time": 0,
+   "control": false,
+   "immunity": 0,
+   "seen_as": "rattled"
+  },
+  {
+   "card": "status",
+   "id": "blinded",
+   "name": "blinded",
+   "tags": [
+    "sight"
+   ],
+   "duration": 100,
+   "modifiers": [
+    {
+     "stat": "accuracy",
+     "kind": "permille",
+     "amount": -320
+    },
+    {
+     "stat": "perception",
+     "kind": "stage",
+     "amount": -3
+    }
+   ],
+   "damage_over_time": 0,
+   "control": false,
+   "immunity": 80,
+   "seen_as": "unable to see cleanly"
+  },
+  {
+   "card": "status",
+   "id": "braced",
+   "name": "braced",
+   "tags": [
+    "stance"
+   ],
+   "duration": 100,
+   "modifiers": [
+    {
+     "stat": "guard",
+     "kind": "permille",
+     "amount": 220
+    },
+    {
+     "stat": "footing",
+     "kind": "permille",
+     "amount": 250
+    },
+    {
+     "stat": "fleet",
+     "kind": "permille",
+     "amount": -120
+    }
+   ],
+   "damage_over_time": 0,
+   "control": false,
+   "immunity": 0,
+   "seen_as": "braced behind a set stance"
+  },
+  {
+   "card": "status",
+   "id": "constricted",
+   "name": "constricted",
+   "tags": [
+    "restraint"
+   ],
+   "duration": 120,
+   "modifiers": [
+    {
+     "stat": "fleet",
+     "kind": "permille",
+     "amount": -450
+    },
+    {
+     "stat": "rate",
+     "kind": "permille",
+     "amount": -150
+    }
+   ],
+   "damage_over_time": 0,
+   "control": false,
+   "immunity": 80,
+   "seen_as": "bound tight around the body"
+  },
+  {
+   "card": "body-plan",
+   "id": "serpent",
+   "name": "serpent",
+   "parts": [
+    {
+     "id": "body",
+     "parent": null,
+     "weight": 45,
+     "integrity": 140,
+     "tags": [
+      "vital",
+      "torso"
+     ],
+     "vital_share": 1000,
+     "severable": false
+    },
+    {
+     "id": "head",
+     "parent": "body",
+     "weight": 10,
+     "integrity": 55,
+     "tags": [
+      "vital",
+      "head",
+      "sense"
+     ],
+     "vital_share": 1300,
+     "severable": false
+    },
+    {
+     "id": "neck",
+     "parent": "body",
+     "weight": 8,
+     "integrity": 45,
+     "tags": [
+      "limb"
+     ],
+     "vital_share": 700,
+     "severable": false
+    },
+    {
+     "id": "tail",
+     "parent": "body",
+     "weight": 24,
+     "integrity": 70,
+     "tags": [
+      "tail",
+      "limb"
+     ],
+     "vital_share": 350,
+     "severable": true
+    }
+   ],
+   "notes": "A long body with a vulnerable head and a tail that can be cut away."
+  },
+  {
+   "card": "body-plan",
+   "id": "bird",
+   "name": "bird",
+   "parts": [
+    {
+     "id": "body",
+     "parent": null,
+     "weight": 38,
+     "integrity": 95,
+     "tags": [
+      "vital",
+      "torso"
+     ],
+     "vital_share": 1000,
+     "severable": false
+    },
+    {
+     "id": "head",
+     "parent": "body",
+     "weight": 9,
+     "integrity": 35,
+     "tags": [
+      "vital",
+      "head",
+      "sense"
+     ],
+     "vital_share": 1300,
+     "severable": false
+    },
+    {
+     "id": "left-wing",
+     "parent": "body",
+     "weight": 18,
+     "integrity": 35,
+     "tags": [
+      "wing",
+      "limb"
+     ],
+     "vital_share": 250,
+     "severable": true
+    },
+    {
+     "id": "right-wing",
+     "parent": "body",
+     "weight": 18,
+     "integrity": 35,
+     "tags": [
+      "wing",
+      "limb"
+     ],
+     "vital_share": 250,
+     "severable": true
+    },
+    {
+     "id": "legs",
+     "parent": "body",
+     "weight": 10,
+     "integrity": 28,
+     "tags": [
+      "leg",
+      "limb"
+     ],
+     "vital_share": 350,
+     "severable": false
+    }
+   ],
+   "notes": "A flying body whose wings are separate fighting parts."
+  },
+  {
+   "card": "body-plan",
+   "id": "giant",
+   "name": "giant",
+   "parts": [
+    {
+     "id": "torso",
+     "parent": null,
+     "weight": 45,
+     "integrity": 220,
+     "tags": [
+      "vital",
+      "torso"
+     ],
+     "vital_share": 1000,
+     "severable": false
+    },
+    {
+     "id": "head",
+     "parent": "torso",
+     "weight": 9,
+     "integrity": 90,
+     "tags": [
+      "vital",
+      "head",
+      "sense"
+     ],
+     "vital_share": 1400,
+     "severable": false
+    },
+    {
+     "id": "left-arm",
+     "parent": "torso",
+     "weight": 12,
+     "integrity": 95,
+     "tags": [
+      "arm",
+      "limb"
+     ],
+     "vital_share": 300,
+     "severable": true
+    },
+    {
+     "id": "right-arm",
+     "parent": "torso",
+     "weight": 12,
+     "integrity": 95,
+     "tags": [
+      "arm",
+      "limb"
+     ],
+     "vital_share": 300,
+     "severable": true
+    },
+    {
+     "id": "left-leg",
+     "parent": "torso",
+     "weight": 11,
+     "integrity": 120,
+     "tags": [
+      "leg",
+      "limb"
+     ],
+     "vital_share": 450,
+     "severable": false
+    },
+    {
+     "id": "right-leg",
+     "parent": "torso",
+     "weight": 11,
+     "integrity": 120,
+     "tags": [
+      "leg",
+      "limb"
+     ],
+     "vital_share": 450,
+     "severable": false
+    }
+   ],
+   "notes": "A tall humanoid frame scaled for blows that can cripple individual limbs."
+  },
+  {
+   "card": "body-plan",
+   "id": "ox",
+   "name": "ox",
+   "parts": [
+    {
+     "id": "body",
+     "parent": null,
+     "weight": 40,
+     "integrity": 170,
+     "tags": [
+      "vital",
+      "torso"
+     ],
+     "vital_share": 1000,
+     "severable": false
+    },
+    {
+     "id": "head",
+     "parent": "body",
+     "weight": 9,
+     "integrity": 75,
+     "tags": [
+      "vital",
+      "head",
+      "sense"
+     ],
+     "vital_share": 1300,
+     "severable": false
+    },
+    {
+     "id": "horns",
+     "parent": "head",
+     "weight": 6,
+     "integrity": 55,
+     "tags": [
+      "horn"
+     ],
+     "vital_share": 100,
+     "severable": true
+    },
+    {
+     "id": "forelegs",
+     "parent": "body",
+     "weight": 12,
+     "integrity": 65,
+     "tags": [
+      "leg",
+      "limb"
+     ],
+     "vital_share": 450,
+     "severable": false
+    },
+    {
+     "id": "hindlegs",
+     "parent": "body",
+     "weight": 12,
+     "integrity": 70,
+     "tags": [
+      "leg",
+      "limb"
+     ],
+     "vital_share": 450,
+     "severable": false
+    },
+    {
+     "id": "tail",
+     "parent": "body",
+     "weight": 4,
+     "integrity": 20,
+     "tags": [
+      "tail"
+     ],
+     "vital_share": 100,
+     "severable": true
+    }
+   ],
+   "notes": "A heavy quadruped whose horns and tail can be broken separately."
+  },
+  {
+   "card": "body-plan",
+   "id": "spider",
+   "name": "spider",
+   "parts": [
+    {
+     "id": "abdomen",
+     "parent": null,
+     "weight": 34,
+     "integrity": 95,
+     "tags": [
+      "vital",
+      "abdomen",
+      "torso"
+     ],
+     "vital_share": 1100,
+     "severable": false
+    },
+    {
+     "id": "thorax",
+     "parent": "abdomen",
+     "weight": 25,
+     "integrity": 105,
+     "tags": [
+      "vital",
+      "thorax",
+      "torso"
+     ],
+     "vital_share": 1000,
+     "severable": false
+    },
+    {
+     "id": "head",
+     "parent": "thorax",
+     "weight": 7,
+     "integrity": 35,
+     "tags": [
+      "head",
+      "sense"
+     ],
+     "vital_share": 700,
+     "severable": false
+    },
+    {
+     "id": "left-legs",
+     "parent": "thorax",
+     "weight": 16,
+     "integrity": 45,
+     "tags": [
+      "leg",
+      "limb"
+     ],
+     "vital_share": 250,
+     "severable": false
+    },
+    {
+     "id": "right-legs",
+     "parent": "thorax",
+     "weight": 16,
+     "integrity": 45,
+     "tags": [
+      "leg",
+      "limb"
+     ],
+     "vital_share": 250,
+     "severable": false
+    },
+    {
+     "id": "spinnerets",
+     "parent": "abdomen",
+     "weight": 5,
+     "integrity": 22,
+     "tags": [
+      "tail"
+     ],
+     "vital_share": 120,
+     "severable": true
+    }
+   ],
+   "notes": "A low many-legged body with a distinct abdomen, thorax and spinnerets."
+  },
+  {
+   "card": "body-plan",
+   "id": "fish",
+   "name": "fish",
+   "parts": [
+    {
+     "id": "body",
+     "parent": null,
+     "weight": 52,
+     "integrity": 110,
+     "tags": [
+      "vital",
+      "torso"
+     ],
+     "vital_share": 1000,
+     "severable": false
+    },
+    {
+     "id": "head",
+     "parent": "body",
+     "weight": 12,
+     "integrity": 45,
+     "tags": [
+      "vital",
+      "head",
+      "sense"
+     ],
+     "vital_share": 1300,
+     "severable": false
+    },
+    {
+     "id": "fins",
+     "parent": "body",
+     "weight": 10,
+     "integrity": 22,
+     "tags": [
+      "limb"
+     ],
+     "vital_share": 200,
+     "severable": true
+    },
+    {
+     "id": "tail",
+     "parent": "body",
+     "weight": 22,
+     "integrity": 50,
+     "tags": [
+      "tail",
+      "limb"
+     ],
+     "vital_share": 300,
+     "severable": true
+    }
+   ],
+   "notes": "A water body driven by fins and tail; on land its movement is poor unless the creature is amphibious."
+  },
+  {
+   "card": "body-plan",
+   "id": "bat",
+   "name": "bat",
+   "parts": [
+    {
+     "id": "body",
+     "parent": null,
+     "weight": 36,
+     "integrity": 70,
+     "tags": [
+      "vital",
+      "torso"
+     ],
+     "vital_share": 1000,
+     "severable": false
+    },
+    {
+     "id": "head",
+     "parent": "body",
+     "weight": 10,
+     "integrity": 28,
+     "tags": [
+      "vital",
+      "head",
+      "sense"
+     ],
+     "vital_share": 1400,
+     "severable": false
+    },
+    {
+     "id": "left-wing",
+     "parent": "body",
+     "weight": 22,
+     "integrity": 30,
+     "tags": [
+      "wing",
+      "limb"
+     ],
+     "vital_share": 220,
+     "severable": true
+    },
+    {
+     "id": "right-wing",
+     "parent": "body",
+     "weight": 22,
+     "integrity": 30,
+     "tags": [
+      "wing",
+      "limb"
+     ],
+     "vital_share": 220,
+     "severable": true
+    },
+    {
+     "id": "legs",
+     "parent": "body",
+     "weight": 8,
+     "integrity": 18,
+     "tags": [
+      "leg",
+      "limb"
+     ],
+     "vital_share": 250,
+     "severable": false
+    }
+   ],
+   "notes": "A light flying body that depends on two fragile wings."
+  },
+  {
+   "card": "body-plan",
+   "id": "turtle",
+   "name": "turtle",
+   "parts": [
+    {
+     "id": "body",
+     "parent": null,
+     "weight": 38,
+     "integrity": 150,
+     "tags": [
+      "vital",
+      "torso"
+     ],
+     "vital_share": 1000,
+     "severable": false
+    },
+    {
+     "id": "shell",
+     "parent": "body",
+     "weight": 34,
+     "integrity": 220,
+     "tags": [
+      "shell"
+     ],
+     "vital_share": 80,
+     "severable": false
+    },
+    {
+     "id": "head",
+     "parent": "body",
+     "weight": 8,
+     "integrity": 50,
+     "tags": [
+      "vital",
+      "head",
+      "sense"
+     ],
+     "vital_share": 1300,
+     "severable": false
+    },
+    {
+     "id": "forelegs",
+     "parent": "body",
+     "weight": 10,
+     "integrity": 55,
+     "tags": [
+      "leg",
+      "limb"
+     ],
+     "vital_share": 300,
+     "severable": false
+    },
+    {
+     "id": "hindlegs",
+     "parent": "body",
+     "weight": 10,
+     "integrity": 55,
+     "tags": [
+      "leg",
+      "limb"
+     ],
+     "vital_share": 300,
+     "severable": false
+    }
+   ],
+   "notes": "A low body under a very tough shell, with the head exposed when it attacks."
+  },
+  {
+   "card": "body-plan",
+   "id": "lizard",
+   "name": "lizard",
+   "parts": [
+    {
+     "id": "body",
+     "parent": null,
+     "weight": 42,
+     "integrity": 115,
+     "tags": [
+      "vital",
+      "torso"
+     ],
+     "vital_share": 1000,
+     "severable": false
+    },
+    {
+     "id": "head",
+     "parent": "body",
+     "weight": 10,
+     "integrity": 48,
+     "tags": [
+      "vital",
+      "head",
+      "sense"
+     ],
+     "vital_share": 1300,
+     "severable": false
+    },
+    {
+     "id": "forelegs",
+     "parent": "body",
+     "weight": 12,
+     "integrity": 45,
+     "tags": [
+      "leg",
+      "limb"
+     ],
+     "vital_share": 350,
+     "severable": false
+    },
+    {
+     "id": "hindlegs",
+     "parent": "body",
+     "weight": 12,
+     "integrity": 50,
+     "tags": [
+      "leg",
+      "limb"
+     ],
+     "vital_share": 350,
+     "severable": false
+    },
+    {
+     "id": "tail",
+     "parent": "body",
+     "weight": 18,
+     "integrity": 42,
+     "tags": [
+      "tail",
+      "limb"
+     ],
+     "vital_share": 180,
+     "severable": true
+    }
+   ],
+   "notes": "A low, fast quadruped with a disposable tail."
+  },
+  {
+   "card": "body-plan",
+   "id": "ooze",
+   "name": "ooze",
+   "parts": [
+    {
+     "id": "body",
+     "parent": null,
+     "weight": 70,
+     "integrity": 170,
+     "tags": [
+      "vital",
+      "torso"
+     ],
+     "vital_share": 1000,
+     "severable": false
+    },
+    {
+     "id": "core",
+     "parent": "body",
+     "weight": 10,
+     "integrity": 40,
+     "tags": [
+      "vital"
+     ],
+     "vital_share": 1800,
+     "severable": false
+    },
+    {
+     "id": "pseudopods",
+     "parent": "body",
+     "weight": 20,
+     "integrity": 55,
+     "tags": [
+      "limb"
+     ],
+     "vital_share": 200,
+     "severable": false
+    }
+   ],
+   "notes": "A soft body organized around a tougher core rather than bones or limbs."
+  },
+  {
+   "card": "weapon-type",
+   "id": "rapier",
+   "name": "rapier",
+   "plural": "rapiers",
+   "hands": 1,
+   "reach": "medium",
+   "channels": [
+    "pierce"
+   ],
+   "identity": "The quickest point weapon: high accuracy and low commitment, but poor against crowds and hard blocks.",
+   "basic_move": "rapier-thrust",
+   "moves": [
+    "rapier-thrust",
+    "rapier-placed-thrust",
+    "rapier-slip",
+    "needle-line",
+    "glass-step",
+    "piercing-rain",
+    "last-measure"
+   ],
+   "first_floor": 1
+  },
+  {
+   "card": "move",
+   "id": "rapier-thrust",
+   "name": "quick thrust",
+   "known_as": null,
+   "user": "rapier",
+   "kind": "basic",
+   "channel": "pierce",
+   "damage": 950,
+   "accuracy": 8,
+   "startup": 7,
+   "active": 1,
+   "recovery": 12,
+   "stamina": 5,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "pricked",
+    "pierced",
+    "pinked"
+   ],
+   "description": "The plain rapier attack."
+  },
+  {
+   "card": "move",
+   "id": "rapier-placed-thrust",
+   "name": "placed thrust",
+   "known_as": null,
+   "user": "rapier",
+   "kind": "basic",
+   "channel": "pierce",
+   "damage": 900,
+   "accuracy": 12,
+   "startup": 9,
+   "active": 1,
+   "recovery": 14,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "pierced",
+    "picked",
+    "threaded"
+   ],
+   "description": "A measured rapier attack placed on a chosen body part."
+  },
+  {
+   "card": "move",
+   "id": "rapier-slip",
+   "name": "slipping parting thrust",
+   "known_as": null,
+   "user": "rapier",
+   "kind": "defensive",
+   "channel": "pierce",
+   "damage": 800,
+   "accuracy": 5,
+   "startup": 8,
+   "active": 1,
+   "recovery": 15,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rapier-giving-ground",
+     "looks_like": "the rapier giving ground behind its guard",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "pricked",
+    "checked",
+    "caught"
+   ],
+   "description": "A retreating check meant to punish pursuit without holding the line."
+  },
+  {
+   "card": "move",
+   "id": "needle-line",
+   "name": "driving straight thrust",
+   "known_as": "Needle Line",
+   "user": "rapier",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1450,
+   "accuracy": 12,
+   "startup": 11,
+   "active": 1,
+   "recovery": 21,
+   "stamina": 12,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 220,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 90
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rapier-narrow-guard",
+     "looks_like": "the point held close beside the cheek",
+     "specificity": 1
+    },
+    {
+     "at": 6,
+     "cue": "needle-line-flash",
+     "looks_like": "a white line running down the blade",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "glass-step",
+   "verbs": [
+    "drove through",
+    "transfixed",
+    "pierced"
+   ],
+   "description": "Needle Line is a practised rapier technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "glass-step",
+   "name": "sidestepping thrust",
+   "known_as": "Glass Step",
+   "user": "rapier",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1350,
+   "accuracy": 15,
+   "startup": 11,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 13,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 400,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 450
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rapier-narrow-guard",
+     "looks_like": "the point held close beside the cheek",
+     "specificity": 1
+    },
+    {
+     "at": 6,
+     "cue": "glass-step-turn",
+     "looks_like": "the lead foot turning outward",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "needle-line",
+   "verbs": [
+    "slipped past",
+    "threaded",
+    "stabbed"
+   ],
+   "description": "Glass Step is a practised rapier technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "piercing-rain",
+   "name": "three-beat thrust",
+   "known_as": "Piercing Rain",
+   "user": "rapier",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1650,
+   "accuracy": 9,
+   "startup": 15,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 17,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 620,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 140
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rapier-high-line",
+     "looks_like": "the hilt lifted under the chin",
+     "specificity": 2
+    },
+    {
+     "at": 10,
+     "cue": "piercing-rain-beat",
+     "looks_like": "three quick points of light",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "peppered",
+    "pierced",
+    "riddled"
+   ],
+   "description": "Piercing Rain is a practised rapier technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "last-measure",
+   "name": "full-extension lunge",
+   "known_as": "Last Measure",
+   "user": "rapier",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1800,
+   "accuracy": 10,
+   "startup": 18,
+   "active": 1,
+   "recovery": 30,
+   "stamina": 20,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 820,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 24,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rapier-long-lunge",
+     "looks_like": "the rear heel lifting for a long drive",
+     "specificity": 2
+    },
+    {
+     "at": 13,
+     "cue": "last-measure-flash",
+     "looks_like": "the whole blade shining from guard to tip",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ran through",
+    "transfixed",
+    "drove into"
+   ],
+   "description": "Last Measure is a practised rapier technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "weapon-type",
+   "id": "curved-sword",
+   "name": "curved sword",
+   "plural": "curved swords",
+   "hands": 1,
+   "reach": "medium",
+   "channels": [
+    "slash"
+   ],
+   "identity": "A mobile cutting blade that carries through arcs and disengages well, at the cost of weaker thrusts and armor work.",
+   "basic_move": "curved-sword-cut",
+   "moves": [
+    "curved-sword-cut",
+    "curved-sword-placed-cut",
+    "curved-sword-parting-arc",
+    "crescent-draw",
+    "wheel-cut",
+    "hooking-moon",
+    "falling-reed"
+   ],
+   "first_floor": 1
+  },
+  {
+   "card": "move",
+   "id": "curved-sword-cut",
+   "name": "drawn cut",
+   "known_as": null,
+   "user": "curved-sword",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1000,
+   "accuracy": 3,
+   "startup": 9,
+   "active": 2,
+   "recovery": 16,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "sliced",
+    "cut",
+    "slashed"
+   ],
+   "description": "The plain curved sword attack."
+  },
+  {
+   "card": "move",
+   "id": "curved-sword-placed-cut",
+   "name": "placed draw cut",
+   "known_as": null,
+   "user": "curved-sword",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 950,
+   "accuracy": 6,
+   "startup": 11,
+   "active": 2,
+   "recovery": 18,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "sliced",
+    "opened",
+    "cut"
+   ],
+   "description": "A measured curved sword attack placed on a chosen body part."
+  },
+  {
+   "card": "move",
+   "id": "curved-sword-parting-arc",
+   "name": "parting arc",
+   "known_as": null,
+   "user": "curved-sword",
+   "kind": "defensive",
+   "channel": "slash",
+   "damage": 850,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 2,
+   "recovery": 17,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "curved-sword-giving-ground",
+     "looks_like": "the curved sword giving ground behind its guard",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "checked",
+    "slashed",
+    "clipped"
+   ],
+   "description": "A retreating check meant to punish pursuit without holding the line."
+  },
+  {
+   "card": "move",
+   "id": "crescent-draw",
+   "name": "rising draw cut",
+   "known_as": "Crescent Draw",
+   "user": "curved-sword",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1450,
+   "accuracy": 7,
+   "startup": 13,
+   "active": 2,
+   "recovery": 23,
+   "stamina": 13,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 240,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 80
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "curved-sword-low-draw",
+     "looks_like": "the blade low beside the trailing hip",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "crescent-draw-rise",
+     "looks_like": "the edge beginning to rise outside-in",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "wheel-cut",
+   "verbs": [
+    "carved",
+    "sliced",
+    "opened"
+   ],
+   "description": "Crescent Draw is a practised curved sword technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "wheel-cut",
+   "name": "turning wheel cut",
+   "known_as": "Wheel Cut",
+   "user": "curved-sword",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 5,
+   "startup": 13,
+   "active": 3,
+   "recovery": 24,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 420,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 70,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "curved-sword-low-draw",
+     "looks_like": "the blade low beside the trailing hip",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "wheel-cut-turn",
+     "looks_like": "the shoulders rolling into a full turn",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "crescent-draw",
+   "verbs": [
+    "hewed",
+    "swept",
+    "cut"
+   ],
+   "description": "Wheel Cut is a practised curved sword technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "hooking-moon",
+   "name": "hooking return cut",
+   "known_as": "Hooking Moon",
+   "user": "curved-sword",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1650,
+   "accuracy": 4,
+   "startup": 16,
+   "active": 2,
+   "recovery": 27,
+   "stamina": 17,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 640,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 300
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "curved-sword-wide-guard",
+     "looks_like": "the blade held wide with the wrist loose",
+     "specificity": 2
+    },
+    {
+     "at": 11,
+     "cue": "hooking-moon-return",
+     "looks_like": "the wrist folding for the returning edge",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hooked",
+    "raked",
+    "sliced"
+   ],
+   "description": "Hooking Moon is a practised curved sword technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "falling-reed",
+   "name": "descending diagonal cut",
+   "known_as": "Falling Reed",
+   "user": "curved-sword",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1800,
+   "accuracy": 6,
+   "startup": 17,
+   "active": 2,
+   "recovery": 29,
+   "stamina": 19,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 830,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 150
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "curved-sword-high-draw",
+     "looks_like": "the blade lifted behind one shoulder",
+     "specificity": 2
+    },
+    {
+     "at": 12,
+     "cue": "falling-reed-drop",
+     "looks_like": "the point dipping before the diagonal fall",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "cleaved",
+    "split",
+    "hewed"
+   ],
+   "description": "Falling Reed is a practised curved sword technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "weapon-type",
+   "id": "greatsword",
+   "name": "two-handed sword",
+   "plural": "two-handed swords",
+   "hands": 2,
+   "reach": "long",
+   "channels": [
+    "slash",
+    "pierce",
+    "blunt"
+   ],
+   "identity": "Long reach and heavy poise damage with broad defensive presence, paid for in startup and recovery.",
+   "basic_move": "greatsword-hewing-cut",
+   "moves": [
+    "greatsword-hewing-cut",
+    "greatsword-placed-hew",
+    "greatsword-receding-cut",
+    "iron-gate",
+    "cleaving-step",
+    "half-sword",
+    "kings-fall"
+   ],
+   "first_floor": 2
+  },
+  {
+   "card": "move",
+   "id": "greatsword-hewing-cut",
+   "name": "two-handed hewing cut",
+   "known_as": null,
+   "user": "greatsword",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1100,
+   "accuracy": -3,
+   "startup": 13,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "hewed",
+    "cut",
+    "cleaved"
+   ],
+   "description": "The plain two-handed sword attack."
+  },
+  {
+   "card": "move",
+   "id": "greatsword-placed-hew",
+   "name": "placed two-handed cut",
+   "known_as": null,
+   "user": "greatsword",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1050,
+   "accuracy": 0,
+   "startup": 15,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 9,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "hewed",
+    "split",
+    "struck"
+   ],
+   "description": "A measured two-handed sword attack placed on a chosen body part."
+  },
+  {
+   "card": "move",
+   "id": "greatsword-receding-cut",
+   "name": "receding long cut",
+   "known_as": null,
+   "user": "greatsword",
+   "kind": "defensive",
+   "channel": "slash",
+   "damage": 900,
+   "accuracy": -2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 21,
+   "stamina": 9,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "greatsword-giving-ground",
+     "looks_like": "the two-handed sword giving ground behind its guard",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "checked",
+    "hewed",
+    "drove back"
+   ],
+   "description": "A retreating check meant to punish pursuit without holding the line."
+  },
+  {
+   "card": "move",
+   "id": "iron-gate",
+   "name": "braced rising cut",
+   "known_as": "Iron Gate",
+   "user": "greatsword",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 16,
+   "active": 2,
+   "recovery": 27,
+   "stamina": 15,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 260,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "braced",
+     "ticks": 55,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "greatsword-low-cross",
+     "looks_like": "the long blade held low across both knees",
+     "specificity": 1
+    },
+    {
+     "at": 11,
+     "cue": "iron-gate-rise",
+     "looks_like": "the hilt driving upward between the hands",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "cleaving-step",
+   "verbs": [
+    "lifted",
+    "cleaved",
+    "threw back"
+   ],
+   "description": "Iron Gate is a practised two-handed sword technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "cleaving-step",
+   "name": "advancing cleave",
+   "known_as": "Cleaving Step",
+   "user": "greatsword",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1700,
+   "accuracy": -2,
+   "startup": 16,
+   "active": 3,
+   "recovery": 29,
+   "stamina": 17,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 430,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 170
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "greatsword-low-cross",
+     "looks_like": "the long blade held low across both knees",
+     "specificity": 1
+    },
+    {
+     "at": 11,
+     "cue": "cleaving-step-stride",
+     "looks_like": "a long step beginning before the hips turn",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "iron-gate",
+   "verbs": [
+    "cleaved",
+    "hewed",
+    "split"
+   ],
+   "description": "Cleaving Step is a practised two-handed sword technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "half-sword",
+   "name": "armored half-sword thrust",
+   "known_as": "Half Sword",
+   "user": "greatsword",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1550,
+   "accuracy": 6,
+   "startup": 14,
+   "active": 1,
+   "recovery": 25,
+   "stamina": 16,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 650,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 300
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "greatsword-shortened-grip",
+     "looks_like": "one hand sliding halfway up the blade",
+     "specificity": 2
+    },
+    {
+     "at": 9,
+     "cue": "half-sword-point",
+     "looks_like": "the point lining with a narrow gap",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "punched through",
+    "drove into",
+    "pierced"
+   ],
+   "description": "Half Sword is a practised two-handed sword technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "kings-fall",
+   "name": "full overhead great cut",
+   "known_as": "King's Fall",
+   "user": "greatsword",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1800,
+   "accuracy": -5,
+   "startup": 22,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 22,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 860,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 32,
+     "on_self": false,
+     "chance": 650
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "greatsword-overhead-set",
+     "looks_like": "both hands raising the sword straight overhead",
+     "specificity": 2
+    },
+    {
+     "at": 17,
+     "cue": "kings-fall-drop",
+     "looks_like": "the elbows locking for the fall",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "crushed",
+    "split",
+    "felled"
+   ],
+   "description": "King's Fall is a practised two-handed sword technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "weapon-type",
+   "id": "hand-axe",
+   "name": "hand axe",
+   "plural": "hand axes",
+   "hands": 1,
+   "reach": "short",
+   "channels": [
+    "slash",
+    "blunt"
+   ],
+   "identity": "A compact chopping weapon with strong limb and guard pressure, but little reach and a tendency to stick on misses.",
+   "basic_move": "hand-axe-chop",
+   "moves": [
+    "hand-axe-chop",
+    "hand-axe-placed-chop",
+    "hand-axe-check",
+    "bearded-hook",
+    "splitter-step",
+    "close-hew",
+    "returning-bite"
+   ],
+   "first_floor": 1
+  },
+  {
+   "card": "move",
+   "id": "hand-axe-chop",
+   "name": "short axe chop",
+   "known_as": null,
+   "user": "hand-axe",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1050,
+   "accuracy": -2,
+   "startup": 10,
+   "active": 2,
+   "recovery": 18,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "chopped",
+    "hewed",
+    "cut"
+   ],
+   "description": "The plain hand axe attack."
+  },
+  {
+   "card": "move",
+   "id": "hand-axe-placed-chop",
+   "name": "placed axe chop",
+   "known_as": null,
+   "user": "hand-axe",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1000,
+   "accuracy": 1,
+   "startup": 12,
+   "active": 2,
+   "recovery": 20,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "chopped",
+    "bit",
+    "hewed"
+   ],
+   "description": "A measured hand axe attack placed on a chosen body part."
+  },
+  {
+   "card": "move",
+   "id": "hand-axe-check",
+   "name": "checking backhand",
+   "known_as": null,
+   "user": "hand-axe",
+   "kind": "defensive",
+   "channel": "blunt",
+   "damage": 800,
+   "accuracy": 0,
+   "startup": 9,
+   "active": 2,
+   "recovery": 17,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hand-axe-giving-ground",
+     "looks_like": "the hand axe giving ground behind its guard",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "checked",
+    "clubbed",
+    "knocked"
+   ],
+   "description": "A retreating check meant to punish pursuit without holding the line."
+  },
+  {
+   "card": "move",
+   "id": "bearded-hook",
+   "name": "hooking beard cut",
+   "known_as": "Bearded Hook",
+   "user": "hand-axe",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1450,
+   "accuracy": 2,
+   "startup": 13,
+   "active": 2,
+   "recovery": 23,
+   "stamina": 13,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 260,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 450
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hand-axe-side-cock",
+     "looks_like": "the axe cocked beside the ribs",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "bearded-hook-turn",
+     "looks_like": "the wrist turning the beard inward",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "splitter-step",
+   "verbs": [
+    "hooked",
+    "dragged",
+    "hewed"
+   ],
+   "description": "Bearded Hook is a practised hand axe technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "splitter-step",
+   "name": "stepping chop",
+   "known_as": "Splitter Step",
+   "user": "hand-axe",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1550,
+   "accuracy": 0,
+   "startup": 13,
+   "active": 2,
+   "recovery": 25,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 430,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hand-axe-side-cock",
+     "looks_like": "the axe cocked beside the ribs",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "splitter-step-drop",
+     "looks_like": "the lead knee dropping into the step",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "bearded-hook",
+   "verbs": [
+    "split",
+    "chopped",
+    "hewed"
+   ],
+   "description": "Splitter Step is a practised hand axe technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "close-hew",
+   "name": "short rising hew",
+   "known_as": "Close Hew",
+   "user": "hand-axe",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1650,
+   "accuracy": 3,
+   "startup": 15,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 16,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 650,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 280
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hand-axe-low-ready",
+     "looks_like": "the axe head hanging below the hand",
+     "specificity": 2
+    },
+    {
+     "at": 10,
+     "cue": "close-hew-rise",
+     "looks_like": "the elbow tucking for a rising bite",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ripped",
+    "hewed",
+    "opened"
+   ],
+   "description": "Close Hew is a practised hand axe technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "returning-bite",
+   "name": "double-direction cut",
+   "known_as": "Returning Bite",
+   "user": "hand-axe",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1800,
+   "accuracy": -1,
+   "startup": 17,
+   "active": 3,
+   "recovery": 30,
+   "stamina": 19,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 840,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 150
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hand-axe-wide-wind",
+     "looks_like": "the axe drawn outside the shoulder",
+     "specificity": 2
+    },
+    {
+     "at": 12,
+     "cue": "returning-bite-reverse",
+     "looks_like": "the grip reversing as the first arc ends",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "carved",
+    "hewed",
+    "bit twice"
+   ],
+   "description": "Returning Bite is a practised hand axe technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "weapon-type",
+   "id": "greataxe",
+   "name": "two-handed axe",
+   "plural": "two-handed axes",
+   "hands": 2,
+   "reach": "long",
+   "channels": [
+    "slash",
+    "blunt"
+   ],
+   "identity": "The hardest edge weapon to stop once committed, trading accuracy, speed and defense for enormous poise-breaking blows.",
+   "basic_move": "greataxe-hew",
+   "moves": [
+    "greataxe-hew",
+    "greataxe-placed-hew",
+    "greataxe-parting-butt",
+    "timber-fall",
+    "broad-reap",
+    "grave-arc",
+    "red-wedge"
+   ],
+   "first_floor": 3
+  },
+  {
+   "card": "move",
+   "id": "greataxe-hew",
+   "name": "two-handed axe hew",
+   "known_as": null,
+   "user": "greataxe",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1150,
+   "accuracy": -6,
+   "startup": 15,
+   "active": 2,
+   "recovery": 25,
+   "stamina": 9,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "hewed",
+    "chopped",
+    "cleaved"
+   ],
+   "description": "The plain two-handed axe attack."
+  },
+  {
+   "card": "move",
+   "id": "greataxe-placed-hew",
+   "name": "placed greataxe blow",
+   "known_as": null,
+   "user": "greataxe",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1100,
+   "accuracy": -3,
+   "startup": 18,
+   "active": 2,
+   "recovery": 27,
+   "stamina": 10,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "hewed",
+    "split",
+    "chopped"
+   ],
+   "description": "A measured two-handed axe attack placed on a chosen body part."
+  },
+  {
+   "card": "move",
+   "id": "greataxe-parting-butt",
+   "name": "parting haft blow",
+   "known_as": null,
+   "user": "greataxe",
+   "kind": "defensive",
+   "channel": "blunt",
+   "damage": 850,
+   "accuracy": -1,
+   "startup": 11,
+   "active": 2,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "greataxe-giving-ground",
+     "looks_like": "the two-handed axe giving ground behind its guard",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "checked",
+    "clubbed",
+    "thumped"
+   ],
+   "description": "A retreating check meant to punish pursuit without holding the line."
+  },
+  {
+   "card": "move",
+   "id": "timber-fall",
+   "name": "overhead axe fall",
+   "known_as": "Timber Fall",
+   "user": "greataxe",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1800,
+   "accuracy": -5,
+   "startup": 20,
+   "active": 2,
+   "recovery": 32,
+   "stamina": 17,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 280,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 28,
+     "on_self": false,
+     "chance": 550
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "greataxe-high-set",
+     "looks_like": "the axe rising high over both shoulders",
+     "specificity": 1
+    },
+    {
+     "at": 15,
+     "cue": "timber-fall-line",
+     "looks_like": "the haft standing nearly vertical",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "broad-reap",
+   "verbs": [
+    "felled",
+    "split",
+    "cleaved"
+   ],
+   "description": "Timber Fall is a practised two-handed axe technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "broad-reap",
+   "name": "wide waist-high reap",
+   "known_as": "Broad Reap",
+   "user": "greataxe",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1450,
+   "accuracy": -6,
+   "startup": 20,
+   "active": 3,
+   "recovery": 34,
+   "stamina": 18,
+   "cooldown": 0,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 460,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 150
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "greataxe-high-set",
+     "looks_like": "the axe rising high over both shoulders",
+     "specificity": 1
+    },
+    {
+     "at": 15,
+     "cue": "broad-reap-level",
+     "looks_like": "the hands dropping until the head is level with the waist",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "timber-fall",
+   "verbs": [
+    "reaped",
+    "hewed",
+    "swept"
+   ],
+   "description": "Broad Reap is a practised two-handed axe technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "grave-arc",
+   "name": "low-to-high great arc",
+   "known_as": "Grave Arc",
+   "user": "greataxe",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1750,
+   "accuracy": -3,
+   "startup": 22,
+   "active": 3,
+   "recovery": 35,
+   "stamina": 20,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 680,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 90,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "greataxe-low-drag",
+     "looks_like": "the axe head hanging close to the ground",
+     "specificity": 2
+    },
+    {
+     "at": 17,
+     "cue": "grave-arc-lift",
+     "looks_like": "the hips sinking before the upward drive",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "launched",
+    "hewed",
+    "ripped"
+   ],
+   "description": "Grave Arc is a practised two-handed axe technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "red-wedge",
+   "name": "full-body splitting blow",
+   "known_as": "Red Wedge",
+   "user": "greataxe",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1800,
+   "accuracy": -8,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 24,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 880,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 450
+    },
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 200
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "greataxe-deep-wind",
+     "looks_like": "the axe drawn far behind the back",
+     "specificity": 2
+    },
+    {
+     "at": 21,
+     "cue": "red-wedge-step",
+     "looks_like": "both feet setting square for the descent",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "split",
+    "crushed",
+    "clove"
+   ],
+   "description": "Red Wedge is a practised two-handed axe technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "weapon-type",
+   "id": "mace",
+   "name": "mace",
+   "plural": "maces",
+   "hands": 1,
+   "reach": "short",
+   "channels": [
+    "blunt"
+   ],
+   "identity": "Reliable against mail, shells and guards, with compact blows that stagger more than they cut.",
+   "basic_move": "mace-swing",
+   "moves": [
+    "mace-swing",
+    "mace-placed-blow",
+    "mace-checking-blow",
+    "bell-ringer",
+    "iron-knell",
+    "shield-breaker",
+    "pilgrims-fall"
+   ],
+   "first_floor": 1
+  },
+  {
+   "card": "move",
+   "id": "mace-swing",
+   "name": "short mace swing",
+   "known_as": null,
+   "user": "mace",
+   "kind": "basic",
+   "channel": "blunt",
+   "damage": 1050,
+   "accuracy": -1,
+   "startup": 10,
+   "active": 2,
+   "recovery": 18,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "struck",
+    "clubbed",
+    "battered"
+   ],
+   "description": "The plain mace attack."
+  },
+  {
+   "card": "move",
+   "id": "mace-placed-blow",
+   "name": "placed mace blow",
+   "known_as": null,
+   "user": "mace",
+   "kind": "basic",
+   "channel": "blunt",
+   "damage": 1000,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 20,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "struck",
+    "battered",
+    "cracked"
+   ],
+   "description": "A measured mace attack placed on a chosen body part."
+  },
+  {
+   "card": "move",
+   "id": "mace-checking-blow",
+   "name": "checking pommel-side blow",
+   "known_as": null,
+   "user": "mace",
+   "kind": "defensive",
+   "channel": "blunt",
+   "damage": 850,
+   "accuracy": 1,
+   "startup": 9,
+   "active": 2,
+   "recovery": 17,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mace-giving-ground",
+     "looks_like": "the mace giving ground behind its guard",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "checked",
+    "knocked",
+    "clubbed"
+   ],
+   "description": "A retreating check meant to punish pursuit without holding the line."
+  },
+  {
+   "card": "move",
+   "id": "bell-ringer",
+   "name": "rising head blow",
+   "known_as": "Bell Ringer",
+   "user": "mace",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1450,
+   "accuracy": 3,
+   "startup": 13,
+   "active": 2,
+   "recovery": 23,
+   "stamina": 13,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 240,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 380
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mace-shoulder-cock",
+     "looks_like": "the mace held tight behind the shoulder",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "bell-ringer-rise",
+     "looks_like": "the elbow driving under the haft",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "iron-knell",
+   "verbs": [
+    "rang",
+    "cracked",
+    "clubbed"
+   ],
+   "description": "Bell Ringer is a practised mace technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "iron-knell",
+   "name": "descending temple blow",
+   "known_as": "Iron Knell",
+   "user": "mace",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1550,
+   "accuracy": 1,
+   "startup": 13,
+   "active": 2,
+   "recovery": 25,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 420,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 130
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mace-shoulder-cock",
+     "looks_like": "the mace held tight behind the shoulder",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "iron-knell-drop",
+     "looks_like": "the wrist turning the head downward",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "bell-ringer",
+   "verbs": [
+    "hammered",
+    "battered",
+    "cracked"
+   ],
+   "description": "Iron Knell is a practised mace technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "shield-breaker",
+   "name": "straight crushing blow",
+   "known_as": "Shield Breaker",
+   "user": "mace",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1700,
+   "accuracy": 0,
+   "startup": 16,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 17,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 640,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 140,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mace-forward-set",
+     "looks_like": "the mace held before the chest in both lines of sight",
+     "specificity": 2
+    },
+    {
+     "at": 11,
+     "cue": "shield-breaker-drive",
+     "looks_like": "the shoulder rolling straight through the haft",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "crushed",
+    "broke",
+    "smashed"
+   ],
+   "description": "Shield Breaker is a practised mace technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "pilgrims-fall",
+   "name": "leaping overhead mace blow",
+   "known_as": "Pilgrim's Fall",
+   "user": "mace",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1800,
+   "accuracy": -4,
+   "startup": 20,
+   "active": 3,
+   "recovery": 33,
+   "stamina": 20,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 840,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mace-high-reach",
+     "looks_like": "the mace lifting above the crown",
+     "specificity": 2
+    },
+    {
+     "at": 15,
+     "cue": "pilgrims-fall-hop",
+     "looks_like": "the rear foot leaving the ground",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "crushed",
+    "felled",
+    "hammered"
+   ],
+   "description": "Pilgrim's Fall is a practised mace technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "weapon-type",
+   "id": "halberd",
+   "name": "halberd",
+   "plural": "halberds",
+   "hands": 2,
+   "reach": "long",
+   "channels": [
+    "slash",
+    "pierce",
+    "blunt"
+   ],
+   "identity": "The most versatile long weapon: hook, point and edge control distance well, but every change of line costs time.",
+   "basic_move": "halberd-cut",
+   "moves": [
+    "halberd-cut",
+    "halberd-placed-thrust",
+    "halberd-parting-hook",
+    "long-reap",
+    "crows-beak",
+    "gate-break",
+    "banner-fall"
+   ],
+   "first_floor": 4
+  },
+  {
+   "card": "move",
+   "id": "halberd-cut",
+   "name": "long halberd cut",
+   "known_as": null,
+   "user": "halberd",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1050,
+   "accuracy": -2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 21,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "hewed",
+    "cut",
+    "swept"
+   ],
+   "description": "The plain halberd attack."
+  },
+  {
+   "card": "move",
+   "id": "halberd-placed-thrust",
+   "name": "placed halberd thrust",
+   "known_as": null,
+   "user": "halberd",
+   "kind": "basic",
+   "channel": "pierce",
+   "damage": 1000,
+   "accuracy": 3,
+   "startup": 13,
+   "active": 1,
+   "recovery": 21,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "pierced",
+    "thrust",
+    "punched"
+   ],
+   "description": "A measured halberd attack placed on a chosen body part."
+  },
+  {
+   "card": "move",
+   "id": "halberd-parting-hook",
+   "name": "parting hook",
+   "known_as": null,
+   "user": "halberd",
+   "kind": "defensive",
+   "channel": "blunt",
+   "damage": 850,
+   "accuracy": 0,
+   "startup": 11,
+   "active": 2,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "halberd-giving-ground",
+     "looks_like": "the halberd giving ground behind its guard",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hooked",
+    "checked",
+    "dragged"
+   ],
+   "description": "A retreating check meant to punish pursuit without holding the line."
+  },
+  {
+   "card": "move",
+   "id": "long-reap",
+   "name": "long sweeping edge cut",
+   "known_as": "Long Reap",
+   "user": "halberd",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": -2,
+   "startup": 16,
+   "active": 3,
+   "recovery": 27,
+   "stamina": 15,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 280,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 75,
+     "on_self": false,
+     "chance": 420
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "halberd-middle-guard",
+     "looks_like": "the shaft level across the waist",
+     "specificity": 1
+    },
+    {
+     "at": 11,
+     "cue": "long-reap-edge",
+     "looks_like": "the axe edge rotating outward",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "crows-beak",
+   "verbs": [
+    "reaped",
+    "hewed",
+    "swept"
+   ],
+   "description": "Long Reap is a practised halberd technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "crows-beak",
+   "name": "hook-and-point thrust",
+   "known_as": "Crow's Beak",
+   "user": "halberd",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1550,
+   "accuracy": 4,
+   "startup": 16,
+   "active": 2,
+   "recovery": 27,
+   "stamina": 15,
+   "cooldown": 0,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 450,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 24,
+     "on_self": false,
+     "chance": 220
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "halberd-middle-guard",
+     "looks_like": "the shaft level across the waist",
+     "specificity": 1
+    },
+    {
+     "at": 11,
+     "cue": "crows-beak-point",
+     "looks_like": "the rear hand dropping to send the point ahead",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "long-reap",
+   "verbs": [
+    "spiked",
+    "pinned",
+    "pierced"
+   ],
+   "description": "Crow's Beak is a practised halberd technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "gate-break",
+   "name": "butt-end driving strike",
+   "known_as": "Gate Break",
+   "user": "halberd",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1750,
+   "accuracy": 0,
+   "startup": 18,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 18,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 660,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 130,
+     "on_self": false,
+     "chance": 350
+    },
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 150
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "halberd-rear-load",
+     "looks_like": "the halberd drawn back until the head passes the shoulder",
+     "specificity": 2
+    },
+    {
+     "at": 13,
+     "cue": "gate-break-butt",
+     "looks_like": "the butt cap lining with the target",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "battered",
+    "drove back",
+    "crushed"
+   ],
+   "description": "Gate Break is a practised halberd technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "banner-fall",
+   "name": "full descending halberd cut",
+   "known_as": "Banner Fall",
+   "user": "halberd",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1800,
+   "accuracy": -5,
+   "startup": 23,
+   "active": 3,
+   "recovery": 37,
+   "stamina": 22,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 870,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "halberd-high-banner",
+     "looks_like": "the long shaft raised upright like a banner",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "banner-fall-tilt",
+     "looks_like": "the weapon tilting forward from above",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "felled",
+    "cleaved",
+    "split"
+   ],
+   "description": "Banner Fall is a practised halberd technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "weapon-type",
+   "id": "war-pick",
+   "name": "war pick",
+   "plural": "war picks",
+   "hands": 1,
+   "reach": "medium",
+   "channels": [
+    "pierce",
+    "blunt"
+   ],
+   "identity": "A narrow armor-breaking point with excellent penetration and poor forgivingness: misses leave the wielder badly open.",
+   "basic_move": "war-pick-strike",
+   "moves": [
+    "war-pick-strike",
+    "war-pick-placed-strike",
+    "war-pick-backstep-blow",
+    "nail-driver",
+    "raven-pick",
+    "plate-cracker",
+    "quarry-stroke"
+   ],
+   "first_floor": 5
+  },
+  {
+   "card": "move",
+   "id": "war-pick-strike",
+   "name": "short pick strike",
+   "known_as": null,
+   "user": "war-pick",
+   "kind": "basic",
+   "channel": "pierce",
+   "damage": 1000,
+   "accuracy": -2,
+   "startup": 11,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "punctured",
+    "spiked",
+    "picked"
+   ],
+   "description": "The plain war pick attack."
+  },
+  {
+   "card": "move",
+   "id": "war-pick-placed-strike",
+   "name": "placed pick strike",
+   "known_as": null,
+   "user": "war-pick",
+   "kind": "basic",
+   "channel": "pierce",
+   "damage": 1000,
+   "accuracy": 2,
+   "startup": 13,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "punctured",
+    "spiked",
+    "pierced"
+   ],
+   "description": "A measured war pick attack placed on a chosen body part."
+  },
+  {
+   "card": "move",
+   "id": "war-pick-backstep-blow",
+   "name": "backstep hammer blow",
+   "known_as": null,
+   "user": "war-pick",
+   "kind": "defensive",
+   "channel": "blunt",
+   "damage": 800,
+   "accuracy": 0,
+   "startup": 10,
+   "active": 2,
+   "recovery": 19,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "war-pick-giving-ground",
+     "looks_like": "the war pick giving ground behind its guard",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "checked",
+    "hammered",
+    "knocked"
+   ],
+   "description": "A retreating check meant to punish pursuit without holding the line."
+  },
+  {
+   "card": "move",
+   "id": "nail-driver",
+   "name": "straight armor punch",
+   "known_as": "Nail Driver",
+   "user": "war-pick",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 3,
+   "startup": 14,
+   "active": 1,
+   "recovery": 25,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 260,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 300
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "war-pick-tight-cock",
+     "looks_like": "the pick held tight beside the shoulder",
+     "specificity": 1
+    },
+    {
+     "at": 9,
+     "cue": "nail-driver-line",
+     "looks_like": "the point settling into a straight line",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "raven-pick",
+   "verbs": [
+    "punched through",
+    "spiked",
+    "pierced"
+   ],
+   "description": "Nail Driver is a practised war pick technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "raven-pick",
+   "name": "descending hooked strike",
+   "known_as": "Raven Pick",
+   "user": "war-pick",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1550,
+   "accuracy": 1,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 15,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 440,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 70,
+     "on_self": false,
+     "chance": 350
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "war-pick-tight-cock",
+     "looks_like": "the pick held tight beside the shoulder",
+     "specificity": 1
+    },
+    {
+     "at": 9,
+     "cue": "raven-pick-hook",
+     "looks_like": "the wrist rolling the point downward",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "nail-driver",
+   "verbs": [
+    "hooked",
+    "punctured",
+    "tore"
+   ],
+   "description": "Raven Pick is a practised war pick technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "plate-cracker",
+   "name": "two-beat pick and hammer blow",
+   "known_as": "Plate Cracker",
+   "user": "war-pick",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1750,
+   "accuracy": -1,
+   "startup": 17,
+   "active": 2,
+   "recovery": 29,
+   "stamina": 18,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 650,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 180,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "war-pick-cross-body",
+     "looks_like": "the haft laid across the chest",
+     "specificity": 2
+    },
+    {
+     "at": 12,
+     "cue": "plate-cracker-turn",
+     "looks_like": "the hammer face turning forward after the point feint",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "cracked",
+    "battered",
+    "smashed"
+   ],
+   "description": "Plate Cracker is a practised war pick technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "quarry-stroke",
+   "name": "full overhead pick blow",
+   "known_as": "Quarry Stroke",
+   "user": "war-pick",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1800,
+   "accuracy": -5,
+   "startup": 22,
+   "active": 2,
+   "recovery": 36,
+   "stamina": 21,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 860,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 190
+    },
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 28,
+     "on_self": false,
+     "chance": 520
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "war-pick-high-cock",
+     "looks_like": "the pick rising behind the head",
+     "specificity": 2
+    },
+    {
+     "at": 17,
+     "cue": "quarry-stroke-drop",
+     "looks_like": "the shoulders folding into the point",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "spiked",
+    "punched through",
+    "cracked"
+   ],
+   "description": "Quarry Stroke is a practised war pick technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "weapon-type",
+   "id": "staff",
+   "name": "staff",
+   "plural": "staves",
+   "hands": 2,
+   "reach": "long",
+   "channels": [
+    "blunt"
+   ],
+   "identity": "Low damage but excellent reach, defense and footing control, rewarding timing rather than armor penetration.",
+   "basic_move": "staff-strike",
+   "moves": [
+    "staff-strike",
+    "staff-placed-strike",
+    "staff-retreating-jab",
+    "long-guard",
+    "ash-sweep",
+    "vaulting-blow",
+    "rooted-thrust"
+   ],
+   "first_floor": 2
+  },
+  {
+   "card": "move",
+   "id": "staff-strike",
+   "name": "long staff strike",
+   "known_as": null,
+   "user": "staff",
+   "kind": "basic",
+   "channel": "blunt",
+   "damage": 900,
+   "accuracy": 4,
+   "startup": 9,
+   "active": 2,
+   "recovery": 15,
+   "stamina": 5,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "rapped",
+    "struck",
+    "smacked"
+   ],
+   "description": "The plain staff attack."
+  },
+  {
+   "card": "move",
+   "id": "staff-placed-strike",
+   "name": "placed staff strike",
+   "known_as": null,
+   "user": "staff",
+   "kind": "basic",
+   "channel": "blunt",
+   "damage": 850,
+   "accuracy": 7,
+   "startup": 11,
+   "active": 2,
+   "recovery": 17,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "rapped",
+    "struck",
+    "checked"
+   ],
+   "description": "A measured staff attack placed on a chosen body part."
+  },
+  {
+   "card": "move",
+   "id": "staff-retreating-jab",
+   "name": "retreating butt jab",
+   "known_as": null,
+   "user": "staff",
+   "kind": "defensive",
+   "channel": "blunt",
+   "damage": 750,
+   "accuracy": 6,
+   "startup": 8,
+   "active": 1,
+   "recovery": 14,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "staff-giving-ground",
+     "looks_like": "the staff giving ground behind its guard",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "jabbed",
+    "checked",
+    "prodded"
+   ],
+   "description": "A retreating check meant to punish pursuit without holding the line."
+  },
+  {
+   "card": "move",
+   "id": "long-guard",
+   "name": "braced sweeping guard",
+   "known_as": "Long Guard",
+   "user": "staff",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 5,
+   "startup": 12,
+   "active": 3,
+   "recovery": 21,
+   "stamina": 12,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 220,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "braced",
+     "ticks": 70,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "staff-level-set",
+     "looks_like": "the staff leveled across both forearms",
+     "specificity": 1
+    },
+    {
+     "at": 7,
+     "cue": "long-guard-sweep",
+     "looks_like": "the forward hand sliding toward the middle",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "ash-sweep",
+   "verbs": [
+    "swept",
+    "checked",
+    "batted"
+   ],
+   "description": "Long Guard is a practised staff technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "ash-sweep",
+   "name": "low sweeping staff cut",
+   "known_as": "Ash Sweep",
+   "user": "staff",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 3,
+   "startup": 12,
+   "active": 3,
+   "recovery": 22,
+   "stamina": 13,
+   "cooldown": 0,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 400,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 85,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "staff-level-set",
+     "looks_like": "the staff leveled across both forearms",
+     "specificity": 1
+    },
+    {
+     "at": 7,
+     "cue": "ash-sweep-drop",
+     "looks_like": "the rear end dropping toward the ankles",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "long-guard",
+   "verbs": [
+    "swept",
+    "tripped",
+    "knocked"
+   ],
+   "description": "Ash Sweep is a practised staff technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "vaulting-blow",
+   "name": "vault-assisted downward strike",
+   "known_as": "Vaulting Blow",
+   "user": "staff",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1600,
+   "accuracy": 1,
+   "startup": 17,
+   "active": 2,
+   "recovery": 27,
+   "stamina": 17,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 620,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 24,
+     "on_self": false,
+     "chance": 420
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "staff-ground-plant",
+     "looks_like": "one end planted beside the lead foot",
+     "specificity": 2
+    },
+    {
+     "at": 12,
+     "cue": "vaulting-blow-lift",
+     "looks_like": "both feet lightening as the shaft bends",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hammered",
+    "struck",
+    "drove down"
+   ],
+   "description": "Vaulting Blow is a practised staff technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "rooted-thrust",
+   "name": "two-hand body thrust",
+   "known_as": "Rooted Thrust",
+   "user": "staff",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 7,
+   "startup": 15,
+   "active": 1,
+   "recovery": 25,
+   "stamina": 16,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 820,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 130
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "staff-rear-chamber",
+     "looks_like": "the rear end tucked under one arm",
+     "specificity": 2
+    },
+    {
+     "at": 10,
+     "cue": "rooted-thrust-drive",
+     "looks_like": "the back foot stamping as both hands extend",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "drove back",
+    "thrust",
+    "rammed"
+   ],
+   "description": "Rooted Thrust is a practised staff technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "weapon-type",
+   "id": "katana",
+   "name": "katana",
+   "plural": "katanas",
+   "hands": 2,
+   "reach": "medium",
+   "channels": [
+    "slash"
+   ],
+   "identity": "A precise two-handed cutter built around draw timing and decisive single arcs; it is unforgiving when forced into repeated blocks.",
+   "basic_move": "katana-cut",
+   "moves": [
+    "katana-cut",
+    "katana-placed-cut",
+    "katana-passing-cut",
+    "draw-cut",
+    "rising-cut",
+    "crossing-cut",
+    "falling-reed-katana"
+   ],
+   "first_floor": 10
+  },
+  {
+   "card": "move",
+   "id": "katana-cut",
+   "name": "clean two-handed cut",
+   "known_as": null,
+   "user": "katana",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1050,
+   "accuracy": 5,
+   "startup": 9,
+   "active": 2,
+   "recovery": 17,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "cut",
+    "sliced",
+    "hewed"
+   ],
+   "description": "The plain katana attack."
+  },
+  {
+   "card": "move",
+   "id": "katana-placed-cut",
+   "name": "placed two-handed cut",
+   "known_as": null,
+   "user": "katana",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1000,
+   "accuracy": 8,
+   "startup": 11,
+   "active": 2,
+   "recovery": 19,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "cut",
+    "opened",
+    "sliced"
+   ],
+   "description": "A measured katana attack placed on a chosen body part."
+  },
+  {
+   "card": "move",
+   "id": "katana-passing-cut",
+   "name": "passing parting cut",
+   "known_as": null,
+   "user": "katana",
+   "kind": "defensive",
+   "channel": "slash",
+   "damage": 850,
+   "accuracy": 5,
+   "startup": 9,
+   "active": 2,
+   "recovery": 17,
+   "stamina": 7,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "katana-giving-ground",
+     "looks_like": "the katana giving ground behind its guard",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "passed through",
+    "sliced",
+    "checked"
+   ],
+   "description": "A retreating check meant to punish pursuit without holding the line."
+  },
+  {
+   "card": "move",
+   "id": "draw-cut",
+   "name": "single draw cut",
+   "known_as": "Draw Cut",
+   "user": "katana",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 10,
+   "startup": 11,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 13,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 260,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 100
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "katana-sheathed-grip",
+     "looks_like": "one hand settling on the hilt while the blade stays sheathed",
+     "specificity": 1
+    },
+    {
+     "at": 6,
+     "cue": "draw-cut-thumb",
+     "looks_like": "the thumb easing the guard free of the scabbard",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "rising-cut",
+   "verbs": [
+    "drew through",
+    "sliced",
+    "opened"
+   ],
+   "description": "Draw Cut is a practised katana technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "rising-cut",
+   "name": "rising unsheathed cut",
+   "known_as": "Rising Cut",
+   "user": "katana",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1450,
+   "accuracy": 8,
+   "startup": 11,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 430,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 65,
+     "on_self": false,
+     "chance": 380
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "katana-sheathed-grip",
+     "looks_like": "one hand settling on the hilt while the blade stays sheathed",
+     "specificity": 1
+    },
+    {
+     "at": 6,
+     "cue": "rising-cut-knee",
+     "looks_like": "the lead knee dipping under the draw",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "draw-cut",
+   "verbs": [
+    "rose through",
+    "sliced",
+    "cut"
+   ],
+   "description": "Rising Cut is a practised katana technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "crossing-cut",
+   "name": "fast diagonal passing cut",
+   "known_as": "Crossing Cut",
+   "user": "katana",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1700,
+   "accuracy": 7,
+   "startup": 15,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 17,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 650,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 110,
+     "on_self": false,
+     "chance": 300
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "katana-side-guard",
+     "looks_like": "the blade held beside the shoulder with the point back",
+     "specificity": 2
+    },
+    {
+     "at": 10,
+     "cue": "crossing-cut-step",
+     "looks_like": "the hips passing the target before the edge turns",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "crossed",
+    "carved",
+    "sliced"
+   ],
+   "description": "Crossing Cut is a practised katana technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "move",
+   "id": "falling-reed-katana",
+   "name": "narrow overhead cut",
+   "known_as": "Falling Reed",
+   "user": "katana",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1800,
+   "accuracy": 6,
+   "startup": 18,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 19,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 850,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 26,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "katana-high-guard",
+     "looks_like": "the blade raised straight above the crown",
+     "specificity": 2
+    },
+    {
+     "at": 13,
+     "cue": "falling-reed-katana-line",
+     "looks_like": "the hands drawing onto a single vertical line",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "split",
+    "cut down",
+    "hewed"
+   ],
+   "description": "Falling Reed is a practised katana technique whose commitment becomes clear only late in the wind-up."
+  },
+  {
+   "card": "weapon-type",
+   "id": "horn",
+   "name": "horn",
+   "plural": "horns",
+   "hands": 1,
+   "reach": "short",
+   "channels": [
+    "pierce",
+    "blunt"
+   ],
+   "identity": "A horned beast attacks with hooks, tosses and straight-line charges that are powerful but plainly telegraphed.",
+   "basic_move": "horn-toss-shared",
+   "moves": [
+    "horn-toss-shared",
+    "horn-charge",
+    "horn-rake"
+   ],
+   "first_floor": 2
+  },
+  {
+   "card": "move",
+   "id": "horn-toss-shared",
+   "name": "toss of the horns",
+   "known_as": null,
+   "user": "horn",
+   "kind": "basic",
+   "channel": "pierce",
+   "damage": 1000,
+   "accuracy": 0,
+   "startup": 10,
+   "active": 2,
+   "recovery": 16,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "hooked",
+    "gored",
+    "tossed"
+   ],
+   "description": "A sideways hook of the head."
+  },
+  {
+   "card": "move",
+   "id": "horn-charge",
+   "name": "lowered-head charge",
+   "known_as": null,
+   "user": "horn",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2700,
+   "accuracy": -8,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 28,
+     "on_self": false,
+     "chance": 550
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hoof-scrape",
+     "looks_like": "a forefoot scraping at the ground",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "horns-lowered",
+     "looks_like": "the horns dropping into a straight line",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ran down",
+    "gored",
+    "trampled"
+   ],
+   "description": "The animal commits its whole weight to a straight rush."
+  },
+  {
+   "card": "move",
+   "id": "horn-rake",
+   "name": "sweeping horn rake",
+   "known_as": null,
+   "user": "horn",
+   "kind": "area",
+   "channel": "pierce",
+   "damage": 1200,
+   "accuracy": -4,
+   "startup": 18,
+   "active": 3,
+   "recovery": 28,
+   "stamina": 13,
+   "cooldown": 0,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 110
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "horned-head-cocked",
+     "looks_like": "the horned head turning hard to one side",
+     "specificity": 2
+    },
+    {
+     "at": 11,
+     "cue": "horn-rake-turn",
+     "looks_like": "the shoulders twisting behind the horns",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "hooked",
+    "gored"
+   ],
+   "description": "A broad head swing that clears space around the beast."
+  },
+  {
+   "card": "weapon-type",
+   "id": "tail",
+   "name": "tail",
+   "plural": "tails",
+   "hands": 1,
+   "reach": "medium",
+   "channels": [
+    "blunt",
+    "slash"
+   ],
+   "identity": "A tail weapon attacks from an awkward rear angle, often sweeping several targets but becoming unavailable if the tail is severed.",
+   "basic_move": "tail-whip-shared",
+   "moves": [
+    "tail-whip-shared",
+    "tail-sweep-shared",
+    "tail-crush"
+   ],
+   "first_floor": 2
+  },
+  {
+   "card": "move",
+   "id": "tail-whip-shared",
+   "name": "tail whip",
+   "known_as": null,
+   "user": "tail",
+   "kind": "basic",
+   "channel": "blunt",
+   "damage": 950,
+   "accuracy": 1,
+   "startup": 9,
+   "active": 2,
+   "recovery": 16,
+   "stamina": 5,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "whipped",
+    "lashed",
+    "struck"
+   ],
+   "description": "A quick lateral snap of the tail."
+  },
+  {
+   "card": "move",
+   "id": "tail-sweep-shared",
+   "name": "low tail sweep",
+   "known_as": null,
+   "user": "tail",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1150,
+   "accuracy": -2,
+   "startup": 16,
+   "active": 3,
+   "recovery": 26,
+   "stamina": 12,
+   "cooldown": 0,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 70,
+     "on_self": false,
+     "chance": 450
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tail-drawn-wide",
+     "looks_like": "the tail drawing wide behind the body",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "tail-dropping-low",
+     "looks_like": "the tail dropping to ankle height",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "tripped",
+    "knocked"
+   ],
+   "description": "A low circle meant to take legs from everyone nearby."
+  },
+  {
+   "card": "move",
+   "id": "tail-crush",
+   "name": "overhead tail crush",
+   "known_as": null,
+   "user": "tail",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2500,
+   "accuracy": -6,
+   "startup": 24,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 15,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 170
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tail-rising",
+     "looks_like": "the tail rising stiffly behind the back",
+     "specificity": 2
+    },
+    {
+     "at": 16,
+     "cue": "tail-tip-folding",
+     "looks_like": "the tail tip folding over the target",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "crushed",
+    "slammed",
+    "hammered"
+   ],
+   "description": "A heavy tail rises and falls like a club."
+  },
+  {
+   "card": "weapon-type",
+   "id": "beak",
+   "name": "beak",
+   "plural": "beaks",
+   "hands": 1,
+   "reach": "short",
+   "channels": [
+    "pierce",
+    "blunt"
+   ],
+   "identity": "Birds use beaks for quick precise jabs and slower whole-neck hammering blows.",
+   "basic_move": "beak-jab",
+   "moves": [
+    "beak-jab",
+    "beak-hammer"
+   ],
+   "first_floor": 2
+  },
+  {
+   "card": "move",
+   "id": "beak-jab",
+   "name": "beak jab",
+   "known_as": null,
+   "user": "beak",
+   "kind": "basic",
+   "channel": "pierce",
+   "damage": 950,
+   "accuracy": 5,
+   "startup": 7,
+   "active": 1,
+   "recovery": 13,
+   "stamina": 5,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "pecked",
+    "jabbed",
+    "pierced"
+   ],
+   "description": "A sudden peck with little warning."
+  },
+  {
+   "card": "move",
+   "id": "beak-hammer",
+   "name": "hammering beak strike",
+   "known_as": null,
+   "user": "beak",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": -3,
+   "startup": 21,
+   "active": 2,
+   "recovery": 32,
+   "stamina": 13,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 70,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bird-neck-drawn",
+     "looks_like": "the neck drawing into the shoulders",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "beak-locked-down",
+     "looks_like": "the beak fixing on one point below",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hammered",
+    "struck",
+    "battered"
+   ],
+   "description": "The bird folds its whole neck and body into a downward blow."
+  },
+  {
+   "card": "weapon-type",
+   "id": "slam",
+   "name": "body slam",
+   "plural": "body slams",
+   "hands": 1,
+   "reach": "short",
+   "channels": [
+    "blunt"
+   ],
+   "identity": "Large bodies trade finesse for mass, shoving, crushing and knocking opponents off their feet.",
+   "basic_move": "body-shove",
+   "moves": [
+    "body-shove",
+    "body-crush",
+    "ground-pound"
+   ],
+   "first_floor": 3
+  },
+  {
+   "card": "move",
+   "id": "body-shove",
+   "name": "body shove",
+   "known_as": null,
+   "user": "slam",
+   "kind": "basic",
+   "channel": "blunt",
+   "damage": 1000,
+   "accuracy": -2,
+   "startup": 11,
+   "active": 2,
+   "recovery": 18,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 60
+    }
+   ],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "shoved",
+    "bumped",
+    "rammed"
+   ],
+   "description": "A shoulder, shell or whole-body shove."
+  },
+  {
+   "card": "move",
+   "id": "body-crush",
+   "name": "full body crush",
+   "known_as": null,
+   "user": "slam",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2800,
+   "accuracy": -7,
+   "startup": 25,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 17,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 28,
+     "on_self": false,
+     "chance": 300
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mass-drawing-back",
+     "looks_like": "the whole body drawing back from contact",
+     "specificity": 1
+    },
+    {
+     "at": 15,
+     "cue": "mass-surging-forward",
+     "looks_like": "the body dropping low before surging forward",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "crushed",
+    "flattened",
+    "slammed"
+   ],
+   "description": "The creature commits its whole mass to the target."
+  },
+  {
+   "card": "move",
+   "id": "ground-pound",
+   "name": "ground-pounding shock",
+   "known_as": null,
+   "user": "slam",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1100,
+   "accuracy": -5,
+   "startup": 28,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 15,
+   "cooldown": 0,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 550
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "heavy-limbs-raised",
+     "looks_like": "both heavy striking limbs lifting clear",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "body-bunched-down",
+     "looks_like": "the body bunching for a downward impact",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "jarred",
+    "knocked",
+    "shook"
+   ],
+   "description": "A heavy impact into the ground catches nearby feet and knees with the shock."
+  },
+  {
+   "card": "weapon-type",
+   "id": "breath",
+   "name": "breath weapon",
+   "plural": "breath weapons",
+   "hands": 1,
+   "reach": "long",
+   "channels": [
+    "fire"
+   ],
+   "identity": "A rare creature weapon that burns a visible lane or cone after a long intake of breath.",
+   "basic_move": "fire-breath-gout",
+   "moves": [
+    "fire-breath-gout",
+    "fire-breath-line"
+   ],
+   "first_floor": 9
+  },
+  {
+   "card": "move",
+   "id": "fire-breath-gout",
+   "name": "gout of flame",
+   "known_as": null,
+   "user": "breath",
+   "kind": "area",
+   "channel": "fire",
+   "damage": 1250,
+   "accuracy": -3,
+   "startup": 28,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 450
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "deep-chest-inhale",
+     "looks_like": "the chest swelling with a deep intake",
+     "specificity": 1
+    },
+    {
+     "at": 17,
+     "cue": "throat-glowing-red",
+     "looks_like": "a red glow showing behind the throat",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "fire-breath-line",
+   "verbs": [
+    "scorched",
+    "burned",
+    "seared"
+   ],
+   "description": "A short cone of fire follows a deep, unmistakable inhalation."
+  },
+  {
+   "card": "move",
+   "id": "fire-breath-line",
+   "name": "narrow line of flame",
+   "known_as": null,
+   "user": "breath",
+   "kind": "heavy",
+   "channel": "fire",
+   "damage": 2600,
+   "accuracy": -1,
+   "startup": 30,
+   "active": 2,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "deep-chest-inhale",
+     "looks_like": "the chest swelling with a deep intake",
+     "specificity": 1
+    },
+    {
+     "at": 19,
+     "cue": "jaw-aimed-low",
+     "looks_like": "the jaw lowering until the throat points straight ahead",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "fire-breath-gout",
+   "verbs": [
+    "seared",
+    "scorched",
+    "burned through"
+   ],
+   "description": "A narrow sustained blast that shares its first tell with the wider gout."
+  },
+  {
+   "card": "weapon-type",
+   "id": "mandible",
+   "name": "mandible",
+   "plural": "mandibles",
+   "hands": 1,
+   "reach": "short",
+   "channels": [
+    "pierce",
+    "slash"
+   ],
+   "identity": "Hard insect or crustacean jaws cut and clamp at close range, threatening restraint more than reach.",
+   "basic_move": "mandible-shear",
+   "moves": [
+    "mandible-shear",
+    "mandible-clamp"
+   ],
+   "first_floor": 4
+  },
+  {
+   "card": "move",
+   "id": "mandible-shear",
+   "name": "shearing bite",
+   "known_as": null,
+   "user": "mandible",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1050,
+   "accuracy": 2,
+   "startup": 9,
+   "active": 2,
+   "recovery": 16,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "sheared",
+    "bit",
+    "snipped"
+   ],
+   "description": "The paired jaws close across flesh or armor edges."
+  },
+  {
+   "card": "move",
+   "id": "mandible-clamp",
+   "name": "locking clamp",
+   "known_as": null,
+   "user": "mandible",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": -2,
+   "startup": 20,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 550
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mandibles-spread",
+     "looks_like": "the jaws spreading far wider than for a normal bite",
+     "specificity": 2
+    },
+    {
+     "at": 12,
+     "cue": "mandibles-angle-in",
+     "looks_like": "both jaw tips angling inward at once",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "clamped",
+    "pinned",
+    "crushed"
+   ],
+   "description": "The jaws close and hold rather than releasing after the hit."
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Palm Ape. Palm Ape belongs to the coast family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Palm Ape" {
+        level 31
+        hp 1488
+        attack 132
+        defense 62
+        col-min 838
+        col-max 1676
+        drop "Shieldbearer Rivet" chance=650 quantity=1
+        drop "Tide Shell" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "monitor-tail-s-curl"
+    cue "monitor-hips-drop"
+
+    // monitor tail lash
+    ability "monitor-tail-whip" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=17 resolve=3 recovery=26
+        cost stamina=11
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1250 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=24
+            }
+        }
+        telegraph at=0 cue="monitor-tail-s-curl" specificity=1
+        telegraph at=10 cue="monitor-hips-drop" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "palm-ape-strike" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "monitor-tail-whip"
+    }
+
+    equipment "palm-ape-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 5
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    // Watch monitor tail whip: its late tell is the safest moment to commit a dodge or counter.
+    species "palm-ape" body="giant" doctrine="bold" bulk=2600 tags="giant bruiser" mirrors-monster="Palm Ape" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 11
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "palm-ape-strike"
+        natural "palm-ape-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "monitor-tail-s-curl" "the long tail curling into an S behind the body"
+    term "cue" "monitor-hips-drop" "the hips dropping low before the sweep"
+    term "ability" "monitor-tail-whip" "monitor tail lash"
+    term "equipment" "palm-ape-strike" "natural weapon"
+    term "species" "palm-ape" "palm ape" plural="palm apes"
+}

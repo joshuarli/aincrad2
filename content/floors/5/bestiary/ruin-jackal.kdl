@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Ruin Jackal. Ruin Jackal belongs to the vermin family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Ruin Jackal" {
+        level 23
+        hp 1104
+        attack 100
+        defense 46
+        col-min 328
+        col-max 656
+        drop "Gargoyle Stone" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "colossus-hand-opens"
+    cue "colossus-fingers-hook"
+
+    // vacant hand crush
+    ability "fuscus-grab-crush" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=25 resolve=2 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=14
+            }
+        }
+        telegraph at=0 cue="colossus-hand-opens" specificity=2
+        telegraph at=16 cue="colossus-fingers-hook" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "ruin-jackal-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "fuscus-grab-crush"
+    }
+
+    equipment "ruin-jackal-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Watch fuscus grab crush: its late tell is the safest moment to commit a dodge or counter.
+    species "ruin-jackal" body="quadruped" doctrine="wolf-pack" bulk=900 tags="quadruped packhunter" mirrors-monster="Ruin Jackal" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ruin-jackal-fangs"
+        natural "ruin-jackal-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "colossus-hand-opens" "the stone hand opening with the palm forward"
+    term "cue" "colossus-fingers-hook" "all five fingers hooking inward"
+    term "ability" "fuscus-grab-crush" "vacant hand crush"
+    term "equipment" "ruin-jackal-fangs" "fangs"
+    term "species" "ruin-jackal" "ruin jackal" plural="ruin jackals"
+}

@@ -107,22 +107,22 @@ drops and quests. Do not rewrite what is there.
 ```json
 {
   "zone": [{"id":"town-of-beginnings", "name":"Town of Beginnings"}, {"id":"west-field", "name":"West Field"}, {"id":"horunka", "name":"Horunka"}, {"id":"horunka-forest", "name":"Horunka Forest"}, {"id":"hidden-hollow", "name":"Hidden Hollow"}, {"id":"east-hills", "name":"East Hills"}, {"id":"tolbana", "name":"Tolbana"}, {"id":"town-watch-beat", "name":"Town Watch Beat"}, {"id":"kobold-warrens", "name":"Kobold Warrens"}, {"id":"sunken-spider-den", "name":"Sunken Spider Den"}, {"id":"burrow-depths", "name":"Burrow Depths"}, {"id":"illfangs-chamber", "name":"Illfang's Chamber"}],
-  "weapon-type": ["lord-axe", "lord-tail", "nodachi", "talwar", "tusk", "wolf-jaws", "lash", "claw", "sting", "kobold-spear", "kobold-blade", "kobold-maul", "sword", "spear", "hammer", "unarmed", "knife", "bite", "cleaver"],
-  "weapon": ["lord-axe", "lord-nodachi", "lord-talwar", "lord-tail", "boar-tusks", "dire-wolf-fangs", "hill-wolf-fangs", "nepent-vines", "flowering-vines", "nepent-maw", "burrower-claws", "wasp-stinger", "ruin-spear", "ruin-cleaver", "ruin-mace", "ruin-falchion", "sentinel-poleaxe", {"id":"practice-blade", "name":"Recruit's Practice Blade"}, {"id":"anneal-blade", "name":"Anneal Blade"}, {"id":"tolbana-iron-sword", "name":"Tolbana Iron Sword"}, "longsword", "spear", "warhammer", "fists", "fangs", "kobold-cleaver", "dagger", {"id":"recruits-practice-blade", "name":"Recruit's Practice Blade"}],
-  "armor": ["lord-mail", "ruin-hide", "ruin-scale", "sentinel-plate", {"id":"traveling-cloak", "name":"Novice's Traveling Cloak"}, {"id":"kobold-hide-vest", "name":"Kobold Hide Vest"}, {"id":"coat-of-midnight", "name":"Coat of Midnight"}, "padded-cap", "padded-jack", "padded-sleeves", "padded-leggings", "mail-coif", "mail-shirt", "mail-sleeves", "mail-chausses", "plate-helm", "plate-cuirass", "plate-vambraces", "plate-greaves", "kobold-hide", {"id":"novices-traveling-cloak", "name":"Novice's Traveling Cloak"}],
-  "move": ["slash", "aimed-cut", "riposte", "slant", "thrust", "aimed-thrust", "smash", "aimed-smash", "punch", "guard", "dodge", "wait", "watch", "flee", "surrender", "recover-weapon", "stabilize", "advance", "withdraw", "disengage", "protect", "rally", "parry", "counter-cut", "parting-cut", "parting-thrust", "parting-blow", "bite", "parting-snap", "rouse", "vertical", "horizontal", "sonic-leap", "linear", "drink-draught", "bind-wound", "throw-flask", "throw-smoke", "throw-net", "coat-blade", "draw-sidearm", "stab", "hamstring", "concussive-blow", "drink-tonic", "feint", "taunt", "warning", "call-out", "order", "cleave", "skull-splitter", "tail-sweep", "gengetsu", "tsumujiguruma", "ukifune", "talwar-arc", "talwar-drop", "gore", "lash", "rake", "sting", "charge", "savage", "vine-slam", "rend", "impale", "lunge", "overhead-chop", "crushing-swing", "parting-sting"],
-  "status": ["lord-wary", "lord-enraged", "wasp-venom", "guarding", "dodging", "staggered", "downed", "faint", "winded", "reeling", "collapsed", "disarmed", "shaken", "broken", "protecting", "taunted", "parrying", "stabilized", "bleeding", "poisoned", "burning", "stunned", "slowed", "hasted", "netted", "coated-venom", "flowing", "berserk", "smoke-blind"],
-  "body-plan": ["humanoid", "quadruped", "kobold-lord", "plant", "insect", "tusker"],
-  "monster": ["illfang", {"id":"frenzy-boar", "name":"Frenzy Boar"}, {"id":"dire-wolf", "name":"Dire Wolf"}, {"id":"little-nepent", "name":"Little Nepent"}, {"id":"flowering-nepent", "name":"Flowering Nepent"}, {"id":"warren-burrower", "name":"Warren Burrower"}, {"id":"thornback-wasp", "name":"Thornback Wasp"}, {"id":"hill-wolf", "name":"Hill Wolf"}, {"id":"ruin-kobold-sentry", "name":"Ruin Kobold Sentry"}, {"id":"ruin-kobold-guard", "name":"Ruin Kobold Guard"}, {"id":"ruin-kobold-trooper", "name":"Ruin Kobold Trooper"}, {"id":"ruin-kobold-vanguard", "name":"Ruin Kobold Vanguard"}, {"id":"ruin-kobold-sentinel", "name":"Ruin Kobold Sentinel"}, "human", "great-wolf", "kobold"],
+  "weapon-type": ["curved-sword", "greataxe", "greatsword", "halberd", "hammer", "hand-axe", "katana", "knife", "mace", "beak", "breath", "horn", "mandible", "slam", "tail", "rapier", "spear", "staff", "sword", "unarmed", "war-pick", "tusk", "lash", "kobold-spear", "kobold-blade", "kobold-maul", "sting", "claw", "wolf-jaws", "lord-axe", "lord-tail", "nodachi", "talwar", "bite", "cleaver"],
+  "weapon": ["curved-sword", "greataxe", "greatsword", "halberd", "warhammer", "hand-axe", "katana", "dagger", "mace", "rapier", "spear", "staff", "longsword", "fists", "war-pick", "boar-tusks", "nepent-vines", "flowering-vines", "ruin-spear", "ruin-cleaver", "ruin-mace", "ruin-falchion", "sentinel-poleaxe", "wasp-stinger", "burrower-claws", "dire-wolf-fangs", "hill-wolf-fangs", "lord-axe", "lord-nodachi", "lord-talwar", "lord-tail", {"id":"practice-blade", "name":"Recruit's Practice Blade"}, {"id":"anneal-blade", "name":"Anneal Blade"}, {"id":"tolbana-iron-sword", "name":"Tolbana Iron Sword"}, "nepent-maw", "fangs", "kobold-cleaver", {"id":"recruits-practice-blade", "name":"Recruit's Practice Blade"}],
+  "armor": ["ruin-hide", "ruin-scale", "sentinel-plate", "lord-mail", {"id":"traveling-cloak", "name":"Novice's Traveling Cloak"}, {"id":"kobold-hide-vest", "name":"Kobold Hide Vest"}, {"id":"coat-of-midnight", "name":"Coat of Midnight"}, "padded-cap", "padded-jack", "padded-sleeves", "padded-leggings", "mail-coif", "mail-shirt", "mail-sleeves", "mail-chausses", "plate-helm", "plate-cuirass", "plate-vambraces", "plate-greaves", "kobold-hide", {"id":"novices-traveling-cloak", "name":"Novice's Traveling Cloak"}],
+  "move": ["curved-sword-cut", "curved-sword-placed-cut", "curved-sword-parting-arc", "crescent-draw", "wheel-cut", "hooking-moon", "falling-reed", "greataxe-hew", "greataxe-placed-hew", "greataxe-parting-butt", "timber-fall", "broad-reap", "grave-arc", "red-wedge", "greatsword-hewing-cut", "greatsword-placed-hew", "greatsword-receding-cut", "iron-gate", "cleaving-step", "half-sword", "kings-fall", "halberd-cut", "halberd-placed-thrust", "halberd-parting-hook", "long-reap", "crows-beak", "gate-break", "banner-fall", "smash", "aimed-smash", "parting-blow", "concussive-blow", "hand-axe-chop", "hand-axe-placed-chop", "hand-axe-check", "bearded-hook", "splitter-step", "close-hew", "returning-bite", "katana-cut", "katana-placed-cut", "katana-passing-cut", "draw-cut", "rising-cut", "crossing-cut", "falling-reed-katana", "stab", "hamstring", "mace-swing", "mace-placed-blow", "mace-checking-blow", "bell-ringer", "iron-knell", "shield-breaker", "pilgrims-fall", "beak-jab", "beak-hammer", "fire-breath-gout", "fire-breath-line", "horn-toss-shared", "horn-charge", "horn-rake", "mandible-shear", "mandible-clamp", "body-shove", "body-crush", "ground-pound", "tail-whip-shared", "tail-sweep-shared", "tail-crush", "rapier-thrust", "rapier-placed-thrust", "rapier-slip", "needle-line", "glass-step", "piercing-rain", "last-measure", "thrust", "aimed-thrust", "parting-thrust", "linear", "staff-strike", "staff-placed-strike", "staff-retreating-jab", "long-guard", "ash-sweep", "vaulting-blow", "rooted-thrust", "slash", "aimed-cut", "riposte", "slant", "parry", "counter-cut", "parting-cut", "vertical", "horizontal", "sonic-leap", "feint", "punch", "war-pick-strike", "war-pick-placed-strike", "war-pick-backstep-blow", "nail-driver", "raven-pick", "plate-cracker", "quarry-stroke", "gore", "charge", "lash", "vine-slam", "lunge", "overhead-chop", "crushing-swing", "sting", "impale", "parting-sting", "rake", "rend", "savage", "cleave", "skull-splitter", "tail-sweep", "gengetsu", "tsumujiguruma", "ukifune", "talwar-arc", "talwar-drop", "guard", "dodge", "wait", "watch", "flee", "surrender", "recover-weapon", "stabilize", "advance", "withdraw", "disengage", "protect", "rally", "bite", "parting-snap", "rouse", "drink-draught", "bind-wound", "throw-flask", "throw-smoke", "throw-net", "coat-blade", "draw-sidearm", "drink-tonic", "taunt", "warning", "call-out", "order"],
+  "status": ["wasp-venom", "lord-wary", "lord-enraged", "guarding", "dodging", "staggered", "downed", "faint", "winded", "reeling", "collapsed", "disarmed", "shaken", "broken", "protecting", "taunted", "parrying", "stabilized", "bleeding", "poisoned", "burning", "stunned", "slowed", "hasted", "netted", "coated-venom", "flowing", "berserk", "smoke-blind", "off-balance", "pinned", "dazed", "armor-cracked", "hamstrung", "braced", "constricted"],
+  "body-plan": ["kobold-lord", "humanoid", "quadruped", "plant", "insect", "tusker", "serpent", "bird", "giant", "ox", "spider", "fish", "bat", "turtle", "lizard", "ooze"],
+  "monster": [{"id":"frenzy-boar", "name":"Frenzy Boar"}, {"id":"little-nepent", "name":"Little Nepent"}, {"id":"flowering-nepent", "name":"Flowering Nepent"}, {"id":"ruin-kobold-sentry", "name":"Ruin Kobold Sentry"}, {"id":"ruin-kobold-guard", "name":"Ruin Kobold Guard"}, {"id":"ruin-kobold-trooper", "name":"Ruin Kobold Trooper"}, {"id":"ruin-kobold-vanguard", "name":"Ruin Kobold Vanguard"}, {"id":"ruin-kobold-sentinel", "name":"Ruin Kobold Sentinel"}, {"id":"thornback-wasp", "name":"Thornback Wasp"}, {"id":"warren-burrower", "name":"Warren Burrower"}, {"id":"dire-wolf", "name":"Dire Wolf"}, {"id":"hill-wolf", "name":"Hill Wolf"}, "illfang", "human", "great-wolf", "kobold"],
   "boss": [{"id":"illfang-the-kobold-lord", "name":"Illfang the Kobold Lord"}],
   "item": [{"id":"herbal-draught", "name":"Herbal Draught"}, "bandage", "fire-flask", "smoke-pot", "weighted-net", "venom-phial", "quickening-tonic", {"id":"boar-hide", "name":"Boar Hide"}, {"id":"wolf-fang", "name":"Wolf Fang"}, {"id":"nepent-ovule", "name":"Nepent Ovule"}, {"id":"hollow-amber", "name":"Hollow Amber"}, {"id":"kobold-iron", "name":"Kobold Iron"}, {"id":"blank-page", "name":"Blank Page"}, {"id":"guide", "name":"Guide"}, {"id":"iron-hand", "name":"Iron Hand"}, {"id":"braced-arm", "name":"Braced Arm"}, {"id":"peg-leg", "name":"Peg Leg"}, {"id":"lords-tail-spine", "name":"Lord's Tail Spine"}],
   "quest": [{"id":"secret-medicine-of-the-forest", "name":"Secret Medicine of the Forest"}],
   "vendor": ["tob-general", "horunka-potions", "tolbana-general", "tolbana-smith"],
-  "cue": ["axe-hauled-back", "axe-overhead", "axe-falling", "tail-coiled", "tail-whipping", "long-blade-low", "long-blade-turning", "long-blade-rising", "curved-blade-high", "curved-blade-falling", "head-lowered", "charging", "vine-drawn-back", "vine-whipping", "claws-raised", "stinger-curled", "diving", "pawing-ground", "full-charge", "haunches-set", "jaws-lunging", "vines-coiling", "vines-coming-down", "rearing-up", "claws-sweeping", "abdomen-arched", "stinger-plunging", "spear-drawn-back", "blade-overhead", "maul-wound-back", "weapon-raised", "cut-committed", "point-leveled", "thrust-committed", "hammer-hefted", "smash-committed", "measuring-stance", "fist-cocked", "turning-to-run", "hands-raised", "reaching-down", "kneeling-down", "quick-return", "skill-stance", "blade-light", "diagonal-arc", "closing-in", "backing-off", "stepping-between", "drawing-breath", "blade-angled", "jaws-open", "hauling-up", "overhead-heft", "blade-high", "vertical-fall", "wide-wind-up", "sweeping-arc", "crouch", "leaping", "point-drawn-back", "linear-flash", "bottle-raised", "binding", "arm-cocked", "phial-uncorked", "hand-to-belt"],
-  "doctrine": ["lord-axe", "lord-guarded", "lord-nodachi", "swing", "idle", "guard-when-low", "bold", "cautious", "opportunist", "skilled", "honorable", "wolf-pack", "kobold-guard", "vanguard", "captain", "support", "duelist", "mob", "ruin-kobold", "adventurer"],
+  "cue": ["curved-sword-low-draw", "crescent-draw-rise", "wheel-cut-turn", "curved-sword-wide-guard", "hooking-moon-return", "curved-sword-high-draw", "falling-reed-drop", "greataxe-high-set", "timber-fall-line", "broad-reap-level", "greataxe-low-drag", "grave-arc-lift", "greataxe-deep-wind", "red-wedge-step", "greatsword-low-cross", "iron-gate-rise", "cleaving-step-stride", "greatsword-shortened-grip", "half-sword-point", "greatsword-overhead-set", "kings-fall-drop", "halberd-middle-guard", "long-reap-edge", "crows-beak-point", "halberd-rear-load", "gate-break-butt", "halberd-high-banner", "banner-fall-tilt", "hammer-hefted", "hand-axe-side-cock", "bearded-hook-turn", "splitter-step-drop", "hand-axe-low-ready", "close-hew-rise", "hand-axe-wide-wind", "returning-bite-reverse", "katana-sheathed-grip", "draw-cut-thumb", "rising-cut-knee", "katana-side-guard", "crossing-cut-step", "katana-high-guard", "falling-reed-katana-line", "mace-shoulder-cock", "bell-ringer-rise", "iron-knell-drop", "mace-forward-set", "shield-breaker-drive", "mace-high-reach", "pilgrims-fall-hop", "bird-neck-drawn", "beak-locked-down", "deep-chest-inhale", "throat-glowing-red", "jaw-aimed-low", "hoof-scrape", "horns-lowered", "horned-head-cocked", "horn-rake-turn", "mandibles-spread", "mandibles-angle-in", "mass-drawing-back", "mass-surging-forward", "heavy-limbs-raised", "body-bunched-down", "tail-drawn-wide", "tail-dropping-low", "tail-rising", "tail-tip-folding", "rapier-narrow-guard", "needle-line-flash", "glass-step-turn", "rapier-high-line", "piercing-rain-beat", "rapier-long-lunge", "last-measure-flash", "point-drawn-back", "linear-flash", "staff-level-set", "long-guard-sweep", "ash-sweep-drop", "staff-ground-plant", "vaulting-blow-lift", "staff-rear-chamber", "rooted-thrust-drive", "weapon-raised", "quick-return", "skill-stance", "blade-light", "diagonal-arc", "blade-angled", "overhead-heft", "blade-high", "vertical-fall", "wide-wind-up", "sweeping-arc", "leaping", "fist-cocked", "war-pick-tight-cock", "nail-driver-line", "raven-pick-hook", "war-pick-cross-body", "plate-cracker-turn", "war-pick-high-cock", "quarry-stroke-drop", "head-lowered", "charging", "pawing-ground", "full-charge", "vine-drawn-back", "vine-whipping", "vines-coiling", "vines-coming-down", "spear-drawn-back", "blade-overhead", "maul-wound-back", "stinger-curled", "diving", "abdomen-arched", "stinger-plunging", "claws-raised", "rearing-up", "claws-sweeping", "haunches-set", "jaws-lunging", "axe-hauled-back", "axe-overhead", "axe-falling", "tail-coiled", "tail-whipping", "long-blade-low", "long-blade-turning", "long-blade-rising", "curved-blade-high", "curved-blade-falling", "turning-to-run", "hands-raised", "reaching-down", "kneeling-down", "closing-in", "backing-off", "stepping-between", "drawing-breath", "jaws-open", "hauling-up", "bottle-raised", "binding", "arm-cocked", "phial-uncorked", "hand-to-belt", "cut-committed", "point-leveled", "thrust-committed", "smash-committed", "measuring-stance", "crouch"],
+  "doctrine": ["ruin-kobold", "lord-axe", "lord-guarded", "lord-nodachi", "swing", "idle", "guard-when-low", "bold", "cautious", "opportunist", "skilled", "honorable", "wolf-pack", "kobold-guard", "vanguard", "captain", "support", "duelist", "mob", "adventurer"],
   "gauges": ["vitality", "blood", "stamina", "shock", "poise", "focus", "momentum", "rage", "stress", "barrier", "control", "morale"],
   "stats": ["rate", "accuracy", "evasion", "guard", "power", "perception", "resolve", "leadership", "fleet", "frame", "toughness", "wind", "footing"],
-  "part-tags": ["abdomen", "arm", "body", "bulb", "hand", "head", "left-arm", "left-foreleg", "left-hand", "left-hindleg", "left-leg", "left-vine", "left-wing", "leg", "limb", "right-arm", "right-foreleg", "right-hand", "right-hindleg", "right-leg", "right-vine", "right-wing", "root", "roots", "sense", "stalk", "tail", "thorax", "torso", "vine", "vital", "wing"]
+  "part-tags": ["abdomen", "arm", "body", "bulb", "core", "fins", "forelegs", "hand", "head", "hindlegs", "horn", "horns", "left-arm", "left-foreleg", "left-hand", "left-hindleg", "left-leg", "left-legs", "left-vine", "left-wing", "leg", "legs", "limb", "neck", "pseudopods", "right-arm", "right-foreleg", "right-hand", "right-hindleg", "right-leg", "right-legs", "right-vine", "right-wing", "root", "roots", "sense", "shell", "spinnerets", "stalk", "tail", "thorax", "torso", "vine", "vital", "wing"]
 }
 ```
 
@@ -2583,8 +2583,8 @@ in full, as you see fit.
       "towns": [
         "urbus"
       ],
-      "labyrinth": "ox-king-labyrinth",
-      "boss": "asterius-the-ox-king",
+      "labyrinth": "elk-king-labyrinth",
+      "boss": "asterius-the-elk-king",
       "field_bosses": []
     },
     {
@@ -2625,13 +2625,13 @@ in full, as you see fit.
           "minutes": 30
         },
         {
-          "to": "ox-king-labyrinth",
+          "to": "elk-king-labyrinth",
           "minutes": 60
         }
       ],
       "encounters": [
         {
-          "monster": "trembling-ox",
+          "monster": "trembling-elk",
           "count_min": 1,
           "count_max": 2,
           "weight": 3
@@ -2642,9 +2642,9 @@ in full, as you see fit.
     },
     {
       "card": "zone",
-      "id": "ox-king-labyrinth",
+      "id": "elk-king-labyrinth",
       "floor": 2,
-      "name": "Labyrinth of the Ox King",
+      "name": "Labyrinth of the Elk King",
       "kind": "labyrinth",
       "safe": false,
       "hidden": false,
@@ -2657,13 +2657,13 @@ in full, as you see fit.
           "minutes": 60
         },
         {
-          "to": "ox-king-hall",
+          "to": "elk-king-hall",
           "minutes": 40
         }
       ],
       "encounters": [
         {
-          "monster": "trembling-ox",
+          "monster": "trembling-elk",
           "count_min": 2,
           "count_max": 3,
           "weight": 1
@@ -2674,9 +2674,9 @@ in full, as you see fit.
     },
     {
       "card": "zone",
-      "id": "ox-king-hall",
+      "id": "elk-king-hall",
       "floor": 2,
-      "name": "Hall of the Ox King",
+      "name": "Hall of the Elk King",
       "kind": "boss-room",
       "safe": false,
       "hidden": false,
@@ -2685,7 +2685,7 @@ in full, as you see fit.
       "description": "A round hall with a floor worn into ruts.",
       "connects": [
         {
-          "to": "ox-king-labyrinth",
+          "to": "elk-king-labyrinth",
           "minutes": 40
         }
       ],
@@ -2695,8 +2695,8 @@ in full, as you see fit.
     },
     {
       "card": "item",
-      "id": "ox-horn",
-      "name": "Ox Horn",
+      "id": "elk-antler",
+      "name": "Elk Antler",
       "floor": 2,
       "kind": "material",
       "rarity": "common",
@@ -2706,7 +2706,7 @@ in full, as you see fit.
       "sources": [
         {
           "how": "drop",
-          "from": "trembling-ox"
+          "from": "trembling-elk"
         }
       ],
       "used_for": "Hafts and grips; smiths on the second floor ask for it."
@@ -2715,7 +2715,7 @@ in full, as you see fit.
       "card": "weapon",
       "id": "wind-fleuret",
       "name": "Wind Fleuret",
-      "type": "rapier",
+      "type": "estoc",
       "floor": 2,
       "rarity": "uncommon",
       "power": 4,
@@ -2760,7 +2760,7 @@ in full, as you see fit.
           "from": "urbus-smith"
         }
       ],
-      "flavor": "Stiff, heavy, and it turns a horn."
+      "flavor": "Stiff, heavy, and it turns a antler."
     },
     {
       "card": "vendor",
@@ -2782,35 +2782,35 @@ in full, as you see fit.
     },
     {
       "card": "quest",
-      "id": "horns-for-the-smith",
-      "name": "Horns for the Smith",
+      "id": "antlers-for-the-smith",
+      "name": "Antlers for the Smith",
       "floor": 2,
       "giver": "urbus",
-      "summary": "The smith wants horn for hafts and pays in col.",
+      "summary": "The smith wants antler for hafts and pays in col.",
       "min_level": 9,
       "needs": [
         {
-          "item": "ox-horn",
+          "item": "elk-antler",
           "quantity": 5
         }
       ],
       "reward_col": 400,
       "reward_xp": 300,
-      "reward_item": null
+      "reward_item": "wind-fleuret"
     },
     {
       "card": "monster",
-      "id": "trembling-ox",
-      "name": "Trembling Ox",
-      "plural": "Trembling Oxen",
+      "id": "trembling-elk",
+      "name": "Trembling Elk",
+      "plural": "Trembling Elk",
       "floor": 2,
       "zones": [
         "south-pasture",
-        "ox-king-labyrinth"
+        "elk-king-labyrinth"
       ],
       "level": 10,
       "role": "bruiser",
-      "body": "ox",
+      "body": "elk",
       "bulk": 2600,
       "attributes": {
         "might": 14,
@@ -2822,9 +2822,9 @@ in full, as you see fit.
       },
       "natural_weapons": [
         {
-          "id": "ox-horns",
-          "name": "horns",
-          "type": "horn",
+          "id": "elk-antlers",
+          "name": "antlers",
+          "type": "antler",
           "power": 5,
           "channel": "pierce",
           "accuracy": -10,
@@ -2839,8 +2839,8 @@ in full, as you see fit.
         "fire": 0
       },
       "moves": [
-        "horn-toss",
-        "ox-rush"
+        "antler-toss",
+        "elk-rush"
       ],
       "behavior": {
         "doctrine": "mob",
@@ -2865,16 +2865,16 @@ in full, as you see fit.
       ],
       "breakable": [
         {
-          "part": "horns",
-          "drop": "ox-horn",
+          "part": "antlers",
+          "drop": "elk-antler",
           "disables": [
-            "horn-toss"
+            "antler-toss"
           ]
         }
       ],
       "drops": [
         {
-          "item": "ox-horn",
+          "item": "elk-antler",
           "chance": 500,
           "quantity": 1
         }
@@ -2896,21 +2896,21 @@ in full, as you see fit.
     },
     {
       "card": "boss",
-      "id": "asterius-the-ox-king",
-      "title": "Asterius the Ox King",
+      "id": "asterius-the-elk-king",
+      "title": "Asterius the Elk King",
       "floor": 2,
-      "room": "ox-king-hall",
+      "room": "elk-king-hall",
       "creature": {
-        "id": "asterius-the-ox-king",
-        "name": "Asterius the Ox King",
-        "plural": "Ox Kings",
+        "id": "asterius-the-elk-king",
+        "name": "Asterius the Elk King",
+        "plural": "Elk Kings",
         "floor": 2,
         "zones": [
-          "ox-king-hall"
+          "elk-king-hall"
         ],
         "level": 16,
         "role": "field-boss",
-        "body": "ox",
+        "body": "elk",
         "bulk": 9000,
         "attributes": {
           "might": 18,
@@ -2922,9 +2922,9 @@ in full, as you see fit.
         },
         "natural_weapons": [
           {
-            "id": "ox-king-horns",
-            "name": "great horns",
-            "type": "horn",
+            "id": "elk-king-antlers",
+            "name": "great antlers",
+            "type": "antler",
             "power": 7,
             "channel": "pierce",
             "accuracy": -12,
@@ -2939,8 +2939,8 @@ in full, as you see fit.
           "fire": 1
         },
         "moves": [
-          "horn-toss",
-          "ox-rush"
+          "antler-toss",
+          "elk-rush"
         ],
         "behavior": {
           "doctrine": "bold",
@@ -2960,10 +2960,10 @@ in full, as you see fit.
         "weak_to": [],
         "breakable": [
           {
-            "part": "horns",
-            "drop": "ox-horn",
+            "part": "antlers",
+            "drop": "elk-antler",
             "disables": [
-              "horn-toss"
+              "antler-toss"
             ]
           }
         ],
@@ -2986,9 +2986,9 @@ in full, as you see fit.
       "phases": [
         {
           "below": 1000,
-          "pattern": "Horns",
+          "pattern": "Antlers",
           "moves": [
-            "horn-toss"
+            "antler-toss"
           ],
           "adds": null,
           "status": null,
@@ -2998,11 +2998,11 @@ in full, as you see fit.
           "below": 500,
           "pattern": "The Rush",
           "moves": [
-            "ox-rush",
-            "horn-toss"
+            "elk-rush",
+            "antler-toss"
           ],
           "adds": {
-            "monster": "trembling-ox",
+            "monster": "trembling-elk",
             "count": 1,
             "per_raiders": 4
           },
@@ -3031,28 +3031,28 @@ in full, as you see fit.
   "cards": [
     {
       "card": "weapon-type",
-      "id": "rapier",
-      "name": "rapier",
-      "plural": "rapiers",
+      "id": "estoc",
+      "name": "estoc",
+      "plural": "estocs",
       "hands": 1,
       "reach": "medium",
       "channels": [
         "pierce"
       ],
       "identity": "Fast and exact, with little behind it: wins by never being where the answer lands.",
-      "basic_move": "rapier-thrust",
+      "basic_move": "estoc-thrust",
       "moves": [
-        "rapier-thrust",
+        "estoc-thrust",
         "linear-lunge"
       ],
       "first_floor": 1
     },
     {
       "card": "move",
-      "id": "rapier-thrust",
+      "id": "estoc-thrust",
       "name": "quick thrust",
       "known_as": null,
-      "user": "rapier",
+      "user": "estoc",
       "kind": "basic",
       "channel": "pierce",
       "damage": 900,
@@ -3081,7 +3081,7 @@ in full, as you see fit.
       "id": "linear-lunge",
       "name": "straight lunge",
       "known_as": "Linear Lunge",
-      "user": "rapier",
+      "user": "estoc",
       "kind": "skill",
       "channel": "pierce",
       "damage": 1600,
@@ -3100,6 +3100,13 @@ in full, as you see fit.
           "effect": "drain",
           "gauge": "poise",
           "amount": 120
+        },
+        {
+          "effect": "apply-status",
+          "status": "chilled",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 1000
         }
       ],
       "tells": [
@@ -3111,7 +3118,7 @@ in full, as you see fit.
         },
         {
           "at": 7,
-          "cue": "rapier-glow",
+          "cue": "estoc-glow",
           "looks_like": "pale light gathering along a thin blade",
           "specificity": 3
         }
@@ -3146,8 +3153,8 @@ in full, as you see fit.
     },
     {
       "card": "body-plan",
-      "id": "ox",
-      "name": "great ox",
+      "id": "elk",
+      "name": "great elk",
       "parts": [
         {
           "id": "body",
@@ -3175,12 +3182,12 @@ in full, as you see fit.
           "severable": false
         },
         {
-          "id": "horns",
+          "id": "antlers",
           "parent": "head",
           "weight": 6,
           "integrity": 50,
           "tags": [
-            "horn"
+            "antler"
           ],
           "vital_share": 100,
           "severable": true
@@ -3210,33 +3217,33 @@ in full, as you see fit.
           "severable": false
         }
       ],
-      "notes": "A heavy quadruped whose horns are its own part."
+      "notes": "A heavy quadruped whose antlers are its own part."
     },
     {
       "card": "weapon-type",
-      "id": "horn",
-      "name": "horn",
-      "plural": "horns",
+      "id": "antler",
+      "name": "antler",
+      "plural": "antlers",
       "hands": 1,
       "reach": "short",
       "channels": [
         "pierce",
         "blunt"
       ],
-      "identity": "What a horned beast fights with: a toss of the head, or the whole animal behind it.",
-      "basic_move": "horn-toss",
+      "identity": "What a antlered beast fights with: a toss of the head, or the whole animal behind it.",
+      "basic_move": "antler-toss",
       "moves": [
-        "horn-toss",
-        "ox-rush"
+        "antler-toss",
+        "elk-rush"
       ],
       "first_floor": 2
     },
     {
       "card": "move",
-      "id": "horn-toss",
-      "name": "toss of the horns",
+      "id": "antler-toss",
+      "name": "toss of the antlers",
       "known_as": null,
-      "user": "horn",
+      "user": "antler",
       "kind": "basic",
       "channel": "pierce",
       "damage": 1000,
@@ -3262,10 +3269,10 @@ in full, as you see fit.
     },
     {
       "card": "move",
-      "id": "ox-rush",
+      "id": "elk-rush",
       "name": "headlong rush",
       "known_as": null,
-      "user": "horn",
+      "user": "antler",
       "kind": "heavy",
       "channel": "blunt",
       "damage": 2600,

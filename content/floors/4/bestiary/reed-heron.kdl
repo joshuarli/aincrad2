@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Reed Heron. Reed Heron belongs to the marsh family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Reed Heron" {
+        level 17
+        hp 816
+        attack 76
+        defense 34
+        col-min 204
+        col-max 408
+        drop "Lake Serpent Fang" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "hippocampus-tail-braces"
+    cue "forebody-levels"
+
+    // basin-crossing charge
+    ability "wythege-platform-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=29 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=-6 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="hippocampus-tail-braces" specificity=1
+        telegraph at=18 cue="forebody-levels" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "reed-heron-beak" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "wythege-platform-charge"
+    }
+
+    equipment "reed-heron-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Watch wythege platform charge: its late tell is the safest moment to commit a dodge or counter.
+    species "reed-heron" body="bird" doctrine="cautious" bulk=500 tags="bird skirmisher" mirrors-monster="Reed Heron" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 11
+        attribute "experience" 17
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "reed-heron-beak"
+        natural "reed-heron-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hippocampus-tail-braces" "the tail bracing hard against the basin wall"
+    term "cue" "forebody-levels" "the whole forebody leveling over the water"
+    term "ability" "wythege-platform-charge" "basin-crossing charge"
+    term "equipment" "reed-heron-beak" "beak"
+    term "species" "reed-heron" "reed heron" plural="reed herons"
+}

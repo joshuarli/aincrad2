@@ -1,0 +1,114 @@
+// Imported from content cards.
+// Fuscus The Vacant Colossus, lord of floor 5. The floor lord of The Dry Ruins. Its size and body plan make the breakable left-arm a raid objective rather than incidental damage.
+
+world {
+    pattern "Opening Measure (Fuscus The Vacant Colossus)" {
+    }
+
+    pattern "Broken Rhythm (Fuscus The Vacant Colossus)" {
+    }
+
+    pattern "Last Gate (Fuscus The Vacant Colossus)" {
+    }
+
+    pattern "False Pattern (Fuscus The Vacant Colossus)" {
+    }
+
+    boss "Fuscus The Vacant Colossus" {
+        location "Vacant Court"
+        sentinel "Dust Skeleton"
+        reward "Vacant Edge"
+        recommended-power 5400
+        phase 1 below-hp=1000 pattern="Opening Measure (Fuscus The Vacant Colossus)" hp=4838 attack=186 targets=1
+        phase 2 below-hp=600 pattern="Broken Rhythm (Fuscus The Vacant Colossus)" hp=3628 attack=194 targets=2
+        phase 3 below-hp=300 pattern="Last Gate (Fuscus The Vacant Colossus)" hp=3628 attack=202 targets=3
+    }
+}
+
+battle {
+    equipment "fuscus-the-vacant-colossus-weapon" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "fuscus-fist-fall"
+        grants "fuscus-foot-sweep"
+        grants "fuscus-grab-crush"
+        grants "fuscus-headbutt"
+    }
+
+    equipment "fuscus-the-vacant-colossus-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 5
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    // The dangerous phase change comes after half vitality; watch the late cue on fuscus grab crush rather than trusting old route notes.
+    species "fuscus-the-vacant-colossus" body="giant" doctrine="captain" bulk=11750 tags="giant boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 13
+        attribute "endurance" 17
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 9000
+        scale "blood" 6750
+        scale "shock" 4500
+        scale "poise" 4500
+        natural "fuscus-the-vacant-colossus-weapon"
+        natural "fuscus-the-vacant-colossus-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    doctrine "fuscus-the-vacant-colossus-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="fuscus-fist-fall" target="highest(threat)"
+        rule do="fuscus-foot-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Shortens the pause between commitments and changes targets after every miss.
+    doctrine "fuscus-the-vacant-colossus-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="fuscus-grab-crush" target="highest(threat)"
+        rule do="fuscus-foot-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    doctrine "fuscus-the-vacant-colossus-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="fuscus-grab-crush" target="highest(threat)"
+        rule do="fuscus-headbutt" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Fuscus The Vacant Colossus" species="fuscus-the-vacant-colossus" sentinel="dust-skeleton" {
+        phase below=1000 doctrine="fuscus-the-vacant-colossus-phase-1"
+        phase below=600 doctrine="fuscus-the-vacant-colossus-phase-2" adds=1 per=5
+        phase below=300 doctrine="fuscus-the-vacant-colossus-phase-3" status="berserk"
+        pattern "Opening Measure (Fuscus The Vacant Colossus)" tag="opening-measure-fuscus-the-vacant-colossus"
+        pattern "Broken Rhythm (Fuscus The Vacant Colossus)" tag="broken-rhythm-fuscus-the-vacant-colossus"
+        pattern "Last Gate (Fuscus The Vacant Colossus)" tag="last-gate-fuscus-the-vacant-colossus"
+        pattern "False Pattern (Fuscus The Vacant Colossus)" tag="false-pattern-fuscus-the-vacant-colossus"
+        drop part="left-arm" item="Fuscus Empty Mask"
+    }
+}
+
+text {
+    term "equipment" "fuscus-the-vacant-colossus-weapon" "boss weapon"
+    term "species" "fuscus-the-vacant-colossus" "fuscus the vacant colossus" plural="fuscus the vacant colossuss"
+}

@@ -69,6 +69,16 @@ enum Cmd {
         #[arg(long)]
         examples: PathBuf,
     },
+    /// Write a checked directory of content-card parts into a content tree as its own source files.
+    ImportCards {
+        dir: PathBuf,
+        /// The content tree to read what exists from and to write into.
+        #[arg(long)]
+        into: PathBuf,
+        /// Say what would be written and change nothing.
+        #[arg(long)]
+        dry_run: bool,
+    },
     /// Check a directory of content-card parts (`*.json`) against themselves and against what the packs already define.
     CheckCards {
         dir: PathBuf,
@@ -159,6 +169,22 @@ fn main() -> Result<()> {
             #[allow(clippy::print_stdout)]
             {
                 print!("{prompt}");
+            }
+            Ok(())
+        }
+        Cmd::ImportCards { dir, into, dry_run } => {
+            if !dry_run { a2_cardinal::import::clear(&into).map_err(|error| miette::miette!("{error}"))?; }
+            let battle = a2_cardinal::battle::compile_battle(&into)?;
+            let inventory = a2_cardinal::cards::Inventory::of(&a2_cardinal::compile(&into)?, &battle);
+            let parts = a2_cardinal::cards::read(&dir).map_err(|error| miette::miette!("{error}"))?;
+            let engine = a2_cardinal::import::Engine::of(&battle);
+            let imported = a2_cardinal::import::import(&parts, &inventory, &engine);
+            let kept = if dry_run { Vec::new() } else { a2_cardinal::import::write(&into, &imported).map_err(|error| miette::miette!("{error}"))? };
+            #[allow(clippy::print_stdout)]
+            {
+                for note in &imported.notes { println!("note: {note}"); }
+                for path in &kept { println!("kept: {path} is no longer an imported file and was left as it is"); }
+                println!("{} files{}, {} notes", imported.files.len(), if dry_run { " would be written" } else { " written" }, imported.notes.len());
             }
             Ok(())
         }

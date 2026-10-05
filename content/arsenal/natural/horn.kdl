@@ -1,0 +1,87 @@
+// Imported from content cards.
+// The horn, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "hoof-scrape"
+    cue "horns-lowered"
+    cue "horned-head-cocked"
+    cue "horn-rake-turn"
+
+    // A horned beast attacks with hooks, tosses and straight-line charges that are powerful but plainly telegraphed.
+    family "horn" {
+        ability "horn-toss-shared"
+        ability "horn-charge"
+        ability "horn-rake"
+    }
+
+    // A sideways hook of the head.
+    ability "horn-toss-shared" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="pierce"
+    }
+
+    // The animal commits its whole weight to a straight rush.
+    ability "horn-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=-8 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "staggered" ticks=15
+            }
+        }
+        telegraph at=0 cue="hoof-scrape" specificity=1
+        telegraph at=12 cue="horns-lowered" specificity=3
+        cooldown 400
+    }
+
+    // A broad head swing that clears space around the beast.
+    ability "horn-rake" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=3 recovery=28
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=-4 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="poise" amount=110
+            }
+        }
+        telegraph at=0 cue="horned-head-cocked" specificity=2
+        telegraph at=11 cue="horn-rake-turn" specificity=3
+        cooldown 300
+    }
+}
+
+text {
+    term "family" "horn" "horn"
+    term "ability" "horn-toss-shared" "toss of the horns"
+    term "ability" "horn-charge" "lowered-head charge"
+    term "ability" "horn-rake" "sweeping horn rake"
+    term "cue" "hoof-scrape" "a forefoot scraping at the ground"
+    term "cue" "horns-lowered" "the horns dropping into a straight line"
+    term "cue" "horned-head-cocked" "the horned head turning hard to one side"
+    term "cue" "horn-rake-turn" "the shoulders twisting behind the horns"
+    verbs "horn" family="horn" {
+        tier 0 "pricked" "grazed"
+        tier 1 "hooked" "gored" "tossed"
+        tier 2 "hooked" "gored" "tossed"
+        tier 3 "ran down" "gored" "trampled"
+        finisher "ran through" "felled"
+    }
+    verbs "horn-charge" ability="horn-charge" {
+        tier 1 "ran down" "gored" "trampled"
+        tier 2 "ran down" "gored" "trampled"
+        tier 3 "ran down" "gored" "trampled"
+    }
+    verbs "horn-rake" ability="horn-rake" {
+        tier 1 "raked" "hooked" "gored"
+        tier 2 "raked" "hooked" "gored"
+        tier 3 "raked" "hooked" "gored"
+    }
+}

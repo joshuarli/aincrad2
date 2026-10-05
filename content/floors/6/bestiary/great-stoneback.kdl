@@ -1,0 +1,83 @@
+// Imported from content cards.
+// Great Stoneback. Great Stoneback belongs to the lizard family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Great Stoneback" {
+        level 31
+        hp 4762
+        attack 191
+        defense 84
+        col-min 524
+        col-max 1048
+        drop "Quarry Scale" chance=650 quantity=1
+        drop "Stoneback Crown Scale" chance=1000 quantity=1
+    }
+}
+
+battle {
+    cue "stoneback-neck-draws"
+    cue "stoneback-foreclaws-set"
+
+    // stoneback head slam
+    ability "stoneback-headslam" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=35
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=14
+            }
+        }
+        telegraph at=0 cue="stoneback-neck-draws" specificity=2
+        telegraph at=15 cue="stoneback-foreclaws-set" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "great-stoneback-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "stoneback-headslam"
+        grants "cube-floor-slam"
+    }
+
+    equipment "great-stoneback-tail" slot="tail" natural=#true {
+        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "great-stoneback-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // Watch stoneback headslam: its late tell is the safest moment to commit a dodge or counter.
+    species "great-stoneback" body="lizard" doctrine="bold" bulk=3200 tags="lizard fieldboss" mirrors-monster="Great Stoneback" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 13
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "great-stoneback-jaws"
+        natural "great-stoneback-tail"
+        natural "great-stoneback-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stoneback-neck-draws" "the armored neck drawing deep between the shoulders"
+    term "cue" "stoneback-foreclaws-set" "both foreclaws setting wide on the stone"
+    term "ability" "stoneback-headslam" "stoneback head slam"
+    term "equipment" "great-stoneback-jaws" "jaws"
+    term "equipment" "great-stoneback-tail" "tail"
+    term "species" "great-stoneback" "great stoneback" plural="great stonebacks"
+}

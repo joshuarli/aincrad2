@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Bamboo Viper. Bamboo Viper belongs to the serpent family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Bamboo Viper" {
+        level 41
+        hp 1968
+        attack 172
+        defense 82
+        col-min 3436
+        col-max 6872
+        drop "Castle Rivet" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "kagachi-hand-on-hilt"
+    cue "kagachi-thumb-breaks-seal"
+
+    // lord's draw cut
+    ability "kagachi-draw-cut" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=31
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=3100 accuracy=7 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=54
+            }
+        }
+        telegraph at=0 cue="kagachi-hand-on-hilt" specificity=1
+        telegraph at=11 cue="kagachi-thumb-breaks-seal" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+        aimable
+    }
+
+    equipment "bamboo-viper-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "kagachi-draw-cut"
+    }
+
+    equipment "bamboo-viper-tail" slot="tail" natural=#true {
+        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "bamboo-viper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // Watch kagachi draw cut: its late tell is the safest moment to commit a dodge or counter.
+    species "bamboo-viper" body="serpent" doctrine="cautious" bulk=1100 tags="serpent ambusher" mirrors-monster="Bamboo Viper" {
+        attribute "might" 13
+        attribute "agility" 15
+        attribute "endurance" 13
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bamboo-viper-fangs"
+        natural "bamboo-viper-tail"
+        natural "bamboo-viper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "kagachi-hand-on-hilt" "the samurai lord's hand resting on the sheathed hilt"
+    term "cue" "kagachi-thumb-breaks-seal" "the thumb lifting the guard a finger-width"
+    term "ability" "kagachi-draw-cut" "lord's draw cut"
+    term "equipment" "bamboo-viper-fangs" "fangs"
+    term "equipment" "bamboo-viper-tail" "tail"
+    term "species" "bamboo-viper" "bamboo viper" plural="bamboo vipers"
+}

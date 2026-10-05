@@ -1,0 +1,86 @@
+// Imported from content cards.
+// The tail, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "tail-drawn-wide"
+    cue "tail-dropping-low"
+    cue "tail-rising"
+    cue "tail-tip-folding"
+
+    // A tail weapon attacks from an awkward rear angle, often sweeping several targets but becoming unavailable if the tail is severed.
+    family "tail" {
+        ability "tail-whip-shared"
+        ability "tail-sweep-shared"
+        ability "tail-crush"
+    }
+
+    // A quick lateral snap of the tail.
+    ability "tail-whip-shared" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=1 channel="blunt"
+    }
+
+    // A low circle meant to take legs from everyone nearby.
+    ability "tail-sweep-shared" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=16 resolve=3 recovery=26
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1150 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=31
+            }
+        }
+        telegraph at=0 cue="tail-drawn-wide" specificity=1
+        telegraph at=10 cue="tail-dropping-low" specificity=3
+        cooldown 300
+    }
+
+    // A heavy tail rises and falls like a club.
+    ability "tail-crush" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=-6 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=170
+            }
+        }
+        telegraph at=0 cue="tail-rising" specificity=2
+        telegraph at=16 cue="tail-tip-folding" specificity=3
+        cooldown 400
+    }
+}
+
+text {
+    term "family" "tail" "tail"
+    term "ability" "tail-whip-shared" "tail whip"
+    term "ability" "tail-sweep-shared" "low tail sweep"
+    term "ability" "tail-crush" "overhead tail crush"
+    term "cue" "tail-drawn-wide" "the tail drawing wide behind the body"
+    term "cue" "tail-dropping-low" "the tail dropping to ankle height"
+    term "cue" "tail-rising" "the tail rising stiffly behind the back"
+    term "cue" "tail-tip-folding" "the tail tip folding over the target"
+    verbs "tail" family="tail" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "whipped" "lashed" "struck"
+        tier 2 "whipped" "lashed" "struck"
+        tier 3 "crushed" "slammed" "hammered"
+        finisher "struck down" "felled"
+    }
+    verbs "tail-sweep-shared" ability="tail-sweep-shared" {
+        tier 1 "swept" "tripped" "knocked"
+        tier 2 "swept" "tripped" "knocked"
+        tier 3 "swept" "tripped" "knocked"
+    }
+    verbs "tail-crush" ability="tail-crush" {
+        tier 1 "crushed" "slammed" "hammered"
+        tier 2 "crushed" "slammed" "hammered"
+        tier 3 "crushed" "slammed" "hammered"
+    }
+}

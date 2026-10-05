@@ -1,0 +1,183 @@
+// Imported from content cards.
+// The two-handed sword: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+battle {
+    cue "greatsword-low-cross"
+    cue "iron-gate-rise"
+    cue "cleaving-step-stride"
+    cue "greatsword-shortened-grip"
+    cue "half-sword-point"
+    cue "greatsword-overhead-set"
+    cue "kings-fall-drop"
+
+    // Long reach and heavy poise damage with broad defensive presence, paid for in startup and recovery.
+    family "greatsword" {
+        ability "greatsword-hewing-cut"
+        ability "greatsword-placed-hew"
+        ability "greatsword-receding-cut"
+        ability "iron-gate"
+        ability "cleaving-step"
+        ability "half-sword"
+        ability "kings-fall"
+    }
+
+    // The plain two-handed sword attack.
+    ability "greatsword-hewing-cut" tags="melee basic edged" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=22
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-3
+    }
+
+    // A measured two-handed sword attack placed on a chosen body part.
+    ability "greatsword-placed-hew" tags="melee aimed edged" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=24
+        cost stamina=9 focus=15
+        selector "enemy"
+        effect "damage" scale=1050
+        aimable
+    }
+
+    // A retreating check meant to punish pursuit without holding the line.
+    ability "greatsword-receding-cut" tags="melee counter edged" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=900 accuracy=-2
+        reaction on="leaves-reach" delay=6
+    }
+
+    // Iron Gate is a practised two-handed sword technique whose commitment becomes clear only late in the wind-up.
+    ability "iron-gate" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=27
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1500 {
+            on-hit {
+                effect "apply-status" "braced" ticks=55
+            }
+        }
+        telegraph at=0 cue="greatsword-low-cross" specificity=1
+        telegraph at=11 cue="iron-gate-rise" specificity=3
+        interrupt by="stagger"
+        proficiency 260
+        aimable
+    }
+
+    // Cleaving Step is a practised two-handed sword technique whose commitment becomes clear only late in the wind-up.
+    ability "cleaving-step" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=16 resolve=3 recovery=29
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=-2 {
+            on-hit {
+                effect "drain" gauge="poise" amount=170
+            }
+        }
+        telegraph at=0 cue="greatsword-low-cross" specificity=1
+        telegraph at=11 cue="cleaving-step-stride" specificity=3
+        interrupt by="stagger"
+        proficiency 430
+    }
+
+    // Half Sword is a practised two-handed sword technique whose commitment becomes clear only late in the wind-up.
+    ability "half-sword" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=14 resolve=1 recovery=25
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=36
+            }
+        }
+        telegraph at=0 cue="greatsword-shortened-grip" specificity=2
+        telegraph at=9 cue="half-sword-point" specificity=3
+        interrupt by="stagger"
+        proficiency 650
+        aimable
+    }
+
+    // King's Fall is a practised two-handed sword technique whose commitment becomes clear only late in the wind-up.
+    ability "kings-fall" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=22
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=-5 {
+            on-hit {
+                effect "apply-status" "staggered" ticks=20
+            }
+        }
+        telegraph at=0 cue="greatsword-overhead-set" specificity=2
+        telegraph at=17 cue="kings-fall-drop" specificity=3
+        interrupt by="stagger"
+        proficiency 860
+    }
+
+    // The plain two-handed sword: numbers derived from the timing of its basic attack.
+    equipment "greatsword" slot="main-hand" integrity=140 encumbrance=15 {
+        weapon family="greatsword" power=20 channel="slash" penetration=0 reach=1 hands=2 block=5
+    }
+}
+
+text {
+    term "family" "greatsword" "two-handed sword"
+    term "equipment" "greatsword" "two-handed sword"
+    term "ability" "greatsword-hewing-cut" "two-handed hewing cut"
+    term "ability" "greatsword-placed-hew" "placed two-handed cut"
+    term "ability" "greatsword-receding-cut" "receding long cut"
+    term "ability" "iron-gate" "braced rising cut" known="Iron Gate"
+    term "ability" "cleaving-step" "advancing cleave" known="Cleaving Step"
+    term "ability" "half-sword" "armored half-sword thrust" known="Half Sword"
+    term "ability" "kings-fall" "full overhead great cut" known="King's Fall"
+    term "cue" "greatsword-low-cross" "the long blade held low across both knees"
+    term "cue" "iron-gate-rise" "the hilt driving upward between the hands"
+    term "cue" "cleaving-step-stride" "a long step beginning before the hips turn"
+    term "cue" "greatsword-shortened-grip" "one hand sliding halfway up the blade"
+    term "cue" "half-sword-point" "the point lining with a narrow gap"
+    term "cue" "greatsword-overhead-set" "both hands raising the sword straight overhead"
+    term "cue" "kings-fall-drop" "the elbows locking for the fall"
+    verbs "greatsword" family="greatsword" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "hewed" "cut" "cleaved"
+        tier 2 "hewed" "cut" "cleaved"
+        tier 3 "crushed" "split" "felled"
+        finisher "cut down" "felled"
+    }
+    verbs "greatsword-placed-hew" ability="greatsword-placed-hew" {
+        tier 1 "hewed" "split" "struck"
+        tier 2 "hewed" "split" "struck"
+        tier 3 "hewed" "split" "struck"
+    }
+    verbs "greatsword-receding-cut" ability="greatsword-receding-cut" {
+        tier 1 "checked" "hewed" "drove back"
+        tier 2 "checked" "hewed" "drove back"
+        tier 3 "checked" "hewed" "drove back"
+    }
+    verbs "iron-gate" ability="iron-gate" {
+        tier 1 "lifted" "cleaved" "threw back"
+        tier 2 "lifted" "cleaved" "threw back"
+        tier 3 "lifted" "cleaved" "threw back"
+    }
+    verbs "cleaving-step" ability="cleaving-step" {
+        tier 1 "cleaved" "hewed" "split"
+        tier 2 "cleaved" "hewed" "split"
+        tier 3 "cleaved" "hewed" "split"
+    }
+    verbs "half-sword" ability="half-sword" {
+        tier 1 "punched through" "drove into" "pierced"
+        tier 2 "punched through" "drove into" "pierced"
+        tier 3 "punched through" "drove into" "pierced"
+    }
+    verbs "kings-fall" ability="kings-fall" {
+        tier 1 "crushed" "split" "felled"
+        tier 2 "crushed" "split" "felled"
+        tier 3 "crushed" "split" "felled"
+    }
+}

@@ -1,0 +1,76 @@
+// Imported from content cards.
+// Rocky Cow. Rocky Cow belongs to the herd family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Rocky Cow" {
+        level 9
+        hp 432
+        attack 44
+        defense 18
+        col-min 80
+        col-max 160
+        drop "Highland Hide" chance=650 quantity=1
+        drop "Ox Horn" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "horns-held-low"
+    cue "horns-lifting"
+
+    // upward horn hook
+    ability "mesa-hook" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=21 resolve=2 recovery=32
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2450 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=10
+            }
+        }
+        telegraph at=0 cue="horns-held-low" specificity=2
+        telegraph at=13 cue="horns-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+        aimable
+    }
+
+    equipment "rocky-cow-horn" slot="horns" natural=#true {
+        weapon family="horn" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "mesa-hook"
+    }
+
+    equipment "rocky-cow-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Watch mesa hook: its late tell is the safest moment to commit a dodge or counter.
+    species "rocky-cow" body="ox" doctrine="bold" bulk=2600 tags="ox fodder" mirrors-monster="Rocky Cow" {
+        attribute "might" 9
+        attribute "agility" 9
+        attribute "endurance" 9
+        attribute "perception" 9
+        attribute "experience" 9
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rocky-cow-horn"
+        natural "rocky-cow-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "horns-held-low" "the horns held low and slightly aside"
+    term "cue" "horns-lifting" "the neck starting a violent upward lift"
+    term "ability" "mesa-hook" "upward horn hook"
+    term "equipment" "rocky-cow-horn" "horns"
+    term "species" "rocky-cow" "rocky cow" plural="rocky cows"
+}

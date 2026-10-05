@@ -1,0 +1,2854 @@
+{
+  "part": "floor-09",
+  "cards": [
+    {
+      "card": "floor",
+      "id": "floor-09",
+      "floor": 9,
+      "name": "The Black Highlands",
+      "theme": {
+        "environment": "black-rock highlands and a dark elf castle",
+        "climate": "cold, windy and overcast",
+        "mood": "martial, severe and watchful",
+        "hazards": [
+          "basalt shelves fracture into sharp drops",
+          "crosswinds on exposed ridges make long weapon commitments risky"
+        ]
+      },
+      "summary": "Black basalt hills surround a dark elf fortress whose roads are still patrolled. Hounds range ahead of armored companies while wyverns circle the higher crags.",
+      "level_min": 37,
+      "level_max": 43,
+      "towns": [
+        "karn",
+        "veld"
+      ],
+      "labyrinth": "black-keep",
+      "boss": "varang-the-black-wyvern",
+      "field_bosses": [
+        "blackfang-wyvern"
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "karn",
+      "floor": 9,
+      "name": "Karn",
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 37,
+      "description": "A slate-roofed town built into the lee of a black ridge.",
+      "connects": [
+        {
+          "to": "black-moor",
+          "minutes": 20
+        },
+        {
+          "to": "veld",
+          "minutes": 15
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 1074
+    },
+    {
+      "card": "zone",
+      "id": "veld",
+      "floor": 9,
+      "name": "Veld",
+      "kind": "village",
+      "safe": true,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 37,
+      "description": "A small fortified village where the castle road enters the highlands.",
+      "connects": [
+        {
+          "to": "karn",
+          "minutes": 15
+        },
+        {
+          "to": "basalt-steps",
+          "minutes": 25
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 1074
+    },
+    {
+      "card": "zone",
+      "id": "black-moor",
+      "floor": 9,
+      "name": "Black Moor",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 40,
+      "description": "Dark grass and basalt boulders stretch under a low grey sky.",
+      "connects": [
+        {
+          "to": "karn",
+          "minutes": 25
+        },
+        {
+          "to": "basalt-steps",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "black-hound",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 3
+        },
+        {
+          "monster": "iron-jaw-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "castle-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "basalt-steps",
+      "floor": 9,
+      "name": "Basalt Steps",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 38,
+      "level_max": 41,
+      "description": "Natural terraces climb toward the inner ridges in long hard shelves.",
+      "connects": [
+        {
+          "to": "black-moor",
+          "minutes": 25
+        },
+        {
+          "to": "hound-fields",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "crag-wyvern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "ash-wing-wyvern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hound-fields",
+      "floor": 9,
+      "name": "Hound Fields",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 39,
+      "level_max": 42,
+      "description": "Open grazing ground cut by dry walls and patrol tracks.",
+      "connects": [
+        {
+          "to": "basalt-steps",
+          "minutes": 25
+        },
+        {
+          "to": "wyvern-crags",
+          "minutes": 30
+        },
+        {
+          "to": "queens-way",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "black-hound",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 3
+        },
+        {
+          "monster": "iron-jaw-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "castle-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "wyvern-crags",
+      "floor": 9,
+      "name": "Wyvern Crags",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 40,
+      "level_max": 43,
+      "description": "Knife-edged ridges rise above the road, pocked with nesting holes.",
+      "connects": [
+        {
+          "to": "hound-fields",
+          "minutes": 25
+        },
+        {
+          "to": "old-watch-fort",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "crag-wyvern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "ash-wing-wyvern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "basalt-ram",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "old-watch-fort",
+      "floor": 9,
+      "name": "Old Watch Fort",
+      "kind": "dungeon",
+      "safe": false,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 43,
+      "description": "A ruined outwork of the castle with cramped stairs and half-fallen towers.",
+      "connects": [
+        {
+          "to": "wyvern-crags",
+          "minutes": 25
+        },
+        {
+          "to": "black-keep",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "dark-elf-soldier",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "dark-elf-lancer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "dark-elf-knight",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "queens-way",
+      "floor": 9,
+      "name": "Queen's Way",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 42,
+      "level_max": 43,
+      "description": "A concealed paved road behind a basalt fall, still kept strangely clear.",
+      "connects": [
+        {
+          "to": "hound-fields",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "blackfang-wyvern",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "black-keep",
+      "floor": 9,
+      "name": "Black Keep",
+      "kind": "labyrinth",
+      "safe": false,
+      "hidden": false,
+      "level_min": 43,
+      "level_max": 43,
+      "description": "A fortress-labyrinth of narrow baileys, stairs and black iron doors.",
+      "connects": [
+        {
+          "to": "old-watch-fort",
+          "minutes": 40
+        },
+        {
+          "to": "iron-audience",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "basalt-ram",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "blackrock-crawler",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 2
+        },
+        {
+          "monster": "ridge-vulture",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "iron-audience",
+      "floor": 9,
+      "name": "Iron Audience",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 43,
+      "level_max": 43,
+      "description": "A roofed court with a central dais and chains hanging from high beams.",
+      "connects": [
+        {
+          "to": "black-keep",
+          "minutes": 45
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "move",
+      "id": "hound-chain-pounce",
+      "name": "second-beat pack pounce",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2500,
+      "accuracy": 3,
+      "startup": 19,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 55,
+          "on_self": false,
+          "chance": 420
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hound-shoulders-low",
+          "looks_like": "the hound's shoulders dropping almost to the ground",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "hound-eyes-shift",
+          "looks_like": "its eyes flicking past the target toward another hound",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pounced on",
+        "raked",
+        "bowled"
+      ],
+      "description": "second-beat pack pounce"
+    },
+    {
+      "card": "move",
+      "id": "wyvern-cliff-dive",
+      "name": "cliff dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 23,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 25,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wyvern-banks-high",
+          "looks_like": "the wyvern banking sharply above the ridge",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "wyvern-talons-forward",
+          "looks_like": "both talons extending ahead of the breast",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived into",
+        "raked",
+        "pierced"
+      ],
+      "description": "cliff dive"
+    },
+    {
+      "card": "move",
+      "id": "wyvern-tail-cut",
+      "name": "wyvern tail cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1350,
+      "accuracy": -2,
+      "startup": 19,
+      "active": 3,
+      "recovery": 29,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 320
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wyvern-tail-stiff",
+          "looks_like": "the tail straightening behind the flying body",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "wyvern-hips-snap",
+          "looks_like": "the hips snapping sideways in the air",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slashed",
+        "whipped",
+        "cut"
+      ],
+      "description": "wyvern tail cut"
+    },
+    {
+      "card": "move",
+      "id": "dark-elf-shield-thrust",
+      "name": "shielded thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 4,
+      "startup": 16,
+      "active": 1,
+      "recovery": 25,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elf-shield-overlap",
+          "looks_like": "the shield edge overlapping the spear hand",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "elf-point-through-gap",
+          "looks_like": "the spear point sliding through the shield gap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pierced",
+        "braced into",
+        "thrust"
+      ],
+      "description": "shielded thrust"
+    },
+    {
+      "card": "move",
+      "id": "knight-black-cleave",
+      "name": "black-iron cleave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2700,
+      "accuracy": -1,
+      "startup": 21,
+      "active": 3,
+      "recovery": 33,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "knight-blade-high",
+          "looks_like": "a black blade rising behind the helm",
+          "specificity": 1
+        },
+        {
+          "at": 13,
+          "cue": "knight-step-square",
+          "looks_like": "the armored feet squaring beneath the shoulders",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cleaved",
+        "hewed",
+        "split"
+      ],
+      "description": "black-iron cleave"
+    },
+    {
+      "card": "move",
+      "id": "basalt-ram-charge",
+      "name": "basalt ram charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": -6,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ram-hoof-scrape",
+          "looks_like": "a black hoof scraping sparks from basalt",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "ram-horns-level",
+          "looks_like": "both horns leveling with the ridge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "gored",
+        "bowled"
+      ],
+      "description": "basalt ram charge"
+    },
+    {
+      "card": "move",
+      "id": "varang-wing-cleave",
+      "name": "black wing cleave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1450,
+      "accuracy": -3,
+      "startup": 23,
+      "active": 3,
+      "recovery": 35,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-one-wing-high",
+          "looks_like": "one black wing rising nearly vertical",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "varang-body-roll",
+          "looks_like": "the wyvern's body beginning a hard roll",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cleaved",
+        "buffeted",
+        "slashed"
+      ],
+      "description": "black wing cleave"
+    },
+    {
+      "card": "move",
+      "id": "varang-jaw-crush",
+      "name": "black jaw crush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3100,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-neck-s",
+          "looks_like": "the long neck folding into an S",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "varang-jaws-wide",
+          "looks_like": "the jaws opening to their widest hinge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "crushed",
+        "caught"
+      ],
+      "description": "black jaw crush"
+    },
+    {
+      "card": "move",
+      "id": "varang-tail-lance",
+      "name": "tail-spur lance",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": -1,
+      "startup": 25,
+      "active": 2,
+      "recovery": 37,
+      "stamina": 16,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 130,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-tail-loops",
+          "looks_like": "the barbed tail looping above the back",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "varang-spur-stills",
+          "looks_like": "the tail spur becoming completely still over the target",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spiked",
+        "pierced",
+        "skewered"
+      ],
+      "description": "tail-spur lance"
+    },
+    {
+      "card": "move",
+      "id": "varang-crag-drop",
+      "name": "stone-laden crag drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": -6,
+      "startup": 29,
+      "active": 3,
+      "recovery": 43,
+      "stamina": 18,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 34,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-claws-rock",
+          "looks_like": "the wyvern clutching a loose basalt slab in both feet",
+          "specificity": 1
+        },
+        {
+          "at": 19,
+          "cue": "varang-wings-brake",
+          "looks_like": "the wings braking directly above the court",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crushed",
+        "stoned",
+        "flattened"
+      ],
+      "description": "stone-laden crag drop"
+    },
+    {
+      "card": "move",
+      "id": "false-varang-flame",
+      "name": "believed black flame breath",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1450,
+      "accuracy": -4,
+      "startup": 28,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-neck-s",
+          "looks_like": "the long neck folding into an S",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "false-varang-throat-glow",
+          "looks_like": "a dark-red glow seeming to gather under the jaw",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "varang-jaw-crush",
+      "verbs": [
+        "burned",
+        "scorched",
+        "seared"
+      ],
+      "description": "believed black flame breath"
+    },
+    {
+      "card": "move",
+      "id": "blackfang-double-dive",
+      "name": "double-wing dive feint",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": 1,
+      "startup": 24,
+      "active": 2,
+      "recovery": 35,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blackfang-left-bank",
+          "looks_like": "the wyvern banking left with its right wing high",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "blackfang-wings-fold",
+          "looks_like": "both wings folding at once into the plunge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived into",
+        "pierced",
+        "raked"
+      ],
+      "description": "double-wing dive feint"
+    },
+    {
+      "card": "item",
+      "id": "black-hound-hide",
+      "name": "Black Hound Hide",
+      "floor": 9,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 1289,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "black-hound"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 9 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "iron-jaw-fang",
+      "name": "Iron-Jaw Fang",
+      "floor": 9,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 1557,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "iron-jaw-hound"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 9 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "wyvern-membrane",
+      "name": "Wyvern Membrane",
+      "floor": 9,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 1826,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "castle-hound"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 9 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "ash-wing-talon",
+      "name": "Ash-Wing Talon",
+      "floor": 9,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 2094,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "crag-wyvern"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 9 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "dark-elf-rivet",
+      "name": "Dark Elf Rivet",
+      "floor": 9,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 2363,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "ash-wing-wyvern"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 9 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "basalt-horn",
+      "name": "Basalt Horn",
+      "floor": 9,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 2631,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "dark-elf-soldier"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 9 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "highland-draught-nine",
+      "name": "Blackland Draught",
+      "floor": 9,
+      "kind": "consumable",
+      "rarity": "common",
+      "buy_price": 3222,
+      "sell_price": 1074,
+      "effect": {
+        "use": "heal",
+        "amount": 405
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-general"
+        }
+      ],
+      "used_for": "Routine healing for this floor's hunting routes."
+    },
+    {
+      "card": "item",
+      "id": "wyvern-burn-salve",
+      "name": "Wyvern Burn Salve",
+      "floor": 9,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 4296,
+      "sell_price": 1396,
+      "effect": {
+        "use": "cure",
+        "tag": "burning"
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-apothecary"
+        }
+      ],
+      "used_for": "Carried for the floor's common disabling injuries."
+    },
+    {
+      "card": "item",
+      "id": "ridge-tonic",
+      "name": "Ridge Tonic",
+      "floor": 9,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 5370,
+      "sell_price": 1611,
+      "effect": {
+        "use": "grant",
+        "status": "braced",
+        "ticks": 120
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-apothecary"
+        }
+      ],
+      "used_for": "A short combat tonic used before difficult pulls."
+    },
+    {
+      "card": "item",
+      "id": "queens-road-seal",
+      "name": "Queen's Road Seal",
+      "floor": 9,
+      "kind": "quest",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 0,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "dark-elf-lancer"
+        }
+      ],
+      "used_for": "Quest proof tied to the floor's guarded routes."
+    },
+    {
+      "card": "item",
+      "id": "blackfang-keelbone",
+      "name": "Blackfang Keelbone",
+      "floor": 9,
+      "kind": "trophy",
+      "rarity": "rare",
+      "buy_price": null,
+      "sell_price": 8592,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "blackfang-wyvern"
+        }
+      ],
+      "used_for": "A field-boss trophy valued by local craftsmen."
+    },
+    {
+      "card": "item",
+      "id": "varang-wing-spur",
+      "name": "Varang Wing Spur",
+      "floor": 9,
+      "kind": "trophy",
+      "rarity": "epic",
+      "buy_price": null,
+      "sell_price": 16110,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "varang-the-black-wyvern"
+        }
+      ],
+      "used_for": "A breakable part from the floor boss, used for a prestige upgrade."
+    },
+    {
+      "card": "weapon",
+      "id": "karn-greatsword",
+      "name": "Karn Greatsword",
+      "type": "greatsword",
+      "floor": 9,
+      "rarity": "common",
+      "power": 10,
+      "channel": "slash",
+      "accuracy": -3,
+      "penetration": 100,
+      "durability": 318,
+      "encumbrance": 10,
+      "upgrade_cap": 8,
+      "buy_price": 6442,
+      "sell_price": 2147,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "A Floor 9 greatsword shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "blackland-pick",
+      "name": "Blackland Pick",
+      "type": "war-pick",
+      "floor": 9,
+      "rarity": "common",
+      "power": 10,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 320,
+      "durability": 324,
+      "encumbrance": 6,
+      "upgrade_cap": 8,
+      "buy_price": 6765,
+      "sell_price": 2255,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "A Floor 9 war pick shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "dark-elf-rapier",
+      "name": "Dark Elf Rapier",
+      "type": "rapier",
+      "floor": 9,
+      "rarity": "common",
+      "power": 10,
+      "channel": "pierce",
+      "accuracy": 7,
+      "penetration": 140,
+      "durability": 330,
+      "encumbrance": 3,
+      "upgrade_cap": 8,
+      "buy_price": 7087,
+      "sell_price": 2362,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "A Floor 9 rapier shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "castle-halberd",
+      "name": "Castle Halberd",
+      "type": "halberd",
+      "floor": 9,
+      "rarity": "common",
+      "power": 10,
+      "channel": "slash",
+      "accuracy": -2,
+      "penetration": 140,
+      "durability": 336,
+      "encumbrance": 9,
+      "upgrade_cap": 8,
+      "buy_price": 7409,
+      "sell_price": 2470,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "A Floor 9 halberd shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "hound-mace",
+      "name": "Hound Mace",
+      "type": "mace",
+      "floor": 9,
+      "rarity": "uncommon",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 180,
+      "durability": 342,
+      "encumbrance": 6,
+      "upgrade_cap": 8,
+      "buy_price": 7731,
+      "sell_price": 2577,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "A Floor 9 mace shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "basalt-axe",
+      "name": "Basalt Axe",
+      "type": "greataxe",
+      "floor": 9,
+      "rarity": "uncommon",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": -5,
+      "penetration": 100,
+      "durability": 348,
+      "encumbrance": 12,
+      "upgrade_cap": 8,
+      "buy_price": 8053,
+      "sell_price": 2684,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "A Floor 9 greataxe shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "ridge-spear",
+      "name": "Ridge Spear",
+      "type": "spear",
+      "floor": 9,
+      "rarity": "rare",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 150,
+      "durability": 354,
+      "encumbrance": 5,
+      "upgrade_cap": 8,
+      "buy_price": null,
+      "sell_price": 3436,
+      "sources": [
+        {
+          "how": "quest",
+          "from": "seals-on-the-old-road"
+        }
+      ],
+      "flavor": "A Floor 9 spear shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "wyvern-blackblade",
+      "name": "Wyvern Blackblade",
+      "type": "greatsword",
+      "floor": 9,
+      "rarity": "epic",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": -3,
+      "penetration": 100,
+      "durability": 360,
+      "encumbrance": 10,
+      "upgrade_cap": 8,
+      "buy_price": null,
+      "sell_price": 3436,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "varang-the-black-wyvern"
+        }
+      ],
+      "flavor": "A Floor 9 greatsword shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "armor",
+      "id": "black-iron-coif",
+      "name": "Black-Iron Coif",
+      "floor": 9,
+      "rarity": "common",
+      "slot": "head",
+      "class": "mail",
+      "protection": {
+        "slash": 8,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 760,
+      "encumbrance": 3,
+      "durability": 362,
+      "buy_price": 21217,
+      "sell_price": 7072,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-armorer"
+        }
+      ],
+      "flavor": "Regional mail protection made for the hazards of Floor 9."
+    },
+    {
+      "card": "armor",
+      "id": "dark-elf-cuirass",
+      "name": "Dark Elf Cuirass",
+      "floor": 9,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "plate",
+      "protection": {
+        "slash": 10,
+        "pierce": 7,
+        "blunt": 8,
+        "fire": 1
+      },
+      "coverage": 795,
+      "encumbrance": 5,
+      "durability": 372,
+      "buy_price": 23828,
+      "sell_price": 7943,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-armorer"
+        }
+      ],
+      "flavor": "Regional plate protection made for the hazards of Floor 9."
+    },
+    {
+      "card": "armor",
+      "id": "ridge-vambraces",
+      "name": "Ridge Vambraces",
+      "floor": 9,
+      "rarity": "uncommon",
+      "slot": "arms",
+      "class": "plate",
+      "protection": {
+        "slash": 10,
+        "pierce": 7,
+        "blunt": 8,
+        "fire": 1
+      },
+      "coverage": 830,
+      "encumbrance": 7,
+      "durability": 382,
+      "buy_price": 26440,
+      "sell_price": 8813,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-armorer"
+        }
+      ],
+      "flavor": "Regional plate protection made for the hazards of Floor 9."
+    },
+    {
+      "card": "armor",
+      "id": "houndskin-greaves",
+      "name": "Houndskin Greaves",
+      "floor": 9,
+      "rarity": "uncommon",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 865,
+      "encumbrance": 9,
+      "durability": 392,
+      "buy_price": 29051,
+      "sell_price": 9684,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-armorer"
+        }
+      ],
+      "flavor": "Regional hide protection made for the hazards of Floor 9."
+    },
+    {
+      "card": "armor",
+      "id": "queens-road-cloak",
+      "name": "Queen's Road Cloak",
+      "floor": 9,
+      "rarity": "uncommon",
+      "slot": "cloak",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 900,
+      "encumbrance": 11,
+      "durability": 402,
+      "buy_price": 31662,
+      "sell_price": 10554,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-armorer"
+        }
+      ],
+      "flavor": "Regional leather protection made for the hazards of Floor 9."
+    },
+    {
+      "card": "quest",
+      "id": "seals-on-the-old-road",
+      "name": "Seals on the Old Road",
+      "floor": 9,
+      "giver": "karn",
+      "summary": "A local request tied to queens road seal and the route toward the labyrinth.",
+      "min_level": 37,
+      "needs": [
+        {
+          "item": "queens-road-seal",
+          "quantity": 3
+        }
+      ],
+      "reward_col": 15036,
+      "reward_xp": 1665,
+      "reward_item": "ridge-spear"
+    },
+    {
+      "card": "quest",
+      "id": "talons-over-the-crags",
+      "name": "Talons over the Crags",
+      "floor": 9,
+      "giver": "karn",
+      "summary": "A local request tied to ash wing talon and the route toward the labyrinth.",
+      "min_level": 39,
+      "needs": [
+        {
+          "item": "ash-wing-talon",
+          "quantity": 5
+        }
+      ],
+      "reward_col": 19332,
+      "reward_xp": 1710,
+      "reward_item": null
+    },
+    {
+      "card": "quest",
+      "id": "rivets-from-the-knights",
+      "name": "Rivets from the Knights",
+      "floor": 9,
+      "giver": "karn",
+      "summary": "A local request tied to dark elf rivet and the route toward the labyrinth.",
+      "min_level": 41,
+      "needs": [
+        {
+          "item": "dark-elf-rivet",
+          "quantity": 4
+        }
+      ],
+      "reward_col": 23628,
+      "reward_xp": 1755,
+      "reward_item": null
+    },
+    {
+      "card": "vendor",
+      "id": "karn-smith",
+      "name": "Karn Smithy",
+      "floor": 9,
+      "zone": "karn",
+      "kind": "smith",
+      "stock": [
+        {
+          "sells": "karn-greatsword",
+          "price": 6442
+        },
+        {
+          "sells": "blackland-pick",
+          "price": 6765
+        },
+        {
+          "sells": "dark-elf-rapier",
+          "price": 7087
+        },
+        {
+          "sells": "castle-halberd",
+          "price": 7409
+        },
+        {
+          "sells": "hound-mace",
+          "price": 7731
+        },
+        {
+          "sells": "basalt-axe",
+          "price": 8053
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "karn-armorer",
+      "name": "Karn Armorer",
+      "floor": 9,
+      "zone": "karn",
+      "kind": "armorer",
+      "stock": [
+        {
+          "sells": "black-iron-coif",
+          "price": 21217
+        },
+        {
+          "sells": "dark-elf-cuirass",
+          "price": 23828
+        },
+        {
+          "sells": "ridge-vambraces",
+          "price": 26440
+        },
+        {
+          "sells": "houndskin-greaves",
+          "price": 29051
+        },
+        {
+          "sells": "queens-road-cloak",
+          "price": 31662
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "karn-general",
+      "name": "Karn General Store",
+      "floor": 9,
+      "zone": "karn",
+      "kind": "general",
+      "stock": [
+        {
+          "sells": "highland-draught-nine",
+          "price": 3222
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "karn-apothecary",
+      "name": "Karn Apothecary",
+      "floor": 9,
+      "zone": "karn",
+      "kind": "apothecary",
+      "stock": [
+        {
+          "sells": "wyvern-burn-salve",
+          "price": 4296
+        },
+        {
+          "sells": "ridge-tonic",
+          "price": 5370
+        }
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "black-hound",
+      "name": "Black Hound",
+      "plural": "Black Hounds",
+      "floor": 9,
+      "zones": [
+        "black-moor",
+        "hound-fields"
+      ],
+      "level": 37,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 900,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "black-hound-jaws",
+          "name": "jaws",
+          "type": "wolf-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "parting-snap",
+        "hound-chain-pounce"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Uses hound chain pounce as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 5,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "black-hound-hide",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "black-hound-hide",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2148,
+      "col_max": 4296,
+      "world": {
+        "hp": 1776,
+        "attack": 156,
+        "defense": 74
+      },
+      "lore": "Black Hound belongs to the hound family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch hound chain pounce: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "iron-jaw-hound",
+      "name": "Iron-Jaw Hound",
+      "plural": "Iron-Jaw Hounds",
+      "floor": 9,
+      "zones": [
+        "black-moor",
+        "hound-fields"
+      ],
+      "level": 39,
+      "role": "bruiser",
+      "body": "quadruped",
+      "bulk": 900,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 12,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "iron-jaw-hound-jaws",
+          "name": "jaws",
+          "type": "wolf-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "parting-snap",
+        "wyvern-cliff-dive"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses wyvern cliff dive as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "black-hound-hide",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "iron-jaw-fang",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2148,
+      "col_max": 4296,
+      "world": {
+        "hp": 1872,
+        "attack": 164,
+        "defense": 78
+      },
+      "lore": "Iron-Jaw Hound belongs to the hound family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch wyvern cliff dive: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "castle-hound",
+      "name": "Castle Hound",
+      "plural": "Castle Hounds",
+      "floor": 9,
+      "zones": [
+        "black-moor",
+        "hound-fields"
+      ],
+      "level": 42,
+      "role": "elite",
+      "body": "quadruped",
+      "bulk": 900,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 12,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "castle-hound-jaws",
+          "name": "jaws",
+          "type": "wolf-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "parting-snap",
+        "wyvern-tail-cut"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses wyvern tail cut as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "black-hound-hide",
+          "chance": 450,
+          "quantity": 1
+        },
+        {
+          "item": "wyvern-membrane",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2148,
+      "col_max": 6444,
+      "world": {
+        "hp": 3024,
+        "attack": 220,
+        "defense": 105
+      },
+      "lore": "Castle Hound belongs to the hound family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch wyvern tail cut: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "crag-wyvern",
+      "name": "Crag Wyvern",
+      "plural": "Crag Wyverns",
+      "floor": 9,
+      "zones": [
+        "basalt-steps",
+        "wyvern-crags"
+      ],
+      "level": 39,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 500,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "crag-wyvern-beak",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "beak-jab",
+        "dark-elf-shield-thrust"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses dark elf shield thrust as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "iron-jaw-fang",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "ash-wing-talon",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2148,
+      "col_max": 4296,
+      "world": {
+        "hp": 1872,
+        "attack": 164,
+        "defense": 78
+      },
+      "lore": "Crag Wyvern belongs to the wyvern family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch dark elf shield thrust: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ash-wing-wyvern",
+      "name": "Ash-Wing Wyvern",
+      "plural": "Ash-Wing Wyverns",
+      "floor": 9,
+      "zones": [
+        "basalt-steps",
+        "wyvern-crags"
+      ],
+      "level": 41,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 500,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ash-wing-wyvern-beak",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "beak-jab",
+        "knight-black-cleave"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses knight black cleave as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "iron-jaw-fang",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "dark-elf-rivet",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2148,
+      "col_max": 4296,
+      "world": {
+        "hp": 1968,
+        "attack": 172,
+        "defense": 82
+      },
+      "lore": "Ash-Wing Wyvern belongs to the wyvern family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch knight black cleave: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dark-elf-soldier",
+      "name": "Dark Elf Soldier",
+      "plural": "Dark Elf Soldiers",
+      "floor": 9,
+      "zones": [
+        "hound-fields",
+        "old-watch-fort"
+      ],
+      "level": 38,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dark-elf-soldier-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "black-iron-coif"
+      ],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "basalt-ram-charge"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses basalt ram charge as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "wyvern-membrane",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "basalt-horn",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2148,
+      "col_max": 4296,
+      "world": {
+        "hp": 1824,
+        "attack": 160,
+        "defense": 76
+      },
+      "lore": "Dark Elf Soldier belongs to the elf family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch basalt ram charge: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dark-elf-lancer",
+      "name": "Dark Elf Lancer",
+      "plural": "Dark Elf Lancers",
+      "floor": 9,
+      "zones": [
+        "hound-fields",
+        "old-watch-fort"
+      ],
+      "level": 40,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dark-elf-lancer-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "dark-elf-cuirass"
+      ],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "varang-wing-cleave"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses varang wing cleave as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "wyvern-membrane",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2148,
+      "col_max": 4296,
+      "world": {
+        "hp": 1920,
+        "attack": 168,
+        "defense": 80
+      },
+      "lore": "Dark Elf Lancer belongs to the elf family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch varang wing cleave: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dark-elf-knight",
+      "name": "Dark Elf Knight",
+      "plural": "Dark Elf Knights",
+      "floor": 9,
+      "zones": [
+        "hound-fields",
+        "old-watch-fort"
+      ],
+      "level": 42,
+      "role": "elite",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 12,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dark-elf-knight-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "ridge-vambraces"
+      ],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "varang-jaw-crush"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses varang jaw crush as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "wyvern-membrane",
+          "chance": 450,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2148,
+      "col_max": 6444,
+      "world": {
+        "hp": 3024,
+        "attack": 220,
+        "defense": 105
+      },
+      "lore": "Dark Elf Knight belongs to the elf family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch varang jaw crush: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "basalt-ram",
+      "name": "Basalt Ram",
+      "plural": "Basalt Rams",
+      "floor": 9,
+      "zones": [
+        "wyvern-crags",
+        "black-keep"
+      ],
+      "level": 38,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 2600,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 12,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "basalt-ram-fist",
+          "name": "stone limb",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "body-shove",
+        "varang-tail-lance"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses varang tail lance as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "ash-wing-talon",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2148,
+      "col_max": 4296,
+      "world": {
+        "hp": 1824,
+        "attack": 160,
+        "defense": 76
+      },
+      "lore": "Basalt Ram belongs to the basalt family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch varang tail lance: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "blackrock-crawler",
+      "name": "Blackrock Crawler",
+      "plural": "Blackrock Crawlers",
+      "floor": 9,
+      "zones": [
+        "wyvern-crags",
+        "black-keep"
+      ],
+      "level": 37,
+      "role": "swarm",
+      "body": "insect",
+      "bulk": 500,
+      "attributes": {
+        "might": 12,
+        "agility": 12,
+        "endurance": 12,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "blackrock-crawler-fist",
+          "name": "stone limb",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "body-shove",
+        "varang-crag-drop"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses varang crag drop as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 5,
+      "resists": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 120
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ash-wing-talon",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2148,
+      "col_max": 4296,
+      "world": {
+        "hp": 1776,
+        "attack": 156,
+        "defense": 74
+      },
+      "lore": "Blackrock Crawler belongs to the basalt family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch varang crag drop: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ridge-vulture",
+      "name": "Ridge Vulture",
+      "plural": "Ridge Vultures",
+      "floor": 9,
+      "zones": [
+        "wyvern-crags",
+        "black-keep"
+      ],
+      "level": 40,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 500,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ridge-vulture-fist",
+          "name": "stone limb",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "body-shove",
+        "false-varang-flame"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses false varang flame as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "ash-wing-talon",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2148,
+      "col_max": 4296,
+      "world": {
+        "hp": 1920,
+        "attack": 168,
+        "defense": 80
+      },
+      "lore": "Ridge Vulture belongs to the basalt family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch false varang flame: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "blackfang-wyvern",
+      "name": "Blackfang Wyvern",
+      "plural": "Blackfang Wyverns",
+      "floor": 9,
+      "zones": [
+        "queens-way"
+      ],
+      "level": 43,
+      "role": "field-boss",
+      "body": "bird",
+      "bulk": 1800,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 12,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "blackfang-wyvern-beak",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "beak-jab",
+        "blackfang-double-dive",
+        "varang-crag-drop"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses blackfang double dive as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "disables": [
+            "blackfang-double-dive"
+          ],
+          "drop": "blackfang-keelbone"
+        }
+      ],
+      "drops": [
+        {
+          "item": "iron-jaw-fang",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "blackfang-keelbone",
+          "chance": 1000,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2148,
+      "col_max": 4296,
+      "world": {
+        "hp": 6605,
+        "attack": 261,
+        "defense": 116
+      },
+      "lore": "Blackfang Wyvern belongs to the wyvern family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch blackfang double dive: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "varang-the-black-wyvern",
+      "title": "Varang The Black Wyvern",
+      "floor": 9,
+      "room": "iron-audience",
+      "creature": {
+        "id": "varang-the-black-wyvern",
+        "name": "Varang The Black Wyvern",
+        "plural": "Varang The Black Wyverns",
+        "floor": 9,
+        "zones": [
+          "iron-audience"
+        ],
+        "level": 44,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 12750,
+        "attributes": {
+          "might": 19,
+          "agility": 15,
+          "endurance": 19,
+          "perception": 15,
+          "will": 19,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "varang-the-black-wyvern-weapon",
+            "name": "boss weapon",
+            "type": "claw",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 180
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 9,
+          "pierce": 7,
+          "blunt": 9,
+          "fire": 1
+        },
+        "moves": [
+          "varang-wing-cleave",
+          "varang-jaw-crush",
+          "varang-tail-lance",
+          "varang-crag-drop"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 1000,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Changes target after every heavy commitment and punishes raiders who crowd one side of the room."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 100
+          }
+        ],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "disables": [
+              "varang-crag-drop"
+            ],
+            "drop": "varang-wing-spur"
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 19008,
+          "attack": 285,
+          "defense": 128
+        },
+        "lore": "The floor lord of The Black Highlands. Its size and body plan make the breakable left-wing a raid objective rather than incidental damage.",
+        "tell": "The dangerous phase change comes after half vitality; watch the late cue on varang tail lance rather than trusting old route notes.",
+        "verbs": [
+          "crushed",
+          "cut",
+          "struck"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Opening Measure",
+          "moves": [
+            "varang-wing-cleave",
+            "varang-jaw-crush"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Tests the raid with the two most readable attacks and turns toward the highest threat."
+        },
+        {
+          "below": 600,
+          "pattern": "Broken Rhythm",
+          "moves": [
+            "varang-jaw-crush",
+            "varang-tail-lance"
+          ],
+          "adds": {
+            "monster": "black-hound",
+            "count": 1,
+            "per_raiders": 5
+          },
+          "status": null,
+          "behavior": "Shortens the pause between commitments and changes targets after every miss."
+        },
+        {
+          "below": 300,
+          "pattern": "Last Gate",
+          "moves": [
+            "varang-tail-lance",
+            "varang-crag-drop"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Stops yielding ground and chains its heaviest attack whenever the raid bunches together."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "False Pattern",
+        "moves": [
+          "false-varang-flame"
+        ]
+      },
+      "reward": "wyvern-blackblade",
+      "recommended_party": 10,
+      "recommended_level": 43
+    }
+  ]
+}

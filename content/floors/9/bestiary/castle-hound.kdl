@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Castle Hound. Castle Hound belongs to the hound family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Castle Hound" {
+        level 42
+        hp 3024
+        attack 220
+        defense 105
+        col-min 2148
+        col-max 6444
+        drop "Black Hound Hide" chance=450 quantity=1
+        drop "Wyvern Membrane" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "wyvern-tail-stiff"
+    cue "wyvern-hips-snap"
+
+    // wyvern tail cut
+    ability "wyvern-tail-cut" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=19 resolve=3 recovery=29
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1350 accuracy=-2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="wyvern-tail-stiff" specificity=2
+        telegraph at=12 cue="wyvern-hips-snap" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "castle-hound-jaws" slot="jaws" natural=#true {
+        weapon family="wolf-jaws" power=4 channel="pierce" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "wyvern-tail-cut"
+    }
+
+    equipment "castle-hound-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // Watch wyvern tail cut: its late tell is the safest moment to commit a dodge or counter.
+    species "castle-hound" body="quadruped" doctrine="captain" bulk=900 tags="quadruped elite" mirrors-monster="Castle Hound" {
+        attribute "might" 14
+        attribute "agility" 12
+        attribute "endurance" 14
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "castle-hound-jaws"
+        natural "castle-hound-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wyvern-tail-stiff" "the tail straightening behind the flying body"
+    term "cue" "wyvern-hips-snap" "the hips snapping sideways in the air"
+    term "ability" "wyvern-tail-cut" "wyvern tail cut"
+    term "equipment" "castle-hound-jaws" "jaws"
+    term "species" "castle-hound" "castle hound" plural="castle hounds"
+}

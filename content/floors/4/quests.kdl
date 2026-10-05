@@ -1,0 +1,12 @@
+pack "world"
+
+// Imported from content cards.
+
+// A local request tied to reed crab shell and the route toward the labyrinth.
+quest "Shells for the Quay" {
+    location "Rovia"
+    needs "Reed Crab Shell"
+    quantity 6
+    reward "Quay Halberd"
+}
+

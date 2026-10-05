@@ -1,0 +1,358 @@
+// Imported from content cards.
+// What can be owned on floor 3: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // Smiths and armorers on Floor 3 use it in local gear.
+    item "Mist Wolf Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 77
+    }
+
+    // Smiths and armorers on Floor 3 use it in local gear.
+    item "Greyback Fang" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 93
+    }
+
+    // Smiths and armorers on Floor 3 use it in local gear.
+    item "Glassweb Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 109
+    }
+
+    // Smiths and armorers on Floor 3 use it in local gear.
+    item "Spider Venom Sac" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 125
+    }
+
+    // Smiths and armorers on Floor 3 use it in local gear.
+    item "Ironbark Knot" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 141
+    }
+
+    // Smiths and armorers on Floor 3 use it in local gear.
+    item "Elf-Tempered Rivet" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 157
+    }
+
+    // Routine healing for this floor's hunting routes.
+    item "Mist Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 195
+        buy-price 192
+        sell-price 64
+    }
+
+    // Carried for the floor's common disabling injuries.
+    item "Antivenom Paste" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 256
+        sell-price 83
+    }
+
+    // A short combat tonic used before difficult pulls.
+    item "Clear-Sight Tonic" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 320
+        sell-price 96
+    }
+
+    // Quest proof tied to the floor's guarded routes.
+    item "Split Banner Token" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 0
+    }
+
+    // A field-boss trophy valued by local craftsmen.
+    item "Regina Silk Heart" {
+        rarity "rare"
+        kind "material"
+        buy-price 0
+        sell-price 512
+    }
+
+    // A breakable part from the floor boss, used for a prestige upgrade.
+    item "Nerius Black Heartwood" {
+        rarity "epic"
+        kind "material"
+        buy-price 0
+        sell-price 960
+    }
+
+    // A Floor 3 rapier shaped by the materials and fighting of this region.
+    item "Fog Needle" {
+        rarity "common"
+        kind "weapon"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 186
+        buy-price 384
+        sell-price 128
+    }
+
+    // A Floor 3 curved sword shaped by the materials and fighting of this region.
+    item "Root Crescent" {
+        rarity "common"
+        kind "weapon"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 192
+        buy-price 403
+        sell-price 134
+    }
+
+    // A Floor 3 staff shaped by the materials and fighting of this region.
+    item "Mistwood Staff" {
+        rarity "common"
+        kind "weapon"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 198
+        buy-price 422
+        sell-price 141
+    }
+
+    // A Floor 3 hand axe shaped by the materials and fighting of this region.
+    item "Silk Cutter" {
+        rarity "common"
+        kind "weapon"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 204
+        buy-price 442
+        sell-price 147
+    }
+
+    // A Floor 3 spear shaped by the materials and fighting of this region.
+    item "Elf Pike" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 54
+        per-plus 4
+        max-plus 5
+        durability 210
+        buy-price 461
+        sell-price 154
+    }
+
+    // A Floor 3 hammer shaped by the materials and fighting of this region.
+    item "Blackbark Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 54
+        per-plus 4
+        max-plus 5
+        durability 216
+        buy-price 480
+        sell-price 160
+    }
+
+    // A Floor 3 greatsword shaped by the materials and fighting of this region.
+    item "Sentinel Greatsword" {
+        rarity "rare"
+        kind "weapon"
+        attack 54
+        per-plus 4
+        max-plus 5
+        durability 222
+        buy-price 0
+        sell-price 205
+    }
+
+    // A Floor 3 greataxe shaped by the materials and fighting of this region.
+    item "Nerius Cleaver" {
+        rarity "epic"
+        kind "weapon"
+        attack 62
+        per-plus 4
+        max-plus 5
+        durability 228
+        buy-price 0
+        sell-price 205
+    }
+
+    // Regional cloth protection made for the hazards of Floor 3.
+    item "Mist Hood" {
+        rarity "common"
+        kind "armor"
+        defense 6
+        durability 194
+        buy-price 1265
+        sell-price 422
+    }
+
+    // Regional hide protection made for the hazards of Floor 3.
+    item "Wolfhide Coat" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 204
+        buy-price 1420
+        sell-price 473
+    }
+
+    // Regional leather protection made for the hazards of Floor 3.
+    item "Glassweb Bracers" {
+        rarity "uncommon"
+        kind "armor"
+        defense 12
+        durability 214
+        buy-price 1576
+        sell-price 525
+    }
+
+    // Regional mail protection made for the hazards of Floor 3.
+    item "Elf Mail Chausses" {
+        rarity "uncommon"
+        kind "armor"
+        defense 18
+        durability 224
+        buy-price 1732
+        sell-price 577
+    }
+
+    // Regional leather protection made for the hazards of Floor 3.
+    item "Barkward Cloak" {
+        rarity "uncommon"
+        kind "armor"
+        defense 12
+        durability 234
+        buy-price 1887
+        sell-price 629
+    }
+
+}
+
+battle {    item "mist-draught" ability="drink-draught" mirrors-item="Mist Draught"
+
+    equipment "fog-needle" slot="main-hand" integrity=186 encumbrance=3 mirrors-item="Fog Needle" {
+        weapon family="rapier" power=13 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=7
+    }
+
+    equipment "root-crescent" slot="main-hand" integrity=192 encumbrance=4 mirrors-item="Root Crescent" {
+        weapon family="curved-sword" power=16 channel="slash" penetration=60 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "mistwood-staff" slot="main-hand" integrity=198 encumbrance=5 mirrors-item="Mistwood Staff" {
+        weapon family="staff" power=17 channel="blunt" penetration=20 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "silk-cutter" slot="main-hand" integrity=204 encumbrance=5 mirrors-item="Silk Cutter" {
+        weapon family="hand-axe" power=17 channel="slash" penetration=80 reach=0 hands=1 block=4
+    }
+
+    equipment "elf-pike" slot="main-hand" integrity=210 encumbrance=5 mirrors-item="Elf Pike" {
+        weapon family="spear" power=19 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "blackbark-maul" slot="main-hand" integrity=216 encumbrance=10 mirrors-item="Blackbark Maul" {
+        weapon family="hammer" power=19 channel="blunt" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "sentinel-greatsword" slot="main-hand" integrity=222 encumbrance=10 mirrors-item="Sentinel Greatsword" {
+        weapon family="greatsword" power=25 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "nerius-cleaver" slot="main-hand" integrity=228 encumbrance=12 mirrors-item="Nerius Cleaver" {
+        weapon family="greataxe" power=29 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-5
+    }
+
+    equipment "mist-hood" slot="head" integrity=194 encumbrance=3 mirrors-item="Mist Hood" {
+        armor layer=1 {
+            covers "head" 760
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+            protection "fire" 1
+        }
+    }
+
+    equipment "wolfhide-coat" slot="torso" integrity=204 encumbrance=5 mirrors-item="Wolfhide Coat" {
+        armor layer=1 {
+            covers "torso" 795
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "glassweb-bracers" slot="arms" integrity=214 encumbrance=7 mirrors-item="Glassweb Bracers" {
+        armor layer=1 {
+            covers "arm" 830
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "elf-mail-chausses" slot="legs" integrity=224 encumbrance=9 mirrors-item="Elf Mail Chausses" {
+        armor layer=2 {
+            covers "leg" 865
+            protection "slash" 6
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "barkward-cloak" slot="torso" integrity=234 encumbrance=11 mirrors-item="Barkward Cloak" {
+        armor layer=1 {
+            covers "torso" 630
+            covers "arm" 360
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "fog-needle" "Fog Needle"
+    term "equipment" "root-crescent" "Root Crescent"
+    term "equipment" "mistwood-staff" "Mistwood Staff"
+    term "equipment" "silk-cutter" "Silk Cutter"
+    term "equipment" "elf-pike" "Elf Pike"
+    term "equipment" "blackbark-maul" "Blackbark Maul"
+    term "equipment" "sentinel-greatsword" "Sentinel Greatsword"
+    term "equipment" "nerius-cleaver" "Nerius Cleaver"
+    term "equipment" "mist-hood" "Mist Hood"
+    term "equipment" "wolfhide-coat" "Wolfhide Coat"
+    term "equipment" "glassweb-bracers" "Glassweb Bracers"
+    term "equipment" "elf-mail-chausses" "Elf Mail Chausses"
+    term "equipment" "barkward-cloak" "Barkward Cloak"
+}

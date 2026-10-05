@@ -1,0 +1,12 @@
+pack "world"
+
+// Imported from content cards.
+
+// A local request tied to glassweb silk and the route toward the labyrinth.
+quest "Silk for the Weaver" {
+    location "Zumfut"
+    needs "Glassweb Silk"
+    quantity 6
+    reward "Sentinel Greatsword"
+}
+

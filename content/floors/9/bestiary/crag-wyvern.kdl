@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Crag Wyvern. Crag Wyvern belongs to the wyvern family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Crag Wyvern" {
+        level 39
+        hp 1872
+        attack 164
+        defense 78
+        col-min 2148
+        col-max 4296
+        drop "Iron-Jaw Fang" chance=650 quantity=1
+        drop "Ash-Wing Talon" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "elf-shield-overlap"
+    cue "elf-point-through-gap"
+
+    // shielded thrust
+    ability "dark-elf-shield-thrust" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=1 recovery=25
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "braced" ticks=70
+            }
+        }
+        telegraph at=0 cue="elf-shield-overlap" specificity=2
+        telegraph at=10 cue="elf-point-through-gap" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "crag-wyvern-beak" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "dark-elf-shield-thrust"
+    }
+
+    equipment "crag-wyvern-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // Watch dark elf shield thrust: its late tell is the safest moment to commit a dodge or counter.
+    species "crag-wyvern" body="bird" doctrine="cautious" bulk=500 tags="bird ambusher" mirrors-monster="Crag Wyvern" {
+        attribute "might" 12
+        attribute "agility" 14
+        attribute "endurance" 12
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "crag-wyvern-beak"
+        natural "crag-wyvern-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "elf-shield-overlap" "the shield edge overlapping the spear hand"
+    term "cue" "elf-point-through-gap" "the spear point sliding through the shield gap"
+    term "ability" "dark-elf-shield-thrust" "shielded thrust"
+    term "equipment" "crag-wyvern-beak" "beak"
+    term "species" "crag-wyvern" "crag wyvern" plural="crag wyverns"
+}

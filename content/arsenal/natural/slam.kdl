@@ -1,0 +1,90 @@
+// Imported from content cards.
+// The body slam, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "mass-drawing-back"
+    cue "mass-surging-forward"
+    cue "heavy-limbs-raised"
+    cue "body-bunched-down"
+
+    // Large bodies trade finesse for mass, shoving, crushing and knocking opponents off their feet.
+    family "slam" {
+        ability "body-shove"
+        ability "body-crush"
+        ability "ground-pound"
+    }
+
+    // A shoulder, shell or whole-body shove.
+    ability "body-shove" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=60
+            }
+        }
+    }
+
+    // The creature commits its whole mass to the target.
+    ability "body-crush" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=25 resolve=3 recovery=40
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=-7 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=8
+            }
+        }
+        telegraph at=0 cue="mass-drawing-back" specificity=1
+        telegraph at=15 cue="mass-surging-forward" specificity=3
+        cooldown 400
+    }
+
+    // A heavy impact into the ground catches nearby feet and knees with the shock.
+    ability "ground-pound" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=28 resolve=3 recovery=38
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=-5 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=33
+            }
+        }
+        telegraph at=0 cue="heavy-limbs-raised" specificity=2
+        telegraph at=18 cue="body-bunched-down" specificity=3
+        cooldown 300
+    }
+}
+
+text {
+    term "family" "slam" "body slam"
+    term "ability" "body-shove" "body shove"
+    term "ability" "body-crush" "full body crush"
+    term "ability" "ground-pound" "ground-pounding shock"
+    term "cue" "mass-drawing-back" "the whole body drawing back from contact"
+    term "cue" "mass-surging-forward" "the body dropping low before surging forward"
+    term "cue" "heavy-limbs-raised" "both heavy striking limbs lifting clear"
+    term "cue" "body-bunched-down" "the body bunching for a downward impact"
+    verbs "slam" family="slam" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "shoved" "bumped" "rammed"
+        tier 2 "shoved" "bumped" "rammed"
+        tier 3 "crushed" "flattened" "slammed"
+        finisher "struck down" "felled"
+    }
+    verbs "body-crush" ability="body-crush" {
+        tier 1 "crushed" "flattened" "slammed"
+        tier 2 "crushed" "flattened" "slammed"
+        tier 3 "crushed" "flattened" "slammed"
+    }
+    verbs "ground-pound" ability="ground-pound" {
+        tier 1 "jarred" "knocked" "shook"
+        tier 2 "jarred" "knocked" "shook"
+        tier 3 "jarred" "knocked" "shook"
+    }
+}

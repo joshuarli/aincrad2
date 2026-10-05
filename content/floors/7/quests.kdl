@@ -1,0 +1,12 @@
+pack "world"
+
+// Imported from content cards.
+
+// A local request tied to volupta gaming token and the route toward the labyrinth.
+quest "Tokens on the Water" {
+    location "Rixio"
+    needs "Volupta Gaming Token"
+    quantity 4
+    reward "Estuary Halberd"
+}
+

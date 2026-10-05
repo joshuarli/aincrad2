@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Redscale Lizard. Redscale Lizard belongs to the lizard family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Redscale Lizard" {
+        level 27
+        hp 1296
+        attack 116
+        defense 54
+        col-min 524
+        col-max 1048
+        drop "Quarry Scale" chance=650 quantity=1
+        drop "Redscale Plate" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "gecko-lowers-side"
+    cue "gecko-tail-wraps"
+
+    // stoneback roll
+    ability "gecko-body-roll" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=30
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="gecko-lowers-side" specificity=2
+        telegraph at=12 cue="gecko-tail-wraps" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "redscale-lizard-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "gecko-body-roll"
+    }
+
+    equipment "redscale-lizard-tail" slot="tail" natural=#true {
+        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "redscale-lizard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // Watch gecko body roll: its late tell is the safest moment to commit a dodge or counter.
+    species "redscale-lizard" body="lizard" doctrine="bold" bulk=1100 tags="lizard bruiser" mirrors-monster="Redscale Lizard" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 11
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "redscale-lizard-jaws"
+        natural "redscale-lizard-tail"
+        natural "redscale-lizard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gecko-lowers-side" "the gecko lowering one armored side to the stone"
+    term "cue" "gecko-tail-wraps" "the tail wrapping tight around the body"
+    term "ability" "gecko-body-roll" "stoneback roll"
+    term "equipment" "redscale-lizard-jaws" "jaws"
+    term "equipment" "redscale-lizard-tail" "tail"
+    term "species" "redscale-lizard" "redscale lizard" plural="redscale lizards"
+}

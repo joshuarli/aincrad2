@@ -1,0 +1,66 @@
+// Imported from content cards.
+// Castle Ashigaru. Castle Ashigaru belongs to the warrior family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Castle Ashigaru" {
+        level 42
+        hp 2016
+        attack 176
+        defense 84
+        col-min 3436
+        col-max 6872
+        drop "White-Coil Fang" chance=650 quantity=1
+        drop "Samurai Mask Shard" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "katana-hand-hilt"
+    cue "duelist-scabbard-turns"
+
+    // false draw into thrust
+    ability "duelist-draw-feint" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=8 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=19
+            }
+        }
+        telegraph at=0 cue="katana-hand-hilt" specificity=1
+        telegraph at=8 cue="duelist-scabbard-turns" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "castle-ashigaru-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "duelist-draw-feint"
+    }
+
+    // Watch duelist draw feint: its late tell is the safest moment to commit a dodge or counter.
+    species "castle-ashigaru" body="humanoid" doctrine="guard-when-low" bulk=950 tags="humanoid guardian" mirrors-monster="Castle Ashigaru" {
+        attribute "might" 15
+        attribute "agility" 13
+        attribute "endurance" 15
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        carries "castle-ashigaru-blade"
+        carries "hill-traveler-greaves"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "katana-hand-hilt" "one hand settling on a sheathed hilt"
+    term "cue" "duelist-scabbard-turns" "the scabbard rotating outward instead of clearing"
+    term "ability" "duelist-draw-feint" "false draw into thrust"
+    term "equipment" "castle-ashigaru-blade" "weapon"
+    term "species" "castle-ashigaru" "castle ashigaru" plural="castle ashigaru"
+}

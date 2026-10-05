@@ -1,0 +1,65 @@
+// Imported from content cards.
+// Dry-Hill Reaver. Dry-Hill Reaver belongs to the raider family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Dry-Hill Reaver" {
+        level 24
+        hp 1152
+        attack 104
+        defense 48
+        col-min 328
+        col-max 656
+        drop "Guardian Core" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "colossus-mask-dips"
+    cue "colossus-shoulders-square"
+
+    // empty-mask headbutt
+    ability "fuscus-headbutt" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=33
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=-1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=45
+            }
+        }
+        telegraph at=0 cue="colossus-mask-dips" specificity=2
+        telegraph at=14 cue="colossus-shoulders-square" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "dry-hill-reaver-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "fuscus-headbutt"
+    }
+
+    // Watch fuscus headbutt: its late tell is the safest moment to commit a dodge or counter.
+    species "dry-hill-reaver" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Dry-Hill Reaver" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        carries "dry-hill-reaver-blade"
+        carries "ossuary-shield"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "colossus-mask-dips" "the blank stone face dipping toward the chest"
+    term "cue" "colossus-shoulders-square" "both shoulders squaring behind the head"
+    term "ability" "fuscus-headbutt" "empty-mask headbutt"
+    term "equipment" "dry-hill-reaver-blade" "weapon"
+    term "species" "dry-hill-reaver" "dry-hill reaver" plural="dry-hill reavers"
+}

@@ -15,6 +15,8 @@ slot "tusks"
 slot "claws"
 slot "vines"
 slot "stinger"
+// Where a creature's own hide sits when it is armor of its own.
+slot "hide"
 
 wound "bruise" {
     channels "blunt"
@@ -266,6 +268,7 @@ wound "burn" {
 
 body-plan "humanoid" engage=3 {
     part "torso" weight=34 integrity=110 tags="vital torso" vital-share=1000 {
+        slot "hide"
         capacity "breath" 1000
         slot "torso"
         slot "natural"
@@ -305,6 +308,7 @@ body-plan "humanoid" engage=3 {
 // Four legs share the footing, so one bad leg slows a beast without stopping it.
 body-plan "quadruped" engage=2 {
     part "body" weight=40 integrity=100 tags="vital torso" vital-share=1000 {
+        slot "hide"
         capacity "breath" 1000
     }
     part "head" parent="body" weight=12 integrity=45 tags="vital head sense" vital-share=1500 {
@@ -335,6 +339,7 @@ body-plan "quadruped" engage=2 {
 // A stalk on roots, a maw on top, and two vines that do the reaching.
 body-plan "plant" engage=3 {
     part "stalk" weight=38 integrity=90 tags="vital torso" vital-share=1000 {
+        slot "hide"
         capacity "breath" 1000
     }
     part "bulb" parent="stalk" weight=14 integrity=45 tags="vital head sense" vital-share=1500 {
@@ -356,6 +361,7 @@ body-plan "plant" engage=3 {
 // Light, winged, and all of its danger at the back end.
 body-plan "insect" engage=2 {
     part "thorax" weight=30 integrity=60 tags="vital torso" vital-share=1000 {
+        slot "hide"
         capacity "breath" 1000
     }
     part "head" parent="thorax" weight=10 integrity=30 tags="vital head sense" vital-share=1500 {
@@ -380,6 +386,7 @@ body-plan "insect" engage=2 {
 // A boar on the ground: tusks in front, and digging claws for the ones that burrow.
 body-plan "tusker" engage=2 {
     part "body" weight=42 integrity=100 tags="vital torso" vital-share=1000 {
+        slot "hide"
         capacity "breath" 1000
     }
     part "head" parent="body" weight=14 integrity=55 tags="vital head sense" vital-share=1500 {

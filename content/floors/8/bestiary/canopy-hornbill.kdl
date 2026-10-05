@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Canopy Hornbill. Canopy Hornbill belongs to the canopy family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Canopy Hornbill" {
+        level 33
+        hp 1584
+        attack 140
+        defense 66
+        col-min 1342
+        col-max 2684
+        drop "Mantis Blade" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "orun-lips-draw"
+    cue "orun-head-sideways"
+
+    // canopy king bite
+    ability "orun-bite-crush" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2900 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=38
+            }
+        }
+        telegraph at=0 cue="orun-lips-draw" specificity=2
+        telegraph at=14 cue="orun-head-sideways" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "canopy-hornbill-beak" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "orun-bite-crush"
+    }
+
+    equipment "canopy-hornbill-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // Watch orun bite crush: its late tell is the safest moment to commit a dodge or counter.
+    species "canopy-hornbill" body="bird" doctrine="cautious" bulk=500 tags="bird skirmisher" mirrors-monster="Canopy Hornbill" {
+        attribute "might" 12
+        attribute "agility" 14
+        attribute "endurance" 12
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "canopy-hornbill-beak"
+        natural "canopy-hornbill-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "orun-lips-draw" "the ape's lips drawing back from its teeth"
+    term "cue" "orun-head-sideways" "the head turning sideways for a crushing bite"
+    term "ability" "orun-bite-crush" "canopy king bite"
+    term "equipment" "canopy-hornbill-beak" "beak"
+    term "species" "canopy-hornbill" "canopy hornbill" plural="canopy hornbills"
+}

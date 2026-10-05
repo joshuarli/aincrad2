@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Saw-Wing Cicada. Saw-Wing Cicada belongs to the insect family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Saw-Wing Cicada" {
+        level 35
+        hp 1680
+        attack 148
+        defense 70
+        col-min 1342
+        col-max 2684
+        drop "Ironarm Knuckle" chance=650 quantity=1
+        drop "Tree Serpent Scale" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "serpent-loops-branch"
+    cue "serpent-head-hangs"
+
+    // branch-drop bite
+    ability "serpent-branch-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=19 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=44
+            }
+        }
+        telegraph at=0 cue="serpent-loops-branch" specificity=1
+        telegraph at=11 cue="serpent-head-hangs" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "saw-wing-cicada-sting" slot="stinger" natural=#true {
+        weapon family="sting" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "serpent-branch-drop"
+    }
+
+    equipment "saw-wing-cicada-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // Watch serpent branch drop: its late tell is the safest moment to commit a dodge or counter.
+    species "saw-wing-cicada" body="insect" doctrine="bold" bulk=500 tags="insect swarm" mirrors-monster="Saw-Wing Cicada" {
+        attribute "might" 12
+        attribute "agility" 12
+        attribute "endurance" 12
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "saw-wing-cicada-sting"
+        natural "saw-wing-cicada-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "serpent-loops-branch" "the serpent looping twice around the branch above"
+    term "cue" "serpent-head-hangs" "the head hanging motionless beneath the coil"
+    term "ability" "serpent-branch-drop" "branch-drop bite"
+    term "equipment" "saw-wing-cicada-sting" "stinger"
+    term "species" "saw-wing-cicada" "saw-wing cicada" plural="saw-wing cicadas"
+}

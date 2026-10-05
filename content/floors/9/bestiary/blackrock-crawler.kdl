@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Blackrock Crawler. Blackrock Crawler belongs to the basalt family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Blackrock Crawler" {
+        level 37
+        hp 1776
+        attack 156
+        defense 74
+        col-min 2148
+        col-max 4296
+        drop "Ash-Wing Talon" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "varang-claws-rock"
+    cue "varang-wings-brake"
+
+    // stone-laden crag drop
+    ability "varang-crag-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=29 resolve=3 recovery=43
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=-6 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=20
+            }
+        }
+        telegraph at=0 cue="varang-claws-rock" specificity=1
+        telegraph at=19 cue="varang-wings-brake" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "blackrock-crawler-fist" slot="jaws" natural=#true {
+        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "varang-crag-drop"
+    }
+
+    equipment "blackrock-crawler-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // Watch varang crag drop: its late tell is the safest moment to commit a dodge or counter.
+    species "blackrock-crawler" body="insect" doctrine="bold" bulk=500 tags="insect swarm" mirrors-monster="Blackrock Crawler" {
+        attribute "might" 12
+        attribute "agility" 12
+        attribute "endurance" 12
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "blackrock-crawler-fist"
+        natural "blackrock-crawler-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "varang-claws-rock" "the wyvern clutching a loose basalt slab in both feet"
+    term "cue" "varang-wings-brake" "the wings braking directly above the court"
+    term "ability" "varang-crag-drop" "stone-laden crag drop"
+    term "equipment" "blackrock-crawler-fist" "stone limb"
+    term "species" "blackrock-crawler" "blackrock crawler" plural="blackrock crawlers"
+}

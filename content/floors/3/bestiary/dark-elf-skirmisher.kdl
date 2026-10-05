@@ -1,0 +1,65 @@
+// Imported from content cards.
+// Dark Elf Skirmisher. Dark Elf Skirmisher belongs to the elf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Dark Elf Skirmisher" {
+        level 16
+        hp 768
+        attack 72
+        defense 32
+        col-min 128
+        col-max 256
+        drop "Spider Venom Sac" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "treant-leans-back"
+    cue "treant-shadow-falls"
+
+    // falling trunk blow
+    ability "nerius-trunk-fall" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=43
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=-6 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=22
+            }
+        }
+        telegraph at=0 cue="treant-leans-back" specificity=1
+        telegraph at=20 cue="treant-shadow-falls" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "dark-elf-skirmisher-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "nerius-trunk-fall"
+    }
+
+    // Watch nerius trunk fall: its late tell is the safest moment to commit a dodge or counter.
+    species "dark-elf-skirmisher" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Dark Elf Skirmisher" {
+        attribute "might" 9
+        attribute "agility" 11
+        attribute "endurance" 9
+        attribute "perception" 10
+        attribute "experience" 16
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        carries "dark-elf-skirmisher-blade"
+        carries "elf-mail-chausses"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "treant-leans-back" "the whole treant leaning away from the target"
+    term "cue" "treant-shadow-falls" "its crown tipping forward and filling the ground with shadow"
+    term "ability" "nerius-trunk-fall" "falling trunk blow"
+    term "equipment" "dark-elf-skirmisher-blade" "weapon"
+    term "species" "dark-elf-skirmisher" "dark elf skirmisher" plural="dark elf skirmishers"
+}

@@ -1,0 +1,76 @@
+// Imported from content cards.
+// Storm Hornet. Storm Hornet belongs to the wasp family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Storm Hornet" {
+        level 12
+        hp 576
+        attack 56
+        defense 24
+        col-min 80
+        col-max 160
+        drop "Ox Horn" chance=650 quantity=1
+        drop "Taurus Iron Ring" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "taurus-side-set"
+    cue "taurus-drive-step"
+
+    // horned shoulder check
+    ability "taurus-shoulder-check" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=31
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=-1 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="taurus-side-set" specificity=2
+        telegraph at=14 cue="taurus-drive-step" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "storm-hornet-sting" slot="stinger" natural=#true {
+        weapon family="sting" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "taurus-shoulder-check"
+    }
+
+    equipment "storm-hornet-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Watch taurus shoulder check: its late tell is the safest moment to commit a dodge or counter.
+    species "storm-hornet" body="insect" doctrine="cautious" bulk=500 tags="insect ambusher" mirrors-monster="Storm Hornet" {
+        attribute "might" 9
+        attribute "agility" 11
+        attribute "endurance" 9
+        attribute "perception" 10
+        attribute "experience" 12
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "storm-hornet-sting"
+        natural "storm-hornet-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "taurus-side-set" "one horned shoulder turning forward"
+    term "cue" "taurus-drive-step" "the rear hoof digging in for a driving step"
+    term "ability" "taurus-shoulder-check" "horned shoulder check"
+    term "equipment" "storm-hornet-sting" "stinger"
+    term "species" "storm-hornet" "storm hornet" plural="storm hornets"
+}

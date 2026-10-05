@@ -1,0 +1,316 @@
+pack "world"
+
+// Imported from content cards.
+// The Waterways: canals, lakes and reed marsh
+// Roads become towpaths and narrow boats carry parties between stone quays. Fish-men hold the deeper channels while crabs and water snakes crowd the reeds.
+
+// A canal town of low bridges, mooring posts and wet stone.
+location "Rovia" {
+    kind "town"
+    safe #true
+    level-min 17
+    level-max 17
+    inn-price 102
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// A reed-cutters' village standing on timber piles above the shallows.
+location "Usco" {
+    kind "village"
+    safe #true
+    level-min 17
+    level-max 17
+    inn-price 102
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// Straight old canals where there is nowhere to land between quays.
+location "Canal Reach" {
+    kind "field"
+    safe #false
+    level-min 17
+    level-max 20
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Canal Reach"
+}
+
+// A broad clear lake whose black center drops beyond sight.
+location "Caldera Lake" {
+    kind "field"
+    safe #false
+    level-min 18
+    level-max 21
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Caldera Lake"
+}
+
+// Channels barely wider than a boat wind through head-high reeds.
+location "Reed Marsh" {
+    kind "field"
+    safe #false
+    level-min 19
+    level-max 22
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Reed Marsh"
+}
+
+// Rows of old fruit trees stand half-submerged in green water.
+location "Drowned Orchard" {
+    kind "field"
+    safe #false
+    level-min 20
+    level-max 23
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Drowned Orchard"
+}
+
+// A limestone inlet where tide pools connect into dry chambers.
+location "Crab-Pot Grotto" {
+    kind "field"
+    safe #false
+    level-min 21
+    level-max 23
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Crab-Pot Grotto"
+}
+
+// A roofless stone chapel reached through a submerged arch.
+location "Sunken Chapel" {
+    kind "field"
+    safe #false
+    level-min 22
+    level-max 23
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Sunken Chapel"
+}
+
+// Tiered sluice halls where gates alter which passages are dry.
+location "Floodgate Labyrinth" {
+    kind "labyrinth"
+    safe #false
+    level-min 23
+    level-max 23
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Floodgate Labyrinth"
+}
+
+// A stone basin ringed by waist-deep water and four raised platforms.
+location "Hippocampus Basin" {
+    kind "boss"
+    safe #false
+    level-min 23
+    level-max 23
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-4-route-0" {
+    from "Canal Reach"
+    to "Rovia"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-4-route-1" {
+    from "Rovia"
+    to "Usco"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-4-route-2" {
+    from "Caldera Lake"
+    to "Usco"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-4-route-3" {
+    from "Caldera Lake"
+    to "Canal Reach"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-4-route-4" {
+    from "Caldera Lake"
+    to "Reed Marsh"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-4-route-5" {
+    from "Drowned Orchard"
+    to "Reed Marsh"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-4-route-6" {
+    from "Reed Marsh"
+    to "Sunken Chapel"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-4-route-7" {
+    from "Crab-Pot Grotto"
+    to "Drowned Orchard"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-4-route-8" {
+    from "Crab-Pot Grotto"
+    to "Floodgate Labyrinth"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-4-route-9" {
+    from "Floodgate Labyrinth"
+    to "Hippocampus Basin"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-4-stair" {
+    from "Treant Sanctum"
+    to "Rovia"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+vendor "rovia-smith" {
+    location "Rovia"
+    smith #true
+    stock "Rovia Rapier" price=614
+    stock "Reed Sabre" price=645
+    stock "Boat-Hook Axe" price=676
+    stock "Floodgate Mace" price=707
+    stock "Long-Channel Spear" price=737
+    stock "Shell Pick" price=768
+}
+
+vendor "rovia-armorer" {
+    location "Rovia"
+    smith #false
+    stock "Reed Cap" price=2023
+    stock "Shell Lamellar" price=2272
+    stock "Canal Mail Sleeves" price=2521
+    stock "Boatman's Leggings" price=2771
+    stock "Floodgate Buckler" price=3020
+}
+
+vendor "rovia-general" {
+    location "Rovia"
+    smith #false
+    stock "Canal Draught" price=306
+}
+
+vendor "rovia-apothecary" {
+    location "Rovia"
+    smith #false
+    stock "Marsh Antivenom" price=408
+    stock "Boatman's Tonic" price=510
+}
+
+encounter-table "Canal Reach" {
+    group "Reed Crab" count=1 weight=2
+    group "Reed Crab" count=2 weight=1
+    group "Iron-Shell Crab" count=1 weight=1
+    group "Iron-Shell Crab" count=2 weight=1
+}
+
+encounter-table "Caldera Lake" {
+    group "Marsh Serpent" count=1 weight=2
+    group "Marsh Serpent" count=2 weight=1
+    group "Lake Serpent" count=1 weight=1
+    group "Lake Serpent" count=2 weight=1
+}
+
+encounter-table "Reed Marsh" {
+    group "Reed Crab" count=1 weight=2
+    group "Reed Crab" count=2 weight=1
+    group "Iron-Shell Crab" count=1 weight=1
+    group "Iron-Shell Crab" count=2 weight=1
+    group "Reed Fishman" count=1 weight=1
+    group "Reed Fishman" count=2 weight=1
+}
+
+encounter-table "Drowned Orchard" {
+    group "Marsh Serpent" count=1 weight=2
+    group "Marsh Serpent" count=2 weight=1
+    group "Lake Serpent" count=1 weight=1
+    group "Lake Serpent" count=2 weight=1
+    group "Mud Turtle" count=1 weight=1
+    group "Mud Turtle" count=2 weight=1
+}
+
+encounter-table "Crab-Pot Grotto" {
+    group "Reed Fishman" count=1 weight=2
+    group "Reed Fishman" count=2 weight=1
+    group "Fishman Netter" count=1 weight=1
+    group "Fishman Netter" count=2 weight=1
+    group "Fishman Spearman" count=1 weight=1
+    group "Fishman Spearman" count=2 weight=1
+}
+
+encounter-table "Sunken Chapel" {
+    group "Great Shellback" count=1 weight=1
+}
+
+encounter-table "Floodgate Labyrinth" {
+    group "Mud Turtle" count=1 weight=2
+    group "Mud Turtle" count=2 weight=1
+    group "Reed Heron" count=1 weight=1
+    group "Reed Heron" count=2 weight=1
+    group "Canal Leech" count=1 weight=1
+    group "Canal Leech" count=2 weight=1
+}
+

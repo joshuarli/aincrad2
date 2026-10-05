@@ -1,0 +1,66 @@
+// Imported from content cards.
+// Lizardman Shieldbearer. Lizardman Shieldbearer belongs to the lizardman family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Lizardman Shieldbearer" {
+        level 34
+        hp 2448
+        attack 180
+        defense 85
+        col-min 838
+        col-max 2514
+        drop "Lizardman Scale" chance=450 quantity=1
+        drop "Palm Ape Sinew" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "ape-hands-rise"
+    cue "ape-elbows-flare"
+
+    // two-hand palm smash
+    ability "ape-palm-smash" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=23 resolve=3 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=11
+            }
+        }
+        telegraph at=0 cue="ape-hands-rise" specificity=1
+        telegraph at=14 cue="ape-elbows-flare" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "lizardman-shieldbearer-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "ape-palm-smash"
+    }
+
+    // Watch ape palm smash: its late tell is the safest moment to commit a dodge or counter.
+    species "lizardman-shieldbearer" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="Lizardman Shieldbearer" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 13
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        carries "lizardman-shieldbearer-blade"
+        carries "tide-bracers"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "ape-hands-rise" "both hands rising beside the ape's head"
+    term "cue" "ape-elbows-flare" "the elbows flaring wide before the descent"
+    term "ability" "ape-palm-smash" "two-hand palm smash"
+    term "equipment" "lizardman-shieldbearer-blade" "weapon"
+    term "species" "lizardman-shieldbearer" "lizardman shieldbearer" plural="lizardman shieldbearers"
+}

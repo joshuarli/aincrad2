@@ -5,7 +5,7 @@
       "card": "floor", "id": "floor-02", "floor": 2, "name": "The Table Mountains",
       "theme": { "environment": "flat-topped highland pasture", "climate": "dry, windy, warm by day", "mood": "wide and exposed", "hazards": ["steep edges that leave nowhere to give ground", "wind that carries sound and scent a long way"] },
       "summary": "Mesas of grass and bare rock joined by switchback roads. Herds graze the tops, and what hunts them hunts whoever climbs up.",
-      "level_min": 9, "level_max": 15, "towns": ["urbus"], "labyrinth": "ox-king-labyrinth", "boss": "asterius-the-ox-king", "field_bosses": []
+      "level_min": 9, "level_max": 15, "towns": ["urbus"], "labyrinth": "elk-king-labyrinth", "boss": "asterius-the-elk-king", "field_bosses": []
     },
     {
       "card": "zone", "id": "urbus", "floor": 2, "name": "Urbus", "kind": "town", "safe": true, "hidden": false, "level_min": 9, "level_max": 9,
@@ -14,75 +14,75 @@
     },
     {
       "card": "zone", "id": "south-pasture", "floor": 2, "name": "South Pasture", "kind": "field", "safe": false, "hidden": false, "level_min": 9, "level_max": 11,
-      "description": "Grass to the knee and nothing to stand behind.", "connects": [{ "to": "urbus", "minutes": 30 }, { "to": "ox-king-labyrinth", "minutes": 60 }],
-      "encounters": [{ "monster": "trembling-ox", "count_min": 1, "count_max": 2, "weight": 3 }], "encounters_per_hour": 3, "inn_price": null
+      "description": "Grass to the knee and nothing to stand behind.", "connects": [{ "to": "urbus", "minutes": 30 }, { "to": "elk-king-labyrinth", "minutes": 60 }],
+      "encounters": [{ "monster": "trembling-elk", "count_min": 1, "count_max": 2, "weight": 3 }], "encounters_per_hour": 3, "inn_price": null
     },
     {
-      "card": "zone", "id": "ox-king-labyrinth", "floor": 2, "name": "Labyrinth of the Ox King", "kind": "labyrinth", "safe": false, "hidden": false, "level_min": 12, "level_max": 15,
-      "description": "A tower of stalls and ramps, built for things with hooves.", "connects": [{ "to": "south-pasture", "minutes": 60 }, { "to": "ox-king-hall", "minutes": 40 }],
-      "encounters": [{ "monster": "trembling-ox", "count_min": 2, "count_max": 3, "weight": 1 }], "encounters_per_hour": 4, "inn_price": null
+      "card": "zone", "id": "elk-king-labyrinth", "floor": 2, "name": "Labyrinth of the Elk King", "kind": "labyrinth", "safe": false, "hidden": false, "level_min": 12, "level_max": 15,
+      "description": "A tower of stalls and ramps, built for things with hooves.", "connects": [{ "to": "south-pasture", "minutes": 60 }, { "to": "elk-king-hall", "minutes": 40 }],
+      "encounters": [{ "monster": "trembling-elk", "count_min": 2, "count_max": 3, "weight": 1 }], "encounters_per_hour": 4, "inn_price": null
     },
     {
-      "card": "zone", "id": "ox-king-hall", "floor": 2, "name": "Hall of the Ox King", "kind": "boss-room", "safe": false, "hidden": false, "level_min": 15, "level_max": 15,
-      "description": "A round hall with a floor worn into ruts.", "connects": [{ "to": "ox-king-labyrinth", "minutes": 40 }],
+      "card": "zone", "id": "elk-king-hall", "floor": 2, "name": "Hall of the Elk King", "kind": "boss-room", "safe": false, "hidden": false, "level_min": 15, "level_max": 15,
+      "description": "A round hall with a floor worn into ruts.", "connects": [{ "to": "elk-king-labyrinth", "minutes": 40 }],
       "encounters": [], "encounters_per_hour": 0, "inn_price": null
     },
     {
-      "card": "item", "id": "ox-horn", "name": "Ox Horn", "floor": 2, "kind": "material", "rarity": "common", "buy_price": null, "sell_price": 40,
-      "effect": null, "sources": [{ "how": "drop", "from": "trembling-ox" }], "used_for": "Hafts and grips; smiths on the second floor ask for it."
+      "card": "item", "id": "elk-antler", "name": "Elk Antler", "floor": 2, "kind": "material", "rarity": "common", "buy_price": null, "sell_price": 40,
+      "effect": null, "sources": [{ "how": "drop", "from": "trembling-elk" }], "used_for": "Hafts and grips; smiths on the second floor ask for it."
     },
     {
-      "card": "weapon", "id": "wind-fleuret", "name": "Wind Fleuret", "type": "rapier", "floor": 2, "rarity": "uncommon", "power": 4, "channel": "pierce",
+      "card": "weapon", "id": "wind-fleuret", "name": "Wind Fleuret", "type": "estoc", "floor": 2, "rarity": "uncommon", "power": 4, "channel": "pierce",
       "accuracy": 6, "penetration": 150, "durability": 110, "encumbrance": 3, "upgrade_cap": 6, "buy_price": 900, "sell_price": 300,
       "sources": [{ "how": "shop", "from": "urbus-smith" }], "flavor": "Light enough that the wind on the mesa tops moves it."
     },
     {
       "card": "armor", "id": "oxhide-jerkin", "name": "Oxhide Jerkin", "floor": 2, "rarity": "common", "slot": "torso", "class": "hide",
       "protection": { "slash": 3, "pierce": 2, "blunt": 3, "fire": 1 }, "coverage": 800, "encumbrance": 6, "durability": 120,
-      "buy_price": 700, "sell_price": 230, "sources": [{ "how": "shop", "from": "urbus-smith" }], "flavor": "Stiff, heavy, and it turns a horn."
+      "buy_price": 700, "sell_price": 230, "sources": [{ "how": "shop", "from": "urbus-smith" }], "flavor": "Stiff, heavy, and it turns a antler."
     },
     {
       "card": "vendor", "id": "urbus-smith", "name": "Urbus Smithy", "floor": 2, "zone": "urbus", "kind": "smith",
       "stock": [{ "sells": "wind-fleuret", "price": 900 }, { "sells": "oxhide-jerkin", "price": 700 }]
     },
     {
-      "card": "quest", "id": "horns-for-the-smith", "name": "Horns for the Smith", "floor": 2, "giver": "urbus", "summary": "The smith wants horn for hafts and pays in col.",
-      "min_level": 9, "needs": [{ "item": "ox-horn", "quantity": 5 }], "reward_col": 400, "reward_xp": 300, "reward_item": null
+      "card": "quest", "id": "antlers-for-the-smith", "name": "Antlers for the Smith", "floor": 2, "giver": "urbus", "summary": "The smith wants antler for hafts and pays in col.",
+      "min_level": 9, "needs": [{ "item": "elk-antler", "quantity": 5 }], "reward_col": 400, "reward_xp": 300, "reward_item": "wind-fleuret"
     },
     {
-      "card": "monster", "id": "trembling-ox", "name": "Trembling Ox", "plural": "Trembling Oxen", "floor": 2, "zones": ["south-pasture", "ox-king-labyrinth"],
-      "level": 10, "role": "bruiser", "body": "ox", "bulk": 2600,
+      "card": "monster", "id": "trembling-elk", "name": "Trembling Elk", "plural": "Trembling Elk", "floor": 2, "zones": ["south-pasture", "elk-king-labyrinth"],
+      "level": 10, "role": "bruiser", "body": "elk", "bulk": 2600,
       "attributes": { "might": 14, "agility": 7, "endurance": 12, "perception": 7, "will": 9, "experience": 10 },
-      "natural_weapons": [{ "id": "ox-horns", "name": "horns", "type": "horn", "power": 5, "channel": "pierce", "accuracy": -10, "penetration": 100 }],
-      "wears": [], "hide": { "slash": 3, "pierce": 2, "blunt": 4, "fire": 0 }, "moves": ["horn-toss", "ox-rush"],
+      "natural_weapons": [{ "id": "elk-antlers", "name": "antlers", "type": "antler", "power": 5, "channel": "pierce", "accuracy": -10, "penetration": 100 }],
+      "wears": [], "hide": { "slash": 3, "pierce": 2, "blunt": 4, "fire": 0 }, "moves": ["antler-toss", "elk-rush"],
       "behavior": { "doctrine": "mob", "boldness": 800, "retreat_below": 0, "focus": "nearest", "notes": "Rushes whoever stands farthest out, then turns slowly." },
       "group_min": 1, "group_max": 3, "resists": [{ "channel": "blunt", "share": 200 }], "weak_to": [{ "channel": "pierce", "share": 150 }],
-      "breakable": [{ "part": "horns", "drop": "ox-horn", "disables": ["horn-toss"] }],
-      "drops": [{ "item": "ox-horn", "chance": 500, "quantity": 1 }], "col_min": 40, "col_max": 70,
+      "breakable": [{ "part": "antlers", "drop": "elk-antler", "disables": ["antler-toss"] }],
+      "drops": [{ "item": "elk-antler", "chance": 500, "quantity": 1 }], "col_min": 40, "col_max": 70,
       "world": { "hp": 620, "attack": 52, "defense": 22 },
       "lore": "Big as a cart and nervous with it. One alone will stand and stare; three will not.",
       "tell": "The rush is slow to start and cannot turn: step off its line when the head goes down.",
       "verbs": ["gored", "hooked", "trampled"]
     },
     {
-      "card": "boss", "id": "asterius-the-ox-king", "title": "Asterius the Ox King", "floor": 2, "room": "ox-king-hall",
+      "card": "boss", "id": "asterius-the-elk-king", "title": "Asterius the Elk King", "floor": 2, "room": "elk-king-hall",
       "creature": {
-        "id": "asterius-the-ox-king", "name": "Asterius the Ox King", "plural": "Ox Kings", "floor": 2, "zones": ["ox-king-hall"],
-        "level": 16, "role": "field-boss", "body": "ox", "bulk": 9000,
+        "id": "asterius-the-elk-king", "name": "Asterius the Elk King", "plural": "Elk Kings", "floor": 2, "zones": ["elk-king-hall"],
+        "level": 16, "role": "field-boss", "body": "elk", "bulk": 9000,
         "attributes": { "might": 18, "agility": 8, "endurance": 16, "perception": 10, "will": 16, "experience": 16 },
-        "natural_weapons": [{ "id": "ox-king-horns", "name": "great horns", "type": "horn", "power": 7, "channel": "pierce", "accuracy": -12, "penetration": 200 }],
-        "wears": [], "hide": { "slash": 4, "pierce": 3, "blunt": 5, "fire": 1 }, "moves": ["horn-toss", "ox-rush"],
+        "natural_weapons": [{ "id": "elk-king-antlers", "name": "great antlers", "type": "antler", "power": 7, "channel": "pierce", "accuracy": -12, "penetration": 200 }],
+        "wears": [], "hide": { "slash": 4, "pierce": 3, "blunt": 5, "fire": 1 }, "moves": ["antler-toss", "elk-rush"],
         "behavior": { "doctrine": "bold", "boldness": 1000, "retreat_below": 0, "focus": "threat", "notes": "Keeps to the middle of the hall where a rush has room." },
         "group_min": 1, "group_max": 1, "resists": [{ "channel": "blunt", "share": 300 }], "weak_to": [],
-        "breakable": [{ "part": "horns", "drop": "ox-horn", "disables": ["horn-toss"] }],
+        "breakable": [{ "part": "antlers", "drop": "elk-antler", "disables": ["antler-toss"] }],
         "drops": [], "col_min": 0, "col_max": 0, "world": { "hp": 4200, "attack": 90, "defense": 40 },
         "lore": "Half again the height of the hall's doors. It has never had to hurry.",
         "tell": "Past half its strength it stops waiting and rushes without pawing first.",
         "verbs": ["gored", "flung", "crushed"]
       },
       "phases": [
-        { "below": 1000, "pattern": "Horns", "moves": ["horn-toss"], "adds": null, "status": null, "behavior": "Stands its ground and hooks at whoever is nearest." },
-        { "below": 500, "pattern": "The Rush", "moves": ["ox-rush", "horn-toss"], "adds": { "monster": "trembling-ox", "count": 1, "per_raiders": 4 }, "status": null, "behavior": "Rushes across the hall again and again." }
+        { "below": 1000, "pattern": "Antlers", "moves": ["antler-toss"], "adds": null, "status": null, "behavior": "Stands its ground and hooks at whoever is nearest." },
+        { "below": 500, "pattern": "The Rush", "moves": ["elk-rush", "antler-toss"], "adds": { "monster": "trembling-elk", "count": 1, "per_raiders": 4 }, "status": null, "behavior": "Rushes across the hall again and again." }
       ],
       "rumor": { "phase": 2, "believed": "The Bellow", "moves": [] },
       "reward": "wind-fleuret", "recommended_party": 6, "recommended_level": 14

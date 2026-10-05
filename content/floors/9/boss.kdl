@@ -1,0 +1,112 @@
+// Imported from content cards.
+// Varang The Black Wyvern, lord of floor 9. The floor lord of The Black Highlands. Its size and body plan make the breakable left-wing a raid objective rather than incidental damage.
+
+world {
+    pattern "Opening Measure (Varang The Black Wyvern)" {
+    }
+
+    pattern "Broken Rhythm (Varang The Black Wyvern)" {
+    }
+
+    pattern "Last Gate (Varang The Black Wyvern)" {
+    }
+
+    pattern "False Pattern (Varang The Black Wyvern)" {
+    }
+
+    boss "Varang The Black Wyvern" {
+        location "Iron Audience"
+        sentinel "Black Hound"
+        reward "Wyvern Blackblade"
+        recommended-power 8600
+        phase 1 below-hp=1000 pattern="Opening Measure (Varang The Black Wyvern)" hp=7603 attack=285 targets=1
+        phase 2 below-hp=600 pattern="Broken Rhythm (Varang The Black Wyvern)" hp=5702 attack=293 targets=2
+        phase 3 below-hp=300 pattern="Last Gate (Varang The Black Wyvern)" hp=5702 attack=301 targets=3
+    }
+}
+
+battle {
+    equipment "varang-the-black-wyvern-weapon" slot="claws" natural=#true {
+        weapon family="claw" power=6 channel="slash" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "varang-wing-cleave"
+        grants "varang-jaw-crush"
+        grants "varang-tail-lance"
+        grants "varang-crag-drop"
+    }
+
+    equipment "varang-the-black-wyvern-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 7
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    // The dangerous phase change comes after half vitality; watch the late cue on varang tail lance rather than trusting old route notes.
+    species "varang-the-black-wyvern" body="bird" doctrine="captain" bulk=12750 tags="bird boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 15
+        attribute "endurance" 19
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 19
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 9000
+        scale "blood" 6750
+        scale "shock" 4500
+        scale "poise" 4500
+        natural "varang-the-black-wyvern-weapon"
+        natural "varang-the-black-wyvern-hide"
+        ability "advance"
+    }
+
+    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    doctrine "varang-the-black-wyvern-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="varang-jaw-crush" target="highest(threat)"
+        rule do="varang-wing-cleave"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Shortens the pause between commitments and changes targets after every miss.
+    doctrine "varang-the-black-wyvern-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="varang-jaw-crush" target="highest(threat)"
+        rule do="varang-tail-lance" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    doctrine "varang-the-black-wyvern-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="varang-crag-drop" target="highest(threat)"
+        rule do="varang-tail-lance" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Varang The Black Wyvern" species="varang-the-black-wyvern" sentinel="black-hound" {
+        phase below=1000 doctrine="varang-the-black-wyvern-phase-1"
+        phase below=600 doctrine="varang-the-black-wyvern-phase-2" adds=1 per=5
+        phase below=300 doctrine="varang-the-black-wyvern-phase-3" status="berserk"
+        pattern "Opening Measure (Varang The Black Wyvern)" tag="opening-measure-varang-the-black-wyvern"
+        pattern "Broken Rhythm (Varang The Black Wyvern)" tag="broken-rhythm-varang-the-black-wyvern"
+        pattern "Last Gate (Varang The Black Wyvern)" tag="last-gate-varang-the-black-wyvern"
+        pattern "False Pattern (Varang The Black Wyvern)" tag="false-pattern-varang-the-black-wyvern"
+        drop part="left-wing" item="Varang Wing Spur"
+    }
+}
+
+text {
+    term "equipment" "varang-the-black-wyvern-weapon" "boss weapon"
+    term "species" "varang-the-black-wyvern" "varang the black wyvern" plural="varang the black wyverns"
+}

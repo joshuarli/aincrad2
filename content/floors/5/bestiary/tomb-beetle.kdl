@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Tomb Beetle. Tomb Beetle belongs to the vermin family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Tomb Beetle" {
+        level 21
+        hp 1008
+        attack 92
+        defense 42
+        col-min 328
+        col-max 656
+        drop "Gargoyle Stone" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "colossus-weight-shifts"
+    cue "colossus-foot-turns"
+
+    // stone foot sweep
+    ability "fuscus-foot-sweep" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=23 resolve=3 recovery=34
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="colossus-weight-shifts" specificity=1
+        telegraph at=15 cue="colossus-foot-turns" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "tomb-beetle-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "fuscus-foot-sweep"
+    }
+
+    equipment "tomb-beetle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Watch fuscus foot sweep: its late tell is the safest moment to commit a dodge or counter.
+    species "tomb-beetle" body="insect" doctrine="bold" bulk=500 tags="insect swarm" mirrors-monster="Tomb Beetle" {
+        attribute "might" 10
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tomb-beetle-fangs"
+        natural "tomb-beetle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "colossus-weight-shifts" "the colossus shifting all its weight onto one leg"
+    term "cue" "colossus-foot-turns" "the free foot turning flat against the floor"
+    term "ability" "fuscus-foot-sweep" "stone foot sweep"
+    term "equipment" "tomb-beetle-fangs" "fangs"
+    term "species" "tomb-beetle" "tomb beetle" plural="tomb beetles"
+}

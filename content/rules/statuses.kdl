@@ -1,0 +1,57 @@
+// Imported from content cards.
+// States a pack of cards brought, and how each reads on someone.
+
+battle {
+    status "off-balance" tags="balance" {
+        duration 90
+        modifier stat="footing" kind="permille" amount=-250 category="balance"
+        modifier stat="evasion" kind="permille" amount=-120 category="balance"
+    }
+
+    status "pinned" tags="restraint" {
+        duration 40
+        modifier stat="evasion" kind="permille" amount=-500 category="restraint"
+        modifier stat="guard" kind="permille" amount=-300 category="restraint"
+        control immunity=120
+    }
+
+    status "dazed" tags="head disorientation" {
+        duration 80
+        modifier stat="accuracy" kind="permille" amount=-180 category="head"
+        modifier stat="perception" kind="stage" amount=-2 category="head"
+    }
+
+    status "armor-cracked" tags="armor" {
+        duration 240
+        modifier stat="guard" kind="stage" amount=-2 category="armor"
+    }
+
+    status "hamstrung" tags="leg mobility" {
+        duration 220
+        modifier stat="fleet" kind="permille" amount=-350 category="leg"
+        modifier stat="evasion" kind="permille" amount=-160 category="leg"
+    }
+
+    status "braced" tags="stance" {
+        duration 100
+        modifier stat="guard" kind="permille" amount=220 category="stance"
+        modifier stat="footing" kind="permille" amount=250 category="stance"
+        modifier stat="fleet" kind="permille" amount=-120 category="stance"
+    }
+
+    status "constricted" tags="restraint" {
+        duration 120
+        modifier stat="fleet" kind="permille" amount=-450 category="restraint"
+        modifier stat="rate" kind="permille" amount=-150 category="restraint"
+    }
+}
+
+text {
+    term "status" "off-balance" "off balance"
+    term "status" "pinned" "pinned in place"
+    term "status" "dazed" "dazed"
+    term "status" "armor-cracked" "open through broken armor"
+    term "status" "hamstrung" "dragging one leg"
+    term "status" "braced" "braced behind a set stance"
+    term "status" "constricted" "bound tight around the body"
+}

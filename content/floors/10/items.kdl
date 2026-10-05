@@ -1,0 +1,359 @@
+// Imported from content cards.
+// What can be owned on floor 10: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // Smiths and armorers on Floor 10 use it in local gear.
+    item "Green-Scale Plate" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2062
+    }
+
+    // Smiths and armorers on Floor 10 use it in local gear.
+    item "White-Coil Fang" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2491
+    }
+
+    // Smiths and armorers on Floor 10 use it in local gear.
+    item "Castle Rivet" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2921
+    }
+
+    // Smiths and armorers on Floor 10 use it in local gear.
+    item "Samurai Mask Shard" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 3350
+    }
+
+    // Smiths and armorers on Floor 10 use it in local gear.
+    item "Bamboo Viper Venom" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 3780
+    }
+
+    // Smiths and armorers on Floor 10 use it in local gear.
+    item "Razorback Tusk" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4209
+    }
+
+    // Routine healing for this floor's hunting routes.
+    item "Eastern Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 440
+        buy-price 5154
+        sell-price 1718
+    }
+
+    // Carried for the floor's common disabling injuries.
+    item "Viper Antidote" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 6872
+        sell-price 2233
+    }
+
+    // A short combat tonic used before difficult pulls.
+    item "Steady-Hand Tonic" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 8590
+        sell-price 2577
+    }
+
+    // Quest proof tied to the floor's guarded routes.
+    item "Hidden Forge Seal" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 0
+    }
+
+    // A field-boss trophy valued by local craftsmen.
+    item "White-Coil Crest" {
+        rarity "rare"
+        kind "material"
+        buy-price 0
+        sell-price 13744
+    }
+
+    // A breakable part from the floor boss, used for a prestige upgrade.
+    item "Kagachi Serpent Crest" {
+        rarity "epic"
+        kind "material"
+        buy-price 0
+        sell-price 25770
+    }
+
+    // A Floor 10 rapier shaped by the materials and fighting of this region.
+    item "Sazanka Rapier" {
+        rarity "common"
+        kind "weapon"
+        attack 102
+        per-plus 4
+        max-plus 9
+        durability 340
+        buy-price 10308
+        sell-price 3436
+    }
+
+    // A Floor 10 spear shaped by the materials and fighting of this region.
+    item "Kuroe Spear" {
+        rarity "common"
+        kind "weapon"
+        attack 102
+        per-plus 4
+        max-plus 9
+        durability 346
+        buy-price 10823
+        sell-price 3608
+    }
+
+    // A Floor 10 mace shaped by the materials and fighting of this region.
+    item "Serpent-Guard Mace" {
+        rarity "common"
+        kind "weapon"
+        attack 102
+        per-plus 4
+        max-plus 9
+        durability 352
+        buy-price 11339
+        sell-price 3780
+    }
+
+    // A Floor 10 halberd shaped by the materials and fighting of this region.
+    item "Red-Gate Halberd" {
+        rarity "common"
+        kind "weapon"
+        attack 102
+        per-plus 4
+        max-plus 9
+        durability 358
+        buy-price 11854
+        sell-price 3951
+    }
+
+    // A Floor 10 katana shaped by the materials and fighting of this region.
+    item "Hidden Forge Katana" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 110
+        per-plus 4
+        max-plus 9
+        durability 364
+        buy-price 12370
+        sell-price 4123
+    }
+
+    // A Floor 10 katana shaped by the materials and fighting of this region.
+    item "Iron-Mask Katana" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 110
+        per-plus 4
+        max-plus 9
+        durability 370
+        buy-price 12885
+        sell-price 4295
+    }
+
+    // A Floor 10 greatsword shaped by the materials and fighting of this region.
+    item "White-Coil Nodachi" {
+        rarity "rare"
+        kind "weapon"
+        attack 110
+        per-plus 4
+        max-plus 9
+        durability 376
+        buy-price 0
+        sell-price 5498
+    }
+
+    // A Floor 10 katana shaped by the materials and fighting of this region.
+    item "Kagachi Katana" {
+        rarity "epic"
+        kind "weapon"
+        attack 110
+        per-plus 4
+        max-plus 9
+        durability 382
+        buy-price 0
+        sell-price 5498
+    }
+
+    // Regional plate protection made for the hazards of Floor 10.
+    item "Sazanka Headguard" {
+        rarity "common"
+        kind "armor"
+        defense 30
+        durability 390
+        buy-price 33947
+        sell-price 11316
+    }
+
+    // Regional scale protection made for the hazards of Floor 10.
+    item "Serpent Scale Do" {
+        rarity "common"
+        kind "armor"
+        defense 27
+        durability 400
+        buy-price 38126
+        sell-price 12709
+    }
+
+    // Regional plate protection made for the hazards of Floor 10.
+    item "Castle Kote" {
+        rarity "uncommon"
+        kind "armor"
+        defense 30
+        durability 410
+        buy-price 42304
+        sell-price 14101
+    }
+
+    // Regional leather protection made for the hazards of Floor 10.
+    item "Hill Traveler Greaves" {
+        rarity "uncommon"
+        kind "armor"
+        defense 12
+        durability 420
+        buy-price 46482
+        sell-price 15494
+    }
+
+    // Regional leather protection made for the hazards of Floor 10.
+    item "White-Coil Cloak" {
+        rarity "uncommon"
+        kind "armor"
+        defense 12
+        durability 430
+        buy-price 50660
+        sell-price 16887
+    }
+
+}
+
+battle {    item "eastern-draught" ability="drink-draught" mirrors-item="Eastern Draught"
+
+    equipment "sazanka-rapier" slot="main-hand" integrity=340 encumbrance=3 mirrors-item="Sazanka Rapier" {
+        weapon family="rapier" power=27 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=7
+    }
+
+    equipment "kuroe-spear" slot="main-hand" integrity=346 encumbrance=5 mirrors-item="Kuroe Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "serpent-guard-mace" slot="main-hand" integrity=352 encumbrance=6 mirrors-item="Serpent-Guard Mace" {
+        weapon family="mace" power=31 channel="blunt" penetration=180 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "red-gate-halberd" slot="main-hand" integrity=358 encumbrance=9 mirrors-item="Red-Gate Halberd" {
+        weapon family="halberd" power=36 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "hidden-forge-katana" slot="main-hand" integrity=364 encumbrance=5 mirrors-item="Hidden Forge Katana" {
+        weapon family="katana" power=34 channel="slash" penetration=90 reach=0 hands=2 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "iron-mask-katana" slot="main-hand" integrity=370 encumbrance=5 mirrors-item="Iron-Mask Katana" {
+        weapon family="katana" power=34 channel="slash" penetration=90 reach=0 hands=2 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "white-coil-nodachi" slot="main-hand" integrity=376 encumbrance=10 mirrors-item="White-Coil Nodachi" {
+        weapon family="greatsword" power=39 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "kagachi-katana" slot="main-hand" integrity=382 encumbrance=5 mirrors-item="Kagachi Katana" {
+        weapon family="katana" power=34 channel="slash" penetration=90 reach=0 hands=2 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "sazanka-headguard" slot="head" integrity=390 encumbrance=3 mirrors-item="Sazanka Headguard" {
+        armor layer=3 {
+            covers "head" 760
+            protection "slash" 10
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "serpent-scale-do" slot="torso" integrity=400 encumbrance=5 mirrors-item="Serpent Scale Do" {
+        armor layer=2 {
+            covers "torso" 795
+            protection "slash" 9
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    equipment "castle-kote" slot="arms" integrity=410 encumbrance=7 mirrors-item="Castle Kote" {
+        armor layer=3 {
+            covers "arm" 830
+            protection "slash" 10
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "hill-traveler-greaves" slot="legs" integrity=420 encumbrance=9 mirrors-item="Hill Traveler Greaves" {
+        armor layer=1 {
+            covers "leg" 865
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "white-coil-cloak" slot="torso" integrity=430 encumbrance=11 mirrors-item="White-Coil Cloak" {
+        armor layer=1 {
+            covers "torso" 630
+            covers "arm" 360
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "sazanka-rapier" "Sazanka Rapier"
+    term "equipment" "kuroe-spear" "Kuroe Spear"
+    term "equipment" "serpent-guard-mace" "Serpent-Guard Mace"
+    term "equipment" "red-gate-halberd" "Red-Gate Halberd"
+    term "equipment" "hidden-forge-katana" "Hidden Forge Katana"
+    term "equipment" "iron-mask-katana" "Iron-Mask Katana"
+    term "equipment" "white-coil-nodachi" "White-Coil Nodachi"
+    term "equipment" "kagachi-katana" "Kagachi Katana"
+    term "equipment" "sazanka-headguard" "Sazanka Headguard"
+    term "equipment" "serpent-scale-do" "Serpent Scale Do"
+    term "equipment" "castle-kote" "Castle Kote"
+    term "equipment" "hill-traveler-greaves" "Hill Traveler Greaves"
+    term "equipment" "white-coil-cloak" "White-Coil Cloak"
+}

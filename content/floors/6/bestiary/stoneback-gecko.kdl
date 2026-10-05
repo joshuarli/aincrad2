@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Stoneback Gecko. Stoneback Gecko belongs to the lizard family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Stoneback Gecko" {
+        level 29
+        hp 1392
+        attack 124
+        defense 58
+        col-min 524
+        col-max 1048
+        drop "Quarry Scale" chance=650 quantity=1
+        drop "Cliff Vulture Quill" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "vulture-talons-close"
+    cue "vulture-wings-brake"
+
+    // dropped quarry stone
+    ability "vulture-stone-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=21 resolve=2 recovery=31
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=24
+            }
+        }
+        telegraph at=0 cue="vulture-talons-close" specificity=2
+        telegraph at=13 cue="vulture-wings-brake" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "stoneback-gecko-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "vulture-stone-drop"
+    }
+
+    equipment "stoneback-gecko-tail" slot="tail" natural=#true {
+        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "stoneback-gecko-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // Watch vulture stone drop: its late tell is the safest moment to commit a dodge or counter.
+    species "stoneback-gecko" body="lizard" doctrine="guard-when-low" bulk=1100 tags="lizard guardian" mirrors-monster="Stoneback Gecko" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 13
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stoneback-gecko-jaws"
+        natural "stoneback-gecko-tail"
+        natural "stoneback-gecko-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "vulture-talons-close" "the vulture's talons closing around a loose stone"
+    term "cue" "vulture-wings-brake" "the wings braking hard above the target"
+    term "ability" "vulture-stone-drop" "dropped quarry stone"
+    term "equipment" "stoneback-gecko-jaws" "jaws"
+    term "equipment" "stoneback-gecko-tail" "tail"
+    term "species" "stoneback-gecko" "stoneback gecko" plural="stoneback geckos"
+}

@@ -1,0 +1,67 @@
+// Imported from content cards.
+// Snakefolk Spearman. Snakefolk Spearman belongs to the snakefolk family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Snakefolk Spearman" {
+        level 43
+        hp 2064
+        attack 180
+        defense 86
+        col-min 3436
+        col-max 6872
+        drop "Green-Scale Plate" chance=650 quantity=1
+        drop "White-Coil Fang" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "white-tail-coils"
+    cue "white-point-draws"
+
+    // white coil lunge
+    ability "white-coil-lunge" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=2 recovery=31
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=9
+            }
+        }
+        telegraph at=0 cue="white-tail-coils" specificity=1
+        telegraph at=12 cue="white-point-draws" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+        aimable
+    }
+
+    equipment "snakefolk-spearman-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "white-coil-lunge"
+    }
+
+    // Watch white coil lunge: its late tell is the safest moment to commit a dodge or counter.
+    species "snakefolk-spearman" body="humanoid" doctrine="guard-when-low" bulk=950 tags="humanoid guardian" mirrors-monster="Snakefolk Spearman" {
+        attribute "might" 15
+        attribute "agility" 13
+        attribute "endurance" 15
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        carries "snakefolk-spearman-blade"
+        carries "serpent-scale-do"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "white-tail-coils" "the white-scaled tail winding twice beneath the torso"
+    term "cue" "white-point-draws" "the spear point drawing back close to the ribs"
+    term "ability" "white-coil-lunge" "white coil lunge"
+    term "equipment" "snakefolk-spearman-blade" "weapon"
+    term "species" "snakefolk-spearman" "snakefolk spearman" plural="snakefolk spearmen"
+}

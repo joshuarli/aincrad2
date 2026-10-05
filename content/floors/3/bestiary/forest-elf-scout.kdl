@@ -1,0 +1,65 @@
+// Imported from content cards.
+// Forest Elf Scout. Forest Elf Scout belongs to the elf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Forest Elf Scout" {
+        level 15
+        hp 720
+        attack 68
+        defense 30
+        col-min 128
+        col-max 256
+        drop "Spider Venom Sac" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "black-branch-drawn"
+    cue "black-leaves-shiver"
+
+    // black branch cleave
+    ability "nerius-branch-cleave" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=33
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1450 accuracy=-3 channel="slash" {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="black-branch-drawn" specificity=1
+        telegraph at=14 cue="black-leaves-shiver" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "forest-elf-scout-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "nerius-branch-cleave"
+    }
+
+    // Watch nerius branch cleave: its late tell is the safest moment to commit a dodge or counter.
+    species "forest-elf-scout" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Forest Elf Scout" {
+        attribute "might" 9
+        attribute "agility" 11
+        attribute "endurance" 9
+        attribute "perception" 10
+        attribute "experience" 15
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        carries "forest-elf-scout-blade"
+        carries "wolfhide-coat"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "black-branch-drawn" "a black branch drawing far across the trunk"
+    term "cue" "black-leaves-shiver" "dead leaves shivering along the branch"
+    term "ability" "nerius-branch-cleave" "black branch cleave"
+    term "equipment" "forest-elf-scout-blade" "weapon"
+    term "species" "forest-elf-scout" "forest elf scout" plural="forest elf scouts"
+}

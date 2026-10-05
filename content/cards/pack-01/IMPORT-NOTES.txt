@@ -1,0 +1,338 @@
+note: move rapier-slip: a parting blow has no wind-up to read, so its tells are not used
+note: move glass-step: off-balance at 450‰ for 60 ticks became 27 ticks every time it lands
+note: move last-measure: staggered at 500‰ for 24 ticks became 12 ticks every time it lands
+note: move curved-sword-parting-arc: a parting blow has no wind-up to read, so its tells are not used
+note: move wheel-cut: off-balance at 400‰ for 70 ticks became 28 ticks every time it lands
+note: move hooking-moon: hamstrung at 300‰ for 120 ticks became 36 ticks every time it lands
+note: move greatsword-receding-cut: a parting blow has no wind-up to read, so its tells are not used
+note: move half-sword: armor-cracked at 300‰ for 120 ticks became 36 ticks every time it lands
+note: move kings-fall: staggered at 650‰ for 32 ticks became 20 ticks every time it lands
+note: move hand-axe-check: a parting blow has no wind-up to read, so its tells are not used
+note: move bearded-hook: off-balance at 450‰ for 80 ticks became 36 ticks every time it lands
+note: move close-hew: hamstrung at 280‰ for 100 ticks became 28 ticks every time it lands
+note: move greataxe-parting-butt: a parting blow has no wind-up to read, so its tells are not used
+note: move timber-fall: staggered at 550‰ for 28 ticks became 15 ticks every time it lands
+note: move grave-arc: off-balance at 500‰ for 90 ticks became 45 ticks every time it lands
+note: move red-wedge: armor-cracked at 450‰ for 160 ticks became 72 ticks every time it lands
+note: move mace-checking-blow: a parting blow has no wind-up to read, so its tells are not used
+note: move bell-ringer: dazed at 380‰ for 80 ticks became 30 ticks every time it lands
+note: move shield-breaker: armor-cracked at 400‰ for 140 ticks became 56 ticks every time it lands
+note: move pilgrims-fall: staggered at 600‰ for 30 ticks became 18 ticks every time it lands
+note: move halberd-parting-hook: a parting blow has no wind-up to read, so its tells are not used
+note: move long-reap: off-balance at 420‰ for 75 ticks became 31 ticks every time it lands
+note: move crows-beak: pinned at 220‰ for 24 ticks became 5 ticks every time it lands
+note: move gate-break: armor-cracked at 350‰ for 130 ticks became 45 ticks every time it lands
+note: move banner-fall: staggered at 600‰ for 30 ticks became 18 ticks every time it lands
+note: move war-pick-backstep-blow: a parting blow has no wind-up to read, so its tells are not used
+note: move nail-driver: armor-cracked at 300‰ for 120 ticks became 36 ticks every time it lands
+note: move raven-pick: off-balance at 350‰ for 70 ticks became 24 ticks every time it lands
+note: move plate-cracker: armor-cracked at 500‰ for 180 ticks became 90 ticks every time it lands
+note: move quarry-stroke: staggered at 520‰ for 28 ticks became 14 ticks every time it lands
+note: move staff-retreating-jab: a parting blow has no wind-up to read, so its tells are not used
+note: move ash-sweep: off-balance at 500‰ for 85 ticks became 42 ticks every time it lands
+note: move vaulting-blow: staggered at 420‰ for 24 ticks became 10 ticks every time it lands
+note: move katana-passing-cut: a parting blow has no wind-up to read, so its tells are not used
+note: move rising-cut: off-balance at 380‰ for 65 ticks became 24 ticks every time it lands
+note: move crossing-cut: hamstrung at 300‰ for 110 ticks became 33 ticks every time it lands
+note: move falling-reed-katana: staggered at 500‰ for 26 ticks became 13 ticks every time it lands
+note: move horn-charge: staggered at 550‰ for 28 ticks became 15 ticks every time it lands
+note: move horn-charge: given a cooldown of 400 ticks; the card had none
+note: move horn-rake: given a cooldown of 300 ticks; the card had none
+note: move tail-sweep-shared: off-balance at 450‰ for 70 ticks became 31 ticks every time it lands
+note: move tail-sweep-shared: given a cooldown of 300 ticks; the card had none
+note: move tail-crush: given a cooldown of 400 ticks; the card had none
+note: move beak-hammer: dazed at 400‰ for 70 ticks became 28 ticks every time it lands
+note: move beak-hammer: given a cooldown of 400 ticks; the card had none
+note: move body-crush: pinned at 300‰ for 28 ticks became 8 ticks every time it lands
+note: move body-crush: given a cooldown of 400 ticks; the card had none
+note: move ground-pound: off-balance at 550‰ for 60 ticks became 33 ticks every time it lands
+note: move ground-pound: given a cooldown of 300 ticks; the card had none
+note: move fire-breath-gout: burning at 450‰ for 100 ticks became 45 ticks every time it lands
+note: move fire-breath-gout: given a cooldown of 300 ticks; the card had none
+note: move fire-breath-line: burning at 600‰ for 120 ticks became 72 ticks every time it lands
+note: move fire-breath-line: given a cooldown of 400 ticks; the card had none
+note: move mandible-clamp: constricted at 550‰ for 100 ticks became 55 ticks every time it lands
+note: move mandible-clamp: given a cooldown of 400 ticks; the card had none
+note: status dazed: only a control status has an immunity window; its 60 ticks are not used
+note: status constricted: only a control status has an immunity window; its 80 ticks are not used
+note: floor 1: 28 cards add to a floor the tree already has; they are not imported, because a tuned floor is changed by hand
+note: item sting-salve: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: item wind-tonic: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: quest venom-on-the-wind: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: quest the-broken-seal: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: move ox-shoulder-rush: given a cooldown of 400 ticks; the card had none
+note: move mesa-hook: staggered at 450‰ for 24 ticks became 10 ticks every time it lands
+note: move mesa-hook: given a cooldown of 400 ticks; the card had none
+note: move storm-dive: wasp-venom at 450‰ for 100 ticks became 45 ticks every time it lands
+note: move storm-dive: given a cooldown of 400 ticks; the card had none
+note: creature windwasp: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move taurus-shoulder-check: off-balance at 500‰ for 60 ticks became 30 ticks every time it lands
+note: move taurus-shoulder-check: given a cooldown of 400 ticks; the card had none
+note: creature storm-hornet: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move asterius-double-sweep: given a cooldown of 300 ticks; the card had none
+note: creature jagged-worm: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move asterius-downsplit: staggered at 600‰ for 32 ticks became 19 ticks every time it lands
+note: move asterius-downsplit: given a cooldown of 400 ticks; the card had none
+note: move asterius-charge: given a cooldown of 400 ticks; the card had none
+note: move asterius-butt-strike: given a cooldown of 400 ticks; the card had none
+note: move false-taurus-bellow: dazed at 650‰ for 80 ticks became 52 ticks every time it lands
+note: move redstone-burrow: off-balance at 450‰ for 60 ticks became 27 ticks every time it lands
+note: move redstone-burrow: given a cooldown of 400 ticks; the card had none
+note: move goat-kick: given a cooldown of 400 ticks; the card had none
+note: creature bullbous-bow: breaking its horns yields nothing in the world; only a boss's parts drop
+note: creature asterius-the-taurus-king: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: boss asterius-the-taurus-king: its patterns are named but its techniques do not carry their tags yet, so a briefing about a phase teaches nothing; tag the phase's techniques by hand
+note: item antivenom-paste: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: item clear-sight-tonic: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: quest between-two-banners: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: quest black-heartwood: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: move mist-pounce: off-balance at 400‰ for 60 ticks became 24 ticks every time it lands
+note: move mist-pounce: given a cooldown of 400 ticks; the card had none
+note: move web-cast: netted at 600‰ for 120 ticks became 72 ticks every time it lands
+note: move spider-drop: poisoned at 350‰ for 120 ticks became 42 ticks every time it lands
+note: move spider-drop: given a cooldown of 400 ticks; the card had none
+note: creature glassweb-spider: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move root-hammer: given a cooldown of 400 ticks; the card had none
+note: creature brood-spider: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move branch-feint: off-balance at 350‰ for 55 ticks became 19 ticks every time it lands
+note: move nerius-branch-cleave: given a cooldown of 300 ticks; the card had none
+note: move nerius-root-spike: pinned at 400‰ for 30 ticks became 12 ticks every time it lands
+note: move nerius-root-spike: given a cooldown of 400 ticks; the card had none
+note: move nerius-trunk-fall: staggered at 650‰ for 34 ticks became 22 ticks every time it lands
+note: move nerius-trunk-fall: given a cooldown of 400 ticks; the card had none
+note: move nerius-splinter-rake: bleeding at 450‰ for 120 ticks became 54 ticks every time it lands
+note: move nerius-splinter-rake: given a cooldown of 400 ticks; the card had none
+note: status blinded: only a control status has an immunity window; its 80 ticks are not used
+note: move false-nerius-bloom: blinded at 650‰ for 90 ticks became 58 ticks every time it lands
+note: move false-nerius-bloom: given a cooldown of 300 ticks; the card had none
+note: move regina-silk-lance: netted at 500‰ for 100 ticks became 50 ticks every time it lands
+note: move regina-silk-lance: given a cooldown of 400 ticks; the card had none
+note: creature nephila-regina: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: creature nephila-regina: breaking its spinnerets yields nothing in the world; only a boss's parts drop
+note: creature nerius-the-evil-treant: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: boss nerius-the-evil-treant: its patterns are named but its techniques do not carry their tags yet, so a briefing about a phase teaches nothing; tag the phase's techniques by hand
+note: item marsh-antivenom: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: item boatmans-tonic: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: quest teeth-of-the-gate: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: quest venom-in-the-reeds: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: move crab-clamp: pinned at 350‰ for 30 ticks became 10 ticks every time it lands
+note: move crab-clamp: given a cooldown of 400 ticks; the card had none
+note: creature reed-crab: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move shell-rush: given a cooldown of 400 ticks; the card had none
+note: creature iron-shell-crab: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move watercoil-strike: poisoned at 300‰ for 100 ticks became 30 ticks every time it lands
+note: move watercoil-strike: given a cooldown of 400 ticks; the card had none
+note: creature marsh-serpent: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move net-drag: netted at 650‰ for 100 ticks became 65 ticks every time it lands
+note: move net-drag: off-balance at 450‰ for 60 ticks became 27 ticks every time it lands
+note: creature lake-serpent: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move fishman-pole-sweep: off-balance at 420‰ for 70 ticks became 29 ticks every time it lands
+note: move fishman-pole-sweep: given a cooldown of 300 ticks; the card had none
+note: move heron-spear-dive: given a cooldown of 400 ticks; the card had none
+note: move wythege-water-rear: staggered at 600‰ for 30 ticks became 18 ticks every time it lands
+note: move wythege-water-rear: given a cooldown of 400 ticks; the card had none
+note: move wythege-tail-wave: given a cooldown of 300 ticks; the card had none
+note: move wythege-lance: bleeding at 400‰ for 120 ticks became 48 ticks every time it lands
+note: move wythege-lance: given a cooldown of 400 ticks; the card had none
+note: creature mud-turtle: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move wythege-platform-charge: off-balance at 500‰ for 70 ticks became 35 ticks every time it lands
+note: move wythege-platform-charge: given a cooldown of 400 ticks; the card had none
+note: move false-wythege-dive: pinned at 350‰ for 25 ticks became 8 ticks every time it lands
+note: move false-wythege-dive: given a cooldown of 400 ticks; the card had none
+note: creature canal-leech: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move leech-latch: bleeding at 500‰ for 140 ticks became 70 ticks every time it lands
+note: move leech-latch: given a cooldown of 400 ticks; the card had none
+note: creature great-shellback: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: creature wythege-the-hippocampus: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: boss wythege-the-hippocampus: its patterns are named but its techniques do not carry their tags yet, so a briefing about a phase teaches nothing; tag the phase's techniques by hand
+note: item shock-salts: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: item stoneguard-tonic: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: quest cores-for-the-masons: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: quest sting-under-stone: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: move skeleton-rattle-feint: off-balance at 300‰ for 50 ticks became 15 ticks every time it lands
+note: move grave-shield-bash: staggered at 500‰ for 26 ticks became 13 ticks every time it lands
+note: move grave-shield-bash: given a cooldown of 400 ticks; the card had none
+note: move gargoyle-drop: off-balance at 450‰ for 65 ticks became 29 ticks every time it lands
+note: move gargoyle-drop: given a cooldown of 400 ticks; the card had none
+note: move guardian-backhand: given a cooldown of 300 ticks; the card had none
+note: move scorpion-tail-feint: poisoned at 450‰ for 120 ticks became 54 ticks every time it lands
+note: move scorpion-tail-feint: given a cooldown of 400 ticks; the card had none
+note: move reaver-low-cut: hamstrung at 300‰ for 100 ticks became 30 ticks every time it lands
+note: creature catacomb-guardian: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move fuscus-fist-fall: staggered at 650‰ for 34 ticks became 22 ticks every time it lands
+note: move fuscus-fist-fall: given a cooldown of 400 ticks; the card had none
+note: creature ash-scorpion: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move fuscus-foot-sweep: off-balance at 600‰ for 80 ticks became 48 ticks every time it lands
+note: move fuscus-foot-sweep: given a cooldown of 300 ticks; the card had none
+note: creature tomb-beetle: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move fuscus-grab-crush: pinned at 450‰ for 32 ticks became 14 ticks every time it lands
+note: move fuscus-grab-crush: given a cooldown of 400 ticks; the card had none
+note: move fuscus-headbutt: dazed at 500‰ for 90 ticks became 45 ticks every time it lands
+note: move fuscus-headbutt: given a cooldown of 400 ticks; the card had none
+note: move false-fuscus-beam: blinded at 600‰ for 80 ticks became 48 ticks every time it lands
+note: move centurion-pillar-swing: given a cooldown of 400 ticks; the card had none
+note: creature the-buried-centurion: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: creature fuscus-the-vacant-colossus: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: boss fuscus-the-vacant-colossus: its patterns are named but its techniques do not carry their tags yet, so a briefing about a phase teaches nothing; tag the phase's techniques by hand
+note: item dust-eye-wash: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: item surefoot-tonic: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: quest pins-from-the-wardens: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: quest quills-on-the-cliff: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: move lizard-rock-scramble: off-balance at 350‰ for 55 ticks became 19 ticks every time it lands
+note: move lizard-rock-scramble: given a cooldown of 400 ticks; the card had none
+note: creature quarry-lizard: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move gecko-body-roll: given a cooldown of 300 ticks; the card had none
+note: creature redscale-lizard: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move vulture-stone-drop: dazed at 350‰ for 70 ticks became 24 ticks every time it lands
+note: move vulture-stone-drop: given a cooldown of 400 ticks; the card had none
+note: creature stoneback-gecko: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move golem-chisel-blow: armor-cracked at 400‰ for 140 ticks became 56 ticks every time it lands
+note: move golem-chisel-blow: given a cooldown of 400 ticks; the card had none
+note: move warden-block-push: off-balance at 450‰ for 60 ticks became 27 ticks every time it lands
+note: move warden-block-push: given a cooldown of 400 ticks; the card had none
+note: move scree-burrow-rise: staggered at 300‰ for 22 ticks became 6 ticks every time it lands
+note: move scree-burrow-rise: given a cooldown of 400 ticks; the card had none
+note: creature quarry-golem: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move cube-face-drop: staggered at 650‰ for 34 ticks became 22 ticks every time it lands
+note: move cube-face-drop: given a cooldown of 400 ticks; the card had none
+note: creature chisel-golem: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move cube-edge-sweep: given a cooldown of 300 ticks; the card had none
+note: move cube-corner-thrust: armor-cracked at 450‰ for 150 ticks became 67 ticks every time it lands
+note: move cube-corner-thrust: given a cooldown of 400 ticks; the card had none
+note: creature scree-centipede: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move cube-floor-slam: off-balance at 650‰ for 85 ticks became 55 ticks every time it lands
+note: move cube-floor-slam: given a cooldown of 300 ticks; the card had none
+note: move false-cube-split: bleeding at 300‰ for 100 ticks became 30 ticks every time it lands
+note: move false-cube-split: given a cooldown of 300 ticks; the card had none
+note: creature stone-tick: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move stoneback-headslam: staggered at 500‰ for 28 ticks became 14 ticks every time it lands
+note: move stoneback-headslam: given a cooldown of 400 ticks; the card had none
+note: creature great-stoneback: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: creature great-stoneback: breaking its tail yields nothing in the world; only a boss's parts drop
+note: creature the-irrational-cube: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: boss the-irrational-cube: its patterns are named but its techniques do not carry their tags yet, so a briefing about a phase teaches nothing; tag the phase's techniques by hand
+note: item salt-bite-salve: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: item riverwind-tonic: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: quest teeth-for-the-cutler: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: quest rivets-from-the-riverguard: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: move lizardman-tail-check: given a cooldown of 400 ticks; the card had none
+note: move crocodile-death-roll: constricted at 500‰ for 100 ticks became 50 ticks every time it lands
+note: move crocodile-death-roll: given a cooldown of 400 ticks; the card had none
+note: move ape-palm-smash: staggered at 450‰ for 26 ticks became 11 ticks every time it lands
+note: move ape-palm-smash: given a cooldown of 400 ticks; the card had none
+note: move tide-claw-shear: bleeding at 400‰ for 110 ticks became 44 ticks every time it lands
+note: move tide-claw-shear: given a cooldown of 400 ticks; the card had none
+note: move monitor-tail-whip: off-balance at 400‰ for 60 ticks became 24 ticks every time it lands
+note: move monitor-tail-whip: given a cooldown of 300 ticks; the card had none
+note: creature palm-ape: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move sunscale-lunge: pinned at 350‰ for 28 ticks became 9 ticks every time it lands
+note: move sunscale-lunge: given a cooldown of 400 ticks; the card had none
+note: creature surf-turtle: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move aghiera-wing-buffet: given a cooldown of 300 ticks; the card had none
+note: creature river-crocodile: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move aghiera-flame-line: burning at 550‰ for 120 ticks became 66 ticks every time it lands
+note: move aghiera-flame-line: given a cooldown of 400 ticks; the card had none
+note: creature red-dune-monitor: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move aghiera-flame-fan: burning at 420‰ for 100 ticks became 42 ticks every time it lands
+note: move aghiera-flame-fan: given a cooldown of 300 ticks; the card had none
+note: creature mudjaw-crocodile: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move aghiera-tail-hammer: staggered at 550‰ for 30 ticks became 16 ticks every time it lands
+note: move aghiera-tail-hammer: given a cooldown of 400 ticks; the card had none
+note: creature tide-crab: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move false-aghiera-fireball: burning at 500‰ for 90 ticks became 45 ticks every time it lands
+note: move false-aghiera-fireball: given a cooldown of 400 ticks; the card had none
+note: creature razor-claw-crab: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: creature sunscale-crocodile: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: creature sunscale-crocodile: breaking its tail yields nothing in the world; only a boss's parts drop
+note: creature aghiera-the-igneous-wyrm: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: boss aghiera-the-igneous-wyrm: its patterns are named but its techniques do not carry their tags yet, so a briefing about a phase teaches nothing; tag the phase's techniques by hand
+note: item venom-leaf-paste: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: item bridgewalker-tonic: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: quest blades-of-the-mantis: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: quest scales-in-the-canopy: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: move ape-branch-charge: given a cooldown of 400 ticks; the card had none
+note: creature branch-ape: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move ironarm-hammer: staggered at 550‰ for 30 ticks became 16 ticks every time it lands
+note: move ironarm-hammer: given a cooldown of 400 ticks; the card had none
+note: creature red-faced-ape: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move mantis-cross-cut: bleeding at 450‰ for 120 ticks became 54 ticks every time it lands
+note: move mantis-cross-cut: given a cooldown of 400 ticks; the card had none
+note: creature ironarm-ape: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move beetle-shell-ram: given a cooldown of 400 ticks; the card had none
+note: creature resin-beetle: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move serpent-branch-drop: poisoned at 400‰ for 110 ticks became 44 ticks every time it lands
+note: move serpent-branch-drop: given a cooldown of 400 ticks; the card had none
+note: creature saw-wing-cicada: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move hornbill-beak-drive: given a cooldown of 400 ticks; the card had none
+note: creature bridge-mantis: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move orun-branch-rip: staggered at 600‰ for 32 ticks became 19 ticks every time it lands
+note: move orun-branch-rip: given a cooldown of 400 ticks; the card had none
+note: creature green-tree-serpent: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move orun-rope-swing: given a cooldown of 300 ticks; the card had none
+note: creature ringed-tree-serpent: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move orun-groundbeat: off-balance at 650‰ for 90 ticks became 58 ticks every time it lands
+note: move orun-groundbeat: given a cooldown of 300 ticks; the card had none
+note: creature bark-viper: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move orun-bite-crush: bleeding at 350‰ for 110 ticks became 38 ticks every time it lands
+note: move orun-bite-crush: given a cooldown of 400 ticks; the card had none
+note: move false-orun-chest-roar: dazed at 650‰ for 100 ticks became 65 ticks every time it lands
+note: creature root-turtle: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move matron-silk-drop: netted at 600‰ for 130 ticks became 78 ticks every time it lands
+note: move matron-silk-drop: given a cooldown of 400 ticks; the card had none
+note: creature silk-matron: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: creature silk-matron: breaking its spinnerets yields nothing in the world; only a boss's parts drop
+note: creature orun-the-canopy-king: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: boss orun-the-canopy-king: its patterns are named but its techniques do not carry their tags yet, so a briefing about a phase teaches nothing; tag the phase's techniques by hand
+note: item wyvern-burn-salve: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: item ridge-tonic: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: quest talons-over-the-crags: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: quest rivets-from-the-knights: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: move hound-chain-pounce: off-balance at 420‰ for 55 ticks became 23 ticks every time it lands
+note: move hound-chain-pounce: given a cooldown of 400 ticks; the card had none
+note: move wyvern-cliff-dive: staggered at 400‰ for 25 ticks became 10 ticks every time it lands
+note: move wyvern-cliff-dive: given a cooldown of 400 ticks; the card had none
+note: move wyvern-tail-cut: bleeding at 320‰ for 100 ticks became 32 ticks every time it lands
+note: move wyvern-tail-cut: given a cooldown of 300 ticks; the card had none
+note: move knight-black-cleave: given a cooldown of 400 ticks; the card had none
+note: move basalt-ram-charge: given a cooldown of 400 ticks; the card had none
+note: move varang-wing-cleave: given a cooldown of 300 ticks; the card had none
+note: move varang-jaw-crush: pinned at 350‰ for 30 ticks became 10 ticks every time it lands
+note: move varang-jaw-crush: given a cooldown of 400 ticks; the card had none
+note: move varang-tail-lance: bleeding at 450‰ for 130 ticks became 58 ticks every time it lands
+note: move varang-tail-lance: given a cooldown of 400 ticks; the card had none
+note: move varang-crag-drop: staggered at 600‰ for 34 ticks became 20 ticks every time it lands
+note: move varang-crag-drop: given a cooldown of 400 ticks; the card had none
+note: creature blackrock-crawler: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move false-varang-flame: burning at 450‰ for 100 ticks became 45 ticks every time it lands
+note: move false-varang-flame: given a cooldown of 300 ticks; the card had none
+note: move blackfang-double-dive: off-balance at 500‰ for 70 ticks became 35 ticks every time it lands
+note: move blackfang-double-dive: given a cooldown of 400 ticks; the card had none
+note: creature blackfang-wyvern: breaking its left-wing yields nothing in the world; only a boss's parts drop
+note: creature varang-the-black-wyvern: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: boss varang-the-black-wyvern: its patterns are named but its techniques do not carry their tags yet, so a briefing about a phase teaches nothing; tag the phase's techniques by hand
+note: item viper-antidote: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: item steady-hand-tonic: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
+note: quest venom-under-bamboo: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: quest fragments-of-the-mask: the world's quests ask for one thing and give one thing; this one lacks an item to give and is left out
+note: move snakefolk-tail-trip: off-balance at 500‰ for 75 ticks became 37 ticks every time it lands
+note: move white-coil-lunge: pinned at 350‰ for 28 ticks became 9 ticks every time it lands
+note: move white-coil-lunge: given a cooldown of 400 ticks; the card had none
+note: move duelist-draw-feint: off-balance at 350‰ for 55 ticks became 19 ticks every time it lands
+note: move samurai-shoulder-cut: given a cooldown of 400 ticks; the card had none
+note: move constrictor-body-bind: constricted at 650‰ for 130 ticks became 84 ticks every time it lands
+note: move constrictor-body-bind: given a cooldown of 400 ticks; the card had none
+note: move kagachi-draw-cut: bleeding at 450‰ for 120 ticks became 54 ticks every time it lands
+note: move kagachi-draw-cut: given a cooldown of 400 ticks; the card had none
+note: creature bamboo-viper: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move kagachi-rising-draw: off-balance at 450‰ for 70 ticks became 31 ticks every time it lands
+note: move kagachi-rising-draw: given a cooldown of 400 ticks; the card had none
+note: creature red-ring-serpent: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move kagachi-banner-cleave: given a cooldown of 300 ticks; the card had none
+note: creature castle-constrictor: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: move kagachi-hilt-crush: dazed at 450‰ for 90 ticks became 40 ticks every time it lands
+note: move kagachi-hilt-crush: given a cooldown of 400 ticks; the card had none
+note: move white-coil-command: rattled at 500‰ for 100 ticks became 50 ticks every time it lands
+note: move white-coil-command: given a cooldown of 400 ticks; the card had none
+note: creature kagachi-the-samurai-lord: what it resists and is weak to is not carried over; give its hide or armor the difference
+note: boss kagachi-the-samurai-lord: its patterns are named but its techniques do not carry their tags yet, so a briefing about a phase teaches nothing; tag the phase's techniques by hand
+162 files written, 337 notes

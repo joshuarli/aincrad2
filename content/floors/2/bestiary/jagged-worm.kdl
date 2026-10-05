@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Jagged Worm. Jagged Worm belongs to the stone family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Jagged Worm" {
+        level 11
+        hp 528
+        attack 52
+        defense 22
+        col-min 80
+        col-max 160
+        drop "Hornet Venom Sac" chance=650 quantity=1
+        drop "Redstone Core" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "king-axe-wide"
+    cue "king-hips-turn"
+
+    // double-axe sweep
+    ability "asterius-double-sweep" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1450 accuracy=-4 channel="slash" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="king-axe-wide" specificity=1
+        telegraph at=14 cue="king-hips-turn" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "jagged-worm-fist" slot="natural" natural=#true {
+        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "asterius-double-sweep"
+    }
+
+    equipment "jagged-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Watch asterius double sweep: its late tell is the safest moment to commit a dodge or counter.
+    species "jagged-worm" body="serpent" doctrine="cautious" bulk=1100 tags="serpent ambusher" mirrors-monster="Jagged Worm" {
+        attribute "might" 9
+        attribute "agility" 11
+        attribute "endurance" 9
+        attribute "perception" 10
+        attribute "experience" 11
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "jagged-worm-fist"
+        natural "jagged-worm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "king-axe-wide" "the double axe drawn far to one side"
+    term "cue" "king-hips-turn" "the bull king's hips starting the broad turn"
+    term "ability" "asterius-double-sweep" "double-axe sweep"
+    term "equipment" "jagged-worm-fist" "stone limb"
+    term "species" "jagged-worm" "jagged worm" plural="jagged worms"
+}

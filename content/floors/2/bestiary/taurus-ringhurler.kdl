@@ -1,0 +1,65 @@
+// Imported from content cards.
+// Taurus Ringhurler. Taurus Ringhurler belongs to the taurus family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Taurus Ringhurler" {
+        level 13
+        hp 624
+        attack 60
+        defense 26
+        col-min 80
+        col-max 160
+        drop "Windwasp Wing" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "king-hoof-scrape"
+    cue "king-horns-forward"
+
+    // king's pillar charge
+    ability "asterius-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-8 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="king-hoof-scrape" specificity=1
+        telegraph at=17 cue="king-horns-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "taurus-ringhurler-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "asterius-charge"
+    }
+
+    // Watch asterius charge: its late tell is the safest moment to commit a dodge or counter.
+    species "taurus-ringhurler" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Taurus Ringhurler" {
+        attribute "might" 9
+        attribute "agility" 11
+        attribute "endurance" 9
+        attribute "perception" 10
+        attribute "experience" 13
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        carries "taurus-ringhurler-blade"
+        carries "taurus-mail-sleeves"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "king-hoof-scrape" "one hoof raking the floor"
+    term "cue" "king-horns-forward" "the horns leveling as the axe drops behind"
+    term "ability" "asterius-charge" "king's pillar charge"
+    term "equipment" "taurus-ringhurler-blade" "weapon"
+    term "species" "taurus-ringhurler" "taurus ringhurler" plural="taurus ringhurlers"
+}

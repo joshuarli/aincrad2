@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Trembling Ox. Trembling Ox belongs to the herd family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Trembling Ox" {
+        level 10
+        hp 480
+        attack 48
+        defense 20
+        col-min 80
+        col-max 160
+        drop "Highland Hide" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "ox-head-down"
+    cue "ox-line-locked"
+
+    // shoulder-first rush
+    ability "ox-shoulder-rush" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-5 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="ox-head-down" specificity=1
+        telegraph at=14 cue="ox-line-locked" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "trembling-ox-horn" slot="horns" natural=#true {
+        weapon family="horn" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ox-shoulder-rush"
+    }
+
+    equipment "trembling-ox-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Watch ox shoulder rush: its late tell is the safest moment to commit a dodge or counter.
+    species "trembling-ox" body="ox" doctrine="bold" bulk=2600 tags="ox bruiser" mirrors-monster="Trembling Ox" {
+        attribute "might" 11
+        attribute "agility" 9
+        attribute "endurance" 9
+        attribute "perception" 9
+        attribute "experience" 10
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "trembling-ox-horn"
+        natural "trembling-ox-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ox-head-down" "the shoulders bunching behind a lowered head"
+    term "cue" "ox-line-locked" "the hooves lining up for a straight rush"
+    term "ability" "ox-shoulder-rush" "shoulder-first rush"
+    term "equipment" "trembling-ox-horn" "horns"
+    term "species" "trembling-ox" "trembling ox" plural="trembling oxen"
+}

@@ -1,0 +1,321 @@
+pack "world"
+
+// Imported from content cards.
+// The Black Highlands: black-rock highlands and a dark elf castle
+// Black basalt hills surround a dark elf fortress whose roads are still patrolled. Hounds range ahead of armored companies while wyverns circle the higher crags.
+
+// A slate-roofed town built into the lee of a black ridge.
+location "Karn" {
+    kind "town"
+    safe #true
+    level-min 37
+    level-max 37
+    inn-price 1074
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// A small fortified village where the castle road enters the highlands.
+location "Veld" {
+    kind "village"
+    safe #true
+    level-min 37
+    level-max 37
+    inn-price 1074
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// Dark grass and basalt boulders stretch under a low grey sky.
+location "Black Moor" {
+    kind "field"
+    safe #false
+    level-min 37
+    level-max 40
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Black Moor"
+}
+
+// Natural terraces climb toward the inner ridges in long hard shelves.
+location "Basalt Steps" {
+    kind "field"
+    safe #false
+    level-min 38
+    level-max 41
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Basalt Steps"
+}
+
+// Open grazing ground cut by dry walls and patrol tracks.
+location "Hound Fields" {
+    kind "field"
+    safe #false
+    level-min 39
+    level-max 42
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Hound Fields"
+}
+
+// Knife-edged ridges rise above the road, pocked with nesting holes.
+location "Wyvern Crags" {
+    kind "field"
+    safe #false
+    level-min 40
+    level-max 43
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Wyvern Crags"
+}
+
+// A ruined outwork of the castle with cramped stairs and half-fallen towers.
+location "Old Watch Fort" {
+    kind "field"
+    safe #false
+    level-min 41
+    level-max 43
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Old Watch Fort"
+}
+
+// A concealed paved road behind a basalt fall, still kept strangely clear.
+location "Queen's Way" {
+    kind "field"
+    safe #false
+    level-min 42
+    level-max 43
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Queen's Way"
+}
+
+// A fortress-labyrinth of narrow baileys, stairs and black iron doors.
+location "Black Keep" {
+    kind "labyrinth"
+    safe #false
+    level-min 43
+    level-max 43
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Black Keep"
+}
+
+// A roofed court with a central dais and chains hanging from high beams.
+location "Iron Audience" {
+    kind "boss"
+    safe #false
+    level-min 43
+    level-max 43
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-9-route-0" {
+    from "Black Moor"
+    to "Karn"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-9-route-1" {
+    from "Karn"
+    to "Veld"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-9-route-2" {
+    from "Basalt Steps"
+    to "Veld"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-9-route-3" {
+    from "Basalt Steps"
+    to "Black Moor"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-9-route-4" {
+    from "Basalt Steps"
+    to "Hound Fields"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-9-route-5" {
+    from "Hound Fields"
+    to "Wyvern Crags"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-9-route-6" {
+    from "Hound Fields"
+    to "Queen's Way"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-9-route-7" {
+    from "Old Watch Fort"
+    to "Wyvern Crags"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-9-route-8" {
+    from "Black Keep"
+    to "Old Watch Fort"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-9-route-9" {
+    from "Black Keep"
+    to "Iron Audience"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-9-stair" {
+    from "Crown Heart"
+    to "Karn"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+vendor "karn-smith" {
+    location "Karn"
+    smith #true
+    stock "Karn Greatsword" price=6442
+    stock "Blackland Pick" price=6765
+    stock "Dark Elf Rapier" price=7087
+    stock "Castle Halberd" price=7409
+    stock "Hound Mace" price=7731
+    stock "Basalt Axe" price=8053
+}
+
+vendor "karn-armorer" {
+    location "Karn"
+    smith #false
+    stock "Black-Iron Coif" price=21217
+    stock "Dark Elf Cuirass" price=23828
+    stock "Ridge Vambraces" price=26440
+    stock "Houndskin Greaves" price=29051
+    stock "Queen's Road Cloak" price=31662
+}
+
+vendor "karn-general" {
+    location "Karn"
+    smith #false
+    stock "Blackland Draught" price=3222
+}
+
+vendor "karn-apothecary" {
+    location "Karn"
+    smith #false
+    stock "Wyvern Burn Salve" price=4296
+    stock "Ridge Tonic" price=5370
+}
+
+encounter-table "Black Moor" {
+    group "Black Hound" count=1 weight=1
+    group "Black Hound" count=2 weight=1
+    group "Black Hound" count=3 weight=1
+    group "Iron-Jaw Hound" count=1 weight=1
+    group "Iron-Jaw Hound" count=2 weight=1
+    group "Castle Hound" count=1 weight=1
+    group "Castle Hound" count=2 weight=1
+}
+
+encounter-table "Basalt Steps" {
+    group "Crag Wyvern" count=1 weight=2
+    group "Crag Wyvern" count=2 weight=1
+    group "Ash-Wing Wyvern" count=1 weight=1
+    group "Ash-Wing Wyvern" count=2 weight=1
+}
+
+encounter-table "Hound Fields" {
+    group "Black Hound" count=1 weight=1
+    group "Black Hound" count=2 weight=1
+    group "Black Hound" count=3 weight=1
+    group "Iron-Jaw Hound" count=1 weight=1
+    group "Iron-Jaw Hound" count=2 weight=1
+    group "Castle Hound" count=1 weight=1
+    group "Castle Hound" count=2 weight=1
+}
+
+encounter-table "Wyvern Crags" {
+    group "Crag Wyvern" count=1 weight=2
+    group "Crag Wyvern" count=2 weight=1
+    group "Ash-Wing Wyvern" count=1 weight=1
+    group "Ash-Wing Wyvern" count=2 weight=1
+    group "Basalt Ram" count=1 weight=1
+    group "Basalt Ram" count=2 weight=1
+}
+
+encounter-table "Old Watch Fort" {
+    group "Dark Elf Soldier" count=1 weight=2
+    group "Dark Elf Soldier" count=2 weight=1
+    group "Dark Elf Lancer" count=1 weight=1
+    group "Dark Elf Lancer" count=2 weight=1
+    group "Dark Elf Knight" count=1 weight=1
+    group "Dark Elf Knight" count=2 weight=1
+}
+
+encounter-table "Queen's Way" {
+    group "Blackfang Wyvern" count=1 weight=1
+}
+
+encounter-table "Black Keep" {
+    group "Basalt Ram" count=1 weight=2
+    group "Basalt Ram" count=2 weight=1
+    group "Blackrock Crawler" count=1 weight=1
+    group "Blackrock Crawler" count=2 weight=1
+    group "Blackrock Crawler" count=3 weight=1
+    group "Ridge Vulture" count=1 weight=1
+    group "Ridge Vulture" count=2 weight=1
+}
+

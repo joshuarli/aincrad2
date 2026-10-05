@@ -1,0 +1,183 @@
+// Imported from content cards.
+// The hand axe: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+battle {
+    cue "hand-axe-side-cock"
+    cue "bearded-hook-turn"
+    cue "splitter-step-drop"
+    cue "hand-axe-low-ready"
+    cue "close-hew-rise"
+    cue "hand-axe-wide-wind"
+    cue "returning-bite-reverse"
+
+    // A compact chopping weapon with strong limb and guard pressure, but little reach and a tendency to stick on misses.
+    family "hand-axe" {
+        ability "hand-axe-chop"
+        ability "hand-axe-placed-chop"
+        ability "hand-axe-check"
+        ability "bearded-hook"
+        ability "splitter-step"
+        ability "close-hew"
+        ability "returning-bite"
+    }
+
+    // The plain hand axe attack.
+    ability "hand-axe-chop" tags="melee basic edged" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 accuracy=-2
+    }
+
+    // A measured hand axe attack placed on a chosen body part.
+    ability "hand-axe-placed-chop" tags="melee aimed edged" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=7 focus=15
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=1
+        aimable
+    }
+
+    // A retreating check meant to punish pursuit without holding the line.
+    ability "hand-axe-check" tags="melee counter blunt" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=800 channel="blunt"
+        reaction on="leaves-reach" delay=6
+    }
+
+    // Bearded Hook is a practised hand axe technique whose commitment becomes clear only late in the wind-up.
+    ability "bearded-hook" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=23
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=2 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=36
+            }
+        }
+        telegraph at=0 cue="hand-axe-side-cock" specificity=1
+        telegraph at=8 cue="bearded-hook-turn" specificity=3
+        interrupt by="stagger"
+        proficiency 260
+        aimable
+    }
+
+    // Splitter Step is a practised hand axe technique whose commitment becomes clear only late in the wind-up.
+    ability "splitter-step" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=25
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1550 {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="hand-axe-side-cock" specificity=1
+        telegraph at=8 cue="splitter-step-drop" specificity=3
+        interrupt by="stagger"
+        proficiency 430
+    }
+
+    // Close Hew is a practised hand axe technique whose commitment becomes clear only late in the wind-up.
+    ability "close-hew" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1650 accuracy=3 {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=28
+            }
+        }
+        telegraph at=0 cue="hand-axe-low-ready" specificity=2
+        telegraph at=10 cue="close-hew-rise" specificity=3
+        interrupt by="stagger"
+        proficiency 650
+        aimable
+    }
+
+    // Returning Bite is a practised hand axe technique whose commitment becomes clear only late in the wind-up.
+    ability "returning-bite" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=17 resolve=3 recovery=30
+        cost stamina=19
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=-1 {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="hand-axe-wide-wind" specificity=2
+        telegraph at=12 cue="returning-bite-reverse" specificity=3
+        interrupt by="stagger"
+        proficiency 840
+    }
+
+    // The plain hand axe: numbers derived from the timing of its basic attack.
+    equipment "hand-axe" slot="main-hand" integrity=120 encumbrance=5 {
+        weapon family="hand-axe" power=14 channel="slash" penetration=0 reach=0 hands=1 block=4
+    }
+}
+
+text {
+    term "family" "hand-axe" "hand axe"
+    term "equipment" "hand-axe" "hand axe"
+    term "ability" "hand-axe-chop" "short axe chop"
+    term "ability" "hand-axe-placed-chop" "placed axe chop"
+    term "ability" "hand-axe-check" "checking backhand"
+    term "ability" "bearded-hook" "hooking beard cut" known="Bearded Hook"
+    term "ability" "splitter-step" "stepping chop" known="Splitter Step"
+    term "ability" "close-hew" "short rising hew" known="Close Hew"
+    term "ability" "returning-bite" "double-direction cut" known="Returning Bite"
+    term "cue" "hand-axe-side-cock" "the axe cocked beside the ribs"
+    term "cue" "bearded-hook-turn" "the wrist turning the beard inward"
+    term "cue" "splitter-step-drop" "the lead knee dropping into the step"
+    term "cue" "hand-axe-low-ready" "the axe head hanging below the hand"
+    term "cue" "close-hew-rise" "the elbow tucking for a rising bite"
+    term "cue" "hand-axe-wide-wind" "the axe drawn outside the shoulder"
+    term "cue" "returning-bite-reverse" "the grip reversing as the first arc ends"
+    verbs "hand-axe" family="hand-axe" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "chopped" "hewed" "cut"
+        tier 2 "chopped" "hewed" "cut"
+        tier 3 "carved" "hewed" "bit twice"
+        finisher "cut down" "felled"
+    }
+    verbs "hand-axe-placed-chop" ability="hand-axe-placed-chop" {
+        tier 1 "chopped" "bit" "hewed"
+        tier 2 "chopped" "bit" "hewed"
+        tier 3 "chopped" "bit" "hewed"
+    }
+    verbs "hand-axe-check" ability="hand-axe-check" {
+        tier 1 "checked" "clubbed" "knocked"
+        tier 2 "checked" "clubbed" "knocked"
+        tier 3 "checked" "clubbed" "knocked"
+    }
+    verbs "bearded-hook" ability="bearded-hook" {
+        tier 1 "hooked" "dragged" "hewed"
+        tier 2 "hooked" "dragged" "hewed"
+        tier 3 "hooked" "dragged" "hewed"
+    }
+    verbs "splitter-step" ability="splitter-step" {
+        tier 1 "split" "chopped" "hewed"
+        tier 2 "split" "chopped" "hewed"
+        tier 3 "split" "chopped" "hewed"
+    }
+    verbs "close-hew" ability="close-hew" {
+        tier 1 "ripped" "hewed" "opened"
+        tier 2 "ripped" "hewed" "opened"
+        tier 3 "ripped" "hewed" "opened"
+    }
+    verbs "returning-bite" ability="returning-bite" {
+        tier 1 "carved" "hewed" "bit twice"
+        tier 2 "carved" "hewed" "bit twice"
+        tier 3 "carved" "hewed" "bit twice"
+    }
+}

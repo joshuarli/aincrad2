@@ -1,0 +1,358 @@
+// Imported from content cards.
+// What can be owned on floor 6: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // Smiths and armorers on Floor 6 use it in local gear.
+    item "Quarry Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 314
+    }
+
+    // Smiths and armorers on Floor 6 use it in local gear.
+    item "Redscale Plate" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 380
+    }
+
+    // Smiths and armorers on Floor 6 use it in local gear.
+    item "Cliff Vulture Quill" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 445
+    }
+
+    // Smiths and armorers on Floor 6 use it in local gear.
+    item "Golem Chiselstone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 511
+    }
+
+    // Smiths and armorers on Floor 6 use it in local gear.
+    item "Warden Joint Pin" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 576
+    }
+
+    // Smiths and armorers on Floor 6 use it in local gear.
+    item "Scree Chitin" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 642
+    }
+
+    // Routine healing for this floor's hunting routes.
+    item "Quarry Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 300
+        buy-price 786
+        sell-price 262
+    }
+
+    // Carried for the floor's common disabling injuries.
+    item "Dust Eye Wash" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 1048
+        sell-price 341
+    }
+
+    // A short combat tonic used before difficult pulls.
+    item "Surefoot Tonic" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 1310
+        sell-price 393
+    }
+
+    // Quest proof tied to the floor's guarded routes.
+    item "Mason Mark" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 0
+    }
+
+    // A field-boss trophy valued by local craftsmen.
+    item "Stoneback Crown Scale" {
+        rarity "rare"
+        kind "material"
+        buy-price 0
+        sell-price 2096
+    }
+
+    // A breakable part from the floor boss, used for a prestige upgrade.
+    item "Irrational Cornerstone" {
+        rarity "epic"
+        kind "material"
+        buy-price 0
+        sell-price 3930
+    }
+
+    // A Floor 6 war pick shaped by the materials and fighting of this region.
+    item "Stachion War Pick" {
+        rarity "common"
+        kind "weapon"
+        attack 70
+        per-plus 4
+        max-plus 7
+        durability 252
+        buy-price 1573
+        sell-price 524
+    }
+
+    // A Floor 6 hammer shaped by the materials and fighting of this region.
+    item "Quarry Maul" {
+        rarity "common"
+        kind "weapon"
+        attack 70
+        per-plus 4
+        max-plus 7
+        durability 258
+        buy-price 1652
+        sell-price 551
+    }
+
+    // A Floor 6 curved sword shaped by the materials and fighting of this region.
+    item "Redscale Sabre" {
+        rarity "common"
+        kind "weapon"
+        attack 70
+        per-plus 4
+        max-plus 7
+        durability 264
+        buy-price 1730
+        sell-price 577
+    }
+
+    // A Floor 6 spear shaped by the materials and fighting of this region.
+    item "Cliff Pike" {
+        rarity "common"
+        kind "weapon"
+        attack 70
+        per-plus 4
+        max-plus 7
+        durability 270
+        buy-price 1809
+        sell-price 603
+    }
+
+    // A Floor 6 staff shaped by the materials and fighting of this region.
+    item "Mason Staff" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 78
+        per-plus 4
+        max-plus 7
+        durability 276
+        buy-price 1887
+        sell-price 629
+    }
+
+    // A Floor 6 halberd shaped by the materials and fighting of this region.
+    item "Block Halberd" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 78
+        per-plus 4
+        max-plus 7
+        durability 282
+        buy-price 1966
+        sell-price 655
+    }
+
+    // A Floor 6 greataxe shaped by the materials and fighting of this region.
+    item "Golem Splitter" {
+        rarity "rare"
+        kind "weapon"
+        attack 78
+        per-plus 4
+        max-plus 7
+        durability 288
+        buy-price 0
+        sell-price 839
+    }
+
+    // A Floor 6 greatsword shaped by the materials and fighting of this region.
+    item "Right-Angle Blade" {
+        rarity "epic"
+        kind "weapon"
+        attack 86
+        per-plus 4
+        max-plus 7
+        durability 294
+        buy-price 0
+        sell-price 839
+    }
+
+    // Regional plate protection made for the hazards of Floor 6.
+    item "Quarry Helm" {
+        rarity "common"
+        kind "armor"
+        defense 27
+        durability 278
+        buy-price 5180
+        sell-price 1727
+    }
+
+    // Regional scale protection made for the hazards of Floor 6.
+    item "Redscale Vest" {
+        rarity "common"
+        kind "armor"
+        defense 24
+        durability 288
+        buy-price 5817
+        sell-price 1939
+    }
+
+    // Regional plate protection made for the hazards of Floor 6.
+    item "Mason Bracers" {
+        rarity "uncommon"
+        kind "armor"
+        defense 27
+        durability 298
+        buy-price 6455
+        sell-price 2152
+    }
+
+    // Regional leather protection made for the hazards of Floor 6.
+    item "Cliffwalker Greaves" {
+        rarity "uncommon"
+        kind "armor"
+        defense 12
+        durability 308
+        buy-price 7093
+        sell-price 2364
+    }
+
+    // Regional plate protection made for the hazards of Floor 6.
+    item "Block-Ward Shield" {
+        rarity "uncommon"
+        kind "armor"
+        defense 27
+        durability 318
+        buy-price 7730
+        sell-price 2577
+    }
+
+}
+
+battle {    item "quarry-draught" ability="drink-draught" mirrors-item="Quarry Draught"
+
+    equipment "stachion-war-pick" slot="main-hand" integrity=252 encumbrance=6 mirrors-item="Stachion War Pick" {
+        weapon family="war-pick" power=25 channel="pierce" penetration=320 reach=0 hands=1 block=7
+    }
+
+    equipment "quarry-maul" slot="main-hand" integrity=258 encumbrance=10 mirrors-item="Quarry Maul" {
+        weapon family="hammer" power=23 channel="blunt" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "redscale-sabre" slot="main-hand" integrity=264 encumbrance=4 mirrors-item="Redscale Sabre" {
+        weapon family="curved-sword" power=22 channel="slash" penetration=60 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "cliff-pike" slot="main-hand" integrity=270 encumbrance=5 mirrors-item="Cliff Pike" {
+        weapon family="spear" power=23 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "mason-staff" slot="main-hand" integrity=276 encumbrance=5 mirrors-item="Mason Staff" {
+        weapon family="staff" power=25 channel="blunt" penetration=20 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "block-halberd" slot="main-hand" integrity=282 encumbrance=9 mirrors-item="Block Halberd" {
+        weapon family="halberd" power=30 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "golem-splitter" slot="main-hand" integrity=288 encumbrance=12 mirrors-item="Golem Splitter" {
+        weapon family="greataxe" power=33 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-5
+    }
+
+    equipment "right-angle-blade" slot="main-hand" integrity=294 encumbrance=10 mirrors-item="Right-Angle Blade" {
+        weapon family="greatsword" power=33 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "quarry-helm" slot="head" integrity=278 encumbrance=3 mirrors-item="Quarry Helm" {
+        armor layer=3 {
+            covers "head" 760
+            protection "slash" 9
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    equipment "redscale-vest" slot="torso" integrity=288 encumbrance=5 mirrors-item="Redscale Vest" {
+        armor layer=2 {
+            covers "torso" 795
+            protection "slash" 8
+            protection "pierce" 5
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "mason-bracers" slot="arms" integrity=298 encumbrance=7 mirrors-item="Mason Bracers" {
+        armor layer=3 {
+            covers "arm" 830
+            protection "slash" 9
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    equipment "cliffwalker-greaves" slot="legs" integrity=308 encumbrance=9 mirrors-item="Cliffwalker Greaves" {
+        armor layer=1 {
+            covers "leg" 865
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "block-ward-shield" slot="off-hand" integrity=318 encumbrance=11 mirrors-item="Block-Ward Shield" {
+        armor layer=3 {
+            covers "arm" 450
+            covers "torso" 360
+            protection "slash" 9
+            protection "pierce" 6
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "stachion-war-pick" "Stachion War Pick"
+    term "equipment" "quarry-maul" "Quarry Maul"
+    term "equipment" "redscale-sabre" "Redscale Sabre"
+    term "equipment" "cliff-pike" "Cliff Pike"
+    term "equipment" "mason-staff" "Mason Staff"
+    term "equipment" "block-halberd" "Block Halberd"
+    term "equipment" "golem-splitter" "Golem Splitter"
+    term "equipment" "right-angle-blade" "Right-Angle Blade"
+    term "equipment" "quarry-helm" "Quarry Helm"
+    term "equipment" "redscale-vest" "Redscale Vest"
+    term "equipment" "mason-bracers" "Mason Bracers"
+    term "equipment" "cliffwalker-greaves" "Cliffwalker Greaves"
+    term "equipment" "block-ward-shield" "Block-Ward Shield"
+}

@@ -1,0 +1,2960 @@
+{
+  "part": "floor-07",
+  "cards": [
+    {
+      "card": "floor",
+      "id": "floor-07",
+      "floor": 7,
+      "name": "The Warm Coast",
+      "theme": {
+        "environment": "warm coast and river plain",
+        "climate": "hot, humid and salt-bright",
+        "mood": "lively near town, predatory beyond it",
+        "hazards": [
+          "muddy riverbanks slow sudden direction changes",
+          "breaking surf and tidal pools hide low attackers"
+        ]
+      },
+      "summary": "A broad river divides palms, warm grassland and a long coast of white surf. Rixio handles trade while Volupta draws players to wagers, food and trouble after dark.",
+      "level_min": 29,
+      "level_max": 35,
+      "towns": [
+        "rixio",
+        "volupta"
+      ],
+      "labyrinth": "wyrm-labyrinth",
+      "boss": "aghiera-the-igneous-wyrm",
+      "field_bosses": [
+        "sunscale-crocodile"
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "rixio",
+      "floor": 7,
+      "name": "Rixio",
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 29,
+      "level_max": 29,
+      "description": "A bright river-port where stone quays meet broad shaded streets.",
+      "connects": [
+        {
+          "to": "river-levee",
+          "minutes": 20
+        },
+        {
+          "to": "volupta",
+          "minutes": 15
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 419
+    },
+    {
+      "card": "zone",
+      "id": "volupta",
+      "floor": 7,
+      "name": "Volupta",
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 29,
+      "level_max": 29,
+      "description": "A gambling town of open courtyards, awnings and noisy gaming halls.",
+      "connects": [
+        {
+          "to": "rixio",
+          "minutes": 15
+        },
+        {
+          "to": "salt-marsh",
+          "minutes": 25
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 419
+    },
+    {
+      "card": "zone",
+      "id": "river-levee",
+      "floor": 7,
+      "name": "River Levee",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 29,
+      "level_max": 32,
+      "description": "Raised dry ground above slow brown water and reeds.",
+      "connects": [
+        {
+          "to": "rixio",
+          "minutes": 25
+        },
+        {
+          "to": "salt-marsh",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "river-lizardman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "lizardman-spearman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "lizardman-shieldbearer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "salt-marsh",
+      "floor": 7,
+      "name": "Salt Marsh",
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 30,
+      "level_max": 33,
+      "description": "Shallow brackish pools web the grass into narrow islands.",
+      "connects": [
+        {
+          "to": "river-levee",
+          "minutes": 25
+        },
+        {
+          "to": "palm-shore",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "shore-jackal",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 3
+        },
+        {
+          "monster": "palm-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "surf-turtle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "palm-shore",
+      "floor": 7,
+      "name": "Palm Shore",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 31,
+      "level_max": 34,
+      "description": "Hard sand and scattered palms run beside a loud white surf.",
+      "connects": [
+        {
+          "to": "salt-marsh",
+          "minutes": 25
+        },
+        {
+          "to": "red-dune-estuary",
+          "minutes": 30
+        },
+        {
+          "to": "smugglers-cove",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "river-lizardman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "lizardman-spearman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "lizardman-shieldbearer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "red-dune-estuary",
+      "floor": 7,
+      "name": "Red-Dune Estuary",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 32,
+      "level_max": 35,
+      "description": "A red sandbar country where river channels shift around low dunes.",
+      "connects": [
+        {
+          "to": "palm-shore",
+          "minutes": 25
+        },
+        {
+          "to": "tide-cave",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "shore-jackal",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 3
+        },
+        {
+          "monster": "palm-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "surf-turtle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "tide-cave",
+      "floor": 7,
+      "name": "Tide Cave",
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 33,
+      "level_max": 35,
+      "description": "A sea cave dry at its back and flooded around its entrance.",
+      "connects": [
+        {
+          "to": "red-dune-estuary",
+          "minutes": 25
+        },
+        {
+          "to": "wyrm-labyrinth",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "river-crocodile",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "red-dune-monitor",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "mudjaw-crocodile",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "smugglers-cove",
+      "floor": 7,
+      "name": "Smuggler's Cove",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 34,
+      "level_max": 35,
+      "description": "A narrow beach hidden behind a split in the coastal rock.",
+      "connects": [
+        {
+          "to": "palm-shore",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "sunscale-crocodile",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "wyrm-labyrinth",
+      "floor": 7,
+      "name": "Wyrm Labyrinth",
+      "kind": "labyrinth",
+      "safe": false,
+      "hidden": false,
+      "level_min": 35,
+      "level_max": 35,
+      "description": "A dark basalt tower warmed from within, with ramps like coiled ribs.",
+      "connects": [
+        {
+          "to": "tide-cave",
+          "minutes": 40
+        },
+        {
+          "to": "wyrm-crucible",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "tide-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "razor-claw-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "wyrm-crucible",
+      "floor": 7,
+      "name": "Wyrm Crucible",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 35,
+      "level_max": 35,
+      "description": "A black circular hall cut by four dry channels and a central stone mound.",
+      "connects": [
+        {
+          "to": "wyrm-labyrinth",
+          "minutes": 45
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "move",
+      "id": "lizardman-tail-check",
+      "name": "tail-assisted shield check",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 1,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lizardman-tail-plants",
+          "looks_like": "the tail planting against the ground behind",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "lizardman-shoulder-turns",
+          "looks_like": "the shield shoulder turning fully forward",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "checked",
+        "drove back",
+        "rammed"
+      ],
+      "description": "tail-assisted shield check"
+    },
+    {
+      "card": "move",
+      "id": "crocodile-death-roll",
+      "name": "rolling clamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": -3,
+      "startup": 24,
+      "active": 3,
+      "recovery": 37,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "croc-jaw-locks",
+          "looks_like": "the crocodile's jaws locking without releasing",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "croc-tail-curls",
+          "looks_like": "the tail curling hard to one side",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled",
+        "wrenched",
+        "crushed"
+      ],
+      "description": "rolling clamp"
+    },
+    {
+      "card": "move",
+      "id": "ape-palm-smash",
+      "name": "two-hand palm smash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": -2,
+      "startup": 23,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 26,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ape-hands-rise",
+          "looks_like": "both hands rising beside the ape's head",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "ape-elbows-flare",
+          "looks_like": "the elbows flaring wide before the descent",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "smashed",
+        "clapped",
+        "crushed"
+      ],
+      "description": "two-hand palm smash"
+    },
+    {
+      "card": "move",
+      "id": "tide-claw-shear",
+      "name": "crossing claw shear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 31,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 110,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crab-claws-cross",
+          "looks_like": "both claws crossing before the shell",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "crab-claws-open",
+          "looks_like": "both claw mouths opening at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sheared",
+        "snipped",
+        "cut"
+      ],
+      "description": "crossing claw shear"
+    },
+    {
+      "card": "move",
+      "id": "monitor-tail-whip",
+      "name": "monitor tail lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1250,
+      "accuracy": 1,
+      "startup": 17,
+      "active": 3,
+      "recovery": 26,
+      "stamina": 11,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "monitor-tail-s-curl",
+          "looks_like": "the long tail curling into an S behind the body",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "monitor-hips-drop",
+          "looks_like": "the hips dropping low before the sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "swept",
+        "whipped"
+      ],
+      "description": "monitor tail lash"
+    },
+    {
+      "card": "move",
+      "id": "sunscale-lunge",
+      "name": "sunscale water lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": 1,
+      "startup": 23,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 28,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sunscale-eyes-low",
+          "looks_like": "only the bright eyes remaining above the water",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "sunscale-ripple-line",
+          "looks_like": "a fast straight ripple forming toward the target",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged into",
+        "bit",
+        "dragged"
+      ],
+      "description": "sunscale water lunge"
+    },
+    {
+      "card": "move",
+      "id": "aghiera-wing-buffet",
+      "name": "burning wing buffet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": -4,
+      "startup": 22,
+      "active": 3,
+      "recovery": 33,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wyrm-wings-wide",
+          "looks_like": "both wyrm wings spreading to their full span",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "wyrm-feet-brace",
+          "looks_like": "the hind claws biting into the basalt",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buffeted",
+        "flung",
+        "battered"
+      ],
+      "description": "burning wing buffet"
+    },
+    {
+      "card": "move",
+      "id": "aghiera-flame-line",
+      "name": "narrow fire breath",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "fire",
+      "damage": 3000,
+      "accuracy": -1,
+      "startup": 30,
+      "active": 2,
+      "recovery": 41,
+      "stamina": 16,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 550
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wyrm-throat-swells",
+          "looks_like": "the wyrm's throat swelling with a deep breath",
+          "specificity": 1
+        },
+        {
+          "at": 19,
+          "cue": "wyrm-jaw-straight",
+          "looks_like": "the jaw lowering into a narrow straight line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "seared",
+        "burned",
+        "scorched"
+      ],
+      "description": "narrow fire breath"
+    },
+    {
+      "card": "move",
+      "id": "aghiera-flame-fan",
+      "name": "wide fire breath",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1450,
+      "accuracy": -4,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 17,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 420
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wyrm-throat-swells",
+          "looks_like": "the wyrm's throat swelling with a deep breath",
+          "specificity": 1
+        },
+        {
+          "at": 19,
+          "cue": "wyrm-head-cants",
+          "looks_like": "the head canting to begin a broad sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "aghiera-flame-line",
+      "verbs": [
+        "scorched",
+        "burned",
+        "washed with fire"
+      ],
+      "description": "wide fire breath"
+    },
+    {
+      "card": "move",
+      "id": "aghiera-tail-hammer",
+      "name": "wyrm tail hammer",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": -5,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 550
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wyrm-tail-rises",
+          "looks_like": "the heavy tail rising above the basalt",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "wyrm-tail-folds",
+          "looks_like": "the tail folding sharply at the midpoint",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hammered",
+        "crushed",
+        "slammed"
+      ],
+      "description": "wyrm tail hammer"
+    },
+    {
+      "card": "move",
+      "id": "false-aghiera-fireball",
+      "name": "believed fireball spit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "fire",
+      "damage": 2850,
+      "accuracy": 1,
+      "startup": 27,
+      "active": 2,
+      "recovery": 35,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wyrm-throat-swells",
+          "looks_like": "the wyrm's throat swelling with a deep breath",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "false-jaw-puffs",
+          "looks_like": "the cheeks seeming to tighten for a single projectile",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "aghiera-flame-fan",
+      "verbs": [
+        "burned",
+        "blasted",
+        "seared"
+      ],
+      "description": "believed fireball spit"
+    },
+    {
+      "card": "move",
+      "id": "shieldbearer-spear-brace",
+      "name": "shielded spear brace",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 4,
+      "startup": 16,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lizardman-shield-low",
+          "looks_like": "the shield lowering until the spear rests across it",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "lizardman-spear-locks",
+          "looks_like": "the spear shaft locking against the shield rim",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "braced into",
+        "pierced",
+        "stopped"
+      ],
+      "description": "shielded spear brace"
+    },
+    {
+      "card": "item",
+      "id": "lizardman-scale",
+      "name": "Lizardman Scale",
+      "floor": 7,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 503,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "river-lizardman"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 7 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "shieldbearer-rivet",
+      "name": "Shieldbearer Rivet",
+      "floor": 7,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 608,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "lizardman-spearman"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 7 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "palm-ape-sinew",
+      "name": "Palm Ape Sinew",
+      "floor": 7,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 712,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "lizardman-shieldbearer"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 7 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "crocodile-tooth",
+      "name": "Crocodile Tooth",
+      "floor": 7,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 817,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "shore-jackal"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 7 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "tide-shell",
+      "name": "Tide Shell",
+      "floor": 7,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 922,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "palm-ape"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 7 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "red-dune-hide",
+      "name": "Red-Dune Hide",
+      "floor": 7,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 1027,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "surf-turtle"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 7 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "coast-draught",
+      "name": "Coast Draught",
+      "floor": 7,
+      "kind": "consumable",
+      "rarity": "common",
+      "buy_price": 1257,
+      "sell_price": 419,
+      "effect": {
+        "use": "heal",
+        "amount": 335
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-general"
+        }
+      ],
+      "used_for": "Routine healing for this floor's hunting routes."
+    },
+    {
+      "card": "item",
+      "id": "salt-bite-salve",
+      "name": "Salt-Bite Salve",
+      "floor": 7,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 1676,
+      "sell_price": 545,
+      "effect": {
+        "use": "cure",
+        "tag": "poison"
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-apothecary"
+        }
+      ],
+      "used_for": "Carried for the floor's common disabling injuries."
+    },
+    {
+      "card": "item",
+      "id": "riverwind-tonic",
+      "name": "Riverwind Tonic",
+      "floor": 7,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 2095,
+      "sell_price": 628,
+      "effect": {
+        "use": "grant",
+        "status": "hasted",
+        "ticks": 120
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-apothecary"
+        }
+      ],
+      "used_for": "A short combat tonic used before difficult pulls."
+    },
+    {
+      "card": "item",
+      "id": "volupta-gaming-token",
+      "name": "Volupta Gaming Token",
+      "floor": 7,
+      "kind": "quest",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 0,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "river-crocodile"
+        }
+      ],
+      "used_for": "Quest proof tied to the floor's guarded routes."
+    },
+    {
+      "card": "item",
+      "id": "sunscale-jawplate",
+      "name": "Sunscale Jawplate",
+      "floor": 7,
+      "kind": "trophy",
+      "rarity": "rare",
+      "buy_price": null,
+      "sell_price": 3352,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "sunscale-crocodile"
+        }
+      ],
+      "used_for": "A field-boss trophy valued by local craftsmen."
+    },
+    {
+      "card": "item",
+      "id": "aghiera-ember-scale",
+      "name": "Aghiera Ember Scale",
+      "floor": 7,
+      "kind": "trophy",
+      "rarity": "epic",
+      "buy_price": null,
+      "sell_price": 6285,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "aghiera-the-igneous-wyrm"
+        }
+      ],
+      "used_for": "A breakable part from the floor boss, used for a prestige upgrade."
+    },
+    {
+      "card": "weapon",
+      "id": "rixio-sabre",
+      "name": "Rixio Sabre",
+      "type": "curved-sword",
+      "floor": 7,
+      "rarity": "common",
+      "power": 8,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 60,
+      "durability": 274,
+      "encumbrance": 4,
+      "upgrade_cap": 7,
+      "buy_price": 2517,
+      "sell_price": 839,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "A Floor 7 curved sword shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "river-pike",
+      "name": "River Pike",
+      "type": "spear",
+      "floor": 7,
+      "rarity": "common",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 150,
+      "durability": 280,
+      "encumbrance": 5,
+      "upgrade_cap": 7,
+      "buy_price": 2642,
+      "sell_price": 881,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "A Floor 7 spear shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "volupta-rapier",
+      "name": "Volupta Rapier",
+      "type": "rapier",
+      "floor": 7,
+      "rarity": "common",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 7,
+      "penetration": 140,
+      "durability": 286,
+      "encumbrance": 3,
+      "upgrade_cap": 7,
+      "buy_price": 2768,
+      "sell_price": 923,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "A Floor 7 rapier shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "tide-mace",
+      "name": "Tide Mace",
+      "type": "mace",
+      "floor": 7,
+      "rarity": "common",
+      "power": 8,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 180,
+      "durability": 292,
+      "encumbrance": 6,
+      "upgrade_cap": 7,
+      "buy_price": 2894,
+      "sell_price": 965,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "A Floor 7 mace shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "crocodile-pick",
+      "name": "Crocodile Pick",
+      "type": "war-pick",
+      "floor": 7,
+      "rarity": "uncommon",
+      "power": 9,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 320,
+      "durability": 298,
+      "encumbrance": 6,
+      "upgrade_cap": 7,
+      "buy_price": 3020,
+      "sell_price": 1007,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "A Floor 7 war pick shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "palmwood-staff",
+      "name": "Palmwood Staff",
+      "type": "staff",
+      "floor": 7,
+      "rarity": "uncommon",
+      "power": 9,
+      "channel": "blunt",
+      "accuracy": 4,
+      "penetration": 20,
+      "durability": 304,
+      "encumbrance": 5,
+      "upgrade_cap": 7,
+      "buy_price": 3146,
+      "sell_price": 1049,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "A Floor 7 staff shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "estuary-halberd",
+      "name": "Estuary Halberd",
+      "type": "halberd",
+      "floor": 7,
+      "rarity": "rare",
+      "power": 9,
+      "channel": "slash",
+      "accuracy": -2,
+      "penetration": 140,
+      "durability": 310,
+      "encumbrance": 9,
+      "upgrade_cap": 7,
+      "buy_price": null,
+      "sell_price": 1342,
+      "sources": [
+        {
+          "how": "quest",
+          "from": "tokens-on-the-water"
+        }
+      ],
+      "flavor": "A Floor 7 halberd shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "igneous-greatblade",
+      "name": "Igneous Greatblade",
+      "type": "greatsword",
+      "floor": 7,
+      "rarity": "epic",
+      "power": 10,
+      "channel": "slash",
+      "accuracy": -3,
+      "penetration": 100,
+      "durability": 316,
+      "encumbrance": 10,
+      "upgrade_cap": 7,
+      "buy_price": null,
+      "sell_price": 1342,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "aghiera-the-igneous-wyrm"
+        }
+      ],
+      "flavor": "A Floor 7 greatsword shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "armor",
+      "id": "riverguard-helm",
+      "name": "Riverguard Helm",
+      "floor": 7,
+      "rarity": "common",
+      "slot": "head",
+      "class": "mail",
+      "protection": {
+        "slash": 8,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 760,
+      "encumbrance": 3,
+      "durability": 306,
+      "buy_price": 8288,
+      "sell_price": 2763,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-armorer"
+        }
+      ],
+      "flavor": "Regional mail protection made for the hazards of Floor 7."
+    },
+    {
+      "card": "armor",
+      "id": "lizard-scale-coat",
+      "name": "Lizard Scale Coat",
+      "floor": 7,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "scale",
+      "protection": {
+        "slash": 8,
+        "pierce": 5,
+        "blunt": 6,
+        "fire": 1
+      },
+      "coverage": 795,
+      "encumbrance": 5,
+      "durability": 316,
+      "buy_price": 9308,
+      "sell_price": 3103,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-armorer"
+        }
+      ],
+      "flavor": "Regional scale protection made for the hazards of Floor 7."
+    },
+    {
+      "card": "armor",
+      "id": "tide-bracers",
+      "name": "Tide Bracers",
+      "floor": 7,
+      "rarity": "uncommon",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 830,
+      "encumbrance": 7,
+      "durability": 326,
+      "buy_price": 10328,
+      "sell_price": 3443,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-armorer"
+        }
+      ],
+      "flavor": "Regional leather protection made for the hazards of Floor 7."
+    },
+    {
+      "card": "armor",
+      "id": "dune-greaves",
+      "name": "Dune Greaves",
+      "floor": 7,
+      "rarity": "uncommon",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 865,
+      "encumbrance": 9,
+      "durability": 336,
+      "buy_price": 11348,
+      "sell_price": 3783,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-armorer"
+        }
+      ],
+      "flavor": "Regional hide protection made for the hazards of Floor 7."
+    },
+    {
+      "card": "armor",
+      "id": "sunscale-shield",
+      "name": "Sunscale Shield",
+      "floor": 7,
+      "rarity": "uncommon",
+      "slot": "shield",
+      "class": "plate",
+      "protection": {
+        "slash": 9,
+        "pierce": 6,
+        "blunt": 7,
+        "fire": 1
+      },
+      "coverage": 900,
+      "encumbrance": 11,
+      "durability": 346,
+      "buy_price": 12368,
+      "sell_price": 4123,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-armorer"
+        }
+      ],
+      "flavor": "Regional plate protection made for the hazards of Floor 7."
+    },
+    {
+      "card": "quest",
+      "id": "tokens-on-the-water",
+      "name": "Tokens on the Water",
+      "floor": 7,
+      "giver": "rixio",
+      "summary": "A local request tied to volupta gaming token and the route toward the labyrinth.",
+      "min_level": 29,
+      "needs": [
+        {
+          "item": "volupta-gaming-token",
+          "quantity": 4
+        }
+      ],
+      "reward_col": 5866,
+      "reward_xp": 1305,
+      "reward_item": "estuary-halberd"
+    },
+    {
+      "card": "quest",
+      "id": "teeth-for-the-cutler",
+      "name": "Teeth for the Cutler",
+      "floor": 7,
+      "giver": "rixio",
+      "summary": "A local request tied to crocodile tooth and the route toward the labyrinth.",
+      "min_level": 31,
+      "needs": [
+        {
+          "item": "crocodile-tooth",
+          "quantity": 5
+        }
+      ],
+      "reward_col": 7542,
+      "reward_xp": 1350,
+      "reward_item": null
+    },
+    {
+      "card": "quest",
+      "id": "rivets-from-the-riverguard",
+      "name": "Rivets from the Riverguard",
+      "floor": 7,
+      "giver": "rixio",
+      "summary": "A local request tied to shieldbearer rivet and the route toward the labyrinth.",
+      "min_level": 33,
+      "needs": [
+        {
+          "item": "shieldbearer-rivet",
+          "quantity": 3
+        }
+      ],
+      "reward_col": 9218,
+      "reward_xp": 1395,
+      "reward_item": null
+    },
+    {
+      "card": "vendor",
+      "id": "rixio-smith",
+      "name": "Rixio Smithy",
+      "floor": 7,
+      "zone": "rixio",
+      "kind": "smith",
+      "stock": [
+        {
+          "sells": "rixio-sabre",
+          "price": 2517
+        },
+        {
+          "sells": "river-pike",
+          "price": 2642
+        },
+        {
+          "sells": "volupta-rapier",
+          "price": 2768
+        },
+        {
+          "sells": "tide-mace",
+          "price": 2894
+        },
+        {
+          "sells": "crocodile-pick",
+          "price": 3020
+        },
+        {
+          "sells": "palmwood-staff",
+          "price": 3146
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "rixio-armorer",
+      "name": "Rixio Armorer",
+      "floor": 7,
+      "zone": "rixio",
+      "kind": "armorer",
+      "stock": [
+        {
+          "sells": "riverguard-helm",
+          "price": 8288
+        },
+        {
+          "sells": "lizard-scale-coat",
+          "price": 9308
+        },
+        {
+          "sells": "tide-bracers",
+          "price": 10328
+        },
+        {
+          "sells": "dune-greaves",
+          "price": 11348
+        },
+        {
+          "sells": "sunscale-shield",
+          "price": 12368
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "rixio-general",
+      "name": "Rixio General Store",
+      "floor": 7,
+      "zone": "rixio",
+      "kind": "general",
+      "stock": [
+        {
+          "sells": "coast-draught",
+          "price": 1257
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "rixio-apothecary",
+      "name": "Rixio Apothecary",
+      "floor": 7,
+      "zone": "rixio",
+      "kind": "apothecary",
+      "stock": [
+        {
+          "sells": "salt-bite-salve",
+          "price": 1676
+        },
+        {
+          "sells": "riverwind-tonic",
+          "price": 2095
+        }
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "river-lizardman",
+      "name": "River Lizardman",
+      "plural": "River Lizardmen",
+      "floor": 7,
+      "zones": [
+        "river-levee",
+        "palm-shore"
+      ],
+      "level": 29,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 11,
+        "agility": 13,
+        "endurance": 11,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "river-lizardman-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "riverguard-helm"
+      ],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "lizardman-tail-check"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses lizardman tail check as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lizardman-scale",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "lizardman-scale",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 838,
+      "col_max": 1676,
+      "world": {
+        "hp": 1392,
+        "attack": 124,
+        "defense": 58
+      },
+      "lore": "River Lizardman belongs to the lizardman family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch lizardman tail check: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lizardman-spearman",
+      "name": "Lizardman Spearman",
+      "plural": "Lizardman Spearmen",
+      "floor": 7,
+      "zones": [
+        "river-levee",
+        "palm-shore"
+      ],
+      "level": 31,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lizardman-spearman-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "lizard-scale-coat"
+      ],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "crocodile-death-roll"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses crocodile death roll as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lizardman-scale",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "shieldbearer-rivet",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 838,
+      "col_max": 1676,
+      "world": {
+        "hp": 1488,
+        "attack": 132,
+        "defense": 62
+      },
+      "lore": "Lizardman Spearman belongs to the lizardman family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch crocodile death roll: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lizardman-shieldbearer",
+      "name": "Lizardman Shieldbearer",
+      "plural": "Lizardman Shieldbearers",
+      "floor": 7,
+      "zones": [
+        "river-levee",
+        "palm-shore"
+      ],
+      "level": 34,
+      "role": "elite",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lizardman-shieldbearer-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "tide-bracers"
+      ],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "ape-palm-smash"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses ape palm smash as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lizardman-scale",
+          "chance": 450,
+          "quantity": 1
+        },
+        {
+          "item": "palm-ape-sinew",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 838,
+      "col_max": 2514,
+      "world": {
+        "hp": 2448,
+        "attack": 180,
+        "defense": 85
+      },
+      "lore": "Lizardman Shieldbearer belongs to the lizardman family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch ape palm smash: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "shore-jackal",
+      "name": "Shore Jackal",
+      "plural": "Shore Jackals",
+      "floor": 7,
+      "zones": [
+        "salt-marsh",
+        "red-dune-estuary"
+      ],
+      "level": 29,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 900,
+      "attributes": {
+        "might": 11,
+        "agility": 13,
+        "endurance": 11,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "shore-jackal-strike",
+          "name": "natural weapon",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "rake",
+        "tide-claw-shear"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Uses tide claw shear as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 5,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "shieldbearer-rivet",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "crocodile-tooth",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 838,
+      "col_max": 1676,
+      "world": {
+        "hp": 1392,
+        "attack": 124,
+        "defense": 58
+      },
+      "lore": "Shore Jackal belongs to the coast family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch tide claw shear: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "palm-ape",
+      "name": "Palm Ape",
+      "plural": "Palm Apes",
+      "floor": 7,
+      "zones": [
+        "salt-marsh",
+        "red-dune-estuary"
+      ],
+      "level": 31,
+      "role": "bruiser",
+      "body": "giant",
+      "bulk": 2600,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 11,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "palm-ape-strike",
+          "name": "natural weapon",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 5,
+        "blunt": 8,
+        "fire": 1
+      },
+      "moves": [
+        "rake",
+        "monitor-tail-whip"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses monitor tail whip as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "shieldbearer-rivet",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "tide-shell",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 838,
+      "col_max": 1676,
+      "world": {
+        "hp": 1488,
+        "attack": 132,
+        "defense": 62
+      },
+      "lore": "Palm Ape belongs to the coast family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch monitor tail whip: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "surf-turtle",
+      "name": "Surf Turtle",
+      "plural": "Surf Turtles",
+      "floor": 7,
+      "zones": [
+        "salt-marsh",
+        "red-dune-estuary"
+      ],
+      "level": 32,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 1500,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "surf-turtle-strike",
+          "name": "natural weapon",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 5,
+        "blunt": 8,
+        "fire": 1
+      },
+      "moves": [
+        "rake",
+        "sunscale-lunge"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses sunscale lunge as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "shieldbearer-rivet",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "red-dune-hide",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 838,
+      "col_max": 1676,
+      "world": {
+        "hp": 1536,
+        "attack": 136,
+        "defense": 64
+      },
+      "lore": "Surf Turtle belongs to the coast family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch sunscale lunge: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "river-crocodile",
+      "name": "River Crocodile",
+      "plural": "River Crocodiles",
+      "floor": 7,
+      "zones": [
+        "palm-shore",
+        "tide-cave"
+      ],
+      "level": 31,
+      "role": "ambusher",
+      "body": "lizard",
+      "bulk": 1100,
+      "attributes": {
+        "might": 11,
+        "agility": 13,
+        "endurance": 11,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "river-crocodile-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 70
+        },
+        {
+          "id": "river-crocodile-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "aghiera-wing-buffet"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses aghiera wing buffet as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "palm-ape-sinew",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 838,
+      "col_max": 1676,
+      "world": {
+        "hp": 1488,
+        "attack": 132,
+        "defense": 62
+      },
+      "lore": "River Crocodile belongs to the river family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch aghiera wing buffet: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "red-dune-monitor",
+      "name": "Red-Dune Monitor",
+      "plural": "Red-Dune Monitors",
+      "floor": 7,
+      "zones": [
+        "palm-shore",
+        "tide-cave"
+      ],
+      "level": 32,
+      "role": "skirmisher",
+      "body": "lizard",
+      "bulk": 1100,
+      "attributes": {
+        "might": 11,
+        "agility": 13,
+        "endurance": 11,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "red-dune-monitor-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 70
+        },
+        {
+          "id": "red-dune-monitor-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "aghiera-flame-line"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses aghiera flame line as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "palm-ape-sinew",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 838,
+      "col_max": 1676,
+      "world": {
+        "hp": 1536,
+        "attack": 136,
+        "defense": 64
+      },
+      "lore": "Red-Dune Monitor belongs to the river family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch aghiera flame line: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mudjaw-crocodile",
+      "name": "Mudjaw Crocodile",
+      "plural": "Mudjaw Crocodiles",
+      "floor": 7,
+      "zones": [
+        "palm-shore",
+        "tide-cave"
+      ],
+      "level": 34,
+      "role": "elite",
+      "body": "lizard",
+      "bulk": 1100,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "mudjaw-crocodile-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 70
+        },
+        {
+          "id": "mudjaw-crocodile-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "aghiera-flame-fan"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses aghiera flame fan as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "palm-ape-sinew",
+          "chance": 450,
+          "quantity": 1
+        }
+      ],
+      "col_min": 838,
+      "col_max": 2514,
+      "world": {
+        "hp": 2448,
+        "attack": 180,
+        "defense": 85
+      },
+      "lore": "Mudjaw Crocodile belongs to the river family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch aghiera flame fan: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tide-crab",
+      "name": "Tide Crab",
+      "plural": "Tide Crabs",
+      "floor": 7,
+      "zones": [
+        "red-dune-estuary",
+        "wyrm-labyrinth"
+      ],
+      "level": 30,
+      "role": "fodder",
+      "body": "turtle",
+      "bulk": 1500,
+      "attributes": {
+        "might": 11,
+        "agility": 11,
+        "endurance": 11,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tide-crab-claw",
+          "name": "claw",
+          "type": "mandible",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 5,
+        "blunt": 8,
+        "fire": 1
+      },
+      "moves": [
+        "mandible-shear",
+        "aghiera-tail-hammer"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses aghiera tail hammer as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "crocodile-tooth",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 838,
+      "col_max": 1676,
+      "world": {
+        "hp": 1440,
+        "attack": 128,
+        "defense": 60
+      },
+      "lore": "Tide Crab belongs to the crab family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch aghiera tail hammer: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "razor-claw-crab",
+      "name": "Razor-Claw Crab",
+      "plural": "Razor-Claw Crabs",
+      "floor": 7,
+      "zones": [
+        "red-dune-estuary",
+        "wyrm-labyrinth"
+      ],
+      "level": 33,
+      "role": "bruiser",
+      "body": "turtle",
+      "bulk": 1500,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 11,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "razor-claw-crab-claw",
+          "name": "claw",
+          "type": "mandible",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 5,
+        "blunt": 8,
+        "fire": 1
+      },
+      "moves": [
+        "mandible-shear",
+        "false-aghiera-fireball"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses false aghiera fireball as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "crocodile-tooth",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 838,
+      "col_max": 1676,
+      "world": {
+        "hp": 1584,
+        "attack": 140,
+        "defense": 66
+      },
+      "lore": "Razor-Claw Crab belongs to the crab family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch false aghiera fireball: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "sunscale-crocodile",
+      "name": "Sunscale Crocodile",
+      "plural": "Sunscale Crocodiles",
+      "floor": 7,
+      "zones": [
+        "smugglers-cove"
+      ],
+      "level": 35,
+      "role": "field-boss",
+      "body": "lizard",
+      "bulk": 3200,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "sunscale-crocodile-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 70
+        },
+        {
+          "id": "sunscale-crocodile-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "shieldbearer-spear-brace",
+        "aghiera-tail-hammer"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses shieldbearer spear brace as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared",
+            "aghiera-tail-hammer"
+          ],
+          "drop": "sunscale-jawplate"
+        }
+      ],
+      "drops": [
+        {
+          "item": "palm-ape-sinew",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "sunscale-jawplate",
+          "chance": 1000,
+          "quantity": 1
+        }
+      ],
+      "col_min": 838,
+      "col_max": 1676,
+      "world": {
+        "hp": 5376,
+        "attack": 215,
+        "defense": 94
+      },
+      "lore": "Sunscale Crocodile belongs to the river family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch shieldbearer spear brace: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "aghiera-the-igneous-wyrm",
+      "title": "Aghiera The Igneous Wyrm",
+      "floor": 7,
+      "room": "wyrm-crucible",
+      "creature": {
+        "id": "aghiera-the-igneous-wyrm",
+        "name": "Aghiera The Igneous Wyrm",
+        "plural": "Aghiera The Igneous Wyrms",
+        "floor": 7,
+        "zones": [
+          "wyrm-crucible"
+        ],
+        "level": 36,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 12250,
+        "attributes": {
+          "might": 18,
+          "agility": 14,
+          "endurance": 18,
+          "perception": 14,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "aghiera-the-igneous-wyrm-weapon",
+            "name": "boss weapon",
+            "type": "breath",
+            "power": 8,
+            "channel": "fire",
+            "accuracy": 0,
+            "penetration": 180
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 8,
+          "pierce": 6,
+          "blunt": 8,
+          "fire": 2
+        },
+        "moves": [
+          "aghiera-wing-buffet",
+          "aghiera-flame-line",
+          "aghiera-flame-fan",
+          "aghiera-tail-hammer"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 1000,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Changes target after every heavy commitment and punishes raiders who crowd one side of the room."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "blunt",
+            "share": 120
+          }
+        ],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "disables": [
+              "aghiera-tail-hammer"
+            ],
+            "drop": "aghiera-ember-scale"
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15552,
+          "attack": 236,
+          "defense": 104
+        },
+        "lore": "The floor lord of The Warm Coast. Its size and body plan make the breakable left-wing a raid objective rather than incidental damage.",
+        "tell": "The dangerous phase change comes after half vitality; watch the late cue on aghiera flame fan rather than trusting old route notes.",
+        "verbs": [
+          "crushed",
+          "cut",
+          "struck"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Opening Measure",
+          "moves": [
+            "aghiera-wing-buffet",
+            "aghiera-flame-line"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Tests the raid with the two most readable attacks and turns toward the highest threat."
+        },
+        {
+          "below": 600,
+          "pattern": "Broken Rhythm",
+          "moves": [
+            "aghiera-flame-line",
+            "aghiera-flame-fan"
+          ],
+          "adds": {
+            "monster": "river-lizardman",
+            "count": 1,
+            "per_raiders": 5
+          },
+          "status": null,
+          "behavior": "Shortens the pause between commitments and changes targets after every miss."
+        },
+        {
+          "below": 300,
+          "pattern": "Last Gate",
+          "moves": [
+            "aghiera-flame-fan",
+            "aghiera-tail-hammer"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Stops yielding ground and chains its heaviest attack whenever the raid bunches together."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "False Pattern",
+        "moves": [
+          "false-aghiera-fireball"
+        ]
+      },
+      "reward": "igneous-greatblade",
+      "recommended_party": 10,
+      "recommended_level": 35
+    }
+  ]
+}

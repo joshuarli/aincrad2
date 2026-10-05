@@ -1,0 +1,357 @@
+// Imported from content cards.
+// What can be owned on floor 2: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // Smiths and armorers on Floor 2 use it in local gear.
+    item "Highland Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 48
+    }
+
+    // Smiths and armorers on Floor 2 use it in local gear.
+    item "Ox Horn" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 58
+    }
+
+    // Smiths and armorers on Floor 2 use it in local gear.
+    item "Windwasp Wing" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 68
+    }
+
+    // Smiths and armorers on Floor 2 use it in local gear.
+    item "Hornet Venom Sac" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 78
+    }
+
+    // Smiths and armorers on Floor 2 use it in local gear.
+    item "Taurus Iron Ring" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 88
+    }
+
+    // Smiths and armorers on Floor 2 use it in local gear.
+    item "Redstone Core" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 98
+    }
+
+    // Routine healing for this floor's hunting routes.
+    item "Highland Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 160
+        buy-price 120
+        sell-price 40
+    }
+
+    // Carried for the floor's common disabling injuries.
+    item "Sting Salve" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 160
+        sell-price 52
+    }
+
+    // A short combat tonic used before difficult pulls.
+    item "Wind Tonic" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 200
+        sell-price 60
+    }
+
+    // Quest proof tied to the floor's guarded routes.
+    item "Cracked Taurus Seal" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 0
+    }
+
+    // A field-boss trophy valued by local craftsmen.
+    item "Bullbous Horn" {
+        rarity "rare"
+        kind "material"
+        buy-price 0
+        sell-price 320
+    }
+
+    // A breakable part from the floor boss, used for a prestige upgrade.
+    item "Asterius King Horn" {
+        rarity "epic"
+        kind "material"
+        buy-price 0
+        sell-price 600
+    }
+
+    // A Floor 2 rapier shaped by the materials and fighting of this region.
+    item "Mesa Fleuret" {
+        rarity "common"
+        kind "weapon"
+        attack 38
+        per-plus 4
+        max-plus 5
+        durability 164
+        buy-price 240
+        sell-price 80
+    }
+
+    // A Floor 2 hand axe shaped by the materials and fighting of this region.
+    item "Wind Hook" {
+        rarity "common"
+        kind "weapon"
+        attack 38
+        per-plus 4
+        max-plus 5
+        durability 170
+        buy-price 252
+        sell-price 84
+    }
+
+    // A Floor 2 mace shaped by the materials and fighting of this region.
+    item "Herdsman Mace" {
+        rarity "common"
+        kind "weapon"
+        attack 38
+        per-plus 4
+        max-plus 5
+        durability 176
+        buy-price 264
+        sell-price 88
+    }
+
+    // A Floor 2 spear shaped by the materials and fighting of this region.
+    item "Redstone Spear" {
+        rarity "common"
+        kind "weapon"
+        attack 38
+        per-plus 4
+        max-plus 5
+        durability 182
+        buy-price 276
+        sell-price 92
+    }
+
+    // A Floor 2 greatsword shaped by the materials and fighting of this region.
+    item "Ur Broadblade" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 188
+        buy-price 288
+        sell-price 96
+    }
+
+    // A Floor 2 war pick shaped by the materials and fighting of this region.
+    item "Taurus Pick" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 194
+        buy-price 300
+        sell-price 100
+    }
+
+    // A Floor 2 staff shaped by the materials and fighting of this region.
+    item "Gale Staff" {
+        rarity "rare"
+        kind "weapon"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 200
+        buy-price 0
+        sell-price 128
+    }
+
+    // A Floor 2 greataxe shaped by the materials and fighting of this region.
+    item "Kingbreaker Axe" {
+        rarity "epic"
+        kind "weapon"
+        attack 54
+        per-plus 4
+        max-plus 5
+        durability 206
+        buy-price 0
+        sell-price 128
+    }
+
+    // Regional leather protection made for the hazards of Floor 2.
+    item "Windward Cap" {
+        rarity "common"
+        kind "armor"
+        defense 12
+        durability 166
+        buy-price 790
+        sell-price 263
+    }
+
+    // Regional hide protection made for the hazards of Floor 2.
+    item "Highland Jerkin" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 176
+        buy-price 888
+        sell-price 296
+    }
+
+    // Regional mail protection made for the hazards of Floor 2.
+    item "Taurus Mail Sleeves" {
+        rarity "uncommon"
+        kind "armor"
+        defense 18
+        durability 186
+        buy-price 985
+        sell-price 328
+    }
+
+    // Regional mail protection made for the hazards of Floor 2.
+    item "Redstone Greaves" {
+        rarity "uncommon"
+        kind "armor"
+        defense 18
+        durability 196
+        buy-price 1082
+        sell-price 361
+    }
+
+    // Regional plate protection made for the hazards of Floor 2.
+    item "Mesa Guard" {
+        rarity "uncommon"
+        kind "armor"
+        defense 21
+        durability 206
+        buy-price 1180
+        sell-price 393
+    }
+
+}
+
+battle {    item "highland-draught" ability="drink-draught" mirrors-item="Highland Draught"
+
+    equipment "mesa-fleuret" slot="main-hand" integrity=164 encumbrance=3 mirrors-item="Mesa Fleuret" {
+        weapon family="rapier" power=11 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=7
+    }
+
+    equipment "wind-hook" slot="main-hand" integrity=170 encumbrance=5 mirrors-item="Wind Hook" {
+        weapon family="hand-axe" power=15 channel="slash" penetration=80 reach=0 hands=1 block=4
+    }
+
+    equipment "herdsman-mace" slot="main-hand" integrity=176 encumbrance=6 mirrors-item="Herdsman Mace" {
+        weapon family="mace" power=15 channel="blunt" penetration=180 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "redstone-spear" slot="main-hand" integrity=182 encumbrance=5 mirrors-item="Redstone Spear" {
+        weapon family="spear" power=15 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "ur-broadblade" slot="main-hand" integrity=188 encumbrance=10 mirrors-item="Ur Broadblade" {
+        weapon family="greatsword" power=23 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "taurus-pick" slot="main-hand" integrity=194 encumbrance=6 mirrors-item="Taurus Pick" {
+        weapon family="war-pick" power=19 channel="pierce" penetration=320 reach=0 hands=1 block=7
+    }
+
+    equipment "gale-staff" slot="main-hand" integrity=200 encumbrance=5 mirrors-item="Gale Staff" {
+        weapon family="staff" power=17 channel="blunt" penetration=20 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "kingbreaker-axe" slot="main-hand" integrity=206 encumbrance=12 mirrors-item="Kingbreaker Axe" {
+        weapon family="greataxe" power=27 channel="slash" penetration=100 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-5
+    }
+
+    equipment "windward-cap" slot="head" integrity=166 encumbrance=3 mirrors-item="Windward Cap" {
+        armor layer=1 {
+            covers "head" 760
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "highland-jerkin" slot="torso" integrity=176 encumbrance=5 mirrors-item="Highland Jerkin" {
+        armor layer=1 {
+            covers "torso" 795
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "taurus-mail-sleeves" slot="arms" integrity=186 encumbrance=7 mirrors-item="Taurus Mail Sleeves" {
+        armor layer=2 {
+            covers "arm" 830
+            protection "slash" 6
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "redstone-greaves" slot="legs" integrity=196 encumbrance=9 mirrors-item="Redstone Greaves" {
+        armor layer=2 {
+            covers "leg" 865
+            protection "slash" 6
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "mesa-guard" slot="off-hand" integrity=206 encumbrance=11 mirrors-item="Mesa Guard" {
+        armor layer=3 {
+            covers "arm" 450
+            covers "torso" 360
+            protection "slash" 7
+            protection "pierce" 5
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "mesa-fleuret" "Mesa Fleuret"
+    term "equipment" "wind-hook" "Wind Hook"
+    term "equipment" "herdsman-mace" "Herdsman Mace"
+    term "equipment" "redstone-spear" "Redstone Spear"
+    term "equipment" "ur-broadblade" "Ur Broadblade"
+    term "equipment" "taurus-pick" "Taurus Pick"
+    term "equipment" "gale-staff" "Gale Staff"
+    term "equipment" "kingbreaker-axe" "Kingbreaker Axe"
+    term "equipment" "windward-cap" "Windward Cap"
+    term "equipment" "highland-jerkin" "Highland Jerkin"
+    term "equipment" "taurus-mail-sleeves" "Taurus Mail Sleeves"
+    term "equipment" "redstone-greaves" "Redstone Greaves"
+    term "equipment" "mesa-guard" "Mesa Guard"
+}

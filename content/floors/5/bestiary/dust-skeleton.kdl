@@ -1,0 +1,64 @@
+// Imported from content cards.
+// Dust Skeleton. Dust Skeleton belongs to the dead family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Dust Skeleton" {
+        level 21
+        hp 1008
+        attack 92
+        defense 42
+        col-min 328
+        col-max 656
+        drop "Grave Bone" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "dead-blade-high"
+    cue "ribs-turn-side"
+
+    // rattling feint
+    ability "skeleton-rattle-feint" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=15
+            }
+        }
+        telegraph at=0 cue="dead-blade-high" specificity=1
+        telegraph at=8 cue="ribs-turn-side" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "dust-skeleton-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=40 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "skeleton-rattle-feint"
+    }
+
+    // Watch skeleton rattle feint: its late tell is the safest moment to commit a dodge or counter.
+    species "dust-skeleton" body="humanoid" doctrine="bold" bulk=950 tags="humanoid fodder" mirrors-monster="Dust Skeleton" {
+        attribute "might" 10
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        carries "dust-skeleton-blade"
+        carries "dust-veil"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "dead-blade-high" "a dry blade lifting over one shoulder"
+    term "cue" "ribs-turn-side" "the ribcage turning sideways instead of stepping"
+    term "ability" "skeleton-rattle-feint" "rattling feint"
+    term "equipment" "dust-skeleton-blade" "grave weapon"
+    term "species" "dust-skeleton" "dust skeleton" plural="dust skeletons"
+}

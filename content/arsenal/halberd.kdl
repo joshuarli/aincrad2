@@ -1,0 +1,184 @@
+// Imported from content cards.
+// The halberd: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+battle {
+    cue "halberd-middle-guard"
+    cue "long-reap-edge"
+    cue "crows-beak-point"
+    cue "halberd-rear-load"
+    cue "gate-break-butt"
+    cue "halberd-high-banner"
+    cue "banner-fall-tilt"
+
+    // The most versatile long weapon: hook, point and edge control distance well, but every change of line costs time.
+    family "halberd" {
+        ability "halberd-cut"
+        ability "halberd-placed-thrust"
+        ability "halberd-parting-hook"
+        ability "long-reap"
+        ability "crows-beak"
+        ability "gate-break"
+        ability "banner-fall"
+    }
+
+    // The plain halberd attack.
+    ability "halberd-cut" tags="melee basic edged" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=21
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 accuracy=-2
+    }
+
+    // A measured halberd attack placed on a chosen body part.
+    ability "halberd-placed-thrust" tags="melee aimed pointed" {
+        intent "damage" "single"
+        phases startup=13 resolve=1 recovery=21
+        cost stamina=7 focus=15
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce"
+        aimable
+    }
+
+    // A retreating check meant to punish pursuit without holding the line.
+    ability "halberd-parting-hook" tags="melee counter blunt" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=850 channel="blunt"
+        reaction on="leaves-reach" delay=6
+    }
+
+    // Long Reap is a practised halberd technique whose commitment becomes clear only late in the wind-up.
+    ability "long-reap" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=16 resolve=3 recovery=27
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=-2 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=31
+            }
+        }
+        telegraph at=0 cue="halberd-middle-guard" specificity=1
+        telegraph at=11 cue="long-reap-edge" specificity=3
+        interrupt by="stagger"
+        proficiency 280
+        aimable
+    }
+
+    // Crow's Beak is a practised halberd technique whose commitment becomes clear only late in the wind-up.
+    ability "crows-beak" tags="melee skill pointed area" {
+        intent "damage" "control" "area"
+        phases startup=16 resolve=2 recovery=27
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1550 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=5
+            }
+        }
+        telegraph at=0 cue="halberd-middle-guard" specificity=1
+        telegraph at=11 cue="crows-beak-point" specificity=3
+        interrupt by="stagger"
+        proficiency 450
+    }
+
+    // Gate Break is a practised halberd technique whose commitment becomes clear only late in the wind-up.
+    ability "gate-break" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=1750 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=45
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="halberd-rear-load" specificity=2
+        telegraph at=13 cue="gate-break-butt" specificity=3
+        interrupt by="stagger"
+        proficiency 660
+        aimable
+    }
+
+    // Banner Fall is a practised halberd technique whose commitment becomes clear only late in the wind-up.
+    ability "banner-fall" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=23 resolve=3 recovery=37
+        cost stamina=22
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=-5 {
+            on-hit {
+                effect "apply-status" "staggered" ticks=18
+            }
+        }
+        telegraph at=0 cue="halberd-high-banner" specificity=2
+        telegraph at=18 cue="banner-fall-tilt" specificity=3
+        interrupt by="stagger"
+        proficiency 870
+    }
+
+    // The plain halberd: numbers derived from the timing of its basic attack.
+    equipment "halberd" slot="main-hand" integrity=140 encumbrance=15 {
+        weapon family="halberd" power=19 channel="slash" penetration=0 reach=1 hands=2 block=5
+    }
+}
+
+text {
+    term "family" "halberd" "halberd"
+    term "equipment" "halberd" "halberd"
+    term "ability" "halberd-cut" "long halberd cut"
+    term "ability" "halberd-placed-thrust" "placed halberd thrust"
+    term "ability" "halberd-parting-hook" "parting hook"
+    term "ability" "long-reap" "long sweeping edge cut" known="Long Reap"
+    term "ability" "crows-beak" "hook-and-point thrust" known="Crow's Beak"
+    term "ability" "gate-break" "butt-end driving strike" known="Gate Break"
+    term "ability" "banner-fall" "full descending halberd cut" known="Banner Fall"
+    term "cue" "halberd-middle-guard" "the shaft level across the waist"
+    term "cue" "long-reap-edge" "the axe edge rotating outward"
+    term "cue" "crows-beak-point" "the rear hand dropping to send the point ahead"
+    term "cue" "halberd-rear-load" "the halberd drawn back until the head passes the shoulder"
+    term "cue" "gate-break-butt" "the butt cap lining with the target"
+    term "cue" "halberd-high-banner" "the long shaft raised upright like a banner"
+    term "cue" "banner-fall-tilt" "the weapon tilting forward from above"
+    verbs "halberd" family="halberd" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "hewed" "cut" "swept"
+        tier 2 "hewed" "cut" "swept"
+        tier 3 "felled" "cleaved" "split"
+        finisher "cut down" "felled"
+    }
+    verbs "halberd-placed-thrust" ability="halberd-placed-thrust" {
+        tier 1 "pierced" "thrust" "punched"
+        tier 2 "pierced" "thrust" "punched"
+        tier 3 "pierced" "thrust" "punched"
+    }
+    verbs "halberd-parting-hook" ability="halberd-parting-hook" {
+        tier 1 "hooked" "checked" "dragged"
+        tier 2 "hooked" "checked" "dragged"
+        tier 3 "hooked" "checked" "dragged"
+    }
+    verbs "long-reap" ability="long-reap" {
+        tier 1 "reaped" "hewed" "swept"
+        tier 2 "reaped" "hewed" "swept"
+        tier 3 "reaped" "hewed" "swept"
+    }
+    verbs "crows-beak" ability="crows-beak" {
+        tier 1 "spiked" "pinned" "pierced"
+        tier 2 "spiked" "pinned" "pierced"
+        tier 3 "spiked" "pinned" "pierced"
+    }
+    verbs "gate-break" ability="gate-break" {
+        tier 1 "battered" "drove back" "crushed"
+        tier 2 "battered" "drove back" "crushed"
+        tier 3 "battered" "drove back" "crushed"
+    }
+    verbs "banner-fall" ability="banner-fall" {
+        tier 1 "felled" "cleaved" "split"
+        tier 2 "felled" "cleaved" "split"
+        tier 3 "felled" "cleaved" "split"
+    }
+}

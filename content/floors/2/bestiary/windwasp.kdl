@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Windwasp. Windwasp belongs to the wasp family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Windwasp" {
+        level 10
+        hp 480
+        attack 48
+        defense 20
+        col-min 80
+        col-max 160
+        drop "Ox Horn" chance=650 quantity=1
+        drop "Hornet Venom Sac" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "ring-drawn-back"
+    cue "ring-arm-straight"
+
+    // thrown iron ring
+    ability "ring-hurl" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=1 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=80
+            }
+        }
+        telegraph at=0 cue="ring-drawn-back" specificity=2
+        telegraph at=9 cue="ring-arm-straight" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "windwasp-sting" slot="stinger" natural=#true {
+        weapon family="sting" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "ring-hurl"
+    }
+
+    equipment "windwasp-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Watch ring hurl: its late tell is the safest moment to commit a dodge or counter.
+    species "windwasp" body="insect" doctrine="bold" bulk=500 tags="insect swarm" mirrors-monster="Windwasp" {
+        attribute "might" 9
+        attribute "agility" 9
+        attribute "endurance" 9
+        attribute "perception" 9
+        attribute "experience" 10
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "windwasp-sting"
+        natural "windwasp-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ring-drawn-back" "an iron ring drawn beside the ear"
+    term "cue" "ring-arm-straight" "the throwing arm straightening toward the target"
+    term "ability" "ring-hurl" "thrown iron ring"
+    term "equipment" "windwasp-sting" "stinger"
+    term "species" "windwasp" "windwasp" plural="windwasps"
+}

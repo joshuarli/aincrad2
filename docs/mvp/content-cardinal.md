@@ -104,6 +104,31 @@ content`, `build-battle content`, `build-battle-text content`.
 `a2_cardinal::export_facet(tree, "battle", dir)` writes one pack's part of the tree
 as a plain directory, for tests and tools that want to change one pack alone.
 
+### Content cards
+
+A large pack written outside the repository arrives as content cards: strict JSON
+describing floors, zones, weapon types, techniques, statuses, body plans, creatures,
+bosses, items, quests and vendors on documented scales (`crates/cardinal/src/cards.rs`
+is the definition; `a2-cardinal cards-schema` prints it).
+
+```
+a2-cardinal pack-prompt --world content --battle content \
+    --template docs/content/pack-prompt.template.md --examples tests/cards/sample
+                                      # the request for a pack, with what exists now
+a2-cardinal check-cards <dir> --world content --battle content
+                                      # everything wrong with a pack, one line each
+a2-cardinal import-cards <dir> --into content
+                                      # write it into the tree as source
+```
+
+`import-cards` writes weapon types into `arsenal/`, shared statuses and body plans
+into `rules/`, and each floor that comes with its `floor` card into `floors/<n>/`.
+Every file it writes starts with `// Imported from content cards.`; importing again
+replaces a file only while that line stands. It prints a note for everything it left
+out or changed, and it never touches a floor the tree already has by hand. Imported
+floors are not built until `pack.kdl` lists them, which should follow tuning with
+`battlelab sweep`, not precede it. Packs as received are kept under `content/cards/`.
+
 ## 2. Examples by category
 
 ### World

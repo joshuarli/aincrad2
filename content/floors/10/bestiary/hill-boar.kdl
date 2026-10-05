@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Hill Boar. Hill Boar belongs to the boar family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Hill Boar" {
+        level 42
+        hp 2016
+        attack 176
+        defense 84
+        col-min 3436
+        col-max 6872
+        drop "Samurai Mask Shard" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "kagachi-blade-short"
+    cue "kagachi-hilt-forward"
+
+    // armored hilt crush
+    ability "kagachi-hilt-crush" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="kagachi-blade-short" specificity=2
+        telegraph at=12 cue="kagachi-hilt-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "hill-boar-horn" slot="tusks" natural=#true {
+        weapon family="tusk" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "kagachi-hilt-crush"
+    }
+
+    equipment "hill-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // Watch kagachi hilt crush: its late tell is the safest moment to commit a dodge or counter.
+    species "hill-boar" body="tusker" doctrine="bold" bulk=1100 tags="tusker bruiser" mirrors-monster="Hill Boar" {
+        attribute "might" 15
+        attribute "agility" 13
+        attribute "endurance" 13
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hill-boar-horn"
+        natural "hill-boar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "kagachi-blade-short" "the katana shortening across the chest"
+    term "cue" "kagachi-hilt-forward" "the hilt turning straight toward the face"
+    term "ability" "kagachi-hilt-crush" "armored hilt crush"
+    term "equipment" "hill-boar-horn" "tusks"
+    term "species" "hill-boar" "hill boar" plural="hill boars"
+}

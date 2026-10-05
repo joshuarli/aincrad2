@@ -1,0 +1,74 @@
+// Imported from content cards.
+// Mist Wolf. Mist Wolf belongs to the wolf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Mist Wolf" {
+        level 14
+        hp 672
+        attack 64
+        defense 28
+        col-min 128
+        col-max 256
+        drop "Mist Wolf Pelt" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "wolf-fades-sideways"
+    cue "wolf-shoulders-rise"
+
+    // mist-hidden pounce
+    ability "mist-pounce" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=19 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2450 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=24
+            }
+        }
+        telegraph at=0 cue="wolf-fades-sideways" specificity=1
+        telegraph at=12 cue="wolf-shoulders-rise" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "mist-wolf-jaws" slot="jaws" natural=#true {
+        weapon family="wolf-jaws" power=4 channel="pierce" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "mist-pounce"
+    }
+
+    equipment "mist-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Watch mist pounce: its late tell is the safest moment to commit a dodge or counter.
+    species "mist-wolf" body="quadruped" doctrine="wolf-pack" bulk=900 tags="quadruped packhunter" mirrors-monster="Mist Wolf" {
+        attribute "might" 9
+        attribute "agility" 11
+        attribute "endurance" 9
+        attribute "perception" 9
+        attribute "experience" 14
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mist-wolf-jaws"
+        natural "mist-wolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wolf-fades-sideways" "the wolf slipping sideways into the mist"
+    term "cue" "wolf-shoulders-rise" "two shoulders rising out of the fog"
+    term "ability" "mist-pounce" "mist-hidden pounce"
+    term "equipment" "mist-wolf-jaws" "jaws"
+    term "species" "mist-wolf" "mist wolf" plural="mist wolves"
+}

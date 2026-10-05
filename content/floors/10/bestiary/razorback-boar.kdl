@@ -1,0 +1,66 @@
+// Imported from content cards.
+// Razorback Boar. Razorback Boar belongs to the boar family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Razorback Boar" {
+        level 45
+        hp 2160
+        attack 188
+        defense 90
+        col-min 3436
+        col-max 6872
+        drop "Samurai Mask Shard" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "false-kagachi-feet-cross"
+
+    // believed serpent step
+    ability "false-kagachi-serpent-step" tags="melee movement pointed natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=18
+        cost stamina=8
+        effect "apply-status" "hasted" ticks=60 who="actor"
+        telegraph at=0 cue="kagachi-blade-back" specificity=1
+        telegraph at=9 cue="false-kagachi-feet-cross" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "razorback-boar-horn" slot="tusks" natural=#true {
+        weapon family="tusk" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "false-kagachi-serpent-step"
+    }
+
+    equipment "razorback-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // Watch false kagachi serpent step: its late tell is the safest moment to commit a dodge or counter.
+    species "razorback-boar" body="tusker" doctrine="bold" bulk=1100 tags="tusker bruiser" mirrors-monster="Razorback Boar" {
+        attribute "might" 15
+        attribute "agility" 13
+        attribute "endurance" 13
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "razorback-boar-horn"
+        natural "razorback-boar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "false-kagachi-feet-cross" "the feet seeming to cross for a vanishing sidestep"
+    term "ability" "false-kagachi-serpent-step" "believed serpent step"
+    term "equipment" "razorback-boar-horn" "tusks"
+    term "species" "razorback-boar" "razorback boar" plural="razorback boars"
+}

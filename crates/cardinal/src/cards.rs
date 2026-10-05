@@ -695,7 +695,7 @@ impl Inventory {
         format!("{{\n{}\n}}", rows.join(",\n"))
     }
 
-    fn has(&self, kind: Kind, id: &str) -> bool { self.entries.get(&kind).is_some_and(|list| list.iter().any(|(known, _)| known == id)) }
+    pub fn has(&self, kind: Kind, id: &str) -> bool { self.entries.get(&kind).is_some_and(|list| list.iter().any(|(known, _)| known == id)) }
 }
 
 /// The JSON Schema of one pack part.
@@ -796,7 +796,6 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
                 let attributes = [card.attributes.might, card.attributes.agility, card.attributes.endurance, card.attributes.perception, card.attributes.will, card.attributes.experience];
                 if attributes.iter().any(|value| !(1..=20).contains(value)) { wrong(own.0, own.1, "attributes run from 1 to 20".to_owned()); }
                 if card.natural_weapons.is_empty() && card.moves.is_empty() { wrong(own.0, own.1, "has nothing to fight with".to_owned()); }
-                if !card.wears.is_empty() && card.hide.is_some() { wrong(own.0, own.1, "wears armor and also lists a hide; give one".to_owned()); }
                 if card.group_min == 0 || card.group_min > card.group_max { wrong(own.0, own.1, format!("group size {}..{} is not a range", card.group_min, card.group_max)); }
                 if card.col_min > card.col_max { wrong(own.0, own.1, "col_min is above col_max".to_owned()); }
                 if card.drops.iter().any(|drop| drop.chance > 1000 || drop.quantity == 0) { wrong(own.0, own.1, "a drop's chance is permille and its quantity at least 1".to_owned()); }
@@ -1016,26 +1015,26 @@ mod tests {
     fn every_kind_of_mistake_is_named_where_it_is() {
         for (find, replace, expected) in [
             // Defining again what exists, by id.
-            ("\"id\": \"rapier\", \"name\": \"rapier\"", "\"id\": \"sword\", \"name\": \"rapier\"", "shared / weapon-type sword: already exists"),
+            ("\"id\": \"estoc\", \"name\": \"estoc\"", "\"id\": \"sword\", \"name\": \"estoc\"", "shared / weapon-type sword: already exists"),
             ("\"id\": \"chilled\"", "\"id\": \"poisoned\"", "shared / status poisoned: already exists"),
             // References that lead nowhere.
-            ("\"basic_move\": \"rapier-thrust\"", "\"basic_move\": \"lunge-of-nothing\"", "its basic move `lunge-of-nothing` is not among its moves"),
-            ("\"monster\": \"trembling-ox\", \"count_min\": 1", "\"monster\": \"shaking-ox\", \"count_min\": 1", "floor-02 / zone south-pasture: monster `shaking-ox` is not defined"),
-            ("\"body\": \"ox\", \"bulk\": 2600", "\"body\": \"centipede\", \"bulk\": 2600", "floor-02 / monster trembling-ox: body plan `centipede` is not defined"),
+            ("\"basic_move\": \"estoc-thrust\"", "\"basic_move\": \"lunge-of-nothing\"", "its basic move `lunge-of-nothing` is not among its moves"),
+            ("\"monster\": \"trembling-elk\", \"count_min\": 1", "\"monster\": \"shaking-elk\", \"count_min\": 1", "floor-02 / zone south-pasture: monster `shaking-elk` is not defined"),
+            ("\"body\": \"elk\", \"bulk\": 2600", "\"body\": \"centipede\", \"bulk\": 2600", "floor-02 / monster trembling-elk: body plan `centipede` is not defined"),
             ("\"how\": \"shop\", \"from\": \"urbus-smith\" }], \"flavor\": \"Light", "\"how\": \"shop\", \"from\": \"nowhere\" }], \"flavor\": \"Light", "floor-02 / weapon wind-fleuret: its source `nowhere` is not defined"),
-            ("\"part\": \"horns\", \"drop\": \"ox-horn\", \"disables\": [\"horn-toss\"] }],\n      \"drops\": [{", "\"part\": \"antlers\", \"drop\": \"ox-horn\", \"disables\": [\"horn-toss\"] }],\n      \"drops\": [{", "its body plan has no part `antlers`"),
+            ("\"part\": \"antlers\", \"drop\": \"elk-antler\", \"disables\": [\"antler-toss\"] }],\n      \"drops\": [{", "\"part\": \"hooves\", \"drop\": \"elk-antler\", \"disables\": [\"antler-toss\"] }],\n      \"drops\": [{", "its body plan has no part `hooves`"),
             ("\"gauge\": \"poise\"", "\"gauge\": \"luck\"", "there is no gauge `luck`"),
             ("\"stat\": \"rate\"", "\"stat\": \"charm\"", "there is no stat `charm`"),
             // Numbers off their scales.
             ("\"power\": 4, \"channel\": \"pierce\"", "\"power\": 40, \"channel\": \"pierce\"", "power 40 is outside 1..=12"),
             ("\"level\": 10, \"role\": \"bruiser\"", "\"level\": 31, \"role\": \"bruiser\"", "level 31 is outside floor 2's 9..15"),
-            ("{ \"at\": 7, \"cue\": \"rapier-glow\"", "{ \"at\": 40, \"cue\": \"rapier-glow\"", "cue rapier-glow at tick 40 is out of order or after the technique lands"),
+            ("{ \"at\": 7, \"cue\": \"estoc-glow\"", "{ \"at\": 40, \"cue\": \"estoc-glow\"", "cue estoc-glow at tick 40 is out of order or after the technique lands"),
             ("\"might\": 14", "\"might\": 0", "attributes run from 1 to 20"),
             // Shapes that cannot be.
             ("\"kind\": \"town\", \"safe\": true", "\"kind\": \"town\", \"safe\": false", "floor-02 / zone urbus: an unsafe zone needs encounters"),
             ("{ \"below\": 500, \"pattern\": \"The Rush\"", "{ \"below\": 1000, \"pattern\": \"The Rush\"", "phases start at 1000 and each begins lower than the one before"),
             ("\"believed\": \"The Bellow\"", "\"believed\": \"The Rush\"", "the rumor names a pattern the boss really uses"),
-            ("\"id\": \"horns\", \"parent\": \"head\"", "\"id\": \"horns\", \"parent\": \"tail\"", "part horns hangs from `tail`, which does not come before it"),
+            ("\"id\": \"antlers\", \"parent\": \"head\"", "\"id\": \"antlers\", \"parent\": \"tail\"", "part antlers hangs from `tail`, which does not come before it"),
             ("\"card\": \"floor\", \"id\": \"floor-02\", \"floor\": 2", "\"card\": \"floor\", \"id\": \"floor-02\", \"floor\": 3", "is of floor 3 but written in floor-02"),
         ] {
             let pack = sample(&[(find, replace)]);

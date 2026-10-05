@@ -1,0 +1,112 @@
+// Imported from content cards.
+// Nerius The Evil Treant, lord of floor 3. The floor lord of The Wavering Mists. Its size and body plan make the breakable left-vine a raid objective rather than incidental damage.
+
+world {
+    pattern "Opening Measure (Nerius The Evil Treant)" {
+    }
+
+    pattern "Broken Rhythm (Nerius The Evil Treant)" {
+    }
+
+    pattern "Last Gate (Nerius The Evil Treant)" {
+    }
+
+    pattern "False Pattern (Nerius The Evil Treant)" {
+    }
+
+    boss "Nerius The Evil Treant" {
+        location "Treant Sanctum"
+        sentinel "Mist Wolf"
+        reward "Nerius Cleaver"
+        recommended-power 3040
+        phase 1 below-hp=1000 pattern="Opening Measure (Nerius The Evil Treant)" hp=3456 attack=136 targets=1
+        phase 2 below-hp=600 pattern="Broken Rhythm (Nerius The Evil Treant)" hp=2592 attack=144 targets=2
+        phase 3 below-hp=300 pattern="Last Gate (Nerius The Evil Treant)" hp=2592 attack=152 targets=3
+    }
+}
+
+battle {
+    equipment "nerius-the-evil-treant-weapon" slot="jaws" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "nerius-branch-cleave"
+        grants "nerius-root-spike"
+        grants "nerius-trunk-fall"
+        grants "nerius-splinter-rake"
+    }
+
+    equipment "nerius-the-evil-treant-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // The dangerous phase change comes after half vitality; watch the late cue on nerius trunk fall rather than trusting old route notes.
+    species "nerius-the-evil-treant" body="plant" doctrine="captain" bulk=11250 tags="plant boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 13
+        attribute "endurance" 17
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 9000
+        scale "blood" 6750
+        scale "shock" 4500
+        scale "poise" 4500
+        natural "nerius-the-evil-treant-weapon"
+        natural "nerius-the-evil-treant-hide"
+        ability "advance"
+    }
+
+    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    doctrine "nerius-the-evil-treant-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="nerius-root-spike" target="highest(threat)"
+        rule do="nerius-branch-cleave"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Shortens the pause between commitments and changes targets after every miss.
+    doctrine "nerius-the-evil-treant-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="nerius-trunk-fall" target="highest(threat)"
+        rule do="nerius-root-spike" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    doctrine "nerius-the-evil-treant-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="nerius-trunk-fall" target="highest(threat)"
+        rule do="nerius-splinter-rake" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Nerius The Evil Treant" species="nerius-the-evil-treant" sentinel="mist-wolf" {
+        phase below=1000 doctrine="nerius-the-evil-treant-phase-1"
+        phase below=600 doctrine="nerius-the-evil-treant-phase-2" adds=1 per=5
+        phase below=300 doctrine="nerius-the-evil-treant-phase-3" status="berserk"
+        pattern "Opening Measure (Nerius The Evil Treant)" tag="opening-measure-nerius-the-evil-treant"
+        pattern "Broken Rhythm (Nerius The Evil Treant)" tag="broken-rhythm-nerius-the-evil-treant"
+        pattern "Last Gate (Nerius The Evil Treant)" tag="last-gate-nerius-the-evil-treant"
+        pattern "False Pattern (Nerius The Evil Treant)" tag="false-pattern-nerius-the-evil-treant"
+        drop part="left-vine" item="Nerius Black Heartwood"
+    }
+}
+
+text {
+    term "equipment" "nerius-the-evil-treant-weapon" "boss weapon"
+    term "species" "nerius-the-evil-treant" "nerius the evil treant" plural="nerius the evil treants"
+}

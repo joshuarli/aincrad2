@@ -1,0 +1,81 @@
+// Imported from content cards.
+// Quarry Lizard. Quarry Lizard belongs to the lizard family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Quarry Lizard" {
+        level 25
+        hp 1200
+        attack 108
+        defense 50
+        col-min 524
+        col-max 1048
+        drop "Quarry Scale" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "lizard-claws-spread"
+    cue "lizard-tail-stiff"
+
+    // rock-scramble bite
+    ability "lizard-rock-scramble" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=19 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2450 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=19
+            }
+        }
+        telegraph at=0 cue="lizard-claws-spread" specificity=1
+        telegraph at=11 cue="lizard-tail-stiff" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "quarry-lizard-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "lizard-rock-scramble"
+    }
+
+    equipment "quarry-lizard-tail" slot="tail" natural=#true {
+        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "quarry-lizard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // Watch lizard rock scramble: its late tell is the safest moment to commit a dodge or counter.
+    species "quarry-lizard" body="lizard" doctrine="cautious" bulk=1100 tags="lizard skirmisher" mirrors-monster="Quarry Lizard" {
+        attribute "might" 11
+        attribute "agility" 13
+        attribute "endurance" 11
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "quarry-lizard-jaws"
+        natural "quarry-lizard-tail"
+        natural "quarry-lizard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lizard-claws-spread" "all four claws spreading flat on the rock"
+    term "cue" "lizard-tail-stiff" "the tail stiffening straight behind"
+    term "ability" "lizard-rock-scramble" "rock-scramble bite"
+    term "equipment" "quarry-lizard-jaws" "jaws"
+    term "equipment" "quarry-lizard-tail" "tail"
+    term "species" "quarry-lizard" "quarry lizard" plural="quarry lizards"
+}

@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Ruin Gargoyle. Ruin Gargoyle belongs to the stone family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Ruin Gargoyle" {
+        level 24
+        hp 1152
+        attack 104
+        defense 48
+        col-min 328
+        col-max 656
+        drop "Old Bronze Clasp" chance=650 quantity=1
+        drop "Ash Scorpion Stinger" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "scorpion-tail-high"
+    cue "scorpion-stinger-pauses"
+
+    // high tail feint
+    ability "scorpion-tail-feint" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2450 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=54
+            }
+        }
+        telegraph at=0 cue="scorpion-tail-high" specificity=1
+        telegraph at=12 cue="scorpion-stinger-pauses" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "ruin-gargoyle-fist" slot="natural" natural=#true {
+        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "scorpion-tail-feint"
+    }
+
+    equipment "ruin-gargoyle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Watch scorpion tail feint: its late tell is the safest moment to commit a dodge or counter.
+    species "ruin-gargoyle" body="bird" doctrine="cautious" bulk=500 tags="bird ambusher" mirrors-monster="Ruin Gargoyle" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ruin-gargoyle-fist"
+        natural "ruin-gargoyle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "scorpion-tail-high" "the segmented tail lifting high over the back"
+    term "cue" "scorpion-stinger-pauses" "the stinger pausing directly above the head"
+    term "ability" "scorpion-tail-feint" "high tail feint"
+    term "equipment" "ruin-gargoyle-fist" "stone limb"
+    term "species" "ruin-gargoyle" "ruin gargoyle" plural="ruin gargoyles"
+}

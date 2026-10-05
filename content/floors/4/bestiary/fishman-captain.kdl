@@ -1,0 +1,65 @@
+// Imported from content cards.
+// Fishman Captain. Fishman Captain belongs to the fishman family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Fishman Captain" {
+        level 22
+        hp 1584
+        attack 120
+        defense 55
+        col-min 204
+        col-max 612
+        drop "Marsh Serpent Scale" chance=450 quantity=1
+    }
+}
+
+battle {
+    cue "hippocampus-tail-coils"
+    cue "water-draws-back"
+
+    // broad tail wave
+    ability "wythege-tail-wave" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 accuracy=-3 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="hippocampus-tail-coils" specificity=1
+        telegraph at=14 cue="water-draws-back" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "fishman-captain-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "wythege-tail-wave"
+    }
+
+    // Watch wythege tail wave: its late tell is the safest moment to commit a dodge or counter.
+    species "fishman-captain" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="Fishman Captain" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 12
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        carries "fishman-captain-blade"
+        carries "canal-mail-sleeves"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "hippocampus-tail-coils" "the scaled tail coiling against the basin floor"
+    term "cue" "water-draws-back" "water drawing away from the sweeping side"
+    term "ability" "wythege-tail-wave" "broad tail wave"
+    term "equipment" "fishman-captain-blade" "weapon"
+    term "species" "fishman-captain" "fishman captain" plural="fishman captains"
+}

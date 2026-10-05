@@ -1,0 +1,79 @@
+// Imported from content cards.
+// Mudjaw Crocodile. Mudjaw Crocodile belongs to the river family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Mudjaw Crocodile" {
+        level 34
+        hp 2448
+        attack 180
+        defense 85
+        col-min 838
+        col-max 2514
+        drop "Palm Ape Sinew" chance=450 quantity=1
+    }
+}
+
+battle {
+    cue "wyrm-head-cants"
+
+    // wide fire breath
+    ability "aghiera-flame-fan" tags="melee area fire natural" {
+        intent "damage" "area"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=17
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1450 accuracy=-4 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=42
+            }
+        }
+        telegraph at=0 cue="wyrm-throat-swells" specificity=1
+        telegraph at=19 cue="wyrm-head-cants" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "mudjaw-crocodile-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "aghiera-flame-fan"
+    }
+
+    equipment "mudjaw-crocodile-tail" slot="tail" natural=#true {
+        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "mudjaw-crocodile-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // Watch aghiera flame fan: its late tell is the safest moment to commit a dodge or counter.
+    species "mudjaw-crocodile" body="lizard" doctrine="captain" bulk=1100 tags="lizard elite" mirrors-monster="Mudjaw Crocodile" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 13
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mudjaw-crocodile-jaws"
+        natural "mudjaw-crocodile-tail"
+        natural "mudjaw-crocodile-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wyrm-head-cants" "the head canting to begin a broad sweep"
+    term "ability" "aghiera-flame-fan" "wide fire breath"
+    term "equipment" "mudjaw-crocodile-jaws" "jaws"
+    term "equipment" "mudjaw-crocodile-tail" "tail"
+    term "species" "mudjaw-crocodile" "mudjaw crocodile" plural="mudjaw crocodiles"
+}

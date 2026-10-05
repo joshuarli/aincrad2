@@ -1,0 +1,184 @@
+// Imported from content cards.
+// The staff: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+battle {
+    cue "staff-level-set"
+    cue "long-guard-sweep"
+    cue "ash-sweep-drop"
+    cue "staff-ground-plant"
+    cue "vaulting-blow-lift"
+    cue "staff-rear-chamber"
+    cue "rooted-thrust-drive"
+
+    // Low damage but excellent reach, defense and footing control, rewarding timing rather than armor penetration.
+    family "staff" {
+        ability "staff-strike"
+        ability "staff-placed-strike"
+        ability "staff-retreating-jab"
+        ability "long-guard"
+        ability "ash-sweep"
+        ability "vaulting-blow"
+        ability "rooted-thrust"
+    }
+
+    // The plain staff attack.
+    ability "staff-strike" tags="melee basic blunt" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=15
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=4
+    }
+
+    // A measured staff attack placed on a chosen body part.
+    ability "staff-placed-strike" tags="melee aimed blunt" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=17
+        cost stamina=6 focus=15
+        selector "enemy"
+        effect "damage" scale=850 accuracy=7
+        aimable
+    }
+
+    // A retreating check meant to punish pursuit without holding the line.
+    ability "staff-retreating-jab" tags="melee counter blunt" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=750 accuracy=6
+        reaction on="leaves-reach" delay=6
+    }
+
+    // Long Guard is a practised staff technique whose commitment becomes clear only late in the wind-up.
+    ability "long-guard" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=12 resolve=3 recovery=21
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=5 {
+            on-hit {
+                effect "apply-status" "braced" ticks=70
+            }
+        }
+        telegraph at=0 cue="staff-level-set" specificity=1
+        telegraph at=7 cue="long-guard-sweep" specificity=3
+        interrupt by="stagger"
+        proficiency 220
+        aimable
+    }
+
+    // Ash Sweep is a practised staff technique whose commitment becomes clear only late in the wind-up.
+    ability "ash-sweep" tags="melee skill blunt area" {
+        intent "damage" "area"
+        phases startup=12 resolve=3 recovery=22
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=3 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=42
+            }
+        }
+        telegraph at=0 cue="staff-level-set" specificity=1
+        telegraph at=7 cue="ash-sweep-drop" specificity=3
+        interrupt by="stagger"
+        proficiency 400
+    }
+
+    // Vaulting Blow is a practised staff technique whose commitment becomes clear only late in the wind-up.
+    ability "vaulting-blow" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=17 resolve=2 recovery=27
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=1 {
+            on-hit {
+                effect "apply-status" "staggered" ticks=10
+            }
+        }
+        telegraph at=0 cue="staff-ground-plant" specificity=2
+        telegraph at=12 cue="vaulting-blow-lift" specificity=3
+        interrupt by="stagger"
+        proficiency 620
+        aimable
+    }
+
+    // Rooted Thrust is a practised staff technique whose commitment becomes clear only late in the wind-up.
+    ability "rooted-thrust" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=15 resolve=1 recovery=25
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=7 {
+            on-hit {
+                effect "push" bands=1
+                effect "drain" gauge="poise" amount=130
+            }
+        }
+        telegraph at=0 cue="staff-rear-chamber" specificity=2
+        telegraph at=10 cue="rooted-thrust-drive" specificity=3
+        interrupt by="stagger"
+        proficiency 820
+    }
+
+    // The plain staff: numbers derived from the timing of its basic attack.
+    equipment "staff" slot="main-hand" integrity=140 encumbrance=15 {
+        weapon family="staff" power=14 channel="blunt" penetration=100 reach=1 hands=2 block=5
+    }
+}
+
+text {
+    term "family" "staff" "staff"
+    term "equipment" "staff" "staff"
+    term "ability" "staff-strike" "long staff strike"
+    term "ability" "staff-placed-strike" "placed staff strike"
+    term "ability" "staff-retreating-jab" "retreating butt jab"
+    term "ability" "long-guard" "braced sweeping guard" known="Long Guard"
+    term "ability" "ash-sweep" "low sweeping staff cut" known="Ash Sweep"
+    term "ability" "vaulting-blow" "vault-assisted downward strike" known="Vaulting Blow"
+    term "ability" "rooted-thrust" "two-hand body thrust" known="Rooted Thrust"
+    term "cue" "staff-level-set" "the staff leveled across both forearms"
+    term "cue" "long-guard-sweep" "the forward hand sliding toward the middle"
+    term "cue" "ash-sweep-drop" "the rear end dropping toward the ankles"
+    term "cue" "staff-ground-plant" "one end planted beside the lead foot"
+    term "cue" "vaulting-blow-lift" "both feet lightening as the shaft bends"
+    term "cue" "staff-rear-chamber" "the rear end tucked under one arm"
+    term "cue" "rooted-thrust-drive" "the back foot stamping as both hands extend"
+    verbs "staff" family="staff" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "rapped" "struck" "smacked"
+        tier 2 "rapped" "struck" "smacked"
+        tier 3 "hammered" "struck" "drove down"
+        finisher "struck down" "felled"
+    }
+    verbs "staff-placed-strike" ability="staff-placed-strike" {
+        tier 1 "rapped" "struck" "checked"
+        tier 2 "rapped" "struck" "checked"
+        tier 3 "rapped" "struck" "checked"
+    }
+    verbs "staff-retreating-jab" ability="staff-retreating-jab" {
+        tier 1 "jabbed" "checked" "prodded"
+        tier 2 "jabbed" "checked" "prodded"
+        tier 3 "jabbed" "checked" "prodded"
+    }
+    verbs "long-guard" ability="long-guard" {
+        tier 1 "swept" "checked" "batted"
+        tier 2 "swept" "checked" "batted"
+        tier 3 "swept" "checked" "batted"
+    }
+    verbs "ash-sweep" ability="ash-sweep" {
+        tier 1 "swept" "tripped" "knocked"
+        tier 2 "swept" "tripped" "knocked"
+        tier 3 "swept" "tripped" "knocked"
+    }
+    verbs "vaulting-blow" ability="vaulting-blow" {
+        tier 1 "hammered" "struck" "drove down"
+        tier 2 "hammered" "struck" "drove down"
+        tier 3 "hammered" "struck" "drove down"
+    }
+    verbs "rooted-thrust" ability="rooted-thrust" {
+        tier 1 "drove back" "thrust" "rammed"
+        tier 2 "drove back" "thrust" "rammed"
+        tier 3 "drove back" "thrust" "rammed"
+    }
+}

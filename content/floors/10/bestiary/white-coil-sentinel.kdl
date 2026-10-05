@@ -1,0 +1,66 @@
+// Imported from content cards.
+// White-Coil Sentinel. White-Coil Sentinel belongs to the snakefolk family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "White-Coil Sentinel" {
+        level 47
+        hp 3384
+        attack 245
+        defense 118
+        col-min 3436
+        col-max 10308
+        drop "Green-Scale Plate" chance=450 quantity=1
+        drop "Castle Rivet" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "ashigaru-spear-on-rim"
+    cue "ashigaru-back-foot-locks"
+
+    // ranked wall thrust
+    ability "ashigaru-wall-thrust" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=1 recovery=25
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "braced" ticks=75
+            }
+        }
+        telegraph at=0 cue="ashigaru-spear-on-rim" specificity=2
+        telegraph at=10 cue="ashigaru-back-foot-locks" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "white-coil-sentinel-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "ashigaru-wall-thrust"
+    }
+
+    // Watch ashigaru wall thrust: its late tell is the safest moment to commit a dodge or counter.
+    species "white-coil-sentinel" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="White-Coil Sentinel" {
+        attribute "might" 15
+        attribute "agility" 13
+        attribute "endurance" 15
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        carries "white-coil-sentinel-blade"
+        carries "castle-kote"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "ashigaru-spear-on-rim" "the spear shaft settling on the shield rim"
+    term "cue" "ashigaru-back-foot-locks" "the rear sandal locking square behind"
+    term "ability" "ashigaru-wall-thrust" "ranked wall thrust"
+    term "equipment" "white-coil-sentinel-blade" "weapon"
+    term "species" "white-coil-sentinel" "white-coil sentinel" plural="white-coil sentinels"
+}

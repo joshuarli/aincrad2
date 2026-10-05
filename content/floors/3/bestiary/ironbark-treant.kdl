@@ -1,0 +1,73 @@
+// Imported from content cards.
+// Ironbark Treant. Ironbark Treant belongs to the treant family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Ironbark Treant" {
+        level 18
+        hp 1296
+        attack 100
+        defense 45
+        col-min 128
+        col-max 384
+        drop "Glassweb Silk" chance=450 quantity=1
+        drop "Elf-Tempered Rivet" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "elf-front-foot-slides"
+
+    // long mist lunge
+    ability "mist-lunge" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=17 resolve=1 recovery=26
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1650 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="poise" amount=110
+            }
+        }
+        telegraph at=0 cue="elf-point-low" specificity=1
+        telegraph at=10 cue="elf-front-foot-slides" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "ironbark-treant-limb" slot="jaws" natural=#true {
+        weapon family="slam" power=5 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "mist-lunge"
+    }
+
+    equipment "ironbark-treant-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Watch mist lunge: its late tell is the safest moment to commit a dodge or counter.
+    species "ironbark-treant" body="plant" doctrine="captain" bulk=900 tags="plant elite" mirrors-monster="Ironbark Treant" {
+        attribute "might" 11
+        attribute "agility" 9
+        attribute "endurance" 11
+        attribute "perception" 9
+        attribute "experience" 18
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ironbark-treant-limb"
+        natural "ironbark-treant-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "elf-front-foot-slides" "the front foot sliding silently through the mist"
+    term "ability" "mist-lunge" "long mist lunge"
+    term "equipment" "ironbark-treant-limb" "heavy limb"
+    term "species" "ironbark-treant" "ironbark treant" plural="ironbark treants"
+}

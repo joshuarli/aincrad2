@@ -1,0 +1,2974 @@
+{
+  "part": "floor-06",
+  "cards": [
+    {
+      "card": "floor",
+      "id": "floor-06",
+      "floor": 6,
+      "name": "The Stone Canyons",
+      "theme": {
+        "environment": "stone canyons and quarries",
+        "climate": "hot by day, cold in shadow",
+        "mood": "hard, vertical and industrious",
+        "hazards": [
+          "narrow shelves make knockback unusually dangerous",
+          "falling chips and loose scree punish fights below quarry faces"
+        ]
+      },
+      "summary": "The floor is a cut landscape of quarries, ravines and stone towns. Lizards own the sunlit shelves, cliff birds strike from above, and golems walk wherever fresh rock has been quarried.",
+      "level_min": 25,
+      "level_max": 31,
+      "towns": [
+        "stachion",
+        "gosukai"
+      ],
+      "labyrinth": "pentagonal-labyrinth",
+      "boss": "the-irrational-cube",
+      "field_bosses": [
+        "great-stoneback"
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "stachion",
+      "floor": 6,
+      "name": "Stachion",
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 25,
+      "level_max": 25,
+      "description": "A planned stone city of square courts and numbered streets.",
+      "connects": [
+        {
+          "to": "sun-quarry",
+          "minutes": 20
+        },
+        {
+          "to": "gosukai",
+          "minutes": 15
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 262
+    },
+    {
+      "card": "zone",
+      "id": "gosukai",
+      "floor": 6,
+      "name": "Gosukai",
+      "kind": "village",
+      "safe": true,
+      "hidden": false,
+      "level_min": 25,
+      "level_max": 25,
+      "description": "A quarry settlement built into a deep amphitheater of worked rock.",
+      "connects": [
+        {
+          "to": "stachion",
+          "minutes": 15
+        },
+        {
+          "to": "split-ravine",
+          "minutes": 25
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 262
+    },
+    {
+      "card": "zone",
+      "id": "sun-quarry",
+      "floor": 6,
+      "name": "Sun Quarry",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 25,
+      "level_max": 28,
+      "description": "White quarry benches glare in the day and offer little cover.",
+      "connects": [
+        {
+          "to": "stachion",
+          "minutes": 25
+        },
+        {
+          "to": "split-ravine",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "quarry-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "redscale-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "stoneback-gecko",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "split-ravine",
+      "floor": 6,
+      "name": "Split Ravine",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 26,
+      "level_max": 29,
+      "description": "Two narrow shelves face each other across a deep crack.",
+      "connects": [
+        {
+          "to": "sun-quarry",
+          "minutes": 25
+        },
+        {
+          "to": "red-canyon",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cliff-vulture",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "razor-kite",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "red-canyon",
+      "floor": 6,
+      "name": "Red Canyon",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 27,
+      "level_max": 30,
+      "description": "Wind has cut red stone into ribs, spires and short blind gullies.",
+      "connects": [
+        {
+          "to": "split-ravine",
+          "minutes": 25
+        },
+        {
+          "to": "cliff-road",
+          "minutes": 30
+        },
+        {
+          "to": "gale-cleft",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "quarry-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "redscale-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "stoneback-gecko",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "cliff-road",
+      "floor": 6,
+      "name": "Cliff Road",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 28,
+      "level_max": 31,
+      "description": "A cart road clings to a sheer wall under nesting ledges.",
+      "connects": [
+        {
+          "to": "red-canyon",
+          "minutes": 25
+        },
+        {
+          "to": "mason-vault",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cliff-vulture",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "razor-kite",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "scree-centipede",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "mason-vault",
+      "floor": 6,
+      "name": "Mason Vault",
+      "kind": "dungeon",
+      "safe": false,
+      "hidden": false,
+      "level_min": 29,
+      "level_max": 31,
+      "description": "A cool underground store of half-finished statues and quarried blocks.",
+      "connects": [
+        {
+          "to": "cliff-road",
+          "minutes": 25
+        },
+        {
+          "to": "pentagonal-labyrinth",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "quarry-golem",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "chisel-golem",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "block-warden",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "gale-cleft",
+      "floor": 6,
+      "name": "Gale Cleft",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 30,
+      "level_max": 31,
+      "description": "A wind-cut crack behind a hanging slab, audible before it is visible.",
+      "connects": [
+        {
+          "to": "red-canyon",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "great-stoneback",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "pentagonal-labyrinth",
+      "floor": 6,
+      "name": "Pentagonal Labyrinth",
+      "kind": "labyrinth",
+      "safe": false,
+      "hidden": false,
+      "level_min": 31,
+      "level_max": 31,
+      "description": "A five-sided tower assembled from interlocking stone chambers.",
+      "connects": [
+        {
+          "to": "mason-vault",
+          "minutes": 40
+        },
+        {
+          "to": "cube-court",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "scree-centipede",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 3
+        },
+        {
+          "monster": "canyon-bat",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 2
+        },
+        {
+          "monster": "stone-tick",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "cube-court",
+      "floor": 6,
+      "name": "Cube Court",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 31,
+      "level_max": 31,
+      "description": "A bare pentagonal chamber scored by straight grooves in the floor.",
+      "connects": [
+        {
+          "to": "pentagonal-labyrinth",
+          "minutes": 45
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "move",
+      "id": "lizard-rock-scramble",
+      "name": "rock-scramble bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2450,
+      "accuracy": 2,
+      "startup": 19,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 55,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lizard-claws-spread",
+          "looks_like": "all four claws spreading flat on the rock",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "lizard-tail-stiff",
+          "looks_like": "the tail stiffening straight behind",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "scrambled into",
+        "pierced"
+      ],
+      "description": "rock-scramble bite"
+    },
+    {
+      "card": "move",
+      "id": "gecko-body-roll",
+      "name": "stoneback roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": -4,
+      "startup": 20,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gecko-lowers-side",
+          "looks_like": "the gecko lowering one armored side to the stone",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "gecko-tail-wraps",
+          "looks_like": "the tail wrapping tight around the body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled over",
+        "crushed",
+        "bowled"
+      ],
+      "description": "stoneback roll"
+    },
+    {
+      "card": "move",
+      "id": "vulture-stone-drop",
+      "name": "dropped quarry stone",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": -2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 31,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "vulture-talons-close",
+          "looks_like": "the vulture's talons closing around a loose stone",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "vulture-wings-brake",
+          "looks_like": "the wings braking hard above the target",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stoned",
+        "battered",
+        "struck"
+      ],
+      "description": "dropped quarry stone"
+    },
+    {
+      "card": "move",
+      "id": "golem-chisel-blow",
+      "name": "chisel-arm blow",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": -3,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "golem-chisel-back",
+          "looks_like": "the chisel arm drawing back square to the shoulder",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "golem-chisel-level",
+          "looks_like": "the stone point leveling dead ahead",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "punched through",
+        "chiseled",
+        "pierced"
+      ],
+      "description": "chisel-arm blow"
+    },
+    {
+      "card": "move",
+      "id": "warden-block-push",
+      "name": "block shield push",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 21,
+      "active": 2,
+      "recovery": 31,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "warden-block-forward",
+          "looks_like": "the square forearm block turning flat toward the target",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "warden-knee-bends",
+          "looks_like": "one stone knee bending for the drive",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "crushed",
+        "drove back"
+      ],
+      "description": "block shield push"
+    },
+    {
+      "card": "move",
+      "id": "scree-burrow-rise",
+      "name": "scree burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2450,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 29,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 22,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "scree-trickles",
+          "looks_like": "small stones trickling downhill against the wind",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "scree-bulges",
+          "looks_like": "the scree mound bulging beneath the target",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst into",
+        "pierced",
+        "threw up"
+      ],
+      "description": "scree burst"
+    },
+    {
+      "card": "move",
+      "id": "cube-face-drop",
+      "name": "falling cube face",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": -6,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 34,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cube-tilts-corner",
+          "looks_like": "the stone cube tilting onto one lower corner",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "cube-shadow-squares",
+          "looks_like": "its square shadow widening over the target",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crushed",
+        "flattened",
+        "smashed"
+      ],
+      "description": "falling cube face"
+    },
+    {
+      "card": "move",
+      "id": "cube-edge-sweep",
+      "name": "rotating edge sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": -4,
+      "startup": 24,
+      "active": 3,
+      "recovery": 35,
+      "stamina": 16,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cube-rotation-starts",
+          "looks_like": "one carved face beginning a slow rotation",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "cube-edge-level",
+          "looks_like": "a long stone edge leveling at chest height",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "battered",
+        "flung"
+      ],
+      "description": "rotating edge sweep"
+    },
+    {
+      "card": "move",
+      "id": "cube-corner-thrust",
+      "name": "driving corner thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": -1,
+      "startup": 25,
+      "active": 2,
+      "recovery": 37,
+      "stamina": 16,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cube-corner-points",
+          "looks_like": "one corner settling toward the target",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "cube-rear-face-lifts",
+          "looks_like": "the opposite face lifting from the floor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "punched into",
+        "pierced",
+        "drove through"
+      ],
+      "description": "driving corner thrust"
+    },
+    {
+      "card": "move",
+      "id": "cube-floor-slam",
+      "name": "whole-body floor slam",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": -5,
+      "startup": 28,
+      "active": 3,
+      "recovery": 41,
+      "stamina": 17,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 85,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cube-rises-flat",
+          "looks_like": "the cube rising unusually flat from the floor",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "cube-gap-opens",
+          "looks_like": "a dark gap opening beneath the whole lower face",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jarred",
+        "shook",
+        "slammed"
+      ],
+      "description": "whole-body floor slam"
+    },
+    {
+      "card": "move",
+      "id": "false-cube-split",
+      "name": "believed splitting face",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": -3,
+      "startup": 24,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cube-rotation-starts",
+          "looks_like": "one carved face beginning a slow rotation",
+          "specificity": 1
+        },
+        {
+          "at": 15,
+          "cue": "false-seam-opens",
+          "looks_like": "a false seam seeming to open across the face",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "cube-edge-sweep",
+      "verbs": [
+        "sliced",
+        "split",
+        "sheared"
+      ],
+      "description": "believed splitting face"
+    },
+    {
+      "card": "move",
+      "id": "stoneback-headslam",
+      "name": "stoneback head slam",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2900,
+      "accuracy": -2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 35,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 28,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stoneback-neck-draws",
+          "looks_like": "the armored neck drawing deep between the shoulders",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "stoneback-foreclaws-set",
+          "looks_like": "both foreclaws setting wide on the stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "headbutted",
+        "crushed",
+        "battered"
+      ],
+      "description": "stoneback head slam"
+    },
+    {
+      "card": "item",
+      "id": "quarry-scale",
+      "name": "Quarry Scale",
+      "floor": 6,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 314,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "quarry-lizard"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 6 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "redscale-plate",
+      "name": "Redscale Plate",
+      "floor": 6,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 380,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "redscale-lizard"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 6 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "vulture-quill",
+      "name": "Cliff Vulture Quill",
+      "floor": 6,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 445,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "stoneback-gecko"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 6 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "golem-chiselstone",
+      "name": "Golem Chiselstone",
+      "floor": 6,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 511,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "cliff-vulture"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 6 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "warden-joint-pin",
+      "name": "Warden Joint Pin",
+      "floor": 6,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 576,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "razor-kite"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 6 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "scree-chitin",
+      "name": "Scree Chitin",
+      "floor": 6,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 642,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "quarry-golem"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 6 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "quarry-draught",
+      "name": "Quarry Draught",
+      "floor": 6,
+      "kind": "consumable",
+      "rarity": "common",
+      "buy_price": 786,
+      "sell_price": 262,
+      "effect": {
+        "use": "heal",
+        "amount": 300
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-general"
+        }
+      ],
+      "used_for": "Routine healing for this floor's hunting routes."
+    },
+    {
+      "card": "item",
+      "id": "dust-eye-wash",
+      "name": "Dust Eye Wash",
+      "floor": 6,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 1048,
+      "sell_price": 341,
+      "effect": {
+        "use": "cure",
+        "tag": "disorientation"
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-apothecary"
+        }
+      ],
+      "used_for": "Carried for the floor's common disabling injuries."
+    },
+    {
+      "card": "item",
+      "id": "surefoot-tonic",
+      "name": "Surefoot Tonic",
+      "floor": 6,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 1310,
+      "sell_price": 393,
+      "effect": {
+        "use": "grant",
+        "status": "braced",
+        "ticks": 120
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-apothecary"
+        }
+      ],
+      "used_for": "A short combat tonic used before difficult pulls."
+    },
+    {
+      "card": "item",
+      "id": "mason-mark",
+      "name": "Mason Mark",
+      "floor": 6,
+      "kind": "quest",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 0,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "chisel-golem"
+        }
+      ],
+      "used_for": "Quest proof tied to the floor's guarded routes."
+    },
+    {
+      "card": "item",
+      "id": "stoneback-crown-scale",
+      "name": "Stoneback Crown Scale",
+      "floor": 6,
+      "kind": "trophy",
+      "rarity": "rare",
+      "buy_price": null,
+      "sell_price": 2096,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "great-stoneback"
+        }
+      ],
+      "used_for": "A field-boss trophy valued by local craftsmen."
+    },
+    {
+      "card": "item",
+      "id": "irrational-cornerstone",
+      "name": "Irrational Cornerstone",
+      "floor": 6,
+      "kind": "trophy",
+      "rarity": "epic",
+      "buy_price": null,
+      "sell_price": 3930,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "the-irrational-cube"
+        }
+      ],
+      "used_for": "A breakable part from the floor boss, used for a prestige upgrade."
+    },
+    {
+      "card": "weapon",
+      "id": "stachion-war-pick",
+      "name": "Stachion War Pick",
+      "type": "war-pick",
+      "floor": 6,
+      "rarity": "common",
+      "power": 7,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 320,
+      "durability": 252,
+      "encumbrance": 6,
+      "upgrade_cap": 7,
+      "buy_price": 1573,
+      "sell_price": 524,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "A Floor 6 war pick shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "quarry-maul",
+      "name": "Quarry Maul",
+      "type": "hammer",
+      "floor": 6,
+      "rarity": "common",
+      "power": 7,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 160,
+      "durability": 258,
+      "encumbrance": 10,
+      "upgrade_cap": 7,
+      "buy_price": 1652,
+      "sell_price": 551,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "A Floor 6 hammer shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "redscale-sabre",
+      "name": "Redscale Sabre",
+      "type": "curved-sword",
+      "floor": 6,
+      "rarity": "common",
+      "power": 7,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 60,
+      "durability": 264,
+      "encumbrance": 4,
+      "upgrade_cap": 7,
+      "buy_price": 1730,
+      "sell_price": 577,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "A Floor 6 curved sword shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "cliff-pike",
+      "name": "Cliff Pike",
+      "type": "spear",
+      "floor": 6,
+      "rarity": "common",
+      "power": 7,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 150,
+      "durability": 270,
+      "encumbrance": 5,
+      "upgrade_cap": 7,
+      "buy_price": 1809,
+      "sell_price": 603,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "A Floor 6 spear shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "mason-staff",
+      "name": "Mason Staff",
+      "type": "staff",
+      "floor": 6,
+      "rarity": "uncommon",
+      "power": 8,
+      "channel": "blunt",
+      "accuracy": 4,
+      "penetration": 20,
+      "durability": 276,
+      "encumbrance": 5,
+      "upgrade_cap": 7,
+      "buy_price": 1887,
+      "sell_price": 629,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "A Floor 6 staff shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "block-halberd",
+      "name": "Block Halberd",
+      "type": "halberd",
+      "floor": 6,
+      "rarity": "uncommon",
+      "power": 8,
+      "channel": "slash",
+      "accuracy": -2,
+      "penetration": 140,
+      "durability": 282,
+      "encumbrance": 9,
+      "upgrade_cap": 7,
+      "buy_price": 1966,
+      "sell_price": 655,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "A Floor 6 halberd shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "golem-splitter",
+      "name": "Golem Splitter",
+      "type": "greataxe",
+      "floor": 6,
+      "rarity": "rare",
+      "power": 8,
+      "channel": "slash",
+      "accuracy": -5,
+      "penetration": 100,
+      "durability": 288,
+      "encumbrance": 12,
+      "upgrade_cap": 7,
+      "buy_price": null,
+      "sell_price": 839,
+      "sources": [
+        {
+          "how": "quest",
+          "from": "marks-of-the-masons"
+        }
+      ],
+      "flavor": "A Floor 6 greataxe shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "right-angle-blade",
+      "name": "Right-Angle Blade",
+      "type": "greatsword",
+      "floor": 6,
+      "rarity": "epic",
+      "power": 9,
+      "channel": "slash",
+      "accuracy": -3,
+      "penetration": 100,
+      "durability": 294,
+      "encumbrance": 10,
+      "upgrade_cap": 7,
+      "buy_price": null,
+      "sell_price": 839,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-irrational-cube"
+        }
+      ],
+      "flavor": "A Floor 6 greatsword shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "armor",
+      "id": "quarry-helm",
+      "name": "Quarry Helm",
+      "floor": 6,
+      "rarity": "common",
+      "slot": "head",
+      "class": "plate",
+      "protection": {
+        "slash": 9,
+        "pierce": 6,
+        "blunt": 7,
+        "fire": 1
+      },
+      "coverage": 760,
+      "encumbrance": 3,
+      "durability": 278,
+      "buy_price": 5180,
+      "sell_price": 1727,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-armorer"
+        }
+      ],
+      "flavor": "Regional plate protection made for the hazards of Floor 6."
+    },
+    {
+      "card": "armor",
+      "id": "redscale-vest",
+      "name": "Redscale Vest",
+      "floor": 6,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "scale",
+      "protection": {
+        "slash": 8,
+        "pierce": 5,
+        "blunt": 6,
+        "fire": 1
+      },
+      "coverage": 795,
+      "encumbrance": 5,
+      "durability": 288,
+      "buy_price": 5817,
+      "sell_price": 1939,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-armorer"
+        }
+      ],
+      "flavor": "Regional scale protection made for the hazards of Floor 6."
+    },
+    {
+      "card": "armor",
+      "id": "mason-bracers",
+      "name": "Mason Bracers",
+      "floor": 6,
+      "rarity": "uncommon",
+      "slot": "arms",
+      "class": "plate",
+      "protection": {
+        "slash": 9,
+        "pierce": 6,
+        "blunt": 7,
+        "fire": 1
+      },
+      "coverage": 830,
+      "encumbrance": 7,
+      "durability": 298,
+      "buy_price": 6455,
+      "sell_price": 2152,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-armorer"
+        }
+      ],
+      "flavor": "Regional plate protection made for the hazards of Floor 6."
+    },
+    {
+      "card": "armor",
+      "id": "cliffwalker-greaves",
+      "name": "Cliffwalker Greaves",
+      "floor": 6,
+      "rarity": "uncommon",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 865,
+      "encumbrance": 9,
+      "durability": 308,
+      "buy_price": 7093,
+      "sell_price": 2364,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-armorer"
+        }
+      ],
+      "flavor": "Regional leather protection made for the hazards of Floor 6."
+    },
+    {
+      "card": "armor",
+      "id": "block-ward-shield",
+      "name": "Block-Ward Shield",
+      "floor": 6,
+      "rarity": "uncommon",
+      "slot": "shield",
+      "class": "plate",
+      "protection": {
+        "slash": 9,
+        "pierce": 6,
+        "blunt": 7,
+        "fire": 1
+      },
+      "coverage": 900,
+      "encumbrance": 11,
+      "durability": 318,
+      "buy_price": 7730,
+      "sell_price": 2577,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-armorer"
+        }
+      ],
+      "flavor": "Regional plate protection made for the hazards of Floor 6."
+    },
+    {
+      "card": "quest",
+      "id": "marks-of-the-masons",
+      "name": "Marks of the Masons",
+      "floor": 6,
+      "giver": "stachion",
+      "summary": "A local request tied to mason mark and the route toward the labyrinth.",
+      "min_level": 25,
+      "needs": [
+        {
+          "item": "mason-mark",
+          "quantity": 4
+        }
+      ],
+      "reward_col": 3668,
+      "reward_xp": 1125,
+      "reward_item": "golem-splitter"
+    },
+    {
+      "card": "quest",
+      "id": "pins-from-the-wardens",
+      "name": "Pins from the Wardens",
+      "floor": 6,
+      "giver": "stachion",
+      "summary": "A local request tied to warden joint pin and the route toward the labyrinth.",
+      "min_level": 27,
+      "needs": [
+        {
+          "item": "warden-joint-pin",
+          "quantity": 3
+        }
+      ],
+      "reward_col": 4716,
+      "reward_xp": 1170,
+      "reward_item": null
+    },
+    {
+      "card": "quest",
+      "id": "quills-on-the-cliff",
+      "name": "Quills on the Cliff",
+      "floor": 6,
+      "giver": "stachion",
+      "summary": "A local request tied to vulture quill and the route toward the labyrinth.",
+      "min_level": 29,
+      "needs": [
+        {
+          "item": "vulture-quill",
+          "quantity": 6
+        }
+      ],
+      "reward_col": 5764,
+      "reward_xp": 1215,
+      "reward_item": null
+    },
+    {
+      "card": "vendor",
+      "id": "stachion-smith",
+      "name": "Stachion Smithy",
+      "floor": 6,
+      "zone": "stachion",
+      "kind": "smith",
+      "stock": [
+        {
+          "sells": "stachion-war-pick",
+          "price": 1573
+        },
+        {
+          "sells": "quarry-maul",
+          "price": 1652
+        },
+        {
+          "sells": "redscale-sabre",
+          "price": 1730
+        },
+        {
+          "sells": "cliff-pike",
+          "price": 1809
+        },
+        {
+          "sells": "mason-staff",
+          "price": 1887
+        },
+        {
+          "sells": "block-halberd",
+          "price": 1966
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "stachion-armorer",
+      "name": "Stachion Armorer",
+      "floor": 6,
+      "zone": "stachion",
+      "kind": "armorer",
+      "stock": [
+        {
+          "sells": "quarry-helm",
+          "price": 5180
+        },
+        {
+          "sells": "redscale-vest",
+          "price": 5817
+        },
+        {
+          "sells": "mason-bracers",
+          "price": 6455
+        },
+        {
+          "sells": "cliffwalker-greaves",
+          "price": 7093
+        },
+        {
+          "sells": "block-ward-shield",
+          "price": 7730
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "stachion-general",
+      "name": "Stachion General Store",
+      "floor": 6,
+      "zone": "stachion",
+      "kind": "general",
+      "stock": [
+        {
+          "sells": "quarry-draught",
+          "price": 786
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "stachion-apothecary",
+      "name": "Stachion Apothecary",
+      "floor": 6,
+      "zone": "stachion",
+      "kind": "apothecary",
+      "stock": [
+        {
+          "sells": "dust-eye-wash",
+          "price": 1048
+        },
+        {
+          "sells": "surefoot-tonic",
+          "price": 1310
+        }
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "quarry-lizard",
+      "name": "Quarry Lizard",
+      "plural": "Quarry Lizards",
+      "floor": 6,
+      "zones": [
+        "sun-quarry",
+        "red-canyon"
+      ],
+      "level": 25,
+      "role": "skirmisher",
+      "body": "lizard",
+      "bulk": 1100,
+      "attributes": {
+        "might": 11,
+        "agility": 13,
+        "endurance": 11,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "quarry-lizard-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 70
+        },
+        {
+          "id": "quarry-lizard-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "lizard-rock-scramble"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses lizard rock scramble as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "quarry-scale",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "quarry-scale",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 524,
+      "col_max": 1048,
+      "world": {
+        "hp": 1200,
+        "attack": 108,
+        "defense": 50
+      },
+      "lore": "Quarry Lizard belongs to the lizard family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch lizard rock scramble: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "redscale-lizard",
+      "name": "Redscale Lizard",
+      "plural": "Redscale Lizards",
+      "floor": 6,
+      "zones": [
+        "sun-quarry",
+        "red-canyon"
+      ],
+      "level": 27,
+      "role": "bruiser",
+      "body": "lizard",
+      "bulk": 1100,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 11,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "redscale-lizard-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 70
+        },
+        {
+          "id": "redscale-lizard-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "gecko-body-roll"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses gecko body roll as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "quarry-scale",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "redscale-plate",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 524,
+      "col_max": 1048,
+      "world": {
+        "hp": 1296,
+        "attack": 116,
+        "defense": 54
+      },
+      "lore": "Redscale Lizard belongs to the lizard family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch gecko body roll: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stoneback-gecko",
+      "name": "Stoneback Gecko",
+      "plural": "Stoneback Geckos",
+      "floor": 6,
+      "zones": [
+        "sun-quarry",
+        "red-canyon"
+      ],
+      "level": 29,
+      "role": "guardian",
+      "body": "lizard",
+      "bulk": 1100,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stoneback-gecko-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 70
+        },
+        {
+          "id": "stoneback-gecko-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "vulture-stone-drop"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses vulture stone drop as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "quarry-scale",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "vulture-quill",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 524,
+      "col_max": 1048,
+      "world": {
+        "hp": 1392,
+        "attack": 124,
+        "defense": 58
+      },
+      "lore": "Stoneback Gecko belongs to the lizard family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch vulture stone drop: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cliff-vulture",
+      "name": "Cliff Vulture",
+      "plural": "Cliff Vultures",
+      "floor": 6,
+      "zones": [
+        "split-ravine",
+        "cliff-road"
+      ],
+      "level": 26,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 500,
+      "attributes": {
+        "might": 11,
+        "agility": 13,
+        "endurance": 11,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cliff-vulture-beak",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "beak-jab",
+        "golem-chisel-blow"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses golem chisel blow as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "redscale-plate",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "golem-chiselstone",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 524,
+      "col_max": 1048,
+      "world": {
+        "hp": 1248,
+        "attack": 112,
+        "defense": 52
+      },
+      "lore": "Cliff Vulture belongs to the bird family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch golem chisel blow: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "razor-kite",
+      "name": "Razor Kite",
+      "plural": "Razor Kites",
+      "floor": 6,
+      "zones": [
+        "split-ravine",
+        "cliff-road"
+      ],
+      "level": 28,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 500,
+      "attributes": {
+        "might": 11,
+        "agility": 13,
+        "endurance": 11,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "razor-kite-beak",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "beak-jab",
+        "warden-block-push"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses warden block push as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "redscale-plate",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "warden-joint-pin",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 524,
+      "col_max": 1048,
+      "world": {
+        "hp": 1344,
+        "attack": 120,
+        "defense": 56
+      },
+      "lore": "Razor Kite belongs to the bird family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch warden block push: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "quarry-golem",
+      "name": "Quarry Golem",
+      "plural": "Quarry Golems",
+      "floor": 6,
+      "zones": [
+        "red-canyon",
+        "mason-vault"
+      ],
+      "level": 27,
+      "role": "bruiser",
+      "body": "giant",
+      "bulk": 2600,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 11,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "quarry-golem-fist",
+          "name": "stone limb",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 5,
+        "blunt": 8,
+        "fire": 1
+      },
+      "moves": [
+        "body-shove",
+        "scree-burrow-rise"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses scree burrow rise as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "vulture-quill",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "scree-chitin",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 524,
+      "col_max": 1048,
+      "world": {
+        "hp": 1296,
+        "attack": 116,
+        "defense": 54
+      },
+      "lore": "Quarry Golem belongs to the golem family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch scree burrow rise: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "chisel-golem",
+      "name": "Chisel Golem",
+      "plural": "Chisel Golems",
+      "floor": 6,
+      "zones": [
+        "red-canyon",
+        "mason-vault"
+      ],
+      "level": 30,
+      "role": "elite",
+      "body": "giant",
+      "bulk": 2600,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "chisel-golem-fist",
+          "name": "stone limb",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 5,
+        "blunt": 8,
+        "fire": 1
+      },
+      "moves": [
+        "body-shove",
+        "cube-face-drop"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses cube face drop as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 200
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 150
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "vulture-quill",
+          "chance": 450,
+          "quantity": 1
+        }
+      ],
+      "col_min": 524,
+      "col_max": 1572,
+      "world": {
+        "hp": 2160,
+        "attack": 160,
+        "defense": 75
+      },
+      "lore": "Chisel Golem belongs to the golem family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch cube face drop: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "block-warden",
+      "name": "Block Warden",
+      "plural": "Block Wardens",
+      "floor": 6,
+      "zones": [
+        "red-canyon",
+        "mason-vault"
+      ],
+      "level": 30,
+      "role": "elite",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "block-warden-fist",
+          "name": "stone limb",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "mason-bracers"
+      ],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "body-shove",
+        "cube-edge-sweep"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses cube edge sweep as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "vulture-quill",
+          "chance": 450,
+          "quantity": 1
+        }
+      ],
+      "col_min": 524,
+      "col_max": 1572,
+      "world": {
+        "hp": 2160,
+        "attack": 160,
+        "defense": 75
+      },
+      "lore": "Block Warden belongs to the golem family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch cube edge sweep: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "scree-centipede",
+      "name": "Scree Centipede",
+      "plural": "Scree Centipedes",
+      "floor": 6,
+      "zones": [
+        "cliff-road",
+        "pentagonal-labyrinth"
+      ],
+      "level": 26,
+      "role": "swarm",
+      "body": "insect",
+      "bulk": 500,
+      "attributes": {
+        "might": 11,
+        "agility": 11,
+        "endurance": 11,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "scree-centipede-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "cube-corner-thrust"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses cube corner thrust as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 5,
+      "resists": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 120
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "golem-chiselstone",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 524,
+      "col_max": 1048,
+      "world": {
+        "hp": 1248,
+        "attack": 112,
+        "defense": 52
+      },
+      "lore": "Scree Centipede belongs to the crawler family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch cube corner thrust: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "canyon-bat",
+      "name": "Canyon Bat",
+      "plural": "Canyon Bats",
+      "floor": 6,
+      "zones": [
+        "cliff-road",
+        "pentagonal-labyrinth"
+      ],
+      "level": 25,
+      "role": "swarm",
+      "body": "bat",
+      "bulk": 500,
+      "attributes": {
+        "might": 11,
+        "agility": 11,
+        "endurance": 11,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "canyon-bat-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "cube-floor-slam"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses cube floor slam as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 5,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "golem-chiselstone",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 524,
+      "col_max": 1048,
+      "world": {
+        "hp": 1200,
+        "attack": 108,
+        "defense": 50
+      },
+      "lore": "Canyon Bat belongs to the crawler family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch cube floor slam: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stone-tick",
+      "name": "Stone Tick",
+      "plural": "Stone Ticks",
+      "floor": 6,
+      "zones": [
+        "cliff-road",
+        "pentagonal-labyrinth"
+      ],
+      "level": 28,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 500,
+      "attributes": {
+        "might": 11,
+        "agility": 13,
+        "endurance": 11,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stone-tick-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "bite",
+        "false-cube-split"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses false cube split as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 120
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "golem-chiselstone",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 524,
+      "col_max": 1048,
+      "world": {
+        "hp": 1344,
+        "attack": 120,
+        "defense": 56
+      },
+      "lore": "Stone Tick belongs to the crawler family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch false cube split: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "great-stoneback",
+      "name": "Great Stoneback",
+      "plural": "Great Stonebacks",
+      "floor": 6,
+      "zones": [
+        "gale-cleft"
+      ],
+      "level": 31,
+      "role": "field-boss",
+      "body": "lizard",
+      "bulk": 3200,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "great-stoneback-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 70
+        },
+        {
+          "id": "great-stoneback-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "stoneback-headslam",
+        "cube-floor-slam"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses stoneback headslam as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": "stoneback-crown-scale"
+        }
+      ],
+      "drops": [
+        {
+          "item": "quarry-scale",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "stoneback-crown-scale",
+          "chance": 1000,
+          "quantity": 1
+        }
+      ],
+      "col_min": 524,
+      "col_max": 1048,
+      "world": {
+        "hp": 4762,
+        "attack": 191,
+        "defense": 84
+      },
+      "lore": "Great Stoneback belongs to the lizard family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch stoneback headslam: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-irrational-cube",
+      "title": "The Irrational Cube",
+      "floor": 6,
+      "room": "cube-court",
+      "creature": {
+        "id": "the-irrational-cube",
+        "name": "The Irrational Cube",
+        "plural": "The Irrational Cubes",
+        "floor": 6,
+        "zones": [
+          "cube-court"
+        ],
+        "level": 32,
+        "role": "field-boss",
+        "body": "giant",
+        "bulk": 12000,
+        "attributes": {
+          "might": 18,
+          "agility": 14,
+          "endurance": 18,
+          "perception": 14,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-irrational-cube-weapon",
+            "name": "boss weapon",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 180
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 8,
+          "pierce": 6,
+          "blunt": 8,
+          "fire": 1
+        },
+        "moves": [
+          "cube-face-drop",
+          "cube-edge-sweep",
+          "cube-corner-thrust",
+          "cube-floor-slam"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 1000,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Changes target after every heavy commitment and punishes raiders who crowd one side of the room."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 100
+          }
+        ],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-arm",
+            "disables": [
+              "cube-floor-slam"
+            ],
+            "drop": "irrational-cornerstone"
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 13824,
+          "attack": 211,
+          "defense": 93
+        },
+        "lore": "The floor lord of The Stone Canyons. Its size and body plan make the breakable left-arm a raid objective rather than incidental damage.",
+        "tell": "The dangerous phase change comes after half vitality; watch the late cue on cube corner thrust rather than trusting old route notes.",
+        "verbs": [
+          "crushed",
+          "cut",
+          "struck"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Opening Measure",
+          "moves": [
+            "cube-face-drop",
+            "cube-edge-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Tests the raid with the two most readable attacks and turns toward the highest threat."
+        },
+        {
+          "below": 600,
+          "pattern": "Broken Rhythm",
+          "moves": [
+            "cube-edge-sweep",
+            "cube-corner-thrust"
+          ],
+          "adds": {
+            "monster": "quarry-lizard",
+            "count": 1,
+            "per_raiders": 5
+          },
+          "status": null,
+          "behavior": "Shortens the pause between commitments and changes targets after every miss."
+        },
+        {
+          "below": 300,
+          "pattern": "Last Gate",
+          "moves": [
+            "cube-corner-thrust",
+            "cube-floor-slam"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Stops yielding ground and chains its heaviest attack whenever the raid bunches together."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "False Pattern",
+        "moves": [
+          "false-cube-split"
+        ]
+      },
+      "reward": "right-angle-blade",
+      "recommended_party": 10,
+      "recommended_level": 31
+    }
+  ]
+}

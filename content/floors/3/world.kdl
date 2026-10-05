@@ -1,0 +1,321 @@
+pack "world"
+
+// Imported from content cards.
+// The Wavering Mists: great misty forest
+// Ancient trunks swallow the sky and mist pools waist-deep between their roots. Two elf kingdoms patrol the same paths, while wolves and spiders own the ground between them.
+
+// A walled town built through three enormous hollow trees.
+location "Zumfut" {
+    kind "town"
+    safe #true
+    level-min 13
+    level-max 13
+    inn-price 64
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// A damp logging village at the edge of the northern roots.
+location "Dessel" {
+    kind "village"
+    safe #true
+    level-min 13
+    level-max 13
+    inn-price 64
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// Pale trunks vanish after twenty paces in the standing fog.
+location "South Mistwood" {
+    kind "field"
+    safe #false
+    level-min 13
+    level-max 16
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "South Mistwood"
+}
+
+// A maze of giant roots forming bridges, walls and sudden hollows.
+location "Rootway" {
+    kind "field"
+    safe #false
+    level-min 14
+    level-max 17
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Rootway"
+}
+
+// Marked trees and abandoned camps show where the two elf patrols cross.
+location "Elf Frontier" {
+    kind "field"
+    safe #false
+    level-min 15
+    level-max 18
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Elf Frontier"
+}
+
+// A clearing roofed in old web, too quiet even for birds.
+location "Spider Glade" {
+    kind "field"
+    safe #false
+    level-min 16
+    level-max 19
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Spider Glade"
+}
+
+// A low cave where web sheets divide the passages into chambers.
+location "Queen Spider Cave" {
+    kind "field"
+    safe #false
+    level-min 17
+    level-max 19
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Queen Spider Cave"
+}
+
+// A ring of silver-barked trees reached only through a false wall of roots.
+location "Moonroot Grove" {
+    kind "field"
+    safe #false
+    level-min 18
+    level-max 19
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Moonroot Grove"
+}
+
+// A timber and stone tower whose halls are open to drifting fog.
+location "Mist Labyrinth" {
+    kind "labyrinth"
+    safe #false
+    level-min 19
+    level-max 19
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Mist Labyrinth"
+}
+
+// A roofless circular court built around a black-rooted stump.
+location "Treant Sanctum" {
+    kind "boss"
+    safe #false
+    level-min 19
+    level-max 19
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-3-route-0" {
+    from "South Mistwood"
+    to "Zumfut"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-3-route-1" {
+    from "Dessel"
+    to "Zumfut"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-3-route-2" {
+    from "Dessel"
+    to "Rootway"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-3-route-3" {
+    from "Rootway"
+    to "South Mistwood"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-3-route-4" {
+    from "Elf Frontier"
+    to "Rootway"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-3-route-5" {
+    from "Elf Frontier"
+    to "Spider Glade"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-3-route-6" {
+    from "Elf Frontier"
+    to "Moonroot Grove"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-3-route-7" {
+    from "Queen Spider Cave"
+    to "Spider Glade"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-3-route-8" {
+    from "Mist Labyrinth"
+    to "Queen Spider Cave"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-3-route-9" {
+    from "Mist Labyrinth"
+    to "Treant Sanctum"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-3-stair" {
+    from "Taurus Throne"
+    to "Zumfut"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+vendor "zumfut-smith" {
+    location "Zumfut"
+    smith #true
+    stock "Fog Needle" price=384
+    stock "Root Crescent" price=403
+    stock "Mistwood Staff" price=422
+    stock "Silk Cutter" price=442
+    stock "Elf Pike" price=461
+    stock "Blackbark Maul" price=480
+}
+
+vendor "zumfut-armorer" {
+    location "Zumfut"
+    smith #false
+    stock "Mist Hood" price=1265
+    stock "Wolfhide Coat" price=1420
+    stock "Glassweb Bracers" price=1576
+    stock "Elf Mail Chausses" price=1732
+    stock "Barkward Cloak" price=1887
+}
+
+vendor "zumfut-general" {
+    location "Zumfut"
+    smith #false
+    stock "Mist Draught" price=192
+}
+
+vendor "zumfut-apothecary" {
+    location "Zumfut"
+    smith #false
+    stock "Antivenom Paste" price=256
+    stock "Clear-Sight Tonic" price=320
+}
+
+encounter-table "South Mistwood" {
+    group "Mist Wolf" count=1 weight=1
+    group "Mist Wolf" count=2 weight=1
+    group "Mist Wolf" count=3 weight=1
+    group "Greyback Wolf" count=1 weight=1
+    group "Greyback Wolf" count=2 weight=1
+    group "Fog Bat" count=1 weight=1
+    group "Fog Bat" count=2 weight=1
+    group "Fog Bat" count=3 weight=1
+}
+
+encounter-table "Rootway" {
+    group "Glassweb Spider" count=1 weight=2
+    group "Glassweb Spider" count=2 weight=1
+    group "Brood Spider" count=1 weight=1
+    group "Brood Spider" count=2 weight=1
+    group "Brood Spider" count=3 weight=1
+}
+
+encounter-table "Elf Frontier" {
+    group "Mist Wolf" count=1 weight=1
+    group "Mist Wolf" count=2 weight=1
+    group "Mist Wolf" count=3 weight=1
+    group "Greyback Wolf" count=1 weight=1
+    group "Greyback Wolf" count=2 weight=1
+    group "Walking Sapling" count=1 weight=1
+    group "Walking Sapling" count=2 weight=1
+}
+
+encounter-table "Spider Glade" {
+    group "Glassweb Spider" count=1 weight=2
+    group "Glassweb Spider" count=2 weight=1
+    group "Brood Spider" count=1 weight=1
+    group "Brood Spider" count=2 weight=1
+    group "Brood Spider" count=3 weight=1
+    group "Forest Elf Scout" count=1 weight=1
+    group "Forest Elf Scout" count=2 weight=1
+}
+
+encounter-table "Queen Spider Cave" {
+    group "Walking Sapling" count=1 weight=2
+    group "Walking Sapling" count=2 weight=1
+    group "Ironbark Treant" count=1 weight=1
+    group "Ironbark Treant" count=2 weight=1
+}
+
+encounter-table "Moonroot Grove" {
+    group "Nephila Regina" count=1 weight=1
+}
+
+encounter-table "Mist Labyrinth" {
+    group "Forest Elf Scout" count=1 weight=2
+    group "Forest Elf Scout" count=2 weight=1
+    group "Forest Elf Lancer" count=1 weight=1
+    group "Forest Elf Lancer" count=2 weight=1
+    group "Dark Elf Skirmisher" count=1 weight=1
+    group "Dark Elf Skirmisher" count=2 weight=1
+}
+

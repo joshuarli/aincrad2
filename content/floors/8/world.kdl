@@ -1,0 +1,321 @@
+pack "world"
+
+// Imported from content cards.
+// The Giant Trees: giant trees above a flooded forest floor
+// The ground is drowned beneath dark water and travel happens along branches, bridges and hollow trunks. Apes, immense insects and tree serpents make every crossing a fight for footing.
+
+// A branch-town built around a ring of platforms above the outer lake.
+location "Frieven" {
+    kind "town"
+    safe #true
+    level-min 33
+    level-max 33
+    inn-price 671
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// A guarded tree settlement near the managed inner forest.
+location "Sluve" {
+    kind "village"
+    safe #true
+    level-min 33
+    level-max 33
+    inn-price 671
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// Huge limbs form a road wider than a town street, with nothing below but water.
+location "Canopy Road" {
+    kind "field"
+    safe #false
+    level-min 33
+    level-max 36
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Canopy Road"
+}
+
+// Rope and plank bridges bind together a stand of closely grown giants.
+location "Bridge Grove" {
+    kind "field"
+    safe #false
+    level-min 34
+    level-max 37
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Bridge Grove"
+}
+
+// The only low route, threading boats between roots thicker than houses.
+location "Flooded Roots" {
+    kind "field"
+    safe #false
+    level-min 35
+    level-max 38
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Flooded Roots"
+}
+
+// Amber resin runs down pale bark and draws swarms of heavy insects.
+location "Resin Glade" {
+    kind "field"
+    safe #false
+    level-min 36
+    level-max 39
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Resin Glade"
+}
+
+// A vertical dungeon inside a dead giant tree, climbed by shelves and knots.
+location "Hollow Trunk" {
+    kind "field"
+    safe #false
+    level-min 37
+    level-max 39
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Hollow Trunk"
+}
+
+// A woven platform hidden above the ordinary branch line.
+location "High Nest" {
+    kind "field"
+    safe #false
+    level-min 38
+    level-max 39
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "High Nest"
+}
+
+// A charcoal-barked giant whose hollow crown contains stacked natural chambers.
+location "Black Crown Tree" {
+    kind "labyrinth"
+    safe #false
+    level-min 39
+    level-max 39
+    inn-price 0
+    encounters-per-hour 4
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Black Crown Tree"
+}
+
+// A wide chamber where five main limbs meet around a living central column.
+location "Crown Heart" {
+    kind "boss"
+    safe #false
+    level-min 39
+    level-max 39
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-8-route-0" {
+    from "Canopy Road"
+    to "Frieven"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-8-route-1" {
+    from "Frieven"
+    to "Sluve"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-8-route-2" {
+    from "Bridge Grove"
+    to "Sluve"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-8-route-3" {
+    from "Bridge Grove"
+    to "Canopy Road"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-8-route-4" {
+    from "Bridge Grove"
+    to "Flooded Roots"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-8-route-5" {
+    from "Flooded Roots"
+    to "Resin Glade"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-8-route-6" {
+    from "Flooded Roots"
+    to "High Nest"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-8-route-7" {
+    from "Hollow Trunk"
+    to "Resin Glade"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-8-route-8" {
+    from "Black Crown Tree"
+    to "Hollow Trunk"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-8-route-9" {
+    from "Black Crown Tree"
+    to "Crown Heart"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-8-stair" {
+    from "Wyrm Crucible"
+    to "Frieven"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+vendor "frieven-smith" {
+    location "Frieven"
+    smith #true
+    stock "Frieven Fleuret" price=4027
+    stock "Branch Sabre" price=4228
+    stock "Resin Mace" price=4429
+    stock "Mantis Pick" price=4631
+    stock "Canopy Spear" price=4832
+    stock "Ironarm Staff" price=5033
+}
+
+vendor "frieven-armorer" {
+    location "Frieven"
+    smith #false
+    stock "Canopy Cap" price=13261
+    stock "Resin-Shell Vest" price=14893
+    stock "Ironarm Bracers" price=16525
+    stock "Bridgewalker Greaves" price=18157
+    stock "Barkcloak" price=19789
+}
+
+vendor "frieven-general" {
+    location "Frieven"
+    smith #false
+    stock "Canopy Draught" price=2013
+}
+
+vendor "frieven-apothecary" {
+    location "Frieven"
+    smith #false
+    stock "Venom-Leaf Paste" price=2684
+    stock "Bridgewalker Tonic" price=3355
+}
+
+encounter-table "Canopy Road" {
+    group "Branch Ape" count=1 weight=2
+    group "Branch Ape" count=2 weight=1
+    group "Red-Faced Ape" count=1 weight=1
+    group "Red-Faced Ape" count=2 weight=1
+    group "Ironarm Ape" count=1 weight=1
+    group "Ironarm Ape" count=2 weight=1
+}
+
+encounter-table "Bridge Grove" {
+    group "Resin Beetle" count=1 weight=2
+    group "Resin Beetle" count=2 weight=1
+    group "Saw-Wing Cicada" count=1 weight=1
+    group "Saw-Wing Cicada" count=2 weight=1
+    group "Saw-Wing Cicada" count=3 weight=1
+    group "Bridge Mantis" count=1 weight=1
+    group "Bridge Mantis" count=2 weight=1
+}
+
+encounter-table "Flooded Roots" {
+    group "Branch Ape" count=1 weight=2
+    group "Branch Ape" count=2 weight=1
+    group "Red-Faced Ape" count=1 weight=1
+    group "Red-Faced Ape" count=2 weight=1
+    group "Ironarm Ape" count=1 weight=1
+    group "Ironarm Ape" count=2 weight=1
+}
+
+encounter-table "Resin Glade" {
+    group "Resin Beetle" count=1 weight=2
+    group "Resin Beetle" count=2 weight=1
+    group "Saw-Wing Cicada" count=1 weight=1
+    group "Saw-Wing Cicada" count=2 weight=1
+    group "Saw-Wing Cicada" count=3 weight=1
+    group "Bridge Mantis" count=1 weight=1
+    group "Bridge Mantis" count=2 weight=1
+}
+
+encounter-table "Hollow Trunk" {
+    group "Green Tree Serpent" count=1 weight=2
+    group "Green Tree Serpent" count=2 weight=1
+    group "Ringed Tree Serpent" count=1 weight=1
+    group "Ringed Tree Serpent" count=2 weight=1
+    group "Ringed Tree Serpent" count=3 weight=1
+    group "Bark Viper" count=1 weight=1
+    group "Bark Viper" count=2 weight=1
+}
+
+encounter-table "High Nest" {
+    group "Silk Matron" count=1 weight=1
+}
+
+encounter-table "Black Crown Tree" {
+    group "Canopy Hornbill" count=1 weight=2
+    group "Canopy Hornbill" count=2 weight=1
+    group "Root Turtle" count=1 weight=1
+    group "Root Turtle" count=2 weight=1
+}
+

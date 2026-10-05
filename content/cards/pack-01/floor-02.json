@@ -1,0 +1,2868 @@
+{
+  "part": "floor-02",
+  "cards": [
+    {
+      "card": "floor",
+      "id": "floor-02",
+      "floor": 2,
+      "name": "The Table Mountains",
+      "theme": {
+        "environment": "table mountains and highland pasture",
+        "climate": "dry, windy, warm by day",
+        "mood": "wide and exposed",
+        "hazards": [
+          "cliff edges leave little room to give ground",
+          "crosswinds punish careless footing on narrow shelves"
+        ]
+      },
+      "summary": "Flat-topped mesas rise from long grass, joined by switchbacks and bare stone saddles. Herd beasts own the open ground while bull-men guard the northern road.",
+      "level_min": 9,
+      "level_max": 15,
+      "towns": [
+        "urbus",
+        "taran"
+      ],
+      "labyrinth": "lapis-labyrinth",
+      "boss": "asterius-the-taurus-king",
+      "field_bosses": [
+        "bullbous-bow"
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "urbus",
+      "floor": 2,
+      "name": "Urbus",
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 9,
+      "level_max": 9,
+      "description": "A town hollowed into the crown of a broad mesa.",
+      "connects": [
+        {
+          "to": "south-pasture",
+          "minutes": 20
+        },
+        {
+          "to": "taran",
+          "minutes": 15
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 40
+    },
+    {
+      "card": "zone",
+      "id": "taran",
+      "floor": 2,
+      "name": "Taran",
+      "kind": "village",
+      "safe": true,
+      "hidden": false,
+      "level_min": 9,
+      "level_max": 9,
+      "description": "A stockaded village nearest the northern labyrinth road.",
+      "connects": [
+        {
+          "to": "urbus",
+          "minutes": 15
+        },
+        {
+          "to": "windcut-shelf",
+          "minutes": 25
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 40
+    },
+    {
+      "card": "zone",
+      "id": "south-pasture",
+      "floor": 2,
+      "name": "South Pasture",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 9,
+      "level_max": 12,
+      "description": "Knee-high yellow grass with no cover from a charging herd.",
+      "connects": [
+        {
+          "to": "urbus",
+          "minutes": 25
+        },
+        {
+          "to": "windcut-shelf",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "trembling-ox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "rocky-cow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "mesa-goat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "windcut-shelf",
+      "floor": 2,
+      "name": "Windcut Shelf",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 10,
+      "level_max": 13,
+      "description": "A long ledge where the wind blows dust straight across the path.",
+      "connects": [
+        {
+          "to": "south-pasture",
+          "minutes": 25
+        },
+        {
+          "to": "redstone-gully",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "windwasp",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 3
+        },
+        {
+          "monster": "storm-hornet",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "redstone-gully",
+      "floor": 2,
+      "name": "Redstone Gully",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 11,
+      "level_max": 14,
+      "description": "A dry cut between mesas, littered with loose red stone.",
+      "connects": [
+        {
+          "to": "windcut-shelf",
+          "minutes": 25
+        },
+        {
+          "to": "north-table",
+          "minutes": 30
+        },
+        {
+          "to": "bullbous-den",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "trembling-ox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "rocky-cow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "mesa-goat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "north-table",
+      "floor": 2,
+      "name": "North Table",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 12,
+      "level_max": 15,
+      "description": "Broad grazing ground below the labyrinth mesa.",
+      "connects": [
+        {
+          "to": "redstone-gully",
+          "minutes": 25
+        },
+        {
+          "to": "hornet-cave",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "windwasp",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 3
+        },
+        {
+          "monster": "storm-hornet",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "jagged-worm",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hornet-cave",
+      "floor": 2,
+      "name": "Hornet Cave",
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 13,
+      "level_max": 15,
+      "description": "A shallow limestone cave warmed by dense hornet nests.",
+      "connects": [
+        {
+          "to": "north-table",
+          "minutes": 25
+        },
+        {
+          "to": "lapis-labyrinth",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lesser-taurus-striker",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "taurus-ringhurler",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "taurus-ironguard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "bullbous-den",
+      "floor": 2,
+      "name": "Bullbous Den",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 14,
+      "level_max": 15,
+      "description": "A trampled hollow behind a split boulder, marked by broken horns.",
+      "connects": [
+        {
+          "to": "redstone-gully",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bullbous-bow",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "lapis-labyrinth",
+      "floor": 2,
+      "name": "Lapis Labyrinth",
+      "kind": "labyrinth",
+      "safe": false,
+      "hidden": false,
+      "level_min": 15,
+      "level_max": 15,
+      "description": "Blue-veined ramps and chambers built at the scale of horned giants.",
+      "connects": [
+        {
+          "to": "hornet-cave",
+          "minutes": 40
+        },
+        {
+          "to": "taurus-throne",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "jagged-worm",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "redstone-burrower",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "taurus-throne",
+      "floor": 2,
+      "name": "Taurus Throne",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 15,
+      "level_max": 15,
+      "description": "A round hall of pillars and deep hoof-scored grooves.",
+      "connects": [
+        {
+          "to": "lapis-labyrinth",
+          "minutes": 45
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "move",
+      "id": "ox-shoulder-rush",
+      "name": "shoulder-first rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": -5,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ox-head-down",
+          "looks_like": "the shoulders bunching behind a lowered head",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "ox-line-locked",
+          "looks_like": "the hooves lining up for a straight rush",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "trampled",
+        "bowled over"
+      ],
+      "description": "shoulder-first rush"
+    },
+    {
+      "card": "move",
+      "id": "mesa-hook",
+      "name": "upward horn hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2450,
+      "accuracy": -2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 24,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "horns-held-low",
+          "looks_like": "the horns held low and slightly aside",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "horns-lifting",
+          "looks_like": "the neck starting a violent upward lift",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "gored",
+        "flung"
+      ],
+      "description": "upward horn hook"
+    },
+    {
+      "card": "move",
+      "id": "storm-dive",
+      "name": "high hornet dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 2,
+      "recovery": 29,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "wasp-venom",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hornet-climbing",
+          "looks_like": "the hornet climbing sharply above eye level",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "stinger-line",
+          "looks_like": "the stinger lining with the target below",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "spiked",
+        "dived into"
+      ],
+      "description": "high hornet dive"
+    },
+    {
+      "card": "move",
+      "id": "ring-hurl",
+      "name": "thrown iron ring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 5,
+      "startup": 15,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 80
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ring-drawn-back",
+          "looks_like": "an iron ring drawn beside the ear",
+          "specificity": 2
+        },
+        {
+          "at": 9,
+          "cue": "ring-arm-straight",
+          "looks_like": "the throwing arm straightening toward the target",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "clanged into",
+        "battered"
+      ],
+      "description": "thrown iron ring"
+    },
+    {
+      "card": "move",
+      "id": "taurus-shoulder-check",
+      "name": "horned shoulder check",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": -1,
+      "startup": 22,
+      "active": 2,
+      "recovery": 31,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "taurus-side-set",
+          "looks_like": "one horned shoulder turning forward",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "taurus-drive-step",
+          "looks_like": "the rear hoof digging in for a driving step",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "checked",
+        "rammed",
+        "shouldered"
+      ],
+      "description": "horned shoulder check"
+    },
+    {
+      "card": "move",
+      "id": "asterius-double-sweep",
+      "name": "double-axe sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1450,
+      "accuracy": -4,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "king-axe-wide",
+          "looks_like": "the double axe drawn far to one side",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "king-hips-turn",
+          "looks_like": "the bull king's hips starting the broad turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "reaped",
+        "cleaved",
+        "swept"
+      ],
+      "description": "double-axe sweep"
+    },
+    {
+      "card": "move",
+      "id": "asterius-downsplit",
+      "name": "two-hand downward split",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3200,
+      "accuracy": -6,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 17,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 32,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "king-axe-overhead",
+          "looks_like": "the double axe rising overhead",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "king-elbows-lock",
+          "looks_like": "both elbows locking beneath the axe head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "split",
+        "crushed",
+        "cleaved"
+      ],
+      "description": "two-hand downward split"
+    },
+    {
+      "card": "move",
+      "id": "asterius-charge",
+      "name": "king's pillar charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -8,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "king-hoof-scrape",
+          "looks_like": "one hoof raking the floor",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "king-horns-forward",
+          "looks_like": "the horns leveling as the axe drops behind",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "gored",
+        "crushed"
+      ],
+      "description": "king's pillar charge"
+    },
+    {
+      "card": "move",
+      "id": "asterius-butt-strike",
+      "name": "double-axe haft strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 31,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 180
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "king-axe-short",
+          "looks_like": "the double axe shortening across the chest",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "king-haft-forward",
+          "looks_like": "the butt end pointing straight ahead",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "battered",
+        "clubbed",
+        "drove back"
+      ],
+      "description": "double-axe haft strike"
+    },
+    {
+      "card": "move",
+      "id": "false-taurus-bellow",
+      "name": "believed stunning bellow",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "king-chest-rising",
+          "looks_like": "the bull king drawing an enormous breath",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "king-jaw-wide",
+          "looks_like": "the jaw opening as the head comes up",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "asterius-charge",
+      "verbs": [
+        "shocked",
+        "rattled",
+        "dazed"
+      ],
+      "description": "believed stunning bellow"
+    },
+    {
+      "card": "move",
+      "id": "redstone-burrow",
+      "name": "stone-burst lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": -3,
+      "startup": 23,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "redstone-crouch",
+          "looks_like": "the burrower flattening close to the stones",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "redstone-surge",
+          "looks_like": "loose stone kicking backward under its hind legs",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst into",
+        "rammed",
+        "bowled"
+      ],
+      "description": "stone-burst lunge"
+    },
+    {
+      "card": "move",
+      "id": "goat-kick",
+      "name": "double hind kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2450,
+      "accuracy": -1,
+      "startup": 20,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "goat-turning-away",
+          "looks_like": "the goat turning its hindquarters toward the target",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "goat-hocks-bend",
+          "looks_like": "both hocks bending at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked",
+        "booted",
+        "flung"
+      ],
+      "description": "double hind kick"
+    },
+    {
+      "card": "item",
+      "id": "highland-hide",
+      "name": "Highland Hide",
+      "floor": 2,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 48,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "trembling-ox"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 2 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "ox-horn",
+      "name": "Ox Horn",
+      "floor": 2,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 58,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "rocky-cow"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 2 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "wasp-wing",
+      "name": "Windwasp Wing",
+      "floor": 2,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 68,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "mesa-goat"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 2 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "hornet-venom-sac",
+      "name": "Hornet Venom Sac",
+      "floor": 2,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 78,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "windwasp"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 2 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "taurus-iron-ring",
+      "name": "Taurus Iron Ring",
+      "floor": 2,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 88,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "storm-hornet"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 2 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "redstone-core",
+      "name": "Redstone Core",
+      "floor": 2,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 98,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "jagged-worm"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 2 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "highland-draught",
+      "name": "Highland Draught",
+      "floor": 2,
+      "kind": "consumable",
+      "rarity": "common",
+      "buy_price": 120,
+      "sell_price": 40,
+      "effect": {
+        "use": "heal",
+        "amount": 160
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-general"
+        }
+      ],
+      "used_for": "Routine healing for this floor's hunting routes."
+    },
+    {
+      "card": "item",
+      "id": "sting-salve",
+      "name": "Sting Salve",
+      "floor": 2,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 160,
+      "sell_price": 52,
+      "effect": {
+        "use": "cure",
+        "tag": "poison"
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-apothecary"
+        }
+      ],
+      "used_for": "Carried for the floor's common disabling injuries."
+    },
+    {
+      "card": "item",
+      "id": "wind-tonic",
+      "name": "Wind Tonic",
+      "floor": 2,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 200,
+      "sell_price": 60,
+      "effect": {
+        "use": "grant",
+        "status": "hasted",
+        "ticks": 120
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-apothecary"
+        }
+      ],
+      "used_for": "A short combat tonic used before difficult pulls."
+    },
+    {
+      "card": "item",
+      "id": "cracked-taurus-seal",
+      "name": "Cracked Taurus Seal",
+      "floor": 2,
+      "kind": "quest",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 0,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "lesser-taurus-striker"
+        }
+      ],
+      "used_for": "Quest proof tied to the floor's guarded routes."
+    },
+    {
+      "card": "item",
+      "id": "bullbous-horn",
+      "name": "Bullbous Horn",
+      "floor": 2,
+      "kind": "trophy",
+      "rarity": "rare",
+      "buy_price": null,
+      "sell_price": 320,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "bullbous-bow"
+        }
+      ],
+      "used_for": "A field-boss trophy valued by local craftsmen."
+    },
+    {
+      "card": "item",
+      "id": "asterius-king-horn",
+      "name": "Asterius King Horn",
+      "floor": 2,
+      "kind": "trophy",
+      "rarity": "epic",
+      "buy_price": null,
+      "sell_price": 600,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "asterius-the-taurus-king"
+        }
+      ],
+      "used_for": "A breakable part from the floor boss, used for a prestige upgrade."
+    },
+    {
+      "card": "weapon",
+      "id": "mesa-fleuret",
+      "name": "Mesa Fleuret",
+      "type": "rapier",
+      "floor": 2,
+      "rarity": "common",
+      "power": 3,
+      "channel": "pierce",
+      "accuracy": 7,
+      "penetration": 140,
+      "durability": 164,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 240,
+      "sell_price": 80,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-smith"
+        }
+      ],
+      "flavor": "A Floor 2 rapier shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "wind-hook",
+      "name": "Wind Hook",
+      "type": "hand-axe",
+      "floor": 2,
+      "rarity": "common",
+      "power": 3,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 80,
+      "durability": 170,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 252,
+      "sell_price": 84,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-smith"
+        }
+      ],
+      "flavor": "A Floor 2 hand axe shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "herdsman-mace",
+      "name": "Herdsman Mace",
+      "type": "mace",
+      "floor": 2,
+      "rarity": "common",
+      "power": 3,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 180,
+      "durability": 176,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 264,
+      "sell_price": 88,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-smith"
+        }
+      ],
+      "flavor": "A Floor 2 mace shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "redstone-spear",
+      "name": "Redstone Spear",
+      "type": "spear",
+      "floor": 2,
+      "rarity": "common",
+      "power": 3,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 150,
+      "durability": 182,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 276,
+      "sell_price": 92,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-smith"
+        }
+      ],
+      "flavor": "A Floor 2 spear shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "ur-broadblade",
+      "name": "Ur Broadblade",
+      "type": "greatsword",
+      "floor": 2,
+      "rarity": "uncommon",
+      "power": 4,
+      "channel": "slash",
+      "accuracy": -3,
+      "penetration": 100,
+      "durability": 188,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 288,
+      "sell_price": 96,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-smith"
+        }
+      ],
+      "flavor": "A Floor 2 greatsword shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "taurus-pick",
+      "name": "Taurus Pick",
+      "type": "war-pick",
+      "floor": 2,
+      "rarity": "uncommon",
+      "power": 4,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 320,
+      "durability": 194,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 300,
+      "sell_price": 100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-smith"
+        }
+      ],
+      "flavor": "A Floor 2 war pick shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "gale-staff",
+      "name": "Gale Staff",
+      "type": "staff",
+      "floor": 2,
+      "rarity": "rare",
+      "power": 4,
+      "channel": "blunt",
+      "accuracy": 4,
+      "penetration": 20,
+      "durability": 200,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 128,
+      "sources": [
+        {
+          "how": "quest",
+          "from": "horns-for-the-smith"
+        }
+      ],
+      "flavor": "A Floor 2 staff shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "kingbreaker-axe",
+      "name": "Kingbreaker Axe",
+      "type": "greataxe",
+      "floor": 2,
+      "rarity": "epic",
+      "power": 5,
+      "channel": "slash",
+      "accuracy": -5,
+      "penetration": 100,
+      "durability": 206,
+      "encumbrance": 12,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 128,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "asterius-the-taurus-king"
+        }
+      ],
+      "flavor": "A Floor 2 greataxe shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "armor",
+      "id": "windward-cap",
+      "name": "Windward Cap",
+      "floor": 2,
+      "rarity": "common",
+      "slot": "head",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 760,
+      "encumbrance": 3,
+      "durability": 166,
+      "buy_price": 790,
+      "sell_price": 263,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-armorer"
+        }
+      ],
+      "flavor": "Regional leather protection made for the hazards of Floor 2."
+    },
+    {
+      "card": "armor",
+      "id": "highland-jerkin",
+      "name": "Highland Jerkin",
+      "floor": 2,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 795,
+      "encumbrance": 5,
+      "durability": 176,
+      "buy_price": 888,
+      "sell_price": 296,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-armorer"
+        }
+      ],
+      "flavor": "Regional hide protection made for the hazards of Floor 2."
+    },
+    {
+      "card": "armor",
+      "id": "taurus-mail-sleeves",
+      "name": "Taurus Mail Sleeves",
+      "floor": 2,
+      "rarity": "uncommon",
+      "slot": "arms",
+      "class": "mail",
+      "protection": {
+        "slash": 6,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 830,
+      "encumbrance": 7,
+      "durability": 186,
+      "buy_price": 985,
+      "sell_price": 328,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-armorer"
+        }
+      ],
+      "flavor": "Regional mail protection made for the hazards of Floor 2."
+    },
+    {
+      "card": "armor",
+      "id": "redstone-greaves",
+      "name": "Redstone Greaves",
+      "floor": 2,
+      "rarity": "uncommon",
+      "slot": "legs",
+      "class": "mail",
+      "protection": {
+        "slash": 6,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 865,
+      "encumbrance": 9,
+      "durability": 196,
+      "buy_price": 1082,
+      "sell_price": 361,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-armorer"
+        }
+      ],
+      "flavor": "Regional mail protection made for the hazards of Floor 2."
+    },
+    {
+      "card": "armor",
+      "id": "mesa-guard",
+      "name": "Mesa Guard",
+      "floor": 2,
+      "rarity": "uncommon",
+      "slot": "shield",
+      "class": "plate",
+      "protection": {
+        "slash": 7,
+        "pierce": 5,
+        "blunt": 6,
+        "fire": 1
+      },
+      "coverage": 900,
+      "encumbrance": 11,
+      "durability": 206,
+      "buy_price": 1180,
+      "sell_price": 393,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "urbus-armorer"
+        }
+      ],
+      "flavor": "Regional plate protection made for the hazards of Floor 2."
+    },
+    {
+      "card": "quest",
+      "id": "horns-for-the-smith",
+      "name": "Horns for the Smith",
+      "floor": 2,
+      "giver": "urbus",
+      "summary": "A local request tied to ox horn and the route toward the labyrinth.",
+      "min_level": 9,
+      "needs": [
+        {
+          "item": "ox-horn",
+          "quantity": 5
+        }
+      ],
+      "reward_col": 560,
+      "reward_xp": 405,
+      "reward_item": "gale-staff"
+    },
+    {
+      "card": "quest",
+      "id": "venom-on-the-wind",
+      "name": "Venom on the Wind",
+      "floor": 2,
+      "giver": "urbus",
+      "summary": "A local request tied to hornet venom sac and the route toward the labyrinth.",
+      "min_level": 11,
+      "needs": [
+        {
+          "item": "hornet-venom-sac",
+          "quantity": 3
+        }
+      ],
+      "reward_col": 720,
+      "reward_xp": 450,
+      "reward_item": null
+    },
+    {
+      "card": "quest",
+      "id": "the-broken-seal",
+      "name": "The Broken Seal",
+      "floor": 2,
+      "giver": "urbus",
+      "summary": "A local request tied to cracked taurus seal and the route toward the labyrinth.",
+      "min_level": 13,
+      "needs": [
+        {
+          "item": "cracked-taurus-seal",
+          "quantity": 1
+        }
+      ],
+      "reward_col": 880,
+      "reward_xp": 495,
+      "reward_item": null
+    },
+    {
+      "card": "vendor",
+      "id": "urbus-smith",
+      "name": "Urbus Smithy",
+      "floor": 2,
+      "zone": "urbus",
+      "kind": "smith",
+      "stock": [
+        {
+          "sells": "mesa-fleuret",
+          "price": 240
+        },
+        {
+          "sells": "wind-hook",
+          "price": 252
+        },
+        {
+          "sells": "herdsman-mace",
+          "price": 264
+        },
+        {
+          "sells": "redstone-spear",
+          "price": 276
+        },
+        {
+          "sells": "ur-broadblade",
+          "price": 288
+        },
+        {
+          "sells": "taurus-pick",
+          "price": 300
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "urbus-armorer",
+      "name": "Urbus Armorer",
+      "floor": 2,
+      "zone": "urbus",
+      "kind": "armorer",
+      "stock": [
+        {
+          "sells": "windward-cap",
+          "price": 790
+        },
+        {
+          "sells": "highland-jerkin",
+          "price": 888
+        },
+        {
+          "sells": "taurus-mail-sleeves",
+          "price": 985
+        },
+        {
+          "sells": "redstone-greaves",
+          "price": 1082
+        },
+        {
+          "sells": "mesa-guard",
+          "price": 1180
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "urbus-general",
+      "name": "Urbus General Store",
+      "floor": 2,
+      "zone": "urbus",
+      "kind": "general",
+      "stock": [
+        {
+          "sells": "highland-draught",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "urbus-apothecary",
+      "name": "Urbus Apothecary",
+      "floor": 2,
+      "zone": "urbus",
+      "kind": "apothecary",
+      "stock": [
+        {
+          "sells": "sting-salve",
+          "price": 160
+        },
+        {
+          "sells": "wind-tonic",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "trembling-ox",
+      "name": "Trembling Ox",
+      "plural": "Trembling Oxen",
+      "floor": 2,
+      "zones": [
+        "south-pasture",
+        "redstone-gully"
+      ],
+      "level": 10,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 2600,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 9,
+        "perception": 9,
+        "will": 9,
+        "experience": 10
+      },
+      "natural_weapons": [
+        {
+          "id": "trembling-ox-horn",
+          "name": "horns",
+          "type": "horn",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "horn-toss-shared",
+        "ox-shoulder-rush"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses ox shoulder rush as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "disables": [
+            "horn-toss-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "highland-hide",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "highland-hide",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80,
+      "col_max": 160,
+      "world": {
+        "hp": 480,
+        "attack": 48,
+        "defense": 20
+      },
+      "lore": "Trembling Ox belongs to the herd family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch ox shoulder rush: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rocky-cow",
+      "name": "Rocky Cow",
+      "plural": "Rocky Cows",
+      "floor": 2,
+      "zones": [
+        "south-pasture",
+        "redstone-gully"
+      ],
+      "level": 9,
+      "role": "fodder",
+      "body": "ox",
+      "bulk": 2600,
+      "attributes": {
+        "might": 9,
+        "agility": 9,
+        "endurance": 9,
+        "perception": 9,
+        "will": 9,
+        "experience": 9
+      },
+      "natural_weapons": [
+        {
+          "id": "rocky-cow-horn",
+          "name": "horns",
+          "type": "horn",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "horn-toss-shared",
+        "mesa-hook"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses mesa hook as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "disables": [
+            "horn-toss-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "highland-hide",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "ox-horn",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80,
+      "col_max": 160,
+      "world": {
+        "hp": 432,
+        "attack": 44,
+        "defense": 18
+      },
+      "lore": "Rocky Cow belongs to the herd family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch mesa hook: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mesa-goat",
+      "name": "Mesa Goat",
+      "plural": "Mesa Goats",
+      "floor": 2,
+      "zones": [
+        "south-pasture",
+        "redstone-gully"
+      ],
+      "level": 10,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 900,
+      "attributes": {
+        "might": 9,
+        "agility": 11,
+        "endurance": 9,
+        "perception": 10,
+        "will": 9,
+        "experience": 10
+      },
+      "natural_weapons": [
+        {
+          "id": "mesa-goat-horn",
+          "name": "horns",
+          "type": "horn",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "horn-toss-shared",
+        "storm-dive"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses storm dive as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "highland-hide",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "wasp-wing",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80,
+      "col_max": 160,
+      "world": {
+        "hp": 480,
+        "attack": 48,
+        "defense": 20
+      },
+      "lore": "Mesa Goat belongs to the herd family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch storm dive: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "windwasp",
+      "name": "Windwasp",
+      "plural": "Windwasps",
+      "floor": 2,
+      "zones": [
+        "windcut-shelf",
+        "north-table"
+      ],
+      "level": 10,
+      "role": "swarm",
+      "body": "insect",
+      "bulk": 500,
+      "attributes": {
+        "might": 9,
+        "agility": 9,
+        "endurance": 9,
+        "perception": 9,
+        "will": 9,
+        "experience": 10
+      },
+      "natural_weapons": [
+        {
+          "id": "windwasp-sting",
+          "name": "stinger",
+          "type": "sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "sting",
+        "ring-hurl"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses ring hurl as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 5,
+      "resists": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 120
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ox-horn",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "hornet-venom-sac",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80,
+      "col_max": 160,
+      "world": {
+        "hp": 480,
+        "attack": 48,
+        "defense": 20
+      },
+      "lore": "Windwasp belongs to the wasp family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch ring hurl: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "storm-hornet",
+      "name": "Storm Hornet",
+      "plural": "Storm Hornets",
+      "floor": 2,
+      "zones": [
+        "windcut-shelf",
+        "north-table"
+      ],
+      "level": 12,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 500,
+      "attributes": {
+        "might": 9,
+        "agility": 11,
+        "endurance": 9,
+        "perception": 10,
+        "will": 9,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "storm-hornet-sting",
+          "name": "stinger",
+          "type": "sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "sting",
+        "taurus-shoulder-check"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses taurus shoulder check as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "blunt",
+          "share": 120
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ox-horn",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "taurus-iron-ring",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80,
+      "col_max": 160,
+      "world": {
+        "hp": 576,
+        "attack": 56,
+        "defense": 24
+      },
+      "lore": "Storm Hornet belongs to the wasp family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch taurus shoulder check: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "jagged-worm",
+      "name": "Jagged Worm",
+      "plural": "Jagged Worms",
+      "floor": 2,
+      "zones": [
+        "north-table",
+        "lapis-labyrinth"
+      ],
+      "level": 11,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 9,
+        "agility": 11,
+        "endurance": 9,
+        "perception": 10,
+        "will": 9,
+        "experience": 11
+      },
+      "natural_weapons": [
+        {
+          "id": "jagged-worm-fist",
+          "name": "stone limb",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "body-shove",
+        "asterius-double-sweep"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses asterius double sweep as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "hornet-venom-sac",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "redstone-core",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80,
+      "col_max": 160,
+      "world": {
+        "hp": 528,
+        "attack": 52,
+        "defense": 22
+      },
+      "lore": "Jagged Worm belongs to the stone family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch asterius double sweep: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lesser-taurus-striker",
+      "name": "Lesser Taurus Striker",
+      "plural": "Lesser Taurus Strikers",
+      "floor": 2,
+      "zones": [
+        "redstone-gully",
+        "hornet-cave"
+      ],
+      "level": 12,
+      "role": "bruiser",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 9,
+        "perception": 9,
+        "will": 9,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "lesser-taurus-striker-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "highland-jerkin"
+      ],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "asterius-downsplit"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses asterius downsplit as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "wasp-wing",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80,
+      "col_max": 160,
+      "world": {
+        "hp": 576,
+        "attack": 56,
+        "defense": 24
+      },
+      "lore": "Lesser Taurus Striker belongs to the taurus family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch asterius downsplit: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "taurus-ringhurler",
+      "name": "Taurus Ringhurler",
+      "plural": "Taurus Ringhurlers",
+      "floor": 2,
+      "zones": [
+        "redstone-gully",
+        "hornet-cave"
+      ],
+      "level": 13,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 9,
+        "agility": 11,
+        "endurance": 9,
+        "perception": 10,
+        "will": 9,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "taurus-ringhurler-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "taurus-mail-sleeves"
+      ],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "asterius-charge"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses asterius charge as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "wasp-wing",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80,
+      "col_max": 160,
+      "world": {
+        "hp": 624,
+        "attack": 60,
+        "defense": 26
+      },
+      "lore": "Taurus Ringhurler belongs to the taurus family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch asterius charge: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "taurus-ironguard",
+      "name": "Taurus Ironguard",
+      "plural": "Taurus Ironguards",
+      "floor": 2,
+      "zones": [
+        "redstone-gully",
+        "hornet-cave"
+      ],
+      "level": 14,
+      "role": "elite",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 11,
+        "perception": 9,
+        "will": 11,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "taurus-ironguard-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "redstone-greaves"
+      ],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "asterius-butt-strike"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses asterius butt strike as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "wasp-wing",
+          "chance": 450,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80,
+      "col_max": 240,
+      "world": {
+        "hp": 1008,
+        "attack": 80,
+        "defense": 35
+      },
+      "lore": "Taurus Ironguard belongs to the taurus family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch asterius butt strike: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "crag-bull",
+      "name": "Crag Bull",
+      "plural": "Crag Bulls",
+      "floor": 2,
+      "zones": [
+        "south-pasture",
+        "redstone-gully"
+      ],
+      "level": 14,
+      "role": "elite",
+      "body": "ox",
+      "bulk": 2600,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 11,
+        "perception": 9,
+        "will": 11,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "crag-bull-horn",
+          "name": "horns",
+          "type": "horn",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "horn-toss-shared",
+        "false-taurus-bellow"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses false taurus bellow as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "disables": [
+            "horn-toss-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "highland-hide",
+          "chance": 450,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80,
+      "col_max": 240,
+      "world": {
+        "hp": 1008,
+        "attack": 80,
+        "defense": 35
+      },
+      "lore": "Crag Bull belongs to the herd family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch false taurus bellow: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "redstone-burrower",
+      "name": "Redstone Burrower",
+      "plural": "Redstone Burrowers",
+      "floor": 2,
+      "zones": [
+        "north-table",
+        "lapis-labyrinth"
+      ],
+      "level": 13,
+      "role": "guardian",
+      "body": "tusker",
+      "bulk": 1100,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 11,
+        "perception": 9,
+        "will": 9,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "redstone-burrower-fist",
+          "name": "stone limb",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "body-shove",
+        "redstone-burrow"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses redstone burrow as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "hornet-venom-sac",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80,
+      "col_max": 160,
+      "world": {
+        "hp": 624,
+        "attack": 60,
+        "defense": 26
+      },
+      "lore": "Redstone Burrower belongs to the stone family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch redstone burrow: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bullbous-bow",
+      "name": "Bullbous Bow",
+      "plural": "Bullbous Bows",
+      "floor": 2,
+      "zones": [
+        "bullbous-den"
+      ],
+      "level": 15,
+      "role": "field-boss",
+      "body": "ox",
+      "bulk": 5200,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 11,
+        "perception": 9,
+        "will": 11,
+        "experience": 15
+      },
+      "natural_weapons": [
+        {
+          "id": "bullbous-bow-horn",
+          "name": "horns",
+          "type": "horn",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "horn-toss-shared",
+        "goat-kick",
+        "false-taurus-bellow"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses goat kick as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "disables": [
+            "horn-toss-shared"
+          ],
+          "drop": "bullbous-horn"
+        }
+      ],
+      "drops": [
+        {
+          "item": "highland-hide",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "bullbous-horn",
+          "chance": 1000,
+          "quantity": 1
+        }
+      ],
+      "col_min": 80,
+      "col_max": 160,
+      "world": {
+        "hp": 2304,
+        "attack": 99,
+        "defense": 40
+      },
+      "lore": "Bullbous Bow belongs to the herd family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch goat kick: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "asterius-the-taurus-king",
+      "title": "Asterius The Taurus King",
+      "floor": 2,
+      "room": "taurus-throne",
+      "creature": {
+        "id": "asterius-the-taurus-king",
+        "name": "Asterius The Taurus King",
+        "plural": "Asterius The Taurus Kings",
+        "floor": 2,
+        "zones": [
+          "taurus-throne"
+        ],
+        "level": 16,
+        "role": "field-boss",
+        "body": "giant",
+        "bulk": 11000,
+        "attributes": {
+          "might": 16,
+          "agility": 12,
+          "endurance": 16,
+          "perception": 12,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "asterius-the-taurus-king-weapon",
+            "name": "boss weapon",
+            "type": "horn",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 180
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 4,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "asterius-double-sweep",
+          "asterius-downsplit",
+          "asterius-charge",
+          "asterius-butt-strike"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 1000,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Changes target after every heavy commitment and punishes raiders who crowd one side of the room."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 100
+          }
+        ],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-arm",
+            "disables": [
+              "asterius-butt-strike"
+            ],
+            "drop": "asterius-king-horn"
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 6912,
+          "attack": 112,
+          "defense": 46
+        },
+        "lore": "The floor lord of The Table Mountains. Its size and body plan make the breakable left-arm a raid objective rather than incidental damage.",
+        "tell": "The dangerous phase change comes after half vitality; watch the late cue on asterius charge rather than trusting old route notes.",
+        "verbs": [
+          "crushed",
+          "cut",
+          "struck"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Opening Measure",
+          "moves": [
+            "asterius-double-sweep",
+            "asterius-downsplit"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Tests the raid with the two most readable attacks and turns toward the highest threat."
+        },
+        {
+          "below": 600,
+          "pattern": "Broken Rhythm",
+          "moves": [
+            "asterius-downsplit",
+            "asterius-charge"
+          ],
+          "adds": {
+            "monster": "trembling-ox",
+            "count": 1,
+            "per_raiders": 5
+          },
+          "status": null,
+          "behavior": "Shortens the pause between commitments and changes targets after every miss."
+        },
+        {
+          "below": 300,
+          "pattern": "Last Gate",
+          "moves": [
+            "asterius-charge",
+            "asterius-butt-strike"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Stops yielding ground and chains its heaviest attack whenever the raid bunches together."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "False Pattern",
+        "moves": [
+          "false-taurus-bellow"
+        ]
+      },
+      "reward": "kingbreaker-axe",
+      "recommended_party": 8,
+      "recommended_level": 15
+    }
+  ]
+}

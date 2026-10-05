@@ -1,0 +1,76 @@
+// Imported from content cards.
+// Razor Kite. Razor Kite belongs to the bird family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Razor Kite" {
+        level 28
+        hp 1344
+        attack 120
+        defense 56
+        col-min 524
+        col-max 1048
+        drop "Redscale Plate" chance=650 quantity=1
+        drop "Warden Joint Pin" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "warden-block-forward"
+    cue "warden-knee-bends"
+
+    // block shield push
+    ability "warden-block-push" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=21 resolve=2 recovery=31
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=27
+            }
+        }
+        telegraph at=0 cue="warden-block-forward" specificity=2
+        telegraph at=13 cue="warden-knee-bends" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "razor-kite-beak" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "warden-block-push"
+    }
+
+    equipment "razor-kite-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // Watch warden block push: its late tell is the safest moment to commit a dodge or counter.
+    species "razor-kite" body="bird" doctrine="cautious" bulk=500 tags="bird skirmisher" mirrors-monster="Razor Kite" {
+        attribute "might" 11
+        attribute "agility" 13
+        attribute "endurance" 11
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "razor-kite-beak"
+        natural "razor-kite-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "warden-block-forward" "the square forearm block turning flat toward the target"
+    term "cue" "warden-knee-bends" "one stone knee bending for the drive"
+    term "ability" "warden-block-push" "block shield push"
+    term "equipment" "razor-kite-beak" "beak"
+    term "species" "razor-kite" "razor kite" plural="razor kites"
+}

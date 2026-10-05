@@ -1,0 +1,2908 @@
+{
+  "part": "floor-10",
+  "cards": [
+    {
+      "card": "floor",
+      "id": "floor-10",
+      "floor": 10,
+      "name": "The Thousand Serpents",
+      "theme": {
+        "environment": "eastern hills and a serpent castle",
+        "climate": "cool, clear and breezy",
+        "mood": "formal, sharp and dangerous",
+        "hazards": [
+          "steep stone stairs compress formations into single files",
+          "bamboo and narrow walls hide late lateral movement"
+        ]
+      },
+      "summary": "Eastern hills rise through bamboo, terraces and tiled roads toward the Thousand Snake Castle. Armored warriors and snake-folk guard the approaches, and the first katanas appear in their hands.",
+      "level_min": 41,
+      "level_max": 48,
+      "towns": [
+        "sazanka",
+        "kuroe"
+      ],
+      "labyrinth": "thousand-snake-castle",
+      "boss": "kagachi-the-samurai-lord",
+      "field_bosses": [
+        "white-coil-general"
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "sazanka",
+      "floor": 10,
+      "name": "Sazanka",
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 41,
+      "description": "A tiled hill town of straight streets, timber gates and stone drains.",
+      "connects": [
+        {
+          "to": "bamboo-hills",
+          "minutes": 20
+        },
+        {
+          "to": "kuroe",
+          "minutes": 15
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 1718
+    },
+    {
+      "card": "zone",
+      "id": "kuroe",
+      "floor": 10,
+      "name": "Kuroe",
+      "kind": "village",
+      "safe": true,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 41,
+      "description": "A small fortified village where the castle road begins to climb.",
+      "connects": [
+        {
+          "to": "sazanka",
+          "minutes": 15
+        },
+        {
+          "to": "stone-terraces",
+          "minutes": 25
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 1718
+    },
+    {
+      "card": "zone",
+      "id": "bamboo-hills",
+      "floor": 10,
+      "name": "Bamboo Hills",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 44,
+      "description": "Dense bamboo turns every path into a green corridor.",
+      "connects": [
+        {
+          "to": "sazanka",
+          "minutes": 25
+        },
+        {
+          "to": "stone-terraces",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "green-scale-snakefolk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "snakefolk-spearman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "white-coil-sentinel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "stone-terraces",
+      "floor": 10,
+      "name": "Stone Terraces",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 42,
+      "level_max": 45,
+      "description": "Dry stepped fields overlook long stairways and retaining walls.",
+      "connects": [
+        {
+          "to": "bamboo-hills",
+          "minutes": 25
+        },
+        {
+          "to": "serpent-road",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "castle-ashigaru",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "serpent-castle-duelist",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "iron-mask-samurai",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "serpent-road",
+      "floor": 10,
+      "name": "Serpent Road",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 43,
+      "level_max": 46,
+      "description": "A paved road coils around the mountain in narrow exposed turns.",
+      "connects": [
+        {
+          "to": "stone-terraces",
+          "minutes": 25
+        },
+        {
+          "to": "red-gate-pass",
+          "minutes": 30
+        },
+        {
+          "to": "hidden-forge",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "green-scale-snakefolk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "snakefolk-spearman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "white-coil-sentinel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "red-gate-pass",
+      "floor": 10,
+      "name": "Red Gate Pass",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 44,
+      "level_max": 47,
+      "description": "A high gate and switchback path watched from stone ledges.",
+      "connects": [
+        {
+          "to": "serpent-road",
+          "minutes": 25
+        },
+        {
+          "to": "ronin-shrine",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "castle-ashigaru",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "serpent-castle-duelist",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        },
+        {
+          "monster": "iron-mask-samurai",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "ronin-shrine",
+      "floor": 10,
+      "name": "Ronin Shrine",
+      "kind": "dungeon",
+      "safe": false,
+      "hidden": false,
+      "level_min": 45,
+      "level_max": 48,
+      "description": "An abandoned hill shrine with training courts and low timber halls.",
+      "connects": [
+        {
+          "to": "red-gate-pass",
+          "minutes": 25
+        },
+        {
+          "to": "thousand-snake-castle",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bamboo-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "red-ring-serpent",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 2
+        },
+        {
+          "monster": "castle-constrictor",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hidden-forge",
+      "floor": 10,
+      "name": "Hidden Forge",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 46,
+      "level_max": 48,
+      "description": "A small smithy concealed behind a waterfall and a split rock door.",
+      "connects": [
+        {
+          "to": "serpent-road",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "white-coil-general",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 1
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "thousand-snake-castle",
+      "floor": 10,
+      "name": "Thousand Snake Castle",
+      "kind": "labyrinth",
+      "safe": false,
+      "hidden": false,
+      "level_min": 47,
+      "level_max": 48,
+      "description": "A many-courted castle full of serpent carvings, stairs and narrow galleries.",
+      "connects": [
+        {
+          "to": "ronin-shrine",
+          "minutes": 40
+        },
+        {
+          "to": "serpent-banner-hall",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "hill-boar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 3
+        },
+        {
+          "monster": "razorback-boar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 2
+        }
+      ],
+      "encounters_per_hour": 4,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "serpent-banner-hall",
+      "floor": 10,
+      "name": "Serpent Banner Hall",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 48,
+      "level_max": 48,
+      "description": "A long polished hall beneath hanging banners, with no cover between the pillars.",
+      "connects": [
+        {
+          "to": "thousand-snake-castle",
+          "minutes": 45
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "move",
+      "id": "snakefolk-tail-trip",
+      "name": "tail trip into thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 4,
+      "startup": 15,
+      "active": 2,
+      "recovery": 23,
+      "stamina": 11,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 75,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snakefolk-tail-side",
+          "looks_like": "the tail sliding silently to one side",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "snakefolk-point-still",
+          "looks_like": "the weapon point holding still as the hips turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tripped",
+        "swept",
+        "knocked"
+      ],
+      "description": "tail trip into thrust"
+    },
+    {
+      "card": "move",
+      "id": "white-coil-lunge",
+      "name": "white coil lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 2,
+      "recovery": 31,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 28,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "white-tail-coils",
+          "looks_like": "the white-scaled tail winding twice beneath the torso",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "white-point-draws",
+          "looks_like": "the spear point drawing back close to the ribs",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged",
+        "pierced",
+        "pinned"
+      ],
+      "description": "white coil lunge"
+    },
+    {
+      "card": "move",
+      "id": "ashigaru-wall-thrust",
+      "name": "ranked wall thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 1,
+      "recovery": 25,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 75,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ashigaru-spear-on-rim",
+          "looks_like": "the spear shaft settling on the shield rim",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "ashigaru-back-foot-locks",
+          "looks_like": "the rear sandal locking square behind",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust",
+        "braced into",
+        "pierced"
+      ],
+      "description": "ranked wall thrust"
+    },
+    {
+      "card": "move",
+      "id": "duelist-draw-feint",
+      "name": "false draw into thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1550,
+      "accuracy": 8,
+      "startup": 14,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 55,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "katana-hand-hilt",
+          "looks_like": "one hand settling on a sheathed hilt",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "duelist-scabbard-turns",
+          "looks_like": "the scabbard rotating outward instead of clearing",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "feinted",
+        "thrust",
+        "pierced"
+      ],
+      "description": "false draw into thrust"
+    },
+    {
+      "card": "move",
+      "id": "samurai-shoulder-cut",
+      "name": "armored shoulder cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 21,
+      "active": 2,
+      "recovery": 33,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "samurai-blade-high",
+          "looks_like": "the katana lifting beside the helmet",
+          "specificity": 1
+        },
+        {
+          "at": 13,
+          "cue": "samurai-shoulder-drops",
+          "looks_like": "the lead shoulder dropping beneath the edge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "hewed",
+        "cleaved"
+      ],
+      "description": "armored shoulder cut"
+    },
+    {
+      "card": "move",
+      "id": "constrictor-body-bind",
+      "name": "full body bind",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": -2,
+      "startup": 23,
+      "active": 3,
+      "recovery": 35,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 130,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "constrictor-wide-loop",
+          "looks_like": "the serpent laying a wide loop on the floor",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "constrictor-loop-closes",
+          "looks_like": "both sides of the loop sliding inward",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bound",
+        "crushed",
+        "coiled around"
+      ],
+      "description": "full body bind"
+    },
+    {
+      "card": "move",
+      "id": "kagachi-draw-cut",
+      "name": "lord's draw cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3100,
+      "accuracy": 7,
+      "startup": 18,
+      "active": 2,
+      "recovery": 31,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-hand-on-hilt",
+          "looks_like": "the samurai lord's hand resting on the sheathed hilt",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "kagachi-thumb-breaks-seal",
+          "looks_like": "the thumb lifting the guard a finger-width",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew through",
+        "cut",
+        "opened"
+      ],
+      "description": "lord's draw cut"
+    },
+    {
+      "card": "move",
+      "id": "kagachi-rising-draw",
+      "name": "lord's rising draw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2900,
+      "accuracy": 5,
+      "startup": 18,
+      "active": 2,
+      "recovery": 31,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-hand-on-hilt",
+          "looks_like": "the samurai lord's hand resting on the sheathed hilt",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "kagachi-knee-dips",
+          "looks_like": "the front knee dipping as the scabbard turns",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "kagachi-draw-cut",
+      "verbs": [
+        "rose through",
+        "sliced",
+        "cut"
+      ],
+      "description": "lord's rising draw"
+    },
+    {
+      "card": "move",
+      "id": "kagachi-banner-cleave",
+      "name": "banner-line cleave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1450,
+      "accuracy": -2,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-blade-back",
+          "looks_like": "the katana held far behind the right shoulder",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "kagachi-hips-open",
+          "looks_like": "the hips opening into a broad horizontal line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cleaved",
+        "swept",
+        "hewed"
+      ],
+      "description": "banner-line cleave"
+    },
+    {
+      "card": "move",
+      "id": "kagachi-hilt-crush",
+      "name": "armored hilt crush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 13,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-blade-short",
+          "looks_like": "the katana shortening across the chest",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "kagachi-hilt-forward",
+          "looks_like": "the hilt turning straight toward the face",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "battered",
+        "struck",
+        "cracked"
+      ],
+      "description": "armored hilt crush"
+    },
+    {
+      "card": "move",
+      "id": "false-kagachi-serpent-step",
+      "name": "believed serpent step",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-blade-back",
+          "looks_like": "the katana held far behind the right shoulder",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "false-kagachi-feet-cross",
+          "looks_like": "the feet seeming to cross for a vanishing sidestep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "kagachi-banner-cleave",
+      "verbs": [
+        "slipped",
+        "vanished",
+        "crossed"
+      ],
+      "description": "believed serpent step"
+    },
+    {
+      "card": "move",
+      "id": "white-coil-command",
+      "name": "white coil command strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3000,
+      "accuracy": 1,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "rattled",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "white-coil-blade-vertical",
+          "looks_like": "the general's blade standing vertical before the face",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "white-coil-point-falls",
+          "looks_like": "the point falling exactly toward the target's centerline",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "commanded through",
+        "cleaved"
+      ],
+      "description": "white coil command strike"
+    },
+    {
+      "card": "item",
+      "id": "green-scale-plate",
+      "name": "Green-Scale Plate",
+      "floor": 10,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 2062,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "green-scale-snakefolk"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 10 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "white-coil-fang",
+      "name": "White-Coil Fang",
+      "floor": 10,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 2491,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "snakefolk-spearman"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 10 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "castle-rivet",
+      "name": "Castle Rivet",
+      "floor": 10,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 2921,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "white-coil-sentinel"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 10 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "samurai-mask-shard",
+      "name": "Samurai Mask Shard",
+      "floor": 10,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 3350,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "castle-ashigaru"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 10 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "bamboo-viper-venom",
+      "name": "Bamboo Viper Venom",
+      "floor": 10,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 3780,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "serpent-castle-duelist"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 10 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "razorback-tusk",
+      "name": "Razorback Tusk",
+      "floor": 10,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 4209,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "iron-mask-samurai"
+        }
+      ],
+      "used_for": "Smiths and armorers on Floor 10 use it in local gear."
+    },
+    {
+      "card": "item",
+      "id": "eastern-draught",
+      "name": "Eastern Draught",
+      "floor": 10,
+      "kind": "consumable",
+      "rarity": "common",
+      "buy_price": 5154,
+      "sell_price": 1718,
+      "effect": {
+        "use": "heal",
+        "amount": 440
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-general"
+        }
+      ],
+      "used_for": "Routine healing for this floor's hunting routes."
+    },
+    {
+      "card": "item",
+      "id": "viper-antidote",
+      "name": "Viper Antidote",
+      "floor": 10,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 6872,
+      "sell_price": 2233,
+      "effect": {
+        "use": "cure",
+        "tag": "poison"
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-apothecary"
+        }
+      ],
+      "used_for": "Carried for the floor's common disabling injuries."
+    },
+    {
+      "card": "item",
+      "id": "steady-hand-tonic",
+      "name": "Steady-Hand Tonic",
+      "floor": 10,
+      "kind": "consumable",
+      "rarity": "uncommon",
+      "buy_price": 8590,
+      "sell_price": 2577,
+      "effect": {
+        "use": "grant",
+        "status": "flowing",
+        "ticks": 120
+      },
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-apothecary"
+        }
+      ],
+      "used_for": "A short combat tonic used before difficult pulls."
+    },
+    {
+      "card": "item",
+      "id": "forge-seal",
+      "name": "Hidden Forge Seal",
+      "floor": 10,
+      "kind": "quest",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 0,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "bamboo-viper"
+        }
+      ],
+      "used_for": "Quest proof tied to the floor's guarded routes."
+    },
+    {
+      "card": "item",
+      "id": "white-coil-crest",
+      "name": "White-Coil Crest",
+      "floor": 10,
+      "kind": "trophy",
+      "rarity": "rare",
+      "buy_price": null,
+      "sell_price": 13744,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "white-coil-general"
+        }
+      ],
+      "used_for": "A field-boss trophy valued by local craftsmen."
+    },
+    {
+      "card": "item",
+      "id": "kagachi-serpent-crest",
+      "name": "Kagachi Serpent Crest",
+      "floor": 10,
+      "kind": "trophy",
+      "rarity": "epic",
+      "buy_price": null,
+      "sell_price": 25770,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "kagachi-the-samurai-lord"
+        }
+      ],
+      "used_for": "A breakable part from the floor boss, used for a prestige upgrade."
+    },
+    {
+      "card": "weapon",
+      "id": "sazanka-rapier",
+      "name": "Sazanka Rapier",
+      "type": "rapier",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 7,
+      "penetration": 140,
+      "durability": 340,
+      "encumbrance": 3,
+      "upgrade_cap": 9,
+      "buy_price": 10308,
+      "sell_price": 3436,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "A Floor 10 rapier shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "kuroe-spear",
+      "name": "Kuroe Spear",
+      "type": "spear",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 150,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 9,
+      "buy_price": 10823,
+      "sell_price": 3608,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "A Floor 10 spear shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "serpent-guard-mace",
+      "name": "Serpent-Guard Mace",
+      "type": "mace",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 180,
+      "durability": 352,
+      "encumbrance": 6,
+      "upgrade_cap": 9,
+      "buy_price": 11339,
+      "sell_price": 3780,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "A Floor 10 mace shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "red-gate-halberd",
+      "name": "Red-Gate Halberd",
+      "type": "halberd",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": -2,
+      "penetration": 140,
+      "durability": 358,
+      "encumbrance": 9,
+      "upgrade_cap": 9,
+      "buy_price": 11854,
+      "sell_price": 3951,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "A Floor 10 halberd shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "hidden-forge-katana",
+      "name": "Hidden Forge Katana",
+      "type": "katana",
+      "floor": 10,
+      "rarity": "uncommon",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 5,
+      "penetration": 90,
+      "durability": 364,
+      "encumbrance": 5,
+      "upgrade_cap": 9,
+      "buy_price": 12370,
+      "sell_price": 4123,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "A Floor 10 katana shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "iron-mask-katana",
+      "name": "Iron-Mask Katana",
+      "type": "katana",
+      "floor": 10,
+      "rarity": "uncommon",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 5,
+      "penetration": 90,
+      "durability": 370,
+      "encumbrance": 5,
+      "upgrade_cap": 9,
+      "buy_price": 12885,
+      "sell_price": 4295,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "A Floor 10 katana shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "white-coil-nodachi",
+      "name": "White-Coil Nodachi",
+      "type": "greatsword",
+      "floor": 10,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": -3,
+      "penetration": 100,
+      "durability": 376,
+      "encumbrance": 10,
+      "upgrade_cap": 9,
+      "buy_price": null,
+      "sell_price": 5498,
+      "sources": [
+        {
+          "how": "quest",
+          "from": "seal-of-the-hidden-forge"
+        }
+      ],
+      "flavor": "A Floor 10 greatsword shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "weapon",
+      "id": "kagachi-katana",
+      "name": "Kagachi Katana",
+      "type": "katana",
+      "floor": 10,
+      "rarity": "epic",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 5,
+      "penetration": 90,
+      "durability": 382,
+      "encumbrance": 5,
+      "upgrade_cap": 9,
+      "buy_price": null,
+      "sell_price": 5498,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "kagachi-the-samurai-lord"
+        }
+      ],
+      "flavor": "A Floor 10 katana shaped by the materials and fighting of this region."
+    },
+    {
+      "card": "armor",
+      "id": "sazanka-headguard",
+      "name": "Sazanka Headguard",
+      "floor": 10,
+      "rarity": "common",
+      "slot": "head",
+      "class": "plate",
+      "protection": {
+        "slash": 10,
+        "pierce": 7,
+        "blunt": 8,
+        "fire": 1
+      },
+      "coverage": 760,
+      "encumbrance": 3,
+      "durability": 390,
+      "buy_price": 33947,
+      "sell_price": 11316,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-armorer"
+        }
+      ],
+      "flavor": "Regional plate protection made for the hazards of Floor 10."
+    },
+    {
+      "card": "armor",
+      "id": "serpent-scale-do",
+      "name": "Serpent Scale Do",
+      "floor": 10,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "scale",
+      "protection": {
+        "slash": 9,
+        "pierce": 6,
+        "blunt": 7,
+        "fire": 1
+      },
+      "coverage": 795,
+      "encumbrance": 5,
+      "durability": 400,
+      "buy_price": 38126,
+      "sell_price": 12709,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-armorer"
+        }
+      ],
+      "flavor": "Regional scale protection made for the hazards of Floor 10."
+    },
+    {
+      "card": "armor",
+      "id": "castle-kote",
+      "name": "Castle Kote",
+      "floor": 10,
+      "rarity": "uncommon",
+      "slot": "arms",
+      "class": "plate",
+      "protection": {
+        "slash": 10,
+        "pierce": 7,
+        "blunt": 8,
+        "fire": 1
+      },
+      "coverage": 830,
+      "encumbrance": 7,
+      "durability": 410,
+      "buy_price": 42304,
+      "sell_price": 14101,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-armorer"
+        }
+      ],
+      "flavor": "Regional plate protection made for the hazards of Floor 10."
+    },
+    {
+      "card": "armor",
+      "id": "hill-traveler-greaves",
+      "name": "Hill Traveler Greaves",
+      "floor": 10,
+      "rarity": "uncommon",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 865,
+      "encumbrance": 9,
+      "durability": 420,
+      "buy_price": 46482,
+      "sell_price": 15494,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-armorer"
+        }
+      ],
+      "flavor": "Regional leather protection made for the hazards of Floor 10."
+    },
+    {
+      "card": "armor",
+      "id": "white-coil-cloak",
+      "name": "White-Coil Cloak",
+      "floor": 10,
+      "rarity": "uncommon",
+      "slot": "cloak",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "coverage": 900,
+      "encumbrance": 11,
+      "durability": 430,
+      "buy_price": 50660,
+      "sell_price": 16887,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-armorer"
+        }
+      ],
+      "flavor": "Regional leather protection made for the hazards of Floor 10."
+    },
+    {
+      "card": "quest",
+      "id": "seal-of-the-hidden-forge",
+      "name": "Seal of the Hidden Forge",
+      "floor": 10,
+      "giver": "sazanka",
+      "summary": "A local request tied to forge seal and the route toward the labyrinth.",
+      "min_level": 41,
+      "needs": [
+        {
+          "item": "forge-seal",
+          "quantity": 1
+        }
+      ],
+      "reward_col": 24052,
+      "reward_xp": 1845,
+      "reward_item": "white-coil-nodachi"
+    },
+    {
+      "card": "quest",
+      "id": "venom-under-bamboo",
+      "name": "Venom under Bamboo",
+      "floor": 10,
+      "giver": "sazanka",
+      "summary": "A local request tied to bamboo viper venom and the route toward the labyrinth.",
+      "min_level": 43,
+      "needs": [
+        {
+          "item": "bamboo-viper-venom",
+          "quantity": 4
+        }
+      ],
+      "reward_col": 30924,
+      "reward_xp": 1890,
+      "reward_item": null
+    },
+    {
+      "card": "quest",
+      "id": "fragments-of-the-mask",
+      "name": "Fragments of the Mask",
+      "floor": 10,
+      "giver": "sazanka",
+      "summary": "A local request tied to samurai mask shard and the route toward the labyrinth.",
+      "min_level": 45,
+      "needs": [
+        {
+          "item": "samurai-mask-shard",
+          "quantity": 3
+        }
+      ],
+      "reward_col": 37796,
+      "reward_xp": 1935,
+      "reward_item": null
+    },
+    {
+      "card": "vendor",
+      "id": "sazanka-smith",
+      "name": "Sazanka Smithy",
+      "floor": 10,
+      "zone": "sazanka",
+      "kind": "smith",
+      "stock": [
+        {
+          "sells": "sazanka-rapier",
+          "price": 10308
+        },
+        {
+          "sells": "kuroe-spear",
+          "price": 10823
+        },
+        {
+          "sells": "serpent-guard-mace",
+          "price": 11339
+        },
+        {
+          "sells": "red-gate-halberd",
+          "price": 11854
+        },
+        {
+          "sells": "hidden-forge-katana",
+          "price": 12370
+        },
+        {
+          "sells": "iron-mask-katana",
+          "price": 12885
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "sazanka-armorer",
+      "name": "Sazanka Armorer",
+      "floor": 10,
+      "zone": "sazanka",
+      "kind": "armorer",
+      "stock": [
+        {
+          "sells": "sazanka-headguard",
+          "price": 33947
+        },
+        {
+          "sells": "serpent-scale-do",
+          "price": 38126
+        },
+        {
+          "sells": "castle-kote",
+          "price": 42304
+        },
+        {
+          "sells": "hill-traveler-greaves",
+          "price": 46482
+        },
+        {
+          "sells": "white-coil-cloak",
+          "price": 50660
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "sazanka-general",
+      "name": "Sazanka General Store",
+      "floor": 10,
+      "zone": "sazanka",
+      "kind": "general",
+      "stock": [
+        {
+          "sells": "eastern-draught",
+          "price": 5154
+        }
+      ]
+    },
+    {
+      "card": "vendor",
+      "id": "sazanka-apothecary",
+      "name": "Sazanka Apothecary",
+      "floor": 10,
+      "zone": "sazanka",
+      "kind": "apothecary",
+      "stock": [
+        {
+          "sells": "viper-antidote",
+          "price": 6872
+        },
+        {
+          "sells": "steady-hand-tonic",
+          "price": 8590
+        }
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "green-scale-snakefolk",
+      "name": "Green-Scale Snakefolk",
+      "plural": "Green-Scale Snakefolk",
+      "floor": 10,
+      "zones": [
+        "bamboo-hills",
+        "serpent-road"
+      ],
+      "level": 41,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 14,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "green-scale-snakefolk-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "sazanka-headguard"
+      ],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "snakefolk-tail-trip"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses snakefolk tail trip as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "green-scale-plate",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "green-scale-plate",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3436,
+      "col_max": 6872,
+      "world": {
+        "hp": 1968,
+        "attack": 172,
+        "defense": 82
+      },
+      "lore": "Green-Scale Snakefolk belongs to the snakefolk family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch snakefolk tail trip: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "snakefolk-spearman",
+      "name": "Snakefolk Spearman",
+      "plural": "Snakefolk Spearmen",
+      "floor": 10,
+      "zones": [
+        "bamboo-hills",
+        "serpent-road"
+      ],
+      "level": 43,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 15,
+        "agility": 13,
+        "endurance": 15,
+        "perception": 13,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "snakefolk-spearman-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "serpent-scale-do"
+      ],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "white-coil-lunge"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses white coil lunge as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "green-scale-plate",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "white-coil-fang",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3436,
+      "col_max": 6872,
+      "world": {
+        "hp": 2064,
+        "attack": 180,
+        "defense": 86
+      },
+      "lore": "Snakefolk Spearman belongs to the snakefolk family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch white coil lunge: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "white-coil-sentinel",
+      "name": "White-Coil Sentinel",
+      "plural": "White-Coil Sentinels",
+      "floor": 10,
+      "zones": [
+        "bamboo-hills",
+        "serpent-road"
+      ],
+      "level": 47,
+      "role": "elite",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 15,
+        "agility": 13,
+        "endurance": 15,
+        "perception": 13,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "white-coil-sentinel-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "castle-kote"
+      ],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "ashigaru-wall-thrust"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses ashigaru wall thrust as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "green-scale-plate",
+          "chance": 450,
+          "quantity": 1
+        },
+        {
+          "item": "castle-rivet",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3436,
+      "col_max": 10308,
+      "world": {
+        "hp": 3384,
+        "attack": 245,
+        "defense": 118
+      },
+      "lore": "White-Coil Sentinel belongs to the snakefolk family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch ashigaru wall thrust: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "castle-ashigaru",
+      "name": "Castle Ashigaru",
+      "plural": "Castle Ashigaru",
+      "floor": 10,
+      "zones": [
+        "stone-terraces",
+        "red-gate-pass"
+      ],
+      "level": 42,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 15,
+        "agility": 13,
+        "endurance": 15,
+        "perception": 13,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "castle-ashigaru-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "hill-traveler-greaves"
+      ],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "duelist-draw-feint"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses duelist draw feint as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "white-coil-fang",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "samurai-mask-shard",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3436,
+      "col_max": 6872,
+      "world": {
+        "hp": 2016,
+        "attack": 176,
+        "defense": 84
+      },
+      "lore": "Castle Ashigaru belongs to the warrior family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch duelist draw feint: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "serpent-castle-duelist",
+      "name": "Serpent Castle Duelist",
+      "plural": "Serpent Castle Duelists",
+      "floor": 10,
+      "zones": [
+        "stone-terraces",
+        "red-gate-pass"
+      ],
+      "level": 45,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 14,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "serpent-castle-duelist-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "white-coil-cloak"
+      ],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "samurai-shoulder-cut"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Uses samurai shoulder cut as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "white-coil-fang",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "bamboo-viper-venom",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3436,
+      "col_max": 6872,
+      "world": {
+        "hp": 2160,
+        "attack": 188,
+        "defense": 90
+      },
+      "lore": "Serpent Castle Duelist belongs to the warrior family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch samurai shoulder cut: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "iron-mask-samurai",
+      "name": "Iron-Mask Samurai",
+      "plural": "Iron-Mask Samurai",
+      "floor": 10,
+      "zones": [
+        "stone-terraces",
+        "red-gate-pass"
+      ],
+      "level": 47,
+      "role": "elite",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 15,
+        "agility": 13,
+        "endurance": 15,
+        "perception": 13,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "iron-mask-samurai-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "sazanka-headguard"
+      ],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "constrictor-body-bind"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses constrictor body bind as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "white-coil-fang",
+          "chance": 450,
+          "quantity": 1
+        },
+        {
+          "item": "razorback-tusk",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3436,
+      "col_max": 10308,
+      "world": {
+        "hp": 3384,
+        "attack": 245,
+        "defense": 118
+      },
+      "lore": "Iron-Mask Samurai belongs to the warrior family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch constrictor body bind: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bamboo-viper",
+      "name": "Bamboo Viper",
+      "plural": "Bamboo Vipers",
+      "floor": 10,
+      "zones": [
+        "serpent-road",
+        "ronin-shrine"
+      ],
+      "level": 41,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 14,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bamboo-viper-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 80
+        },
+        {
+          "id": "bamboo-viper-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "kagachi-draw-cut"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Uses kagachi draw cut as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "castle-rivet",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3436,
+      "col_max": 6872,
+      "world": {
+        "hp": 1968,
+        "attack": 172,
+        "defense": 82
+      },
+      "lore": "Bamboo Viper belongs to the serpent family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch kagachi draw cut: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "red-ring-serpent",
+      "name": "Red-Ring Serpent",
+      "plural": "Red-Ring Serpents",
+      "floor": 10,
+      "zones": [
+        "serpent-road",
+        "ronin-shrine"
+      ],
+      "level": 44,
+      "role": "pack-hunter",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 13,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "red-ring-serpent-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 80
+        },
+        {
+          "id": "red-ring-serpent-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "kagachi-rising-draw"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Uses kagachi rising draw as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 5,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "castle-rivet",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3436,
+      "col_max": 6872,
+      "world": {
+        "hp": 2112,
+        "attack": 184,
+        "defense": 88
+      },
+      "lore": "Red-Ring Serpent belongs to the serpent family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch kagachi rising draw: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "castle-constrictor",
+      "name": "Castle Constrictor",
+      "plural": "Castle Constrictors",
+      "floor": 10,
+      "zones": [
+        "serpent-road",
+        "ronin-shrine"
+      ],
+      "level": 46,
+      "role": "bruiser",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 15,
+        "agility": 13,
+        "endurance": 13,
+        "perception": 13,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "castle-constrictor-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 80
+        },
+        {
+          "id": "castle-constrictor-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "tail-whip-shared",
+        "kagachi-banner-cleave"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses kagachi banner cleave as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 80
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "pierce",
+          "share": 100
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "disables": [
+            "tail-whip-shared"
+          ],
+          "drop": null
+        }
+      ],
+      "drops": [
+        {
+          "item": "castle-rivet",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3436,
+      "col_max": 6872,
+      "world": {
+        "hp": 2208,
+        "attack": 192,
+        "defense": 92
+      },
+      "lore": "Castle Constrictor belongs to the serpent family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch kagachi banner cleave: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hill-boar",
+      "name": "Hill Boar",
+      "plural": "Hill Boars",
+      "floor": 10,
+      "zones": [
+        "red-gate-pass",
+        "thousand-snake-castle"
+      ],
+      "level": 42,
+      "role": "bruiser",
+      "body": "tusker",
+      "bulk": 1100,
+      "attributes": {
+        "might": 15,
+        "agility": 13,
+        "endurance": 13,
+        "perception": 13,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hill-boar-horn",
+          "name": "tusks",
+          "type": "tusk",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "gore",
+        "kagachi-hilt-crush"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses kagachi hilt crush as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "samurai-mask-shard",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3436,
+      "col_max": 6872,
+      "world": {
+        "hp": 2016,
+        "attack": 176,
+        "defense": 84
+      },
+      "lore": "Hill Boar belongs to the boar family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch kagachi hilt crush: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "razorback-boar",
+      "name": "Razorback Boar",
+      "plural": "Razorback Boars",
+      "floor": 10,
+      "zones": [
+        "red-gate-pass",
+        "thousand-snake-castle"
+      ],
+      "level": 45,
+      "role": "bruiser",
+      "body": "tusker",
+      "bulk": 1100,
+      "attributes": {
+        "might": 15,
+        "agility": 13,
+        "endurance": 13,
+        "perception": 13,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "razorback-boar-horn",
+          "name": "tusks",
+          "type": "tusk",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "gore",
+        "false-kagachi-serpent-step"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Uses false kagachi serpent step as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "samurai-mask-shard",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3436,
+      "col_max": 6872,
+      "world": {
+        "hp": 2160,
+        "attack": 188,
+        "defense": 90
+      },
+      "lore": "Razorback Boar belongs to the boar family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch false kagachi serpent step: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "white-coil-general",
+      "name": "White-Coil General",
+      "plural": "White-Coil Generals",
+      "floor": 10,
+      "zones": [
+        "hidden-forge"
+      ],
+      "level": 48,
+      "role": "field-boss",
+      "body": "humanoid",
+      "bulk": 2800,
+      "attributes": {
+        "might": 15,
+        "agility": 13,
+        "endurance": 15,
+        "perception": 13,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "white-coil-general-blade",
+          "name": "weapon",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 60
+        }
+      ],
+      "wears": [
+        "serpent-scale-do"
+      ],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "slash",
+        "guard",
+        "white-coil-command",
+        "kagachi-hilt-crush"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Uses white coil command as its defining commitment and changes target after a failed heavy attack."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "green-scale-plate",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "white-coil-crest",
+          "chance": 1000,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3436,
+      "col_max": 6872,
+      "world": {
+        "hp": 7373,
+        "attack": 290,
+        "defense": 130
+      },
+      "lore": "White-Coil General belongs to the snakefolk family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.",
+      "tell": "Watch white coil command: its late tell is the safest moment to commit a dodge or counter.",
+      "verbs": [
+        "struck",
+        "battered",
+        "cut"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "kagachi-the-samurai-lord",
+      "title": "Kagachi The Samurai Lord",
+      "floor": 10,
+      "room": "serpent-banner-hall",
+      "creature": {
+        "id": "kagachi-the-samurai-lord",
+        "name": "Kagachi The Samurai Lord",
+        "plural": "Kagachi The Samurai Lords",
+        "floor": 10,
+        "zones": [
+          "serpent-banner-hall"
+        ],
+        "level": 49,
+        "role": "field-boss",
+        "body": "humanoid",
+        "bulk": 13000,
+        "attributes": {
+          "might": 19,
+          "agility": 15,
+          "endurance": 19,
+          "perception": 15,
+          "will": 19,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "kagachi-the-samurai-lord-weapon",
+            "name": "boss weapon",
+            "type": "katana",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 180
+          }
+        ],
+        "wears": [
+          "white-coil-cloak"
+        ],
+        "hide": {
+          "slash": 10,
+          "pierce": 7,
+          "blunt": 10,
+          "fire": 1
+        },
+        "moves": [
+          "kagachi-draw-cut",
+          "kagachi-rising-draw",
+          "kagachi-banner-cleave",
+          "kagachi-hilt-crush"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 1000,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Changes target after every heavy commitment and punishes raiders who crowd one side of the room."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 100
+          }
+        ],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "disables": [
+              "kagachi-hilt-crush"
+            ],
+            "drop": "kagachi-serpent-crest"
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 21168,
+          "attack": 316,
+          "defense": 142
+        },
+        "lore": "The floor lord of The Thousand Serpents. Its size and body plan make the breakable right-arm a raid objective rather than incidental damage.",
+        "tell": "The dangerous phase change comes after half vitality; watch the late cue on kagachi banner cleave rather than trusting old route notes.",
+        "verbs": [
+          "crushed",
+          "cut",
+          "struck"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Opening Measure",
+          "moves": [
+            "kagachi-draw-cut",
+            "kagachi-rising-draw"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Tests the raid with the two most readable attacks and turns toward the highest threat."
+        },
+        {
+          "below": 600,
+          "pattern": "Broken Rhythm",
+          "moves": [
+            "kagachi-rising-draw",
+            "kagachi-banner-cleave"
+          ],
+          "adds": {
+            "monster": "green-scale-snakefolk",
+            "count": 1,
+            "per_raiders": 5
+          },
+          "status": null,
+          "behavior": "Shortens the pause between commitments and changes targets after every miss."
+        },
+        {
+          "below": 300,
+          "pattern": "Last Gate",
+          "moves": [
+            "kagachi-banner-cleave",
+            "kagachi-hilt-crush"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Stops yielding ground and chains its heaviest attack whenever the raid bunches together."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "False Pattern",
+        "moves": [
+          "false-kagachi-serpent-step"
+        ]
+      },
+      "reward": "kagachi-katana",
+      "recommended_party": 10,
+      "recommended_level": 48
+    }
+  ]
+}

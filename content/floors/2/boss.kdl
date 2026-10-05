@@ -1,0 +1,114 @@
+// Imported from content cards.
+// Asterius The Taurus King, lord of floor 2. The floor lord of The Table Mountains. Its size and body plan make the breakable left-arm a raid objective rather than incidental damage.
+
+world {
+    pattern "Opening Measure" {
+    }
+
+    pattern "Broken Rhythm" {
+    }
+
+    pattern "Last Gate" {
+    }
+
+    pattern "False Pattern" {
+    }
+
+    boss "Asterius The Taurus King" {
+        location "Taurus Throne"
+        sentinel "Trembling Ox"
+        reward "Kingbreaker Axe"
+        recommended-power 2400
+        phase 1 below-hp=1000 pattern="Opening Measure" hp=2764 attack=112 targets=1
+        phase 2 below-hp=600 pattern="Broken Rhythm" hp=2073 attack=120 targets=2
+        phase 3 below-hp=300 pattern="Last Gate" hp=2073 attack=128 targets=3
+    }
+}
+
+battle {
+    equipment "asterius-the-taurus-king-weapon" slot="jaws" natural=#true {
+        weapon family="horn" power=6 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "asterius-double-sweep"
+        grants "asterius-downsplit"
+        grants "asterius-charge"
+        grants "asterius-butt-strike"
+    }
+
+    equipment "asterius-the-taurus-king-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 4
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // The dangerous phase change comes after half vitality; watch the late cue on asterius charge rather than trusting old route notes.
+    species "asterius-the-taurus-king" body="giant" doctrine="captain" bulk=11000 tags="giant boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 16
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 9000
+        scale "blood" 6750
+        scale "shock" 4500
+        scale "poise" 4500
+        natural "asterius-the-taurus-king-weapon"
+        natural "asterius-the-taurus-king-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    doctrine "asterius-the-taurus-king-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="asterius-downsplit" target="highest(threat)"
+        rule do="asterius-double-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Shortens the pause between commitments and changes targets after every miss.
+    doctrine "asterius-the-taurus-king-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="asterius-downsplit" target="highest(threat)"
+        rule do="asterius-charge" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    doctrine "asterius-the-taurus-king-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="asterius-charge" target="highest(threat)"
+        rule do="asterius-butt-strike" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Asterius The Taurus King" species="asterius-the-taurus-king" sentinel="trembling-ox" {
+        phase below=1000 doctrine="asterius-the-taurus-king-phase-1"
+        phase below=600 doctrine="asterius-the-taurus-king-phase-2" adds=1 per=5
+        phase below=300 doctrine="asterius-the-taurus-king-phase-3" status="berserk"
+        pattern "Opening Measure" tag="opening-measure"
+        pattern "Broken Rhythm" tag="broken-rhythm"
+        pattern "Last Gate" tag="last-gate"
+        pattern "False Pattern" tag="false-pattern"
+        drop part="left-arm" item="Asterius King Horn"
+    }
+}
+
+text {
+    term "equipment" "asterius-the-taurus-king-weapon" "boss weapon"
+    term "species" "asterius-the-taurus-king" "asterius the taurus king" plural="asterius the taurus kings"
+}

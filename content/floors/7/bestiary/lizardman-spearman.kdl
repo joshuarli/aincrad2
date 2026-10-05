@@ -1,0 +1,66 @@
+// Imported from content cards.
+// Lizardman Spearman. Lizardman Spearman belongs to the lizardman family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Lizardman Spearman" {
+        level 31
+        hp 1488
+        attack 132
+        defense 62
+        col-min 838
+        col-max 1676
+        drop "Lizardman Scale" chance=650 quantity=1
+        drop "Shieldbearer Rivet" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "croc-jaw-locks"
+    cue "croc-tail-curls"
+
+    // rolling clamp
+    ability "crocodile-death-roll" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=37
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=-3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=50
+            }
+        }
+        telegraph at=0 cue="croc-jaw-locks" specificity=1
+        telegraph at=15 cue="croc-tail-curls" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "lizardman-spearman-blade" slot="main-hand" integrity=100 {
+        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "crocodile-death-roll"
+    }
+
+    // Watch crocodile death roll: its late tell is the safest moment to commit a dodge or counter.
+    species "lizardman-spearman" body="humanoid" doctrine="guard-when-low" bulk=950 tags="humanoid guardian" mirrors-monster="Lizardman Spearman" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 13
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        carries "lizardman-spearman-blade"
+        carries "lizard-scale-coat"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "croc-jaw-locks" "the crocodile's jaws locking without releasing"
+    term "cue" "croc-tail-curls" "the tail curling hard to one side"
+    term "ability" "crocodile-death-roll" "rolling clamp"
+    term "equipment" "lizardman-spearman-blade" "weapon"
+    term "species" "lizardman-spearman" "lizardman spearman" plural="lizardman spearmen"
+}

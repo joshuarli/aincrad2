@@ -1,0 +1,75 @@
+// Imported from content cards.
+// Glassweb Spider. Glassweb Spider belongs to the spider family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Glassweb Spider" {
+        level 14
+        hp 672
+        attack 64
+        defense 28
+        col-min 128
+        col-max 256
+        drop "Greyback Fang" chance=650 quantity=1
+        drop "Glassweb Silk" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "webline-tight"
+    cue "spider-folds-legs"
+
+    // webline drop
+    ability "spider-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=42
+            }
+        }
+        telegraph at=0 cue="webline-tight" specificity=2
+        telegraph at=14 cue="spider-folds-legs" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "glassweb-spider-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "spider-drop"
+    }
+
+    equipment "glassweb-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Watch spider drop: its late tell is the safest moment to commit a dodge or counter.
+    species "glassweb-spider" body="spider" doctrine="cautious" bulk=500 tags="spider ambusher" mirrors-monster="Glassweb Spider" {
+        attribute "might" 9
+        attribute "agility" 11
+        attribute "endurance" 9
+        attribute "perception" 10
+        attribute "experience" 14
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "glassweb-spider-fangs"
+        natural "glassweb-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "webline-tight" "a webline above drawing suddenly taut"
+    term "cue" "spider-folds-legs" "the spider folding its legs tight to the body"
+    term "ability" "spider-drop" "webline drop"
+    term "equipment" "glassweb-spider-fangs" "fangs"
+    term "species" "glassweb-spider" "glassweb spider" plural="glassweb spiders"
+}

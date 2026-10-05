@@ -1,0 +1,69 @@
+// Imported from content cards.
+// Crag Bull. Crag Bull belongs to the herd family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Crag Bull" {
+        level 14
+        hp 1008
+        attack 80
+        defense 35
+        col-min 80
+        col-max 240
+        drop "Highland Hide" chance=450 quantity=1
+    }
+}
+
+battle {
+    cue "king-chest-rising"
+    cue "king-jaw-wide"
+
+    // believed stunning bellow
+    ability "false-taurus-bellow" tags="melee utility pointed natural" {
+        intent "control" "single"
+        phases startup=18 resolve=1 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "apply-status" "dazed" ticks=52
+        telegraph at=0 cue="king-chest-rising" specificity=1
+        telegraph at=12 cue="king-jaw-wide" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "crag-bull-horn" slot="horns" natural=#true {
+        weapon family="horn" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "false-taurus-bellow"
+    }
+
+    equipment "crag-bull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Watch false taurus bellow: its late tell is the safest moment to commit a dodge or counter.
+    species "crag-bull" body="ox" doctrine="captain" bulk=2600 tags="ox elite" mirrors-monster="Crag Bull" {
+        attribute "might" 11
+        attribute "agility" 9
+        attribute "endurance" 11
+        attribute "perception" 9
+        attribute "experience" 14
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "crag-bull-horn"
+        natural "crag-bull-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "king-chest-rising" "the bull king drawing an enormous breath"
+    term "cue" "king-jaw-wide" "the jaw opening as the head comes up"
+    term "ability" "false-taurus-bellow" "believed stunning bellow"
+    term "equipment" "crag-bull-horn" "horns"
+    term "species" "crag-bull" "crag bull" plural="crag bulls"
+}

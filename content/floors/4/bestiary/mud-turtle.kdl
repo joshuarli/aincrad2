@@ -1,0 +1,76 @@
+// Imported from content cards.
+// Mud Turtle. Mud Turtle belongs to the marsh family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Mud Turtle" {
+        level 19
+        hp 912
+        attack 84
+        defense 38
+        col-min 204
+        col-max 408
+        drop "Lake Serpent Fang" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "hippocampus-head-tucks"
+    cue "horn-lines-forward"
+
+    // straight horn lunge
+    ability "wythege-lance" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=25 resolve=2 recovery=37
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3100 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="hippocampus-head-tucks" specificity=2
+        telegraph at=16 cue="horn-lines-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+        aimable
+    }
+
+    equipment "mud-turtle-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "wythege-lance"
+    }
+
+    equipment "mud-turtle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 4
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    // Watch wythege lance: its late tell is the safest moment to commit a dodge or counter.
+    species "mud-turtle" body="turtle" doctrine="bold" bulk=1500 tags="turtle bruiser" mirrors-monster="Mud Turtle" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "perception" 10
+        attribute "experience" 19
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mud-turtle-jaws"
+        natural "mud-turtle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hippocampus-head-tucks" "the long head tucking behind one shoulder"
+    term "cue" "horn-lines-forward" "the brow horn settling level with the target"
+    term "ability" "wythege-lance" "straight horn lunge"
+    term "equipment" "mud-turtle-jaws" "jaws"
+    term "species" "mud-turtle" "mud turtle" plural="mud turtles"
+}

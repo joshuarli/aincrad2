@@ -1,0 +1,12 @@
+pack "world"
+
+// Imported from content cards.
+
+// A local request tied to queens road seal and the route toward the labyrinth.
+quest "Seals on the Old Road" {
+    location "Karn"
+    needs "Queen's Road Seal"
+    quantity 3
+    reward "Ridge Spear"
+}
+

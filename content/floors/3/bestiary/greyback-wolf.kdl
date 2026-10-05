@@ -1,0 +1,70 @@
+// Imported from content cards.
+// Greyback Wolf. Greyback Wolf belongs to the wolf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+
+world {
+    monster "Greyback Wolf" {
+        level 16
+        hp 768
+        attack 72
+        defense 32
+        col-min 128
+        col-max 256
+        drop "Mist Wolf Pelt" chance=650 quantity=1
+        drop "Greyback Fang" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "spinnerets-raised"
+    cue "web-sheet-bright"
+
+    // thrown web sheet
+    ability "web-cast" tags="melee utility pointed natural" {
+        intent "control" "single"
+        phases startup=15 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "apply-status" "netted" ticks=72
+        telegraph at=0 cue="spinnerets-raised" specificity=1
+        telegraph at=9 cue="web-sheet-bright" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "greyback-wolf-jaws" slot="jaws" natural=#true {
+        weapon family="wolf-jaws" power=4 channel="pierce" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "web-cast"
+    }
+
+    equipment "greyback-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Watch web cast: its late tell is the safest moment to commit a dodge or counter.
+    species "greyback-wolf" body="quadruped" doctrine="bold" bulk=900 tags="quadruped bruiser" mirrors-monster="Greyback Wolf" {
+        attribute "might" 11
+        attribute "agility" 9
+        attribute "endurance" 9
+        attribute "perception" 9
+        attribute "experience" 16
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "greyback-wolf-jaws"
+        natural "greyback-wolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "spinnerets-raised" "the spider lifting its abdomen"
+    term "cue" "web-sheet-bright" "a pale sheet gathering between the spinnerets"
+    term "ability" "web-cast" "thrown web sheet"
+    term "equipment" "greyback-wolf-jaws" "jaws"
+    term "species" "greyback-wolf" "greyback wolf" plural="greyback wolves"
+}
