@@ -27,7 +27,7 @@ pub mod projection;
 pub mod turn;
 pub mod tools;
 
-#[cfg(feature = "codegen")]
+#[cfg(any(feature = "typescript", feature = "schema"))]
 pub mod codegen;
 
 pub use observation::*;

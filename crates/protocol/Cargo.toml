@@ -7,8 +7,12 @@ rust-version.workspace = true
 publish.workspace = true
 
 [features]
-# TypeScript + JSON Schema generation (xtask codegen, MCP tool schemas). Native only.
-codegen = ["dep:ts-rs", "dep:schemars", "dep:serde_json", "a2-base/codegen"]
+# Contract generation, native only. `schema` is JSON Schema (MCP tool schemas, the
+# committed schema files); `typescript` is the generated TS types; `codegen` is both,
+# which is what `cargo xtask codegen` needs.
+typescript = ["dep:ts-rs", "a2-base/typescript"]
+schema = ["dep:schemars", "dep:serde_json", "a2-base/schema"]
+codegen = ["typescript", "schema"]
 
 [dependencies]
 a2-base.workspace = true

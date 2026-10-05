@@ -128,7 +128,7 @@ if the engine's sources ever name a kind of controller.
 | `sim` may depend only on `base`, `content`, `protocol`, `serde`, `postcard`, `blake3`, `smallvec`; additions need a `DECISIONS.md` entry | every dependency is a determinism and wasm-size risk |
 | Nothing below `sim` in the graph depends on `sim` | the contract and foundation crates stay light and stable |
 | The names content may reference (`a2_content::registry`) live in `content`, not `sim` | Cardinal validates a pack without simulation code; `sim` implements the same list. Cardinal's library uses `sim` only in tests; its binary's last use is one `hex` call |
-| `protocol` depends only on `base` (+ codegen-only deps behind the `codegen` feature) | the contract must be importable by anything, including future out-of-process tools |
+| `protocol` depends only on `base` (+ generator deps behind features: `schema` for JSON Schema, `typescript` for TS types, `codegen` for both). A tool enables only what it serves: `a2-mcp` takes `schema`, `xtask` takes `codegen` | the contract must be importable by anything, including future out-of-process tools; the TypeScript derives cost three times the rest of the crate to compile |
 | All internal crates are named `a2-*`, `publish = false`, and inherit `[workspace.package]` and `[workspace.lints]` | one place to change editions, lints, MSRV |
 | Every dependency version lives in `[workspace.dependencies]` | no version skew between crates |
 | `unsafe_code = "forbid"` everywhere except `a2-wasm`, whose bindgen glue needs it | |

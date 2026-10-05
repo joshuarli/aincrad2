@@ -11,7 +11,7 @@ name = "a2-mcp"
 path = "src/main.rs"
 
 [dependencies]
-a2-protocol = { workspace = true, features = ["codegen"] }
+a2-protocol = { workspace = true, features = ["schema"] }
 a2-sim.workspace = true
 a2-battle.workspace = true
 a2-base.workspace = true
