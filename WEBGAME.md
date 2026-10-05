@@ -1,0 +1,1934 @@
+# Webgame
+
+Status: **plan, nothing built.** Baseline: the `enrichment` branch at
+`dceb9fe064785a5f588158daef146f8ff5760954` (5 October 2026).
+
+This campaign makes `aincrad2` a game a person can sit down and play in a browser.
+It does not turn the browser into the simulation, and it does not turn the simulation
+into a special case for the human. The authoritative world remains native Rust. The
+human remains an ordinary `Controller::External`. The browser is a controller and a
+reader: it receives the same subjective decision state any external controller can
+receive, submits the same `Turn`, and renders the consequences well enough that the
+page itself feels like the game.
+
+The first release is deliberately narrow:
+
+- one local world;
+- one randomized external player;
+- no simulated players;
+- no character creator;
+- Floor 1 content;
+- text-first navigation and actions;
+- by-hand battle;
+- a small tile-based dungeon presentation for labyrinth play;
+- persistent save/resume;
+- an art pack and asset pipeline;
+- no MCP, no model-driven player, no production authentication, no deployment.
+
+It is **designed for multiplayer and agents without implementing either yet**. The
+server owns worlds and player sessions rather than a singleton protagonist; its
+application boundary is independent of HTTP; pending decisions have identities and
+idempotent submission semantics; the TypeScript client sees a versioned JSON
+application contract; nothing in the DOM is required to control a player. A future
+MCP adapter should be a thin controller over the same application service, never a
+second gameplay API.
+
+> **The web page itself is the game.** Most of Aincrad is a document that can act:
+> prose, names, links, compact controls, inventories, sheets, journals and battle
+> choices. A dungeon is the same idea made spatial for a while. Graphics clarify and
+> delight; they never become a second source of game truth.
+
+This plan partially revisits D53. D53 removed a browser target, MCP server, generated
+contracts and an unused TypeScript toolchain because no application consumed them and
+they taxed every build. What returns here is smaller and justified by a real product:
+
+- a native Rust game server, not `sim` compiled to WASM;
+- a no-framework TypeScript browser client;
+- Effect Schema runtime contracts, not generated `ts-rs` files;
+- shared JSON conformance fixtures, not codegen in every Rust edit;
+- a graphics pack and deterministic manifest, not a WebGPU observer;
+- HTTP request/response first, not a socket protocol;
+- no MCP until there is a second consumer worth maintaining.
+
+The observer and WebGPU diorama in `ROADMAP.md` remain separate ideas. The webgame is
+the human seat at the existing simulation.
+
+## 1. Why now
+
+The headless world has crossed the point where the cheapest useful question is no
+longer only "does a hundred-agent run produce interesting biographies?" It is also
+"what is it like to inhabit one decision stream?"
+
+The text client already proves the controller boundary. It is intentionally a debug
+interface: observations are JSON, ids are visible, commands map one-to-one to protocol
+verbs, and `journal` prints the player's own chronicle. The offline report already
+proves a second thing: this material can be pleasant to read. It has a restrained
+editorial design, semantic mentions, explainers, nested sheets and battle telling.
+
+The browser game is the missing composition of those two things.
+
+It is valuable before multiplayer because it forces several interfaces to become
+honest:
+
+1. **The controller contract has to be sufficient to play.** If the browser needs
+   `World` truth, the protocol is wrong.
+2. **Presentation needs its own boundary.** Protocol ids are correct for machines;
+   people need names, descriptions, scales, narration and art without receiving hidden
+   truth.
+3. **Persistence has to survive ordinary use.** A run directory produced at the end
+   of a CLI session is not the same UX as a game that is closed mid-decision and
+   opened tomorrow.
+4. **Battle has to be readable at decision time, not only beautiful afterwards.**
+5. **Content needs stable visual identity.** Dense runtime ids are deliberately not
+   stable across packs; art cannot be keyed by them.
+6. **A future agent interface becomes obvious.** If a controller can play through the
+   application service without the DOM, MCP later is an adapter rather than an
+   archaeology project.
+
+The one-player first slice is a UI laboratory, not a simulation verdict. Social
+systems, careers, markets and the raid cannot be meaningfully judged in a world of one.
+No balance change should be made because a solo web harness does not reproduce a
+hundred-player ecology.
+
+## 2. Non-negotiable invariants
+
+Everything in `AGENTS.md` still applies. The campaign adds application invariants on
+top of it.
+
+### 2.1 The human is an external player
+
+The web player is generated by the ordinary player generator and marked external by
+the harness. There is no `human` bit in simulation rules, no human-only item, no
+human-only resolver, no human-only perception channel.
+
+For the first web world:
+
+- `players = 1`;
+- the one generated player is external;
+- the cast is disabled so the player is randomized rather than an authored cast
+  member;
+- no heuristic player is spawned.
+
+When the enrichment character sheet lands fully, the random web player gets an
+ordinary point-bought sheet. Character creation remains out of scope here.
+
+By-hand combat is enabled through the ordinary policy machinery. The web client may
+make "manual combat" its default preference, but it expresses that preference with the
+same `set-policy` act any external controller uses. Do not make the battle bridge ask
+the web player merely because it is a web player.
+
+### 2.2 The browser never sees `World`
+
+The simulation is authoritative. No endpoint serializes `World`, `Player`, truth
+stores, scheduler queues, other players' private minds, hidden locations, spawn pools,
+boss internals, story logs, propagation logs or traces.
+
+The controller side remains:
+
+```
+Observation
+    ↓
+controller
+    ↓
+Turn
+    ↓
+World::apply / submit_external
+```
+
+The browser gets application envelopes around those values, not another view into
+causal state.
+
+### 2.3 Subjective information remains subjective
+
+If `BattleRequest` says an enemy is `wounded`, the UI says wounded. It does not read
+the exact battle entity vitality from a server debug object.
+
+If the player has not learned a hidden location, an API used by the browser must not
+list it as a route because the renderer would like a complete map.
+
+If a belief is wrong, the interface presents the belief as what the player believes;
+it does not correct it with content or truth metadata.
+
+The browser may contain art files whose filenames would be visible to a determined
+local user. That is not an excuse for the gameplay API to leak truth. The contract is
+still honest and is the contract a future remote client or agent will use.
+
+### 2.4 One action path
+
+Every consequential choice becomes an ordinary `Turn`.
+
+UI conveniences may build a `Turn`, queue instant acts, choose an offered battle
+option, or translate a click into a known protocol action. They do not invoke
+server-side helper mutations such as "heal me", "move avatar", "open chest" or "win
+fight" outside the verb/resolver path.
+
+A visual dungeon is especially subject to this rule. Its cells are a presentation of
+choices and knowledge. It does not create a second protagonist-only movement
+simulation.
+
+### 2.5 Determinism is untouched
+
+The web application may use wall-clock time for HTTP logging, file names, browser
+animations and session metadata. None of it enters simulation state or RNG.
+
+A persisted web world is still reproduced by:
+
+```
+code + content fingerprints + seed + external input log
+```
+
+Application metadata is not a causal input unless it is explicitly converted into a
+`Turn` and recorded there.
+
+### 2.6 Graphics are presentation
+
+No gameplay rule asks whether a sprite exists. No collision, chance, damage,
+visibility or targeting is derived from pixels.
+
+Every graphic has a semantic asset key that resolves from content/presentation
+identity. Missing art falls back to text and a generic mark; the game stays playable.
+
+## 3. Product thesis
+
+Kingdom of Loathing is the interaction benchmark, not a skin to copy.
+
+Its useful lesson is that a browser can be a game without pretending to be a native
+fullscreen client. The page itself can hold persistent character state, a place, a
+few choices, a result and a surprising amount of personality. Aincrad should preserve
+that directness while being more editorial, more legible and much richer in
+simulation.
+
+The target is:
+
+> A serious browser RPG made out of documents, links, compact controls, tables,
+> prose, small illustrations and occasional tile maps.
+
+It is not:
+
+- a SaaS dashboard containing RPG data;
+- an admin console;
+- a terminal emulator with decorative buttons;
+- a mobile-game HUD;
+- an MMO screen with fifteen floating panes;
+- a generic card grid;
+- a WebGPU showcase;
+- a page that hides ordinary browser affordances in custom widgets.
+
+### 3.1 The rhythm
+
+Most play should be:
+
+```
+read
+choose
+see what happened
+continue
+```
+
+Battle tightens it:
+
+```
+read the situation
+read the threat
+choose
+read the exchange
+choose
+```
+
+The dungeon makes part of it spatial:
+
+```
+look at the known room
+move the presentation cursor
+inspect / choose a route / explore / hunt
+see what the world returns
+the map changes to reflect what is now known
+```
+
+There should be almost no "open menu → choose submenu → confirm → close menu" work for
+ordinary actions.
+
+### 3.2 Quiet density
+
+The existing history report has the right underlying character:
+
+- serif prose;
+- sans-serif labels and controls;
+- warm paper-like surfaces;
+- restrained semantic color;
+- inline mentions;
+- explainers;
+- sheets that can be followed without losing the page.
+
+Reuse that vocabulary. Do not transplant the report wholesale: a live game needs
+persistent status, controls, loading/error states, and a much tighter action cadence.
+
+The page should be information-dense enough that the player rarely scrolls past empty
+ornament. It should still breathe like a readable document.
+
+## 4. The architecture
+
+The campaign adds two application surfaces to the repository:
+
+```
+native simulation
+  a2-base
+  a2-content
+  a2-protocol
+  a2-battle
+  a2-battle-text
+  a2-sim
+  a2-analysis
+        │
+        ▼
+a2-webgame                native Rust, authoritative application + HTTP
+        │ JSON
+        ▼
+web/                      TypeScript 7 + Effect 4 + browser DOM
+```
+
+`a2-protocol` remains the controller contract. `a2-webgame` is not part of the
+simulation; it owns sessions, persistence, presentation queries and transport.
+
+### 4.1 One webgame crate before several infrastructure crates
+
+Start with one workspace crate, `crates/webgame` / package `a2-webgame`, with a
+library and a binary. Its modules can make the boundaries explicit:
+
+```
+crates/webgame/
+  src/
+    lib.rs
+    app.rs             GameService / WorldSession
+    save.rs            resumable web save
+    presentation.rs    safe names, sheets, semantic prose
+    api.rs             serializable application DTOs
+    http.rs            HTTP adapter
+    main.rs
+```
+
+Do not split `a2-game-service`, `a2-presentation`, `a2-server`, `a2-storage` into four
+crates before the pressure exists. The important boundary is at the module/type level:
+`app.rs` must be callable without HTTP. A future MCP crate can depend on that library
+or the application module can be extracted then.
+
+Web-only dependencies stay out of deterministic crates. If an HTTP stack such as
+Tokio/Axum is used, it belongs only here.
+
+### 4.2 Protect the native development loop
+
+D53 removed dead web dependencies partly because `cargo clippy --workspace` and tests
+paid for them constantly. Do not recreate that accident.
+
+Recommended build policy:
+
+- `make check`, `make test`, `make determinism`, `make battle-check` retain the fast
+  native simulation loop and may explicitly exclude `a2-webgame` if its transport
+  dependencies materially slow them.
+- `make web-check` checks the server crate and TypeScript client.
+- `make web-test` runs server/application integration tests and client contract tests.
+- `make ci` eventually includes both native and web gates, because the web application
+  is now real, but ordinary simulation iteration need not rebuild Vite and an async
+  HTTP stack.
+- Measure before adding exclusions. If `a2-webgame` is cheap, prefer the simpler
+  workspace-wide gate.
+
+Document whatever choice is made in `STRUCTURE.md` and D53's superseding decision.
+
+### 4.3 Application service
+
+The HTTP layer calls a transport-neutral service whose conceptual operations are:
+
+```
+create_world(config) -> WorldHandle + PlayerHandle
+resume_world(world) -> state
+current_decision(world, player) -> PendingDecisionEnvelope
+submit_turn(world, player, decision_id, turn) -> SubmissionResult
+journal(world, player, cursor) -> JournalPage
+entity_sheet(world, player, ref) -> EntitySheet
+```
+
+The first UI may expose only one local save and hide the handles from the player.
+Internally, there is still a world identity and a player identity.
+
+No application method takes arbitrary access to `World` from a caller. The service
+owns it.
+
+### 4.4 World session concurrency
+
+A world is mutated serially.
+
+HTTP may be asynchronous; simulation mutation is not. The simplest correct first
+shape is a `WorldSession` protected by one owner/lock/actor such that only one
+operation can call `advance_until_external` / `submit_external` at a time.
+
+Do not make the deterministic core internally async. Do not run two turns against one
+world concurrently and reconcile them afterwards.
+
+This shape already works for future multiplayer because the simulation itself only
+owes one external decision at a time in lockstep event order.
+
+### 4.5 Decision identity
+
+A browser submission is always against a particular pending decision.
+
+The application envelope includes an opaque `decision_id`. It must be bound to at
+least the simulation's pending coordinates:
+
+```
+world
+player
+time
+seq
+attempt
+```
+
+It may encode/hash those values or point to application metadata. The client never
+constructs it.
+
+Submission semantics:
+
+1. The client fetches decision `D`.
+2. It POSTs `{ decision_id: D, turn: ... }`.
+3. The server verifies `D` is the current decision for that player.
+4. The server submits exactly that turn once.
+5. It persists the resulting state.
+6. It returns `TurnReport`, resulting presentation events and the next decision.
+
+A request for an old decision returns a structured stale-decision conflict. It never
+applies to whatever decision happens to be current now.
+
+### 4.6 Idempotency
+
+Double-click, browser retry and connection loss must not double-apply a `Turn`.
+
+Keep at least the most recent accepted submission result keyed by
+`(world, player, decision_id)` and the submitted encoded turn. Repeating the exact
+submission returns the recorded result. Reusing the same `decision_id` with a
+different turn is a conflict.
+
+This can later become a more general idempotency record. One-decision memory is
+enough for the local slice if persistence records it.
+
+### 4.7 HTTP first
+
+Request/response is the default transport.
+
+The existing lockstep model naturally says:
+
+```
+GET current question
+POST answer
+receive next question
+```
+
+Do not require WebSockets to make the first game feel live. Browser animation and
+instant DOM updates are local.
+
+Later, SSE or WebSocket may notify a waiting browser that another human's turn has
+advanced the world. That is a notification transport over the same application
+service, not a second gameplay protocol.
+
+## 5. Persistence
+
+A browser game that loses its world on refresh is a demo, not a game.
+
+### 5.1 The save is server-side
+
+`localStorage` may remember a world handle or UI preference. It is never authoritative
+simulation state.
+
+The server persists:
+
+- seed;
+- exact world, battle and narration packs or their immutable copies;
+- content/battle fingerprints;
+- `World` snapshot;
+- external input log (already contained in the snapshot and exportable separately);
+- application version;
+- current/last decision submission metadata needed for idempotency.
+
+Use the simulation's snapshot format. Do not invent a JSON serialization of the
+world.
+
+### 5.2 Save every submitted turn
+
+A rejected action changes the controller-visible state and increments the attempt; it
+is also in the input log. Persist after **every** external submission, not only after a
+successful action.
+
+Human decisions are sparse enough that an atomic snapshot after every submission is
+reasonable for the first local release. Measure before optimizing.
+
+### 5.3 Crash-safe local write
+
+Prefer one atomic authoritative state file plus immutable packs:
+
+```
+saves/<world>/
+  meta.json
+  content.pack
+  battle.pack
+  battle-text.pack
+  current.bin
+  inputs.log           derived/audit copy
+```
+
+Write `current.bin.tmp`, fsync if the platform path warrants it, then rename to
+`current.bin`. `World::snapshot()` already carries the input log. The separate
+length-prefixed `inputs.log` is useful for replay/export but need not be the only
+source of recovery truth.
+
+On load:
+
+- reject incompatible save/pack versions as the native tools do;
+- verify content and battle fingerprints;
+- restore the world;
+- verify or rebuild the derived `inputs.log` from the snapshot for the local product;
+- never silently start a new world because a save failed. Show the failure.
+
+A production server may eventually want an append-only durable input log with
+checkpoints. Do not build a database before local play needs it.
+
+### 5.4 Continue, never reload
+
+The landing flow is intentionally small:
+
+```
+AINCRAD
+
+[ Enter ]
+```
+
+If no local world exists, Enter creates one random external player. If one exists,
+Enter resumes it. A secondary destructive "New world" action may live in settings or a
+developer affordance, not as the visual center of the game.
+
+The browser can be closed at any decision point and reopened to the same decision.
+
+## 6. The application contract
+
+There are now two contracts:
+
+1. **Controller protocol**: `Observation`, `Turn`, `TurnReport`, etc. owned by
+   `a2-protocol`.
+2. **Web application API**: world/session identity, decision identity, presentation,
+   journal paging, errors and persistence status.
+
+Give the second its own `WEB_API_VERSION`. Do not overload `PROTOCOL_VERSION`.
+
+A conceptual decision response:
+
+```json
+{
+  "api": 1,
+  "protocol": 9,
+  "world": "w_...",
+  "player": 0,
+  "decision": "d_...",
+  "observation": { "...": "a2-protocol Observation JSON" },
+  "presentation": {
+    "entities": [],
+    "recent": []
+  }
+}
+```
+
+The precise names may change during W0. The separation should not.
+
+### 6.1 Presentation dictionary
+
+Protocol views deliberately carry ids rather than names. The old text client resolves
+them with the loaded content pack. A browser must do the same without receiving a
+complete truth-bearing pack.
+
+For every observation, the server can return a small **presentation dictionary** for
+references the player is entitled to render:
+
+- own player;
+- players currently visible or named in own messages/commitments/history;
+- location(s) currently known by the observation;
+- item kinds owned/seen/quoted;
+- monsters in the current battle;
+- skills/conditions/verbs present on the sheet or in offered choices;
+- terms mentioned by safe narration.
+
+Each entry may contain:
+
+```
+semantic kind
+runtime id where relevant
+stable presentation key
+display name
+short description/explainer
+asset key(s)
+```
+
+A full entity sheet is fetched through the same subjective gate.
+
+Do not solve naming by shipping the entire compiled content pack to the browser.
+
+### 6.2 Stable presentation keys
+
+Dense content ids are not stable across packs. Graphics and CSS hooks therefore use a
+separate key:
+
+```
+monster/frenzy-boar
+monster/ruin-kobold-sentry
+item/herbal-draught
+location/tolbana
+condition/well-fed
+status/bleeding
+verb/hunt
+```
+
+The key is derived from a content category plus a validated canonical slug. It is
+presentation identity, not simulation identity.
+
+Requirements:
+
+- unique within the graphics/content presentation namespace;
+- deterministic from authored content;
+- checked when the pack is built or when graphics are validated;
+- never serialized into simulation state as a replacement for typed ids;
+- a rename is allowed to break an asset reference loudly.
+
+Do not key art by `MonsterId(7)`.
+
+### 6.3 Semantic rich text
+
+The history report's best interaction is that meaningful nouns retain identity.
+Preserve that where new live prose is produced.
+
+Do not make opaque server-generated HTML the core game API.
+
+For prose that benefits from links, prefer a tiny semantic sequence:
+
+```json
+[
+  {"text":"The "},
+  {"mention":{"kind":"monster","id":7,"text":"Ruin Kobold Sentinel"}},
+  {"text":" braces its "},
+  {"mention":{"kind":"equipment","key":"sentinel-poleaxe","text":"poleaxe"}},
+  {"text":"."}
+]
+```
+
+This structure belongs to the application/presentation layer, not `a2-protocol`.
+Plain strings are fine where there is nothing to inspect. Do not turn the entire page
+into a server-driven component tree.
+
+## 7. The browser stack
+
+### 7.1 Tooling
+
+Use:
+
+- modern TypeScript 7;
+- Effect 4;
+- `effect/Schema` for every JSON boundary;
+- Vite's `vanilla-ts` style of build/dev server;
+- native DOM, HTML and CSS;
+- no React, Vue, Svelte, Solid, Preact or component framework.
+
+Effect 4 currently recommends TypeScript 7 and provides schema decode/encode,
+validation, Standard Schema and JSON Schema interpretation. Use the part that matters:
+runtime boundaries and explicit services/errors.
+
+Vite transpiles TypeScript but does not replace type-checking. `web-check` must run
+the TypeScript 7 checker separately.
+
+### 7.2 Effect deliberately, not everywhere
+
+Good uses:
+
+- schemas/codecs for API values;
+- an HTTP service;
+- typed application errors;
+- resource/lifecycle handling where it is actually useful;
+- retry/cancellation policy;
+- tests around encode/decode.
+
+Bad use:
+
+- wrapping every DOM property assignment in an Effect;
+- inventing a dependency-injection graph for five modules;
+- making a click handler unreadable to prove the app is "Effect-based".
+
+Ordinary DOM code should remain ordinary TypeScript when it is clearer.
+
+### 7.3 Client modules
+
+A first layout:
+
+```
+web/
+  index.html
+  package.json
+  tsconfig.json
+  vite.config.ts
+  src/
+    main.ts
+    app.ts
+    route.ts
+    state.ts
+    api/
+      schemas.ts
+      client.ts
+      errors.ts
+    views/
+      shell.ts
+      play.ts
+      battle.ts
+      dungeon.ts
+      character.ts
+      inventory.ts
+      journal.ts
+      sheet.ts
+    render/
+      rich-text.ts
+      mentions.ts
+      numbers.ts
+      assets.ts
+    styles/
+      tokens.css
+      base.css
+      shell.css
+      game.css
+      battle.css
+      dungeon.css
+  public/
+    art/
+```
+
+This is organizational, not a demand for a component framework.
+
+### 7.4 Client state machine
+
+Keep server state small and explicit:
+
+```
+booting
+  ↓
+entering / resuming
+  ↓
+ready(decision)
+  ↓
+submitting
+  ↓
+ready(next decision)
+  └── terminal
+
+any state → recoverable error / incompatible client
+```
+
+Battle is not another app. It is `ready` with `observation.battle != null`.
+
+The dungeon is not another authoritative state machine. It is a presentation mode for
+some ready states.
+
+### 7.5 Rendering strategy
+
+For this scale, full re-render of the central game surface after a decision is fine.
+The character rail may update its fields in place. Use:
+
+- `<template>` where it clarifies repeated structure;
+- event delegation for action lists and mentions;
+- semantic elements;
+- small render functions returning nodes/fragments;
+- CSS custom properties for design tokens.
+
+Do not build a virtual DOM because a framework was forbidden.
+
+### 7.6 Routing
+
+Use browser History.
+
+Suggested conceptual routes:
+
+```
+/                 enter/resume
+/play             current game surface
+/character
+/inventory
+/journal
+/entity/<kind>/<ref>
+```
+
+An entity sheet may also be a dialog over the current route while synchronizing a
+fragment/query so Back closes it naturally. The existing report's addressable stacked
+sheets are a good reference.
+
+Back and Forward must not submit turns or rewind simulation. They navigate views over
+the current server state.
+
+## 8. The shell
+
+Desktop begins as two regions.
+
+### 8.1 Character rail
+
+The left rail is intentionally boring and stable:
+
+- name;
+- level / XP;
+- health;
+- fatigue/stress where currently relevant;
+- col;
+- equipped weapon/armor;
+- high-salience conditions;
+- current location.
+
+It is a reference surface, not the character sheet in miniature.
+
+Do not expose every `SelfStatus` field because it exists.
+
+### 8.2 Main document
+
+The central surface answers, in order:
+
+1. Where am I?
+2. What is happening?
+3. What can I perceive?
+4. What can I do?
+5. What just happened?
+
+A normal field view may be:
+
+```
+HORUNKA FOREST
+Day 3 · 16:20
+
+The trees stand close enough here that the road disappears...
+
+You can reach:
+  Horunka — 20 minutes
+  Hidden Hollow — [only if actually known]
+
+You notice:
+  ...
+
+What do you do?
+  Hunt
+  Explore
+  Return to Horunka
+
+Recent
+  You found...
+```
+
+The labels and exact prose come from actual data; this is the hierarchy.
+
+### 8.3 No permanent third dashboard
+
+Do not add a right rail simply because desktop width exists. Nearby players, pending
+messages, recent outcomes and opportunities belong in the main document until a real
+use case proves persistent placement.
+
+### 8.4 Small screens
+
+Below the two-column breakpoint:
+
+- the rail becomes a compact sticky status strip/header;
+- the main document remains the game;
+- action targets remain large enough to touch;
+- no separate "mobile app" information architecture.
+
+## 9. Typography and visual language
+
+Start from `crates/worldlab/src/report/style.css`:
+
+- editorial serif for prose;
+- system sans for controls, labels and numbers;
+- warm off-white/light and quiet near-black/dark themes;
+- limited semantic accent colors;
+- small radii;
+- light borders;
+- little shadow;
+- no gradients unless an illustration itself contains them.
+
+Avoid:
+
+- glass;
+- giant pills;
+- icon-only mystery controls;
+- oversized marketing headings inside play;
+- card-per-everything;
+- decorative motion;
+- faux parchment texture over every pixel.
+
+Text remains selectable. Browser zoom works. `prefers-reduced-motion` is honored.
+
+## 10. Mentions and sheets
+
+A meaningful noun is inspectable when the player has enough information to inspect it.
+
+Hover/focus may show a concise explainer. Activation opens a fuller sheet.
+
+Examples:
+
+- player;
+- monster kind;
+- item/equipment;
+- condition/status;
+- technique;
+- location;
+- skill;
+- recipe/book later;
+- a scale term.
+
+The sheet must be derived from player-safe information. A monster encountered in a
+fight can have its public authored description and facts the player has learned; it
+does not reveal unrevealed techniques because the full content definition happens to
+contain them.
+
+Nested sheets can stack as in the report, with the same accessibility discipline:
+
+- top sheet gets focus;
+- background becomes inert;
+- Escape closes one layer;
+- focus returns to opener;
+- deep links are sensible.
+
+Nothing critical exists only on hover.
+
+## 11. Ordinary play
+
+### 11.1 Enter
+
+No account flow. No character creator. No lore marketing page.
+
+On first Enter:
+
+1. server creates a world with one player;
+2. ordinary generator randomizes the player;
+3. player is external;
+4. web preference for by-hand fights is expressed through the ordinary policy act at
+   the first legal opportunity;
+5. world advances to that player's pending decision;
+6. the page opens on `/play`.
+
+On later Enter, resume.
+
+### 11.2 Actions
+
+Render contextual actions from what the observation and content definition say is
+available. Do not keep a hard-coded list that silently diverges from protocol verbs.
+
+A basic action can be one press. An action with parameters gets a compact inline
+form. Instant acts can queue into the next time-consuming action just as in the text
+client, but the queue should be visible.
+
+Examples:
+
+```
+Travel to Horunka                         [Travel]
+Hunt                                      [1h] [2h] [3h]
+Tell Haru...                              [...]
+Set combat to manual                      [Manual / Habit]
+```
+
+Failure feedback is shown near the action that caused it and remains available in an
+"explain" detail. Do not use a generic toast as the only record of a rejected turn.
+
+### 11.3 Character
+
+The character view is a real sheet:
+
+- identity/background when enrichment provides it;
+- level and progression;
+- health/fatigue/stress in reader language;
+- equipment;
+- skills through scales ("Combat II — Journeyman") rather than bare permille;
+- traits/conditions/habits as named things with explainers;
+- policy;
+- known home/party/raid state.
+
+Numbers remain where the player can act on them, following `ENRICHMENT.md` §9.
+
+### 11.4 Inventory
+
+Prefer a dense list/table over giant item cards.
+
+Each row can carry:
+
+- small item art;
+- name;
+- count/grade/condition where relevant;
+- one-line use;
+- contextual actions.
+
+Selecting opens the entity sheet.
+
+### 11.5 Journal
+
+Reuse the same restriction as `worldlab play journal`: events the player took part in,
+not the world's full chronicle.
+
+The API pages by a stable event cursor. The UI can group by day and preserve semantic
+mentions.
+
+A journal is not a debug trace.
+
+## 12. Battle: the priority screen
+
+If this screen is mediocre, the campaign has failed even if every endpoint is clean.
+
+The current protocol already provides the right human question. A `BattleRequest`
+contains:
+
+- encounter/tick;
+- exact own combat state;
+- perceived allies and enemies;
+- visible/read intents;
+- offered options;
+- target and legal aims.
+
+Render that. Do not invent a client battle model.
+
+### 12.1 Four zones
+
+#### Situation
+
+The top of the battle tells where the exchange stands.
+
+Use a small monster illustration/sprite where useful, but the text should still make
+the scene intelligible:
+
+```
+RUIN KOBOLD SENTRY
+wounded · near · guarding
+
+The kobold plants the butt of its spear...
+```
+
+Allies/enemies are a compact roster, not a wall of RPG cards.
+
+#### Threats
+
+Visible intents/tells get unusually strong hierarchy. Reading a foe is core gameplay.
+
+A weak presentation:
+
+```
+⚠ attack 2
+```
+
+A good presentation:
+
+```
+LOW SWEEP
+The kobold's hands separate on the shaft and its weight drops.
+You have read most of the motion.
+```
+
+The words and degree of certainty must match the actual request.
+
+#### Choice
+
+`BattleRequest.options` is authoritative.
+
+A visual option shows:
+
+```
+Horizontal Slash
+Ruin Kobold Sentry
+Aim: torso / weapon arm
+```
+
+Protocol indexes remain implementation details. If there are many offered options,
+group/filter them by useful presentation categories such as weapon technique,
+defense, movement, item, speech. Filtering never creates an option that was not
+offered.
+
+Targets and aims are only selectable if present in the chosen option.
+
+#### Consequence
+
+After submission, preserve the newly narrated exchange above the next question. The
+player should feel one fight continuing, not a form being replaced.
+
+Keep a bounded recent battle transcript in the client/application presentation. The
+authoritative fight history remains what the battle engine/narration pack says.
+
+### 12.2 Speed
+
+No animation blocks the next choice.
+
+A strike flash, sprite nudge, health-band transition or new paragraph may animate for
+100–250 ms, but input is not held hostage to it.
+
+### 12.3 Keyboard
+
+After pointer/touch works accessibly:
+
+- numeric shortcuts may choose visible options;
+- arrows can move between options/aims;
+- Enter activates;
+- Escape backs out of a target/aim or closes a sheet.
+
+Shortcuts are discoverable and never the only route.
+
+### 12.4 Death and end
+
+A dead external player stops receiving turns. The page becomes a terminal document:
+what happened, the final journal slice, and a clear New World affordance. Do not fake
+a reload/respawn that the simulation does not permit.
+
+## 13. The dungeon crawler surface
+
+Aincrad should have a part of the UI that is spatial in the KoL sense: a compact,
+clickable tiled area embedded in the browser game.
+
+The first version is **not a new tile simulation**.
+
+### 13.1 Why presentation first
+
+Today the world models locations, routes, exploration, encounters and battles. It does
+not model every player's `(x,y)` tile coordinate inside the Kobold Warrens.
+
+Adding a human-only causal coordinate system would violate the campaign's main
+architectural promise. Adding a coordinate to every simulated player would be a major
+simulation campaign and would slow the goal of learning whether the web game is fun.
+
+So W5 builds a **DungeonProjection**: deterministic presentation state that represents
+what this player knows and what choices are presently available in a labyrinth.
+
+It can later be replaced or promoted by a true spatial layer without changing the
+controller/server contract, because its cells are not gameplay truth today.
+
+### 13.2 The board
+
+Default cell: **64 CSS pixels**.
+
+A normal board might be 9×7 cells (576×448), comfortably inside the main column, with
+zoom down to 48 or up to 80/96.
+
+Square orthographic grid, not isometric diamonds.
+
+Layers:
+
+1. terrain;
+2. remembered/visible treatment;
+3. feature/door/chest/stairs;
+4. occupant/monster/player sprite;
+5. selection/path/target overlay.
+
+Use DOM/CSS Grid first. Sixty or a hundred semantic cell buttons are cheap, and DOM
+cells give better focus, tooltips and screen-reader behavior than an opaque canvas.
+Canvas/WebGPU remains unnecessary until measured.
+
+### 13.3 What a cell means
+
+Cells can be:
+
+- a revealed room/passage;
+- a remembered room;
+- unknown/fog;
+- an exit corresponding to a known route;
+- a landmark corresponding to something in perception;
+- a presentation marker for a current battle/encounter;
+- a chest/feature only once the player knows it;
+- the player's presentation cursor.
+
+Clicking a cell can:
+
+- move the presentation cursor through already revealed space with no simulation time;
+- inspect something;
+- choose a known route (submits ordinary `travel`);
+- choose to explore from a frontier (submits ordinary `explore`);
+- begin/continue a hunt through the ordinary `hunt` action;
+- open the battle UI when the observation is a battle request.
+
+Do not add `move-north` to the simulation just to satisfy the board.
+
+### 13.4 Deterministic layout
+
+The projection layout can be generated from a presentation seed based on immutable
+world/location identity and discovered facts, or authored as web presentation data.
+It must not depend on camera movement or wall clock.
+
+Because layout is non-causal, changing the layout algorithm may change the picture
+without changing the world hash. That is fine.
+
+The player must not infer hidden truth from geometry. Unknown exits are not present
+behind a CSS blur; they are absent until known.
+
+### 13.5 Three epistemic states
+
+The visual language should be ready for:
+
+- **unknown** — never discovered;
+- **remembered** — known/mapped but not currently perceived;
+- **visible** — current perception.
+
+The first slice may not have enough spatial truth to exploit all three. Keep the
+layers separate so later floors can.
+
+A remembered tile can be desaturated/dimmed in CSS. Do not generate duplicate
+remembered artwork.
+
+### 13.6 Floor 1 themes
+
+One base dungeon kit plus overlays is enough initially:
+
+- **Town Watch Beat** — worked gray stone, watch masonry, old timber;
+- **Kobold Warrens** — rough stone, crude braces, iron scraps;
+- **Sunken Spider Den** — damp stone, shallow water, web overlays;
+- **Burrow Depths** — packed earth, roots, clawed cuts;
+- **Illfang's Chamber** — broad cut stone, heavier iron/red accents, boss-room scale.
+
+Do not make five incompatible tilesets before one board is fun.
+
+## 14. Graphics and asset system
+
+The initial art pack is specified separately by
+`WEBGAME-GRAPHICS-PROMPT.md`.
+
+### 14.1 Canonical individual assets, derived atlases
+
+The source of truth is:
+
+```
+asset manifest + individual approved master files
+```
+
+not one giant bitmap.
+
+Why:
+
+- an individual bad kobold can be regenerated without disturbing 120 assets;
+- Git diffs and review can name an asset;
+- future floors can add assets without repacking the art source;
+- the same monster can have several roles (`illustration`, `dungeon-sprite`);
+- atlases can be repacked for different runtime constraints.
+
+Generation should happen in coherent contact sheets because a visual model keeps style
+better when siblings share a context. Those sheets are production evidence, not the
+runtime identity.
+
+Runtime atlases are derived or supplied beside masters.
+
+### 14.2 Asset roles
+
+Closed initial role vocabulary:
+
+- `ui-glyph`;
+- `status-icon`;
+- `entity-illustration`;
+- `location-vignette`;
+- `dungeon-tile`;
+- `dungeon-overlay`;
+- `dungeon-sprite`.
+
+An entity may have several.
+
+### 14.3 PNG first
+
+Canonical raster masters are lossless PNG with alpha where appropriate.
+
+- no JPEG for line art/sprites;
+- no KTX/Basis requirement;
+- no AVIF/WebP dependency in the first pipeline;
+- runtime compression formats can be measured later.
+
+PNG is already compressed. Optimize it losslessly in the art build; do not repeatedly
+lossily transcode a master.
+
+### 14.4 No labels baked into generated art
+
+Generated contact sheets and sprites contain no semantic text labels. Text is drawn by
+HTML/CSS.
+
+Book covers may have abstract marks/ornament but no generated title text. UI provides
+the real title.
+
+### 14.5 Fallbacks
+
+The manifest defines generic fallbacks such as:
+
+```
+fallback/item
+fallback/monster
+fallback/ingredient
+fallback/fish
+fallback/dish
+fallback/drink
+fallback/book
+fallback/key
+fallback/gear
+fallback/tool
+fallback/location
+```
+
+A missing bespoke picture cannot break rendering.
+
+## 15. Art direction
+
+The art needs to bridge the editorial document and the tile board.
+
+Recommended initial direction:
+
+> **An adventurer's field journal with restrained ink contours and miniature
+> gouache-like color, made crisp enough to read as game art.**
+
+Not literal parchment. Not a sketchbook filter. Not anime screenshots. Not strict
+pixel art.
+
+Characteristics:
+
+- confident dark ink contour, not uniformly vector-perfect;
+- restrained earth/mineral colors with richer accents for danger, loot and rare gear;
+- compact painted shapes rather than airbrushed gradients;
+- strong silhouette at 64 px;
+- slightly austere, grounded fantasy;
+- Japanese-player context in objects/food where the content calls for it, without
+  turning every object into anime iconography;
+- monsters feel physical, not cute mascots;
+- no glossy mobile-game frames;
+- transparent entity backgrounds.
+
+UI glyphs are the simplified end of the same vocabulary: ink-like, near-monochrome or
+duotone, readable at 20–24 px.
+
+Dungeon assets use the same contour/palette but flatter value structure so cells read
+immediately.
+
+## 16. Contract strategy: Rust and TypeScript without `ts-rs`
+
+Do not restore the old generated TypeScript contract in this campaign.
+
+`a2-protocol` plain Rust remains authoritative for simulation/controller wire
+semantics.
+
+The client mirrors only what it consumes as Effect Schemas.
+
+### 16.1 Every JSON boundary is decoded
+
+This is banned:
+
+```ts
+const body = await response.json() as DecisionResponse
+```
+
+This is the rule:
+
+```
+unknown JSON
+  ↓
+Effect Schema decode
+  ↓
+typed application value
+```
+
+Outgoing application values/Turns are likewise schema-encoded or validated.
+
+A malformed server response becomes a visible typed client error. It never becomes
+half-valid state.
+
+### 16.2 Shared conformance corpus
+
+Grow `tests/conformance/` or add `tests/web-conformance/`.
+
+Required fixtures include:
+
+- ordinary observation;
+- observation with enrichment conditions/habits;
+- battle observation / `BattleRequest`;
+- ordinary `Turn`;
+- turn with queued acts;
+- `battle-move`;
+- successful and failed `TurnReport`;
+- web decision envelope;
+- stale-decision error;
+- journal page;
+- entity/presentation dictionary;
+- terminal response.
+
+Rust tests:
+
+- serialize representative values to the pinned shape;
+- decode fixtures;
+- reject wrong versions.
+
+TypeScript tests:
+
+- strictly decode every server fixture;
+- encode client-originated fixture values;
+- reject missing/extra/wrongly typed fields where the contract says exact;
+- fail on protocol/API version mismatch.
+
+This is deliberate duplication with a hard executable seam, not unchecked duplication.
+
+### 16.3 Why not JSON Schema as the source
+
+Effect Schema can interpret/generate schema forms if useful for diagnostics. Do not
+turn a generated JSON Schema file into another committed source that every edit must
+regenerate unless a real second consumer proves the value.
+
+The fixture corpus is small, human-readable and already a pattern in the repository.
+
+## 17. Errors
+
+Application errors are not simulation `Failure`s.
+
+Examples:
+
+- world not found;
+- save incompatible;
+- content fingerprint mismatch;
+- stale decision;
+- conflicting duplicate;
+- player not attached;
+- protocol mismatch;
+- malformed JSON;
+- internal persistence failure.
+
+Give them a stable tagged JSON form. Map them to suitable HTTP statuses. The client
+renders them as game/application state, not `alert()`.
+
+Simulation failures stay in `TurnReport` / observation feedback and are presented in
+the play surface.
+
+## 18. Accessibility
+
+This game is unusually suited to accessibility because semantics already exist.
+
+Requirements:
+
+- all actions are real buttons/links/form controls;
+- entity mentions focus as well as hover;
+- dungeon cells are focusable semantic controls with labels such as
+  "known passage, north, empty" or "Ruin Kobold, east";
+- the board has a parallel textual summary;
+- color is never the only status channel;
+- focus is preserved across central re-renders where practical;
+- sheets trap/restore focus correctly;
+- battle option order is stable;
+- reduced motion honored;
+- keyboard-only play covers the complete vertical slice.
+
+The graphical dungeon must not make the text game less playable.
+
+## 19. Performance budgets
+
+This is not the simulation performance campaign, but set cheap product budgets.
+
+Initial desktop targets:
+
+- first local HTML shell renders before world creation finishes;
+- action submission → next decision paint feels immediate locally; investigate if
+  median exceeds 100 ms excluding deliberate simulation work;
+- a 9×7 dungeon board does not trigger per-cell network requests;
+- asset pack loads by manifest and browser cache, not base64 blobs in JSON;
+- normal navigation does not reload the document;
+- central re-render does not leak event listeners/nodes over a long session;
+- entity sheets are fetched/cached by safe presentation revision;
+- no requirement for 60 fps simulation: the webgame is decision-driven.
+
+Do not optimize a canvas renderer that does not exist.
+
+## 20. Developer experience
+
+Desired commands:
+
+```
+make web              # build content if needed; run Rust server + Vite dev client
+make web-check        # Rust web crate + TS typecheck/lint/contract validation
+make web-test         # Rust integration + TS contract tests
+make web-build        # static client build + native server build
+```
+
+Normal built mode can have the Rust server serve `web/dist` so there is one localhost
+origin. In development, Vite proxies `/api` to the Rust server.
+
+Do not add a production reverse proxy, container stack or cloud config.
+
+A deterministic `SEED=n` development option is valuable. The default Enter path may
+generate a seed and persist it; developer mode can force one.
+
+## 21. Testing
+
+### 21.1 Server/application tests
+
+At minimum:
+
+- create a world with one randomized external player;
+- no heuristic player exists in the solo config;
+- current pending decision returns the player's ordinary observation;
+- safe presentation resolves every id visible in that observation;
+- a legal Turn advances to a new decision;
+- a rejected action persists the incremented attempt/failure state;
+- stale decision id is rejected without mutation;
+- duplicate exact submit returns the same result without a second input;
+- duplicate id with different turn conflicts;
+- restart/resume returns the same world hash and pending decision;
+- input log in restored world matches submissions;
+- wrong content fingerprint/save version fails loudly;
+- death stops submission;
+- terminal run stops submission;
+- journal exposes only the player's allowed history;
+- entity sheet refuses an unknown/unentitled reference.
+
+### 21.2 Contract tests
+
+The shared fixture corpus above.
+
+### 21.3 Client tests
+
+Without bringing in a heavy framework only to test a framework-free app:
+
+- pure render/format helpers with ordinary tests;
+- schema tests;
+- route parsing;
+- action form → Turn construction;
+- battle option → `battle-move` construction;
+- stale/retry state machine;
+- asset manifest validation.
+
+A real browser smoke is valuable by campaign exit. Add the smallest maintained
+solution that actually catches "the app does not load / Enter does not reach play /
+battle option cannot be clicked." Do not make a browser automation dependency block
+W0–W3 if it costs more than it catches.
+
+### 21.4 Determinism regression
+
+The web server never changes the simulation path. Add a recorded web-service
+integration case:
+
+1. create known seed;
+2. submit a fixed sequence of Turns through `GameService`;
+3. record the resulting `World::hash`;
+4. feed the same turns through an existing native external replay path;
+5. require identical hash.
+
+This is not a stored magic hash; the two paths agree in the same test.
+
+## 22. Subcampaigns
+
+Six pieces share the same boundary.
+
+| | Subcampaign | What it proves |
+|---|---|---|
+| **A** | The seat | native server, decision identity, save/resume, controller honesty |
+| **B** | The document | the browser shell, play surface, character/inventory/journal, mentions |
+| **C** | The exchange | battle as a readable, fast human decision loop |
+| **D** | The floor underfoot | tile dungeon projection without a second simulation |
+| **E** | The illustrated world | asset keys, graphics pack, sprites, location art, derived atlases |
+| **F** | The seam | hardening for stale tabs, two external slots later, and a future MCP adapter |
+
+They are ordered by what can falsify the architecture cheapest.
+
+## 23. Milestones
+
+Every milestone ends with native `make ci` still green. From the point the web gates
+exist, its own `make web-check` and `make web-test` are green too.
+
+### W0 — The seat, no browser
+
+**Builds**
+
+- `a2-webgame` library/application service;
+- solo world config: one generated external player, cast off;
+- web save format around existing packs/snapshot;
+- decision ids;
+- idempotent `submit_turn`;
+- safe journal query;
+- initial safe presentation dictionary;
+- no HTTP required until the service tests pass.
+
+**Done when**
+
+A Rust integration test can:
+
+```
+create
+observe
+submit
+observe
+restart process/service
+resume
+submit
+```
+
+and the resulting world is replay-equivalent to the native external path. A stale or
+duplicate turn cannot double-apply.
+
+### W1 — HTTP and contracts
+
+**Builds**
+
+- small HTTP adapter over `GameService`;
+- `WEB_API_VERSION`;
+- structured application errors;
+- JSON envelopes;
+- initial shared web conformance fixtures.
+
+**Done when**
+
+A command-line HTTP client can play the same scripted four-turn external replay used
+as a conceptual benchmark, restart the server between turns, and finish with the same
+world hash. No endpoint returns `World`.
+
+### W2 — Enter and the live document
+
+**Builds**
+
+- `web/` with TypeScript 7, Effect 4, Vite, no framework;
+- Schema decoding/encoding;
+- enter/resume;
+- History routing;
+- character rail;
+- central location document;
+- travel, wait, rest, hunt, explore and other currently legal basic actions;
+- action failures in context;
+- dark/light from existing report tokens.
+
+**Done when**
+
+A fresh browser reaches a randomized player from one Enter press, can take ordinary
+actions without page reloads, refreshes onto the same decision, and never renders raw
+Observation JSON as the normal game.
+
+### W3 — Sheets, inventory and journal
+
+**Builds**
+
+- presentation keys;
+- mention renderer;
+- tooltip/explainer;
+- stacked/addressable sheets adapted from the offline report;
+- character sheet;
+- inventory;
+- own journal;
+- scales/words instead of naked permille where enrichment provides them.
+
+**Done when**
+
+A person can learn what a condition, item, place or skill means by following the noun
+in context, and Back/Forward/Escape/focus work. No entity sheet can be used to query an
+unseen entity by guessing an id.
+
+### W4 — The exchange
+
+**Builds**
+
+- by-hand policy UX through `set-policy`;
+- full `BattleRequest` presentation;
+- situation, threats, choice, consequence;
+- target/aim controls;
+- offered-option grouping;
+- narration from the actual battle text path;
+- bounded battle transcript;
+- keyboard battle play.
+
+**Done when**
+
+The acceptance player can encounter a Floor 1 monster and play the entire fight by
+hand without looking at JSON or protocol indexes. A test proves the selected UI option
+encodes the offered `(option, aim)` and nothing else.
+
+Spend disproportionate design time here.
+
+### W5 — Art pack and asset pipeline
+
+**Builds**
+
+- graphics pack v1 imported from the companion prompt;
+- manifest validator;
+- `kind/slug/role` resolution;
+- generic fallbacks;
+- entity illustrations in battle/inventory/sheets;
+- location vignettes where they improve, rather than displace, the document;
+- status/condition and action glyphs;
+- runtime atlas use where it is actually convenient.
+
+**Done when**
+
+Removing the graphics pack leaves a fully playable text game; adding it makes the same
+game substantially easier to scan and more pleasurable. Every referenced asset key is
+validated. No runtime id is written into the art manifest.
+
+### W6 — The floor underfoot
+
+**Builds**
+
+- `DungeonProjection`;
+- 64 px orthographic CSS-grid board;
+- floor 1 base tiles plus theme overlays;
+- player/monster/feature sprites;
+- unknown/remembered/visible layers;
+- click + keyboard;
+- parallel text description;
+- route/explore/hunt/battle hooks only through existing Turns.
+
+**Done when**
+
+Town Watch Beat → deeper labyrinth play can be presented spatially, but deleting the
+board and using the text controls yields the same submitted Turns and world hash.
+Hidden locations/routes do not appear on the board before the observation permits
+them.
+
+### W7 — Persistence and hostile browser behavior
+
+W0 has real persistence; this milestone tries to break it.
+
+**Builds**
+
+- stale-tab conflict UX;
+- offline/server-down recovery UX;
+- atomic save tests;
+- incompatible-version screen;
+- asset failure fallback;
+- long-session leak/performance pass;
+- browser Back/Forward edge cases;
+- visibility/reload during submit;
+- one minimal browser smoke.
+
+**Done when**
+
+Double click, refresh during/after a Turn, two tabs on one save, and server restart do
+not duplicate a causal input or silently fork the save.
+
+### W8 — Multiplayer-shaped seam
+
+No multiplayer product yet.
+
+**Builds/tests**
+
+- application service can own more than one world;
+- world config can identify more than one external controller slot;
+- sessions are keyed by `(world, player)`, not global "the player";
+- a harness with two external players can alternately receive the one pending
+  lockstep decision and submit it through the same service;
+- no UI is required for the second human.
+
+**Done when**
+
+The second external controller requires no new simulation verb, endpoint family or
+privileged read. The only missing multiplayer work is product/session/auth/push UX.
+
+If enabling two external slots exposes a real application flaw, fix it here. Do not
+ship multiplayer.
+
+### W9 — Telling and playtest
+
+**Builds**
+
+- polish the location/battle prose composition;
+- tune graphic density;
+- keyboard help;
+- developer diagnostics hidden from normal play;
+- update VISION/ROADMAP/STRUCTURE/DECISIONS/README;
+- record the campaign's final architecture and what D53 is superseded by.
+
+**Exit playtest**
+
+A new player can:
+
+1. run one documented command;
+2. open localhost;
+3. press Enter;
+4. receive a random character;
+5. understand where they are;
+6. inspect their character/inventory without seeing debug data;
+7. travel/explore/hunt;
+8. enter a labyrinth board;
+9. encounter a monster;
+10. read what it appears to be doing;
+11. choose a legal technique, target and aim from the real battle request;
+12. read the consequence;
+13. finish the encounter;
+14. close/reopen the browser/server and continue;
+15. follow meaningful nouns into explainers/sheets;
+16. play the same core slice keyboard-only.
+
+And after doing so, they want to take another action.
+
+## 24. Hard gates
+
+The campaign exits only if all are true.
+
+### Simulation
+
+- Native determinism and battle suites still pass.
+- The service path and existing external replay path agree on the same input sequence.
+- No protagonist exception was added.
+- No controller read of `World` truth was added.
+
+### Contract
+
+- Every API JSON value used by the client is runtime-decoded.
+- Protocol/API version mismatch is hard failure.
+- Shared conformance corpus passes Rust and TypeScript.
+- Stale and duplicate submissions cannot double-apply.
+
+### Persistence
+
+- Refresh/resume is the same world and pending decision.
+- Server restart is the same world and pending decision.
+- A failed save is shown, never replaced silently by a new world.
+
+### Play
+
+- By-hand Floor 1 combat is playable without protocol knowledge.
+- The page does not reload for ordinary navigation/actions.
+- Back/Forward do not mutate the world.
+- Text-only/fallback art play remains complete.
+- Dungeon UI does not expose unknown world information.
+
+### Product character
+
+A screenshot should not be plausibly mistaken for:
+
+- a SaaS dashboard;
+- a generic admin panel;
+- a terminal;
+- a mobile gacha HUD.
+
+A reader should be able to point to the prose, the character rail, the inspectable
+nouns and the compact dungeon and say "browser RPG."
+
+## 25. What can go wrong
+
+### The server becomes a second simulation
+
+Symptom: application code computes encounter odds, health, movement legality, loot or
+battle options.
+
+Response: delete it. The server asks the simulation/protocol and presents the answer.
+
+### Presentation metadata leaks truth
+
+Symptom: one `GET /catalog` returns every hidden location, monster technique and
+secret fact.
+
+Response: presentation is projected through player entitlement. There is no need for
+the browser to own the world pack.
+
+### The SPA becomes a framework written badly by hand
+
+Symptom: custom diffing, lifecycle hooks, global store middleware, component base
+classes.
+
+Response: shrink it. This game's screen changes at human decision cadence. Render
+plain DOM.
+
+### Effect becomes ceremony
+
+Symptom: a 40-line click handler to change one `aria-selected`.
+
+Response: Effect at boundaries/services/errors; ordinary TS in the view.
+
+### The dungeon becomes protagonist physics
+
+Symptom: client coordinates determine whether the human can reach an enemy while
+simulated players have no equivalent state.
+
+Response: W6 is a presentation projection. A true spatial simulation is a later
+simulation campaign with rules for everyone.
+
+### Art becomes semantics
+
+Symptom: a red pixel indicates poison and no text/state does.
+
+Response: icons accompany state; they never replace it.
+
+### One giant atlas becomes uneditable
+
+Symptom: adding a fish requires regenerating the entire world picture.
+
+Response: individual masters + manifest are canonical; atlas is derived.
+
+### Build time regresses
+
+Symptom: editing a KDL line rebuilds an HTTP framework and npm tree before a native
+test runs.
+
+Response: preserve the native fast gate; isolate web checks.
+
+### Solo balance work contaminates the simulation
+
+Symptom: boss/market/social rules are changed because a one-player UI world cannot use
+them.
+
+Response: the solo world is a controller/UI harness. Judge simulation behavior in the
+normal population batches.
+
+## 26. Decisions made by this plan
+
+1. **Native server, not browser WASM simulation.** The browser is a controller.
+2. **TypeScript 7 + Effect 4 + Vite vanilla, no UI framework.**
+3. **No `ts-rs` now.** Rust controller types + Effect Schema mirror + shared fixtures.
+4. **HTTP request/response first.** Push is later transport.
+5. **Real server-side persistence from W0.**
+6. **One randomized external player, zero simulated players for the first UI slice.**
+7. **No character creator in this campaign.**
+8. **KoL-like document game as the dominant UI; graphics supplement it.**
+9. **Battle gets more design attention than the inventory/dashboard surfaces.**
+10. **64 px square orthographic dungeon board.**
+11. **Dungeon coordinates are presentation-only in this campaign.**
+12. **Canonical graphics are individual PNG masters + manifest; atlases are derived.**
+13. **Graphics use stable `kind/slug/role` keys, never dense content ids.**
+14. **Original ink/gouache field-journal art direction, not strict pixel art.**
+15. **No MCP implementation.** Application service is deliberately ready for one.
+16. **No WebGPU requirement.** CSS/DOM is enough until measured otherwise.
+17. **No full catalog dump to the browser.** Presentation metadata is subjective.
+18. **Browser history is real navigation, never world rewind.**
+
+## 27. Decisions explicitly deferred
+
+- production accounts/authentication;
+- remote hosting/database choice;
+- matchmaking/world lobby;
+- WebSocket/SSE transport;
+- multiplayer UI;
+- MCP tool surface;
+- LLM controller;
+- character creation and authored human sheet;
+- true tile-coordinate simulation;
+- animated player positions for every simulated agent;
+- WebGPU;
+- audio;
+- procedural portrait generation;
+- cast portraits;
+- full ten-floor art;
+- KTX2/Basis or other GPU texture compression;
+- Rust→TypeScript code generation;
+- observer diorama/knowledge-propagation renderer.
+
+They become decisions when a measured consumer needs them.
+
+## 28. Repository changes when W0 lands
+
+Update the docs in the same change:
+
+- `README.md`: browser play now exists and how to run it;
+- `ROADMAP.md`: this campaign's place relative to enrichment/frontier/observer;
+- `STRUCTURE.md`: `a2-webgame`, `web/`, `WEB_API_VERSION`, web gates;
+- `DECISIONS.md`: a new decision explicitly superseding D53 only for the pieces
+  returned here;
+- `AGENTS.md`: web boundary invariants, especially no `World` in HTTP/presentation;
+- `docs/mvp/protocol.md`: link to web application boundary, without making HTTP part of
+  the simulation protocol.
+
+Do not rewrite the old decisions as if they were mistakes. D53 was correct for unused
+infrastructure. This campaign supplies the consumer that changes the tradeoff.
+
+## 29. The end state
+
+The end state is intentionally less ambitious than the later "JRPG slice" in the old
+roadmap and more useful than an observer.
+
+There is a living native simulation behind a small local server. A browser opens on
+one ordinary person inside it. Most of the time the player reads a place, follows a
+noun, chooses a link or compact action and sees the world answer. In a labyrinth the
+same world becomes a small tiled board without changing what the simulation believes.
+In a fight the screen tightens around tells, targets, aims and narrated exchanges.
+Closing the browser changes nothing. Reopening it brings the same pending decision
+back.
+
+The API that made that possible does not know whether its controller is a person
+clicking a page. That is the architectural proof the campaign is meant to leave
+behind.
