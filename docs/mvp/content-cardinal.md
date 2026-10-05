@@ -22,6 +22,7 @@ content/
     world.kdl              locations, edges, taverns, vendors, NPC smith
     monsters.kdl           monsters, drop tables, encounter tables
     boss.kdl               the boss: phases, patterns, sentinels
+    strikes.kdl            how blows read: verbs per weapon, monster and boss pattern
     items.kdl              materials, equipment, consumables, upgrade table
     quests.kdl
     skills.kdl
@@ -207,6 +208,31 @@ with an armor argument. `armor-upgrade-available` gates known, affordable,
 strictly better owned-defense choices; `armor-defense-gain` scores the gain.
 Their curves, considerations and methods use pack-local content IDs and add
 no verbs or controller-specific equipment path.
+
+### Strikes (battle-log wording)
+
+A `strike` groups the weapons, monsters and boss patterns that fight the same way
+and supplies the words for their blows. A blow takes the verb of the first tier
+whose `up-to` bound (permille of the target's health) it does not exceed; the last
+tier is open-ended. Synonyms within a tier rotate so a log never repeats one word.
+A blow that drops its target uses a `finisher`. Boss patterns also carry the clause
+that announces the phase. Strikes are presentation only and never change how a
+fight resolves.
+
+```kdl
+strike "slash" {
+    weapon "Anneal Blade"
+    monster "Ruin Kobold Guard"
+    pattern "Nodachi" intro="throws down the axe and draws a long, whispering nodachi"
+    tier up-to=40 "nicked" "grazed"
+    tier "carved through" "hewed into"
+    finisher "cut down" "felled"
+}
+```
+
+Cardinal rejects a pack in which any weapon, monster or boss pattern belongs to
+zero or several strikes, or whose tiers are empty, out of order or closed at the end.
+The compiled pack gained a `strikes` table, so `PACK_FORMAT` is 5.
 
 ## 3. The verb set (MVP)
 

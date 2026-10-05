@@ -284,6 +284,13 @@ storylet "broken-commitment-refusal" 15
 storylet "recurring-party" 16
 storylet "death-caused-career-change" 17
 storylet "hidden-location-three-hops" 18
+strike "slash" 0
+strike "chop" 1
+strike "gore" 2
+strike "maul" 3
+strike "lash" 4
+strike "sting" 5
+strike "claw" 6
 trait "boldness" 0
 trait "ambition" 1
 trait "curiosity" 2

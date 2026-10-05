@@ -296,7 +296,7 @@ fn outcome_backing(outcome: &ActionOutcome) -> u64 {
 fn content_backing(content: &Content) -> u64 {
     let Content {
         retired, meta, tuning, population, locations, edges, monsters, encounter_tables,
-        patterns, bosses, items, upgrades, vendors, quests, skills, facts,
+        patterns, strikes, bosses, items, upgrades, vendors, quests, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names, beta_pack,
         registry_refs,
@@ -310,6 +310,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(monsters, monster_def_backing)
         + table(encounter_tables, encounter_table_def_backing)
         + table(patterns, pattern_def_backing)
+        + table(strikes, strike_def_backing)
         + table(bosses, boss_def_backing)
         + table(items, item_kind_def_backing)
         + table(upgrades, upgrade_def_backing)
@@ -422,6 +423,26 @@ fn pattern_def_backing(value: &a2_content::PatternDef) -> u64 {
         id: _, name,
     } = value;
     string_backing(name)
+}
+
+fn strike_pattern_def_backing(value: &a2_content::StrikePatternDef) -> u64 {
+    let a2_content::StrikePatternDef { pattern: _, intro } = value;
+    string_backing(intro)
+}
+
+fn strike_tier_def_backing(value: &a2_content::StrikeTierDef) -> u64 {
+    let a2_content::StrikeTierDef { up_to: _, verbs } = value;
+    table(verbs, string_backing)
+}
+
+fn strike_def_backing(value: &a2_content::StrikeDef) -> u64 {
+    let a2_content::StrikeDef { id: _, name, weapons, monsters, patterns, tiers, finishers } = value;
+    string_backing(name)
+        + vec_backing(weapons)
+        + vec_backing(monsters)
+        + table(patterns, strike_pattern_def_backing)
+        + table(tiers, strike_tier_def_backing)
+        + table(finishers, string_backing)
 }
 
 fn boss_phase_def_backing(value: &a2_content::BossPhaseDef) -> u64 {

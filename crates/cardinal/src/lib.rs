@@ -18,7 +18,7 @@ impl SourceNode {
     fn name(&self)->Result<&str> { string(&self.node,0).filter(|name|!name.is_empty()).ok_or_else(||self.error("expected a nonempty entity name")) }
 }
 
-const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name"];
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","strike","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name"];
 
 /// Compile a base pack, writing dense source-order IDs only after validation succeeds.
 pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
@@ -299,6 +299,35 @@ mod tests {
         let pool:Vec<_>=(0..256).map(|value|format!("Component{value}")).collect();let borrowed:Vec<_>=pool.iter().map(String::as_str).collect();
         let fixture=Fixture::new();fixture.name_pools(Some(&borrowed),Some(&borrowed));
         assert!(compile(&fixture.dir).unwrap_err().to_string().contains("name ID capacity exhausted"));
+    }
+
+    #[test]
+    fn strikes_name_every_weapon_monster_and_boss_pattern_exactly_once() {
+        let fixture=Fixture::new();
+        let pack=compile(&fixture.dir).unwrap();
+        let slash=pack.strikes.iter().find(|strike|strike.name=="slash").unwrap();
+        assert!(slash.tiers.last().unwrap().up_to.is_none());
+        assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
+        let cases=[
+            ("a weapon without a strike","    weapon \"Anneal Blade\"\n","","every weapon belongs to exactly one strike","items.kdl:"),
+            ("a monster claimed by two strikes","    monster \"Ruin Kobold Sentry\"\n","    monster \"Ruin Kobold Sentry\"\n    monster \"Dire Wolf\"\n","every monster belongs to exactly one strike","monsters.kdl:"),
+            ("a pattern without a strike","    pattern \"Talwar\" intro=\"swings a curved talwar in a wide, hungry arc\"\n","","every boss pattern belongs to exactly one strike","boss.kdl:"),
+            ("a closed final tier","    tier \"carved through\" \"hewed into\"","    tier up-to=900 \"carved through\" \"hewed into\"","must be open-ended","strikes.kdl:"),
+            ("tiers out of order","tier up-to=90 \"slashed\" \"cut\"","tier up-to=30 \"slashed\" \"cut\"","strictly increasing","strikes.kdl:"),
+            ("a tier without verbs","    tier up-to=40 \"nicked\" \"grazed\"","    tier up-to=40","at least one verb","strikes.kdl:"),
+            ("no finisher","    finisher \"cut down\" \"felled\"\n","","at least one finisher","strikes.kdl:"),
+        ];
+        // Orphans are reported where the orphan is authored; malformed strikes where the strike is.
+        for (what,from,to,message,file) in cases {
+            let fixture=Fixture::new();
+            // Replace only inside the first strike so each case breaks exactly one rule.
+            let path=fixture.dir.join("strikes.kdl");let text=std::fs::read_to_string(&path).unwrap();
+            let end=text.find("strike \"chop\"").unwrap();
+            assert!(text[..end].contains(from),"{what}");
+            std::fs::write(&path,format!("{}{}",text[..end].replacen(from,to,1),&text[end..])).unwrap();
+            let error=compile(&fixture.dir).unwrap_err().to_string();
+            assert!(error.contains(file)&&error.contains(message),"{what}: {error}");
+        }
     }
 
     #[test]

@@ -54,6 +54,7 @@ define_id!(NameId(u16));
 define_id!(TraitId(u16));
 define_id!(MemoryKindId(u16));
 define_id!(PatternId(u16));
+define_id!(StrikeId(u16));
 define_id!(VendorId(u16));
 define_id!(TavernId(u16));
 define_id!(RelRuleId(u16));

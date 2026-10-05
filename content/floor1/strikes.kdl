@@ -1,0 +1,80 @@
+// How blows read in battle logs. Each strike groups the weapons, monsters and boss
+// patterns that fight the same way. Tier bounds are the share of the target's health
+// one blow takes, in permille; the last tier takes everything above. A tier's verbs
+// are interchangeable, and finishers describe the blow that drops its target.
+// Presentation only: a strike never changes how a fight resolves.
+
+strike "slash" {
+    weapon "Recruit's Practice Blade"
+    weapon "Anneal Blade"
+    weapon "Tolbana Iron Sword"
+    monster "Ruin Kobold Sentry"
+    monster "Ruin Kobold Guard"
+    pattern "Nodachi" intro="throws down the axe and draws a long, whispering nodachi"
+    pattern "Talwar" intro="swings a curved talwar in a wide, hungry arc"
+    tier up-to=40 "nicked" "grazed"
+    tier up-to=90 "slashed" "cut"
+    tier up-to=200 "gashed" "cut deep into"
+    tier "carved through" "hewed into"
+    finisher "cut down" "felled"
+}
+
+strike "chop" {
+    monster "Ruin Kobold Trooper"
+    monster "Ruin Kobold Vanguard"
+    monster "Ruin Kobold Sentinel"
+    pattern "Axe and Buckler" intro="hefts a heavy axe and braces a buckler against his chest"
+    pattern "Sentinels" intro="bellows for his sentinels and lays about him with the axe"
+    tier up-to=40 "clipped" "knocked"
+    tier up-to=90 "chopped" "hacked"
+    tier up-to=200 "cleaved into" "split open"
+    tier "cleaved through" "hewed down"
+    finisher "cut down" "chopped down"
+}
+
+strike "gore" {
+    monster "Frenzy Boar"
+    tier up-to=40 "butted" "shouldered"
+    tier up-to=90 "gored" "tusked"
+    tier up-to=200 "ripped into" "gouged"
+    tier "tore through" "impaled"
+    finisher "trampled" "gored down"
+}
+
+strike "maul" {
+    monster "Dire Wolf"
+    monster "Hill Wolf"
+    tier up-to=40 "nipped" "snapped at"
+    tier up-to=90 "bit" "snapped"
+    tier up-to=200 "savaged" "tore into"
+    tier "mauled" "ripped open"
+    finisher "dragged down" "tore down"
+}
+
+strike "lash" {
+    monster "Little Nepent"
+    monster "Flowering Nepent"
+    tier up-to=40 "flicked" "brushed"
+    tier up-to=90 "lashed" "whipped"
+    tier up-to=200 "flayed" "wrapped and crushed"
+    tier "tore into" "squeezed the breath from"
+    finisher "choked" "smothered"
+}
+
+strike "sting" {
+    monster "Thornback Wasp"
+    tier up-to=40 "pricked" "grazed"
+    tier up-to=90 "stung" "jabbed"
+    tier up-to=200 "drove a barb into" "speared"
+    tier "ran through" "impaled"
+    finisher "stung down" "pierced"
+}
+
+strike "claw" {
+    monster "Warren Burrower"
+    tier up-to=40 "scratched" "scraped"
+    tier up-to=90 "clawed" "raked"
+    tier up-to=200 "tore at" "dug into"
+    tier "ripped open" "shredded"
+    finisher "dug under" "dragged down"
+}
