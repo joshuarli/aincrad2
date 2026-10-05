@@ -393,6 +393,28 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 
+    /// The authoring guide teaches by example, and an example that no longer compiles
+    /// teaches the wrong thing: each `kdl path=<file>` block of it is written into a copy
+    /// of the tree and all three packs are built.
+    #[test]
+    fn the_authoring_guide_examples_compile() {
+        let guide = std::fs::read_to_string(root().join("docs/battle/AUTHORING.md")).unwrap();
+        let dir = tree("guide");
+        let mut written = 0;
+        for block in guide.split("```kdl path=").skip(1) {
+            let (path, rest) = block.split_once('\n').expect("a path, then the example");
+            let text = rest.split("\n```").next().expect("the example ends");
+            let to = dir.join(path.trim());
+            assert!(!to.exists(), "{path} is already in the tree; an example adds a file");
+            std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+            std::fs::write(to, text).unwrap();
+            written += 1;
+        }
+        assert!(written >= 3, "the guide has its examples: found {written}");
+        builds(&dir, "1");
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    }
+
     #[test]
     fn every_floor_in_the_tree_compiles_though_only_the_first_is_built() {
         let dir = tree("floors");

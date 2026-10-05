@@ -1,0 +1,336 @@
+# Authoring battle content
+
+How to add a weapon type, a creature, a piece of gear, a status, a doctrine, a phrase
+and a story shape. Every example below is compiled by a test
+(`the_authoring_guide_examples_compile` in `crates/cardinal`): it writes each block to
+the path in its heading inside a copy of the content tree and builds all three packs.
+If an example stops compiling, the test fails; fix the guide with the grammar.
+
+The grammar itself is in `docs/BATTLE.md` (Appendix E for content, D for scenarios);
+the tree's layout is in `docs/mvp/content-cardinal.md` §1. This guide is the shortest
+path from "I want a thing" to "it is in a fight and the fight is told well".
+
+## Where a thing goes
+
+| You are adding | It goes in | As |
+|---|---|---|
+| A kind of weapon people hold | `content/arsenal/<type>.kdl` | `battle { }` and `text { }` blocks |
+| A named weapon or armor of a floor | `content/floors/<n>/items.kdl`, or a file of its own beside it | `world { }`, `battle { }`, `text { }` |
+| A creature | `content/floors/<n>/bestiary/<creature>.kdl` | `world { }`, `battle { }`, `text { }` |
+| A floor's boss | `content/floors/<n>/boss.kdl` | all three, plus its bridge entry |
+| A status, body plan, doctrine or action that belongs to no one thing | `content/rules/battle/` | a file starting `pack "battle"` |
+| Phrases and story shapes that belong to no one thing | `content/rules/text/` | a file starting `pack "text"` |
+
+A thing's world side, its fighting side and its words go in one file. Do not put a
+creature's name in one directory and its body in another.
+
+## The loop
+
+```
+a2-cardinal build-battle content -o target/content/battle.pack     # compiles and lints
+a2-cardinal build-battle-text content --battle-pack target/content/battle.pack -o target/content/battle-text.pack
+a2-cardinal build content -o target/content/world.pack
+a2-cardinal check-bridge content content        # every world thing has its battle counterpart
+battlelab sweep <scenario>                      # what happens over a few hundred seeds
+battlelab narrate <scenario> --seed 3           # how one of those fights reads
+battlelab coverage <scenario>                   # which events nothing spoke for
+battlelab check                                 # the health suites
+```
+
+`make battle-content` and `make battle-check` run the first group and the last.
+Commit the three lock files with the content. Judge a change to anything a world
+uses with `worldlab batch` over at least 20 seeds, not with one fight.
+
+## A weapon type
+
+A weapon type is a `family` (which techniques holding one grants), those techniques,
+the cues a watcher sees as they wind up, and one plain weapon of the kind so the type
+can be held before any named piece exists. Its words sit beside it.
+
+The plain attack is listed first in the family: it is what a doctrine's "a basic
+attack" (`tag:basic`) means for this weapon. A technique that asks for skill carries
+`proficiency`. Anything heavier than a plain blow should be seen coming: give it
+`telegraph` lines with rising `specificity` (1 could be several things, 3 is
+unmistakable). Two techniques that share their early cues and differ late can be
+mistaken for one another; that is where knowing a technique pays.
+
+```kdl path=arsenal/flail.kdl
+// The flail: slow to start, hard to stop with a guard, and it wraps round a shield.
+
+battle {
+    cue "chain-gathering"
+    cue "head-circling"
+
+    family "flail" {
+        ability "flail-swing"
+        ability "flail-wrap"
+    }
+
+    ability "flail-swing" tags="melee basic blunt" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000
+    }
+
+    // The chain goes over the top of a guard: what it costs in time it gets back in poise.
+    ability "flail-wrap" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=-5 {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="chain-gathering" specificity=1
+        telegraph at=10 cue="head-circling" specificity=3
+        interrupt by="stagger"
+        proficiency 300
+    }
+
+    equipment "flail" slot="main-hand" integrity=120 encumbrance=8 {
+        weapon family="flail" power=15 channel="blunt" penetration=150 reach=0 hands=1 block=3
+    }
+}
+
+text {
+    term "family" "flail" "flail"
+    term "equipment" "flail" "flail"
+    term "ability" "flail-swing" "swing of the flail"
+    term "ability" "flail-wrap" "wrapping blow" known="Chain Wrap"
+    term "cue" "chain-gathering" "the chain gathered short"
+    term "cue" "head-circling" "the flail's head going round"
+    verbs "flail" family="flail" channel="blunt" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "struck" "clouted" "caught"
+        tier 2 "smashed into" "hammered" "wrapped round and struck"
+        tier 3 "crushed" "caved in"
+        finisher "struck down" "felled"
+    }
+}
+```
+
+`term "ability"` gives the technique's look in words; `known=` is its name, used
+only once a fighter has learned it. Verb tables are found by technique, then weapon
+family, then channel, so a family's table covers every technique of it that has none
+of its own.
+
+## A named weapon
+
+The world owns the item (what it costs, how far it upgrades); the battle pack says
+what it is in a fight, by `mirrors-item`; the narration pack says what it is called.
+`check-bridge` fails if a world weapon or armor has no counterpart.
+
+```kdl path=floors/1/wardens-flail.kdl
+// A flail the town watch carries: a named piece of the plain kind.
+
+world {
+    item "Warden's Flail" {
+        rarity "uncommon"
+        kind "weapon"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 120
+        buy-price 850
+        sell-price 210
+    }
+}
+
+battle {
+    equipment "wardens-flail" slot="main-hand" integrity=120 encumbrance=8 mirrors-item="Warden's Flail" {
+        weapon family="flail" power=16 channel="blunt" penetration=150 reach=0 hands=1 block=3
+    }
+}
+
+text {
+    term "equipment" "wardens-flail" "Warden's Flail"
+}
+```
+
+To sell it, add a `stock` line to a vendor in the floor's `world.kdl`.
+
+## A creature
+
+A bestiary entry is one file. The world's `monster` says how strong it looks and what
+it leaves. The `species` says what it is in a fight: a body plan, a doctrine, six
+attributes, and what it fights with. What it fights with is `equipment` marked
+`natural`, mounted on a slot its body has; a natural weapon names a `family`, which
+grants techniques exactly as a sword does. A status only this creature causes, and a
+doctrine only it fights by, live in its file too.
+
+```kdl path=floors/1/bestiary/marsh-toad.kdl
+// Marsh toad: sits still until something is in reach of its tongue, then does not let go.
+
+world {
+    item "Toad Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 24
+        sell-price 6
+    }
+
+    monster "Marsh Toad" {
+        level 4
+        hp 150
+        attack 19
+        defense 7
+        col-min 12
+        col-max 24
+        drop "Toad Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "throat-swelling"
+    cue "mouth-gaping"
+
+    family "toad-tongue" {
+        ability "tongue-lash"
+        ability "toad-gulp"
+    }
+
+    ability "tongue-lash" tags="melee basic natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=18
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 {
+            on-hit {
+                effect "apply-status" "mired" ticks=40
+            }
+        }
+    }
+
+    // Its one heavy thing: slow, plain to see, and worth getting out of the way of.
+    ability "toad-gulp" tags="melee heavy natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=-10
+        telegraph at=0 cue="throat-swelling" specificity=1
+        telegraph at=12 cue="mouth-gaping" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // Stuck with it: slower to get clear, easier to hit.
+    status "mired" tags="mire" {
+        duration 40
+        modifier stat="fleet" kind="permille" amount=-300 category="mire"
+        modifier stat="evasion" kind="permille" amount=-100 category="mire"
+    }
+
+    equipment "toad-tongue" slot="jaws" natural=#true {
+        weapon family="toad-tongue" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    // Holds its ground and lets them come; the gulp for whoever it has already caught.
+    doctrine "toad-lurk" {
+        rule do="toad-gulp" target="highest(threat)" when="in-range(engaged)"
+        rule do="tag:basic" target="nearest"
+        utility damage=1000 defense=200 idle=50
+        boldness 700
+    }
+
+    species "marsh-toad" body="quadruped" doctrine="toad-lurk" bulk=600 tags="beast" mirrors-monster="Marsh Toad" {
+        attribute "might" 8
+        attribute "agility" 8
+        attribute "endurance" 5
+        attribute "perception" 8
+        attribute "experience" 4
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "toad-tongue"
+        ability "advance"
+    }
+}
+
+text {
+    term "species" "marsh-toad" "marsh toad"
+    term "family" "toad-tongue" "tongue"
+    term "equipment" "toad-tongue" "tongue"
+    term "ability" "tongue-lash" "lash of the tongue"
+    term "ability" "toad-gulp" "gulp"
+    term "cue" "throat-swelling" "a throat swelling"
+    term "cue" "mouth-gaping" "a mouth gaping wide"
+    term "status" "mired" "stuck fast"
+    verbs "toad" family="toad-tongue" {
+        tier 0 "flicked" "brushed"
+        tier 1 "lashed" "slapped" "caught"
+        tier 2 "wrapped" "yanked" "slammed into"
+        tier 3 "engulfed" "crushed"
+        finisher "dragged down" "finished"
+    }
+
+    // A status is told as what was seen, not as a label.
+    phrase "status-applied" when="status=mired" {
+        text "{actor} could not pull free of it."
+        text "The tongue stuck where it struck, and {actor} with it."
+    }
+
+    // A story shape: what a moment means, said once, from what came before it.
+    storylet "caught-then-gulped" kind="observe" {
+        anchor on="attack-resolved" where="landed" tagged="heavy"
+        role "toad" from="event-actor"
+        role "caught" from="event-target"
+        require "tagged" of="toad" tag="beast"
+        require "different-side" a="toad" b="caught"
+        before ticks=60 kind="status-applied" tagged="mire" on="caught"
+        weight 650
+        present "caught-then-gulped"
+    }
+    phrase "caught-then-gulped" {
+        text "{caught} had been held where the blow would land, and {toad} had only to wait for it."
+        text "That was what the tongue was for. {caught} was still stuck when the rest of {toad} arrived."
+    }
+}
+```
+
+To meet it in the world, add a `group "Marsh Toad" count=1 weight=20` line to an
+`encounter-table` in the floor's `world.kdl`. To see how it fights before that, write
+a scenario under `tests/battle/scenarios/` (`combatant "t" species="marsh-toad"`)
+and sweep it.
+
+Numbers to start from, taken from the first floor as shipped: a natural weapon has
+`power` 3 to 5 and an `accuracy` modifier around -50; a creature's attributes sit
+near 6 to 12 with `experience` near its level; `bulk` is permille of a person. Then
+tune against a party of its level until it is a fight people usually win and
+sometimes do not.
+
+## A status, a doctrine, a phrase, a story shape
+
+Each is shown in the creature above; the rules for each:
+
+- **Status.** Something must apply it (an effect, a gauge threshold, a boss phase) and
+  it must end (a `duration`, or whatever holds it letting go). A status that stops
+  its bearer acting is `control immunity=<ticks>`: without the window it can be
+  chained without end. Modifiers of one `category` do not stack; the strongest wins.
+- **Doctrine.** Rules are tried in order; the first whose `when` holds and whose
+  technique is legal is taken. Below the rules, `utility` weights choose among what
+  is left. A doctrine reads only what its fighter can perceive. `tag:<tag>` picks the
+  first technique carrying the tag, weapon in hand before anything else.
+- **Phrase.** A `phrase` is keyed by the kind of moment (`status-applied`,
+  `attack-resolved`, ...) and narrowed by `when=`; the most specific phrase whose
+  conditions hold is used, and several `text` lines give it variety. Holes are the
+  moment's people and things: `{actor}`, `{target}`, `{weapon}`, `{part}`, and the
+  roles a story shape casts.
+- **Story shape.** A `storylet` starts from every event of its `anchor` kind, casts
+  roles from that event, and checks `require`, `before`, `after`, `within` and
+  `never` against the fight's log. It holds no prose: `present` names a phrase. Give
+  it a `weight` by how much the reader would miss it; 600 and up reaches a life story.
+
+## Bringing in a large pack
+
+Ten floors are not written by hand in this grammar. Ask for content cards with
+`docs/content/PACK-PROMPT.md`, check what comes back with `a2-cardinal check-cards`,
+and write it into the tree with `a2-cardinal import-cards`; see
+`docs/mvp/content-cardinal.md` §1, "Content cards". What an import writes is ordinary
+source in the shapes above, and is yours to tune from then on.

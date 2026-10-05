@@ -289,12 +289,22 @@ Gate runs:
 - M9.4: `a_fight_is_played_to_its_end_through_the_tools_every_controller_has` drives fights in a real Floor 1 world through the MCP `act` tool; `worldlab play` takes `battle-move <option> [aim]`.
 - Deviations logged for this milestone: a waiting fight is replayed with one more choice and never held half-run; the choice is the turn's action and the request names things; fighting by hand is a policy with habit the default.
 
+## Outside the plan: one content tree, content cards, card pack 01 (owner's requests, 2026-10-05)
+
+- [x] The world, battle and narration packs compile from one tree, `content/`, organised by floor, with a thing's world side, fighting side and words in one file (`21004b6`; DECISIONS D48). Gates G1–G9 pass (`runs/gates-tree.log`); seeds 1..40 clear 38 of 40.
+- [x] Content cards: a checked JSON format for packs written elsewhere, the generated request for one (`docs/content/PACK-PROMPT.md`), and `a2-cardinal check-cards | inventory | cards-schema | pack-prompt` (`f99a392`; D49).
+- [x] `a2-cardinal import-cards` writes a pack into the tree as source; card pack 01 (761 cards) is imported: weapon types, statuses and body plans built, floors 2 to 10 in the tree and not built (`f8b38cd`). A test compiles the tree with every floor enabled.
+- [x] Every entity in the history report is a link, battle logs included (`5a8d46a`, delegated).
+- [ ] Floors 2 to 10 calibrated and their writing finished (see `content/cards/pack-01/README.md`); floor 1's additions from the pack weighed and added by hand.
+- [ ] Report: floating stacked modals and explainers for every mechanic (delegated, in progress).
+- [ ] Optimization pass: build invalidation, WASI removal, dependency graph, decision hot paths (delegated, in progress).
+
 ## M8. Industrialize — PENDING
 
 - [ ] M8.1 Tournaments across doctrines × builds × enemies recording the full consequence vector; effect-budget report; domina...
 - [ ] M8.2 Narration metrics (n-gram repetition, verb variety, beats per fight, callback rate) in `battlelab check` with thres...
 - [ ] M8.3 Fast/full equivalence over a 2,000-battle sample including bridge-generated fights; trace-diff regression workflow...
-- [ ] M8.4 `docs/battle/AUTHORING.md`: how to add a weapon, armor, monster, ability, status, doctrine, phrase and storylet, wi...
+- [x] M8.4 `docs/battle/AUTHORING.md`: how to add a weapon, armor, monster, ability, status, doctrine, phrase and storylet, wi...
 - [ ] M8.5 Content breadth pass for Floor 1: every monster has distinct anatomy or doctrine; ≥ 3 distinguishable weapon identi...
 - [ ] M8.6 `make battle-demo` builds `runs/battle-demo/index.html`: a gallery of ≥ 12 curated narrated fights (duel, armored d...
 - [ ] M8.7 Final documentation sweep; remove obsolete notes; ensure no code comments cite plan sections.
@@ -303,7 +313,7 @@ Acceptance:
 - [ ] A8.1 G1–G9 pass with `battlelab check --full`; the default `check` runs in under 5 minutes on a developer machine.
 - [ ] A8.2 Dominant-strategy search flags no build/doctrine that wins ≥ 70% against ≥ 80% of matchups; flagged outliers (if an...
 - [ ] A8.3 `make battle-demo` produces the gallery; every curated fight has headline, summary and full tiers, an explain view,...
-- [ ] A8.4 `AUTHORING.md` examples are compiled by a test (docs cannot rot).
+- [x] A8.4 `AUTHORING.md` examples are compiled by a test (docs cannot rot).
 - [ ] A8.5 All `FOLLOW-UP` items in DEVIATIONS.md are either resolved or listed in REVIEW.md under "Known gaps" with impact.
 
 Gate runs:
