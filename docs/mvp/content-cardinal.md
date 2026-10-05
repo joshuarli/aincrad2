@@ -22,7 +22,6 @@ content/
     world.kdl              locations, edges, taverns, vendors, NPC smith
     monsters.kdl           monsters, drop tables, encounter tables
     boss.kdl               the boss: phases, patterns, sentinels
-    strikes.kdl            how blows read: verbs per weapon, monster and boss pattern
     items.kdl              materials, equipment, consumables, upgrade table
     quests.kdl
     skills.kdl
@@ -209,30 +208,31 @@ strictly better owned-defense choices; `armor-defense-gain` scores the gain.
 Their curves, considerations and methods use pack-local content IDs and add
 no verbs or controller-specific equipment path.
 
-### Strikes (battle-log wording)
+### The battle pack beside the world pack
 
-A `strike` groups the weapons, monsters and boss patterns that fight the same way
-and supplies the words for their blows. A blow takes the verb of the first tier
-whose `up-to` bound (permille of the target's health) it does not exceed; the last
-tier is open-ended. Synonyms within a tier rotate so a log never repeats one word.
-A blow that drops its target uses a `finisher`. Boss patterns also carry the clause
-that announces the phase. Strikes are presentation only and never change how a
-fight resolves.
+How a fight goes is not world content. Bodies, wounds, weapons, abilities,
+statuses, doctrines and species live in the battle pack (`content/battle`,
+compiled by `a2-cardinal build-battle`; grammar in `docs/BATTLE.md`), and the
+words fights are told in live in the narration pack (`content/battle-text`).
+The world pack names monsters, weapons, armor and draughts; the battle pack
+says what each of them is in a fight, by declaring which world entry it mirrors:
 
 ```kdl
-strike "slash" {
-    weapon "Anneal Blade"
-    monster "Ruin Kobold Guard"
-    pattern "Nodachi" intro="throws down the axe and draws a long, whispering nodachi"
-    tier up-to=40 "nicked" "grazed"
-    tier "carved through" "hewed into"
-    finisher "cut down" "felled"
-}
+species "dire-wolf" body="quadruped" doctrine="mob" mirrors-monster="Dire Wolf" { ... }
+equipment "anneal-blade" slot="main-hand" integrity=120 mirrors-item="Anneal Blade" { ... }
+item "herbal-draught" ability="drink-draught" mirrors-item="Herbal Draught"
 ```
 
-Cardinal rejects a pack in which any weapon, monster or boss pattern belongs to
-zero or several strikes, or whose tiers are empty, out of order or closed at the end.
-The compiled pack gained a `strikes` table, so `PACK_FORMAT` is 5.
+`a2-cardinal check-bridge <world-dir> <battle-dir>` fails unless every world
+monster, weapon, armor and healing consumable has exactly one counterpart, every
+`mirrors` names something the world pack defines, and the battle pack has a
+`bridge` block (who a player is in battle terms, how level, skills, fatigue and
+durability carry over, and which fights are worth keeping). `worldlab` and the
+MCP server run the same check before starting a world.
+
+The earlier `strike` table (verbs per weapon, monster and boss pattern for the
+battle log) is gone: those words are the narration pack's. Removing it changed
+the compiled world pack, so `PACK_FORMAT` is 6.
 
 ## 3. The verb set (MVP)
 
@@ -434,7 +434,7 @@ pub struct Content {
   bytes (`include_bytes!`).
 - The fingerprint is recorded in every run's `meta.json` and checked on load.
 
-The current `PACK_FORMAT` is **4**. Every `ItemKindDef` now includes a required
+The `PACK_FORMAT` at that change was **4** (it is 6 now). Every `ItemKindDef` now includes a required
 `ItemRarity` enum. Format-3 and older packs are rejected before decoding and
 must be rebuilt; KDL items must author their rarity. Name generation and the
 disabled content tombstone requirement also change source fingerprints and

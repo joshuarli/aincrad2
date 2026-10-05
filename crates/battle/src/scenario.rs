@@ -105,6 +105,8 @@ pub struct ScenarioCombatant {
     pub potion_below: i32,
     /// How many copies of this combatant take the field.
     pub count: u8,
+    /// A world level: attributes follow the pack's bridge mapping for a player of that level.
+    pub level: Option<u8>,
     pub bindings: Vec<Binding>,
 }
 
@@ -118,6 +120,8 @@ pub enum Binding {
     Count,
     /// Takes the field only when the value is nonzero.
     Present,
+    /// Is a player of world level `value`.
+    Level,
     /// Starts the gauge at `value`.
     Gauge(GaugeId),
     /// Knows the fact with `value` as its confidence.
@@ -217,11 +221,21 @@ impl Scenario {
                             Binding::Attribute(attribute) => { combatant.attributes.retain(|(id, _)| id != attribute); combatant.attributes.push((*attribute, value)); }
                             Binding::Count => count = u8::try_from(value.clamp(0, 255)).expect("clamped"),
                             Binding::Present => if value == 0 { count = 0; },
+                            Binding::Level => combatant.level = Some(u8::try_from(value.clamp(1, 255)).expect("clamped")),
                             Binding::Gauge(gauge) => combatant.start_gauges.push((*gauge, value)),
                             Binding::Confidence(fact) => if value > 0 { combatant.knowledge.push(KnowledgeFact { confidence: u8::try_from(value.clamp(0, 255)).expect("clamped"), ..*fact }); },
                         }
                     }
                 }
+                // A level stands for the attributes the world bridge would give a player of that level.
+                if let (Some(level), Some(bridge)) = (combatant.level, &pack.bridge) {
+                    for &(attribute, base, per_level) in &bridge.attributes {
+                        if combatant.attributes.iter().any(|(id, _)| *id == attribute) { continue; }
+                        combatant.attributes.push((attribute, base + crate::num::pm(i32::from(level) - 1, per_level)));
+                    }
+                }
+                // Nothing said about gear: the species comes as it usually does.
+                if combatant.equipment.is_empty() { combatant.equipment.extend_from_slice(&pack.species[combatant.species.index()].loadout); }
                 for copy in 0..count {
                     let id = ActorId(next);
                     next += 1;
@@ -229,8 +243,8 @@ impl Scenario {
                     combatants.push(CombatantSetup {
                         id, side: SideId(side_index as u8), species: combatant.species, body: pack.species[combatant.species.index()].body,
                         attributes: combatant.attributes.clone(), build: combatant.build.clone(),
-                        equipment: combatant.equipment.iter().map(|&equipment| Equipped { slot: pack.equipment[equipment.index()].slot, equipment, integrity: pack.equipment[equipment.index()].integrity, provenance: 0 }).collect(),
-                        consumables: combatant.consumables.clone(), injuries: combatant.injuries.clone(), start_gauges: combatant.start_gauges.clone(),
+                        equipment: combatant.equipment.iter().map(|&equipment| Equipped { slot: pack.equipment[equipment.index()].slot, equipment, integrity: pack.equipment[equipment.index()].integrity, quality: 1000, provenance: 0 }).collect(),
+                        consumables: combatant.consumables.clone(), injuries: combatant.injuries.clone(), start_shares: Vec::new(), start_gauges: combatant.start_gauges.clone(),
                         knowledge: combatant.knowledge.clone(), doctrine: combatant.doctrine, placement: combatant.placement, leader: combatant.leader,
                         retreat_below: combatant.retreat_below, potion_below: combatant.potion_below,
                     });

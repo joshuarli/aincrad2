@@ -71,17 +71,6 @@ definition!(MonsterDef { id:MonsterId, name:String, level:u16, hp:u16, attack:u1
 definition!(EncounterGroupDef { monster:MonsterId, count:u16, weight:u16 });
 definition!(EncounterTableDef { id:EncounterTableId, name:String, groups:Vec<EncounterGroupDef> });
 definition!(PatternDef { id:PatternId, name:String });
-// How blows read in a battle record. A strike groups the weapons, monsters and boss
-// patterns that share a combat idiom, so a hit names its verb from who landed it
-// and how much of the target's health it took. Presentation only: no strike changes
-// how a fight resolves.
-definition!(StrikeDef { id:StrikeId, name:String, weapons:Vec<ItemKindId>, monsters:Vec<MonsterId>,
-    patterns:Vec<StrikePatternDef>, tiers:Vec<StrikeTierDef>, finishers:Vec<String> });
-// A boss pattern in this idiom and the clause that announces it, e.g. "raises a heavy axe".
-definition!(StrikePatternDef { pattern:PatternId, intro:String });
-// Verbs for blows that take up to `up_to` of the target's health (the last tier is
-// open-ended, `None`). Several verbs in a tier are interchangeable synonyms.
-definition!(StrikeTierDef { up_to:Option<Permille>, verbs:Vec<String> });
 definition!(BossPhaseDef { below_hp:Permille, pattern:PatternId, hp:u32, attack:u16, targets:u16 });
 definition!(BossDef { id:BossId, name:String, location:LocationId, phases:Vec<BossPhaseDef>, sentinel:MonsterId, reward:ItemKindId, recommended_power:u32 });
 definition!(ItemKindDef { id:ItemKindId, name:String, kind:ItemKind, rarity:ItemRarity, attack:u16, defense:u16, per_plus:u16, max_plus:u16, durability:u16, heal:u16, buy_price:u16, sell_price:u16 });
@@ -130,7 +119,6 @@ pub enum RetiredId {
     Monster(MonsterId),
     EncounterTable(EncounterTableId),
     Pattern(PatternId),
-    Strike(StrikeId),
     Boss(BossId),
     Item(ItemKindId),
     Vendor(VendorId),
@@ -156,7 +144,6 @@ impl From<EdgeId> for RetiredId { fn from(id:EdgeId)->Self { Self::Edge(id) } }
 impl From<MonsterId> for RetiredId { fn from(id:MonsterId)->Self { Self::Monster(id) } }
 impl From<EncounterTableId> for RetiredId { fn from(id:EncounterTableId)->Self { Self::EncounterTable(id) } }
 impl From<PatternId> for RetiredId { fn from(id:PatternId)->Self { Self::Pattern(id) } }
-impl From<StrikeId> for RetiredId { fn from(id:StrikeId)->Self { Self::Strike(id) } }
 impl From<BossId> for RetiredId { fn from(id:BossId)->Self { Self::Boss(id) } }
 impl From<ItemKindId> for RetiredId { fn from(id:ItemKindId)->Self { Self::Item(id) } }
 impl From<VendorId> for RetiredId { fn from(id:VendorId)->Self { Self::Vendor(id) } }

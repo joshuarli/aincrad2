@@ -1,4 +1,4 @@
-//! `a2-runner <seed> <pack> [day-cap]` prints a completed run's world hash.
+//! `a2-runner <seed> <pack> <battle.pack> [day-cap]` prints a completed run's world hash.
 //! `a2-runner battle <seed> <battle.pack> <scenarios.pack> <scenario>` prints the
 //! digest of that scenario's fights; `a2-runner battle-list <scenarios.pack>` names
 //! the scenarios marked for the determinism run.
@@ -18,17 +18,19 @@ fn main() {
         Some("battle-list") => return battle_list(args.skip(1)),
         _ => {}
     }
-    let seed: u64 = args.next().unwrap_or_else(|| fail("usage: a2-runner <seed> <pack> [day-cap]"))
+    let seed: u64 = args.next().unwrap_or_else(|| fail("usage: a2-runner <seed> <pack> <battle.pack> [day-cap]"))
         .parse().unwrap_or_else(|_| fail("seed must be an unsigned integer"));
     let path = args.next().unwrap_or_else(|| fail("a compiled content pack is required"));
     let bytes = std::fs::read(&path).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
     let content = Content::from_bytes(&bytes).unwrap_or_else(|e| fail(&e.to_string()));
+    let battle = a2_battle::BattlePack::from_bytes(&read(args.next(), "a compiled battle pack")).unwrap_or_else(|e| fail(&e.to_string()));
+    if battle.bridge.is_none() { fail("the battle pack declares no bridge: it cannot stand beside a world pack"); }
     let days: u32 = args.next().map_or(365, |s| s.parse().unwrap_or_else(|_| fail("day-cap must be an unsigned integer")));
     if days == 0 || args.next().is_some() {
-        fail("usage: a2-runner <seed> <pack> [positive-day-cap]");
+        fail("usage: a2-runner <seed> <pack> <battle.pack> [positive-day-cap]");
     }
     let minutes = days.checked_mul(MINUTES_PER_DAY).unwrap_or_else(|| fail("day-cap exceeds simulation time range"));
-    let mut world = World::new(&content, seed);
+    let mut world = World::new(&content, &battle, seed);
     world.run_until(SimTime(minutes));
     world.finish_stalled();
     #[allow(clippy::print_stdout)]

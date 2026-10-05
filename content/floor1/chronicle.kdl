@@ -361,3 +361,33 @@ chronicle "misinformation-attribution-unknown" {
     significance 0
     template "{p0} suffered {value} HP damage at {loc}; misinformation attribution was unavailable."
 }
+
+chronicle "lasting-injury" {
+    significance 650
+    template "{p0} came away from {loc} with {injury}."
+}
+
+chronicle "flight" {
+    significance 350
+    template "{p0} broke from a fight at {loc} and ran."
+}
+
+chronicle "abandoned" {
+    significance 750
+    template "{p1} ran from a fight at {loc} and left {p0} on the ground."
+}
+
+chronicle "friendly-fire" {
+    significance 500
+    template "{p1}'s blow landed on {p0} in the press at {loc}."
+}
+
+chronicle "mercy" {
+    significance 600
+    template "{p1} had {p0} beaten at {loc} and let them live."
+}
+
+chronicle "surrender" {
+    significance 500
+    template "{p0} threw down their weapon at {loc}."
+}

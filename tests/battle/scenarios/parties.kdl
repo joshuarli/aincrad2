@@ -16,7 +16,7 @@ scenario "party-guarded-rear" determinism=#true {
         }
     }
     side "pack" objective="kill" {
-        combatant "wolf" species="dire-wolf" band=3 count=2
+        combatant "wolf" species="great-wolf" band=3 count=2
     }
     metric "vitality-lost@rear" per="vary"
 }
@@ -36,7 +36,7 @@ scenario "party-3v3-wolves" determinism=#true {
         }
     }
     side "pack" objective="kill" {
-        combatant "wolf" species="dire-wolf" band=3 count=3
+        combatant "wolf" species="great-wolf" band=3 count=3
     }
     metric "win-rate"
     metric "death-rate"

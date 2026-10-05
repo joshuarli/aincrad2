@@ -65,6 +65,37 @@ rel-rule "last-attack-envy" {
 memory "saved" {
 }
 
+// Left on the ground by someone who ran: the one left remembers, and so does everyone who saw.
+rel-rule "abandoned" {
+    trust -200
+    affinity -120
+    respect -100
+    familiarity 20
+    memory #true
+}
+
+memory "abandoned" {
+}
+
+rel-rule "friendly-fire" {
+    trust -40
+    affinity -30
+    respect -30
+    familiarity 10
+    memory #false
+}
+
+rel-rule "spared" {
+    trust 60
+    affinity 40
+    respect 80
+    familiarity 30
+    memory #true
+}
+
+memory "spared" {
+}
+
 memory "betrayed" {
 }
 

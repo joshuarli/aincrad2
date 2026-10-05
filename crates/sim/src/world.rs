@@ -3,25 +3,30 @@
 use std::collections::BTreeMap;
 use a2_base::ids::*;
 use a2_base::{Permille, SimTime};
+use a2_battle::BattlePack;
 use a2_content::Content;
 use a2_protocol::{Action, Policy, ShareMode, Turn, TurnReport, Failure};
 use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=4;
+pub const SAVE_FORMAT:u32=5;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
 fn empty_content()->Content { Content::empty("snapshot") }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct World {
-    pub seed:u64, pub content_fp:[u8;32], pub time:SimTime, pub seq:u64,
+    pub seed:u64, pub content_fp:[u8;32],
+    /// Fingerprint of the battle pack fights are resolved under; a snapshot restores only beside the same pack.
+    pub battle_fp:[u8;32], pub time:SimTime, pub seq:u64,
     pub players:Vec<Player>, pub items:Vec<ItemInstance>, pub parties:Vec<Party>, pub raids:Vec<Raid>,
     pub commitments:Vec<Commitment>, pub messages:Vec<Message>,
     pub locations:Vec<LocationState>, pub bosses:Vec<BossState>,
     pub market:Vec<Vec<u32>>, pub queue:BTreeMap<(SimTime,u64),EventKind>,
-    pub chronicle:Vec<ChronicleEvent>, pub battles:Vec<BattleRecord>, pub propagation:Vec<PropagationRecord>, pub stories:Vec<StoryMatch>,
+    pub chronicle:Vec<ChronicleEvent>, pub battles:Vec<BattleRecord>,
+    /// Encounters worth keeping, ascending by id, and how many encounters were fought in all.
+    pub fights:Vec<crate::bridge::FightRecord>, pub fight_count:u32, pub propagation:Vec<PropagationRecord>, pub stories:Vec<StoryMatch>,
     pub storylet_cooldowns:BTreeMap<(StoryletId,[u32;4]),SimTime>,
     pub ended:Option<EndReason>, pub input_log:Vec<InputRecord>, pub pending:Option<PendingDecision>,
     pub decision_queue:Vec<PlayerId>, pub next_episode:u32,
@@ -31,15 +36,17 @@ pub struct World {
     #[serde(skip)] pub trace_player:Option<PlayerId>,
     #[serde(skip)] pub traces:Vec<DecisionRecord>,
     #[serde(skip,default="empty_content")] pub content:Content,
+    #[serde(skip)] pub battle:BattlePack,
+    #[serde(skip)] pub links:crate::bridge::Links,
 }
 impl World {
-    pub fn new(content:&Content,seed:u64)->Self {
+    pub fn new(content:&Content,battle:&BattlePack,seed:u64)->Self {
         validate_content_functions(content).expect("compiled content references an unavailable function");
-        let mut world=Self { seed,content_fp:content.fingerprint(),time:SimTime::ZERO,seq:0,
+        let mut world=Self { seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),links:crate::bridge::Links::new(content,battle),time:SimTime::ZERO,seq:0,
             players:Vec::new(),items:Vec::new(),parties:Vec::new(),raids:Vec::new(),commitments:Vec::new(),messages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0}).collect(),
-            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),battles:Vec::new(),propagation:Vec::new(),stories:Vec::new(),
+            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),battles:Vec::new(),fights:Vec::new(),fight_count:0,propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),content:content.clone() };
         world.spawn();
@@ -68,7 +75,7 @@ impl World {
             let name=names[raw as usize];
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:a2_protocol::NamedTrait{id:*id,name:self.content.traits[id.index()].name.clone()},value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:Vec::new(),intention:None,recent_shock:None};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,is_beta,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
-                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX});
+                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX});
             let weapon=self.create_item(population.weapon,id); self.players[id.index()].weapon=Some(weapon);
             if is_beta {for fact in self.content.beta_pack.clone() {self.learn(id,Belief {key:FactKey {kind:fact.kind,a:fact.a,b:fact.b},value:fact.value,confidence:fact.confidence,source:Source::Innate,hops:0,learned:self.time,contested:false});}}
             self.observe_facts(id);self.schedule(self.time,EventKind::Wake {player:id,generation:0});
@@ -84,7 +91,9 @@ impl World {
     pub fn hash(&self)->[u8;32] { *blake3::hash(&self.snapshot()).as_bytes() }
     pub fn battle_for_event(&self,event:EventId)->Option<&BattleRecord> {self.battles.iter().find(|battle|battle.events.binary_search(&event).is_ok())}
     pub fn snapshot(&self)->Vec<u8> {let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
-    pub fn restore(content:&Content,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let mut world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}world.content=content.clone();world.validate_invariants()?;
+    pub fn restore(content:&Content,battle:&BattlePack,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let mut world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
+        if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
+        world.content=content.clone();world.battle=battle.clone();world.links=crate::bridge::Links::new(content,battle);world.validate_invariants()?;
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         Ok(world)}
     pub fn setup_external(&mut self,player:PlayerId,slot:u16)->Result<(),String> {let p=self.players.get_mut(player.index()).ok_or("unknown player")?;if !p.is_alive(){return Err("player is dead".into());}p.controller=Controller::External(slot);Ok(())}
@@ -170,10 +179,10 @@ impl World {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         report
     }
-    pub fn replay_from_snapshot(content:&Content,snapshot:&[u8],inputs:&[InputRecord],until:SimTime)->Result<Self,String> {let mut world=Self::restore(content,snapshot)?;world.replay_inputs(inputs,until)?;Ok(world)}
+    pub fn replay_from_snapshot(content:&Content,battle:&BattlePack,snapshot:&[u8],inputs:&[InputRecord],until:SimTime)->Result<Self,String> {let mut world=Self::restore(content,battle,snapshot)?;world.replay_inputs(inputs,until)?;Ok(world)}
     pub fn replay_inputs(&mut self,inputs:&[InputRecord],until:SimTime)->Result<(),String> {for (index,input) in inputs.iter().enumerate(){self.advance_to(until);let pending=self.pending.as_ref().ok_or_else(||format!("replay divergence at input {index}: no decision"))?;if pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt||self.time!=input.time{return Err(format!("replay divergence at input {index}"));}let _=self.submit_external(input.player,input.turn.clone());}self.advance_to(until);if self.pending.is_some(){return Err("replay input log ended before decision".into());}Ok(())}
-    pub fn replay(content:&Content,seed:u64,inputs:&[InputRecord],until:SimTime)->Result<Self,String> {
-        let mut world=Self::new(content,seed);let mut external:Vec<PlayerId>=inputs.iter().map(|i|i.player).collect();external.sort();external.dedup();for (slot,p) in external.into_iter().enumerate(){world.setup_external(p,u16::try_from(slot).map_err(|e|e.to_string())?)?;}
+    pub fn replay(content:&Content,battle:&BattlePack,seed:u64,inputs:&[InputRecord],until:SimTime)->Result<Self,String> {
+        let mut world=Self::new(content,battle,seed);let mut external:Vec<PlayerId>=inputs.iter().map(|i|i.player).collect();external.sort();external.dedup();for (slot,p) in external.into_iter().enumerate(){world.setup_external(p,u16::try_from(slot).map_err(|e|e.to_string())?)?;}
         for (index,input) in inputs.iter().enumerate() {world.advance_to(until);let pending=world.pending.as_ref().ok_or_else(||format!("replay divergence at input {index}: no decision"))?;if pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt||world.time!=input.time {return Err(format!("replay divergence at input {index}"));}let _=world.submit_external(input.player,input.turn.clone());}
         world.advance_to(until);if world.pending.is_some(){return Err("replay input log ended before decision".into());}Ok(world)
     }
@@ -181,6 +190,7 @@ impl World {
     // active restrictions; the separate story history retains successful casts.
     fn day_start(&mut self) {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        if self.battle.bridge.is_some() {self.mend();}
         self.storylet_cooldowns.retain(|_,until|*until>self.time);for (state,def) in self.locations.iter_mut().zip(&self.content.locations){let elapsed=self.time.0-state.replenished.0;let groups=a2_base::fixed::mul_div(i64::from(def.respawn_per_hour),i64::from(elapsed),60);state.pool=u16::try_from((i64::from(state.pool)+groups).min(i64::from(def.spawn_pool))).expect("pool fits");state.replenished=self.time;}self.schedule(SimTime(self.time.0.checked_add(1440).expect("time fits")),EventKind::DayStart);}
     pub(crate) fn review_wealth(&mut self,id:PlayerId) {
         let p=&self.players[id.index()];let baseline=p.wealth_history[0];let wallet=p.wallet;
@@ -274,6 +284,7 @@ impl World {
         let attempts:u64=self.combat_metrics.bands.values().map(|counts|u64::from(counts.attempts)).sum();let wins:u64=self.combat_metrics.wins_by_level.values().map(|&wins|u64::from(wins)).sum();
         if wins.checked_add(deaths).ok_or("combat counter sum overflow")?>attempts {return Err("combat terminal counts exceed attempts".into());}
         self.validate_battles()?;
+        self.validate_fights()?;
         Ok(())
     }
 
@@ -292,4 +303,4 @@ fn sample_triangle(rng:&mut a2_base::rng::Pcg32,lo:u16,mode:u16,hi:u16)->u32 {as
 pub fn hex(bytes:&[u8;32])->String {const DIGITS:&[u8;16]=b"0123456789abcdef";let mut s=String::with_capacity(64);for b in bytes {s.push(char::from(DIGITS[usize::from(b>>4)]));s.push(char::from(DIGITS[usize::from(b&15)]));}s}
 
 #[cfg(test)]
-mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=Content::empty("test");assert_eq!(World::new(&c,42).hash(),World::new(&c,42).hash());assert_ne!(World::new(&c,42).hash(),World::new(&c,43).hash());}#[test]fn snapshot_roundtrip(){let c=Content::empty("test");let mut w=World::new(&c,9);w.run_until(SimTime(1440));let restored=World::restore(&c,&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}
+mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=Content::empty("test");assert_eq!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),42).hash());assert_ne!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),43).hash());}#[test]fn snapshot_roundtrip(){let c=Content::empty("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));let restored=World::restore(&c,&BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}

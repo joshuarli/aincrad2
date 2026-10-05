@@ -29,6 +29,11 @@ enum Cmd {
         #[arg(short, long)]
         out: PathBuf,
     },
+    /// Fail unless every world monster, weapon, armor and potion has exactly one battle counterpart.
+    CheckBridge {
+        world: PathBuf,
+        battle: PathBuf,
+    },
     /// Compile a battle narration directory against a compiled battle pack.
     BuildBattleText {
         dir: PathBuf,
@@ -81,6 +86,16 @@ fn main() -> Result<()> {
             let dirs: Vec<&std::path::Path> = std::iter::once(dir.as_path()).chain(layers.iter().map(PathBuf::as_path)).collect();
             let pack = a2_cardinal::battle::compile_battle_layers(&dirs)?;
             write(&out, pack.to_bytes(), pack.fingerprint())
+        }
+        Cmd::CheckBridge { world, battle } => {
+            let content = a2_cardinal::compile(&world)?;
+            let pack = a2_cardinal::battle::compile_battle(&battle)?;
+            a2_cardinal::battle::check_bridge(&content, &pack)?;
+            #[allow(clippy::print_stdout)]
+            {
+                println!("every world monster, weapon, armor and potion has one battle counterpart");
+            }
+            Ok(())
         }
         Cmd::BuildBattleText { dir, battle_pack, out } => {
             let bytes = std::fs::read(&battle_pack).into_diagnostic()?;

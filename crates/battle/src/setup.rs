@@ -87,7 +87,9 @@ pub struct CombatantSetup {
     pub equipment: Vec<Equipped>,
     pub consumables: Vec<(ItemRef, u16)>,
     pub injuries: Vec<Injury>,
-    /// Gauge values to start at instead of the authored starting share.
+    /// Gauges to start at this share of their maximum, permille, instead of the authored one.
+    pub start_shares: Vec<(GaugeId, i32)>,
+    /// Gauge values to start at; these win over any share.
     pub start_gauges: Vec<(GaugeId, i32)>,
     pub knowledge: Vec<KnowledgeFact>,
     pub doctrine: DoctrineId,
@@ -112,6 +114,9 @@ pub struct Equipped {
     pub slot: EquipSlot,
     pub equipment: EquipmentId,
     pub integrity: i32,
+    /// How well made the piece is against its authored kind, permille: scales a weapon's
+    /// power and block and an armor's protection.
+    pub quality: i32,
     /// Opaque key the dossier resolves to maker, material and history.
     pub provenance: u32,
 }
@@ -218,10 +223,16 @@ pub enum SideResult {
 pub struct Carryover {
     pub actor: ActorId,
     pub vitality: i32,
+    /// What vitality could have been and what it was on entering, so whoever keeps the
+    /// combatant can carry the change over in its own units.
+    pub vitality_max: i32,
+    pub vitality_start: i32,
     pub blood: i32,
     pub gauges: Vec<(GaugeId, i32)>,
     pub injuries: Vec<Injury>,
     pub integrity: Vec<(EquipSlot, i32)>,
+    /// Pieces that ended the fight out of their owner's hands or off their body.
+    pub dropped: Vec<EquipSlot>,
     pub consumed: Vec<(ItemRef, u16)>,
     pub proficiency: Vec<(FamilyId, i32)>,
     pub alive: bool,

@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 5;
+pub const PACK_FORMAT: u32 = 6;
 
 mod definitions;
 pub use definitions::*;
@@ -33,7 +33,6 @@ pub struct Content {
     pub monsters: Vec<MonsterDef>,
     pub encounter_tables: Vec<EncounterTableDef>,
     pub patterns: Vec<PatternDef>,
-    pub strikes: Vec<StrikeDef>,
     pub bosses: Vec<BossDef>,
     pub items: Vec<ItemKindDef>,
     pub upgrades: Vec<UpgradeDef>,
@@ -100,7 +99,6 @@ impl Content {
             monsters: Vec::new(),
             encounter_tables: Vec::new(),
             patterns: Vec::new(),
-            strikes: Vec::new(),
             bosses: Vec::new(),
             items: Vec::new(),
             upgrades: Vec::new(),
@@ -183,8 +181,9 @@ mod tests {
     #[test]
     fn previous_pack_layout_is_rejected_before_decoding() {
         let mut bytes=Vec::from(MAGIC);
-        bytes.extend_from_slice(&4_u32.to_le_bytes());
-        assert!(matches!(Content::from_bytes(&bytes),Err(LoadError::Format {found:4,expected:5})));
+        let previous=PACK_FORMAT-1;
+        bytes.extend_from_slice(&previous.to_le_bytes());
+        assert!(matches!(Content::from_bytes(&bytes),Err(LoadError::Format {found,expected:PACK_FORMAT}) if found==previous));
     }
     #[test]
     fn format_is_checked_before_decoding() {

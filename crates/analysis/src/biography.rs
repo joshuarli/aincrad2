@@ -144,6 +144,10 @@ impl Context<'_> {
             // Combat records the saved member before the rescuer.
             "saved" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-rescued",&[("{other}",self.name(event.actors[1]))]),Emphasis::Consequence,Theme::Survival)),
             "saved" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-rescue",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Relationships)),
+            "lasting-injury" if personal=>Some((self.point(event,"biography-lasting-injury",&[("{injury}",crate::fights::injury_text(self.world,event.value))]),Emphasis::Consequence,Theme::Survival)),
+            // The one left behind is recorded before the one who left.
+            "abandoned" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-abandoned",&[("{other}",self.name(event.actors[1]))]),Emphasis::Consequence,Theme::Relationships)),
+            "abandoned" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-abandoner",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Relationships)),
             "discovery" if self.content.locations[event.location.index()].hidden=>Some((self.point(event,"biography-discovery",&[]),Emphasis::Recognition,Theme::Discovery)),
             "loot-after-death"|"inheritance" if personal&&event.actors.len()>=2=>{
                 let other=event.actors[1];let Life::Dead {at,event:death}=self.world.players[other.index()].life else{return None;};
@@ -209,7 +213,7 @@ mod tests {
     fn fixture()->(Content,World) {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
         content.population.count=4;content.population.beta_count=0;
-        let mut world=World::new(&content,1);world.chronicle.clear();(content,world)
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
     }
     fn recorded(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],value:i32)->ChronicleEvent {
         ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
@@ -339,7 +343,7 @@ mod tests {
     #[test]
     fn broken_obligation_noise_cannot_crowd_out_supported_story_arcs() {
         let (mut content,_)=fixture();content.population.count=8;
-        let mut world=World::new(&content,1);world.chronicle.clear();
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();
         world.chronicle.push(recorded(&content,0,0,"career-change",&[0],0));
         let mut all_broken=Vec::new();
         for other in 1..8 {
@@ -403,5 +407,27 @@ mod tests {
         assert!(text.contains("misinformation"));assert!(text.contains("until the floor was cleared"));
         for diagnostic in ["wrong-belief-use","misinformation-attribution-unknown","belief 0(12,0)","+998","[misinformation-harm]","took part in defeating"] {assert!(!text.contains(diagnostic),"{diagnostic}");}
         assert!(biography.lines(PlayerId(3)).is_empty());
+    }
+    #[test]
+    fn a_maiming_and_an_abandonment_are_told_in_the_lives_of_those_they_happened_to() {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+        content.population.count=4;content.population.beta_count=0;
+        let pack=a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle")).unwrap().0;
+        let mut world=World::new(&content,&pack,1);world.chronicle.clear();
+        let body=&pack.bodies[pack.species[pack.bridge.as_ref().unwrap().player_species.index()].body.index()];
+        let hand=u8::try_from(body.parts.iter().position(|part|part.name=="right-hand").unwrap()).unwrap();
+        let finger=u8::try_from(pack.wounds.iter().position(|wound|wound.name=="lost-finger").unwrap()).unwrap();
+        let injury=|wound|a2_sim::bridge::Wounding {part:hand,wound,severity:2,permanent:true,treated:false,since:SimTime(10),mends:None}.chronicle_value();
+        world.chronicle.push(recorded(&content,0,10,"lasting-injury",&[0],injury(Some(finger))));
+        world.chronicle.push(recorded(&content,1,20,"lasting-injury",&[1],injury(None)));
+        world.chronicle.push(recorded(&content,2,30,"abandoned",&[2,3],0));
+        let lives=index(&world,&content);let place=&content.locations[0].name;
+        let told=|player:u32|lives.lines(PlayerId(player)).iter().map(|line|line.text.clone()).collect::<Vec<_>>();
+        assert!(told(0).contains(&format!("Came away from {place} with a lost finger in the right hand.")),"{:?}",told(0));
+        assert!(told(1).contains(&format!("Came away from {place} with the loss of the right hand.")),"{:?}",told(1));
+        assert!(told(2).iter().any(|line|line.starts_with("Was left on the ground")&&line.contains(history::player_name(&world,&content,PlayerId(3)))));
+        assert!(told(3).iter().any(|line|line.starts_with("Ran from a fight")&&line.contains(history::player_name(&world,&content,PlayerId(2)))));
+        let event=&world.chronicle[0];
+        assert!(history::render(&world,&content,event).contains("with a lost finger in the right hand"),"the chronicle names the injury the same way");
     }
 }

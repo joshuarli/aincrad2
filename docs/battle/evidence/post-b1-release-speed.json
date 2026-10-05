@@ -1,0 +1,62 @@
+{
+  "elapsed_micros": {
+    "1": 1771681,
+    "10": 1847014,
+    "11": 1941314,
+    "12": 2387069,
+    "13": 4733609,
+    "14": 1275397,
+    "15": 1334245,
+    "16": 1517771,
+    "17": 1328911,
+    "18": 3478813,
+    "19": 4262813,
+    "2": 1821231,
+    "20": 1212070,
+    "3": 1111062,
+    "4": 1649313,
+    "5": 1789799,
+    "6": 1392472,
+    "7": 1486471,
+    "8": 3631943,
+    "9": 1550243
+  },
+  "hard_gates": {
+    "chronicle": {
+      "maximum_bytes_per_player_day": 1026,
+      "status": "pass",
+      "threshold_bytes": 2048
+    },
+    "invariants": {
+      "errors": [],
+      "status": "pass"
+    },
+    "memory": {
+      "note": "conservative owned allocation bound includes all world state and content except chronicle backing; sampled initially, daily and at the end; excludes allocator metadata, fragmentation and temporary allocations; an unsampled intra-day peak may be missed",
+      "peak_allocation_bound_bytes_per_player": 52198,
+      "status": "pass-sampled-allocation-bound",
+      "threshold_bytes_per_player": 65536
+    },
+    "native_determinism": {
+      "status": "pass"
+    },
+    "replay": {
+      "external_input_runs": 0,
+      "external_replay_requirement": "local scripted external inputs replay to the same hash; no MCP or paid model required",
+      "external_replay_status": "pending-local-scripted-inputs",
+      "status": "pass"
+    },
+    "speed": {
+      "maximum_micros": 4733609,
+      "status": "pass",
+      "threshold_micros": 5000000
+    },
+    "wasm_determinism": {
+      "required": "cargo xtask determinism under wasmtime",
+      "status": "pending"
+    }
+  },
+  "maximum_micros": 4733609,
+  "profile": "release",
+  "seeds": "1..20"
+}

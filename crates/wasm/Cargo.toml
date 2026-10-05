@@ -10,9 +10,11 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+a2-base.workspace = true
 a2-content.workspace = true
 a2-protocol.workspace = true
 a2-sim.workspace = true
+a2-battle.workspace = true
 wasm-bindgen.workspace = true
 
 # wasm-bindgen's generated glue needs `unsafe`; everything else keeps the workspace rules.

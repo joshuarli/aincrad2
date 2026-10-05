@@ -58,6 +58,11 @@ of them in the same change and say which.
   (memory budget table).
 - Prefer data in content over constants in code. A tuning number in Rust is a
   bug unless it is a structural limit.
+- Fights are resolved only by `a2-battle`, and only `a2_sim::bridge` knows both the
+  world and the engine. Every world monster, weapon, armor and draught needs one
+  counterpart in `content/battle` (`mirrors-monster` / `mirrors-item`);
+  `a2-cardinal check-bridge content/floor1 content/battle` enforces it. Tune fights
+  with `battlelab sweep` on the `floor1-*` scenarios, then judge with a world batch.
 
 ## Contracts (docs/STRUCTURE.md)
 

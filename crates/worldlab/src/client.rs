@@ -116,7 +116,7 @@ mod tests {
     #[test]
     fn text_commands_map_to_protocol_without_advancing_the_world() {
         let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
-        let world=a2_sim::World::new(&content,1);let before=world.hash();let view=world.observe(PlayerId(0));
+        let world=a2_sim::World::new(&content,&a2_battle::BattlePack::default(),1);let before=world.hash();let view=world.observe(PlayerId(0));
         assert!(matches!(parse("hunt 3h",&view,&content).unwrap(),Command::Action(Action::Hunt{hours:3})));
         assert!(matches!(parse("reply 912 accept",&view,&content).unwrap(),Command::Act(Act::Reply{message:MessageId(912),accept:true})));
         assert!(matches!(parse("look",&view,&content).unwrap(),Command::Inspect(_)));

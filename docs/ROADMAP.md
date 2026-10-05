@@ -143,16 +143,16 @@ to the Floor 3 clear, as the human.
 - **Spatial layer.** Tile maps for each location. The human's avatar moves in
   real space; other players present are placed and animated according to their
   current episodes. Positions are presentation unless the human interacts.
-- **Tactical combat for the human.** When the human's avatar is in an
-  encounter, the fight runs on a tactical engine (sword skills, timing, party
-  positioning) for every participant in that encounter. Fights are few, hard
-  and decisive ([D18](DECISIONS.md)): readable enemy patterns, outcomes decided
-  by preparation, knowledge and execution rather than dice, and every victory
-  paying out in something that matters. Fidelity is chosen by
-  simulation state only — the avatar's location ([D12](DECISIONS.md)). The
-  abstract resolver is recalibrated so that its outcome distributions match the
-  tactical engine's (worldlab Monte Carlo of both, regression-tested), so the
-  world doesn't behave differently around the human.
+- **Tactical combat for the human.** Every encounter already runs on the battle
+  engine ([BATTLE.md](BATTLE.md), [D37](DECISIONS.md)): sword skills, timing,
+  anatomy, party positioning and doctrines for every participant, simulated or
+  human. What this phase adds is the human's seat in it: the pause API surfaced
+  as an interface (what they perceive, what is legal, what it would cost), so the
+  human's fights are the same fights with one decider replaced. Fights are few,
+  hard and decisive ([D18](DECISIONS.md)): readable enemy patterns, outcomes
+  decided by preparation, knowledge and execution rather than dice, and every
+  victory paying out in something that matters. There is no second resolver to
+  keep in step, so the world cannot behave differently around the human.
 - **Dramaturgy v1: the director.** Recognition, not manufacture
   ([STORYLETS.md §5](STORYLETS.md#5-the-director-and-realization-phase-3)):
   - significance-ranked and storylet-recognized events relevant to the human

@@ -244,7 +244,7 @@ pub fn participants(source: Source<'_>, position: usize) -> Participants {
         EventKind::Stabilized { actor, by } | EventKind::Treated { actor, by, .. } | EventKind::TempoGranted { actor, by } | EventKind::SurrenderRefused { actor, by } | EventKind::Caught { actor, by } => suffering(actor, Some(by)),
         EventKind::PartConditionChanged { actor, .. } | EventKind::ItemDropped { actor, .. } => suffering(actor, agent()),
         EventKind::Intercepted { protector, protected, attacker } => Participants { actor: Some(protector), target: Some(protected), other: Some(attacker), on: Some(protected), by: Some(protector) },
-        EventKind::ArmorDamaged { actor, .. } | EventKind::ItemRecovered { actor, .. } | EventKind::StatusExpired { actor, .. } | EventKind::GaugeChanged { actor, .. } | EventKind::MoraleStateChanged { actor, .. }
+        EventKind::ArmorDamaged { actor, .. } | EventKind::WeaponWorn { actor, .. } | EventKind::EnteredHurt { actor, .. } | EventKind::ItemRecovered { actor, .. } | EventKind::StatusExpired { actor, .. } | EventKind::GaugeChanged { actor, .. } | EventKind::MoraleStateChanged { actor, .. }
         | EventKind::Moved { actor, .. } | EventKind::Fled { actor } | EventKind::Routed { actor } | EventKind::Surrendered { actor } | EventKind::TriggerCapped { actor } | EventKind::ItemUsed { actor, .. }
         | EventKind::IntentRejected { actor, .. } | EventKind::FactLearned { actor, .. } | EventKind::Left { actor, .. } => Participants { actor: Some(actor), target: None, other: None, on: Some(actor), by: agent() },
         EventKind::ScriptEvent { actor, .. } => Participants { actor, target: None, other: None, on: actor, by: None },

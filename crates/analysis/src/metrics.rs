@@ -153,6 +153,15 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         values.insert(format!("victories.starting_level.{level}"),i64::from(wins));victories+=i64::from(wins);
     }
     values.insert("normal_encounter_participant_victories".into(),victories);
+    let injuries=&world.combat_metrics.injuries;
+    values.insert("injuries.permanent".into(),i64::from(injuries.permanent));
+    values.insert("injuries.serious".into(),i64::from(injuries.serious));
+    values.insert("injuries.light".into(),i64::from(injuries.light));
+    values.insert("encounters.fought".into(),i64::from(world.fight_count));
+    values.insert("encounters.kept".into(),world.fights.len() as i64);
+    values.insert("encounters.flights".into(),i64::from(world.combat_metrics.flights));
+    values.insert("encounters.rescues".into(),i64::from(world.combat_metrics.rescues));
+    values.insert("players_carrying_permanent_injury".into(),world.players.iter().filter(|player|player.injuries.iter().any(|injury|injury.permanent)).count() as i64);
     let misinformation=&world.misinformation_metrics;
     values.insert("misinformation_caused_harms".into(),i64::from(misinformation.attributed_harms));
     values.insert("misinformation_injured_episodes".into(),i64::from(misinformation.injured_episodes));
@@ -182,6 +191,10 @@ mod tests {
     use a2_protocol::{Action,Turn};
     use a2_sim::state::{Party,PendingDecision};
 
+    fn battle_pack()->&'static a2_battle::BattlePack {
+        static PACK:std::sync::OnceLock<a2_battle::BattlePack>=std::sync::OnceLock::new();
+        PACK.get_or_init(||a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle")).unwrap().0)
+    }
     fn encounter_world(players:u16,lethal:bool)->World {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
         content.population.count=players;content.population.beta_count=0;
@@ -189,16 +202,18 @@ mod tests {
         content.locations[location.index()].encounters_per_hour=if lethal {1}else{2};
         let table=content.locations[location.index()].encounter_table.unwrap();
         content.encounter_tables[table.index()].groups.truncate(1);
-        let group=&mut content.encounter_tables[table.index()].groups[0];group.count=1;group.weight=1;
-        let monster=&mut content.monsters[group.monster.index()];monster.level=if lethal {3}else{1};monster.attack=if lethal {1000}else{0};monster.hp=if lethal {10000}else{1};monster.defense=0;
+        // The lethal meeting is three of them at once; the world's own level is what the bands are counted from.
+        let group=&mut content.encounter_tables[table.index()].groups[0];group.count=if lethal {3}else{1};group.weight=1;
+        let monster=&mut content.monsters[group.monster.index()];monster.level=if lethal {3}else{1};
         if !lethal {content.tuning.xp_per_level=10;content.tuning.xp_danger=vec![(-255,1000)];}
-        let mut world=World::new(&content,0);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
+        let mut world=World::new(&content,battle_pack(),0);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
         for player in &mut world.players {player.body.location=location;player.policy.retreat_below=a2_base::Permille::ZERO;player.inventory.remove(&content.population.potion);}
         if players==2 {
             world.parties.push(Party {id:PartyId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],pending_members:vec![],active:true,suspended:false,hunts:0,loot_cursor:0});
             for player in &mut world.players {player.party=Some(PartyId(0));}
-            world.players[0].body.hp=1;world.players[0].body.hp_max=1;
-            world.players[1].body.level=4;world.players[1].body.hp=100000;world.players[1].body.hp_max=100000;
+            // One goes in all but dead and falls to the first blow; the other leaves at the first scratch, and with that the field.
+            world.players[0].body.hp=1;
+            world.players[1].body.level=4;world.players[1].body.hp_max=360;world.players[1].body.hp=360;world.players[1].policy.retreat_below=a2_base::Permille::new(990);
         }
         world.pending=Some(PendingDecision {player:PlayerId(0),seq:0,attempt:0});
         assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Hunt {hours:1}}).action_failure.is_none());
@@ -232,7 +247,7 @@ mod tests {
         assert_eq!(measured.values["misinformation_injured_episodes"],1);
         assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],1);
         assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],0);
-        let empty_content=Content::empty("no encounters");let empty=measure(&World::new(&empty_content,0),&empty_content);
+        let empty_content=Content::empty("no encounters");let empty=measure(&World::new(&empty_content,&a2_battle::BattlePack::default(),0),&empty_content);
         assert_eq!(empty.values["normal_encounter_participant_attempts"],0);
         assert!(!empty.values.contains_key("normal_encounter_death_rate_permille"));
         assert!(empty.unavailable.iter().any(|name|name=="normal_encounter_death_rate_permille"));
@@ -250,13 +265,13 @@ mod tests {
         assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],2);
         assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],0);
         assert!(!measured.unavailable.iter().any(|name|name=="misinformation_caused_harms"));
-        let restored=World::restore(&world.content,&world.snapshot()).unwrap();
+        let restored=World::restore(&world.content,battle_pack(),&world.snapshot()).unwrap();
         assert_eq!(measure(&restored,&restored.content).values,measured.values);
     }
 
     #[test]
     fn recorded_context_coverage_includes_known_context_without_attributed_harm() {
-        let content=Content::empty("coverage");let mut world=World::new(&content,0);
+        let content=Content::empty("coverage");let mut world=World::new(&content,&a2_battle::BattlePack::default(),0);
         world.misinformation_metrics=a2_sim::state::MisinformationMetrics {injured_episodes:3,attributed_harms:1,unknown_episodes:1};
         let measured=measure(&world,&content);
         assert_eq!(measured.values["misinformation_caused_harms"],1);

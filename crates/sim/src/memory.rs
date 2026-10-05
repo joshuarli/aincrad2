@@ -53,11 +53,11 @@ pub fn capture(world: &World) {
 /// library node layout described below; native and WebAssembly sizes differ.
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
-        seed: _, content_fp: _, time: _, seq: _, players, items, parties, raids,
+        seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids,
         commitments, messages, locations, bosses, market, queue, chronicle: _,
         propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
-        money_sinks: _, battles, combat_metrics, misinformation_metrics, trace_player: _, traces, content,
+        money_sinks: _, battles, fights, fight_count: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
     } = world;
     bytes(1, size_of::<World>())
         + table(players, player_backing)
@@ -87,14 +87,23 @@ pub fn state_allocation_bound(world: &World) -> u64 {
                 + vec_backing(&trace.obligations) + turn_backing(&record.turn)
                 + vec_backing(&record.report.act_failures)
         })
-        + table(battles, battle_backing)
+        + table(battles, battle_backing) + table(fights, fight_backing)
         + combat_metrics_backing(combat_metrics) + misinformation_metrics_backing(misinformation_metrics)
         + content_backing(content)
+        // The battle pack is carried beside the content pack and counted the same way; its
+        // inline size is already part of the world's.
+        + battle.memory_bytes().saturating_sub(bytes(1, size_of::<a2_battle::BattlePack>()))
+        + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables)
 }
 
 fn battle_backing(battle: &crate::state::BattleRecord) -> u64 {
-    let crate::state::BattleRecord {id: _, time: _, episode: _, encounter_index: _, location: _, raid: _, enemy: _, participants, steps, events, result: _} = battle;
+    let crate::state::BattleRecord {id: _, time: _, episode: _, location: _, raid: _, boss: _, boss_hp: _, participants, steps, events, result: _} = battle;
     vec_backing(participants) + vec_backing(steps) + vec_backing(events)
+}
+
+fn fight_backing(fight: &crate::bridge::FightRecord) -> u64 {
+    let crate::bridge::FightRecord {id: _, time: _, episode: _, encounter_index: _, location: _, raid: _, monster: _, count: _, players, setup, result: _, events, significance: _, digest: _} = fight;
+    vec_backing(players) + setup.heap_bytes() + vec_backing(events)
 }
 
 fn misinformation_metrics_backing(metrics: &crate::state::MisinformationMetrics) -> u64 {
@@ -103,7 +112,7 @@ fn misinformation_metrics_backing(metrics: &crate::state::MisinformationMetrics)
 }
 
 fn combat_metrics_backing(metrics: &crate::state::CombatMetrics) -> u64 {
-    let crate::state::CombatMetrics {bands, wins_by_level} = metrics;
+    let crate::state::CombatMetrics {bands, wins_by_level, injuries: crate::state::InjuryCounts {permanent: _, serious: _, light: _}, flights: _, rescues: _} = metrics;
     tree_backing(bands) + bands.values().map(encounter_counts_backing).sum::<u64>()
         + tree_backing(wins_by_level)
 }
@@ -153,7 +162,7 @@ fn tree_node_bound(entries: usize) -> usize {
 fn player_backing(player: &Player) -> u64 {
     let Player {
         id: _, name: _, controller: _, life: _, is_beta: _, body: _, activity,
-        episode_damage: _, episode_potions: _,
+        episode_damage: _, episode_potions: _, injuries, stress: _, build,
         wake_gen: _, party: _, raid: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, beliefs, relations, commitments, inbox, quests, completed_quests,
@@ -170,6 +179,12 @@ fn player_backing(player: &Player) -> u64 {
         + vec_backing(explored_locations) + vec_backing(failures)
         + mind_backing(mind) + last_outcome.as_ref().map_or(0, outcome_backing)
         + cognition_backing(cognition)
+        + vec_backing(injuries) + build_backing(build)
+}
+
+fn build_backing(build: &a2_battle::Build) -> u64 {
+    let a2_battle::Build {nodes, abilities, proficiency} = build;
+    vec_backing(nodes) + vec_backing(abilities) + vec_backing(proficiency)
 }
 
 fn activity_backing(activity: &crate::state::Activity) -> u64 {
@@ -296,7 +311,7 @@ fn outcome_backing(outcome: &ActionOutcome) -> u64 {
 fn content_backing(content: &Content) -> u64 {
     let Content {
         retired, meta, tuning, population, locations, edges, monsters, encounter_tables,
-        patterns, strikes, bosses, items, upgrades, vendors, quests, skills, facts,
+        patterns, bosses, items, upgrades, vendors, quests, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names, beta_pack,
         registry_refs,
@@ -310,7 +325,6 @@ fn content_backing(content: &Content) -> u64 {
         + table(monsters, monster_def_backing)
         + table(encounter_tables, encounter_table_def_backing)
         + table(patterns, pattern_def_backing)
-        + table(strikes, strike_def_backing)
         + table(bosses, boss_def_backing)
         + table(items, item_kind_def_backing)
         + table(upgrades, upgrade_def_backing)
@@ -423,26 +437,6 @@ fn pattern_def_backing(value: &a2_content::PatternDef) -> u64 {
         id: _, name,
     } = value;
     string_backing(name)
-}
-
-fn strike_pattern_def_backing(value: &a2_content::StrikePatternDef) -> u64 {
-    let a2_content::StrikePatternDef { pattern: _, intro } = value;
-    string_backing(intro)
-}
-
-fn strike_tier_def_backing(value: &a2_content::StrikeTierDef) -> u64 {
-    let a2_content::StrikeTierDef { up_to: _, verbs } = value;
-    table(verbs, string_backing)
-}
-
-fn strike_def_backing(value: &a2_content::StrikeDef) -> u64 {
-    let a2_content::StrikeDef { id: _, name, weapons, monsters, patterns, tiers, finishers } = value;
-    string_backing(name)
-        + vec_backing(weapons)
-        + vec_backing(monsters)
-        + table(patterns, strike_pattern_def_backing)
-        + table(tiers, strike_tier_def_backing)
-        + table(finishers, string_backing)
 }
 
 fn boss_phase_def_backing(value: &a2_content::BossPhaseDef) -> u64 {
@@ -724,7 +718,7 @@ mod tests {
     use a2_base::{Permille, SimTime, Signed};
     use a2_protocol::*;
 
-    fn world() -> World { World::new(&crate::tests::fixture(), 7) }
+    fn world() -> World { World::new(&crate::tests::fixture(), &a2_battle::BattlePack::default(), 7) }
 
     #[cfg(feature = "memory-audit")]
     #[test]
@@ -748,7 +742,7 @@ mod tests {
     fn audit_captures_evicted_relationship_memory_before_it_is_dropped() {
         let mut content=crate::tests::fixture();content.population.count=3;content.names.push("Three".into());content.tuning.relationship_limit=1;
         content.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(0),name:"contact".into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});
-        let mut world=World::new(&content,7);
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         world.players[0].relations=vec![Relationship {to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024)}];
         let before=state_allocation_bound(&world);
         let (_,report)=audit(||{world.relation_effect(PlayerId(0),PlayerId(2),"contact",EventId(0),None);capture(&world);});
@@ -842,11 +836,37 @@ mod tests {
     #[test]
     fn retained_battles_include_record_and_nested_backing() {
         let mut world=world();let before=state_allocation_bound(&world);
-        world.battles.push(BattleRecord {id:BattleId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:Some(0),location:LocationId(0),raid:None,
-            enemy:BattleEnemy::Monster {kind:MonsterId(0),count:1,level:1,hp:10,attack:10,defense:0},
+        world.battles.push(BattleRecord {id:BattleId(0),time:SimTime::ZERO,episode:EpisodeId(0),location:LocationId(0),raid:None,boss:BossId(0),boss_hp:10,
             participants:Vec::with_capacity(8),steps:Vec::with_capacity(16),events:Vec::with_capacity(4),result:BattleResult::Defeated});
         let battle=&world.battles[0];
         let expected=world.battles.capacity()*size_of::<BattleRecord>()+battle.participants.capacity()*size_of::<BattleParticipant>()+battle.steps.capacity()*size_of::<BattleStep>()+battle.events.capacity()*size_of::<EventId>();
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
+    }
+
+    #[test]
+    fn kept_fights_include_record_setup_and_nested_backing() {
+        use a2_battle::{ActorId,Arena,Build,CombatantSetup,Limits,Placement,Setup,SideId};
+        let mut world=world();let before=state_allocation_bound(&world);
+        let combatant=CombatantSetup {id:ActorId(0),side:SideId(0),species:a2_battle::SpeciesId(0),body:a2_battle::BodyPlanId(0),attributes:Vec::with_capacity(6),build:Build::default(),
+            equipment:Vec::with_capacity(2),consumables:Vec::new(),injuries:Vec::with_capacity(3),start_shares:Vec::with_capacity(2),start_gauges:Vec::new(),knowledge:Vec::new(),
+            doctrine:a2_battle::DoctrineId(0),placement:Placement::default(),leader:false,retreat_below:0,potion_below:0};
+        let mut combatants=Vec::with_capacity(4);combatants.push(combatant);
+        world.fights.push(crate::bridge::FightRecord {id:FightId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,monster:MonsterId(0),count:1,
+            players:Vec::with_capacity(2),setup:Setup {seed:0,limits:Limits {max_events:1,max_ticks:1},arena:Arena::default(),sides:Vec::with_capacity(2),combatants,script:Vec::new()},
+            result:crate::bridge::FightResult::Defeated,events:Vec::with_capacity(4),significance:1,digest:[0;32]});
+        let fight=&world.fights[0];let entered=&fight.setup.combatants[0];
+        let expected=world.fights.capacity()*size_of::<crate::bridge::FightRecord>()+fight.players.capacity()*size_of::<PlayerId>()+fight.events.capacity()*size_of::<EventId>()
+            +fight.setup.sides.capacity()*size_of::<a2_battle::SideSetup>()+fight.setup.combatants.capacity()*size_of::<CombatantSetup>()
+            +entered.attributes.capacity()*size_of::<(a2_battle::AttributeId,i32)>()+entered.equipment.capacity()*size_of::<a2_battle::Equipped>()
+            +entered.injuries.capacity()*size_of::<a2_battle::Injury>()+entered.start_shares.capacity()*size_of::<(a2_battle::GaugeId,i32)>();
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
+    }
+
+    #[test]
+    fn carried_injuries_and_build_count_toward_a_player() {
+        let mut world=world();let before=state_allocation_bound(&world);
+        world.players[0].injuries.reserve_exact(5);world.players[0].build.proficiency.reserve_exact(3);
+        let expected=world.players[0].injuries.capacity()*size_of::<crate::bridge::Wounding>()+world.players[0].build.proficiency.capacity()*size_of::<(a2_battle::FamilyId,i32)>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
     }
 

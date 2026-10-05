@@ -8,34 +8,40 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap,BTreeSet,VecDeque};
 use std::fmt::{Display,Write};
 use a2_analysis::{biography::BiographyIndex,history};
-use a2_base::ids::{BattleId,BossId,EventId,ItemId,ItemKindId,LocationId,PatternId,PlayerId};
-use a2_content::StrikeDef;
-use a2_sim::state::{BattleCombatant,BattleEnemy,BattleEquipment,BattleHit,BattleRecord,BattleResult,BattleStep,Life};
+use a2_analysis::fights;
+use a2_base::ids::{BattleId,BossId,EventId,FightId,ItemId,ItemKindId,LocationId,PatternId,PlayerId};
+use a2_battle_text::{Reading,Source,Viewpoint};
+use a2_sim::bridge::{FightRecord,FightResult};
+use a2_sim::state::{BattleCombatant,BattleEquipment,BattleHit,BattleRecord,BattleResult,BattleStep,Life};
 use super::{escape,gear_name,grouped,kind,proper_name,rarity_name,readable,Standings};
 use crate::storage::SavedRun;
 
 /// Everything the report can open in the inspector.
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
-pub(super) enum Ref {Player(PlayerId),Location(LocationId),Boss(BossId),Kind(ItemKindId),Gear(ItemId),Battle(BattleId)}
+pub(super) enum Ref {Player(PlayerId),Location(LocationId),Boss(BossId),Kind(ItemKindId),Gear(ItemId),Battle(BattleId),Fight(FightId)}
 impl Ref {
     pub(super) fn key(self)->String {
         match self {
             Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),
-            Self::Kind(id)=>format!("k{}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Battle(id)=>format!("f{}",id.0),
+            Self::Kind(id)=>format!("k{}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Battle(id)=>format!("f{}",id.0),Self::Fight(id)=>format!("e{}",id.0),
         }
     }
 }
 
-/// Recorded fights reachable from chronicle events. Battle event IDs are
-/// durable references; their values need not be chronicle slots.
-pub(super) struct BattleIndex {by_event:BTreeMap<EventId,Vec<usize>>}
+/// Recorded fights reachable from chronicle events: boss attempts first, then kept
+/// encounters, each by its place in the run. Event IDs are durable references; their
+/// values need not be chronicle slots.
+pub(super) struct BattleIndex {by_event:BTreeMap<EventId,Vec<usize>>,targets:Vec<Ref>}
 impl BattleIndex {
     pub(super) fn new(saved:&SavedRun)->Self {
         let mut by_event=BTreeMap::<EventId,Vec<usize>>::new();
-        for (index,battle) in saved.world.battles.iter().enumerate() {
-            for event in &battle.events {by_event.entry(*event).or_default().push(index);}
+        let recorded=saved.world.battles.iter().map(|battle|(Ref::Battle(battle.id),&battle.events)).chain(saved.world.fights.iter().map(|fight|(Ref::Fight(fight.id),&fight.events)));
+        let mut targets=Vec::new();
+        for (index,(target,events)) in recorded.enumerate() {
+            targets.push(target);
+            for event in events {by_event.entry(*event).or_default().push(index);}
         }
-        Self {by_event}
+        Self {by_event,targets}
     }
     fn fights(&self,evidence:&[EventId])->BTreeSet<usize> {
         evidence.iter().filter_map(|event|self.by_event.get(event)).flatten().copied().collect()
@@ -80,7 +86,7 @@ impl<'a> Ctx<'a> {
     /// caller list each fight once across several passages.
     pub(super) fn fights(&self,evidence:&[EventId],shown:&mut BTreeSet<usize>)->String {
         let chips:String=self.battles.fights(evidence).into_iter().filter(|index|shown.insert(*index))
-            .map(|index|self.mention(Ref::Battle(self.saved.world.battles[index].id))).collect();
+            .map(|index|self.mention(self.battles.targets[index])).collect();
         if chips.is_empty() {String::new()} else {format!("<span class=\"fights\">{chips}</span>")}
     }
     /// Every sheet reachable from what was mentioned so far, as inert templates.
@@ -124,6 +130,11 @@ impl<'a> Ctx<'a> {
                 format!("<a class=\"chip\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{result_key}\" data-tip=\"{}\">{} · {}</a>",
                     escape(&format!("Day {} · {} · {} vs {}",battle.time.day(),proper_name(&saved.content.locations[battle.location.index()].name),fighters(battle.participants.len()),self.enemy_name(battle))),battle_label(battle),result)
             },
+            Ref::Fight(id)=>{
+                let fight=self.fight(id);let (result,result_key)=fight_result_name(fight.result);
+                format!("<a class=\"chip\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{result_key}\" data-tip=\"{}\">{} · {}</a>",
+                    escape(&format!("Day {} · {} · {} vs {}",fight.time.day(),proper_name(&saved.content.locations[fight.location.index()].name),fighters(fight.players.len()),self.fight_enemy(fight))),fight_label(saved,fight),result)
+            },
         }
     }
 
@@ -146,7 +157,45 @@ impl<'a> Ctx<'a> {
             Ref::Kind(id)=>self.item_sheet(id,None),
             Ref::Gear(id)=>{let instance=&saved.world.items[id.index()];self.item_sheet(instance.kind,Some(id))},
             Ref::Battle(id)=>self.battle_sheet(self.battle(id)),
+            Ref::Fight(id)=>self.fight_sheet(self.fight(id)),
         }
+    }
+
+    fn fight(&self,id:FightId)->&'a FightRecord {
+        self.saved.world.fights.iter().find(|fight|fight.id==id).expect("a mentioned fight is kept")
+    }
+    fn fight_enemy(&self,fight:&FightRecord)->String {
+        format!("{} ×{}",proper_name(&self.saved.content.monsters[fight.monster.index()].name),fight.count)
+    }
+    /// An encounter the run kept: who went in and as what, then the fight itself, told
+    /// from the record by resolving it again.
+    fn fight_sheet(&self,fight:&FightRecord)->Sheet {
+        let saved=self.saved;let (result,result_key)=fight_result_name(fight.result);let pack=&saved.battle;
+        let mut body=format!("<p class=\"lede\"><span class=\"badge\" data-result=\"{result_key}\">{result}</span>Day {} at {}. {} faced {}.</p>",
+            fight.time.day(),self.mention(Ref::Location(fight.location)),fighters_sentence(fight.players.len()),escape(&self.fight_enemy(fight)));
+        if fight.result==FightResult::Won&&saved.world.chronicle.iter().any(|event|fight.events.contains(&event.id)&&kind(saved,event)=="retreated") {
+            body.push_str("<p class=\"empty\">Hunting ended with a retreat after this victory.</p>");
+        }
+        body.push_str("<h3>Fighters</h3><ul class=\"roster\">");
+        for (player,combatant) in fight.players.iter().zip(&fight.setup.combatants) {
+            let share=|gauge|combatant.start_shares.iter().find(|(known,_)|*known==gauge).map_or(1000,|(_,share)|*share);
+            let carried=combatant.equipment.iter().map(|equipped|{
+                let name=equipped.provenance.checked_sub(1).and_then(|item|saved.world.items.get(item as usize)).map_or_else(||pack.equipment[equipped.equipment.index()].name.replace('-'," "),|item|proper_name(&saved.content.items[item.kind.index()].name));
+                format!("{} ({} of {})",escape(&name),equipped.integrity,pack.equipment[equipped.equipment.index()].integrity)
+            }).collect::<Vec<_>>();
+            let facts=Facts::default().add("Carried",if carried.is_empty() {"nothing".to_owned()} else {carried.join(" · ")})
+                .add("Draughts",combatant.consumables.iter().map(|(_,count)|u32::from(*count)).sum::<u32>())
+                .add("Drinks",format!("below {}‰",combatant.potion_below)).add("Leaves",format!("below {}‰",combatant.retreat_below))
+                .add("Old wounds",combatant.injuries.len()).html("compact");
+            let strength=u32::try_from(share(pack.core.vitality)).expect("a share is not negative");
+            write!(body,"<li><details class=\"fighter\"><summary><span class=\"who\">{}</span>{}<span class=\"hpn\">{strength}‰ strength</span></summary>{facts}</details></li>",
+                self.mention(Ref::Player(*player)),hp_bar(strength,strength,1000,"Strength on entering")).expect("string write");
+        }
+        body.push_str("</ul>");
+        let outcome=fights::replay(pack,fight);let dossier=fights::dossier(&saved.world,&saved.content,fight);
+        let reading=Reading::new(Source {pack,text:&saved.text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
+        body.push_str(&a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient));
+        Sheet {eyebrow:format!("{} · day {}",fight_label(saved,fight),fight.time.day()),title:format!("{} against {}",fight_label(saved,fight),self.fight_enemy(fight)),body,attrs:String::new()}
     }
 
     fn battle(&self,id:BattleId)->&'a BattleRecord {
@@ -215,31 +264,11 @@ impl<'a> Ctx<'a> {
             title:instance.map(|instance|gear_name(saved,instance)).unwrap_or_else(||proper_name(&item.name)),body:facts.html("wide"),attrs:String::new()}
     }
 
-    fn enemy_name(&self,battle:&BattleRecord)->String {
-        match &battle.enemy {
-            BattleEnemy::Monster {kind,count,..}=>format!("{} ×{count}",proper_name(&self.saved.content.monsters[kind.index()].name)),
-            BattleEnemy::Boss {kind,..}=>proper_name(&self.saved.content.bosses[kind.index()].name),
-        }
-    }
-    /// The enemy's name without a head count or slot number.
-    fn species_name(&self,battle:&BattleRecord)->String {
-        match &battle.enemy {
-            BattleEnemy::Monster {kind,..}=>proper_name(&self.saved.content.monsters[kind.index()].name),
-            BattleEnemy::Boss {kind,..}=>proper_name(&self.saved.content.bosses[kind.index()].name),
-        }
-    }
+    fn enemy_name(&self,battle:&BattleRecord)->String {proper_name(&self.saved.content.bosses[battle.boss.index()].name)}
     fn combatant_name(&self,battle:&BattleRecord,combatant:&BattleCombatant)->String {
-        let saved=self.saved;
         match combatant {
-            BattleCombatant::Player(id)=>history::player_name(&saved.world,&saved.content,*id).to_owned(),
-            BattleCombatant::Monster(index)=>match &battle.enemy {
-                BattleEnemy::Monster {kind,..}=>format!("{} #{}",proper_name(&saved.content.monsters[kind.index()].name),u32::from(*index)+1),
-                BattleEnemy::Boss {..}=>panic!("a boss fight cannot contain an ordinary monster target"),
-            },
-            BattleCombatant::Boss=>match &battle.enemy {
-                BattleEnemy::Boss {kind,..}=>proper_name(&saved.content.bosses[kind.index()].name),
-                BattleEnemy::Monster {..}=>panic!("an ordinary encounter cannot contain a boss target"),
-            },
+            BattleCombatant::Player(id)=>history::player_name(&self.saved.world,&self.saved.content,*id).to_owned(),
+            BattleCombatant::Boss=>self.enemy_name(battle),
         }
     }
     fn combatant(&self,battle:&BattleRecord,combatant:&BattleCombatant)->String {
@@ -249,12 +278,10 @@ impl<'a> Ctx<'a> {
         }
     }
 
+    /// Legacy: a boss attempt as the exchange resolver recorded it.
     fn battle_sheet(&self,battle:&BattleRecord)->Sheet {
         let saved=self.saved;let (result,result_key)=result_name(battle.result);
-        let enemy=match &battle.enemy {
-            BattleEnemy::Monster {..}=>escape(&self.enemy_name(battle)),
-            BattleEnemy::Boss {kind,..}=>self.mention(Ref::Boss(*kind)),
-        };
+        let enemy=self.mention(Ref::Boss(battle.boss));
         let mut body=format!("<p class=\"lede\"><span class=\"badge\" data-result=\"{result_key}\">{result}</span>Day {} at {}. {} faced {}.</p>",
             battle.time.day(),self.mention(Ref::Location(battle.location)),fighters_sentence(battle.participants.len()),enemy);
         if battle.result==BattleResult::Won&&saved.world.chronicle.iter().any(|event|battle.events.contains(&event.id)&&kind(saved,event)=="retreated") {
@@ -273,11 +300,7 @@ impl<'a> Ctx<'a> {
                 self.mention(Ref::Player(participant.player)),participant.level,hp_bar(participant.hp,participant.hp,participant.hp_max,"Starting HP"),participant.hp,participant.hp_max,facts+&gear).expect("string write");
         }
         body.push_str("</ul><h3>Enemy</h3><div class=\"enemy\">");
-        match &battle.enemy {
-            BattleEnemy::Monster {level,hp,attack,defense,..}=>write!(body,"<div class=\"who-row\">{enemy}</div>{}",
-                Facts::default().add("Level",level).add("HP each",hp).add("Attack",attack).add("Defense",defense).html("compact")).expect("string write"),
-            BattleEnemy::Boss {hp,..}=>write!(body,"<div class=\"who-row\">{enemy}</div>{}",Facts::default().add("Initial HP",hp).html("compact")).expect("string write"),
-        }
+        write!(body,"<div class=\"who-row\">{enemy}</div>{}",Facts::default().add("Initial HP",battle.boss_hp).html("compact")).expect("string write");
         body.push_str("</div><h3>Combat log</h3><div class=\"log\">");
 
         enum Block {Phase(String),Round {title:String,steps:Vec<String>}}
@@ -289,17 +312,15 @@ impl<'a> Ctx<'a> {
         }
         let mut blocks=Vec::new();let mut round=None;
         // The boss pattern and health pool in force name its blows and size its health bar.
-        let mut phase_in_force=None;let mut blows=0usize;let mut armed=BTreeSet::new();
+        let mut phase_in_force=None;let mut armed=BTreeSet::new();
         for step in &battle.steps {
             match step {
                 BattleStep::Phase {phase,pattern,hp,attack,targets,surprise,prepared_pattern,prepared_confidence}=>{
                     round=None;phase_in_force=Some((*pattern,*hp));
                     let pattern_name=proper_name(&saved.content.patterns[pattern.index()].name);
-                    let enemy_name=self.species_name(battle);
                     let caught=if *surprise {if battle.raid.is_some() {" The raid was caught off guard."} else {" The fighters were caught off guard."}} else {""};
                     let briefing=format!("briefing: {}{}",prepared_pattern.map(|value|self.pattern_name(value)).unwrap_or_else(||"no known pattern".into()),prepared_confidence.map(|confidence|format!(" at {}‰ confidence",confidence.get())).unwrap_or_default());
-                    blocks.push(Block::Phase(format!("<div class=\"phase\"><h4>Phase {phase} · {}</h4><p>{}{}</p><p class=\"meta\">{}</p></div>",escape(&pattern_name),
-                        escape(&format!("{} {}.",enemy_name,self.strike_pattern(*pattern).1)),escape(caught),
+                    blocks.push(Block::Phase(format!("<div class=\"phase\"><h4>Phase {phase} · {}</h4><p>{}</p><p class=\"meta\">{}</p></div>",escape(&pattern_name),escape(caught.trim_start()),
                         escape(&format!("HP {hp} · attack {attack} · {targets} target{} · {} · {briefing}",if *targets==1 {""} else {"s"},if *surprise {"surprised"} else {"prepared"})))));
                 },
                 BattleStep::Hit(hit)=>{
@@ -309,7 +330,7 @@ impl<'a> Ctx<'a> {
                     }
                     // A fighter's weapon is named once, with their first blow.
                     let reveal_weapon=matches!(hit.attacker,BattleCombatant::Player(id) if armed.insert(id));
-                    push_step(&mut blocks,self.hit_step(battle,hit,Blow {sequence:blows,phase:phase_in_force,reveal_weapon}));blows+=1;
+                    push_step(&mut blocks,self.hit_step(battle,hit,Blow {phase:phase_in_force,reveal_weapon}));
                 },
                 BattleStep::Potion {player,item,healed,hp_before,hp_after}=>{
                     let max=battle.participants.iter().find(|p|p.player==*player).expect("a healed player is a participant").hp_max;
@@ -333,46 +354,15 @@ impl<'a> Ctx<'a> {
         Sheet {eyebrow:format!("{} · day {}",battle_label(battle),battle.time.day()),title:format!("{} against {}",battle_label(battle),self.enemy_name(battle)),body,attrs:String::new()}
     }
 
-    /// The pattern's strike and the clause announcing the pattern.
-    fn strike_pattern(&self,pattern:PatternId)->(&'a StrikeDef,&'a str) {
-        self.saved.content.strikes.iter().find_map(|strike|strike.patterns.iter().find(|entry|entry.pattern==pattern).map(|entry|(strike,entry.intro.as_str()))).expect("every boss pattern belongs to a strike")
-    }
-    /// How the attacker fights. `None` is an unarmed player: no weapon was recorded.
-    fn strike_of(&self,battle:&BattleRecord,attacker:&BattleCombatant,phase:Option<(PatternId,u32)>)->Option<&'a StrikeDef> {
-        let strikes=&self.saved.content.strikes;
-        match attacker {
-            BattleCombatant::Player(id)=>battle.participants.iter().find(|p|p.player==*id).and_then(|p|p.weapon.as_ref())
-                .map(|weapon|strikes.iter().find(|strike|strike.weapons.contains(&weapon.kind)).expect("every weapon belongs to a strike")),
-            BattleCombatant::Monster(_)=>match &battle.enemy {
-                BattleEnemy::Monster {kind,..}=>Some(strikes.iter().find(|strike|strike.monsters.contains(kind)).expect("every monster belongs to a strike")),
-                BattleEnemy::Boss {..}=>panic!("a boss fight cannot contain an ordinary monster attacker"),
-            },
-            BattleCombatant::Boss=>Some(self.strike_pattern(phase.expect("boss blows follow a recorded phase").0).0),
-        }
-    }
-    /// The verb for a blow: a finisher when it drops its target, otherwise the tier
-    /// matching the share of the target's health it took. Synonyms rotate with the
-    /// blow's place in the fight so the log never repeats one word.
-    fn blow_verb(&self,battle:&BattleRecord,hit:&BattleHit,blow:&Blow,max:u32)->String {
-        let Some(strike)=self.strike_of(battle,&hit.attacker,blow.phase) else {
-            return if hit.hp_after==0 {"struck down".into()} else {"struck".into()};
-        };
-        let pick=|verbs:&'a [String]|verbs[(blow.sequence+usize::try_from(battle.id.0).expect("battle IDs fit"))%verbs.len()].clone();
-        if hit.hp_after==0 {return pick(&strike.finishers);}
-        let share=u64::from(hit.damage)*1000/u64::from(max.max(1));
-        let tier=strike.tiers.iter().find(|tier|tier.up_to.is_none_or(|bound|share<=u64::from(bound.get()))).expect("the last tier is open-ended");
-        pick(&tier.verbs)
-    }
     fn hit_step(&self,battle:&BattleRecord,hit:&BattleHit,blow:Blow)->String {
         let boss_hit=matches!((hit.attacker,hit.target),(BattleCombatant::Player(_),BattleCombatant::Boss));
         let taken=matches!(hit.target,BattleCombatant::Player(_));
         let max=match hit.target {
             BattleCombatant::Player(id)=>battle.participants.iter().find(|p|p.player==id).expect("a struck player is a participant").hp_max,
-            BattleCombatant::Monster(_)=>match &battle.enemy {BattleEnemy::Monster {hp,..}|BattleEnemy::Boss {hp,..}=>*hp},
             // A boss is fought one health pool at a time; each phase starts full.
-            BattleCombatant::Boss=>blow.phase.map_or_else(||match &battle.enemy {BattleEnemy::Monster {hp,..}|BattleEnemy::Boss {hp,..}=>*hp},|(_,pool)|pool).max(hit.hp_before),
+            BattleCombatant::Boss=>blow.phase.map_or(battle.boss_hp,|(_,pool)|pool).max(hit.hp_before),
         };
-        let verb=self.blow_verb(battle,hit,&blow,max);
+        let verb=if hit.hp_after==0 {"struck down"} else {"struck"};
         let weapon=match (blow.reveal_weapon,hit.attacker) {
             (true,BattleCombatant::Player(id))=>battle.participants.iter().find(|p|p.player==id).and_then(|p|p.weapon.as_ref()).map(|weapon|format!(" with {}",self.gear_label(weapon))).unwrap_or_default(),
             _=>String::new(),
@@ -390,7 +380,7 @@ impl<'a> Ctx<'a> {
             .add("Target HP",format!("{} → {}",hit.hp_before,hit.hp_after)).html("");
         let target=self.combatant_name(battle,&hit.target);
         format!("<details class=\"hit\" data-direction=\"{}\"><summary><span class=\"line\">{} {} {}{}{}</span><span class=\"dmg\"><span class=\"sr\">damage </span>−{}</span>{}<span class=\"hpn\">HP {} → {}</span></summary><div class=\"calc\"><ol>{}</ol>{facts}{}</div></details>",
-            if taken {"taken"} else {"dealt"},self.combatant(battle,&hit.attacker),escape(&verb),self.combatant(battle,&hit.target),weapon,if hit.surprise {"<span class=\"tag\">surprise</span>"} else {""},hit.damage,
+            if taken {"taken"} else {"dealt"},self.combatant(battle,&hit.attacker),verb,self.combatant(battle,&hit.target),weapon,if hit.surprise {"<span class=\"tag\">surprise</span>"} else {""},hit.damage,
             hp_bar(hit.hp_before,hit.hp_after,max,&format!("{target}: HP {} to {} of {max}",hit.hp_before,hit.hp_after)),hit.hp_before,hit.hp_after,
             formula.iter().map(|line|format!("<li>{}</li>",escape(line))).collect::<String>(),
             if hit.surprise {"<p class=\"surprise\">The attack caught its target off guard.</p>"} else {""})
@@ -415,7 +405,7 @@ pub(super) fn rank_attrs(rank:usize)->String {
 }
 
 /// Context for one blow within its fight.
-struct Blow {sequence:usize,phase:Option<(PatternId,u32)>,reveal_weapon:bool}
+struct Blow {phase:Option<(PatternId,u32)>,reveal_weapon:bool}
 
 /// Remaining HP over a lighter trace of what the last blow removed.
 fn hp_bar(before:u32,after:u32,max:u32,label:&str)->String {
@@ -424,8 +414,15 @@ fn hp_bar(before:u32,after:u32,max:u32,label:&str)->String {
 }
 fn fighters(count:usize)->String {format!("{count} fighter{}",if count==1 {""} else {"s"})}
 fn fighters_sentence(count:usize)->String {if count==1 {"One fighter".into()} else {format!("{count} fighters")}}
-fn battle_label(battle:&BattleRecord)->&'static str {
-    if battle.raid.is_some() {"Raid battle"} else {match battle.enemy {BattleEnemy::Boss {..}=>"Boss battle",BattleEnemy::Monster {..}=>"Fatal battle"}}
+fn battle_label(battle:&BattleRecord)->&'static str {if battle.raid.is_some() {"Raid battle"} else {"Boss battle"}}
+/// What made the run keep an encounter: a raid's, one somebody died in, or one that left its mark some other way.
+fn fight_label(saved:&SavedRun,fight:&FightRecord)->&'static str {
+    if fight.raid.is_some() {"Raid battle"}
+    else if saved.world.chronicle.iter().any(|event|fight.events.binary_search(&event.id).is_ok()&&kind(saved,event)=="death") {"Fatal battle"}
+    else {"Hard battle"}
+}
+fn fight_result_name(result:FightResult)->(&'static str,&'static str) {
+    match result {FightResult::Won=>("Victory","won"),FightResult::Stalemate=>("Unresolved","unresolved"),FightResult::Fled=>("Retreated","retreated"),FightResult::Defeated=>("Defeated","defeated")}
 }
 fn result_name(result:BattleResult)->(&'static str,&'static str) {
     match result {BattleResult::Won=>("Victory","won"),BattleResult::Unresolved=>("Unresolved","unresolved"),BattleResult::Retreated=>("Retreated","retreated"),BattleResult::Defeated=>("Defeated","defeated")}

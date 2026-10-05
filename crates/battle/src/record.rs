@@ -96,10 +96,14 @@ pub enum EventKind {
     /// A fleeing combatant was run down before it could break away.
     Caught { actor: ActorId, by: ActorId },
     ItemRecovered { actor: ActorId, equipment: EquipmentId, part: PartId },
+    /// A weapon's integrity ran out: it goes on working, badly.
+    WeaponWorn { actor: ActorId, equipment: EquipmentId },
+    /// A combatant came into the fight with an injury from before it: a wound on a part, or the part gone.
+    EnteredHurt { actor: ActorId, part: PartId, wound: Option<WoundId> },
 }
 
 /// Number of `EventKind` variants, for tables keyed by kind.
-pub const EVENT_KINDS: usize = 46;
+pub const EVENT_KINDS: usize = 48;
 
 impl EventKind {
     /// Dense index of the variant, in declaration order.
@@ -116,7 +120,7 @@ impl EventKind {
             BattleEnded { .. } => 29, Engaged { .. } => 30, Disengaged { .. } => 31, ItemUsed { .. } => 32, Treated { .. } => 33,
             Reacted { .. } => 34, IntentRejected { .. } => 35, Summoned { .. } => 36, FactLearned { .. } => 37, Left { .. } => 38,
             SideResolved { .. } => 39, ZoneChanged { .. } => 40, TempoGranted { .. } => 41, MercyShown { .. } => 42,
-            SurrenderRefused { .. } => 43, Caught { .. } => 44, ItemRecovered { .. } => 45,
+            SurrenderRefused { .. } => 43, Caught { .. } => 44, ItemRecovered { .. } => 45, WeaponWorn { .. } => 46, EnteredHurt { .. } => 47,
         }
     }
 
@@ -131,7 +135,7 @@ pub const EVENT_KEYS: [&str; EVENT_KINDS] = [
     "morale-state-changed", "moved", "intercepted", "speech-act", "downed", "stabilized", "died", "fled", "routed",
     "surrendered", "objective-met", "script-event", "trigger-capped", "battle-ended", "engaged", "disengaged",
     "item-used", "treated", "reacted", "intent-rejected", "summoned", "fact-learned", "left", "side-resolved",
-    "zone-changed", "tempo-granted", "mercy-shown", "surrender-refused", "caught", "item-recovered",
+    "zone-changed", "tempo-granted", "mercy-shown", "surrender-refused", "caught", "item-recovered", "weapon-worn", "entered-hurt",
 ];
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

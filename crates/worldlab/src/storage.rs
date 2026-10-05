@@ -7,13 +7,14 @@ use a2_sim::World;
 use miette::{IntoDiagnostic, Result, miette};
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 2;
+pub const RUN_FORMAT: u32 = 3;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
     pub format: u32,
     pub seed: u64,
     pub content_fingerprint: String,
+    pub battle_fingerprint: String,
     pub code: String,
     pub players: u32,
     pub day_cap: u32,
@@ -28,6 +29,9 @@ pub struct SavedRun {
     pub root: PathBuf,
     pub meta: RunMeta,
     pub content: Content,
+    pub battle: a2_battle::BattlePack,
+    /// The narration fights are told with, compiled against `battle`.
+    pub text: a2_battle_text::NarrationPack,
     pub world: World,
     pub inputs: Vec<Input>,
 }
@@ -76,13 +80,15 @@ pub fn read_inputs(path: &Path) -> Result<Vec<Input>> {
     Ok(inputs)
 }
 
-pub fn create(root: &Path, content: &Content, world: &World) -> Result<()> {
+pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, text: &a2_battle_text::NarrationPack, world: &World) -> Result<()> {
     if let Some(parent) = root.parent().filter(|parent| !parent.as_os_str().is_empty()) {
         fs::create_dir_all(parent).into_diagnostic()?;
     }
     fs::create_dir(root).into_diagnostic()?;
     fs::create_dir(root.join("snapshots")).into_diagnostic()?;
     fs::write(root.join("content.pack"), content.to_bytes()).into_diagnostic()?;
+    fs::write(root.join("battle.pack"), battle.to_bytes()).into_diagnostic()?;
+    fs::write(root.join("battle-text.pack"), text.to_bytes()).into_diagnostic()?;
     write_snapshot(&root.join("snapshots/d000.bin"), world)?;
     write_inputs(&root.join("inputs.log"), &[])
 }
@@ -102,18 +108,26 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     }
     let content = Content::from_bytes(&fs::read(root.join("content.pack")).into_diagnostic()?)
         .map_err(|error| miette!("{error}"))?;
-    let world = World::restore(&content, &fs::read(root.join("snapshots/final.bin")).into_diagnostic()?)
+    let battle = a2_battle::BattlePack::from_bytes(&fs::read(root.join("battle.pack")).into_diagnostic()?)
+        .map_err(|error| miette!("{error}"))?;
+    let text = a2_battle_text::NarrationPack::from_bytes(&fs::read(root.join("battle-text.pack")).into_diagnostic()?)
+        .map_err(|error| miette!("{error}"))?;
+    if text.battle != battle.fingerprint() { return Err(miette!("run narration pack was compiled against another battle pack")); }
+    let world = World::restore(&content, &battle, &fs::read(root.join("snapshots/final.bin")).into_diagnostic()?)
         .map_err(|error| miette!("{error}"))?;
     if a2_sim::world::hex(&content.fingerprint()) != meta.content_fingerprint
         || world.content_fp != content.fingerprint() {
         return Err(miette!("run content fingerprint does not match stored pack"));
+    }
+    if a2_sim::world::hex(&battle.fingerprint()) != meta.battle_fingerprint || world.battle_fp != battle.fingerprint() {
+        return Err(miette!("run battle pack fingerprint does not match stored pack"));
     }
     if world.players.len() != meta.players as usize || world.seed != meta.seed || a2_sim::world::hex(&world.hash()) != meta.final_hash {
         return Err(miette!("stored final snapshot does not match run metadata"));
     }
     let inputs = read_inputs(&root.join("inputs.log"))?;
     if inputs != world.input_log { return Err(miette!("input log differs from final snapshot")); }
-    Ok(SavedRun { root: root.to_owned(), meta, content, world, inputs })
+    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, world, inputs })
 }
 
 pub fn nearest_snapshot(run: &SavedRun, time: SimTime) -> Result<World> {
@@ -123,7 +137,7 @@ pub fn nearest_snapshot(run: &SavedRun, time: SimTime) -> Result<World> {
     let mut nearest = None;
     for path in paths {
         if path.extension().is_some_and(|extension| extension == "bin") {
-            let snapshot = World::restore(&run.content, &fs::read(&path).into_diagnostic()?)
+            let snapshot = World::restore(&run.content, &run.battle, &fs::read(&path).into_diagnostic()?)
                 .map_err(|error| miette!("{error}"))?;
             if snapshot.time <= time && nearest.as_ref().is_none_or(|old: &World| old.time < snapshot.time) {
                 nearest = Some(snapshot);
@@ -143,10 +157,10 @@ mod tests {
     fn run_format_rejects_old_snapshots_before_loading_content() {
         let root=std::env::temp_dir().join(format!("a2-old-run-format-test-{}",std::process::id()));
         fs::create_dir(&root).unwrap();
-        let meta=RunMeta {format:1,seed:0,content_fingerprint:String::new(),code:String::new(),players:0,day_cap:0,end_reason:String::new(),final_hash:String::new(),elapsed_micros:0};
+        let meta=RunMeta {format:1,seed:0,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:0,day_cap:0,end_reason:String::new(),final_hash:String::new(),elapsed_micros:0};
         fs::write(root.join("meta.json"),serde_json::to_vec(&meta).unwrap()).unwrap();
         let error=load(&root).err().expect("old run formats must fail");
-        assert_eq!(error.to_string(),"run format 1, expected 2");
+        assert_eq!(error.to_string(),format!("run format 1, expected {RUN_FORMAT}"));
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
@@ -180,11 +194,12 @@ mod snapshot_tests {
     fn saved_pack_restores_runtime_content_and_rejects_snapshot_tampering() {
         let root = std::env::temp_dir().join(format!("a2-snapshot-test-{}", std::process::id()));
         let content = Content::empty("storage test");
-        let mut world = World::new(&content, 19);
-        create(&root, &content, &world).unwrap();
+        let mut world = World::new(&content,&a2_battle::BattlePack::default(),19);
+        let text = a2_battle_text::NarrationPack { battle: world.battle_fp, ..Default::default() };
+        create(&root, &content, &world.battle, &text, &world).unwrap();
         world.run_until(SimTime(1440));
         let meta = RunMeta { format: RUN_FORMAT, seed: 19,
-            content_fingerprint: a2_sim::world::hex(&content.fingerprint()),
+            content_fingerprint: a2_sim::world::hex(&content.fingerprint()), battle_fingerprint: a2_sim::world::hex(&world.battle_fp),
             code: code_identity().unwrap(), players: 0, day_cap: 1,
             end_reason: "day-cap".into(), final_hash: a2_sim::world::hex(&world.hash()),
             elapsed_micros: 0 };

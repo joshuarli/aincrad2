@@ -22,6 +22,8 @@ postcard.workspace = true
 blake3.workspace = true
 a2-content.workspace = true
 a2-sim.workspace = true
+a2-battle.workspace = true
+a2-battle-text.workspace = true
 a2-analysis.workspace = true
 a2-cardinal.workspace = true
 clap.workspace = true
@@ -29,6 +31,10 @@ miette.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 rayon.workspace = true
+
+[dev-dependencies]
+# The narration quality bounds are stated once, with the other battle bounds.
+a2-battlelab = { path = "../battlelab" }
 
 [lints]
 workspace = true

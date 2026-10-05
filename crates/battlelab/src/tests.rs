@@ -194,7 +194,7 @@ pub(crate) fn human(lab: &Lab, id: u16, side: u8) -> a2_battle::CombatantSetup {
     let sword = lab.pack.equipment.iter().position(|def| def.name == "longsword").unwrap();
     a2_battle::CombatantSetup {
         id: a2_battle::ActorId(id), side: a2_battle::SideId(side), species: a2_battle::SpeciesId(species as u16), body: lab.pack.species[species].body, attributes: vec![], build: Default::default(),
-        equipment: vec![a2_battle::Equipped { slot: lab.pack.equipment[sword].slot, equipment: a2_battle::EquipmentId(sword as u16), integrity: 100, provenance: 0 }], consumables: vec![], injuries: vec![], start_gauges: vec![],
+        equipment: vec![a2_battle::Equipped { slot: lab.pack.equipment[sword].slot, equipment: a2_battle::EquipmentId(sword as u16), integrity: 100, quality: 1000, provenance: 0 }], consumables: vec![], injuries: vec![], start_shares: Vec::new(), start_gauges: vec![],
         knowledge: vec![], doctrine: lab.pack.species[species].doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
     }
 }
@@ -281,7 +281,7 @@ fn a_two_handed_weapon_cannot_be_used_or_taken_back_up_with_one_working_hand() {
     let lab = lab();
     let spear = lab.pack.equipment.iter().position(|def| def.name == "spear").unwrap();
     let mut spearman = human(&lab, 0, 0);
-    spearman.equipment = vec![a2_battle::Equipped { slot: lab.pack.equipment[spear].slot, equipment: a2_battle::EquipmentId(spear as u16), integrity: 90, provenance: 0 }];
+    spearman.equipment = vec![a2_battle::Equipped { slot: lab.pack.equipment[spear].slot, equipment: a2_battle::EquipmentId(spear as u16), integrity: 90, quality: 1000, provenance: 0 }];
     // The left hand was lost in an earlier fight.
     let body = &lab.pack.bodies[spearman.body.index()];
     let left_hand = body.parts.iter().position(|part| part.name == "left-hand").unwrap();
@@ -326,7 +326,7 @@ fn a_view_that_differs_in_something_observable_is_reported_by_the_leak_harness()
     let mut visible = check::hidden_twin(&lab, 1).unwrap();
     let helm = lab.pack.equipment.iter().position(|def| def.name == "plate-helm").unwrap();
     visible.b = visible.a.clone();
-    visible.b.combatants[1].equipment.push(a2_battle::Equipped { slot: lab.pack.equipment[helm].slot, equipment: a2_battle::EquipmentId(helm as u16), integrity: 160, provenance: 0 });
+    visible.b.combatants[1].equipment.push(a2_battle::Equipped { slot: lab.pack.equipment[helm].slot, equipment: a2_battle::EquipmentId(helm as u16), integrity: 160, quality: 1000, provenance: 0 });
     visible.edit = |_, _| {};
     let report = crate::leak::compare(&lab.pack, &visible).unwrap_err();
     assert!(report.contains("views differ"), "{report}");
@@ -344,7 +344,7 @@ fn a_decision_weighs_at_most_the_structural_cap_of_candidates_however_many_abili
     let (dir, lab) = extended("candidates", &extra);
     let showpiece = lab.pack.equipment.iter().position(|def| def.name == "showpiece").unwrap();
     let mut showman = human(&lab, 0, 0);
-    showman.equipment = vec![a2_battle::Equipped { slot: lab.pack.equipment[showpiece].slot, equipment: a2_battle::EquipmentId(showpiece as u16), integrity: 100, provenance: 0 }];
+    showman.equipment = vec![a2_battle::Equipped { slot: lab.pack.equipment[showpiece].slot, equipment: a2_battle::EquipmentId(showpiece as u16), integrity: 100, quality: 1000, provenance: 0 }];
     showman.doctrine = doctrine(&lab, "weigher");
     let fight = setup(vec![showman, human(&lab, 1, 1), human(&lab, 2, 1)], 1);
     let mut battle = Battle::new(&lab.pack, &fight, Recorder::Off);
@@ -426,17 +426,20 @@ fn a_technique_is_named_only_for_a_viewpoint_that_knows_it() {
     let mut veteran = human(&lab, 0, 0);
     veteran.doctrine = doctrine(&lab, "skilled");
     veteran.build.proficiency = vec![(sword, 600)];
-    let fight = setup(vec![veteran, human(&lab, 1, 1)], 6);
+    // Which sentence a blow gets depends on what it did, so look across a handful of
+    // fights: every one must keep the rule, and some sentence among them names the skill.
+    let (mut named, mut chronicled) = (0, false);
+    for seed in 1..=12 {
+    let fight = setup(vec![veteran.clone(), human(&lab, 1, 1)], seed);
     let outcome = a2_battle::resolve(&lab.pack, &fight, &mut a2_battle::Doctrine::new(&lab.pack), a2_battle::Recorder::Log);
     let slant = ability(&lab, "slant");
-    assert!(outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::AttackResolved { ability, .. } if ability == slant)), "the veteran used the skill");
+    if !outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::AttackResolved { ability, .. } if ability == slant)) { continue; }
     let dossier = a2_battle_text::Dossier { people: fight.combatants.iter().map(|combatant| a2_battle_text::PersonCard { actor: combatant.id, name: if combatant.id.0 == 0 { "Asha".into() } else { "Bren".into() }, ..Default::default() }).collect(), ..Default::default() };
     let source = Source { pack: &lab.pack, text: &lab.text, setup: &fight, dossier: &dossier, log: &outcome.log, trace: None };
     let reading = Reading::new(source);
     // The one who performs the skill knows its name; the one who only met it this once does not.
     let (knowing, unknowing) = (narrate(&reading, Tier::Full, Viewpoint::Participant(a2_battle::ActorId(0))), narrate(&reading, Tier::Full, Viewpoint::Participant(a2_battle::ActorId(1))));
     assert_eq!(knowing.sentences.len(), unknowing.sentences.len());
-    let mut named = 0;
     for (told, untold) in knowing.sentences.iter().zip(&unknowing.sentences) {
         assert_eq!((told.phrase, told.variant, told.beat), (untold.phrase, untold.variant, untold.beat), "knowledge changes names, never which sentence is said");
         if told.text == untold.text { continue; }
@@ -447,9 +450,11 @@ fn a_technique_is_named_only_for_a_viewpoint_that_knows_it() {
         assert_eq!(told.text.replace("Slant", "rapid diagonal cut"), untold.text);
         named += 1;
     }
-    assert!(named > 0, "at least one sentence names the technique");
     // The chronicler knows every name.
-    assert!(narrate(&reading, Tier::Full, Viewpoint::Omniscient).text().contains("Slant"));
+    chronicled |= narrate(&reading, Tier::Full, Viewpoint::Omniscient).text().contains("Slant");
+    }
+    assert!(named > 0, "at least one sentence names the technique");
+    assert!(chronicled, "the chronicler knows every name");
 }
 
 pub(crate) fn intent(ability: a2_battle::AbilityId, target: Option<u16>) -> a2_battle::ActionIntent {

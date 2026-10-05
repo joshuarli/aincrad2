@@ -51,3 +51,5 @@ weight "mercy-shown" 600
 weight "surrender-refused" 600
 weight "caught" 500
 weight "item-recovered" 500
+weight "weapon-worn" 450
+weight "entered-hurt" 320

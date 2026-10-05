@@ -4,6 +4,12 @@
 phrase "status-applied" {
     text "{actor} was {status} now."
 }
+phrase "status-applied" when="status=wasp-venom" {
+    text "The sting left its venom in {actor}."
+    text "{actor} felt the venom start to burn."
+    text "There was venom in the wound, and {actor} knew it."
+    text "The place {actor} had been stung went hot, then numb."
+}
 phrase "status-applied" when="status=guarding" {
     text "{actor} brought {actor.their} guard up."
     text "{actor} set {actor.themself} behind {actor.their} guard."
@@ -54,7 +60,7 @@ phrase "status-applied" when="status=shaken" {
     text "{actor} had started to give ground without being made to."
     text "Doubt had got into {actor}."
 }
-phrase "status-applied" when="status=shaken species=dire-wolf" {
+phrase "status-applied" when="status=shaken species=great-wolf" {
     text "{actor}'s ears had gone flat, and {actor.their} eyes kept going to the trees."
     text "{actor} was circling wider now, less sure of {actor.their} ground."
     text "{actor} had begun to hang back, tail low."
@@ -124,7 +130,7 @@ phrase "moved" when="ability=disengage" {
     text "{actor} backed carefully out of reach."
     text "{actor} worked {actor.their} way clear of the press."
 }
-phrase "moved" when="ability=advance species=dire-wolf" {
+phrase "moved" when="ability=advance species=great-wolf" {
     text "{actor} padded closer."
     text "{actor} came on, low to the ground."
     text "{actor} circled in."

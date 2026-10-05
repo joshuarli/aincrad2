@@ -248,12 +248,12 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
     match hole {
         Hole::Person(role, _) => person(role),
         Hole::Verb => matches!(key, "attack-resolved"),
-        Hole::Count => matches!(key, "exchange-run" | "toll" | "meanwhile"),
+        Hole::Count => matches!(key, "exchange-run" | "toll" | "meanwhile" | "held"),
         Hole::Parties => true,
         // A stalemate has no winners, so not even the ending can count on them.
         Hole::Winners | Hole::Losers => false,
-        Hole::Part => matches!(key, "part-condition-changed" | "part-severed" | "wound-created" | "item-recovered"),
-        Hole::Item => matches!(key, "item-dropped" | "item-recovered"),
+        Hole::Part => matches!(key, "part-condition-changed" | "part-severed" | "wound-created" | "item-recovered" | "entered-hurt"),
+        Hole::Item => matches!(key, "item-dropped" | "item-recovered" | "weapon-worn"),
         Hole::Armor => matches!(key, "armor-damaged"),
         Hole::Ability => matches!(key, "action-started" | "action-resolved" | "action-interrupted" | "speech-act" | "reacted" | "intent-rejected"),
         Hole::Status => matches!(key, "status-applied" | "status-expired"),

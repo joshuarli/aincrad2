@@ -89,7 +89,7 @@ impl<'p> Battle<'p> {
         for injury in &setup.injuries {
             match injury.wound {
                 None => parts[injury.part.index()].condition = Condition::Gone,
-                Some(wound) => wounds.push(WoundState { part: injury.part, wound, severity: injury.severity, treated: injury.treated, old: true, bled: 0 }),
+                Some(wound) => wounds.push(WoundState { part: injury.part, wound, severity: injury.severity, treated: injury.treated, bled: 0 }),
             }
         }
         // A missing part takes everything below it.
@@ -100,10 +100,10 @@ impl<'p> Battle<'p> {
         let mut gear: Vec<Gear> = Vec::new();
         for &equipment in &species.equipment {
             let def = &pack.equipment[equipment.index()];
-            gear.push(Gear { slot: def.slot, def: equipment, integrity: def.integrity, part: mount(def.slot), lost: false, usable: true, provenance: 0 });
+            gear.push(Gear { slot: def.slot, def: equipment, integrity: def.integrity, quality: 1000, part: mount(def.slot), lost: false, usable: true, provenance: 0 });
         }
         for equipped in &setup.equipment {
-            gear.push(Gear { slot: equipped.slot, def: equipped.equipment, integrity: equipped.integrity, part: mount(equipped.slot), lost: false, usable: true, provenance: equipped.provenance });
+            gear.push(Gear { slot: equipped.slot, def: equipped.equipment, integrity: equipped.integrity, quality: equipped.quality, part: mount(equipped.slot), lost: false, usable: true, provenance: equipped.provenance });
         }
         for piece in &mut gear {
             if piece.part.is_some_and(|part| parts[part.index()].condition == Condition::Gone) { piece.lost = true; }
@@ -160,13 +160,16 @@ impl<'p> Battle<'p> {
             facts: Vec::new(), fact_capacity: crate::knowledge::CAPACITY, intents: Vec::new(), patterns: Vec::new(),
             moments: [0; crate::expr::MOMENTS], counter: 0, dealt: 0, kills: 0, assists: 0, rescues: 0, last_hit: false,
             morale: MoraleState::Steady, downed_for: 0, stable: false, immune_until: 0, protecting: None, last_attacker: None,
-            attackers: Vec::new(), threat: Vec::new(), reactions_this_tick: (0, 0), joined: self.st.now,
+            attackers: Vec::new(), threat: Vec::new(), reactions_this_tick: (0, 0), joined: self.st.now, vitality_start: 0,
         });
         self.st.actors[index].vital_lost = pack.core.tag_vital.is_some_and(|vital| body.parts.iter().zip(&self.st.actors[index].parts).any(|(def, state)| state.condition == Condition::Gone && def.tags.contains(&vital)));
         for fact in &setup.knowledge { crate::knowledge::remember(pack, &mut self.st.actors[index], *fact); }
+        // What a combatant brought with them is part of the record of the fight they brought it to.
+        for injury in &setup.injuries { self.emit(EventKind::EnteredHurt { actor: setup.id, part: injury.part, wound: injury.wound }, Some(self.st.root)); }
         self.st.actors[index].moments[Moment::BattleStart as usize] = self.st.now + 1;
         self.st.recount = true;
         self.refresh(index);
+        if let Some(frame) = pack.core.frame { self.st.actors[index].bulk = crate::num::pm(species.bulk, self.st.actors[index].stats[frame.index()]).max(1); }
         for gauge in 0..pack.gauges.len() {
             if !self.st.actors[index].gauges[gauge].present { continue; }
             let max = self.gauge_max(index, GaugeId(gauge as u8));
@@ -174,10 +177,15 @@ impl<'p> Battle<'p> {
             state.max = max;
             state.cur = crate::num::pm(max, pack.gauges[gauge].start);
         }
+        for &(gauge, share) in &setup.start_shares {
+            let state = &mut self.st.actors[index].gauges[gauge.index()];
+            if state.present { state.cur = crate::num::pm(state.max, share.clamp(0, 1000)); }
+        }
         for &(gauge, value) in &setup.start_gauges {
             let state = &mut self.st.actors[index].gauges[gauge.index()];
             if state.present { state.cur = value.clamp(0, state.max); }
         }
+        self.st.actors[index].vitality_start = self.st.actors[index].gauges[pack.core.vitality.index()].cur;
         for gauge in 0..pack.gauges.len() { self.gauge_thresholds(index, GaugeId(gauge as u8), self.st.root); }
         self.refresh(index);
         let source = self.source(index, 0);
@@ -760,10 +768,11 @@ impl<'p> Battle<'p> {
             injuries.sort();
             let vitality = actor.gauges[pack.core.vitality.index()].cur;
             carryover.push(Carryover {
-                actor: actor.id, vitality, blood: pack.core.blood.map_or(0, |blood| actor.gauges[blood.index()].cur),
+                actor: actor.id, vitality, vitality_max: actor.gauges[pack.core.vitality.index()].max, vitality_start: actor.vitality_start, blood: pack.core.blood.map_or(0, |blood| actor.gauges[blood.index()].cur),
                 gauges: pack.gauges.iter().enumerate().filter(|(gauge, def)| def.persistent && actor.gauges[*gauge].present).map(|(gauge, _)| (GaugeId(gauge as u8), actor.gauges[gauge].cur)).collect(),
                 injuries,
-                integrity: actor.gear.iter().filter(|gear| !pack.equipment[gear.def.index()].natural).map(|gear| (gear.slot, if gear.lost { 0 } else { gear.integrity })).collect(),
+                integrity: actor.gear.iter().filter(|gear| !pack.equipment[gear.def.index()].natural).map(|gear| (gear.slot, gear.integrity)).collect(),
+                dropped: actor.gear.iter().filter(|gear| gear.lost && !pack.equipment[gear.def.index()].natural).map(|gear| gear.slot).collect(),
                 consumed: actor.items.iter().filter(|item| item.2 > 0).map(|item| (item.0, item.2)).collect(),
                 proficiency: actor.family_uses.iter().map(|&(family, uses)| (family, i32::from(uses))).collect(),
                 alive: actor.life != LifeState::Dead, status: actor.life,

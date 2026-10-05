@@ -15,7 +15,7 @@ phrase "fled" {
     text "{actor} was gone from the fight, running."
     text "{actor} found a gap and went through it at a run."
 }
-phrase "fled" when="species=dire-wolf" {
+phrase "fled" when="species=great-wolf" {
     text "{actor} broke off and loped away, tail low."
     text "{actor} wheeled and was gone into the brush."
     text "{actor} gave it up and ran for the trees."
@@ -28,6 +28,11 @@ phrase "caught" {
     text "{by} cut off {actor}'s escape."
     text "{actor} turned to go, and found {by} already in the way."
     text "{by} would not let {actor} leave."
+    text "{actor} broke for open ground and {by} was faster."
+    text "There was no outrunning {by}: {actor} had to turn and face it again."
+    text "{actor} got four strides. {by} needed three."
+    text "{by} was between {actor} and anywhere else."
+    text "{actor} looked for a way out, and {by} closed it."
 }
 phrase "routed" {
     text "{actor}'s nerve broke."
@@ -100,6 +105,18 @@ phrase "battle-ended" when="ending=stalemate" {
 phrase "toll" {
     text "{count} more fell, fled or were maimed before it was over."
     text "There were {count} other losses along the way."
+}
+
+// Escapes that were run down, when a summary has no room to tell each.
+phrase "held" {
+    text "{actor} tried to get away and was not let go."
+    text "{actor} turned to run and was run down."
+}
+phrase "held" when="count-at-least=2" {
+    text "{count} times {actor} tried to break away, and each time was run down."
+    text "{actor} tried {count} times to get clear and was headed off every time."
+    text "There was no leaving: {actor} tried it {count} times."
+    text "{actor} went for open ground {count} times and never reached it."
 }
 
 // Blows that told but that a summary had no room to tell one by one.

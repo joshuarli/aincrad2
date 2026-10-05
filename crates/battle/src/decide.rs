@@ -93,17 +93,20 @@ impl<'p> Doctrine<'p> {
     /// Picks which of an ability's legal targets a selector means.
     fn pick(&self, view: &CombatView, selector: &Selector, options: &[LegalIntent]) -> Option<(LegalIntent, Option<PartTag>)> {
         let seen = |legal: &LegalIntent| legal.target.and_then(|id| view.other(id));
-        // Someone still fighting always comes before someone already down; ties end in ascending id.
+        // Someone still fighting always comes before someone already down. Among equals,
+        // whoever fewer companions are already on comes first, so a side does not pile onto
+        // one opponent for no reason; ties end in ascending id.
         let standing = |legal: &LegalIntent| seen(legal).is_some_and(|other| other.life == Some(LifeState::Active));
-        let default = || options.iter().copied().min_by_key(|legal| (!standing(legal), legal.target));
+        let crowded = |legal: &LegalIntent| seen(legal).map_or(0, |other| other.pressed_by);
+        let default = || options.iter().copied().min_by_key(|legal| (!standing(legal), crowded(legal), legal.target));
         match selector {
             Selector::Own => options.iter().copied().find(|legal| legal.target.is_none() || legal.target == Some(view.me.id)).map(|legal| (legal, None)),
             Selector::Lowest(q) | Selector::Highest(q) => {
                 let value = |legal: &LegalIntent| seen(legal).map_or(0, |other| quantity(q, &ViewLens { view, other: Some(other), rules: &self.pack.rules, pack: self.pack }));
                 let lowest = matches!(selector, Selector::Lowest(_));
-                options.iter().copied().min_by_key(|legal| (!standing(legal), if lowest { value(legal) } else { -value(legal) }, legal.target)).map(|legal| (legal, None))
+                options.iter().copied().min_by_key(|legal| (!standing(legal), if lowest { value(legal) } else { -value(legal) }, crowded(legal), legal.target)).map(|legal| (legal, None))
             }
-            Selector::Nearest => options.iter().copied().min_by_key(|legal| (!standing(legal), seen(legal).map_or(u8::MAX, |other| other.distance), legal.target)).map(|legal| (legal, None)),
+            Selector::Nearest => options.iter().copied().min_by_key(|legal| (!standing(legal), seen(legal).map_or(u8::MAX, |other| other.distance), crowded(legal), legal.target)).map(|legal| (legal, None)),
             Selector::Part(tag) => {
                 // The first exposed part that answers to the tag; the shot is called at exactly that part.
                 let shows = |legal: &LegalIntent| seen(legal).and_then(|other| {
@@ -201,7 +204,9 @@ impl Decider for Doctrine<'_> {
             if let Some((legal, aim)) = self.pick(view, &rule.target, &options) {
                 self.last.0 = Some(index as u16);
                 let aimable = pack.abilities[legal.ability.index()].aimable;
-                return self.intent(legal, if aimable { aim.or(rule.aim) } else { None });
+                // A rule's standing aim only means something against a body that has such a part.
+                let standing = rule.aim.filter(|tag| legal.target.and_then(|id| view.other(id)).is_some_and(|other| pack.bodies[pack.species[other.species.index()].body.index()].parts.iter().any(|part| part.tags.contains(tag))));
+                return self.intent(legal, if aimable { aim.or(standing) } else { None });
             }
         }
         // Utility fallback: the best-scoring legal choice; the earliest wins a tie, and

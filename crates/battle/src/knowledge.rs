@@ -47,7 +47,7 @@ mod tests {
             capacities: vec![], parts: vec![], wounds: vec![], gauges: vec![], drifting: vec![], statuses: vec![], gear: vec![], abilities: vec![], items: vec![], clocks: vec![], band: 0, slot: 0,
             engaged: vec![], stance: None, doctrine: DoctrineId(0), retreat_below: 0, potion_below: 0, nodes: vec![], proficiency: vec![], family_uses: vec![], facts: vec![],
             fact_capacity: capacity, intents: vec![], patterns: vec![], moments: [0; crate::expr::MOMENTS], counter: 0, dealt: 0, kills: 0, assists: 0, rescues: 0, last_hit: false,
-            morale: crate::record::MoraleState::Steady, downed_for: 0, stable: false, immune_until: 0, protecting: None, last_attacker: None, attackers: vec![], threat: vec![], reactions_this_tick: (0, 0), joined: 0,
+            morale: crate::record::MoraleState::Steady, downed_for: 0, stable: false, immune_until: 0, protecting: None, last_attacker: None, attackers: vec![], threat: vec![], reactions_this_tick: (0, 0), joined: 0, vitality_start: 0,
         }
     }
 

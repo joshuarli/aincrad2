@@ -84,7 +84,7 @@ doctrine "wolf-pack" {
     rule do="advance" target="nearest" when="not(in-range(engaged))"
     rule do="tag:basic" target="lowest(gauge-share(vitality))"
     utility damage=1000 escape=400 mobility=600 idle=10
-    retreat-below 250
+    retreat-below 300
     boldness 600
     focus
 }

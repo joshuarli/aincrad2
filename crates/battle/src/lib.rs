@@ -14,6 +14,7 @@ pub mod decide;
 pub mod effects;
 pub mod engine;
 pub mod expr;
+mod footprint;
 pub mod ids;
 pub mod knowledge;
 pub mod num;

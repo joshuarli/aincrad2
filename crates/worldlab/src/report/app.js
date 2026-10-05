@@ -113,6 +113,14 @@ document.addEventListener('click', event => {
         openSheet(link.dataset.ref, link);
         return;
     }
+    // A fight sheet shows one telling at a time.
+    const tier = event.target.closest('[data-battle-sheet] [data-tier]');
+    if (tier) {
+        const sheet = tier.closest('[data-battle-sheet]');
+        for (const other of sheet.querySelectorAll('[data-tier]')) other.setAttribute('aria-selected', String(other === tier));
+        for (const panel of sheet.querySelectorAll('[data-tier-panel]')) panel.hidden = panel.dataset.tierPanel !== tier.dataset.tier;
+        return;
+    }
     if (event.target.closest('.pane-back')) pop();
     else if (event.target.closest('.pane-close')) closeInspector();
 });

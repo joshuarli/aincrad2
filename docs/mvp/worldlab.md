@@ -77,22 +77,33 @@ a reversal. Scores are recomputed for inspection and never affect decisions.
 In the MVP significance is used to rank biography lines and summaries; in
 Phase 3 it drives what the game surfaces.
 
-### Significant battle records
+### Kept fights and boss records
 
-A completed fight retains its ordered combat breakdown when a player dies, or
-when it is a boss or raid fight. Ordinary encounters without a death discard
-the temporary breakdown. Recorded starting participants include their level,
-HP, equipment, attack, defense, fatigue, proficiencies, potions and retreat
-policy; enemy and phase data describe the actual resolved fight. Ordered steps
-retain hits and their HP changes, healing, phase changes, surprises and deaths,
-followed by the result. The records carry explicit chronicle event IDs, so a
+Most encounters are fought and forgotten. One is kept when someone died in it,
+someone was maimed, a raid fought it, or people did something to each other in
+it; the weights and the bound on how many a run keeps are in the battle pack's
+`bridge` block ([floor1.md §5](floor1.md#kept-fights)). A kept fight is the fight's
+`Setup` and the digest of its final state: resolving the setup again under the
+run's battle pack reproduces the whole fight, log and trace, and that is how
+every reader gets them. Kept fights carry explicit chronicle event IDs, so a
 biography or evidence entry can identify the fight without treating an event ID
-as a chronicle array offset. Presentation reads these recorded values directly.
+as a chronicle array offset.
 
-Final run exports include `battles.bin` as a typed Postcard file alongside the
-chronicle; snapshots also retain battle records. Saved run format 2 rejects
-format 1 directories because their snapshots lack the new records. Existing
-archived runs remain inspectable with their preserved executable.
+Boss attempts are still resolved by the old exchange loop and keep their ordered
+breakdown as before: starting participants (level, HP, equipment, attack, defense,
+fatigue, proficiencies, potions, retreat policy), phases with the preparation
+used, hits with their HP changes, healing and deaths, then the result.
+
+A run directory holds, beside the world pack, the compiled battle pack
+(`battle.pack`) and the narration pack fights are told with
+(`battle-text.pack`); `run`, `batch`, `mvp` and `play` take `--battle-content`
+(default `content/battle`) and `--battle-text` (default `content/battle-text`)
+and refuse a battle pack that does not cover the world pack. Final run exports
+include `fights.bin` (kept fights) and `battles.bin` (boss records) as typed
+Postcard files alongside the chronicle; snapshots retain both. Saved run format
+3 and snapshot format 5 reject older directories, which lack the battle pack and
+the new records. Existing archived runs remain inspectable with their preserved
+executable.
 
 ### Separate stream: propagation records
 
@@ -253,9 +264,15 @@ contains `attempts`, `deaths` and `death_rate_permille`, where difference is eac
 participant's pre-fight level minus the encountered monster's base level and
 size is the initial living group size. This is neither the location maximum
 nor its weighted characteristic danger. Every initial participant counts once
-per regular encounter, including ambush deaths, retreats and losses. Boss
-combat is excluded. `victories.starting_level.<level>` counts living winning
-participants at their level before encounter XP is awarded.
+per regular encounter, including deaths, flights and losses. Boss
+combat is excluded. `victories.starting_level.<level>` counts winning
+participants still on the field at their level before encounter XP is awarded.
+`encounters.fought` and `encounters.kept` count fights and kept records;
+`encounters.flights` counts people who left a fight still going and
+`encounters.rescues` people who went down and were brought back.
+`injuries.permanent`, `injuries.serious` (severity 2 or more, will mend) and
+`injuries.light` count wounds the living carried out of encounters;
+`players_carrying_permanent_injury` is how many carry one at the end.
 
 Misinformation metrics count distinct injured player/episode pairs with actual
 positive HP damage. `misinformation_caused_harms` is a conservative lower bound:
@@ -359,14 +376,17 @@ often it is mentioned, so file size grows with entities rather than mentions.
 
 A player sheet holds the life story as a dated timeline, key facts, equipment
 and pack. Significant battle beats in a life story or chapter show a fight chip
-(kind and result). A fight sheet lists the starting fighters (expand one for its
-full stats and equipment as of the fight), the enemy, and the combat log grouped
-by phase and round. Each hit is one row, worded from the attacker's authored strike
-([content-cardinal.md](content-cardinal.md)) and the share of health it took, naming the
-weapon on a fighter's first blow, with its damage and an HP bar, graded red to green, that
-traces what the blow removed (a boss bar measures its current phase); expanding the row shows the recorded calculation
-and overkill in place. Repeated evidence for the same fight produces one chip
-per biography line and per chapter. Routine fights have no retained battle
+(kind and result). The sheet of a kept encounter lists who went in (expand one
+for what they carried, how much strength they had left and what their policy
+was), then the fight as the battle narrator tells it from the record resolved
+again: a headline, a summary, and the blow-by-blow in exchanges, switched in
+place. A blow that wounded opens onto its own calculation (margin, guard, armor,
+wound) taken from the engine's trace, never recomputed. The sheet of a boss
+attempt keeps the old layout: fighters, the boss, and the log by phase and round,
+each hit a row with its damage, an HP bar that traces what the blow removed (a
+boss bar measures its current phase) and the recorded arithmetic on opening.
+Repeated evidence for the same fight produces one chip per biography line and
+per chapter. Routine fights have no retained battle
 detail. XP and levels come from the final body state; the chronicle contains no
 level-up events.
 

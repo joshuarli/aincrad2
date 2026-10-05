@@ -7,6 +7,8 @@ name = "a2-analysis"
 version = "0.0.0"
 dependencies = [
  "a2-base",
+ "a2-battle",
+ "a2-battle-text",
  "a2-cardinal",
  "a2-content",
  "a2-protocol",
@@ -92,6 +94,7 @@ version = "0.0.0"
 dependencies = [
  "a2-analysis",
  "a2-base",
+ "a2-battle",
  "a2-cardinal",
  "a2-content",
  "a2-protocol",
@@ -129,6 +132,8 @@ name = "a2-sim"
 version = "0.0.0"
 dependencies = [
  "a2-base",
+ "a2-battle",
+ "a2-cardinal",
  "a2-content",
  "a2-protocol",
  "blake3",
@@ -141,6 +146,8 @@ dependencies = [
 name = "a2-wasm"
 version = "0.0.0"
 dependencies = [
+ "a2-base",
+ "a2-battle",
  "a2-content",
  "a2-protocol",
  "a2-sim",
@@ -153,6 +160,9 @@ version = "0.0.0"
 dependencies = [
  "a2-analysis",
  "a2-base",
+ "a2-battle",
+ "a2-battle-text",
+ "a2-battlelab",
  "a2-cardinal",
  "a2-content",
  "a2-protocol",

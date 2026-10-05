@@ -66,7 +66,7 @@ impl Battle<'_> {
                 let body = &pack.bodies[self.st.actors[target].body.index()];
                 let Some(part) = (0..body.parts.len()).find(|&index| body.parts[index].tags.contains(part) && self.st.actors[target].parts[index].condition != Condition::Gone) else { return; };
                 let def = &pack.wounds[wound.index()];
-                self.st.actors[target].wounds.push(crate::state::WoundState { part: PartId(part as u8), wound: *wound, severity: def.severity, treated: false, old: false, bled: 0 });
+                self.st.actors[target].wounds.push(crate::state::WoundState { part: PartId(part as u8), wound: *wound, severity: def.severity, treated: false, bled: 0 });
                 self.st.actors[target].dirty = true;
                 let id = self.st.actors[target].id;
                 let event = self.emit(EventKind::WoundCreated { target: id, part: PartId(part as u8), kind: *wound, severity: def.severity }, Some(ctx.cause));
@@ -113,7 +113,7 @@ impl Battle<'_> {
                     let id = ActorId(self.st.actors.last().map_or(0, |last| last.id.0) + 1);
                     let setup = crate::setup::CombatantSetup {
                         id, side, species: *species, body: def.body, attributes: Vec::new(), build: Default::default(), equipment: Vec::new(), consumables: Vec::new(),
-                        injuries: Vec::new(), start_gauges: Vec::new(), knowledge: Vec::new(), doctrine: def.doctrine, placement, leader: false, retreat_below: 0, potion_below: 0,
+                        injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(), knowledge: Vec::new(), doctrine: def.doctrine, placement, leader: false, retreat_below: 0, potion_below: 0,
                     };
                     self.enter(&setup);
                     self.emit(EventKind::Summoned { actor: id, by: Some(by) }, Some(ctx.cause));
@@ -248,7 +248,8 @@ impl Battle<'_> {
                     if !pursues { continue; }
                     let perturbation = draws.range(0, spread) as i32 - draws.range(0, spread) as i32;
                     // Rates are permille and margins are near a hundred: a tenth of the difference puts them on one scale.
-                    let margin = (self.rate(actor) as i32 - self.rate(engager) as i32) / 10 + pack.rules.flee_edge + perturbation;
+                    let fleet = |who: usize| pack.core.fleet.map_or(self.rate(who) as i32, |stat| self.st.actors[who].stats[stat.index()]);
+                    let margin = (fleet(actor) - fleet(engager)) / 10 + pack.rules.flee_edge + perturbation;
                     if margin < 0 {
                         let by = self.st.actors[engager].id;
                         self.emit(EventKind::Caught { actor: id, by }, Some(ctx.cause));

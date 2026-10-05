@@ -43,6 +43,56 @@ pub struct BattlePack {
     pub spec_nodes: Vec<SpecNodeDef>,
     pub zone_tags: Vec<ZoneTagDef>,
     pub reactions: Vec<EnvReactionDef>,
+    /// How a world's people become combatants. Absent in packs no world fights with.
+    pub bridge: Option<BridgeDef>,
+}
+
+/// What the world bridge needs authored rather than coded: who a player is in battle
+/// terms and how the world's numbers become the engine's.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct BridgeDef {
+    pub player_species: SpeciesId,
+    pub player_doctrine: DoctrineId,
+    /// A player's attribute is `base + per_level × (level − 1) / 1000`.
+    pub attributes: Vec<(AttributeId, i32, i32)>,
+    /// Proficiency with the weapon in hand per point of the world's combat skill, permille.
+    pub proficiency: i32,
+    /// The attribute an equipped searching skill sharpens, and the points a fully trained
+    /// searcher gains in it; less skill gains its share.
+    pub searching: Option<(AttributeId, i32)>,
+    /// Proficiency with a weapon family gained per action resolved with it, permille of
+    /// what is still to learn.
+    pub use_gain: i32,
+    /// The share of a person's retreat threshold at which they break off a fight already
+    /// joined, permille. The threshold itself decides whether they go on to the next one.
+    pub flee_share: i32,
+    /// Share of stamina a fully fatigued combatant starts without, permille.
+    pub fatigue_stamina: i32,
+    /// Durability a piece loses per point of integrity lost in a fight, permille.
+    pub wear: i32,
+    /// Points of carried stress that fade each day.
+    pub stress_fade: i32,
+    /// How much longer a wound that needs treatment takes to mend without it, permille of its authored days.
+    pub untreated_heal: i32,
+    /// Most injuries one person keeps a record of.
+    pub injury_limit: u16,
+    /// Most fights a run keeps the full record of.
+    pub retained_fights: u16,
+    /// What makes a fight worth keeping: its weight is the sum over what happened in it.
+    /// A fight weighing nothing is not kept.
+    pub retain: RetainWeights,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct RetainWeights {
+    /// Per death.
+    pub death: u32,
+    /// Per injury that will never mend.
+    pub maimed: u32,
+    /// Fought as part of a raid.
+    pub raid: u32,
+    /// Per rescue, abandonment, blow on an ally, mercy or surrender.
+    pub social: u32,
 }
 
 /// Global rule numbers. They are authored, not constants, so a pack can retune the
@@ -56,6 +106,10 @@ pub struct Rules {
     pub rate_max: i32,
     /// Shortest recovery any action can have after scaling, ticks.
     pub recovery_floor: u32,
+    /// Integrity a carried weapon loses each time a blow struck with it lands or is stopped.
+    pub weapon_wear: i32,
+    /// Share of its power and block a weapon with no integrity left still delivers, permille.
+    pub worn_power: i32,
     /// Largest absolute margin perturbation.
     pub margin_spread: i32,
     /// A margin in `-graze_band..0` grazes instead of missing.
@@ -152,6 +206,13 @@ pub struct Core {
     pub perception: Option<StatId>,
     pub resolve: Option<StatId>,
     pub leadership: Option<StatId>,
+    /// How hard a combatant is to run from or to run down, on the scale of `rate`. Flight
+    /// compares it between the one leaving and each one that could follow; `rate` stands in
+    /// when a pack names none.
+    pub fleet: Option<StatId>,
+    /// How sturdily built a combatant is against its species, permille: scales the
+    /// integrity of every part. Read once, when the combatant enters.
+    pub frame: Option<StatId>,
     pub wait: AbilityId,
     pub flee: Option<AbilityId>,
     pub surrender: Option<AbilityId>,
@@ -388,12 +449,16 @@ pub struct EquipmentDef {
     pub tags: Vec<TagId>,
     /// Part of the body rather than something carried; never dropped, lost with its part.
     pub natural: bool,
+    /// The world item kind this equipment stands for.
+    pub mirrors: Option<String>,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct ItemDef {
     pub name: String,
     pub ability: AbilityId,
+    /// The world item kind this consumable stands for.
+    pub mirrors: Option<String>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -730,6 +795,10 @@ pub struct SpeciesDef {
     pub bulk: i32,
     /// Names of the body's independent action clocks; one unnamed clock when empty.
     pub sources: Vec<String>,
+    /// The world monster this species stands for.
+    pub mirrors: Option<String>,
+    /// Carried gear a member of the species brings when whoever builds the fight says nothing else.
+    pub loadout: Vec<EquipmentId>,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

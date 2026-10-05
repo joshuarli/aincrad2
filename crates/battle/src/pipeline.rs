@@ -48,7 +48,7 @@ impl Battle<'_> {
         let weapon = ctx.via.and_then(|gear| match &pack.equipment[self.st.actors[attacker].gear[usize::from(gear)].def.index()].kind { EquipKind::Weapon(weapon) => Some(weapon), EquipKind::Armor(_) => None });
         let channel = spec.channel.or(weapon.map(|weapon| weapon.channel)).unwrap_or(ChannelId(0));
         let channel_def = &pack.channels[channel.index()];
-        let base = match spec.power { Power::Weapon => weapon.map_or(0, |weapon| weapon.power), Power::Fixed(power) => power };
+        let base = match spec.power { Power::Weapon => weapon.zip(ctx.via).map_or(0, |(weapon, gear)| pm(weapon.power, self.gear_worth(attacker, usize::from(gear)))), Power::Fixed(power) => power };
         let power_stat = pack.core.power.map_or(1000, |stat| self.st.actors[attacker].stats[stat.index()]);
         let mut power = pm(pm(base, spec.scale), if spec.unavoidable { 1000 } else { power_stat }).max(0);
 
@@ -90,6 +90,15 @@ impl Battle<'_> {
                 return Struck { degree, delivered: 0, target, event };
             }
             if degree == Degree::Graze { power = pm(power, rules.graze_damage); }
+            // Every blow that lands or is stopped takes something off the weapon that struck it.
+            if rules.weapon_wear > 0 && let Some(index) = ctx.via.map(usize::from) {
+                let gear = self.st.actors[attacker].gear[index];
+                if !pack.equipment[gear.def.index()].natural && gear.integrity > 0 {
+                    let left = (gear.integrity - rules.weapon_wear).max(0);
+                    self.st.actors[attacker].gear[index].integrity = left;
+                    if left == 0 { self.emit(EventKind::WeaponWorn { actor: attacker_id, equipment: gear.def }, Some(event)); }
+                }
+            }
             if self.st.actors[target].side == self.st.actors[attacker].side && target != attacker {
                 self.st.social.push(SocialEvent { kind: SocialKind::FriendlyFire, subject: attacker_id, object: Some(target_id), cause: event });
             }
@@ -99,7 +108,7 @@ impl Battle<'_> {
 
         // Stage: guard. A held block soaks force for stamina; a parry is all or nothing.
         if !spec.unavoidable && !helpless && let Some((status, defend)) = self.guard_of(target) {
-            let block = self.st.actors[target].gear.iter().filter(|gear| !gear.lost).filter_map(|gear| match &pack.equipment[gear.def.index()].kind { EquipKind::Weapon(weapon) => Some(weapon.block), EquipKind::Armor(_) => None }).max().unwrap_or(0);
+            let block = (0..self.st.actors[target].gear.len()).filter(|&index| !self.st.actors[target].gear[index].lost).filter_map(|index| match &pack.equipment[self.st.actors[target].gear[index].def.index()].kind { EquipKind::Weapon(weapon) => Some(pm(weapon.block, self.gear_worth(target, index))), EquipKind::Armor(_) => None }).max().unwrap_or(0);
             let guard = self.stat(target, pack.core.guard) + defend.bonus;
             let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy;
             let (held, absorbed) = match defend.kind {
@@ -160,7 +169,7 @@ impl Battle<'_> {
                     let rating = armor.protection.iter().find(|(protected, _)| *protected == channel).map_or(0, |(_, rating)| *rating);
                     // Worn armor protects less: half its rating is in its condition.
                     let condition = 500 + crate::num::share(gear.integrity, def.integrity) / 2;
-                    let protection = pm(pm(rating, 1000 - penetration), condition);
+                    let protection = pm(pm(pm(rating, gear.quality), 1000 - penetration), condition);
                     let absorbed = delivered.min(protection);
                     let ablated = pm(absorbed, channel_def.ablation).min(gear.integrity);
                     delivered -= absorbed;

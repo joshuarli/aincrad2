@@ -23,9 +23,9 @@ species "human" body="humanoid" doctrine="swing" downed=#true tags="humanoid per
 }
 
 // Fast, light, and never alone by choice.
-species "dire-wolf" body="quadruped" doctrine="wolf-pack" bulk=800 tags="beast" {
+species "great-wolf" body="quadruped" doctrine="wolf-pack" bulk=880 tags="beast" {
     attribute "might" 10
-    attribute "agility" 12
+    attribute "agility" 11
     attribute "endurance" 7
     attribute "perception" 10
     attribute "will" 6
@@ -36,7 +36,7 @@ species "dire-wolf" body="quadruped" doctrine="wolf-pack" bulk=800 tags="beast" 
 }
 
 // Small, stubborn, and better in a line than alone.
-species "kobold" body="humanoid" doctrine="kobold-guard" bulk=750 tags="humanoid" {
+species "kobold" body="humanoid" doctrine="kobold-guard" bulk=825 tags="humanoid" {
     attribute "might" 8
     attribute "agility" 9
     attribute "endurance" 7

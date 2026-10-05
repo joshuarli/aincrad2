@@ -107,3 +107,44 @@ listed. Nothing here waits for feedback.
 - Artifacts in `runs/battle-review/m4/`: two wolf-fight summaries, a leader-death
   summary, an explained full-tier duel, coverage reports for the duel and the wolves,
   and one HTML sheet.
+
+## B1. Bridge v1 (encounters)
+
+- Every encounter in the world is now a fight in the battle engine. One module,
+  `sim::bridge`, turns people, monsters and gear into a `Setup` and reads the `Outcome`
+  back: hit points by the share vitality moved, deaths, draughts drunk, weapon wear, new
+  wounds, stress, kills, and what people did to each other. The boss fight alone keeps
+  the old exchange loop, in `sim::legacy_boss`.
+- People now carry things between fights: injuries that mend by the day or never,
+  stress, and what their weapon family has taught them. A carried injury is brought
+  into every later fight and the fight's log says so.
+- The world lands close to the old resolver without being told to: 20 of 20 clears,
+  median clear on day 17.0 (17.5 before), 14.6 deaths a run (19.2 before), and death
+  rates by level band within about a factor of 1.5 of the old ones. Per death there are
+  1.8 permanent injuries and 12 serious ones that mend.
+- What calibration turned up, each a real fault and not a number:
+  wounds carried between fights reopened and bled in every later fight; monsters nobody
+  had hurt all chose the lowest-numbered party member, who then left every raid;
+  groups of kobolds made the labyrinth impassable to anyone alone, which stalled worlds;
+  and flight was free whatever the difference in level.
+- Floor 1 has twelve monsters on four body plans (the boar's, the wolf's, a plant, a
+  wasp) and the kobold family, three swords, three coats and the draught, in
+  `content/battle/floor1.kdl`. Each monster has a telegraphed heavy attack aimed at a
+  limb. Someone with the searching skill reads it in time to step out of it, which is
+  what that skill now does in a fight.
+- A kept fight is stored as what went into it (a few hundred bytes a combatant) and
+  resolved again when read; the report's fight sheet is the narrator's three tiers with
+  each blow's calculation from the trace. Per-player memory fell (52 KB against 59 KB).
+- Fights taken from real runs are told within the same quality bounds as the
+  scenarios (`kept_fights_from_real_runs_are_narrated_within_the_quality_bounds`).
+  Getting there added: one beat for everything a combatant brought in hurt, venom told
+  once, failed escapes counted in the summary, a sentence never said twice.
+- Known gaps: the bridge passes no knowledge into a fight yet; armor does not wear
+  between fights; agents do not yet act on being hurt (they hunt with a lost finger as
+  before, and nothing treats a fracture); nearly all deaths are still at one zone;
+  the release-profile slowest run is 4.7 s against a 5 s limit, so later milestones
+  have little room before fights need to get cheaper.
+- Artifacts in `runs/battle-review/b1/`: `sweep-floor1.txt` (every monster, alone and
+  in a pair, against levels three under to three over), `batch-1-20.txt`,
+  `kept-fights-s1.txt` (the twelve kept fights of seed 1, told) and `history-s1.html`
+  (the full report with fight sheets).

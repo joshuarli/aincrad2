@@ -1,0 +1,232 @@
+//! The world bridge: the only code that knows both the world and the battle engine.
+//! It turns people, monsters and gear into a battle `Setup`, and reads a battle
+//! `Outcome` back as what the fight left on the people who were in it.
+
+use a2_base::ids::*;
+use a2_base::SimTime;
+use a2_base::fixed::{ceil_div,mul_div};
+use a2_battle::ids::{EquipmentId,ItemRef,PartId,SpeciesId,WoundId};
+use a2_battle::num::pm;
+use a2_battle::pack::{BridgeDef,EquipKind};
+use a2_battle::{ActorId,Arena,BattlePack,Build,Carryover,CombatantSetup,Equipped,Injury,LifeState,Limits,Objective,Placement,Setup,SideId,SideSetup};
+use a2_content::Content;
+use serde::{Deserialize,Serialize};
+use crate::World;
+
+/// The people of the world always fight as the first side, what they met as the second.
+pub const PARTY:SideId=SideId(0);
+pub const MONSTERS:SideId=SideId(1);
+/// Structural bounds on one encounter, far beyond any fight that ends by itself.
+const LIMITS:Limits=Limits {max_events:60_000,max_ticks:8_000};
+const MINUTES_PER_DAY:u32=1440;
+
+/// Which battle entry stands for each world entry, resolved once from the packs'
+/// `mirrors` declarations so nothing is looked up by name at run time.
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct Links {
+    pub monsters:Vec<Option<SpeciesId>>,
+    pub equipment:Vec<Option<EquipmentId>>,
+    pub consumables:Vec<Option<ItemRef>>,
+}
+
+impl Links {
+    pub fn new(content:&Content,battle:&BattlePack)->Links {
+        let species=|name:&str|battle.species.iter().position(|species|species.mirrors.as_deref()==Some(name)).map(|index|SpeciesId(u16::try_from(index).expect("species fit")));
+        let equipment=|name:&str|battle.equipment.iter().position(|equipment|equipment.mirrors.as_deref()==Some(name)).map(|index|EquipmentId(u16::try_from(index).expect("equipment fits")));
+        let consumable=|name:&str|battle.items.iter().position(|item|item.mirrors.as_deref()==Some(name)).map(|index|ItemRef(u16::try_from(index).expect("items fit")));
+        Links {
+            monsters:content.monsters.iter().map(|monster|species(&monster.name)).collect(),
+            equipment:content.items.iter().map(|item|equipment(&item.name)).collect(),
+            consumables:content.items.iter().map(|item|consumable(&item.name)).collect(),
+        }
+    }
+    pub fn monster(&self,id:MonsterId)->SpeciesId {self.monsters[id.index()].expect("every world monster has a battle counterpart")}
+}
+
+/// An injury a person carries between fights. `wound` is `None` for a part that is gone;
+/// `mends` is `None` for what never will.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Wounding {pub part:u8,pub wound:Option<u8>,pub severity:u8,pub permanent:bool,pub treated:bool,pub since:SimTime,pub mends:Option<SimTime>}
+
+impl Wounding {
+    /// Worth a line in a life: it never mends, or it takes setting and weeks.
+    pub fn lasting(&self,pack:&BattlePack)->bool {self.permanent||self.wound.is_some_and(|wound|pack.wounds[usize::from(wound)].needs_treatment)}
+    /// The form the chronicle keeps it in: part in the low byte, wound above it, zero for a part lost.
+    pub fn chronicle_value(&self)->i32 {i32::from(self.part)|(self.wound.map_or(0,|wound|i32::from(wound)+1)<<8)}
+    /// The injury as a fight sees it. Whatever was carried out of an earlier fight has long
+    /// since stopped bleeding, dressed or not: what remains of it is what it does to the part.
+    fn injury(&self)->Injury {Injury {part:PartId(self.part),wound:self.wound.map(WoundId),severity:self.severity,permanent:self.permanent,treated:true}}
+}
+
+/// What a chronicle value written by [`Wounding::chronicle_value`] names: the part, and the wound unless the part was lost.
+pub fn injury_of_value(value:i32)->(u8,Option<u8>) {
+    let wound=value>>8;
+    (u8::try_from(value&0xff).expect("masked to a byte"),if wound==0 {None}else{Some(u8::try_from(wound-1).expect("wound index fits"))})
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum FightResult {Won,Fled,Defeated,Stalemate}
+
+/// A fight worth keeping. It stores what went in, not what happened: resolving `setup`
+/// again under the same battle pack reproduces the whole fight, and `digest` proves it.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct FightRecord {
+    pub id:FightId,pub time:SimTime,pub episode:EpisodeId,pub encounter_index:u16,
+    pub location:LocationId,pub raid:Option<RaidId>,pub monster:MonsterId,pub count:u16,
+    /// The party's combatants, in actor order.
+    pub players:Vec<PlayerId>,
+    pub setup:Setup,
+    pub result:FightResult,
+    /// Chronicle events the fight produced, ascending.
+    pub events:Vec<EventId>,
+    pub significance:u32,
+    pub digest:[u8;32],
+}
+
+impl FightRecord {
+    pub fn actor(&self,player:PlayerId)->Option<ActorId> {self.players.iter().position(|id|*id==player).map(|index|ActorId(u16::try_from(index).expect("party fits")))}
+    pub fn player(&self,actor:ActorId)->Option<PlayerId> {self.players.get(usize::from(actor.0)).copied()}
+}
+
+/// How one person's body came out of a fight, in the world's units.
+pub(crate) struct Aftermath {pub hp:u32,pub harm:u32,pub fresh:Vec<Wounding>}
+
+impl World {
+    pub(crate) fn bridge(&self)->&BridgeDef {self.battle.bridge.as_ref().expect("a world's battle pack declares a bridge")}
+
+    /// One person as a combatant: who they are now, what they carry, and what earlier
+    /// fights left on them.
+    pub fn combatant(&self,id:PlayerId,actor:ActorId,leader:bool)->CombatantSetup {
+        let (pack,bridge,player)=(&self.battle,self.bridge(),&self.players[id.index()]);
+        let species=&pack.species[bridge.player_species.index()];
+        let level=i32::from(player.body.level);
+        let mut attributes:Vec<_>=bridge.attributes.iter().map(|&(attribute,base,per_level)|(attribute,base+pm(level-1,per_level))).collect();
+        if let Some((attribute,points))=bridge.searching&&self.has_skill(id,"searching") {
+            let keener=pm(i32::from(self.skill(id,"searching")),points);
+            match attributes.iter_mut().find(|(known,_)|*known==attribute) {Some(entry)=>entry.1+=keener,None=>attributes.push((attribute,species.attributes[attribute.index()]+keener))}
+        }
+        let mut equipment=Vec::new();let mut proficiency=player.build.proficiency.clone();
+        if let Some(item)=player.weapon&&let Some(kind)=self.links.equipment[self.items[item.index()].kind.index()] {
+            let (instance,def)=(&self.items[item.index()],&pack.equipment[kind.index()]);let world_kind=&self.content.items[instance.kind.index()];
+            let quality=if world_kind.attack==0 {1000}else{i32::try_from(mul_div(i64::from(world_kind.attack)+i64::from(world_kind.per_plus)*i64::from(instance.plus),1000,i64::from(world_kind.attack))).expect("quality fits")};
+            equipment.push(Equipped {slot:def.slot,equipment:kind,integrity:integrity_of(def.integrity,instance.durability,world_kind.durability),quality,provenance:item.0+1});
+            // The world's combat skill is skill with whatever is in hand, on top of what that kind of weapon has taught by use.
+            if let EquipKind::Weapon(weapon)=&def.kind {
+                let skill=pm(i32::from(self.skill(id,"combat")),bridge.proficiency);
+                match proficiency.iter_mut().find(|(family,_)|*family==weapon.family) {Some(entry)=>entry.1=(entry.1+skill).min(1000),None=>proficiency.push((weapon.family,skill.min(1000)))}
+            }
+        }
+        if let Some(item)=player.armor&&let Some(kind)=self.links.equipment[self.items[item.index()].kind.index()] {
+            let def=&pack.equipment[kind.index()];
+            equipment.push(Equipped {slot:def.slot,equipment:kind,integrity:def.integrity,quality:1000,provenance:item.0+1});
+        }
+        let consumables=player.inventory.iter().filter_map(|(kind,count)|self.links.consumables[kind.index()].map(|item|(item,*count))).collect();
+        let mut start_shares=vec![(pack.core.vitality,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max))).expect("share fits").max(1))];
+        if let Some(stamina)=pack.core.stamina {start_shares.push((stamina,1000-pm(i32::from(player.body.fatigue).min(1000),bridge.fatigue_stamina)));}
+        CombatantSetup {id:actor,side:PARTY,species:bridge.player_species,body:species.body,attributes,
+            build:Build {nodes:player.build.nodes.clone(),abilities:player.build.abilities.clone(),proficiency},equipment,consumables,
+            injuries:player.injuries.iter().map(Wounding::injury).collect(),start_shares,
+            start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.stress))).into_iter().collect(),
+            knowledge:Vec::new(),doctrine:bridge.player_doctrine,placement:Placement::default(),leader,
+            retreat_below:pm(i32::from(player.policy.retreat_below.get()),bridge.flee_share).max(1),potion_below:i32::from(player.policy.potion_below.get())}
+    }
+
+    fn monster_combatant(&self,monster:MonsterId,actor:ActorId)->CombatantSetup {
+        let pack=&self.battle;let id=self.links.monster(monster);let species=&pack.species[id.index()];
+        CombatantSetup {id:actor,side:MONSTERS,species:id,body:species.body,attributes:Vec::new(),build:Build::default(),
+            equipment:species.loadout.iter().map(|&equipment|{let def=&pack.equipment[equipment.index()];Equipped {slot:def.slot,equipment,integrity:def.integrity,quality:1000,provenance:0}}).collect(),
+            consumables:Vec::new(),injuries:Vec::new(),start_shares:Vec::new(),start_gauges:Vec::new(),knowledge:Vec::new(),doctrine:species.doctrine,placement:Placement::default(),leader:false,retreat_below:0,potion_below:0}
+    }
+
+    /// The fight for one encounter: the living party in id order, then the monsters, all
+    /// within reach of each other. The same episode and encounter always draw the same fight.
+    pub fn encounter_setup(&self,party:&[PlayerId],monster:MonsterId,count:u16,episode:EpisodeId,index:u16)->Setup {
+        let leader=party.first().and_then(|id|{let player=&self.players[id.index()];player.raid.filter(|raid|self.raids[raid.index()].active).map(|raid|self.raids[raid.index()].leader).or(player.party.filter(|group|self.parties[group.index()].active).map(|group|self.parties[group.index()].leader))});
+        let mut combatants:Vec<_>=party.iter().enumerate().map(|(slot,&id)|self.combatant(id,ActorId(u16::try_from(slot).expect("party fits")),party.len()>1&&leader==Some(id))).collect();
+        for extra in 0..usize::from(count) {combatants.push(self.monster_combatant(monster,ActorId(u16::try_from(party.len()+extra).expect("encounter fits"))));}
+        Setup {seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,
+            arena:Arena {zones:Vec::new(),bands:1},
+            sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:Vec::new()},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],
+            combatants,script:Vec::new()}
+    }
+
+    /// Reads one person's carryover as hit points and new injuries. Only the change in
+    /// vitality is converted, so nothing is lost to rounding by merely having fought.
+    pub(crate) fn aftermath(&self,id:PlayerId,carry:&Carryover,entered:&CombatantSetup)->Aftermath {
+        let (pack,bridge,body)=(&self.battle,self.bridge(),&self.players[id.index()].body);
+        let change=mul_div(i64::from(carry.vitality-carry.vitality_start),i64::from(body.hp_max),i64::from(carry.vitality_max.max(1)));
+        let hp=if carry.alive {u32::try_from((i64::from(body.hp)+change).clamp(1,i64::from(body.hp_max))).expect("clamped")}else{0};
+        // What was carried in comes back out with everything new; take the old away one for one.
+        let mut old:Vec<Injury>=entered.injuries.clone();let mut fresh=Vec::new();
+        for injury in &carry.injuries {
+            if let Some(at)=old.iter().position(|known|(known.part,known.wound,known.severity)==(injury.part,injury.wound,injury.severity)) {old.swap_remove(at);continue;}
+            let def=injury.wound.map(|wound|&pack.wounds[wound.index()]);
+            let days=def.map_or(0,|def|{let days=i64::from(def.heal_days);if def.needs_treatment&&!injury.treated {mul_div(days,i64::from(bridge.untreated_heal),1000)}else{days}});
+            let mends=if injury.permanent||def.is_none() {None}else{Some(SimTime(self.time.0.saturating_add(u32::try_from(days).expect("heal days fit").saturating_mul(MINUTES_PER_DAY))))};
+            fresh.push(Wounding {part:injury.part.0,wound:injury.wound.map(|wound|wound.0),severity:injury.severity,permanent:injury.permanent||def.is_none(),treated:injury.treated,since:self.time,mends});
+        }
+        Aftermath {hp,harm:body.hp.saturating_sub(hp),fresh}
+    }
+
+    /// Durability a carried weapon lost: its share of integrity spent, in the world item's own points.
+    pub(crate) fn weapon_wear(&self,item:ItemId,carry:&Carryover,entered:&CombatantSetup)->u16 {
+        let instance=&self.items[item.index()];let world_kind=&self.content.items[instance.kind.index()];
+        let Some(kind)=self.links.equipment[instance.kind.index()] else {return 0;};
+        let def=&self.battle.equipment[kind.index()];
+        let Some(before)=entered.equipment.iter().find(|equipped|equipped.equipment==kind).map(|equipped|equipped.integrity) else {return 0;};
+        let after=carry.integrity.iter().find(|(slot,_)|*slot==def.slot).map_or(before,|(_,integrity)|*integrity);
+        let spent=i64::from((before-after).max(0));
+        if spent==0||def.integrity<=0 {return 0;}
+        u16::try_from(ceil_div(spent*i64::from(world_kind.durability)*i64::from(self.bridge().wear),i64::from(def.integrity)*1000)).expect("wear fits").min(instance.durability)
+    }
+
+    /// Mending and forgetting, once a day: wounds whose time has come close, and carried stress eases.
+    pub(crate) fn mend(&mut self) {
+        let (now,fade)=(self.time,u16::try_from(self.bridge().stress_fade.max(0)).expect("stress fade fits"));
+        for player in &mut self.players {
+            player.injuries.retain(|injury|injury.mends.is_none_or(|mends|mends>now));
+            player.stress=player.stress.saturating_sub(fade);
+        }
+    }
+
+    pub fn fight_for_event(&self,event:EventId)->Option<&FightRecord> {self.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok())}
+
+    /// Keeps a fight if it matters, and makes room by dropping what matters least (the oldest first).
+    pub(crate) fn retain_fight(&mut self,record:FightRecord) {
+        if record.significance==0 {return;}
+        self.fights.push(record);
+        if self.fights.len()>usize::from(self.bridge().retained_fights) {
+            let least=self.fights.iter().enumerate().min_by_key(|(_,fight)|(fight.significance,fight.id)).map(|(index,_)|index).expect("fights are kept");
+            self.fights.remove(least);
+        }
+    }
+
+    pub(crate) fn validate_fights(&self)->Result<(),String> {
+        if self.fights.len()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights)) {return Err("more fights are kept than the bound allows".into());}
+        if self.fights.windows(2).any(|pair|pair[0].id>=pair[1].id) {return Err("kept fights are out of order".into());}
+        for fight in &self.fights {
+            if fight.id.0>=self.fight_count||fight.time>self.time||fight.location.index()>=self.locations.len()||fight.monster.index()>=self.content.monsters.len()||fight.count==0||fight.significance==0
+                ||fight.raid.is_some_and(|raid|raid.index()>=self.raids.len())||fight.players.is_empty()||fight.players.windows(2).any(|pair|pair[0]>=pair[1])
+                ||fight.players.iter().any(|player|player.index()>=self.players.len())||fight.setup.combatants.len()!=fight.players.len()+usize::from(fight.count)
+                ||fight.events.windows(2).any(|pair|pair[0]>=pair[1]) {
+                return Err("kept fight identity or ordering violated".into());
+            }
+            for &id in &fight.events {
+                if !self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time==fight.time&&event.location==fight.location&&event.actors.iter().any(|actor|fight.players.contains(actor))) {return Err("kept fight event link violated".into());}
+            }
+            // The record is the fight: resolving it again must end in the state it ended in.
+            let outcome=a2_battle::resolve(&self.battle,&fight.setup,&mut a2_battle::Doctrine::new(&self.battle),a2_battle::Recorder::Off);
+            if outcome.state_digest!=fight.digest {return Err("kept fight does not resolve to its recorded end".into());}
+            let dead=outcome.carryover.iter().take(fight.players.len()).filter(|carry|carry.status==LifeState::Dead).count();
+            let recorded=fight.events.iter().filter(|id|self.content.chronicle_kinds[self.chronicle[id.index()].kind.index()].name=="death").count();
+            if dead!=recorded {return Err("kept fight death receipts violated".into());}
+        }
+        Ok(())
+    }
+}
+
+/// A piece's integrity for the durability left on the world item it stands for.
+fn integrity_of(whole:i32,durability:u16,durability_max:u16)->i32 {
+    if durability_max==0 {return whole;}
+    i32::try_from(ceil_div(i64::from(whole)*i64::from(durability),i64::from(durability_max))).expect("integrity fits")
+}

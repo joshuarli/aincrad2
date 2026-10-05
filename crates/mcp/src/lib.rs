@@ -249,7 +249,7 @@ mod tests {
         use a2_protocol::{Act, Action, Failure, MAX_ACTS_PER_TURN};
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1");
         let content = a2_cardinal::compile(&path).unwrap();
-        let mut world = a2_sim::World::new(&content, 42);
+        let mut world = a2_sim::World::new(&content,&a2_battle::BattlePack::default(),42);
         let player = PlayerId(0);
         let mut policy = world.observe(player).me.policy;
         policy.tavern_talk = 2;

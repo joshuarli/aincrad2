@@ -67,6 +67,15 @@ template "biography-rescue" {
 template "biography-rescued" {
     text "Was saved by {other} during an encounter in {location}."
 }
+template "biography-lasting-injury" {
+    text "Came away from {location} with {injury}."
+}
+template "biography-abandoned" {
+    text "Was left on the ground in {location} when {other} ran."
+}
+template "biography-abandoner" {
+    text "Ran from a fight in {location} and left {other} behind."
+}
 template "biography-discovery" {
     text "Discovered a hidden place: {location}."
 }

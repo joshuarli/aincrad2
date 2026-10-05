@@ -32,24 +32,24 @@ pub struct EncounterCounts { pub attempts:u32, pub deaths:u32 }
 pub struct CombatMetrics {
     pub bands:BTreeMap<(i32,u16),EncounterCounts>,
     pub wins_by_level:BTreeMap<u8,u32>,
+    pub injuries:InjuryCounts,
+    /// People who left a fight that was still going, and people who went down in one and lived.
+    pub flights:u32, pub rescues:u32,
 }
-// Battle diagnostics preserve resolved facts only; controllers never receive them.
-// Routine encounters are collected during resolution and discarded without retention.
+// Injuries the living carried out of encounters, by what they cost: a wound that never
+// mends, one that keeps a person from full use of a part for days, and the rest.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct InjuryCounts { pub permanent:u32, pub serious:u32, pub light:u32 }
+// Legacy: the record of a boss attempt under the exchange resolver. Encounters keep a
+// `FightRecord` instead. Diagnostics preserve resolved facts only; controllers never receive them.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct BattleRecord {
-    pub id:BattleId, pub time:SimTime, pub episode:EpisodeId, pub encounter_index:Option<u16>,
-    pub location:LocationId, pub raid:Option<RaidId>, pub enemy:BattleEnemy,
+    pub id:BattleId, pub time:SimTime, pub episode:EpisodeId,
+    pub location:LocationId, pub raid:Option<RaidId>, pub boss:BossId, pub boss_hp:u32,
     pub participants:Vec<BattleParticipant>, pub steps:Vec<BattleStep>,
     pub events:Vec<EventId>, pub result:BattleResult,
 }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum BattleEnemy {
-    Monster {kind:MonsterId,count:u16,level:u16,hp:u32,attack:u32,defense:u32},
-    Boss {kind:BossId,hp:u32},
-}
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-// Searching strength is zero when its skill is not equipped; stored proficiency
-// alone does not protect a participant from an ambush.
 pub struct BattleParticipant {
     pub player:PlayerId, pub level:u8, pub hp:u32, pub hp_max:u32, pub fatigue:u16,
     pub attack:u32, pub defense:u32, pub combat_proficiency:u16, pub searching_proficiency:u16,
@@ -62,7 +62,7 @@ pub struct BattleEquipment {
     pub attack:u32, pub defense:u32,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum BattleCombatant { Player(PlayerId), Monster(u16), Boss }
+pub enum BattleCombatant { Player(PlayerId), Boss }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct BattleHit {
     pub exchange:u16, pub phase:Option<u16>, pub attacker:BattleCombatant, pub target:BattleCombatant,
@@ -93,6 +93,7 @@ pub struct Player {
     pub inbox:Vec<MessageId>, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
     pub visited:Vec<LocationId>, pub explored_locations:Vec<LocationId>, pub rewarded_discoveries:Vec<LocationId>, pub failures:Vec<Failure>, pub last_inn:Option<SimTime>,
     pub episode_damage:u32, pub episode_potions:u16,
+    pub injuries:Vec<crate::bridge::Wounding>, pub stress:u16, pub build:a2_battle::Build,
     pub mind:a2_protocol::MindStatus, pub last_outcome:Option<a2_protocol::ActionOutcome>,
     pub cognition:crate::cognition_metrics::CognitionMetrics,
     pub wealth_history:[u32;7], pub last_review_day:u32,

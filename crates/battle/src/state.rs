@@ -25,8 +25,6 @@ pub struct WoundState {
     pub wound: WoundId,
     pub severity: u8,
     pub treated: bool,
-    /// Carried in from an earlier fight rather than taken in this one.
-    pub old: bool,
     /// Upkeeps this wound has bled for.
     pub bled: u16,
 }
@@ -58,6 +56,7 @@ pub struct Gear {
     pub slot: EquipSlot,
     pub def: EquipmentId,
     pub integrity: i32,
+    pub quality: i32,
     /// The part it is mounted on or held by.
     pub part: Option<PartId>,
     /// Dropped, or gone with its part.
@@ -141,6 +140,8 @@ pub struct Fighter {
     pub body: BodyPlanId,
     /// Part integrity relative to the body plan's, permille.
     pub bulk: i32,
+    /// Vitality on entering the fight.
+    pub vitality_start: i32,
     pub life: LifeState,
     pub leader: bool,
     pub attributes: Vec<i32>,

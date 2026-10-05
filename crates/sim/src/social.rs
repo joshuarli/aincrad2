@@ -768,7 +768,7 @@ mod tests {
         for (raw,name,points) in [(4,"gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),(5,"gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {c.curves.push(CurveDef {id:CurveId(raw),name:name.into(),curve:Curve::new(&points).unwrap()});}
         c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:30,significance:1});
         c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10});
-        let mut world=World::new(&c,1);world.queue.clear();world
+        let mut world=World::new(&c,&a2_battle::BattlePack::default(),1);world.queue.clear();world
     }
     fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}
     fn window()->Window {Window {start:SimTime(10),end:SimTime(100)}}
@@ -816,7 +816,7 @@ mod tests {
     #[test]
     fn full_belief_set_evicts_before_inserting_without_spare_capacity_growth() {
         let mut content=fixture().content;content.population.count=33;content.names=(0..33).map(|id|format!("Player {id}")).collect();content.tuning.belief_limit=128;
-        let mut w=World::new(&content,1);w.players[0].beliefs=Vec::with_capacity(128);
+        let mut w=World::new(&content,&a2_battle::BattlePack::default(),1);w.players[0].beliefs=Vec::with_capacity(128);
         for key in 0..128 {let mut known=belief(1,1000,Source::Observed);known.key=FactKey {kind:FactKindId(1),a:key/4,b:key%4};w.learn(PlayerId(0),known);}
         let retained=w.players[0].beliefs.clone();let propagation=w.propagation.len();let events=w.chronicle.len();
         let mut weakest=belief(1,1,Source::Told(PlayerId(1)));weakest.key=FactKey {kind:FactKindId(1),a:32,b:0};w.learn(PlayerId(0),weakest);
@@ -956,7 +956,7 @@ mod tests {
     #[test]
     fn raid_attendance_resolves_before_deadline_when_meeting_window_equals_grace() {
         let mut content=fixture().content;content.population.count=6;content.names=(0..6).map(|id|format!("Player {id}")).collect();content.tuning.raid_min_size=6;content.commitment_kinds[0].grace_minutes=60;
-        let mut w=World::new(&content,1);w.queue.clear();let meeting=Window {start:SimTime(10),end:SimTime(70)};w.announce_raid(PlayerId(0),BossId(0),LocationId(0),meeting.clone()).unwrap();
+        let mut w=World::new(&content,&a2_battle::BattlePack::default(),1);w.queue.clear();let meeting=Window {start:SimTime(10),end:SimTime(70)};w.announce_raid(PlayerId(0),BossId(0),LocationId(0),meeting.clone()).unwrap();
         for raw in 1..6 {w.propose(PlayerId(raw),PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
         for raw in 0..6 {let player=PlayerId(raw);w.setup_external(player,u16::try_from(raw).unwrap()).unwrap();assert!(w.apply(player,a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:70}}).action_failure.is_none());}
         w.run_until(meeting.end);
@@ -1179,7 +1179,7 @@ mod tests {
         w.players[1].body.location=LocationId(0);w.players[1].life=Life::Dead {at:SimTime::ZERO,event:EventId(0)};let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None),Err(Failure::TargetUnavailable));assert_eq!(w.snapshot(),before);
         let mut w=fixture();w.join_party(PlayerId(1),PlayerId(2)).unwrap();w.apply(PlayerId(1),a2_protocol::Turn {acts:Vec::new(),action:Action::Rest {hours:1}});let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None),Err(Failure::PartyFull));assert_eq!(w.snapshot(),before);
         let mut w=fixture();w.announce_raid(PlayerId(1),BossId(0),LocationId(0),window()).unwrap();w.propose(PlayerId(2),PlayerId(1),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(40);w.open_commitment(CommitmentId(0));w.apply(PlayerId(1),a2_protocol::Turn {acts:Vec::new(),action:Action::Rest {hours:1}});let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None),Err(Failure::NotAtLocation));assert_eq!(w.snapshot(),before);
-        let mut content=fixture().content;content.population.count=7;content.names=(0..7).map(|id|format!("Player {id}")).collect();let mut w=World::new(&content,1);w.queue.clear();for raw in 1..6 {w.join_party(PlayerId(0),PlayerId(raw)).unwrap();}w.apply(PlayerId(6),a2_protocol::Turn {acts:Vec::new(),action:Action::Rest {hours:1}});let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(6),Proposal::PartyInvite,None),Err(Failure::PartyFull));assert_eq!(w.snapshot(),before);
+        let mut content=fixture().content;content.population.count=7;content.names=(0..7).map(|id|format!("Player {id}")).collect();let mut w=World::new(&content,&a2_battle::BattlePack::default(),1);w.queue.clear();for raw in 1..6 {w.join_party(PlayerId(0),PlayerId(raw)).unwrap();}w.apply(PlayerId(6),a2_protocol::Turn {acts:Vec::new(),action:Action::Rest {hours:1}});let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(6),Proposal::PartyInvite,None),Err(Failure::PartyFull));assert_eq!(w.snapshot(),before);
     }
 
     #[test]

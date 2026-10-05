@@ -15,6 +15,8 @@ mod attribution;
 mod observation;
 mod verbs;
 mod combat;
+pub mod bridge;
+mod legacy_boss;
 mod social;
 pub use world::World;
 pub use state::*;

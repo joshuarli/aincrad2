@@ -192,6 +192,14 @@ impl Battle<'_> {
     pub(crate) fn usable_hands(&self, actor: usize) -> u8 { self.st.actors[actor].hands }
 
     /// Proficiency with the family of the carried weapon, permille; 0 unarmed.
+    /// What a weapon delivers of its authored power and block, permille: its make, and
+    /// whether there is anything left of its edge.
+    pub(crate) fn gear_worth(&self, actor: usize, index: usize) -> i32 {
+        let gear = &self.st.actors[actor].gear[index];
+        let spent = !self.pack.equipment[gear.def.index()].natural && gear.integrity <= 0;
+        if spent { pm(gear.quality, self.pack.rules.worn_power) } else { gear.quality }
+    }
+
     pub(crate) fn wielded_proficiency(&self, actor: usize) -> i32 {
         let fighter = &self.st.actors[actor];
         fighter.gear.iter().filter(|gear| !gear.lost).find_map(|gear| {

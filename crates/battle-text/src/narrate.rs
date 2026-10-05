@@ -50,8 +50,9 @@ impl Narration {
 /// Narration draws from its own key space, never the engine's.
 const TEXT_STREAM: u64 = 0x7E87_0000;
 
-/// A sentence may be said at most this many times in one narration.
-const REPEAT_LIMIT: u8 = 2;
+/// A sentence is said once in one narration. When every wording for a moment is used up,
+/// the moment is told again in used words only if it must be told at all.
+const REPEAT_LIMIT: u8 = 1;
 
 /// What a sentence is being said for: the beat, the events it accounts for, the storylet
 /// that recognized it (if any), and whether it may be repeated rather than lost.
@@ -524,6 +525,23 @@ impl<'r, 'a> Narrator<'r, 'a> {
         if let Some((sentence, _)) = self.realize("meanwhile", &features, ending.lead, Saying { beat: ending.id, evidence, storylet: None, essential: true }) { out.push(sentence); }
     }
 
+    /// Counts, in one sentence, the escapes among `passed` that were run down, and names
+    /// whoever tried most often: someone kept from leaving again and again is one thing to tell.
+    fn held(&mut self, ending: &Beat, passed: &[u32], out: &mut Vec<Sentence>) {
+        let reading = self.reading;
+        let caught: Vec<&Beat> = reading.beats.iter().filter(|beat| passed.contains(&beat.id) && beat.storylet.is_none() && beat.key == "caught").collect();
+        if caught.is_empty() { return; }
+        let mut tried: Vec<ActorId> = caught.iter().filter_map(|beat| beat.features.actor).collect();
+        tried.sort();
+        // Ties go to the lowest id.
+        let Some(most) = tried.chunk_by(|a, b| a == b).max_by_key(|group| (group.len(), std::cmp::Reverse(group[0]))).map(|group| group[0]) else { return; };
+        let features = Features { count: caught.len() as u16, actor: Some(most), ..Features::default() };
+        // Its own stretch of the ending beat's key space, clear of the toll's and the blows'.
+        (self.beat, self.counter) = (ending.id, 1 << 19);
+        let evidence: Vec<EventId> = caught.iter().flat_map(|beat| beat.evidence.iter().copied()).collect();
+        if let Some((sentence, _)) = self.realize("held", &features, ending.lead, Saying { beat: ending.id, evidence, storylet: None, essential: true }) { out.push(sentence); }
+    }
+
     /// Tells the chosen beats in order. Beats in `tolled` are not told one by one: a single
     /// sentence counts them, placed just before the ending. Blows among `passed` (weighty
     /// beats there was no room for) are likewise counted in one sentence, so a summary
@@ -542,7 +560,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     (self.beat, self.counter) = (beat.id, 1 << 17);
                     if let Some((sentence, _)) = self.realize("toll", &features, beat.lead, Saying { beat: beat.id, evidence, storylet: None, essential: true }) { sentences.push(sentence); }
                 }
-                if beat.key == "battle-ended" { self.meanwhile(beat, passed, &mut sentences); }
+                if beat.key == "battle-ended" { self.meanwhile(beat, passed, &mut sentences); self.held(beat, passed, &mut sentences); }
                 // Inside a summary only the gravest consequences of a beat get their own sentence.
                 self.beat_sentences(beat, text.beat_threshold, &mut sentences);
             } else if beat.key == "attack-resolved" && beat.features.degree.is_some_and(|degree| degree != Degree::Miss) {

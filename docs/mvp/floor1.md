@@ -67,20 +67,31 @@ is deferred in the current MVP; explicit Tell and information exchanges remain.
 | Stat | Formula (starting) |
 |---|---|
 | HP max | 200 + 40 × level |
-| Attack | 10 × level + weapon base + weapon per-plus × plus + Combat proficiency / 20 |
-| Defense | 2 × level + armor defense |
 | XP | a level is 1000 XP; a won fight pays a share of a level set by its danger (§5, *Progression without grind*) |
 | Level range on Floor 1 | 1–12 realistic; a frontliner reaches ~10 in 40–60 won fights |
 
-Leveling, weapon plus, armor tier and Combat proficiency are the four levers on
-combat power. Only one of them (weapon plus) is normally obtained from another
-player, which is the economic hook for smiths.
+Hit points are how much of someone is left between fights. What they can do in a
+fight is decided by the battle rules (`content/battle`, `docs/BATTLE.md`): a level
+is a point of the battle attribute `experience`, which adds to accuracy, evasion,
+power, toughness, sturdiness of limb and fleetness of foot. Weapon kind and plus,
+armor kind, Combat proficiency and Searching proficiency all enter the fight
+through the bridge (§5). Attack and defense as single numbers survive only in the
+boss fight, which is still resolved by the old exchange loop (§11): there attack is
+`10 × level + weapon base + per-plus × plus + Combat / 20` and defense is
+`2 × level + armor defense`.
 
-## 5. Combat (abstract)
+A body also carries what fights leave on it: **injuries** (a part, a wound, when
+it mends, or that it never will), **stress**, and what its weapon family has taught
+its hands by use. A wound that mends does so by the day; one that needed setting
+and never got it takes twice as long; a lost finger, a ruined knee or a lost eye
+stays. Every injury is brought into every later fight.
 
-There is no tactical combat in the MVP. Combat happens inside `hunt`, `explore`,
-`travel` (field edges) and `fight-boss` episodes, resolved at completion with a
-small deterministic loop.
+## 5. Combat
+
+Combat happens inside `hunt`, `explore`, `travel` (field edges) and `fight-boss`
+episodes, resolved when the episode completes. Every encounter is a real fight in
+the battle engine: the same timeline, anatomy, wounds, doctrines and narration as
+any other battle. The boss fight alone still uses the old exchange loop.
 
 The boss episode uses the authored `fight-boss` verb's maximum duration, bounded
 by the global episode cap. Its local verb budget must not be replaced by the
@@ -94,11 +105,8 @@ handful of real fights, not a stream of trash.
 
 An episode of `D` minutes in a zone produces `floor(rate_per_hour × D / 60)`
 encounters, plus one more with probability equal to the remainder (`Encounter`
-stream), capped by what the zone's **spawn pool** holds (below). All
-percentages in this document are permille multipliers applied with the
-floor-rounding helpers in `sim::fixed`; "±10%" means a uniform draw in
-900..=1100 permille. Each encounter draws a group from the zone's weighted
-table.
+stream), capped by what the zone's **spawn pool** holds (below). Each encounter
+draws a group from the zone's weighted table.
 
 **Spawn pools.** Each zone holds a finite number of encounter groups that
 Cardinal respawns at a fixed rate (content). Every group fought is taken from
@@ -108,60 +116,83 @@ hunting ground stays valuable only while it stays secret.
 
 ### One encounter
 
-```
-exchanges = up to 10
-for each exchange:
-    party_damage = Σ member.attack − monster.defense (min 1 each) × variance(±10%)
-    monster hp −= party_damage; if dead → loot, xp, end encounter
-    target = weighted pick of a living member (Combat stream)
-    damage = (monster.attack − target.defense, min 1) × variance × ambush(first exchange)
-    target.hp −= damage
-    potion rule: member below its `policy.potion_below` drinks (if any) → +150 HP
-    death: hp ≤ 0 → dead (chronicled with cause, zone, monster, party, beliefs held about the zone)
-retreat rule: after an encounter, if any member is below the leader's
-    `policy.retreat_below` → the episode ends early ("retreated")
-```
+The bridge (`crates/sim/src/bridge.rs`) is the only code that knows both the world
+and the battle engine.
 
-- **Ambush**: the first exchange of an encounter is a free monster hit unless a
-  member passes a Searching check.
-- **Readable danger**: low variance (±10%) means outcomes are decided mostly by
-  level, gear, numbers, preparation and knowledge, not by dice. A death should be
-  explainable by what the party didn't know or didn't prepare for.
-- **Durability**: −6 on the weapon per encounter (a fresh weapon lasts ~15–20
-  fights, so a few repairs per floor). A weapon at 0 is *broken*
-  (attack contribution halved) until repaired.
+**Going in.** The living members of the group, in id order, stand against the
+monsters, all within reach of each other. Each person enters as:
+
+- the player species and the `adventurer` doctrine named by the battle pack's
+  `bridge` block, with `experience` equal to their level;
+- their weapon, at the integrity its durability leaves it and the quality its
+  plus gives it, and their armor, whole;
+- proficiency with the weapon in hand equal to their Combat proficiency, plus
+  what that kind of weapon has taught them by use (this gates sword skills);
+- perception sharpened by Searching, if that skill is equipped;
+- their draughts; their injuries; their stress;
+- vitality at the share their hit points stand at, and stamina reduced by fatigue;
+- the thresholds of their `policy`: they drink below `potion_below` when they have
+  a moment, and break off the fight below `retreat_below`.
+
+Each monster is the battle species that mirrors it (`a2-cardinal check-bridge`
+refuses a battle pack that leaves a world monster, weapon, armor or draught
+without exactly one counterpart). The fight's seed is drawn from the world seed,
+the episode and the encounter's place in it, so the same encounter is always the
+same fight.
+
+**The fight.** Monsters of this floor do not flee and go for whoever has hurt them
+most. Each kind has one slow, plain-to-see attack several times its ordinary force,
+aimed at an arm or a leg: it maims more often than it kills, and a keen eye steps
+out of it. Running from something is a contest of fleetness, which a level adds to:
+nobody outruns what is far above them, and wolves and wasps are fast.
+
+**Coming out.** The change in vitality becomes a change in hit points in the same
+proportion. The dead are dead (chronicled with cause, zone, monster and the
+beliefs held about the zone); someone who went down and whose side held the field
+is brought back with one hit point and remembers who reached them. Draughts drunk
+are gone. The weapon loses durability in proportion to the integrity it spent (a
+point per blow landed or stopped; a fresh weapon lasts roughly as it used to), and
+counts its kills. New wounds join the body; ones that will not mend, or need
+setting, are chronicled. Those who fled are recorded as having fled, and anyone
+they left on the ground remembers it, as does everyone who saw.
+
+A group that wins is paid (below) in the persons of those still on the field.
+A group that neither won nor died broke off, and its episode ends there. After any
+encounter, if a member is below the leader's `policy.retreat_below`, the episode
+ends early ("retreated"), win or not.
+
+- **Readable danger**: outcomes are decided mostly by level, gear, numbers and
+  knowing when to leave. A death should be explainable by what the party met and
+  what they brought to it; the kept record of the fight says exactly how.
 - **Learning**: survivors observe `zone-danger` and `zone-material` for the zone
   (`learns` list of the verb). Danger is the floor-rounded encounter-weighted
   mean monster level, ignoring group multiplicity, rather than the location
   band maximum. This local observation does not reveal remote zone danger.
-- **Death**: permanent. The dead player's unique items are taken by surviving
-  party members round-robin (chronicled: "took X's sword after X died"); a solo
-  death loses them.
+- **Death**: permanent. The dead player's unique items pass round-robin to the
+  members who held the field (chronicled: "took X's sword after X died"); if
+  nobody did, they lie where their owner fell.
 
-### Significant battle records
+### Kept fights
 
-Keep a resolved battle record for every boss attempt, every encounter fought
-by an active raid, and every encounter where a player dies, including a victory
-with casualties. Other encounters leave no retained battle record. Recording
-uses already-resolved values and consumes no randomness or controller inputs.
+Most fights are fought and forgotten. A fight is kept when someone died in it,
+someone was maimed, it was a raid's, or people did something to each other in it
+(a rescue, an abandonment); the weights are in the `bridge` block and a run keeps
+at most `retained-fights` of them, dropping the least significant, oldest first.
 
-The record preserves each participant's initial level, HP, fatigue, effective
-attack and defense, skill proficiency, equipment condition, potion supply and
-combat policy. Monster records include kind, count and authored combat stats.
-Boss records include reached phases, patterns and the preparation actually used.
-Ordered hits preserve attackers, targets, attack, defense, integer variance,
-surprise multipliers, damage and HP before and immediately after damage.
-Automatic potion healing is a separate step, followed by death receipts where
-applicable. Final results distinguish victory, defeat, an unresolved encounter
-and retreat from an unresolved battle. Retreating from the hunting episode
-after defeating every monster preserves the encounter victory; the linked
-retreat receipt records why hunting stopped.
+A kept fight is its **setup**, not a transcript: who went in and as what, the
+seed, and the digest of how it ended. The engine is deterministic, so resolving
+the setup again under the same battle pack is the fight, with its full log and
+trace, whenever someone wants to read it. Every invariant check does exactly that
+and compares the end. Kept fights link the chronicle events they produced
+(deaths, rescues, flights, lasting injuries, the retreat that followed).
 
-Retained records link the chronicle events produced by the encounter, including
-deaths, saved survivors, boss attempts, surprises, clears and retreats. History
-readers can use those links to explain a death from recorded facts. Routine
-level gains update XP, level and maximum/current HP without emitting a chronicle
-event.
+Every boss attempt is kept as a legacy battle record of the exchange loop:
+participants' level, HP, fatigue, attack, defense, proficiencies, equipment and
+policy; phases with the preparation used; ordered hits with their arithmetic;
+draughts and deaths.
+
+Routine level gains update XP, level and maximum/current HP without emitting a
+chronicle event.
 
 ### Progression without grind
 
@@ -365,9 +396,13 @@ not spawn a separate set of sentinel combatants. Numeric budgets live in
    ties. This resolver preparation remains when automatic tavern gossip is
    disabled. A survivor who learned a phase can contribute its true pattern;
    stale beta knowledge can instead win the confidence comparison.
-2. **Fight.** Phase by phase, the raid's total attack works against the boss's
-   HP and the boss's damage is spread across members, as in §5 at a larger
-   scale. If the prepared pattern for a phase is wrong, the first exchanges of
+2. **Fight.** This is the one fight still resolved by the old exchange loop,
+   until the raid layer of the battle system replaces it. Phase by phase, up to
+   ten exchanges each, every living member deals their attack (§4) to the phase's
+   HP pool; the boss then strikes its authored number of targets, picked in
+   proportion to their attack, for `attack − defense` (at least 1) times a ±10%
+   variance. A member below `policy.potion_below` drinks, for +150 HP; a weapon
+   loses 6 durability per attempt and deals half at zero. If the prepared pattern for a phase is wrong, the first exchanges of
    that phase take the authored **surprise multiplier** on incoming damage.
    Missing preparation also triggers surprise; proving misinformation harm
    requires an actually supplied wrong belief that adds damage.

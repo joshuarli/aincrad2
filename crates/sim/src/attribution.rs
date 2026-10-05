@@ -82,7 +82,7 @@ mod tests {
         let mut content=crate::tests::fixture();
         content.facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("zone-danger".into()),track:false,floor:0,cap:256});
         content.tuning.explore_minutes=60;
-        let mut world=World::new(&content,3);world.queue.clear();world.players[0].body.location=LocationId(1);world
+        let mut world=World::new(&content,crate::combat::tests::battle_pack(),3);world.queue.clear();world.players[0].body.location=LocationId(1);world
     }
     fn begin(world:&mut World,evidence:bool)->Action {
         let action=Action::Explore;let first=world.next_episode;
@@ -95,7 +95,7 @@ mod tests {
         assert_eq!(world.misinformation_metrics,crate::MisinformationMetrics::default());
         world.observe_facts(PlayerId(0));
         world.record_combat_belief_harm(PlayerId(0),5,false,None);
-        let mut restored=World::restore(&world.content,&world.snapshot()).unwrap();
+        let mut restored=World::restore(&world.content,crate::combat::tests::battle_pack(),&world.snapshot()).unwrap();
         restored.record_combat_belief_harm(PlayerId(0),7,true,None);
         assert_eq!(restored.misinformation_metrics,crate::MisinformationMetrics {injured_episodes:1,attributed_harms:1,unknown_episodes:0});
         let harms:Vec<_>=restored.chronicle.iter().filter(|event|restored.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm").collect();
@@ -131,7 +131,8 @@ mod tests {
         let mut world=world();
         world.content.tuning.proficiency_attack_divisor=20;world.content.tuning.attack_per_level=10;
         world.content.tuning.party_xp=vec![1000];world.content.tuning.combat_exchanges=10;world.content.tuning.variance_min=1000;world.content.tuning.variance_max=1000;
-        world.content.monsters.push(MonsterDef {id:MonsterId(0),name:"creature".into(),level:3,hp:40,attack:15,defense:0,col_min:0,col_max:0,drops:vec![]});
+        world.content.monsters.push(MonsterDef {id:MonsterId(0),name:"Dire Wolf".into(),level:3,hp:40,attack:15,defense:0,col_min:0,col_max:0,drops:vec![]});
+        world.links=crate::bridge::Links::new(&world.content,&world.battle);
         world.content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
         world.content.locations[1].encounter_table=Some(EncounterTableId(0));world.content.locations[1].encounters_per_hour=1;world.locations[1].pool=1;
         begin(&mut world,true);world.time=SimTime(60);world.complete_episode(PlayerId(0));

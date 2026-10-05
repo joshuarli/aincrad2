@@ -43,6 +43,11 @@ pub fn describe(source: Source<'_>, event: &Event) -> String {
         EventKind::PartSevered { actor, part, .. } => format!("{}'s {} severed", who(actor), part_name(source, actor, part)),
         EventKind::ItemDropped { actor, equipment, .. } => format!("{} dropped {}", who(actor), pack.equipment[equipment.index()].name),
         EventKind::ItemRecovered { actor, equipment, part } => format!("{} took {} back up in {}", who(actor), pack.equipment[equipment.index()].name, part_name(source, actor, part)),
+        EventKind::EnteredHurt { actor, part, wound } => match wound {
+            Some(wound) => format!("{} entered with an old {} on {}", who(actor), pack.wounds[wound.index()].name, part_name(source, actor, part)),
+            None => format!("{} entered without {}", who(actor), part_name(source, actor, part)),
+        },
+        EventKind::WeaponWorn { actor, equipment } => format!("{}'s {} is worn out", who(actor), pack.equipment[equipment.index()].name),
         EventKind::StatusApplied { actor, status, stacks, .. } => format!("{} gained {} ×{stacks}", who(actor), pack.statuses[status.index()].name),
         EventKind::StatusExpired { actor, status } => format!("{} lost {}", who(actor), pack.statuses[status.index()].name),
         EventKind::ActionStarted { actor, ability: used, target, aim } => format!("{} began {}{}{}", who(actor), ability(used), target.map_or(String::new(), |target| format!(" at {}", who(target))), aim.map_or(String::new(), |aim| format!(", aiming for {}", pack.tags[aim.index()]))),

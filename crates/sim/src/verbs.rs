@@ -322,7 +322,7 @@ mod tests {
         for raw in 0..5 {
             content.facts.push(FactKindDef {id:FactKindId(raw),name:format!("news-{raw}"),args:Vec::new(),value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:0,cap:40});
         }
-        let mut world=World::new(&content,1);
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         let player=PlayerId(0);
         let belief=|raw,value,source|Belief {key:FactKey {kind:FactKindId(raw),a:0,b:0},value,confidence:Permille::new(600),source,hops:0,learned:SimTime(0),contested:false};
         for (raw,value) in [(0,7),(1,9),(3,11)] {world.learn(player,belief(raw,value,Source::Innate));}

@@ -176,8 +176,11 @@ impl<'a> Reading<'a> {
         let mut hits = 0;
         for (index, event) in events.iter().enumerate() {
             let parent = event.cause.filter(|cause| Some(*cause) != root).and_then(|cause| source.index_of(cause)).and_then(|at| owner[at]);
-            let beat = match parent {
-                Some(beat) if !opens(&event.kind) => beat,
+            // Everything one combatant brought into the fight from before it is one moment, however many hurts it was.
+            let carried = match event.kind { EventKind::EnteredHurt { actor, .. } => beats.iter().find(|beat| beat.key == "entered-hurt" && beat.features.actor == Some(actor)).map(|beat| beat.id), _ => None };
+            let beat = match (carried, parent) {
+                (Some(beat), _) => beat,
+                (None, Some(beat)) if !opens(&event.kind) => beat,
                 _ => {
                     beats.push(Beat { id: beats.len() as u32, root: index, lead: index, key: event.kind.key(), features: Features::default(), evidence: Vec::new(), span: (event.tick, event.tick), significance: 0, followups: Vec::new(), storylet: None });
                     beats.len() as u32 - 1
@@ -257,6 +260,18 @@ impl<'a> Reading<'a> {
                     }
                     features.actor = Some(actor);
                 }
+                EventKind::EnteredHurt { actor, part, wound } => {
+                    features.count += 1;
+                    // The gravest of them is the one told by name: a part gone before a wound.
+                    if features.actor.is_none() || (wound.is_none() && !features.severed) {
+                        features.part = Some(part);
+                        features.part_of = Some(actor);
+                        features.wound = wound;
+                        features.severed = wound.is_none();
+                    }
+                    features.actor = Some(actor);
+                }
+                EventKind::WeaponWorn { actor, equipment } => { features.item = Some(equipment); if features.actor.is_none() { features.actor = Some(actor); } }
                 EventKind::StatusApplied { actor, status, by, .. } => {
                     if features.status.is_none() { features.status = Some(status); }
                     if features.actor.is_none() { features.actor = Some(actor); features.target = by; }
@@ -347,12 +362,22 @@ impl<'a> Reading<'a> {
     fn weigh(&mut self) {
         let source = self.source;
         let events = &source.log.events;
+        // A status laid again on someone still under it changes nothing a reader would see;
+        // and one that works on its bearer a little at a time (a venom, a fire) is news the
+        // first time it takes hold, not each time it is renewed after lapsing.
+        let mut carrying: Vec<(ActorId, a2_battle::StatusId)> = Vec::new();
+        let renewed: Vec<bool> = events.iter().map(|event| match event.kind {
+            EventKind::StatusApplied { actor, status, .. } => { let known = carrying.contains(&(actor, status)); if !known { carrying.push((actor, status)); } known }
+            EventKind::StatusExpired { actor, status } => { if source.pack.statuses[status.index()].periodic.is_empty() { carrying.retain(|entry| *entry != (actor, status)); } false }
+            _ => false,
+        }).collect();
         for beat in &mut self.beats {
             let positions: Vec<usize> = beat.evidence.iter().filter_map(|id| source.index_of(*id)).collect();
             let weight = |index: usize| -> i32 {
                 let event: &Event = &events[index];
                 let base = source.text.weight(event.kind.index());
                 match event.kind {
+                    EventKind::StatusApplied { .. } if renewed[index] => 0,
                     // A wound weighs by how grave it is; a ladder step by how far down it went.
                     EventKind::WoundCreated { severity, .. } => base * i32::from(severity.clamp(1, 3)) / 2,
                     EventKind::PartConditionChanged { to, .. } => match to { Condition::Wounded => base / 3, Condition::Crippled => base, Condition::Gone => base * 5 / 4, Condition::Sound => 0 },

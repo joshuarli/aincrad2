@@ -177,7 +177,7 @@ equipment "dagger" slot="belt" integrity=60 tags="sidearm" {
     weapon family="knife" power=8 channel="pierce" penetration=250 reach=0 hands=1 block=2
 }
 
-item "herbal-draught" ability="drink-draught"
+item "herbal-draught" ability="drink-draught" mirrors-item="Herbal Draught"
 item "bandage" ability="bind-wound"
 item "fire-flask" ability="throw-flask"
 item "smoke-pot" ability="throw-smoke"

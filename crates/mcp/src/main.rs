@@ -18,6 +18,8 @@ use serde_json::{Value, json};
 #[command(about = "Control a player through subjective MCP tools over stdio")]
 struct Args {
     #[arg(long)] content: PathBuf,
+    /// The battle rules fights are resolved under: a directory of rules or a compiled pack.
+    #[arg(long, default_value = "content/battle")] battle_content: PathBuf,
     #[arg(long)] seed: u64,
     #[arg(long)] external: u32,
     #[arg(long)] run: PathBuf,
@@ -55,7 +57,7 @@ impl Session {
             None => "external-pending",
         };
         let meta = json!({
-            "format":1,"seed":self.world.seed,"content_fingerprint":hex(&self.world.content_fp),
+            "format":1,"seed":self.world.seed,"content_fingerprint":hex(&self.world.content_fp),"battle_fingerprint":hex(&self.world.battle_fp),
             "code":self.code,"players":self.world.players.len(),"day_cap":365,
             "end_reason":end_reason,"final_hash":hex(&self.world.hash()),
             "elapsed_micros":u64::try_from(self.started.elapsed().as_micros()).map_err(|err| err.to_string())?
@@ -114,13 +116,20 @@ fn run(args: Args) -> Result<(), String> {
     } else {
         Content::from_bytes(&fs::read(&args.content).map_err(|err| err.to_string())?).map_err(|err| err.to_string())?
     };
-    let mut world = World::new(&content, args.seed);
+    let battle = if args.battle_content.is_dir() {
+        a2_cardinal::battle::compile_battle(&args.battle_content).map_err(|err| format!("{err:?}"))?
+    } else {
+        a2_battle::BattlePack::from_bytes(&fs::read(&args.battle_content).map_err(|err| err.to_string())?).map_err(|err| err.to_string())?
+    };
+    a2_cardinal::battle::check_bridge(&content, &battle).map_err(|err| format!("{err:?}"))?;
+    let mut world = World::new(&content, &battle, args.seed);
     let player = PlayerId(args.external);
     world.setup_external(player, 0)?;
     let initial = world.snapshot();
     let code = a2_sim::CODE_IDENTITY.to_owned();
     create_run_directory(&args.run)?;
     fs::write(args.run.join("content.pack"), content.to_bytes()).map_err(|err| err.to_string())?;
+    fs::write(args.run.join("battle.pack"), battle.to_bytes()).map_err(|err| err.to_string())?;
     fs::write(args.run.join("snapshots/d000.bin"), initial).map_err(|err| err.to_string())?;
     world.advance_until_external();
     #[allow(clippy::disallowed_types, reason = "Host elapsed time is diagnostic metadata, outside simulation state.")]

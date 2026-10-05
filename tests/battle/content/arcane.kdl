@@ -157,7 +157,7 @@ doctrine "wisp" {
     rule do="wait"
 }
 
-species "mage" body="humanoid" doctrine="caster" downed=#true tags="humanoid person" {
+species "mage" body="humanoid" doctrine="caster" bulk=1031 downed=#true tags="humanoid person" {
     attribute "might" 8
     attribute "agility" 9
     attribute "endurance" 9
@@ -190,7 +190,7 @@ species "brawler" body="humanoid" doctrine="stunner" downed=#true tags="humanoid
     ability "blood-scent"
     ability "grow-thorns"
 }
-species "wisp" body="mote" doctrine="wisp" tags="summoned" {
+species "wisp" body="mote" doctrine="wisp" bulk=1316 tags="summoned" {
     attribute "might" 4
     attribute "agility" 14
     attribute "endurance" 2

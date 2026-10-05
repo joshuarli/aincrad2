@@ -1,0 +1,653 @@
+// The first floor: what lives on it, what its people carry, and how a person of the
+// world becomes a combatant. The creatures here are a game's monsters: they come on
+// until they are dead, and whoever hurt them most has their attention.
+
+slot "tusks"
+slot "claws"
+slot "vines"
+slot "stinger"
+
+// A stalk on roots, a maw on top, and two vines that do the reaching.
+body-plan "plant" engage=3 {
+    part "stalk" weight=38 integrity=90 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+    }
+    part "bulb" parent="stalk" weight=14 integrity=45 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-vine" parent="stalk" weight=14 integrity=30 tags="limb vine" severable=#true vital-share=300 side="left" {
+        slot "vines"
+    }
+    part "right-vine" parent="stalk" weight=14 integrity=30 tags="limb vine" severable=#true vital-share=300 side="right"
+    part "roots" parent="stalk" weight=20 integrity=70 tags="limb root" vital-share=500 {
+        capacity "mobility" 1000
+        capacity "balance" 1000
+    }
+    threshold "wounded" share=300
+    threshold "crippled" share=600
+}
+
+// Light, winged, and all of its danger at the back end.
+body-plan "insect" engage=2 {
+    part "thorax" weight=30 integrity=60 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+    }
+    part "head" parent="thorax" weight=10 integrity=30 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "abdomen" parent="thorax" weight=26 integrity=50 tags="vital abdomen" vital-share=1000 {
+        slot "stinger"
+    }
+    part "left-wing" parent="thorax" weight=12 integrity=20 tags="limb wing" severable=#true vital-share=300 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "right-wing" parent="thorax" weight=12 integrity=20 tags="limb wing" severable=#true vital-share=300 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    threshold "wounded" share=300
+    threshold "crippled" share=600
+}
+
+// A boar on the ground: tusks in front, and digging claws for the ones that burrow.
+body-plan "tusker" engage=2 {
+    part "body" weight=42 integrity=100 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+    }
+    part "head" parent="body" weight=14 integrity=55 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        slot "tusks"
+        slot "jaws"
+    }
+    part "left-foreleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "right-foreleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "left-hindleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "right-hindleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    threshold "wounded" share=300
+    threshold "crippled" share=600
+}
+
+cue "head-lowered"
+cue "charging"
+cue "vine-drawn-back"
+cue "vine-whipping"
+cue "claws-raised"
+cue "stinger-curled"
+cue "diving"
+cue "pawing-ground"
+cue "full-charge"
+cue "haunches-set"
+cue "jaws-lunging"
+cue "vines-coiling"
+cue "vines-coming-down"
+cue "rearing-up"
+cue "claws-sweeping"
+cue "abdomen-arched"
+cue "stinger-plunging"
+cue "spear-drawn-back"
+cue "blade-overhead"
+cue "maul-wound-back"
+
+// Every monster of this floor has one thing it does that is worth being afraid of:
+// slow to come, plain to see, several times what its ordinary blows do, and meant for
+// an arm or a leg. It maims more often than it kills.
+family "tusk" {
+    ability "gore"
+    ability "charge"
+}
+family "wolf-jaws" {
+    ability "bite"
+    ability "savage"
+    ability "parting-snap"
+}
+family "lash" {
+    ability "lash"
+    ability "vine-slam"
+}
+family "claw" {
+    ability "rake"
+    ability "rend"
+}
+family "sting" {
+    ability "sting"
+    ability "impale"
+    ability "parting-sting"
+}
+family "kobold-spear" {
+    ability "thrust"
+    ability "lunge"
+    ability "parting-thrust"
+}
+family "kobold-blade" {
+    ability "slash"
+    ability "overhead-chop"
+    ability "parting-cut"
+}
+family "kobold-maul" {
+    ability "smash"
+    ability "crushing-swing"
+    ability "parting-blow"
+}
+
+ability "gore" tags="melee basic natural" {
+    intent "damage" "single"
+    phases startup=12 resolve=2 recovery=20
+    cost stamina=6
+    overdraw
+    selector "enemy"
+    effect "damage" scale=1000
+    telegraph at=0 cue="head-lowered" specificity=1
+    telegraph at=6 cue="charging" specificity=2
+    interrupt by="stagger"
+}
+ability "lash" tags="melee basic natural" {
+    intent "damage" "single"
+    phases startup=11 resolve=2 recovery=18
+    cost stamina=5
+    overdraw
+    selector "enemy"
+    effect "damage" scale=1000
+    telegraph at=0 cue="vine-drawn-back" specificity=1
+    telegraph at=6 cue="vine-whipping" specificity=2
+    interrupt by="stagger"
+}
+ability "rake" tags="melee basic natural" {
+    intent "damage" "single"
+    phases startup=10 resolve=2 recovery=17
+    cost stamina=5
+    overdraw
+    selector "enemy"
+    effect "damage" scale=1000
+    telegraph at=0 cue="claws-raised" specificity=1
+    interrupt by="stagger"
+}
+// The wound itself is small. What it leaves behind is not.
+ability "sting" tags="melee basic natural" {
+    intent "damage" "single"
+    phases startup=9 resolve=2 recovery=20
+    cost stamina=5
+    overdraw
+    selector "enemy"
+    effect "damage" scale=1000 {
+        on-hit {
+            effect "apply-status" "wasp-venom" ticks=20
+        }
+    }
+    telegraph at=0 cue="stinger-curled" specificity=1
+    telegraph at=5 cue="diving" specificity=2
+    interrupt by="stagger"
+}
+
+// A sting that goes on hurting for a little while. Stung again, it only lasts longer.
+status "wasp-venom" tags="poison" {
+    duration 20
+    every 10 {
+        effect "damage" power=1 channel="pierce" unavoidable=#true
+    }
+    treat "poison"
+}
+
+ability "charge" tags="melee heavy natural" {
+    intent "damage" "single"
+    phases startup=24 resolve=2 recovery=34
+    cost stamina=12
+    selector "enemy"
+    effect "damage" scale=3000 accuracy=-10
+    telegraph at=0 cue="pawing-ground" specificity=1
+    telegraph at=12 cue="full-charge" specificity=2
+    interrupt by="stagger"
+    cooldown 400
+    aimable
+}
+ability "savage" tags="melee heavy natural" {
+    intent "damage" "single"
+    phases startup=18 resolve=2 recovery=28
+    cost stamina=12
+    selector "enemy"
+    effect "damage" scale=3000 accuracy=-10
+    telegraph at=0 cue="haunches-set" specificity=1
+    telegraph at=9 cue="jaws-lunging" specificity=2
+    interrupt by="stagger"
+    cooldown 400
+    aimable
+}
+ability "vine-slam" tags="melee heavy natural" {
+    intent "damage" "single"
+    phases startup=24 resolve=2 recovery=32
+    cost stamina=12
+    selector "enemy"
+    effect "damage" scale=3000 accuracy=-10
+    telegraph at=0 cue="vines-coiling" specificity=1
+    telegraph at=12 cue="vines-coming-down" specificity=2
+    interrupt by="stagger"
+    cooldown 400
+    aimable
+}
+ability "rend" tags="melee heavy natural" {
+    intent "damage" "single"
+    phases startup=20 resolve=2 recovery=30
+    cost stamina=12
+    selector "enemy"
+    effect "damage" scale=3000 accuracy=-10
+    telegraph at=0 cue="rearing-up" specificity=1
+    telegraph at=10 cue="claws-sweeping" specificity=2
+    interrupt by="stagger"
+    cooldown 400
+    aimable
+}
+ability "impale" tags="melee heavy natural" {
+    intent "damage" "single"
+    phases startup=18 resolve=2 recovery=30
+    cost stamina=12
+    selector "enemy"
+    effect "damage" scale=3000 accuracy=-10 {
+        on-hit {
+            effect "apply-status" "wasp-venom" ticks=20
+        }
+    }
+    telegraph at=0 cue="abdomen-arched" specificity=1
+    telegraph at=9 cue="stinger-plunging" specificity=2
+    interrupt by="stagger"
+    cooldown 400
+    aimable
+}
+ability "lunge" tags="melee heavy" {
+    intent "damage" "single"
+    phases startup=18 resolve=2 recovery=30
+    cost stamina=12
+    selector "enemy"
+    effect "damage" scale=3000 accuracy=-10
+    telegraph at=0 cue="spear-drawn-back" specificity=1
+    telegraph at=9 cue="thrust-committed" specificity=2
+    interrupt by="stagger"
+    cooldown 400
+    aimable
+}
+ability "overhead-chop" tags="melee heavy" {
+    intent "damage" "single"
+    phases startup=20 resolve=2 recovery=30
+    cost stamina=12
+    selector "enemy"
+    effect "damage" scale=3000 accuracy=-10
+    telegraph at=0 cue="blade-overhead" specificity=1
+    telegraph at=10 cue="cut-committed" specificity=2
+    interrupt by="stagger"
+    cooldown 400
+    aimable
+}
+ability "crushing-swing" tags="melee heavy" {
+    intent "damage" "single"
+    phases startup=24 resolve=2 recovery=34
+    cost stamina=12
+    selector "enemy"
+    effect "damage" scale=3000 accuracy=-10
+    telegraph at=0 cue="maul-wound-back" specificity=1
+    telegraph at=12 cue="smash-committed" specificity=2
+    interrupt by="stagger"
+    cooldown 400
+    aimable
+}
+
+// A wasp does not let a back go unpunished.
+ability "parting-sting" tags="melee counter natural" {
+    intent "damage" "single"
+    selector "enemy"
+    cost stamina=3
+    effect "damage" scale=800
+    reaction on="leaves-reach" delay=5
+}
+
+equipment "boar-tusks" slot="tusks" natural=#true {
+    weapon family="tusk" power=5 channel="blunt" hands=0
+    modifier stat="accuracy" kind="flat" amount=-42
+}
+equipment "dire-wolf-fangs" slot="jaws" natural=#true {
+    weapon family="wolf-jaws" power=4 channel="pierce" hands=0
+    modifier stat="accuracy" kind="flat" amount=-55
+}
+equipment "hill-wolf-fangs" slot="jaws" natural=#true {
+    weapon family="wolf-jaws" power=3 channel="pierce" penetration=100 hands=0
+    modifier stat="accuracy" kind="flat" amount=-51
+}
+equipment "nepent-vines" slot="vines" natural=#true {
+    weapon family="lash" power=4 channel="slash" hands=0
+    modifier stat="accuracy" kind="flat" amount=-31
+}
+equipment "flowering-vines" slot="vines" natural=#true {
+    weapon family="lash" power=4 channel="slash" hands=0
+    modifier stat="accuracy" kind="flat" amount=-31
+}
+equipment "nepent-maw" slot="jaws" natural=#true {
+    weapon family="bite" power=3 channel="pierce" hands=0
+    modifier stat="accuracy" kind="flat" amount=-31
+}
+equipment "burrower-claws" slot="claws" natural=#true {
+    weapon family="claw" power=4 channel="slash" hands=0
+    modifier stat="accuracy" kind="flat" amount=-49
+}
+equipment "wasp-stinger" slot="stinger" natural=#true {
+    weapon family="sting" power=3 channel="pierce" penetration=300 hands=0
+    modifier stat="accuracy" kind="flat" amount=-51
+}
+
+// What the ruin kobolds carry. It can be knocked out of their hands like anything else.
+// Like everything a monster of this floor strikes with, it is swung without much art:
+// someone of the monster's own level slips about half of what comes at them.
+equipment "ruin-spear" slot="main-hand" integrity=70 encumbrance=5 {
+    weapon family="kobold-spear" power=3 channel="pierce" penetration=300 reach=0 hands=2 block=3
+    modifier stat="accuracy" kind="flat" amount=-59
+}
+equipment "ruin-cleaver" slot="main-hand" integrity=70 {
+    weapon family="kobold-blade" power=3 channel="slash" hands=1 block=4
+    modifier stat="accuracy" kind="flat" amount=-50
+}
+equipment "ruin-mace" slot="main-hand" integrity=90 encumbrance=5 {
+    weapon family="kobold-maul" power=3 channel="blunt" penetration=100 hands=1 block=4
+    modifier stat="accuracy" kind="flat" amount=-51
+}
+equipment "ruin-falchion" slot="main-hand" integrity=90 {
+    weapon family="kobold-blade" power=3 channel="slash" hands=1 block=5
+    modifier stat="accuracy" kind="flat" amount=-58
+}
+equipment "sentinel-poleaxe" slot="main-hand" integrity=120 encumbrance=10 {
+    weapon family="kobold-maul" power=4 channel="slash" penetration=200 hands=2 block=6
+    modifier stat="accuracy" kind="flat" amount=-46
+}
+equipment "ruin-hide" slot="torso" integrity=50 encumbrance=5 {
+    armor layer=1 {
+        covers "torso" 800
+        protection "slash" 2
+        protection "pierce" 1
+        protection "blunt" 2
+    }
+}
+equipment "ruin-scale" slot="torso" integrity=90 encumbrance=10 {
+    armor layer=2 {
+        covers "torso" 850
+        covers "arm" 400
+        protection "slash" 4
+        protection "pierce" 3
+        protection "blunt" 3
+    }
+}
+equipment "sentinel-plate" slot="torso" integrity=140 encumbrance=20 {
+    armor layer=3 {
+        covers "torso" 900
+        covers "arm" 600
+        covers "leg" 500
+        protection "slash" 6
+        protection "pierce" 5
+        protection "blunt" 4
+    }
+}
+
+// What the people of the first floor carry.
+equipment "practice-blade" slot="main-hand" integrity=100 mirrors-item="Recruit's Practice Blade" {
+    weapon family="sword" power=11 channel="slash" hands=1 block=6
+}
+equipment "anneal-blade" slot="main-hand" integrity=120 mirrors-item="Anneal Blade" {
+    weapon family="sword" power=16 channel="slash" hands=1 block=8
+}
+equipment "tolbana-iron-sword" slot="main-hand" integrity=120 mirrors-item="Tolbana Iron Sword" {
+    weapon family="sword" power=15 channel="slash" hands=1 block=8
+}
+equipment "traveling-cloak" slot="torso" integrity=60 mirrors-item="Novice's Traveling Cloak" {
+    armor layer=1 {
+        covers "torso" 800
+        covers "arm" 500
+        protection "slash" 2
+        protection "pierce" 1
+        protection "blunt" 2
+    }
+}
+equipment "kobold-hide-vest" slot="torso" integrity=90 encumbrance=5 mirrors-item="Kobold Hide Vest" {
+    armor layer=1 {
+        covers "torso" 900
+        covers "arm" 500
+        protection "slash" 4
+        protection "pierce" 3
+        protection "blunt" 4
+    }
+}
+equipment "coat-of-midnight" slot="torso" integrity=150 mirrors-item="Coat of Midnight" {
+    armor layer=2 {
+        covers "torso" 950
+        covers "arm" 850
+        covers "leg" 600
+        protection "slash" 7
+        protection "pierce" 6
+        protection "blunt" 6
+    }
+}
+
+// Comes on until it is dead, at whoever has hurt it most.
+doctrine "mob" {
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:heavy" target="highest(threat)" aim="limb"
+    rule do="tag:basic" target="highest(threat)"
+    utility damage=1000 mobility=400 idle=10
+    boldness 1000
+}
+// A kobold of the ruin: as the mob, but it knows what its weapon is for.
+doctrine "ruin-kobold" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(vitality), lt, const(400)), cmp(gauge-share(stamina), ge, const(300)))"
+    rule do="tag:heavy" target="highest(threat)" aim="limb"
+    rule do="tag:basic" target="highest(threat)"
+    utility damage=1000 defense=400 mobility=400 idle=10
+    boldness 1000
+}
+// Someone who came to this floor to get stronger and means to leave it alive: drinks
+// when there is a moment to, leaves when it has gone wrong, uses what they have learned.
+doctrine "adventurer" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="dodge" target="self" when="and(cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(300)))"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:skill" target="lowest(gauge-share(vitality))" when="cmp(gauge-share(stamina), ge, const(600))"
+    rule do="tag:basic" target="lowest(gauge-share(vitality))"
+    utility damage=1000 defense=300 escape=300 treat=600 idle=10
+    retreat-below 300
+    potion-below 400
+    boldness 600
+    focus
+}
+
+species "frenzy-boar" body="tusker" doctrine="mob" bulk=700 tags="beast" mirrors-monster="Frenzy Boar" {
+    attribute "might" 6
+    attribute "agility" 11
+    attribute "endurance" 3
+    attribute "perception" 7
+    attribute "experience" 1
+    attribute "will" 6
+    gauges "blood" "stamina" "shock" "poise"
+    natural "boar-tusks"
+    ability "advance"
+}
+species "dire-wolf" body="quadruped" doctrine="mob" bulk=750 tags="beast" mirrors-monster="Dire Wolf" {
+    attribute "might" 7
+    attribute "agility" 11
+    attribute "endurance" 3
+    attribute "perception" 9
+    attribute "experience" 3
+    attribute "will" 6
+    gauges "blood" "stamina" "shock" "poise"
+    natural "dire-wolf-fangs"
+    ability "advance"
+}
+species "little-nepent" body="plant" doctrine="mob" bulk=800 tags="plant" mirrors-monster="Little Nepent" {
+    attribute "might" 7
+    attribute "agility" 10
+    attribute "endurance" 3
+    attribute "perception" 7
+    attribute "experience" 4
+    attribute "will" 8
+    gauges "blood" "stamina" "shock" "poise"
+    natural "nepent-vines"
+    natural "nepent-maw"
+    ability "advance"
+}
+species "flowering-nepent" body="plant" doctrine="mob" bulk=900 tags="plant" mirrors-monster="Flowering Nepent" {
+    attribute "might" 8
+    attribute "agility" 10
+    attribute "endurance" 4
+    attribute "perception" 7
+    attribute "experience" 5
+    attribute "will" 8
+    gauges "blood" "stamina" "shock" "poise"
+    natural "flowering-vines"
+    natural "nepent-maw"
+    ability "advance"
+}
+species "warren-burrower" body="tusker" doctrine="mob" bulk=1000 tags="beast" mirrors-monster="Warren Burrower" {
+    attribute "might" 9
+    attribute "agility" 11
+    attribute "endurance" 4
+    attribute "perception" 8
+    attribute "experience" 6
+    attribute "will" 8
+    gauges "blood" "stamina" "shock" "poise"
+    natural "burrower-claws"
+    ability "advance"
+}
+species "thornback-wasp" body="insect" doctrine="mob" bulk=700 tags="insect" mirrors-monster="Thornback Wasp" {
+    attribute "might" 7
+    attribute "agility" 13
+    attribute "endurance" 2
+    attribute "perception" 11
+    attribute "experience" 6
+    attribute "will" 6
+    gauges "blood" "stamina" "shock" "poise"
+    natural "wasp-stinger"
+    ability "advance"
+}
+species "hill-wolf" body="quadruped" doctrine="mob" bulk=900 tags="beast" mirrors-monster="Hill Wolf" {
+    attribute "might" 9
+    attribute "agility" 12
+    attribute "endurance" 4
+    attribute "perception" 10
+    attribute "experience" 7
+    attribute "will" 8
+    gauges "blood" "stamina" "shock" "poise"
+    natural "hill-wolf-fangs"
+    ability "advance"
+}
+species "ruin-kobold-sentry" body="humanoid" doctrine="ruin-kobold" bulk=800 tags="humanoid kobold" mirrors-monster="Ruin Kobold Sentry" {
+    attribute "might" 8
+    attribute "agility" 9
+    attribute "endurance" 2
+    attribute "perception" 10
+    attribute "experience" 6
+    attribute "will" 8
+    gauges "blood" "stamina" "shock" "poise"
+    natural "fists"
+    carries "ruin-spear"
+    carries "ruin-hide"
+    ability "guard"
+    ability "advance"
+    ability "recover-weapon"
+}
+species "ruin-kobold-guard" body="humanoid" doctrine="ruin-kobold" bulk=850 tags="humanoid kobold" mirrors-monster="Ruin Kobold Guard" {
+    attribute "might" 9
+    attribute "agility" 9
+    attribute "endurance" 3
+    attribute "perception" 9
+    attribute "experience" 7
+    attribute "will" 9
+    gauges "blood" "stamina" "shock" "poise"
+    natural "fists"
+    carries "ruin-cleaver"
+    carries "ruin-hide"
+    ability "guard"
+    ability "advance"
+    ability "recover-weapon"
+}
+species "ruin-kobold-trooper" body="humanoid" doctrine="ruin-kobold" bulk=900 tags="humanoid kobold" mirrors-monster="Ruin Kobold Trooper" {
+    attribute "might" 10
+    attribute "agility" 9
+    attribute "endurance" 3
+    attribute "perception" 9
+    attribute "experience" 8
+    attribute "will" 9
+    gauges "blood" "stamina" "shock" "poise"
+    natural "fists"
+    carries "ruin-mace"
+    carries "ruin-hide"
+    ability "guard"
+    ability "advance"
+    ability "recover-weapon"
+}
+species "ruin-kobold-vanguard" body="humanoid" doctrine="ruin-kobold" bulk=950 tags="humanoid kobold" mirrors-monster="Ruin Kobold Vanguard" {
+    attribute "might" 11
+    attribute "agility" 10
+    attribute "endurance" 4
+    attribute "perception" 10
+    attribute "experience" 9
+    attribute "will" 10
+    gauges "blood" "stamina" "shock" "poise"
+    natural "fists"
+    carries "ruin-falchion"
+    carries "ruin-scale"
+    ability "guard"
+    ability "advance"
+    ability "recover-weapon"
+}
+species "ruin-kobold-sentinel" body="humanoid" doctrine="ruin-kobold" bulk=1100 tags="humanoid kobold" mirrors-monster="Ruin Kobold Sentinel" {
+    attribute "might" 12
+    attribute "agility" 10
+    attribute "endurance" 8
+    attribute "perception" 10
+    attribute "experience" 10
+    attribute "will" 12
+    gauges "blood" "stamina" "shock" "poise"
+    natural "fists"
+    carries "sentinel-poleaxe"
+    carries "sentinel-plate"
+    ability "guard"
+    ability "advance"
+    ability "recover-weapon"
+}
+
+// How a person of the world becomes a combatant, and what a fight leaves on them.
+bridge {
+    player species="human" doctrine="adventurer"
+    // A level is a point of experience; the rest of a person is what they arrived with.
+    attribute "experience" base=1 per-level=1000
+    // The world's combat skill is proficiency with whatever is in hand.
+    proficiency 1000
+    // What a kind of weapon teaches by being used: slowly, and less the more is known.
+    use-gain 2
+    // A fully trained searcher sees as if four points keener.
+    searching attribute="perception" points=4
+    // Between fights a person turns back at their retreat threshold; in the middle of
+    // one they hold on until half of that is left.
+    flee-share 1000
+    // A person at the end of their strength starts with three fifths of their wind.
+    fatigue-stamina 400
+    wear 1000
+    stress-fade 10
+    // A wound that needed setting and never got it takes twice as long.
+    untreated-heal 2000
+    injury-limit 12
+    retained-fights 64
+    // Deaths first, then the maimed; raids and what people did to each other after.
+    retain death=1000 maimed=400 raid=200 social=100
+}

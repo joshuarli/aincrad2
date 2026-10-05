@@ -1,0 +1,219 @@
+{
+  "batch": "baseline-post-b1",
+  "clears": 20,
+  "hard_gates": {
+    "chronicle": {
+      "maximum_bytes_per_player_day": 1026,
+      "status": "pass",
+      "threshold_bytes": 2048
+    },
+    "invariants": {
+      "errors": [],
+      "status": "pass"
+    },
+    "memory": {
+      "note": "conservative owned allocation bound includes all world state and content except chronicle backing; sampled initially, daily and at the end; excludes allocator metadata, fragmentation and temporary allocations; an unsampled intra-day peak may be missed",
+      "peak_allocation_bound_bytes_per_player": 52198,
+      "status": "pass-sampled-allocation-bound",
+      "threshold_bytes_per_player": 65536
+    },
+    "native_determinism": {
+      "status": "pass"
+    },
+    "replay": {
+      "external_input_runs": 0,
+      "external_replay_requirement": "local scripted external inputs replay to the same hash; no MCP or paid model required",
+      "external_replay_status": "pending-local-scripted-inputs",
+      "status": "pass"
+    },
+    "speed": {
+      "maximum_micros": 5058620,
+      "status": "pending-release-build",
+      "threshold_micros": 5000000
+    },
+    "wasm_determinism": {
+      "required": "cargo xtask determinism under wasmtime",
+      "status": "pending"
+    }
+  },
+  "seeds": [
+    {
+      "chronicle_bytes_per_player_day": 857,
+      "clear_day": 18,
+      "cleared": true,
+      "deaths": 13,
+      "elapsed_micros": 1921735,
+      "seed": 1
+    },
+    {
+      "chronicle_bytes_per_player_day": 909,
+      "clear_day": 19,
+      "cleared": true,
+      "deaths": 14,
+      "elapsed_micros": 2000245,
+      "seed": 2
+    },
+    {
+      "chronicle_bytes_per_player_day": 912,
+      "clear_day": 12,
+      "cleared": true,
+      "deaths": 16,
+      "elapsed_micros": 1204922,
+      "seed": 3
+    },
+    {
+      "chronicle_bytes_per_player_day": 830,
+      "clear_day": 17,
+      "cleared": true,
+      "deaths": 12,
+      "elapsed_micros": 1727580,
+      "seed": 4
+    },
+    {
+      "chronicle_bytes_per_player_day": 832,
+      "clear_day": 17,
+      "cleared": true,
+      "deaths": 13,
+      "elapsed_micros": 1896449,
+      "seed": 5
+    },
+    {
+      "chronicle_bytes_per_player_day": 828,
+      "clear_day": 15,
+      "cleared": true,
+      "deaths": 12,
+      "elapsed_micros": 1489714,
+      "seed": 6
+    },
+    {
+      "chronicle_bytes_per_player_day": 801,
+      "clear_day": 15,
+      "cleared": true,
+      "deaths": 15,
+      "elapsed_micros": 1635581,
+      "seed": 7
+    },
+    {
+      "chronicle_bytes_per_player_day": 868,
+      "clear_day": 45,
+      "cleared": true,
+      "deaths": 20,
+      "elapsed_micros": 3968130,
+      "seed": 8
+    },
+    {
+      "chronicle_bytes_per_player_day": 926,
+      "clear_day": 14,
+      "cleared": true,
+      "deaths": 11,
+      "elapsed_micros": 1694517,
+      "seed": 9
+    },
+    {
+      "chronicle_bytes_per_player_day": 875,
+      "clear_day": 18,
+      "cleared": true,
+      "deaths": 12,
+      "elapsed_micros": 2032471,
+      "seed": 10
+    },
+    {
+      "chronicle_bytes_per_player_day": 867,
+      "clear_day": 20,
+      "cleared": true,
+      "deaths": 13,
+      "elapsed_micros": 2129513,
+      "seed": 11
+    },
+    {
+      "chronicle_bytes_per_player_day": 1026,
+      "clear_day": 24,
+      "cleared": true,
+      "deaths": 13,
+      "elapsed_micros": 2620051,
+      "seed": 12
+    },
+    {
+      "chronicle_bytes_per_player_day": 830,
+      "clear_day": 58,
+      "cleared": true,
+      "deaths": 19,
+      "elapsed_micros": 5058620,
+      "seed": 13
+    },
+    {
+      "chronicle_bytes_per_player_day": 818,
+      "clear_day": 12,
+      "cleared": true,
+      "deaths": 14,
+      "elapsed_micros": 1388207,
+      "seed": 14
+    },
+    {
+      "chronicle_bytes_per_player_day": 816,
+      "clear_day": 14,
+      "cleared": true,
+      "deaths": 14,
+      "elapsed_micros": 1469449,
+      "seed": 15
+    },
+    {
+      "chronicle_bytes_per_player_day": 821,
+      "clear_day": 16,
+      "cleared": true,
+      "deaths": 11,
+      "elapsed_micros": 1620114,
+      "seed": 16
+    },
+    {
+      "chronicle_bytes_per_player_day": 986,
+      "clear_day": 13,
+      "cleared": true,
+      "deaths": 9,
+      "elapsed_micros": 1405928,
+      "seed": 17
+    },
+    {
+      "chronicle_bytes_per_player_day": 847,
+      "clear_day": 41,
+      "cleared": true,
+      "deaths": 20,
+      "elapsed_micros": 3718409,
+      "seed": 18
+    },
+    {
+      "chronicle_bytes_per_player_day": 755,
+      "clear_day": 62,
+      "cleared": true,
+      "deaths": 26,
+      "elapsed_micros": 4767941,
+      "seed": 19
+    },
+    {
+      "chronicle_bytes_per_player_day": 787,
+      "clear_day": 13,
+      "cleared": true,
+      "deaths": 15,
+      "elapsed_micros": 1380613,
+      "seed": 20
+    }
+  ],
+  "summary": {
+    "chronicle_bytes_per_player_day": {
+      "mean": 859.55,
+      "median": 839.5
+    },
+    "clear_day": {
+      "mean": 23.15,
+      "median": 17.0
+    },
+    "deaths": {
+      "mean": 14.6,
+      "median": 13.5
+    },
+    "elapsed_micros": {
+      "mean": 2256509.45,
+      "median": 1812014.5
+    }
+  }
+}

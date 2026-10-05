@@ -295,6 +295,35 @@ fn a_drinker_struck_mid_draught_loses_the_draught_and_gets_nothing_for_it() {
 }
 
 #[test]
+fn no_draught_brings_back_the_dead_and_the_dead_strike_no_one() {
+    let lab = lab();
+    let draught = item(&lab, "herbal-draught");
+    let (vitality, mut deaths) = (lab.pack.core.vitality, 0);
+    for seed in 1..=60 {
+        // Two against one, the one hurt and carrying draughts they mean to drink.
+        let mut drinker = human(&lab, 0, 0);
+        drinker.consumables = vec![(draught, 3)];
+        drinker.doctrine = doctrine(&lab, "skilled");
+        drinker.potion_below = 900;
+        drinker.start_gauges = vec![(vitality, 40)];
+        let outcome = a2_battle::resolve(&lab.pack, &setup(vec![drinker, human(&lab, 1, 1), human(&lab, 2, 1)], seed), &mut Doctrine::new(&lab.pack), Recorder::Log);
+        let Some(died) = outcome.log.events.iter().position(|event| matches!(event.kind, EventKind::Died { actor, .. } if actor.0 == 0)) else { continue; };
+        deaths += 1;
+        for event in &outcome.log.events[died..] {
+            match event.kind {
+                EventKind::ActionStarted { actor, .. } | EventKind::ItemUsed { actor, .. } | EventKind::Reacted { actor, .. } if actor.0 == 0 => panic!("seed {seed}: the dead acted: {:?}", event.kind),
+                EventKind::AttackResolved { attacker, .. } if attacker.0 == 0 => panic!("seed {seed}: the dead struck"),
+                EventKind::GaugeChanged { actor, gauge, from, to } if actor.0 == 0 && gauge == vitality && to > from => panic!("seed {seed}: the dead were healed"),
+                _ => {}
+            }
+        }
+        let carry = outcome.carryover.iter().find(|carry| carry.actor.0 == 0).unwrap();
+        assert!(!carry.alive && carry.status == a2_battle::LifeState::Dead, "seed {seed}: death is final");
+    }
+    assert!(deaths >= 10, "the hurt fighter died in only {deaths} of 60 fights");
+}
+
+#[test]
 fn a_skill_can_be_broken_only_while_it_is_being_wound_up() {
     let lab = lab();
     let slant = ability(&lab, "slant");
@@ -355,7 +384,7 @@ fn a_coated_blade_poisons_what_it_cuts_and_a_sidearm_must_be_drawn_before_it_is_
     let dagger = lab.pack.equipment.iter().position(|def| def.name == "dagger").unwrap();
     let mut poisoner = human(&lab, 0, 0);
     poisoner.consumables = vec![(phial, 1)];
-    poisoner.equipment.push(a2_battle::Equipped { slot: lab.pack.equipment[dagger].slot, equipment: a2_battle::EquipmentId(dagger as u16), integrity: 60, provenance: 0 });
+    poisoner.equipment.push(a2_battle::Equipped { slot: lab.pack.equipment[dagger].slot, equipment: a2_battle::EquipmentId(dagger as u16), integrity: 60, quality: 1000, provenance: 0 });
     let mut victim = human(&lab, 1, 1);
     victim.doctrine = doctrine(&lab, "idle");
     let mut battle = Battle::new(&lab.pack, &setup(vec![poisoner, victim], 2), Recorder::Log);

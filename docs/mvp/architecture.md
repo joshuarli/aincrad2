@@ -429,13 +429,24 @@ collection backing includes spare capacity and nested owned allocations.
 | Relationships | Content-bounded (64 target); relationship vector plus each edge's separately allocated memory ring (≤ 4 memories) |
 | Commitments and inbox | ≤ 8 combined active refs and terminal attendance results referenced by the current intention, ≤ 32 inbox refs; full terminal history remains world-owned |
 | Quest, exploration and failures | Active/completed quest refs, actual visited locations, completed explorations, separately rewarded discoveries, failures and last action outcome, including nested owned names and reasons |
+| Injuries, stress and build | `Vec<Wounding>` (20 B each, at most the battle pack's `injury-limit`, 12 shipped: ≤ 240 B plus the 24 B handle), `stress: u16`, and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). About 100 B inline and at most ~350 B with backing |
 | Passive cognition metrics | Decision/switch/intention counters; duration-frequency ordered map, daily persistence vector (12 B per day entry before capacity), current-day intention vector; all resident backing counted |
 
-On the pinned native target, the current inline sizes are `Player` 1,184 B,
-`MindStatus` 272 B and `World` 1,792 B. Mind and its inline shock are already
+On the pinned native target, the current inline sizes are `Player` 1,280 B,
+`MindStatus` 272 B and `World` 2,928 B (which holds the battle pack's inline part). Mind and its inline shock are already
 included in `Player`; these sizes must not be added twice. The weekly drift map
 uses the conservative tree bound (422 B × `N(entries)` on that target),
 which is an allocation estimate rather than a measurement of actual nodes.
+
+Two world-owned costs of fighting are shared by all players and counted in the
+same bound. **Kept fights**: at most `retained-fights` (64 shipped) records of
+240 B inline plus the setup's backing, about 350 B per combatant (a solo fight
+against three monsters is 1.4 KB), so a run of 100 players spends under 2 KB per
+player on them at the bound. They hold what went into a fight, not its log; the
+log is produced by resolving the setup again. **The battle pack**: 115 KB as
+compiled from `content/battle`, 1.15 KB per player at 100 players, counted by
+`BattlePack::memory_bytes`. The legacy boss records keep their own accounting
+until the boss fight moves to the engine.
 
 Belief insertion selects eviction victims before inserting a new retained key,
 so a full authored cap does not trigger temporary vector growth merely to evict

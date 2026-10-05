@@ -19,7 +19,7 @@ pub mod lint;
 pub mod text;
 
 const CATEGORIES: &[&str] = &["attribute", "capacity", "stat", "channel", "gauge", "body-plan", "wound", "slot", "family", "equipment", "item", "ability", "status", "stance", "cue", "fact", "doctrine", "species", "spec", "zone-state"];
-const SINGLETONS: &[&str] = &["rules", "core", "reaction"];
+const SINGLETONS: &[&str] = &["rules", "core", "reaction", "bridge"];
 
 /// A node being read, with the top-level declaration it belongs to for error locations.
 #[derive(Clone, Copy)]
@@ -351,7 +351,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
         let (more, hashes) = read_pack(layer, CATEGORIES, SINGLETONS)?;
         for source in more {
             if nodes.iter().any(|existing| existing.category() == source.category() && CATEGORIES.contains(&source.category()) && existing.name().ok() == source.name().ok()) { return Err(source.error("duplicate entity: a layer may add to the pack below it, not redefine it")); }
-            if matches!(source.category(), "rules" | "core") { return Err(source.error("rules and core belong to the base layer")); }
+            if matches!(source.category(), "rules" | "core" | "bridge") { return Err(source.error("rules, core and bridge belong to the base layer")); }
             nodes.push(source);
         }
         let prefix = layer.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
@@ -510,14 +510,14 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
         pack.equipment.push(EquipmentDef {
             name: source.name()?.to_owned(), slot: EquipSlot(names.get(at, "slot", at.need_str("slot")?)? as u8), kind, integrity: at.int_or("integrity", 100)?,
             encumbrance: at.int_or("encumbrance", 0)?, abilities, modifiers: at.named("modifier").map(|modifier| names.modifier(modifier)).collect::<Result<_>>()?,
-            tags: names.tag_list(at.prop_str("tags")), natural: at.prop_bool("natural")?,
+            tags: names.tag_list(at.prop_str("tags")), natural: at.prop_bool("natural")?, mirrors: at.prop_str("mirrors-item").map(str::to_owned),
         });
     }
 
     for source in of("item") {
         let at = At::top(source);
         at.allow(&["ability", "mirrors-item"], &[])?;
-        pack.items.push(ItemDef { name: source.name()?.to_owned(), ability: names.ability(at, at.need_str("ability")?)? });
+        pack.items.push(ItemDef { name: source.name()?.to_owned(), ability: names.ability(at, at.need_str("ability")?)?, mirrors: at.prop_str("mirrors-item").map(str::to_owned) });
     }
 
     for source in of("stance") {
@@ -637,14 +637,15 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
 
     for source in of("species") {
         let at = At::top(source);
-        at.allow(&["body", "doctrine", "downed", "tags", "bulk", "mirrors-monster"], &["attribute", "gauges", "natural", "ability", "source"])?;
+        at.allow(&["body", "doctrine", "downed", "tags", "bulk", "mirrors-monster"], &["attribute", "gauges", "natural", "carries", "ability", "source"])?;
         let mut def = SpeciesDef {
             name: source.name()?.to_owned(), body: BodyPlanId(names.get(at, "body-plan", at.need_str("body")?)?), attributes: vec![0; pack.attributes.len()],
-            doctrine: DoctrineId(names.get(at, "doctrine", at.need_str("doctrine")?)?), tags: names.tag_list(at.prop_str("tags")), downed: at.prop_bool("downed")?, bulk: at.int_or("bulk", 1000)?, ..SpeciesDef::default()
+            doctrine: DoctrineId(names.get(at, "doctrine", at.need_str("doctrine")?)?), tags: names.tag_list(at.prop_str("tags")), downed: at.prop_bool("downed")?, bulk: at.int_or("bulk", 1000)?, mirrors: at.prop_str("mirrors-monster").map(str::to_owned), ..SpeciesDef::default()
         };
         for attribute in at.named("attribute") { def.attributes[usize::from(names.get(attribute, "attribute", attribute.arg_str(0)?)?)] = attribute.arg_int(1)?; }
         if let Some(gauges) = at.kid("gauges")? { for gauge in gauges.args_str()? { def.gauges.push(names.gauge(gauges, gauge)?); } }
         for natural in at.named("natural") { def.equipment.push(EquipmentId(names.get(natural, "equipment", natural.arg_str(0)?)?)); }
+        for carried in at.named("carries") { def.loadout.push(EquipmentId(names.get(carried, "equipment", carried.arg_str(0)?)?)); }
         for ability in at.named("ability") { def.abilities.push(names.ability(ability, ability.arg_str(0)?)?); }
         for clock in at.named("source") { def.sources.push(clock.arg_str(0)?.to_owned()); }
         pack.species.push(def);
@@ -673,6 +674,32 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
         pack.reactions.push(EnvReactionDef { state: from, channel: names.channel(at, at.need_str("channel")?)?, becomes, effects: names.effects(at)? });
     }
 
+    let mut bridges = nodes.iter().filter(|source| source.category() == "bridge");
+    if let Some(source) = bridges.next() {
+        let at = At::top(source);
+        at.allow(&[], &["player", "attribute", "proficiency", "use-gain", "searching", "flee-share", "fatigue-stamina", "wear", "stress-fade", "untreated-heal", "injury-limit", "retained-fights", "retain"])?;
+        let player = at.kid("player")?.ok_or_else(|| at.error("missing field player"))?;
+        player.allow(&["species", "doctrine"], &[])?;
+        let searching = match at.kid("searching")? {
+            Some(searching) => { searching.allow(&["attribute", "points"], &[])?; Some((AttributeId(names.get(searching, "attribute", searching.need_str("attribute")?)? as u8), searching.need_int("points")?)) }
+            None => None,
+        };
+        let retain = at.kid("retain")?.ok_or_else(|| at.error("missing field retain"))?;
+        retain.allow(&["death", "maimed", "raid", "social"], &[])?;
+        let mut def = BridgeDef {
+            player_species: SpeciesId(names.get(player, "species", player.need_str("species")?)?), player_doctrine: DoctrineId(names.get(player, "doctrine", player.need_str("doctrine")?)?),
+            attributes: Vec::new(), proficiency: at.field_int("proficiency", 1000)?, use_gain: at.field_int("use-gain", 0)?, searching, flee_share: at.field_int("flee-share", 1000)?, fatigue_stamina: at.field_int("fatigue-stamina", 0)?,
+            wear: at.field_int("wear", 1000)?, stress_fade: at.field_int("stress-fade", 0)?, untreated_heal: at.field_int("untreated-heal", 1000)?,
+            injury_limit: at.need_field_int("injury-limit")?, retained_fights: at.need_field_int("retained-fights")?,
+            retain: RetainWeights { death: retain.int_or("death", 0)?, maimed: retain.int_or("maimed", 0)?, raid: retain.int_or("raid", 0)?, social: retain.int_or("social", 0)? },
+        };
+        for attribute in at.named("attribute") {
+            attribute.allow(&["base", "per-level"], &[])?;
+            def.attributes.push((AttributeId(names.get(attribute, "attribute", attribute.arg_str(0)?)? as u8), attribute.need_int("base")?, attribute.int_or("per-level", 0)?));
+        }
+        pack.bridge = Some(def);
+    }
+    if let Some(second) = bridges.next() { return Err(second.error("duplicate bridge block")); }
     pack.rules = rules(At::top(one("rules")?))?;
     pack.core = core(At::top(one("core")?), &mut names)?;
     pack.tags = names.tags;
@@ -706,10 +733,11 @@ fn rules(at: At<'_>) -> Result<Rules> {
     at.allow(&[], &["upkeep-ticks", "rate-band", "recovery-floor", "margin-spread", "graze-band", "crit-margin", "graze-damage", "crit-coverage", "open-crit-shift", "evasion-startup", "evasion-recovery",
         "aim-focus", "aim-penalty", "capacity-wounded", "capacity-crippled", "debt-ticks", "health-bands", "poise-reset", "downed-upkeeps", "read-thresholds", "flee-edge", "known-confidence",
         "cohesion-loss", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "stress-hurt", "stress-ally-fell", "precise-depth",
-        "signature-gain", "signature-read", "unread-eta", "collision-poise", "threat-step", "threshold-slack"])?;
+        "signature-gain", "signature-read", "unread-eta", "collision-poise", "threat-step", "threshold-slack", "weapon-wear", "worn-power"])?;
     let band = at.kid("rate-band")?.ok_or_else(|| at.error("missing field rate-band"))?;
     let rules = Rules {
         upkeep_ticks: at.need_field_int("upkeep-ticks")?, rate_min: band.arg_int(0)?, rate_max: band.arg_int(1)?, recovery_floor: at.need_field_int("recovery-floor")?,
+        weapon_wear: at.field_int("weapon-wear", 0)?, worn_power: at.field_int("worn-power", 1000)?,
         margin_spread: at.need_field_int("margin-spread")?, graze_band: at.need_field_int("graze-band")?, crit_margin: at.need_field_int("crit-margin")?, graze_damage: at.need_field_int("graze-damage")?,
         crit_coverage: at.field_int("crit-coverage", 1000)?, open_crit_shift: at.field_int("open-crit-shift", 0)?, evasion_startup: at.field_int("evasion-startup", 1000)?, evasion_recovery: at.field_int("evasion-recovery", 1000)?,
         aim_focus: at.field_int("aim-focus", 1000)?, aim_penalty: at.field_int("aim-penalty", 0)?, capacity_wounded: at.field_int("capacity-wounded", 1000)?, capacity_crippled: at.field_int("capacity-crippled", 1000)?,
@@ -729,7 +757,7 @@ fn rules(at: At<'_>) -> Result<Rules> {
 
 fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
     const GAUGES: &[&str] = &["vitality", "blood", "stamina", "shock", "poise", "morale", "momentum", "barrier", "control", "rage", "stress"];
-    const STATS: &[&str] = &["rate", "accuracy", "evasion", "guard", "power", "perception", "resolve", "leadership"];
+    const STATS: &[&str] = &["rate", "accuracy", "evasion", "guard", "power", "perception", "resolve", "leadership", "frame", "fleet"];
     const ABILITIES: &[&str] = &["wait", "flee", "surrender"];
     const STATUSES: &[&str] = &["staggered", "downed", "shaken", "broken", "disarmed", "stabilized"];
     const TAGS: &[&str] = &["tag-vital", "tag-limb", "tag-head"];
@@ -747,7 +775,7 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
         vitality: gauge("vitality")?.ok_or_else(|| need("vitality"))?, blood: gauge("blood")?, stamina: gauge("stamina")?, shock: gauge("shock")?, poise: gauge("poise")?, morale: gauge("morale")?,
         momentum: gauge("momentum")?, barrier: gauge("barrier")?, control: gauge("control")?, rage: gauge("rage")?, stress: gauge("stress")?,
         rate: stat("rate")?.ok_or_else(|| need("rate"))?, accuracy: stat("accuracy")?, evasion: stat("evasion")?, guard: stat("guard")?, power: stat("power")?, perception: stat("perception")?,
-        resolve: stat("resolve")?, leadership: stat("leadership")?,
+        resolve: stat("resolve")?, leadership: stat("leadership")?, frame: stat("frame")?, fleet: stat("fleet")?,
         wait: ability("wait")?.ok_or_else(|| need("wait"))?, flee: ability("flee")?, surrender: ability("surrender")?,
         staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?, disarmed: status("disarmed")?, stabilized: status("stabilized")?,
         grip: capacity("grip")?, mobility: capacity("mobility")?,
@@ -863,7 +891,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
             side.allow(&["objective"], &["combatant", "order"])?;
             let mut combatants = Vec::new();
             for combatant in side.named("combatant") {
-                combatant.allow(&["species", "doctrine", "leader", "band", "slot", "count", "retreat-below", "potion-below"], &["equip", "equip-ladder", "attribute", "carry", "knows", "injury", "gauge", "bind", "proficiency", "ability"])?;
+                combatant.allow(&["species", "doctrine", "leader", "band", "slot", "count", "retreat-below", "potion-below", "level"], &["equip", "equip-ladder", "attribute", "carry", "knows", "injury", "gauge", "bind", "proficiency", "ability"])?;
                 let species = names.species(combatant, combatant.need_str("species")?)?;
                 let body = &pack.bodies[pack.species[species.index()].body.index()];
                 let mut def = ScenarioCombatant {
@@ -872,7 +900,9 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
                     attributes: Vec::new(), equipment: Vec::new(), consumables: Vec::new(), knowledge: Vec::new(), injuries: Vec::new(), start_gauges: Vec::new(), build: Build::default(),
                     placement: Placement { band: combatant.int_or("band", 0)?, slot: combatant.int_or("slot", 0)?, zone: None }, leader: combatant.prop_bool("leader")?,
                     retreat_below: combatant.int_or("retreat-below", 0)?, potion_below: combatant.int_or("potion-below", 0)?, count: combatant.int_or("count", 1)?, bindings: Vec::new(),
+                    level: combatant.prop_int("level")?,
                 };
+                if def.level.is_some() && pack.bridge.is_none() { return Err(combatant.error("level needs the battle pack to declare a bridge block")); }
                 if def.placement.band >= bands { return Err(combatant.error("band lies outside the arena")); }
                 for equip in combatant.named("equip") {
                     // Any property names a piece; the property name only says what it is for the reader.
@@ -896,12 +926,13 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
                     def.injuries.push(Injury { part: PartId(part as u8), wound, severity: wound.map_or(3, |wound| pack.wounds[wound.index()].severity), permanent: wound.is_none_or(|wound| pack.wounds[wound.index()].permanent), treated: injury.prop_bool("treated")? });
                 }
                 for bind in combatant.named("bind") {
-                    bind.allow(&["attribute", "gauge", "count", "present", "confidence", "about"], &[])?;
+                    bind.allow(&["attribute", "gauge", "count", "present", "confidence", "about", "level"], &[])?;
                     if vary.is_none() { return Err(bind.error("bind needs the scenario to declare a vary")); }
                     def.bindings.push(if let Some(attribute) = bind.prop_str("attribute") { Binding::Attribute(names.attribute(bind, attribute)?) }
                         else if let Some(gauge) = bind.prop_str("gauge") { Binding::Gauge(names.gauge(bind, gauge)?) }
                         else if bind.prop_bool("count")? { Binding::Count }
                         else if bind.prop_bool("present")? { Binding::Present }
+                        else if bind.prop_bool("level")? { Binding::Level }
                         else if let Some(fact) = bind.prop_str("confidence") {
                             let subject = match bind.prop_str("about").and_then(|about| about.split_once(':')) { Some(("ability", name)) => Subject::Ability(names.ability(bind, name)?), Some(("species", name)) => Subject::Species(names.species(bind, name)?), _ => Subject::None };
                             Binding::Confidence(KnowledgeFact { key: names.fact(bind, fact)?, subject, value: 1, confidence: 0, provenance: Provenance::Trained, last_confirmed: 0 })
@@ -968,6 +999,30 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
     }
     scenarios.sort_by(|a, b| a.name.cmp(&b.name));
     Ok(ScenarioPack { battle: pack.fingerprint(), scenarios })
+}
+
+/// Every world monster, weapon, armor and battle-usable consumable must have exactly one
+/// counterpart in the battle pack, declared by `mirrors-monster` / `mirrors-item`.
+pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()> {
+    if pack.bridge.is_none() { return Err(miette!("the battle pack has no `bridge` block: it cannot stand beside a world pack")); }
+    let mut problems = Vec::new();
+    let mut tally = |what: &str, name: &str, count: usize| match count { 1 => {} 0 => problems.push(format!("{what} \"{name}\" has no battle counterpart")), many => problems.push(format!("{what} \"{name}\" has {many} battle counterparts")) };
+    for monster in world.monsters.iter().filter(|monster| !world.is_retired(monster.id)) {
+        tally("monster", &monster.name, pack.species.iter().filter(|species| species.mirrors.as_deref() == Some(monster.name.as_str())).count());
+    }
+    for item in world.items.iter().filter(|item| !world.is_retired(item.id)) {
+        match item.kind {
+            a2_content::ItemKind::Weapon | a2_content::ItemKind::Armor => tally(if item.kind == a2_content::ItemKind::Weapon { "weapon" } else { "armor" }, &item.name, pack.equipment.iter().filter(|equipment| equipment.mirrors.as_deref() == Some(item.name.as_str())).count()),
+            a2_content::ItemKind::Consumable if item.heal > 0 => tally("consumable", &item.name, pack.items.iter().filter(|consumable| consumable.mirrors.as_deref() == Some(item.name.as_str())).count()),
+            _ => {}
+        }
+    }
+    for (what, name) in pack.species.iter().filter_map(|species| species.mirrors.as_deref().map(|name| ("species", name)))
+        .chain(pack.equipment.iter().filter_map(|equipment| equipment.mirrors.as_deref().map(|name| ("equipment", name)))).chain(pack.items.iter().filter_map(|item| item.mirrors.as_deref().map(|name| ("item", name)))) {
+        let known = world.monsters.iter().any(|monster| monster.name == name) || world.items.iter().any(|item| item.name == name);
+        if !known { problems.push(format!("battle {what} mirrors \"{name}\", which the world pack does not define")); }
+    }
+    if problems.is_empty() { Ok(()) } else { Err(miette!("the battle pack does not cover the world pack:\n  {}", problems.join("\n  "))) }
 }
 
 #[cfg(test)]
@@ -1103,5 +1158,30 @@ mod tests {
         assert!(matches!(parts[0], Predicate::Cmp(Quantity::GaugeShare(_), Op::Lt, Quantity::Const(400))));
         assert!(matches!(&parts[1], Predicate::Not(inner) if matches!(**inner, Predicate::InRange(0))));
         assert!(matches!(doctrine.rules[0].target, Selector::Lowest(Quantity::GaugeShare(_))));
+    }
+    #[test]
+    fn the_bridge_check_ties_every_world_monster_weapon_armor_and_draught_to_one_battle_counterpart() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).expect("workspace root").to_path_buf();
+        let world = crate::compile(&root.join("content/floor1")).unwrap();
+        let (pack, _) = compile_battle_unlocked(&root.join("content/battle")).unwrap();
+        check_bridge(&world, &pack).unwrap();
+        let refused = |pack: &BattlePack| check_bridge(&world, pack).unwrap_err().to_string();
+        let mut missing = pack.clone();
+        missing.species.iter_mut().find(|species| species.mirrors.as_deref() == Some("Dire Wolf")).unwrap().mirrors = None;
+        assert!(refused(&missing).contains("monster \"Dire Wolf\" has no battle counterpart"));
+        let mut doubled = pack.clone();
+        let twin = doubled.equipment.iter().find(|equipment| equipment.mirrors.as_deref() == Some("Anneal Blade")).unwrap().clone();
+        doubled.equipment.push(twin);
+        assert!(refused(&doubled).contains("weapon \"Anneal Blade\" has 2 battle counterparts"));
+        let mut unarmored = pack.clone();
+        unarmored.equipment.iter_mut().find(|equipment| equipment.mirrors.as_deref() == Some("Coat of Midnight")).unwrap().mirrors = None;
+        assert!(refused(&unarmored).contains("armor \"Coat of Midnight\" has no battle counterpart"));
+        let mut stray = pack.clone();
+        stray.items.iter_mut().find(|item| item.mirrors.is_some()).unwrap().mirrors = Some("Elixir of Nothing".into());
+        let error = refused(&stray);
+        assert!(error.contains("consumable \"Herbal Draught\" has no battle counterpart") && error.contains("mirrors \"Elixir of Nothing\", which the world pack does not define"), "{error}");
+        let mut bare = pack.clone();
+        bare.bridge = None;
+        assert!(refused(&bare).contains("no `bridge` block"));
     }
 }

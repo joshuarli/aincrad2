@@ -49,7 +49,19 @@ def compare(before, after):
         "median_clear_day_ratio": after["summary"]["clear_day"]["median"] / before["summary"]["clear_day"]["median"],
         "clears": [before["clears"], after["clears"]],
         "worst_time_ratio": {"seed": slowest["seed"], "ratio": slowest["elapsed_micros"] / seeds_before[slowest["seed"]]["elapsed_micros"]},
+        # A seed that clears on a different day runs for a different time whatever a day costs,
+        # so the cost of the simulation itself is also compared batch to batch and per day.
+        "slowest_run_ratio": max(row["elapsed_micros"] for row in shared) / max(seeds_before[row["seed"]]["elapsed_micros"] for row in shared),
+        "micros_per_day_ratio": per_day(shared) / per_day([seeds_before[row["seed"]] for row in shared]),
     }
+
+
+def per_day(rows):
+    """Run time per simulated day over the runs that cleared (the others have no clear day to divide by)."""
+    cleared = [row for row in rows if row["clear_day"]]
+    if not cleared:
+        raise SystemExit("no run in the baseline cleared")
+    return sum(row["elapsed_micros"] for row in cleared) / sum(row["clear_day"] for row in cleared)
 
 
 def main(argv=None):

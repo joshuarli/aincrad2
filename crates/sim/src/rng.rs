@@ -18,6 +18,8 @@ pub enum RngTag {
     Boss = 9,
     LastAttack = 10,
     Storylet = 11,
+    /// The seed a fight is resolved under, per episode and encounter.
+    BattleSeed = 12,
 }
 
 /// Opens the stream for `(seed, tag, a, b)`; `a`/`b` are usually entity and episode IDs.

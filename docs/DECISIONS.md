@@ -463,3 +463,37 @@ defines has the same id with or without the test layer. Each layer has its own
 `ids.lock`. Spells, a caster, summons and fixtures for effects no ordinary content
 uses yet live in the test layer; the base pack must lint clean on its own.
 
+### D37 — Every encounter is a battle; the boss is the last exchange loop
+
+The world resolves every encounter in the battle engine through one bridge
+(`sim::bridge`): people, monsters and gear go in as a `Setup`, and what the fight
+left on them comes back out of the `Outcome`. This supersedes the "abstract combat"
+part of D2 and the "low combat variance" clause of D18 as mechanisms; their aims
+stand (fights few, dangerous, decided by preparation and level, readable afterwards).
+The boss fight alone keeps the old exchange loop, in a module marked legacy, until
+the raid layer replaces it. A level is the battle attribute `experience`; nothing
+else about a person's attributes changes with level. Hit points remain the world's
+measure between fights and move by the same share vitality moved in the fight.
+People carry injuries, stress and what their weapon has taught them between fights.
+*Revisit:* when the boss moves to the engine, delete the legacy module and the
+tuning keys only it reads.
+
+### D38 — A kept fight is its setup
+
+A run keeps a bounded number of fights, the most significant first (deaths, maimings,
+raids, what people did to each other), and keeps each as the `Setup` that went in
+plus the digest of the end state. Readers resolve it again for the Log and Trace.
+The engine's determinism is what makes this a record and not a recipe: every
+invariant check re-resolves each kept fight and compares the digest, and a snapshot
+restores only beside the battle pack it was made with. A full Log per fight would
+not fit the per-player memory budget; a setup does, many times over.
+
+### D39 — The world pack names things; the battle pack says what they are in a fight
+
+Monsters, weapons, armor and draughts are world content with prices, drops and
+levels. What each is in a fight (a species with a body and a doctrine, a weapon with
+power and reach, a draught as an ability) is battle content that declares which world
+entry it mirrors. Cardinal's `check-bridge` requires exactly one counterpart for each,
+and the `bridge` block in the battle pack carries every number the mapping needs. The
+`strike` table, which held battle-log verbs in the world pack, is removed
+(`PACK_FORMAT` 6): the narration pack owns words.

@@ -17,7 +17,8 @@ use crate::lab::Lab;
 pub const SENTENCE_REPEATS: usize = 2;
 /// The summary is at most this share of the play-by-play's sentences, permille.
 pub const SUMMARY_SHARE: usize = 400;
-/// A fight with at least `HITS_FOR_VARIETY` landed blows uses at least this many distinct verbs for them.
+/// A fight with at least `HITS_FOR_VARIETY` landed blows words them in at least this many
+/// distinct ways: a verb in a shared frame, or a whole sentence of its own.
 pub const DISTINCT_VERBS: usize = 6;
 pub const HITS_FOR_VARIETY: u32 = 20;
 /// Every event kind can always be said: a template with no conditions whose holes the
@@ -50,11 +51,10 @@ pub fn audit(source: Source<'_>, full: &Narration, summary: &Narration, hits: u3
     }
     if summary.sentences.len() * 1000 > full.sentences.len() * SUMMARY_SHARE && summary.sentences.len() > 1 { return Err(format!("the summary has {} sentences against {} in full", summary.sentences.len(), full.sentences.len())); }
     if hits >= HITS_FOR_VARIETY {
-        let mut verbs: Vec<&str> = full.sentences.iter().filter(|sentence| sentence.evidence.first().and_then(|id| source.log.get(*id)).is_some_and(|event| matches!(event.kind, EventKind::AttackResolved { degree, .. } if degree != Degree::Miss)))
-            .filter_map(|sentence| sentence.verb.as_deref()).collect();
-        verbs.sort_unstable();
-        verbs.dedup();
-        if verbs.len() < DISTINCT_VERBS { return Err(format!("{hits} blows landed but only {} distinct verbs told them: {verbs:?}", verbs.len())); }
+        // A blow is worded by a verb in a common frame or by a sentence of its own; either is one way of telling it.
+        let wordings: std::collections::BTreeSet<(Option<&str>, u32, u16)> = full.sentences.iter().filter(|sentence| sentence.evidence.first().and_then(|id| source.log.get(*id)).is_some_and(|event| matches!(event.kind, EventKind::AttackResolved { degree, .. } if degree != Degree::Miss)))
+            .map(|sentence| match sentence.verb.as_deref() { Some(verb) => (Some(verb), 0, 0), None => (None, sentence.phrase, sentence.variant) }).collect();
+        if wordings.len() < DISTINCT_VERBS { return Err(format!("{hits} blows landed but only {} distinct wordings told them", wordings.len())); }
     }
     Ok(())
 }

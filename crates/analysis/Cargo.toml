@@ -13,6 +13,8 @@ serde.workspace = true
 postcard.workspace = true
 a2-base.workspace = true
 a2-sim.workspace = true
+a2-battle.workspace = true
+a2-battle-text.workspace = true
 
 [lints]
 workspace = true

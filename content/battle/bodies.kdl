@@ -93,7 +93,7 @@ wound "bruise" {
 }
 wound "cut" {
     channels "slash" "pierce"
-    depth 80 299
+    depth 80 159
     severity 1
     bleed 1
     clots 6
@@ -101,6 +101,41 @@ wound "cut" {
     heal-days 3
     treat "bleed"
     weight 10
+}
+// Between a scratch and a wound that lays someone up: it slows the part for a week.
+wound "gash" {
+    channels "slash"
+    depth 160 299
+    severity 2
+    bleed 1
+    clots 8
+    penalty 60
+    shock 4
+    heal-days 6
+    treat "bleed"
+    weight 10
+}
+wound "torn-flesh" {
+    channels "pierce"
+    depth 160 299
+    severity 2
+    bleed 1
+    clots 6
+    penalty 60
+    shock 4
+    heal-days 6
+    treat "bleed"
+    weight 10
+}
+wound "sprain" {
+    channels "blunt"
+    depth 160 299
+    part-tags "limb"
+    severity 2
+    penalty 100
+    shock 3
+    heal-days 7
+    weight 15
 }
 wound "deep-cut" {
     channels "slash"
@@ -218,7 +253,44 @@ wound "nerve-damage" {
     penalty 700
     shock 12
     permanent
-    weight 1
+    weight 2
+}
+// What a deep wound to a small part can take for good.
+wound "lost-finger" {
+    channels "slash" "pierce"
+    depth 160 5000
+    part-tags "hand"
+    severity 2
+    bleed 2
+    clots 20
+    penalty 200
+    shock 10
+    permanent
+    treat "bleed"
+    weight 4
+}
+wound "ruined-knee" {
+    channels "blunt" "slash" "pierce"
+    depth 450 5000
+    part-tags "leg"
+    severity 3
+    penalty 300
+    shock 14
+    permanent
+    weight 2
+}
+wound "lost-eye" {
+    channels "slash" "pierce"
+    depth 300 5000
+    part-tags "head"
+    severity 3
+    bleed 1
+    clots 15
+    penalty 350
+    shock 16
+    permanent
+    treat "bleed"
+    weight 2
 }
 wound "scorch" {
     channels "fire"

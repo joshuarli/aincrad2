@@ -6,3 +6,4 @@ pub mod history;
 pub mod biography;
 pub mod metrics;
 pub mod stories;
+pub mod fights;

@@ -30,6 +30,10 @@ struct Cli { #[command(subcommand)] cmd: Cmd }
 struct RunOptions {
     #[arg(long, default_value_t=1)] seed:u64,
     #[arg(long, default_value="content/floor1")] content:PathBuf,
+    /// The battle rules directory fights are resolved under.
+    #[arg(long, default_value="content/battle")] battle_content:PathBuf,
+    /// The narration directory kept fights are told with.
+    #[arg(long, default_value="content/battle-text")] battle_text:PathBuf,
     #[arg(long)] players:Option<u16>,
     #[arg(long)] overlay:Vec<PathBuf>,
     #[arg(long, default_value_t=365)] day_cap:u32,
@@ -140,12 +144,21 @@ fn compile(options:&RunOptions)->Result<Content> {
         if usize::from(players)>content.names.len(){return Err(miette!("population {players} exceeds {} generated unique names",content.names.len()));}content.population.count=players;content.population.beta_count=content.population.beta_count.min(players); }
     Ok(content)
 }
-fn run(options:&RunOptions)->Result<(World,u64,u64)> {
-    let content=compile(options)?; run_with_content(options,&content)
+/// What fights are resolved under and told with.
+struct BattleRules {pack:a2_battle::BattlePack,text:a2_battle_text::NarrationPack}
+/// The battle pack beside a world pack, refused unless it covers every monster and piece of gear in it.
+fn compile_battle(options:&RunOptions,content:&Content)->Result<BattleRules> {
+    let pack=a2_cardinal::battle::compile_battle(&options.battle_content)?;
+    a2_cardinal::battle::check_bridge(content,&pack)?;
+    let text=a2_cardinal::battle::text::compile_text(&options.battle_text,&pack)?;
+    Ok(BattleRules {pack,text})
 }
-fn run_with_content(options:&RunOptions,content:&Content)->Result<(World,u64,u64)> {
-    let mut world=World::new(content,options.seed);
-    if let Some(root)=&options.output {storage::create(root,content,&world)?;}
+fn run(options:&RunOptions)->Result<(World,u64,u64)> {
+    let content=compile(options)?; let battle=compile_battle(options,&content)?; run_with_content(options,&content,&battle)
+}
+fn run_with_content(options:&RunOptions,content:&Content,battle:&BattleRules)->Result<(World,u64,u64)> {
+    let mut world=World::new(content,&battle.pack,options.seed);
+    if let Some(root)=&options.output {storage::create(root,content,&battle.pack,&battle.text,&world)?;}
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);
     for day in 1..=options.day_cap {
         #[allow(clippy::disallowed_types)]
@@ -183,10 +196,11 @@ fn audit_memory(path:&Path)->Result<()> {
     print_json(&report)
 }
 fn save_final(root:&Path,content:&Content,world:&World,day_cap:u32,elapsed:u64,peak:u64)->Result<()> {
-    let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,
+    let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,
         end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:elapsed};
     storage::write_binary(&root.join("chronicle.bin"),&world.chronicle)?;
     storage::write_binary(&root.join("battles.bin"),&world.battles)?;
+    storage::write_binary(&root.join("fights.bin"),&world.fights)?;
     storage::write_binary(&root.join("propagation.bin"),&world.propagation)?;
     storage::write_binary(&root.join("story-log.bin"),&stories::observe(world,content))?;
     fs::write(root.join("observations.json"),serde_json::to_vec_pretty(&stories::detect(world,content)).into_diagnostic()?).into_diagnostic()?;
@@ -196,8 +210,8 @@ fn save_final(root:&Path,content:&Content,world:&World,day_cap:u32,elapsed:u64,p
 fn require_code(saved:&SavedRun)->Result<()> {if saved.meta.code!=storage::code_identity()? {Err(miette!("replay and deep traces require the saved source version; compiled source fingerprint differs from meta.code"))}else{Ok(())}}
 fn replay(saved:&SavedRun,nearest:Option<SimTime>,until:SimTime)->Result<World> {
     let mut world=if let Some(time)=nearest {storage::nearest_snapshot(saved,time)?}else{
-        let initial=World::restore(&saved.content,&fs::read(saved.root.join("snapshots/d000.bin")).into_diagnostic()?).map_err(|e|miette!("{e}"))?;
-        let mut fresh=World::new(&saved.content,saved.meta.seed);
+        let initial=World::restore(&saved.content,&saved.battle,&fs::read(saved.root.join("snapshots/d000.bin")).into_diagnostic()?).map_err(|e|miette!("{e}"))?;
+        let mut fresh=World::new(&saved.content,&saved.battle,saved.meta.seed);
         for player in &initial.players {if let a2_sim::state::Controller::External(slot)=player.controller {fresh.setup_external(player.id,slot).map_err(|e|miette!("{e}"))?;}}
         if fresh.hash()!=initial.hash() {return Err(miette!("initial snapshot differs from fresh seeded world"));}fresh
     };
@@ -283,11 +297,11 @@ fn batch(seed_text:&str,options:&RunOptions)->Result<()> {
     if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()){fs::create_dir_all(parent).into_diagnostic()?;}
     let seeds=seeds(seed_text)?;let mut seen=BTreeSet::new();
     for &seed in &seeds {if !seen.insert(seed) {return Err(miette!("duplicate seed {seed}"));}}
-    let content=compile(options)?;
+    let content=compile(options)?;let battle=compile_battle(options,&content)?;
     fs::create_dir(root).into_diagnostic()?;
     let results:Vec<Result<(BatchRow,String)>>=a2_sim::native_parallel::with_workers(|| seeds.par_iter().map(|&seed| {
         let mut per_run=options.clone();per_run.seed=seed;per_run.output=Some(root.join(format!("s{seed}")));
-        let (world,elapsed,peak)=run_with_content(&per_run,&content)?;
+        let (world,elapsed,peak)=run_with_content(&per_run,&content,&battle)?;
         let mut measured=metrics::measure(&world,&world.content);
         measured.values.insert("elapsed_micros".into(),i64::try_from(elapsed).into_diagnostic()?);
         if elapsed>0{measured.values.insert("decisions_per_second".into(),a2_base::fixed::mul_div(measured.values["decision_count"],1_000_000,i64::try_from(elapsed).into_diagnostic()?));}
@@ -337,7 +351,7 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
     let checks:Vec<Result<(bool,bool,bool,bool)>>=a2_sim::native_parallel::with_workers(|| rows.par_iter().map(|row| {
         let saved=storage::load(&root.join(format!("s{}",row.seed)))?;
         let replayed=replay(&saved,None,saved.world.time)?;
-        let mut duplicate=World::new(&saved.content,saved.meta.seed);duplicate.run_until(cap_time(saved.meta.day_cap)?);duplicate.finish_stalled();
+        let mut duplicate=World::new(&saved.content,&saved.battle,saved.meta.seed);duplicate.run_until(cap_time(saved.meta.day_cap)?);duplicate.finish_stalled();
         Ok((saved.meta.players==100&&saved.meta.day_cap==365,replayed.hash()==saved.world.hash(),duplicate.hash()==saved.world.hash(),!saved.inputs.is_empty()))
     }).collect());
     let mut external_runs=0;
@@ -406,7 +420,7 @@ fn bench(players:&str,wasm:bool,path:&Path)->Result<()> {
     let mut rows=String::new();if !Path::new("experiments/bench.csv").exists(){rows.push_str("code,target,players,elapsed_micros,snapshot_bytes,chronicle_bytes,beliefs_p50,beliefs_p99\n");}
     for count in players.split(',') {
         let count:u16=count.parse().into_diagnostic()?;if count==0 {return Err(miette!("benchmark population must be positive"));}
-        let options=RunOptions {seed:42,content:path.to_owned(),players:Some(count),overlay:vec![],day_cap:365,output:None};
+        let options=RunOptions {seed:42,content:path.to_owned(),players:Some(count),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle-text"),overlay:vec![],day_cap:365,output:None};
         let (world,elapsed,_)=run(&options)?;let metrics=metrics::measure(&world,&world.content);
         rows.push_str(&format!("{},native,{count},{elapsed},{},{},{},{}\n",storage::code_identity()?,metrics.values["snapshot_bytes"],metrics.values["chronicle_bytes"],metrics.values["beliefs_p50"],metrics.values["beliefs_p99"]));
         println!("native {count}: {elapsed} µs, {} snapshot bytes",metrics.values["snapshot_bytes"]);
@@ -422,10 +436,10 @@ fn bench(players:&str,wasm:bool,path:&Path)->Result<()> {
     use std::io::Write;let mut file=fs::OpenOptions::new().create(true).append(true).open("experiments/bench.csv").into_diagnostic()?;file.write_all(rows.as_bytes()).into_diagnostic()?;Ok(())
 }
 fn play(player:&str,options:&RunOptions)->Result<()> {
-    let content=compile(options)?;let mut world=World::new(&content,options.seed);
+    let content=compile(options)?;let battle=compile_battle(options,&content)?;let mut world=World::new(&content,&battle.pack,options.seed);
     let id=if let Ok(raw)=player.parse::<u32>() {PlayerId(raw)}else{let ids:Vec<_>=world.players.iter().filter(|p|content.names[p.name.index()]==player).map(|p|p.id).collect();match ids.as_slice(){[id]=>*id,_=>return Err(miette!("player name is absent or ambiguous; use an ID"))}};
     world.setup_external(id,0).map_err(|e|miette!("{e}"))?;
-    if let Some(root)=&options.output {storage::create(root,&content,&world)?;}
+    if let Some(root)=&options.output {storage::create(root,&content,&battle.pack,&battle.text,&world)?;}
     #[allow(clippy::disallowed_types)]
     let start=Instant::now();let until=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);let stdin=io::stdin();let mut lines=stdin.lock().lines();let mut draft=Vec::new();let mut last_observation=None;
     loop {
@@ -456,16 +470,27 @@ fn play(player:&str,options:&RunOptions)->Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// The shipped battle rules and narration, compiled once for the tests that run real worlds.
+    fn battle_rules()->&'static BattleRules {
+        static RULES:std::sync::OnceLock<BattleRules>=std::sync::OnceLock::new();
+        RULES.get_or_init(||{
+            let root=Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+            let pack=a2_cardinal::battle::compile_battle_unlocked(&root.join("content/battle")).unwrap().0;
+            let text=a2_cardinal::battle::text::compile_text_unlocked(&root.join("content/battle-text"),&pack).unwrap().0;
+            BattleRules {pack,text}
+        })
+    }
     #[test]
     fn saved_external_run_replays_rejections_slots_and_pending_final_decision() {
         use a2_base::ids::LocationId;
         use a2_protocol::{Action,Turn};
         let content_path=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1");
         let content=a2_cardinal::compile(&content_path).unwrap();
-        let mut world=World::new(&content,42);
+        let rules=battle_rules();
+        let mut world=World::new(&content,&rules.pack,42);
         world.setup_external(PlayerId(0),7).unwrap();
         let root=std::env::temp_dir().join(format!("a2-external-run-test-{}",std::process::id()));
-        storage::create(&root,&content,&world).unwrap();
+        storage::create(&root,&content,&rules.pack,&rules.text,&world).unwrap();
         world.run_until(SimTime(60));
         let rejected=world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Travel {to:LocationId(u16::MAX)}});
         assert!(rejected.action_failure.is_some());
@@ -491,16 +516,18 @@ mod tests {
         let mut content=a2_cardinal::compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
         content.population.count=2;content.population.beta_count=0;
         let location=content.locations.iter().find(|location|location.kind==a2_content::LocationKind::Field).unwrap().id;
-        for monster in &mut content.monsters {monster.attack=1000;monster.hp=10000;}
-        let mut world=World::new(&content,0);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
+        // Three at once: the one who went in all but dead falls, and the other leaves at the first scratch.
+        let table=content.locations[location.index()].encounter_table.unwrap();
+        content.encounter_tables[table.index()].groups.truncate(1);content.encounter_tables[table.index()].groups[0].count=3;
+        let mut world=World::new(&content,&battle_rules().pack,0);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
         world.parties.push(Party {id:PartyId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],pending_members:vec![],active:true,suspended:false,hunts:0,loot_cursor:0});
         for player in &mut world.players {player.party=Some(PartyId(0));player.body.location=location;player.policy.retreat_below=a2_base::Permille::ZERO;player.inventory.remove(&content.population.potion);}
-        world.players[0].body.hp=1;world.players[0].body.hp_max=1;world.players[1].body.hp=100000;world.players[1].body.hp_max=100000;
+        world.players[0].body.hp=1;world.players[1].body.level=4;world.players[1].body.hp_max=360;world.players[1].body.hp=360;world.players[1].policy.retreat_below=a2_base::Permille::new(990);
         world.pending=Some(PendingDecision {player:PlayerId(0),seq:0,attempt:0});
         assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Hunt {hours:3}}).action_failure.is_none());
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
-        let saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0},content,inputs:world.input_log.clone(),world:world.clone()};
+        let saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0},content,battle:world.battle.clone(),text:battle_rules().text.clone(),inputs:world.input_log.clone(),world:world.clone()};
         let mut replayed=before_completion.clone();advance_replay_boundary(&mut replayed,&saved,world.time,true);
         assert_eq!(replayed.hash(),world.hash(),"external driver stops before same-minute survivor decisions");
         let mut historical=before_completion;advance_replay_boundary(&mut historical,&saved,world.time,false);
@@ -510,7 +537,7 @@ mod tests {
     fn actual_declined_party_invitation_is_remembered_by_its_proposer() {
         use a2_protocol::{Act,Action,Proposal,Turn};
         let content=a2_cardinal::compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
-        let mut world=World::new(&content,1);
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         let proposed=world.apply(PlayerId(0),Turn {acts:vec![Act::Propose {to:PlayerId(1),proposal:Proposal::PartyInvite,via:None}],action:Action::Wait {minutes:360}});
         assert!(proposed.act_failures.is_empty());assert!(proposed.action_failure.is_none());
         let commitment=world.commitments.last().unwrap().id;
@@ -521,13 +548,13 @@ mod tests {
         let memory_kind=content.memory_kinds.iter().find(|kind|kind.name=="refused-my-proposal").unwrap().id;
         let edge=world.players[0].relations.iter().find(|edge|edge.to==PlayerId(1)).unwrap();
         assert!(edge.memories.iter().any(|memory|memory.kind==memory_kind&&memory.event==event.id&&memory.commitment==Some(commitment)),"the proposer must retain who refused the invitation and its actual refusal event");
-        let restored=World::restore(&content,&world.snapshot()).unwrap();
+        let restored=World::restore(&content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap();
         assert_eq!(restored.players[0].relations.iter().find(|edge|edge.to==PlayerId(1)).unwrap().memories,edge.memories);
     }
     #[test]
     fn beta_trait_overrides_preserve_the_full_trait_set_in_observations() {
         let content=a2_cardinal::compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
-        let world=World::new(&content,1);let beta=world.players.iter().find(|player|player.is_beta).unwrap();
+        let world=World::new(&content,&a2_battle::BattlePack::default(),1);let beta=world.players.iter().find(|player|player.is_beta).unwrap();
         let actual:BTreeSet<_>=world.observe(beta.id).mind.traits.iter().map(|trait_|trait_.kind.id).collect();
         let expected:BTreeSet<_>=content.population.trait_ranges.iter().map(|(kind,_,_,_)|*kind).collect();
         assert_eq!(actual,expected,"beta overrides must preserve every ordinary trait");
@@ -535,23 +562,23 @@ mod tests {
     #[test]
     fn concurrent_batch_preserves_requested_seed_order_and_serial_world_hashes() {
         let root=std::env::temp_dir().join(format!("a2-batch-order-{}",std::process::id()));
-        let options=RunOptions {seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1"),players:Some(6),overlay:vec![],day_cap:1,output:Some(root.clone())};
+        let options=RunOptions {seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1"),players:Some(6),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle-text"),overlay:vec![],day_cap:1,output:Some(root.clone())};
         batch("42,1",&options).unwrap();let rows=read_rows(&root).unwrap();
         assert_eq!(rows.iter().map(|row|row.seed).collect::<Vec<_>>(),vec![42,1]);
         let content=compile(&options).unwrap();
-        for row in rows {let mut world=World::new(&content,row.seed);world.run_until(cap_time(1).unwrap());world.finish_stalled();assert_eq!(row.final_hash,a2_sim::world::hex(&world.hash()));}
+        for row in rows {let mut world=World::new(&content,&battle_rules().pack,row.seed);world.run_until(cap_time(1).unwrap());world.finish_stalled();assert_eq!(row.final_hash,a2_sim::world::hex(&world.hash()));}
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn duplicate_batch_seeds_fail_before_creating_run_outputs() {
         let root=std::env::temp_dir().join(format!("a2-batch-duplicates-{}",std::process::id()));
-        let options=RunOptions {seed:1,content:"unused".into(),players:None,overlay:vec![],day_cap:1,output:Some(root.clone())};
+        let options=RunOptions {seed:1,content:"unused".into(),players:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle-text"),overlay:vec![],day_cap:1,output:Some(root.clone())};
         assert!(batch("1,1",&options).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
     }
     #[test]
     fn mvp_writes_history_from_one_completed_saved_simulation() {
         let root=std::env::temp_dir().join(format!("a2-history-pipeline-{}",std::process::id()));
-        let options=RunOptions {seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1"),players:Some(6),overlay:vec![],day_cap:2,output:Some(root.clone())};
+        let options=RunOptions {seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1"),players:Some(6),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle-text"),overlay:vec![],day_cap:2,output:Some(root.clone())};
         let path=run_mvp(&options).unwrap();let saved=storage::load(&root).unwrap();
         assert_eq!(path,root.join("history.html"));
         assert_eq!(fs::read_to_string(path).unwrap(),a2_worldlab::report::render(&saved));
@@ -566,7 +593,7 @@ mod tests {
     #[cfg(feature="memory-audit")]
     fn memory_audit_replays_exact_saved_world_and_writes_separate_peak_evidence() {
         let root=std::env::temp_dir().join(format!("a2-memory-audit-cli-{}",std::process::id()));
-        let options=RunOptions {seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1"),players:Some(6),overlay:vec![],day_cap:2,output:Some(root.clone())};
+        let options=RunOptions {seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1"),players:Some(6),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle-text"),overlay:vec![],day_cap:2,output:Some(root.clone())};
         let _=run(&options).unwrap();let original=fs::read(root.join("meta.json")).unwrap();
         audit_memory(&root).unwrap();let saved=storage::load(&root).unwrap();
         let audit:serde_json::Value=serde_json::from_slice(&fs::read(root.join("memory-audit.json")).unwrap()).unwrap();
@@ -583,13 +610,13 @@ mod tests {
             let mut seed_content=content.clone();
             // A full population exercises overlapping invitations that sparse runs miss.
             if seed==1 {seed_content.population.count=100;seed_content.population.beta_count=seed_content.population.beta_count.min(100);}
-            let mut world=World::new(&seed_content,seed);
-            let mut restored=World::restore(&seed_content,&world.snapshot()).unwrap();
+            let mut world=World::new(&seed_content,&battle_rules().pack,seed);
+            let mut restored=World::restore(&seed_content,&battle_rules().pack,&world.snapshot()).unwrap();
             for day in 1..=3 {
                 let until=SimTime(day*1440);world.run_until(until);restored.run_until(until);
                 world.validate_invariants().unwrap();restored.validate_invariants().unwrap();
                 assert_eq!(world.hash(),restored.hash(),"seed {seed} checkpoint {day}");
-                restored=World::restore(&seed_content,&world.snapshot()).unwrap();
+                restored=World::restore(&seed_content,&battle_rules().pack,&world.snapshot()).unwrap();
                 assert_eq!(world.hash(),restored.hash(),"seed {seed} restored checkpoint {day}");
             }
             world.finish_stalled();world.validate_invariants().unwrap();

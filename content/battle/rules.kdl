@@ -7,6 +7,10 @@ rules {
     recovery-floor 2
     opening-ticks 10
 
+    // A blade is good for about a hundred blows; spent, it still swings at half its worth.
+    weapon-wear 1
+    worn-power 500
+
     // The margin ladder. Scores sit near 100, so these are a few percent each.
     margin-spread 30
     graze-band 20
@@ -77,6 +81,8 @@ core {
     perception "perception"
     resolve "resolve"
     leadership "leadership"
+    frame "frame"
+    fleet "fleet"
     wait "wait"
     flee "flee"
     surrender "surrender"
@@ -99,6 +105,9 @@ attribute "agility"
 attribute "endurance"
 attribute "perception"
 attribute "will"
+// What a level is: practice that tells in every exchange. Nobody has any unless
+// whoever sets the fight up says so, so a fight between the unlevelled is unchanged by it.
+attribute "experience"
 
 capacity "grip"
 capacity "mobility"
@@ -117,6 +126,7 @@ stat "accuracy" {
     base 60
     add attribute="agility" permille=2000
     add attribute="perception" permille=2000
+    add attribute="experience" permille=5000
     scale-by "vision"
     clamp 0 400
     stage step=120 cap=4
@@ -125,6 +135,7 @@ stat "evasion" {
     base 40
     add attribute="agility" permille=3000
     add attribute="perception" permille=1000
+    add attribute="experience" permille=8300
     scale-by "mobility" "balance"
     clamp 0 400
     stage step=250 cap=4
@@ -134,6 +145,7 @@ stat "guard" {
     base 60
     add attribute="might" permille=2000
     add attribute="agility" permille=2000
+    scale-by "grip"
     clamp 0 300
     stage step=150 cap=4
 }
@@ -141,7 +153,8 @@ stat "guard" {
 stat "power" {
     base 700
     add attribute="might" permille=30000
-    clamp 300 2000
+    add attribute="experience" permille=150000
+    clamp 300 4000
     stage step=150 cap=4
 }
 stat "perception" {
@@ -158,8 +171,24 @@ stat "leadership" {
     add attribute="will" permille=30000
     clamp 0 800
 }
+// Getting away and running down: quickness, and knowing how. Nobody outruns what is
+// far above their level.
+stat "fleet" {
+    add attribute="agility" permille=100000
+    add attribute="experience" permille=30000
+    clamp 100 4000
+}
+// How sturdy the bones are against the species' ordinary build, permille.
+stat "frame" {
+    base 700
+    add attribute="endurance" permille=30000
+    add attribute="experience" permille=120000
+    clamp 400 4000
+}
 stat "toughness" {
     add attribute="endurance" permille=10000
+
+    add attribute="experience" permille=12000
 }
 stat "wind" {
     base 40

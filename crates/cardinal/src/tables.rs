@@ -78,7 +78,6 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "monster"=>RetiredId::Monster(MonsterId(id)),
             "encounter-table"=>RetiredId::EncounterTable(EncounterTableId(id)),
             "pattern"=>RetiredId::Pattern(PatternId(id)),
-            "strike"=>RetiredId::Strike(StrikeId(id)),
             "boss"=>RetiredId::Boss(BossId(id)),
             "item"=>RetiredId::Item(ItemKindId(id)),
             "vendor"=>RetiredId::Vendor(VendorId(id)),
@@ -128,19 +127,6 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             }
             "encounter-table"=>{let groups=children(node).iter().filter(|node|node.name().value()=="group").map(|node|Ok(EncounterGroupDef{monster:MonsterId(r.id("monster",string(node,0).ok_or_else(||source.error("group requires monster"))?)?),count:property(&r,node,"count")?,weight:property(&r,node,"weight")?})).collect::<Result<_>>()?;pack.encounter_tables.push(EncounterTableDef{id:EncounterTableId(r.own()?),name:name()?,groups});}
             "pattern"=>pack.patterns.push(PatternDef{id:PatternId(r.own()?),name:name()?}),
-            "strike"=>{
-                let names=|field:&str|children(node).iter().filter(|child|child.name().value()==field).map(|child|string(child,0).ok_or_else(||source.error(format!("{field} requires a name")))).collect::<Result<Vec<_>>>();
-                let weapons=names("weapon")?.into_iter().map(|weapon|r.id("item",weapon).map(ItemKindId)).collect::<Result<_>>()?;
-                let monsters=names("monster")?.into_iter().map(|monster|r.id("monster",monster).map(MonsterId)).collect::<Result<_>>()?;
-                let patterns=children(node).iter().filter(|child|child.name().value()=="pattern").map(|child|Ok(StrikePatternDef{pattern:PatternId(r.id("pattern",string(child,0).ok_or_else(||source.error("pattern requires a name"))?)?),intro:property_string(&r,child,"intro")?.to_owned()})).collect::<Result<_>>()?;
-                let verbs=|child:&KdlNode|child.entries().iter().filter(|entry|entry.name().is_none()).map(|entry|entry.value().as_string().map(str::to_owned).ok_or_else(||source.error("verbs must be strings"))).collect::<Result<Vec<_>>>();
-                let tiers=children(node).iter().filter(|child|child.name().value()=="tier").map(|child|{
-                    let up_to=child.get("up-to").map(|_|property::<u16>(&r,child,"up-to")).transpose()?.map(|value|if value>1000{Err(source.error("tier up-to is a share of health in 0..1000")) }else{Ok(Permille::new(i32::from(value)))}).transpose()?;
-                    Ok(StrikeTierDef{up_to,verbs:verbs(child)?})
-                }).collect::<Result<_>>()?;
-                let finishers=children(node).iter().filter(|child|child.name().value()=="finisher").map(verbs).collect::<Result<Vec<_>>>()?.concat();
-                pack.strikes.push(StrikeDef{id:StrikeId(r.own()?),name:name()?,weapons,monsters,patterns,tiers,finishers});
-            }
             "boss"=>{
                 let phases=children(node).iter().filter(|node|node.name().value()=="phase").map(|node|{let below:u16=property(&r,node,"below-hp")?;if below>1000{return Err(source.error("phase threshold outside range"));}Ok(BossPhaseDef{below_hp:Permille::new(i32::from(below)),pattern:PatternId(r.id("pattern",property_string(&r,node,"pattern")?)?),hp:property(&r,node,"hp")?,attack:property(&r,node,"attack")?,targets:property(&r,node,"targets")?})}).collect::<Result<_>>()?;
                 pack.bosses.push(BossDef{id:BossId(r.own()?),name:name()?,location:LocationId(r.reference("location","location")?),phases,sentinel:MonsterId(r.reference("sentinel","monster")?),reward:ItemKindId(r.reference("reward","item")?),recommended_power:r.n("recommended-power")?});
@@ -204,7 +190,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
         }
     }
     macro_rules! sort {($($field:ident),*)=>{$(pack.$field.sort_by_key(|def|def.id);)*};}
-    sort!(locations,edges,monsters,encounter_tables,patterns,strikes,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets);
+    sort!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets);
     for refs in [&mut pack.registry_refs.inputs,&mut pack.registry_refs.selectors,&mut pack.registry_refs.conditions,&mut pack.registry_refs.predicates,&mut pack.registry_refs.resolvers,&mut pack.registry_refs.truths] {refs.sort();refs.dedup();}
     pack.names.sort_by_key(|name|ids.values[&("name".to_owned(),name.clone())]);
     pack.upgrades.sort_by_key(|def|def.plus);
@@ -223,8 +209,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     if nodes.iter().filter(|source|source.category()=="population").count()!=1 {return Err(fail("exactly one population block is required"));}
     for source in nodes {validate_fields(source)?;}
     macro_rules! dense {($($field:ident),*)=>{$(for (index,def) in pack.$field.iter().enumerate(){if def.id.index()!=index{return Err(fail(concat!(stringify!($field)," IDs must form a dense table")));}})*};}
-    dense!(locations,edges,monsters,encounter_tables,patterns,strikes,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets);
-    validate_strikes(nodes,pack)?;
+    dense!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets);
     for rule in pack.rel_rules.iter().filter(|rule|rule.memory && !pack.is_retired(rule.id)) {
         if !pack.memory_kinds.iter().any(|memory|memory.name==rule.name && !pack.is_retired(memory.id)) {
             let source=nodes.iter().find(|source|source.category()=="rel-rule" && source.name().ok()==Some(rule.name.as_str())).expect("compiled relationship rule source");
@@ -362,31 +347,6 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     Ok(())
 }
 
-// Every weapon, monster and boss pattern must belong to exactly one strike, so a battle
-// record can always name how a blow landed. Tiers climb in severity and end open.
-fn validate_strikes(nodes:&[SourceNode],pack:&Content)->Result<()> {
-    let source_of=|category:&str,name:&str|nodes.iter().find(|source|source.category()==category && source.name().ok()==Some(name)).expect("compiled definition has a source");
-    for strike in &pack.strikes {
-        let source=source_of("strike",&strike.name);
-        if strike.tiers.is_empty() || strike.tiers.iter().any(|tier|tier.verbs.is_empty()) {return Err(source.error("every strike tier needs at least one verb"));}
-        let (last,rest)=strike.tiers.split_last().expect("tiers are nonempty");
-        if last.up_to.is_some() {return Err(source.error("the last strike tier must be open-ended (omit up-to)"));}
-        let bounds:Vec<_>=rest.iter().map(|tier|tier.up_to).collect();
-        if bounds.iter().any(Option::is_none) || !bounds.windows(2).all(|pair|pair[0]<pair[1]) {return Err(source.error("strike tiers must give strictly increasing up-to bounds"));}
-        if strike.finishers.is_empty() {return Err(source.error("a strike needs at least one finisher"));}
-    }
-    for item in pack.items.iter().filter(|item|item.kind==ItemKind::Weapon) {
-        if pack.strikes.iter().filter(|strike|strike.weapons.contains(&item.id)).count()!=1 {return Err(source_of("item",&item.name).error("every weapon belongs to exactly one strike"));}
-    }
-    for monster in &pack.monsters {
-        if pack.strikes.iter().filter(|strike|strike.monsters.contains(&monster.id)).count()!=1 {return Err(source_of("monster",&monster.name).error("every monster belongs to exactly one strike"));}
-    }
-    for pattern in &pack.patterns {
-        if pack.strikes.iter().flat_map(|strike|&strike.patterns).filter(|entry|entry.pattern==pattern.id).count()!=1 {return Err(source_of("pattern",&pattern.name).error("every boss pattern belongs to exactly one strike"));}
-    }
-    Ok(())
-}
-
 fn validate_fields(source:&SourceNode)->Result<()> {
     let allowed:&[&str]=match source.category() {
         "tuning"=>&["hp-base","hp-per-level","attack-per-level","defense-per-level","proficiency-attack-divisor","xp-per-level","discovery-xp","xp-danger","party-xp","combat-exchanges","variance-min","variance-max","durability-per-encounter","hunt-fatigue","explore-fatigue","travel-fatigue","fatigue-penalty-at","fatigue-attack-multiplier","rest-fatigue-per-hour","rest-full-hp-minutes","inn-stay-minutes","explore-minutes","upgrade-minutes","repair-minutes","write-guide-minutes","copy-guide-minutes","max-episode-minutes","potion-heal","npc-success-multiplier","npc-upgrade-fee","npc-repair-fee","player-repair-fee","combat-skill-gain","searching-skill-gain","smithing-skill-gain","boss-surprise-multiplier","boss-reset-minutes","career-margin","method-margin","trait-drift-limit","confidence-tell","belief-limit","relationship-limit","gossip-facts","default-retreat-below","default-potion-below","raid-min-level","raid-min-size","career-reviews","assumption-confidence","emergency-hp","emergency-fatigue","offer-threshold","proposal-threshold","obligation-base","obligation-loyalty-weight","obligation-relationship-weight","offer-trait-threshold","raid-grace-minutes","boss-surprise-exchanges","hop-decay","relationship-familiarity-decay","relationship-trust-decay","relationship-affinity-decay","saved-hp-threshold","last-attack-envy-divisor","significance-rarity-bonus","significance-participant-weight","significance-reversal-bonus","narrow-survival-hp-threshold","wealth-loss-threshold","trait-drift-significance","knowledge-sales-week-target","player-upgrade-success-base","player-upgrade-skill-divisor","smithing-success-gain-multiplier","conflicting-evidence-divisor","misinformation-trust-divisor","encounter-group-danger-after","encounter-group-danger-cap"],
@@ -394,7 +354,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "location"=>&["kind","safe","level-min","level-max","hidden","difficulty","inn-price","encounter-table","encounters-per-hour","spawn-pool","respawn-per-hour","tavern-session","monument"],
         "edge"=>&["from","to","minutes","hidden","encounter-rate"],
         "monster"=>&["level","hp","attack","defense","col-min","col-max","drop"],
-        "encounter-table"=>&["group"],"strike"=>&["weapon","monster","pattern","tier","finisher"],"pattern"|"trait"|"skill"|"memory"|"name"=>&[],
+        "encounter-table"=>&["group"],"pattern"|"trait"|"skill"|"memory"|"name"=>&[],
         "boss"=>&["location","sentinel","reward","recommended-power","phase"],
         "item"=>&["kind","rarity","attack","defense","per-plus","max-plus","durability","heal","buy-price","sell-price"],
         "upgrade"=>&["needs","base-success"],"vendor"=>&["location","smith","stock"],
@@ -434,7 +394,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         if bool_fields.contains(&name) && (child.entries().len()!=1 || child.get(0).and_then(|value|value.as_bool()).is_none()) {return Err(source.error(format!("{name} requires one boolean")));}
         if string_fields.contains(&name) && !(source.category()=="beta-fact" && name=="value") && (child.entries().len()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}
         if name=="step" && child.get("kind").is_some_and(|value|value.as_string()!=Some("subgoal")) {return Err(source.error("step kind must be subgoal when present"));}
-        let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp","attack","targets"],"pattern" if source.category()=="strike"=>&["intro"],"tier"=>&["up-to"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],_=>&[]};
+        let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp","attack","targets"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],_=>&[]};
         for entry in child.entries() {if let Some(property)=entry.name(){
             let property_name=property.value();
             let correct=if property_name=="gate" {entry.value().as_bool().is_some()}else if matches!(property_name,"selector"|"argument"|"kind"|"from"|"pattern"|"until"|"intro") {entry.value().as_string().is_some()}else{entry.value().as_integer().is_some()};

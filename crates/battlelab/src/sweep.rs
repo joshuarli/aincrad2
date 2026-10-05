@@ -91,6 +91,7 @@ pub fn tally(lab: &Lab, scenario: &Scenario, sides: &[(String, SideId)], actors:
         stats.add(format!("present@{}", name_of(carry.actor)), 1);
         stats.add(format!("permanent-injuries.{side}"), carry.injuries.iter().filter(|injury| injury.permanent).count() as i64);
         stats.add(format!("injuries.{side}"), carry.injuries.len() as i64);
+        stats.add(format!("serious-injuries.{side}"), carry.injuries.iter().filter(|injury| !injury.permanent && injury.severity >= 2).count() as i64);
     }
     let limb = lab.pack.core.tag_limb;
     for event in &outcome.log.events {

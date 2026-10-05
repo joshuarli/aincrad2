@@ -47,6 +47,9 @@ class BattleBaselineTests(unittest.TestCase):
         self.assertAlmostEqual(result["median_clear_day_ratio"], 1.5)
         self.assertEqual(result["clears"], [2, 2])
         self.assertEqual(result["worst_time_ratio"], {"seed": 2, "ratio": 2.5})
+        # Slowest run against slowest run, and time per simulated day: 6200 over 75 days against 3000 over 50.
+        self.assertAlmostEqual(result["slowest_run_ratio"], 2.5)
+        self.assertAlmostEqual(result["micros_per_day_ratio"], (6200 / 75) / (3000 / 50))
 
     def test_command_line_writes_the_summary_file(self):
         write_batch(self.root / "before", [(1, 10, 20, 1000, "FloorCleared { boss: BossId(0) }")])

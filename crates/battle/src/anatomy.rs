@@ -54,7 +54,7 @@ impl Battle<'_> {
                 let wound = &pack.wounds[chosen];
                 cripples = wound.cripples;
                 shock += wound.shock;
-                self.st.actors[target].wounds.push(crate::state::WoundState { part: PartId(part as u8), wound: WoundId(chosen as u8), severity: wound.severity, treated: false, old: false, bled: 0 });
+                self.st.actors[target].wounds.push(crate::state::WoundState { part: PartId(part as u8), wound: WoundId(chosen as u8), severity: wound.severity, treated: false, bled: 0 });
                 // Only a wound that impairs the part changes what the body can do.
                 if wound.penalty != 0 { self.st.actors[target].dirty = true; }
                 let wound_event = self.emit(EventKind::WoundCreated { target: target_id, part: PartId(part as u8), kind: WoundId(chosen as u8), severity: wound.severity }, Some(event));
@@ -172,7 +172,7 @@ impl Battle<'_> {
         let grip = pack.core.grip?;
         let hands = self.usable_hands(actor);
         let gear = fighter.gear.iter().position(|gear| gear.lost && match &pack.equipment[gear.def.index()].kind {
-            EquipKind::Weapon(weapon) => !pack.equipment[gear.def.index()].natural && gear.integrity > 0 && weapon.hands <= hands,
+            EquipKind::Weapon(weapon) => !pack.equipment[gear.def.index()].natural && weapon.hands <= hands,
             EquipKind::Armor(_) => false,
         })?;
         let holding = |part: usize| fighter.gear.iter().any(|gear| !gear.lost && gear.part == Some(PartId(part as u8)) && matches!(pack.equipment[gear.def.index()].kind, EquipKind::Weapon(_)) && !pack.equipment[gear.def.index()].natural);

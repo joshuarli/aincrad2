@@ -246,6 +246,14 @@ fn determinism(require_wasm: bool, skip_wasm: bool) -> Result<(), String> {
     run(Command::new(&cardinal)
         .arg("build").arg(root.join("content/floor1")).arg("-o").arg(&pack)
         .current_dir(&root))?;
+    // The world runs under the shipped battle rules, checked against the world pack they stand beside.
+    let world_battle = root.join("target/content/battle.pack");
+    run(Command::new(&cardinal)
+        .arg("build-battle").arg(root.join("content/battle")).arg("-o").arg(&world_battle)
+        .current_dir(&root))?;
+    run(Command::new(&cardinal)
+        .arg("check-bridge").arg(root.join("content/floor1")).arg(root.join("content/battle"))
+        .current_dir(&root))?;
     // Scenarios run on the rules pack with the test layer on top: spells and fixtures live there.
     let battle_pack = root.join("target/content/battle-test.pack");
     let scenario_pack = root.join("target/content/scenarios.pack");
@@ -305,7 +313,7 @@ fn determinism(require_wasm: bool, skip_wasm: bool) -> Result<(), String> {
     let suffix = if wasm_ok { "  (native = wasip1)" } else { "" };
 
     let results: Vec<Result<(u64, String), String>> = native_parallel::with_workers(|| DETERMINISM_SEEDS.par_iter().map(|&seed| {
-        compare(format!("seed {seed}"), vec![seed.to_string(), path(&pack)]).map(|hash| (seed, hash))
+        compare(format!("seed {seed}"), vec![seed.to_string(), path(&pack), path(&world_battle)]).map(|hash| (seed, hash))
     }).collect());
     for result in results {
         let (seed, hash) = result?;

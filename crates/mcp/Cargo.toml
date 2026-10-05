@@ -13,6 +13,7 @@ path = "src/main.rs"
 [dependencies]
 a2-protocol = { workspace = true, features = ["codegen"] }
 a2-sim.workspace = true
+a2-battle.workspace = true
 a2-base.workspace = true
 a2-content.workspace = true
 a2-cardinal.workspace = true
