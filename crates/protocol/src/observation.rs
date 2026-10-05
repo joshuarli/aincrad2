@@ -9,7 +9,8 @@ use crate::turn::{Act, Action, FactRef, Failure, Policy, Proposal, Window};
 macro_rules! contract {
     ($($item:item)*) => {$(
         #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-        #[cfg_attr(feature = "codegen", derive(ts_rs::TS, schemars::JsonSchema))]
+        #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+        #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
         $item
     )*};
 }
@@ -448,7 +449,7 @@ contract! {
         pub allies: Vec<BattleOther>,
         pub enemies: Vec<BattleOther>,
         pub intents: Vec<BattleIntent>,
-        #[cfg_attr(feature = "codegen", schemars(length(max = 48)))]
+        #[cfg_attr(feature = "schema", schemars(length(max = 48)))]
         pub options: Vec<BattleOption>,
     }
 

@@ -33,7 +33,10 @@ schemars = { version = "1.2", default-features = false, features = ["derive", "s
 serde_json = "1"
 clap = { version = "4.6", features = ["derive"] }
 kdl = "6.7"
-miette = { version = "7.6", features = ["fancy"] }
+# Rendered diagnostics with source snippets (KDL syntax errors point into the file) but
+# without the backtrace printer: nothing installs miette's panic hook, and it alone pulled
+# in backtrace, gimli, object and addr2line.
+miette = { version = "7.6", features = ["fancy-no-backtrace"] }
 rayon = "1.12"
 
 # browser bindings — pinned exactly: must match the wasm-bindgen-cli version in the Makefile

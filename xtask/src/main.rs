@@ -5,22 +5,16 @@
 //!   stale.
 //! - `lint-floats`: no `f32`/`f64` tokens in the deterministic crates (clippy's
 //!   `float_arithmetic` only catches arithmetic, not types or casts).
-//! - `determinism [--require-wasm | --skip-wasm]`: each determinism seed, and
-//!   each battle scenario marked for it, runs natively twice (and as
-//!   `wasm32-wasip1` under wasmtime when available) and must print identical
-//!   hashes. Hashes are printed for information only; nothing is stored, so a
-//!   failure always means real nondeterminism. `--skip-wasm` compares the
-//!   native runs only.
+//! - `determinism`: each determinism seed, and each battle scenario marked for
+//!   it, runs twice in separate processes and must print identical hashes.
+//!   Hashes are printed for information only; nothing is stored, so a failure
+//!   always means real nondeterminism.
 #![allow(clippy::print_stdout)]
 
 use rayon::prelude::*;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode, Stdio};
-
-#[cfg(test)]
-#[path = "../../crates/sim/build_profile.rs"]
-mod simulation_build_profile;
+use std::process::{Command, ExitCode};
 
 #[path = "../../crates/sim/src/native_parallel.rs"]
 mod native_parallel;
@@ -32,10 +26,10 @@ fn main() -> ExitCode {
     let flag = |f: &str| args.iter().any(|a| a == f);
     let result = match args.first().map(String::as_str) {
         Some("codegen") => codegen(flag("--check")),
-        Some("determinism") => determinism(flag("--require-wasm"), flag("--skip-wasm")),
+        Some("determinism") if args.len() == 1 => determinism(),
         Some("lint-floats") => lint_floats(),
         _ => Err(
-            "usage: cargo xtask <codegen [--check] | lint-floats | determinism [--require-wasm | --skip-wasm]>"
+            "usage: cargo xtask <codegen [--check] | lint-floats | determinism>"
                 .into(),
         ),
     };
@@ -232,106 +226,49 @@ fn has_float_token(code: &str) -> bool {
 
 // ── determinism ───────────────────────────────────────────────────────────────
 
-fn determinism(require_wasm: bool, skip_wasm: bool) -> Result<(), String> {
-    if require_wasm && skip_wasm {
-        return Err("--require-wasm and --skip-wasm contradict each other".into());
-    }
+/// Two separate processes per case, so nothing that varies per process (address layout,
+/// hasher keys, thread scheduling) can agree with itself by accident.
+fn determinism() -> Result<(), String> {
     let root = root();
     run(Command::new("cargo")
-        .args(["build", "--release", "-p", "a2-runner", "-p", "a2-cardinal"])
+        .args(["build", "--release", "-p", "a2-worldlab", "-p", "a2-battlelab"])
         .current_dir(&root))?;
-    let native = root.join("target/release/a2-runner");
-    let cardinal = root.join("target/release/a2-cardinal");
-    let pack = root.join("target/content/world.pack");
-    run(Command::new(&cardinal)
-        .arg("build").arg(root.join("content")).arg("-o").arg(&pack)
-        .current_dir(&root))?;
-    // The world runs under the shipped battle rules, checked against the world pack they stand beside.
-    let world_battle = root.join("target/content/battle.pack");
-    run(Command::new(&cardinal)
-        .arg("build-battle").arg(root.join("content")).arg("-o").arg(&world_battle)
-        .current_dir(&root))?;
-    run(Command::new(&cardinal)
-        .arg("check-bridge").arg(root.join("content")).arg(root.join("content"))
-        .current_dir(&root))?;
-    // Scenarios run on the rules pack with the test layer on top: spells and fixtures live there.
-    let battle_pack = root.join("target/content/battle-test.pack");
-    let scenario_pack = root.join("target/content/scenarios.pack");
-    run(Command::new(&cardinal)
-        .arg("build-battle").arg(root.join("content")).arg("--with").arg(root.join("tests/battle/content")).arg("-o").arg(&battle_pack)
-        .current_dir(&root))?;
-    run(Command::new(&cardinal)
-        .arg("build-scenarios").arg(root.join("tests/battle/scenarios"))
-        .arg("--battle-pack").arg(&battle_pack).arg("-o").arg(&scenario_pack)
-        .current_dir(&root))?;
-
-    let wasm = root.join("target/wasm32-wasip1/release/a2-runner.wasm");
-    let wasm_ok = !skip_wasm && {
-        let quiet = |c: &mut Command| {
-            if !require_wasm {
-                c.stdout(Stdio::null()).stderr(Stdio::null());
-            }
-        };
-        let mut build = Command::new("cargo");
-        build
-            .args([
-                "build",
-                "--release",
-                "-p",
-                "a2-runner",
-                "--target",
-                "wasm32-wasip1",
-            ])
-            .current_dir(&root);
-        quiet(&mut build);
-        build.status().is_ok_and(|s| s.success())
-            && Command::new("wasmtime")
-                .arg("--version")
-                .output()
-                .is_ok_and(|o| o.status.success())
-    };
-    if !wasm_ok && require_wasm {
-        return Err("wasm32-wasip1 build or wasmtime unavailable".into());
-    }
-
-    // One case is a list of runner arguments; native twice and wasip1 must agree on it.
-    let compare = |label: String, args: Vec<String>| -> Result<String, String> {
-        let a = output(Command::new(&native).env("RAYON_NUM_THREADS", "1").args(&args))?;
-        let b = output(Command::new(&native).env("RAYON_NUM_THREADS", "1").args(&args))?;
+    let worldlab = root.join("target/release/worldlab");
+    let battlelab = root.join("target/release/battlelab");
+    let twice = |label: String, command: &dyn Fn() -> Command| -> Result<String, String> {
+        let a = output(command().env("RAYON_NUM_THREADS", "1").current_dir(&root))?;
+        let b = output(command().env("RAYON_NUM_THREADS", "1").current_dir(&root))?;
         if a != b {
-            return Err(format!("{label}: native runs differ: {a} vs {b}"));
-        }
-        if wasm_ok {
-            let w = output(Command::new("wasmtime").arg("--dir").arg(&root).arg(&wasm).args(&args))?;
-            if w != a {
-                return Err(format!("{label}: native {a} vs wasm32-wasip1 {w}"));
-            }
+            return Err(format!("{label}: two runs differ:\n{a}\nvs\n{b}"));
         }
         Ok(a)
     };
-    let path = |p: &Path| p.to_string_lossy().into_owned();
-    let suffix = if wasm_ok { "  (native = wasip1)" } else { "" };
 
+    // Each run compiles the content tree itself and refuses a battle pack that does not
+    // cover the world pack, so the compiler is inside what must repeat.
     let results: Vec<Result<(u64, String), String>> = native_parallel::with_workers(|| DETERMINISM_SEEDS.par_iter().map(|&seed| {
-        compare(format!("seed {seed}"), vec![seed.to_string(), path(&pack), path(&world_battle)]).map(|hash| (seed, hash))
+        twice(format!("seed {seed}"), &|| { let mut c = Command::new(&worldlab); c.args(["run", "--seed", &seed.to_string(), "--content", "content"]); c }).map(|hash| (seed, hash))
     }).collect());
     for result in results {
         let (seed, hash) = result?;
-        println!("seed {seed:>5}  {hash}{suffix}");
+        println!("seed {seed:>5}  {hash}");
     }
 
-    let listed = output(Command::new(&native).arg("battle-list").arg(&scenario_pack))?;
-    let cases: Vec<(String, u64)> = listed.lines().flat_map(|name| DETERMINISM_SEEDS.iter().map(move |&seed| (name.to_owned(), seed))).collect();
-    let results: Vec<Result<(String, u64, String), String>> = native_parallel::with_workers(|| cases.par_iter().map(|(name, seed)| {
-        compare(format!("battle {name} seed {seed}"), vec!["battle".into(), seed.to_string(), path(&battle_pack), path(&scenario_pack), name.clone()])
-            .map(|digest| (name.clone(), *seed, digest))
+    // Every battle scenario marked for it, on the rules with the test layer on top.
+    let results: Vec<Result<(u64, String), String>> = native_parallel::with_workers(|| DETERMINISM_SEEDS.par_iter().map(|&seed| {
+        twice(format!("battle scenarios seed {seed}"), &|| { let mut c = Command::new(&battlelab); c.args(["digests", "--seed", &seed.to_string()]); c }).map(|digests| (seed, digests))
     }).collect());
+    let mut lines = Vec::new();
     for result in results {
-        let (name, seed, digest) = result?;
-        println!("battle {name} seed {seed} {digest}{}", suffix.trim_end());
+        let (seed, digests) = result?;
+        if digests.is_empty() {
+            return Err("no battle scenario is marked for the determinism run".into());
+        }
+        lines.extend(digests.lines().map(|line| { let (name, digest) = line.split_once(' ').unwrap_or((line, "")); (name.to_owned(), seed, digest.to_owned()) }));
     }
-    if !wasm_ok {
-        println!("note: wasm32-wasip1 comparison skipped ({})", if skip_wasm { "--skip-wasm" } else { "target or wasmtime missing" });
+    lines.sort();
+    for (name, seed, digest) in lines {
+        println!("battle {name} seed {seed} {digest}");
     }
     Ok(())
 }

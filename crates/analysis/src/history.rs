@@ -96,7 +96,10 @@ pub fn causal_chain(world: &World, event: EventId) -> Vec<&ChronicleEvent> {
     let mut events = Vec::new();
     while let Some(id) = pending.pop() {
         if !visited.insert(id) { continue; }
-        let Some(event) = world.chronicle.iter().find(|event| event.id == id) else { continue; };
+        // The world numbers events by their place in the chronicle, so the event is where its
+        // id says. A chronicle assembled some other way is still searched for it.
+        let Some(event) = world.chronicle.get(id.index()).filter(|event| event.id == id)
+            .or_else(|| world.chronicle.iter().find(|event| event.id == id)) else { continue; };
         events.push(event);
         for reason in &event.reasons {
             match &reason.reference {

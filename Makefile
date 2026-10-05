@@ -10,18 +10,17 @@ WASM_BINDGEN_VERSION := 0.2.129   # must equal the wasm-bindgen pin in Cargo.tom
 SEED ?= 1
 
 .PHONY: help setup wasm-tools check lint lint-floats typecheck test codegen \
-        contracts-check content battle-content battle-check battle-dashboard battle-demo wasm-check wasm wasip1 determinism run probe mvp web ci clean
+        contracts-check content battle-content battle-check battle-dashboard battle-demo wasm-check wasm determinism run probe mvp web ci clean
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 # ── setup ─────────────────────────────────────────────────────────────────────
 setup: ## Install toolchains and dependencies (rust targets, wasm-bindgen-cli, pnpm deps)
-	rustup show active-toolchain   # installs the pinned toolchain + wasm targets from rust-toolchain.toml
+	rustup show active-toolchain   # installs the pinned toolchain + the browser wasm target from rust-toolchain.toml
 	$(MAKE) wasm-tools
 	corepack enable && pnpm install --frozen-lockfile
 	@command -v deno >/dev/null || echo "note: install Deno for the TS task layer (deno task lint|typecheck|test) (https://deno.com)"
-	@command -v wasmtime >/dev/null || echo "note: install wasmtime for the wasip1 determinism check (https://wasmtime.dev)"
 
 wasm-tools: ## Install wasm-bindgen-cli at the pinned version (the single source for CI too)
 	@installed=$$(wasm-bindgen --version 2>/dev/null | awk '{print $$2}'); \
@@ -99,12 +98,9 @@ wasm: wasm-tools ## Build the browser module into web/packages/engine/pkg
 	wasm-bindgen --target web --out-dir web/packages/engine/pkg \
 		target/wasm32-unknown-unknown/release-wasm/a2_wasm.wasm
 
-wasip1: ## Build the headless runner for wasm32-wasip1
-	cargo build --release -p a2-runner --target wasm32-wasip1
-
 # ── determinism ───────────────────────────────────────────────────────────────
-determinism: ## Determinism seeds and battle scenarios: native ×2 (+ wasip1 if available) must produce identical hashes
-	cargo xtask determinism $(if $(REQUIRE_WASM),--require-wasm,)
+determinism: ## Determinism seeds and battle scenarios: two separate runs must produce identical hashes
+	cargo xtask determinism
 
 # ── running ───────────────────────────────────────────────────────────────────
 run: ## worldlab run (SEED=n)
@@ -127,8 +123,7 @@ web: wasm ## Dev server for the observer app (Phase 1)
 	pnpm --filter observer dev
 
 # ── CI ────────────────────────────────────────────────────────────────────────
-ci: check test wasm-check wasm ## Everything CI runs, locally (needs wasm targets + wasmtime)
-	$(MAKE) determinism REQUIRE_WASM=1
+ci: check test determinism wasm-check wasm ## Everything CI runs, locally (needs the browser wasm target)
 
 clean: ## Remove build outputs
 	cargo clean

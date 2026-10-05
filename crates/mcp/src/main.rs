@@ -126,7 +126,8 @@ fn run(args: Args) -> Result<(), String> {
     let player = PlayerId(args.external);
     world.setup_external(player, 0)?;
     let initial = world.snapshot();
-    let code = a2_sim::CODE_IDENTITY.to_owned();
+    // The run names the exact program that made it: the digest of this executable's bytes.
+    let code = hex(blake3::hash(&fs::read(std::env::current_exe().map_err(|err| err.to_string())?).map_err(|err| err.to_string())?).as_bytes());
     create_run_directory(&args.run)?;
     fs::write(args.run.join("content.pack"), content.to_bytes()).map_err(|err| err.to_string())?;
     fs::write(args.run.join("battle.pack"), battle.to_bytes()).map_err(|err| err.to_string())?;

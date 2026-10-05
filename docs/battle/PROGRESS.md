@@ -5,7 +5,7 @@ tests pass; mark a milestone `COMPLETE` only after its gate run. A fresh session
 from the first unticked task. Milestone status words: `PENDING`, `IN PROGRESS`, `COMPLETE`,
 `PARTIAL`, `BLOCKED-ENV`.
 
-Gate commands (G6 runs natively only; see DEVIATIONS.md):
+Gate commands (G6 is two native processes compared; the WASI comparison is gone, see DECISIONS D52):
 
 ```
 cargo build --workspace --all-features
@@ -13,7 +13,7 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo xtask lint-floats
 cargo test --profile iteration-test --workspace --all-features
 make wasm-check
-cargo xtask determinism --skip-wasm
+cargo xtask determinism
 cargo xtask codegen --check            # only if crates/protocol changed
 cargo run -p a2-battlelab --release -- check --full
 cargo run -p a2-battlelab --release -- check --docs
@@ -297,7 +297,7 @@ Gate runs:
 - [x] Every entity in the history report is a link, battle logs included (`5a8d46a`, delegated).
 - [ ] Floors 2 to 10 calibrated and their writing finished (see `content/cards/pack-01/README.md`); floor 1's additions from the pack weighed and added by hand.
 - [x] Report: floating stacked modals and explainers for every mechanic (delegated, in progress). Done: `a1677fb`, merged.
-- [ ] Optimization pass: build invalidation, WASI removal, dependency graph, decision hot paths (delegated, in progress).
+- [x] Optimization pass: a release run is 28% faster with identical world hashes; an edit outside `a2-sim` no longer rebuilds it; WASI and `a2-runner` are gone; Cardinal no longer waits for the simulation to compile (delegated, merged; DECISIONS D51, D52). The battle engine is about 7% of a run's CPU and 2% of its allocations, with a flat profile, and was left alone.
 
 ## M8. Industrialize — PARTIAL
 

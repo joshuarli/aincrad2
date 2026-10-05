@@ -1,10 +1,17 @@
 //! Contract generation, driven by `cargo xtask codegen`.
+//!
+//! The TypeScript exporter and the JSON Schema generator are separate features: a
+//! server that only describes its tools compiles `schema` alone.
 
+#[cfg(feature = "typescript")]
 use std::fmt::Write as _;
+#[cfg(feature = "typescript")]
 use std::path::Path;
 
+#[cfg(feature = "typescript")]
 use ts_rs::TS;
 
+#[cfg(feature = "typescript")]
 use crate::projection::{self, PLAYER_FIELDS, PLAYER_STRIDE};
 use crate::{Observation, Turn, TurnReport};
 
@@ -12,6 +19,7 @@ use crate::{Observation, Turn, TurnReport};
 ///
 /// 64-bit integers map to `never`, so a `u64` that slips into the contract
 /// becomes a TypeScript compile error instead of silently losing precision.
+#[cfg(feature = "typescript")]
 pub fn export_typescript(dir: &Path) -> Result<(), ts_rs::ExportError> {
     let cfg = ts_rs::Config::new()
         .with_out_dir(dir)
@@ -29,6 +37,7 @@ pub fn export_typescript(dir: &Path) -> Result<(), ts_rs::ExportError> {
 }
 
 /// JSON Schemas for the MCP server's tool inputs and for external validators.
+#[cfg(feature = "schema")]
 pub fn json_schemas() -> Vec<(&'static str, serde_json::Value)> {
     let mut schemas = vec![
         (
@@ -57,6 +66,7 @@ pub fn json_schemas() -> Vec<(&'static str, serde_json::Value)> {
 }
 
 /// The projection layout as TypeScript constants.
+#[cfg(feature = "typescript")]
 pub fn projection_ts() -> String {
     let mut s = String::new();
     s.push_str(
@@ -98,6 +108,7 @@ pub fn projection_ts() -> String {
 }
 
 /// Each tool input is generated from its Rust request type.
+#[cfg(feature = "schema")]
 pub fn tool_input_schemas() -> Vec<(&'static str, serde_json::Value)> {
     let empty = serde_json::to_value(schemars::schema_for!(crate::tools::EmptyQuery)).expect("schema");
     vec![
@@ -112,6 +123,7 @@ pub fn tool_input_schemas() -> Vec<(&'static str, serde_json::Value)> {
 }
 
 /// Extracts each variant's input schema without duplicating the Rust verb definitions.
+#[cfg(feature = "schema")]
 pub fn verb_parameter_schemas() -> Vec<(String, serde_json::Value)> {
     use serde_json::{Value, json};
     let turn = serde_json::to_value(schemars::schema_for!(Turn)).expect("turn schema");
@@ -136,6 +148,7 @@ pub fn verb_parameter_schemas() -> Vec<(String, serde_json::Value)> {
 
 
 // A verb listing must remain readable: include only the definitions its parameters use.
+#[cfg(feature = "schema")]
 fn scoped_parameters(mut parameters: serde_json::Value, definitions: &serde_json::Value) -> serde_json::Value {
     fn references(value: &serde_json::Value, pending: &mut std::collections::BTreeSet<String>) {
         match value {
@@ -162,7 +175,7 @@ fn scoped_parameters(mut parameters: serde_json::Value, definitions: &serde_json
     parameters
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "schema"))]
 mod tests {
     fn collect_references(value: &serde_json::Value, names: &mut std::collections::BTreeSet<String>) {
         match value {

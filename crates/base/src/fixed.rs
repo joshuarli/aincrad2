@@ -9,9 +9,10 @@ use serde::{Deserialize, Serialize};
 #[derive(
     Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize,
 )]
-#[cfg_attr(feature = "codegen", derive(ts_rs::TS, schemars::JsonSchema))]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(transparent)]
-pub struct Permille(#[cfg_attr(feature = "codegen", schemars(range(min = 0, max = 1000)))] u16);
+pub struct Permille(#[cfg_attr(feature = "schema", schemars(range(min = 0, max = 1000)))] u16);
 
 impl<'de> Deserialize<'de> for Permille {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -49,9 +50,10 @@ impl Permille {
 #[derive(
     Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize,
 )]
-#[cfg_attr(feature = "codegen", derive(ts_rs::TS, schemars::JsonSchema))]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(transparent)]
-pub struct Signed(#[cfg_attr(feature = "codegen", schemars(range(min = -1000, max = 1000)))] i16);
+pub struct Signed(#[cfg_attr(feature = "schema", schemars(range(min = -1000, max = 1000)))] i16);
 
 impl<'de> Deserialize<'de> for Signed {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -85,7 +87,8 @@ impl Signed {
 #[derive(
     Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
 )]
-#[cfg_attr(feature = "codegen", derive(ts_rs::TS, schemars::JsonSchema))]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(transparent)]
 pub struct Score(pub i32);
 
@@ -97,12 +100,19 @@ impl core::ops::Add for Score {
     }
 }
 
-/// `floor(a * b / c)` with a 128-bit intermediate. `c` must be positive.
+/// `floor(a * b / c)`, exact for every product: `c` must be positive.
+///
+/// Almost every product fits in 64 bits, and those divide in one instruction. The
+/// 128-bit intermediate is kept for the products that do not, where the division is a
+/// library call many times slower. Both paths floor, so which one runs is not observable.
 #[inline]
 pub fn mul_div(a: i64, b: i64, c: i64) -> i64 {
     assert!(c > 0, "mul_div divisor must be positive");
-    let p = i128::from(a) * i128::from(b);
     // div_euclid with a positive divisor is floor division
+    if let Some(p) = a.checked_mul(b) {
+        return p.div_euclid(c);
+    }
+    let p = i128::from(a) * i128::from(b);
     i64::try_from(p.div_euclid(i128::from(c))).expect("mul_div result overflows i64")
 }
 
@@ -180,6 +190,25 @@ impl Curve {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mul_div_agrees_with_the_wide_division_on_both_sides_of_64_bits() {
+        let wide = |a: i64, b: i64, c: i64| i64::try_from((i128::from(a) * i128::from(b)).div_euclid(i128::from(c))).unwrap();
+        let edges = [0, 1, -1, 2, -2, 7, -7, 999, 1000, -1000, 1 << 31, -(1 << 31), (1 << 32) + 1, i64::MAX / 3, -(i64::MAX / 3), i64::MAX, i64::MIN + 1];
+        let mut compared = 0;
+        for a in edges {
+            for b in edges {
+                for c in [1, 2, 3, 1000, 1 << 33, i64::MAX] {
+                    let exact = (i128::from(a) * i128::from(b)).div_euclid(i128::from(c));
+                    if i64::try_from(exact).is_ok() {
+                        assert_eq!(mul_div(a, b, c), wide(a, b, c), "{a} * {b} / {c}");
+                        compared += 1;
+                    }
+                }
+            }
+        }
+        assert!(compared > 1000);
+    }
 
     #[test]
     fn mul_div_floors_toward_negative_infinity() {

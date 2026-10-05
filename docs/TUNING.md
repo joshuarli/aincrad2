@@ -105,7 +105,7 @@ success; the reduced emergence requirements and all hard checks still apply.
    the comparison. Read biographies, storylet evidence, preparedness and ending
    outcomes alongside aggregate metrics. Record missing evidence as missing.
 4. Freeze the chosen content before final verification. Run
-   `make check test determinism REQUIRE_WASM=1`, release performance/memory
+   `make check test determinism`, release performance/memory
    evaluation and the required emergence/biography checks. Scripted external
    input replay verifies the controller boundary; paid model trials are optional.
    Determinism checks compare runs with each other and store no hashes, so

@@ -689,7 +689,7 @@ and envy rules. Loot and XP remain world-side.
 - **Fast / full equivalence.** Routine fights run with the trace off and a compact log.
   A property test runs sampled battles both ways and requires identical terminal state.
 - **Verification without pinned hashes** (see D28):
-  - native-twice and wasm32-wasip1 equality for a list of battle scenarios, added as
+  - equality of two separate native runs for a list of battle scenarios, added as
     determinism cases next to the world seeds;
   - invariants: bounds on every gauge, no negative integrity, dead actors never become
     ready, a severed hand cannot hold an item, damage never repairs armor, timestamps
@@ -1030,9 +1030,9 @@ version that satisfies the acceptance item, log the gap in DEVIATIONS.md with a
 pass or it is marked `PARTIAL` with each failing item listed, and later milestones
 may not rely on the missing piece.
 
-Gate G6 (`--require-wasm`) can never be `PARTIAL`. If wasmtime or the wasm target is
-unavailable, mark the milestone `BLOCKED-ENV` in PROGRESS.md and continue with milestones
-that do not depend on it; the Definition of Done cannot be met until G6 passes.
+Gate G6 can never be `PARTIAL`. It compares two separate native runs of every case;
+the `wasm32-wasip1` comparison this plan first asked for was dropped with the target
+(DECISIONS D52), so nothing about the environment can block it.
 
 **Subagents.** You may delegate independent, well-bounded work (content authoring,
 test writing, doc updates) to subagents with full context in the prompt, and review
@@ -1091,7 +1091,7 @@ healthy".
 | G3 float ban | `cargo xtask lint-floats` (extended to cover `crates/battle` and `crates/battle-text`) |
 | G4 tests | `cargo test --profile iteration-test --workspace --all-features` |
 | G5 wasm builds | `make wasm-check` (extended to include `a2-battle` and `a2-battle-text`) |
-| G6 determinism | `cargo xtask determinism --require-wasm` (extended with battle scenarios) |
+| G6 determinism | `cargo xtask determinism` (extended with battle scenarios) |
 | G7 contracts | `cargo xtask codegen --check`, only if `crates/protocol` changed |
 | G8 umbrella | `cargo run -p a2-battlelab --release -- check` |
 | G9 docs | `cargo run -p a2-battlelab --release -- check --docs` |
@@ -1161,12 +1161,11 @@ skeleton; the start-state record and the old-responsibility table.
 - [ ] M0.7 Minimal `content/rules/battle/` (one channel, one humanoid body plan, one weapon
   family, one basic attack, a vitality gauge, one doctrine `swing`); the scenario format
   (Appendix D) with the five M0 scenarios of C.7.
-- [ ] M0.8 `a2-runner` dispatches on a literal first argument `battle`: `a2-runner battle
-  <seed> <battle.pack> <scenarios.pack> <scenario>` prints the digest. `cargo xtask
-  determinism` builds both packs with the Cardinal CLI into `target/content/`, then runs
-  every scenario flagged `determinism` for seeds 1,2,3,42,1337 natively twice and under
-  wasip1, printing `battle <name> seed <n> <digest> (native = wasip1)`. The world-seed
-  lines and `make determinism` behave exactly as before. The Makefile `content` target
+- [ ] M0.8 `battlelab digests --seed <n>` prints one digest per scenario flagged
+  `determinism`. `cargo xtask determinism` runs it for seeds 1,2,3,42,1337 in two
+  separate processes each, printing `battle <name> seed <n> <digest>`. (First built as
+  an `a2-runner battle` mode compared under wasip1 as well; see DECISIONS D52.) The
+  world-seed lines and `make determinism` behave exactly as before. The Makefile `content` target
   also builds the battle packs, and every new target is added to `.PHONY` and `make help`.
 - [ ] M0.9 `battlelab`: `run`, `check`, `trace-diff`, `bench` (the only place a clock is
   used), with `check` split into fast suites (default) and `--full`.
@@ -1182,8 +1181,8 @@ skeleton; the start-state record and the old-responsibility table.
   stream's outputs unchanged.
 - A0.3 Property test over 500 random tiny scenarios: `state_digest` is identical for
   `Recorder::Off`, `Log` and `Full`, and `log_digest` is identical for `Log` and `Full`.
-- A0.4 `cargo xtask determinism --require-wasm` prints the five M0 scenarios × 5 seeds
-  with `(native = wasip1)`; the world-seed lines are unchanged.
+- A0.4 `cargo xtask determinism` prints the five M0 scenarios × 5 seeds; the
+  world-seed lines are unchanged.
 - A0.5 `battlelab trace-diff` on two runs of one scenario prints `identical`; on a scenario
   with one changed content number it prints the first diverging event index and kind
   (a test).
@@ -1422,7 +1421,7 @@ kinds until M7.
   post-B1 one from any batch directory, so comparisons are mechanical.
 - [ ] B1.1 *Pack linkage.* The battle pack travels beside the world pack:
   `World::new(&content, &battle_pack, seed)`; snapshots and run directories store both
-  fingerprints and the compiled battle pack; `a2-runner`, `worldlab` (`--battle-content`,
+  fingerprints and the compiled battle pack; `worldlab` (`--battle-content`,
   default `content`), wasm bindings and MCP accept it. Battle content declares
   `mirrors` (`species "Dire Wolf" mirrors-monster="Dire Wolf"`, `equipment "Anneal Blade"
   mirrors-item="Anneal Blade"`), and `a2-cardinal check-bridge` fails if any world monster,

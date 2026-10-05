@@ -113,7 +113,7 @@ fn main() -> Result<()> {
             {
                 println!(
                     "{} {}",
-                    a2_sim::world::hex(&pack.fingerprint()),
+                    a2_battle::hex(&pack.fingerprint()),
                     out.display()
                 );
             }

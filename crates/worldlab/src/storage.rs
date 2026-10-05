@@ -130,6 +130,25 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, world, inputs })
 }
 
+/// The first stored day boundary at or after `time` that lies before the end of the run.
+/// `None` means the next recorded state is the run's final one.
+pub fn following_snapshot(run: &SavedRun, time: SimTime) -> Result<Option<World>> {
+    let mut paths: Vec<PathBuf> = fs::read_dir(run.root.join("snapshots")).into_diagnostic()?
+        .map(|entry| entry.map(|entry| entry.path())).collect::<std::io::Result<_>>().into_diagnostic()?;
+    paths.sort();
+    let mut following = None;
+    for path in paths {
+        if path.extension().is_some_and(|extension| extension == "bin") {
+            let snapshot = World::restore(&run.content, &run.battle, &fs::read(&path).into_diagnostic()?)
+                .map_err(|error| miette!("{error}"))?;
+            if snapshot.time >= time && snapshot.time < run.world.time && following.as_ref().is_none_or(|old: &World| snapshot.time < old.time) {
+                following = Some(snapshot);
+            }
+        }
+    }
+    Ok(following)
+}
+
 pub fn nearest_snapshot(run: &SavedRun, time: SimTime) -> Result<World> {
     let mut paths: Vec<PathBuf> = fs::read_dir(run.root.join("snapshots")).into_diagnostic()?
         .map(|entry| entry.map(|entry| entry.path())).collect::<std::io::Result<_>>().into_diagnostic()?;
@@ -180,10 +199,20 @@ mod tests {
     }
 }
 
-/// The executable records the source fingerprint embedded when the simulation was compiled.
-/// Reading live files here could label an older executable with newer source changes.
+/// What produced a run: the digest of the running executable's own bytes.
+///
+/// It names the exact compiled program, including toolchain, profile and features, so
+/// evidence from different builds can never be mistaken for evidence from one. It costs
+/// nothing at compile time, and it cannot label an older executable with newer source.
+/// Two tools, or two profiles, never share an identity: whether another executable may
+/// replay a run is decided by reproducing the run's recorded hashes, not by this value.
 pub fn code_identity() -> Result<String> {
-    Ok(a2_sim::CODE_IDENTITY.to_owned())
+    static IDENTITY: std::sync::OnceLock<std::result::Result<String, String>> = std::sync::OnceLock::new();
+    IDENTITY.get_or_init(|| {
+        let path = std::env::current_exe().map_err(|error| format!("cannot locate the running executable: {error}"))?;
+        let bytes = fs::read(&path).map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+        Ok(a2_sim::world::hex(blake3::hash(&bytes).as_bytes()))
+    }).clone().map_err(|error| miette!("{error}"))
 }
 
 #[cfg(test)]

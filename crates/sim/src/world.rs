@@ -176,7 +176,7 @@ impl World {
         self.daily_review(player);
         if matches!(self.players[player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player,seq:self.seq,attempt:0});return;}
         for _ in 0..3 {
-            let mut view=self.observe_state(player);let old_career=view.mind.career.clone();let old_intention=view.mind.intention.as_ref().map(|i|(i.method.id,i.started));
+            let mut view=self.observe_state(player);let observed=self.players[player.index()].beliefs.clone();let old_career=view.mind.career.clone();let old_intention=view.mind.intention.as_ref().map(|i|(i.method.id,i.started));
             let (mind,cause,goal_transitions)=crate::agent::review_with_transitions(&view,&self.content);crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&view,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.players[player.index()].mind=mind;
@@ -190,7 +190,15 @@ impl World {
                 let event=self.record(kind,vec![player],self.players[player.index()].body.location,None,None,i32::from(goal.kind.id.0));self.chronicle[event.index()].reasons=reasons;
             }
             if old_intention!=self.players[player.index()].mind.intention.as_ref().map(|i|(i.method.id,i.started)){self.record("intention-change",vec![player],self.players[player.index()].body.location,None,None,self.players[player.index()].mind.intention.as_ref().map_or(-1,|i|i32::from(i.method.id.0)));}
-            view.mind=self.players[player.index()].mind.clone();view.beliefs=self.players[player.index()].beliefs.iter().map(|belief|self.belief_status(belief)).collect();view.opportunities=self.offer_opportunities(&view);let trace=(self.trace_player==Some(player)).then(||crate::agent::trace(&view,&self.content));let (turn,uses)=crate::agent::decide_with_evidence(&view,&self.content);let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
+            view.mind=self.players[player.index()].mind.clone();
+            // The review may have changed what is believed (a new occupation, a refreshed one).
+            // Only beliefs that differ from the ones the view was built from are described
+            // again; when the set itself changed, all of them are.
+            let beliefs=&self.players[player.index()].beliefs;
+            if beliefs.len()==observed.len()&&beliefs.iter().zip(&observed).all(|(held,seen)|held.key==seen.key) {
+                for (index,belief) in beliefs.iter().enumerate() {if *belief!=observed[index] {view.beliefs[index]=self.belief_status(belief);}}
+            } else {view.beliefs=beliefs.iter().map(|belief|self.belief_status(belief)).collect();}
+            view.opportunities=self.offer_opportunities(&view);let trace=(self.trace_player==Some(player)).then(||crate::agent::trace(&view,&self.content));let (turn,uses)=crate::agent::decide_with_evidence(&view,&self.content);let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
             if report.action_failure.is_none(){self.capture_decision_evidence(player,first_episode,&turn.action,uses);}
             if let Some(trace)=trace {self.traces.push(DecisionRecord {time:self.time,player,trace,turn,report:report.clone()});}
             if report.action_failure.is_none(){return;}
@@ -308,7 +316,7 @@ impl World {
             if p.visited.windows(2).any(|ids|ids[0]>=ids[1])||p.explored_locations.windows(2).any(|ids|ids[0]>=ids[1])||p.rewarded_discoveries.windows(2).any(|ids|ids[0]>=ids[1])||p.visited.iter().chain(&p.explored_locations).chain(&p.rewarded_discoveries).any(|id|id.index()>=self.locations.len()) {return Err("personal location history violated".into());}
             if p.beliefs.windows(2).any(|pair|pair[0].key>=pair[1].key)||p.beliefs.iter().any(|b|b.key.kind.index()>=self.content.facts.len()) {return Err("belief ordering violated".into());}
             if p.relations.windows(2).any(|pair|pair[0].to>=pair[1].to)||p.relations.iter().any(|r|r.to.index()>=self.players.len()||r.memories.len()>4)||p.relations.iter().filter(|r|r.friend).count()>32 {return Err("relationship budget or ordering violated".into());}
-            if p.mind.goals.len()>3||p.mind.intention.as_ref().is_some_and(|i|i.steps.len()>crate::agent::MAX_INTENTION_STEPS||i.assumptions.len()>4||i.reasons.len()>3) {return Err("mind budget violated".into());}
+            if p.mind.goals.len()>3||p.mind.intention.as_ref().is_some_and(|i|i.steps.len()>a2_content::registry::MAX_INTENTION_STEPS||i.assumptions.len()>4||i.reasons.len()>3) {return Err("mind budget violated".into());}
             if p.slots[0].is_some()&&p.slots[0]==p.slots[1]||p.slots.iter().flatten().any(|id|id.index()>=self.content.skills.len()) {return Err("skill slots violated".into());}
             for item in [p.weapon,p.armor].into_iter().flatten() {if !self.items.get(item.index()).is_some_and(|i|i.owner==ItemOwner::Player(p.id)){return Err("equipped item ownership violated".into());}}
             if let Some(id)=p.party && p.is_alive()&&!self.parties.get(id.index()).is_some_and(|g|g.active&&g.members.contains(&p.id)){return Err("party membership violated".into());}
@@ -337,7 +345,7 @@ impl World {
 fn validate_content_functions(content:&Content)->Result<(),String> {
     let refs=&content.registry_refs;
     for (category,names) in [("input",&refs.inputs),("selector",&refs.selectors),("condition",&refs.conditions),("resolver",&refs.resolvers),("truth",&refs.truths),("predicate",&refs.predicates)] {
-        for name in names {if !crate::registry::contains(category,name){return Err(format!("content references unavailable {category} function {name}"));}}
+        for name in names {if !a2_content::registry::contains(category,name){return Err(format!("content references unavailable {category} function {name}"));}}
     }
     Ok(())
 }

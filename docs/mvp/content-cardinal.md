@@ -397,7 +397,10 @@ function pointer by binary search over the sorted registry and fails fast if any
 is missing. That keeps registry order out of the fingerprint and lets code and
 content evolve independently.
 
-Cardinal links against `sim` only to read the registry names for validation.
+The names themselves, with the method operators, their arguments and the
+intention step limit, are listed once in `a2_content::registry`. The simulation
+implements that list and Cardinal validates against it, so Cardinal's library
+needs no simulation code outside its tests.
 
 ## 5. Identity: `ids.lock`
 

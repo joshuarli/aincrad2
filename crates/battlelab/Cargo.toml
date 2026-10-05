@@ -19,6 +19,7 @@ clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 postcard.workspace = true
+blake3.workspace = true
 miette.workspace = true
 rayon.workspace = true
 

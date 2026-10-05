@@ -1,8 +1,5 @@
 //! Authoritative, deterministic simulation with ordered causal mutation.
 #![deny(clippy::float_arithmetic)]
-pub const CODE_IDENTITY: &str = env!("A2_CODE_IDENTITY");
-pub const BUILD_PROFILE: &str = env!("A2_BUILD_PROFILE");
-pub mod registry;
 pub mod rng;
 pub mod state;
 pub mod memory;

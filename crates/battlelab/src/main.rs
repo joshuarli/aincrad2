@@ -33,6 +33,12 @@ enum Cmd {
         #[arg(short, long)]
         out: Option<PathBuf>,
     },
+    /// Print one digest per scenario marked for the determinism run: the state and log
+    /// of every cell at this seed. Two processes must print the same lines.
+    Digests {
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+    },
     /// Run every cell of a scenario over a seed range and count what happened.
     Sweep {
         scenario: String,
@@ -146,6 +152,18 @@ fn main() -> Result<ExitCode> {
             for (side, result) in &outcome.results { println!("side {} {:?}", instance.sides.iter().find(|(_, id)| id == side).map_or("?", |(name, _)| name), result); }
             println!("duration {} ticks, state {}", outcome.duration, a2_battle::hex(&outcome.state_digest));
             if let Some(out) = out { std::fs::write(&out, postcard_bytes(&outcome)).into_diagnostic()?; }
+        }
+        Cmd::Digests { seed } => {
+            let lab = Lab::load(&cli.sources)?;
+            for scenario in lab.scenarios.scenarios.iter().filter(|scenario| scenario.determinism) {
+                let mut hasher = blake3::Hasher::new();
+                for cell in scenario.cells() {
+                    let (_, outcome) = lab.fight(scenario, seed, &cell, a2_battle::Recorder::Log);
+                    hasher.update(&outcome.state_digest);
+                    hasher.update(&outcome.log_digest.expect("a recorded battle has a log digest"));
+                }
+                println!("{} {}", scenario.name, a2_battle::hex(hasher.finalize().as_bytes()));
+            }
         }
         Cmd::Sweep { scenario, seeds, json } => {
             let lab = Lab::load(&cli.sources)?;

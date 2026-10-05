@@ -152,7 +152,8 @@ The implemented controller contract is `PROTOCOL_VERSION = 2`, the compiled
 content format is `PACK_FORMAT = 2`, and snapshots use `SAVE_FORMAT = 2` with an
 explicit magic/version header. Breaking boundary changes require version bumps
 and regenerated Rust-defined contracts. Snapshot restore rejects a different
-content fingerprint; replay additionally requires the matching code identity.
+content fingerprint; replay additionally requires the matching code identity
+(superseded by D51: replay is checked against recorded hashes).
 This supersedes assumptions that the kernel-only wire shapes remain
 compatible with complete Floor 1 state.
 *Revisit:* at the next breaking type, pack or snapshot change.
@@ -370,9 +371,9 @@ on every intended behavior change and on every content-pack fingerprint change
 (the world hash embeds the fingerprint), so its failure meant "something changed",
 not "something is nondeterministic".
 
-`cargo xtask determinism [--require-wasm]` now checks self-consistency only:
-for each determinism seed, native run 1 equals native run 2 and equals the
-`wasm32-wasip1` run under wasmtime when available or required. Hashes are
+`cargo xtask determinism` now checks self-consistency only: for each determinism
+seed, native run 1 equals native run 2 (the `wasm32-wasip1` run this entry first
+included was removed by D52). Hashes are
 printed for information and nothing is stored, so a failure always indicates a
 real determinism bug. Behavior drift is judged by `worldlab batch` over at
 least 20 seeds and `worldlab compare`.
@@ -741,3 +742,52 @@ places to live.
 every piece must create demand for two things that already exist or be removed.
 
 **Revisit when.** A milestone of the campaign fails its batch comparison twice.
+
+### D51 — A run names its executable; replay is trusted by reproducing hashes
+
+**Decision.** `a2-sim` has no build script. `meta.code` is the BLAKE3 digest of the
+executable that wrote the run, computed from its own bytes when the run is saved.
+Commands that regenerate state by replay (`trace`, `why --deep`, `player --at`) first
+replay from the snapshot before the requested span to the next recorded state and
+require its stored hash; `verify` and `audit-memory` replay to the final hash. The
+build profile worldlab reports for speed evidence comes from a build script in
+`a2-worldlab` that reads only its own output directory.
+
+**Why.** The old identity hashed every Rust source, manifest and the lockfile of the
+workspace into `a2-sim` at compile time. Any edit anywhere (a test in `xtask`, a
+report template) rebuilt `a2-sim` and everything downstream: four crates for
+`worldlab`, eight or nine for the workspace tests. And it guarded the wrong thing: a
+comment edit refused a replay that would have been exact, while equal sources built
+in two profiles or two tools were told apart only by accident. Determinism already
+gives the real test, which is whether the replay arrives at the recorded hash.
+
+**Cost.** `meta.code` no longer compares equal across tools or profiles built from
+one source tree; evidence packages must be gathered with one executable, which is
+what the acceptance tooling already requires of a batch. A trace pays for one
+replayed day before it prints.
+
+**Revisit when.** Runs need to be attributed to a source revision rather than to a
+program; record the revision explicitly beside the digest then, at save time.
+
+### D52 — WASI is gone; determinism is checked natively
+
+**Decision.** `wasm32-wasip1`, wasmtime and `a2-runner` are removed. `cargo xtask
+determinism` takes no flags: it builds `worldlab` and `battlelab` in release, runs
+`worldlab run --seed N` and `battlelab digests --seed N` twice each in separate
+processes for seeds 1, 2, 3, 42 and 1337, and requires identical output. The browser
+target (`wasm32-unknown-unknown` with `wasm-bindgen`) stays: `make wasm-check` and
+`make wasm` still gate that the simulation, analysis and battle crates compile for it.
+
+**Why.** The WASI runner existed to compare hashes across targets. It was the only
+reason for a second executable, a second toolchain target, a tool outside the
+toolchain, and three modes of one command, and the gate was already being run without
+it. The determinism rules (no floats, fixed-width integers, ordered containers, keyed
+streams) are what make the browser build agree; they are enforced by lints and stay.
+
+**Cost.** No gate compares a browser hash with a native one any more. `a2-wasm` still
+exports `run_hash` for doing so by hand, and a browser test should take that over when
+the browser client exists. The determinism run now compiles the content tree in each
+process, which puts Cardinal inside what must repeat.
+
+**Revisit when.** The browser client runs worlds: add a headless-browser comparison of
+`run_hash` against `worldlab run` then.

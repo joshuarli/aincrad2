@@ -13,7 +13,6 @@ path = "src/main.rs"
 [dependencies]
 a2-base.workspace = true
 a2-content.workspace = true
-a2-sim.workspace = true
 a2-battle.workspace = true
 a2-battle-text.workspace = true
 kdl.workspace = true
@@ -26,3 +25,7 @@ schemars.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+# Only tests run a world: the compiler itself must not wait for the simulation to build.
+a2-sim.workspace = true

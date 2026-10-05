@@ -32,7 +32,7 @@ a serious engine without the seams drifting.
 aincrad2/
 ├── Cargo.toml              workspace: members, [workspace.dependencies], [workspace.lints]
 ├── Cargo.lock              committed
-├── rust-toolchain.toml     pinned Rust + wasm32-unknown-unknown + wasm32-wasip1
+├── rust-toolchain.toml     pinned Rust + wasm32-unknown-unknown
 ├── clippy.toml             determinism guards (no HashMap/HashSet/Instant/SystemTime/thread::spawn)
 ├── .gitattributes          LF everywhere (content fingerprints must not depend on checkout)
 ├── .cargo/config.toml      `cargo xtask` alias
@@ -62,7 +62,6 @@ aincrad2/
 │   │                              battle, battle-text and scenario targets
 │   ├── worldlab/    a2-worldlab   CLI `worldlab`                               native
 │   ├── mcp/         a2-mcp        MCP server `a2-mcp`                          native
-│   ├── runner/      a2-runner     run seed → print hash (determinism CI)       native + wasip1
 │   └── wasm/        a2-wasm       wasm-bindgen entry points for the browser    wasm32
 ├── xtask/                         codegen, determinism, (later) release
 │
@@ -101,9 +100,9 @@ so nothing else claims those names.
                    ↗    ↑    ↖
           a2-content  a2-protocol
                    ↖    ↑    ↗
-                      a2-sim  ←──────────── a2-cardinal (validates registry names)
-                   ↗    ↑    ↖      ↖
-         a2-analysis  a2-runner  a2-mcp  a2-wasm
+                      a2-sim  ←──────────── a2-cardinal (tests, and one `hex` call in the binary;
+                   ↗    ↑    ↖      ↖                   registry names come from a2-content)
+         a2-analysis          a2-mcp  a2-wasm
                ↑
           a2-worldlab (also → a2-cardinal)          xtask → a2-protocol[codegen]
 
@@ -111,7 +110,7 @@ so nothing else claims those names.
                         ↑
                     a2-battle  ←── a2-battle-text
                    ↗    ↑    ↖           ↑
-          a2-runner  a2-cardinal  ←── a2-battlelab
+                     a2-cardinal  ←── a2-battlelab
 ```
 
 `a2-battle` and `a2-battle-text` never depend on `a2-sim`, `a2-content` or
@@ -128,7 +127,8 @@ if the engine's sources ever name a kind of controller.
 | `base`, `content`, `protocol`, `sim`, `analysis` contain no floats (`clippy::float_arithmetic` + `make lint-floats` token ban); workspace clippy bans hash-ordered collections and the wall clock; overflow checks on in every profile | determinism (AGENTS.md invariant 1) |
 | `sim` may depend only on `base`, `content`, `protocol`, `serde`, `postcard`, `blake3`, `smallvec`; additions need a `DECISIONS.md` entry | every dependency is a determinism and wasm-size risk |
 | Nothing below `sim` in the graph depends on `sim` | the contract and foundation crates stay light and stable |
-| `protocol` depends only on `base` (+ codegen-only deps behind the `codegen` feature) | the contract must be importable by anything, including future out-of-process tools |
+| The names content may reference (`a2_content::registry`) live in `content`, not `sim` | Cardinal validates a pack without simulation code; `sim` implements the same list. Cardinal's library uses `sim` only in tests; its binary's last use is one `hex` call |
+| `protocol` depends only on `base` (+ generator deps behind features: `schema` for JSON Schema, `typescript` for TS types, `codegen` for both). A tool enables only what it serves: `a2-mcp` takes `schema`, `xtask` takes `codegen` | the contract must be importable by anything, including future out-of-process tools; the TypeScript derives cost three times the rest of the crate to compile |
 | All internal crates are named `a2-*`, `publish = false`, and inherit `[workspace.package]` and `[workspace.lints]` | one place to change editions, lints, MSRV |
 | Every dependency version lives in `[workspace.dependencies]` | no version skew between crates |
 | `unsafe_code = "forbid"` everywhere except `a2-wasm`, whose bindgen glue needs it | |
@@ -149,7 +149,7 @@ module inside `sim`.
 |---|---|---|---|---|
 | **Controller protocol** (`Turn`, `Act`, `Action`, `TurnReport`, `Observation`, `Failure`, `Proposal`…) | `crates/protocol/src/{turn,observation}.rs` | sim (directly), MCP, text client, browser | JSON (serde), generated TS + JSON Schema | `PROTOCOL_VERSION` |
 | **Projection** (renderer rows) | `crates/protocol/src/projection.rs` | browser renderer | flat `u32` rows in WASM memory; generated TS constants | `PROJECTION_VERSION` |
-| **Content pack** | `crates/content` (+ Cardinal) | sim, runner, wasm | postcard; fingerprint = blake3 | `PACK_FORMAT` |
+| **Content pack** | `crates/content` (+ Cardinal) | sim, wasm | postcard; fingerprint = blake3 | `PACK_FORMAT` |
 | **Battle pack** and **scenario pack** | `crates/battle` (+ Cardinal) | battle engine, runner, battlelab | postcard behind a magic and format header; fingerprint = blake3 | `BATTLE_PACK_FORMAT`, `SCENARIO_FORMAT` |
 | **Content identity** | `content/ids.lock` | Cardinal | KDL, dense source-order IDs | content fingerprint |
 | **Runs and saves** (snapshots, chronicle, input log, meta) | `crates/sim` | worldlab, browser saves | postcard + `meta.json` | `SAVE_FORMAT` + code version |
@@ -265,7 +265,7 @@ Conventions:
 | Rust unit and property tests | each crate | `make test` |
 | Wire-format tests (exact JSON for sample turns) | `crates/protocol` | `make test` |
 | Contract freshness | xtask | `make contracts-check` |
-| Determinism (native ×2, wasip1; no stored hashes) | xtask | `make determinism` |
+| Determinism (two separate native runs per case; no stored hashes) | xtask | `make determinism` |
 | TS unit tests (projection decoding, message handling) | `web/packages/*` | `make test` |
 | Battle through the protocol | `crates/sim` (an episode suspended inside a fight, replay from the turn log), `crates/mcp` (a fight played to its end through `act`) | `make test` |
 | **Conformance fixtures** | `tests/conformance/*.json` | Rust and TS tests both load the same JSON (sample turns, observations, projection frames) and assert they parse and round-trip | `make test` (from M8) |
@@ -276,28 +276,27 @@ Conventions:
 
 | Target | Does |
 |---|---|
-| `setup` | toolchain, wasm targets, `wasm-bindgen-cli` (pinned), `pnpm install` |
+| `setup` | toolchain, the browser wasm target, `wasm-bindgen-cli` (pinned), `pnpm install` |
 | `check` | `lint` (clippy, float ban, `oxlint --type-aware`) + `typecheck` + `contracts-check` |
 | `test` | cargo tests + vitest (via `deno task test`) |
 | `codegen` | regenerate contracts |
 | `content` | compile the world, battle and narration packs from `content/` |
 | `wasm-check` | the wasm-ok crates build for `wasm32-unknown-unknown` |
 | `wasm` | build the browser module into `web/packages/engine/pkg` |
-| `determinism` | determinism-seed check: native ×2 and wasip1 hashes must match |
+| `determinism` | determinism seeds and battle scenarios: two separate runs must hash equal |
 | `run` | `worldlab run SEED=…` |
-| `ci` | everything CI runs, locally. CI itself calls only `make` targets (`check`, `test`, `determinism REQUIRE_WASM=1`, `wasm-check`, `wasm`), so the two cannot drift |
+| `ci` | everything CI runs, locally. CI itself calls only `make` targets (`check`, `test`, `determinism`, `wasm-check`, `wasm`), so the two cannot drift |
 
 ## 9. Toolchain pins
 
 | Tool | Pinned in | Note |
 |---|---|---|
-| Rust 1.97 + wasm targets | `rust-toolchain.toml` | `rustup` installs on first use |
+| Rust 1.97 + `wasm32-unknown-unknown` | `rust-toolchain.toml` | `rustup` installs on first use |
 | `wasm-bindgen` | `Cargo.toml` (`=0.2.129`) **and** `Makefile` (`WASM_BINDGEN_VERSION`) | crate and CLI must match exactly; CI installs the CLI via `make wasm-tools`, so there is no third copy |
 | Node 22 | `.nvmrc` | executes the pnpm-installed binaries; not the task interface |
 | pnpm | `package.json` `packageManager` | via corepack; sole npm dependency + lockfile authority |
 | Deno 2 | CI action, `make setup` note | TS task layer (`deno.json`); owns no dependencies |
 | TypeScript 7, Oxlint, Vitest 5 | `package.json` + `pnpm-lock.yaml` | |
-| wasmtime | CI action | local install optional |
 
 ## 10. Checklists
 

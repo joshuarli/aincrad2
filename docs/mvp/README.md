@@ -14,8 +14,9 @@ whether the lives it produces are worth reading.
 2. **Is the core API right?** Can an external controller act using only the
    shared verbs and its own beliefs, and replay its input log exactly? Verify
    this locally with scripted inputs; paid LLM or MCP trials are optional.
-3. **Is it cheap?** Does a full run fit comfortably in native and WASM budgets
-   with identical world hashes on both?
+3. **Is it cheap?** Does a full run fit comfortably in the native budget, with
+   identical world hashes every time it is repeated, from sources the browser
+   build also compiles?
 
 Everything after the MVP (WebGPU, more floors, guilds, the JRPG layer) builds on
 those answers. A "no" to (1) means the next work is deeper cognition, not more
@@ -37,7 +38,7 @@ their single authored definitions and explains paired-seed experiments.
 | External controllers | Lockstep only |
 | Numbers | Integers / fixed-point only; ordered mutation, native parallel calculations |
 | Content | KDL compiled by Cardinal; logic as named Rust functions |
-| Targets | Native (tools, tests) + `wasm32` (hash check only) |
+| Targets | Native (tools, tests, determinism) + `wasm32-unknown-unknown` (must build for the browser) |
 
 ## In scope
 
@@ -71,7 +72,7 @@ their single authored definitions and explains paired-seed experiments.
 - **Performance**: bounded native workers for independent seed runs and
   verification, with frozen-input calculations permitted inside a simulation
   when measurements justify them. Preserve ordered event application and
-  cross-target hashes.
+  repeatable hashes.
 - **Tooling**: `worldlab` with chronicle queries, biographies, provenance,
   knowledge-propagation timelines, `why`, on-demand traces, batch runs and A/B
   comparison. → [worldlab.md](worldlab.md)
@@ -106,7 +107,7 @@ their single authored definitions and explains paired-seed experiments.
 
 | Gate | Threshold |
 |---|---|
-| Determinism | Same seed → identical world hash, twice native and once under `wasm32-wasip1` |
+| Determinism | Same seed → identical world hash from two separate native runs |
 | Replay | A run with an external player replays from its input log to the same hash |
 | Speed | 100-player run to first clear (or 365 days) in **< 5 s** native release build |
 | Memory | Peak simulation state **< 64 KB per player** (excluding chronicle) |
@@ -157,7 +158,7 @@ without it.
 
 | # | Milestone | Weeks | Acceptance |
 |---|---|---|---|
-| **M0** | **Kernel.** Workspace, lints, CI, `fixed`, `rng`, IDs, time, scheduler, snapshot, world hash, `wasm32-wasip1` hash check | 1 | Empty world with dummy agents ticking 365 days produces the same hash twice native and once WASM |
+| **M0** | **Kernel.** Workspace, lints, CI, `fixed`, `rng`, IDs, time, scheduler, snapshot, world hash, repeated-run hash check | 1 | Empty world with dummy agents ticking 365 days produces the same hash from two separate native runs |
 | **M1** | **Cardinal + Floor 1 data.** KDL parsing, schema validation, `ids.lock`, fingerprint, overlays; locations, edges, monsters, items, verbs, vendors | 1–2 | `cardinal build content` produces a pack; a broken reference fails with a file:line error |
 | **M2** | **Bodies.** Spawning, travel, hunt, rest, vendors, leveling, durability, death, Monument of Life, chronicle v0, `worldlab run/summary/bio`. Placeholder policy | 2–3 | `worldlab batch` over 20 seeds shows death rate per encounter by (level − zone band) and won fights per level inside target bands |
 | **M3** | **Cognition.** Traits, careers, goals, methods, considerations, intentions, inertia, replanning, `AgentView`, reason codes, `decide → Turn` | 3–5 | Sampled agents hold the same intention for ≥ 70% of their waking hours across a day; career distribution shifts measurably with trait distributions; thrash metric under budget |

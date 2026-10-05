@@ -7,14 +7,15 @@ use a2_base::ids::{
 use a2_base::{Permille, SimTime};
 use serde::{Deserialize, Serialize};
 
-/// Contract types: serde + (with `codegen`) TypeScript and JSON Schema.
+/// Contract types: serde, plus TypeScript with `typescript` and JSON Schema with `schema`.
 /// Fields stay snake_case on the wire; enums add `rename_all = "kebab-case"`
 /// so variants are kebab-case.
 macro_rules! contract {
     ($($item:item)*) => {$(
         #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
         #[serde(deny_unknown_fields)]
-        #[cfg_attr(feature = "codegen", derive(ts_rs::TS, schemars::JsonSchema))]
+        #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+        #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
         $item
     )*};
 }
@@ -22,7 +23,7 @@ macro_rules! contract {
 contract! {
     /// One decision: any number of instant acts, then exactly one time-consuming action.
     pub struct Turn {
-        #[cfg_attr(feature = "codegen", schemars(length(max = 32)))]
+        #[cfg_attr(feature = "schema", schemars(length(max = 32)))]
         pub acts: Vec<Act>,
         pub action: Action,
     }
