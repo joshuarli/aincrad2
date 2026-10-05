@@ -193,7 +193,6 @@ pub struct Player {
     pub name: NameId,                  // from content name tables
     pub controller: Controller,
     pub life: Life,                    // Alive | Dead { at, event }
-    pub is_beta: bool,
 
     // hot: read every wake
     pub body: Body,                    // level, xp, hp, hp_max, fatigue, location

@@ -156,7 +156,7 @@ fn tree_node_bound(entries: usize) -> usize {
 
 fn player_backing(player: &Player) -> u64 {
     let Player {
-        id: _, name: _, controller: _, life: _, is_beta: _, body: _, activity,
+        id: _, name: _, controller: _, life: _, body: _, activity,
         episode_damage: _, episode_potions: _, injuries, stress: _, build,
         wake_gen: _, party: _, raid: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
@@ -293,7 +293,7 @@ fn content_backing(content: &Content) -> u64 {
         retired, meta, tuning, population, locations, edges, monsters, encounter_tables,
         patterns, bosses, items, upgrades, vendors, quests, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
-        rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names, beta_pack,
+        rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
         registry_refs,
     } = content;
     vec_backing(retired)
@@ -327,7 +327,6 @@ fn content_backing(content: &Content) -> u64 {
         + table(storylets, storylet_def_backing)
         + table(templates, template_def_backing)
         + table(names, string_backing)
-        + table(beta_pack, beta_fact_def_backing)
         + registry_refs_backing(registry_refs)
 }
 
@@ -356,12 +355,11 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
 
 fn population_def_backing(value: &a2_content::PopulationDef) -> u64 {
     let a2_content::PopulationDef {
-        count: _, beta_count: _, start: _, start_minute: _, wallet: _, weapon: _,
+        count: _, start: _, start_minute: _, wallet: _, weapon: _,
         potion: _, potion_count: _, combat_skill: _, friend_count: _, friend_min: _, friend_max: _,
-        trait_ranges, beta_trait_ranges,
+        trait_ranges,
     } = value;
     vec_backing(trait_ranges)
-        + vec_backing(beta_trait_ranges)
 }
 
 fn location_def_backing(value: &a2_content::LocationDef) -> u64 {
@@ -654,13 +652,6 @@ fn template_def_backing(value: &a2_content::TemplateDef) -> u64 {
     } = value;
     string_backing(name)
         + string_backing(text)
-}
-
-fn beta_fact_def_backing(value: &a2_content::BetaFactDef) -> u64 {
-    let a2_content::BetaFactDef {
-        kind: _, a: _, b: _, value: _, confidence: _, stale: _,
-    } = value;
-    0
 }
 
 fn registry_refs_backing(value: &a2_content::RegistryRefs) -> u64 {

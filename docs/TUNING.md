@@ -17,7 +17,7 @@ constant has been moved into content.
 | Career goal priorities and preferred skills | [careers.kdl](../content/rules/world/careers.kdl) |
 | Goal completion, abandonment and available plans; plan gates, steps and minimum protection | [goals.kdl](../content/rules/world/goals.kdl), [methods.kdl](../content/rules/world/methods.kdl) |
 | Population, starting money/items/friends, trait distributions and names | [population.kdl](../content/rules/world/population.kdl) |
-| Traits, event-driven drift and initial beta knowledge | [traits.kdl](../content/rules/world/traits.kdl), [beta-pack.kdl](../content/floors/1/beta-pack.kdl) |
+| Traits and event-driven drift | [traits.kdl](../content/rules/world/traits.kdl) |
 | Locations, route time/risk, inn prices, hunting capacity, respawn and tavern schedules | [world.kdl](../content/floors/1/world.kdl) |
 | Monster stats, rewards, material drops and encounter group weights/counts | [monsters.kdl](../content/floors/1/bestiary/) |
 | Equipment, consumables, item prices, vendor stock/quotes and upgrade recipes | [items.kdl](../content/floors/1/items.kdl) |

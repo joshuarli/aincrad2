@@ -44,13 +44,13 @@ pub(super) enum Term {
 /// the page that no pack entry is named for.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub(super) enum Word {
-    Level,Xp,Rank,Col,Health,Attack,Defense,BetaTester,SkillSlot,Proficiency,Belief,
+    Level,Xp,Rank,Col,Health,Attack,Defense,SkillSlot,Proficiency,Belief,
     Durability,Upgrade,Vendor,Drops,SafeHaven,DangerousGround,LevelBand,Phase,AdvisedPower,
     LastBlow,DamageDealt,DamageTaken,Outcome,Kills,Side,
     Draughts,DrinkBelow,LeaveBelow,OldWounds,Commission,FloorBoss,Party,
 }
 impl Word {
-    pub(super) const ALL:[Word;33]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::BetaTester,Word::SkillSlot,Word::Proficiency,Word::Belief,
+    pub(super) const ALL:[Word;32]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::SkillSlot,Word::Proficiency,Word::Belief,
         Word::Durability,Word::Upgrade,Word::Vendor,Word::Drops,Word::SafeHaven,Word::DangerousGround,Word::LevelBand,Word::Phase,Word::AdvisedPower,
         Word::LastBlow,Word::DamageDealt,Word::DamageTaken,Word::Outcome,Word::Kills,Word::Side,
         Word::Draughts,Word::DrinkBelow,Word::LeaveBelow,Word::OldWounds,Word::Commission,Word::FloorBoss,Word::Party];
@@ -717,7 +717,6 @@ impl<'a> Ctx<'a> {
             Word::Health=>Prose::new(format!("Hit points as the world keeps them: {} and {} per level for a player, a fixed number for each kind of creature. A fight is fought in vitality instead, and the share lost there is the share of health lost here.",tuning.hp_base,tuning.hp_per_level)),
             Word::Attack=>Prose::new("The world's measure of how hard something strikes. A weapon's attack, with its upgrades, sets how well made its counterpart is in a fight."),
             Word::Defense=>Prose::new("The world's measure of how much something shrugs off. In a fight a piece of armor is known by its coverage and protection instead."),
-            Word::BetaTester=>Prose::new(format!("One of the {} players who knew an earlier version of this world. They arrive with beliefs about it, some of them stale.",saved.content.population.beta_count)),
             Word::SkillSlot=>Prose::new("One of the two places a player holds a skill. A skill taken out of its slot loses all its proficiency, so a late change of trade is dear."),
             Word::Proficiency=>Prose::new("Practice, in ‰ of mastery. A skill's grows with use; in a fight a point of the world's combat skill is worth ").say(bridge.map_or(0,|bridge|bridge.proficiency).to_string()).say("‰ with the weapon in hand, on top of what that family of weapons has taught by use."),
             Word::Belief=>Prose::new(format!("What a player holds true, with a confidence and a source: seen, told or read. A player keeps at most {} and acts on beliefs, never on the truth.",tuning.belief_limit)),
@@ -767,7 +766,7 @@ fn concept_name(concept:Concept)->&'static str {
 fn word_name(word:Word)->&'static str {
     match word {
         Word::Level=>"level",Word::Xp=>"XP",Word::Rank=>"server rank",Word::Col=>"col",Word::Health=>"health",Word::Attack=>"attack",Word::Defense=>"defense",
-        Word::BetaTester=>"beta tester",Word::SkillSlot=>"skill slot",Word::Proficiency=>"proficiency",Word::Belief=>"belief",Word::Durability=>"durability",Word::Upgrade=>"upgrade",
+        Word::SkillSlot=>"skill slot",Word::Proficiency=>"proficiency",Word::Belief=>"belief",Word::Durability=>"durability",Word::Upgrade=>"upgrade",
         Word::Vendor=>"vendor",Word::Drops=>"drops",Word::SafeHaven=>"safe haven",Word::DangerousGround=>"dangerous ground",Word::LevelBand=>"level band",Word::Phase=>"phase",
         Word::AdvisedPower=>"advised power",Word::LastBlow=>"last blow",
         Word::DamageDealt=>"damage dealt",Word::DamageTaken=>"damage taken",Word::Outcome=>"outcome",Word::Kills=>"kills",Word::Side=>"side",Word::Draughts=>"draughts",

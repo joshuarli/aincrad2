@@ -110,8 +110,8 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 for child in children(node) {match child.name(){"xp-danger"=>pack.tuning.xp_danger.push((positional(&r,child,0)?,positional(&r,child,1)?)),"party-xp"=>pack.tuning.party_xp=child.entries().iter().map(|entry|u16::try_from(entry.value().as_integer().ok_or_else(||source.error("party-xp requires integers"))?).map_err(|_|source.error("party-xp outside range"))).collect::<Result<_>>()?,_=>{}}}
             }
             "population"=>{
-                pack.population=PopulationDef {count:r.n("count")?,beta_count:r.n("beta-count")?,start:LocationId(r.reference("start","location")?),start_minute:r.n("start-minute")?,wallet:r.n("wallet")?,weapon:ItemKindId(r.reference("weapon","item")?),potion:ItemKindId(r.reference("potion","item")?),potion_count:r.n("potion-count")?,combat_skill:SkillId(r.reference("combat-skill","skill")?),friend_count:r.n("friend-count")?,friend_min:r.n("friend-min")?,friend_max:r.n("friend-max")?,trait_ranges:Vec::new(),beta_trait_ranges:Vec::new()};
-                for child in children(node) {if matches!(child.name(),"trait"|"beta-trait") {let tuple=(TraitId(r.id("trait",string(child,0).ok_or_else(||source.error("missing trait name"))?)?),positional(&r,child,1)?,positional(&r,child,2)?,positional(&r,child,3)?);if child.name()=="trait" {pack.population.trait_ranges.push(tuple)} else {pack.population.beta_trait_ranges.push(tuple)}}}
+                pack.population=PopulationDef {count:r.n("count")?,start:LocationId(r.reference("start","location")?),start_minute:r.n("start-minute")?,wallet:r.n("wallet")?,weapon:ItemKindId(r.reference("weapon","item")?),potion:ItemKindId(r.reference("potion","item")?),potion_count:r.n("potion-count")?,combat_skill:SkillId(r.reference("combat-skill","skill")?),friend_count:r.n("friend-count")?,friend_min:r.n("friend-min")?,friend_max:r.n("friend-max")?,trait_ranges:Vec::new()};
+                for child in children(node) {if child.name()=="trait" {pack.population.trait_ranges.push((TraitId(r.id("trait",string(child,0).ok_or_else(||source.error("missing trait name"))?)?),positional(&r,child,1)?,positional(&r,child,2)?,positional(&r,child,3)?));}}
             }
             "name"=>pack.names.push(name()?),
             "location"=>{
@@ -178,14 +178,6 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 let requires=children(node).iter().filter(|node|node.name()=="require").map(|node|registry(&r,"predicate",string(node,0).ok_or_else(||source.error("require needs predicate"))?.to_owned(),&mut pack.registry_refs.predicates)).collect::<Result<_>>()?;
                 pack.storylets.push(StoryletDef{id:StoryletId(r.own()?),name:name()?,kind,anchor:r.s("anchor")?,roles,requires,considerations:r.considers()?,verb:text(node,"verb").map(|name|r.id("verb",&name).map(VerbId)).transpose()?,offer:text(node,"offer").map(|value|match value.as_str(){"invite-party"=>Ok(OfferKind::InviteParty),"share-facts"=>Ok(OfferKind::ShareFacts),"sell-fact"=>Ok(OfferKind::SellFact),"sell-materials"=>Ok(OfferKind::SellMaterials),"ask-materials"=>Ok(OfferKind::AskMaterials),"meet"=>Ok(OfferKind::Meet),"ask-escort"=>Ok(OfferKind::AskEscort),"commission"=>Ok(OfferKind::Commission),"raid-signup"=>Ok(OfferKind::RaidSignup),"friend"=>Ok(OfferKind::Friend),"announce-raid"=>Ok(OfferKind::AnnounceRaid),_=>Err(source.error("unknown offer kind"))}).transpose()?,window_minutes:r.opt_n("window-minutes")?,quantity:r.opt_n("quantity")?,price_multiplier:r.opt_n("price-multiplier")?,base_price:r.opt_n("base-price")?,weight:r.n("weight")?,cooldown_minutes:r.n("cooldown-minutes")?,present:r.s("present")?});
             }
-            "beta-fact"=>{
-                let kind=FactKindId(r.id("fact",string(node,0).ok_or_else(||source.error("beta-fact needs kind"))?)?);
-                let def=nodes.iter().find(|node|node.category()=="fact" && node.name().ok()==string(r.node(),0)).expect("resolved fact");
-                let fr=Reader{source:def,ids};let argtypes=field(&def.node,"args").map(|node|node.entries().iter().filter_map(|entry|entry.value().as_string()).collect::<Vec<_>>()).unwrap_or_default();
-                let resolve=|key:&str,kind:Option<&&str>|->Result<u32>{if let Some(ty)=kind && matches!(*ty,"location"|"item"|"boss"|"skill"|"quest") {return Ok(u32::from(r.id(ty,&r.s(key)?)?));}r.opt_n(key)};
-                let value=if fr.s("value")?=="pattern" {i32::from(r.reference("value","pattern")?)}else{r.n("value")?};
-                pack.beta_pack.push(BetaFactDef{kind,a:resolve("a",argtypes.first())?,b:resolve("b",argtypes.get(1))?,value,confidence:r.pm("confidence")?,stale:r.b("stale")?});
-            }
             _=>return Err(source.error("unsupported category")),
         }
     }
@@ -216,10 +208,10 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
             return Err(source.error(format!("missing active memory kind {}",rule.name)));
         }
     }
-    if pack.population.count==0 || pack.population.beta_count>pack.population.count || pack.names.iter().enumerate().filter(|(index,_)|!pack.is_retired(NameId(u16::try_from(*index).expect("name IDs fit")))).count()<usize::from(pack.population.count) {let source=nodes.iter().find(|source|source.category()=="population").expect("validated population source");return Err(source.error("population and names do not match"));}
+    if pack.population.count==0 || pack.names.iter().enumerate().filter(|(index,_)|!pack.is_retired(NameId(u16::try_from(*index).expect("name IDs fit")))).count()<usize::from(pack.population.count) {let source=nodes.iter().find(|source|source.category()=="population").expect("validated population source");return Err(source.error("population and names do not match"));}
     if pack.population.friend_min<2 || pack.population.friend_min>pack.population.friend_max || pack.population.friend_max>6 || pack.population.friend_count>pack.population.count {return Err(fail("invalid friend group distribution"));}
     if pack.population.trait_ranges.len()!=pack.traits.iter().filter(|def|!pack.is_retired(def.id)).count() {return Err(fail("every trait needs a population distribution"));}
-    for (_,min,mode,max) in pack.population.trait_ranges.iter().chain(&pack.population.beta_trait_ranges) {if min>mode || mode>max || *max>1000{return Err(fail("trait ranges require min <= mode <= max <= 1000"));}}
+    for (_,min,mode,max) in pack.population.trait_ranges.iter() {if min>mode || mode>max || *max>1000{return Err(fail("trait ranges require min <= mode <= max <= 1000"));}}
     let tuning=&pack.tuning;
     for (name,value) in [("player-upgrade-skill-divisor",tuning.player_upgrade_skill_divisor),("conflicting-evidence-divisor",tuning.conflicting_evidence_divisor),("misinformation-trust-divisor",tuning.misinformation_trust_divisor)] {
         if value==0 {
@@ -303,19 +295,6 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     for fact in pack.facts.iter().filter(|def|!pack.is_retired(def.id)) {if fact.floor>1000 || fact.cap==0 || fact.cap>256{return Err(fail("fact floors require 0..1000 and caps require 1..256"));}
         if fact.args.iter().any(|argument|!matches!(argument,FactType::Location|FactType::Item|FactType::Boss|FactType::Player|FactType::Skill|FactType::Quest|FactType::Phase|FactType::Aspect|FactType::Monster)){return Err(fail("fact arguments must be typed entity or schema keys"));}
         if fact.args.len()>2 {return Err(fail("facts accept at most two arguments"));}}
-    for belief in &pack.beta_pack {
-        let fact=&pack.facts[belief.kind.index()];
-        if fact.value==FactType::Bool && !matches!(belief.value,0|1) {return Err(fail("boolean beta facts require 0 or 1"));}
-        if fact.value==FactType::Pattern && fact.args==[FactType::Boss,FactType::Phase] {
-            let boss=pack.bosses.get(usize::try_from(belief.a).map_err(|_|fail("invalid beta boss"))?).ok_or_else(||fail("invalid beta boss"))?;
-            let phase=belief.b.checked_sub(1).and_then(|phase|usize::try_from(phase).ok()).and_then(|phase|boss.phases.get(phase)).ok_or_else(||fail("beta boss phase is out of range"))?;
-            if belief.stale && belief.value==i32::from(phase.pattern.0) {return Err(fail("stale beta pattern must differ from the true pattern"));}
-        }
-    }
-    if !pack.beta_pack.iter().any(|fact|fact.stale) {
-        let source=nodes.iter().find(|source|source.category()=="beta-fact").or_else(||nodes.iter().find(|source|source.category()=="population")).expect("validated population source");
-        warning(source,"beta pack contains no deliberately stale belief");
-    }
     let policy_curve=|name:&str|pack.curves.iter().find(|curve|curve.name==name).ok_or_else(||fail("trait policy curve is missing"));
     let potion=policy_curve("policy-potion-by-boldness")?;let retreat=policy_curve("policy-retreat-by-boldness")?;
     let talk=policy_curve("policy-talk-by-sociability")?;let share=policy_curve("policy-share-by-greed")?;
@@ -350,7 +329,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
 fn validate_fields(source:&SourceNode)->Result<()> {
     let allowed:&[&str]=match source.category() {
         "tuning"=>&["hp-base","hp-per-level","attack-per-level","defense-per-level","proficiency-attack-divisor","xp-per-level","discovery-xp","xp-danger","party-xp","hunt-fatigue","explore-fatigue","travel-fatigue","fatigue-penalty-at","fatigue-attack-multiplier","rest-fatigue-per-hour","rest-full-hp-minutes","inn-stay-minutes","explore-minutes","upgrade-minutes","repair-minutes","write-guide-minutes","copy-guide-minutes","max-episode-minutes","potion-heal","npc-success-multiplier","npc-upgrade-fee","npc-repair-fee","prosthetic-fee","player-repair-fee","combat-skill-gain","searching-skill-gain","smithing-skill-gain","boss-reset-minutes","career-margin","method-margin","trait-drift-limit","confidence-tell","belief-limit","relationship-limit","gossip-facts","default-retreat-below","default-potion-below","raid-min-level","raid-min-size","career-reviews","assumption-confidence","emergency-hp","emergency-fatigue","offer-threshold","proposal-threshold","obligation-base","obligation-loyalty-weight","obligation-relationship-weight","offer-trait-threshold","raid-grace-minutes","raid-notice-minutes","hop-decay","relationship-familiarity-decay","relationship-trust-decay","relationship-affinity-decay","saved-hp-threshold","last-attack-envy-divisor","significance-rarity-bonus","significance-participant-weight","significance-reversal-bonus","narrow-survival-hp-threshold","wealth-loss-threshold","trait-drift-significance","knowledge-sales-week-target","player-upgrade-success-base","player-upgrade-skill-divisor","smithing-success-gain-multiplier","conflicting-evidence-divisor","misinformation-trust-divisor","encounter-group-danger-after","encounter-group-danger-cap"],
-        "population"=>&["given-names","family-names","count","beta-count","start","start-minute","wallet","weapon","potion","potion-count","combat-skill","friend-count","friend-min","friend-max","trait","beta-trait"],
+        "population"=>&["given-names","family-names","count","start","start-minute","wallet","weapon","potion","potion-count","combat-skill","friend-count","friend-min","friend-max","trait"],
         "location"=>&["kind","safe","level-min","level-max","hidden","difficulty","inn-price","encounter-table","encounters-per-hour","spawn-pool","respawn-per-hour","tavern-session","monument"],
         "edge"=>&["from","to","minutes","hidden","encounter-rate"],
         "monster"=>&["level","hp","attack","defense","col-min","col-max","drop"],
@@ -367,9 +346,9 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "rel-rule"=>&["trust","affinity","respect","familiarity","memory"],
         "commitment"=>&["grace-minutes","significance"],"chronicle"=>&["significance","template","magnitude-curve"],
         "template"=>&["text"],"storylet"=>&["kind","anchor","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
-        "beta-fact"=>&["a","b","value","confidence","stale"],_=>&[]
+        _=>&[]
     };
-    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","beta-trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach"];
+    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach"];
     for entry in source.node.entries() {if let Some(property)=entry.name() && (property!="retired" || entry.value().as_bool().is_none() || !CATEGORIES.contains(&source.category())) {return Err(source.error("entities only accept a boolean retired property"));}}
     let positional_count=source.node.entries().iter().filter(|entry|entry.name().is_none()).count();
     let expected=if matches!(source.category(),"tuning"|"population") {0} else {1};
@@ -385,14 +364,14 @@ fn validate_fields(source:&SourceNode)->Result<()> {
             "point"|"xp-danger"|"tavern-session"=>Some(2),
             "needs" if source.category()=="upgrade"=>Some(2),
             "trait" if source.category()=="population"=>Some(4),
-            "trait"=>Some(2),"beta-trait"=>Some(4),
+            "trait"=>Some(2),
             _=>Some(1),
         };
         if let Some(required)=required && positional_count!=required {return Err(source.error(format!("{name} requires {required} positional argument(s)")));}
-        let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory","stale"];
+        let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory"];
         let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","anchor","offer","present","verb","start","weapon","potion","combat-skill"];
         if bool_fields.contains(&name) && (child.entries().len()!=1 || child.arg(0).and_then(|value|value.as_bool()).is_none()) {return Err(source.error(format!("{name} requires one boolean")));}
-        if string_fields.contains(&name) && !(source.category()=="beta-fact" && name=="value") && (child.entries().len()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}
+        if string_fields.contains(&name) && (child.entries().len()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}
         if name=="step" && child.prop("kind").is_some_and(|value|value.as_string()!=Some("subgoal")) {return Err(source.error("step kind must be subgoal when present"));}
         let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp","attack","targets"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],_=>&[]};
         for entry in child.entries() {if let Some(property)=entry.name(){

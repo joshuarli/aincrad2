@@ -50,21 +50,6 @@ pub fn detect(world: &World, content: &Content) -> Vec<Detection> {
                         actors:event.actors.clone(),evidence:vec![prior.id,event.id]});
                 }
             }
-            "death" if matches!(content.locations[event.location.index()].kind, LocationKind::Labyrinth | LocationKind::Boss) => {
-                let causes=crate::history::causal_chain(world,event.id);
-                let stale=if content.locations[event.location.index()].kind==LocationKind::Boss {
-                    causes.iter().filter(|cause|kind(cause)=="boss-surprise").any(|cause|cause.reasons.iter().any(|reason| {
-                        if let ReasonRef::Belief(fact)=&reason.reference {
-                            reason.weight>0&&cause.actors.iter().any(|actor|stale_origin(world,content,*actor,a2_sim::state::FactKey::from(fact),cause.time))
-                        }else{false}
-                    }))
-                }else{event.reasons.iter().any(|reason| {
-                    if let ReasonRef::Belief(fact)=&reason.reference {
-                        event.actors.first().is_some_and(|actor|stale_origin(world,content,*actor,a2_sim::state::FactKey::from(fact),event.time))
-                    }else{false}
-                })};
-                if stale { matches.push(Detection { pattern: "stale-beta-belief-death".into(), actors:event.actors.clone(), evidence:vec![event.id] }); }
-            }
             _ => {}
         }
     }
@@ -137,43 +122,17 @@ pub fn observe(world:&World,content:&Content)->Vec<a2_sim::state::StoryMatch> {
 }
 
 pub const EMERGENCE_PATTERNS: &[&str] = &["specialist-smith", "information-broker", "low-risk-town-stayers",
-    "stale-beta-belief-death", "broken-commitment-refusal", "recurring-party", "death-caused-career-change"];
+    "broken-commitment-refusal", "recurring-party", "death-caused-career-change"];
 pub const OPTIONAL_EMERGENCE_PATTERNS: &[&str] = &["hidden-location-three-hops"];
 pub const MVP_REQUIRED_PATTERNS: &[&str] = &["low-risk-town-stayers", "broken-commitment-refusal", "recurring-party"];
-
-fn stale_origin(world:&World,content:&Content,learner:PlayerId,key:a2_sim::state::FactKey,at:a2_base::SimTime)->bool {
-    use a2_sim::state::{PropagationRecord, Source};
-    fn walk(world:&World,content:&Content,record:&PropagationRecord,before:usize,visited:&mut BTreeSet<(usize,PlayerId,a2_base::SimTime,u8,u32)>)->bool {
-        let channel=match record.source {Source::Innate=>(0,0),Source::Observed=>(1,0),Source::Told(player)=>(2,player.0),Source::Book(item)=>(3,item.0)};
-        if !visited.insert((before,record.learner,record.time,channel.0,channel.1)){return false;}
-        match &record.source {
-            Source::Innate=>world.players[record.learner.index()].is_beta && content.beta_pack.iter().any(|beta|beta.stale&&beta.kind==record.key.kind&&beta.a==record.key.a&&beta.b==record.key.b&&beta.value==record.value),
-            Source::Observed=>false,
-            Source::Told(source)=>world.propagation.iter().enumerate().take(before).rev().find(|(_,prior)|prior.learner==*source&&prior.key==record.key&&prior.value==record.value&&prior.time<=record.time).is_some_and(|(index,prior)|walk(world,content,prior,index,visited)),
-            Source::Book(item)=>world.items.get(item.index()).is_some_and(|book| {
-                book.author.is_some_and(|author|book.facts.iter().find(|belief|belief.key==record.key&&belief.value==record.value).is_some_and(|belief| {
-                    let prior=PropagationRecord {time:belief.learned,learner:author,key:belief.key,value:belief.value,confidence:belief.confidence,source:belief.source.clone(),hops:belief.hops};
-                    walk(world,content,&prior,before,visited)
-                }))
-            }),
-        }
-    }
-    let truth=match content.facts[key.kind.index()].name.as_str() {
-        "boss-pattern"=>content.bosses.get(key.a as usize).and_then(|boss|key.b.checked_sub(1).and_then(|phase|boss.phases.get(phase as usize))).map(|phase|i32::from(phase.pattern.0)),
-        "zone-danger"=>content.locations.get(key.a as usize).map(|location|i32::from(location.level_max)),
-        _=>None,
-    };
-    world.propagation.iter().enumerate().rev().find(|(_,record)|record.learner==learner&&record.key==key&&record.time<=at)
-        .is_some_and(|(index,record)|truth.is_some_and(|truth|record.value!=truth)&&walk(world,content,record,index,&mut BTreeSet::new()))
-}
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use a2_base::{Permille,SimTime};
+    use a2_base::SimTime;
     use a2_base::ids::LocationId;
     use a2_protocol::{Reason,ReasonRef};
-    use a2_sim::state::{ChronicleEvent,FactKey,PropagationRecord,Source};
+    use a2_sim::state::ChronicleEvent;
 
     fn fixture()->(Content,World) {
         let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
@@ -189,23 +148,6 @@ mod tests {
         assert!(detect(&world,&content).iter().any(|d|d.pattern=="recurring-party"&&d.actors==vec![PlayerId(0),PlayerId(1),PlayerId(2)]&&d.evidence.len()==5));
         world.chronicle[4].actors=vec![PlayerId(0),PlayerId(1),PlayerId(9)];
         assert!(!detect(&world,&content).iter().any(|d|d.pattern=="recurring-party"));
-    }
-    #[test]
-    fn nonbeta_victim_stale_belief_requires_a_stale_innate_origin() {
-        let (content,mut world)=fixture();
-        let stale=content.beta_pack.iter().find(|fact|fact.stale).unwrap();
-        let key=FactKey {kind:stale.kind,a:stale.a,b:stale.b};
-        world.players[0].is_beta=true;world.players[3].is_beta=false;world.propagation.clear();
-        for learner in 0..4 {world.propagation.push(PropagationRecord {time:SimTime(learner),learner:PlayerId(learner),key,value:stale.value,confidence:Permille::ONE,source:if learner==0 {Source::Innate}else{Source::Told(PlayerId(learner-1))},hops:learner as u8});}
-        let mut surprise=event(&content,0,"boss-surprise",vec![PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3)],4);
-        surprise.reasons.push(Reason {reference:ReasonRef::Belief(key.into()),weight:850});world.chronicle.push(surprise);
-        let mut death=event(&content,1,"death",vec![PlayerId(3)],4);
-        death.location=content.locations.iter().find(|location|location.kind==LocationKind::Boss).unwrap().id;
-        death.reasons.push(Reason {reference:ReasonRef::Belief(key.into()),weight:-100});
-        death.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:1000});world.chronicle.push(death);
-        assert!(detect(&world,&content).iter().any(|d|d.pattern=="stale-beta-belief-death"));
-        world.propagation[0].source=Source::Observed;
-        assert!(!detect(&world,&content).iter().any(|d|d.pattern=="stale-beta-belief-death"));
     }
     #[test]
     fn refusal_requires_a_causal_break_between_the_same_two_players() {

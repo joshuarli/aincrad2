@@ -210,20 +210,6 @@ fact "player-skill" {
     track #false
 }
 
-fact "player-is-beta" {
-    args "player"
-    value "bool"
-    truth "player-is-beta"
-    secrecy 600
-    news 600
-    floor 100
-    cap 40
-    decay-per-day 0
-    price 40
-    lie-allowed #true
-    track #false
-}
-
 fact "reputation" {
     args "player" "aspect"
     value "opinion"

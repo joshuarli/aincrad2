@@ -221,22 +221,10 @@ surfaced**; it never changes **what happens**.
 |---|---|---|
 | StoryNexus / QBN | small modules gated by state; authoring scales by addition, not by branching | flat string-keyed qualities; designer-maintained flags as the world model |
 | Wildermyth | relational casting of authored events onto generated characters | — |
-| Caves of Qud | cheap synthetic **pre-history**, generated and rationalized rather than simulated | — (see §7) |
 | `storylets-rs` | the clean qualities → requirements → results skeleton | the dependency itself (string-keyed, thread-local RNG) |
 | Storylet Studio (per the research notes; not yet evaluated first-hand) | source → compiler → bundle, static validation, coverage tooling, conformance corpus | adopting a foreign runtime; Cardinal already does compile/validate/fingerprint, and storylets become another Cardinal category |
 
-## 7. Pre-history: the beta
-
-The death game starts on day 0, so there are no centuries to generate — but
-there is one stretch of history the players bring with them: **the closed
-beta**. A Qud-style generator (Phase 2) can synthesize a cheap, impressionistic
-beta: who partied together, beta rivalries, beta legends, routes and boss
-knowledge — some of it stale by launch. It seeds the beta testers' relationships
-and innate beliefs (today's hand-written "beta pack"), and gives observe
-storylets history to recognize from the first hour ("former beta rivals in the
-same raid").
-
-## 8. Guardrails
+## 7. Guardrails
 
 1. Offer storylets read only the actor's view and output only acts the actor
    could submit by hand. `apply` validates `via`: a `propose` or `tell` naming a
@@ -261,6 +249,6 @@ same raid").
 | **MVP M5** | offer storylets replace the social-policy rules (asks for materials, escort requests, info sales, party invites, raid recruitment); proposals carry `StoryletId` |
 | **MVP M9** | observe storylets implement the emergence checklist and biography beats; `worldlab stories` lists matches |
 | **Phase 1** | the observer shows story threads (observe matches) over the living floor |
-| **Phase 2** | event storylets (Cardinal events: field bosses, rare spawns, floor-clear quests); band-crossing chronicle events; synthetic beta pre-history |
+| **Phase 2** | event storylets (Cardinal events: field bosses, rare spawns, floor-clear quests); band-crossing chronicle events |
 | **Phase 3** | the director, realization templates, the quest journal (commitments from storylets), dialogue |
 | **Phase 4** | if KDL definitions strain, a dedicated storylet syntax (`a2-storylet-compiler`) designed from the corpus — the strongest candidate for the project's first real DSL |

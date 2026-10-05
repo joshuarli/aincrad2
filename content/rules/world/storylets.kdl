@@ -253,19 +253,6 @@ template "low-risk-town-stayers" {
     text "After the third day, {p0} stayed within town and the lowest-level field."
 }
 
-storylet "stale-beta-belief-death" {
-    kind "observe"
-    anchor "death"
-    require "stale-beta-belief-death"
-    weight 800
-    cooldown-minutes 1440
-    present "stale-beta-belief-death"
-}
-
-template "stale-beta-belief-death" {
-    text "{p0}'s fatal encounter included a wrong belief traced to stale beta knowledge."
-}
-
 storylet "broken-commitment-refusal" {
     kind "observe"
     anchor "commitment-refused"

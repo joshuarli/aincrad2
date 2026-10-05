@@ -207,7 +207,7 @@ in phase 3?
 ```
 event 8812: raid retreat (d33) — 4 deaths in phase 3
   prepared pattern(phase 3) = Talwar  (conf 830)
-    ← briefing: Kana (beta, Innate, 850) shared at raid meeting
+    ← briefing: Kana (told by Rin, 850) shared at raid meeting
   truth(phase 3) = Nodachi
   surprise multiplier applied to 6 exchanges
   deaths: Taro, Rin, Gou, Asahi
@@ -230,8 +230,8 @@ This is the main debugging tool for cognition.
 - `item` prints an item's full history: created (vendor, quest, drop, boss),
   every upgrade attempt and by whom, every owner and how they got it, kill count,
   notable fights, the death of owners.
-- `fact` prints the propagation tree of a tracked fact: the root (observation,
-  beta innate, guide), every hop with time, confidence and channel (tavern,
+- `fact` prints the propagation tree of a tracked fact: the root (an
+  observation), every hop with time, confidence and channel (tavern,
   message, sale, guide), and where wrong values entered and were corrected.
 
 ## 6. Batch experiments

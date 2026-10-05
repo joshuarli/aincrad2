@@ -62,7 +62,7 @@ fact "location-exists" {
 | `quest-available` | location, quest | bool | yes | quest givers |
 | `vendor-price` | location, item kind | col | yes | learned by visiting |
 | `market-price` | item kind | col | rolling mean of recent player trades | merchants and smiths care |
-| `boss-pattern` | boss, phase | pattern id | yes | **beta testers hold stale values** |
+| `boss-pattern` | boss, phase | pattern id | yes | learned by facing a phase; a lie or a mis-told fact can make it wrong |
 | `boss-strength` | boss | recommended raid power | yes | learned by scouting or failing |
 | `raid-meeting` | boss, location | window start (`SimTime`) | yes | when and where a raid sign-up meets |
 | `raid-organizer` | boss | player | yes | whom to propose to, to sign up |
@@ -70,7 +70,6 @@ fact "location-exists" {
 | `player-location` | player | location | yes | decays within a day |
 | `player-occupation` | player | occupation label | **none** (opinion) | "she's a smith": formed by seeing what someone does (upgrading, brokering, frontline hunting) or being told |
 | `player-skill` | player, skill | proficiency band | yes | "his upgrades usually work" |
-| `player-is-beta` | player | bool | yes | beta testers rarely volunteer this |
 | `reputation` | player, aspect | signed opinion | **none** | aspects: reliable, honest-info, fair-trader, strong-fighter |
 | `monster-technique` | monster | bool | yes | "I know how these fight": the look of that kind's telegraphed attacks. Learned by watching them in a fight; enters the next fight with that kind as a briefing |
 
@@ -84,7 +83,7 @@ pub struct Belief {
     pub key: FactKey,          // 12 B
     pub value: i32,            // 4
     pub confidence: Permille,  // 2
-    pub source: Source,        // 5: Observed | Told(PlayerId) | Book(ItemId) | Innate
+    pub source: Source,        // 5: Observed | Told(PlayerId) | Book(ItemId)
     pub hops: u8,              // 1: 0 = observed
     pub learned: SimTime,      // 4
     pub flags: u8,             // 1: contested, pinned, sold-to-someone
@@ -108,7 +107,6 @@ friend-related facts keep their existing protection exceptions.
 | Direct observation (resolver `learns` lists, perception) | 1000 | `Observed`, hops 0 |
 | Told by a player (gossip, message, sale) | `sender_conf × trust_factor(listener→sender) × hop_decay` | `Told(sender)`, hops + 1 |
 | Read in a guide | `trust_factor(author's honest-info reputation, default 600)` | `Book(item)` |
-| Beta knowledge at spawn | content-specified (high, e.g. 850) | `Innate` |
 
 `trust_factor` maps relationship trust (−1000..1000) through a content curve to
 0..1000. For strangers, the listener's `reputation(sender, honest-info)` belief
@@ -122,7 +120,7 @@ A fight has its own, smaller store of what a combatant knows (`docs/BATTLE.md`
 - **Going in.** A belief `monster-technique(kind) = true` becomes, for each
   telegraphed technique of that kind's battle species, a `signature` fact at the
   belief's confidence (permille to 0..255). Its provenance is the belief's source:
-  observed, innate (trained), told at first hand (briefed), or further removed (rumor).
+  observed, told at first hand (briefed), or further removed (rumor).
   A wrong or stale belief goes in exactly like a right one.
 - **Coming out.** What a living fighter ends a fight sure of about those techniques
   comes back as an observed belief at the surest reading. It replaces the confidence
@@ -138,7 +136,7 @@ When a new belief arrives for a key the player already holds:
 
 - **Same value**: confidence combines as noisy-OR,
   `c = c_old + (1000 − c_old) × c_new / 1000`. Provenance ranks Observed,
-  Innate, Book, Told, then fewer hops, then ascending typed source ID. An equal
+  Book, Told, then fewer hops, then ascending typed source ID. An equal
   or weaker incoming source keeps the selected existing provenance and receipt
   time. Equal direct observations refresh freshness; genuinely better directness
   or a lower tied source ID changes provenance and records that transition.
@@ -243,7 +241,7 @@ Fact kinds with `track-if` (hidden locations, boss patterns, raid meetings) emit
 compact propagation record (~36 B) every time any player acquires them:
 `(time, learner, fact key, value, confidence, source)`. This is what lets worldlab draw
 "who knew about the hidden hollow, from whom, and when", including the branch
-that started from a beta tester's stale belief.
+that started from a lie.
 
 ## 5. Information as goods
 
@@ -292,20 +290,18 @@ perceives `player-alive` truth for every player. It is the one place where
 deaths become certain, which makes visiting it, and spreading what you saw
 there, meaningful.
 
-## 6. Misinformation (three sources)
+## 6. Misinformation (two sources)
 
-1. **Stale beta knowledge.** The 10 beta testers spawn with `Innate` beliefs from
-   a content "beta pack": mostly correct (where good hunting is, the hidden
-   hollow, the quest), some deliberately wrong because "the game changed since
-   the beta" — above all the boss's final-phase pattern. They hold these at high
-   confidence, write them into guides, and share them.
-2. **Decay and hops.** Second- and third-hand facts arrive at low confidence and
+Everyone starts knowing the same: nothing beyond what any new player knows.
+A wrong belief therefore comes from what happens, never from a head start.
+
+1. **Decay and hops.** Second- and third-hand facts arrive at low confidence and
    stale player locations mislead.
-3. **Lies.** Rare, greed-driven, about competitive facts. Discovered only as
+2. **Lies.** Rare, greed-driven, about competitive facts. Discovered only as
    contradiction.
 
-The design target: in most seeds, at least one death is causally downstream of a
-wrong belief, and worldlab can show the chain from the original source.
+A wrong belief that matters can be traced by worldlab from the belief to the
+player it started with.
 
 ## 7. Relationships
 

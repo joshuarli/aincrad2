@@ -16,7 +16,7 @@ fn battle()->&'static (a2_battle::BattlePack,a2_battle_text::NarrationPack) {
 }
 fn fixture()->SavedRun {
     let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-    content.population.count=6;content.population.beta_count=0;
+    content.population.count=6;
     let (pack,text)=battle();
     let mut world=World::new(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0};
@@ -760,7 +760,7 @@ fn terms_are_explained_in_chapters_standings_lives_and_entity_sheets_alike() {
     let board=story.split("<ol class=\"board\">").nth(1).unwrap().split("</ol>").next().unwrap();
     assert!(board.contains(&format!("{}Level</a> 1",term(Word::Level)))&&board.contains(&format!("{}XP</a>",term(Word::Xp))),"standings: {board}");
     let chapters=story.split("<section id=\"chapter-0\">").nth(1).unwrap();
-    assert!(chapters.contains(&format!("{}beta testers</a>",term(Word::BetaTester)))&&chapters.contains(&format!("{}floor boss</a>",term(Word::FloorBoss)))&&chapters.contains(&format!("{}level</a>",term(Word::Level))),"chapters name their terms");
+    assert!(chapters.contains(&format!("{}floor boss</a>",term(Word::FloorBoss)))&&chapters.contains(&format!("{}level</a>",term(Word::Level))),"chapters name their terms");
     // A life: what the player is, what they hold and what they carry are all terms or links.
     let life=sheet_in(&html,"p0");
     for named in ["data-term=\"skill-","data-term=\"fact-","data-term=\"word-col\"","data-term=\"word-rank\"","data-term=\"word-skill-slot\""] {assert!(life.contains(named),"a life names {named}");}

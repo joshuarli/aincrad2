@@ -54,7 +54,7 @@ pub const RESOLVERS: &[&str] = &[
 ];
 pub const TRUTHS: &[&str] = &[
     "boss-pattern", "boss-strength", "location-exists", "market-price", "monster-technique", "player-alive",
-    "player-is-beta", "player-location", "player-skill", "quest-available", "raid-meeting",
+    "player-location", "player-skill", "quest-available", "raid-meeting",
     "raid-organizer", "route", "vendor-price", "zone-danger", "zone-material",
 ];
 pub const VIEW_SELECTORS: &[&str] = &[
@@ -68,7 +68,6 @@ pub const VIEW_PREDICATES: &[&str] = &[
 pub const OBSERVE_PREDICATES: &[&str] = &[
     "broken-commitment-refusal", "death-caused-career-change", "hidden-location-three-hops",
     "information-broker", "low-risk-town-stayers", "recurring-party", "specialist-smith",
-    "stale-beta-belief-death",
 ];
 
 pub fn view_predicate(name: &str) -> bool { VIEW_PREDICATES.binary_search(&name).is_ok() }
@@ -101,8 +100,8 @@ mod tests {
 
     #[test]
     fn offers_cannot_register_observational_predicates() {
-        assert!(contains("predicate", "stale-beta-belief-death"));
-        assert!(!view_predicate("stale-beta-belief-death"));
+        assert!(contains("predicate", "specialist-smith"));
+        assert!(!view_predicate("specialist-smith"));
         assert!(view_predicate("knows-boss"));
         assert!(!contains("resolver", "misspelled-resolver"));
     }

@@ -134,8 +134,8 @@ failure, however many systems produced it.
 You arrive in Tolbana. Two parties are recruiting because members died
 yesterday. A smith is paying unusually well for kobold steel because the raid
 leader commissioned a +5 sword. A broker sells a guide to the boss room, and a
-beta tester swears the boss switches to a Talwar at low health. Someone else
-insists that rumor got three people killed on the last attempt. The sword the
+man who was on the last attempt swears the boss switches to a Talwar at low health.
+Someone else, who was there too, says that is the story that got three people killed. The sword the
 raid leader carries was forged by a player you partied with on day two, who has
 since stopped answering messages.
 

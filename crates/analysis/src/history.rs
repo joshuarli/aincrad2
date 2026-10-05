@@ -123,7 +123,7 @@ pub fn causal_chain(world: &World, event: EventId) -> Vec<&ChronicleEvent> {
 }
 
 /// Follow the value actually received through earlier tracked records, stopping at
-/// observations or innate roots. Index ordering also disambiguates simultaneous gossip.
+/// observation roots. Index ordering also disambiguates simultaneous gossip.
 pub fn propagation_chain(world: &World, learner: PlayerId, key: a2_sim::state::FactKey, at: SimTime) -> Vec<&a2_sim::state::PropagationRecord> {
     use a2_sim::state::Source;
     let Some(mut index)=world.propagation.iter().rposition(|record|record.learner==learner&&record.key==key&&record.time<=at) else{return Vec::new();};
@@ -133,7 +133,7 @@ pub fn propagation_chain(world: &World, learner: PlayerId, key: a2_sim::state::F
         let source=match record.source {
             Source::Told(player)=>Some(player),
             Source::Book(item)=>world.items.get(item.index()).and_then(|book|book.author),
-            Source::Observed|Source::Innate=>None,
+            Source::Observed=>None,
         };
         let Some(source)=source else{break;};
         let Some(prior)=world.propagation[..index].iter().rposition(|prior|prior.learner==source&&prior.key==record.key&&prior.value==record.value&&prior.time<=record.time) else{break;};
@@ -168,7 +168,7 @@ mod tests {
     #[test]
     fn rescue_text_names_the_rescuer_before_the_saved_member_without_resurrection() {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        content.population.count=2;content.population.beta_count=0;content.names[0]="Shun Ito".into();content.names[1]="Riku Sasaki".into();
+        content.population.count=2;content.names[0]="Shun Ito".into();content.names[1]="Riku Sasaki".into();
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
         let mut saved=event(0,1440,0,None);saved.kind=content.chronicle_kinds.iter().find(|kind|kind.name=="saved").unwrap().id;
         saved.actors=vec![PlayerId(0),PlayerId(1)];saved.location=content.population.start;
@@ -190,7 +190,7 @@ mod tests {
         use a2_sim::state::{FactKey,PropagationRecord,Source};
         let mut world=World::new(&Content::empty("propagation"),&a2_battle::BattlePack::default(),1);
         let key=FactKey {kind:FactKindId(0),a:0,b:0};
-        for (time,learner,value,source) in [(1,0,7,Source::Innate),(2,1,7,Source::Told(PlayerId(0))),(3,0,9,Source::Observed),(4,2,7,Source::Told(PlayerId(1)))] {
+        for (time,learner,value,source) in [(1,0,7,Source::Observed),(2,1,7,Source::Told(PlayerId(0))),(3,0,9,Source::Observed),(4,2,7,Source::Told(PlayerId(1)))] {
             world.propagation.push(PropagationRecord {time:SimTime(time),learner:PlayerId(learner),key,value,confidence:a2_base::Permille::new(800),source,hops:0});
         }
         let chain=propagation_chain(&world,PlayerId(2),key,SimTime(4));
@@ -203,7 +203,7 @@ mod tests {
         use a2_base::ids::CurveId;
         use a2_content::CurveDef;
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        content.population.count=2;content.population.beta_count=0;
+        content.population.count=2;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         for player in &mut world.players {player.relations.clear();}
         world.players[1].relations.push(a2_sim::state::Relationship {to:PlayerId(0),familiarity:a2_base::Permille::new(500),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories:vec![]});
@@ -222,7 +222,7 @@ mod tests {
     #[test]
     fn biographies_keep_misinformation_evidence_on_a_close_call_without_capture_diagnostics() {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        content.population.count=1;content.population.beta_count=0;
+        content.population.count=1;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         world.chronicle=["wrong-belief-use","misinformation-attribution-unknown","misinformation-harm"].iter().enumerate().map(|(index,name)| {
             let mut recorded=event(index as u32,index as u32,0,None);

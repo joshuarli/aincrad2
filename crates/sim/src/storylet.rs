@@ -345,7 +345,7 @@ mod tests {
             here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { player: NamedPlayer { id: PlayerId(1) }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
                 vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![] },
             last_outcome: None, beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
-                confidence: Permille::ONE, source: BeliefSource::Beta, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
+                confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
             relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None };
         (content, view)
     }

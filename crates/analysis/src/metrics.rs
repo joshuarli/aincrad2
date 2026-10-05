@@ -204,7 +204,7 @@ mod tests {
     }
     fn encounter_world(players:u16,lethal:bool)->World {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        content.population.count=players;content.population.beta_count=0;
+        content.population.count=players;
         let location=content.locations.iter().find(|location|location.kind==a2_content::LocationKind::Field&&!content.is_retired(location.id)).unwrap().id;
         content.locations[location.index()].encounters_per_hour=if lethal {1}else{2};
         let table=content.locations[location.index()].encounter_table.unwrap();

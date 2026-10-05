@@ -19,8 +19,9 @@ protocol.
 (deeper cognition), never outward (more floors).
 
 ### D3 — 100 players in the MVP
-Scaling is deferred. 100 players with ~10 beta testers is enough for social
-structure on one floor and keeps every run small enough to read.
+Scaling is deferred. 100 players with ~10 beta testers (superseded by D55: there are
+no beta testers) is enough for social structure on one floor and keeps every run small
+enough to read.
 *Revisit:* Phase 2 raises the target to ~1,000; performance budgets are still
 written per-agent so scale problems show up early.
 
@@ -286,7 +287,7 @@ surprise, shared verbs, deterministic decisions and economic rules remain.
 Across 20 seeds, town-stayers, broken-commitment refusals and recurring parties
 must each occur in at least 14. Normal simulation must clear the floor in at
 least 14 seeds by the cap. Specialist smiths, information brokers, stale-belief
-deaths and death-caused career changes remain implemented and reported, without
+deaths (superseded by D55: the detector is gone) and death-caused career changes remain implemented and reported, without
 required occurrence rates. First-clear timing spread is also diagnostic. This
 supersedes the seven-pattern and ten-day-spread requirements retained in D24
 and D25. Determinism, external replay, speed, memory, chronicle, invariants and
@@ -857,3 +858,36 @@ Errors no longer show the offending source line.
 **Revisit when.** Content needs a KDL feature outside the subset, or the number of
 commands makes hand-kept help drift: add the feature to the reader, or reconsider a
 parser library then.
+
+### D55 — No beta testers: everyone starts knowing the same
+
+**Decision.** Ten of the hundred players are no longer "beta testers". The class is
+gone from content (the beta pack, `beta-count`, `beta-trait`, the `player-is-beta`
+fact kind, the observe storylet for a death traced to stale beta knowledge), from the
+compiler and the compiled pack, from the simulation (the player flag, the spawn
+path, the `Innate` belief source, `BeliefSource::Beta` on the wire), from the
+analysis and the report, and from the design documents. Every player spawns with
+the same traits distribution and the same knowledge: nothing beyond what any new
+player knows. `PACK_FORMAT` is 9, `SAVE_FORMAT` 10 and `PROTOCOL_VERSION` 6.
+
+**Why.** A class of player defined by privileged starting knowledge was a special case,
+and the rules say there are none. Knowledge should come from what happens: a raid
+should go in knowing what failed attempts taught and what people then told each other,
+or what a liar said. What the beta testers knew was also hand-written: a pack of
+beliefs, some of them deliberately false, so that the boss's last-phase weapon would
+mislead the first raids. A rule that exists to cause a story is the wrong way round.
+What stays is every code path that handles a wrong briefing, since a lie or a
+mis-told fact can still produce one; the battle scenarios that fight the boss with a
+true, a stale and no briefing are engine tests of what a wrong briefing does, and are
+unchanged.
+
+**Cost.** The world's first raids go in knowing nothing about the boss's phases. One
+of three sources of misinformation is gone, and nothing replaces it: wrong beliefs now
+come only from decay and hops, and from lies. The emergence check for a death traced
+to stale beta knowledge is gone with it. Over seeds 1 to 60 in a 150-day batch the
+floor was cleared in 55 worlds before and after, the median clear day stayed 22, and a
+world made 1.9 attempts instead of 1.7; deaths did not change.
+
+**Revisit when.** A reader of the history misses a source of confident wrong rumours,
+or a cast member's sheet should carry something they know on day one: that is
+authored per person, not a class of player.

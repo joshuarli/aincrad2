@@ -6,7 +6,6 @@ use a2_sim::{Belief, FactKey, Source, World};
 fn the_authored_tavern_sales_plan_offers_a_paid_fact_after_its_social_episode() {
     let mut content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
     content.population.count = 2;
-    content.population.beta_count = 0;
     let mut world = World::new(&content,&a2_battle::BattlePack::default(),1);
     world.queue.clear();
     let seller = PlayerId(0);
@@ -42,7 +41,6 @@ fn the_authored_tavern_sales_plan_offers_a_paid_fact_after_its_social_episode() 
 fn authored_boss_attempt_is_accepted_by_the_shared_action_resolver() {
     let mut content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
     content.population.count = 1;
-    content.population.beta_count = 0;
     let mut world = World::new(&content,&a2_battle::BattlePack::default(),1);
     world.queue.clear();
     let player = PlayerId(0);
@@ -64,7 +62,6 @@ fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs
     let mut content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
     assert_eq!(content.tuning.gossip_facts, 0);
     content.population.count = 6;
-    content.population.beta_count = 0;
     let mut world = World::new(&content,&a2_battle::BattlePack::default(),1);
     for id in 0..6 { world.setup_external(PlayerId(id), u16::try_from(id).unwrap()).unwrap(); world.players[id as usize].body.level = 8; }
     // Only the controlled episodes drive this fixture; unrelated initial wakes

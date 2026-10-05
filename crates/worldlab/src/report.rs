@@ -130,7 +130,7 @@ pub fn render(saved:&SavedRun)->String {
     let ending=match world.ended {Some(EndReason::FloorCleared{..})=>"Cleared",Some(EndReason::AllDead)=>"All players died",Some(EndReason::Stalled)=>"Stalled",None=>"Still in progress"};
     let mut chapters=Vec::new();
     let mut opening=Chapter::new("One floor, many lives");
-    opening.add(format!("{} players began in {}. {} were {beta}, arriving with knowledge from an earlier version of the world. The shared objective was to defeat the {boss}; the paths toward it passed through hunting grounds, workshops, markets and meetings between players. Some lives stayed close to the opening town; others reached the farthest paths.",world.players.len(),ltok(content.population.start),world.players.iter().filter(|p|p.is_beta).count(),beta=wtok(Word::BetaTester,"beta testers"),boss=wtok(Word::FloorBoss,"floor boss")),[]);
+    opening.add(format!("{} players began in {}. The shared objective was to defeat the {boss}; the paths toward it passed through hunting grounds, workshops, markets and meetings between players. Some lives stayed close to the opening town; others reached the farthest paths.",world.players.len(),ltok(content.population.start),boss=wtok(Word::FloorBoss,"floor boss")),[]);
     chapters.push(opening);
 
     let mut beginnings=Chapter::new("The first departures");
@@ -205,10 +205,6 @@ pub fn render(saved:&SavedRun)->String {
             let career=usize::try_from(last.value).ok().and_then(|id|content.careers.get(id)).map(|c|readable(&c.name)).unwrap_or_else(||"a different role".into());
             consequences.add(format!("Another explicit connection runs from the death of {} on day {} to {} choosing the {} career on day {}. The later choice cites that death.",names(saved,&first.actors),first.time.day(),names(saved,&last.actors),career,last.time.day()),d.evidence.iter().copied());
         }
-    }
-    if let Some(d)=representative(&detections,"stale-beta-belief-death",&scores) {
-        let death=&world.chronicle[d.evidence.last().expect("evidence exists").index()];
-        consequences.add(format!("The death of {} on day {} also has a tracked information history. A wrong belief referenced in the death's evidence traces back to stale beta knowledge, including any recorded tellers along the way. The old knowledge remained part of a fatal encounter even though it no longer matched the live world.",names(saved,&death.actors),death.time.day()),d.evidence.iter().copied());
     }
     if consequences.paragraphs.is_empty()&&let Some(last)=deaths.last() {
         consequences.add(format!("By day {}, the chronicle had recorded {} deaths. Its last recorded loss was {} in {}.",last.time.day(),deaths.len(),names(saved,&last.actors),ltok(last.location)),[last.id]);

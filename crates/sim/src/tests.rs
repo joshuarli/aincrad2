@@ -261,12 +261,6 @@ fn searching_grows_per_hunting_hour_and_stops_for_trivial_monsters() {
 }
 
 #[test]
-fn beta_trait_overrides_keep_every_normal_trait() {
-    let mut c=fixture();c.population.beta_count=c.population.count;c.traits=vec![TraitDef {id:TraitId(0),name:"boldness".into()},TraitDef {id:TraitId(1),name:"loyalty".into()}];c.population.trait_ranges=vec![(TraitId(0),100,100,100),(TraitId(1),500,500,500)];c.population.beta_trait_ranges=vec![(TraitId(0),800,800,800)];
-    let w=World::new(&c,&a2_battle::BattlePack::default(),3);for player in &w.players {assert_eq!(player.traits.len(),2);assert_eq!(player.traits[&TraitId(0)].get(),800);assert_eq!(player.traits[&TraitId(1)].get(),500);assert_eq!(player.base_traits,player.traits);}
-}
-
-#[test]
 fn taking_a_quest_teaches_only_its_authored_truth_keys() {
     let mut c=fixture();c.facts=vec![FactKindDef {id:FactKindId(0),name:"location-exists".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("location-exists".into()),track:false,floor:0,cap:256}];
     c.quests=vec![QuestDef {id:QuestId(0),name:"Find a source".into(),location:LocationId(0),needs:ItemKindId(1),quantity:1,reward:ItemKindId(0),teaches:vec![QuestFactDef {kind:FactKindId(0),a:1,b:0}]}];

@@ -45,7 +45,6 @@ content/
       world.kdl            locations, edges, vendors, encounter tables
       items.kdl            the floor's items, and what each carried piece is in a fight
       quests.kdl
-      beta-pack.kdl        beta testers' innate beliefs (some stale)
       boss.kdl             the floor's boss: world, fight, bridge entry and telling
       bestiary/
         wolves.kdl ...     one file per creature family
@@ -480,8 +479,6 @@ and prices.
   reachable; every labyrinth tier is reachable only through the previous one.
 - Encounter tables are non-empty; level bands overlap sensibly with monster
   levels (warning, not error).
-- Beta-pack facts are well-typed; at least one is deliberately false (warning
-  if none — the design depends on it).
 - Population distributions have valid ranges; generated distinct names ≥ population size.
 - A positive hourly hunt-fatigue cost is no greater than the smaller of the
   emergency threshold and attack-penalty onset. This guarantees a fully
@@ -517,7 +514,6 @@ pub struct Content {
     pub commitment_kinds: Vec<CommitmentKindDef>,
     pub chronicle_kinds: Vec<ChronicleKindDef>,
     pub population: PopulationDef,
-    pub beta_pack: Vec<(FactKey, i32, Permille)>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,     // names used, by category
 }
@@ -527,7 +523,7 @@ pub struct Content {
 - Native tools compile in-process from KDL, or load a compiled pack file.
 - The fingerprint is recorded in every run's `meta.json` and checked on load.
 
-The `PACK_FORMAT` at that change was **4** (it is 6 now). Every `ItemKindDef` now includes a required
+The `PACK_FORMAT` at that change was **4** (it is 9 now). Every `ItemKindDef` now includes a required
 `ItemRarity` enum. Format-3 and older packs are rejected before decoding and
 must be rebuilt; KDL items must author their rarity. Name generation and the
 disabled content tombstone requirement also change source fingerprints and
