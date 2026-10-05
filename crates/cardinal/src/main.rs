@@ -23,6 +23,9 @@ enum Cmd {
     /// Compile a battle rules directory into a battle pack.
     BuildBattle {
         dir: PathBuf,
+        /// Further directories layered on top of the first, in order.
+        #[arg(long = "with")]
+        layers: Vec<PathBuf>,
         #[arg(short, long)]
         out: PathBuf,
     },
@@ -74,8 +77,9 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
-        Cmd::BuildBattle { dir, out } => {
-            let pack = a2_cardinal::battle::compile_battle(&dir)?;
+        Cmd::BuildBattle { dir, layers, out } => {
+            let dirs: Vec<&std::path::Path> = std::iter::once(dir.as_path()).chain(layers.iter().map(PathBuf::as_path)).collect();
+            let pack = a2_cardinal::battle::compile_battle_layers(&dirs)?;
             write(&out, pack.to_bytes(), pack.fingerprint())
         }
         Cmd::BuildBattleText { dir, battle_pack, out } => {

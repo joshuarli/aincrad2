@@ -5,7 +5,7 @@ use crate::decide::LegalityReason;
 use crate::engine::Battle;
 use crate::ids::*;
 use crate::pack::*;
-use crate::record::{Condition, EventKind};
+use crate::record::EventKind;
 use crate::expr::Selector;
 use crate::setup::LifeState;
 
@@ -57,11 +57,15 @@ impl Battle<'_> {
 
     /// Whether `target` may be the primary target of `ability` used by `actor` now.
     pub(crate) fn targetable(&self, actor: usize, ability: AbilityId, target: usize) -> bool {
+        let via = self.st.actors[actor].abilities.iter().find(|known| known.ability == ability).and_then(|known| known.via);
+        self.targetable_via(actor, ability, via, target)
+    }
+
+    pub(crate) fn targetable_via(&self, actor: usize, ability: AbilityId, via: Option<u8>, target: usize) -> bool {
         let pack = self.pack;
         let def = &pack.abilities[ability.index()];
         let (me, other) = (&self.st.actors[actor], &self.st.actors[target]);
         if !matches!(other.life, LifeState::Active | LifeState::Downed) { return false; }
-        let via = me.abilities.iter().find(|known| known.ability == ability).and_then(|known| known.via);
         let reach = self.reach(actor, ability, via);
         if me.band.abs_diff(other.band) > reach { return false; }
         if !matches!(def.target_requires, crate::expr::Predicate::True) && !crate::expr::holds(&def.target_requires, &crate::stats::TruthLens { battle: self, who: target, actor }) { return false; }
@@ -93,9 +97,7 @@ impl Battle<'_> {
         if let Some(gear) = known.via {
             let gear = &fighter.gear[usize::from(gear)];
             let equipment = &pack.equipment[gear.def.index()];
-            // A carried weapon needs a hand that can close; a natural one works until its part is gone.
-            let broken = if equipment.natural { Condition::Gone } else { Condition::Crippled };
-            if gear.lost || gear.part.is_some_and(|part| crate::stats::effective(pack, &pack.bodies[fighter.body.index()], &fighter.parts, part.index()) >= broken) { return Some(LegalityReason::NoWeapon); }
+            if !gear.usable { return Some(LegalityReason::NoWeapon); }
             if let EquipKind::Weapon(weapon) = &equipment.kind {
                 if !equipment.natural && self.usable_hands(actor) < weapon.hands.max(def.hands) { return Some(LegalityReason::NoGrip); }
                 if def.proficiency > 0 && self.proficiency(actor, weapon.family) < def.proficiency { return Some(LegalityReason::Unskilled); }
@@ -206,6 +208,58 @@ impl Battle<'_> {
             other.side != side && other.life == LifeState::Active && other.band == band && other.slot == 0 && !self.helpless(*index)
                 && (other.engaged.binary_search(&(mover as u16)).is_ok() || other.engaged.len() < usize::from(self.pack.bodies[other.body.index()].engage.max(1)))
         }).map(|(index, _)| index)
+    }
+
+    /// Whoever stands on ground in some state is under that state's status for as long as they stay.
+    pub(crate) fn zone_upkeep(&mut self, actor: usize, cause: EventId) {
+        let pack = self.pack;
+        let band = self.st.actors[actor].band;
+        let mut held = [None; 8];
+        let mut count = 0;
+        for zone in self.st.zones.iter().filter(|zone| (zone.def.from..=zone.def.to).contains(&band)) {
+            for &state in &zone.states {
+                if let Some(status) = pack.zone_tags[usize::from(state)].status && count < held.len() { held[count] = Some(status); count += 1; }
+            }
+        }
+        // Refreshed every upkeep and lasting just past the next one, so it lifts on leaving.
+        let ticks = pack.rules.upkeep_ticks + 1;
+        for status in held.into_iter().flatten() { self.apply_status(actor, crate::statuses::Applying { ticks, ..crate::statuses::Applying::new(status, None) }, cause); }
+    }
+
+    /// Sets or clears an environment state on the ground at `band`, making a one-band zone if none covers it.
+    pub(crate) fn set_zone_state(&mut self, band: u8, state: u8, present: bool, cause: EventId) {
+        let index = match self.st.zones.iter().position(|zone| (zone.def.from..=zone.def.to).contains(&band)) {
+            Some(index) => index,
+            None if !present => return,
+            None => {
+                let id = ZoneId(self.st.zones.iter().map(|zone| zone.def.id.0 + 1).max().unwrap_or(0));
+                self.st.zones.push(crate::state::ZoneState { def: crate::setup::ZoneDef { id, from: band, to: band, features: Vec::new(), states: Vec::new() }, states: Vec::new() });
+                self.st.zones.len() - 1
+            }
+        };
+        let zone = &mut self.st.zones[index];
+        let had = zone.states.contains(&state);
+        if had == present { return; }
+        if present { zone.states.push(state); zone.states.sort_unstable(); } else { zone.states.retain(|held| *held != state); }
+        let id = zone.def.id;
+        self.emit(EventKind::ZoneChanged { zone: id, state, present }, Some(cause));
+    }
+
+    /// A blow of some channel landing on ground in some state may change the ground and
+    /// catch everyone standing on it. The table is authored and tiny, and a reaction's own
+    /// effects never set off another.
+    pub(crate) fn zone_reactions(&mut self, band: u8, channel: ChannelId, ctx: crate::engine::Ctx) {
+        let pack = self.pack;
+        if pack.reactions.is_empty() || ctx.depth > 0 { return; }
+        let Some(index) = self.st.zones.iter().position(|zone| (zone.def.from..=zone.def.to).contains(&band)) else { return; };
+        let (from, to) = (self.st.zones[index].def.from, self.st.zones[index].def.to);
+        for reaction in &pack.reactions {
+            if reaction.channel != channel || !self.st.zones[index].states.contains(&reaction.state) { continue; }
+            self.set_zone_state(from, reaction.state, false, ctx.cause);
+            if let Some(becomes) = reaction.becomes { self.set_zone_state(from, becomes, true, ctx.cause); }
+            let caught: Vec<usize> = (0..self.st.actors.len()).filter(|&actor| (from..=to).contains(&self.st.actors[actor].band) && matches!(self.st.actors[actor].life, LifeState::Active | LifeState::Downed)).collect();
+            for actor in caught { let counter = self.bump(ctx.actor); self.apply_effects(&reaction.effects, crate::engine::Ctx { depth: crate::engine::TRIGGER_DEPTH, counter, ..ctx }, actor); }
+        }
     }
 
     /// The direction along the line that takes `actor` away from its enemies.

@@ -68,7 +68,9 @@ impl Battle<'_> {
         if !matches!(self.st.actors[actor].life, LifeState::Active | LifeState::Downed) { return false; }
         let ticks = if ticks == 0 { def.duration } else { ticks };
         if def.control && !held {
-            if now < self.st.actors[actor].immune_until { return false; }
+            // Control cannot be topped up while it lasts: it runs its course, and then the
+            // immunity it leaves behind runs its own. Otherwise refreshing is the stun-lock.
+            if now < self.st.actors[actor].immune_until || self.st.actors[actor].statuses.iter().any(|state| state.status == status) { return false; }
             // Control protection is a pool that soaks control time before any takes hold.
             if let Some(control) = pack.core.control && self.st.actors[actor].gauges[control.index()].present && self.st.actors[actor].gauges[control.index()].cur > 0 {
                 self.change_gauge(actor, control, -i32::try_from(ticks.max(1)).expect("duration fits"), cause, false);

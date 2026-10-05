@@ -27,6 +27,7 @@ doctrine "bold" {
 // Covers up when something is coming, answers in the opening it leaves, and
 // gets out while there is still strength to get out with.
 doctrine "cautious" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(stamina), ge, const(150)))"
@@ -35,9 +36,11 @@ doctrine "cautious" {
     utility damage=700 defense=900 escape=600 idle=10
     retreat-below 300
     boldness 200
+    potion-below 350
 }
 // Waits for the other to commit, slips the blow, punishes the recovery.
 doctrine "opportunist" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="dodge" target="self" when="and(cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(200)))"
@@ -46,20 +49,24 @@ doctrine "opportunist" {
     rule do="tag:aimed" target="part(exposed)" when="and(opening(engaged), cmp(gauge-share(stamina), ge, const(300)))"
     rule do="tag:basic"
     utility damage=900 defense=500 escape=300 idle=10
-    retreat-below 150
+    retreat-below 220
     boldness 500
+    potion-below 350
 }
 
 // A trained fighter: opens with a sword skill while there is breath for it.
 doctrine "skilled" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="has-tag(disarmed)"
     rule do="tag:skill" when="cmp(gauge-share(stamina), ge, const(600))"
     rule do="tag:basic"
     utility damage=1000 defense=300 escape=100 idle=10
     boldness 700
+    potion-below 350
 }
 // Fights fair and takes prisoners; yields rather than die when it believes the other will too.
 doctrine "honorable" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="has-tag(disarmed)"
     rule do="surrender" target="self" when="and(cmp(gauge-share(vitality), lt, retreat-threshold), known(takes-prisoners))"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
@@ -67,6 +74,7 @@ doctrine "honorable" {
     utility damage=800 defense=500 escape=400 idle=10
     retreat-below 250
     boldness 500
+    potion-below 350
     mercy
 }
 
@@ -91,15 +99,18 @@ doctrine "kobold-guard" {
 }
 // The front of a party: stands where the enemy must come, and strikes what comes.
 doctrine "vanguard" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="tag:basic" target="highest(threat)" when="in-range(engaged)"
     rule do="advance" target="nearest" when="not(in-range(close))"
     rule do="watch" target="self"
     utility damage=900 defense=500 escape=200 mobility=300 idle=10
     boldness 700
+    potion-below 350
 }
 // A leader at the front: as the vanguard, and steadies the others when someone falls.
 doctrine "captain" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="rally" target="self" when="cmp(ticks-since(ally-fell), le, const(60))"
     rule do="tag:basic" target="highest(threat)" when="in-range(engaged)"
@@ -107,9 +118,11 @@ doctrine "captain" {
     rule do="watch" target="self"
     utility damage=900 defense=500 escape=200 mobility=300 speech=800 idle=10
     boldness 800
+    potion-below 350
 }
 // Behind the line: tends the fallen, strikes past the front rank, and leaves if the line is gone.
 doctrine "support" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="stabilize" target="ally"
     rule do="rouse" target="ally" when="not(in-range(close))"
@@ -118,4 +131,5 @@ doctrine "support" {
     utility damage=700 defense=600 escape=600 treat=1000 idle=10
     retreat-below 350
     boldness 300
+    potion-below 350
 }

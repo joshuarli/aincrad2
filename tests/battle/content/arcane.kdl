@@ -1,0 +1,203 @@
+// The test layer: things the engine must support that Floor 1 does not ship.
+// Spells, a caster, and fixtures that exercise effects no ordinary content uses yet.
+
+gauge "mana" {
+    max base=60
+    regen 1
+    visibility "hidden"
+}
+
+cue "hands-tracing"
+cue "light-gathering"
+cue "word-spoken"
+
+// A bolt of fire: slow to shape, lost if the caster is struck while shaping it.
+ability "firebolt" tags="spell ranged" {
+    intent "damage" "single"
+    phases startup=22 resolve=2 recovery=14
+    cost mana=12
+    selector "enemy" range="9"
+    effect "damage" power=18 channel="fire" accuracy=20 {
+        on-hit {
+            effect "apply-status" "burning" ticks=40
+        }
+    }
+    telegraph at=0 cue="hands-tracing" specificity=1
+    telegraph at=10 cue="light-gathering" specificity=2
+    telegraph at=18 cue="word-spoken" specificity=3
+    interrupt by="stagger damage" refund=#true
+}
+// A shell of force in front of the body.
+ability "ward" tags="spell" {
+    intent "defense"
+    phases startup=10 recovery=6
+    cost mana=10
+    effect "restore" gauge="barrier" amount=30 who="actor"
+    telegraph at=0 cue="hands-tracing" specificity=1
+    interrupt by="stagger damage"
+}
+// Restores strength to a companion. It closes nothing and sets nothing.
+ability "mending" tags="spell" {
+    intent "heal"
+    phases startup=14 recovery=8
+    cost mana=14
+    selector "ally" range="close"
+    effect "heal" amount=25
+    telegraph at=0 cue="hands-tracing" specificity=1
+    interrupt by="stagger damage"
+}
+ability "gust" tags="spell" {
+    intent "control" "single"
+    phases startup=8 recovery=10
+    cost mana=8
+    selector "enemy" range="close"
+    effect "push" bands=1
+    telegraph at=0 cue="hands-tracing" specificity=1
+}
+ability "hush" tags="spell" {
+    intent "control" "single"
+    phases startup=10 recovery=10
+    cost mana=10
+    selector "enemy" range="9"
+    effect "apply-status" "silenced" ticks=100
+    telegraph at=0 cue="word-spoken" specificity=2
+}
+
+// A blow that stuns, for the stun-lock fixture.
+ability "stunning-blow" tags="melee basic heavy" {
+    intent "damage" "control" "single"
+    phases startup=6 resolve=2 recovery=8
+    selector "enemy" range="engaged"
+    effect "damage" power=2 channel="blunt" accuracy=200 {
+        on-hit {
+            effect "apply-status" "stunned"
+        }
+    }
+    effect "apply-status" "stunned"
+}
+// Three light cuts in one motion.
+ability "flurry" tags="melee basic edged" {
+    intent "damage" "single"
+    phases startup=10 resolve=2 recovery=20
+    selector "enemy" range="engaged"
+    effect "repeat" times=3 {
+        effect "damage" power=5 channel="slash"
+    }
+}
+// Strikes harder at someone already bleeding.
+ability "blood-scent" tags="melee basic natural" {
+    intent "damage" "single"
+    phases startup=8 resolve=2 recovery=16
+    selector "enemy" range="engaged"
+    effect "if" when="cmp(gauge-share(blood), lt, const(1000))" {
+        then {
+            effect "damage" power=14 channel="pierce"
+        }
+        else {
+            effect "damage" power=7 channel="pierce"
+        }
+    }
+}
+ability "call-wisp" tags="spell" {
+    intent "support"
+    phases startup=12 recovery=10
+    cost mana=20
+    effect "summon" species="wisp" count=1
+    charges 1
+}
+ability "expose" tags="spell" {
+    intent "support"
+    phases startup=6 recovery=6
+    selector "ally" range="9"
+    effect "reveal" fact="takes-prisoners" value=1
+}
+ability "spark" tags="spell ranged natural" {
+    intent "damage" "single"
+    phases startup=8 resolve=1 recovery=12
+    selector "enemy" range="9"
+    effect "damage" power=5 channel="fire"
+}
+
+// Cannot shape a spell; everything else still works.
+status "silenced" tags="control" {
+    duration 100
+    seals "spell"
+    control immunity=40
+}
+// Whoever strikes the bearer is struck back: two of these facing each other would never stop
+// if nothing capped them.
+status "thorns" tags="retaliation" {
+    duration 400
+    on "hit-taken" {
+        effect "damage" power=3 channel="pierce" accuracy=300
+    }
+}
+ability "grow-thorns" tags="spell" {
+    intent "defense"
+    phases startup=2 recovery=4
+    effect "apply-status" "thorns" ticks=400 who="actor"
+}
+
+doctrine "caster" {
+    rule do="ward" target="self" when="and(cmp(gauge(barrier), lt, const(10)), cmp(gauge(mana), ge, const(30)), cmp(threat-eta, gt, const(16)))"
+    rule do="firebolt" target="lowest(gauge-share(vitality))" when="cmp(gauge(mana), ge, const(12))"
+    rule do="tag:basic"
+    utility damage=900 defense=600 escape=300 idle=10
+    boldness 400
+}
+doctrine "stunner" {
+    rule do="stunning-blow"
+}
+doctrine "thorned" {
+    rule do="grow-thorns" target="self" when="not(has-tag(retaliation))"
+    rule do="tag:basic"
+}
+doctrine "wisp" {
+    rule do="spark"
+    rule do="wait"
+}
+
+species "mage" body="humanoid" doctrine="caster" downed=#true tags="humanoid person" {
+    attribute "might" 8
+    attribute "agility" 9
+    attribute "endurance" 9
+    attribute "perception" 12
+    attribute "will" 13
+    gauges "blood" "stamina" "shock" "poise" "morale" "mana" "barrier" "stress"
+    natural "fists"
+    ability "firebolt"
+    ability "ward"
+    ability "mending"
+    ability "gust"
+    ability "hush"
+    ability "call-wisp"
+    ability "expose"
+    ability "guard"
+    ability "flee"
+    ability "advance"
+    ability "withdraw"
+}
+species "brawler" body="humanoid" doctrine="stunner" downed=#true tags="humanoid person" {
+    attribute "might" 10
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "perception" 10
+    attribute "will" 10
+    gauges "blood" "stamina" "shock" "poise" "morale"
+    natural "fists"
+    ability "stunning-blow"
+    ability "flurry"
+    ability "blood-scent"
+    ability "grow-thorns"
+}
+species "wisp" body="mote" doctrine="wisp" tags="summoned" {
+    attribute "might" 4
+    attribute "agility" 14
+    attribute "endurance" 2
+    attribute "perception" 12
+    attribute "will" 10
+    ability "spark"
+}
+body-plan "mote" engage=1 {
+    part "core" weight=10 integrity=20 tags="vital" vital-share=1000
+}

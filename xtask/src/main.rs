@@ -246,10 +246,11 @@ fn determinism(require_wasm: bool, skip_wasm: bool) -> Result<(), String> {
     run(Command::new(&cardinal)
         .arg("build").arg(root.join("content/floor1")).arg("-o").arg(&pack)
         .current_dir(&root))?;
-    let battle_pack = root.join("target/content/battle.pack");
+    // Scenarios run on the rules pack with the test layer on top: spells and fixtures live there.
+    let battle_pack = root.join("target/content/battle-test.pack");
     let scenario_pack = root.join("target/content/scenarios.pack");
     run(Command::new(&cardinal)
-        .arg("build-battle").arg(root.join("content/battle")).arg("-o").arg(&battle_pack)
+        .arg("build-battle").arg(root.join("content/battle")).arg("--with").arg(root.join("tests/battle/content")).arg("-o").arg(&battle_pack)
         .current_dir(&root))?;
     run(Command::new(&cardinal)
         .arg("build-scenarios").arg(root.join("tests/battle/scenarios"))

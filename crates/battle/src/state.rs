@@ -62,6 +62,9 @@ pub struct Gear {
     pub part: Option<PartId>,
     /// Dropped, or gone with its part.
     pub lost: bool,
+    /// In a state to be used: for a weapon, in a hand that can close (or, if natural, on a
+    /// part that is still there); kept current whenever the body or gear changes.
+    pub usable: bool,
     pub provenance: u32,
 }
 
@@ -158,6 +161,8 @@ pub struct Fighter {
     pub parts: Vec<PartState>,
     pub wounds: Vec<WoundState>,
     pub gauges: Vec<GaugeState>,
+    /// Gauges this combatant has that move by themselves each upkeep.
+    pub drifting: Vec<GaugeId>,
     pub statuses: Vec<StatusState>,
     pub gear: Vec<Gear>,
     pub abilities: Vec<Known>,

@@ -83,6 +83,7 @@ aincrad2/
 │   └── battle-text/*.kdl          battle narration pack (+ its own ids.lock)
 ├── experiments/                   content overlays + batch configs for A/B runs
 ├── tests/
+│   ├── battle/content/*.kdl       test layer over the battle rules pack (spells, fixtures)
 │   ├── battle/scenarios/*.kdl     battle scenarios: the shared fixture set
 │   └── conformance/               cross-language fixtures (§7, from M8)
 └── docs/

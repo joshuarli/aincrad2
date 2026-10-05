@@ -109,6 +109,9 @@ pub struct Rules {
     /// Rage gained per point of vitality lost (permille) and when an ally falls.
     pub rage_hurt: i32,
     pub rage_ally_fell: i32,
+    /// Stress gained per point of vitality share lost to one blow (permille) and when an ally falls.
+    pub stress_hurt: i32,
+    pub stress_ally_fell: i32,
     /// Depth multiplier for a precise hit when choosing the wound, permille.
     pub precise_depth: i32,
     /// Confidence gained each time a telegraph is watched through to its result.
@@ -140,6 +143,7 @@ pub struct Core {
     pub barrier: Option<GaugeId>,
     pub control: Option<GaugeId>,
     pub rage: Option<GaugeId>,
+    pub stress: Option<GaugeId>,
     pub rate: StatId,
     pub accuracy: Option<StatId>,
     pub evasion: Option<StatId>,
@@ -576,6 +580,10 @@ pub enum Effect {
     Rearm,
     /// Brings a stabilized, downed subject back to their feet with this much vitality.
     Rouse { vitality: i32 },
+    /// Adds or clears an environment state on the ground where the target stands.
+    Zone { state: u8, present: bool },
+    /// The actor stows the weapon in hand and draws one it carries stowed.
+    Swap,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

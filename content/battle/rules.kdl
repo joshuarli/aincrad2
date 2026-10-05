@@ -53,6 +53,8 @@ rules {
     momentum-loss 8
     rage-hurt 600
     rage-ally-fell 25
+    stress-hurt 40
+    stress-ally-fell 12
 }
 
 core {
@@ -62,6 +64,11 @@ core {
     shock "shock"
     poise "poise"
     morale "morale"
+    momentum "momentum"
+    rage "rage"
+    stress "stress"
+    barrier "barrier"
+    control "control"
     rate "rate"
     accuracy "accuracy"
     evasion "evasion"
@@ -170,6 +177,8 @@ channel "slash" ablation=200 transfer=100 poise=500 sever-at=1000 shock=400
 channel "pierce" ablation=100 transfer=0 poise=300 sever-at=1500 shock=300
 // Blunt force wrecks armor, bruises through it and takes footing; it ruins rather than severs.
 channel "blunt" ablation=600 transfer=500 poise=1200 sever-at=1800 shock=600
+// Fire ignores most of what armor is for, hurts out of proportion, and takes nothing off.
+channel "fire" ablation=100 transfer=700 poise=100 sever-at=4000 shock=900 elemental=#true
 
 gauge "vitality" {
     max stat="toughness"
@@ -195,6 +204,47 @@ gauge "shock" {
 gauge "poise" {
     max stat="footing"
     regen 4
+    visibility "hidden"
+}
+// Attention for the precise: called shots spend it.
+gauge "focus" {
+    max base=50
+    regen 2
+    visibility "hidden"
+}
+// Rises with blows landed and guarded, falls with blows missed and taken, and fades when nothing happens.
+gauge "momentum" {
+    max base=100
+    start 0
+    regen 2 rest=0
+    visibility "hidden"
+    threshold at-least=500 status="flowing"
+}
+// Rises when hurt and when companions fall; at the top it takes over.
+gauge "rage" {
+    max base=100
+    start 0
+    regen 1 rest=0
+    visibility "hidden"
+    threshold at-least=800 status="berserk"
+}
+// What a fight costs the mind. It does nothing inside the fight and leaves with the fighter.
+gauge "stress" {
+    max base=100
+    start 0
+    visibility "hidden"
+    persistent
+}
+// A transient pool in front of the body. Nothing ordinary fills it.
+gauge "barrier" {
+    max base=60
+    start 0
+    visibility "hidden"
+}
+// Resistance to being controlled: it soaks control time before any takes hold.
+gauge "control" {
+    max base=100
+    regen 3
     visibility "hidden"
 }
 gauge "morale" {
@@ -232,3 +282,17 @@ cue "drawing-breath"
 cue "blade-angled"
 cue "jaws-open"
 cue "hauling-up"
+cue "overhead-heft"
+cue "blade-high"
+cue "vertical-fall"
+cue "wide-wind-up"
+cue "sweeping-arc"
+cue "crouch"
+cue "leaping"
+cue "point-drawn-back"
+cue "linear-flash"
+cue "bottle-raised"
+cue "binding"
+cue "arm-cocked"
+cue "phial-uncorked"
+cue "hand-to-belt"

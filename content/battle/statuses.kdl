@@ -55,3 +55,85 @@ status "parrying" tags="stance" {
 }
 // Down, but no longer slipping away.
 status "stabilized" tags="stabilized"
+
+// Lasting conditions. Each has a way on and a way off.
+
+// A wound that will not close on its own: a serrated edge, a barbed point.
+status "bleeding" tags="blood" {
+    stacking "add" max=5
+    duration 120
+    every 10 {
+        effect "drain" gauge="blood" amount=2
+    }
+    treat "bleed"
+}
+status "poisoned" tags="poison" {
+    stacking "add" max=3
+    duration 150
+    every 10 {
+        effect "damage" power=2 channel="pierce" unavoidable=#true
+    }
+    modifier stat="rate" kind="permille" amount=-50 category="poison" per-stack=#true
+    treat "poison"
+}
+status "burning" tags="fire" {
+    duration 40
+    every 10 {
+        effect "damage" power=4 channel="fire" unavoidable=#true
+    }
+    treat "burn"
+}
+// Senseless for a moment. Control protection and the moments after one stun keep them from chaining.
+status "stunned" tags="control" {
+    duration 20
+    no-act
+    open
+    modifier stat="evasion" kind="stage" amount=-3 category="footing"
+    control immunity=60
+}
+status "slowed" tags="tempo" {
+    duration 80
+    modifier stat="rate" kind="permille" amount=-300 category="tempo"
+}
+status "hasted" tags="tempo" {
+    duration 80
+    modifier stat="rate" kind="permille" amount=300 category="tempo"
+}
+status "netted" tags="control" {
+    duration 60
+    no-move
+    modifier stat="evasion" kind="stage" amount=-2 category="footing"
+    control immunity=40
+}
+// Venom on the edge: whatever it cuts carries it in.
+status "coated-venom" tags="coating" {
+    duration 300
+    on "hit-dealt" {
+        effect "apply-status" "poisoned" ticks=150
+    }
+}
+// The rhythm of a fight going well.
+status "flowing" tags="momentum" {
+    modifier stat="accuracy" kind="stage" amount=1 category="momentum"
+}
+// Past caring: hits harder, covers nothing, will not leave.
+status "berserk" tags="rage" {
+    modifier stat="power" kind="stage" amount=2 category="rage"
+    modifier stat="guard" kind="stage" amount=-2 category="rage"
+    modifier stat="evasion" kind="stage" amount=-1 category="rage"
+    bias "forbid" "escape"
+    bias "forbid" "defense"
+}
+status "smoke-blind" tags="smoke" {
+    modifier stat="accuracy" kind="stage" amount=-2 category="smoke"
+    modifier stat="perception" kind="permille" amount=-500 category="smoke"
+}
+
+zone-state "smoke" status="smoke-blind"
+zone-state "oil"
+zone-state "burning-ground" status="burning"
+
+// The whole reaction table: fire meeting oil.
+reaction state="oil" channel="fire" becomes="burning-ground" {
+    effect "apply-status" "burning" ticks=40
+}

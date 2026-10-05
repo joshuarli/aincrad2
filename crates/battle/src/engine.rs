@@ -100,10 +100,10 @@ impl<'p> Battle<'p> {
         let mut gear: Vec<Gear> = Vec::new();
         for &equipment in &species.equipment {
             let def = &pack.equipment[equipment.index()];
-            gear.push(Gear { slot: def.slot, def: equipment, integrity: def.integrity, part: mount(def.slot), lost: false, provenance: 0 });
+            gear.push(Gear { slot: def.slot, def: equipment, integrity: def.integrity, part: mount(def.slot), lost: false, usable: true, provenance: 0 });
         }
         for equipped in &setup.equipment {
-            gear.push(Gear { slot: equipped.slot, def: equipped.equipment, integrity: equipped.integrity, part: mount(equipped.slot), lost: false, provenance: equipped.provenance });
+            gear.push(Gear { slot: equipped.slot, def: equipped.equipment, integrity: equipped.integrity, part: mount(equipped.slot), lost: false, usable: true, provenance: equipped.provenance });
         }
         for piece in &mut gear {
             if piece.part.is_some_and(|part| parts[part.index()].condition == Condition::Gone) { piece.lost = true; }
@@ -129,6 +129,13 @@ impl<'p> Battle<'p> {
         grant(pack.core.wait, None, None);
         if let Some(flee) = pack.core.flee { grant(flee, None, None); }
         if let Some(surrender) = pack.core.surrender { grant(surrender, None, None); }
+        // Proficiency does not change inside a fight, so a technique out of reach now stays out
+        // of reach: dropping it here keeps every later decision from weighing it.
+        let proficiency = |family: FamilyId| setup.build.proficiency.iter().find(|(known, _)| *known == family).map_or(0, |(_, value)| *value);
+        abilities.retain(|known| {
+            let needed = pack.abilities[known.ability.index()].proficiency;
+            needed == 0 || known.via.is_some_and(|index| match &pack.equipment[gear[usize::from(index)].def.index()].kind { EquipKind::Weapon(weapon) => proficiency(weapon.family) >= needed, EquipKind::Armor(_) => false })
+        });
         abilities.sort_by_key(|known| known.ability);
         let mut gauges = vec![GaugeState::default(); pack.gauges.len()];
         gauges[pack.core.vitality.index()].present = true;
@@ -142,7 +149,8 @@ impl<'p> Battle<'p> {
         self.st.actors.push(Fighter {
             id: setup.id, side, species: setup.species, body: setup.body, bulk: species.bulk.max(1), life: LifeState::Active, leader: setup.leader,
             attributes, stats: vec![0; pack.stats.len()], dirty: true, mods_dirty: true, hands: 0, covered: 0, vital_lost: false, capacities: vec![0; pack.capacities.len()],
-            parts, wounds, gauges, statuses: Vec::new(), gear, abilities,
+            parts, wounds, drifting: (0..pack.gauges.len()).filter(|&gauge| gauges[gauge].present && (pack.gauges[gauge].regen != 0 || pack.gauges[gauge].regen_stat.is_some())).map(|gauge| GaugeId(gauge as u8)).collect(),
+            gauges, statuses: Vec::new(), gear, abilities,
             items: setup.consumables.iter().map(|&(item, count)| (item, count, 0)).collect(), clocks,
             band: setup.placement.band.min(self.st.bands - 1), slot: setup.placement.slot, engaged: Vec::new(), stance: None,
             doctrine: setup.doctrine,
@@ -552,17 +560,18 @@ impl<'p> Battle<'p> {
             if bleed > 0 { self.change_gauge(actor, blood, -bleed, cause, false); }
         }
         if life == LifeState::Active {
-            for gauge in 0..pack.gauges.len() {
-                let def = &pack.gauges[gauge];
-                let state = self.st.actors[actor].gauges[gauge];
-                if !state.present || (def.regen == 0 && def.regen_stat.is_none()) { continue; }
+            for slot in 0..self.st.actors[actor].drifting.len() {
+                let gauge = self.st.actors[actor].drifting[slot];
+                let def = &pack.gauges[gauge.index()];
+                let state = self.st.actors[actor].gauges[gauge.index()];
                 let step = def.regen + def.regen_stat.map_or(0, |stat| self.st.actors[actor].stats[stat.index()]);
                 let rest = crate::num::pm(state.max, def.rest);
                 // A gauge drifts toward its resting share and never past it.
                 let delta = if state.cur < rest { step.abs().min(rest - state.cur) } else { -(step.abs().min(state.cur - rest)) };
-                if delta != 0 { self.change_gauge(actor, GaugeId(gauge as u8), delta, cause, false); }
+                if delta != 0 { self.change_gauge(actor, gauge, delta, cause, false); }
             }
             self.status_upkeep(actor);
+            self.zone_upkeep(actor, cause);
         } else if !self.st.actors[actor].stable {
             let fighter = &mut self.st.actors[actor];
             fighter.downed_for = fighter.downed_for.saturating_add(1);
@@ -795,7 +804,7 @@ impl<'p> Battle<'p> {
                 TargetKind::Enemy | TargetKind::Ally => {
                     for target in 0..self.st.actors.len() {
                         if out.len() >= crate::perception::LEGAL_CAP { break; }
-                        if self.targetable(actor, known.ability, target) { out.push(LegalIntent { ability: known.ability, target: Some(self.st.actors[target].id) }); }
+                        if self.targetable_via(actor, known.ability, known.via, target) { out.push(LegalIntent { ability: known.ability, target: Some(self.st.actors[target].id) }); }
                     }
                 }
             }

@@ -8,6 +8,7 @@ slot "arms"
 slot "legs"
 slot "natural"
 slot "jaws"
+slot "belt"
 
 body-plan "humanoid" engage=3 {
     part "torso" weight=34 integrity=110 tags="vital torso" vital-share=1000 {
@@ -15,6 +16,7 @@ body-plan "humanoid" engage=3 {
         slot "torso"
         slot "natural"
 slot "jaws"
+slot "belt"
     }
     part "head" parent="torso" weight=8 integrity=50 tags="vital head sense" vital-share=1500 {
         capacity "vision" 1000
@@ -54,6 +56,7 @@ body-plan "quadruped" engage=2 {
     part "head" parent="body" weight=12 integrity=45 tags="vital head sense" vital-share=1500 {
         capacity "vision" 1000
         slot "jaws"
+slot "belt"
     }
     part "left-foreleg" parent="body" weight=10 integrity=40 tags="limb leg" severable=#true vital-share=500 side="left" {
         capacity "mobility" 500
@@ -216,4 +219,23 @@ wound "nerve-damage" {
     shock 12
     permanent
     weight 1
+}
+wound "scorch" {
+    channels "fire"
+    depth 60 299
+    severity 1
+    shock 6
+    heal-days 4
+    treat "burn"
+    weight 10
+}
+wound "burn" {
+    channels "fire"
+    depth 300 5000
+    severity 2
+    penalty 200
+    shock 16
+    heal-days 14
+    treat "burn"
+    weight 10
 }

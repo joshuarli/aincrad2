@@ -209,7 +209,9 @@ impl Battle<'_> {
                 self.die(target, event);
             }
         }
-        if !spec.unavoidable && ctx.depth < crate::engine::TRIGGER_DEPTH {
+        if reached > 0 || force > 0 { let band = self.st.actors[target].band; self.zone_reactions(band, channel, Ctx { cause: event, ..ctx }); }
+        // Triggers nest: retaliation answering retaliation is cut off, and recorded, at the depth cap.
+        if !spec.unavoidable && ctx.depth <= crate::engine::TRIGGER_DEPTH {
             self.fire(TriggerKind::HitTaken, target, Some(attacker), None, event, ctx.depth);
             self.fire(TriggerKind::HitDealt, attacker, Some(target), None, event, ctx.depth);
         }

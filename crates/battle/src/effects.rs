@@ -186,6 +186,29 @@ impl Battle<'_> {
                 let at = self.st.now + pack.rules.opening_ticks;
                 for clock in 0..self.st.actors[target].clocks.len() { self.reset_clock(target, clock as u8, at); }
             }
+            Effect::Zone { state, present } => {
+                let band = self.st.actors[target].band;
+                self.set_zone_state(band, *state, *present, ctx.cause);
+            }
+            Effect::Swap => {
+                let Some(grip) = pack.core.grip else { return; };
+                let fighter = &self.st.actors[ctx.actor];
+                let body = &pack.bodies[fighter.body.index()];
+                let grips = |part: Option<PartId>| part.is_some_and(|part| body.parts[part.index()].capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0));
+                let carried = |gear: &crate::state::Gear| !gear.lost && !pack.equipment[gear.def.index()].natural && matches!(pack.equipment[gear.def.index()].kind, EquipKind::Weapon(_));
+                let Some(stowed) = fighter.gear.iter().position(|gear| carried(gear) && !grips(gear.part)) else { return; };
+                // The hand the drawn weapon goes to: the one holding the current weapon, else any that can close.
+                let wielded = fighter.gear.iter().position(|gear| carried(gear) && grips(gear.part));
+                let hand = wielded.and_then(|index| fighter.gear[index].part).or_else(|| (0..body.parts.len()).map(|part| PartId(part as u8)).find(|&part| grips(Some(part)) && crate::stats::effective(pack, body, &fighter.parts, part.index()) < Condition::Crippled));
+                let Some(hand) = hand else { return; };
+                let belt = fighter.gear[stowed].part;
+                let fighter = &mut self.st.actors[ctx.actor];
+                if let Some(wielded) = wielded { fighter.gear[wielded].part = belt; }
+                fighter.gear[stowed].part = Some(hand);
+                fighter.mods_dirty = true;
+                let (id, equipment) = (fighter.id, fighter.gear[stowed].def);
+                self.emit(EventKind::ItemRecovered { actor: id, equipment, part: hand }, Some(ctx.cause));
+            }
             Effect::Tempo => {
                 if self.st.actors[target].life != LifeState::Active { return; }
                 let (id, by) = (self.st.actors[target].id, self.st.actors[ctx.actor].id);

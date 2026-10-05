@@ -16,7 +16,7 @@ ability "slash" tags="melee basic edged" {
 ability "aimed-cut" tags="melee aimed edged" {
     intent "damage" "single"
     phases startup=16 resolve=2 recovery=20
-    cost stamina=8
+    cost stamina=8 focus=15
     selector "enemy"
     effect "damage" scale=1000
     telegraph at=0 cue="measuring-stance" specificity=1
@@ -62,7 +62,7 @@ ability "thrust" tags="melee basic pointed" {
 ability "aimed-thrust" tags="melee aimed pointed" {
     intent "damage" "single"
     phases startup=15 resolve=2 recovery=19
-    cost stamina=8
+    cost stamina=8 focus=15
     selector "enemy"
     effect "damage" scale=1000
     telegraph at=0 cue="measuring-stance" specificity=1
@@ -84,7 +84,7 @@ ability "smash" tags="melee basic heavy" {
 ability "aimed-smash" tags="melee aimed heavy" {
     intent "damage" "single"
     phases startup=19 resolve=3 recovery=24
-    cost stamina=10
+    cost stamina=10 focus=15
     selector "enemy"
     effect "damage" scale=1000
     telegraph at=0 cue="measuring-stance" specificity=1
@@ -270,5 +270,172 @@ ability "rouse" tags="treatment" {
     target-requires "has-tag(stabilized)"
     effect "rouse" vitality=15
     telegraph at=0 cue="hauling-up" specificity=1
+    interrupt by="stagger damage"
+}
+
+// Sword skills: a recognizable pre-motion, a committed trajectory, and a long moment after.
+ability "vertical" tags="melee skill edged" {
+    intent "damage" "single"
+    phases startup=17 resolve=2 recovery=28
+    cost stamina=18
+    selector "enemy"
+    effect "damage" scale=1800 accuracy=-5
+    telegraph at=0 cue="overhead-heft" specificity=1
+    telegraph at=7 cue="blade-high" specificity=2
+    telegraph at=13 cue="vertical-fall" specificity=3
+    interrupt by="stagger"
+    proficiency 450
+}
+// A flat sweep through everyone in the front rank.
+ability "horizontal" tags="melee skill edged area" {
+    intent "damage" "area"
+    phases startup=15 resolve=2 recovery=26
+    cost stamina=16
+    selector "enemy" shape="row(front)"
+    effect "damage" scale=1100
+    telegraph at=0 cue="wide-wind-up" specificity=1
+    telegraph at=8 cue="sweeping-arc" specificity=2
+    interrupt by="stagger"
+    proficiency 400
+}
+// Closes one band and cuts on arrival.
+ability "sonic-leap" tags="melee skill edged movement" {
+    intent "damage" "mobility" "single"
+    phases startup=12 resolve=2 recovery=24
+    cost stamina=16
+    selector "enemy" range="close"
+    requires "not(in-range(engaged))"
+    effect "move" dir="toward" bands=1
+    effect "damage" scale=1300
+    telegraph at=0 cue="crouch" specificity=1
+    telegraph at=6 cue="leaping" specificity=2
+    interrupt by="stagger"
+    proficiency 350
+    cooldown 60
+}
+// A spear skill: one straight line, very fast, very committed.
+ability "linear" tags="melee skill pointed" {
+    intent "damage" "single"
+    phases startup=7 resolve=1 recovery=24
+    cost stamina=13
+    selector "enemy"
+    effect "damage" scale=1400 penetration=150
+    telegraph at=0 cue="point-drawn-back" specificity=1
+    telegraph at=4 cue="linear-flash" specificity=3
+    interrupt by="stagger"
+    proficiency 300
+}
+
+// Items are abilities. A draught is slow to drink, wasted if the drinker is struck, and
+// restores strength, never structure.
+ability "drink-draught" tags="item potion" {
+    intent "heal"
+    phases startup=20 recovery=6
+    effect "heal" amount=40 who="actor"
+    telegraph at=0 cue="bottle-raised" specificity=1
+    interrupt by="stagger damage"
+}
+// Closing a bleeding wound: treatment, not healing.
+ability "bind-wound" tags="item treatment" {
+    intent "treat"
+    phases startup=16 recovery=6
+    selector "ally" range="engaged"
+    target-requires "cmp(gauge-share(blood), lt, const(1000))"
+    effect "treat" class="bleed"
+    telegraph at=0 cue="binding" specificity=1
+    interrupt by="stagger damage" refund=#true
+}
+// A flask of burning oil: everyone in the band it lands in.
+ability "throw-flask" tags="item thrown area" {
+    intent "damage" "area"
+    phases startup=8 recovery=12
+    selector "enemy" range="close" shape="lane(0)"
+    effect "damage" power=10 channel="fire" accuracy=10 {
+        on-hit {
+            effect "apply-status" "burning" ticks=40
+        }
+    }
+    telegraph at=0 cue="arm-cocked" specificity=1
+}
+ability "throw-smoke" tags="item thrown" {
+    intent "control" "area"
+    phases startup=6 recovery=10
+    selector "enemy" range="close"
+    effect "zone" state="smoke"
+    telegraph at=0 cue="arm-cocked" specificity=1
+}
+ability "throw-net" tags="item thrown" {
+    intent "control" "single"
+    phases startup=9 recovery=12
+    selector "enemy" range="close"
+    effect "apply-status" "netted" ticks=60
+    telegraph at=0 cue="arm-cocked" specificity=1
+}
+ability "coat-blade" tags="item coating" {
+    intent "support"
+    phases startup=14 recovery=4
+    effect "apply-status" "coated-venom" ticks=300 who="actor"
+    telegraph at=0 cue="phial-uncorked" specificity=1
+    interrupt by="stagger damage" refund=#true
+}
+// Putting away what is in hand and drawing what hangs at the belt.
+ability "draw-sidearm" tags="equipment" {
+    intent "support"
+    phases startup=8 recovery=4
+    requires "has-tag(sidearm)"
+    effect "swap"
+    telegraph at=0 cue="hand-to-belt" specificity=1
+    interrupt by="stagger"
+}
+ability "stab" tags="melee basic pointed" {
+    intent "damage" "single"
+    phases startup=6 resolve=1 recovery=11
+    cost stamina=4
+    overdraw
+    selector "enemy" range="engaged"
+    effect "damage" scale=1000 {
+        on-hit {
+            effect "apply-status" "bleeding" ticks=60
+        }
+    }
+    telegraph at=0 cue="point-leveled" specificity=1
+    interrupt by="stagger"
+}
+// A low cut at the leg: little harm, and a slower opponent for a while.
+ability "hamstring" tags="melee skill pointed" {
+    intent "damage" "control" "single"
+    phases startup=9 resolve=1 recovery=16
+    cost stamina=9
+    selector "enemy" range="engaged"
+    effect "damage" scale=700 {
+        on-hit {
+            effect "apply-status" "slowed" ticks=80
+        }
+    }
+    telegraph at=0 cue="crouch" specificity=1
+    interrupt by="stagger"
+}
+// A hammer skill: the blow that rings a skull.
+ability "concussive-blow" tags="melee skill heavy" {
+    intent "damage" "control" "single"
+    phases startup=16 resolve=3 recovery=26
+    cost stamina=16
+    selector "enemy"
+    effect "damage" scale=1200 {
+        on-hit {
+            effect "apply-status" "stunned"
+        }
+    }
+    telegraph at=0 cue="hammer-hefted" specificity=1
+    telegraph at=9 cue="smash-committed" specificity=2
+    interrupt by="stagger"
+    proficiency 350
+}
+// A bitter tonic: quicker for a while.
+ability "drink-tonic" tags="item potion-tonic" {
+    intent "support"
+    phases startup=16 recovery=6
+    effect "apply-status" "hasted" ticks=120 who="actor"
+    telegraph at=0 cue="bottle-raised" specificity=1
     interrupt by="stagger damage"
 }

@@ -9,19 +9,28 @@ family "sword" {
     ability "parry"
     ability "counter-cut"
     ability "parting-cut"
+    ability "vertical"
+    ability "horizontal"
+    ability "sonic-leap"
 }
 family "spear" {
     ability "thrust"
     ability "aimed-thrust"
     ability "parting-thrust"
+    ability "linear"
 }
 family "hammer" {
     ability "smash"
     ability "aimed-smash"
     ability "parting-blow"
+    ability "concussive-blow"
 }
 family "unarmed" {
     ability "punch"
+}
+family "knife" {
+    ability "stab"
+    ability "hamstring"
 }
 family "bite" {
     ability "bite"
@@ -162,3 +171,16 @@ equipment "kobold-hide" slot="torso" integrity=50 encumbrance=5 {
         protection "blunt" 3
     }
 }
+
+// A sidearm hangs at the belt until it is drawn.
+equipment "dagger" slot="belt" integrity=60 tags="sidearm" {
+    weapon family="knife" power=8 channel="pierce" penetration=250 reach=0 hands=1 block=2
+}
+
+item "herbal-draught" ability="drink-draught"
+item "bandage" ability="bind-wound"
+item "fire-flask" ability="throw-flask"
+item "smoke-pot" ability="throw-smoke"
+item "weighted-net" ability="throw-net"
+item "venom-phial" ability="coat-blade"
+item "quickening-tonic" ability="drink-tonic"

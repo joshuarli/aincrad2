@@ -6,7 +6,7 @@ use crate::lab::{Lab, Sources, root};
 use crate::{check, diff};
 
 pub(crate) fn sources() -> Sources {
-    Sources { content: root().join("content/battle"), scenarios: root().join("tests/battle/scenarios"), text: root().join("content/battle-text") }
+    Sources { content: root().join("content/battle"), layer: root().join("tests/battle/content"), scenarios: root().join("tests/battle/scenarios"), text: root().join("content/battle-text") }
 }
 
 pub(crate) fn lab() -> Lab { Lab::load(&sources()).expect("the shipped packs compile") }
@@ -177,7 +177,7 @@ fn narrating_a_fight_twice_gives_the_same_words_and_never_changes_the_fight() {
 }
 
 /// A decider that does one thing whenever it is legal and otherwise waits.
-struct Single { want: a2_battle::AbilityId, wait: a2_battle::AbilityId }
+pub(crate) struct Single { pub want: a2_battle::AbilityId, pub wait: a2_battle::AbilityId }
 impl a2_battle::Decider for Single {
     fn choose(&mut self, view: &a2_battle::CombatView) -> a2_battle::ActionIntent {
         match view.legal.iter().find(|legal| legal.ability == self.want) {
@@ -187,9 +187,9 @@ impl a2_battle::Decider for Single {
     }
 }
 
-fn ability(lab: &Lab, name: &str) -> a2_battle::AbilityId { a2_battle::AbilityId(lab.pack.abilities.iter().position(|def| def.name == name).unwrap() as u16) }
+pub(crate) fn ability(lab: &Lab, name: &str) -> a2_battle::AbilityId { a2_battle::AbilityId(lab.pack.abilities.iter().position(|def| def.name == name).unwrap() as u16) }
 
-fn human(lab: &Lab, id: u16, side: u8) -> a2_battle::CombatantSetup {
+pub(crate) fn human(lab: &Lab, id: u16, side: u8) -> a2_battle::CombatantSetup {
     let species = lab.pack.species.iter().position(|def| def.name == "human").unwrap();
     let sword = lab.pack.equipment.iter().position(|def| def.name == "longsword").unwrap();
     a2_battle::CombatantSetup {
@@ -199,7 +199,7 @@ fn human(lab: &Lab, id: u16, side: u8) -> a2_battle::CombatantSetup {
     }
 }
 
-fn setup(combatants: Vec<a2_battle::CombatantSetup>, seed: u64) -> a2_battle::Setup {
+pub(crate) fn setup(combatants: Vec<a2_battle::CombatantSetup>, seed: u64) -> a2_battle::Setup {
     let mut sides: Vec<u8> = combatants.iter().map(|combatant| combatant.side.0).collect();
     sides.sort();
     sides.dedup();
@@ -301,7 +301,7 @@ fn a_two_handed_weapon_cannot_be_used_or_taken_back_up_with_one_working_hand() {
 }
 
 /// The shipped packs plus one more rules file.
-fn extended(name: &str, extra: &str) -> (PathBuf, Lab) {
+pub(crate) fn extended(name: &str, extra: &str) -> (PathBuf, Lab) {
     let dir = std::env::temp_dir().join(format!("a2-battlelab-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
@@ -314,7 +314,7 @@ fn extended(name: &str, extra: &str) -> (PathBuf, Lab) {
     (dir, lab)
 }
 
-fn doctrine(lab: &Lab, name: &str) -> a2_battle::DoctrineId { a2_battle::DoctrineId(lab.pack.doctrines.iter().position(|def| def.name == name).unwrap() as u16) }
+pub(crate) fn doctrine(lab: &Lab, name: &str) -> a2_battle::DoctrineId { a2_battle::DoctrineId(lab.pack.doctrines.iter().position(|def| def.name == name).unwrap() as u16) }
 
 #[test]
 fn a_view_that_differs_in_something_observable_is_reported_by_the_leak_harness() {
@@ -452,7 +452,7 @@ fn a_technique_is_named_only_for_a_viewpoint_that_knows_it() {
     assert!(narrate(&reading, Tier::Full, Viewpoint::Omniscient).text().contains("Slant"));
 }
 
-fn intent(ability: a2_battle::AbilityId, target: Option<u16>) -> a2_battle::ActionIntent {
+pub(crate) fn intent(ability: a2_battle::AbilityId, target: Option<u16>) -> a2_battle::ActionIntent {
     a2_battle::ActionIntent { ability, targets: target.map_or(a2_battle::TargetSpec::SelfOnly, |target| a2_battle::TargetSpec::Actors(vec![a2_battle::ActorId(target)])), aim: None, stance: None }
 }
 
@@ -461,7 +461,7 @@ fn turning_away_from_an_enemy_in_reach_draws_a_reaction_from_everyone_able_to_gi
     use a2_battle::pack::TriggerKind;
     use a2_battle::{Battle, EventKind, LifeState, Recorder, Step};
     // A way to leave that resolves the moment it is chosen, so who can react is known exactly.
-    let (dir, lab) = extended("opportunity", "ability \"bolt\" tags=\"movement\" {\n    intent \"mobility\"\n    phases startup=0 recovery=8\n    effect \"move\" dir=\"away\" bands=1\n}\nability \"slip\" tags=\"movement\" {\n    intent \"mobility\"\n    phases startup=0 recovery=8\n    effect \"move\" dir=\"away\" bands=1 careful=#true\n}\n");
+    let (dir, lab) = extended("opportunity", "ability \"bolt\" tags=\"movement\" {\n    intent \"mobility\"\n    phases startup=0 recovery=8\n    effect \"move\" dir=\"away\" bands=1\n}\nability \"slip\" tags=\"movement\" {\n    intent \"mobility\"\n    phases startup=0 recovery=8\n    effect \"move\" dir=\"away\" bands=1 careful=#true\n}\nfamily \"footwork\" {\n    ability \"bolt\"\n    ability \"slip\"\n}\n");
     let (bolt, slip, slash, watch, guard, wait) = (ability(&lab, "bolt"), ability(&lab, "slip"), ability(&lab, "slash"), ability(&lab, "watch"), ability(&lab, "guard"), lab.pack.core.wait);
     let (mut eligible_cases, mut ineligible_cases) = (0, 0);
     for seed in 1..=200u64 {
@@ -527,7 +527,7 @@ fn turning_away_from_an_enemy_in_reach_draws_a_reaction_from_everyone_able_to_gi
 #[test]
 fn area_shapes_land_on_exactly_who_the_line_of_bands_puts_in_them_friend_or_foe() {
     use a2_battle::{Battle, EventKind, Recorder, SocialKind, Step};
-    let shapes = "ability \"spray\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"cone(1)\"\n    effect \"damage\" power=6 channel=\"blunt\" unavoidable=#true\n}\nability \"lance\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"line\"\n    effect \"damage\" power=6 channel=\"blunt\" unavoidable=#true\n}\nability \"arc\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"chain(2)\"\n    effect \"damage\" power=6 channel=\"blunt\" unavoidable=#true\n}\nability \"sweep\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"row(front)\"\n    effect \"damage\" power=6 channel=\"blunt\" unavoidable=#true\n}\n";
+    let shapes = "ability \"spray\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"cone(1)\"\n    effect \"damage\" power=6 channel=\"blunt\" unavoidable=#true\n}\nability \"lance\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"line\"\n    effect \"damage\" power=6 channel=\"blunt\" unavoidable=#true\n}\nability \"arc\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"chain(2)\"\n    effect \"damage\" power=6 channel=\"blunt\" unavoidable=#true\n}\nability \"sweep\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"row(front)\"\n    effect \"damage\" power=6 channel=\"blunt\" unavoidable=#true\n}\nfamily \"shapes\" {\n    ability \"spray\"\n    ability \"lance\"\n    ability \"arc\"\n    ability \"sweep\"\n}\n";
     let (dir, lab) = extended("shapes", shapes);
     // Bands 0..4. The caster (0) stands at band 0 with an ally (1) ahead at band 1.
     // Enemies: 2 at band 2 (front rank), 3 at band 3 (front rank), 4 at band 3 (rear rank), 5 at band 4 (rear rank).
@@ -564,7 +564,7 @@ fn area_shapes_land_on_exactly_who_the_line_of_bands_puts_in_them_friend_or_foe(
 #[test]
 fn blows_that_land_on_a_friend_are_recorded_as_friendly_fire_once_each_with_their_cause() {
     use a2_battle::{Battle, EventKind, Recorder, SocialKind, Step};
-    let (dir, lab) = extended("friendly", "ability \"lance\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"line\"\n    effect \"damage\" power=6 channel=\"blunt\" accuracy=200\n}\n");
+    let (dir, lab) = extended("friendly", "ability \"lance\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"line\"\n    effect \"damage\" power=6 channel=\"blunt\" accuracy=200\n}\nfamily \"lances\" {\n    ability \"lance\"\n}\n");
     let place = |id: u16, side: u8, band: u8| { let mut fighter = human(&lab, id, side); fighter.placement = a2_battle::Placement { band, slot: 0, zone: None }; fighter };
     let mut caster = place(0, 0, 0);
     caster.build.abilities = vec![ability(&lab, "lance")];

@@ -452,3 +452,14 @@ deliberately careful. Two quantities join the vocabulary for doctrines: `threat`
 `distance` (bands between them). Species also gain `bulk`, a permille scale on the
 body plan's part integrity, so one plan serves kinds of different sturdiness.
 
+### D36 — A test layer over the battle rules pack
+
+The engine supports spells; Floor 1 ships none. So that both stay true, a battle pack
+can be compiled from layers: `content/battle` is the rules pack the world uses, and
+`tests/battle/content` is layered on top of it for scenarios, checks and the
+determinism run. A layer may add entries and may not redefine any. Ids are dense in
+layer order and tags are seeded from the layer below, so everything the rules pack
+defines has the same id with or without the test layer. Each layer has its own
+`ids.lock`. Spells, a caster, summons and fixtures for effects no ordinary content
+uses yet live in the test layer; the base pack must lint clean on its own.
+

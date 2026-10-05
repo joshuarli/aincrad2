@@ -273,6 +273,12 @@ impl Names {
             "protect" => { at.allow(&["status", "ticks"], &[])?; Effect::Protect { status: self.status(at, at.need_str("status")?)?, ticks: at.need_int("ticks")? } }
             "tempo" => { at.allow(&[], &[])?; Effect::Tempo }
             "rearm" => { at.allow(&[], &[])?; Effect::Rearm }
+            "swap" => { at.allow(&[], &[])?; Effect::Swap }
+            "zone" => {
+                at.allow(&["state", "clear"], &[])?;
+                let name = at.need_str("state")?;
+                Effect::Zone { state: self.get(at, "zone-state", name)? as u8, present: !at.prop_bool("clear")? }
+            }
             other => return Err(at.error(format!("unknown effect {other}"))),
         })
     }
@@ -323,17 +329,39 @@ pub(crate) fn read_pack(dir: &Path, categories: &[&str], singletons: &[&str]) ->
 }
 
 /// Compiles a battle rules pack, writing `<dir>/ids.lock` only after validation succeeds.
-pub fn compile_battle(dir: &Path) -> Result<BattlePack> {
-    let (pack, lock) = compile_battle_unlocked(dir)?;
-    write_lock(&dir.join("ids.lock"), &lock)?;
+pub fn compile_battle(dir: &Path) -> Result<BattlePack> { compile_battle_layers(&[dir]) }
+
+/// Compiles several directories as one pack: later layers add to earlier ones. Ids are
+/// dense in layer order, so everything in the first layer keeps the id it has when that
+/// layer is compiled alone, and each layer's lock lists the pack up to and including it.
+/// Only the last layer's lock is written.
+pub fn compile_battle_layers(dirs: &[&Path]) -> Result<BattlePack> {
+    let (pack, lock) = compile_layers_unlocked(dirs)?;
+    write_lock(&dirs.last().expect("at least one layer").join("ids.lock"), &lock)?;
     Ok(pack)
 }
 
 /// Compiles and lints without touching the lock, for fixtures that are meant to fail.
-pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> {
-    let (nodes, sources) = read_pack(dir, CATEGORIES, SINGLETONS)?;
+pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> { compile_layers_unlocked(&[dir]) }
+
+pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
+    let dir = *dirs.first().ok_or_else(|| miette!("a battle pack needs at least one directory"))?;
+    let (mut nodes, mut sources) = read_pack(dir, CATEGORIES, SINGLETONS)?;
+    for layer in &dirs[1..] {
+        let (more, hashes) = read_pack(layer, CATEGORIES, SINGLETONS)?;
+        for source in more {
+            if nodes.iter().any(|existing| existing.category() == source.category() && CATEGORIES.contains(&source.category()) && existing.name().ok() == source.name().ok()) { return Err(source.error("duplicate entity: a layer may add to the pack below it, not redefine it")); }
+            if matches!(source.category(), "rules" | "core") { return Err(source.error("rules and core belong to the base layer")); }
+            nodes.push(source);
+        }
+        let prefix = layer.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+        sources.extend(hashes.into_iter().map(|(path, hash)| (format!("{prefix}/{path}"), hash)));
+    }
     let (ids, mut lock) = assign_dense_ids(&nodes, CATEGORIES)?;
-    let mut names = Names { ids, tags: Vec::new() };
+    // Tags are numbered as they are first met while compiling. Seeding them from the pack
+    // below keeps every tag of a lower layer at the number it has there.
+    let below = if dirs.len() > 1 { compile_layers_unlocked(&dirs[..dirs.len() - 1])?.0.tags } else { Vec::new() };
+    let mut names = Names { ids, tags: below };
     let mut pack = BattlePack { name: dir.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(), sources, ..BattlePack::default() };
     let of = |category: &'static str| nodes.iter().filter(move |source| source.category() == category);
     let one = |category: &str| -> Result<&SourceNode> {
@@ -677,7 +705,7 @@ fn stat_order(stats: &[StatDef], nodes: &[SourceNode]) -> Result<Vec<StatId>> {
 fn rules(at: At<'_>) -> Result<Rules> {
     at.allow(&[], &["upkeep-ticks", "rate-band", "recovery-floor", "margin-spread", "graze-band", "crit-margin", "graze-damage", "crit-coverage", "open-crit-shift", "evasion-startup", "evasion-recovery",
         "aim-focus", "aim-penalty", "capacity-wounded", "capacity-crippled", "debt-ticks", "health-bands", "poise-reset", "downed-upkeeps", "read-thresholds", "flee-edge", "known-confidence",
-        "cohesion-loss", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "precise-depth",
+        "cohesion-loss", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "stress-hurt", "stress-ally-fell", "precise-depth",
         "signature-gain", "signature-read", "unread-eta", "collision-poise", "threat-step", "threshold-slack"])?;
     let band = at.kid("rate-band")?.ok_or_else(|| at.error("missing field rate-band"))?;
     let rules = Rules {
@@ -689,7 +717,7 @@ fn rules(at: At<'_>) -> Result<Rules> {
         read_thresholds: match at.kid("read-thresholds")? { Some(thresholds) => thresholds.args_int()?, None => Vec::new() },
         flee_edge: at.field_int("flee-edge", 0)?, known_confidence: at.field_int("known-confidence", 128)?, cohesion_loss: at.field_int("cohesion-loss", 0)?, opening_ticks: at.field_int("opening-ticks", 0)?,
         morale_ally_fell: at.field_int("morale-ally-fell", 0)?, morale_leader_fell: at.field_int("morale-leader-fell", 0)?, morale_ally_fled: at.field_int("morale-ally-fled", 0)?, morale_hurt: at.field_int("morale-hurt", 0)?,
-        momentum_gain: at.field_int("momentum-gain", 0)?, momentum_loss: at.field_int("momentum-loss", 0)?, rage_hurt: at.field_int("rage-hurt", 0)?, rage_ally_fell: at.field_int("rage-ally-fell", 0)?,
+        momentum_gain: at.field_int("momentum-gain", 0)?, momentum_loss: at.field_int("momentum-loss", 0)?, rage_hurt: at.field_int("rage-hurt", 0)?, rage_ally_fell: at.field_int("rage-ally-fell", 0)?, stress_hurt: at.field_int("stress-hurt", 0)?, stress_ally_fell: at.field_int("stress-ally-fell", 0)?,
         precise_depth: at.field_int("precise-depth", 1000)?, signature_gain: at.field_int("signature-gain", 0)?, signature_read: at.field_int("signature-read", 0)?, unread_eta: at.field_int("unread-eta", 0)?, collision_poise: at.field_int("collision-poise", 0)?, threat_step: at.field_int("threat-step", 10)?, threshold_slack: at.field_int("threshold-slack", 0)?,
     };
     if rules.upkeep_ticks == 0 { return Err(at.error("upkeep-ticks must be positive")); }
@@ -700,7 +728,7 @@ fn rules(at: At<'_>) -> Result<Rules> {
 }
 
 fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
-    const GAUGES: &[&str] = &["vitality", "blood", "stamina", "shock", "poise", "morale", "momentum", "barrier", "control", "rage"];
+    const GAUGES: &[&str] = &["vitality", "blood", "stamina", "shock", "poise", "morale", "momentum", "barrier", "control", "rage", "stress"];
     const STATS: &[&str] = &["rate", "accuracy", "evasion", "guard", "power", "perception", "resolve", "leadership"];
     const ABILITIES: &[&str] = &["wait", "flee", "surrender"];
     const STATUSES: &[&str] = &["staggered", "downed", "shaken", "broken", "disarmed", "stabilized"];
@@ -717,7 +745,7 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
     let need = |name: &str| at.error(format!("core must bind {name}"));
     let mut core = Core {
         vitality: gauge("vitality")?.ok_or_else(|| need("vitality"))?, blood: gauge("blood")?, stamina: gauge("stamina")?, shock: gauge("shock")?, poise: gauge("poise")?, morale: gauge("morale")?,
-        momentum: gauge("momentum")?, barrier: gauge("barrier")?, control: gauge("control")?, rage: gauge("rage")?,
+        momentum: gauge("momentum")?, barrier: gauge("barrier")?, control: gauge("control")?, rage: gauge("rage")?, stress: gauge("stress")?,
         rate: stat("rate")?.ok_or_else(|| need("rate"))?, accuracy: stat("accuracy")?, evasion: stat("evasion")?, guard: stat("guard")?, power: stat("power")?, perception: stat("perception")?,
         resolve: stat("resolve")?, leadership: stat("leadership")?,
         wait: ability("wait")?.ok_or_else(|| need("wait"))?, flee: ability("flee")?, surrender: ability("surrender")?,
@@ -960,7 +988,8 @@ mod tests {
             Fixture { dir }
         }
         fn append(&self, text: &str) { std::fs::write(self.dir.join("zz-extra.kdl"), text).unwrap(); }
-        fn error(&self) -> String { format!("{:?}", compile_battle_unlocked(&self.dir).expect_err("the fixture must be rejected")) }
+        /// The rejection, with the report's line wrapping undone so a long path cannot split what a test looks for.
+        fn error(&self) -> String { format!("{:?}", compile_battle_unlocked(&self.dir).expect_err("the fixture must be rejected")).replace("\n  │ ", "") }
     }
     impl Drop for Fixture { fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.dir); } }
 
@@ -969,7 +998,7 @@ mod tests {
         let dir = root().join("content/battle");
         let (pack, lock) = compile_battle_unlocked(&dir).unwrap();
         assert_eq!(BattlePack::from_bytes(&pack.to_bytes()).unwrap(), pack);
-        assert_eq!(lock, std::fs::read_to_string(dir.join("ids.lock")).unwrap().replace("\r\n", "\n"), "content/battle/ids.lock is stale: rebuild the pack and commit it");
+        assert!(lock == std::fs::read_to_string(dir.join("ids.lock")).unwrap().replace("\r\n", "\n"), "content/battle/ids.lock is stale: rebuild the pack and commit it");
         assert_eq!(pack.stat_order.len(), pack.stats.len());
         let scenarios = compile_scenarios(&root().join("tests/battle/scenarios"), &pack).unwrap();
         assert_eq!(ScenarioPack::from_bytes(&scenarios.to_bytes()).unwrap(), scenarios);
@@ -1009,6 +1038,59 @@ mod tests {
             let error = fixture.error();
             assert!(error.contains(expected) && error.contains("zz-extra.kdl:"), "wanted `{expected}` in {error}");
         }
+    }
+
+    #[test]
+    fn the_linter_rejects_rules_nobody_could_use_or_stop_with_their_source_line() {
+        for (extra, expected) in [
+            // Two abilities that trigger each other.
+            ("ability \"ping\" {\n    intent \"damage\"\n    effect \"trigger\" ability=\"pong\"\n}\nability \"pong\" {\n    intent \"damage\"\n    effect \"trigger\" ability=\"ping\"\n}\nfamily \"loop\" {\n    ability \"ping\"\n}\n", "trigger cycle"),
+            // A status that reapplies itself when it ends.
+            ("status \"echo\" {\n    duration 10\n    on \"expired\" {\n        effect \"apply-status\" \"echo\" ticks=10\n    }\n}\nability \"start-echo\" {\n    intent \"support\"\n    effect \"apply-status\" \"echo\" ticks=10 who=\"actor\"\n}\nfamily \"echoing\" {\n    ability \"start-echo\"\n}\n", "trigger cycle"),
+            // A cost no gauge can hold.
+            ("ability \"cataclysm\" {\n    intent \"damage\"\n    cost focus=5000\n}\nfamily \"doom\" {\n    ability \"cataclysm\"\n}\n", "nobody can ever afford it"),
+            // A status with no duration and nothing that lifts it.
+            ("status \"cursed\" tags=\"curse\"\nability \"curse\" {\n    intent \"control\"\n    selector \"enemy\"\n    effect \"apply-status\" \"cursed\"\n}\nfamily \"hex\" {\n    ability \"curse\"\n}\n", "can never be removed"),
+            ("status \"orphan\" {\n    duration 10\n}\n", "nothing ever applies this status"),
+            ("ability \"unreached\" {\n    intent \"damage\"\n}\n", "nothing grants this ability"),
+            // A cue shown only as the blow lands.
+            ("ability \"sudden\" {\n    intent \"damage\"\n    phases startup=4 recovery=4\n    telegraph at=4 cue=\"weapon-raised\" specificity=1\n}\nfamily \"quick\" {\n    ability \"sudden\"\n}\n", "no observer could respond"),
+            ("ability \"cryptic\" {\n    intent \"damage\"\n    phases startup=8 recovery=4\n    telegraph at=0 cue=\"weapon-raised\" specificity=9\n}\nfamily \"veiled\" {\n    ability \"cryptic\"\n}\n", "can never be read"),
+            ("status \"frozen\" {\n    duration 30\n    no-act\n    control\n}\nability \"freeze\" {\n    intent \"control\"\n    selector \"enemy\"\n    effect \"apply-status\" \"frozen\"\n}\nfamily \"ice\" {\n    ability \"freeze\"\n}\n", "needs an immunity window"),
+            // A build node of bare numbers, and one strictly worse than another.
+            ("spec \"plus-two\" {\n    modifier stat=\"accuracy\" kind=\"flat\" amount=2\n}\n", "must grant an ability"),
+            ("spec \"lesser\" {\n    ability \"guard\"\n}\nspec \"greater\" {\n    ability \"guard\"\n    ability \"dodge\"\n}\n", "dominated on every axis by spec node greater"),
+        ] {
+            let fixture = Fixture::new("lint");
+            fixture.append(extra);
+            let error = fixture.error();
+            assert!(error.contains(expected) && error.contains("zz-extra.kdl:"), "wanted `{expected}` in {error}");
+        }
+    }
+
+    #[test]
+    fn a_layer_adds_to_the_pack_below_it_without_renumbering_it() {
+        let base = root().join("content/battle");
+        let layer = root().join("tests/battle/content");
+        let (alone, _) = compile_battle_unlocked(&base).unwrap();
+        let (layered, lock) = compile_layers_unlocked(&[&base, &layer]).unwrap();
+        assert!(lock == std::fs::read_to_string(layer.join("ids.lock")).unwrap().replace("\r\n", "\n"), "tests/battle/content/ids.lock is stale: rebuild and commit it");
+        // Everything the base defines keeps its id and its definition under the layer.
+        assert_eq!(layered.abilities[..alone.abilities.len()], alone.abilities[..]);
+        assert_eq!(layered.statuses[..alone.statuses.len()], alone.statuses[..]);
+        assert_eq!(layered.species[..alone.species.len()], alone.species[..]);
+        assert_eq!(layered.tags[..alone.tags.len()], alone.tags[..]);
+        assert!(layered.abilities.len() > alone.abilities.len() && layered.abilities.iter().any(|ability| ability.name == "firebolt"));
+        assert!(alone.abilities.iter().all(|ability| ability.name != "firebolt"), "the rules pack the world uses ships no spells");
+        // A layer may not redefine what is below it.
+        let fixture = Fixture::new("layer");
+        let clash = std::env::temp_dir().join(format!("a2-battle-clash-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&clash);
+        std::fs::create_dir_all(&clash).unwrap();
+        std::fs::write(clash.join("clash.kdl"), "ability \"slash\" {\n    intent \"damage\"\n}\n").unwrap();
+        let error = format!("{:?}", compile_layers_unlocked(&[&fixture.dir, &clash]).unwrap_err()).replace("\n  │ ", " ");
+        assert!(error.contains("not redefine it"), "{error}");
+        let _ = std::fs::remove_dir_all(clash);
     }
 
     #[test]

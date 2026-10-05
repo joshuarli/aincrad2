@@ -4,11 +4,12 @@ species "human" body="humanoid" doctrine="swing" downed=#true tags="humanoid per
     attribute "endurance" 10
     attribute "perception" 10
     attribute "will" 10
-    gauges "blood" "stamina" "shock" "poise" "morale"
+    gauges "blood" "stamina" "shock" "poise" "morale" "focus" "momentum" "rage" "stress"
     natural "fists"
     ability "guard"
     ability "dodge"
     ability "watch"
+    ability "draw-sidearm"
     ability "flee"
     ability "surrender"
     ability "recover-weapon"

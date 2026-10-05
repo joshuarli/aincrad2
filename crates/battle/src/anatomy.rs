@@ -74,6 +74,7 @@ impl Battle<'_> {
         if let Some(gauge) = pack.core.shock { self.change_gauge(target, gauge, shock, event, false); }
         if let Some(gauge) = pack.core.morale { self.change_gauge(target, gauge, -pm(share(lost, vitality_max), rules.morale_hurt), event, false); }
         if let Some(gauge) = pack.core.rage { self.change_gauge(target, gauge, pm(lost, rules.rage_hurt), event, false); }
+        if let Some(gauge) = pack.core.stress { self.change_gauge(target, gauge, pm(share(lost, vitality_max), rules.stress_hurt), event, false); }
         if let Some(by) = by && by != target {
             self.st.actors[by].dealt += lost;
             let fighter = &mut self.st.actors[target];
@@ -223,6 +224,7 @@ impl Battle<'_> {
                 self.change_gauge(ally, morale, -hit, cause, false);
             }
             if let Some(rage) = pack.core.rage { self.change_gauge(ally, rage, pack.rules.rage_ally_fell, cause, false); }
+            if let Some(stress) = pack.core.stress { self.change_gauge(ally, stress, pack.rules.stress_ally_fell, cause, false); }
             self.fire(TriggerKind::AllyDown, ally, by, None, cause, 1);
         }
     }

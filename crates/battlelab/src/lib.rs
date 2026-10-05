@@ -16,3 +16,5 @@ pub mod tell;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod skill_tests;

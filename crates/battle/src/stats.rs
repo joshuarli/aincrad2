@@ -52,6 +52,15 @@ impl Battle<'_> {
             });
             if covered { fighter.covered |= 1 << part; }
         }
+        for index in 0..fighter.gear.len() {
+            let gear = fighter.gear[index];
+            let def = &pack.equipment[gear.def.index()];
+            // A carried weapon needs a hand that can close around it; a natural one works until its part is gone.
+            let broken = if def.natural { Condition::Gone } else { Condition::Crippled };
+            let mounted = gear.part.is_none_or(|part| effective(pack, body, &fighter.parts, part.index()) < broken);
+            let in_hand = def.natural || !matches!(def.kind, EquipKind::Weapon(_)) || pack.core.grip.is_none_or(|grip| gear.part.is_some_and(|part| body.parts[part.index()].capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0)));
+            fighter.gear[index].usable = !gear.lost && mounted && in_hand;
+        }
         let modifiers = self.modifiers(actor);
         let mut values = std::mem::take(&mut self.st.actors[actor].stats);
         for &stat in &pack.stat_order {

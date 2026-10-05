@@ -13,6 +13,9 @@ pub struct Sources {
     /// Battle rules directory.
     #[arg(long, default_value = "content/battle", global = true)]
     pub content: PathBuf,
+    /// A further rules directory layered on the battle rules: what tests need and Floor 1 does not ship.
+    #[arg(long, default_value = "tests/battle/content", global = true)]
+    pub layer: PathBuf,
     /// Scenario directory.
     #[arg(long, default_value = "tests/battle/scenarios", global = true)]
     pub scenarios: PathBuf,
@@ -29,7 +32,9 @@ pub struct Lab {
 
 impl Lab {
     pub fn load(sources: &Sources) -> Result<Lab> {
-        let pack = a2_cardinal::battle::compile_battle(&sources.content)?;
+        // Compiling the base alone keeps its own lock current; the layered pack is what tools use.
+        a2_cardinal::battle::compile_battle(&sources.content)?;
+        let pack = if sources.layer.is_dir() { a2_cardinal::battle::compile_battle_layers(&[&sources.content, &sources.layer])? } else { a2_cardinal::battle::compile_battle(&sources.content)? };
         let scenarios = a2_cardinal::battle::compile_scenarios(&sources.scenarios, &pack)?;
         let text = a2_cardinal::battle::text::compile_text(&sources.text, &pack)?;
         Ok(Lab { pack, scenarios, text })

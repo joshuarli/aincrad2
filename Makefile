@@ -76,8 +76,9 @@ battle-content: ## Compile content/battle, content/battle-text and the battle sc
 	cargo run --quiet --release -p a2-cardinal -- build-battle content/battle -o target/content/battle.pack
 	cargo run --quiet --release -p a2-cardinal -- build-battle-text content/battle-text \
 		--battle-pack target/content/battle.pack -o target/content/battle-text.pack
+	cargo run --quiet --release -p a2-cardinal -- build-battle content/battle --with tests/battle/content -o target/content/battle-test.pack
 	cargo run --quiet --release -p a2-cardinal -- build-scenarios tests/battle/scenarios \
-		--battle-pack target/content/battle.pack -o target/content/scenarios.pack
+		--battle-pack target/content/battle-test.pack -o target/content/scenarios.pack
 
 battle-check: ## battlelab check: the battle system's health suites (FULL=1 adds the heavy sweeps)
 	cargo run --quiet --release -p a2-battlelab -- check $(if $(FULL),--full,)
