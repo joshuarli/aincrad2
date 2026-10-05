@@ -563,3 +563,17 @@ verbs        combat       social       memory
 - Track in `worldlab bench`: decisions/sec, ns per decision, beliefs per agent
   (p50/p99), edges per agent, chronicle bytes per day, snapshot size.
 - No new mechanic may raise ns-per-decision by > 2× without a decision entry.
+- A review or decision asks the same subjective questions many times (how far, do I
+  know it, how dangerous, where would I train). `agent::Deliberation` borrows one
+  observation and the pack for one call and keeps those answers: one shortest-path
+  search answers every destination. It is working memory, never state: it is not
+  stored, not serialized, and reads only what the observation holds. A helper that
+  asks such a question takes the deliberation; a new one must be opened for any
+  other observation, including a modified copy.
+- Measured shares of one 100-player run (release, seed 1, `sample`): decisions
+  (review, decide, building and dropping the observation, offers) are about 60%,
+  finishing episodes about 20%, of which belief learning is half and the battle
+  engine about 5–7% of the run (3,400 fights at ~75 µs and ~215 allocations each,
+  2% of all allocations). The allocator and `memmove` are a quarter of the run:
+  a run makes about 30 million allocations, almost all of them the owned names in
+  per-decision observations.
