@@ -324,19 +324,35 @@ fn biography_review(root:&Path,rows:&[BatchRow])->Result<()> {
 }
 fn csv_cell(value:&str)->String {if value.contains([',','"','\n']) {format!("\"{}\"",value.replace('"',"\"\""))}else{value.into()}}
 fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
-    let mut native_determinism=true;let mut replay_ok=true;
+    let mut native_determinism=true;let mut replay_ok=true;let mut full_acceptance=rows.len()>=20;
     for row in rows {
         let saved=storage::load(&root.join(format!("s{}",row.seed)))?;
+        full_acceptance &= saved.meta.players==100&&saved.meta.day_cap==365;
         let replayed=replay(&saved,None,saved.world.time)?;
         replay_ok &= replayed.hash()==saved.world.hash();
         let mut duplicate=World::new(&saved.content,saved.meta.seed);duplicate.run_until(cap_time(saved.meta.day_cap)?);duplicate.finish_stalled();
         native_determinism &= duplicate.hash()==saved.world.hash();
     }
-    let counts:BTreeMap<String,usize>=stories::EMERGENCE_PATTERNS.iter().map(|name|((*name).into(),rows.iter().filter(|r|r.patterns.iter().any(|p|p==name)).count())).collect();
+    let diagnostic_patterns:Vec<_>=stories::EMERGENCE_PATTERNS.iter().filter(|name|!stories::MVP_REQUIRED_PATTERNS.contains(name))
+        .chain(stories::OPTIONAL_EMERGENCE_PATTERNS.iter()).copied().collect();
+    let counts:BTreeMap<String,usize>=stories::EMERGENCE_PATTERNS.iter().chain(stories::OPTIONAL_EMERGENCE_PATTERNS.iter())
+        .map(|name|((*name).into(),rows.iter().filter(|r|r.patterns.iter().any(|p|p==name)).count())).collect();
     let clears:Vec<_>=rows.iter().filter_map(|r|r.metrics.values.get("clear_day").copied()).collect();
     let variation=clears.iter().max().zip(clears.iter().min()).map(|(max,min)|max-min);
-    let emergence_pass=rows.len()>=20&&stories::EMERGENCE_PATTERNS.iter().all(|name|counts[*name]>=14);
-    let emergence=serde_json::json!({"counts":counts,"seeds":rows.len(),"required_seeds":14,"pass":emergence_pass,"first_clear_day_range":variation,"first_clear_variation_pass":variation.is_some_and(|range|range>=10)});
+    let seeds_without_clear_metric:Vec<_>=rows.iter().filter(|r|!r.metrics.values.contains_key("clear_day")).map(|r|r.seed).collect();
+    let required_occurrences=rows.len().checked_mul(14).ok_or_else(||miette!("batch is too large for emergence threshold calculation"))?.div_ceil(20);
+    let required_pattern_pass=full_acceptance&&stories::MVP_REQUIRED_PATTERNS.iter().all(|name|counts[*name]>=required_occurrences);
+    let clear_count_pass=full_acceptance&&clears.len()>=required_occurrences;
+    let emergence_pass=required_pattern_pass&&clear_count_pass;
+    let emergence_status=if !full_acceptance {"diagnostic"} else if emergence_pass {"pass"} else {"fail"};
+    let emergence=serde_json::json!({"status":emergence_status,"seeds":rows.len(),"counts":counts,"diagnostic_patterns":diagnostic_patterns,
+        "required_patterns":stories::MVP_REQUIRED_PATTERNS,"required_occurrences":required_occurrences,
+        "required_pattern_status":if !full_acceptance {"diagnostic"} else if required_pattern_pass {"pass"} else {"fail"},
+        "clear_count":clears.len(),"required_clear_count":required_occurrences,
+        "clear_count_status":if !full_acceptance {"diagnostic"} else if clear_count_pass {"pass"} else {"fail"},
+        "seeds_without_clear_metric":seeds_without_clear_metric,
+        "first_clear_day_range":variation,"first_clear_variation_status":"diagnostic",
+        "first_clear_variation_target_days":10,"first_clear_variation_target_met":variation.is_some_and(|range|range>=10)});
     let speed_pass=rows.iter().all(|row|row.elapsed_micros<5_000_000);
     let chronicle_pass=rows.iter().all(|row|row.metrics.values.get("chronicle_bytes_per_player_day").is_some_and(|bytes|*bytes<2048));
     let state_per_player:Vec<_>=rows.iter().map(|row|row.peak_state_bytes/row.metrics.values["players"].max(1) as u64).collect();
@@ -352,7 +368,7 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
         }, "emergence":emergence,
         "qualitative":{"biography_review":"pending-human-grades","required_biographies":100},
         "optional_experiments":{"external_claude_play":{"status":"not-required-for-mvp"},"blind_lineup":{"status":"not-required-for-mvp"}},
-        "unavailable_metrics":rows.first().map(|r|&r.metrics.unavailable),"go_no_go":if !native_determinism||!replay_ok||(a2_sim::BUILD_PROFILE=="release"&&!speed_pass)||!chronicle_pass||state_per_player.iter().any(|bytes|*bytes>=65536)||rows.iter().any(|row|row.invariant_error.is_some())||(rows.len()>=20&&(!emergence_pass||!variation.is_some_and(|range|range>=10))) {"no-go-automated-gates-failed"}else{"pending-hard-and-human-gates"}
+        "unavailable_metrics":rows.first().map(|r|&r.metrics.unavailable),"go_no_go":if !native_determinism||!replay_ok||(a2_sim::BUILD_PROFILE=="release"&&!speed_pass)||!chronicle_pass||state_per_player.iter().any(|bytes|*bytes>=65536)||rows.iter().any(|row|row.invariant_error.is_some())||(full_acceptance&&!emergence_pass) {"no-go-automated-gates-failed"}else{"pending-hard-and-human-gates"}
     });
     fs::write(root.join("evaluation.json"),serde_json::to_vec_pretty(&result).into_diagnostic()?).into_diagnostic()?;
     println!("evaluation: {}",root.join("evaluation.json").display());Ok(())

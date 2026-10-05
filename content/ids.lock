@@ -1376,5 +1376,7 @@ curve "gossip-worth-by-price" 22
 curve "gossip-stake-by-relevance" 23
 consideration "upgrade-material-source-unknown" 36
 method "find-upgrade-material-source" 41
-consideration "leads-formed-raid" 37
-method "lead-formed-raid" 42
+consideration "leads-formed-raid" 37 retired=#true
+method "lead-formed-raid" 42 retired=#true
+consideration "formed-raid-member" 38
+method "continue-formed-raid" 43

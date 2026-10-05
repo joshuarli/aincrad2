@@ -101,27 +101,30 @@ their single authored definitions and explains paired-seed experiments.
 | Chronicle | **< 2 KB per player per sim-day** average, Tier 2 |
 | Invariants | Property tests pass: col conserved except at documented sources/sinks, every item has exactly one owner or location, no player in two places, every commitment ends in exactly one terminal state |
 
-### Emergence checklist (across 20 seeds; each item must occur in ≥ 14 of them, none hardcoded)
+### Required emergence (across 20 seeds; each item must occur in ≥ 14 of them, none hardcoded)
 
-- At least one player whose career is smithing and who upgrades ≥ 5 other
-  players' weapons.
-- At least one player who sells information or guides to ≥ 5 other players.
 - A town-stayer group (never past the West Field after day 3) of ≥ 5 players,
   correlated with low risk tolerance.
-- Stale beta-tester beliefs causing at least one death during a boss attempt or
-  in the labyrinth.
 - A broken commitment followed by the wronged player later refusing a proposal
   from the breaker, with the broken commitment in the refusal's reason codes.
 - A recurring party (same ≥ 3 members, ≥ 5 hunts together).
+
+The floor must clear through normal simulation in at least 14 of the 20 seeds
+by the 365-day cap. The 30–60-day range remains a balance target.
+
+### Emergence diagnostics (reported, without required occurrence rates)
+
+The user reduced the required scope to prioritize finishing a simpler MVP.
+Retain these systems and their evidence detectors:
+
+- A smith who upgrades at least five other players' weapons.
+- An information or guide seller with at least five distinct customers.
+- Stale beta-tester beliefs causing a death in the boss room or labyrinth.
 - A career change caused by a witnessed death (reason codes show it).
+- Hidden-location knowledge spreading through three hops.
 
-Hidden-location knowledge spreading through three hops is optional analysis,
-not an acceptance requirement while automatic gossip is deferred. Its detector
-and propagation inspection remain available. The seven checklist items above
-and all other hard/qualitative gates retain their requirements.
-
-Across the 20 seeds as a whole: first-clear day varies by ≥ 10 days between
-the earliest and latest seed (different seeds must produce different histories).
+First-clear day variation is also reported without a minimum spread. These
+diagnostics do not block acceptance; hard and qualitative gates still apply.
 
 ### Qualitative gate
 
@@ -148,8 +151,8 @@ without it.
 | **M3** | **Cognition.** Traits, careers, goals, methods, considerations, intentions, inertia, replanning, `AgentView`, reason codes, `decide → Turn` | 3–5 | Sampled agents hold the same intention for ≥ 70% of their waking hours across a day; career distribution shifts measurably with trait distributions; thrash metric under budget |
 | **M4** | **Knowledge.** Fact schema, beliefs, observation, truth/belief split in planning, explicit Tell, beta beliefs, guidebooks, tracked facts; automatic gossip deferred | 5–6 | Two agents with identical state but different beliefs choose different plans; explicit knowledge transfer and propagation can be inspected in worldlab |
 | **M5** | **Social.** Relationships, memory rings, friend lists, messages, commitments, parties, reputation facts, trait drift, lies, offer storylets | 6–8 | Broken-commitment → refusal chain appears with reason codes; recurring parties appear |
-| **M6** | **Economy.** Material trade, smithing skill and upgrades, repair, merchants, information sales, deferred payment | 8–9 | Smith careers appear; killing the top smith in a seed (via a test overlay) measurably changes upgrade levels on the raid |
-| **M7** | **Boss and ending.** Labyrinth discovery, raid meetings, raid commitments, boss resolver with patterns, last-attack bonus, end condition | 9–10 | First clear happens in most seeds within 30–60 days; stale beliefs cause deaths in some attempts |
+| **M6** | **Economy.** Material trade, smithing skill and upgrades, repair, merchants, information sales, deferred payment | 8–9 | Shared trading and crafting paths settle correctly; specialist density and removing the top smith are diagnostic experiments |
+| **M7** | **Boss and ending.** Labyrinth discovery, raid meetings, raid commitments, boss resolver with patterns, last-attack bonus, end condition | 9–10 | Normal simulation clears at least 14 of 20 seeds by the cap; 30–60 days remains the target, and stale-belief deaths are diagnostic |
 | **M8** | **External controllers.** Protocol, text client, MCP server, input log, replay | 10–11 | A scripted external-controller run replays from its input log to the same hash without paid services |
 | **M9** | **Evaluation.** Tier 3 traces, `why --deep`, `batch`/`compare`, observe storylets as detectors, the 100-biography review | 11–12 | All hard gates pass; emergence checklist evaluated; go/no-go recorded in `DECISIONS.md` |
 

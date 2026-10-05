@@ -235,8 +235,14 @@ consideration "upgrade-material-source-unknown" {
     weight 0
 }
 
-consideration "leads-formed-raid" {
-    input "leads-formed-raid"
+consideration "leads-formed-raid" retired=#true {
+    input "formed-raid-member"
+    curve "boolean-gate"
+    weight 0
+}
+
+consideration "formed-raid-member" {
+    input "formed-raid-member"
     curve "boolean-gate"
     weight 0
 }

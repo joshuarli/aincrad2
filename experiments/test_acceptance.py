@@ -28,7 +28,10 @@ class AcceptanceTests(unittest.TestCase):
             "final_hash": meta["final_hash"], "players": meta["players"],
             "peak_bytes": peak_bytes, "checkpoints": 1,
             "below_64kib_per_player": peak_bytes < 65536 * meta["players"],
-            "measurement": acceptance.MEMORY_AUDIT_MEASUREMENT,
+            "measurement": (
+                "instrumented peak conservative owned-state allocation bound; excludes "
+                "chronicle backing, allocator overhead, fragmentation and temporary allocations"
+            ),
             "speed_acceptance": "not-measured",
         }
         certificate.update(overrides)
@@ -104,13 +107,14 @@ class AcceptanceTests(unittest.TestCase):
         self.assertEqual(memory["certificates"]["1"]["status"], "pass-instrumented-bound")
         self.assertEqual(memory["certificates"]["2"]["status"], "fail-instrumented-bound")
 
-    def test_hidden_location_detector_is_accepted_but_does_not_count_toward_gates(self):
+    def test_hidden_location_detector_remains_a_diagnostic_count(self):
         root, rows = self.batch()
         rows[0]["patterns"].append("hidden-location-three-hops")
         self.save(root / "metrics.json", rows)
         report = acceptance.report_batch(root, self.code)
         self.assertEqual(report["emergence"]["status"], "pass")
-        self.assertNotIn("hidden-location-three-hops", report["emergence"]["counts"])
+        self.assertEqual(report["emergence"]["counts"]["hidden-location-three-hops"], 1)
+        self.assertIn("hidden-location-three-hops", report["emergence"]["diagnostic_patterns"])
 
     def test_memory_audit_rejects_malformed_stale_and_conflicting_certificates(self):
         mutations = {
@@ -210,16 +214,68 @@ class AcceptanceTests(unittest.TestCase):
         self.save(root / "evaluation.json", evaluation)
         self.assertEqual(acceptance.report_batch(root, self.code)["gates"]["speed"]["status"], "pending-release-build")
 
-    def test_thirteen_occurrences_and_nine_days_clear_variation_fail(self):
+    def test_diagnostic_patterns_and_narrow_clear_spread_do_not_block(self):
         root, rows = self.batch()
-        rows[13]["patterns"] = []
         for row in rows:
-            row["metrics"]["values"]["clear_day"] = 100 if row["seed"] == 1 else 109
-            row["metrics"]["values"]["day"] = max(109, row["metrics"]["values"]["day"])
+            row["patterns"] = list(acceptance.MVP_REQUIRED_PATTERNS) if row["seed"] <= 14 else []
+            row["metrics"]["values"]["clear_day"] = 100
         self.save(root / "metrics.json", rows)
         report = acceptance.report_batch(root, self.code)
-        self.assertEqual(report["emergence"]["status"], "fail")
-        self.assertEqual(report["emergence"]["clear_variation_status"], "fail")
+        emergence = report["emergence"]
+        self.assertEqual(emergence["status"], "pass")
+        self.assertEqual(emergence["required_pattern_status"], "pass")
+        self.assertEqual(emergence["clear_count_status"], "pass")
+        self.assertEqual(emergence["first_clear_day_range"], 0)
+        self.assertEqual(emergence["first_clear_variation_status"], "diagnostic")
+        self.assertFalse(emergence["first_clear_variation_target_met"])
+        self.assertEqual(set(emergence["counts"]), set(acceptance.ALLOWED_PATTERNS))
+        self.assertTrue(all(emergence["counts"][pattern] == 0 for pattern in acceptance.DIAGNOSTIC_PATTERNS))
+        self.assertEqual(report["failed_gates"], [])
+        self.assertEqual(report["status"], "pending-hard-and-human-evidence")
+
+    def test_emergence_fails_for_insufficient_clears_or_required_patterns(self):
+        for case in ("insufficient-clears", "required-patterns"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory(dir=self.root) as temp:
+                previous = self.root
+                self.root = Path(temp)
+                root, rows = self.batch()
+                self.root = previous
+                for row in rows:
+                    row["patterns"] = list(acceptance.MVP_REQUIRED_PATTERNS) if row["seed"] <= 14 else []
+                if case == "insufficient-clears":
+                    for row in rows[13:]:
+                        del row["metrics"]["values"]["clear_day"]
+                        run = root / f"s{row['seed']}"
+                        meta = acceptance.metadata(run)
+                        meta["end_reason"] = "Stalled"
+                        self.save(run / "meta.json", meta)
+                else:
+                    for row in rows:
+                        row["patterns"] = list(acceptance.MVP_REQUIRED_PATTERNS) if row["seed"] <= 13 else []
+                self.save(root / "metrics.json", rows)
+                emergence = acceptance.report_batch(root, self.code)["emergence"]
+                self.assertEqual(emergence["status"], "fail")
+                self.assertEqual(emergence["clear_count_status"], "fail" if case == "insufficient-clears" else "pass")
+                self.assertEqual(emergence["required_pattern_status"], "fail" if case == "required-patterns" else "pass")
+
+    def test_clear_day_presence_must_match_saved_end_reason(self):
+        cleared_root, _ = self.batch(label="matching-cleared-run")
+        cleared = acceptance.report_batch(cleared_root, self.code)["emergence"]
+        self.assertEqual(cleared["status"], "pass")
+        self.assertEqual(cleared["clear_count"], 20)
+
+        stalled_root, _ = self.batch(label="stalled-run-with-clear-metric")
+        stalled_meta = acceptance.metadata(stalled_root / "s1")
+        stalled_meta["end_reason"] = "Stalled"
+        self.save(stalled_root / "s1" / "meta.json", stalled_meta)
+        with self.assertRaisesRegex(ValueError, "clear_day metric conflicts with saved end reason"):
+            acceptance.report_batch(stalled_root, self.code)
+
+        missing_root, rows = self.batch(label="cleared-run-without-clear-metric")
+        del rows[0]["metrics"]["values"]["clear_day"]
+        self.save(missing_root / "metrics.json", rows)
+        with self.assertRaisesRegex(ValueError, "clear_day metric conflicts with saved end reason"):
+            acceptance.report_batch(missing_root, self.code)
 
     def test_duplicate_stale_mixed_and_conflicting_artifacts_are_rejected(self):
         for mutation in ("duplicate", "stale-code", "mixed-content", "hash", "elapsed", "boolean-time", "stale-evaluation"):

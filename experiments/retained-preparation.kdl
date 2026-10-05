@@ -1,0 +1,8 @@
+// Limit routine player whereabouts so the bounded belief cache has room for
+// older world knowledge. This does not protect any controller or source kind.
+patch fact "player-alive" {
+    cap 20
+}
+patch fact "player-location" {
+    cap 20
+}

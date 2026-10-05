@@ -65,7 +65,7 @@ tuning {
     default-potion-below 400
     // Raid preparation: minimum player level and participating player count.
     raid-min-level 8
-    raid-min-size 6
+    raid-min-size 2
     // Career review count; assumed confidence and emergency HP/fatigue thresholds in permille.
     career-reviews 3
     assumption-confidence 500

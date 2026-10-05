@@ -20,14 +20,20 @@ The current production content adopts the gentler combat budgets. Use
 [`original-difficulty.kdl`](original-difficulty.kdl) for a paired restoration of
 the earlier monster/boss budgets. [`easier-floor.kdl`](easier-floor.kdl) and
 [`gentler-floor.kdl`](gentler-floor.kdl) are archived diagnostic candidates;
-applying the selected candidate over the new defaults repeats those values
-rather than creating a distinct difficulty experiment. The chosen defaults do
+they preserve earlier boss budgets rather than the current smaller-raid balance.
+The chosen defaults do
 not by themselves establish any acceptance result.
 
 [`social-smiths.kdl`](social-smiths.kdl) tests whether valuing customer contact
 keeps smiths available for commission demand. It changes one method's existing
 social consideration, preserving prices, recipes, skills and success rates;
 it is a diagnostic candidate, not an adopted default.
+
+[`retained-preparation.kdl`](retained-preparation.kdl) halves the per-kind caps
+for routine player presence and location beliefs. It tests whether the existing
+bounded retention policy leaves room for older world preparation, with no
+special protection for beta testers or other controllers. It is a diagnostic
+candidate, not an adopted default.
 
 External replay preserves the controller driver’s stopping boundary, including
 the last external player’s death before queued NPC decisions at the same minute.
@@ -37,9 +43,11 @@ Historical `player --at` queries use bounded clock progression.
 deterministic 95% bootstrap interval. Missing metrics stay missing. Absence of
 an event category is not evidence that an uninstrumented metric is zero.
 
-The evaluation artifact checks the seven required emergence patterns from
+The evaluation artifact checks the three required emergence patterns from
 recorded events and their causal references. The three-hop knowledge detector
-remains available for optional analysis while automatic gossip is disabled. It also records native replay,
+and the four advanced emergence detectors remain diagnostic. Normal simulation
+must clear at least 14 of 20 seeds; first-clear timing variation is reported
+without a minimum spread. It also records native replay,
 invariants, chronology size, elapsed simulation time and a conservative bound on owned allocation sizes.
 The bound counts content and all world state except chronicle backing. It is
 sampled initially, daily and at the end, and excludes allocator overhead,
@@ -137,6 +145,20 @@ The helper requires ten distinct baseline seeds, five survivors and five dead
 from each, and the same code and content fingerprints across review sources.
 It writes 100 biographies, blank grades, grading instructions and private source
 provenance. Grades remain pending until a reader supplies them.
+
+After a human fills all six grade columns in `biography-grades.csv` with `0`,
+`1` or `2`, compute the result with the saved-run reference used for the batch:
+
+```sh
+python3 experiments/assess_review.py --review batches/mvp-complete-review \
+    --reference-run batches/mvp-complete/s1
+```
+
+The scorer checks all 100 labels and their saved-run hashes against the current
+source and content identity. Blank or partially completed grades remain pending.
+It writes a separate `assessment.json`; passing requires a median total of at
+least 8/12 and fewer than 10 biographies scoring 4 or lower. It never fills
+grades or substitutes generated assessments for a reader's judgment.
 
 For the optional blind lineup, repeat the command with a new output directory
 and exactly two `--external-run PATH:PLAYER` arguments for completed actual

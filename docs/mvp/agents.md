@@ -221,6 +221,9 @@ A recovering follower keeps a compatible advertised group route when it
 matches its own known safe recovery/supply first hop, or a safe group rest
 that its own quote makes affordable. Incompatible or unadvertised recovery
 can require leaving.
+Followers budget the leader's current advertised hunting work rather than an
+abandoned private hunt. Waiting together remains compatible across different
+wait durations, while due commitments still enforce their travel horizon.
 
 Ordinary hunt preparation budgets fatigue only to the earlier of the emergency
 threshold and attack-penalty onset. Hunt hours use that remaining budget, the
@@ -235,7 +238,8 @@ rest resets fatigue. A new hunting cycle prepares at the inn before departure
 when needed. Preparation looks through known planned travel to the next actual
 work step, including pending hunting steps; another time-consuming work step
 stops that lookahead. It never assumes an unknown route. Zero hourly hunting
-fatigue leaves the fatigue-duration behavior unchanged.
+fatigue leaves the fatigue-duration behavior unchanged. This lookahead applies
+to independent plans, including private work resumed after leaving a group.
 
 ## 6. Methods (HTN-lite)
 
@@ -266,6 +270,9 @@ method "commission-known-smith" for="upgrade-weapon" {
   their own `goal` and `target`; repetition retains that same child goal and
   target when bound. Subgoal conditions therefore use the child's completion
   threshold rather than the parent intention's target, including after replay.
+  The first executable travel step must have a held route before a method is
+  adopted; knowing the destination alone is insufficient. Later travel remains
+  pending so intervening exploration can supply missing routes.
 - **Repetition**: an action step may carry `until="…"`, a registered
   subjective condition. It binds as protocol `BoundStep::Repeat { action,
   until, goal, target }`. After each completed episode, the next decision evaluates the
@@ -281,6 +288,10 @@ method "commission-known-smith" for="upgrade-weapon" {
   obligations in it are terminal or the window closes. Exchanges, payments and
   returns execute automatically on co-location; an `Upgrade` obligation is met
   by the smith's own `upgrade` action.
+  Following a proposal or raid announcement, it binds that exact agreement.
+  Raid announcements match the organizer, boss, location and advertised window;
+  an unrelated invitation cannot satisfy raid attendance. Missing evidence
+  leaves the step pending until ordinary bounded failure and replanning.
 - **`min-minutes`** is the minimum time an intention using this method is
   protected from voluntary re-selection (failures and emergencies still break
   it).
@@ -337,12 +348,21 @@ proposes an invite, attends that exact agreement, then travels and hunts.
 Delivery alone does not complete the agreement: refusal, expiry or break counts
 as a plan failure.
 
-A formed raid's leader can choose the authored lead-formed-raid method for Clear
-Boss without creating another meeting or sign-up. Its gate uses the actor's own
-raid leadership and readiness level; travel targets that raid's designated boss
+An organizer must know a complete route to the boss room before announcing a
+raid. Knowing the destination alone does not make the mission executable;
+missing routes leave frontier discovery available instead.
+
+A formed raid's member can choose the authored continue-formed-raid method for
+Clear Boss without creating another meeting or sign-up. Its gate uses the actor's
+own raid membership and readiness level; travel targets that raid's designated boss
 through known routes. Existing utility comparisons, protection and recovery
 still apply. Boss-fight planning uses the authored fight duration bounded by the
 maximum episode length.
+For a follower with an existing Clear Boss goal, an advertised first hop along
+its known route to the raid's boss, or a fight at that known room, contributes
+that goal's priority to the value of staying. Unknown routes, detours and
+waiting add no goal benefit. Stronger alternatives and the existing health,
+risk, level and commitment safeguards can still cause departure.
 
 The knowledge prospecting method introduces the actor at a tavern, hangs out,
 then proposes a paid fact exchange and attends it. It requires valuable held
@@ -525,7 +545,7 @@ The MVP set (≈ 10–15 storylets) covers at least:
 | Invite to party | remaining bound plan includes hunt, exploration, boss combat or unsafe travel; actor ungrouped or an unsuspended party leader with fewer than 6 members; no raid; candidates present |
 | Propose meeting | needs something from a remote friend (trade, delivery) |
 | Warn / share news | witnessed a death or learned a high-danger fact, sociability high |
-| Announce raid | Frontliner, knows boss room, believes enough players are strong enough, boldness + ambition high |
+| Announce raid | Frontliner, knows boss room and a complete route there, believes enough players are strong enough, boldness + ambition high |
 | Ask for material | own commission or upgrade is short of a material; a present player is believed to source it |
 | Ask for escort | wants to travel through a zone above own risk tolerance; a present, stronger, trusted player |
 

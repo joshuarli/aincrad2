@@ -59,8 +59,12 @@ impl World {
             #[derive(Clone, Copy)]
             enum Candidate {Held(usize),Incoming}
             let mut pending=match existing {Ok(i)=>{beliefs[i]=incoming.clone();None},Err(_)=>Some(&incoming)};
-            while beliefs.iter().filter(|b|b.key.kind==kind_id).count()+usize::from(pending.is_some())>usize::from(cap) {
-                let victim=beliefs.iter().enumerate().map(|(i,b)|(Candidate::Held(i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))).filter(|(_,b)|b.key.kind==kind_id&&!pinned.contains(&b.key)&&!(player_argument&&friends.contains(&PlayerId(b.key.a)))).min_by_key(|(_,b)|(b.confidence,b.learned,b.key)).map(|(candidate,_)|candidate);
+            // Each kind occupies one sorted range; removals shift its absolute indexes.
+            loop {
+                let start=beliefs.partition_point(|b|b.key.kind<kind_id);
+                let end=beliefs.partition_point(|b|b.key.kind<=kind_id);
+                if end-start+usize::from(pending.is_some())<=usize::from(cap){break;}
+                let victim=beliefs[start..end].iter().enumerate().map(|(i,b)|(Candidate::Held(start+i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))).filter(|(_,b)|!pinned.contains(&b.key)&&!(player_argument&&friends.contains(&PlayerId(b.key.a)))).min_by_key(|(_,b)|(b.confidence,b.learned,b.key)).map(|(candidate,_)|candidate);
                 let Some(victim)=victim else {break;};match victim {Candidate::Held(index)=>{beliefs.remove(index);},Candidate::Incoming=>pending=None}
             }
             while beliefs.len()+usize::from(pending.is_some())>limit {
@@ -420,13 +424,23 @@ impl World {
         }
     }
 
-    fn validate_commitment_capacity(&self,player:PlayerId)->Result<(),Failure> {
-        if self.players[player.index()].commitments.iter().filter(|id|matches!(self.commitments[id.index()].phase,CPhase::Proposed|CPhase::Open)).count()>=8 {return Err(Failure::InvalidParams);}Ok(())
+    // Attendance results remain evidence for every later step of the current
+    // intention, including after its attendance step has completed.
+    fn required_commitment_refs(&self,player:PlayerId)->BTreeSet<CommitmentId> {
+        let p=&self.players[player.index()];p.commitments.iter().copied().filter(|id|
+            matches!(self.commitments[id.index()].phase,CPhase::Proposed|CPhase::Open)
+                ||p.mind.intention.as_ref().is_some_and(|intention|intention.steps.iter().any(|step|matches!(step,a2_protocol::BoundStep::Attend {commitment} if commitment==id)))
+        ).collect()
     }
 
-    // Terminal commitments remain in the global history; only active work needs a per-player reference.
+    fn validate_commitment_capacity(&self,player:PlayerId)->Result<(),Failure> {
+        if self.required_commitment_refs(player).len()>=8 {return Err(Failure::InvalidParams);}Ok(())
+    }
+
+    // Unreferenced terminal agreements stay in global history while active work
+    // and the current intention's attendance evidence share the bounded local list.
     fn compact_commitment_refs(&mut self,player:PlayerId) {
-        if self.players[player.index()].commitments.len()>=8 {self.players[player.index()].commitments.retain(|id|matches!(self.commitments[id.index()].phase,CPhase::Proposed|CPhase::Open));}
+        if self.players[player.index()].commitments.len()>=8 {let required=self.required_commitment_refs(player);self.players[player.index()].commitments.retain(|id|required.contains(id));}
     }
 
     fn validate_bundle(&self,player:PlayerId,bundle:&Bundle)->Result<(),Failure> {
@@ -656,10 +670,17 @@ impl World {
             let best=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(move |b|b.key.a==u32::from(boss.0)&&b.key.b==phase as u32+1).map(move |b|(*p,b))).filter(|(_,b)|self.content.facts[b.key.kind.index()].name=="boss-pattern").max_by_key(|(p,b)|(b.confidence,std::cmp::Reverse(*p)));
             if let Some((_,belief))=best {prepared.push((phase as u16+1,belief.value,belief.confidence));}
         }
+        let mut suspended_parties:Vec<_>=present.iter().filter_map(|p|self.players[p.index()].party).collect();suspended_parties.sort();suspended_parties.dedup();
         for p in &present {if let Some(party)=self.players[p.index()].party {self.parties[party.index()].suspended=true;
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             for pending in std::mem::take(&mut self.parties[party.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}self.finish_wait(*p);self.players[p.index()].raid=Some(raid_id);}
         self.raids.push(Raid {id:raid_id,leader,members:present.clone(),active:true,boss,prepared,loot_cursor:0});
+        // A suspended party no longer shares its leader's completion wake.
+        // Members staying behind finish their retained episodes independently.
+        for party in suspended_parties {
+            let remaining:Vec<_>=self.parties[party.index()].members.iter().copied().filter(|p|!present.contains(p)&&self.players[p.index()].is_alive()).collect();
+            for player in remaining {self.reschedule_group_episode(player);}
+        }
         self.record("raid-formed",present.clone(),at,None,Some(id),present.len() as i32);
         present.sort_by_key(|p|(*p!=leader,*p));
         for player in &present {self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");}
@@ -801,6 +822,20 @@ mod tests {
         for aspect in 0..4 {let mut incoming=belief(1,1000,Source::Observed);incoming.key=FactKey {kind:FactKindId(1),a:32,b:aspect};w.learn(PlayerId(0),incoming);
             let first=aspect+1;assert_eq!(w.players[0].beliefs.len(),128);assert_eq!(w.players[0].beliefs.capacity(),128);assert_eq!(w.players[0].beliefs.first().unwrap().key,FactKey {kind:FactKindId(1),a:first/4,b:first%4});
             assert_eq!(w.propagation.len(),propagation+usize::try_from(aspect+1).unwrap());assert_eq!(w.chronicle.len(),events+usize::try_from(aspect+1).unwrap());
+        }
+    }
+    #[test]
+    fn kind_eviction_preserves_surrounding_kinds_pins_and_friends_after_multiple_removals() {
+        for confidence in [50,300] {
+            let mut w=fixture();w.content.facts[1].cap=3;
+            let known=|kind,a,b,confidence|Belief {key:FactKey {kind:FactKindId(kind),a,b},value:1,confidence:Permille::new(confidence),source:Source::Innate,hops:0,learned:SimTime::ZERO,contested:false};
+            let before=known(0,0,0,1);let after=known(2,0,0,1);
+            w.players[0].beliefs=vec![before.clone(),known(1,0,0,1),known(1,0,1,100),known(1,1,0,1),known(1,2,0,100),known(1,2,1,200),after.clone()];
+            w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});
+            w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:a2_protocol::NamedMethod {id:MethodId(0),name:"method".into()},step:0,steps:Vec::new(),last_step_at:SimTime::ZERO,assumptions:vec![a2_protocol::AssumptionStatus {fact:FactKey {kind:FactKindId(1),a:0,b:0}.into(),value:1,confidence_min:Permille::ZERO}],utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:Vec::new()});
+            let incoming=known(1,2,2,confidence);
+            w.learn(PlayerId(0),incoming.clone());
+            assert_eq!(w.players[0].beliefs,vec![before,known(1,0,0,1),known(1,1,0,1),if confidence==50{known(1,2,1,200)}else{incoming},after]);
         }
     }
     #[test]
@@ -1012,6 +1047,25 @@ mod tests {
         let mut w=fixture();for _ in 0..8 {w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();}
         let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None),Err(Failure::InvalidParams));assert_eq!(w.snapshot(),before);
         w.time=SimTime(100);for raw in 0..8 {w.deadline(CommitmentId(raw));}w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}},None).unwrap();assert_eq!(w.commitments.len(),9);assert_eq!(w.players[0].commitments,vec![CommitmentId(8)]);assert_eq!(w.players[1].commitments,vec![CommitmentId(8)]);
+    }
+
+    #[test]
+    fn terminal_attendance_result_survives_compaction_while_referenced_by_current_intention() {
+        for step in 0..3 {
+            let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();for _ in 0..7 {w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();}
+            w.time=SimTime(100);for raw in 0..8 {w.deadline(CommitmentId(raw));}assert!(w.raids.is_empty());assert_eq!(w.commitments[0].obligations[0].status,OStatus::Met);
+            w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:a2_protocol::NamedMethod {id:MethodId(0),name:"continue after meeting".into()},step,steps:vec![a2_protocol::BoundStep::Attend {commitment:CommitmentId(0)},a2_protocol::BoundStep::Action(Action::Travel {to:LocationId(1)}),a2_protocol::BoundStep::Action(Action::FightBoss)],last_step_at:w.time,assumptions:Vec::new(),utility:1,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:Vec::new()});
+            let next=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}};w.propose(PlayerId(0),PlayerId(1),next.clone(),None).unwrap();assert_eq!(w.players[0].commitments,vec![CommitmentId(0),CommitmentId(8)]);assert_eq!(w.players[1].commitments,(1..9).map(CommitmentId).collect::<Vec<_>>());
+            let view=w.observe(PlayerId(0));assert!(view.me.raid.is_none());assert_eq!(view.commitments.iter().find(|c|c.id==CommitmentId(0)).unwrap().state,a2_protocol::CommitmentState::Kept);assert_eq!(w.commitments.len(),9);
+            for _ in 0..6 {w.propose(PlayerId(0),PlayerId(1),next.clone(),None).unwrap();}assert_eq!(w.players[0].commitments.len(),8);w.players[0].mind.intention=None;w.propose(PlayerId(0),PlayerId(1),next,None).unwrap();assert_eq!(w.players[0].commitments,(8..16).map(CommitmentId).collect::<Vec<_>>());assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
+        }
+    }
+
+    #[test]
+    fn active_work_and_intention_referenced_terminal_results_share_the_reference_limit() {
+        let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();let next=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}};for _ in 0..7 {w.propose(PlayerId(0),PlayerId(1),next.clone(),None).unwrap();}
+        w.time=SimTime(40);w.open_commitment(CommitmentId(0));assert_eq!(w.commitments[0].phase,CPhase::Closed);w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:a2_protocol::NamedMethod {id:MethodId(0),name:"attend meeting".into()},step:0,steps:vec![a2_protocol::BoundStep::Attend {commitment:CommitmentId(0)}],last_step_at:w.time,assumptions:Vec::new(),utility:1,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:Vec::new()});
+        let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),next,None),Err(Failure::InvalidParams));assert_eq!(w.snapshot(),before);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
     }
 
     #[test]

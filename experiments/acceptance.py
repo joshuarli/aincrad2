@@ -2,6 +2,7 @@
 """Report saved batch evidence; short probes never certify acceptance."""
 import argparse
 import json
+import re
 from pathlib import Path
 
 PATTERNS = (
@@ -11,6 +12,13 @@ PATTERNS = (
 )
 OPTIONAL_PATTERNS = ("hidden-location-three-hops",)
 ALLOWED_PATTERNS = PATTERNS + OPTIONAL_PATTERNS
+MVP_REQUIRED_PATTERNS = (
+    "low-risk-town-stayers", "broken-commitment-refusal", "recurring-party",
+)
+DIAGNOSTIC_PATTERNS = (
+    tuple(pattern for pattern in PATTERNS if pattern not in MVP_REQUIRED_PATTERNS)
+    + OPTIONAL_PATTERNS
+)
 SAMPLED_MEMORY_NOTE = (
     "Owned allocation upper bound, sampled initially, daily and finally; excludes "
     "chronicle backing, allocator metadata, fragmentation and temporary allocations. "
@@ -20,7 +28,11 @@ INSTRUMENTED_MEMORY_NOTE = (
     "Instrumented peak conservative owned-state allocation bound; excludes chronicle "
     "backing, allocator overhead, fragmentation and temporary allocations."
 )
-MEMORY_AUDIT_MEASUREMENT = INSTRUMENTED_MEMORY_NOTE
+MEMORY_AUDIT_MEASUREMENT = (
+    "instrumented peak conservative owned-state allocation bound; excludes "
+    "chronicle backing, allocator overhead, fragmentation and temporary allocations"
+)
+FLOOR_CLEARED_END_REASON = re.compile(r"FloorCleared \{ boss: BossId\(\d+\) \}")
 
 
 def load(path):
@@ -141,6 +153,10 @@ def report_batch(root, reference_code):
                 integer(values[key], f"{root}: seed {seed} {key}")
         if "clear_day" in values and values["clear_day"] > day:
             raise ValueError(f"{root}: seed {seed} clear follows recorded end")
+        has_clear_metric = "clear_day" in values
+        has_cleared_end_reason = FLOOR_CLEARED_END_REASON.fullmatch(meta["end_reason"]) is not None
+        if has_clear_metric != has_cleared_end_reason:
+            raise ValueError(f"{root}: seed {seed} clear_day metric conflicts with saved end reason")
         if "invariant_error" not in row or (row["invariant_error"] is not None and not isinstance(row["invariant_error"], str)):
             raise ValueError(f"{root}: seed {seed} missing invariant result")
         patterns = row.get("patterns")
@@ -239,17 +255,32 @@ def report_batch(root, reference_code):
             raise ValueError(f"{root}: unrecognized {name} evidence")
         gates[name] = {"status": status}
     required = (14 * len(rows) + 19) // 20
-    counts = {pattern: sum(pattern in row["patterns"] for row in rows) for pattern in PATTERNS}
+    counts = {pattern: sum(pattern in row["patterns"] for row in rows) for pattern in ALLOWED_PATTERNS}
     clears = [row["metrics"]["values"]["clear_day"] for row in rows if "clear_day" in row["metrics"]["values"]]
     clear_range = max(clears) - min(clears) if len(clears) >= 2 else None
-    emergence = {"status": "pass" if final and all(count >= required for count in counts.values()) else "fail" if final else "diagnostic",
-                 "counts": counts, "required_occurrences": required,
-                 "clear_count": len(clears), "first_clear_day_range": clear_range,
-                 "seeds_without_clear_metric": [row["seed"] for row in rows if "clear_day" not in row["metrics"]["values"]],
-                 "clear_variation_status": "pass" if final and clear_range is not None and clear_range >= 10 else "fail" if final else "diagnostic"}
+    required_pattern_pass = all(counts[pattern] >= required for pattern in MVP_REQUIRED_PATTERNS)
+    clear_count_pass = len(clears) >= required
+    required_pattern_status = "pass" if final and required_pattern_pass else "fail" if final else "diagnostic"
+    clear_count_status = "pass" if final and clear_count_pass else "fail" if final else "diagnostic"
+    emergence = {
+        "status": "pass" if final and required_pattern_pass and clear_count_pass else "fail" if final else "diagnostic",
+        "seeds": len(rows),
+        "counts": counts,
+        "diagnostic_patterns": list(DIAGNOSTIC_PATTERNS),
+        "required_patterns": list(MVP_REQUIRED_PATTERNS),
+        "required_occurrences": required,
+        "required_pattern_status": required_pattern_status,
+        "clear_count": len(clears),
+        "required_clear_count": required,
+        "clear_count_status": clear_count_status,
+        "seeds_without_clear_metric": [row["seed"] for row in rows if "clear_day" not in row["metrics"]["values"]],
+        "first_clear_day_range": clear_range,
+        "first_clear_variation_status": "diagnostic",
+        "first_clear_variation_target_days": 10,
+        "first_clear_variation_target_met": clear_range is not None and clear_range >= 10,
+    }
     failures = [name for name, result in gates.items() if result["status"].startswith("fail")]
     if emergence["status"] == "fail": failures.append("emergence")
-    if emergence["clear_variation_status"] == "fail": failures.append("clear-variation")
     return {"batch": str(root), "mode": "full-acceptance-evidence" if final else "diagnostic-not-acceptance",
             "seeds": sorted(metas), "code": reference_code,
             "content_fingerprint": next(iter(metas.values()))["content_fingerprint"],

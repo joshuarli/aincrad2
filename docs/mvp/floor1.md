@@ -365,7 +365,7 @@ room occupied.
 
 Current calibration deliberately uses gentler regular enemies: roughly half the
 original attack and four-fifths of original HP/defense. Boss phase pools and
-attacks are reduced so a prepared raid of at least six can plausibly finish
+attacks are reduced so a small prepared raid can plausibly finish
 within the existing ten-exchange phase budget. Surprise, target counts, levels,
 encounter rates and rewards retain their rules, so stale or missing preparation
 can still be fatal. This is calibration intent, not evidence of a clear or a

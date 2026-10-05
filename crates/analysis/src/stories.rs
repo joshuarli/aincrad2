@@ -138,6 +138,8 @@ pub fn observe(world:&World,content:&Content)->Vec<a2_sim::state::StoryMatch> {
 
 pub const EMERGENCE_PATTERNS: &[&str] = &["specialist-smith", "information-broker", "low-risk-town-stayers",
     "stale-beta-belief-death", "broken-commitment-refusal", "recurring-party", "death-caused-career-change"];
+pub const OPTIONAL_EMERGENCE_PATTERNS: &[&str] = &["hidden-location-three-hops"];
+pub const MVP_REQUIRED_PATTERNS: &[&str] = &["low-risk-town-stayers", "broken-commitment-refusal", "recurring-party"];
 
 fn stale_origin(world:&World,content:&Content,learner:PlayerId,key:a2_sim::state::FactKey,at:a2_base::SimTime)->bool {
     use a2_sim::state::{PropagationRecord, Source};

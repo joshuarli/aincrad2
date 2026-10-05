@@ -15,6 +15,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 
+#[cfg(test)]
+#[path = "../../crates/sim/build_profile.rs"]
+mod simulation_build_profile;
+
 const GOLDEN_SEEDS: &[u64] = &[1, 2, 3, 42, 1337];
 
 fn main() -> ExitCode {

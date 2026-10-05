@@ -429,10 +429,13 @@ fn joinable_raid_meeting(view: &Observation, content: &Content, boss: BossId) ->
         }).min().map(|(_, at)| (to, at))
 }
 
+// Organizers need their own complete boss route before recruiting for that trip.
 // Both planned and opportunistic announcements yield to a reachable trusted
 // meeting; an existing attendance obligation also prevents competing pledges.
 pub(crate) fn can_announce_raid(view: &Observation, content: &Content, boss: BossId) -> bool {
-    view.me.raid.is_none() && u16::from(view.me.level) >= content.tuning.raid_min_level
+    let room = content.bosses[boss.index()].location;
+    commitment_slots_used(view) < 8 && view.me.raid.is_none() && u16::from(view.me.level) >= content.tuning.raid_min_level
+        && knows_location(view, content, room) && route(view, content, room).is_some()
         && raid_attendance(view, boss).is_none() && joinable_raid_meeting(view, content, boss).is_none()
 }
 
@@ -505,7 +508,7 @@ pub fn input(view: &Observation, content: &Content, name: &str, argument: Option
         "known-zone-information-gain" => hunting_zone(view, content, false).map_or(0, |location| information_gain(view, content, location)),
         "raid-level-gap" => i32::from(content.tuning.raid_min_level.saturating_sub(u16::from(view.me.level))),
         "raid-level-ready" => if u16::from(view.me.level) >= content.tuning.raid_min_level { 1000 } else { 0 },
-        "leads-formed-raid" => if view.me.raid.as_ref().is_some_and(|raid| raid.leader.id == view.me.id) { 1000 } else { 0 },
+        "formed-raid-member" => if view.me.raid.is_some() { 1000 } else { 0 },
         "upgrade-material-deficit" => i32::try_from(upgrade_deficit(view, content)).expect("material deficit fits input"),
         "upgrade-material-source-unavailable" => if missing_upgrade_material(view, content).is_some_and(|kind| material_zone(view, content, kind).is_none()) { 1000 } else { 0 },
         "weapon-upgrade-possible" => {
@@ -692,8 +695,8 @@ fn goal_progress(view: &Observation, content: &Content, goal: &GoalStatus) -> Pe
 pub const INPUTS: &[&str] = &[
     "affinity", "armor-defense-gain", "armor-upgrade-available", "believed-frontier-danger-minus-risk-tolerance", "believed-training-danger-minus-risk-tolerance", "believed-zone-danger", "believed-zone-danger-minus-risk-tolerance",
     "boss-pattern-confidence", "can-slot", "days-in-career", "days-since-betrayal",
-    "days-since-witnessed-death", "fatigue", "friends-in-occupation", "frontier-information-gain", "hp-fraction",
-    "known-reliability", "known-smith-count", "known-zone-information-gain", "knows-location", "knows-npc-smith", "leads-formed-raid", "level",
+    "days-since-witnessed-death", "fatigue", "formed-raid-member", "friends-in-occupation", "frontier-information-gain", "hp-fraction",
+    "known-reliability", "known-smith-count", "known-zone-information-gain", "knows-location", "knows-npc-smith", "level",
     "minutes-until-next-obligation", "needs-new-training-zone", "needs-training-for-frontier", "obligation-value", "party-size", "proficiency", "raid-level-gap", "raid-level-ready",
     "slot-switch-cost", "trait", "trust", "unsold-valuable-facts", "upgrade-material-deficit", "upgrade-material-source-unavailable", "wallet",
     "weapon-durability", "weapon-plus", "weapon-upgrade-possible",
@@ -845,9 +848,16 @@ fn same_proposal_purpose(first: &Proposal, second: &Proposal) -> bool {
     }
 }
 
+// Completed attendance results remain needed until the whole intention ends,
+// including results from its completed prefix. They share slots with active work.
+fn commitment_slots_used(view: &Observation) -> usize {
+    view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
+        || view.mind.intention.as_ref().is_some_and(|intention| intention.steps.iter().any(|step| matches!(step, BoundStep::Attend { commitment: id } if *id == commitment.id)))).count()
+}
+
 fn can_propose(view: &Observation, content: &Content, to: PlayerId, proposal: &Proposal) -> bool {
     let active = |commitment: &&CommitmentStatus| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active);
-    view.commitments.iter().filter(active).count() < 8
+    commitment_slots_used(view) < 8
         && (!matches!(proposal,Proposal::PartyInvite)||willing_to_party(view,to))
         && !matches!(proposal, Proposal::RaidSignup { boss } if raid_attendance(view, *boss).is_some())
         && !matches!(proposal, Proposal::Commission { item, .. } if view.commitments.iter().filter(active).any(|commitment| {
@@ -891,9 +901,7 @@ fn failed_social_commitment<'a>(view: &'a Observation, intention: &IntentionStat
                     && (commitment.proposer.id == view.me.id || matches!(proposal, Proposal::RaidSignup { .. })
                         && commitment.obligations.iter().any(|obligation| obligation.player.id == view.me.id && obligation.duty == ObligationDuty::Attend)))
                 .filter(|commitment| commitment.window.as_ref().is_none_or(|window| intention.last_step_at < window.end)).max_by_key(|commitment| commitment.id),
-            BoundStep::Act(Act::AnnounceRaid { boss, at, window }) => view.commitments.iter().find(|commitment| commitment.proposer.id == view.me.id && commitment.recipient.id == view.me.id
-                && commitment.proposal == (Proposal::RaidSignup { boss: *boss }) && commitment.window.as_ref() == Some(window)
-                && commitment.location.as_ref().is_some_and(|location| location.id == *at)),
+            BoundStep::Act(Act::AnnounceRaid { boss, at, window }) => announced_raid_commitment(view, *boss, *at, window),
             BoundStep::Attend { commitment } => view.commitments.iter().find(|candidate| candidate.id == *commitment),
             _ => None,
         }?;
@@ -1040,6 +1048,8 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
     match step.operator {
         StepOperator::Attend => {
             let c = view.commitments.iter().filter(|c| matches!(c.state, CommitmentState::Accepted | CommitmentState::Active))
+                .filter(|c| step.selector.as_deref() != Some("raid-meeting") || matches!(c.proposal, Proposal::RaidSignup { .. })
+                    && c.obligations.iter().any(|obligation| obligation.player.id == view.me.id && obligation.duty == ObligationDuty::Attend))
                 .min_by_key(|c| (c.window.as_ref().map(|w| w.start), c.id))?;
             Some(vec![BoundStep::Attend { commitment: c.id }])
         }
@@ -1064,7 +1074,11 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
             let weapon = || view.me.weapon.as_ref().map(|w| w.item);
             let minutes = verb.min_minutes.max(1);
             let bound = match verb.name.as_str() {
-                "travel" => BoundStep::Action(Action::Travel { to: location()? }),
+                "travel" => {
+                    let to = location()?;
+                    route(view, content, to)?;
+                    BoundStep::Action(Action::Travel { to })
+                },
                 "hunt" => {
                     if content.locations[view.me.location.id.index()].safe { return None; }
                     BoundStep::Action(Action::Hunt { hours: hunt_hours(view, content) })
@@ -1322,10 +1336,18 @@ fn materialize(view: &Observation, content: &Content, intention: &mut IntentionS
             let context = step_goal(goal, kind, *target);
             let depth = u8::from(method.id != intention.method.id);
             let bound = if definition.operator == StepOperator::Attend {
-                let proposed = intention.steps[..cursor].iter().rev().find_map(|step| if let BoundStep::Act(Act::Propose { to, proposal, .. }) = step { Some((*to, proposal)) } else { None });
-                if let Some((to, proposal)) = proposed {
-                    applied_proposal(view, to, proposal).map(|commitment| vec![BoundStep::Attend { commitment: commitment.id }])
-                } else { bind_step(view, content, &context, definition, depth) }
+                let request = intention.steps[..cursor].iter().rev().find_map(|step| match step {
+                    BoundStep::Act(act @ (Act::Propose { .. } | Act::AnnounceRaid { .. })) => Some(act), _ => None,
+                });
+                match request {
+                    Some(Act::AnnounceRaid { boss, at, window }) => announced_raid_commitment(view, *boss, *at, window)
+                        .map(|commitment| vec![BoundStep::Attend { commitment: commitment.id }]),
+                    Some(Act::Propose { to, proposal, .. }) => applied_proposal(view, *to, proposal)
+                        .filter(|commitment| definition.selector.as_deref() != Some("raid-meeting") || matches!(commitment.proposal, Proposal::RaidSignup { .. })
+                            && commitment.obligations.iter().any(|obligation| obligation.player.id == view.me.id && obligation.duty == ObligationDuty::Attend))
+                        .map(|commitment| vec![BoundStep::Attend { commitment: commitment.id }]),
+                    _ => bind_step(view, content, &context, definition, depth),
+                }
             } else { bind_step(view, content, &context, definition, depth) };
             let Some(bound) = bound else { break; };
             intention.steps.splice(cursor..=cursor, bound);
@@ -1399,10 +1421,27 @@ fn health_emergency(view: &Observation, content: &Content) -> bool {
         || view.me.fatigue >= content.tuning.emergency_fatigue
 }
 
-// Known travel can lead to hunting, so recover before departing on a new hunt
-// cycle. Other time-consuming work stops this lookahead. A zero fatigue cost
-// needs no recovery budget, even when the authored attack threshold is zero.
+// Followers budget the advertised group work rather than a private hunt they
+// are not performing. A compatible group rest or known inn route can already
+// provide recovery. Zero hunt fatigue needs no recovery.
 fn combat_recovery_needed(view: &Observation, content: &Content) -> bool {
+    if !hunt_fatigue_budget_exhausted(view, content) { return false; }
+    let group = view.me.raid.as_ref().map(|raid| (&raid.leader, raid.next_action.as_ref()))
+        .or_else(|| view.me.party.as_ref().filter(|party| !party.suspended).map(|party| (&party.leader, party.next_action.as_ref())));
+    if let Some((leader, action)) = group && leader.id != view.me.id {
+        return match action {
+            Some(Action::Hunt { .. } | Action::Rest { .. }) => true,
+            Some(Action::Travel { to }) => safe_town(view, content, false).filter(|town| *town != view.me.location.id)
+                .and_then(|town| route(view, content, town)).is_some_and(|(first, _)| first == *to),
+            _ => false,
+        };
+    }
+    planned_combat_recovery_needed(view, content)
+}
+
+// An independent plan, including one resumed after leaving a group, looks
+// through known travel to hunting. Other timed work stops that lookahead.
+fn planned_combat_recovery_needed(view: &Observation, content: &Content) -> bool {
     if !hunt_fatigue_budget_exhausted(view, content) { return false; }
     view.mind.intention.as_ref().is_some_and(|intention| {
         intention.steps[usize::from(intention.step)..].iter().find_map(|step| match step {
@@ -1493,11 +1532,17 @@ fn assumptions(view: &Observation, content: &Content, steps: &[BoundStep]) -> Ve
 
 // The actor's exact self-sign-up proves announcement succeeded even if a
 // recipient's response wakes the organizer before the time action completes.
-fn applied_raid_announcement(view: &Observation, boss: BossId, at: LocationId, window: &Window) -> bool {
-    view.commitments.iter().any(|commitment| commitment.proposer.id == view.me.id && commitment.recipient.id == view.me.id
+fn announced_raid_commitment<'a>(view: &'a Observation, boss: BossId, at: LocationId, window: &Window) -> Option<&'a CommitmentStatus> {
+    view.commitments.iter().filter(|commitment| commitment.proposer.id == view.me.id && commitment.recipient.id == view.me.id
         && commitment.proposal == (Proposal::RaidSignup { boss })
         && commitment.location.as_ref().is_some_and(|location| location.id == at)
-        && commitment.window.as_ref() == Some(window))
+        && commitment.window.as_ref() == Some(window)
+        && commitment.obligations.iter().any(|obligation| obligation.player.id == view.me.id && obligation.duty == ObligationDuty::Attend))
+        .max_by_key(|commitment| commitment.id)
+}
+
+fn applied_raid_announcement(view: &Observation, boss: BossId, at: LocationId, window: &Window) -> bool {
+    announced_raid_commitment(view, boss, at, window).is_some()
 }
 
 fn planned_episode_succeeded(view: &Observation, intention: &IntentionStatus) -> bool {
@@ -1844,6 +1889,22 @@ fn group_follower(view: &Observation) -> bool {
         || view.me.party.as_ref().is_some_and(|party| !party.suspended && party.leader.id != view.me.id)
 }
 
+// Raid membership has value when the advertised work advances an existing own
+// goal. A known first hop or a fight at the matching room proves that progress;
+// unrelated travel, waiting and unknown routes supply no mission benefit.
+fn raid_goal_progress_value(view: &Observation, content: &Content, action: &Action) -> i32 {
+    let priority = view.mind.goals.iter().filter(|goal| !content.is_retired(goal.kind.id) && content.goals[goal.kind.id.index()].name == "clear-boss")
+        .map(|goal| goal.priority).max().unwrap_or(0);
+    if priority == 0 { return 0; }
+    let Some(room) = location_selector(view, content, "own-raid-boss-room") else { return 0; };
+    let advances = match action {
+        Action::Travel { to } if room != view.me.location.id => route(view, content, room).is_some_and(|(first, _)| first == *to),
+        Action::FightBoss => room == view.me.location.id,
+        _ => false,
+    };
+    if advances { priority } else { 0 }
+}
+
 fn leaves_group(view: &Observation, content: &Content) -> bool {
     let group = view.me.raid.as_ref().map(|raid| (&raid.leader, raid.next_action.as_ref()))
         .or_else(|| view.me.party.as_ref().filter(|party| !party.suspended).map(|party| (&party.leader, party.next_action.as_ref())));
@@ -1883,13 +1944,14 @@ fn leaves_group(view: &Observation, content: &Content) -> bool {
     if let Some(planned) = next_action(view, content, &mut Vec::new()) {
         let compatible = match (&planned, action) {
             (Action::Travel { to: own }, Action::Travel { to: group }) => own == group,
-            (Action::Hunt { .. }, Action::Hunt { .. }) | (Action::Rest { .. }, Action::Rest { .. }) => true,
+            (Action::Hunt { .. }, Action::Hunt { .. }) | (Action::Rest { .. }, Action::Rest { .. })
+                | (Action::Wait { .. }, Action::Wait { .. }) => true,
             _ => planned == *action,
         };
         let relationship = view.relationships.iter().find(|edge| edge.player.id == leader.id).map_or(0, |edge| i32::from(edge.affinity) + i32::from(edge.trust));
         let staying = mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, "loyalty")))
             + i32::try_from(mul_div(i64::from(relationship), i64::from(content.tuning.obligation_relationship_weight), 1000)).expect("group relationship score fits")
-            + i32::from(content.tuning.method_margin);
+            + i32::from(content.tuning.method_margin) + raid_goal_progress_value(view, content, action);
         if !compatible && alternative > staying { return true; }
     }
     view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
@@ -2062,10 +2124,16 @@ fn outgoing_goods(act: &Act) -> Vec<&Good> {
 
 /// Optional initiatives cannot double-promise the collateral of chosen work.
 fn offer_respects_resources(view: &Observation, content: &Content, offer: &Act, planned: &[Act]) -> bool {
-    if let Act::Propose { to, proposal, .. } = offer {
-        let selected = planned.iter().filter(|act| matches!(act, Act::Propose { .. })).count();
-        let existing = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)).count();
-        if existing + selected >= 8 || !can_propose(view, content, *to, proposal) { return false; }
+    if matches!(offer, Act::Propose { .. } | Act::AnnounceRaid { .. }) {
+        let selected = planned.iter().filter(|act| matches!(act, Act::Propose { .. } | Act::AnnounceRaid { .. })).count();
+        let existing = commitment_slots_used(view);
+        if existing + selected >= 8 { return false; }
+        match offer {
+            Act::Propose { to, proposal, .. } if !can_propose(view, content, *to, proposal) => return false,
+            Act::AnnounceRaid { boss, .. } if planned.iter().any(|act| matches!(act, Act::AnnounceRaid { .. }))
+                || !can_announce_raid(view, content, *boss) => return false,
+            _ => {},
+        }
     }
     // A commission pledges its unique weapon even though the material/payment
     // bundles omit that implicit handover collateral.
@@ -2287,7 +2355,8 @@ fn decide_internal(view: &Observation, content: &Content, capture: bool) -> (Tur
         acts.push(Act::SetSkillSlot { slot, skill });
     }
     equip_owned(view, content, &mut acts);
-    let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content);
+    let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content)
+        || (acts.contains(&Act::LeaveParty) && planned_combat_recovery_needed(view, content));
     // Recovery needs its quoted fee before optional stock purchases. Only the
     // current inn quote reserves cash; future sales or remote fees are unknown.
     let recovery_fee = if needs_rest && content.locations[view.me.location.id.index()].safe {
@@ -2998,6 +3067,158 @@ mod tests {
     }
 
     #[test]
+    fn follower_recovery_forecasts_advertised_work_instead_of_its_private_hunt() {
+        let mut content = pack();
+        content.tuning.hunt_fatigue = 200;
+        content.tuning.fatigue_penalty_at = 700;
+        content.tuning.emergency_fatigue = 850;
+        for in_raid in [false, true] {
+            let mut actor = view();
+            actor.mind = review(&actor, &content);
+            actor.me.fatigue = 640;
+            let leader = NamedPlayer { id: PlayerId(1), name: "leader".into() };
+            if in_raid {
+                actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0), name: "boss".into() }, leader, members: vec![], next_action: Some(Action::Travel { to: LocationId(1) }) });
+            } else {
+                actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader, members: vec![], next_action: Some(Action::Travel { to: LocationId(1) }) });
+            }
+            let following = decide(&actor, &content);
+            assert!(!following.acts.contains(&Act::LeaveParty));
+            assert!(matches!(following.action, Action::Wait { .. }));
+
+            if in_raid { actor.me.raid.as_mut().unwrap().next_action = Some(Action::Wait { minutes: 120 }); }
+            else { actor.me.party.as_mut().unwrap().next_action = Some(Action::Wait { minutes: 120 }); }
+            let independent = decide(&actor, &content);
+            assert!(independent.acts.contains(&Act::LeaveParty));
+            assert_eq!(independent.action, Action::Rest { hours: 6 });
+
+            actor.mind.intention.as_mut().unwrap().steps = vec![BoundStep::Action(Action::Wait { minutes: 300 })];
+            if in_raid { actor.me.raid.as_mut().unwrap().next_action = Some(Action::Hunt { hours: 1 }); }
+            else { actor.me.party.as_mut().unwrap().next_action = Some(Action::Hunt { hours: 1 }); }
+            let recovering = decide(&actor, &content);
+            assert!(recovering.acts.contains(&Act::LeaveParty));
+            assert_eq!(recovering.action, Action::Rest { hours: 6 });
+
+            if in_raid { actor.me.raid.as_mut().unwrap().next_action = Some(Action::Travel { to: LocationId(1) }); }
+            else { actor.me.party.as_mut().unwrap().next_action = Some(Action::Travel { to: LocationId(1) }); }
+            actor.me.hp = 1;
+            assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty));
+            actor.me.hp = actor.me.hp_max;
+            actor.me.fatigue = content.tuning.emergency_fatigue;
+            assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty));
+        }
+    }
+
+    #[test]
+    fn colocated_waits_with_different_durations_keep_the_group_without_missing_a_duty() {
+        let mut content = pack();
+        content.tuning.obligation_base = 1000;
+        for in_raid in [false, true] {
+            let mut actor = view();
+            actor.mind = review(&actor, &content);
+            actor.mind.intention.as_mut().unwrap().steps = vec![BoundStep::Action(Action::Wait { minutes: 300 })];
+            let leader = NamedPlayer { id: PlayerId(1), name: "leader".into() };
+            if in_raid {
+                actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0), name: "boss".into() }, leader, members: vec![], next_action: Some(Action::Wait { minutes: 120 }) });
+            } else {
+                actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader, members: vec![], next_action: Some(Action::Wait { minutes: 120 }) });
+            }
+            assert!(!decide(&actor, &content).acts.contains(&Act::LeaveParty));
+
+            let meeting = Window { start: now(&actor).plus_minutes(20), end: now(&actor).plus_minutes(80) };
+            let participant = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+            actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: participant.clone(), recipient: NamedPlayer { id: PlayerId(2), name: "partner".into() }, proposal: Proposal::Meet { at: LocationId(1), window: meeting.clone() }, state: CommitmentState::Accepted,
+                obligations: vec![ObligationStatus { player: participant, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(meeting), location: Some(NamedLocation { id: LocationId(1), name: "place-1".into() }) });
+            let attending = decide(&actor, &content);
+            assert!(attending.acts.contains(&Act::LeaveParty));
+            assert_eq!(attending.action, Action::Travel { to: LocationId(1) });
+        }
+    }
+
+    #[test]
+    fn raid_progress_values_the_followers_own_clear_goal_against_an_npc_upgrade() {
+        let mut content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        content.tuning.raid_min_level = 8;
+        content.locations[1].safe = true;
+        content.locations[1].kind = LocationKind::Town;
+        let mut detour = content.locations[2].clone();
+        detour.id = LocationId(3);
+        detour.name = "detour".into();
+        content.locations.push(detour);
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        content.goals[0].name = "upgrade-weapon".into();
+        content.goals[0].complete = "ongoing".into();
+        content.goals.push(GoalDef { id: GoalKindId(1), name: "clear-boss".into(), complete: "boss-defeated".into(), abandon_after_failures: 3, abandon_if: vec![], methods: vec![] });
+        content.methods[0].name = "npc-upgrade".into();
+        actor.mind.goals[0].kind.name = content.goals[0].name.clone();
+        actor.mind.intention.as_mut().unwrap().method.name = content.methods[0].name.clone();
+        actor.me.level = 12;
+        actor.mind.intention.as_mut().unwrap().steps = vec![BoundStep::Action(Action::Travel { to: LocationId(1) })];
+        actor.mind.intention.as_mut().unwrap().utility = 800;
+        let mut clear_goal = actor.mind.goals[0].clone();
+        clear_goal.kind = NamedGoal { id: GoalKindId(1), name: "clear-boss".into() };
+        clear_goal.priority = 1000;
+        actor.mind.goals.push(clear_goal);
+        actor.here.routes.push(RouteStatus { to: NamedLocation { id: LocationId(3), name: "detour".into() }, minutes: 20 });
+        actor.beliefs.push(zone_belief(3, 4));
+        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0), name: "boss".into() }, leader: NamedPlayer { id: PlayerId(1), name: "leader".into() }, members: vec![], next_action: Some(Action::Travel { to: LocationId(2) }) });
+        let following = decide(&actor, &content);
+        assert!(!following.acts.contains(&Act::LeaveParty));
+        assert!(matches!(following.action, Action::Wait { .. }));
+
+        let mut stronger = actor.clone();
+        stronger.mind.intention.as_mut().unwrap().utility = 1500;
+        assert!(decide(&stronger, &content).acts.contains(&Act::LeaveParty));
+        for action in [Action::Travel { to: LocationId(3) }, Action::Wait { minutes: 120 }, Action::FightBoss] {
+            let mut unrelated = actor.clone();
+            unrelated.me.raid.as_mut().unwrap().next_action = Some(action);
+            assert!(decide(&unrelated, &content).acts.contains(&Act::LeaveParty));
+        }
+        let mut unknown = actor.clone();
+        unknown.here.routes.retain(|route| route.to.id != LocationId(2));
+        let mut known_room = zone_belief(2, 1);
+        known_room.fact.kind = FactKindId(0);
+        unknown.beliefs.push(known_room);
+        assert!(decide(&unknown, &content).acts.contains(&Act::LeaveParty));
+        let mut known_hops = unknown.clone();
+        let mut remembered_route = zone_belief(3, 20);
+        remembered_route.fact = FactRef { kind: FactKindId(2), a: 3, b: 2 };
+        known_hops.beliefs.push(remembered_route);
+        known_hops.me.raid.as_mut().unwrap().next_action = Some(Action::Travel { to: LocationId(3) });
+        assert!(!decide(&known_hops, &content).acts.contains(&Act::LeaveParty));
+        let mut without_goal = actor.clone();
+        without_goal.mind.goals.pop();
+        assert!(decide(&without_goal, &content).acts.contains(&Act::LeaveParty));
+        let mut unsafe_trip = actor.clone();
+        unsafe_trip.beliefs[1].value = 30;
+        assert!(decide(&unsafe_trip, &content).acts.contains(&Act::LeaveParty));
+        let mut injured = actor.clone();
+        injured.me.hp = 1;
+        assert!(decide(&injured, &content).acts.contains(&Act::LeaveParty));
+
+        let mut at_boss = actor.clone();
+        at_boss.me.location = NamedLocation { id: LocationId(2), name: "boss-room".into() };
+        at_boss.here.location = at_boss.me.location.clone();
+        at_boss.here.routes = vec![RouteStatus { to: actor.here.routes[0].to.clone(), minutes: 20 }];
+        at_boss.me.raid.as_mut().unwrap().next_action = Some(Action::FightBoss);
+        assert!(!decide(&at_boss, &content).acts.contains(&Act::LeaveParty));
+        at_boss.me.level = 7;
+        at_boss.beliefs[1].value = 1;
+        assert!(decide(&at_boss, &content).acts.contains(&Act::LeaveParty));
+
+        content.tuning.obligation_base = 2000;
+        let meeting = Window { start: now(&actor).plus_minutes(10), end: now(&actor).plus_minutes(90) };
+        let participant = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: participant.clone(), recipient: NamedPlayer { id: PlayerId(2), name: "partner".into() }, proposal: Proposal::Meet { at: LocationId(1), window: meeting.clone() }, state: CommitmentState::Accepted,
+            obligations: vec![ObligationStatus { player: participant, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(meeting), location: Some(actor.here.routes[0].to.clone()) });
+        let attending = decide(&actor, &content);
+        assert!(attending.acts.contains(&Act::LeaveParty));
+        assert_eq!(attending.action, Action::Travel { to: LocationId(1) });
+    }
+
+    #[test]
     fn recovery_with_a_full_inbox_keeps_the_turn_inside_the_shared_act_budget() {
         let content = pack();
         let mut actor = view();
@@ -3507,6 +3728,34 @@ mod tests {
     }
 
     #[test]
+    fn retained_plan_results_share_the_eight_proposal_slots_until_the_plan_ends() {
+        let content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        let intention = actor.mind.intention.as_mut().unwrap();
+        intention.steps = vec![BoundStep::Attend { commitment: CommitmentId(7) }, BoundStep::Action(Action::Wait { minutes: 60 }), BoundStep::Attend { commitment: CommitmentId(7) }];
+        intention.step = 1;
+        for id in 0..8 {
+            actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: NamedPlayer { id: PlayerId(id + 100), name: format!("partner-{id}") }, proposal: Proposal::Friend,
+                state: match id % 3 { 0 => CommitmentState::Proposed, 1 => CommitmentState::Accepted, _ => CommitmentState::Active }, obligations: vec![], offered_items: vec![], window: None, location: Some(actor.me.location.clone()) });
+        }
+        for terminal in [CommitmentState::Kept, CommitmentState::Broken, CommitmentState::Withdrawn, CommitmentState::Refused, CommitmentState::Expired] {
+            actor.commitments[7].state = terminal;
+            assert!(!can_propose(&actor, &content, PlayerId(1), &Proposal::Friend));
+            let mut ended = actor.clone();
+            ended.mind.intention = None;
+            assert!(can_propose(&ended, &content, PlayerId(1), &Proposal::Friend));
+
+            let mut one_slot = actor.clone();
+            one_slot.commitments.remove(0);
+            assert!(can_propose(&one_slot, &content, PlayerId(1), &Proposal::Friend));
+            let selected = Act::Propose { to: PlayerId(2), proposal: Proposal::Friend, via: None };
+            let offer = Act::Propose { to: PlayerId(1), proposal: Proposal::Friend, via: None };
+            assert!(!offer_respects_resources(&one_slot, &content, &offer, &[selected]));
+        }
+    }
+
+    #[test]
     fn an_unanswered_party_invitation_prevents_travel_and_ignores_other_completed_deals() {
         let mut content = pack();
         content.goals[0].complete = "ongoing".into();
@@ -4001,13 +4250,14 @@ mod tests {
     }
 
     #[test]
-    fn a_formed_raid_leader_can_plan_the_known_boss_without_another_signup() {
+    fn every_formed_raid_member_can_plan_the_known_boss_without_another_signup() {
         let mut content = pack();
         content.goals[0].name = "clear-boss".into();
         content.goals[0].complete = "boss-defeated".into();
         content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
         content.verbs.push(VerbDef { id: VerbId(2), name: "fight-boss".into(), kind: VerbKind::Action, resolver: "fight-boss".into(), describe: "Fight".into(), min_minutes: 1, max_minutes: 180, fatigue_per_hour: 200, learns: vec![], chronicles: vec![] });
-        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "leads-formed-raid".into(), input: "leads-formed-raid".into(), argument: None, curve: CurveId(0), weight: 0 });
+        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "formed-raid-member".into(), input: "formed-raid-member".into(), argument: None, curve: CurveId(0), weight: 0 });
+        content.methods[0].name = "continue-formed-raid".into();
         content.methods[0].considerations = vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }];
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("own-raid-boss-room".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None }];
         let mut actor = view();
@@ -4027,9 +4277,41 @@ mod tests {
         assert_eq!(decide(&actor, &content).action, Action::FightBoss);
         assert_eq!(actor.mind.intention.as_ref().unwrap().started, started);
         assert_eq!(action_minutes(&actor, &content, &Action::FightBoss), 180);
-        actor.me.raid.as_mut().unwrap().leader.id = PlayerId(1);
-        assert_eq!(input(&actor, &content, "leads-formed-raid", None), 0);
-        actor.me.raid.as_mut().unwrap().leader.id = actor.me.id;
+        let mut follower = view();
+        follower.me.level = 8;
+        follower.me.raid = actor.me.raid.clone();
+        follower.me.raid.as_mut().unwrap().leader.id = PlayerId(1);
+        follower.me.raid.as_mut().unwrap().next_action = Some(Action::Travel { to: LocationId(2) });
+        follower.mind = actor.mind.clone();
+        follower.mind.intention = None;
+        follower.mind = review(&follower, &content);
+        assert_eq!(follower.mind.intention.as_ref().unwrap().method.id, MethodId(0));
+        let following = decide(&follower, &content);
+        assert!(!following.acts.contains(&Act::LeaveParty));
+        assert!(matches!(following.action, Action::Wait { .. }));
+        let mut outside = follower.clone();
+        outside.me.raid = None;
+        outside.mind.intention = None;
+        assert_eq!(input(&outside, &content, "formed-raid-member", None), 0);
+        assert!(!trace(&outside, &content).methods[0].allowed);
+        let mut unknown_route = follower.clone();
+        unknown_route.here.routes.clear();
+        let mut known_room = zone_belief(2, 1);
+        known_room.fact.kind = FactKindId(0);
+        unknown_route.beliefs.push(known_room);
+        unknown_route.mind.intention = None;
+        assert!(!trace(&unknown_route, &content).methods[0].allowed);
+
+        let mut stronger_content = content.clone();
+        stronger_content.goals.push(GoalDef { id: GoalKindId(1), name: "upgrade-weapon".into(), complete: "ongoing".into(), abandon_after_failures: 3, abandon_if: vec![], methods: vec![MethodId(1)] });
+        stronger_content.careers[0].goals.push((GoalKindId(1), 1500));
+        stronger_content.methods.push(MethodDef { id: MethodId(1), name: "gather-materials".into(), goal: GoalKindId(1), min_minutes: 60, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("best-hunting-zone".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }] });
+        let mut stronger = follower;
+        stronger.beliefs[0].value = 9;
+        stronger.time.day = 1;
+        stronger.mind = review(&stronger, &stronger_content);
+        assert_eq!(stronger.mind.intention.as_ref().unwrap().method.id, MethodId(1));
+        assert!(decide(&stronger, &stronger_content).acts.contains(&Act::LeaveParty));
         actor.me.hp = 1;
         assert_ne!(decide(&actor, &content).action, Action::FightBoss);
         actor.me.hp = actor.me.hp_max;
@@ -4040,6 +4322,59 @@ mod tests {
         let mut unprepared = actor.clone();
         unprepared.mind.intention = None;
         assert!(!trace(&unprepared, &content).methods.iter().any(|candidate| candidate.allowed));
+    }
+
+    #[test]
+    fn a_known_boss_room_requires_a_held_route_before_starting_the_raid_trip() {
+        let mut content = pack();
+        content.goals[0].name = "clear-boss".into();
+        content.goals[0].complete = "boss-defeated".into();
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        content.verbs.push(VerbDef { id: VerbId(2), name: "fight-boss".into(), kind: VerbKind::Action, resolver: "fight-boss".into(), describe: "Fight".into(), min_minutes: 1, max_minutes: 180, fatigue_per_hour: 200, learns: vec![], chronicles: vec![] });
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("own-raid-boss-room".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None }];
+        let mut actor = view();
+        actor.me.level = 8;
+        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0), name: "boss".into() }, leader: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, members: vec![], next_action: None });
+        actor.mind = review(&actor, &content);
+        actor.mind.intention = None;
+        actor.here.routes.retain(|route| route.to.id == LocationId(1));
+        let mut known_room = zone_belief(2, 1);
+        known_room.fact.kind = FactKindId(0);
+        actor.beliefs.push(known_room);
+        assert!(!trace(&actor, &content).methods[0].allowed);
+        actor.mind = review(&actor, &content);
+        assert!(actor.mind.intention.is_none());
+
+        let mut remembered_route = zone_belief(1, 20);
+        remembered_route.fact = FactRef { kind: FactKindId(2), a: 1, b: 2 };
+        actor.beliefs.push(remembered_route);
+        assert!(trace(&actor, &content).methods[0].allowed);
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
+
+        actor.me.location = NamedLocation { id: LocationId(2), name: "boss-room".into() };
+        actor.here.location = actor.me.location.clone();
+        actor.here.routes.clear();
+        actor.beliefs.clear();
+        actor.mind.intention = None;
+        assert!(trace(&actor, &content).methods[0].allowed);
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::FightBoss);
+
+        let mut later = view();
+        later.mind = actor.mind.clone();
+        later.mind.intention = None;
+        later.me.raid = actor.me.raid.clone();
+        content.methods[0].steps[0].selector = Some("nearest-safe-town".into());
+        later.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        later.here.location = later.me.location.clone();
+        later.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        content.methods[0].steps.insert(1, StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("own-raid-boss-room".into()), argument: None, until: None });
+        later.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 2, b: 0 }, ..zone_belief(2, 1) });
+        assert!(trace(&later, &content).methods[0].allowed);
+        later.mind = review(&later, &content);
+        assert_eq!(decide(&later, &content).action, Action::Travel { to: LocationId(0) });
+        assert!(matches!(later.mind.intention.as_ref().unwrap().steps[1], BoundStep::Pending { step: 1, .. }));
     }
 
     fn raid_planning_fixture() -> (Content, Observation) {
@@ -4064,6 +4399,36 @@ mod tests {
             actor.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(kind), a: 0, b: 0 }, value, ..zone_belief(0, 0) });
         }
         (content, actor)
+    }
+
+    #[test]
+    fn an_organizer_scouts_before_announcing_when_its_known_boss_route_is_incomplete() {
+        let (mut content, mut actor) = raid_planning_fixture();
+        actor.beliefs.retain(|belief| belief.fact.kind.0 < 3);
+        actor.here.players.clear();
+        actor.here.routes.retain(|route| route.to.id == LocationId(1));
+        let mut known_room = zone_belief(2, 1);
+        known_room.fact.kind = FactKindId(0);
+        actor.beliefs.push(known_room);
+        content.edges.push(EdgeDef { id: EdgeId(0), from: LocationId(1), to: LocationId(2), minutes: 20, hidden: false, encounter_rate: 0 });
+        content.verbs.push(VerbDef { id: VerbId(4), name: "explore".into(), kind: VerbKind::Action, resolver: "explore".into(), describe: "Explore".into(), min_minutes: 30, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
+        content.methods.push(MethodDef { id: MethodId(2), name: "scout-route".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("frontier-target".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(4)), selector: None, argument: None, until: None }] });
+        content.goals[0].methods.push(MethodId(2));
+        assert!(!can_announce_raid(&actor, &content, BossId(0)));
+        actor.mind = review(&actor, &content);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(2));
+        let scouting = decide(&actor, &content);
+        assert_eq!(scouting.action, Action::Travel { to: LocationId(1) });
+        assert!(!scouting.acts.iter().any(|act| matches!(act, Act::AnnounceRaid { .. })));
+
+        let mut remembered_route = zone_belief(1, 20);
+        remembered_route.fact = FactRef { kind: FactKindId(2), a: 1, b: 2 };
+        actor.beliefs.push(remembered_route);
+        actor.time.minute_of_day += 60;
+        assert!(can_announce_raid(&actor, &content, BossId(0)));
+        actor.mind = review(&actor, &content);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(0));
+        assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::AnnounceRaid { boss: BossId(0), .. })));
     }
 
     #[test]
@@ -4151,6 +4516,99 @@ mod tests {
         let goal = &actor.mind.goals[0];
         let rebound = bind_step(&actor, &content, goal, &content.methods[0].steps[0], 0).unwrap();
         assert!(matches!(&rebound[0], BoundStep::Act(Act::AnnounceRaid { window, .. }) if *window == deadline));
+    }
+
+    #[test]
+    fn organizing_attendance_waits_for_its_exact_announcement_not_an_unrelated_invite() {
+        let (mut content, mut actor) = raid_planning_fixture();
+        actor.beliefs.retain(|belief| belief.fact.kind.0 < 3);
+        actor.here.players.clear();
+        content.verbs.push(VerbDef { id: VerbId(4), name: "fight-boss".into(), kind: VerbKind::Action, resolver: "fight-boss".into(), describe: "Fight".into(), min_minutes: 1, max_minutes: 180, fatigue_per_hour: 200, learns: vec![], chronicles: vec![] });
+        content.methods[0].steps.extend([
+            StepDef { operator: StepOperator::Attend, selector: Some("raid-meeting".into()), argument: None, until: None },
+            StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("boss-room".into()), argument: None, until: None },
+            StepDef { operator: StepOperator::Verb(VerbId(4)), selector: None, argument: None, until: None },
+        ]);
+        actor.mind = review(&actor, &content);
+        let BoundStep::Act(Act::AnnounceRaid { boss, at, window }) = &actor.mind.intention.as_ref().unwrap().steps[0] else { panic!("organizer announces before attending"); };
+        let (boss, at, announced_window) = (*boss, *at, window.clone());
+        let organizer = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: NamedPlayer { id: PlayerId(1), name: "party-leader".into() }, recipient: organizer.clone(), proposal: Proposal::PartyInvite, state: CommitmentState::Active,
+            obligations: vec![ObligationStatus { player: organizer.clone(), duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(Window { start: SimTime::ZERO, end: SimTime(180) }), location: Some(actor.me.location.clone()) });
+        let without_announcement = actor.clone();
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(7), proposer: organizer.clone(), recipient: organizer.clone(), proposal: Proposal::RaidSignup { boss }, state: CommitmentState::Active,
+            obligations: vec![ObligationStatus { player: organizer.clone(), duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(announced_window.clone()), location: Some(NamedLocation { id: at, name: actor.me.location.name.clone() }) });
+        actor.time.minute_of_day += 120;
+        actor.last_outcome = Some(ActionOutcome { action: Action::Wait { minutes: 120 }, minutes: 120, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 240 });
+        assert!(matches!(actor.mind.intention.as_ref().unwrap().steps[1], BoundStep::Attend { commitment: CommitmentId(7) }));
+        actor.time.minute_of_day += 120;
+        actor.commitments[0].state = CommitmentState::Kept;
+        actor.commitments[0].obligations[0].state = ObligationState::Kept;
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 120 });
+
+        actor.time.minute_of_day += 480;
+        actor.commitments[1].state = CommitmentState::Kept;
+        actor.commitments[1].obligations[0].state = ObligationState::Kept;
+        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: boss, name: "boss".into() }, leader: organizer, members: (0..6).map(|id| NamedPlayer { id: PlayerId(id), name: format!("member-{id}") }).collect(), next_action: None });
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(2) });
+
+        let mut absent = without_announcement;
+        let attend = &content.methods[0].steps[1];
+        assert!(bind_step(&absent, &content, &absent.mind.goals[0], attend, 0).is_none());
+        let generic = StepDef { selector: None, ..attend.clone() };
+        assert!(matches!(bind_step(&absent, &content, &absent.mind.goals[0], &generic, 0).unwrap()[0], BoundStep::Attend { commitment: CommitmentId(3) }));
+        absent.time.minute_of_day += 120;
+        absent.last_outcome = actor.last_outcome.clone();
+        absent.mind = review(&absent, &content);
+        assert!(matches!(absent.mind.intention.as_ref().unwrap().steps[1], BoundStep::Pending { step: 1, .. }));
+        assert!(!matches!(decide(&absent, &content).action, Action::Travel { to: LocationId(2) } | Action::FightBoss));
+        absent.time.minute_of_day += 240;
+        absent.commitments[0].state = CommitmentState::Kept;
+        absent.commitments[0].obligations[0].state = ObligationState::Kept;
+        let (replanned, cause) = review_with_cause(&absent, &content);
+        assert_eq!(cause, ReviewCause::Failure);
+        assert_eq!(replanned.goals[0].failures, 1);
+        absent.mind = replanned;
+        assert!(!matches!(decide(&absent, &content).action, Action::Travel { to: LocationId(2) } | Action::FightBoss));
+    }
+
+    #[test]
+    fn a_planned_raid_announcement_reserves_its_slot_and_prevents_another_offer() {
+        let (mut content, mut actor) = raid_planning_fixture();
+        actor.beliefs.retain(|belief| belief.fact.kind.0 < 3);
+        actor.here.players.clear();
+        content.storylets.push(StoryletDef { id: StoryletId(0), name: "announce-meeting".into(), kind: StoryletKind::Offer, anchor: "here".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::AnnounceRaid), window_minutes: 60, quantity: 0, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "announce-meeting".into() });
+        let offer = Act::AnnounceRaid { boss: BossId(0), at: actor.me.location.id, window: Window { start: now(&actor).plus_minutes(720), end: now(&actor).plus_minutes(780) } };
+        actor.opportunities.push(Opportunity { storylet: NamedStorylet { id: StoryletId(0), name: "announce-meeting".into() }, description: "announce meeting".into(), cast: vec![], act: offer.clone() });
+        actor.mind = review(&actor, &content);
+        let turn = decide(&actor, &content);
+        assert_eq!(turn.acts.iter().filter(|act| matches!(act, Act::AnnounceRaid { .. })).count(), 1);
+        assert!(turn.acts.iter().any(|act| matches!(act, Act::AnnounceRaid { window, .. } if window.start == now(&actor).plus_minutes(360))));
+        assert!(!turn.acts.contains(&offer));
+        let selected = turn.acts.iter().find(|act| matches!(act, Act::AnnounceRaid { .. })).unwrap().clone();
+        let mut another_boss = content.bosses[0].clone();
+        another_boss.id = BossId(1);
+        another_boss.name = "another-boss".into();
+        content.bosses.push(another_boss);
+        let other_meeting = Act::AnnounceRaid { boss: BossId(1), at: actor.me.location.id, window: window(&actor, &content) };
+        assert!(!offer_respects_resources(&actor, &content, &other_meeting, std::slice::from_ref(&selected)));
+
+        for id in 0..8 {
+            actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: NamedPlayer { id: PlayerId(id + 100), name: format!("partner-{id}") }, proposal: Proposal::Friend, state: CommitmentState::Accepted, obligations: vec![], offered_items: vec![], window: None, location: Some(actor.me.location.clone()) });
+        }
+        assert!(!can_announce_raid(&actor, &content, BossId(0)));
+        actor.mind.intention = None;
+        actor.mind = review(&actor, &content);
+        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::AnnounceRaid { .. })));
+        actor.commitments.pop();
+        assert!(can_announce_raid(&actor, &content, BossId(0)));
+        let proposal = Act::Propose { to: PlayerId(2), proposal: Proposal::Friend, via: None };
+        assert!(!offer_respects_resources(&actor, &content, &offer, std::slice::from_ref(&proposal)));
+        assert!(!offer_respects_resources(&actor, &content, &proposal, &[selected]));
     }
 
     #[test]

@@ -125,7 +125,7 @@ chronicle "raid-announced" {
 
 chronicle "raid-formed" {
     significance 100
-    template "{p0} organized a raid at {loc}."
+    template "A raid of {value} players formed at {loc}."
 }
 
 chronicle "raid-no-show" {

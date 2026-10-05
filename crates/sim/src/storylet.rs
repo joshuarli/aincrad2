@@ -358,6 +358,11 @@ mod tests {
         content.storylets[0].requires = vec!["can-recruit-raid".into()];
         view.me.level = 8;
         view.mind.career = Some(NamedCareer { id: CareerId(0), name: "frontliner".into() });
+        assert!(offers(&view, &content, 42).is_empty());
+        for id in 0..8 {
+            content.locations.push(a2_content::LocationDef { id: LocationId(id), name: format!("place-{id}"), kind: a2_content::LocationKind::Town, safe: true, level_min: 1, level_max: 8, hidden: false, difficulty: 0, inn_price: 0, encounter_table: None, encounters_per_hour: 0, spawn_pool: 0, respawn_per_hour: 0, tavern_sessions: vec![], monument: false });
+        }
+        view.here.routes.push(RouteStatus { to: NamedLocation { id: LocationId(7), name: "boss room".into() }, minutes: 60 });
         assert_eq!(offers(&view, &content, 42).len(), 1);
         for (id, name, value) in [(1, "raid-organizer", 1), (2, "raid-meeting", 120)] {
             let mut definition = content.facts[0].clone();

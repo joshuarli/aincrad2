@@ -4,6 +4,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+mod build_profile;
+
 fn collect(path: &Path, files: &mut Vec<PathBuf>) {
     for entry in fs::read_dir(path).expect("read workspace sources") {
         let path = entry.expect("read source entry").path();
@@ -17,11 +19,10 @@ fn collect(path: &Path, files: &mut Vec<PathBuf>) {
 }
 
 fn main() {
-    // Cargo places generated files below <profile>/build/<package>/out,
-    // including custom profiles whose debug assertions match release builds.
+    // The actual output profile distinguishes custom iteration builds from
+    // release timing evidence even when both disable debug assertions.
     let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("build output path"));
-    let profile = out.ancestors().nth(3).and_then(Path::file_name)
-        .and_then(|name| name.to_str()).expect("build profile directory");
+    let profile = build_profile::name(&out).expect("build profile directory");
     println!("cargo:rustc-env=A2_BUILD_PROFILE={profile}");
     let manifest = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").expect("manifest path"));
     let root = manifest.parent().and_then(Path::parent).expect("workspace root");

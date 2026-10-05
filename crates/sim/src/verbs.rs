@@ -8,6 +8,8 @@ use crate::state::*;
 use crate::rng::{stream,RngTag};
 use crate::World;
 
+// Beliefs retain the player's sorted unique key order, so exact key/value
+// membership can use binary search without changing learned-fact ordering.
 struct EpisodeBefore {id:PlayerId,event_start:usize,col:u32,xp:u32,level:u8,inventory:std::collections::BTreeMap<ItemKindId,u16>,beliefs:Vec<(FactKey,i32)>}
 
 
@@ -242,7 +244,7 @@ impl World {
             if p.is_alive()&&p.episode_damage>0&&hp<i64::from(self.content.tuning.narrow_survival_hp_threshold) {self.own_shock(member,"near-death",i32::try_from(hp).expect("HP fraction fits"));self.apply_drift(member,"narrow-survival");}
             let p=&mut self.players[member.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);let p=&self.players[member.index()];let unit=u32::from(self.content.tuning.xp_per_level);let total_before=u32::from(prior.level-1)*unit+prior.xp;let total_after=u32::from(p.body.level-1)*unit+p.body.xp;
             let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.get(&kind).copied().unwrap_or(0));(gain>0).then(||InventoryEntry {item:None,kind:self.named_item(kind),qty:gain,plus:0,durability:0})}).collect();
-            let learned=p.beliefs.iter().filter(|b|!prior.beliefs.contains(&(b.key,b.value))).map(|b|self.belief_status(b)).collect();
+            let learned=p.beliefs.iter().filter(|b|prior.beliefs.binary_search(&(b.key,b.value)).is_err()).map(|b|self.belief_status(b)).collect();
             let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,potions_used:p.episode_potions,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)).expect("wallet difference fits"),xp:total_after.saturating_sub(total_before),loot,learned,events:self.chronicle[prior.event_start..].iter().filter(|event|event.actors.contains(&member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.players[member.index()].activity=None;
@@ -307,4 +309,31 @@ impl World {
         }
     }
 
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_content::{FactKindDef, FactType};
+
+    #[test]
+    fn episode_reports_only_new_or_changed_belief_values_in_key_order() {
+        let mut content=crate::tests::fixture();
+        for raw in 0..5 {
+            content.facts.push(FactKindDef {id:FactKindId(raw),name:format!("news-{raw}"),args:Vec::new(),value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:0,cap:40});
+        }
+        let mut world=World::new(&content,1);
+        let player=PlayerId(0);
+        let belief=|raw,value,source|Belief {key:FactKey {kind:FactKindId(raw),a:0,b:0},value,confidence:Permille::new(600),source,hops:0,learned:SimTime(0),contested:false};
+        for (raw,value) in [(0,7),(1,9),(3,11)] {world.learn(player,belief(raw,value,Source::Innate));}
+        let p=&world.players[player.index()];
+        let before=EpisodeBefore {id:player,event_start:world.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.clone(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};
+        for (raw,value) in [(4,13),(1,17),(2,19),(0,7)] {world.learn(player,belief(raw,value,Source::Observed));}
+        world.time=SimTime(30);
+        let activity=Activity {id:EpisodeId(0),action:Action::Wait {minutes:30},started:SimTime(0),ends:world.time,attribution:Default::default()};
+        world.players[player.index()].activity=Some(activity.clone());
+        world.finish_episode(player,activity,30,0,vec![before]);
+        let learned=&world.players[player.index()].last_outcome.as_ref().unwrap().learned;
+        assert_eq!(learned.iter().map(|b|(b.fact.kind,b.value)).collect::<Vec<_>>(),vec![(FactKindId(1),17),(FactKindId(2),19),(FactKindId(4),13)]);
+    }
 }

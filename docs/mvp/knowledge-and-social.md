@@ -460,6 +460,13 @@ Proposed ──accept──► Open ──every obligation terminal──► Clo
   Terminal duties are never transitioned again, so repeat settlement cannot
   duplicate transfers or terminal relationship effects.
 
+The eight local commitment references include active work and terminal
+attendance results still referenced anywhere in the current intention. Those
+results remain available through subsequent steps, so a failed raid meeting
+cannot become successful merely because history was compacted. Unreferenced
+terminal results can be pruned; the complete history remains world-owned.
+If all eight slots remain required, a new proposal fails before mutation.
+
 ### Effects
 
 On every terminal state, relationship rules apply to each pair of
@@ -561,7 +568,7 @@ parties are suspended (not dissolved) while they are in the raid. The briefing
 runs ([floor1.md §11](floor1.md#11-the-boss)), and the raid then acts as one
 group, exactly like a party with up to 48 members: the leader decides travel to
 the boss room and `fight-boss`, members can only leave. The raid dissolves after
-the fight, or when fewer than 6 members remain. Who showed up, who didn't, and
+the fight, or when fewer than the authored minimum participants remain. Who showed up, who didn't, and
 who died are all chronicled.
 
 An agent already signed up reuses that meeting rather than creating a competing

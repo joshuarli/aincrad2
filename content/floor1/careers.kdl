@@ -2,7 +2,7 @@ career "frontliner" {
     goal "level-up" weight=900
     goal "upgrade-weapon" weight=800
     goal "discover" weight=600
-    goal "clear-boss" weight=1000
+    goal "clear-boss" weight=1800
     consider "bold"
     consider "ambitious"
     consider "combat-experience"
@@ -61,4 +61,3 @@ career "townie" {
     consider "timid"
     consider "loyal"
 }
-

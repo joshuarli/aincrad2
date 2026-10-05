@@ -110,6 +110,12 @@ while let Some(((time, _seq), ev)) = world.queue.pop_first() {
 If a group's leader dies in the episode, the surviving member with the lowest
 `PlayerId` becomes leader before decisions are taken.
 
+When raid formation suspends a party, members who do not join the raid retain
+their current episodes and receive individual completion wakes at the original
+end time. Cancelling a participant's shared wake must not strand those members.
+At a stable boundary, a living player's retained episode cannot end before the
+world's current time; invariant validation rejects that overdue activity.
+
 `decide_and_apply` is the only place controllers differ:
 
 ```rust
@@ -207,7 +213,7 @@ pub struct Player {
     pub mind: Mind,                    // career, goals, intention, last review day
     pub beliefs: Beliefs,              // bounded, see knowledge-and-social.md
     pub social: Social,                // relationship edges, friend list
-    pub commitments: Vec<CommitmentId>, // bounded active references
+    pub commitments: Vec<CommitmentId>, // bounded work and current-plan result references
 }
 ```
 
@@ -418,7 +424,7 @@ collection backing includes spare capacity and nested owned allocations.
 | Mind | Trait projections, career and candidate career, goals, bound intention steps, assumptions and reasons; vector capacity and every owned name/condition string counted |
 | Beliefs | Content-bounded (128 current limit); vector capacity × actual belief size |
 | Relationships | Content-bounded (64 target); relationship vector plus each edge's separately allocated memory ring (≤ 4 memories) |
-| Commitments and inbox | ≤ 8 active commitment refs, ≤ 32 inbox refs; terminal commitment history remains world-owned |
+| Commitments and inbox | ≤ 8 combined active refs and terminal attendance results referenced by the current intention, ≤ 32 inbox refs; full terminal history remains world-owned |
 | Quest, exploration and failures | Active/completed quest refs, actual visited locations, completed explorations, separately rewarded discoveries, failures and last action outcome, including nested owned names and reasons |
 | Passive cognition metrics | Decision/switch/intention counters; duration-frequency ordered map, daily persistence vector (12 B per day entry before capacity), current-day intention vector; all resident backing counted |
 

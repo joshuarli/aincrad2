@@ -67,16 +67,17 @@ Do not bypass validation or add silent defaults to make a tuning change fit.
 ## Current difficulty calibration
 
 The chosen defaults reduce ordinary monster attack to roughly half and HP/defense
-to roughly four-fifths of the original budgets. Reduced boss HP/attacks target
-viable prepared raids of six or more within the existing ten-exchange phase
-budget while retaining dangerous surprise and permanent death. Levels, encounter
+to roughly four-fifths of the original budgets. Raid formation now needs two
+participants, and reduced boss HP/attacks target viable small prepared groups
+within the existing ten-exchange phase budget while retaining dangerous surprise
+and permanent death. Levels, encounter
 rates, rewards and surprise rules are unchanged. Exact numbers belong in
 [monsters.kdl](../content/floor1/monsters.kdl) and
 [boss.kdl](../content/floor1/boss.kdl), not a duplicate defaults table here.
 Compare the chosen pack with
 [original-difficulty.kdl](../experiments/original-difficulty.kdl) over the same
 seed set. Diagnostic survivorship does not establish clear-rate or acceptance
-success; the seven emergence gates still apply.
+success; the reduced emergence requirements and all hard checks still apply.
 
 ## Compare histories, not one lucky run
 

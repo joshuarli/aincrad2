@@ -271,3 +271,69 @@ executable and authored sources are in `batches/mvp-release-checkpoint`.
 Further raid-cohesion work, the final paired 20-seed evaluation, exact peak
 certificates, scripted external replay and the human biography review remain.
 *Revisit:* after the remaining behavior fixes and acceptance evidence are complete.
+
+### D26 — Smaller raids and a reduced emergence acceptance scope
+The user explicitly requested both easier simulation balance and fewer required
+emergence criteria. Raid formation and continued membership now require two
+participants; boss HP and attack budgets are reduced further. Permanent death,
+surprise, shared verbs, deterministic decisions and economic rules remain.
+
+Across 20 seeds, town-stayers, broken-commitment refusals and recurring parties
+must each occur in at least 14. Normal simulation must clear the floor in at
+least 14 seeds by the cap. Specialist smiths, information brokers, stale-belief
+deaths and death-caused career changes remain implemented and reported, without
+required occurrence rates. First-clear timing spread is also diagnostic. This
+supersedes the seven-pattern and ten-day-spread requirements retained in D24
+and D25. Determinism, external replay, speed, memory, chronicle, invariants and
+the 100-biography human review retain their requirements; paid services remain
+optional.
+
+Integration fixes preserve current-plan attendance results within the existing
+eight commitment references, count those results when proposing more work,
+forecast followers' actual advertised work, recognize compatible waits and
+value progress toward an actor's own raid goal. Initial travel requires a held
+route; later steps remain lazy. Organizers need a held route to the boss before
+announcing, and every formed member can plan continued mission progress.
+Raid attendance must refer to the actual signup, and a turn must not announce
+the same organizer's raid twice.
+
+The first full release batch cleared 19 of 20 seeds, but failed the hard gates:
+seed 3 stalled and exceeded speed/memory budgets. Its prepared organizer was
+stranded in an old shared wait after partial raid formation cancelled the
+party's only completion wake. The fix preserves individual completion wakes
+for members outside the new raid, and invariant validation rejects overdue
+activities for living players. Regressions cover partial attendance and tavern
+episodes. Sorted belief lookup and per-kind eviction optimizations preserve
+all 20 world hashes; build-profile detection supports both Cargo layouts.
+
+Frozen-source release evidence is in `batches/mvp-complete`, with its normal
+and memory-audit executables and authored content in
+`batches/mvp-complete-source`. All 20 seeds clear on days 13–53; each required
+pattern occurs in all 20. Maximum simulation time is 4,046,887 microseconds.
+All 20 exact replay certificates pass the owned-state memory bound; the maximum
+is 5,799,945 bytes across 100 players. Chronicle and invariant gates pass.
+Native repeat/replay checks pass for all 20; all five golden seeds match twice
+natively and under WASM. The locally scripted external-controller replay passes
+with four recorded inputs and zero paid model calls. Evidence logs and the
+acceptance report are retained in `batches/mvp-complete/evidence`.
+
+The paired 20-seed, 60-day comparison retains the same code, population and
+horizon: original enemy budgets produce zero clears, chosen budgets produce
+20. Those loaded diagnostic runs are not release-speed evidence; the separate
+365-day-cap batch above supplies that gate. `worldlab compare` records the
+paired differences. Required emergence passes; the five other patterns remain
+diagnostic, including absent specialist and death-driven patterns.
+
+`make mvp` produces its one-run offline history, inspected on desktop and a
+390-pixel mobile viewport. The sample is 877 main-story words, with supporting
+evidence collapsed. The blinded 100-biography packet is ready in
+`batches/mvp-complete-review`; grades remain blank.
+After a human fills the six grade columns, `python3 experiments/assess_review.py
+--review batches/mvp-complete-review --reference-run batches/mvp-complete/s1`
+checks the packet's provenance and writes its assessment. All 24 experiment
+tests pass; the actual blank packet correctly remains pending with zero graded
+biographies.
+
+**Decision:** implementation and automated gates pass. Final MVP go/no-go is
+pending the human biography review; no qualitative pass is claimed.
+*Revisit:* after human biography grading.

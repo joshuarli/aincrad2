@@ -14,9 +14,8 @@ boss "illfang-the-kobold-lord" {
     location "boss-room"
     sentinel "ruin-kobold-sentinel"
     reward "coat-of-midnight"
-    recommended-power 3500
-    phase 1 below-hp=1000 pattern="axe-and-buckler" hp=6000 attack=140 targets=1
-    phase 2 below-hp=500 pattern="sentinels" hp=3000 attack=175 targets=2
-    phase 3 below-hp=250 pattern="nodachi" hp=1500 attack=210 targets=4
+    recommended-power 1200
+    phase 1 below-hp=1000 pattern="axe-and-buckler" hp=1500 attack=50 targets=1
+    phase 2 below-hp=500 pattern="sentinels" hp=750 attack=65 targets=2
+    phase 3 below-hp=250 pattern="nodachi" hp=250 attack=80 targets=4
 }
-

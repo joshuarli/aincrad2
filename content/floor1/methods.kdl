@@ -413,10 +413,22 @@ method "find-upgrade-material-source" {
     step "explore"
 }
 
-method "lead-formed-raid" {
+method "lead-formed-raid" retired=#true {
     for "clear-boss"
     min-minutes 60
-    consider "leads-formed-raid" gate=#true
+    consider "formed-raid-member" gate=#true
+    consider "raid-level-ready" gate=#true
+    consider "boss-prepared"
+    consider "bold"
+    consider "ambitious"
+    step "travel" selector="own-raid-boss-room"
+    step "fight-boss"
+}
+
+method "continue-formed-raid" {
+    for "clear-boss"
+    min-minutes 60
+    consider "formed-raid-member" gate=#true
     consider "raid-level-ready" gate=#true
     consider "boss-prepared"
     consider "bold"

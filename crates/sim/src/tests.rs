@@ -114,6 +114,44 @@ fn scheduler_order_and_generation_cancel_stale_wakes() {
 }
 
 #[test]
+fn partial_party_raid_formation_preserves_nonattendees_episode_wakes() {
+    for (attending,action) in [(vec![PlayerId(0)],Action::Wait {minutes:60}),(vec![PlayerId(1)],Action::Wait {minutes:60}),(vec![PlayerId(0),PlayerId(1)],Action::Wait {minutes:60}),(vec![PlayerId(0)],Action::HangOut {slot:0})] {
+        let mut c=fixture();c.population.count=4;c.names.extend(["Three".into(),"Four".into()]);c.locations[0].tavern_sessions=vec![(1080,1140)];
+        c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:0,significance:1});
+        c.rel_rules.push(RelRuleDef {id:RelRuleId(1),name:"commitment-kept".into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});
+        c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1});
+        let mut w=World::new(&c,1);w.queue.clear();
+        w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.join_party(PlayerId(0),PlayerId(2)).unwrap();w.queue.clear();
+        for raw in 0..4 {w.setup_external(PlayerId(raw),u16::try_from(raw).unwrap()).unwrap();}
+        let commitment=crate::Commitment {id:CommitmentId(0),created:w.time,created_by:PlayerId(3),recipient:PlayerId(3),proposal:Proposal::RaidSignup {boss:BossId(0)},window:Window {start:SimTime(60),end:SimTime(90)},location:Some(LocationId(0)),obligations:std::iter::once(PlayerId(3)).chain(attending.iter().copied()).map(|who|crate::Obligation {who,duty:crate::Duty::BePresent,status:crate::OStatus::Pending}).collect(),phase:crate::CPhase::Open,via:None};
+        w.commitments.push(commitment);for player in std::iter::once(PlayerId(3)).chain(attending.iter().copied()) {w.players[player.index()].commitments.push(CommitmentId(0));}
+        // The meeting was scheduled before the party's same-minute completion.
+        w.schedule(SimTime(60),EventKind::CommitmentWindowOpen {id:CommitmentId(0)});
+        assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:action.clone()}).action_failure,None);
+        assert_eq!(w.apply(PlayerId(3),wait(60)).action_failure,None);
+        let nonattendees:Vec<_>=(0..3).map(PlayerId).filter(|player|!attending.contains(player)).collect();
+        w.run_until(SimTime(61));
+        while let Some(player)=w.pending_decision().map(|pending|pending.player) {
+            assert_eq!(w.submit_external(player,wait(360)).action_failure,None);w.run_until(SimTime(61));
+        }
+        assert_eq!(w.time,SimTime(61));assert!(w.parties[0].suspended);
+        for player in nonattendees {
+            let p=&w.players[player.index()];let outcome=p.last_outcome.as_ref().expect("nonattendee completes the retained episode");
+            assert_eq!(outcome.action,action);assert_eq!(outcome.minutes,60);assert_eq!(p.cognition.waking_minutes,60);
+            assert!(p.activity.as_ref().is_some_and(|activity|activity.started==SimTime(60)&&activity.ends> w.time));assert_eq!(p.raid,None);
+        }
+        w.validate_invariants().unwrap();
+    }
+}
+
+#[test]
+fn living_activity_may_end_now_but_cannot_be_overdue() {
+    let mut w=World::new(&fixture(),1);w.queue.clear();assert_eq!(w.apply(PlayerId(0),wait(60)).action_failure,None);w.queue.clear();
+    w.time=SimTime(60);w.validate_invariants().unwrap();w.time=SimTime(61);
+    assert_eq!(w.validate_invariants(),Err("living player activity is overdue".into()));
+}
+
+#[test]
 fn invalid_act_has_no_effect_and_later_acts_continue() {
     let c=fixture();let mut w=World::new(&c,2);
     let turn=Turn {acts:vec![Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:100},Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:1}],action:Action::Wait {minutes:10}};
