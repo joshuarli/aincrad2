@@ -4,6 +4,8 @@
 family "sword" {
     ability "slash"
     ability "aimed-cut"
+    ability "riposte"
+    ability "slant"
 }
 family "spear" {
     ability "thrust"

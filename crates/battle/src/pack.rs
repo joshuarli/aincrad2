@@ -115,6 +115,8 @@ pub struct Rules {
     pub signature_gain: u8,
     /// Perception a fully known signature is worth when reading that technique.
     pub signature_read: i32,
+    /// Ticks from first sight a watcher assumes a blow needs when it could not time it.
+    pub unread_eta: u32,
 }
 
 /// Ids of the pack entries the engine itself gives meaning to. Optional ones switch a
@@ -587,6 +589,8 @@ pub struct Defend {
     pub bonus: i32,
     /// Stamina the guard costs per point of blocked force, permille.
     pub stamina: i32,
+    /// Poise the guard costs per point of blocked force, permille: enough blocked blows break it.
+    pub poise: i32,
 }
 
 /// How a status bends decisions rather than rules.
@@ -675,16 +679,15 @@ pub struct DoctrineDef {
     pub rules: Vec<Rule>,
     /// Weight per intent kind for the utility fallback, permille.
     pub utility: Vec<(IntentKind, i32)>,
-    /// Flee below this share of vitality, permille; 0 never retreats.
+    /// Default thresholds for combatants that bring none of their own: the vitality shares
+    /// (permille) the `retreat-threshold` and `potion-threshold` quantities read. A
+    /// doctrine acts on them only through its rules.
     pub retreat_below: i32,
-    /// Drink below this share of vitality, permille.
     pub potion_below: i32,
     /// How much the actor discounts danger to itself, permille (1000 ignores it).
     pub boldness: i32,
     /// Accepts an enemy's surrender instead of pressing the attack.
     pub mercy: bool,
-    /// Offers surrender instead of fleeing when escape looks impossible.
-    pub yields: bool,
     /// Prefers the target its allies are already attacking.
     pub focus: bool,
 }

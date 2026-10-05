@@ -299,3 +299,155 @@ fn a_two_handed_weapon_cannot_be_used_or_taken_back_up_with_one_working_hand() {
     assert!(request.view.legal.iter().any(|legal| legal.ability == punch), "the fighter can still strike with what is left");
     assert!(request.view.legal.iter().all(|legal| legal.ability != recover), "there is nothing to take up that one hand could wield");
 }
+
+/// The shipped packs plus one more rules file.
+fn extended(name: &str, extra: &str) -> (PathBuf, Lab) {
+    let dir = std::env::temp_dir().join(format!("a2-battlelab-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    for entry in std::fs::read_dir(root().join("content/battle")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "kdl") { std::fs::copy(&path, dir.join(path.file_name().unwrap())).unwrap(); }
+    }
+    std::fs::write(dir.join("zz-extra.kdl"), extra).unwrap();
+    let lab = Lab::load(&Sources { content: dir.clone(), ..sources() }).unwrap();
+    (dir, lab)
+}
+
+fn doctrine(lab: &Lab, name: &str) -> a2_battle::DoctrineId { a2_battle::DoctrineId(lab.pack.doctrines.iter().position(|def| def.name == name).unwrap() as u16) }
+
+#[test]
+fn a_view_that_differs_in_something_observable_is_reported_by_the_leak_harness() {
+    let lab = lab();
+    // Hidden differences pass.
+    let twin = check::hidden_twin(&lab, 1).unwrap();
+    assert!(crate::leak::compare(&lab.pack, &twin).unwrap() >= 1);
+    // The same harness, with the opponent visibly wearing a helm in one battle only.
+    let mut visible = check::hidden_twin(&lab, 1).unwrap();
+    let helm = lab.pack.equipment.iter().position(|def| def.name == "plate-helm").unwrap();
+    visible.b = visible.a.clone();
+    visible.b.combatants[1].equipment.push(a2_battle::Equipped { slot: lab.pack.equipment[helm].slot, equipment: a2_battle::EquipmentId(helm as u16), integrity: 160, provenance: 0 });
+    visible.edit = |_, _| {};
+    let report = crate::leak::compare(&lab.pack, &visible).unwrap_err();
+    assert!(report.contains("views differ"), "{report}");
+}
+
+#[test]
+fn a_decision_weighs_at_most_the_structural_cap_of_candidates_however_many_abilities_exist() {
+    use a2_battle::{Battle, Decider, Recorder, Step};
+    // Forty techniques on one weapon, against two opponents: eighty pairs before the cap.
+    let mut extra = String::from("family \"many\" {\n");
+    for index in 0..40 { extra.push_str(&format!("    ability \"flourish-{index}\"\n")); }
+    extra.push_str("}\nequipment \"showpiece\" slot=\"main-hand\" {\n    weapon family=\"many\" power=10 channel=\"slash\"\n}\n");
+    for index in 0..40 { extra.push_str(&format!("ability \"flourish-{index}\" tags=\"melee\" {{\n    intent \"damage\" \"single\"\n    phases startup={} recovery=10\n    selector \"enemy\"\n    effect \"damage\" scale={}\n}}\n", 6 + index % 5, 900 + index)); }
+    extra.push_str("doctrine \"weigher\" {\n    utility damage=1000 idle=10\n}\n");
+    let (dir, lab) = extended("candidates", &extra);
+    let showpiece = lab.pack.equipment.iter().position(|def| def.name == "showpiece").unwrap();
+    let mut showman = human(&lab, 0, 0);
+    showman.equipment = vec![a2_battle::Equipped { slot: lab.pack.equipment[showpiece].slot, equipment: a2_battle::EquipmentId(showpiece as u16), integrity: 100, provenance: 0 }];
+    showman.doctrine = doctrine(&lab, "weigher");
+    let fight = setup(vec![showman, human(&lab, 1, 1), human(&lab, 2, 1)], 1);
+    let mut battle = Battle::new(&lab.pack, &fight, Recorder::Off);
+    let request = loop {
+        let Step::Need(request) = battle.advance() else { panic!("the fight ended early") };
+        if request.actor.0 == 0 { break request; }
+        battle.submit(request.actor, a2_battle::ActionIntent { ability: lab.pack.core.wait, targets: a2_battle::TargetSpec::SelfOnly, aim: None, stance: None }).unwrap();
+    };
+    assert_eq!(request.view.legal.len(), a2_battle::perception::LEGAL_CAP, "the offer is cut at the structural cap");
+    let mut sorted = request.view.legal.clone();
+    sorted.sort();
+    assert_eq!(sorted, request.view.legal, "candidates come in ascending (ability, target) order");
+    let mut first = a2_battle::Doctrine::new(&lab.pack);
+    let chosen = first.choose(&request.view);
+    assert_eq!(first.last.2 as usize, a2_battle::perception::LEGAL_CAP, "the doctrine weighed exactly what it was offered");
+    assert_eq!(chosen, a2_battle::Doctrine::new(&lab.pack).choose(&request.view), "the same view draws the same choice");
+    assert!(request.view.legal.contains(&a2_battle::LegalIntent { ability: chosen.ability, target: match &chosen.targets { a2_battle::TargetSpec::Actors(ids) => ids.first().copied(), _ => None } }));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn flight_ends_the_fight_as_fled_and_leaves_the_fugitive_alive_in_the_outcome() {
+    use a2_battle::{EventKind, LifeState, SideResult};
+    let lab = lab();
+    let mut runner = human(&lab, 0, 0);
+    // Leaves at the first scratch.
+    runner.retreat_below = 999;
+    runner.doctrine = doctrine(&lab, "cautious");
+    let mut fled = 0;
+    for seed in 1..=40 {
+        let outcome = a2_battle::resolve(&lab.pack, &setup(vec![runner.clone(), human(&lab, 1, 1)], seed), &mut a2_battle::Doctrine::new(&lab.pack), a2_battle::Recorder::Log);
+        let carry = outcome.carryover.iter().find(|carry| carry.actor.0 == 0).unwrap();
+        if carry.status != LifeState::Fled { continue; }
+        fled += 1;
+        assert!(carry.alive && carry.vitality > 0, "a fugitive is still a living person");
+        assert_eq!(outcome.results, vec![(a2_battle::SideId(0), SideResult::Fled), (a2_battle::SideId(1), SideResult::Won)]);
+        assert!(outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::Fled { actor } if actor.0 == 0)));
+        assert!(!outcome.stalled);
+    }
+    assert!(fled >= 20, "a fighter who wants out usually gets out of a duel: {fled} of 40");
+}
+
+#[test]
+fn surrender_is_accepted_by_those_who_take_prisoners_and_refused_by_those_who_do_not() {
+    use a2_battle::{EventKind, KnowledgeFact, LifeState, Provenance, SideResult, SocialKind, Subject};
+    let lab = lab();
+    let takes_prisoners = a2_battle::FactKey(lab.pack.facts.iter().position(|def| def.name == "takes-prisoners").unwrap() as u16);
+    let mut yielder = human(&lab, 0, 0);
+    yielder.doctrine = doctrine(&lab, "honorable");
+    // Hurt enough to want out, and believing the other side takes prisoners.
+    yielder.start_gauges = vec![(lab.pack.core.vitality, 20)];
+    yielder.knowledge = vec![KnowledgeFact { key: takes_prisoners, subject: Subject::Species(yielder.species), value: 1, confidence: 220, provenance: Provenance::Rumor, last_confirmed: 0 }];
+
+    let mut merciful = human(&lab, 1, 1);
+    merciful.doctrine = doctrine(&lab, "honorable");
+    let outcome = a2_battle::resolve(&lab.pack, &setup(vec![yielder.clone(), merciful], 4), &mut a2_battle::Doctrine::new(&lab.pack), a2_battle::Recorder::Log);
+    let carry = outcome.carryover.iter().find(|carry| carry.actor.0 == 0).unwrap();
+    assert_eq!((carry.status, carry.alive), (LifeState::Surrendered, true));
+    assert_eq!(outcome.results, vec![(a2_battle::SideId(0), SideResult::Surrendered), (a2_battle::SideId(1), SideResult::Won)]);
+    let surrendered: Vec<_> = outcome.social.iter().filter(|event| event.kind == SocialKind::Surrendered).collect();
+    assert_eq!(surrendered.len(), 1, "one surrender, recorded once");
+    assert!(outcome.log.get(surrendered[0].cause).is_some_and(|event| matches!(event.kind, EventKind::Surrendered { actor } if actor.0 == 0)));
+
+    // The belief was wrong: this opponent does not take prisoners.
+    let outcome = a2_battle::resolve(&lab.pack, &setup(vec![yielder, human(&lab, 1, 1)], 4), &mut a2_battle::Doctrine::new(&lab.pack), a2_battle::Recorder::Log);
+    assert!(outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::SurrenderRefused { actor, by } if actor.0 == 0 && by.0 == 1)), "the refusal is recorded");
+    assert!(outcome.social.iter().all(|event| event.kind != SocialKind::Surrendered));
+    assert_ne!(outcome.carryover.iter().find(|carry| carry.actor.0 == 0).unwrap().status, LifeState::Surrendered);
+}
+
+#[test]
+fn a_technique_is_named_only_for_a_viewpoint_that_knows_it() {
+    use a2_battle::EventKind;
+    use a2_battle_text::narrate::{Tier, narrate};
+    use a2_battle_text::pack::{Hole, Piece};
+    use a2_battle_text::reading::{Reading, Source, Viewpoint};
+    let lab = lab();
+    let sword = a2_battle::FamilyId(lab.pack.families.iter().position(|def| def.name == "sword").unwrap() as u8);
+    let mut veteran = human(&lab, 0, 0);
+    veteran.doctrine = doctrine(&lab, "skilled");
+    veteran.build.proficiency = vec![(sword, 600)];
+    let fight = setup(vec![veteran, human(&lab, 1, 1)], 6);
+    let outcome = a2_battle::resolve(&lab.pack, &fight, &mut a2_battle::Doctrine::new(&lab.pack), a2_battle::Recorder::Log);
+    let slant = ability(&lab, "slant");
+    assert!(outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::AttackResolved { ability, .. } if ability == slant)), "the veteran used the skill");
+    let dossier = a2_battle_text::Dossier { people: fight.combatants.iter().map(|combatant| a2_battle_text::PersonCard { actor: combatant.id, name: if combatant.id.0 == 0 { "Asha".into() } else { "Bren".into() }, ..Default::default() }).collect(), ..Default::default() };
+    let source = Source { pack: &lab.pack, text: &lab.text, setup: &fight, dossier: &dossier, log: &outcome.log, trace: None };
+    let reading = Reading::new(source);
+    // The one who performs the skill knows its name; the one who only met it this once does not.
+    let (knowing, unknowing) = (narrate(&reading, Tier::Full, Viewpoint::Participant(a2_battle::ActorId(0))), narrate(&reading, Tier::Full, Viewpoint::Participant(a2_battle::ActorId(1))));
+    assert_eq!(knowing.sentences.len(), unknowing.sentences.len());
+    let mut named = 0;
+    for (told, untold) in knowing.sentences.iter().zip(&unknowing.sentences) {
+        assert_eq!((told.phrase, told.variant, told.beat), (untold.phrase, untold.variant, untold.beat), "knowledge changes names, never which sentence is said");
+        if told.text == untold.text { continue; }
+        // The only difference allowed is the technique's name, in a template that mentions the technique.
+        let template = &lab.text.phrases[told.phrase as usize].texts[usize::from(told.variant)];
+        assert!(template.pieces.iter().any(|piece| matches!(piece, Piece::Hole(Hole::Ability))), "`{}` differs from `{}` without mentioning a technique", told.text, untold.text);
+        assert!(told.text.contains("Slant") && !untold.text.contains("Slant") && untold.text.contains("rapid diagonal cut"), "{} / {}", told.text, untold.text);
+        assert_eq!(told.text.replace("Slant", "rapid diagonal cut"), untold.text);
+        named += 1;
+    }
+    assert!(named > 0, "at least one sentence names the technique");
+    // The chronicler knows every name.
+    assert!(narrate(&reading, Tier::Full, Viewpoint::Omniscient).text().contains("Slant"));
+}

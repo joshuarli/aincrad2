@@ -24,6 +24,30 @@ ability "aimed-cut" tags="melee aimed edged" {
     interrupt by="stagger"
     aimable
 }
+// A short cut into the gap an opponent leaves: weaker, but it arrives before they have recovered.
+ability "riposte" tags="melee counter edged" {
+    intent "damage" "single"
+    phases startup=5 resolve=1 recovery=14
+    cost stamina=6
+    selector "enemy"
+    requires "opening(engaged)"
+    effect "damage" scale=700
+    telegraph at=0 cue="quick-return" specificity=1
+    interrupt by="stagger"
+}
+// A sword skill: a recognizable pre-motion, a committed diagonal, and a long moment after.
+ability "slant" tags="melee skill edged" {
+    intent "damage" "single"
+    phases startup=14 resolve=2 recovery=24
+    cost stamina=14
+    selector "enemy"
+    effect "damage" scale=1500 accuracy=10
+    telegraph at=0 cue="skill-stance" specificity=1
+    telegraph at=6 cue="blade-light" specificity=2
+    telegraph at=10 cue="diagonal-arc" specificity=3
+    interrupt by="stagger"
+    proficiency 300
+}
 ability "thrust" tags="melee basic pointed" {
     intent "damage" "single"
     phases startup=9 resolve=2 recovery=15
@@ -82,21 +106,26 @@ ability "punch" tags="melee basic unarmed" {
 // Holding a guard: blows that land while it is up are soaked by whatever is in hand.
 ability "guard" tags="defensive" {
     intent "defense"
-    phases startup=2 active=24 recovery=4
+    phases startup=2 active=12 recovery=2
     cost stamina=3
     overdraw
-    effect "apply-status" "guarding" ticks=24 who="actor"
+    effect "apply-status" "guarding" ticks=12 who="actor"
 }
-// A short window of near-total avoidance, then a moment off balance.
+// A short window of avoidance that has to be timed, then a moment off balance.
 ability "dodge" tags="defensive" {
     intent "defense"
-    phases startup=1 active=10 recovery=8
-    cost stamina=5
-    effect "apply-status" "dodging" ticks=10 who="actor"
+    phases startup=1 active=6 recovery=3
+    cost stamina=8
+    effect "apply-status" "dodging" ticks=6 who="actor"
 }
 ability "wait" {
     intent "idle"
     phases startup=0 active=8 recovery=0
+}
+// Holding still for a moment to see what the other commits to.
+ability "watch" tags="defensive" {
+    intent "idle"
+    phases startup=0 active=4 recovery=0
 }
 ability "flee" tags="movement" {
     intent "escape"

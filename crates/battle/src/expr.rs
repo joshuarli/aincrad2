@@ -48,6 +48,10 @@ pub enum Quantity {
     OfActor(Box<Quantity>),
     /// Proficiency with the weapon family in hand, permille.
     Proficiency,
+    /// The vitality share below which this combatant means to leave, permille; 0 never.
+    RetreatThreshold,
+    /// The vitality share below which this combatant means to drink, permille; 0 never.
+    PotionThreshold,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -70,6 +74,8 @@ pub enum Predicate {
     /// An enemy stands within this many bands.
     InRange(u8),
     AbilityReady(AbilityId),
+    /// An enemy within this many bands is open, helpless, or recovering from its own action.
+    Opening(u8),
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -113,10 +119,13 @@ pub trait Lens {
     fn known_confidence(&self, fact: FactKey) -> i32;
     fn threat_eta(&self) -> i32;
     fn proficiency(&self) -> i32;
+    /// `(retreat, potion)` thresholds the subject carries.
+    fn thresholds(&self) -> (i32, i32);
     fn has_tag(&self, tag: TagId) -> bool;
     fn exposed(&self, tag: Option<TagId>) -> bool;
     fn in_range(&self, bands: u8) -> bool;
     fn ability_ready(&self, ability: AbilityId) -> bool;
+    fn opening(&self, bands: u8) -> bool;
     fn known_threshold(&self) -> i32;
     /// Evaluates a quantity against the acting combatant.
     fn of_actor(&self, quantity: &Quantity) -> i32;
@@ -141,6 +150,8 @@ pub fn quantity(q: &Quantity, lens: &dyn Lens) -> i32 {
         Quantity::ThreatEta => lens.threat_eta(),
         Quantity::OfActor(inner) => lens.of_actor(inner),
         Quantity::Proficiency => lens.proficiency(),
+        Quantity::RetreatThreshold => lens.thresholds().0,
+        Quantity::PotionThreshold => lens.thresholds().1,
     }
 }
 
@@ -159,5 +170,6 @@ pub fn holds(p: &Predicate, lens: &dyn Lens) -> bool {
         Predicate::Exposed(tag) => lens.exposed(*tag),
         Predicate::InRange(bands) => lens.in_range(*bands),
         Predicate::AbilityReady(ability) => lens.ability_ready(*ability),
+        Predicate::Opening(bands) => lens.opening(*bands),
     }
 }

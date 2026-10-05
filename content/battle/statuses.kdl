@@ -1,10 +1,11 @@
 // Statuses. Each one changes what is possible or how well; none is decoration.
 
 status "guarding" tags="stance" {
-    defend "block" bonus=0 stamina=800
+    // Blocked force is paid for in breath and in footing: a guard beaten on long enough breaks.
+    defend "block" bonus=0 stamina=900 poise=2500
 }
 status "dodging" tags="stance" {
-    modifier stat="evasion" kind="stage" amount=3 category="stance"
+    modifier stat="evasion" kind="stage" amount=2 category="stance"
 }
 // Poise ran out: an opening, and whatever was being wound up is lost.
 status "staggered" tags="control" {

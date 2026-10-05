@@ -154,6 +154,8 @@ impl Names {
             "known-confidence" => Quantity::KnownConfidence(FactKey(self.get(at, "fact", arg(0)?)?)),
             "threat-eta" => Quantity::ThreatEta,
             "proficiency" => Quantity::Proficiency,
+            "retreat-threshold" => Quantity::RetreatThreshold,
+            "potion-threshold" => Quantity::PotionThreshold,
             "of-actor" => Quantity::OfActor(Box::new(self.quantity(at, call.args.first().ok_or_else(|| at.error("of-actor needs a quantity"))?)?)),
             other => match other.parse::<i32>() { Ok(value) if call.args.is_empty() => Quantity::Const(value), _ => return Err(at.error(format!("unknown quantity {other}"))) },
         })
@@ -176,6 +178,7 @@ impl Names {
             "exposed" => Predicate::Exposed(match arg(0)? { "any" => None, tag => Some(self.tag(tag)) }),
             "in-range" => Predicate::InRange(band(at, arg(0)?)?),
             "ability-ready" => Predicate::AbilityReady(self.ability(at, arg(0)?)?),
+            "opening" => Predicate::Opening(match call.args.first() { Some(range) => band(at, &range.name)?, None => 0 }),
             other => return Err(at.error(format!("unknown predicate {other}"))),
         })
     }
@@ -561,8 +564,8 @@ pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> {
         def.modifiers = at.named("modifier").map(|modifier| names.modifier(modifier)).collect::<Result<_>>()?;
         if let Some(seals) = at.kid("seals")? { def.seals = seals.args_str()?.into_iter().map(|tag| names.tag(tag)).collect(); }
         if let Some(defend) = at.kid("defend")? {
-            defend.allow(&["bonus", "stamina"], &[])?;
-            def.defend = Some(Defend { kind: match defend.arg_str(0)? { "block" => GuardKind::Block, "parry" => GuardKind::Parry, other => return Err(defend.error(format!("unknown guard {other}"))) }, bonus: defend.int_or("bonus", 0)?, stamina: defend.int_or("stamina", 0)? });
+            defend.allow(&["bonus", "stamina", "poise"], &[])?;
+            def.defend = Some(Defend { kind: match defend.arg_str(0)? { "block" => GuardKind::Block, "parry" => GuardKind::Parry, other => return Err(defend.error(format!("unknown guard {other}"))) }, bonus: defend.int_or("bonus", 0)?, stamina: defend.int_or("stamina", 0)?, poise: defend.int_or("poise", 0)? });
         }
         if let Some(every) = at.kid("every")? { every.allow(&[], &["effect"])?; def.interval = every.arg_int(0)?; if def.interval == 0 { return Err(every.error("a periodic interval must be positive")); } def.periodic = names.effects(every)?; }
         for on in at.named("on") { on.allow(&[], &["effect"])?; def.triggers.push((trigger_kind(on, on.arg_str(0)?)?, names.effects(on)?)); }
@@ -582,8 +585,8 @@ pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> {
 
     for source in of("doctrine") {
         let at = At::top(source);
-        at.allow(&[], &["rule", "utility", "retreat-below", "potion-below", "boldness", "mercy", "yields", "focus"])?;
-        let mut def = DoctrineDef { name: source.name()?.to_owned(), retreat_below: at.field_int("retreat-below", 0)?, potion_below: at.field_int("potion-below", 0)?, boldness: at.field_int("boldness", 500)?, mercy: at.flag("mercy")?, yields: at.flag("yields")?, focus: at.flag("focus")?, ..DoctrineDef::default() };
+        at.allow(&[], &["rule", "utility", "retreat-below", "potion-below", "boldness", "mercy", "focus"])?;
+        let mut def = DoctrineDef { name: source.name()?.to_owned(), retreat_below: at.field_int("retreat-below", 0)?, potion_below: at.field_int("potion-below", 0)?, boldness: at.field_int("boldness", 500)?, mercy: at.flag("mercy")?, focus: at.flag("focus")?, ..DoctrineDef::default() };
         for rule in at.named("rule") {
             rule.allow(&["do", "when", "target", "aim"], &[])?;
             let action = rule.need_str("do")?;
@@ -672,7 +675,7 @@ fn rules(at: At<'_>) -> Result<Rules> {
     at.allow(&[], &["upkeep-ticks", "rate-band", "recovery-floor", "margin-spread", "graze-band", "crit-margin", "graze-damage", "crit-coverage", "open-crit-shift", "evasion-startup", "evasion-recovery",
         "aim-focus", "aim-penalty", "capacity-wounded", "capacity-crippled", "debt-ticks", "health-bands", "poise-reset", "downed-upkeeps", "read-thresholds", "flee-edge", "known-confidence",
         "cohesion-loss", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "precise-depth",
-        "signature-gain", "signature-read"])?;
+        "signature-gain", "signature-read", "unread-eta"])?;
     let band = at.kid("rate-band")?.ok_or_else(|| at.error("missing field rate-band"))?;
     let rules = Rules {
         upkeep_ticks: at.need_field_int("upkeep-ticks")?, rate_min: band.arg_int(0)?, rate_max: band.arg_int(1)?, recovery_floor: at.need_field_int("recovery-floor")?,
@@ -684,7 +687,7 @@ fn rules(at: At<'_>) -> Result<Rules> {
         flee_edge: at.field_int("flee-edge", 0)?, known_confidence: at.field_int("known-confidence", 128)?, cohesion_loss: at.field_int("cohesion-loss", 0)?, opening_ticks: at.field_int("opening-ticks", 0)?,
         morale_ally_fell: at.field_int("morale-ally-fell", 0)?, morale_leader_fell: at.field_int("morale-leader-fell", 0)?, morale_ally_fled: at.field_int("morale-ally-fled", 0)?, morale_hurt: at.field_int("morale-hurt", 0)?,
         momentum_gain: at.field_int("momentum-gain", 0)?, momentum_loss: at.field_int("momentum-loss", 0)?, rage_hurt: at.field_int("rage-hurt", 0)?, rage_ally_fell: at.field_int("rage-ally-fell", 0)?,
-        precise_depth: at.field_int("precise-depth", 1000)?, signature_gain: at.field_int("signature-gain", 0)?, signature_read: at.field_int("signature-read", 0)?,
+        precise_depth: at.field_int("precise-depth", 1000)?, signature_gain: at.field_int("signature-gain", 0)?, signature_read: at.field_int("signature-read", 0)?, unread_eta: at.field_int("unread-eta", 0)?,
     };
     if rules.upkeep_ticks == 0 { return Err(at.error("upkeep-ticks must be positive")); }
     if rules.rate_min <= 0 || rules.rate_min > rules.rate_max { return Err(at.error("rate-band needs 0 < min <= max")); }

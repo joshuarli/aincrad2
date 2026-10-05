@@ -204,7 +204,8 @@ impl Battle<'_> {
                     let pursues = self.st.actors[engager].life == LifeState::Active && !self.helpless(engager) && !self.has_flag(engager, |def| def.no_act || def.no_move);
                     if !pursues { continue; }
                     let perturbation = draws.range(0, spread) as i32 - draws.range(0, spread) as i32;
-                    let margin = self.rate(actor) as i32 - self.rate(engager) as i32 + pack.rules.flee_edge + perturbation;
+                    // Rates are permille and margins are near a hundred: a tenth of the difference puts them on one scale.
+                    let margin = (self.rate(actor) as i32 - self.rate(engager) as i32) / 10 + pack.rules.flee_edge + perturbation;
                     if margin < 0 {
                         let by = self.st.actors[engager].id;
                         self.emit(EventKind::Caught { actor: id, by }, Some(ctx.cause));

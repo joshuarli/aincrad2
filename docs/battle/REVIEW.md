@@ -40,3 +40,22 @@ listed. Nothing here waits for feedback.
 - Artifacts in `runs/battle-review/m1/`: narrated duels (`*-full.txt`,
   `*-summary.txt`, `*.html`), a hammer against plate (`hammer-vs-plate-s4.html`),
   and the four duel sweeps as JSON. Regenerate with `battlelab narrate|html|sweep`.
+
+## M2. Decision layer
+
+- Fighters now decide from what they can perceive. An ordinary eye sees that a blow is
+  coming but cannot time it; timing takes sharper perception or knowing the technique's
+  signature, which is learned by watching it land a few times in the same fight.
+- Three doctrines play differently from the same rules: bold only attacks; cautious
+  blocks what it sees coming, answers with a quick riposte in the recovery, and leaves at
+  30% vitality; opportunist watches, slips the blow and punishes. Blocking is paid for in
+  breath and footing, so a guard beaten on long enough breaks.
+- Retreat and potion thresholds are quantities a doctrine's rules act on, not built-in
+  behavior; surrender is a rule conditioned on believing the other side takes prisoners,
+  and a wrong belief is refused on the field.
+- Narration from a participant names a sword skill ("Slant") only if that participant
+  knows it; otherwise it is "a rapid diagonal cut".
+- Balance note: opportunist beats bold 84% of the time. Bold has no answer to a timed
+  dodge except that novices mistime it; feints arrive with knowledge warfare.
+- Artifacts in `runs/battle-review/m2/`: the doctrine matrix sweep and three narrated
+  doctrine duels (bold vs cautious, bold vs opportunist, cautious vs opportunist).

@@ -33,3 +33,15 @@ pub const INVARIANT_FIGHTS: (u64, u64) = (600, 5000);
 /// Recording is cheap here (a Log and Trace add about two fifths to a fight), so the
 /// promise is that skipping it is measurably cheaper, not that it halves the cost.
 pub const OFF_COST_OF_FULL: u64 = 850;
+
+// ── decisions ────────────────────────────────────────────────────────────────────
+
+/// The cautious doctrine flees at least this many permille more often than the bold one.
+pub const CAUTIOUS_FLEES_MORE: i64 = 100;
+/// No doctrine may win more than this share against every other doctrine, permille.
+pub const DOMINANT_WIN: i64 = 700;
+/// Duels the stall check runs, and the stalemates allowed among them, permille.
+pub const STALL_DUELS: u64 = 10_000;
+pub const STALL_LIMIT: u64 = 1;
+/// Viewer decisions a leak comparison must cover per twin fight, on average, before it means anything.
+pub const LEAK_MIN_VIEWS: usize = 4;

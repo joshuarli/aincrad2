@@ -420,3 +420,22 @@ the acting combatant inside an effect whose subject is the target) and
 `proficiency` (with the weapon family in hand). Adding to the vocabulary remains an
 engine change that needs an entry here.
 
+### D33 — Battle expression vocabulary: `opening`, and a guess for unread blows
+
+One predicate is added to the closed battle vocabulary: `opening(range)` holds when an
+enemy within the range is open, helpless or recovering from its own action. Without
+it a doctrine cannot say "strike when they have just missed", which is the whole
+point of recovery being a punish window. `threat-eta` also changes meaning slightly:
+a blow the watcher saw coming but could not time counts as landing `unread-eta` ticks
+(an authored rule number) after it was first seen, so a novice who sees a raised
+weapon still knows to cover up, only less precisely than a veteran who read the cut.
+
+### D34 — Retreat and potion thresholds are quantities, not built-in behavior
+
+Two more quantities join the battle vocabulary: `retreat-threshold` and
+`potion-threshold`, the vitality shares a combatant means to leave or drink below.
+A combatant brings its own (the world's `Policy`) or takes its doctrine's defaults.
+The doctrine AI has no built-in retreat or potion behavior: a doctrine flees, yields
+or drinks only where one of its ordered rules says so, so content decides whether a
+fighter surrenders before it runs, covers up before either, or never leaves.
+

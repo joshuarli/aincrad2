@@ -267,10 +267,12 @@ impl Lens for TruthLens<'_, '_> {
         self.battle.st.actors[self.who].facts.iter().filter(|known| known.key == fact).map(|known| i32::from(known.confidence)).max().unwrap_or(0)
     }
     fn threat_eta(&self) -> i32 {
-        self.battle.st.actors[self.who].intents.iter().filter(|intent| intent.at_me).filter_map(|intent| intent.eta)
+        let unread = self.battle.pack.rules.unread_eta;
+        self.battle.st.actors[self.who].intents.iter().filter(|intent| intent.at_me).map(|intent| intent.eta.unwrap_or(intent.seen + unread))
             .map(|eta| i32::try_from(eta.saturating_sub(self.battle.st.now)).expect("eta fits")).min().unwrap_or(FAR)
     }
     fn proficiency(&self) -> i32 { self.battle.wielded_proficiency(self.who) }
+    fn thresholds(&self) -> (i32, i32) { let fighter = &self.battle.st.actors[self.who]; (fighter.retreat_below, fighter.potion_below) }
     fn has_tag(&self, tag: TagId) -> bool {
         let pack = self.battle.pack;
         let fighter = &self.battle.st.actors[self.who];
@@ -288,6 +290,11 @@ impl Lens for TruthLens<'_, '_> {
         self.battle.st.actors.iter().any(|other| other.side != me.side && other.life == LifeState::Active && other.band.abs_diff(me.band) <= bands)
     }
     fn ability_ready(&self, ability: AbilityId) -> bool { self.battle.unusable(self.who, 0, ability).is_none() }
+    fn opening(&self, bands: u8) -> bool {
+        let me = &self.battle.st.actors[self.who];
+        self.battle.st.actors.iter().enumerate().any(|(index, other)| other.side != me.side && other.life == LifeState::Active && other.band.abs_diff(me.band) <= bands
+            && (self.battle.helpless(index) || self.battle.has_flag(index, |def| def.open) || other.clocks.first().is_some_and(|clock| clock.phase == crate::state::Phase::Recovery)))
+    }
     fn known_threshold(&self) -> i32 { i32::from(self.battle.pack.rules.known_confidence) }
     fn of_actor(&self, quantity: &Quantity) -> i32 {
         crate::expr::quantity(quantity, &TruthLens { battle: self.battle, who: self.actor, actor: self.actor })

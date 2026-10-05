@@ -55,6 +55,7 @@ dependencies = [
  "a2-cardinal",
  "clap",
  "miette",
+ "postcard",
  "rayon",
  "serde",
  "serde_json",

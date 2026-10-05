@@ -86,3 +86,43 @@ pub fn speed(lab: &Lab, _: bool) -> SuiteResult {
     }
     Ok(format!("wins rise with rate; relative action pace by agility {}", notes.join(" ")))
 }
+
+/// Doctrines differ in the right directions and none of them dominates.
+pub fn doctrine_relations(lab: &Lab, _: bool) -> SuiteResult {
+    let sweep = sweep_of(lab, "duel-doctrine-matrix")?;
+    let doctrines = ["bold", "cautious", "opportunist"];
+    // Pooled over every cell a doctrine fights in, on either side.
+    let pooled = |doctrine: &str, what: &str| -> (i64, i64) {
+        let mut total = (0, 0);
+        for run in &sweep.runs {
+            for side in ["left", "right"] {
+                if run.matrix.get(side).map(String::as_str) == Some(doctrine) { total.0 += run.get(&format!("{what}.{side}")); total.1 += run.get(&format!("combatants.{side}")); }
+            }
+        }
+        total
+    };
+    let rate = |doctrine: &str, what: &str| { let (count, of) = pooled(doctrine, what); count * 1000 / of.max(1) };
+    if rate("cautious", "fled") < rate("bold", "fled") + bounds::CAUTIOUS_FLEES_MORE { return Err(format!("cautious flees {} of fights and bold {}", percent(rate("cautious", "fled")), percent(rate("bold", "fled")))); }
+    if rate("bold", "deaths") < rate("cautious", "deaths") { return Err(format!("bold dies in {} of fights and cautious in {}", percent(rate("bold", "deaths")), percent(rate("cautious", "deaths")))); }
+    let mut table = Vec::new();
+    for doctrine in doctrines {
+        let against: Vec<i64> = doctrines.iter().filter(|other| **other != doctrine).map(|other| sweep.cell(&format!("left={doctrine} right={other}")).win_rate("left")).collect();
+        table.push(format!("{doctrine} {}", against.iter().map(|rate| percent(*rate)).collect::<Vec<_>>().join("/")));
+        if against.iter().all(|rate| *rate > bounds::DOMINANT_WIN) { return Err(format!("{doctrine} wins more than {} against every other doctrine: {against:?}", percent(bounds::DOMINANT_WIN))); }
+    }
+    Ok(format!("flee cautious {} vs bold {}; deaths bold {} vs cautious {}; wins {}", percent(rate("cautious", "fled")), percent(rate("bold", "fled")), percent(rate("bold", "deaths")), percent(rate("cautious", "deaths")), table.join(", ")))
+}
+
+/// Ten thousand duels across the doctrines: almost none may end at a structural limit.
+pub fn no_stalls(lab: &Lab, _: bool) -> SuiteResult {
+    let scenario = lab.scenario("duel-doctrine-matrix").map_err(|error| error.to_string())?;
+    let cells = scenario.cells();
+    let per_cell = bounds::STALL_DUELS.div_ceil(cells.len() as u64);
+    let mut total = (0, 0);
+    for cell in &cells {
+        let run = sweep::run_cell(lab, scenario, cell, (1, per_cell));
+        total = (total.0 + run.timeouts, total.1 + run.fights);
+    }
+    if total.0 * 1000 > bounds::STALL_LIMIT * total.1 { return Err(format!("{} of {} duels ended at a structural limit", total.0, total.1)); }
+    Ok(format!("{} of {} duels ended at a structural limit", total.0, total.1))
+}

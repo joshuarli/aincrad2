@@ -32,6 +32,9 @@ pub fn suites() -> Vec<Suite> {
         Suite { name: "armor-monotonicity", full_only: false, run: crate::relations::armor_monotonicity },
         Suite { name: "channel-identity", full_only: false, run: crate::relations::channel_identity },
         Suite { name: "speed", full_only: false, run: crate::relations::speed },
+        Suite { name: "doctrine-relations", full_only: false, run: crate::relations::doctrine_relations },
+        Suite { name: "no-stalls", full_only: true, run: crate::relations::no_stalls },
+        Suite { name: "view-leak", full_only: false, run: view_leak },
         Suite { name: "narration-fallbacks", full_only: false, run: crate::prose::fallbacks },
         Suite { name: "narration-duels", full_only: false, run: crate::prose::mirror_duels },
         Suite { name: "recorder-cost", full_only: true, run: recorder_cost },
@@ -178,6 +181,46 @@ fn scenario_equivalence(lab: &Lab, full: bool) -> SuiteResult {
         }
     }
     Ok(format!("{fights} scenario fights end identically fast and full"))
+}
+
+/// A duel whose second copy hides different truth from the first: the opponent's exact
+/// vitality inside one health band, its hidden gauges, its doctrine and a cooldown it
+/// never shows. The viewer must not be able to tell.
+pub fn hidden_twin(lab: &Lab, seed: u64) -> Result<crate::leak::Twin, String> {
+    let scenario = lab.scenario("duel-mirror").map_err(|error| error.to_string())?;
+    let instance = scenario.instantiate(&lab.pack, seed, &scenario.cells()[0]);
+    let (viewer, other) = (instance.setup.combatants[0].id, instance.setup.combatants[1].id);
+    let mut hidden = instance.setup.clone();
+    let pack = &lab.pack;
+    let named = |name: &str| pack.doctrines.iter().position(|doctrine| doctrine.name == name).map(|index| a2_battle::DoctrineId(index as u16)).ok_or(format!("no doctrine {name}"));
+    let mut plain = instance.setup.clone();
+    fn opponent(setup: &mut a2_battle::Setup, other: a2_battle::ActorId) -> &mut a2_battle::CombatantSetup { setup.combatants.iter_mut().find(|combatant| combatant.id == other).expect("the duel has two fighters") }
+    // Same band (the top one), different numbers; the two doctrines choose alike.
+    opponent(&mut plain, other).start_gauges = vec![(pack.core.vitality, 100)];
+    opponent(&mut plain, other).doctrine = named("swing")?;
+    opponent(&mut hidden, other).start_gauges = vec![(pack.core.vitality, 99)];
+    opponent(&mut hidden, other).doctrine = named("bold")?;
+    if let Some(poise) = pack.core.poise { opponent(&mut hidden, other).start_gauges.push((poise, 41)); }
+    if let Some(stamina) = pack.core.stamina { opponent(&mut hidden, other).start_gauges.push((stamina, 83)); }
+    Ok(crate::leak::Twin { a: plain, b: hidden, viewer, edit: |pack, state| {
+        // A cooldown on something the opponent will not use in this fight.
+        let dodge = pack.abilities.iter().position(|ability| ability.name == "dodge");
+        for fighter in state.actors.iter_mut().skip(1) { for known in &mut fighter.abilities { if Some(known.ability.index()) == dodge { known.ready_at = 5000; } } }
+    } })
+}
+
+fn view_leak(lab: &Lab, full: bool) -> SuiteResult {
+    let seeds: u64 = if full { 200 } else { 40 };
+    let mut compared = 0;
+    for seed in 1..=seeds {
+        let twin = hidden_twin(lab, seed)?;
+        let views = crate::leak::compare(&lab.pack, &twin).map_err(|leak| format!("duel-mirror seed {seed}: {leak}"))?;
+        compared += views;
+    }
+    // A twin may legitimately part ways early (a blow that puts the two on either side of a
+    // health band); on average the fixture must stay comparable long enough to mean something.
+    if compared < bounds::LEAK_MIN_VIEWS * seeds as usize { return Err(format!("only {compared} decisions were comparable across {seeds} twin duels; the fixture hides too little for too short")); }
+    Ok(format!("{compared} viewer decisions across {seeds} twin duels saw byte-identical views"))
 }
 
 /// Not recording must be worth it: a ratio of two timings on the same machine.

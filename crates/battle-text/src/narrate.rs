@@ -60,6 +60,8 @@ pub struct Narrator<'r, 'a> {
     recent: Vec<(u32, u16)>,
     recent_verbs: Vec<String>,
     said: BTreeMap<String, u8>,
+    /// The beat being worded and the choices made for it so far.
+    beat: u32,
     counter: u32,
 }
 
@@ -76,7 +78,7 @@ fn capitalize(text: &mut String) {
 
 impl<'r, 'a> Narrator<'r, 'a> {
     pub fn new(reading: &'r Reading<'a>, viewpoint: Viewpoint) -> Narrator<'r, 'a> {
-        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), said: BTreeMap::new(), counter: 0 }
+        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), said: BTreeMap::new(), beat: 0, counter: 0 }
     }
 
     fn term(&self, kind: TermKind, id: u16, fallback: &str) -> String {
@@ -265,10 +267,12 @@ impl<'r, 'a> Narrator<'r, 'a> {
         Some(chosen)
     }
 
+    /// A choice among equals, keyed by the beat and how many choices that beat has made:
+    /// wording one beat differently never reshuffles the beats after it.
     fn draw(&mut self, count: usize) -> usize {
         self.counter += 1;
         if count <= 1 { return 0; }
-        a2_base::rng::stream(self.seed, TEXT_STREAM, u64::from(self.counter), 0).range(0, count as u32) as usize
+        a2_base::rng::stream(self.seed, TEXT_STREAM, u64::from(self.beat), u64::from(self.counter)).range(0, count as u32) as usize
     }
 
     fn render(&mut self, template: &Template, features: &Features, lead: usize) -> Option<(String, Option<String>)> {
@@ -361,6 +365,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
     /// wording did not already tell.
     fn beat_sentences(&mut self, beat: &Beat, floor: i32, out: &mut Vec<Sentence>) {
         let source = self.reading.source;
+        (self.beat, self.counter) = (beat.id, 0);
         // A beat named for a consequence is told about whoever that consequence befell.
         let mut features = if beat.lead == beat.root { beat.features.clone() } else { self.focus(beat, beat.lead) };
         if beat.key == "battle-ended" { features.ending = Some(self.ending()); }
@@ -405,6 +410,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let mut features = beats[0].features.clone();
         features.count = beats.len() as u16;
         let (lead, id) = (beats[0].lead, beats[0].id);
+        // Runs draw from their own half of the beat's key space.
+        (self.beat, self.counter) = (id, 1 << 16);
         if let Some((sentence, _)) = self.realize("exchange-run", &features, lead, id, evidence, None) { out.push(sentence); }
         run.clear();
     }
@@ -441,7 +448,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 loop {
                     let mut ids: Vec<u32> = chosen[..keep].iter().map(|beat| beat.id).collect();
                     ids.sort();
-                    let mut trial = Narrator { recent: Vec::new(), recent_verbs: Vec::new(), said: BTreeMap::new(), counter: 0, ..*self };
+                    let mut trial = Narrator { recent: Vec::new(), recent_verbs: Vec::new(), said: BTreeMap::new(), beat: 0, counter: 0, ..*self };
                     let attempt = trial.summary(&ids, keep == chosen.len() && keep * 2 < budget);
                     if attempt.len() <= budget || keep <= 1 { sentences = attempt; break; }
                     keep -= 1;
@@ -469,7 +476,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
 }
 
 impl<'a> Clone for Narrator<'_, 'a> {
-    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), said: self.said.clone(), counter: self.counter } }
+    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), said: self.said.clone(), beat: self.beat, counter: self.counter } }
 }
 
 /// Narrates a battle at one tier from one viewpoint.

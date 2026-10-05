@@ -108,7 +108,7 @@ impl Battle<'_> {
                 GuardKind::Parry => { let held = guard + margin_slack(margin) >= attack; (held, if held { delivered } else { 0 }) }
             };
             let stamina = pm(absorbed, defend.stamina);
-            let poise = if held { pm(absorbed, channel_def.poise) / 2 } else { 0 };
+            let poise = if held { pm(absorbed, defend.poise) } else { 0 };
             delivered -= absorbed;
             let guard_event = self.emit(EventKind::GuardResolved { defender: target_id, attacker: attacker_id, kind: defend.kind, held, absorbed }, Some(event));
             self.detail(guard_event, Detail::Guard { kind: defend.kind, guard, attack, absorbed, stamina, poise });

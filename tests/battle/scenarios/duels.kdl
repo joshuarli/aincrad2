@@ -76,3 +76,24 @@ scenario "duel-speed" determinism=#true {
     metric "win-rate" per="vary"
     metric "actions-per-1000-ticks" per="vary"
 }
+
+// Every doctrine against every other, same build.
+scenario "duel-doctrine-matrix" determinism=#true {
+    seeds 1 2000
+    swap-sides #true
+    matrix "left.doctrine" "bold" "cautious" "opportunist"
+    matrix "right.doctrine" "bold" "cautious" "opportunist"
+    side "left" objective="kill" {
+        combatant "a" species="human" {
+            equip weapon="longsword"
+        }
+    }
+    side "right" objective="kill" {
+        combatant "b" species="human" {
+            equip weapon="longsword"
+        }
+    }
+    metric "win-rate" per="matrix"
+    metric "flee-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}

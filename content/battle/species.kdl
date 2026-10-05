@@ -8,6 +8,7 @@ species "human" body="humanoid" doctrine="swing" downed=#true tags="humanoid per
     natural "fists"
     ability "guard"
     ability "dodge"
+    ability "watch"
     ability "flee"
     ability "surrender"
     ability "recover-weapon"

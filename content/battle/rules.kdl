@@ -31,11 +31,13 @@ rules {
     health-bands 4
     poise-reset 600
 
-    read-thresholds 60 100 140
+    // An ordinary eye sees that a blow is coming; timing it takes a sharp one, or knowing the technique.
+    read-thresholds 60 120 180
     known-confidence 128
     signature-gain 40
     signature-read 60
-    flee-edge 40
+    flee-edge 15
+    unread-eta 14
 
     cohesion-loss 150
     morale-ally-fell 250
@@ -182,6 +184,8 @@ gauge "poise" {
 }
 
 fact "signature" salience=20
+// Whether a kind of opponent accepts a surrender.
+fact "takes-prisoners" salience=30
 
 cue "weapon-raised"
 cue "cut-committed"
@@ -195,3 +199,7 @@ cue "turning-to-run"
 cue "hands-raised"
 cue "reaching-down"
 cue "kneeling-down"
+cue "quick-return"
+cue "skill-stance"
+cue "blade-light"
+cue "diagonal-arc"

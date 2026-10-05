@@ -307,10 +307,12 @@ impl Lens for ViewLens<'_> {
         i32::from(self.view.confidence(fact, subject))
     }
     fn threat_eta(&self) -> i32 {
-        self.view.intents.iter().filter(|intent| intent.at_me).filter_map(|intent| intent.eta)
+        // A blow that could not be timed is assumed to need the usual moment from when it was first seen.
+        self.view.intents.iter().filter(|intent| intent.at_me).map(|intent| intent.eta.unwrap_or(intent.seen + self.rules.unread_eta))
             .map(|eta| i32::try_from(eta.saturating_sub(self.view.now)).expect("eta fits")).min().unwrap_or(FAR)
     }
     fn proficiency(&self) -> i32 { if self.other.is_some() { 0 } else { self.view.me.proficiency } }
+    fn thresholds(&self) -> (i32, i32) { if self.other.is_some() { (0, 0) } else { (self.view.me.retreat_below, self.view.me.potion_below) } }
     fn has_tag(&self, tag: TagId) -> bool {
         match self.other { None => self.view.me.tags.binary_search(&tag).is_ok(), Some(other) => self.pack.species[other.species.index()].tags.contains(&tag) }
     }
@@ -325,6 +327,9 @@ impl Lens for ViewLens<'_> {
         self.view.enemies.iter().any(|enemy| enemy.life == Some(LifeState::Active) && enemy.distance <= bands)
     }
     fn ability_ready(&self, ability: AbilityId) -> bool { self.view.legal.iter().any(|legal| legal.ability == ability) }
+    fn opening(&self, bands: u8) -> bool {
+        self.view.enemies.iter().any(|enemy| enemy.life == Some(LifeState::Active) && enemy.distance <= bands && (enemy.open || enemy.helpless || enemy.posture == Phase::Recovery))
+    }
     fn known_threshold(&self) -> i32 { i32::from(self.rules.known_confidence) }
     fn of_actor(&self, quantity: &Quantity) -> i32 {
         crate::expr::quantity(quantity, &ViewLens { view: self.view, other: None, rules: self.rules, pack: self.pack })
@@ -362,7 +367,8 @@ impl Battle<'_> {
             let fighter = &mut self.st.actors[observer];
             // One reading per source: a later, sharper cue replaces the vaguer one.
             match fighter.intents.iter_mut().find(|known| known.source == source) {
-                Some(known) => { if intent.specificity >= known.specificity { *known = intent; } }
+                // A sharper reading replaces the vaguer one, but the blow was first seen when it was first seen.
+                Some(known) => { if intent.specificity >= known.specificity { *known = ObservedIntent { seen: known.seen, ..intent }; } }
                 None => fighter.intents.push(intent),
             }
             let observer_id = fighter.id;

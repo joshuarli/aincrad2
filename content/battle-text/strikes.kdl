@@ -84,6 +84,25 @@ phrase "attack-resolved" when="channel=blunt severity=grave" {
     text "{victim}'s {part} broke under {attacker}'s {weapon} in a way that would not mend soon."
 }
 
+// Sword skills. The technique is named only for a viewpoint that knows it; otherwise it
+// is described by what it looked like.
+phrase "attack-resolved" when="ability-tag=skill degree=hit" {
+    text "{attacker} loosed a {ability}; it {verb} {victim}'s {part}."
+    text "{attacker}'s {ability} {verb} {victim}'s {part}."
+}
+phrase "attack-resolved" when="ability-tag=skill degree=precise" {
+    text "{attacker}'s {ability} came exactly as meant and {verb} {victim}'s {part}."
+    text "There was no answering {attacker}'s {ability}: it {verb} {victim}'s {part}."
+}
+phrase "attack-resolved" when="ability-tag=skill degree=miss" {
+    text "{attacker}'s {ability} cut nothing, and left {attacker.them} wide open."
+    text "{victim} was gone from under {attacker}'s {ability}."
+}
+phrase "action-started" when="ability-tag=skill" {
+    text "{actor} set {actor.themself} for a {ability}."
+    text "{actor} drew back into the stance of a {ability}."
+}
+
 // Severing: the wording tells it, so no separate sentence follows.
 phrase "attack-resolved" when="severed=true" {
     text "{attacker}'s {weapon} took {victim}'s {part} off."

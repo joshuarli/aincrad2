@@ -119,6 +119,8 @@ impl<'a> Source<'a> {
     /// Whether `viewpoint` knows the ability by name by `event`.
     pub fn knows(&self, viewpoint: Viewpoint, ability: AbilityId, upto: usize) -> bool {
         let Viewpoint::Participant(viewer) = viewpoint else { return true; };
+        // Anyone knows the name of what they themself do.
+        if self.log.events.iter().any(|event| matches!(event.kind, EventKind::ActionStarted { actor, ability: used, .. } if actor == viewer && used == ability)) { return true; }
         // Techniques with no telegraph have no signature to learn: everyone can name them.
         if self.pack.abilities[ability.index()].telegraph.is_empty() { return true; }
         let Some(signature) = self.pack.core.signature else { return true; };

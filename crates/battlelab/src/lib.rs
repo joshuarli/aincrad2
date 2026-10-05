@@ -8,6 +8,7 @@ pub mod diff;
 pub mod fuzz;
 pub mod invariants;
 pub mod lab;
+pub mod leak;
 pub mod prose;
 pub mod relations;
 pub mod sweep;

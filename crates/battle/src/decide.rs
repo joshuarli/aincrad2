@@ -174,18 +174,7 @@ impl Decider for Doctrine<'_> {
     fn choose(&mut self, view: &CombatView) -> ActionIntent {
         let pack = self.pack;
         let doctrine = &pack.doctrines[view.me.doctrine.index()];
-        let vitality = view.gauge_share(pack.core.vitality);
-        let with_intent = |kind: IntentKind, own: bool| view.legal.iter().copied().find(|legal| {
-            let def = &pack.abilities[legal.ability.index()];
-            def.intents.contains(&kind) && (!own || legal.target.is_none() || legal.target == Some(view.me.id))
-        });
         self.last = (None, 0, view.legal.len() as u16);
-        // The two thresholds every combatant carries: drink when hurt, leave when losing.
-        if view.me.potion_below > 0 && vitality < view.me.potion_below && let Some(legal) = with_intent(IntentKind::Heal, true) { return self.intent(legal, None); }
-        if view.me.retreat_below > 0 && vitality < view.me.retreat_below {
-            if doctrine.yields && let Some(surrender) = pack.core.surrender && let Some(legal) = view.legal.iter().copied().find(|legal| legal.ability == surrender) { return self.intent(legal, None); }
-            if let Some(legal) = with_intent(IntentKind::Escape, true) { return self.intent(legal, None); }
-        }
         let lens = ViewLens { view, other: None, rules: &pack.rules, pack };
         let mut options: Vec<LegalIntent> = Vec::new();
         for (index, rule) in doctrine.rules.iter().enumerate() {
