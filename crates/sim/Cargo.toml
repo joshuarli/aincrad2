@@ -26,8 +26,5 @@ rayon.workspace = true
 [dev-dependencies]
 a2-cardinal.workspace = true
 
-[build-dependencies]
-blake3.workspace = true
-
 [lints]
 workspace = true

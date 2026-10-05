@@ -152,7 +152,8 @@ The implemented controller contract is `PROTOCOL_VERSION = 2`, the compiled
 content format is `PACK_FORMAT = 2`, and snapshots use `SAVE_FORMAT = 2` with an
 explicit magic/version header. Breaking boundary changes require version bumps
 and regenerated Rust-defined contracts. Snapshot restore rejects a different
-content fingerprint; replay additionally requires the matching code identity.
+content fingerprint; replay additionally requires the matching code identity
+(superseded by D50: replay is checked against recorded hashes).
 This supersedes assumptions that the kernel-only wire shapes remain
 compatible with complete Floor 1 state.
 *Revisit:* at the next breaking type, pack or snapshot change.
@@ -721,3 +722,29 @@ closed, checked format turns a pack's mistakes into a list that can be handed ba
 
 **Revisit when.** Cards and the tree's own files drift far enough apart that an import
 loses what an author meant.
+
+### D50 — A run names its executable; replay is trusted by reproducing hashes
+
+**Decision.** `a2-sim` has no build script. `meta.code` is the BLAKE3 digest of the
+executable that wrote the run, computed from its own bytes when the run is saved.
+Commands that regenerate state by replay (`trace`, `why --deep`, `player --at`) first
+replay from the snapshot before the requested span to the next recorded state and
+require its stored hash; `verify` and `audit-memory` replay to the final hash. The
+build profile worldlab reports for speed evidence comes from a build script in
+`a2-worldlab` that reads only its own output directory.
+
+**Why.** The old identity hashed every Rust source, manifest and the lockfile of the
+workspace into `a2-sim` at compile time. Any edit anywhere (a test in `xtask`, a
+report template) rebuilt `a2-sim` and everything downstream: four crates for
+`worldlab`, eight or nine for the workspace tests. And it guarded the wrong thing: a
+comment edit refused a replay that would have been exact, while equal sources built
+in two profiles or two tools were told apart only by accident. Determinism already
+gives the real test, which is whether the replay arrives at the recorded hash.
+
+**Cost.** `meta.code` no longer compares equal across tools or profiles built from
+one source tree; evidence packages must be gathered with one executable, which is
+what the acceptance tooling already requires of a batch. A trace pays for one
+replayed day before it prints.
+
+**Revisit when.** Runs need to be attributed to a source revision rather than to a
+program; record the revision explicitly beside the digest then, at save time.

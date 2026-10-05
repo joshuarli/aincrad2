@@ -14,10 +14,10 @@ mod tests {
     #[test]
     fn recognizes_cargo_layouts_and_custom_target_profiles() {
         for (path, expected) in [
-            ("target/release/build/a2-sim-hash/out", "release"),
-            ("target/release/build/a2-sim/hash/out", "release"),
-            ("target/iteration/build/a2-sim/hash/out", "iteration"),
-            ("target/wasm32-wasip1/release/build/a2-sim/hash/out", "release"),
+            ("target/release/build/a2-worldlab-hash/out", "release"),
+            ("target/release/build/a2-worldlab/hash/out", "release"),
+            ("target/iteration/build/a2-worldlab/hash/out", "iteration"),
+            ("target/aarch64-apple-darwin/release/build/a2-worldlab/hash/out", "release"),
         ] {
             assert_eq!(name(Path::new(path)), Some(expected));
         }

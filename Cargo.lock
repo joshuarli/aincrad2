@@ -102,6 +102,7 @@ dependencies = [
  "a2-content",
  "a2-protocol",
  "a2-sim",
+ "blake3",
  "clap",
  "postcard",
  "serde",

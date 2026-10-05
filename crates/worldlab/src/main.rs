@@ -75,7 +75,7 @@ fn main() -> Result<()> {
         Cmd::History { run,output } => { let saved=storage::load(&run)?;let path=output.unwrap_or_else(||run.join("history.html"));write_history(&saved,&path)?;println!("{}",path.display()); }
         #[cfg(feature="memory-audit")]
         Cmd::AuditMemory { run } => audit_memory(&run)?,
-        Cmd::Verify { run:path } => { let saved=storage::load(&path)?; require_code(&saved)?; let replayed=replay(&saved, None, saved.world.time)?;
+        Cmd::Verify { run:path } => { let saved=storage::load(&path)?; let replayed=replay(&saved, None, saved.world.time)?;
             if replayed.hash()!=saved.world.hash() { return Err(miette!("replay final hash differs: {} != {}",a2_sim::world::hex(&replayed.hash()),saved.meta.final_hash)); }
             println!("verified {}",saved.meta.final_hash); }
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
@@ -89,7 +89,7 @@ fn main() -> Result<()> {
             }
         }
         Cmd::Player { run,player,at } => { let saved=storage::load(&run)?; let id=resolve_player(&saved,&player)?;
-            let world=if let Some(at)=at { require_code(&saved)?;let at=parse_time(&at)?;if at>saved.world.time{return Err(miette!("requested time follows the end of the recorded run"));}replay(&saved,Some(at),at)? } else {saved.world.clone()};
+            let world=if let Some(at)=at { let at=parse_time(&at)?;if at>saved.world.time{return Err(miette!("requested time follows the end of the recorded run"));}require_reproduction(&saved,at,at)?;replay(&saved,Some(at),at)? } else {saved.world.clone()};
             print_json(&world.players[id.index()])?; }
         Cmd::Chronicle { run,kind,actor,from,to } => { let saved=storage::load(&run)?;
             let filter=ChronicleFilter {kind:kind.as_deref(),actor:actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?,from:from.as_deref().map(parse_time).transpose()?,to:to.as_deref().map(parse_time).transpose()?};
@@ -183,7 +183,7 @@ fn run_mvp(options:&RunOptions)->Result<PathBuf> {
 }
 #[cfg(feature="memory-audit")]
 fn audit_memory(path:&Path)->Result<()> {
-    let saved=storage::load(path)?;require_code(&saved)?;
+    let saved=storage::load(path)?;
     let (result,audit)=a2_sim::memory::audit(|| {
         let world=replay(&saved,None,saved.world.time)?;
         a2_sim::memory::capture(&world);Ok::<_,miette::Report>(world)
@@ -206,7 +206,18 @@ fn save_final(root:&Path,content:&Content,world:&World,day_cap:u32,elapsed:u64,p
     fs::write(root.join("peak-state-bytes.txt"),peak.to_string()).into_diagnostic()?;
     storage::finish(root,&meta,world,&world.input_log)
 }
-fn require_code(saved:&SavedRun)->Result<()> {if saved.meta.code!=storage::code_identity()? {Err(miette!("replay and deep traces require the saved source version; compiled source fingerprint differs from meta.code"))}else{Ok(())}}
+/// Replay regenerates what a run did not store, so it is evidence only when this
+/// executable behaves as the one that recorded the run. No build identity can show that
+/// across tools, profiles or unrelated source edits; reproducing recorded state does. The
+/// span from the snapshot before `from` to the first recorded state at or after `until`
+/// is replayed and must arrive at the stored hash.
+fn require_reproduction(saved:&SavedRun,from:SimTime,until:SimTime)->Result<()> {
+    let following=storage::following_snapshot(saved,until)?;
+    let expected=following.as_ref().unwrap_or(&saved.world);
+    let replayed=replay(saved,Some(from),expected.time)?;
+    if replayed.hash()!=expected.hash() {return Err(miette!("this executable does not reproduce the recorded run between minute {} and minute {}: replay arrives at {}, the run stored {}. Replay and deep traces need a build that behaves as the one that recorded the run",from.0,expected.time.0,a2_sim::world::hex(&replayed.hash()),a2_sim::world::hex(&expected.hash())));}
+    Ok(())
+}
 fn replay(saved:&SavedRun,nearest:Option<SimTime>,until:SimTime)->Result<World> {
     let mut world=if let Some(time)=nearest {storage::nearest_snapshot(saved,time)?}else{
         let initial=World::restore(&saved.content,&saved.battle,&fs::read(saved.root.join("snapshots/d000.bin")).into_diagnostic()?).map_err(|e|miette!("{e}"))?;
@@ -267,8 +278,9 @@ fn print_summary(saved:&SavedRun)->Result<()> {
     for (event,_) in events.into_iter().take(15) {println!("{}",history::render(&saved.world,&saved.content,event));}Ok(())
 }
 fn trace(saved:&SavedRun,player:PlayerId,from:SimTime,to:SimTime)->Result<()> {
-    require_code(saved)?;if from>to {return Err(miette!("trace start follows end"));}
+    if from>to {return Err(miette!("trace start follows end"));}
     if to>saved.world.time{return Err(miette!("trace window extends beyond the recorded run"));}
+    require_reproduction(saved,from,to)?;
     let mut world=storage::nearest_snapshot(saved,from)?;
     world.trace_player=Some(player);
     let already=world.input_log.len();
@@ -386,14 +398,14 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
             "native_determinism":{"status":if native_determinism {"pass"}else{"fail"}},
             "wasm_determinism":{"status":"pending","required":"cargo xtask determinism under wasmtime"},
             "replay":{"status":if replay_ok {"pass"}else{"fail"},"external_input_runs":external_runs,"external_replay_status":"pending-local-scripted-inputs","external_replay_requirement":"local scripted external inputs replay to the same hash; no MCP or paid model required"},
-            "speed":{"status":if a2_sim::BUILD_PROFILE!="release" {"pending-release-build"} else if speed_pass {"pass"}else{"fail"},"maximum_micros":rows.iter().map(|r|r.elapsed_micros).max(),"threshold_micros":5_000_000},
+            "speed":{"status":if a2_worldlab::BUILD_PROFILE!="release" {"pending-release-build"} else if speed_pass {"pass"}else{"fail"},"maximum_micros":rows.iter().map(|r|r.elapsed_micros).max(),"threshold_micros":5_000_000},
             "memory":{"status":if state_per_player.iter().all(|bytes|*bytes<65536) {"pass-sampled-allocation-bound"}else{"fail-sampled-allocation-bound"},"peak_allocation_bound_bytes_per_player":state_per_player.iter().max(),"threshold_bytes_per_player":65536,"note":"conservative owned allocation bound includes all world state and content except chronicle backing; sampled initially, daily and at the end; excludes allocator metadata, fragmentation and temporary allocations; an unsampled intra-day peak may be missed"},
             "chronicle":{"status":if chronicle_pass {"pass"}else{"fail"},"maximum_bytes_per_player_day":rows.iter().filter_map(|r|r.metrics.values.get("chronicle_bytes_per_player_day")).max(),"threshold_bytes":2048},
             "invariants":{"status":if rows.iter().all(|r|r.invariant_error.is_none()) {"pass"}else{"fail"},"errors":rows.iter().filter_map(|r|r.invariant_error.as_ref()).collect::<Vec<_>>()}
         }, "emergence":emergence,
         "qualitative":{"biography_review":"pending-human-grades","required_biographies":100},
         "optional_experiments":{"external_claude_play":{"status":"not-required-for-mvp"},"blind_lineup":{"status":"not-required-for-mvp"}},
-        "unavailable_metrics":rows.first().map(|r|&r.metrics.unavailable),"go_no_go":if !native_determinism||!replay_ok||(a2_sim::BUILD_PROFILE=="release"&&!speed_pass)||!chronicle_pass||state_per_player.iter().any(|bytes|*bytes>=65536)||rows.iter().any(|row|row.invariant_error.is_some())||(full_acceptance&&!emergence_pass) {"no-go-automated-gates-failed"}else{"pending-hard-and-human-gates"}
+        "unavailable_metrics":rows.first().map(|r|&r.metrics.unavailable),"go_no_go":if !native_determinism||!replay_ok||(a2_worldlab::BUILD_PROFILE=="release"&&!speed_pass)||!chronicle_pass||state_per_player.iter().any(|bytes|*bytes>=65536)||rows.iter().any(|row|row.invariant_error.is_some())||(full_acceptance&&!emergence_pass) {"no-go-automated-gates-failed"}else{"pending-hard-and-human-gates"}
     });
     fs::write(root.join("evaluation.json"),serde_json::to_vec_pretty(&result).into_diagnostic()?).into_diagnostic()?;
     println!("evaluation: {}",root.join("evaluation.json").display());Ok(())
@@ -589,6 +601,25 @@ mod tests {
         assert_eq!(saved.meta.final_hash,a2_sim::world::hex(&saved.world.hash()));
         let fights:Vec<a2_sim::bridge::FightRecord>=storage::read_binary(&root.join("fights.bin")).unwrap();
         assert_eq!(fights,saved.world.fights);
+        fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn replay_is_trusted_only_where_it_arrives_at_the_recorded_state() {
+        let root=std::env::temp_dir().join(format!("a2-reproduction-guard-{}",std::process::id()));
+        let options=RunOptions {seed:4,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:3,output:Some(root.clone())};
+        let _=run(&options).unwrap();let saved=storage::load(&root).unwrap();
+        // Inside a recorded day, up to its stored boundary; and through to the final state.
+        require_reproduction(&saved,SimTime(1500),SimTime(2000)).unwrap();
+        require_reproduction(&saved,SimTime(1500),SimTime(2880)).unwrap();
+        require_reproduction(&saved,SimTime(3000),saved.world.time).unwrap();
+        // A stored boundary this build cannot arrive at: what an executable that behaves
+        // otherwise would meet. Anything replayed across it is refused, and nothing before it.
+        let boundary=root.join("snapshots/d002.bin");
+        let mut recorded=World::restore(&saved.content,&saved.battle,&fs::read(&boundary).unwrap()).unwrap();
+        recorded.players[0].stress+=1;storage::write_snapshot(&boundary,&recorded).unwrap();
+        let refused=require_reproduction(&saved,SimTime(1500),SimTime(2000)).unwrap_err().to_string();
+        assert!(refused.contains("does not reproduce the recorded run between minute 1500 and minute 2880"),"{refused}");
+        require_reproduction(&saved,SimTime(100),SimTime(1440)).unwrap();
         fs::remove_dir_all(root).unwrap();
     }
     #[test]

@@ -217,7 +217,8 @@ event 8812: raid retreat (d33) — 4 deaths in phase 3
 **Deep (`--deep`, Tier 3):** loads the nearest snapshot before the decision,
 replays to it with tracing enabled, and prints the full scoring table of the
 decision: every candidate (goal, method) or (keep vs break), every consideration
-term, the inertia bonus, and the winner. Requires the run's code version.
+term, the inertia bonus, and the winner. The replayed day must arrive at the
+run's next stored snapshot hash, or the trace is refused.
 
 ## 4. `trace`
 
@@ -413,8 +414,7 @@ reader's color scheme and reduced-motion preference, reads as plain text without
 the script, and prints without the inspector. No external assets are used.
 
 `history` only reads a saved run; it does not simulate or replay. Read-only
-presentation accepts a different current source fingerprint when the saved pack
-and snapshot formats remain compatible.
+presentation works with any build whose pack and snapshot formats are compatible.
 
 The narrative targets roughly 1,000 words for a developed world. A sparse or
 short run produces a shorter history instead of generic padding. Chapters connect
@@ -436,8 +436,8 @@ instrumentation:
 cargo run -p a2-worldlab --features memory-audit -- audit-memory runs/my-world
 ```
 
-This requires the matching compiled source fingerprint, verifies the replay's
-final hash, and writes `memory-audit.json`. The result measures an instrumented
+This replays the run, requires the saved final hash, and writes
+`memory-audit.json`. The result measures an instrumented
 peak conservative bound on owned state, excluding chronicle backing, allocator
 overhead, fragmentation and temporary allocations. It makes no speed claim.
 The audit is separate from `make mvp`'s single simulation.

@@ -18,10 +18,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 
-#[cfg(test)]
-#[path = "../../crates/sim/build_profile.rs"]
-mod simulation_build_profile;
-
 #[path = "../../crates/sim/src/native_parallel.rs"]
 mod native_parallel;
 
