@@ -274,7 +274,7 @@ Acceptance:
 Gate runs:
 - 2026-10-05: G1–G9 pass (`runs/gates-m9.log`, G6 native-only), with `codegen --check`, the conformance fixtures (`turn.json`, `battle-move.json`, in Rust and TypeScript) and the MCP schema test listing `battle-move`.
 - A9.2: `a_fight_played_by_hand_through_turns_is_the_fight_the_same_choices_make_in_the_engine`: a raid fight answered one request at a time; the kept record holds every choice, and the same choices handed to the engine by an in-process decider end in the same state digest (and not in the digest habit alone gives).
-- A9.3: `battlelab check --full` `snapshot-resume`: 600 battles (500 random, 100 from the four scenarios about knowing) snapshotted and restored before every decision end with the same state and log digests; 35 of them carried facts learned and 35 carried watched habits when put away.
+- A9.3: `battlelab check --full` `snapshot-resume`: 675 battles (500 random, 175 from the four scenarios about knowing) snapshotted and restored before every decision end with the same state and log digests; all 175 of the latter carried facts learned and watched habits when put away.
 - A9.4: `an_episode_stops_inside_a_fight_for_whoever_chooses_for_themself_and_its_turns_replay_the_world`: an hour's hunt fought by hand, refusals included; `World::replay` from the turn log alone gives the same world hash, and a snapshot taken mid-fight restores to the same hash and the same request.
 - A9.5: `the_engine_never_names_a_kind_of_controller`.
 - M9.4: `a_fight_is_played_to_its_end_through_the_tools_every_controller_has` drives fights in a real Floor 1 world through the MCP `act` tool; `worldlab play` takes `battle-move <option> [aim]`.
