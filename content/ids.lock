@@ -1376,3 +1376,5 @@ curve "gossip-worth-by-price" 22
 curve "gossip-stake-by-relevance" 23
 consideration "upgrade-material-source-unknown" 36
 method "find-upgrade-material-source" 41
+consideration "leads-formed-raid" 37
+method "lead-formed-raid" 42

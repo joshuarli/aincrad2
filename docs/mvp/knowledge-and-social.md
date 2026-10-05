@@ -89,7 +89,7 @@ pub struct Belief {
 }                              // ≈ 32 B with padding
 ```
 
-Stored sorted by `key`; capped at **256 per player** with per-kind sub-caps from
+Stored sorted by `key`; capped at the authored **128 per player** with per-kind sub-caps from
 content (e.g. at most 40 `player-location` beliefs).
 
 For a new key at capacity, victim selection evaluates the held set plus the
@@ -156,6 +156,10 @@ Automatic tavern gossip and unsolicited ShareFacts opportunities are disabled
 by the authored `gossip-facts = 0` setting. HangOut still schedules valid social
 episodes; it does not automatically transfer facts. Explicit Tell, paid
 information exchanges, guidebooks, messages and direct perception remain.
+Each successful nonempty Tell also applies the authored conversation relationship
+effect once to each participant, regardless of how many facts were included.
+Invalid or empty assertions add no contact. This lets repeated introductions
+recognize people already contacted without a disclosure ledger.
 Hidden-location three-hop propagation is optional analysis, not an acceptance
 requirement. No disclosure ledger or new controller schema is introduced.
 
@@ -236,6 +240,13 @@ A buyer sees *which* fact is offered (the key: "where the hidden hollow is",
 Facts can be delivered by message at any distance; col and items require the two
 players to be in the same place (a trade window, as in canon). A remote sale
 therefore produces either a meeting or a debt (a `Pay` commitment).
+
+Each paid `fact-sold` or `guide-sold` event records the whole incoming bundle's
+col payment in `value`, even when one exchange contains several facts or guides.
+Its wording identifies an exchange payment, not an allocated price per asset.
+Revenue aggregation must deduplicate by commitment and seller rather than sum
+these repeated per-asset amounts. Weekly progress remains one paid transaction,
+and distinct-buyer detectors keep their existing counting contract.
 
 ### Guidebooks
 
@@ -345,7 +356,8 @@ Reputation is not a number on the player. It is what each player believes:
 
 - **Formed** from one's own experience: writing a memory about someone also
   updates one's own `reputation` belief about them (observed).
-- **Spread** by gossip like any belief.
+- **Spread** through explicit Tell, information trades and guides like other
+  beliefs; automatic gossip remains deferred.
 - **Used** when evaluating proposals, choosing smiths, choosing sources:
   for people one knows, the direct edge (weighted by familiarity) dominates;
   for strangers, reputation beliefs decide.
@@ -395,7 +407,7 @@ property test is per obligation: each ends in exactly one terminal status.
 | **Pay** | debtor `Pay(n)` | debtor and creditor co-located in window with enough col → transfer |
 | **Meet** | all `BePresent` | everyone present (used for "let's party tomorrow") → optional follow-up (party forms) |
 | **Escort** | escort and client `BePresent` at the start; travel together as a party to the destination; client `Give`s payment on arrival | both arrive at the destination together within the window; a death on the way voids the client's payment and is chronicled with the escort's role |
-| **Raid sign-up** | all `BePresent` at the raid meeting | at `CommitmentWindowOpen` + 30 min grace, those present form the raid; absentees `Broken(NoShow)` individually |
+| **Raid sign-up** | all `BePresent` at the raid meeting | at `CommitmentWindowOpen` + the authored 60 min grace, those present form the raid; absentees `Broken(NoShow)` individually |
 
 ### Commissions in detail
 
@@ -420,8 +432,9 @@ property test is per obligation: each ends in exactly one terminal status.
    the customer's separate payment `Give` execute. Merely accepting the
    commission or handing over materials never earns payment.
 
-Monetary `Pay` amounts and individual `Col` goods in bundles above `i32::MAX`
-are rejected as invalid parameters, even though wallets use `u32`. Bundle
+Monetary `Pay` amounts, individual `Col` goods and the aggregate col in each
+bundle above `i32::MAX` are rejected as invalid parameters before mutation,
+even though wallets use `u32`. Bundle
 validation also checks aggregate affordability and recipient capacity.
 
 ### Lifecycle
@@ -534,10 +547,14 @@ open sign-up commitment with their own attendance obligation. This validates
 the boss, meeting place and future window through the same resolver for every
 controller. A second open meeting for the same organizer and boss is rejected.
 The organizer observes `raid-meeting` and `raid-organizer` facts; they are then
-spread by ordinary messages and gossip, and
+spread by ordinary explicit messages or information exchange, and
 players join by proposing to the organizer, which creates obligations in one
-`Raid sign-up` commitment. When its window opens at the meeting place (Tolbana,
-by convention rather than rule) and the grace period passes, the present
+`Raid sign-up` commitment. Heuristic organizers with their own live announcement
+tell their held meeting and organizer facts, plus the boss location when
+known, to local raid-ready players and friends. Planned acts and inbox replies
+retain priority within the shared turn budget. This recruitment works while
+automatic tavern gossip is disabled. When its window opens at the meeting place
+(Tolbana, by convention rather than rule) and the grace period passes, the present
 members become a **raid** led by the organizer (or, if absent, the present
 member with the highest respect among the rest, ties to lowest ID). Members'
 parties are suspended (not dissolved) while they are in the raid. The briefing
@@ -546,3 +563,9 @@ group, exactly like a party with up to 48 members: the leader decides travel to
 the boss room and `fight-boss`, members can only leave. The raid dissolves after
 the fight, or when fewer than 6 members remain. Who showed up, who didn't, and
 who died are all chronicled.
+
+An agent already signed up reuses that meeting rather than creating a competing
+one. A trusted known meeting suppresses a new announcement when the agent has
+a conversation channel to its organizer and a subjective route that reaches
+the meeting before its start. Formation evaluates final-grace attendance before
+the deadline can assign no-show penalties, including equal-time events.

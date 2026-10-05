@@ -237,7 +237,7 @@ verb "tell" {
     max-minutes 0
     fatigue-per-hour 0
     learns 
-    chronicle "fact-learned" "misinformed"
+    chronicle "fact-learned" "misinformed" "conversation"
 }
 
 verb "propose" {

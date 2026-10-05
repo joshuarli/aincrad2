@@ -396,6 +396,46 @@ fn party_invite_available(view: &Observation, target: PlayerId) -> bool {
             && (commitment.proposer.id == target || commitment.recipient.id == target))
 }
 
+fn raid_attendance(view: &Observation, boss: BossId) -> Option<&CommitmentStatus> {
+    view.commitments.iter().filter(|commitment| commitment.proposal == (Proposal::RaidSignup { boss })
+        && matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
+        && commitment.window.as_ref().is_some_and(|window| now(view) < window.end)
+        && commitment.obligations.iter().any(|obligation| obligation.player.id == view.me.id
+            && obligation.duty == ObligationDuty::Attend && obligation.state == ObligationState::Pending))
+        .min_by_key(|commitment| commitment.id)
+}
+
+// A known meeting is joinable through an available conversation channel and a
+// subjective route that reaches the appointment before its advertised start.
+fn joinable_raid_meeting(view: &Observation, content: &Content, boss: BossId) -> Option<(PlayerId, LocationId)> {
+    if view.me.raid.is_some() || raid_attendance(view, boss).is_some() { return None; }
+    let organizer = belief(view, content, "raid-organizer", u32::from(boss.0), 0)
+        .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)?;
+    let to = PlayerId(u32::try_from(organizer.value).ok()?);
+    if to == view.me.id || !view.relationships.iter().find(|edge| edge.player.id == to).is_none_or(|edge| edge.trust >= 0)
+        || !view.here.players.iter().any(|player| player.player.id == to)
+            && !view.relationships.iter().any(|edge| edge.player.id == to && edge.friend)
+        || belief(view, content, "player-alive", to.0, 0).is_some_and(|belief| belief.value == 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
+        || !can_propose(view, content, to, &Proposal::RaidSignup { boss }) { return None; }
+    let kind = fact_kind(content, "raid-meeting")?;
+    view.beliefs.iter().filter(|belief| belief.fact.kind == kind && belief.fact.a == u32::from(boss.0)
+        && belief.confidence.get() >= content.tuning.assumption_confidence)
+        .filter_map(|belief| {
+            let start = u32::try_from(belief.value).ok()?;
+            let at = LocationId(u16::try_from(belief.fact.b).ok()?);
+            let (_, minutes) = route(view, content, at)?;
+            if now(view).0 >= start || minutes > start - now(view).0 { return None; }
+            Some((start, at))
+        }).min().map(|(_, at)| (to, at))
+}
+
+// Both planned and opportunistic announcements yield to a reachable trusted
+// meeting; an existing attendance obligation also prevents competing pledges.
+pub(crate) fn can_announce_raid(view: &Observation, content: &Content, boss: BossId) -> bool {
+    view.me.raid.is_none() && u16::from(view.me.level) >= content.tuning.raid_min_level
+        && raid_attendance(view, boss).is_none() && joinable_raid_meeting(view, content, boss).is_none()
+}
+
 fn location_selector(view: &Observation, content: &Content, name: &str) -> Option<LocationId> {
     match name {
         "known-armor-vendor-location" => armor_supply(view, content).map(|(location, _, _)| location),
@@ -431,6 +471,10 @@ fn location_selector(view: &Observation, content: &Content, name: &str) -> Optio
             belief(view, content, "player-location", id.0, 0).and_then(|b| u16::try_from(b.value).ok().map(LocationId))
         }
         "boss-room" => content.bosses.iter().filter(|b| knows_location(view, content, b.location)).map(|b| b.location).min(),
+        "own-raid-boss-room" => {
+            let boss = &content.bosses[view.me.raid.as_ref()?.boss.id.index()];
+            knows_location(view, content, boss.location).then_some(boss.location)
+        },
         "raid-meeting" => {
             let kind = fact_kind(content, "raid-meeting")?;
             view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value >= i32::try_from(now(view).0).expect("clock fits score"))
@@ -461,6 +505,7 @@ pub fn input(view: &Observation, content: &Content, name: &str, argument: Option
         "known-zone-information-gain" => hunting_zone(view, content, false).map_or(0, |location| information_gain(view, content, location)),
         "raid-level-gap" => i32::from(content.tuning.raid_min_level.saturating_sub(u16::from(view.me.level))),
         "raid-level-ready" => if u16::from(view.me.level) >= content.tuning.raid_min_level { 1000 } else { 0 },
+        "leads-formed-raid" => if view.me.raid.as_ref().is_some_and(|raid| raid.leader.id == view.me.id) { 1000 } else { 0 },
         "upgrade-material-deficit" => i32::try_from(upgrade_deficit(view, content)).expect("material deficit fits input"),
         "upgrade-material-source-unavailable" => if missing_upgrade_material(view, content).is_some_and(|kind| material_zone(view, content, kind).is_none()) { 1000 } else { 0 },
         "weapon-upgrade-possible" => {
@@ -619,6 +664,9 @@ pub fn goal_reasons(view: &Observation, content: &Content, goal: &GoalStatus) ->
     if let Some(intention) = &view.mind.intention
         && view.mind.goals.get(usize::from(intention.goal)).is_some_and(|active| active.kind.id == goal.kind.id && active.created == goal.created && active.target == goal.target) {
         reasons.extend(intention.reasons.clone());
+        if let Some(commitment) = failed_social_commitment(view, intention) {
+            reasons.push(Reason { reference: ReasonRef::Commitment(commitment.id), weight: goal.priority });
+        }
     }
     top_reasons(reasons)
 }
@@ -645,14 +693,14 @@ pub const INPUTS: &[&str] = &[
     "affinity", "armor-defense-gain", "armor-upgrade-available", "believed-frontier-danger-minus-risk-tolerance", "believed-training-danger-minus-risk-tolerance", "believed-zone-danger", "believed-zone-danger-minus-risk-tolerance",
     "boss-pattern-confidence", "can-slot", "days-in-career", "days-since-betrayal",
     "days-since-witnessed-death", "fatigue", "friends-in-occupation", "frontier-information-gain", "hp-fraction",
-    "known-reliability", "known-smith-count", "known-zone-information-gain", "knows-location", "knows-npc-smith", "level",
+    "known-reliability", "known-smith-count", "known-zone-information-gain", "knows-location", "knows-npc-smith", "leads-formed-raid", "level",
     "minutes-until-next-obligation", "needs-new-training-zone", "needs-training-for-frontier", "obligation-value", "party-size", "proficiency", "raid-level-gap", "raid-level-ready",
     "slot-switch-cost", "trait", "trust", "unsold-valuable-facts", "upgrade-material-deficit", "upgrade-material-source-unavailable", "wallet",
     "weapon-durability", "weapon-plus", "weapon-upgrade-possible",
 ];
 pub const SELECTORS: &[&str] = &[
     "best-hunting-zone", "best-known-material-seller", "best-known-smith", "best-known-smith-location", "best-training-zone", "boss-room", "fact-buyers", "friend-to-accompany",
-    "frontier-target", "guide-content", "known-armor-vendor-location", "known-npc-smith-location", "known-page-vendor-location", "matching-target-item-seller", "nearest-safe-town", "own-weapon", "party-candidates",
+    "frontier-target", "guide-content", "known-armor-vendor-location", "known-npc-smith-location", "known-page-vendor-location", "matching-target-item-seller", "nearest-safe-town", "own-raid-boss-room", "own-weapon", "party-candidates",
     "pending-commission", "quest-for", "quest-material-zone", "raid-meeting", "safest-hunting-zone", "service-customers", "tavern",
     "upgrade-material-zone", "upgrade-price-estimate", "upgraded-weapon-seller",
 ];
@@ -670,7 +718,7 @@ pub const METHOD_OPERATORS: &[&str] = &[
 pub fn valid_method_argument(operator: &str, argument: &str) -> bool {
     match operator {
         "propose" => matches!(argument, "friend" | "party-invite" | "meet" | "raid-sign-up" | "commission" | "exchange" | "buy-upgraded-weapon" | "buy-materials" | "sell-materials" | "sell-guide" | "sell-fact" | "buy-target-item"),
-        "tell" => matches!(argument, "own-occupation"),
+        "tell" => matches!(argument, "own-occupation" | "raid-meeting"),
         "buy" => matches!(argument, "page" | "potion" | "material" | "weapon" | "armor"),
         "npc-service" => matches!(argument, "upgrade" | "repair"),
         _ => false,
@@ -801,6 +849,7 @@ fn can_propose(view: &Observation, content: &Content, to: PlayerId, proposal: &P
     let active = |commitment: &&CommitmentStatus| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active);
     view.commitments.iter().filter(active).count() < 8
         && (!matches!(proposal,Proposal::PartyInvite)||willing_to_party(view,to))
+        && !matches!(proposal, Proposal::RaidSignup { boss } if raid_attendance(view, *boss).is_some())
         && !matches!(proposal, Proposal::Commission { item, .. } if view.commitments.iter().filter(active).any(|commitment| {
             commitment.proposer.id == view.me.id && (matches!(commitment.proposal, Proposal::Commission { item: pledged, .. } if pledged == *item)
                 || commitment.obligations.iter().any(|obligation| obligation.player.id == view.me.id && obligation.state == ObligationState::Pending
@@ -823,25 +872,43 @@ fn can_propose(view: &Observation, content: &Content, to: PlayerId, proposal: &P
 }
 
 fn applied_proposal<'a>(view: &'a Observation, to: PlayerId, proposal: &Proposal) -> Option<&'a CommitmentStatus> {
-    view.commitments.iter().filter(|commitment| commitment.proposer.id == view.me.id && commitment.recipient.id == to && commitment.proposal == *proposal)
+    view.commitments.iter().filter(|commitment| commitment.recipient.id == to && commitment.proposal == *proposal
+        && (commitment.proposer.id == view.me.id || matches!(proposal, Proposal::RaidSignup { .. })
+            && commitment.obligations.iter().any(|obligation| obligation.player.id == view.me.id && obligation.duty == ObligationDuty::Attend)))
         .filter(|commitment| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
             || commitment.window.as_ref().is_none_or(|window| now(view) < window.end))
         .max_by_key(|commitment| commitment.id)
 }
 
-// A delivered offer is a successful instant act, but a refused or broken
-// agreement does not achieve the purpose of the persistent social plan.
-fn social_step_failed(view: &Observation, intention: &IntentionStatus) -> bool {
-    intention.steps.iter().take(usize::from(intention.step) + 1).any(|step| {
+// Meeting attendance is only a prerequisite for a raid-clearing plan. A terminal
+// signup succeeds when the actor actually belongs to a raid for that boss;
+// individual absences do not invalidate a raid that did form.
+fn failed_social_commitment<'a>(view: &'a Observation, intention: &IntentionStatus) -> Option<&'a CommitmentStatus> {
+    intention.steps.iter().take(usize::from(intention.step) + 1).find_map(|step| {
         let commitment = match step {
             BoundStep::Act(Act::Propose { to, proposal, .. }) => view.commitments.iter()
-                .filter(|commitment| commitment.proposer.id == view.me.id && commitment.recipient.id == *to && commitment.proposal == *proposal)
+                .filter(|commitment| commitment.recipient.id == *to && commitment.proposal == *proposal
+                    && (commitment.proposer.id == view.me.id || matches!(proposal, Proposal::RaidSignup { .. })
+                        && commitment.obligations.iter().any(|obligation| obligation.player.id == view.me.id && obligation.duty == ObligationDuty::Attend)))
                 .filter(|commitment| commitment.window.as_ref().is_none_or(|window| intention.last_step_at < window.end)).max_by_key(|commitment| commitment.id),
+            BoundStep::Act(Act::AnnounceRaid { boss, at, window }) => view.commitments.iter().find(|commitment| commitment.proposer.id == view.me.id && commitment.recipient.id == view.me.id
+                && commitment.proposal == (Proposal::RaidSignup { boss: *boss }) && commitment.window.as_ref() == Some(window)
+                && commitment.location.as_ref().is_some_and(|location| location.id == *at)),
             BoundStep::Attend { commitment } => view.commitments.iter().find(|candidate| candidate.id == *commitment),
             _ => None,
-        };
-        commitment.is_some_and(|commitment| matches!(commitment.state, CommitmentState::Refused | CommitmentState::Expired | CommitmentState::Broken))
+        }?;
+        let failed = if let Proposal::RaidSignup { boss } = commitment.proposal {
+            !view.me.raid.as_ref().is_some_and(|raid| raid.boss.id == boss)
+                && (matches!(commitment.state, CommitmentState::Kept | CommitmentState::Refused | CommitmentState::Expired | CommitmentState::Broken | CommitmentState::Withdrawn)
+                    || commitment.obligations.iter().any(|obligation| obligation.player.id == view.me.id && obligation.duty == ObligationDuty::Attend
+                        && matches!(obligation.state, ObligationState::Broken | ObligationState::Withdrawn | ObligationState::Cancelled)))
+        } else { matches!(commitment.state, CommitmentState::Refused | CommitmentState::Expired | CommitmentState::Broken) };
+        failed.then_some(commitment)
     })
+}
+
+fn social_step_failed(view: &Observation, intention: &IntentionStatus) -> bool {
+    failed_social_commitment(view, intention).is_some()
 }
 
 // Levelling can exhaust a once-useful source while the parent purpose remains
@@ -1049,7 +1116,11 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
                 "wait" => BoundStep::Action(Action::Wait { minutes }),
                 "announce-raid" => {
                     let boss = content.bosses.iter().find(|b| knows_location(view, content, b.location))?;
-                    if u16::from(view.me.level) < content.tuning.raid_min_level { return None; }
+                    if let Some(existing) = raid_attendance(view, boss.id) {
+                        if existing.proposer.id != view.me.id || existing.recipient.id != view.me.id { return None; }
+                        return Some(vec![BoundStep::Act(Act::AnnounceRaid { boss: boss.id, at: existing.location.as_ref()?.id, window: existing.window.clone()? })]);
+                    }
+                    if !can_announce_raid(view, content, boss.id) { return None; }
                     let at = safe_town(view, content, false)?;
                     let start = now(view).plus_minutes(u32::from(content.tuning.max_episode_minutes));
                     BoundStep::Act(Act::AnnounceRaid { boss: boss.id, at, window: Window { start, end: start.plus_minutes(u32::from(content.tuning.max_episode_minutes)) } })
@@ -1076,9 +1147,7 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
                                 .then(|| view.here.players.iter().map(|p| p.player.id).filter(|id| eligible(*id)).min()).flatten())?
                         },
                         "raid-meeting" => {
-                            let kind = fact_kind(content, "raid-organizer")?;
-                            let b = view.beliefs.iter().find(|b| b.fact.kind == kind)?;
-                            PlayerId(u32::try_from(b.value).ok()?)
+                            content.bosses.iter().find_map(|boss| joinable_raid_meeting(view, content, boss.id).map(|(organizer, _)| organizer))?
                         }
                         unknown => panic!("unregistered player selector {unknown}"),
                     };
@@ -1086,7 +1155,7 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
                         "friend" => Proposal::Friend,
                         "party-invite" => Proposal::PartyInvite,
                         "meet" => Proposal::Meet { at: view.me.location.id, window: window(view, content) },
-                        "raid-sign-up" => Proposal::RaidSignup { boss: content.bosses.first()?.id },
+                        "raid-sign-up" => Proposal::RaidSignup { boss: content.bosses.iter().find(|boss| joinable_raid_meeting(view, content, boss.id).is_some_and(|(organizer, _)| organizer == to))?.id },
                         "buy-upgraded-weapon" | "buy-target-item" => {
                             let seller = view.here.players.iter().find(|player| player.player.id == to)?;
                             let weapon = seller.weapon.as_ref()?;
@@ -1162,7 +1231,11 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
                         .filter(|(_, quote)| quote.unit_price > 0)
                         .filter_map(|(vendor, quote)| {
                             let owned = view.me.inventory.iter().filter(|entry| entry.item.is_none() && entry.kind.id == quote.kind.id).map(|entry| u32::from(entry.qty)).sum::<u32>();
-                            let surplus = owned.saturating_sub(reserved_material(view, content, quote.kind.id));
+                            // Routine income keeps the potion that empty-stock
+                            // maintenance would immediately repurchase. Urgent
+                            // inn funding can still sell it when recovery needs cash.
+                            let potion = u32::from(quote.kind.id == content.population.potion && content.items[quote.kind.id.index()].kind == ItemKind::Consumable);
+                            let surplus = owned.saturating_sub(reserved_material(view, content, quote.kind.id).max(potion));
                             (surplus > 0).then_some((vendor, quote.kind.id, u16::try_from(surplus).expect("owned stack bounded")))
                         }).min_by_key(|(vendor, item, _)| (*item, *vendor))?;
                     BoundStep::Act(Act::Sell { vendor, item, qty: quantity })
@@ -1191,6 +1264,10 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
                             .filter(|player| !view.me.party.as_ref().is_some_and(|party| party.members.iter().any(|member| member.id == player.player.id)))
                             .min_by_key(|player| (view.relationships.iter().find(|edge| edge.player.id == player.player.id).map_or(Permille::ZERO, |edge| edge.familiarity), player.player.id))?.player.id;
                         (to, vec![fact])
+                    } else if step.argument.as_deref() == Some("raid-meeting") {
+                        let facts = raid_recruitment_facts(view, content)?;
+                        let to = view.here.players.iter().filter(|player| raid_recruit(view, content, player)).map(|player| player.player.id).min()?;
+                        (to, facts)
                     } else {
                         (friend(view).filter(|id| view.here.players.iter().any(|player| player.player.id == *id))?, guide_facts(view, content).into_iter().take(usize::from(content.tuning.gossip_facts)).collect())
                     };
@@ -1414,9 +1491,22 @@ fn assumptions(view: &Observation, content: &Content, steps: &[BoundStep]) -> Ve
     relevant.into_iter().take(4).map(|b| AssumptionStatus { fact: b.fact.clone(), value: b.value, confidence_min: Permille::new(i32::from(content.tuning.assumption_confidence)) }).collect()
 }
 
+// The actor's exact self-sign-up proves announcement succeeded even if a
+// recipient's response wakes the organizer before the time action completes.
+fn applied_raid_announcement(view: &Observation, boss: BossId, at: LocationId, window: &Window) -> bool {
+    view.commitments.iter().any(|commitment| commitment.proposer.id == view.me.id && commitment.recipient.id == view.me.id
+        && commitment.proposal == (Proposal::RaidSignup { boss })
+        && commitment.location.as_ref().is_some_and(|location| location.id == at)
+        && commitment.window.as_ref() == Some(window))
+}
+
 fn planned_episode_succeeded(view: &Observation, intention: &IntentionStatus) -> bool {
-    if let Some(BoundStep::Act(Act::Propose { to, proposal, .. })) = intention.steps.get(usize::from(intention.step)) {
-        return applied_proposal(view, *to, proposal).is_some();
+    if let Some(BoundStep::Act(act)) = intention.steps.get(usize::from(intention.step)) {
+        match act {
+            Act::Propose { to, proposal, .. } => return applied_proposal(view, *to, proposal).is_some(),
+            Act::AnnounceRaid { boss, at, window } => return applied_raid_announcement(view, *boss, *at, window),
+            _ => {},
+        }
     }
     if now(view) <= intention.last_step_at { return false; }
     let Some(outcome) = &view.last_outcome else { return false; };
@@ -1438,8 +1528,13 @@ fn planned_episode_succeeded(view: &Observation, intention: &IntentionStatus) ->
 fn advance(view: &Observation, content: &Content, intention: &mut IntentionStatus) {
     // A received response can wake the proposer before time advances. The actual
     // matching commitment proves this instant act succeeded without a timestamp trick.
-    while let Some(BoundStep::Act(Act::Propose { to, proposal, .. })) = intention.steps.get(usize::from(intention.step)) {
-        if applied_proposal(view, *to, proposal).is_none() { break; }
+    while let Some(BoundStep::Act(act)) = intention.steps.get(usize::from(intention.step)) {
+        let applied = match act {
+            Act::Propose { to, proposal, .. } => applied_proposal(view, *to, proposal).is_some(),
+            Act::AnnounceRaid { boss, at, window } => applied_raid_announcement(view, *boss, *at, window),
+            _ => false,
+        };
+        if !applied { break; }
         intention.step = intention.step.checked_add(1).expect("bounded intention");
     }
     if now(view) <= intention.last_step_at { return; }
@@ -1702,6 +1797,7 @@ fn next_action(view: &Observation, content: &Content, acts: &mut Vec<Act>) -> Op
     for (offset, step) in intention.steps[usize::from(intention.step)..].iter().enumerate() {
         match step {
             BoundStep::Act(Act::Propose { to, proposal, .. }) if applied_proposal(view, *to, proposal).is_some() => {},
+            BoundStep::Act(Act::AnnounceRaid { boss, at, window }) if applied_raid_announcement(view, *boss, *at, window) => {},
             BoundStep::Act(act) => {
                 if !routine_purchase_available(view, act, acts) { return None; }
                 acts.push(act.clone());
@@ -1739,7 +1835,7 @@ fn action_minutes(view: &Observation, content: &Content, action: &Action) -> u32
         Action::Repair { .. } => u32::from(content.tuning.repair_minutes),
         Action::WriteGuide { .. } => u32::from(content.tuning.write_guide_minutes),
         Action::CopyGuide { .. } => u32::from(content.tuning.copy_guide_minutes),
-        Action::FightBoss => u32::from(content.tuning.max_episode_minutes),
+        Action::FightBoss => u32::from(content.verbs.iter().find(|verb| verb.name == "fight-boss").expect("boss fight verb exists").max_minutes.min(content.tuning.max_episode_minutes)),
     }
 }
 
@@ -1981,7 +2077,9 @@ fn offer_respects_resources(view: &Observation, content: &Content, offer: &Act, 
             Good::Items { kind, qty } => {
                 let owned = view.me.inventory.iter().filter(|entry| entry.kind.id == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>();
                 let chosen = planned.iter().flat_map(outgoing_goods).filter_map(|good| if let Good::Items { kind: selected, qty } = good { (*selected == *kind).then_some(u32::from(*qty)) } else { None }).sum::<u32>();
-                if owned.saturating_sub(u32::from(*qty)) < reserved_material(view, content, *kind).max(chosen) { return false; }
+                let sold = planned.iter().filter_map(|act| if let Act::Sell { item, qty, .. } = act { (*item == *kind).then_some(u32::from(*qty)) } else { None }).sum::<u32>();
+                let available = owned.saturating_sub(sold);
+                if u32::from(*qty) > available || available - u32::from(*qty) < reserved_material(view, content, *kind).max(chosen) { return false; }
             }
             Good::Item { item } => {
                 if view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active))
@@ -2049,6 +2147,52 @@ fn replace_weapon(view: &Observation, content: &Content, acts: &mut Vec<Act>) ->
     Some(action)
 }
 
+// Recruitment shares only the held announcement matching the actor's own live
+// sign-up. A remembered organizer for another meeting cannot redirect this message.
+fn raid_recruitment_facts(view: &Observation, content: &Content) -> Option<Vec<FactRef>> {
+    if view.me.raid.is_some() { return None; }
+    view.commitments.iter().filter(|commitment| commitment.proposer.id == view.me.id && commitment.recipient.id == view.me.id
+        && matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active)
+        && commitment.obligations.iter().any(|obligation| obligation.player.id == view.me.id
+            && obligation.duty == ObligationDuty::Attend && obligation.state == ObligationState::Pending))
+        .filter_map(|commitment| {
+            let Proposal::RaidSignup { boss } = commitment.proposal else { return None; };
+            let window = commitment.window.as_ref()?;
+            let at = commitment.location.as_ref()?.id;
+            if now(view) >= window.end { return None; }
+            let meeting = belief(view, content, "raid-meeting", u32::from(boss.0), u32::from(at.0))
+                .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)?;
+            let organizer = belief(view, content, "raid-organizer", u32::from(boss.0), 0)
+                .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)?;
+            if i64::from(meeting.value) != i64::from(window.start.0) || i64::from(organizer.value) != i64::from(view.me.id.0) { return None; }
+            let mut facts = vec![meeting.fact.clone(), organizer.fact.clone()];
+            let location = content.bosses[boss.index()].location;
+            if let Some(exists) = belief(view, content, "location-exists", u32::from(location.0), 0)
+                .filter(|belief| belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence) { facts.push(exists.fact.clone()); }
+            Some((commitment.id, facts))
+        }).min_by_key(|(id, _)| *id).map(|(_, facts)| facts)
+}
+
+fn raid_recruit(view: &Observation, content: &Content, player: &PerceivedPlayer) -> bool {
+    player.player.id != view.me.id && player.raid.is_none()
+        && (u16::from(player.level) >= content.tuning.raid_min_level
+            || view.relationships.iter().any(|edge| edge.player.id == player.player.id && edge.friend))
+}
+
+// An announced self-sign-up is a recruiting purpose even while another plan is
+// selected. Planned acts and replies retain their budget priority.
+fn recruit_raid(view: &Observation, content: &Content, acts: &mut Vec<Act>) {
+    let Some(facts) = raid_recruitment_facts(view, content) else { return; };
+    let mut players: Vec<_> = view.here.players.iter().filter(|player| raid_recruit(view, content, player)).collect();
+    players.sort_by_key(|player| player.player.id);
+    for player in players {
+        if acts.len() == MAX_ACTS_PER_TURN { break; }
+        if acts.iter().any(|act| matches!(act, Act::Tell { to, facts: assertions, .. } if *to == player.player.id
+            && assertions.iter().map(|assertion| &assertion.fact).eq(facts.iter()))) { continue; }
+        acts.push(Act::Tell { to: player.player.id, facts: facts.iter().cloned().map(|fact| Assertion { fact, value: None }).collect(), via: None });
+    }
+}
+
 /// Planned acts have priority over inbox replies and optional offers on every return path.
 fn finish_turn(view: &Observation, content: &Content, acts: Vec<Act>, mut action: Action) -> Turn {
     let (mut essential, offers): (Vec<_>, Vec<_>) = acts.into_iter().partition(|act| !matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. }));
@@ -2073,7 +2217,8 @@ fn finish_turn(view: &Observation, content: &Content, acts: Vec<Act>, mut action
 // used first-hop route are covered. Uninstrumented inputs, losing targets and
 // future boss phases cannot become causes just because their facts are held.
 fn finish_decision(view: &Observation, content: &Content, acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
-    let turn = finish_turn(view, content, acts, action);
+    let mut turn = finish_turn(view, content, acts, action);
+    recruit_raid(view, content, &mut turn.acts);
     if !capture { return (turn, Vec::new()); }
     let mut used = Vec::<&BeliefStatus>::new();
     if let Action::Travel { to } = turn.action
@@ -3131,6 +3276,59 @@ mod tests {
     }
 
     #[test]
+    fn routine_income_sales_keep_the_potion_that_the_reflex_would_repurchase() {
+        let mut content = pack();
+        content.population.potion = ItemKindId(1);
+        for (id, kind) in [(0, ItemKind::Material), (1, ItemKind::Consumable)] {
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 50, sell_price: 25 });
+        }
+        content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 4)], base_success: Permille::ONE });
+        content.goals[0].complete = "ongoing".into();
+        content.verbs[1].name = "sell".into();
+        content.verbs[1].kind = VerbKind::Act;
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
+        let mut actor = view();
+        for (id, quantity) in [(0, 4), (1, 1)] { actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(id), name: format!("item-{id}") }, qty: quantity, plus: 0, durability: 0 }); }
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "buyer".into() }, stock: vec![VendorStock { kind: actor.me.inventory[1].kind.clone(), buy_price: 50, sell_price: 25 }], buyback: actor.me.inventory.iter().map(|entry| BuybackQuote { kind: entry.kind.clone(), unit_price: 25 }).collect(), services: vec![] });
+        actor.mind = review(&actor, &content);
+        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Sell { .. } | Act::Buy { .. })));
+        actor.me.inventory[1].qty = 3;
+        actor.mind = review(&actor, &content);
+        assert!(decide(&actor, &content).acts.contains(&Act::Sell { vendor: VendorId(0), item: ItemKindId(1), qty: 2 }));
+        actor.me.inventory[1].qty = 1;
+        actor.me.fatigue = 1000;
+        actor.me.col = 0;
+        actor.here.inn.as_mut().unwrap().fee = 125;
+        let recovery = decide(&actor, &content);
+        assert_eq!(recovery.action, Action::Rest { hours: 6 });
+        assert!(recovery.acts.contains(&Act::Sell { vendor: VendorId(0), item: ItemKindId(1), qty: 1 }));
+    }
+
+    #[test]
+    fn a_selected_vendor_sale_prevents_an_optional_trade_pledging_the_same_stack() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "hide".into(), kind: ItemKind::Material, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 4 });
+        content.goals[0].complete = "ongoing".into();
+        content.verbs[1].name = "sell".into();
+        content.verbs[1].kind = VerbKind::Act;
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
+        content.storylets.push(StoryletDef { id: StoryletId(0), name: "offer-surplus".into(), kind: StoryletKind::Offer, anchor: "here".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::SellMaterials), window_minutes: 360, quantity: 5, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "offer-surplus".into() });
+        let mut actor = view();
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "hide".into() }, qty: 5, plus: 0, durability: 0 });
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "buyer".into() }, stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind.clone(), unit_price: 4 }], services: vec![] });
+        let sale = Act::Sell { vendor: VendorId(0), item: ItemKindId(0), qty: 5 };
+        let trade = Act::Propose { to: PlayerId(1), proposal: Proposal::Exchange { give: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 5 }] }, want: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location.id, window: window(&actor, &content) }, via: Some(StoryletId(0)) };
+        actor.opportunities.push(Opportunity { storylet: NamedStorylet { id: StoryletId(0), name: "offer-surplus".into() }, description: "sell surplus".into(), cast: vec![], act: trade.clone() });
+        actor.mind = review(&actor, &content);
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&sale));
+        assert!(!turn.acts.contains(&trade));
+        assert!(!offer_respects_resources(&actor, &content, &trade, std::slice::from_ref(&sale)));
+        actor.me.inventory[0].qty = 10;
+        assert!(offer_respects_resources(&actor, &content, &trade, &[sale]));
+    }
+
+    #[test]
     fn a_vendor_sale_can_fund_income_without_selling_reserved_upgrade_materials() {
         let mut content = pack();
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
@@ -3800,6 +3998,228 @@ mod tests {
         assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 360 });
         actor.commitments[0].state = CommitmentState::Broken;
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
+    }
+
+    #[test]
+    fn a_formed_raid_leader_can_plan_the_known_boss_without_another_signup() {
+        let mut content = pack();
+        content.goals[0].name = "clear-boss".into();
+        content.goals[0].complete = "boss-defeated".into();
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        content.verbs.push(VerbDef { id: VerbId(2), name: "fight-boss".into(), kind: VerbKind::Action, resolver: "fight-boss".into(), describe: "Fight".into(), min_minutes: 1, max_minutes: 180, fatigue_per_hour: 200, learns: vec![], chronicles: vec![] });
+        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "leads-formed-raid".into(), input: "leads-formed-raid".into(), argument: None, curve: CurveId(0), weight: 0 });
+        content.methods[0].considerations = vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }];
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("own-raid-boss-room".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None }];
+        let mut actor = view();
+        actor.me.level = 8;
+        let leader = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0), name: "boss".into() }, leader: leader.clone(), members: (0..6).map(|id| NamedPlayer { id: PlayerId(id), name: format!("member-{id}") }).collect(), next_action: None });
+        actor.mind = review(&actor, &content);
+        let started = actor.mind.intention.as_ref().unwrap().started;
+        let travel = decide(&actor, &content);
+        assert_eq!(travel.action, Action::Travel { to: LocationId(2) });
+        assert!(!travel.acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::RaidSignup { .. }, .. } | Act::AnnounceRaid { .. })));
+        actor.time.minute_of_day += 30;
+        actor.me.location = NamedLocation { id: LocationId(2), name: "boss-room".into() };
+        actor.here.location = actor.me.location.clone();
+        actor.last_outcome = Some(ActionOutcome { action: travel.action, minutes: 30, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::FightBoss);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().started, started);
+        assert_eq!(action_minutes(&actor, &content, &Action::FightBoss), 180);
+        actor.me.raid.as_mut().unwrap().leader.id = PlayerId(1);
+        assert_eq!(input(&actor, &content, "leads-formed-raid", None), 0);
+        actor.me.raid.as_mut().unwrap().leader.id = actor.me.id;
+        actor.me.hp = 1;
+        assert_ne!(decide(&actor, &content).action, Action::FightBoss);
+        actor.me.hp = actor.me.hp_max;
+        actor.me.location = NamedLocation { id: LocationId(0), name: "town".into() };
+        actor.here.location = actor.me.location.clone();
+        actor.here.routes.clear();
+        actor.beliefs.clear();
+        let mut unprepared = actor.clone();
+        unprepared.mind.intention = None;
+        assert!(!trace(&unprepared, &content).methods.iter().any(|candidate| candidate.allowed));
+    }
+
+    fn raid_planning_fixture() -> (Content, Observation) {
+        let mut content = pack();
+        content.tuning.raid_min_level = 8;
+        content.goals[0].complete = "ongoing".into();
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        for (id, name) in [(3, "raid-meeting"), (4, "raid-organizer")] {
+            content.facts.push(FactKindDef { id: FactKindId(id), name: name.into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
+        }
+        for (id, name) in [(2, "announce-raid"), (3, "propose")] {
+            content.verbs.push(VerbDef { id: VerbId(id), name: name.into(), kind: VerbKind::Act, resolver: name.into(), describe: name.into(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
+        }
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(2)), selector: Some("raid-meeting".into()), argument: None, until: None }];
+        content.methods[0].considerations = vec![WeightedConsideration { consideration: ConsiderationId(0), gate: false }];
+        content.methods.push(MethodDef { id: MethodId(1), name: "join".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(3)), selector: Some("raid-meeting".into()), argument: Some("raid-sign-up".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: Some("raid-meeting".into()), argument: None, until: None }] });
+        content.goals[0].methods.push(MethodId(1));
+        let mut actor = view();
+        actor.me.level = 8;
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "organizer".into() }, level: 8, weapon: None, party: None, raid: None });
+        for (kind, value) in [(3, 120), (4, 1)] {
+            actor.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(kind), a: 0, b: 0 }, value, ..zone_belief(0, 0) });
+        }
+        (content, actor)
+    }
+
+    #[test]
+    fn a_kept_signup_that_did_not_form_a_raid_fails_before_the_boss_trip() {
+        for organizing in [true, false] {
+            let (content, mut actor) = raid_planning_fixture();
+            actor.mind = review(&actor, &content);
+            let participant = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+            let organizer = if organizing { participant.clone() } else { actor.here.players[0].player.clone() };
+            actor.commitments.push(CommitmentStatus { id: CommitmentId(7), proposer: organizer.clone(), recipient: organizer, proposal: Proposal::RaidSignup { boss: BossId(0) }, state: CommitmentState::Kept,
+                obligations: vec![ObligationStatus { player: participant, duty: ObligationDuty::Attend, state: ObligationState::Kept }], offered_items: vec![], window: Some(Window { start: SimTime(60), end: SimTime(120) }), location: Some(actor.me.location.clone()) });
+            let intention = actor.mind.intention.as_mut().unwrap();
+            intention.steps = vec![BoundStep::Attend { commitment: CommitmentId(7) }, BoundStep::Action(Action::Travel { to: LocationId(2) }), BoundStep::Action(Action::FightBoss)];
+            intention.step = 0;
+            actor.time.minute_of_day += 120;
+            actor.last_outcome = Some(ActionOutcome { action: Action::Wait { minutes: 120 }, minutes: 120, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+            let (mind, cause) = review_with_cause(&actor, &content);
+            assert_eq!(cause, ReviewCause::Failure);
+            assert_eq!(mind.goals[0].failures, 1);
+            assert!(goal_reasons(&actor, &content, &actor.mind.goals[0]).iter().any(|reason| reason.reference == ReasonRef::Commitment(CommitmentId(7))));
+            let mut replanned = actor.clone();
+            replanned.mind = mind;
+            assert!(!matches!(decide(&replanned, &content).action, Action::FightBoss | Action::Travel { to: LocationId(2) }));
+            actor.mind.intention.as_mut().unwrap().step = 1;
+            assert_eq!(review_with_cause(&actor, &content).1, ReviewCause::Failure);
+            actor.mind.intention.as_mut().unwrap().step = 2;
+            assert_eq!(review_with_cause(&actor, &content).1, ReviewCause::Failure);
+            actor.mind.intention.as_mut().unwrap().step = 0;
+            // Absentees can make the aggregate commitment Broken despite enough
+            // actual attendees forming a raid. Own membership proves the purpose.
+            actor.commitments[0].state = CommitmentState::Broken;
+            actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0), name: "boss".into() }, leader: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, members: (0..6).map(|id| NamedPlayer { id: PlayerId(id), name: format!("member-{id}") }).collect(), next_action: None });
+            let (formed, cause) = review_with_cause(&actor, &content);
+            assert_ne!(cause, ReviewCause::Failure);
+            assert_eq!(formed.goals[0].failures, 0);
+            actor.mind = formed;
+            assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(2) });
+        }
+    }
+
+    #[test]
+    fn a_reachable_trusted_meeting_is_joined_instead_of_creating_a_competing_announcement() {
+        let (content, mut actor) = raid_planning_fixture();
+        actor.mind = review(&actor, &content);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(1));
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&Act::Propose { to: PlayerId(1), proposal: Proposal::RaidSignup { boss: BossId(0) }, via: None }));
+        assert!(!turn.acts.iter().any(|act| matches!(act, Act::AnnounceRaid { .. })));
+        let goal = actor.mind.goals[0].clone();
+        actor.time.minute_of_day += 120;
+        assert!(bind_step(&actor, &content, &goal, &content.methods[0].steps[0], 0).is_some());
+        actor.time.minute_of_day -= 120;
+        actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player.clone(), trust: -1, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![] });
+        assert!(bind_step(&actor, &content, &goal, &content.methods[0].steps[0], 0).is_some());
+        actor.relationships[0].trust = 0;
+        actor.here.players.clear();
+        assert!(bind_step(&actor, &content, &goal, &content.methods[0].steps[0], 0).is_some());
+        actor.here.players.push(PerceivedPlayer { player: actor.relationships[0].player.clone(), level: 8, weapon: None, party: None, raid: None });
+        actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(3)).unwrap().fact.b = 1;
+        actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(3)).unwrap().value = 10;
+        assert!(bind_step(&actor, &content, &goal, &content.methods[0].steps[0], 0).is_some());
+    }
+
+    #[test]
+    fn accepted_raid_membership_advances_the_shared_signup_and_reuses_an_organizers_live_window() {
+        let (content, mut actor) = raid_planning_fixture();
+        actor.mind = review(&actor, &content);
+        let organizer = actor.here.players[0].player.clone();
+        let participant = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+        let deadline = Window { start: SimTime(120), end: SimTime(360) };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(4), proposer: organizer.clone(), recipient: organizer.clone(), proposal: Proposal::RaidSignup { boss: BossId(0) }, state: CommitmentState::Accepted,
+            obligations: vec![ObligationStatus { player: organizer.clone(), duty: ObligationDuty::Attend, state: ObligationState::Pending }, ObligationStatus { player: participant.clone(), duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(deadline.clone()), location: Some(actor.me.location.clone()) });
+        let mut intention = actor.mind.intention.clone().unwrap();
+        intention.steps = vec![BoundStep::Act(Act::Propose { to: organizer.id, proposal: Proposal::RaidSignup { boss: BossId(0) }, via: None }), BoundStep::Attend { commitment: CommitmentId(4) }];
+        actor.mind.intention = Some(intention.clone());
+        assert!(planned_episode_succeeded(&actor, &intention));
+        assert!(!can_propose(&actor, &content, organizer.id, &Proposal::RaidSignup { boss: BossId(0) }));
+        advance(&actor, &content, &mut intention);
+        assert_eq!(intention.step, 1);
+        actor.mind.intention = Some(intention);
+        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::RaidSignup { .. }, .. })));
+        actor.commitments[0].proposer = participant.clone();
+        actor.commitments[0].recipient = participant;
+        actor.commitments[0].obligations.remove(0);
+        let goal = &actor.mind.goals[0];
+        let rebound = bind_step(&actor, &content, goal, &content.methods[0].steps[0], 0).unwrap();
+        assert!(matches!(&rebound[0], BoundStep::Act(Act::AnnounceRaid { window, .. }) if *window == deadline));
+    }
+
+    #[test]
+    fn explicit_raid_recruitment_reaches_local_peers_with_only_the_matching_held_meeting() {
+        let mut content = pack();
+        content.tuning.raid_min_level = 8;
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        for (id, name) in [(3, "raid-meeting"), (4, "raid-organizer")] {
+            content.facts.push(FactKindDef { id: FactKindId(id), name: name.into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
+        }
+        let mut actor = view();
+        actor.me.level = 8;
+        actor.mind = review(&actor, &content);
+        actor.mind.intention.as_mut().unwrap().steps = vec![BoundStep::Action(Action::Wait { minutes: 60 })];
+        content.verbs.push(VerbDef { id: VerbId(2), name: "tell".into(), kind: VerbKind::Act, resolver: "tell".into(), describe: "Tell".into(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(2)), selector: Some("service-customers".into()), argument: Some("raid-meeting".into()), until: None }];
+        let organizer = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+        let deadline = Window { start: SimTime(60), end: SimTime(360) };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: organizer.clone(), recipient: organizer.clone(), proposal: Proposal::RaidSignup { boss: BossId(0) }, state: CommitmentState::Accepted,
+            obligations: vec![ObligationStatus { player: organizer, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(deadline), location: Some(actor.me.location.clone()) });
+        let facts = [FactRef { kind: FactKindId(3), a: 0, b: 0 }, FactRef { kind: FactKindId(4), a: 0, b: 0 }, FactRef { kind: FactKindId(0), a: 2, b: 0 }];
+        for (fact, value) in facts.iter().cloned().zip([60, 0, 1]) {
+            actor.beliefs.push(BeliefStatus { fact, value, ..zone_belief(0, 0) });
+        }
+        for id in (1..=8).rev() {
+            actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("peer-{id}") }, level: if id <= 6 { 8 } else { 1 }, weapon: None, party: None, raid: None });
+        }
+        actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player.clone(), affinity: 100, trust: 100, respect: 0, familiarity: Permille::ONE, friend: true, memories: vec![] });
+        let turn = decide(&actor, &content);
+        let recipients: Vec<_> = turn.acts.iter().filter_map(|act| if let Act::Tell { to, facts: assertions, via: None } = act {
+            assert_eq!(assertions.iter().map(|assertion| assertion.fact.clone()).collect::<Vec<_>>(), facts);
+            assert!(assertions.iter().all(|assertion| assertion.value.is_none()));
+            Some(*to)
+        } else { None }).collect();
+        assert_eq!(recipients, vec![PlayerId(1), PlayerId(2), PlayerId(3), PlayerId(4), PlayerId(5), PlayerId(6), PlayerId(8)]);
+        let goal = &actor.mind.goals[0];
+        let bound = bind_step(&actor, &content, goal, &content.methods[0].steps[0], 0).unwrap();
+        assert!(matches!(&bound[0], BoundStep::Act(Act::Tell { to: PlayerId(1), facts: assertions, .. }) if assertions.len()==3));
+        let announcement = Act::AnnounceRaid { boss: BossId(0), at: actor.me.location.id, window: actor.commitments[0].window.clone().unwrap() };
+        actor.mind.intention.as_mut().unwrap().steps.insert(0, BoundStep::Act(announcement));
+        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::AnnounceRaid { .. })));
+        let mut advanced = actor.mind.intention.clone().unwrap();
+        advance(&actor, &content, &mut advanced);
+        assert_eq!(advanced.step, 1);
+        assert_eq!(advanced.started, actor.mind.intention.as_ref().unwrap().started);
+        actor.mind.intention = Some(advanced);
+        let one_tell = turn.acts.iter().find(|act| matches!(act, Act::Tell { .. })).unwrap().clone();
+        let repeated = finish_decision(&actor, &content, vec![one_tell], Action::Wait { minutes: 60 }, false, true).0;
+        assert_eq!(repeated.acts.len(), 7);
+        for id in 10..50 {
+            actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("peer-{id}") }, level: 8, weapon: None, party: None, raid: None });
+        }
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: actor.here.players[0].player.clone(), time: now(&actor), content: MessageContent::Proposal(Proposal::Friend), via: None });
+        let bounded = finish_decision(&actor, &content, vec![], Action::Wait { minutes: 60 }, false, true).0;
+        assert_eq!(bounded.acts.len(), MAX_ACTS_PER_TURN);
+        assert!(matches!(bounded.acts[0], Act::Reply { message: MessageId(0), .. }));
+        assert_eq!(bounded.acts.iter().filter(|act| matches!(act, Act::Tell { .. })).count(), MAX_ACTS_PER_TURN-1);
+        actor.inbox.clear();
+        actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(4)).unwrap().value = 9;
+        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Tell { .. })));
+        actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(4)).unwrap().value = 0;
+        actor.time.minute_of_day += 360;
+        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Tell { .. })));
+        actor.time.minute_of_day -= 360;
+        actor.mind.intention = None;
+        assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Tell { .. })));
+        actor.commitments[0].proposer = actor.here.players[0].player.clone();
+        actor.commitments[0].recipient = actor.here.players[0].player.clone();
+        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Tell { .. })));
     }
 
     #[test]

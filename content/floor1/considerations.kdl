@@ -234,3 +234,9 @@ consideration "upgrade-material-source-unknown" {
     curve "boolean-gate"
     weight 0
 }
+
+consideration "leads-formed-raid" {
+    input "leads-formed-raid"
+    curve "boolean-gate"
+    weight 0
+}

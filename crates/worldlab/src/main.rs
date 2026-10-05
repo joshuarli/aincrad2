@@ -38,6 +38,10 @@ struct RunOptions {
 #[derive(Subcommand)]
 enum Cmd {
     Run { #[command(flatten)] options:RunOptions },
+    Mvp { #[command(flatten)] options:RunOptions },
+    History { run:PathBuf, #[arg(short='o',long)] output:Option<PathBuf> },
+    #[cfg(feature="memory-audit")]
+    AuditMemory { run:PathBuf },
     Verify { run:PathBuf },
     Summary { run:PathBuf },
     Bio { run:PathBuf, player:String, #[arg(long)] why:bool },
@@ -62,6 +66,10 @@ struct BatchRow { seed:u64, metrics:Metrics, patterns:Vec<String>, elapsed_micro
 fn main() -> Result<()> {
     match Cli::parse().cmd {
         Cmd::Run { options } => { let (world,_,_) = run(&options)?; println!("{}", a2_sim::world::hex(&world.hash())); }
+        Cmd::Mvp { options } => { let path=run_mvp(&options)?;println!("{}",path.display()); }
+        Cmd::History { run,output } => { let saved=storage::load(&run)?;let path=output.unwrap_or_else(||run.join("history.html"));write_history(&saved,&path)?;println!("{}",path.display()); }
+        #[cfg(feature="memory-audit")]
+        Cmd::AuditMemory { run } => audit_memory(&run)?,
         Cmd::Verify { run:path } => { let saved=storage::load(&path)?; require_code(&saved)?; let replayed=replay(&saved, None, saved.world.time)?;
             if replayed.hash()!=saved.world.hash() { return Err(miette!("replay final hash differs: {} != {}",a2_sim::world::hex(&replayed.hash()),saved.meta.final_hash)); }
             println!("verified {}",saved.meta.final_hash); }
@@ -148,6 +156,28 @@ fn run(options:&RunOptions)->Result<(World,u64,u64)> {
     Ok((world,elapsed,peak))
 }
 fn state_bytes(world:&World)->u64 {a2_sim::memory::state_allocation_bound(world)}
+fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
+    fs::write(path,a2_worldlab::report::render(saved)).into_diagnostic()
+}
+fn run_mvp(options:&RunOptions)->Result<PathBuf> {
+    let root=options.output.as_ref().ok_or_else(||miette!("mvp requires -o RUN_DIR to preserve the run behind its history"))?;
+    let _=run(options)?;
+    let path=root.join("history.html");write_history(&storage::load(root)?,&path)?;Ok(path)
+}
+#[cfg(feature="memory-audit")]
+fn audit_memory(path:&Path)->Result<()> {
+    let saved=storage::load(path)?;require_code(&saved)?;
+    let (result,audit)=a2_sim::memory::audit(|| {
+        let world=replay(&saved,None,saved.world.time)?;
+        a2_sim::memory::capture(&world);Ok::<_,miette::Report>(world)
+    });
+    let replayed=result?;
+    if replayed.hash()!=saved.world.hash(){return Err(miette!("memory audit replay differs from saved final hash"));}
+    if audit.checkpoints==0{return Err(miette!("memory audit captured no states"));}
+    let report=serde_json::json!({"seed":saved.meta.seed,"code":saved.meta.code,"content_fingerprint":saved.meta.content_fingerprint,"final_hash":saved.meta.final_hash,"players":saved.meta.players,"peak_bytes":audit.peak_bytes,"checkpoints":audit.checkpoints,"below_64kib_per_player":audit.peak_bytes<65_536u64*u64::from(saved.meta.players),"measurement":"instrumented peak conservative owned-state allocation bound; excludes chronicle backing, allocator overhead, fragmentation and temporary allocations","speed_acceptance":"not-measured"});
+    fs::write(path.join("memory-audit.json"),serde_json::to_vec_pretty(&report).into_diagnostic()?).into_diagnostic()?;
+    print_json(&report)
+}
 fn save_final(root:&Path,content:&Content,world:&World,day_cap:u32,elapsed:u64,peak:u64)->Result<()> {
     let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,
         end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:elapsed};
@@ -166,6 +196,8 @@ fn replay(saved:&SavedRun,nearest:Option<SimTime>,until:SimTime)->Result<World> 
         for player in &initial.players {if let a2_sim::state::Controller::External(slot)=player.controller {fresh.setup_external(player.id,slot).map_err(|e|miette!("{e}"))?;}}
         if fresh.hash()!=initial.hash() {return Err(miette!("initial snapshot differs from fresh seeded world"));}fresh
     };
+    #[cfg(feature="memory-audit")]
+    a2_sim::memory::capture(&world);
     world.content=saved.content.clone();
     let already=world.input_log.len();
     for (index,input) in saved.inputs.iter().enumerate().skip(already).filter(|(_,input)|input.time<=until) {
@@ -474,6 +506,31 @@ mod tests {
         let actual:BTreeSet<_>=world.observe(beta.id).mind.traits.iter().map(|trait_|trait_.kind.id).collect();
         let expected:BTreeSet<_>=content.population.trait_ranges.iter().map(|(kind,_,_,_)|*kind).collect();
         assert_eq!(actual,expected,"beta overrides must preserve every ordinary trait");
+    }
+    #[test]
+    fn mvp_writes_history_from_one_completed_saved_simulation() {
+        let root=std::env::temp_dir().join(format!("a2-history-pipeline-{}",std::process::id()));
+        let options=RunOptions {seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1"),players:Some(6),overlay:vec![],day_cap:2,output:Some(root.clone())};
+        let path=run_mvp(&options).unwrap();let saved=storage::load(&root).unwrap();
+        assert_eq!(path,root.join("history.html"));
+        assert_eq!(fs::read_to_string(path).unwrap(),a2_worldlab::report::render(&saved));
+        assert_eq!(saved.world.ended,Some(a2_sim::state::EndReason::Stalled));
+        assert_eq!(saved.world.chronicle.iter().filter(|event|saved.content.chronicle_kinds[event.kind.index()].name=="run-ended").count(),1);
+        assert_eq!(saved.meta.final_hash,a2_sim::world::hex(&saved.world.hash()));
+        fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    #[cfg(feature="memory-audit")]
+    fn memory_audit_replays_exact_saved_world_and_writes_separate_peak_evidence() {
+        let root=std::env::temp_dir().join(format!("a2-memory-audit-cli-{}",std::process::id()));
+        let options=RunOptions {seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1"),players:Some(6),overlay:vec![],day_cap:2,output:Some(root.clone())};
+        let _=run(&options).unwrap();let original=fs::read(root.join("meta.json")).unwrap();
+        audit_memory(&root).unwrap();let saved=storage::load(&root).unwrap();
+        let audit:serde_json::Value=serde_json::from_slice(&fs::read(root.join("memory-audit.json")).unwrap()).unwrap();
+        assert_eq!(audit["final_hash"],saved.meta.final_hash);assert_eq!(audit["code"],saved.meta.code);
+        assert!(audit["peak_bytes"].as_u64().unwrap()>0);assert!(audit["checkpoints"].as_u64().unwrap()>2);
+        assert_eq!(fs::read(root.join("meta.json")).unwrap(),original);
+        fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn real_pack_multi_seed_checkpoints_preserve_invariants_and_snapshot_continuations() {

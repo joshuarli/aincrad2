@@ -9,11 +9,18 @@ PATTERNS = (
     "stale-beta-belief-death", "broken-commitment-refusal", "recurring-party",
     "death-caused-career-change",
 )
-MEMORY_NOTE = (
+OPTIONAL_PATTERNS = ("hidden-location-three-hops",)
+ALLOWED_PATTERNS = PATTERNS + OPTIONAL_PATTERNS
+SAMPLED_MEMORY_NOTE = (
     "Owned allocation upper bound, sampled initially, daily and finally; excludes "
     "chronicle backing, allocator metadata, fragmentation and temporary allocations. "
     "It cannot prove the peak between samples."
 )
+INSTRUMENTED_MEMORY_NOTE = (
+    "Instrumented peak conservative owned-state allocation bound; excludes chronicle "
+    "backing, allocator overhead, fragmentation and temporary allocations."
+)
+MEMORY_AUDIT_MEASUREMENT = INSTRUMENTED_MEMORY_NOTE
 
 
 def load(path):
@@ -47,6 +54,37 @@ def metadata(run):
     if not isinstance(meta.get("end_reason"), str):
         raise ValueError(f"{run}: missing end reason")
     return meta
+
+
+def memory_certificate(run, meta):
+    path = run / "memory-audit.json"
+    if not path.exists():
+        return None
+    certificate = load(path)
+    fields = {"seed", "code", "content_fingerprint", "final_hash", "players",
+              "peak_bytes", "checkpoints", "below_64kib_per_player", "measurement",
+              "speed_acceptance"}
+    if not isinstance(certificate, dict) or set(certificate) != fields:
+        raise ValueError(f"{path}: malformed memory audit certificate fields")
+    integer(certificate["seed"], f"{path}: seed")
+    integer(certificate["players"], f"{path}: players", 1)
+    for key in ("code", "content_fingerprint", "final_hash"):
+        digest(certificate[key], f"{path}: {key}")
+    for key in ("seed", "code", "content_fingerprint", "final_hash", "players"):
+        if certificate[key] != meta[key]:
+            raise ValueError(f"{path}: {key} differs from saved run metadata")
+    peak_bytes = integer(certificate["peak_bytes"], f"{path}: peak_bytes")
+    integer(certificate["checkpoints"], f"{path}: checkpoints", 1)
+    below_limit = peak_bytes < 65536 * meta["players"]
+    if type(certificate["below_64kib_per_player"]) is not bool:
+        raise ValueError(f"{path}: below_64kib_per_player must be boolean")
+    if certificate["below_64kib_per_player"] is not below_limit:
+        raise ValueError(f"{path}: threshold result conflicts with peak_bytes")
+    if certificate["measurement"] != MEMORY_AUDIT_MEASUREMENT:
+        raise ValueError(f"{path}: unrecognized memory measurement")
+    if certificate["speed_acceptance"] != "not-measured":
+        raise ValueError(f"{path}: memory audit cannot certify speed")
+    return certificate
 
 
 def gate(observations, threshold, name):
@@ -106,7 +144,7 @@ def report_batch(root, reference_code):
         if "invariant_error" not in row or (row["invariant_error"] is not None and not isinstance(row["invariant_error"], str)):
             raise ValueError(f"{root}: seed {seed} missing invariant result")
         patterns = row.get("patterns")
-        if not isinstance(patterns, list) or any(pattern not in PATTERNS for pattern in patterns) or len(set(patterns)) != len(patterns):
+        if not isinstance(patterns, list) or any(pattern not in ALLOWED_PATTERNS for pattern in patterns) or len(set(patterns)) != len(patterns):
             raise ValueError(f"{root}: seed {seed} malformed emergence evidence")
         metas[seed] = meta
     if len({meta["content_fingerprint"] for meta in metas.values()}) != 1:
@@ -134,11 +172,63 @@ def report_batch(root, reference_code):
     speed["measured_status"] = measured_speed["status"]
     if not final or release_status not in ("pass", "fail"):
         speed["status"] = "pending-full-release-run" if not final else "pending-release-build"
-    memory = gate([(row["seed"], (row["peak_state_bytes"] + metas[row["seed"]]["players"] - 1) // metas[row["seed"]]["players"]) for row in rows], 65536, "maximum_bound_bytes_per_player_ceiling")
-    # Compare the total bound exactly; rounding up is only for displaying the ratio.
-    memory["failed_seeds"] = [row["seed"] for row in rows if row["peak_state_bytes"] >= 65536 * metas[row["seed"]]["players"]]
-    memory["status"] = "fail-sampled-bound" if memory["failed_seeds"] else "pass-sampled-bound"
-    memory["note"] = MEMORY_NOTE
+    sampled_failed = [row["seed"] for row in rows if row["peak_state_bytes"] >= 65536 * metas[row["seed"]]["players"]]
+    sampled_maximum = max((row["peak_state_bytes"] + metas[row["seed"]]["players"] - 1) // metas[row["seed"]]["players"] for row in rows)
+    certificates = {}
+    missing_certificates = []
+    for row in rows:
+        seed = row["seed"]
+        certificate = memory_certificate(root / f"s{seed}", metas[seed])
+        if certificate is None:
+            missing_certificates.append(seed)
+        else:
+            certificates[seed] = certificate
+    certified_failed = [seed for seed, certificate in certificates.items()
+                        if not certificate["below_64kib_per_player"]]
+    if sampled_failed:
+        memory_status = "fail-sampled-bound"
+    elif certified_failed:
+        memory_status = "fail-instrumented-bound"
+    elif missing_certificates:
+        memory_status = "pending-instrumented-audit-coverage"
+    else:
+        memory_status = "pass-instrumented-bound"
+    instrumented_status = (
+        "fail-instrumented-bound" if certified_failed else
+        "pending-instrumented-audit-coverage" if missing_certificates else
+        "pass-instrumented-bound"
+    )
+    certified_maximum = max(
+        ((certificate["peak_bytes"] + metas[seed]["players"] - 1) // metas[seed]["players"]
+         for seed, certificate in certificates.items()),
+        default=None,
+    )
+    memory = {
+        "status": memory_status,
+        "sampled_status": "fail-sampled-bound" if sampled_failed else "pass-sampled-bound",
+        "instrumented_status": instrumented_status,
+        "maximum_bound_bytes_per_player_ceiling": sampled_maximum,
+        "maximum_instrumented_peak_bytes_per_player_ceiling": certified_maximum,
+        "strict_threshold": 65536,
+        "failed_seeds": sorted(set(sampled_failed) | set(certified_failed)),
+        "sampled_failed_seeds": sampled_failed,
+        "instrumented_failed_seeds": certified_failed,
+        "missing_seeds": missing_certificates,
+        "certificate_coverage": {
+            "certified_seeds": sorted(certificates),
+            "missing_seeds": missing_certificates,
+            "fully_certified": not missing_certificates,
+        },
+        "certificates": {
+            str(seed): {
+                "status": "pass-instrumented-bound" if certificate["below_64kib_per_player"] else "fail-instrumented-bound",
+                "peak_bytes": certificate["peak_bytes"],
+                "checkpoints": certificate["checkpoints"],
+            }
+            for seed, certificate in sorted(certificates.items())
+        },
+        "note": INSTRUMENTED_MEMORY_NOTE if not missing_certificates else SAMPLED_MEMORY_NOTE,
+    }
     chronicle = gate([(row["seed"], row["metrics"]["values"].get("chronicle_bytes_per_player_day")) for row in rows], 2048, "maximum_bytes_per_player_day")
     errors = {str(row["seed"]): row["invariant_error"] for row in rows if row["invariant_error"] is not None}
     gates = {"speed": speed, "memory": memory, "chronicle": chronicle,
@@ -182,10 +272,13 @@ def main():
             raise ValueError("paired batches must contain identical seed sets")
     except (ValueError, OSError) as error:
         parser.error(str(error))
+    pending = ["cross-target-determinism", "external-input-replay",
+               "100-biography-human-grades"]
+    if any(not report["gates"]["memory"]["certificate_coverage"]["fully_certified"] for report in reports):
+        pending.append("unsampled-memory-peak")
     print(json.dumps({"format": 1, "freshness_reference": str(args.reference_run.resolve()),
                       "batches": reports,
-                      "pending": ["cross-target-determinism", "external-input-replay",
-                                  "100-biography-human-grades", "unsampled-memory-peak"],
+                      "pending": pending,
                       "optional": {"live-Claude-play": "not-required-for-mvp",
                                    "blind-lineup-human-review": "not-required-for-mvp"},
                       "external_replay_requirement": "Local scripted external inputs must replay to the same hash; no MCP or paid model required.",

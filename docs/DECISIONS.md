@@ -241,3 +241,33 @@ optional. The one-run offline HTML history remains pending after core
 acceptance. This scope decision asserts no passing MVP verdict.
 *Revisit:* automatic gossip and disclosure tracking after the reduced MVP has
 been accepted, if they are explicitly prioritized again.
+
+### D25 — Gentler combat, repaired raid planning and an offline history checkpoint
+The user authorized lower difficulty. Ordinary enemies now have roughly half
+their former attack and four-fifths their HP/defense; boss phase budgets fit a
+prepared small raid within the existing exchange limit. Permanent death,
+surprise, rewards and the seven emergence requirements remain unchanged.
+
+Verified fixes cover the final-grace raid deadline, shared signup projection,
+explicit recruiting from live announcements, failed formation as an unmet plan
+prerequisite, and the mismatch between the authored boss duration and its
+resolver. Brokers' tavern plans now offer paid facts, and explicit Tell records
+contact once per act. Knowledge-sale events record the whole incoming payment;
+aggregate Col in a bundle must fit the signed chronicle value. No protocol,
+pack or save shape changed; new content IDs were appended.
+
+`make mvp` now runs one simulation and writes its offline, curated HTML history.
+Separate memory instrumentation can certify the peak owned-state allocation
+bound through an exact replay without contaminating release timing. `make test`
+runs the complete suite with optimization, debug assertions and overflow checks;
+the existing worldlab test group fell from 47.65 s to 3.49 s after compilation.
+Workspace checks, Python tests and all five golden seeds (twice native and once
+WASM) passed. Golden hashes changed intentionally for these simulation and
+content changes.
+
+This is an implementation checkpoint, not a passing MVP verdict. The archived
+release probes in `batches/mvp-release-probe` still stalled at day 60, and their
+executable and authored sources are in `batches/mvp-release-checkpoint`.
+Further raid-cohesion work, the final paired 20-seed evaluation, exact peak
+certificates, scripted external replay and the human biography review remain.
+*Revisit:* after the remaining behavior fixes and acceptance evidence are complete.

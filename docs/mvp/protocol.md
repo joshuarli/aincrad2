@@ -176,6 +176,10 @@ it). The second `tell` is a lie if Haru doesn't believe the Hollow's danger is 9
   `wait` is invalid. After `leave-party` releases membership, the same turn's
   action is validated normally as the player's own episode.
 
+Monetary Pay amounts, individual Col goods and aggregate Col in each proposal
+bundle must not exceed `i32::MAX`. Aggregate validation runs before mutation;
+splitting an excessive payment into smaller entries does not bypass the limit.
+
 Verb names, parameter schemas and descriptions are generated from content
 ([content-cardinal.md §3](content-cardinal.md#3-the-verb-set-mvp)).
 

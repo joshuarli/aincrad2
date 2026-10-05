@@ -52,8 +52,10 @@ permille. Check the named input and its curve together before moving points.
 Time fields use simulation minutes unless named per-hour or per-day. Tavern
 sessions are minutes of the simulated day. Fatigue is a bounded integer;
 `hunt-fatigue` is the hourly hunting cost. HP, attack, defense, XP, col and item
-quantities use their own integer units. The XP danger table gives absolute XP points;
-the party-size table gives reward multipliers in permille. Fact decay is a confidence change per day.
+quantities use their own integer units. The XP danger table gives a permille share of `xp-per-level`;
+the party-size table gives another reward multiplier in permille. At the
+authored level cost of 1,000, the share and resulting solo XP happen to be
+numerically equal; changing the level cost changes those XP rewards. Fact decay is a confidence change per day.
 
 Cardinal rejects invalid references, curve shapes and inconsistent content.
 Positive hourly hunt fatigue must fit within both attack-penalty onset and the
@@ -61,6 +63,20 @@ emergency threshold, allowing at least one hour from full recovery. When gossip
 is enabled, its worth/stake curves must start at zero with
 nonnegative, nondecreasing bonuses.
 Do not bypass validation or add silent defaults to make a tuning change fit.
+
+## Current difficulty calibration
+
+The chosen defaults reduce ordinary monster attack to roughly half and HP/defense
+to roughly four-fifths of the original budgets. Reduced boss HP/attacks target
+viable prepared raids of six or more within the existing ten-exchange phase
+budget while retaining dangerous surprise and permanent death. Levels, encounter
+rates, rewards and surprise rules are unchanged. Exact numbers belong in
+[monsters.kdl](../content/floor1/monsters.kdl) and
+[boss.kdl](../content/floor1/boss.kdl), not a duplicate defaults table here.
+Compare the chosen pack with
+[original-difficulty.kdl](../experiments/original-difficulty.kdl) over the same
+seed set. Diagnostic survivorship does not establish clear-rate or acceptance
+success; the seven emergence gates still apply.
 
 ## Compare histories, not one lucky run
 

@@ -20,8 +20,12 @@ impl World {
             let key=FactKey::from(&used.fact);
             if let Some(actual)=self.truth(&key) && actual!=used.value {causes.push(self.record_wrong_use(actor,key,used.value,actual));}
         }
-        for player in &mut self.players {
-            if let Some(activity)=&mut player.activity && activity.id==episode {activity.attribution.known=true;activity.attribution.wrong_belief_causes=causes.clone();}
+        for index in 0..self.players.len() {
+            if self.players[index].activity.as_ref().is_some_and(|activity|activity.id==episode) {
+                #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+                let activity=self.players[index].activity.as_mut().expect("matching activity");
+                activity.attribution.known=true;activity.attribution.wrong_belief_causes=causes.clone();
+            }
         }
     }
     fn record_wrong_use(&mut self,actor:PlayerId,key:FactKey,believed:i32,actual:i32)->EventId {
@@ -54,6 +58,7 @@ impl World {
             if existing.harm.is_some(){return;}
             if !existing.known {self.misinformation_metrics.unknown_episodes=self.misinformation_metrics.unknown_episodes.checked_sub(1).expect("opaque injured episode was counted");}
             let cause=self.record_wrong_use(actor,key,believed,actual);
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let attribution=&mut self.players[victim.index()].activity.as_mut().expect("injury retains activity").attribution;
             attribution.known=true;attribution.wrong_belief_causes=vec![cause];
         } else if !matches!(self.players[victim.index()].activity.as_ref().expect("injury retains activity").action,Action::Hunt {..}|Action::Explore|Action::Travel {..}) {return;}

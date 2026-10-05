@@ -99,7 +99,7 @@ fn predicate(view: &Observation, content: &Content, name: &str, subject: PlayerI
         "knows-valuable-fact" => view.beliefs.iter().any(|belief| content.facts[belief.fact.kind.index()].price > 0
             && belief.confidence.get() >= content.tuning.assumption_confidence),
         "knows-boss" => known_boss(view, content).is_some(),
-        "can-recruit-raid" => known_boss(view, content).is_some() && u16::from(view.me.level) >= content.tuning.raid_min_level
+        "can-recruit-raid" => known_boss(view, content).is_some_and(|boss| crate::agent::can_announce_raid(view, content, boss))
             && occupation(view, content, view.me.id, "frontliner"),
         "trustworthy" => view.relationships.iter().find(|edge| edge.player.id == subject).is_none_or(|edge| edge.trust >= 0),
         "occupation-smith" => occupation(view, content, subject, "smith"),
@@ -346,6 +346,29 @@ mod tests {
                 confidence: Permille::ONE, source: BeliefSource::Beta, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
             relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![] };
         (content, view)
+    }
+
+    #[test]
+    fn raid_announcement_offers_yield_to_a_known_reachable_meeting() {
+        let (mut content, mut view) = fixture();
+        content.tuning.raid_min_level = 8;
+        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        content.storylets[0].offer = Some(OfferKind::AnnounceRaid);
+        content.storylets[0].roles.clear();
+        content.storylets[0].requires = vec!["can-recruit-raid".into()];
+        view.me.level = 8;
+        view.mind.career = Some(NamedCareer { id: CareerId(0), name: "frontliner".into() });
+        assert_eq!(offers(&view, &content, 42).len(), 1);
+        for (id, name, value) in [(1, "raid-organizer", 1), (2, "raid-meeting", 120)] {
+            let mut definition = content.facts[0].clone();
+            definition.id = FactKindId(id);
+            definition.name = name.into();
+            content.facts.push(definition);
+            view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(id), a: 0, b: 0 }, value, ..view.beliefs[0].clone() });
+        }
+        assert!(offers(&view, &content, 42).is_empty());
+        view.here.players.clear();
+        assert_eq!(offers(&view, &content, 42).len(), 1);
     }
 
     #[test]

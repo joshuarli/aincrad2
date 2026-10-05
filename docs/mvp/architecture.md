@@ -416,14 +416,14 @@ collection backing includes spare capacity and nested owned allocations.
 | Traits and drift | Current/base traits, cumulative/pending drift ordered maps plus per-trait weekly drift buckets; all tree backing counted. Native weekly-map handle is 24 B; each `DriftWeek` is 16 B (14 B buckets, flag and padding). Inline review day is 4 B and wealth-loss latch is 1 B |
 | Skills and inventory | Two inline skill slots; proficiency and stack inventory ordered maps; unique item reference vector |
 | Mind | Trait projections, career and candidate career, goals, bound intention steps, assumptions and reasons; vector capacity and every owned name/condition string counted |
-| Beliefs | Content-bounded (256 target); vector capacity × actual belief size |
+| Beliefs | Content-bounded (128 current limit); vector capacity × actual belief size |
 | Relationships | Content-bounded (64 target); relationship vector plus each edge's separately allocated memory ring (≤ 4 memories) |
 | Commitments and inbox | ≤ 8 active commitment refs, ≤ 32 inbox refs; terminal commitment history remains world-owned |
 | Quest, exploration and failures | Active/completed quest refs, actual visited locations, completed explorations, separately rewarded discoveries, failures and last action outcome, including nested owned names and reasons |
 | Passive cognition metrics | Decision/switch/intention counters; duration-frequency ordered map, daily persistence vector (12 B per day entry before capacity), current-day intention vector; all resident backing counted |
 
 On the pinned native target, the current inline sizes are `Player` 1,184 B,
-`MindStatus` 272 B and `World` 1,752 B. Mind and its inline shock are already
+`MindStatus` 272 B and `World` 1,768 B. Mind and its inline shock are already
 included in `Player`; these sizes must not be added twice. The weekly drift map
 uses the conservative tree bound (422 B × `N(entries)` on that target),
 which is an allocation estimate rather than a measurement of actual nodes.
@@ -459,6 +459,25 @@ the player count against the **< 64 KB per player** gate. A successful result is
 sampled allocation-bound check, not measured RSS or proof of the true peak:
 allocator metadata, fragmentation, temporary allocations, caller-owned copies
 and unsampled intra-day peaks are outside that evidence.
+
+For peak verification, build worldlab with `--features memory-audit` and run
+`worldlab audit-memory RUN`. It checks the saved source identity, replays the
+seed and input log from the initial world, and requires the exact saved final
+hash before writing `memory-audit.json`. The certificate counts the same
+conservative owned-state allocation bound, including capacity and nested
+storage, against the strict total limit of 65,536 bytes times player count.
+It remains distinct from RSS or temporary allocation measurement.
+
+The audit captures immediately before every operation that can reduce that
+bound, and at initial/final boundaries. The bound cannot decrease between
+captures, so the terminal capture covers the maximum of each interval, including
+peaks inside a resolver. Hooks cover scheduler removals, ordered-map pruning,
+relationship eviction, nested activity/outcome/mind replacement, inventory
+removal, party-vector replacement and pending drift extraction. Each loop that
+can drop owned backing captures before each element's replacement. Audit state
+lives outside `World` on the caller's existing thread, and creates no threads or
+saved fields. Normal builds compile out the hooks. Release timing evidence
+must come from the normal build, separately from instrumented replay.
 
 Passive world-level `CombatMetrics` adds two ordered maps, with a combined
 48 B inline handle on the pinned native target. Encounter bands use

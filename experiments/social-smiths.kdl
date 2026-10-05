@@ -1,0 +1,5 @@
+// Does valuing customer contact keep smiths available for commission demand?
+// Skill, prices, recipes and success probabilities remain unchanged.
+patch method "take-commissions" {
+    consider "social"
+}

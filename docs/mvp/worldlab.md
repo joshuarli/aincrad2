@@ -5,6 +5,11 @@ reads their histories, explains outcomes, and compares rule sets across many
 seeds. The game client comes much later; worldlab is how we find out whether
 there is anything worth putting in it.
 
+`make test` runs the complete Rust suite in the optimized iteration profile
+with debug assertions enabled, followed by the TypeScript tests. Overflow
+checks remain enabled. `make check test` is the normal integration loop;
+release timing and cross-target determinism remain separate verification steps.
+
 ## 1. The chronicle (Tier 2)
 
 The chronicle is the always-on record of significant things that happened. It is
@@ -13,15 +18,16 @@ truth.
 
 ```rust
 pub struct ChronicleEvent {
-    pub id: EventId,                  // u32, monotonic
+    pub id: EventId,
     pub time: SimTime,
     pub kind: ChronicleKindId,
-    pub actors: [PlayerId; 3],        // NONE-padded; actors[0] is the subject
-    pub subject: SubjectRef,          // Location | Item | Commitment | Party | Boss | Fact | None
-    pub magnitude: i32,               // kind-specific (col amount, plus level, deaths…)
-    pub reasons: [Reason; 3],         // from the decision that caused it, if any
-    pub significance: u16,
-}                                     // ≈ 100 B (60 of it reasons)
+    pub actors: Vec<PlayerId>,
+    pub location: LocationId,
+    pub reasons: Vec<Reason>,
+    pub item: Option<ItemId>,
+    pub commitment: Option<CommitmentId>,
+    pub value: i32,
+}
 ```
 
 ### Chronicle kinds (MVP)
@@ -147,7 +153,7 @@ This is the main debugging tool for cognition.
 ## 6. Batch experiments
 
 `batch` runs N seeds with a content configuration and writes per-run metrics
-to CSV plus the run directories (Tiers 0–2; snapshots optional).
+to CSV plus the run directories (Tiers 0–2, including daily and final snapshots).
 
 `compare A B` prints, for every metric, the distributions side by side, the
 median difference with a bootstrap interval, and flags metrics whose change
@@ -207,7 +213,7 @@ The MVP's go/no-go ([README.md](README.md#success-criteria)) is decided here.
 
 ### Biography review
 
-For 10 seeds: `worldlab sample --alive 5 --dead 5`. For each of the 100
+For 10 seeds: `worldlab sample <run> --alive 5 --dead 5`. For each of the 100
 biographies, grade 0–2 on:
 
 | Criterion | Question |
@@ -243,36 +249,56 @@ checklist is computed, not eyeballed, and the same patterns later become story
 beats in biographies and in the game.
 
 
-## 9. Pending after MVP acceptance: one-run world history
+## 9. One-run world history
 
-The requested `make mvp` presentation is not implemented yet. After core MVP
-acceptance, it will run one Floor 1 simulation once and produce a polished,
-self-contained offline HTML history with roughly 1,000 words of natural,
-high-level narrative. It must curate the society's story rather than dump
-chronicle lines, require neither new dependencies nor paid model calls, and
-reuse the completed run instead of simulating again for presentation.
+`make mvp SEED=1 PACK=floor1` builds the iteration-profile worldlab executable,
+archives that exact executable before running it, and runs one simulation through
+its ending or the 365-day limit. It writes a fresh `runs/mvp.*/` directory with
+the compiled content, snapshots, input log, metadata and `history.html`. Open the
+HTML directly in a browser: its styles are embedded and it needs neither a server,
+a network connection nor a paid model call. The iteration profile keeps this
+presentation loop quick; it does not certify the release performance gate.
 
-The data flow is completed run and content → observe-storylet matches and
-explicit causal evidence → ranked, deduplicated world-level story arcs →
-natural narrative and offline HTML. Observe storylets remain the recognition
-layer: recurring groups, information networks, careers, betrayals, losses and
-boss outcomes are drawn from recorded history. Significance helps choose
-between real arcs; routine work becomes brief context. Each selected arc keeps
-its evidence IDs so an unobtrusive evidence view can explain its claims.
-The report includes the actual ending, including an honest stalled ending,
-and must not invent motives, dialogue, causal links or a successful clear.
-All presentation assets are embedded; the result opens without a server or
-network connection.
+The equivalent CLI is:
 
-Existing analysis already provides authored significance scores, detection
-casts with evidence IDs, observe matches, event rendering and causal-chain
-queries. It does not yet provide a world-level editorial selector, connected
-natural prose or HTML export. Current event templates and biography summaries
-are inspection output, not the requested narrative. Significance uses the
-inspected snapshot's relationship familiarity; memory-slot links can disappear
-or change as bounded memory rings rotate. Explicit event/commitment references
-and detector evidence therefore anchor claims, while unsupported links remain
-unknown. Pattern detectors cover a small authored checklist, so their absence
-must not erase important recorded deaths, economic changes or the run ending.
-These are limits for the pending implementation, not completed acceptance
-results.
+```sh
+worldlab mvp --seed 1 --content content/floor1 --day-cap 365 -o runs/my-world
+worldlab history runs/my-world -o runs/my-world/history.html
+```
+
+`mvp` invokes the simulation once, saves it, then renders that completed run.
+`history` only reads a saved run; it does not simulate or replay. Read-only
+presentation accepts a different current source fingerprint when the saved pack
+and snapshot formats remain compatible. The report preserves the original run's
+source, content and final-world fingerprints in its collapsed provenance view.
+
+The narrative targets roughly 1,000 words for a developed world. A sparse or
+short run produces a shorter history instead of generic padding. Chapters connect
+named players, recurring hunting companions, equipment work, information sales,
+explicit consequences of broken commitments and deaths, discoveries and the
+actual boss outcome. Career labels alone do not establish specialization. The
+selector reuses observe detectors and authored significance, chooses a
+representative cast per pattern, and deduplicates overlapping evidence. Meaningful
+recorded losses, economic activity and exploration provide context even when no
+checklist pattern occurs. Routine action lines and internal consideration IDs
+remain outside the main narrative.
+
+Expandable evidence beneath each chapter keeps the underlying event IDs and
+chronicle text. Historical causal claims require an explicit event link; rotating
+memory slots cannot supply that link. The report invents neither dialogue nor
+private motives. Its ending states what happened, including a stalled or still
+running boundary. A history is a presentation artifact, not an MVP acceptance
+report or proof that every detection gate passed.
+
+An independent memory audit can replay the preserved run with passive allocation
+instrumentation:
+
+```sh
+cargo run -p a2-worldlab --features memory-audit -- audit-memory runs/my-world
+```
+
+This requires the matching compiled source fingerprint, verifies the replay's
+final hash, and writes `memory-audit.json`. The result measures an instrumented
+peak conservative bound on owned state, excluding chronicle backing, allocator
+overhead, fragmentation and temporary allocations. It makes no speed claim.
+The audit is separate from `make mvp`'s single simulation.

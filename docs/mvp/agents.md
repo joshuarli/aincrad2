@@ -337,6 +337,17 @@ proposes an invite, attends that exact agreement, then travels and hunts.
 Delivery alone does not complete the agreement: refusal, expiry or break counts
 as a plan failure.
 
+A formed raid's leader can choose the authored lead-formed-raid method for Clear
+Boss without creating another meeting or sign-up. Its gate uses the actor's own
+raid leadership and readiness level; travel targets that raid's designated boss
+through known routes. Existing utility comparisons, protection and recovery
+still apply. Boss-fight planning uses the authored fight duration bounded by the
+maximum episode length.
+
+The knowledge prospecting method introduces the actor at a tavern, hangs out,
+then proposes a paid fact exchange and attends it. It requires valuable held
+information; meeting customers alone does not complete an information sale.
+
 The MVP needs roughly 25–35 methods across the 11 goal kinds.
 
 ## 7. Considerations (utility)

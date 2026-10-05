@@ -1,7 +1,7 @@
 monster "frenzy-boar" {
     level 1
-    hp 60
-    attack 18
+    hp 48
+    attack 9
     defense 2
     col-min 2
     col-max 6
@@ -10,9 +10,9 @@ monster "frenzy-boar" {
 
 monster "dire-wolf" {
     level 3
-    hp 130
-    attack 30
-    defense 5
+    hp 104
+    attack 15
+    defense 4
     col-min 8
     col-max 16
     drop "wolf-fang" chance=700 quantity=1
@@ -20,9 +20,9 @@ monster "dire-wolf" {
 
 monster "little-nepent" {
     level 4
-    hp 180
-    attack 40
-    defense 8
+    hp 144
+    attack 20
+    defense 6
     col-min 12
     col-max 24
     drop "wolf-fang" chance=300 quantity=1
@@ -30,9 +30,9 @@ monster "little-nepent" {
 
 monster "flowering-nepent" {
     level 5
-    hp 240
-    attack 48
-    defense 10
+    hp 192
+    attack 24
+    defense 8
     col-min 20
     col-max 40
     drop "nepent-ovule" chance=1000 quantity=1
@@ -40,9 +40,9 @@ monster "flowering-nepent" {
 
 monster "hollow-stalker" {
     level 6
-    hp 280
-    attack 55
-    defense 12
+    hp 224
+    attack 28
+    defense 10
     col-min 25
     col-max 50
     drop "hollow-amber" chance=700 quantity=1
@@ -50,9 +50,9 @@ monster "hollow-stalker" {
 
 monster "thornback-wasp" {
     level 6
-    hp 260
-    attack 58
-    defense 12
+    hp 208
+    attack 29
+    defense 10
     col-min 24
     col-max 48
     drop "wolf-fang" chance=500 quantity=1
@@ -60,9 +60,9 @@ monster "thornback-wasp" {
 
 monster "hill-wolf" {
     level 7
-    hp 320
-    attack 64
-    defense 14
+    hp 256
+    attack 32
+    defense 11
     col-min 28
     col-max 56
     drop "wolf-fang" chance=800 quantity=1
@@ -70,9 +70,9 @@ monster "hill-wolf" {
 
 monster "ruin-kobold-trooper-1" {
     level 6
-    hp 300
-    attack 50
-    defense 12
+    hp 240
+    attack 25
+    defense 10
     col-min 25
     col-max 50
     drop "kobold-iron" chance=650 quantity=1
@@ -80,9 +80,9 @@ monster "ruin-kobold-trooper-1" {
 
 monster "ruin-kobold-trooper-2" {
     level 7
-    hp 360
-    attack 58
-    defense 14
+    hp 288
+    attack 29
+    defense 11
     col-min 30
     col-max 60
     drop "kobold-iron" chance=700 quantity=1
@@ -90,9 +90,9 @@ monster "ruin-kobold-trooper-2" {
 
 monster "ruin-kobold-trooper-3" {
     level 8
-    hp 420
-    attack 66
-    defense 16
+    hp 336
+    attack 33
+    defense 13
     col-min 35
     col-max 70
     drop "kobold-iron" chance=750 quantity=1
@@ -100,9 +100,9 @@ monster "ruin-kobold-trooper-3" {
 
 monster "ruin-kobold-trooper-4" {
     level 9
-    hp 480
-    attack 74
-    defense 18
+    hp 384
+    attack 37
+    defense 14
     col-min 40
     col-max 80
     drop "kobold-iron" chance=800 quantity=1
@@ -110,9 +110,9 @@ monster "ruin-kobold-trooper-4" {
 
 monster "ruin-kobold-sentinel" {
     level 10
-    hp 600
-    attack 95
-    defense 25
+    hp 480
+    attack 48
+    defense 20
     col-min 80
     col-max 120
     drop "kobold-iron" chance=1000 quantity=1

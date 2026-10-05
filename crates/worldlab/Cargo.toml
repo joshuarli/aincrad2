@@ -10,6 +10,9 @@ publish.workspace = true
 name = "worldlab"
 path = "src/main.rs"
 
+[features]
+memory-audit = ["a2-sim/memory-audit"]
+
 [dependencies]
 a2-base.workspace = true
 a2-protocol.workspace = true

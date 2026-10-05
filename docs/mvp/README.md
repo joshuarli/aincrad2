@@ -81,7 +81,8 @@ their single authored definitions and explains paired-seed experiments.
 - Tile maps or positions within a location.
 - Custom DSL syntax. Content is KDL data.
 - Hunger, cooking, tailoring, housing, marriage, mail attachments, auctions.
-- Narrative realization beyond one text template per chronicle kind.
+- Generated dialogue or invented narrative events. The curated offline world
+  history report summarizes recorded events and their causal links.
 - Dramaturgy beyond a significance score.
 - LLM-generated dialogue. LLMs only appear as external players.
 - Scaling work beyond keeping per-agent budgets honest.

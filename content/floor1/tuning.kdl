@@ -104,7 +104,7 @@ tuning {
     trait-drift-significance 100
     // Weekly knowledge-sale target: count of actual paid fact or guide transactions.
     knowledge-sales-week-target 5
-    // Encounter XP by signed effective enemy-level difference; reward in XP points.
+    // Encounter XP by signed effective enemy-level difference; permille share of the level cost.
     xp-danger -3 0
     xp-danger -2 50
     xp-danger -1 120

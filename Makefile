@@ -11,7 +11,7 @@ SEED ?= 1
 PACK ?= floor1
 
 .PHONY: help setup wasm-tools check lint lint-floats typecheck test codegen \
-        contracts-check content wasm-check wasm wasip1 determinism bless run probe web ci clean
+        contracts-check content wasm-check wasm wasip1 determinism bless run probe mvp web ci clean
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -44,7 +44,7 @@ typecheck: ## TypeScript typecheck of every web package
 	deno task typecheck
 
 test: ## Rust unit/property tests + vitest
-	cargo test --workspace --all-features
+	CARGO_PROFILE_ITERATION_DEBUG_ASSERTIONS=true cargo test --profile iteration --workspace --all-features
 	deno task test
 
 # ── contracts ─────────────────────────────────────────────────────────────────
@@ -94,6 +94,18 @@ bless: ## Accept new golden hashes after an intentional behavior change (commit 
 # ── running ───────────────────────────────────────────────────────────────────
 run: ## worldlab run (SEED=n PACK=name)
 	cargo run --quiet --release -p a2-worldlab -- run --seed $(SEED) --content content/$(PACK)
+
+mvp: ## Simulate one world and write its offline HTML history (SEED=n PACK=name)
+	cargo build --profile iteration -p a2-worldlab
+	@mkdir -p runs
+	@set -eu; mvp_dir=$$(mktemp -d runs/mvp.XXXXXX); \
+		rmdir "$$mvp_dir"; \
+		mvp_source=$$(mktemp -d runs/mvp-source.XXXXXX); \
+		cp target/iteration/worldlab "$$mvp_source/worldlab"; \
+		"$$mvp_source/worldlab" mvp --seed $(SEED) --content content/$(PACK) -o "$$mvp_dir"; \
+		mv "$$mvp_source/worldlab" "$$mvp_dir/worldlab"; \
+		rmdir "$$mvp_source"; \
+		printf 'Open %s/history.html in your browser.\n' "$$mvp_dir"
 
 web: wasm ## Dev server for the observer app (Phase 1)
 	@test -d web/apps/observer || { echo "web/apps/observer arrives in Phase 1"; exit 1; }

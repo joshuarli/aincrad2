@@ -7,6 +7,43 @@ use a2_protocol::{Action, ActionOutcome, Act, BeliefSource, BeliefStatus, BoundS
 use crate::state::{Duty, Player};
 use crate::World;
 
+#[cfg(feature = "memory-audit")]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MemoryAudit { pub peak_bytes: u64, pub checkpoints: u64 }
+
+#[cfg(feature = "memory-audit")]
+std::thread_local! {
+    static AUDIT: std::cell::Cell<Option<MemoryAudit>> = const { std::cell::Cell::new(None) };
+}
+
+/// Observe simulation-owned state on the calling thread without entering saved state.
+/// Resolver hooks capture before every possible allocation-bound decrease, and at
+/// initial/final boundaries. Between those points the bound cannot decrease, so its
+/// peak is covered even inside a resolver. Direct caller mutations need their own
+/// captures. This measures allocation requests, with the same exclusions as the bound.
+#[cfg(feature = "memory-audit")]
+pub fn audit<T>(operation: impl FnOnce() -> T) -> (T, MemoryAudit) {
+    struct Scope;
+    impl Drop for Scope { fn drop(&mut self) { AUDIT.set(None); } }
+    assert!(AUDIT.get().is_none(), "memory audits cannot nest");
+    AUDIT.set(Some(MemoryAudit::default()));
+    let scope = Scope;
+    let result = operation();
+    let report = AUDIT.get().expect("memory audit remains active");
+    drop(scope);
+    (result, report)
+}
+
+/// Capture immediately before a release or replacement, after preceding growth.
+/// Each iteration needs a capture when a loop can release nested allocations.
+#[cfg(feature = "memory-audit")]
+pub fn capture(world: &World) {
+    let Some(mut report) = AUDIT.get() else { return; };
+    report.peak_bytes = report.peak_bytes.max(state_allocation_bound(world));
+    report.checkpoints = report.checkpoints.checked_add(1).expect("memory checkpoint count overflow");
+    AUDIT.set(Some(report));
+}
+
 /// Conservative upper bound on the World's live allocation requests, including its
 /// inline storage, spare collection capacity, owned content clone and tombstones.
 /// Only chronicle backing is excluded. Propagation, stories, inputs and enabled
@@ -661,6 +698,72 @@ mod tests {
     use a2_protocol::*;
 
     fn world() -> World { World::new(&crate::tests::fixture(), 7) }
+
+    #[cfg(feature = "memory-audit")]
+    #[test]
+    fn audit_captures_growth_before_an_episode_replaces_its_old_outcome() {
+        let mut world = world();world.queue.clear();world.time=SimTime(10);
+        world.players[1].activity=Some(Activity {id:EpisodeId(0),action:Action::Wait {minutes:60},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});
+        world.players[1].last_outcome=Some(ActionOutcome {action:Action::Wait {minutes:1},minutes:1,encounters_won:0,damage_taken:0,potions_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:Vec::with_capacity(1024)});
+        let before=state_allocation_bound(&world);
+        let (_,report)=audit(||{capture(&world);world.join_party(PlayerId(0),PlayerId(1)).unwrap();capture(&world);});
+        let after=state_allocation_bound(&world);
+        assert!(report.peak_bytes>before&&report.peak_bytes>after);
+        let new_party=vec_backing(&world.parties)+bytes(1,size_of::<PlayerId>());
+        let new_days=vec_backing(&world.players[1].cognition.days);
+        assert_eq!(report.peak_bytes,before+new_party+new_days);
+        assert_eq!(world.players[1].cognition.waking_minutes,10);
+        assert_eq!(world.players[1].last_outcome.as_ref().unwrap().minutes,10);
+    }
+
+    #[cfg(feature = "memory-audit")]
+    #[test]
+    fn audit_captures_evicted_relationship_memory_before_it_is_dropped() {
+        let mut content=crate::tests::fixture();content.population.count=3;content.names.push("Three".into());content.tuning.relationship_limit=1;
+        content.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(0),name:"contact".into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});
+        let mut world=World::new(&content,7);
+        world.players[0].relations=vec![Relationship {to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024)}];
+        let before=state_allocation_bound(&world);
+        let (_,report)=audit(||{world.relation_effect(PlayerId(0),PlayerId(2),"contact",EventId(0),None);capture(&world);});
+        assert_eq!(report.peak_bytes,before);assert!(state_allocation_bound(&world)<before);
+        assert_eq!(world.players[0].relations[0].to,PlayerId(2));
+    }
+
+    #[cfg(feature = "memory-audit")]
+    #[test]
+    fn audit_covers_scheduler_removal_and_expired_cooldown_pruning() {
+        let mut world=world();world.queue.clear();
+        for raw in 0..6 {world.schedule(SimTime(raw+1),EventKind::Wake {player:PlayerId(0),generation:u32::MAX});world.storylet_cooldowns.insert((StoryletId(0),[raw,u32::MAX,u32::MAX,u32::MAX]),SimTime::ZERO);}
+        world.schedule(SimTime(7),EventKind::DayStart);
+        let before=state_allocation_bound(&world);
+        let (_,report)=audit(||world.run_until(SimTime(7)));
+        assert!(report.peak_bytes>=before);assert!(state_allocation_bound(&world)<before);
+        assert!(world.storylet_cooldowns.is_empty());assert_eq!(world.queue.len(),1);
+    }
+
+    #[cfg(feature = "memory-audit")]
+    #[test]
+    fn audit_scope_cleans_up_after_success_and_panic_and_rejects_nesting() {
+        let world=world();let bound=state_allocation_bound(&world);
+        let (value,report)=audit(||{capture(&world);7});assert_eq!(value,7);assert_eq!(report,MemoryAudit {peak_bytes:bound,checkpoints:1});
+        assert!(std::panic::catch_unwind(||audit(||panic!("abort diagnostic"))).is_err());
+        assert!(std::panic::catch_unwind(||audit(||audit(||()))).is_err());
+        let (_,report)=audit(||capture(&world));assert_eq!(report,MemoryAudit {peak_bytes:bound,checkpoints:1});
+    }
+
+    #[cfg(feature = "memory-audit")]
+    #[test]
+    fn audited_external_input_run_preserves_the_uninstrumented_snapshot_hash() {
+        fn run()->World {
+            let mut world=world();world.queue.clear();world.setup_external(PlayerId(0),0).unwrap();
+            world.schedule(SimTime::ZERO,EventKind::Wake {player:PlayerId(0),generation:0});world.run_until(SimTime::ZERO);
+            let report=world.submit_external(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:10}});assert!(report.action_failure.is_none());
+            world.run_until(SimTime(9));world.finish_stalled();world
+        }
+        let normal=run();let (observed,report)=audit(run);
+        assert_eq!(observed.hash(),normal.hash());assert!(report.checkpoints>1);
+        assert!(report.peak_bytes>=state_allocation_bound(&observed));
+    }
 
     #[test]
     fn spare_capacity_and_beliefs_are_resident() {

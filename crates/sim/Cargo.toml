@@ -6,6 +6,9 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[features]
+memory-audit = []
+
 [dependencies]
 a2-base.workspace = true
 a2-content.workspace = true

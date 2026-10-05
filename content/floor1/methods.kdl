@@ -185,6 +185,7 @@ method "organize-raid" {
     consider "ambitious"
     consider "social"
     step "announce-raid" selector="raid-meeting"
+    step "tell" selector="service-customers" argument="raid-meeting"
     step "hang-out"
     step "attend" selector="raid-meeting"
     step "travel" selector="boss-room"
@@ -217,11 +218,13 @@ method "write-and-sell-guide" {
 method "offer-facts-at-tavern" {
     for "sell-knowledge"
     min-minutes 60
-    consider "valuable-facts"
+    consider "valuable-facts" gate=#true
     consider "social"
     step "travel" selector="tavern"
     step "tell" selector="service-customers" argument="own-occupation"
     step "hang-out"
+    step "propose" selector="fact-buyers" argument="sell-fact"
+    step "attend"
 }
 
 method "sell-to-known-buyers" {
@@ -408,4 +411,16 @@ method "find-upgrade-material-source" {
     consider "curious"
     step "travel" selector="frontier-target"
     step "explore"
+}
+
+method "lead-formed-raid" {
+    for "clear-boss"
+    min-minutes 60
+    consider "leads-formed-raid" gate=#true
+    consider "raid-level-ready" gate=#true
+    consider "boss-prepared"
+    consider "bold"
+    consider "ambitious"
+    step "travel" selector="own-raid-boss-room"
+    step "fight-boss"
 }

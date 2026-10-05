@@ -42,7 +42,9 @@ impl World {
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),content:content.clone() };
-        world.spawn(); world
+        world.spawn();
+        #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
+        world
     }
     fn spawn(&mut self) {
         let population=self.content.population.clone();
@@ -81,11 +83,15 @@ impl World {
     }
     pub fn hash(&self)->[u8;32] { *blake3::hash(&self.snapshot()).as_bytes() }
     pub fn snapshot(&self)->Vec<u8> {let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
-    pub fn restore(content:&Content,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let mut world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}world.content=content.clone();world.validate_invariants()?;Ok(world)}
+    pub fn restore(content:&Content,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let mut world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}world.content=content.clone();world.validate_invariants()?;
+        #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
+        Ok(world)}
     pub fn setup_external(&mut self,player:PlayerId,slot:u16)->Result<(),String> {let p=self.players.get_mut(player.index()).ok_or("unknown player")?;if !p.is_alive(){return Err("player is dead".into());}p.controller=Controller::External(slot);Ok(())}
     pub fn pending_decision(&self)->Option<&PendingDecision>{self.pending.as_ref()}
     pub(crate) fn schedule(&mut self,time:SimTime,event:EventKind) {assert!(time>=self.time,"events cannot travel backward");self.seq=self.seq.checked_add(1).expect("scheduler sequence exhausted");self.queue.insert((time,self.seq),event);}
-    pub fn finish_stalled(&mut self) {if self.ended.is_none()&&self.pending.is_none(){self.finish(EndReason::Stalled);}}
+    pub fn finish_stalled(&mut self) {if self.ended.is_none()&&self.pending.is_none(){self.finish(EndReason::Stalled);}
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+    }
     pub(crate) fn finish(&mut self,reason:EndReason) {
         if self.ended.is_some(){return;}
         for raw in 0..self.commitments.len(){let id=CommitmentId(u32::try_from(raw).expect("commitments fit"));let phase=self.commitments[raw].phase.clone();let pending:Vec<_>=self.commitments[raw].obligations.iter().enumerate().filter_map(|(index,o)|(o.status==OStatus::Pending).then_some(index)).collect();for index in pending{self.terminal_obligation(id,index,OStatus::Void);}
@@ -95,12 +101,14 @@ impl World {
     pub fn run_until(&mut self,until:SimTime) {self.advance_to(until);}
     pub fn advance_until_external(&mut self)->Option<PlayerId> {if !self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){return None;}self.advance_to(SimTime(u32::MAX));self.pending.as_ref().map(|p|p.player)}
     fn advance_to(&mut self,until:SimTime) {
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         loop {
             if self.ended.is_some()||self.pending.is_some(){break;}
             if until.0==u32::MAX&&!self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){break;}
             if let Some(player)=self.decision_queue.first().copied() {self.decision_queue.remove(0);self.decide_player(player);continue;}
             let Some((&(time,_),_))=self.queue.first_key_value() else {if self.time<until&&until.0!=u32::MAX {self.time=until;}break;};
             if time>until {self.time=until;break;}
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.time=time;
             match event {
                 EventKind::Wake {player,generation} if self.players[player.index()].wake_gen==generation=> {let completed=self.players[player.index()].activity.is_some();self.complete_episode(player);self.settle_commitments(player);if !completed&&self.players[player.index()].is_alive(){self.decision_queue.insert(0,player);}}
@@ -115,6 +123,7 @@ impl World {
             if let Some(player)=self.decision_queue.first().copied() && matches!(self.players[player.index()].controller,Controller::External(_)) {self.daily_review(player);self.pending=Some(PendingDecision {player,seq:event_seq,attempt:0});self.decision_queue.remove(0);}
             if !self.players.is_empty()&&self.players.iter().all(|p|!p.is_alive()){self.finish(EndReason::AllDead);}
         }
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
     }
     fn decide_player(&mut self,player:PlayerId) {
         if !self.players[player.index()].is_alive(){return;}
@@ -122,7 +131,9 @@ impl World {
         if matches!(self.players[player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player,seq:self.seq,attempt:0});return;}
         for _ in 0..3 {
             let mut view=self.observe_state(player);let old_career=view.mind.career.clone();let old_intention=view.mind.intention.as_ref().map(|i|(i.method.id,i.started));
-            let (mind,cause,goal_transitions)=crate::agent::review_with_transitions(&view,&self.content);crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&view,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);self.players[player.index()].mind=mind;
+            let (mind,cause,goal_transitions)=crate::agent::review_with_transitions(&view,&self.content);crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&view,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+            self.players[player.index()].mind=mind;
             if let Some(career)=self.players[player.index()].mind.career.as_ref().map(|career|career.id) && let Some(kind)=self.content.facts.iter().find(|kind|kind.name=="player-occupation").map(|kind|kind.id) {
                 self.learn(player,Belief {key:FactKey {kind,a:player.0,b:0},value:i32::from(career.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
             }
@@ -142,8 +153,10 @@ impl World {
     }
     // The fallback advances time without replacing the rejected turn's diagnostic.
     fn wait_after_rejection(&mut self,player:PlayerId) {
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let failures=std::mem::take(&mut self.players[player.index()].failures);
         let _=self.apply(player,Turn {acts:Vec::new(),action:Action::Wait {minutes:30}});
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.players[player.index()].failures=failures;
     }
     pub fn submit_external(&mut self,player:PlayerId,turn:Turn)->TurnReport {
@@ -153,6 +166,7 @@ impl World {
         self.input_log.push(InputRecord {time:self.time,seq:pending.seq,player,attempt:pending.attempt,turn:turn.clone()});
         let report=self.apply(player,turn);
         if report.action_failure.is_none(){self.pending=None;}else if pending.attempt>=2 {self.pending=None;self.wait_after_rejection(player);}else {self.pending.as_mut().expect("pending").attempt+=1;}
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         report
     }
     pub fn replay_from_snapshot(content:&Content,snapshot:&[u8],inputs:&[InputRecord],until:SimTime)->Result<Self,String> {let mut world=Self::restore(content,snapshot)?;world.replay_inputs(inputs,until)?;Ok(world)}
@@ -164,7 +178,9 @@ impl World {
     }
     // Expired cooldowns allow the same offers as absent entries. Keep only
     // active restrictions; the separate story history retains successful casts.
-    fn day_start(&mut self) {self.storylet_cooldowns.retain(|_,until|*until>self.time);for (state,def) in self.locations.iter_mut().zip(&self.content.locations){let elapsed=self.time.0-state.replenished.0;let groups=a2_base::fixed::mul_div(i64::from(def.respawn_per_hour),i64::from(elapsed),60);state.pool=u16::try_from((i64::from(state.pool)+groups).min(i64::from(def.spawn_pool))).expect("pool fits");state.replenished=self.time;}self.schedule(SimTime(self.time.0.checked_add(1440).expect("time fits")),EventKind::DayStart);}
+    fn day_start(&mut self) {
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        self.storylet_cooldowns.retain(|_,until|*until>self.time);for (state,def) in self.locations.iter_mut().zip(&self.content.locations){let elapsed=self.time.0-state.replenished.0;let groups=a2_base::fixed::mul_div(i64::from(def.respawn_per_hour),i64::from(elapsed),60);state.pool=u16::try_from((i64::from(state.pool)+groups).min(i64::from(def.spawn_pool))).expect("pool fits");state.replenished=self.time;}self.schedule(SimTime(self.time.0.checked_add(1440).expect("time fits")),EventKind::DayStart);}
     pub(crate) fn review_wealth(&mut self,id:PlayerId) {
         let p=&self.players[id.index()];let baseline=p.wealth_history[0];let wallet=p.wallet;
         let lost=self.content.tuning.wealth_loss_threshold>0&&baseline>0&&wallet<=baseline&&i64::from(wallet)*1000<=i64::from(baseline)*i64::from(self.content.tuning.wealth_loss_threshold);

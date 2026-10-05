@@ -16,6 +16,19 @@ input log, daily snapshots, final snapshot, chronicle, propagation records and
 observed story evidence. Run names are created exclusively to protect earlier
 experiments; choose a new output directory for a new result.
 
+The current production content adopts the gentler combat budgets. Use
+[`original-difficulty.kdl`](original-difficulty.kdl) for a paired restoration of
+the earlier monster/boss budgets. [`easier-floor.kdl`](easier-floor.kdl) and
+[`gentler-floor.kdl`](gentler-floor.kdl) are archived diagnostic candidates;
+applying the selected candidate over the new defaults repeats those values
+rather than creating a distinct difficulty experiment. The chosen defaults do
+not by themselves establish any acceptance result.
+
+[`social-smiths.kdl`](social-smiths.kdl) tests whether valuing customer contact
+keeps smiths available for commission demand. It changes one method's existing
+social consideration, preserving prices, recipes, skills and success rates;
+it is a diagnostic candidate, not an adopted default.
+
 External replay preserves the controller driver’s stopping boundary, including
 the last external player’s death before queued NPC decisions at the same minute.
 Historical `player --at` queries use bounded clock progression.

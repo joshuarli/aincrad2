@@ -21,12 +21,71 @@ pub(crate) fn fixture()->Content {
     c.items=vec![ItemKindDef {id:ItemKindId(0),name:"Weapon".into(),kind:ItemKind::Weapon,attack:20,defense:0,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25},ItemKindDef {id:ItemKindId(1),name:"Potion".into(),kind:ItemKind::Consumable,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:50,sell_price:12}];
     c.curves.push(CurveDef {id:CurveId(0),name:"proposal-commercial-by-greed".into(),curve:a2_base::Curve::new(&[(0,0),(1000,0)]).unwrap()});c.curves.push(CurveDef {id:CurveId(1),name:"proposal-exchange-surplus".into(),curve:a2_base::Curve::new(&[(-1000,-1000),(0,0),(1000,1000)]).unwrap()});
     for (name,points) in [("gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),("gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {c.curves.push(CurveDef {id:CurveId(u16::try_from(c.curves.len()).unwrap()),name:name.into(),curve:a2_base::Curve::new(&points).unwrap()});}
+    c.curves.push(CurveDef {id:CurveId(u16::try_from(c.curves.len()).unwrap()),name:"trust-factor".into(),curve:a2_base::Curve::new(&[(-1000,0),(0,600),(1000,1000)]).unwrap()});
+    c.rel_rules.push(RelRuleDef {id:RelRuleId(0),name:"conversation".into(),trust:0,affinity:10,respect:0,familiarity:10,memory:false});
     c.skills=vec![SkillDef {id:SkillId(0),name:"combat".into()},SkillDef {id:SkillId(1),name:"smithing".into()},SkillDef {id:SkillId(2),name:"searching".into()}];
     c.vendors=vec![VendorDef {id:VendorId(0),name:"Vendor".into(),location:LocationId(0),smith:false,stock:vec![VendorStockDef {item:ItemKindId(1),price:50}]}];
     for name in ["wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","goal-achieved","goal-adopted","goal-abandoned","quest-completed","discovery","explore","storylet-offer","quest-taken","hunt","rest","run-ended","commitment-void","item-transferred","level-up","buy","sell","travel","travel-arrived","party-hunt","career-change","intention-change","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-refused","proposal-refused","fair-trade","party-formed","party-left","raid-formed","raid-announced","conversation","misinformed","fact-sold"] {let id=ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap());c.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:"{actors} {value}".into()});}
     c
 }
 fn wait(minutes:u16)->Turn {Turn {acts:Vec::new(),action:Action::Wait {minutes}}}
+
+#[test]
+fn raid_boss_action_uses_authored_duration_within_the_global_episode_cap() {
+    for cap in [360,120] {
+        for controller in [Controller::Heuristic,Controller::External(0)] {
+            let mut c=fixture();c.tuning.max_episode_minutes=cap;
+            c.locations[0].kind=LocationKind::Boss;c.locations[0].safe=false;
+            c.verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
+            c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(0),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1});
+            let mut w=World::new(&c,1);w.players[0].controller=controller;
+            w.raids.push(crate::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
+            for player in &mut w.players {player.raid=Some(RaidId(0));}
+            let report=w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::FightBoss});
+            assert_eq!(report.action_failure,None);assert!(report.act_failures.is_empty());
+            assert_eq!(w.bosses[0].engaged_by,Some(PlayerId(0)));assert_eq!(w.bosses[0].attempts,1);
+            let leader=w.players[0].activity.as_ref().unwrap();
+            assert_eq!(leader.ends,SimTime(u32::from(cap.min(180))));
+            assert_eq!(w.players[1].activity.as_ref().unwrap().id,leader.id);
+            assert_eq!(w.players[1].activity.as_ref().unwrap().ends,leader.ends);
+        }
+    }
+}
+
+fn tell_contact_fixture()->World {
+    let mut c=fixture();c.tuning.hop_decay=1000;
+    c.facts.push(FactKindDef {id:FactKindId(0),name:"news".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:1,cap:40});
+    let mut w=World::new(&c,1);
+    w.players[0].beliefs=(0..2).map(|location|crate::state::Belief {key:crate::FactKey {kind:FactKindId(0),a:location,b:0},value:i32::try_from(location+1).unwrap(),confidence:Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false}).collect();
+    w
+}
+
+#[test]
+fn successful_multifact_tell_records_one_contact_in_each_direction() {
+    let mut w=tell_contact_fixture();w.time=SimTime(1440);
+    let facts=w.players[0].beliefs.iter().map(|belief|Assertion {fact:belief.key.into(),value:None}).collect();
+    let report=w.apply(PlayerId(0),Turn {acts:vec![Act::Tell {to:PlayerId(1),facts,via:None}],action:Action::Wait {minutes:10}});
+    assert!(report.act_failures.is_empty());assert_eq!(report.action_failure,None);
+    assert_eq!(w.players[1].beliefs.len(),2);
+    for (from,to) in [(0,1),(1,0)] {
+        let edge=w.players[from].relations.iter().find(|edge|edge.to==PlayerId(to)).unwrap();
+        assert_eq!(edge.familiarity.get(),10);assert_eq!(edge.affinity.get(),10);assert_eq!(edge.last_contact,w.time.day());
+    }
+    let contacts:Vec<_>=w.chronicle.iter().filter(|event|w.content.chronicle_kinds[event.kind.index()].name=="conversation").collect();
+    assert_eq!(contacts.len(),1);assert_eq!(contacts[0].actors,vec![PlayerId(0),PlayerId(1)]);
+}
+
+#[test]
+fn invalid_and_empty_tell_do_not_create_contact_or_partially_share_facts() {
+    for invalid in [true,false] {
+        let mut w=tell_contact_fixture();
+        let facts=if invalid {vec![Assertion {fact:w.players[0].beliefs[0].key.into(),value:None},Assertion {fact:w.players[0].beliefs[1].key.into(),value:Some(3)}]}else{Vec::new()};
+        let report=w.apply(PlayerId(0),Turn {acts:vec![Act::Tell {to:PlayerId(1),facts,via:None}],action:Action::Wait {minutes:10}});
+        assert_eq!(report.act_failures,if invalid {vec![(0,Failure::LieNotAllowed)]}else{Vec::new()});
+        assert_eq!(report.action_failure,None);assert!(w.players[1].beliefs.is_empty());
+        assert!(w.players.iter().all(|player|player.relations.is_empty()));assert!(w.chronicle.is_empty());
+    }
+}
 
 #[test]
 fn authored_upgrade_success_and_skill_rewards_control_shared_resolver_outcomes() {

@@ -218,7 +218,9 @@ impl World {
         let event=self.record("death",vec![id],location,None,None,cause);
         let reasons:Vec<_>=reasons.iter().cloned().map(|mut reason|{if reason.weight==0 && let ReasonRef::Belief(ref fact)=reason.reference {reason.weight=self.players[id.index()].beliefs.iter().find(|belief|belief.key==FactKey::from(fact)).map_or(0,|belief|i32::from(belief.confidence.get()));}reason}).collect();
         self.chronicle[event.index()].reasons.extend(reasons);
-        self.players[id.index()].life=Life::Dead {at:self.time,event};self.players[id.index()].activity=None;
+        self.players[id.index()].life=Life::Dead {at:self.time,event};
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        self.players[id.index()].activity=None;
         self.players[id.index()].wake_gen=self.players[id.index()].wake_gen.checked_add(1).expect("wake generation fits");
         let survivors=self.living_members(members);
         for item in self.players[id.index()].unique_items.clone() {
@@ -400,6 +402,7 @@ mod tests {
 
     fn boss_fixture()->World {
         let mut world=fixture(2);
+        world.content.verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
         world.content.facts.push(FactKindDef {id:FactKindId(0),name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("boss-pattern".into()),track:true,floor:0,cap:1000});
         world.content.bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(0),phases:(0..3).map(|phase|BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(phase),hp:100,attack:10,targets:2}).collect(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:80});
         world.bosses.push(BossState {hp:300,phase:0,engaged_by:Some(PlayerId(0)),attempts:1});

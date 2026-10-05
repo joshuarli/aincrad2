@@ -273,7 +273,7 @@ chronicle "conversation" {
 
 chronicle "fact-sold" {
     significance 400
-    template "{p0} sold information to {p1} for {value} col."
+    template "{p0} sold information to {p1} as part of an exchange paying {value} col."
 }
 
 chronicle "run-ended" {
@@ -293,7 +293,7 @@ chronicle "clear-missed" {
 
 chronicle "guide-sold" {
     significance 700
-    template "{p0} sold a guide to {p1}."
+    template "{p0} sold a guide to {p1} as part of an exchange paying {value} col."
 }
 
 chronicle "boss-surprise" {

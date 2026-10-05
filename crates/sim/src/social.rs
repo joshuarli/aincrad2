@@ -171,6 +171,8 @@ impl World {
         if trust>0 {trust+=mul_div(i64::from(trust),i64::from(loyalty.get()),1000) as i32;}
         else {trust=mul_div(i64::from(trust),i64::from(1000-loyalty.get()),1000) as i32;}
         let memory_kind=self.content.memory_kinds.iter().find(|m|m.name==rule.name).map(|m|m.id);
+        #[cfg(feature = "memory-audit")]
+        if self.players[from.index()].relations.len()>=limit&&!self.players[from.index()].relations.iter().any(|edge|edge.to==to) {crate::memory::capture(self);}
         let edges=&mut self.players[from.index()].relations;
         if !edges.iter().any(|r|r.to==to) {
             if edges.len()>=limit {
@@ -402,7 +404,9 @@ impl World {
         if self.commitments[id.index()].phase==CPhase::Proposed {
             self.commitments[id.index()].phase=CPhase::Expired;for o in &mut self.commitments[id.index()].obligations {o.status=OStatus::Void;}return;
         }
-        self.settle_one(id);
+        // Final-grace attendance precedes no-show penalties even when the
+        // deadline event was queued before the formation event at this time.
+        if matches!(self.commitments[id.index()].proposal,Proposal::RaidSignup {..}) {self.open_commitment(id);}else{self.settle_one(id);}
         let c=self.commitments[id.index()].clone();
         if c.phase!=CPhase::Open{return;}
         for (i,o) in c.obligations.iter().enumerate() {
@@ -434,6 +438,7 @@ impl World {
             Good::Item {item}=>if !items.insert(*item)||self.items.get(item.index()).is_none_or(|i|i.owner!=ItemOwner::Player(player)){return Err(Failure::MissingItems);},
             Good::Fact {fact}=> {let key=FactKey::from(fact);if !facts.insert(key)||!valid_fact(&self.content,fact)||!p.beliefs.iter().any(|b|b.key==key){return Err(Failure::InvalidParams);}},
         }}
+        if col>i32::MAX as u64{return Err(Failure::InvalidParams);}
         if col>u64::from(p.wallet){return Err(Failure::InsufficientCol);}
         for (kind,qty) in stacks {if qty>u32::from(p.inventory.get(&kind).copied().unwrap_or(0)){return Err(Failure::MissingItems);}}
         Ok(())
@@ -452,6 +457,7 @@ impl World {
 
     fn debit_bundle(&mut self,from:PlayerId,bundle:&Bundle) {
         for good in &bundle.goods {match good {Good::Col {amount}=>self.players[from.index()].wallet-=amount,Good::Items {kind,qty}=>*self.players[from.index()].inventory.get_mut(kind).expect("validated stock")-=qty,Good::Item {..}|Good::Fact {..}=>{}}}
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.players[from.index()].inventory.retain(|_,qty|*qty>0);
     }
 
@@ -465,15 +471,17 @@ impl World {
     }
 
     // A paid transaction is one sale even when several facts and guides change hands together.
+    // Each transfer event carries the whole incoming bundle payment, not an allocated unit price.
     fn record_paid_knowledge_exchange(&mut self,seller:PlayerId,buyer:PlayerId,give:&Bundle,received:&Bundle,commitment:CommitmentId) {
-        if !received.goods.iter().any(|good|matches!(good,Good::Col {amount} if *amount>0)){return;}
+        let payment:u64=received.goods.iter().filter_map(|good|if let Good::Col {amount}=good{Some(u64::from(*amount))}else{None}).sum();
+        if payment==0{return;}let payment=i32::try_from(payment).expect("validated bundle payment fits chronicle");
         let facts:Vec<_>=give.goods.iter().filter_map(|good|if let Good::Fact {fact}=good{Some(fact.clone())}else{None}).collect();
         let guides:Vec<_>=give.goods.iter().filter_map(|good|if let Good::Item {item}=good && self.content.items[self.items[item.index()].kind.index()].kind==a2_content::ItemKind::Guide{Some(*item)}else{None}).collect();
         if facts.is_empty()&&guides.is_empty(){return;}
         self.note_knowledge_sale(seller);
         let location=self.players[seller.index()].body.location;
-        for fact in facts {let event=self.record("fact-sold",vec![seller,buyer],location,None,Some(commitment),0);self.chronicle[event.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Belief(fact),weight:0});}
-        for guide in guides {self.record("guide-sold",vec![seller,buyer],location,Some(guide),Some(commitment),0);}
+        for fact in facts {let event=self.record("fact-sold",vec![seller,buyer],location,None,Some(commitment),payment);self.chronicle[event.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Belief(fact),weight:0});}
+        for guide in guides {self.record("guide-sold",vec![seller,buyer],location,Some(guide),Some(commitment),payment);}
     }
 
     fn validate_friendship(&self,a:PlayerId,b:PlayerId)->Result<(),Failure> {
@@ -521,6 +529,7 @@ impl World {
             let ends=activity.ends;self.finish_wait(member);
             let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episode IDs exhausted");
             let duration=u16::try_from(ends.0-self.time.0).expect("party episode duration fits");
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let p=&mut self.players[member.index()];p.activity=Some(Activity {id:episode,action:Action::Wait {minutes:duration},started:self.time,ends,attribution:Default::default()});p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");let generation=p.wake_gen;
             self.parties[id.index()].pending_members.push(member);self.parties[id.index()].pending_members.sort();self.schedule(ends,EventKind::Wake {player:member,generation});return Ok(());
         }
@@ -537,8 +546,11 @@ impl World {
     // Cancelling a social wait accounts only the elapsed time; the old wake becomes stale.
     fn finish_wait(&mut self,player:PlayerId) {
         if !matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Wait {..}|Action::HangOut {..})){return;}
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let activity=self.players[player.index()].activity.take().expect("waiting activity");let p=&mut self.players[player.index()];
         crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        let p=&mut self.players[player.index()];
         p.last_outcome=Some(a2_protocol::ActionOutcome {action:activity.action,minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,potions_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:Vec::new()});
     }
 
@@ -548,9 +560,11 @@ impl World {
         if !self.parties[party.index()].active||self.parties[party.index()].suspended{return Vec::new();}
         let living:Vec<_>=self.parties[party.index()].members.iter().copied().filter(|player|self.players[player.index()].is_alive()).collect();
         let old_leader=self.parties[party.index()].leader;let leader=if living.contains(&old_leader){Some(old_leader)}else{living.first().copied()};
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.parties[party.index()].members=living;
         if let Some(leader)=leader {self.parties[party.index()].leader=leader;}else{self.parties[party.index()].active=false;}
         let at=leader.map(|leader|self.players[leader.index()].body.location);
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let pending=std::mem::take(&mut self.parties[party.index()].pending_members);let mut joined=Vec::new();
         for player in pending {
             self.finish_wait(player);self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
@@ -568,12 +582,15 @@ impl World {
             for party in &mut self.parties {party.pending_members.retain(|p|*p!=player);}return;
         };
         let old_leader=self.parties[id.index()].leader;
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         if let Some(activity)=self.players[player.index()].activity.take(){let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}
         self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
         let party=&mut self.parties[id.index()];party.members.retain(|p|*p!=player);
         if party.members.len()<2 {party.active=false;for member in party.members.clone(){self.players[member.index()].party=None;}}else if party.leader==player {party.leader=party.members[0];}
         if old_leader==player && let Some(next)=self.parties[id.index()].members.first().copied(){self.reschedule_group_episode(next);}
-        if !self.parties[id.index()].active {for pending in std::mem::take(&mut self.parties[id.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}
+        if !self.parties[id.index()].active {
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+            for pending in std::mem::take(&mut self.parties[id.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}
         self.record("party-left",vec![player],self.players[player.index()].body.location,None,None,0);
         let commitments=self.players[player.index()].commitments.clone();
         for cid in commitments {let c=self.commitments[cid.index()].clone();if c.phase==CPhase::Open&&matches!(c.proposal,Proposal::Escort {..})&&self.time>=c.window.start {for (i,o) in c.obligations.iter().enumerate(){if o.who==player&&o.status==OStatus::Pending{self.terminal_obligation(cid,i,OStatus::Broken(BreakReason::LeftEarly));}}}}
@@ -591,6 +608,7 @@ impl World {
 
     fn leave_raid(&mut self,player:PlayerId,raid:RaidId) {
         let was_leader=self.raids[raid.index()].leader==player;self.players[player.index()].raid=None;
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         if let Some(activity)=self.players[player.index()].activity.take(){let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}
         self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
         self.raids[raid.index()].members.retain(|p|*p!=player);let members=self.raids[raid.index()].members.clone();
@@ -613,6 +631,7 @@ impl World {
         if alive.len()<2 {self.parties[party.index()].active=false;self.parties[party.index()].suspended=false;for player in alive{self.players[player.index()].party=None;}return;}
         let leader=if alive.contains(&self.parties[party.index()].leader){self.parties[party.index()].leader}else{alive[0]};
         if alive.iter().any(|p|self.players[p.index()].body.location!=self.players[leader.index()].body.location){return;}
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.parties[party.index()].members=alive;self.parties[party.index()].leader=leader;self.parties[party.index()].suspended=false;
     }
 
@@ -637,7 +656,9 @@ impl World {
             let best=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(move |b|b.key.a==u32::from(boss.0)&&b.key.b==phase as u32+1).map(move |b|(*p,b))).filter(|(_,b)|self.content.facts[b.key.kind.index()].name=="boss-pattern").max_by_key(|(p,b)|(b.confidence,std::cmp::Reverse(*p)));
             if let Some((_,belief))=best {prepared.push((phase as u16+1,belief.value,belief.confidence));}
         }
-        for p in &present {if let Some(party)=self.players[p.index()].party {self.parties[party.index()].suspended=true;for pending in std::mem::take(&mut self.parties[party.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}self.finish_wait(*p);self.players[p.index()].raid=Some(raid_id);}
+        for p in &present {if let Some(party)=self.players[p.index()].party {self.parties[party.index()].suspended=true;
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+            for pending in std::mem::take(&mut self.parties[party.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}self.finish_wait(*p);self.players[p.index()].raid=Some(raid_id);}
         self.raids.push(Raid {id:raid_id,leader,members:present.clone(),active:true,boss,prepared,loot_cursor:0});
         self.record("raid-formed",present.clone(),at,None,Some(id),present.len() as i32);
         present.sort_by_key(|p|(*p!=leader,*p));
@@ -681,8 +702,10 @@ impl World {
             let event=self.record("conversation",vec![a,b],location,None,None,0);self.relation_effect(a,b,"conversation",event,None);self.relation_effect(b,a,"conversation",event,None);
         }
         for player in attendees {
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let activity=self.players[player.index()].activity.take().expect("attended session");
             let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.players[player.index()].last_outcome=Some(a2_protocol::ActionOutcome {action:activity.action,minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,potions_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:vec!["conversation".into()]});
             self.players[player.index()].activity=None;self.players[player.index()].wake_gen+=1;let generation=self.players[player.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});}
     }
@@ -871,6 +894,17 @@ mod tests {
         for p in [PlayerId(1),PlayerId(2)] {w.propose(p,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
         w.players[2].body.location=LocationId(1);w.time=SimTime(10);w.open_commitment(CommitmentId(0));assert!(w.raids.is_empty());w.time=SimTime(40);w.open_commitment(CommitmentId(0));
         assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.players[2].raid,None);assert_eq!(w.commitments[0].obligations[2].status,OStatus::Broken(BreakReason::NoShow));assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+    }
+    #[test]
+    fn raid_attendance_resolves_before_deadline_when_meeting_window_equals_grace() {
+        let mut content=fixture().content;content.population.count=6;content.names=(0..6).map(|id|format!("Player {id}")).collect();content.tuning.raid_min_size=6;content.commitment_kinds[0].grace_minutes=60;
+        let mut w=World::new(&content,1);w.queue.clear();let meeting=Window {start:SimTime(10),end:SimTime(70)};w.announce_raid(PlayerId(0),BossId(0),LocationId(0),meeting.clone()).unwrap();
+        for raw in 1..6 {w.propose(PlayerId(raw),PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
+        for raw in 0..6 {let player=PlayerId(raw);w.setup_external(player,u16::try_from(raw).unwrap()).unwrap();assert!(w.apply(player,a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:70}}).action_failure.is_none());}
+        w.run_until(meeting.end);
+        for _ in 0..6 {assert_eq!(w.time,meeting.start);let player=w.pending_decision().unwrap().player;assert!(w.submit_external(player,a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());w.run_until(meeting.end);}
+        assert_eq!(w.time,meeting.end);assert_eq!(w.raids.len(),1);assert_eq!(w.raids[0].members,(0..6).map(PlayerId).collect::<Vec<_>>());assert!(w.commitments[0].obligations.iter().all(|obligation|obligation.status==OStatus::Met));assert_eq!(w.commitments[0].phase,CPhase::Closed);
+        let formed:Vec<_>=w.chronicle.iter().filter(|event|w.content.chronicle_kinds[event.kind.index()].name=="raid-formed").collect();assert_eq!(formed.len(),1);assert_eq!(formed[0].time,meeting.end);let recorded=w.chronicle.len();w.deadline(CommitmentId(0));w.open_commitment(CommitmentId(0));assert_eq!(w.raids.len(),1);assert_eq!(w.chronicle.len(),recorded);w.validate_invariants().unwrap();
     }
     #[test]
     fn withdrawal_and_expiry_finish_every_obligation_once() {
@@ -1104,6 +1138,25 @@ mod tests {
 
     fn exchange_at_next_minute(w:&mut World,give:Bundle,want:Bundle) {
         let start=w.time.plus_minutes(1);w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give,want,at:LocationId(0),window:Window {start,end:start.plus_minutes(30)}},None).unwrap();reply_latest(w,PlayerId(1));w.time=start;w.settle_commitments(PlayerId(0));
+    }
+
+    #[test]
+    fn paid_knowledge_bundle_records_actual_payment_without_allocating_it_per_fact_or_guide() {
+        let mut w=fixture();let first=FactKey {kind:FactKindId(0),a:0,b:0};let second=FactKey {kind:FactKindId(0),a:1,b:0};let mut known=belief(3,1000,Source::Innate);known.key=second;w.learn(PlayerId(0),known);
+        w.content.items.push(ItemKindDef {id:ItemKindId(2),name:"Guide".into(),kind:ItemKind::Guide,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:10,sell_price:1});let guide=w.create_item(ItemKindId(2),PlayerId(0));
+        for (name,template) in [("fact-sold","{p0} sold information to {p1} as part of an exchange paying {value} col."),("guide-sold","{p0} sold a guide to {p1} as part of an exchange paying {value} col.")] {w.content.chronicle_kinds.iter_mut().find(|kind|kind.name==name).unwrap().template=template.into();}
+        exchange_at_next_minute(&mut w,Bundle {goods:vec![Good::Fact {fact:first.into()},Good::Fact {fact:second.into()},Good::Item {item:guide},Good::Col {amount:2}]},Bundle {goods:vec![Good::Col {amount:5},Good::Col {amount:8}]});
+        assert_eq!((w.players[0].wallet,w.players[1].wallet),(311,289));assert_eq!(w.items[guide.index()].owner,ItemOwner::Player(PlayerId(1)));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);
+        let events:Vec<_>=w.chronicle.iter().filter(|event|matches!(w.content.chronicle_kinds[event.kind.index()].name.as_str(),"fact-sold"|"guide-sold")).collect();assert_eq!(events.len(),3);assert!(events.iter().all(|event|event.value==13&&event.actors==vec![PlayerId(0),PlayerId(1)]&&event.commitment==Some(CommitmentId(0))));assert_eq!(events.iter().filter(|event|event.item==Some(guide)).count(),1);
+        let sales:Vec<_>=w.journal(PlayerId(0)).into_iter().filter(|event|matches!(event.kind.name.as_str(),"fact-sold"|"guide-sold")).collect();assert_eq!(sales.len(),3);assert!(sales.iter().all(|event|event.text.contains("as part of an exchange paying 13 col")));
+        let recorded=w.chronicle.len();w.settle_commitments(PlayerId(0));assert_eq!(w.chronicle.len(),recorded);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn col_bundle_above_chronicle_range_is_rejected_atomically() {
+        let mut w=fixture();w.players[1].wallet=i32::MAX as u32+1;w.money_initial=u64::from(w.players[0].wallet)+u64::from(w.players[1].wallet)+u64::from(w.players[2].wallet);let before=w.snapshot();
+        let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Fact {fact:FactKey {kind:FactKindId(0),a:0,b:0}.into()}]},want:Bundle {goods:vec![Good::Col {amount:i32::MAX as u32},Good::Col {amount:1}]},at:LocationId(0),window:window()};
+        assert_eq!(w.propose(PlayerId(0),PlayerId(1),proposal,None),Err(Failure::InvalidParams));assert_eq!(w.snapshot(),before);w.validate_invariants().unwrap();
     }
 
     #[test]

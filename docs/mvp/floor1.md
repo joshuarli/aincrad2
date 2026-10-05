@@ -51,7 +51,7 @@ produce fights during travel (resolved inside the travel episode).
 ## 3. Daily rhythm: fatigue and rest
 
 - `fatigue` 0..1000. Hunting +200/h, exploring +120/h, travel +40/h.
-- Above 700: combat penalty (−15% attack). At 1000: emergency, retreat to the
+- Above 700: combat penalty (−15% attack). At the authored 850 emergency threshold, retreat to the
   nearest safe town.
 - `rest` at an inn (safe towns only, ≤ 6 h per episode): −150/h and full HP
   over 6 h. The inn price is paid once per stay (a rest started within 12 h of
@@ -59,8 +59,8 @@ produce fights during travel (resolved inside the travel episode).
 
 This is the only "needs" mechanic, and it earns its place: it forces daily
 returns to towns, which creates logistics (how far from town can you hunt?),
-money sinks, and co-location at taverns in the evenings, which is where gossip
-happens.
+money sinks and co-location for social interactions. Automatic tavern gossip
+is deferred in the current MVP; explicit Tell and information exchanges remain.
 
 ## 4. Bodies
 
@@ -81,6 +81,10 @@ player, which is the economic hook for smiths.
 There is no tactical combat in the MVP. Combat happens inside `hunt`, `explore`,
 `travel` (field edges) and `fight-boss` episodes, resolved at completion with a
 small deterministic loop.
+
+The boss episode uses the authored `fight-boss` verb's maximum duration, bounded
+by the global episode cap. Its local verb budget must not be replaced by the
+global cap before validation.
 
 ### Encounters
 
@@ -233,7 +237,7 @@ Healing potion (50 col, +150 HP), blank page (20 col, for guides).
 *Secret Medicine of the Forest* (Horunka): bring a Nepent ovule, receive an
 Anneal Blade. The ovule drops only from Flowering Nepents, which are rare and
 spawn among ordinary Nepents. Betas know this; others learn it from the quest
-giver, gossip or guides. It creates early competition, early parties, and an
+giver, explicit Tell, information sales or guides. It creates early competition, early parties, and an
 early wealth gap between those who know and those who don't.
 
 ## 8. Smithing
@@ -317,24 +321,31 @@ lied about.
 
 **Illfang the Kobold Lord**, with Ruin Kobold Sentinels.
 
-| Phase | HP | True pattern | Beta-pack belief |
+| Phase | Resolution budget | True pattern | Beta-pack belief |
 |---|---|---|---|
-| 1 | 100–50% | axe and buckler | correct |
-| 2 | 50–25% | sentinels join | correct |
-| 3 | < 25% | **switches to a nodachi**: wide sweeping bursts | **talwar**: single-target strikes (stale) |
+| 1 | first authored phase HP pool | axe and buckler | correct |
+| 2 | second authored phase HP pool | sentinels pattern | correct |
+| 3 | third authored phase HP pool | **nodachi** | **talwar** (stale) |
+
+The resolver consumes authored phase HP pools sequentially. `below-hp` is
+retained content metadata, not a percentage trigger in the current resolver.
+Each phase uses its authored attack and target count; the sentinel label does
+not spawn a separate set of sentinel combatants. Numeric budgets live in
+[boss.kdl](../../content/floor1/boss.kdl).
 
 ### Resolution
 
-1. **Briefing.** When the raid forms at its meeting, members exchange `boss-*`
-   facts in one restricted gossip round (the boss meeting). The raid's
-   *prepared pattern* for each phase is the highest-confidence belief among the
-   raid after briefing. A raid containing a survivor of an earlier attempt that
-   reached phase 3 will usually know the truth; a raid of fresh players briefed
-   by a beta tester will not.
+1. **Briefing.** The raid records a phase-by-phase snapshot from members'
+   `boss-pattern` beliefs, choosing highest confidence and ascending player ID
+   ties. This resolver preparation remains when automatic tavern gossip is
+   disabled. A survivor who learned a phase can contribute its true pattern;
+   stale beta knowledge can instead win the confidence comparison.
 2. **Fight.** Phase by phase, the raid's total attack works against the boss's
    HP and the boss's damage is spread across members, as in §5 at a larger
    scale. If the prepared pattern for a phase is wrong, the first exchanges of
-   that phase take a **surprise multiplier** (×3) on incoming damage.
+   that phase take the authored **surprise multiplier** on incoming damage.
+   Missing preparation also triggers surprise; proving misinformation harm
+   requires an actually supplied wrong belief that adds damage.
 3. **Retreat.** If losses exceed the raid leader's `policy.retreat_below` tolerance,
    the raid retreats; the boss resets after 60 minutes.
 4. **Learning.** Survivors observe the true pattern of every phase reached.
@@ -352,9 +363,17 @@ lied about.
 Only one raid can engage the boss at a time; a second raid arriving finds the
 room occupied.
 
-Design intent: a well-prepared raid of ~20–30 players around level 10 with +3/+4
-weapons wins, with some deaths; an unprepared phase 3 kills several people
-and often forces a retreat. The cost of stale beta knowledge is paid here.
+Current calibration deliberately uses gentler regular enemies: roughly half the
+original attack and four-fifths of original HP/defense. Boss phase pools and
+attacks are reduced so a prepared raid of at least six can plausibly finish
+within the existing ten-exchange phase budget. Surprise, target counts, levels,
+encounter rates and rewards retain their rules, so stale or missing preparation
+can still be fatal. This is calibration intent, not evidence of a clear or a
+passing MVP gate. Exact values remain defined once in
+[monsters.kdl](../../content/floor1/monsters.kdl) and
+[boss.kdl](../../content/floor1/boss.kdl); the
+[original-difficulty overlay](../../experiments/original-difficulty.kdl) restores
+the earlier combat budgets for paired-seed comparison.
 
 ## 12. Population and calibration targets
 

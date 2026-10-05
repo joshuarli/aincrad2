@@ -14,16 +14,22 @@ struct EpisodeBefore {id:PlayerId,event_start:usize,col:u32,xp:u32,level:u8,inve
 impl World {
     pub fn apply(&mut self,id:PlayerId,turn:Turn)->TurnReport {
         if self.ended.is_some()||!self.players.get(id.index()).is_some_and(Player::is_alive){return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
-        if turn.acts.len()>MAX_ACTS_PER_TURN||self.players[id.index()].activity.is_some()&&self.group_leader(id).is_none_or(|leader|leader==id){self.players[id.index()].failures=vec![Failure::InvalidParams];return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
+        if turn.acts.len()>MAX_ACTS_PER_TURN||self.players[id.index()].activity.is_some()&&self.group_leader(id).is_none_or(|leader|leader==id){
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+            self.players[id.index()].failures=vec![Failure::InvalidParams];
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+            return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
         self.players[id.index()].failures.clear();
         let mut report=TurnReport {act_failures:Vec::new(),action_failure:None};
         for (index,act) in turn.acts.into_iter().enumerate() {if let Err(failure)=self.apply_act(id,act) {self.players[id.index()].failures.push(failure.clone());report.act_failures.push((u8::try_from(index).expect("bounded acts"),failure));}}
         if self.parties.iter().any(|party|party.pending_members.contains(&id))||self.group_leader(id).is_some_and(|leader|leader!=id) {
             let failure=match turn.action {Action::Wait {minutes} if minutes>0=>None,Action::Wait {..}=>Some(Failure::InvalidParams),_=>Some(Failure::NotAllowedHere)};
             if let Some(failure)=failure {self.players[id.index()].failures.push(failure.clone());report.action_failure=Some(failure);}
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             return report;
         }
         if let Err(failure)=self.start_action(id,turn.action) {self.players[id.index()].failures.push(failure.clone());report.action_failure=Some(failure);}
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         report
     }
     fn validate_via(&self,id:PlayerId,via:Option<StoryletId>,act:&Act)->Result<Option<Opportunity>,Failure> {
@@ -73,7 +79,11 @@ impl World {
         if let Some(old)=p.slots[usize::from(slot)] && old!=skill{p.proficiency.insert(old,Permille::ZERO);}p.slots[usize::from(slot)]=Some(skill);p.proficiency.entry(skill).or_insert(Permille::ZERO);self.observe_own_skills(id);}
             Act::SetPolicy {policy}=>{if policy.tavern_talk>4{return Err(Failure::InvalidParams);}self.players[id.index()].policy=policy;}
             Act::Tell {to,facts,via}=>{let offer=self.validate_via(id,via,&act)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !crate::social::valid_fact(&self.content,&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.players[id.index()].beliefs.iter().find(|b|b.key==key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
-                if value!=held.value&&!kind.lie_allowed{return Err(Failure::LieNotAllowed);}let mut belief=held.clone();belief.value=value;selected.push((belief,value!=held.value));}for (belief,lie) in selected {self.tell_fact(id,to,belief);if lie {self.record("lie",vec![id,to],location,None,None,0);}}self.consume_storylet(offer);}
+                if value!=held.value&&!kind.lie_allowed{return Err(Failure::LieNotAllowed);}let mut belief=held.clone();belief.value=value;selected.push((belief,value!=held.value));}
+                let contact=!selected.is_empty();
+                for (belief,lie) in selected {self.tell_fact(id,to,belief);if lie {self.record("lie",vec![id,to],location,None,None,0);}}
+                if contact {let event=self.record("conversation",vec![id,to],location,None,None,0);self.relation_effect(id,to,"conversation",event,None);self.relation_effect(to,id,"conversation",event,None);}
+                self.consume_storylet(offer);}
             Act::Propose {to,proposal,via}=>{let offer=self.validate_via(id,via,&act)?;self.propose(id,to,proposal,via)?;self.consume_storylet(offer);}
             Act::AnnounceRaid {boss,at,window}=>self.announce_raid(id,boss,at,window)?,
             Act::Reply {message,accept}=>self.reply(id,message,accept)?,
@@ -116,7 +126,9 @@ impl World {
             self.stories.push(StoryMatch {storylet:id,time:self.time,actors,event});
         }
     }
-    pub(crate) fn consume(&mut self,id:PlayerId,kind:ItemKindId,qty:u16)->Result<(),Failure>{let p=&mut self.players[id.index()];let count=p.inventory.get_mut(&kind).ok_or(Failure::MissingItems)?;if *count<qty{return Err(Failure::MissingItems);}*count-=qty;if *count==0 {p.inventory.remove(&kind);}Ok(())}
+    pub(crate) fn consume(&mut self,id:PlayerId,kind:ItemKindId,qty:u16)->Result<(),Failure>{let p=&mut self.players[id.index()];let count=p.inventory.get_mut(&kind).ok_or(Failure::MissingItems)?;if *count<qty{return Err(Failure::MissingItems);}*count-=qty;if *count==0 {
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        self.players[id.index()].inventory.remove(&kind);}Ok(())}
     fn pay_sink(&mut self,id:PlayerId,col:u32)->Result<(),Failure>{if self.players[id.index()].wallet<col{return Err(Failure::InsufficientCol);}self.players[id.index()].wallet-=col;self.money_sinks+=u64::from(col);Ok(())}
     pub(crate) fn group_leader(&self,id:PlayerId)->Option<PlayerId>{if let Some(raid)=self.players[id.index()].raid && self.raids[raid.index()].active{return Some(self.raids[raid.index()].leader);}self.players[id.index()].party.and_then(|party|(self.parties[party.index()].active&&!self.parties[party.index()].suspended).then_some(self.parties[party.index()].leader))}
     pub(crate) fn group_members(&self,id:PlayerId)->Vec<PlayerId>{if let Some(raid)=self.players[id.index()].raid && self.raids[raid.index()].active{return self.raids[raid.index()].members.iter().copied().filter(|p|self.players[p.index()].is_alive()).collect();}
@@ -142,7 +154,7 @@ impl World {
             Action::CopyGuide {item}=>{if !safe{return Err(Failure::NotAllowedHere);}
         if p.unique_items.len()>=16{return Err(Failure::InvalidParams);}
         if !self.items.get(item.index()).is_some_and(|i|i.owner==ItemOwner::Player(id)&&self.content.items[i.kind.index()].kind==ItemKind::Guide){return Err(Failure::MissingItems);}let page=self.content.items.iter().find(|i|i.kind==ItemKind::Page).ok_or(Failure::MissingItems)?.id;if p.inventory.get(&page).copied().unwrap_or(0)==0{return Err(Failure::MissingItems);}u32::from(self.content.tuning.copy_guide_minutes)},
-            Action::FightBoss=>{let boss=self.content.bosses.iter().find(|b|b.location==location).ok_or(Failure::NotAllowedHere)?;if self.bosses[boss.id.index()].engaged_by.is_some(){return Err(Failure::BossEngaged);}u32::from(self.content.tuning.max_episode_minutes)},
+            Action::FightBoss=>{let boss=self.content.bosses.iter().find(|b|b.location==location).ok_or(Failure::NotAllowedHere)?;if self.bosses[boss.id.index()].engaged_by.is_some(){return Err(Failure::BossEngaged);}let verb=self.content.verbs.iter().find(|verb|verb.name=="fight-boss").expect("fight-boss requires an authored verb definition");u32::from(verb.max_minutes.min(self.content.tuning.max_episode_minutes))},
             Action::Wait {minutes}=>{if *minutes==0{return Err(Failure::InvalidParams);}u32::from(*minutes).min(u32::from(self.content.tuning.max_episode_minutes))},
         };
         if duration==0 {return Err(Failure::InvalidParams);}
@@ -169,7 +181,9 @@ impl World {
         if matches!(action,Action::Rest{..}) {let members=self.group_members(id);let price=u32::from(self.content.locations[location.index()].inn_price);let paying:Vec<_>=members.into_iter().filter(|member|self.players[member.index()].last_inn.is_none_or(|time|self.time.0-time.0>=u32::from(self.content.tuning.inn_stay_minutes))).collect();if paying.iter().any(|member|self.players[member.index()].wallet<price){return Err(Failure::InsufficientCol);}for member in paying{self.pay_sink(member,price)?;self.players[member.index()].last_inn=Some(self.time);}}
         if matches!(action,Action::FightBoss){let boss=self.content.bosses.iter().find(|b|b.location==location).expect("validated").id;self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;}
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
-        let members=self.group_members(id);for member in &members {let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_potions=0;p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default()});}
+        let members=self.group_members(id);for member in &members {
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+            let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_potions=0;p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default()});}
         let generation=self.players[id.index()].wake_gen;if let Action::HangOut {slot}=action {let exists=self.queue.iter().any(|(&(time,_),event)|time==ends&&matches!(event,EventKind::TavernSession {location:l,slot:s} if *l==location&&*s==slot));if !exists{self.schedule(ends,EventKind::TavernSession {location,slot});}}else{self.schedule(ends,EventKind::Wake {player:id,generation});}
         Ok(())
     }
@@ -230,10 +244,15 @@ impl World {
             let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.get(&kind).copied().unwrap_or(0));(gain>0).then(||InventoryEntry {item:None,kind:self.named_item(kind),qty:gain,plus:0,durability:0})}).collect();
             let learned=p.beliefs.iter().filter(|b|!prior.beliefs.contains(&(b.key,b.value))).map(|b|self.belief_status(b)).collect();
             let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,potions_used:p.episode_potions,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)).expect("wallet difference fits"),xp:total_after.saturating_sub(total_before),loot,learned,events:self.chronicle[prior.event_start..].iter().filter(|event|event.actors.contains(&member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
-            self.players[member.index()].activity=None;self.players[member.index()].last_outcome=Some(outcome);
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+            self.players[member.index()].activity=None;
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+            self.players[member.index()].last_outcome=Some(outcome);
         }
         let mut survivors:Vec<_>=members.into_iter().filter(|id|self.players[id.index()].is_alive()).collect();if let Some(party)=self.players[id.index()].party{survivors.extend(self.activate_party_joins(party));survivors.sort();survivors.dedup();}
-        if let Some(party)=self.players[id.index()].party{let living:Vec<_>=self.parties[party.index()].members.iter().copied().filter(|p|self.players[p.index()].is_alive()).collect();self.parties[party.index()].members=living.clone();if living.len()<2{self.parties[party.index()].active=false;for member in living{self.players[member.index()].party=None;}}else if !self.players[self.parties[party.index()].leader.index()].is_alive(){self.parties[party.index()].leader=living[0];}}
+        if let Some(party)=self.players[id.index()].party{let living:Vec<_>=self.parties[party.index()].members.iter().copied().filter(|p|self.players[p.index()].is_alive()).collect();
+            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+            self.parties[party.index()].members=living.clone();if living.len()<2{self.parties[party.index()].active=false;for member in living{self.players[member.index()].party=None;}}else if !self.players[self.parties[party.index()].leader.index()].is_alive(){self.parties[party.index()].leader=living[0];}}
         if let Some(raid)=self.players[id.index()].raid && let Some(leader)=survivors.first().copied() && !self.players[self.raids[raid.index()].leader.index()].is_alive(){self.raids[raid.index()].leader=leader;}
         let mut decisions=survivors;decisions.sort_by_key(|&player|(self.group_leader(player).is_some_and(|leader|leader!=player),player));for &member in &decisions{self.settle_commitments(member);}self.decision_queue.retain(|player|!decisions.contains(player));self.decision_queue.splice(0..0,decisions);
     }
@@ -256,7 +275,9 @@ impl World {
         self.players[id.index()].mind.recent_shock=Some(ShockStatus {event,time:self.time});
     }
     pub(crate) fn apply_pending_drift(&mut self,id:PlayerId) {
-        let day=self.time.day();let threshold=i32::from(self.content.tuning.trait_drift_significance);let player=&mut self.players[id.index()];
+        let day=self.time.day();let threshold=i32::from(self.content.tuning.trait_drift_significance);
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        let player=&mut self.players[id.index()];
         let elapsed=usize::try_from(day.saturating_sub(player.drift_week_day).min(7)).expect("week fits");
         for week in player.drift_week.values_mut() {week.changes.rotate_left(elapsed);week.changes[7-elapsed..].fill(0);if week.changes.iter().map(|&delta|i32::from(delta)).sum::<i32>().abs()<=threshold{week.above_threshold=false;}}
         player.drift_week_day=day;
@@ -268,6 +289,8 @@ impl World {
             let week=player.drift_week.entry(trait_id).or_default();week.changes[6]=week.changes[6].checked_add(change).expect("daily trait change fits");let total=week.changes.iter().map(|&delta|i32::from(delta)).sum::<i32>();let above=threshold>0&&total.abs()>threshold;
             if above&&!week.above_threshold {beats.push((trait_id,total));}week.above_threshold=above;
         }
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        let player=&mut self.players[id.index()];
         player.mind.traits=player.traits.iter().map(|(&id,&value)|TraitStatus {kind:NamedTrait {id,name:self.content.traits[id.index()].name.clone()},value}).collect();
         for (trait_id,total) in beats {
             let mut causes=Vec::new();

@@ -41,7 +41,7 @@ goal "discover" {
 goal "clear-boss" {
     complete "boss-defeated"
     abandon-after-failures 3
-    methods "scout-boss-room" "train-for-boss" "find-boss-training-ground" "organize-raid" "join-raid" "buy-armor-for-boss"
+    methods "scout-boss-room" "train-for-boss" "find-boss-training-ground" "organize-raid" "join-raid" "buy-armor-for-boss" "lead-formed-raid"
 }
 
 goal "sell-knowledge" {
