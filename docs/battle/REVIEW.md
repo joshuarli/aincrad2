@@ -267,6 +267,43 @@ listed. Nothing here waits for feedback.
   raids formed, none arrived). The boss's lines in the calculation view still name him
   by his species key.
 
+## Content: one tree, cards, the ten-floor pack
+
+- All content is one tree, `content/`: `rules/` (what belongs to no floor),
+  `arsenal/` (a file per weapon type), `floors/<n>/` (a floor's places, gear, quests,
+  boss and a bestiary entry per creature). A bestiary entry holds the creature's
+  world side, its fighting side and its words together; read
+  `content/floors/1/bestiary/wolves.kdl` to see the shape.
+- Large packs arrive as content cards. `docs/content/PACK-PROMPT.md` is the request
+  (regenerated from what exists), `a2-cardinal check-cards` says what is wrong with
+  what comes back, `a2-cardinal import-cards` writes it into the tree.
+- Card pack 01 is in: sixteen weapon types with their techniques are built now;
+  floors 2 to 10 are in the tree and not built. `content/cards/pack-01/README.md`
+  says plainly what state it is in: it compiles, fights and is narrated; its
+  creatures are not calibrated and most of its writing is one template with the
+  names changed.
+- To look at: `docs/battle/AUTHORING.md` (every example in it is compiled by a test);
+  `battlelab narrate` on a scenario of your own against a tree with more floors
+  enabled (copy `content/`, list the floors in `pack.kdl`, pass `--content` and
+  `--text`).
+- Known gaps: floors 2 to 10 need tuning and real writing before `pack.kdl` lists
+  them; the pack's additions to floor 1 are not in; the world still ends when the
+  first floor's boss dies.
+
+## M8. Industrialize (in progress)
+
+- `make battle-dashboard` writes `runs/battle-review/dashboard.html`: every practised
+  weapon against every other, bare and in mail, and every doctrine against every
+  other, with what each pairing costs on each cell.
+- What it shows today: no weapon is dominant (best about 70% of its fights, worst
+  about 37%; halberd and staff are the weak ones, the rapier holds its own). Among
+  doctrines, plain aggression with skills beats everything, the players' own doctrine
+  included (81%). Defense does not yet pay for itself in a duel between people; that
+  is recorded as a deviation and not tuned, because the numbers that would fix it are
+  the ones the whole first floor is calibrated on.
+- The narration-quality suite also bounds echoing, verb variety and summary length.
+- Not done yet: the demo gallery (`make battle-demo`), the floor-1 breadth pass.
+
 ## M9. Human interface
 
 - A fight can be played by hand through the same protocol as everything else. Whoever
