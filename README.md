@@ -1,7 +1,7 @@
 # aincrad2
 
-A single-player JRPG set inside a simulated MMORPG — a death game in the
-floating castle of Aincrad — where almost everyone you meet is an autonomous
+A single-player JRPG set inside a simulated MMORPG, a death game in the
+floating castle of Aincrad, where almost everyone you meet is an autonomous
 simulated *player*, not an NPC. They have beliefs that can be wrong, goals that
 last weeks, promises they keep or break, friends, grudges, careers, and one life.
 The human is mechanically just another one of them.
@@ -10,26 +10,24 @@ The human is mechanically just another one of them.
 
 ## Status
 
-The headless Floor 1 implementation includes content compilation, deterministic
-simulation, cognition, knowledge and social commitments, economy, the boss,
-persistent runs and replay, causal inspection, batch evaluation and a text client.
-The project is native tools only for now: the browser build, the MCP server and the
-generated TypeScript/JSON Schema contracts were removed during prototyping
-([D53](docs/DECISIONS.md)). Runs contain 100 players by default and end at the first
-clear, everyone dying, or the experiment day cap.
+One floor, a hundred simulated players, headless. One KDL tree compiles into a
+world, a battle and a narration pack. The simulation is deterministic and covers
+cognition, knowledge, social commitments, the economy and the boss; every fight is a
+real fight in the battle engine, told from its log. A run is read through the offline
+HTML history `make mvp` writes, and ends at the first clear, everyone dying, or the
+day cap. The project is native tools only for now: the browser build, the MCP server
+and the generated TypeScript/JSON Schema contracts were removed during prototyping
+([D53](docs/DECISIONS.md)). Automatic tavern gossip is deferred.
 
-Automatic tavern gossip and unsolicited fact sharing are deferred. Explicit
-Tell, paid information exchanges, guidebooks and direct perception remain.
-The hidden-location three-hop detector remains available as optional analysis.
-
-Implementation is not an MVP verdict: full hard-gate validation, the 20-seed
-emergence assessment, deterministic scripted external replay and the human 100-biography
-review remain pending. See [the success criteria](docs/mvp/README.md).
+Implementation is not an MVP verdict: the human 100-biography review and the
+scripted external replay remain pending ([success criteria](docs/mvp/README.md#success-criteria)).
+Next come performance, enrichment, then ten floors ([docs/ROADMAP.md](docs/ROADMAP.md)).
 
 ```
 make setup     # once (installs the pinned Rust toolchain)
 make help      # everything else
-make check test determinism
+make ci        # the gate a change must pass: check, test, determinism, battle suites
+make mvp       # simulate one world and write runs/mvp.*/history.html (SEED=n)
 ```
 
 ## Headless tools
@@ -40,32 +38,36 @@ cargo run -p a2-worldlab -- run --seed 1 --output runs/seed-1
 cargo run -p a2-worldlab -- summary runs/seed-1
 cargo run -p a2-worldlab -- sample runs/seed-1 --alive 5 --dead 5 --why
 cargo run -p a2-worldlab -- verify runs/seed-1
-cargo run -p a2-worldlab -- batch --seeds 1..20 --output runs/baseline
+cargo run -p a2-worldlab -- batch --seeds 1..10 --output runs/baseline
 cargo run -p a2-worldlab -- compare runs/baseline runs/variant
 cargo run -p a2-worldlab -- play --as 0 --seed 1 --output runs/human
 ```
 
-Use `worldlab --help` for chronicle, item provenance, fact propagation,
-relationships, stories, `why --deep`, replay traces and benchmarks. Run output
-paths must be new directories. The human's turns in `play` use the same rules as
-heuristic turns.
+`worldlab --help`, `battlelab --help` and `a2-cardinal --help` list every command.
+Run output paths must be new directories.
 
 ## Documents
 
 | Doc | What it covers |
 |---|---|
 | [docs/VISION.md](docs/VISION.md) | Thesis, design principles, what "working" means |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | The whole game, phase by phase, with gates |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Where the project is, the three campaigns in order, and the directions after them |
+| [docs/PERF.md](docs/PERF.md) | The performance campaign |
+| [docs/ENRICHMENT.md](docs/ENRICHMENT.md) | The enrichment campaign: sheets, food, crafts, housing, a cast |
 | [docs/TUNING.md](docs/TUNING.md) | Central balance/settings index, units and deterministic experiment workflow |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions made so far and why |
-| [docs/STRUCTURE.md](docs/STRUCTURE.md) | Workspace layout, crate graph, boundaries and versions, Makefile |
+| [docs/STRUCTURE.md](docs/STRUCTURE.md) | Workspace layout, crate graph, boundaries, formats and versions, Makefile |
 | [docs/STORYLETS.md](docs/STORYLETS.md) | Storylets: authored situations cast from simulated history (quests, recognition, events) |
-| [docs/mvp/README.md](docs/mvp/README.md) | MVP scope, success criteria, milestones |
-| [docs/mvp/architecture.md](docs/mvp/architecture.md) | Simulation core: time, scheduler, state, numbers, RNG, determinism, storage |
+| [docs/BATTLE.md](docs/BATTLE.md) | The battle system: model, narration, persistence, the world boundary, checks |
+| [docs/battle/STATUS.md](docs/battle/STATUS.md), [AUTHORING.md](docs/battle/AUTHORING.md) | Where the battle system stands; how to author battle content |
+| [docs/content/ENRICHMENT-PROMPT.md](docs/content/ENRICHMENT-PROMPT.md) | The request for the enrichment content |
+| [docs/mvp/README.md](docs/mvp/README.md) | MVP scope, fixed parameters, success criteria |
+| [docs/mvp/architecture.md](docs/mvp/architecture.md) | Simulation core: time, scheduler, state, numbers, RNG, determinism, storage, memory budget |
 | [docs/mvp/agents.md](docs/mvp/agents.md) | Agent cognition: traits, goals, careers, methods, intentions, replanning |
 | [docs/mvp/knowledge-and-social.md](docs/mvp/knowledge-and-social.md) | Facts and beliefs, gossip, relationships, commitments, parties |
-| [docs/mvp/floor1.md](docs/mvp/floor1.md) | The Floor 1 world: places, combat, economy, the boss |
-| [docs/mvp/content-cardinal.md](docs/mvp/content-cardinal.md) | Cardinal: KDL content, verbs, the compiler |
+| [docs/mvp/floor1.md](docs/mvp/floor1.md) | The Floor 1 world: places, bodies, economy, the boss, calibration |
+| [docs/mvp/content-cardinal.md](docs/mvp/content-cardinal.md) | Cardinal: the content tree, KDL, verbs, the compiler |
 | [docs/mvp/protocol.md](docs/mvp/protocol.md) | Controllers, lockstep, the text client |
 | [docs/mvp/worldlab.md](docs/mvp/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation |
+| [experiments/README.md](experiments/README.md) | Content overlays and the batch report scripts |
 | [AGENTS.md](AGENTS.md) | Engineering invariants for anyone (human or AI) writing code here |

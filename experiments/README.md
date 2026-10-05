@@ -5,24 +5,23 @@ comment in each overlay records that question. Compare the same seed sets so
 keyed random streams preserve meaningful paired histories.
 
 ```
-cargo run -p a2-worldlab -- batch --seeds 1..20 -o batches/base
-cargo run -p a2-worldlab -- batch --seeds 1..20 --overlay experiments/example.kdl -o batches/variant
+cargo run -p a2-worldlab -- batch --seeds 1..10 -o batches/base
+cargo run -p a2-worldlab -- batch --seeds 1..10 --overlay experiments/social-smiths.kdl -o batches/variant
 cargo run -p a2-worldlab -- compare batches/base batches/variant
 ```
 
-Each batch stores complete run directories, `metrics.csv`, `metrics.json`, and
-`evaluation.json`. Runs contain their compiled content pack, framed external
-input log, daily snapshots, final snapshot, chronicle, propagation records and
-observed story evidence. Run names are created exclusively to protect earlier
-experiments; choose a new output directory for a new result.
+Each batch stores complete run directories (layout in
+[architecture.md](../docs/mvp/architecture.md#10-storage-tiers)), `metrics.csv`,
+`metrics.json`, `evaluation.json` and the biography sample. Run names are created
+exclusively to protect earlier experiments; choose a new output directory for each
+result.
 
-The current production content adopts the gentler combat budgets. Use
-[`original-difficulty.kdl`](original-difficulty.kdl) for a paired restoration of
-the earlier monster/boss budgets. [`easier-floor.kdl`](easier-floor.kdl) and
-[`gentler-floor.kdl`](gentler-floor.kdl) are archived diagnostic candidates;
-they preserve earlier boss budgets rather than the current smaller-raid balance.
-The chosen defaults do
-not by themselves establish any acceptance result.
+[`original-difficulty.kdl`](original-difficulty.kdl),
+[`easier-floor.kdl`](easier-floor.kdl) and [`gentler-floor.kdl`](gentler-floor.kdl)
+are stale. They patch Floor 1 monsters by names the current bestiary no longer has
+(`little-nepent`, for one), so `--overlay` fails with `cannot patch missing monster`;
+they need rewriting against the current content, or deleting. The other overlays
+apply.
 
 [`social-smiths.kdl`](social-smiths.kdl) tests whether valuing customer contact
 keeps smiths available for commission demand. It changes one method's existing
@@ -43,25 +42,12 @@ Historical `player --at` queries use bounded clock progression.
 deterministic 95% bootstrap interval. Missing metrics stay missing. Absence of
 an event category is not evidence that an uninstrumented metric is zero.
 
-The evaluation artifact checks the three required emergence patterns from
-recorded events and their causal references. The three-hop knowledge detector
-and the four advanced emergence detectors remain diagnostic. Normal simulation
-must clear at least 14 of 20 seeds; first-clear timing variation is reported
-without a minimum spread. It also records native replay,
-invariants, chronology size, elapsed simulation time and a conservative bound on owned allocation sizes.
-The bound counts content and all world state except chronicle backing. It is
-sampled initially, daily and at the end, and excludes allocator overhead,
-fragmentation and temporary allocations; it can miss an intra-day peak. Speed gates require a
-release build. Repeated-run determinism requires `cargo xtask determinism`.
-Biography grades remain a required pending gate until a reader reviews them.
-Deterministic replay of local scripted external inputs also remains required.
-Paid model trials and the LLM blind lineup are optional experiments;
-they do not block MVP acceptance.
-
-For the qualitative review, use `worldlab sample <run> --alive 5 --dead 5 --why`
-on ten seeds. Grade distinctness, coherence, relationships, knowledge,
-material conditions and persistence from 0 to 2. The spec requires a median
-sum of at least 8 and fewer than 10% of biographies scoring 4 or less.
+`evaluation.json` and the pass thresholds (hard gates, emergence, the biography
+review, the ten-seed arithmetic) are specified in
+[mvp/README.md](../docs/mvp/README.md#success-criteria); the memory bound in
+[architecture.md](../docs/mvp/architecture.md#11-memory-budget-per-player). The
+review samples come from `worldlab sample <run> --alive 5 --dead 5 --why` on ten
+seeds. Paid model trials and the LLM blind lineup are optional experiments.
 
 `worldlab bench --players 100,1000` appends measurements to `bench.csv`.
 
@@ -76,8 +62,8 @@ keeping explicit causal links; summaries rank by descending score then event ID.
 After the final binary and content freeze, run paired release batches:
 
 ```sh
-target/release/worldlab batch --seeds 1..20 --day-cap 365 -o batches/final-base
-target/release/worldlab batch --seeds 1..20 --day-cap 365 --overlay experiments/hard-forest.kdl -o batches/final-hard-forest
+target/release/worldlab batch --seeds 1..10 --day-cap 365 -o batches/final-base
+target/release/worldlab batch --seeds 1..10 --day-cap 365 --overlay experiments/hard-forest.kdl -o batches/final-hard-forest
 target/release/worldlab compare batches/final-base batches/final-hard-forest > batches/final-compare.txt
 python3 experiments/acceptance.py --batch batches/final-base \
     --batch batches/final-hard-forest --reference-run batches/final-base/s1 \
@@ -89,7 +75,7 @@ once, saves a matching executable with the diagnostic batch, and runs fixed
 seeds 1, 2 and 42 to day 60 in a new `batches/probe.*` directory. Its compact
 JSON report labels the result `diagnostic-not-acceptance`; those elapsed times
 do not certify the full release speed gate. Short probes expose changed
-behavior and expensive seeds without replacing the final 20-seed experiment.
+behavior and expensive seeds without replacing the final ten-seed experiment.
 Each probe preserves its executable and matching KDL sources in the batch
 directory. Use those copies for later controller trials so ongoing content
 edits cannot invalidate the archived experiment.
@@ -100,7 +86,7 @@ points (20 minutes → 1 level; 60 → 2) and changes the longer-route estimates
 to 90 → 5 and 240 → 6. This changes subjective willingness to travel, leaving
 actual combat and XP unchanged. Compare paired seeds 1, 2 and 42 to day 60
 using the same saved executable. This is an exploratory diagnostic, not the
-20-seed acceptance experiment; inspect deaths, progression and stalled plans
+ten-seed acceptance experiment; inspect deaths, progression and stalled plans
 before considering a default change.
 
 The report helper requires a fresh `--reference-run` from the executable used
@@ -115,6 +101,15 @@ results remain pending. Local scripted external replay
 and biography review stay pending until separately verified. Paid model play
 and the blind lineup are listed as optional, not pending requirements.
 Passing a sampled allocation bound cannot establish an unsampled peak.
+
+**Known gap.** `acceptance.py` (and `assess_review.py`, which imports it) accepts
+only run metadata with `"format": 1`, while worldlab writes `RUN_FORMAT` 6
+(`crates/worldlab/src/storage.rs`). Both reject every current run with
+`unsupported run metadata`, so `make probe` ends in that error after its batch has
+finished, and the final report and the review assessment cannot be produced from a
+current run until the scripts and their fixtures (`test_acceptance.py` writes
+`"format": 1`) are brought up to the current format. `review.py` and
+`external_replay.py` do not read the format and work.
 
 Check the report's threshold and provenance fixtures independently of Cargo:
 
@@ -140,9 +135,8 @@ python3 experiments/review.py --worldlab target/release/worldlab \
 ```
 
 The helper requires ten distinct baseline seeds, five survivors and five dead
-from each, and the same code and content fingerprints across review sources.
-It writes 100 biographies, blank grades, grading instructions and private source
-provenance. Grades remain pending until a reader supplies them.
+from each, and one code and content fingerprint across the sources. It writes 100
+biographies, blank grades, grading instructions and private source provenance.
 
 After a human fills all six grade columns in `biography-grades.csv` with `0`,
 `1` or `2`, compute the result with the saved-run reference used for the batch:
@@ -153,10 +147,8 @@ python3 experiments/assess_review.py --review batches/mvp-complete-review \
 ```
 
 The scorer checks all 100 labels and their saved-run hashes against the current
-source and content identity. Blank or partially completed grades remain pending.
-It writes a separate `assessment.json`; passing requires a median total of at
-least 8/12 and fewer than 10 biographies scoring 4 or lower. It never fills
-grades or substitutes generated assessments for a reader's judgment.
+source and content identity, and writes `assessment.json`. Blank or partial grades
+stay pending; it never fills grades itself.
 
 For the optional blind lineup, repeat the command with a new output directory
 and exactly two `--external-run PATH:PLAYER` arguments for completed actual

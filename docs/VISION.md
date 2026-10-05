@@ -43,7 +43,7 @@ added only when they create consequences for those.
 
 1. **Depth over breadth, aggressively.** A tiny world whose systems interact
    beats a big one whose systems coexist. Floor 1 must produce societies worth
-   reading before Floor 2 exists.
+   reading before Floor 2 is built into the world.
 2. **Every system earns its place.** One primitive with five downstream
    consequences beats five isolated mechanics. No metabolism, no bathroom
    schedules, no decorative skills.
@@ -52,11 +52,10 @@ added only when they create consequences for those.
    information game, misinformation, scouting and betrayal live. Decision code
    cannot see the world; it receives a subjective view.
 4. **The verb is the unit of the world.** Each verb (travel, hunt, upgrade,
-   propose, upgrade, fight the boss…) is defined once and used by simulated
+   propose, fight the boss…) is defined once and used by simulated
    agents, the human UI, external AI agents (an MCP server is the intended
-   route; it was removed during prototyping and is not built now), the resolver,
-   and the chronicle. If an LLM can't live a plausible life through the verb list, the
-   verb list is wrong.
+   route and is not built yet), the resolver, and the chronicle. If an LLM can't
+   live a plausible life through the verb list, the verb list is wrong.
 5. **Determinism is foundational.** `code version + content fingerprint + seed +
    input log` reproduces the run exactly; native runs agree with each other. This makes design
    experimental (A/B over many seeds) and makes storage cheap (see 6).

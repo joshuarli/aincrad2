@@ -1,23 +1,24 @@
 # Repository structure and contracts
 
 aincrad2 is one monorepo of Rust: the simulation and its native tools. This
-document fixes how the pieces are laid out, how they depend on each other, and —
-most importantly — the **contracts** between them, so that the project can grow
-into a serious engine without the seams drifting.
+document fixes how the pieces are laid out, how they depend on each other, and
+the **contracts** between them, so that the project can grow into a serious engine
+without the seams drifting. It owns the crate list, the boundaries, the table of
+formats and versions, and the Makefile targets.
 
-During prototyping the project is native tools only. The browser build (WASM and
-the `web/` packages), the MCP server, the TypeScript toolchain and the generated
-TypeScript and JSON Schema contracts were removed and return with the observer
-(see DECISIONS D53).
+The project is native tools only. The browser build (WASM and the `web/`
+packages), the MCP server, the TypeScript toolchain and the generated TypeScript
+and JSON Schema contracts were removed and return with the observer (see
+[ROADMAP.md](ROADMAP.md) and DECISIONS D52 and D53).
 
 ## 1. Principles
 
 1. **Rust defines every cross-boundary type.** Every type that crosses a process
    or crate boundary is defined once in Rust (`a2-protocol` for controllers).
    Nobody hand-writes a mirror type.
-2. **Every boundary is versioned.** Protocol, content pack format and save format
-   each have a version constant, checked at load or connect time with a clear
-   error.
+2. **Every boundary is versioned.** The protocol, each pack format, the save
+   format and the run format have a version constant, checked at load time with a
+   clear error.
 3. **Crates are boundaries, not folders.** A crate exists when it separates a
    dependency set or a contract. Otherwise it is a module.
 4. **The simulation is the center and depends on nothing presentational.** No
@@ -31,7 +32,7 @@ TypeScript and JSON Schema contracts were removed and return with the observer
 aincrad2/
 ├── Cargo.toml              workspace: members, [workspace.dependencies], [workspace.lints]
 ├── Cargo.lock              committed
-├── rust-toolchain.toml     pinned Rust
+├── rust-toolchain.toml     pinned Rust (a nightly)
 ├── clippy.toml             determinism guards (no HashMap/HashSet/Instant/SystemTime/thread::spawn)
 ├── .gitattributes          LF everywhere (content fingerprints must not depend on checkout)
 ├── .cargo/config.toml      `cargo xtask` alias
@@ -51,7 +52,7 @@ aincrad2/
 │   │                              beats, prose and sheet fragments
 │   ├── battlelab/   a2-battlelab  CLI `battlelab`: scenarios, sweeps, checks
 │   ├── cardinal/    a2-cardinal   KDL → pack compiler (lib + bin); world,
-│   │                              battle, battle-text and scenario targets
+│   │                              battle, narration, scenario and content-card targets
 │   └── worldlab/    a2-worldlab   CLI `worldlab`
 ├── xtask/                         determinism, float ban
 │
@@ -61,11 +62,13 @@ aincrad2/
 │   ├── pack.kdl                   the packs' name and the floors they are built from
 │   ├── rules/                     what belongs to no floor and no weapon
 │   ├── arsenal/                   one file per weapon type
-│   └── floors/<n>/                everything of a floor
-├── experiments/                   content overlays + batch configs for A/B runs
+│   ├── floors/<n>/                everything of a floor (floors 2 to 10 sit unbuilt)
+│   └── cards/                     content-card packs as received (JSON); not compiled
+├── experiments/                   content overlays and the batch report scripts
 ├── tests/
 │   ├── battle/content/*.kdl       test layer over the battle rules pack (spells, fixtures)
 │   ├── battle/scenarios/*.kdl     battle scenarios: the shared fixture set
+│   ├── cards/sample/              a small card pack for the card checker's tests and the pack prompt
 │   └── conformance/               protocol fixtures the protocol tests round-trip (§5)
 └── docs/
 ```
@@ -74,100 +77,97 @@ aincrad2/
 
 ### Dependency graph
 
-```
-                     a2-base
-                   ↗    ↑    ↖
-          a2-content  a2-protocol
-                   ↖    ↑    ↗
-                      a2-sim  ←──────────── a2-cardinal (tests, and one `hex` call in the binary;
-                   ↗    ↑    ↖      ↖                   registry names come from a2-content)
-         a2-analysis
-               ↑
-          a2-worldlab (also → a2-cardinal)
+Edges, from each crate's `Cargo.toml`. Dev-dependencies are marked.
 
-                     a2-base
-                        ↑
-                    a2-battle  ←── a2-battle-text
-                   ↗    ↑    ↖           ↑
-                     a2-cardinal  ←── a2-battlelab
-```
+| Crate | Depends on |
+|---|---|
+| `a2-base` | `serde` |
+| `a2-content` | `a2-base`, `serde`, `postcard`, `blake3` |
+| `a2-protocol` | `a2-base`, `serde` |
+| `a2-battle` | `a2-base`, `serde`, `postcard`, `blake3` |
+| `a2-battle-text` | `a2-base`, `a2-battle`, `serde`, `postcard`, `blake3` |
+| `a2-sim` | `a2-base`, `a2-content`, `a2-protocol`, `a2-battle`, `serde`, `postcard`, `blake3`, `rayon`; dev: `a2-cardinal` |
+| `a2-analysis` | `a2-base`, `a2-content`, `a2-protocol`, `a2-sim`, `a2-battle`, `a2-battle-text`, `serde`, `postcard`; dev: `a2-cardinal` |
+| `a2-cardinal` | `a2-base`, `a2-content`, `a2-battle`, `a2-battle-text`, `blake3`, `lexopt`, `serde`, `serde_json`, `schemars`; dev: `a2-sim` |
+| `a2-battlelab` | `a2-base`, `a2-battle`, `a2-battle-text`, `a2-cardinal`, `lexopt`, `serde`, `serde_json`, `postcard`, `blake3`, `rayon` |
+| `a2-worldlab` | `a2-base`, `a2-protocol`, `a2-content`, `a2-sim`, `a2-battle`, `a2-battle-text`, `a2-analysis`, `a2-cardinal`, `lexopt`, `rayon`, `serde`, `serde_json`, `postcard`, `blake3`; dev: `a2-battlelab` |
+| `xtask` | `rayon` |
 
 `a2-battle` and `a2-battle-text` never depend on `a2-sim`, `a2-content` or
 `a2-cardinal`; `battlelab check` asserts it from `cargo metadata`. The world reaches
-the battle engine only through the bridge. The engine does not know who is deciding
-for a combatant: the bridge hands it one `Deciders` for the fight, and a test fails
-if the engine's sources ever name a kind of controller.
+the battle engine only through the bridge (`crates/sim/src/bridge.rs`; the battle
+system's world boundary is in [BATTLE.md](BATTLE.md)). The engine does not know who is
+deciding for a combatant: the bridge hands it one `Deciders` for the fight, and a
+test fails if the engine's sources ever name a kind of controller.
 
 ### Rules
 
 | Rule | Why |
 |---|---|
-| `base`, `content`, `protocol`, `sim`, `analysis` contain no floats (`clippy::float_arithmetic` + `make lint-floats` token ban); workspace clippy bans hash-ordered collections and the wall clock; overflow checks on in every profile | determinism (AGENTS.md invariant 1) |
+| `base`, `content`, `protocol`, `sim`, `analysis`, `battle`, `battle-text` contain no floats (`clippy::float_arithmetic` + `make lint-floats` token ban); workspace clippy bans hash-ordered collections, `Instant`, `SystemTime` and `thread::spawn`; overflow checks are on in every profile | determinism (AGENTS.md invariant 1) |
 | `sim` may depend only on `base`, `content`, `protocol`, `battle`, `serde`, `postcard`, `blake3`, `rayon`; additions need a `DECISIONS.md` entry | every dependency is a determinism risk |
 | Nothing below `sim` in the graph depends on `sim` | the contract and foundation crates stay light and stable |
-| The names content may reference (`a2_content::registry`) live in `content`, not `sim` | Cardinal validates a pack without simulation code; `sim` implements the same list. Cardinal's library uses `sim` only in tests; its binary's last use is one `hex` call |
+| The names content may reference (`a2_content::registry`) live in `content`, not `sim` | Cardinal validates a pack without simulation code; `sim` implements the same list. Cardinal uses `sim` only in tests |
 | `protocol` depends only on `base` and `serde` | the contract must be importable by anything, including future out-of-process tools |
 | All internal crates are named `a2-*`, `publish = false`, and inherit `[workspace.package]` and `[workspace.lints]` | one place to change editions, lints, MSRV |
 | Every dependency version lives in `[workspace.dependencies]` | no version skew between crates |
 | `unsafe_code = "forbid"` everywhere | |
+| `AGENTS.md` and this document's layout blocks name every crate under `crates/`; `battlelab check --docs` enforces it | the layout cannot drift from the tree |
 
 ### When to add a crate
 
-Only when it creates one of: a different dependency set worth isolating (e.g. a
-renderer), or a contract other code should depend on without the implementation. Expected future
-crates, in order of likelihood: `a2-storylet-compiler` (if storylet syntax
-outgrows KDL, see [STORYLETS.md](STORYLETS.md)), `a2-audio` (Phase 4 audio DSL),
-`a2-render` (only if the renderer moves to Rust/wgpu). Everything else is a
-module inside `sim`.
+Only when it creates one of: a different dependency set worth isolating (for
+example a renderer), or a contract other code should depend on without the
+implementation. Everything else is a module inside `sim`.
 
 ## 4. The contracts
 
 | Contract | Defined in | Consumed by | Format | Version constant |
 |---|---|---|---|---|
 | **Controller protocol** (`Turn`, `Act`, `Action`, `TurnReport`, `Observation`, `Failure`, `Proposal`…) | `crates/protocol/src/{turn,observation}.rs` | sim (directly), heuristic agents, text client | JSON and postcard (serde) | `PROTOCOL_VERSION` |
-| **Content pack** | `crates/content` (+ Cardinal) | sim | postcard; fingerprint = blake3 | `PACK_FORMAT` |
+| **World content pack** | `crates/content` (+ Cardinal) | sim | postcard behind a magic and format header; fingerprint = blake3 | `PACK_FORMAT` |
 | **Battle pack** and **scenario pack** | `crates/battle` (+ Cardinal) | battle engine, battlelab | postcard behind a magic and format header; fingerprint = blake3 | `BATTLE_PACK_FORMAT`, `SCENARIO_FORMAT` |
-| **Content identity** | `content/ids.lock` | Cardinal | KDL, dense source-order IDs | content fingerprint |
-| **Runs and saves** (snapshots, chronicle, input log, meta) | `crates/sim` | worldlab | postcard + `meta.json` | `SAVE_FORMAT` + code version |
+| **Narration pack** | `crates/battle-text` (+ Cardinal) | fight narration | postcard behind a magic and format header | `NARRATION_FORMAT` |
+| **Content identity** | `content/ids.lock`, `content/battle.ids.lock`, `content/text.ids.lock` | Cardinal | KDL, dense source-order IDs | content fingerprint |
+| **World snapshot** | `crates/sim` | worldlab | postcard behind the magic `A2SV` and the format | `SAVE_FORMAT` |
+| **Run directory** (`meta.json`, snapshots, input log, packs) | `crates/worldlab` | worldlab | postcard and JSON | `RUN_FORMAT` |
 
-Current versions: `PACK_FORMAT = 8`, `BATTLE_PACK_FORMAT = 6`,
-`NARRATION_FORMAT = 6` (the battle narration pack, `crates/battle-text`),
-`SCENARIO_FORMAT = 2`, `SAVE_FORMAT = 9`, and worldlab's `RUN_FORMAT = 6` for a
-run directory. Any other value is rejected before decoding; packs are rebuilt
-from KDL, and runs and snapshots are not migrated. The last content-pack change
-removed the tuning keys only the old boss loop read and added
-`raid-notice-minutes`; the last save change removed the separate boss records, a
-boss attempt now being a kept fight like any other. Every item kind has a
-required `ItemRarity` enum (`Poor`, `Common`, `Uncommon`, `Rare`, `Epic`,
-`Legendary`). Population sources author
-required given/family name pools; Cardinal generates candidate names, and the
-simulation selects unique identities through its seeded name stream.
+Current versions:
 
-Content IDs are dense indexes generated from deterministic source order for
-one pack. Authored definitions may be deleted; old retirement and retained
-source requirements are disabled, with the legacy enforcement preserved in
-tests. `ids.lock` records the current assignment and is regenerated on build.
+| Constant | Value | Defined in |
+|---|---|---|
+| `PROTOCOL_VERSION` | 6 | `crates/protocol/src/lib.rs` |
+| `PACK_FORMAT` | 9 | `crates/content/src/lib.rs` |
+| `BATTLE_PACK_FORMAT` | 6 | `crates/battle/src/pack.rs` |
+| `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |
+| `SCENARIO_FORMAT` | 2 | `crates/battle/src/scenario.rs` |
+| `SAVE_FORMAT` | 10 | `crates/sim/src/world.rs` |
+| `RUN_FORMAT` | 6 | `crates/worldlab/src/storage.rs` |
+
+Any other value is rejected with a clear error before decoding. Packs are rebuilt
+from KDL; runs and snapshots are not migrated. Bump a version on every change that
+makes an old file misread.
+
+Content IDs are dense indexes from deterministic source order for one pack, recorded
+in the lock files and regenerated on build ([content-cardinal.md](mvp/content-cardinal.md)).
 Reordering, adding or removing definitions can renumber IDs and change the
-fingerprint. Runs and snapshots require the exact original pack fingerprint.
-Runtime entity slots remain stable within a run to preserve history links.
+fingerprint; runs and snapshots require the exact original pack fingerprints.
 
 ### Wire rules for the controller protocol
 
 - Enums are **externally tagged** (serde's default): `{"hunt":{"hours":3}}`;
   unit variants are bare strings (`"explore"`). This one convention works for
-  JSON and postcard. (Internally tagged enums are banned — postcard can't decode
+  JSON and postcard. (Internally tagged enums are banned: postcard can't decode
   them.)
 - Enum variants are kebab-case; field names are snake_case.
-- No 64-bit integers in the contract, so JSON numbers stay exact in any
-  consumer. Seeds cross as strings.
+- No 64-bit integers or `usize` in the contract, so JSON numbers stay exact in any
+  consumer.
 - Fixed-point values cross as integers in their unit (`Permille` 0..=1000). The
   client converts for display; it never does simulation math.
 
 ### Built outputs
 
-```
-content/<pack> ──make content────► target/content/<pack>.pack (not committed; fingerprinted)
-```
+`make content` writes the packs to `target/content/` (not committed).
 
 ## 5. Testing
 
@@ -176,27 +176,22 @@ content/<pack> ──make content────► target/content/<pack>.pack (not
 | Rust unit and property tests | each crate | `make test` |
 | Wire-format tests (exact JSON for sample turns; round-trip of the shared fixtures) | `crates/protocol`, `tests/conformance/*.json` | `make test` |
 | Determinism (two separate native runs per case; no stored hashes) | xtask | `make determinism` |
-| Battle through the protocol | `crates/sim` (an episode suspended inside a fight, replay from the turn log) | `make test` |
+| Battle health suites (dependencies, determinism, invariants, sweeps) and the layout check | `crates/battlelab` | `make battle-check` |
 
 ## 6. Makefile
 
-`make help` lists everything. The important ones:
+`make help` lists every target. There is no CI service: `make ci` (`check`, `test`,
+`determinism` and `battle-check`) is the gate a change must pass. `make mvp SEED=n`
+writes one world's offline HTML history under `runs/`; `make probe` is a fast
+three-seed day-60 diagnostic that does not replace the full batch.
 
-| Target | Does |
-|---|---|
-| `setup` | install the pinned Rust toolchain |
-| `check` | `lint`: clippy (deny warnings) and the float ban |
-| `test` | cargo tests |
-| `content` | compile the world, battle and narration packs from `content/` |
-| `determinism` | determinism seeds and battle scenarios: two separate runs must hash equal |
-| `run` | `worldlab run SEED=…` |
-| `ci` | `check`, `test` and `determinism`, locally. CI itself calls only `make` targets, so the two cannot drift |
+## 7. Toolchain
 
-## 7. Toolchain pins
-
-| Tool | Pinned in | Note |
-|---|---|---|
-| Rust 1.97 (nightly channel) | `rust-toolchain.toml` | `rustup` installs on first use |
+`rust-toolchain.toml` pins a dated nightly; `rustup` installs it on first use.
+Profiles live in the workspace `Cargo.toml`: `dev` and `release` keep overflow checks
+on; `iteration` (optimized, no LTO, incremental) serves `make mvp` and `make probe`;
+`iteration-test` adds debug assertions for `make test`. Release builds are for final
+verification and timing.
 
 ## 8. Checklists
 
@@ -208,4 +203,4 @@ it.
 tests + chronicle templates (AGENTS.md).
 
 **New crate.** Justify it against §3 "When to add a crate"; inherit workspace
-package/lints.
+package/lints; add it to the layout blocks of `AGENTS.md` and this document.
