@@ -1,0 +1,20 @@
+[package]
+name = "a2-allocation-audit"
+description = "Opt-in native allocation and phase measurements"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# This isolated measurement crate owns the approved GlobalAlloc forwarding impl.
+# All simulation and normal tool crates retain the workspace unsafe prohibition.
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "deny"
+print_stdout = "warn"
+disallowed_types = "deny"
+disallowed_methods = "deny"

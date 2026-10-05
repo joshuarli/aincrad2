@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](../STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`6`); every observation carries it as `protocol`.
+constant in the crate (`8`); every observation carries it as `protocol`.
 
 No model-driven controller exists. Anything that can turn an `Observation`
 into a `Turn` can drive a player.
@@ -40,17 +40,18 @@ into a `Turn` can drive a player.
 
 ## 2. Observation
 
-What an external controller receives at each decision point. The same structure
-is the view heuristic agents decide from; the JSON is a projection of it.
+What an external controller receives at each decision point. Native heuristic
+agents borrow an `AgentView` of the same subjective fields; external controllers
+receive an owned `Observation` for serialization.
 
-**Views carry ids, not names.** Every entity reference in an observation is an
-`{ "id": ... }` object (`NamedPlayer`, `NamedLocation`, `NamedItemKind` and
-their siblings hold only `id`), and a belief carries no text. Whoever shows a
-view to a person looks the name up (`World::player_name`, `content.<kind>[id].name`
-in the loaded pack). The strings that remain are the player's own `self.name`,
-the names of other combatants in a fight request, and descriptive text (quest
-descriptions, offer descriptions, memory text, journal text). In turns,
-references are bare ids.
+**Views carry ids, not names.** References in observations and turns are bare typed
+IDs, serialized as JSON numbers: `"location": 3`, `"kind": 5`, `"leader": 17`
+and `"members": [17, 23]`. Protocol version 8 removes the single-field
+`{ "id": ... }` wrappers and their Rust named-wrapper types. Presentation looks
+names up (`World::player_name`, `content.<kind>[id].name` in the loaded pack).
+Beliefs carry no text. The strings that remain are the player's own `self.name`,
+the names of combatants in a fight request and descriptive text (quest, offer,
+memory and journal descriptions).
 
 The observation includes the player's inventory, skills, policy, persistent
 mind, local perception, outcomes, beliefs, relationships, inbox, commitments,
@@ -70,19 +71,19 @@ The example is abridged: `self` also carries `injuries`, `stress` and
 
 ```json
 {
-  "protocol": 6,
+  "protocol": 8,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
     "id": 17, "name": "Haru", "alive": true, "level": 7, "xp": 140, "xp_next": 1000,
     "hp": 312, "hp_max": 480, "fatigue": 410, "col": 655, "knowledge_sales_this_week": 2,
-    "location": { "id": 3 },
-    "weapon": { "item": 3021, "kind": { "id": 5 }, "plus": 2, "durability": 61 },
-    "skills": [ { "slot": 0, "skill": { "id": 0 }, "proficiency": 214 } ],
-    "inventory": [ { "item": null, "kind": { "id": 12 }, "qty": 9, "plus": 0, "durability": 0 } ],
+    "location": 3,
+    "weapon": { "item": 3021, "kind": 5, "plus": 2, "durability": 61 },
+    "skills": [ { "slot": 0, "skill": 0, "proficiency": 214 } ],
+    "inventory": [ { "item": null, "kind": 12, "qty": 9, "plus": 0, "durability": 0 } ],
     "party": { "id": 44, "suspended": false,
-               "leader": { "id": 17 },
-               "members": [ { "id": 17 }, { "id": 23 }, { "id": 61 } ],
+               "leader": 17,
+               "members": [ 17, 23, 61 ],
                "next_action": { "hunt": { "hours": 3 } } },
     "raid": null,
     "policy": { "potion_below": 450, "retreat_below": 250, "tavern_talk": 2, "share": "guarded", "fights": "habit" }
@@ -95,15 +96,15 @@ The example is abridged: `self` also carries `injuries`, `stress` and
     "events": [ "saved" ]
   },
   "here": {
-    "location": { "id": 3 },
+    "location": 3,
     "inn": null,
-    "players": [ { "player": { "id": 23 }, "level": 6, "missing_parts": [], "party": 44, "raid": null,
-                   "weapon": { "item": 4000, "kind": { "id": 5 }, "plus": 1, "durability": 61 } } ],
+    "players": [ { "player": 23, "level": 6, "missing_parts": [], "party": 44, "raid": null,
+                   "weapon": { "item": 4000, "kind": 5, "plus": 1, "durability": 61 } } ],
     "vendors": [], "quest_givers": [], "landmarks": [],
-    "routes": [ { "to": { "id": 2 }, "minutes": 20 }, { "to": { "id": 4 }, "minutes": 40 } ]
+    "routes": [ { "to": 2, "minutes": 20 }, { "to": 4, "minutes": 40 } ]
   },
   "inbox": [
-    { "id": 912, "from": { "id": 40 }, "time": 8640,
+    { "id": 912, "from": 40, "time": 8640,
       "content": { "proposal": { "exchange": {
         "give": { "goods": [ { "col": { "amount": 90 } } ] },
         "want": { "goods": [ { "items": { "kind": 12, "qty": 9 } } ] },
@@ -115,8 +116,8 @@ The example is abridged: `self` also carries `injuries`, `stress` and
 }
 ```
 
-A belief's `source` is `"observed"`, `{ "told": { "source": { "id" } } }`
-or `{ "guide": { "author": { "id" }, "item" } }`. The player's chronicle is not
+A belief's `source` is `"observed"`, `{ "told": { "source": 23 } }`
+or `{ "guide": { "author": 23, "item": 3021 } }`. The player's chronicle is not
 pushed every turn: the text client's `journal` command reads it on request.
 
 `run_end` is the public terminal notification: `"floor-cleared"`, `"all-dead"`,
@@ -130,7 +131,9 @@ committed `next_action`, when there is one. They never reveal another group's
 plan. A party's `suspended` flag preserves membership during a raid while
 ordinary party actions are suspended. Persistent goals expose their origin and
 abandonment timers; intention steps retain bound actions and repetition
-conditions so the same subjective state supports every controller.
+conditions so the same subjective state supports every controller. A repeat
+step's `until` is a registered `a2_base::Condition`, serialized as its kebab-case
+name; unknown condition names are rejected when decoding observations.
 
 `opportunities` lists the offer storylets that match *this player's* view right
 now, each with its cast and the act it would submit (for example, ask Taro to

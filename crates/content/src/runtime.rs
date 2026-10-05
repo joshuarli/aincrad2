@@ -1,0 +1,763 @@
+//! Pack-local runtime references, resolved and checked before execution.
+use a2_base::ids::*;
+pub use a2_base::Condition;
+use crate::Content;
+
+macro_rules! names {
+    ($kind:ident { $($variant:ident => $name:literal),* $(,)? }) => {
+        #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+        pub enum $kind { $($variant),* }
+        impl core::fmt::Display for $kind {
+            fn fmt(&self,f:&mut core::fmt::Formatter<'_>)->core::fmt::Result { f.write_str(self.name()) }
+        }
+        impl $kind {
+            pub const ALL: &'static [Self] = &[$(Self::$variant),*];
+            pub const NAMES: &'static [&'static str] = &[$($name),*];
+            pub const fn name(self) -> &'static str { match self { $(Self::$variant => $name),* } }
+            pub fn parse(name: &str) -> Option<Self> { match name { $($name => Some(Self::$variant)),*, _ => None } }
+        }
+    };
+}
+
+names!(CommitmentName { RaidSignUp => "raid-sign-up" });
+
+names!(FactName {
+    BossPattern => "boss-pattern",
+    BossStrength => "boss-strength",
+    LocationExists => "location-exists",
+    MarketPrice => "market-price",
+    MonsterTechnique => "monster-technique",
+    PlayerAlive => "player-alive",
+    PlayerLocation => "player-location",
+    PlayerOccupation => "player-occupation",
+    PlayerSkill => "player-skill",
+    QuestAvailable => "quest-available",
+    RaidMeeting => "raid-meeting",
+    RaidOrganizer => "raid-organizer",
+    Reputation => "reputation",
+    Route => "route",
+    VendorPrice => "vendor-price",
+    ZoneDanger => "zone-danger",
+    ZoneMaterial => "zone-material",
+});
+
+names!(ChronicleName {
+    ProposalRefused => "proposal-refused",
+    Abandoned => "abandoned",
+    BossAttempt => "boss-attempt",
+    BossClear => "boss-clear",
+    BossCleared => "boss-cleared",
+    BossRetreat => "boss-retreat",
+    BossSurprise => "boss-surprise",
+    Buy => "buy",
+    CareerChange => "career-change",
+    ClearMissed => "clear-missed",
+    CommitmentBroken => "commitment-broken",
+    CommitmentExcused => "commitment-excused",
+    CommitmentKept => "commitment-kept",
+    CommitmentProposed => "commitment-proposed",
+    CommitmentRefused => "commitment-refused",
+    CommitmentVoid => "commitment-void",
+    CommitmentWithdrawn => "commitment-withdrawn",
+    Convalesced => "convalesced",
+    Conversation => "conversation",
+    Death => "death",
+    Discovery => "discovery",
+    Explore => "explore",
+    FactLearned => "fact-learned",
+    FactSold => "fact-sold",
+    FairTrade => "fair-trade",
+    Flight => "flight",
+    FriendAdded => "friend-added",
+    FriendlyFire => "friendly-fire",
+    GoalAbandoned => "goal-abandoned",
+    GoalAchieved => "goal-achieved",
+    GoalAdopted => "goal-adopted",
+    GuideCopied => "guide-copied",
+    GuideRead => "guide-read",
+    GuideSold => "guide-sold",
+    GuideWritten => "guide-written",
+    Hunt => "hunt",
+    Inheritance => "inheritance",
+    IntentionChange => "intention-change",
+    ItemTransferred => "item-transferred",
+    LastAttack => "last-attack",
+    LastAttackBonus => "last-attack-bonus",
+    LastingInjury => "lasting-injury",
+    LevelMilestone => "level-milestone",
+    Lie => "lie",
+    LieDetected => "lie-detected",
+    LootAfterDeath => "loot-after-death",
+    LootClaim => "loot-claim",
+    Mercy => "mercy",
+    MisinformationAttributionUnknown => "misinformation-attribution-unknown",
+    MisinformationHarm => "misinformation-harm",
+    Misinformed => "misinformed",
+    MissedClear => "missed-clear",
+    NearDeath => "near-death",
+    NpcUpgrade => "npc-upgrade",
+    PartyFormed => "party-formed",
+    PartyHunt => "party-hunt",
+    PartyLeft => "party-left",
+    ProstheticLost => "prosthetic-lost",
+    ProstheticMade => "prosthetic-made",
+    QuestCompleted => "quest-completed",
+    QuestTaken => "quest-taken",
+    RaidAnnounced => "raid-announced",
+    RaidFormed => "raid-formed",
+    RaidLeft => "raid-left",
+    RaidNoShow => "raid-no-show",
+    RelationshipBand => "relationship-band",
+    Repair => "repair",
+    Rest => "rest",
+    Retreated => "retreated",
+    RunEnded => "run-ended",
+    Saved => "saved",
+    Sell => "sell",
+    StoryletOffer => "storylet-offer",
+    Surrender => "surrender",
+    Trade => "trade",
+    TraitDrift => "trait-drift",
+    Travel => "travel",
+    TravelArrived => "travel-arrived",
+    Treated => "treated",
+    Upgrade => "upgrade",
+    UpgradeFailure => "upgrade-failure",
+    UpgradeSuccess => "upgrade-success",
+    WealthLoss => "wealth-loss",
+    WrongBeliefUse => "wrong-belief-use",
+});
+
+names!(CurveName {
+    ArmorPreparationValue => "armor-preparation-value",
+    BooleanGate => "boolean-gate",
+    ChronicleColMagnitude => "chronicle-col-magnitude",
+    ChronicleUpgradeMagnitude => "chronicle-upgrade-magnitude",
+    FriendshipEligibility => "friendship-eligibility",
+    GossipStakeByRelevance => "gossip-stake-by-relevance",
+    GossipWorthByPrice => "gossip-worth-by-price",
+    Inverse => "inverse",
+    Linear => "linear",
+    PolicyPotionByBoldness => "policy-potion-by-boldness",
+    PolicyRetreatByBoldness => "policy-retreat-by-boldness",
+    PolicyShareByGreed => "policy-share-by-greed",
+    PolicyTalkBySociability => "policy-talk-by-sociability",
+    ProposalCommercialByGreed => "proposal-commercial-by-greed",
+    ProposalExchangeSurplus => "proposal-exchange-surplus",
+    ReadinessMet => "readiness-met",
+    ReadinessNeeded => "readiness-needed",
+    RiskAcceptance => "risk-acceptance",
+    RiskLevelsByBoldness => "risk-levels-by-boldness",
+    SlotCost => "slot-cost",
+    SpecialistInterest => "specialist-interest",
+    TrustFactor => "trust-factor",
+    UncertaintyDangerByTravelMinutes => "uncertainty-danger-by-travel-minutes",
+    WalletNeed => "wallet-need",
+});
+
+names!(TraitName {
+    Ambition => "ambition",
+    Boldness => "boldness",
+    Curiosity => "curiosity",
+    Greed => "greed",
+    Loyalty => "loyalty",
+    Sociability => "sociability",
+});
+
+names!(MemoryName {
+    Abandoned => "abandoned",
+    BossClear => "boss-clear",
+    CommitmentBroken => "commitment-broken",
+    CommitmentKept => "commitment-kept",
+    LastAttackEnvy => "last-attack-envy",
+    LootEnvy => "loot-envy",
+    MadeMyLimb => "made-my-limb",
+    MisinformedMe => "misinformed-me",
+    PartyMemberDied => "party-member-died",
+    RefusedMyProposal => "refused-my-proposal",
+    Saved => "saved",
+    Spared => "spared",
+    TreatedMe => "treated-me",
+});
+
+names!(DriftName {
+    Betrayed => "betrayed",
+    ClearParticipation => "clear-participation",
+    NarrowSurvival => "narrow-survival",
+    PartyMemberDied => "party-member-died",
+    Saved => "saved",
+    WealthLoss => "wealth-loss",
+});
+
+names!(RelRuleName {
+    Abandoned => "abandoned",
+    BossClear => "boss-clear",
+    CommitmentBroken => "commitment-broken",
+    CommitmentKept => "commitment-kept",
+    Conversation => "conversation",
+    FairTrade => "fair-trade",
+    FriendlyFire => "friendly-fire",
+    LastAttackEnvy => "last-attack-envy",
+    LootEnvy => "loot-envy",
+    MadeMyLimb => "made-my-limb",
+    MisinformedMe => "misinformed-me",
+    PartyHunt => "party-hunt",
+    PartyMemberDied => "party-member-died",
+    RefusedMyProposal => "refused-my-proposal",
+    Saved => "saved",
+    Spared => "spared",
+    TreatedMe => "treated-me",
+    WithdrewInAdvance => "withdrew-in-advance",
+});
+
+names!(GoalName {
+    AcquireItem => "acquire-item",
+    ClearBoss => "clear-boss",
+    Discover => "discover",
+    EarnCol => "earn-col",
+    KeepCompany => "keep-company",
+    LevelUp => "level-up",
+    PracticeCraft => "practice-craft",
+    SellKnowledge => "sell-knowledge",
+    StaySafe => "stay-safe",
+    TradeForProfit => "trade-for-profit",
+    UpgradeWeapon => "upgrade-weapon",
+});
+
+names!(SkillName {
+    Combat => "combat",
+    Searching => "searching",
+    Smithing => "smithing",
+});
+
+names!(CareerName {
+    Broker => "broker",
+    Frontliner => "frontliner",
+    Hunter => "hunter",
+    Merchant => "merchant",
+    Scout => "scout",
+    Smith => "smith",
+    Townie => "townie",
+});
+
+names!(VerbName {
+    AnnounceRaid => "announce-raid",
+    BattleMove => "battle-move",
+    Buy => "buy",
+    CopyGuide => "copy-guide",
+    CraftProsthetic => "craft-prosthetic",
+    Equip => "equip",
+    Explore => "explore",
+    FightBoss => "fight-boss",
+    HangOut => "hang-out",
+    Hunt => "hunt",
+    LeaveParty => "leave-party",
+    NpcService => "npc-service",
+    Propose => "propose",
+    Read => "read",
+    Repair => "repair",
+    Reply => "reply",
+    Rest => "rest",
+    RestToHeal => "rest-to-heal",
+    Sell => "sell",
+    SetPolicy => "set-policy",
+    SetSkillSlot => "set-skill-slot",
+    TakeQuest => "take-quest",
+    Tell => "tell",
+    Travel => "travel",
+    Treat => "treat",
+    TurnIn => "turn-in",
+    Upgrade => "upgrade",
+    Use => "use",
+    Wait => "wait",
+    Withdraw => "withdraw",
+    WriteGuide => "write-guide",
+});
+
+names!(Input {
+    Affinity => "affinity",
+    ArmorDefenseGain => "armor-defense-gain",
+    ArmorUpgradeAvailable => "armor-upgrade-available",
+    BelievedFrontierDangerMinusRiskTolerance => "believed-frontier-danger-minus-risk-tolerance",
+    BelievedTrainingDangerMinusRiskTolerance => "believed-training-danger-minus-risk-tolerance",
+    BelievedZoneDanger => "believed-zone-danger",
+    BelievedZoneDangerMinusRiskTolerance => "believed-zone-danger-minus-risk-tolerance",
+    BossPatternConfidence => "boss-pattern-confidence",
+    CanSlot => "can-slot",
+    DaysInCareer => "days-in-career",
+    DaysSinceBetrayal => "days-since-betrayal",
+    DaysSinceWitnessedDeath => "days-since-witnessed-death",
+    Fatigue => "fatigue",
+    FormedRaidMember => "formed-raid-member",
+    FriendsInOccupation => "friends-in-occupation",
+    FrontierInformationGain => "frontier-information-gain",
+    HpFraction => "hp-fraction",
+    KnownReliability => "known-reliability",
+    KnownSmithCount => "known-smith-count",
+    KnownZoneInformationGain => "known-zone-information-gain",
+    KnowsLocation => "knows-location",
+    KnowsNpcSmith => "knows-npc-smith",
+    Level => "level",
+    MinutesUntilNextObligation => "minutes-until-next-obligation",
+    NeedsNewTrainingZone => "needs-new-training-zone",
+    NeedsTrainingForFrontier => "needs-training-for-frontier",
+    ObligationValue => "obligation-value",
+    PartySize => "party-size",
+    Proficiency => "proficiency",
+    RaidLevelGap => "raid-level-gap",
+    RaidLevelReady => "raid-level-ready",
+    SlotSwitchCost => "slot-switch-cost",
+    Trait => "trait",
+    Trust => "trust",
+    UnsoldValuableFacts => "unsold-valuable-facts",
+    UpgradeMaterialDeficit => "upgrade-material-deficit",
+    UpgradeMaterialSourceUnavailable => "upgrade-material-source-unavailable",
+    Wallet => "wallet",
+    WeaponDurability => "weapon-durability",
+    WeaponPlus => "weapon-plus",
+    WeaponUpgradePossible => "weapon-upgrade-possible",
+});
+
+names!(Selector {
+    BestHuntingZone => "best-hunting-zone",
+    BestKnownMaterialSeller => "best-known-material-seller",
+    BestKnownSmith => "best-known-smith",
+    BestKnownSmithLocation => "best-known-smith-location",
+    BestTrainingZone => "best-training-zone",
+    BossRoom => "boss-room",
+    FactBuyers => "fact-buyers",
+    Friend => "friend",
+    FriendToAccompany => "friend-to-accompany",
+    FrontierTarget => "frontier-target",
+    GuideContent => "guide-content",
+    KnownArmorVendorLocation => "known-armor-vendor-location",
+    KnownBuyer => "known-buyer",
+    KnownNpcSmithLocation => "known-npc-smith-location",
+    KnownPageVendorLocation => "known-page-vendor-location",
+    KnownRaidOrganizer => "known-raid-organizer",
+    KnownSmith => "known-smith",
+    MatchingTargetItemSeller => "matching-target-item-seller",
+    NearbyPlayer => "nearby-player",
+    NearestSafeTown => "nearest-safe-town",
+    OwnRaidBossRoom => "own-raid-boss-room",
+    OwnWeapon => "own-weapon",
+    PartyCandidates => "party-candidates",
+    PendingCommission => "pending-commission",
+    QuestFor => "quest-for",
+    QuestMaterialZone => "quest-material-zone",
+    RaidMeeting => "raid-meeting",
+    SafestHuntingZone => "safest-hunting-zone",
+    ServiceCustomers => "service-customers",
+    Tavern => "tavern",
+    UpgradeMaterialZone => "upgrade-material-zone",
+    UpgradePriceEstimate => "upgrade-price-estimate",
+    UpgradedWeaponSeller => "upgraded-weapon-seller",
+});
+
+
+names!(StepArgument {
+    Armor => "armor",
+    BuyMaterials => "buy-materials",
+    BuyTargetItem => "buy-target-item",
+    BuyUpgradedWeapon => "buy-upgraded-weapon",
+    Commission => "commission",
+    Exchange => "exchange",
+    Friend => "friend",
+    Material => "material",
+    Meet => "meet",
+    OwnOccupation => "own-occupation",
+    Page => "page",
+    PartyInvite => "party-invite",
+    Potion => "potion",
+    RaidMeeting => "raid-meeting",
+    RaidSignUp => "raid-sign-up",
+    Repair => "repair",
+    SellFact => "sell-fact",
+    SellGuide => "sell-guide",
+    SellMaterials => "sell-materials",
+    Upgrade => "upgrade",
+    Weapon => "weapon",
+});
+
+names!(Truth {
+    BossPattern => "boss-pattern",
+    BossStrength => "boss-strength",
+    LocationExists => "location-exists",
+    MarketPrice => "market-price",
+    MonsterTechnique => "monster-technique",
+    PlayerAlive => "player-alive",
+    PlayerLocation => "player-location",
+    PlayerSkill => "player-skill",
+    QuestAvailable => "quest-available",
+    RaidMeeting => "raid-meeting",
+    RaidOrganizer => "raid-organizer",
+    Route => "route",
+    VendorPrice => "vendor-price",
+    ZoneDanger => "zone-danger",
+    ZoneMaterial => "zone-material",
+});
+
+names!(Resolver {
+    AnnounceRaid => "announce-raid",
+    BattleMove => "battle-move",
+    Buy => "buy",
+    CopyGuide => "copy-guide",
+    CraftProsthetic => "craft-prosthetic",
+    Equip => "equip",
+    Explore => "explore",
+    FightBoss => "fight-boss",
+    HangOut => "hang-out",
+    Hunt => "hunt",
+    LeaveParty => "leave-party",
+    NpcService => "npc-service",
+    Propose => "propose",
+    Read => "read",
+    Repair => "repair",
+    Reply => "reply",
+    Rest => "rest",
+    RestToHeal => "rest-to-heal",
+    Sell => "sell",
+    SetPolicy => "set-policy",
+    SetSkillSlot => "set-skill-slot",
+    TakeQuest => "take-quest",
+    Tell => "tell",
+    Travel => "travel",
+    Treat => "treat",
+    TurnIn => "turn-in",
+    Upgrade => "upgrade",
+    Use => "use",
+    Wait => "wait",
+    Withdraw => "withdraw",
+    WriteGuide => "write-guide",
+});
+
+names!(Predicate {
+    Bold => "bold",
+    BrokenCommitmentRefusal => "broken-commitment-refusal",
+    CanRecruitRaid => "can-recruit-raid",
+    DeathCausedCareerChange => "death-caused-career-change",
+    HasMaterials => "has-materials",
+    HiddenLocationThreeHops => "hidden-location-three-hops",
+    InformationBroker => "information-broker",
+    KnowsBoss => "knows-boss",
+    KnowsValuableFact => "knows-valuable-fact",
+    LowRiskTownStayers => "low-risk-town-stayers",
+    Loyal => "loyal",
+    NeedsEscort => "needs-escort",
+    NeedsMaterial => "needs-material",
+    NeedsParty => "needs-party",
+    NeedsUpgrade => "needs-upgrade",
+    OccupationBroker => "occupation-broker",
+    OccupationFrontliner => "occupation-frontliner",
+    OccupationSmith => "occupation-smith",
+    RecurringParty => "recurring-party",
+    SafeTown => "safe-town",
+    SpecialistSmith => "specialist-smith",
+    Trustworthy => "trustworthy",
+});
+
+/// Recognition flags preserve authored memory semantics without comparing names
+/// while an agent reviews its retained relationships.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct MemoryClass { pub broken: bool, pub betrayal: bool, pub witnessed_death: bool, pub refused_my_proposal: bool }
+impl MemoryClass {
+    pub fn from_name(name: &str) -> Self { Self { broken: name.contains("broken"), betrayal: name.contains("betray"), witnessed_death: name == "party-member-died", refused_my_proposal: name == "refused-my-proposal" } }
+}
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct RuntimeStep { pub selector: Option<Selector>, pub argument: Option<StepArgument>, pub until: Option<Condition> }
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct RuntimeRole { pub selector: Selector, pub requires: Vec<Predicate> }
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct RuntimeStorylet { pub anchor: Option<ChronicleKindId>, pub requires: Vec<Predicate>, pub roles: Vec<RuntimeRole>, pub template: Option<usize> }
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct RuntimeRefs {
+    fact_ids: [Option<FactKindId>; FactName::ALL.len()],
+    fact_names: Vec<Option<FactName>>,
+    chronicle_ids: [Option<ChronicleKindId>; ChronicleName::ALL.len()],
+    chronicle_names: Vec<Option<ChronicleName>>,
+    curve_ids: [Option<CurveId>; CurveName::ALL.len()],
+    trait_kind_ids: [Option<TraitId>; TraitName::ALL.len()],
+    memory_ids: [Option<MemoryKindId>; MemoryName::ALL.len()],
+    memory_names: Vec<Option<MemoryName>>,
+    drift_ids: [Option<DriftRuleId>; DriftName::ALL.len()],
+    rel_rule_ids: [Option<RelRuleId>; RelRuleName::ALL.len()],
+    goal_ids: [Option<GoalKindId>; GoalName::ALL.len()],
+    goal_names: Vec<Option<GoalName>>,
+    skill_ids: [Option<SkillId>; SkillName::ALL.len()],
+    career_ids: [Option<CareerId>; CareerName::ALL.len()],
+    career_names: Vec<Option<CareerName>>,
+    verb_ids: [Option<VerbId>; VerbName::ALL.len()],
+    verb_names: Vec<Option<VerbName>>,
+    commitment_ids: [Option<usize>; CommitmentName::ALL.len()],
+    rel_memories: Vec<Option<MemoryKindId>>,
+    memory_classes: Vec<MemoryClass>,
+    inputs: Vec<Input>,
+    completes: Vec<Condition>,
+    abandons: Vec<Vec<Condition>>,
+    steps: Vec<Vec<RuntimeStep>>,
+    truths: Vec<Option<Truth>>,
+    storylets: Vec<RuntimeStorylet>,
+}
+impl Default for RuntimeRefs {
+    fn default() -> Self { Self {
+        fact_ids: [None; FactName::ALL.len()], fact_names: Vec::new(),
+        chronicle_ids: [None; ChronicleName::ALL.len()], chronicle_names: Vec::new(),
+        curve_ids: [None; CurveName::ALL.len()],
+        trait_kind_ids: [None; TraitName::ALL.len()],
+        memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
+        drift_ids: [None; DriftName::ALL.len()],
+        rel_rule_ids: [None; RelRuleName::ALL.len()],
+        goal_ids: [None; GoalName::ALL.len()], goal_names: Vec::new(),
+        skill_ids: [None; SkillName::ALL.len()],
+        career_ids: [None; CareerName::ALL.len()], career_names: Vec::new(),
+        verb_ids: [None; VerbName::ALL.len()], verb_names: Vec::new(),
+        commitment_ids: [None; CommitmentName::ALL.len()], rel_memories: Vec::new(), memory_classes: Vec::new(),
+        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(),
+    } }
+}
+impl RuntimeRefs {
+    pub fn heap_bytes(&self) -> u64 {
+        let backing = |capacity:usize, size:usize| u64::try_from(capacity).expect("capacity fits") * u64::try_from(size).expect("element size fits");
+        let mut bytes = 0;
+        bytes += backing(self.fact_names.capacity(), core::mem::size_of::<Option<FactName>>());
+        bytes += backing(self.chronicle_names.capacity(), core::mem::size_of::<Option<ChronicleName>>());
+        bytes += backing(self.memory_names.capacity(), core::mem::size_of::<Option<MemoryName>>());
+        bytes += backing(self.goal_names.capacity(), core::mem::size_of::<Option<GoalName>>());
+        bytes += backing(self.career_names.capacity(), core::mem::size_of::<Option<CareerName>>());
+        bytes += backing(self.verb_names.capacity(), core::mem::size_of::<Option<VerbName>>());
+        bytes += backing(self.inputs.capacity(), core::mem::size_of::<Input>());
+        bytes += backing(self.completes.capacity(), core::mem::size_of::<Condition>());
+        bytes += backing(self.abandons.capacity(), core::mem::size_of::<Vec<Condition>>());
+        bytes += backing(self.steps.capacity(), core::mem::size_of::<Vec<RuntimeStep>>());
+        bytes += backing(self.truths.capacity(), core::mem::size_of::<Option<Truth>>());
+        bytes += backing(self.storylets.capacity(), core::mem::size_of::<RuntimeStorylet>());
+        bytes += backing(self.memory_classes.capacity(), core::mem::size_of::<MemoryClass>());
+        bytes += backing(self.rel_memories.capacity(), core::mem::size_of::<Option<MemoryKindId>>());
+        for values in &self.abandons { bytes += backing(values.capacity(), core::mem::size_of::<Condition>()); }
+        for values in &self.steps { bytes += backing(values.capacity(), core::mem::size_of::<RuntimeStep>()); }
+        for storylet in &self.storylets {
+            bytes += backing(storylet.requires.capacity(), core::mem::size_of::<Predicate>());
+            bytes += backing(storylet.roles.capacity(), core::mem::size_of::<RuntimeRole>());
+            for role in &storylet.roles { bytes += backing(role.requires.capacity(), core::mem::size_of::<Predicate>()); }
+        }
+        bytes
+    }
+    pub fn fact(&self, name: FactName) -> Option<FactKindId> { self.fact_ids[name as usize] }
+    pub fn fact_name(&self, id: FactKindId) -> Option<FactName> { self.fact_names.get(id.index()).copied().flatten() }
+    pub fn chronicle(&self, name: ChronicleName) -> Option<ChronicleKindId> { self.chronicle_ids[name as usize] }
+    pub fn chronicle_name(&self, id: ChronicleKindId) -> Option<ChronicleName> { self.chronicle_names.get(id.index()).copied().flatten() }
+    pub fn curve(&self, name: CurveName) -> Option<CurveId> { self.curve_ids[name as usize] }
+    pub fn trait_kind(&self, name: TraitName) -> Option<TraitId> { self.trait_kind_ids[name as usize] }
+    pub fn memory(&self, name: MemoryName) -> Option<MemoryKindId> { self.memory_ids[name as usize] }
+    pub fn memory_name(&self, id: MemoryKindId) -> Option<MemoryName> { self.memory_names.get(id.index()).copied().flatten() }
+    pub fn drift(&self, name: DriftName) -> Option<DriftRuleId> { self.drift_ids[name as usize] }
+    pub fn rel_rule(&self, name: RelRuleName) -> Option<RelRuleId> { self.rel_rule_ids[name as usize] }
+    pub fn goal(&self, name: GoalName) -> Option<GoalKindId> { self.goal_ids[name as usize] }
+    pub fn goal_name(&self, id: GoalKindId) -> Option<GoalName> { self.goal_names.get(id.index()).copied().flatten() }
+    pub fn skill(&self, name: SkillName) -> Option<SkillId> { self.skill_ids[name as usize] }
+    pub fn career(&self, name: CareerName) -> Option<CareerId> { self.career_ids[name as usize] }
+    pub fn career_name(&self, id: CareerId) -> Option<CareerName> { self.career_names.get(id.index()).copied().flatten() }
+    pub fn verb(&self, name: VerbName) -> Option<VerbId> { self.verb_ids[name as usize] }
+    pub fn verb_name(&self, id: VerbId) -> Option<VerbName> { self.verb_names.get(id.index()).copied().flatten() }
+    pub fn commitment(&self,name:CommitmentName)->Option<usize> { self.commitment_ids[name as usize] }
+    pub fn memory_class(&self,id:MemoryKindId)->MemoryClass { self.memory_classes[id.index()] }
+    pub fn rel_memory(&self,id:RelRuleId)->Option<MemoryKindId> { self.rel_memories[id.index()] }
+    pub fn input(&self, id: ConsiderationId) -> Input { self.inputs[id.index()] }
+    pub fn goal_complete(&self, id: GoalKindId) -> Condition { self.completes[id.index()] }
+    pub fn goal_abandon(&self, id: GoalKindId, index: usize) -> Condition { self.abandons[id.index()][index] }
+    pub fn step(&self, id: MethodId, index: usize) -> &RuntimeStep { &self.steps[id.index()][index] }
+    pub fn truth(&self, id: FactKindId) -> Option<Truth> { self.truths[id.index()] }
+    pub fn storylet(&self, id: StoryletId) -> &RuntimeStorylet { &self.storylets[id.index()] }
+}
+impl Content {
+    /// Rebuild after constructing or deliberately editing a pack. Missing named
+    /// definitions remain explicit for small fixtures; executable names must exist.
+    pub fn resolve_runtime(&mut self) -> Result<(), String> {
+        self.runtime = self.resolved_runtime()?;
+        Ok(())
+    }
+
+    /// Reject a stale table when a shared pack was edited without rebuilding it.
+    pub fn validate_runtime_cache(&self) -> Result<(), String> {
+        if self.resolved_runtime()? != self.runtime { return Err("content runtime references are stale; rebuild them before sharing the pack".into()); }
+        Ok(())
+    }
+
+    pub fn resolved_runtime(&self) -> Result<RuntimeRefs, String> {
+        let mut runtime = RuntimeRefs::default();
+        macro_rules! resolve {
+            ($field:ident, $kind:ident, $ids:ident $(, $names:ident)?) => {{
+                $(runtime.$names.resize(self.$field.len(), None);)?
+                for (index, def) in self.$field.iter().enumerate() {
+                    if def.id.index() != index { return Err(format!("{} id is not its table index: {}", stringify!($field), def.name)); }
+                    if let Some(name) = $kind::parse(&def.name) {
+                        $(runtime.$names[index] = Some(name);)?
+                        if self.is_retired(def.id) { continue; }
+                        if runtime.$ids[name as usize].replace(def.id).is_some() { return Err(format!("duplicate runtime name {}", def.name)); }
+                    }
+                }
+            }};
+        }
+        resolve!(facts, FactName, fact_ids, fact_names);
+        resolve!(chronicle_kinds, ChronicleName, chronicle_ids, chronicle_names);
+        resolve!(curves, CurveName, curve_ids);
+        resolve!(traits, TraitName, trait_kind_ids);
+        resolve!(memory_kinds, MemoryName, memory_ids, memory_names);
+        resolve!(drift, DriftName, drift_ids);
+        resolve!(rel_rules, RelRuleName, rel_rule_ids);
+        resolve!(goals, GoalName, goal_ids, goal_names);
+        resolve!(skills, SkillName, skill_ids);
+        resolve!(careers, CareerName, career_ids, career_names);
+        resolve!(verbs, VerbName, verb_ids, verb_names);
+        for (index, def) in self.commitment_kinds.iter().enumerate() {
+            if let Some(name) = CommitmentName::parse(&def.name) && runtime.commitment_ids[name as usize].replace(index).is_some() { return Err(format!("duplicate runtime commitment name {}", def.name)); }
+        }
+        runtime.memory_classes = self.memory_kinds.iter().map(|memory|MemoryClass::from_name(&memory.name)).collect();
+        for rule in &self.rel_rules {
+            runtime.rel_memories.push(self.memory_kinds.iter().find(|memory| memory.name == rule.name && !self.is_retired(memory.id)).map(|memory| memory.id));
+            if rule.memory && !self.is_retired(rule.id) && runtime.rel_memories.last() == Some(&None) { return Err(format!("missing memory kind for relationship rule {}", rule.name)); }
+        }
+        let parse = |category: &str, name: &str| -> Result<(), String> {
+            if crate::registry::contains(category, name) { Ok(()) } else { Err(format!("content references unavailable {category} function {name}")) }
+        };
+        for (category, names) in [("input", &self.registry_refs.inputs), ("selector", &self.registry_refs.selectors), ("condition", &self.registry_refs.conditions), ("predicate", &self.registry_refs.predicates), ("resolver", &self.registry_refs.resolvers), ("truth", &self.registry_refs.truths)] {
+            for name in names { parse(category, name)?; }
+        }
+        macro_rules! function {
+            ($kind:ident, $name:expr) => { $kind::parse($name).ok_or_else(|| format!("unavailable {} function {}", stringify!($kind), $name))? };
+        }
+        for fact in &self.facts { runtime.truths.push(fact.truth.as_deref().map(|name| Truth::parse(name).ok_or_else(|| format!("unavailable truth function {name}"))).transpose()?); }
+        for consideration in &self.considerations { runtime.inputs.push(function!(Input, &consideration.input)); }
+        for goal in &self.goals {
+            runtime.completes.push(function!(Condition, &goal.complete));
+            runtime.abandons.push(goal.abandon_if.iter().map(|abandon| Condition::parse(&abandon.condition).ok_or_else(|| format!("unavailable condition function {}", abandon.condition))).collect::<Result<_, _>>()?);
+        }
+        for method in &self.methods {
+            runtime.steps.push(method.steps.iter().map(|step| {
+                if let Some(argument)=step.argument.as_deref() {
+                    let crate::StepOperator::Verb(verb)=step.operator else { return Err("method arguments require a verb".into()); };
+                    let definition=self.verbs.get(verb.index()).ok_or_else(||format!("method argument references missing verb {}",verb.0))?;
+                    if !crate::registry::valid_method_argument(&definition.resolver,argument) { return Err(format!("unsupported {} argument {argument}",definition.resolver)); }
+                }
+                Ok(RuntimeStep {
+                selector: step.selector.as_deref().map(|name| Selector::parse(name).ok_or_else(|| format!("unavailable selector function {name}"))).transpose()?,
+                argument: step.argument.as_deref().map(|name| StepArgument::parse(name).ok_or_else(|| format!("unavailable method argument {name}"))).transpose()?,
+                until: step.until.as_deref().map(|name| Condition::parse(name).ok_or_else(|| format!("unavailable condition function {name}"))).transpose()?,
+            }) }).collect::<Result<_, String>>()?);
+        }
+        for verb in &self.verbs { function!(Resolver, &verb.resolver); }
+        for storylet in &self.storylets {
+            let predicates = |names: &[String]| names.iter().map(|name| Predicate::parse(name).ok_or_else(|| format!("unavailable predicate function {name}"))).collect::<Result<Vec<_>, _>>();
+            runtime.storylets.push(RuntimeStorylet {
+                anchor: self.chronicle_kinds.iter().find(|kind|kind.name==storylet.anchor).map(|kind|kind.id),
+                requires: predicates(&storylet.requires)?,
+                roles: storylet.roles.iter().map(|role| Ok(RuntimeRole { selector: function!(Selector, &role.selector), requires: predicates(&role.requires)? })).collect::<Result<_, String>>()?,
+                template: self.templates.iter().position(|template| template.name == storylet.present),
+            });
+        }
+        Ok(runtime)
+    }
+
+    /// Compiled playable packs must supply the names implemented by the runtime.
+    pub fn validate_runtime(&self) -> Result<(), String> {
+        if self.runtime.commitment(CommitmentName::RaidSignUp).is_none() { return Err("missing runtime commitment raid-sign-up".into()); }
+        for name in &[FactName::BossPattern, FactName::BossStrength, FactName::LocationExists, FactName::MarketPrice, FactName::MonsterTechnique, FactName::PlayerAlive, FactName::PlayerLocation, FactName::PlayerOccupation, FactName::PlayerSkill, FactName::QuestAvailable, FactName::RaidMeeting, FactName::RaidOrganizer, FactName::Reputation, FactName::Route, FactName::VendorPrice, FactName::ZoneDanger, FactName::ZoneMaterial] { if self.runtime.fact(*name).is_none() { return Err(format!("missing runtime fact {}", name.name())); } }
+        for name in &[ChronicleName::Abandoned, ChronicleName::BossAttempt, ChronicleName::BossClear, ChronicleName::BossCleared, ChronicleName::BossRetreat, ChronicleName::BossSurprise, ChronicleName::Buy, ChronicleName::CareerChange, ChronicleName::ClearMissed, ChronicleName::CommitmentBroken, ChronicleName::CommitmentKept, ChronicleName::CommitmentProposed, ChronicleName::CommitmentRefused, ChronicleName::CommitmentVoid, ChronicleName::CommitmentWithdrawn, ChronicleName::Convalesced, ChronicleName::Conversation, ChronicleName::Death, ChronicleName::Discovery, ChronicleName::Explore, ChronicleName::FactLearned, ChronicleName::FactSold, ChronicleName::FairTrade, ChronicleName::Flight, ChronicleName::FriendAdded, ChronicleName::FriendlyFire, ChronicleName::GoalAbandoned, ChronicleName::GoalAchieved, ChronicleName::GoalAdopted, ChronicleName::GuideCopied, ChronicleName::GuideRead, ChronicleName::GuideSold, ChronicleName::GuideWritten, ChronicleName::Hunt, ChronicleName::IntentionChange, ChronicleName::ItemTransferred, ChronicleName::LastAttack, ChronicleName::LastingInjury, ChronicleName::Lie, ChronicleName::LootAfterDeath, ChronicleName::LootClaim, ChronicleName::Mercy, ChronicleName::MisinformationAttributionUnknown, ChronicleName::MisinformationHarm, ChronicleName::Misinformed, ChronicleName::NearDeath, ChronicleName::NpcUpgrade, ChronicleName::PartyFormed, ChronicleName::PartyHunt, ChronicleName::PartyLeft, ChronicleName::ProstheticLost, ChronicleName::ProstheticMade, ChronicleName::QuestCompleted, ChronicleName::QuestTaken, ChronicleName::RaidAnnounced, ChronicleName::RaidFormed, ChronicleName::RaidLeft, ChronicleName::Repair, ChronicleName::Rest, ChronicleName::Retreated, ChronicleName::RunEnded, ChronicleName::Saved, ChronicleName::Sell, ChronicleName::StoryletOffer, ChronicleName::Surrender, ChronicleName::TraitDrift, ChronicleName::Travel, ChronicleName::TravelArrived, ChronicleName::Treated, ChronicleName::Upgrade, ChronicleName::WealthLoss, ChronicleName::WrongBeliefUse] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
+        for name in &[CurveName::FriendshipEligibility, CurveName::GossipStakeByRelevance, CurveName::GossipWorthByPrice, CurveName::PolicyPotionByBoldness, CurveName::PolicyRetreatByBoldness, CurveName::PolicyShareByGreed, CurveName::PolicyTalkBySociability, CurveName::ProposalCommercialByGreed, CurveName::ProposalExchangeSurplus, CurveName::RiskLevelsByBoldness, CurveName::TrustFactor, CurveName::UncertaintyDangerByTravelMinutes] { if self.runtime.curve(*name).is_none() { return Err(format!("missing runtime curve {}", name.name())); } }
+        for name in &[TraitName::Ambition, TraitName::Boldness, TraitName::Greed, TraitName::Loyalty, TraitName::Sociability] { if self.runtime.trait_kind(*name).is_none() { return Err(format!("missing runtime trait {}", name.name())); } }
+        for name in &[MemoryName::Abandoned, MemoryName::BossClear, MemoryName::CommitmentBroken, MemoryName::CommitmentKept, MemoryName::LastAttackEnvy, MemoryName::LootEnvy, MemoryName::MadeMyLimb, MemoryName::MisinformedMe, MemoryName::PartyMemberDied, MemoryName::RefusedMyProposal, MemoryName::Saved, MemoryName::Spared, MemoryName::TreatedMe] { if self.runtime.memory(*name).is_none() { return Err(format!("missing runtime memory {}", name.name())); } }
+        for name in &[DriftName::Betrayed, DriftName::ClearParticipation, DriftName::NarrowSurvival, DriftName::PartyMemberDied, DriftName::Saved, DriftName::WealthLoss] { if self.runtime.drift(*name).is_none() { return Err(format!("missing runtime drift {}", name.name())); } }
+        for name in &[RelRuleName::Abandoned, RelRuleName::BossClear, RelRuleName::CommitmentBroken, RelRuleName::CommitmentKept, RelRuleName::Conversation, RelRuleName::FairTrade, RelRuleName::FriendlyFire, RelRuleName::LastAttackEnvy, RelRuleName::LootEnvy, RelRuleName::MadeMyLimb, RelRuleName::MisinformedMe, RelRuleName::PartyHunt, RelRuleName::PartyMemberDied, RelRuleName::RefusedMyProposal, RelRuleName::Saved, RelRuleName::Spared, RelRuleName::TreatedMe, RelRuleName::WithdrewInAdvance] { if self.runtime.rel_rule(*name).is_none() { return Err(format!("missing runtime rel-rule {}", name.name())); } }
+        for name in &[GoalName::ClearBoss, GoalName::Discover, GoalName::KeepCompany, GoalName::LevelUp] { if self.runtime.goal(*name).is_none() { return Err(format!("missing runtime goal {}", name.name())); } }
+        for name in &[SkillName::Combat, SkillName::Searching, SkillName::Smithing] { if self.runtime.skill(*name).is_none() { return Err(format!("missing runtime skill {}", name.name())); } }
+        for name in &[CareerName::Broker, CareerName::Frontliner, CareerName::Hunter, CareerName::Merchant, CareerName::Scout, CareerName::Smith] { if self.runtime.career(*name).is_none() { return Err(format!("missing runtime career {}", name.name())); } }
+        for name in &[VerbName::AnnounceRaid, VerbName::Buy, VerbName::CopyGuide, VerbName::CraftProsthetic, VerbName::Explore, VerbName::FightBoss, VerbName::HangOut, VerbName::Hunt, VerbName::LeaveParty, VerbName::NpcService, VerbName::Propose, VerbName::Repair, VerbName::Rest, VerbName::RestToHeal, VerbName::Sell, VerbName::TakeQuest, VerbName::Tell, VerbName::Travel, VerbName::Treat, VerbName::TurnIn, VerbName::Upgrade, VerbName::Wait, VerbName::WriteGuide] { if self.runtime.verb(*name).is_none() { return Err(format!("missing runtime verb {}", name.name())); } }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{FactKindDef, FactType, LoadError};
+    use a2_base::Permille;
+
+    fn fact(name: &str, truth: Option<&str>) -> FactKindDef {
+        FactKindDef { id: FactKindId(0), name: name.into(), args: vec![FactType::Player], value: FactType::Bool,
+            secrecy: Permille::ZERO, news: Permille::ZERO, decay_per_day: 0, price: 0, lie_allowed: false,
+            truth: truth.map(str::to_owned), track: false, floor: 0, cap: 1 }
+    }
+
+    #[test]
+    fn loading_rebuilds_references_without_changing_pack_bytes() {
+        let mut content = Content::empty("runtime");
+        content.facts.push(fact("player-alive", Some("player-alive")));
+        let bytes = content.to_bytes();
+        content.resolve_runtime().unwrap();
+        assert_eq!(content.runtime.fact(FactName::PlayerAlive), Some(FactKindId(0)));
+        assert_eq!(content.runtime.truth(FactKindId(0)), Some(Truth::PlayerAlive));
+        assert_eq!(content.to_bytes(), bytes);
+        assert_eq!(Content::from_bytes(&bytes).unwrap(), content);
+    }
+
+    #[test]
+    fn edits_require_rebuilding_before_a_pack_is_shared() {
+        let mut content = Content::empty("runtime");
+        content.facts.push(fact("player-alive", Some("player-alive")));
+        assert!(content.validate_runtime_cache().unwrap_err().contains("stale"));
+        content.resolve_runtime().unwrap();
+        content.validate_runtime_cache().unwrap();
+        content.facts[0].truth = Some("player-location".into());
+        assert!(content.validate_runtime_cache().unwrap_err().contains("stale"));
+        content.resolve_runtime().unwrap();
+        content.validate_runtime_cache().unwrap();
+        assert_eq!(content.runtime.truth(FactKindId(0)), Some(Truth::PlayerLocation));
+    }
+
+    #[test]
+    fn unknown_executable_name_is_a_load_error() {
+        let mut content = Content::empty("runtime");
+        content.facts.push(fact("player-alive", Some("player-alvie")));
+        assert!(matches!(Content::from_bytes(&content.to_bytes()), Err(LoadError::Runtime(message)) if message.contains("player-alvie")));
+    }
+
+    #[test]
+    fn method_arguments_resolve_on_load_and_unknown_arguments_fail() {
+        use crate::{GoalDef, MethodDef, StepDef, StepOperator, VerbDef, VerbKind};
+        let mut content = Content::empty("method-argument");
+        content.goals.push(GoalDef { id: GoalKindId(0), name: "ongoing-goal".into(), complete: "ongoing".into(), abandon_after_failures: 0, abandon_if: Vec::new(), methods: vec![MethodId(0)] });
+        content.verbs.push(VerbDef { id: VerbId(0), name: "propose".into(), kind: VerbKind::Act, resolver: "propose".into(), describe: "propose".into(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: Vec::new(), chronicles: Vec::new() });
+        content.methods.push(MethodDef { id: MethodId(0), name: "purchase".into(), goal: GoalKindId(0), min_minutes: 0, considerations: Vec::new(), steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: None, argument: Some("buy-materials".into()), until: None }] });
+        let bytes = content.to_bytes();
+        let loaded = Content::from_bytes(&bytes).unwrap();
+        assert_eq!(loaded.runtime.step(MethodId(0), 0).argument, Some(StepArgument::BuyMaterials));
+        assert_eq!(loaded.to_bytes(), bytes);
+        content.methods[0].steps[0].argument = Some("buy-materals".into());
+        assert!(matches!(Content::from_bytes(&content.to_bytes()), Err(LoadError::Runtime(message)) if message.contains("buy-materals")));
+        content.methods[0].steps[0].argument = Some("friend".into());
+        content.verbs[0].resolver = "buy".into();
+        assert!(matches!(Content::from_bytes(&content.to_bytes()), Err(LoadError::Runtime(message)) if message.contains("unsupported buy argument friend")));
+    }
+
+    #[test]
+    fn required_definition_typo_is_rejected_before_execution() {
+        let mut content = Content::empty("runtime");
+        content.facts.push(fact("player-alvie", Some("player-alive")));
+        content.resolve_runtime().unwrap();
+        assert!(content.validate_runtime().is_err());
+        assert_eq!(content.runtime.fact(FactName::PlayerAlive), None);
+    }
+
+    #[test]
+    fn duplicate_known_names_and_invalid_table_ids_are_rejected() {
+        let mut content = Content::empty("runtime");
+        content.facts.push(fact("player-alive", None));
+        let mut duplicate = fact("player-alive", None);
+        duplicate.id = FactKindId(1);
+        content.facts.push(duplicate);
+        assert!(content.resolve_runtime().unwrap_err().contains("duplicate runtime name"));
+        content.facts.pop();
+        content.facts[0].id = FactKindId(1);
+        assert!(content.resolve_runtime().unwrap_err().contains("table index"));
+    }
+}

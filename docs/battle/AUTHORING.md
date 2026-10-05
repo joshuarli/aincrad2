@@ -352,8 +352,8 @@ snapshotted and restored before any decision ends as it would have.
 ## Bringing in a large pack
 
 Ten floors are not written by hand in this grammar. Print the request for content cards
-with `a2-cardinal pack-prompt --world content --battle content --template
+with `a2-cards pack-prompt --world content --battle content --template
 docs/content/pack-prompt.template.md --examples tests/cards/sample`, check what comes back
-with `a2-cardinal check-cards`, and write it into the tree with `a2-cardinal
+with `a2-cards check-cards`, and write it into the tree with `a2-cards
 import-cards`; see `docs/mvp/content-cardinal.md` §1, "Content cards". What an import writes is ordinary
 source in the shapes above, and is yours to tune from then on.

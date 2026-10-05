@@ -9,7 +9,23 @@ pub(crate) fn sources() -> Sources {
     Sources { content: root().join("content"), layer: root().join("tests/battle/content"), scenarios: root().join("tests/battle/scenarios"), text: root().join("content") }
 }
 
-pub(crate) fn lab() -> Lab { Lab::load(&sources()).expect("the shipped packs compile") }
+/// Fixture extensions belong to their scratch directory; compilation must not
+/// replace the committed source locks with IDs assigned to those extensions.
+fn fixture_lab(sources: &Sources) -> crate::lab::Result<Lab> {
+    let pack = if sources.layer.is_dir() {
+        a2_cardinal::battle::compile_layers_unlocked(&[&sources.content, &sources.layer])?.0
+    } else {
+        a2_cardinal::battle::compile_battle_unlocked(&sources.content)?.0
+    };
+    let scenarios = a2_cardinal::battle::compile_scenarios(&sources.scenarios, &pack)?;
+    let text = a2_cardinal::battle::text::compile_text_unlocked(&sources.text, &pack)?.0;
+    Ok(Lab { pack, scenarios, text })
+}
+
+pub(crate) fn lab() -> Lab {
+    static LAB: std::sync::OnceLock<Lab> = std::sync::OnceLock::new();
+    LAB.get_or_init(|| fixture_lab(&sources()).expect("the shipped packs compile")).clone()
+}
 
 /// Every `.kdl` file under a directory.
 fn kdl_files(dir: &std::path::Path, into: &mut Vec<PathBuf>) {
@@ -41,7 +57,7 @@ pub(crate) fn variant(name: &str, from: &str, to: &str) -> (PathBuf, Lab) {
         std::fs::write(&path, text.replacen(from, to, 1)).unwrap();
     }
     assert!(replaced, "the variant must change something: `{from}` not found");
-    let lab = Lab::load(&Sources { content: dir.clone(), ..sources() }).unwrap();
+    let lab = fixture_lab(&Sources { content: dir.clone(), ..sources() }).unwrap();
     (dir, lab)
 }
 
@@ -350,8 +366,27 @@ fn a_two_handed_weapon_cannot_be_used_or_taken_back_up_with_one_working_hand() {
 pub(crate) fn extended(name: &str, extra: &str) -> (PathBuf, Lab) {
     let dir = scratch(name);
     std::fs::write(dir.join("zz-extra.kdl"), extra).unwrap();
-    let lab = Lab::load(&Sources { content: dir.clone(), ..sources() }).unwrap();
+    let lab = fixture_lab(&Sources { content: dir.clone(), ..sources() }).unwrap();
     (dir, lab)
+}
+
+#[test]
+fn extended_fixtures_leave_the_shared_layer_lock_unchanged() {
+    let lock = sources().layer.join("ids.lock");
+    let before = std::fs::read(&lock).unwrap();
+    let (dir, lab) = extended("lock-regression", r#"ability "fixture-lock-step" tags="movement" {
+    intent "mobility"
+    phases startup=0 recovery=8
+    effect "move" dir="away" bands=1
+}
+family "fixture-lock-family" {
+    ability "fixture-lock-step"
+}
+"#);
+    assert!(lab.pack.abilities.iter().any(|ability| ability.name == "fixture-lock-step"));
+    let after = std::fs::read(&lock).unwrap();
+    std::fs::remove_dir_all(dir).unwrap();
+    assert!(before == after, "loading a test fixture must leave the shared layer lock unchanged");
 }
 
 pub(crate) fn doctrine(lab: &Lab, name: &str) -> a2_battle::DoctrineId { a2_battle::DoctrineId(lab.pack.doctrines.iter().position(|def| def.name == name).unwrap() as u16) }

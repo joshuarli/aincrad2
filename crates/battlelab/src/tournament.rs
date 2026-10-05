@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 
 use a2_battle::pack::EquipKind;
 use a2_battle::{ActorId, Arena, CombatantSetup, DoctrineId, EquipmentId, Equipped, Limits, LifeState, Objective, Recorder, Setup, SideId, SideResult, SideSetup, SpeciesId};
-use rayon::prelude::*;
+use a2_base::native_parallel;
 
 use crate::bounds;
 use crate::lab::Lab;
@@ -98,7 +98,7 @@ fn duel(lab: &Lab, human: SpeciesId, first: &Entrant, second: &Entrant, seed: u6
 pub fn round_robin(lab: &Lab, title: &str, entrants: &[Entrant], seeds: u32) -> Result<Table, String> {
     let human = SpeciesId(by_name(&lab.pack.species, |species| &species.name, "human").ok_or("the pack has no human species")?);
     let pairs: Vec<(usize, usize)> = (0..entrants.len()).flat_map(|row| (row + 1..entrants.len()).map(move |column| (row, column))).collect();
-    let fought: Vec<((usize, usize), Pairing, Pairing)> = pairs.par_iter().map(|&(row, column)| {
+    let fought: Vec<((usize, usize), Pairing, Pairing)> = native_parallel::map(&pairs, |&(row, column)| {
         let (mut ours, mut theirs) = (Pairing::default(), Pairing::default());
         for seed in 0..u64::from(seeds) {
             // Each seed is fought twice with the sides exchanged, so that who stands where is nobody's edge.
@@ -121,7 +121,7 @@ pub fn round_robin(lab: &Lab, title: &str, entrants: &[Entrant], seeds: u32) -> 
             }
         }
         ((row, column), ours, theirs)
-    }).collect();
+    });
     let mut cells = vec![vec![Pairing::default(); entrants.len()]; entrants.len()];
     for ((row, column), ours, theirs) in fought { cells[row][column] = ours; cells[column][row] = theirs; }
     Ok(Table { title: title.to_owned(), names: entrants.iter().map(|entrant| entrant.name.clone()).collect(), cells, seeds })

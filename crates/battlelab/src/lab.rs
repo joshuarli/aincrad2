@@ -26,6 +26,7 @@ impl Default for Sources {
     fn default() -> Sources { Sources { content: "content".into(), layer: "tests/battle/content".into(), scenarios: "tests/battle/scenarios".into(), text: "content".into() } }
 }
 
+#[derive(Clone)]
 pub struct Lab {
     pub pack: BattlePack,
     pub scenarios: ScenarioPack,

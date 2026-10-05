@@ -1,0 +1,344 @@
+//! Subjective projections that borrow private state for one deliberation.
+
+use std::borrow::Cow;
+use a2_base::ids::*;
+use a2_base::{Permille, SimTime};
+use a2_content::Content;
+use a2_protocol::*;
+use crate::state::{Belief, ChronicleEvent, ItemInstance, Relationship, Source};
+
+/// The same information as an owned observation. The backing state stays private so
+/// decisions cannot inspect another player's beliefs, relationships or exact body.
+#[derive(Clone, Debug)]
+pub struct AgentView<'a> {
+    pub protocol: u32,
+    pub run_end: Option<RunEnd>,
+    pub time: Clock,
+    pub me: SelfView<'a>,
+    pub mind: MindStatus,
+    pub here: Cow<'a,LocalPerception>,
+    pub last_outcome: Option<Cow<'a,ActionOutcome>>,
+    pub beliefs: Beliefs<'a>,
+    pub relationships: Relationships<'a>,
+    pub inbox: Cow<'a,[InboxMessage]>,
+    pub commitments: Cow<'a,[CommitmentStatus]>,
+    pub opportunities: Cow<'a,[Opportunity]>,
+    pub failures: Cow<'a,[Failure]>,
+    pub battle: Option<Cow<'a,BattleRequest>>,
+}
+impl<'a> AgentView<'a> {
+    pub fn from_observation(observation: &'a Observation) -> Self {
+        Self {protocol:observation.protocol,run_end:observation.run_end.clone(),time:observation.time.clone(),
+            me:SelfView::from_observation(&observation.me),mind:observation.mind.clone(),here:Cow::Borrowed(&observation.here),
+            last_outcome:observation.last_outcome.as_ref().map(Cow::Borrowed),beliefs:Beliefs {source:BeliefProjection::Owned(&observation.beliefs)},
+            relationships:Relationships {source:RelationshipProjection::Owned(&observation.relationships)},inbox:Cow::Borrowed(&observation.inbox),
+            commitments:Cow::Borrowed(&observation.commitments),opportunities:Cow::Borrowed(&observation.opportunities),failures:Cow::Borrowed(&observation.failures),battle:observation.battle.as_ref().map(Cow::Borrowed)}
+    }
+    pub(crate) fn borrowed(projection: Observation, player: &'a crate::state::Player, content: &'a Content, items: &'a [ItemInstance], chronicle: &'a [ChronicleEvent]) -> Self {
+        let Observation {protocol,run_end,time,me,mind,here,last_outcome,beliefs:_,relationships:_,inbox,commitments,opportunities,failures,battle}=projection;
+        Self {protocol,run_end,time,me:SelfView::borrowed(me,player,content,items),mind,here:Cow::Owned(here),last_outcome:last_outcome.map(Cow::Owned),
+            beliefs:Beliefs {source:BeliefProjection::Borrowed {beliefs:&player.beliefs,items}},relationships:Relationships {source:RelationshipProjection::Borrowed {relationships:&player.relations,content,chronicle}},
+            inbox:Cow::Owned(inbox),commitments:Cow::Owned(commitments),opportunities:Cow::Owned(opportunities),failures:Cow::Owned(failures),battle:battle.map(Cow::Owned)}
+    }
+    /// Only derived information and the owned mind survive a mutation boundary.
+    pub(crate) fn into_projection(self) -> Observation {
+        Observation {protocol:self.protocol,run_end:self.run_end,time:self.time,me:self.me.into_status(false),mind:self.mind,
+            here:self.here.into_owned(),last_outcome:self.last_outcome.map(Cow::into_owned),beliefs:Vec::new(),relationships:Vec::new(),inbox:self.inbox.into_owned(),
+            commitments:self.commitments.into_owned(),opportunities:self.opportunities.into_owned(),failures:self.failures.into_owned(),battle:self.battle.map(Cow::into_owned)}
+    }
+    pub fn into_observation(self) -> Observation {
+        let beliefs=self.beliefs.iter().collect();let relationships=self.relationships.iter().map(|relationship|relationship.into_status()).collect();
+        Observation {protocol:self.protocol,run_end:self.run_end,time:self.time,me:self.me.into_status(true),mind:self.mind,
+            here:self.here.into_owned(),last_outcome:self.last_outcome.map(Cow::into_owned),beliefs,relationships,inbox:self.inbox.into_owned(),
+            commitments:self.commitments.into_owned(),opportunities:self.opportunities.into_owned(),failures:self.failures.into_owned(),battle:self.battle.map(Cow::into_owned)}
+    }
+    pub(crate) fn set_opportunities(&mut self,opportunities:Vec<Opportunity>){self.opportunities=Cow::Owned(opportunities);}
+}
+
+#[derive(Clone, Copy)]
+pub struct Beliefs<'a> { source: BeliefProjection<'a> }
+#[derive(Clone, Copy)]
+enum BeliefProjection<'a> {
+    Owned(&'a [BeliefStatus]),
+    Borrowed { beliefs: &'a [Belief], items: &'a [ItemInstance] },
+}
+impl Beliefs<'_> {
+    pub fn get(&self, index: usize) -> Option<BeliefStatus> {
+        match self.source {
+            BeliefProjection::Owned(beliefs) => beliefs.get(index).cloned(),
+            BeliefProjection::Borrowed { beliefs, items } => {
+                let belief = beliefs.get(index)?;
+                let source = match belief.source {
+                    Source::Observed => BeliefSource::Observed,
+                    Source::Told(player) => BeliefSource::Told { source: player },
+                    Source::Book(item) => BeliefSource::Guide { author: items[item.index()].author.expect("guide author"), item },
+                };
+                Some(BeliefStatus { fact: belief.key.into(), value: belief.value, confidence: belief.confidence, source, learned: belief.learned, last_confirmed: belief.learned, hops: belief.hops })
+            }
+        }
+    }
+
+    pub fn binary_search_by_key<K: Ord>(&self, key: &K, mut extract: impl FnMut(&BeliefStatus) -> K) -> Result<usize, usize> {
+        let mut low = 0;
+        let mut high = self.iter().len();
+        while low < high {
+            let middle = low + (high - low) / 2;
+            match extract(&self.get(middle).expect("belief index is in bounds")).cmp(key) {
+                std::cmp::Ordering::Less => low = middle + 1,
+                std::cmp::Ordering::Greater => high = middle,
+                std::cmp::Ordering::Equal => return Ok(middle),
+            }
+        }
+        Err(low)
+    }
+
+    pub fn iter(&self) -> impl DoubleEndedIterator<Item = BeliefStatus> + ExactSizeIterator + '_ {
+        let length = match self.source { BeliefProjection::Owned(beliefs) => beliefs.len(), BeliefProjection::Borrowed { beliefs, .. } => beliefs.len() };
+        (0..length).map(|index| self.get(index).expect("belief index is in bounds"))
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct Relationships<'a> { source: RelationshipProjection<'a> }
+#[derive(Clone, Copy)]
+enum RelationshipProjection<'a> {
+    Owned(&'a [RelationshipStatus]),
+    Borrowed { relationships: &'a [Relationship], content: &'a Content, chronicle: &'a [ChronicleEvent] },
+}
+impl<'a> Relationships<'a> {
+    pub fn iter(&self) -> impl DoubleEndedIterator<Item = RelationshipView<'a>> + ExactSizeIterator + '_ {
+        let length = match self.source { RelationshipProjection::Owned(relationships) => relationships.len(), RelationshipProjection::Borrowed { relationships, .. } => relationships.len() };
+        (0..length).map(|index| match self.source {
+            RelationshipProjection::Owned(relationships) => {
+                let relationship = &relationships[index];
+                RelationshipView { player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
+            }
+            RelationshipProjection::Borrowed { relationships, content, chronicle } => {
+                let relationship = &relationships[index];
+                RelationshipView { player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
+            }
+        })
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct RelationshipView<'a> {
+    pub player: PlayerId,
+    pub affinity: i16,
+    pub trust: i16,
+    pub respect: i16,
+    pub familiarity: Permille,
+    pub friend: bool,
+    pub memories: Memories<'a>,
+}
+impl RelationshipView<'_> {
+    fn into_status(self) -> RelationshipStatus {
+        RelationshipStatus { player: self.player, affinity: self.affinity, trust: self.trust, respect: self.respect, familiarity: self.familiarity, friend: self.friend, memories: self.memories.iter().map(|memory| MemoryStatus { kind: memory.kind.to_owned(), event: memory.event, time: memory.time, weight: memory.weight, text: memory.text.to_owned() }).collect() }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct Memories<'a> { source: MemoryProjection<'a> }
+#[derive(Clone, Copy)]
+enum MemoryProjection<'a> {
+    Owned(&'a [MemoryStatus]),
+    Borrowed { memories: &'a [crate::state::Memory], content: &'a Content, chronicle: &'a [ChronicleEvent] },
+}
+impl<'a> Memories<'a> {
+    pub fn iter(self) -> impl DoubleEndedIterator<Item = MemoryView<'a>> + ExactSizeIterator + 'a {
+        let length = match self.source { MemoryProjection::Owned(memories) => memories.len(), MemoryProjection::Borrowed { memories, .. } => memories.len() };
+        (0..length).map(move |index| match self.source {
+            MemoryProjection::Owned(memories) => {
+                let memory = &memories[index];
+                MemoryView {class:a2_content::runtime::MemoryClass::from_name(&memory.kind), kind: &memory.kind, event: memory.event, time: memory.time, weight: memory.weight, text: &memory.text }
+            }
+            MemoryProjection::Borrowed { memories, content, chronicle } => {
+                let memory = &memories[index];
+                let kind = content.memory_kinds[memory.kind.index()].name.as_str();
+                MemoryView {class:content.runtime.memory_class(memory.kind), kind, event: memory.event, time: chronicle.get(memory.event.index()).expect("relationship memory references a recorded event").time, weight: memory.magnitude, text: kind }
+            }
+        })
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct MemoryView<'a> {
+    pub class:a2_content::runtime::MemoryClass,
+    pub kind: &'a str,
+    pub event: EventId,
+    pub time: SimTime,
+    pub weight: i16,
+    pub text: &'a str,
+}
+
+/// Inventory, skills and visited places are read in place; only projections
+/// requiring resolution against other entities need owned backing.
+#[derive(Clone, Debug)]
+pub struct SelfView<'a> {
+    pub id: PlayerId,
+    pub name: Cow<'a,str>,
+    pub alive: bool,
+    pub level: u8,
+    pub xp: u32,
+    pub xp_next: u32,
+    pub hp: u32,
+    pub hp_max: u32,
+    pub fatigue: u16,
+    pub col: u32,
+    pub knowledge_sales_this_week: u32,
+    pub location: LocationId,
+    pub visited_locations: &'a [LocationId],
+    pub explored_locations: &'a [LocationId],
+    pub weapon: Option<EquipmentStatus>,
+    pub armor: Option<EquipmentStatus>,
+    pub injuries: Cow<'a,[InjuryStatus]>,
+    pub stress: u16,
+    pub stress_shaken: u16,
+    pub skills: Skills<'a>,
+    pub inventory: Inventory<'a>,
+    pub quests: Cow<'a,[QuestStatus]>,
+    pub party: Option<Cow<'a,PartyStatus>>,
+    pub raid: Option<Cow<'a,RaidStatus>>,
+    pub policy: Policy,
+}
+impl<'a> SelfView<'a> {
+    fn from_observation(status:&'a SelfStatus)->Self {
+        Self {id:status.id,alive:status.alive,level:status.level,xp:status.xp,xp_next:status.xp_next,hp:status.hp,hp_max:status.hp_max,fatigue:status.fatigue,col:status.col,knowledge_sales_this_week:status.knowledge_sales_this_week,location:status.location,stress:status.stress,stress_shaken:status.stress_shaken,name:Cow::Borrowed(&status.name),weapon:status.weapon.clone(),armor:status.armor.clone(),injuries:Cow::Borrowed(&status.injuries),quests:Cow::Borrowed(&status.quests),party:status.party.as_ref().map(Cow::Borrowed),raid:status.raid.as_ref().map(Cow::Borrowed),policy:status.policy.clone(),
+            skills:Skills {source:SkillProjection::Owned(&status.skills)},inventory:Inventory {source:InventoryProjection::Owned(&status.inventory)},visited_locations:&status.visited_locations,explored_locations:&status.explored_locations}
+    }
+    fn borrowed(status:SelfStatus,player:&'a crate::state::Player,content:&'a Content,items:&'a [ItemInstance])->Self {
+        let SelfStatus {id,name,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,visited_locations,explored_locations,weapon,armor,injuries,stress,stress_shaken,skills,inventory,quests,party,raid,policy}=status;
+        let _=(name,inventory,skills,visited_locations,explored_locations);
+        Self {id,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,stress,stress_shaken,name:Cow::Borrowed(&content.names[player.name.index()]),weapon,armor,injuries:Cow::Owned(injuries),quests:Cow::Owned(quests),party:party.map(Cow::Owned),raid:raid.map(Cow::Owned),policy,
+            skills:Skills {source:SkillProjection::Borrowed {slots:&player.slots,proficiency:&player.proficiency}},inventory:Inventory {source:InventoryProjection::Borrowed {stacks:&player.inventory,unique:&player.unique_items,items}},visited_locations:&player.visited,explored_locations:&player.explored_locations}
+    }
+    fn into_status(self,retain:bool)->SelfStatus {
+        SelfStatus {id:self.id,alive:self.alive,level:self.level,xp:self.xp,xp_next:self.xp_next,hp:self.hp,hp_max:self.hp_max,fatigue:self.fatigue,col:self.col,knowledge_sales_this_week:self.knowledge_sales_this_week,location:self.location,stress:self.stress,stress_shaken:self.stress_shaken,name:if retain {self.name.into_owned()}else{String::new()},weapon:self.weapon,armor:self.armor,injuries:self.injuries.into_owned(),quests:self.quests.into_owned(),party:self.party.map(Cow::into_owned),raid:self.raid.map(Cow::into_owned),policy:self.policy,
+            inventory:if retain {self.inventory.iter().collect()}else{Vec::new()},skills:if retain {self.skills.iter().collect()}else{Vec::new()},visited_locations:if retain {self.visited_locations.to_vec()}else{Vec::new()},explored_locations:if retain {self.explored_locations.to_vec()}else{Vec::new()}}
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct Inventory<'a> { source: InventoryProjection<'a> }
+#[derive(Clone, Copy)]
+enum InventoryProjection<'a> {
+    Owned(&'a [InventoryEntry]),
+    Borrowed { stacks: &'a std::collections::BTreeMap<ItemKindId,u16>, unique: &'a [ItemId], items: &'a [ItemInstance] },
+}
+impl Inventory<'_> {
+    pub fn iter(&self) -> impl Iterator<Item = InventoryEntry> + '_ {
+        let mut cursor=0;
+        let mut stacks=match self.source {InventoryProjection::Borrowed {stacks,..}=>Some(stacks.iter()),_=>None};
+        std::iter::from_fn(move ||match self.source {
+            InventoryProjection::Owned(entries)=>{let entry=entries.get(cursor)?.clone();cursor+=1;Some(entry)},
+            InventoryProjection::Borrowed {unique,items,..}=>{
+                if let Some((&kind,&qty))=stacks.as_mut().expect("borrowed inventory has stacks").next(){return Some(InventoryEntry {item:None,kind,qty,plus:0,durability:0});}
+                let id=*unique.get(cursor)?;cursor+=1;let item=&items[id.index()];
+                Some(InventoryEntry {item:Some(id),kind:item.kind,qty:1,plus:item.plus,durability:item.durability})
+            }
+        })
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct Skills<'a> { source: SkillProjection<'a> }
+#[derive(Clone, Copy)]
+enum SkillProjection<'a> {
+    Owned(&'a [SkillStatus]),
+    Borrowed {slots:&'a [Option<SkillId>;2],proficiency:&'a std::collections::BTreeMap<SkillId,Permille>},
+}
+impl Skills<'_> {
+    pub fn iter(&self) -> impl Iterator<Item = SkillStatus> + '_ {
+        let length=match self.source {SkillProjection::Owned(skills)=>skills.len(),SkillProjection::Borrowed {slots,..}=>slots.len()};
+        (0..length).filter_map(|slot|match self.source {
+            SkillProjection::Owned(skills)=>Some(skills[slot].clone()),
+            SkillProjection::Borrowed {slots,proficiency}=>slots[slot].map(|skill|SkillStatus {slot:u8::try_from(slot).expect("slot fits"),skill,proficiency:proficiency[&skill]}),
+        })
+    }
+}
+
+impl std::fmt::Debug for Beliefs<'_> {
+    fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {formatter.debug_list().entries(self.iter()).finish()}
+}
+
+impl std::fmt::Debug for Relationships<'_> {
+    fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {formatter.debug_list().entries(self.iter()).finish()}
+}
+
+impl std::fmt::Debug for Memories<'_> {
+    fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {formatter.debug_list().entries(self.iter()).finish()}
+}
+
+impl std::fmt::Debug for Inventory<'_> {
+    fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {formatter.debug_list().entries(self.iter()).finish()}
+}
+
+impl std::fmt::Debug for Skills<'_> {
+    fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {formatter.debug_list().entries(self.iter()).finish()}
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{World,Life};
+    use a2_content::{FactKindDef,FactType,MemoryKindDef};
+    use a2_base::Signed;
+
+    #[test]
+    fn borrowed_self_sets_and_memory_text_preserve_the_owned_observation() {
+        let mut content=crate::tests::fixture();
+        content.memory_kinds.push(MemoryKindDef {id:MemoryKindId(0),name:"party-member-died".into()});
+        content.facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:1,cap:128});
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),42);
+        let private=world.create_item(ItemKindId(0),PlayerId(1));world.items[private.index()].kills=772244;
+        let event=world.record(a2_content::runtime::ChronicleName::Conversation,vec![PlayerId(0)],LocationId(0),None,None,0);
+        world.record(a2_content::runtime::ChronicleName::Conversation,vec![PlayerId(1)],LocationId(0),None,None,991122333);
+        let player=&mut world.players[0];
+        player.beliefs.push(Belief {key:crate::FactKey {kind:FactKindId(0),a:1,b:0},value:3,confidence:Permille::ONE,source:Source::Told(PlayerId(1)),hops:1,learned:SimTime(12),contested:true});
+        player.relations.push(Relationship {to:PlayerId(1),familiarity:Permille::new(300),trust:Signed::new(-80),affinity:Signed::new(40),respect:Permille::new(200),friend:true,last_contact:400,memories:vec![crate::Memory {kind:MemoryKindId(0),event,day:0,magnitude:80,commitment:None}]});
+        player.visited.push(LocationId(1));player.explored_locations.push(LocationId(1));
+        for life in [Life::Alive,Life::Dead {at:SimTime(15),event}] {
+            world.players[0].life=life;
+            let owned=world.observe_state(PlayerId(0));
+            let borrowed=world.observe_view_minding(PlayerId(0),world.players[0].mind.clone());
+            assert_eq!(borrowed.me.inventory.iter().collect::<Vec<_>>(),owned.me.inventory);
+            assert_eq!(borrowed.me.skills.iter().collect::<Vec<_>>(),owned.me.skills);
+            let debug=format!("{borrowed:?}");assert!(!debug.contains("991122333"));assert!(!debug.contains("772244"));assert!(!debug.contains("last_contact"));assert!(!debug.contains("contested"));
+            assert_eq!(borrowed.into_observation(),owned);
+            let mut external=owned;external.relationships[0].memories[0].text="a separate explanation".into();
+            assert_eq!(AgentView::from_observation(&external).into_observation(),external);
+        }
+    }
+
+    #[test]
+    fn native_and_owned_controllers_make_the_same_reviews_and_turns() {
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let content=a2_cardinal::compile(&directory).unwrap();
+        let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
+        let mut world=World::new(&content,&battle,42);
+        let run_limit=SimTime(365*1440);
+        for until in [SimTime::ZERO,SimTime(1440),run_limit] {
+            world.run_until(until);
+            if until==run_limit {
+                if world.ended.is_none() { world.finish_stalled(); }
+                assert!(world.ended.is_some());
+            }
+            for player in &world.players {
+                let mut owned=world.observe(player.id);
+                let mut borrowed=world.observe_view_minding(player.id,player.mind.clone());
+                if borrowed.me.alive&&borrowed.run_end.is_none() { borrowed.set_opportunities(world.offer_opportunities_view(&borrowed)); }
+                assert_eq!(borrowed.clone().into_observation(),owned);
+                // A finished world still exposes every player's subjective history,
+                // but accepts no further controller decisions.
+                if borrowed.run_end.is_some() { continue; }
+                let actual=crate::agent::review_in_view(&mut borrowed,&world.content);
+                let expected=crate::agent::review_with_transitions(&owned,&world.content);
+                assert_eq!(actual,expected);
+                borrowed.mind=actual.0;owned.mind=expected.0;
+                assert_eq!(crate::agent::decide_with_evidence_view(&borrowed,&world.content),crate::agent::decide_with_evidence(&owned,&world.content));
+                assert_eq!(crate::agent::trace_view(&borrowed,&world.content),crate::agent::trace(&owned,&world.content));
+            }
+        }
+        let clone=world.clone();assert!(std::sync::Arc::ptr_eq(&world.content,&clone.content));assert!(std::sync::Arc::ptr_eq(&world.battle,&clone.battle));assert_eq!(clone.snapshot(),world.snapshot());
+    }
+}

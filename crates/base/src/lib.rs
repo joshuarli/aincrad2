@@ -5,10 +5,15 @@
 //! integers in anything serialized.
 #![deny(clippy::float_arithmetic)]
 
+pub mod condition;
 pub mod fixed;
+pub mod fixed_vec;
 pub mod ids;
+pub mod native_parallel;
 pub mod rng;
 pub mod time;
 
+pub use condition::Condition;
 pub use fixed::{Curve, Permille, Score, Signed};
 pub use time::SimTime;
+pub use fixed_vec::FixedVec;

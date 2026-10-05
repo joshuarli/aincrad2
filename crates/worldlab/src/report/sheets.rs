@@ -288,7 +288,7 @@ impl<'a> Ctx<'a> {
 
     /// Who a player is in one line: whether they live, how far they came and as what.
     fn life_line(&self,player:&a2_sim::state::Player)->Prose {
-        let career=match &player.mind.career {Some(held)=>self.the(Term::Career(held.id)),None=>Prose::new("no settled profession")};
+        let career=match &player.mind.career {Some(held)=>self.the(Term::Career(*held)),None=>Prose::new("no settled profession")};
         match player.life {
             Life::Alive=>Prose::new("Alive · ").name(Word::Level,"level").say(format!(" {} · ",player.body.level)).then(career),
             Life::Dead {at,..}=>Prose::new(format!("Died day {} · ",at.day())).then(career),

@@ -3,12 +3,23 @@
 
 mod client;
 
+#[cfg(feature="allocation-audit")]
+#[global_allocator]
+static ALLOCATION_AUDIT: a2_allocation_audit::AuditAllocator = a2_allocation_audit::AuditAllocator;
+
+#[cfg(feature="allocation-audit")]
+use a2_allocation_audit::unmeasured;
+#[cfg(not(feature="allocation-audit"))]
+#[inline]
+fn unmeasured<R>(operation: impl FnOnce() -> R) -> R { operation() }
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsString;
 use std::fs;
 use std::io::{self, BufRead};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Arc;
 // Timing is native harness metadata and never enters causal simulation state.
 #[allow(clippy::disallowed_types)]
 use std::time::Instant;
@@ -22,7 +33,6 @@ use a2_worldlab::storage::{self, RunMeta, SavedRun};
 use a2_worldlab::Result;
 use lexopt::prelude::*;
 use serde::{Deserialize, Serialize};
-use rayon::prelude::*;
 
 const HELP:&str="Run, inspect, explain and compare simulations
 
@@ -46,7 +56,7 @@ Commands:
   trace <RUN> --player <PLAYER> --from <TIME> --to <TIME>
   batch [--seeds <SEEDS>] [RUN OPTIONS]
   compare <A> <B>
-  bench [--players <PLAYERS>] [--content <CONTENT>]
+  bench [--players <PLAYERS>] [--content <CONTENT>] [--day-cap <DAYS>] [-o <OUTPUT>]
   play --as <PLAYER> [RUN OPTIONS]
   help
 
@@ -62,7 +72,7 @@ RUN OPTIONS (run, mvp, batch and play):
 
 Other defaults:
   batch --seeds 1..10 (a range A..B, or a comma list), sample --alive 5 --dead 5, fact --b 0,
-  bench --players 100,1000 --content content
+  bench --players 100,1000 --content content --day-cap 60 -o experiments/bench.json
 
 Options:
   -h, --help  Print this help (also accepted after a command)
@@ -109,7 +119,7 @@ enum Cmd {
     Trace { run:PathBuf, player:String, from:String, to:String },
     Batch { seeds:String, options:RunOptions },
     Compare { a:PathBuf, b:PathBuf },
-    Bench { players:String, content:PathBuf },
+    Bench { players:String, content:PathBuf, day_cap:u32, output:PathBuf },
     Play { player:String, options:RunOptions },
 }
 
@@ -146,6 +156,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let mut values=Vec::new();
     let mut options=RunOptions::default();
     let (mut seeds,mut bench_players,mut bench_content)=(None::<String>,None::<String>,None::<PathBuf>);
+    let mut bench_day_cap=None;
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
     let (mut why,mut deep)=(false,false);
@@ -162,8 +173,9 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("players") if name=="bench"=>bench_players=Some(text(&mut parser)?),
             Long("players") if runs=>options.players=Some(numeric(&mut parser,"--players")?),
             Long("overlay") if runs=>options.overlay.push(path(&mut parser)?),
+            Long("day-cap") if name=="bench"=>bench_day_cap=Some(numeric(&mut parser,"--day-cap")?),
             Long("day-cap") if runs=>options.day_cap=numeric(&mut parser,"--day-cap")?,
-            Short('o')|Long("output") if runs||name=="history"=>options.output=Some(path(&mut parser)?),
+            Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench")=>options.output=Some(path(&mut parser)?),
             Long("seeds") if name=="batch"=>seeds=Some(text(&mut parser)?),
             Long("why") if matches!(name.as_str(),"bio"|"sample")=>why=true,
             Long("alive") if name=="sample"=>alive=Some(numeric(&mut parser,"--alive")?),
@@ -201,7 +213,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
         "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..10".to_owned()),options}}
         "compare"=>{let [a,b]=positionals(values,["A","B"])?;Cmd::Compare {a:a.into(),b:b.into()}}
-        "bench"=>{positionals(values,[])?;Cmd::Bench {players:bench_players.unwrap_or_else(||"100,1000".to_owned()),content:bench_content.unwrap_or_else(||"content".into())}}
+        "bench"=>{positionals(values,[])?;Cmd::Bench {players:bench_players.unwrap_or_else(||"100,1000".to_owned()),content:bench_content.unwrap_or_else(||"content".into()),day_cap:bench_day_cap.unwrap_or(60),output:options.output.unwrap_or_else(||"experiments/bench.json".into())}}
         "play"=>{positionals(values,[])?;Cmd::Play {player:required(player,"--as")?,options}}
         other=>unreachable!("{other} is in COMMANDS but has no case"),
     };
@@ -210,6 +222,17 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
 
 #[derive(Clone, Serialize, Deserialize)]
 struct BatchRow { seed:u64, metrics:Metrics, patterns:Vec<String>, elapsed_micros:u64, final_hash:String, invariant_error:Option<String>, peak_state_bytes:u64 }
+
+struct MeasuredRun {
+    world: World,
+    elapsed_micros: u64,
+    peak_state_bytes: u64,
+    #[cfg(feature="allocation-audit")]
+    allocations: a2_allocation_audit::RunCounts,
+}
+
+#[derive(Serialize, Deserialize)]
+struct BenchRow { code:String, target:String, seed:u64, players:u16, day_cap:u32, elapsed_micros:u64, final_hash:String, allocation_audit:bool, memory_audit:bool, metrics:Metrics }
 
 fn main() -> ExitCode {
     match parse(std::env::args_os().skip(1)) {
@@ -221,7 +244,7 @@ fn main() -> ExitCode {
 
 fn execute(cmd:Cmd)->Result<()> {
     match cmd {
-        Cmd::Run { options } => { let (world,_,_) = run(&options)?; println!("{}", a2_sim::world::hex(&world.hash())); }
+        Cmd::Run { options } => { let measured = run(&options)?; println!("{}", a2_sim::world::hex(&measured.world.hash())); }
         Cmd::Mvp { options } => { let path=run_mvp(&options)?;println!("{}",path.display()); }
         Cmd::History { run,output } => { let saved=storage::load(&run)?;let path=output.unwrap_or_else(||run.join("history.html"));write_history(&saved,&path)?;println!("{}",path.display()); }
         #[cfg(feature="memory-audit")]
@@ -276,7 +299,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Trace { run,player,from,to } => {let saved=storage::load(&run)?;trace(&saved,resolve_player(&saved,&player)?,parse_time(&from)?,parse_time(&to)?)?;}
         Cmd::Batch { seeds,options } => batch(&seeds,&options)?,
         Cmd::Compare { a,b } => compare(&a,&b)?,
-        Cmd::Bench { players,content } => bench(&players,&content)?,
+        Cmd::Bench { players,content,day_cap,output } => bench(&players,&content,day_cap,&output)?,
         Cmd::Play { player,options } => play(&player,&options)?,
     }
     Ok(())
@@ -289,41 +312,98 @@ fn parse_time(value:&str)->Result<SimTime> {
     } else {Ok(SimTime(value.parse()?))}
 }
 fn cap_time(days:u32)->Result<SimTime> {if days==0 {return Err("day cap must be positive".into());}Ok(SimTime(days.checked_mul(1440).ok_or("day cap exceeds time range")?))}
-fn compile(options:&RunOptions)->Result<Content> {
+fn compile(options:&RunOptions)->Result<Arc<Content>> {
     let mut content=a2_cardinal::compile_with_overlays(&options.content,&options.overlay)?;
     if let Some(players)=options.players { if players==0 {return Err("players must be positive".into());}
         if usize::from(players)>content.names.len(){return Err(format!("population {players} exceeds {} generated unique names",content.names.len()).into());}content.population.count=players; }
-    Ok(content)
+    Ok(Arc::new(content))
 }
 /// What fights are resolved under and told with.
-struct BattleRules {pack:a2_battle::BattlePack,text:a2_battle_text::NarrationPack}
+struct BattleRules {pack:Arc<a2_battle::BattlePack>,text:a2_battle_text::NarrationPack}
 /// The battle pack beside a world pack, refused unless it covers every monster and piece of gear in it.
 fn compile_battle(options:&RunOptions,content:&Content)->Result<BattleRules> {
     let pack=a2_cardinal::battle::compile_battle(&options.battle_content)?;
     a2_cardinal::battle::check_bridge(content,&pack)?;
     let text=a2_cardinal::battle::text::compile_text(&options.battle_text,&pack)?;
-    Ok(BattleRules {pack,text})
+    Ok(BattleRules {pack:Arc::new(pack),text})
 }
-fn run(options:&RunOptions)->Result<(World,u64,u64)> {
+fn run(options:&RunOptions)->Result<MeasuredRun> {
     let content=compile(options)?; let battle=compile_battle(options,&content)?; run_with_content(options,&content,&battle)
 }
-fn run_with_content(options:&RunOptions,content:&Content,battle:&BattleRules)->Result<(World,u64,u64)> {
-    let mut world=World::new(content,&battle.pack,options.seed);
-    if let Some(root)=&options.output {storage::create(root,content,&battle.pack,&battle.text,&world)?;}
+fn run_with_content(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules)->Result<MeasuredRun> {
+    let simulate=|| -> Result<(World,u64,u64)> {
+    let mut world=World::new_shared(Arc::clone(content),Arc::clone(&battle.pack),options.seed);
+    if let Some(root)=&options.output {unmeasured(|| storage::create(root,content,&battle.pack,&battle.text,&world))?;}
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);
     for day in 1..=options.day_cap {
         #[allow(clippy::disallowed_types)]
         let start=Instant::now();world.run_until(SimTime(day.checked_mul(1440).expect("validated cap")));elapsed+=start.elapsed();
         peak=peak.max(state_bytes(&world));
-        if let Some(root)=&options.output {storage::write_snapshot(&root.join(format!("snapshots/d{day:03}.bin")),&world)?;}
+        if let Some(root)=&options.output {unmeasured(|| storage::write_snapshot(&root.join(format!("snapshots/d{day:03}.bin")),&world))?;}
         if world.ended.is_some() {break;}
     }
     world.finish_stalled();peak=peak.max(state_bytes(&world));
     let elapsed=u64::try_from(elapsed.as_micros())?;
-    if let Some(root)=&options.output {save_final(root,content,&world,options.day_cap,elapsed,peak)?;}
+    if let Some(root)=&options.output {unmeasured(|| save_final(root,content,&world,options.day_cap,elapsed,peak))?;}
     Ok((world,elapsed,peak))
+    };
+    #[cfg(feature="allocation-audit")]
+    let (result,allocations)=a2_allocation_audit::measure_run(simulate);
+    #[cfg(not(feature="allocation-audit"))]
+    let result=simulate();
+    let (world,elapsed_micros,peak_state_bytes)=result?;
+    Ok(MeasuredRun {world,elapsed_micros,peak_state_bytes,#[cfg(feature="allocation-audit")] allocations})
 }
 fn state_bytes(world:&World)->u64 {a2_sim::memory::state_allocation_bound(world)}
+
+fn run_metrics(run:&MeasuredRun)->Result<Metrics> {
+    let mut measured=metrics::measure(&run.world,&run.world.content);
+    let elapsed=i64::try_from(run.elapsed_micros)?;
+    measured.values.insert("elapsed_micros".into(),elapsed);
+    let decisions=measured.values["decision_count"];
+    if elapsed>0 {measured.values.insert("decisions_per_second".into(),a2_base::fixed::mul_div(decisions,1_000_000,elapsed));}
+    if decisions>0 {measured.values.insert("ns_per_decision".into(),a2_base::fixed::mul_div(elapsed,1000,decisions));}
+    measured.values.insert("peak_allocation_bound_bytes".into(),i64::try_from(run.peak_state_bytes)?);
+    #[cfg(feature="allocation-audit")]
+    allocation_metrics(&mut measured,&run.allocations)?;
+    Ok(measured)
+}
+
+#[cfg(feature="allocation-audit")]
+fn allocation_metrics(metrics:&mut Metrics,counts:&a2_allocation_audit::RunCounts)->Result<()> {
+    fn counters(metrics:&mut Metrics,prefix:&str,counts:a2_allocation_audit::Counters)->Result<()> {
+        for (name,value) in [("allocations",counts.allocations),("reallocations",counts.reallocations),("requests",counts.allocation_requests()),("deallocations",counts.deallocations),("bytes",counts.requested_bytes)] {
+            metrics.values.insert(format!("{prefix}.{name}"),i64::try_from(value)?);
+        }
+        Ok(())
+    }
+    fn ratio(metrics:&mut Metrics,name:String,numerator:u64,denominator:u64)->Result<()> {
+        if denominator>0 {metrics.values.insert(name,a2_base::fixed::mul_div(i64::try_from(numerator)?,1,i64::try_from(denominator)?));}
+        else {metrics.unavailable.push(name);}
+        Ok(())
+    }
+    counters(metrics,"allocation.total",counts.total)?;
+    metrics.values.insert("allocation_audit_enabled".into(),1);
+    let decisions=u64::try_from(metrics.values["decision_count"])?;
+    ratio(metrics,"allocations_per_decision".into(),counts.total.allocation_requests(),decisions)?;
+    ratio(metrics,"direct_allocations_per_decision".into(),counts.decisions.gross.allocation_requests(),counts.decisions.invocations)?;
+    ratio(metrics,"ns_per_direct_decision".into(),counts.decisions.elapsed_nanos,counts.decisions.invocations)?;
+    ratio(metrics,"allocations_per_fight".into(),counts.fights.gross.allocation_requests(),counts.fights.invocations)?;
+    ratio(metrics,"ns_per_fight".into(),counts.fights.elapsed_nanos,counts.fights.invocations)?;
+    for (name,phase) in [("view",counts.views),("review",counts.reviews),("offers",counts.offers),("decision",counts.decisions),("fight",counts.fights)] {
+        let prefix=format!("allocation.{name}");
+        metrics.values.insert(format!("{prefix}.invocations"),i64::try_from(phase.invocations)?);
+        counters(metrics,&format!("{prefix}.gross"),phase.gross)?;
+        counters(metrics,&format!("{prefix}.exclusive"),phase.exclusive)?;
+        metrics.values.insert(format!("{prefix}.elapsed_nanos"),i64::try_from(phase.elapsed_nanos)?);
+        metrics.values.insert(format!("{prefix}.exclusive_nanos"),i64::try_from(phase.exclusive_nanos)?);
+        ratio(metrics,format!("{prefix}.gross.requests_per_invocation"),phase.gross.allocation_requests(),phase.invocations)?;
+        ratio(metrics,format!("{prefix}.exclusive.requests_per_invocation"),phase.exclusive.allocation_requests(),phase.invocations)?;
+        ratio(metrics,format!("{prefix}.gross.ns_per_invocation"),phase.elapsed_nanos,phase.invocations)?;
+        ratio(metrics,format!("{prefix}.exclusive.ns_per_invocation"),phase.exclusive_nanos,phase.invocations)?;
+    }
+    Ok(())
+}
 fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
     fs::write(path,a2_worldlab::report::render(saved)).map_err(Into::into)
 }
@@ -378,7 +458,6 @@ fn replay(saved:&SavedRun,nearest:Option<SimTime>,until:SimTime)->Result<World> 
     };
     #[cfg(feature="memory-audit")]
     a2_sim::memory::capture(&world);
-    world.content=saved.content.clone();
     let already=world.input_log.len();
     for (index,input) in saved.inputs.iter().enumerate().skip(already).filter(|(_,input)|input.time<=until) {
         world.run_until(until);
@@ -461,22 +540,19 @@ fn batch(seed_text:&str,options:&RunOptions)->Result<()> {
     for &seed in &seeds {if !seen.insert(seed) {return Err(format!("duplicate seed {seed}").into());}}
     let content=compile(options)?;let battle=compile_battle(options,&content)?;
     fs::create_dir(root)?;
-    let results:Vec<Result<(BatchRow,String)>>=a2_sim::native_parallel::with_workers(|| seeds.par_iter().map(|&seed| {
+    let results:Vec<Result<(BatchRow,String)>>=a2_base::native_parallel::map(&seeds, |&seed| {
         let mut per_run=options.clone();per_run.seed=seed;per_run.output=Some(root.join(format!("s{seed}")));
-        let (world,elapsed,peak)=run_with_content(&per_run,&content,&battle)?;
-        let mut measured=metrics::measure(&world,&world.content);
-        measured.values.insert("elapsed_micros".into(),i64::try_from(elapsed)?);
-        if elapsed>0{measured.values.insert("decisions_per_second".into(),a2_base::fixed::mul_div(measured.values["decision_count"],1_000_000,i64::try_from(elapsed)?));}
-        if measured.values["decision_count"]>0{measured.values.insert("ns_per_decision".into(),a2_base::fixed::mul_div(i64::try_from(elapsed)?,1000,measured.values["decision_count"]));}
-        measured.values.insert("peak_allocation_bound_bytes".into(),i64::try_from(peak)?);
+        let run=run_with_content(&per_run,&content,&battle)?;
+        let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state_bytes;
+        let mut measured=run_metrics(&run)?;
         // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
-        let recalled=a2_analysis::fights::recollection(&world,&world.content,&battle.text).map_err(|error|format!("seed {seed}: {error}"))?;
+        let recalled=a2_analysis::fights::recollection(world,&world.content,&battle.text).map_err(|error|format!("seed {seed}: {error}"))?;
         measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
-        let mut patterns:Vec<_>=stories::detect(&world,&world.content).into_iter().map(|d|d.pattern).collect();patterns.sort();patterns.dedup();
+        let mut patterns:Vec<_>=stories::detect(world,&world.content).into_iter().map(|d|d.pattern).collect();patterns.sort();patterns.dedup();
         let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
         let message=format!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);
         Ok((row,message))
-    }).collect());
+    });
     let mut rows=Vec::with_capacity(results.len());
     for result in results {let (row,message)=result?;rows.push(row);println!("{message}");}
     fs::write(root.join("metrics.json"),serde_json::to_vec_pretty(&rows)?)?;
@@ -513,12 +589,12 @@ fn biography_review(root:&Path,rows:&[BatchRow])->Result<()> {
 fn csv_cell(value:&str)->String {if value.contains([',','"','\n']) {format!("\"{}\"",value.replace('"',"\"\""))}else{value.into()}}
 fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
     let mut native_determinism=true;let mut replay_ok=true;let mut full_acceptance=rows.len()>=10;
-    let checks:Vec<Result<(bool,bool,bool,bool)>>=a2_sim::native_parallel::with_workers(|| rows.par_iter().map(|row| {
+    let checks:Vec<Result<(bool,bool,bool,bool)>>=a2_base::native_parallel::map(rows, |row| {
         let saved=storage::load(&root.join(format!("s{}",row.seed)))?;
         let replayed=replay(&saved,None,saved.world.time)?;
         let mut duplicate=World::new(&saved.content,&saved.battle,saved.meta.seed);duplicate.run_until(cap_time(saved.meta.day_cap)?);duplicate.finish_stalled();
         Ok((saved.meta.players==100&&saved.meta.day_cap==365,replayed.hash()==saved.world.hash(),duplicate.hash()==saved.world.hash(),!saved.inputs.is_empty()))
-    }).collect());
+    });
     let mut external_runs=0;
     for check in checks {let (full,replay,native,external)=check?;full_acceptance &= full;replay_ok &= replay;native_determinism &= native;external_runs+=usize::from(external);}
     let diagnostic_patterns:Vec<_>=stories::EMERGENCE_PATTERNS.iter().filter(|name|!stories::MVP_REQUIRED_PATTERNS.contains(name))
@@ -542,20 +618,22 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
         "first_clear_day_range":variation,"first_clear_variation_status":"diagnostic",
         "first_clear_variation_target_days":10,"first_clear_variation_target_met":variation.is_some_and(|range|range>=10)});
     let speed_pass=rows.iter().all(|row|row.elapsed_micros<5_000_000);
+    let instrumented=cfg!(any(feature="allocation-audit",feature="memory-audit"));
+    let release_speed=a2_worldlab::BUILD_PROFILE=="release"&&!instrumented;
     let chronicle_pass=rows.iter().all(|row|row.metrics.values.get("chronicle_bytes_per_player_day").is_some_and(|bytes|*bytes<2048));
     let state_per_player:Vec<_>=rows.iter().map(|row|row.peak_state_bytes/row.metrics.values["players"].max(1) as u64).collect();
     let result=serde_json::json!({
         "source":storage::code_identity()?, "hard_gates": {
             "native_determinism":{"status":if native_determinism {"pass"}else{"fail"}},
             "replay":{"status":if replay_ok {"pass"}else{"fail"},"external_input_runs":external_runs,"external_replay_status":"pending-local-scripted-inputs","external_replay_requirement":"local scripted external inputs replay to the same hash"},
-            "speed":{"status":if a2_worldlab::BUILD_PROFILE!="release" {"pending-release-build"} else if speed_pass {"pass"}else{"fail"},"maximum_micros":rows.iter().map(|r|r.elapsed_micros).max(),"threshold_micros":5_000_000},
+            "speed":{"status":if instrumented {"pending-uninstrumented-build"} else if !release_speed {"pending-release-build"} else if speed_pass {"pass"}else{"fail"},"maximum_micros":rows.iter().map(|r|r.elapsed_micros).max(),"threshold_micros":5_000_000},
             "memory":{"status":if state_per_player.iter().all(|bytes|*bytes<65536) {"pass-sampled-allocation-bound"}else{"fail-sampled-allocation-bound"},"peak_allocation_bound_bytes_per_player":state_per_player.iter().max(),"threshold_bytes_per_player":65536,"note":"conservative owned allocation bound includes all world state and content except chronicle backing; sampled initially, daily and at the end; excludes allocator metadata, fragmentation and temporary allocations; an unsampled intra-day peak may be missed"},
             "chronicle":{"status":if chronicle_pass {"pass"}else{"fail"},"maximum_bytes_per_player_day":rows.iter().filter_map(|r|r.metrics.values.get("chronicle_bytes_per_player_day")).max(),"threshold_bytes":2048},
             "invariants":{"status":if rows.iter().all(|r|r.invariant_error.is_none()) {"pass"}else{"fail"},"errors":rows.iter().filter_map(|r|r.invariant_error.as_ref()).collect::<Vec<_>>()}
         }, "emergence":emergence,
         "qualitative":{"biography_review":"pending-human-grades","required_biographies":100},
         "optional_experiments":{"blind_lineup":{"status":"not-required-for-mvp"}},
-        "unavailable_metrics":rows.first().map(|r|&r.metrics.unavailable),"go_no_go":if !native_determinism||!replay_ok||(a2_worldlab::BUILD_PROFILE=="release"&&!speed_pass)||!chronicle_pass||state_per_player.iter().any(|bytes|*bytes>=65536)||rows.iter().any(|row|row.invariant_error.is_some())||(full_acceptance&&!emergence_pass) {"no-go-automated-gates-failed"}else{"pending-hard-and-human-gates"}
+        "unavailable_metrics":rows.first().map(|r|&r.metrics.unavailable),"go_no_go":if !native_determinism||!replay_ok||(release_speed&&!speed_pass)||!chronicle_pass||state_per_player.iter().any(|bytes|*bytes>=65536)||rows.iter().any(|row|row.invariant_error.is_some())||(full_acceptance&&!emergence_pass) {"no-go-automated-gates-failed"}else{"pending-hard-and-human-gates"}
     });
     fs::write(root.join("evaluation.json"),serde_json::to_vec_pretty(&result)?)?;
     println!("evaluation: {}",root.join("evaluation.json").display());Ok(())
@@ -579,20 +657,23 @@ fn bootstrap(differences:&[i64],key:u64)->(i64,i64) {
     for _ in 0..1000 {let sample:Vec<_>=(0..differences.len()).map(|_|differences[rng.range(0,differences.len() as u32) as usize]).collect();samples.push(statistics::median(&sample).expect("nonempty differences"));}
     samples.sort_unstable();(samples[25],samples[974])
 }
-fn bench(players:&str,path:&Path)->Result<()> {
-    fs::create_dir_all("experiments")?;
-    let mut rows=String::new();if !Path::new("experiments/bench.csv").exists(){rows.push_str("code,target,players,elapsed_micros,snapshot_bytes,chronicle_bytes,beliefs_p50,beliefs_p99\n");}
+fn bench(players:&str,path:&Path,day_cap:u32,output:&Path)->Result<()> {
+    let _=cap_time(day_cap)?;
+    let mut rows:Vec<BenchRow>=if output.exists() {serde_json::from_slice(&fs::read(output)?)?}else{Vec::new()};
+    let code=storage::code_identity()?;
     for count in players.split(',') {
         let count:u16=count.parse()?;if count==0 {return Err("benchmark population must be positive".into());}
-        let options=RunOptions {seed:42,content:path.to_owned(),players:Some(count),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:365,output:None};
-        let (world,elapsed,_)=run(&options)?;let metrics=metrics::measure(&world,&world.content);
-        rows.push_str(&format!("{},native,{count},{elapsed},{},{},{},{}\n",storage::code_identity()?,metrics.values["snapshot_bytes"],metrics.values["chronicle_bytes"],metrics.values["beliefs_p50"],metrics.values["beliefs_p99"]));
-        println!("native {count}: {elapsed} µs, {} snapshot bytes",metrics.values["snapshot_bytes"]);
+        let options=RunOptions {seed:42,content:path.to_owned(),players:Some(count),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap,output:None};
+        let run=run(&options)?;run.world.validate_invariants().map_err(|error|format!("benchmark population {count}: {error}"))?;
+        let metrics=run_metrics(&run)?;
+        println!("native {count}, cap {day_cap} days: {} µs, {} snapshot bytes",run.elapsed_micros,metrics.values["snapshot_bytes"]);
+        rows.push(BenchRow {code:code.clone(),target:"native".into(),seed:options.seed,players:count,day_cap,elapsed_micros:run.elapsed_micros,final_hash:a2_sim::world::hex(&run.world.hash()),allocation_audit:cfg!(feature="allocation-audit"),memory_audit:cfg!(feature="memory-audit"),metrics});
     }
-    use std::io::Write;let mut file=fs::OpenOptions::new().create(true).append(true).open("experiments/bench.csv")?;file.write_all(rows.as_bytes())?;Ok(())
+    if let Some(parent)=output.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}
+    fs::write(output,serde_json::to_vec_pretty(&rows)?)?;Ok(())
 }
 fn play(player:&str,options:&RunOptions)->Result<()> {
-    let content=compile(options)?;let battle=compile_battle(options,&content)?;let mut world=World::new(&content,&battle.pack,options.seed);
+    let content=compile(options)?;let battle=compile_battle(options,&content)?;let mut world=World::new_shared(Arc::clone(&content),Arc::clone(&battle.pack),options.seed);
     let id=if let Ok(raw)=player.parse::<u32>() {PlayerId(raw)}else{let ids:Vec<_>=world.players.iter().filter(|p|content.names[p.name.index()]==player).map(|p|p.id).collect();match ids.as_slice(){[id]=>*id,_=>return Err("player name is absent or ambiguous; use an ID".into())}};
     world.setup_external(id,0).map_err(|e|e.to_string())?;
     if let Some(root)=&options.output {storage::create(root,&content,&battle.pack,&battle.text,&world)?;}
@@ -624,8 +705,12 @@ fn play(player:&str,options:&RunOptions)->Result<()> {
 }
 
 #[cfg(test)]
+mod test_support;
+
+#[cfg(test)]
 mod tests {
     use super::*;
+
     /// The shipped battle rules and narration, compiled once for the tests that run real worlds.
     fn battle_rules()->&'static BattleRules {
         static RULES:std::sync::OnceLock<BattleRules>=std::sync::OnceLock::new();
@@ -633,15 +718,14 @@ mod tests {
             let root=Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
             let pack=a2_cardinal::battle::compile_battle_unlocked(&root.join("content")).unwrap().0;
             let text=a2_cardinal::battle::text::compile_text_unlocked(&root.join("content"),&pack).unwrap().0;
-            BattleRules {pack,text}
+            BattleRules {pack:Arc::new(pack),text}
         })
     }
     #[test]
     fn saved_external_run_replays_rejections_slots_and_pending_final_decision() {
         use a2_base::ids::LocationId;
         use a2_protocol::{Action,Turn};
-        let content_path=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        let content=a2_cardinal::compile(&content_path).unwrap();
+        let content=test_support::content().clone();
         let rules=battle_rules();
         let mut world=World::new(&content,&rules.pack,42);
         world.setup_external(PlayerId(0),7).unwrap();
@@ -669,7 +753,7 @@ mod tests {
         use a2_base::ids::PartyId;
         use a2_sim::state::{Party,PendingDecision};
         use a2_protocol::{Action,Turn};
-        let mut content=a2_cardinal::compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let mut content=test_support::content().clone();
         content.population.count=2;
         let location=content.locations.iter().find(|location|location.kind==a2_content::LocationKind::Field).unwrap().id;
         // Three at once: the one who went in all but dead falls, and the other leaves at the first scratch.
@@ -683,7 +767,7 @@ mod tests {
         assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Hunt {hours:3}}).action_failure.is_none());
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
-        let saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0},content,battle:world.battle.clone(),text:battle_rules().text.clone(),inputs:world.input_log.clone(),world:world.clone()};
+        let saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),inputs:world.input_log.clone(),world:world.clone()};
         let mut replayed=before_completion.clone();advance_replay_boundary(&mut replayed,&saved,world.time,true);
         assert_eq!(replayed.hash(),world.hash(),"external driver stops before same-minute survivor decisions");
         let mut historical=before_completion;advance_replay_boundary(&mut historical,&saved,world.time,false);
@@ -692,7 +776,7 @@ mod tests {
     #[test]
     fn actual_declined_party_invitation_is_remembered_by_its_proposer() {
         use a2_protocol::{Act,Action,Proposal,Turn};
-        let content=a2_cardinal::compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let content=test_support::content().clone();
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         let proposed=world.apply(PlayerId(0),Turn {acts:vec![Act::Propose {to:PlayerId(1),proposal:Proposal::PartyInvite,via:None}],action:Action::Wait {minutes:360}});
         assert!(proposed.act_failures.is_empty());assert!(proposed.action_failure.is_none());
@@ -709,9 +793,9 @@ mod tests {
     }
     #[test]
     fn observations_carry_every_trait_of_the_population() {
-        let content=a2_cardinal::compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let content=test_support::content().clone();
         let world=World::new(&content,&a2_battle::BattlePack::default(),1);
-        let actual:BTreeSet<_>=world.observe(PlayerId(0)).mind.traits.iter().map(|trait_|trait_.kind.id).collect();
+        let actual:BTreeSet<_>=world.observe(PlayerId(0)).mind.traits.iter().map(|trait_|trait_.kind).collect();
         let expected:BTreeSet<_>=content.population.trait_ranges.iter().map(|(kind,_,_,_)|*kind).collect();
         assert_eq!(actual,expected,"an observation holds every trait the pack defines");
     }
@@ -724,6 +808,45 @@ mod tests {
         let content=compile(&options).unwrap();
         for row in rows {let mut world=World::new(&content,&battle_rules().pack,row.seed);world.run_until(cap_time(1).unwrap());world.finish_stalled();assert_eq!(row.final_hash,a2_sim::world::hex(&world.hash()));}
         fs::remove_dir_all(root).unwrap();
+    }
+    #[cfg(feature="allocation-audit")]
+    #[test]
+    fn allocation_measurement_preserves_hash_and_excludes_persistence() {
+        let content=Arc::new(test_support::content().clone());
+        let options=RunOptions {seed:42,day_cap:1,..RunOptions::default()};
+        let measured=run_with_content(&options,&content,battle_rules()).unwrap();
+        let mut ordinary=World::new_shared(Arc::clone(&content),Arc::clone(&battle_rules().pack),options.seed);
+        ordinary.run_until(cap_time(options.day_cap).unwrap());ordinary.finish_stalled();
+        assert_eq!(measured.world.hash(),ordinary.hash());
+        let metrics=run_metrics(&measured).unwrap();let counts=measured.allocations;
+        assert!(counts.total.allocations>0);
+        assert_eq!(counts.decisions.invocations,u64::try_from(metrics.values["decision_count"]).unwrap());
+        assert_eq!(counts.fights.invocations,u64::from(measured.world.fight_count));
+        assert_eq!(metrics.values["allocation.total.requests"],i64::try_from(counts.total.allocation_requests()).unwrap());
+        assert_eq!(metrics.values["allocations_per_decision"],a2_base::fixed::mul_div(i64::try_from(counts.total.allocation_requests()).unwrap(),1,metrics.values["decision_count"]));
+        for phase in [counts.views,counts.reviews,counts.offers,counts.decisions,counts.fights] {
+            assert!(phase.gross.allocation_requests()<=counts.total.allocation_requests());
+            assert!(phase.exclusive.allocation_requests()<=phase.gross.allocation_requests());
+            assert!(phase.exclusive_nanos<=phase.elapsed_nanos);
+        }
+        let root=std::env::temp_dir().join(format!("a2-allocation-persistence-{}",std::process::id()));
+        let stored=run_with_content(&RunOptions {output:Some(root.clone()),..options},&content,battle_rules()).unwrap();
+        assert_eq!(stored.world.hash(),measured.world.hash());assert_eq!(stored.allocations.total,counts.total);
+        for (with,without) in [(stored.allocations.views,counts.views),(stored.allocations.reviews,counts.reviews),(stored.allocations.offers,counts.offers),(stored.allocations.decisions,counts.decisions),(stored.allocations.fights,counts.fights)] {
+            assert_eq!(with.invocations,without.invocations);assert_eq!(with.gross,without.gross);assert_eq!(with.exclusive,without.exclusive);
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn benchmark_retains_cap_population_and_complete_metrics() {
+        let root=std::env::temp_dir().join(format!("a2-benchmark-metrics-{}",std::process::id()));
+        let content=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        bench("6",&content,1,&root).unwrap();bench("7",&content,1,&root).unwrap();
+        let rows:Vec<BenchRow>=serde_json::from_slice(&fs::read(&root).unwrap()).unwrap();
+        assert_eq!(rows.iter().map(|row|(row.players,row.day_cap)).collect::<Vec<_>>(),vec![(6,1),(7,1)]);
+        assert!(rows.iter().all(|row|row.metrics.values.contains_key("decision_count")&&row.metrics.values.contains_key("ns_per_decision")));
+        assert!(rows.iter().all(|row|row.allocation_audit==cfg!(feature="allocation-audit")));
+        fs::remove_file(root).unwrap();
     }
     #[test]
     fn duplicate_batch_seeds_fail_before_creating_run_outputs() {
@@ -780,7 +903,7 @@ mod tests {
     #[test]
     fn real_pack_multi_seed_checkpoints_preserve_invariants_and_snapshot_continuations() {
         use a2_sim::state::OStatus;
-        let content=a2_cardinal::compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let content=test_support::content().clone();
         for seed in 0..4 {
             let mut seed_content=content.clone();
             // A full population exercises overlapping invitations that sparse runs miss.
@@ -822,8 +945,10 @@ mod tests {
         assert_eq!((kind.as_str(),a.as_str(),b),("location-exists","Hidden Hollow",0));
         let Cmd::Trace {player,from,to,..}=command(&["trace","r","--player","17","--from","d6","--to","d7"]) else {panic!("not trace")};
         assert_eq!((player.as_str(),from.as_str(),to.as_str()),("17","d6","d7"));
-        let Cmd::Bench {players,content}=command(&["bench"]) else {panic!("not bench")};
-        assert_eq!((players.as_str(),content),("100,1000",PathBuf::from("content")));
+        let Cmd::Bench {players,content,day_cap,output}=command(&["bench"]) else {panic!("not bench")};
+        assert_eq!((players.as_str(),content,day_cap,output),("100,1000",PathBuf::from("content"),60,PathBuf::from("experiments/bench.json")));
+        let Cmd::Bench {day_cap,output,..}=command(&["bench","--day-cap","2","-o","probe.json"]) else {panic!("not bench")};
+        assert_eq!((day_cap,output),(2,PathBuf::from("probe.json")));
     }
     #[test]
     fn play_takes_the_run_options_and_its_player() {

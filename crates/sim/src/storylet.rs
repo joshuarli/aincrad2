@@ -5,59 +5,62 @@ use a2_base::ids::*;
 use a2_base::time::{MINUTES_PER_DAY, T0_MINUTE_OF_DAY};
 use a2_base::SimTime;
 use a2_content::{Content, ItemKind, OfferKind, StoryletDef, StoryletKind};
+use a2_content::runtime::{CareerName, FactName, Predicate, Selector, TraitName};
 use a2_protocol::*;
 use std::collections::BTreeMap;
+use std::cell::OnceCell;
+use crate::view::AgentView;
 
 // A four-role cast has a bounded local neighborhood even in crowded towns.
 const CANDIDATES_PER_ROLE: usize = 16;
 const MATCHES_PER_STORYLET: usize = 64;
 
-fn now(view: &Observation) -> SimTime {
+fn now(view: &AgentView<'_>) -> SimTime {
     SimTime(view.time.day.checked_mul(MINUTES_PER_DAY).expect("clock overflow")
         .checked_add(view.time.minute_of_day).expect("clock overflow")
         .checked_sub(T0_MINUTE_OF_DAY).expect("clock precedes login"))
 }
 
 // Observation preserves the belief table's ascending key order.
-fn fact<'a>(view: &'a Observation, content: &Content, name: &str, a: u32, b: u32) -> Option<&'a BeliefStatus> {
-    let kind = content.facts.iter().find(|kind| kind.name == name)?.id;
+fn fact(view: &AgentView<'_>, content: &Content, name: FactName, a: u32, b: u32) -> Option<BeliefStatus> {
+    let kind = content.runtime.fact(name)?;
     let index = view.beliefs.binary_search_by_key(&(kind, a, b), |belief| (belief.fact.kind, belief.fact.a, belief.fact.b)).ok()?;
-    let belief = &view.beliefs[index];
+    let belief = view.beliefs.get(index).expect("belief key was found");
     (belief.confidence.get() >= content.tuning.assumption_confidence).then_some(belief)
 }
 
-fn occupation(view: &Observation, content: &Content, player: PlayerId, name: &str) -> bool {
+fn occupation(view: &AgentView<'_>, content: &Content, player: PlayerId, name: CareerName) -> bool {
+    let Some(career) = content.runtime.career(name) else { return false; };
     if player == view.me.id {
-        return view.mind.career.as_ref().is_some_and(|career| content.careers[career.id.index()].name == name);
+        return view.mind.career == Some(career);
     }
-    let Some(career) = content.careers.iter().find(|career| career.name == name) else { return false; };
-    fact(view, content, "player-occupation", player.0, 0).is_some_and(|belief| belief.value == i32::from(career.id.0))
+    fact(view, content, FactName::PlayerOccupation, player.0, 0).is_some_and(|belief| belief.value == i32::from(career.0))
 }
 
-fn known_boss(view: &Observation, content: &Content) -> Option<BossId> {
-    content.bosses.iter().filter(|boss|!content.is_retired(boss.id)).find(|boss| fact(view, content, "location-exists", u32::from(boss.location.0), 0)
+fn known_boss(view: &AgentView<'_>, content: &Content) -> Option<BossId> {
+    content.bosses.iter().filter(|boss|!content.is_retired(boss.id)).find(|boss| fact(view, content, FactName::LocationExists, u32::from(boss.location.0), 0)
         .is_some_and(|belief| belief.value != 0)).map(|boss| boss.id)
 }
 
-fn next_upgrade<'a>(view: &Observation, content: &'a Content) -> Option<&'a a2_content::UpgradeDef> {
+fn next_upgrade<'a>(view: &AgentView<'_>, content: &'a Content) -> Option<&'a a2_content::UpgradeDef> {
     let weapon = view.me.weapon.as_ref()?;
-    if u16::from(weapon.plus) >= content.items[weapon.kind.id.index()].max_plus { return None; }
+    if u16::from(weapon.plus) >= content.items[weapon.kind.index()].max_plus { return None; }
     content.upgrades.iter().find(|upgrade| upgrade.plus == u16::from(weapon.plus) + 1)
 }
 
-fn held(view: &Observation, kind: ItemKindId) -> u16 {
-    view.me.inventory.iter().filter(|entry| entry.kind.id == kind && entry.item.is_none())
+fn held(view: &AgentView<'_>, kind: ItemKindId) -> u16 {
+    view.me.inventory.iter().filter(|entry| entry.kind == kind && entry.item.is_none())
         .map(|entry| entry.qty).sum()
 }
 
-fn shortfall(view: &Observation, content: &Content) -> Option<(ItemKindId, u16)> {
+fn shortfall(view: &AgentView<'_>, content: &Content) -> Option<(ItemKindId, u16)> {
     next_upgrade(view, content)?.needs.iter().find_map(|&(kind, quantity)| {
         let missing = quantity.saturating_sub(held(view, kind));
         (missing > 0).then_some((kind, missing))
     })
 }
 
-fn valuable_facts<'a>(view: &'a Observation, content: &Content) -> Vec<&'a BeliefStatus> {
+fn valuable_facts(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
     let mut facts: Vec<_> = view.beliefs.iter().filter(|belief| {
         let kind = &content.facts[belief.fact.kind.index()];
         kind.price > 0 && belief.confidence.get() >= content.tuning.assumption_confidence
@@ -67,14 +70,14 @@ fn valuable_facts<'a>(view: &'a Observation, content: &Content) -> Vec<&'a Belie
     facts
 }
 
-fn desired_destination(view: &Observation) -> Option<LocationId> {
+fn desired_destination(view: &AgentView<'_>) -> Option<LocationId> {
     view.mind.intention.as_ref()?.steps.iter().find_map(|step| match step {
         BoundStep::Action(Action::Travel { to }) | BoundStep::Repeat { action: Action::Travel { to }, .. } => Some(*to),
         _ => None,
     })
 }
 
-fn planned_group_work(view: &Observation, content: &Content) -> bool {
+fn planned_group_work(view: &AgentView<'_>, content: &Content) -> bool {
     view.mind.intention.as_ref().is_some_and(|intention| intention.steps.iter().skip(usize::from(intention.step)).any(|step| {
         let action = match step {
             BoundStep::Action(action) | BoundStep::Repeat { action, .. } => action,
@@ -88,93 +91,168 @@ fn planned_group_work(view: &Observation, content: &Content) -> bool {
     }))
 }
 
-fn predicate(view: &Observation, content: &Content, name: &str, subject: PlayerId) -> bool {
+fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: PlayerId, index: &CandidateIndex<'_, '_>) -> bool {
     match name {
-        "safe-town" => content.locations[view.me.location.id.index()].safe,
-        "needs-material" => shortfall(view, content).is_some(),
-        "needs-upgrade" => next_upgrade(view, content).is_some(),
-        "needs-party" => planned_group_work(view, content) && view.me.raid.is_none() && view.me.party.as_ref().is_none_or(|party|
-            party.leader.id == view.me.id && !party.suspended && party.members.len() < 6),
-        "has-materials" => view.me.inventory.iter().any(|entry| entry.qty > 0 && content.items[entry.kind.id.index()].kind == ItemKind::Material),
-        "knows-valuable-fact" => view.beliefs.iter().any(|belief| content.facts[belief.fact.kind.index()].price > 0
+        Predicate::SafeTown => content.locations[view.me.location.index()].safe,
+        Predicate::NeedsMaterial => shortfall(view, content).is_some(),
+        Predicate::NeedsUpgrade => next_upgrade(view, content).is_some(),
+        Predicate::NeedsParty => planned_group_work(view, content) && view.me.raid.is_none() && view.me.party.as_ref().is_none_or(|party|
+            party.leader == view.me.id && !party.suspended && party.members.len() < 6),
+        Predicate::HasMaterials => view.me.inventory.iter().any(|entry| entry.qty > 0 && content.items[entry.kind.index()].kind == ItemKind::Material),
+        Predicate::KnowsValuableFact => view.beliefs.iter().any(|belief| content.facts[belief.fact.kind.index()].price > 0
             && belief.confidence.get() >= content.tuning.assumption_confidence),
-        "knows-boss" => known_boss(view, content).is_some(),
-        "can-recruit-raid" => known_boss(view, content).is_some_and(|boss| crate::agent::can_announce_raid(&crate::agent::Deliberation::new(view, content), content, boss))
-            && occupation(view, content, view.me.id, "frontliner"),
-        "trustworthy" => view.relationships.iter().find(|edge| edge.player.id == subject).is_none_or(|edge| edge.trust >= 0),
-        "occupation-smith" => occupation(view, content, subject, "smith"),
-        "occupation-broker" => occupation(view, content, subject, "broker") || occupation(view, content, subject, "scout"),
-        "occupation-frontliner" => occupation(view, content, subject, "frontliner"),
-        "bold" | "loyal" => {
-            let trait_name = if name == "bold" { "boldness" } else { "loyalty" };
-            view.mind.traits.iter().find(|status| content.traits[status.kind.id.index()].name == trait_name)
+        Predicate::KnowsBoss => known_boss(view, content).is_some(),
+        Predicate::CanRecruitRaid => known_boss(view, content).is_some_and(|boss| crate::agent::can_announce_raid(&crate::agent::Deliberation::new(view, content), content, boss))
+            && occupation(view, content, view.me.id, CareerName::Frontliner),
+        Predicate::Trustworthy => index.trust(subject).is_none_or(|trust| trust >= 0),
+        Predicate::OccupationSmith => occupation(view, content, subject, CareerName::Smith),
+        Predicate::OccupationBroker => occupation(view, content, subject, CareerName::Broker) || occupation(view, content, subject, CareerName::Scout),
+        Predicate::OccupationFrontliner => occupation(view, content, subject, CareerName::Frontliner),
+        Predicate::Bold | Predicate::Loyal => {
+            let trait_name = if name == Predicate::Bold { TraitName::Boldness } else { TraitName::Loyalty };
+            let kind = content.runtime.trait_kind(trait_name);
+            view.mind.traits.iter().find(|status| Some(status.kind) == kind)
                 .is_some_and(|status| status.value.get() >= content.tuning.offer_trait_threshold)
         }
-        "needs-escort" => view.me.party.is_none() && desired_destination(view).is_some_and(|destination| {
-            fact(view, content, "zone-danger", u32::from(destination.0), 0)
+        Predicate::NeedsEscort => view.me.party.is_none() && desired_destination(view).is_some_and(|destination| {
+            fact(view, content, FactName::ZoneDanger, u32::from(destination.0), 0)
                 .is_some_and(|belief| belief.value > i32::from(view.me.level))
         }),
-        unknown => panic!("unregistered offer predicate {unknown}"),
+        unknown => panic!("unsupported offer predicate {}", unknown.name()),
     }
 }
 
-fn reachable(view: &Observation, player: PlayerId) -> bool {
-    view.here.players.iter().any(|present| present.player.id == player)
-        || view.relationships.iter().any(|edge| edge.player.id == player && edge.friend)
+struct Candidate {
+    player: PlayerId,
+    nearby: bool,
 }
 
-fn candidates<'a>(view: &'a Observation, content: &Content, selector: &str, seed: u64) -> Vec<&'a NamedPlayer> {
-    let mut known: Vec<_> = view.here.players.iter().map(|present| &present.player).collect();
-    known.extend(view.relationships.iter().filter(|edge| edge.friend).map(|edge| &edge.player));
-    known.sort_by_key(|player| player.id);
-    known.dedup_by_key(|player| player.id);
-    known.retain(|player| player.id != view.me.id && reachable(view, player.id)
-        && !fact(view, content, "player-alive", player.id.0, 0).is_some_and(|belief| belief.value == 0));
-    known.retain(|player| match selector {
-        "nearby-player" => view.here.players.iter().any(|present| present.player.id == player.id),
-        "known-smith" => occupation(view, content, player.id, "smith"),
-        "friend" => view.relationships.iter().any(|edge| edge.player.id == player.id && edge.friend),
-        "known-buyer" => occupation(view, content, player.id, "smith") || occupation(view, content, player.id, "merchant"),
-        "known-raid-organizer" => known_boss(view, content).is_some_and(|boss| {
-            fact(view, content, "raid-organizer", u32::from(boss.0), 0).is_some_and(|belief| belief.value == i32::try_from(player.id.0).expect("player ID fits fact"))
-        }),
-        unknown => panic!("unregistered offer role selector {unknown}"),
-    });
-    if known.len() > CANDIDATES_PER_ROLE {
-        let mut rng = crate::rng::stream(seed, crate::rng::RngTag::Storylet, u64::from(view.me.id.0), u64::from(now(view).0));
-        for index in 0..CANDIDATES_PER_ROLE {
-            let selected = usize::try_from(rng.range(u32::try_from(index).expect("cast index fits"), u32::try_from(known.len()).expect("population fits"))).expect("sample index fits");
-            known.swap(index, selected);
+struct RelationshipCandidate {
+    player: PlayerId,
+    trust: i16,
+    friend: bool,
+}
+
+// Each neighborhood is built only when a matching role needs it. Friendship selectors
+// use the actor's own edges; occupation selectors walk held facts into indexed membership.
+struct CandidateIndex<'a, 'v> {
+    view: &'a AgentView<'v>,
+    content: &'a Content,
+    known: OnceCell<Vec<Candidate>>,
+    relationships: OnceCell<Vec<RelationshipCandidate>>,
+}
+
+impl<'a, 'v> CandidateIndex<'a, 'v> {
+    fn new(view: &'a AgentView<'v>, content: &'a Content) -> Self {
+        Self { view, content, known: OnceCell::new(), relationships: OnceCell::new() }
+    }
+
+    fn eligible(&self, player: PlayerId) -> bool {
+        player != self.view.me.id
+            && !fact(self.view, self.content, FactName::PlayerAlive, player.0, 0).is_some_and(|belief| belief.value == 0)
+    }
+
+    fn known(&self) -> &[Candidate] {
+        self.known.get_or_init(|| {
+            let mut known: Vec<_> = self.view.here.players.iter().map(|present| Candidate {
+                player: present.player, nearby: true,
+            }).collect();
+            known.extend(self.view.relationships.iter().filter(|edge| edge.friend).map(|edge| Candidate {
+                player: edge.player, nearby: false,
+            }));
+            known.sort_by_key(|candidate| candidate.player);
+            known.dedup_by(|later, earlier| {
+                if later.player != earlier.player { return false; }
+                earlier.nearby |= later.nearby;
+                true
+            });
+            known.retain(|candidate| self.eligible(candidate.player));
+            known
+        })
+    }
+
+    fn relationships(&self) -> &[RelationshipCandidate] {
+        self.relationships.get_or_init(|| {
+            let mut relationships: Vec<_> = self.view.relationships.iter().map(|edge| RelationshipCandidate {
+                player: edge.player, trust: edge.trust, friend: edge.friend,
+            }).collect();
+            relationships.sort_by_key(|edge| edge.player);
+            // Trust reads the first edge, while friendship accepts any retained friend edge.
+            relationships.dedup_by(|later, earlier| {
+                if later.player != earlier.player { return false; }
+                earlier.friend |= later.friend;
+                true
+            });
+            relationships
+        })
+    }
+
+    fn trust(&self, player: PlayerId) -> Option<i16> {
+        let relationships = self.relationships();
+        relationships.binary_search_by_key(&player, |edge| edge.player).ok().map(|index| relationships[index].trust)
+    }
+
+    fn known_player(&self, player: PlayerId) -> Option<&PlayerId> {
+        let known = self.known();
+        known.binary_search_by_key(&player, |candidate| candidate.player).ok().map(|index| &known[index].player)
+    }
+
+    fn occupations(&self, careers: &[Option<CareerId>]) -> Vec<&PlayerId> {
+        let Some(kind) = self.content.runtime.fact(FactName::PlayerOccupation) else { return Vec::new(); };
+        self.view.beliefs.iter().filter(|belief| belief.fact.kind == kind && belief.fact.b == 0
+            && belief.confidence.get() >= self.content.tuning.assumption_confidence
+            && careers.iter().flatten().any(|career| belief.value == i32::from(career.0)))
+            .filter_map(|belief| self.known_player(PlayerId(belief.fact.a))).collect()
+    }
+
+    fn candidates(&self, selector: Selector, seed: u64) -> Vec<&PlayerId> {
+        let mut known = match selector {
+            Selector::NearbyPlayer => self.known().iter().filter(|candidate| candidate.nearby).map(|candidate| &candidate.player).collect(),
+            Selector::Friend => self.relationships().iter().filter(|edge| edge.friend && self.eligible(edge.player)).map(|edge| &edge.player).collect(),
+            Selector::KnownSmith => self.occupations(&[self.content.runtime.career(CareerName::Smith)]),
+            Selector::KnownBuyer => self.occupations(&[self.content.runtime.career(CareerName::Smith), self.content.runtime.career(CareerName::Merchant)]),
+            Selector::KnownRaidOrganizer => known_boss(self.view, self.content).and_then(|boss|
+                fact(self.view, self.content, FactName::RaidOrganizer, u32::from(boss.0), 0))
+                .and_then(|belief| u32::try_from(belief.value).ok())
+                .and_then(|player| self.known_player(PlayerId(player))).into_iter().collect(),
+            unknown => panic!("unsupported offer role selector {}", unknown.name()),
+        };
+        if known.len() > CANDIDATES_PER_ROLE {
+            let mut rng = crate::rng::stream(seed, crate::rng::RngTag::Storylet, u64::from(self.view.me.id.0), u64::from(now(self.view).0));
+            for index in 0..CANDIDATES_PER_ROLE {
+                let selected = usize::try_from(rng.range(u32::try_from(index).expect("cast index fits"), u32::try_from(known.len()).expect("population fits"))).expect("sample index fits");
+                known.swap(index, selected);
+            }
+            known.truncate(CANDIDATES_PER_ROLE);
+            known.sort_by_key(|player| **player);
         }
-        known.truncate(CANDIDATES_PER_ROLE);
-        known.sort_by_key(|player| player.id);
+        known
     }
-    known
 }
 
 fn price(base: u32, multiplier: u16) -> u32 {
     u32::try_from(mul_div(i64::from(base), i64::from(multiplier), 1000)).expect("offer price fits wallet")
 }
 
-fn already_offered(view: &Observation, to: PlayerId, proposal: &Proposal) -> bool {
-    view.commitments.iter().any(|commitment| commitment.proposer.id == view.me.id && commitment.recipient.id == to
+fn already_offered(view: &AgentView<'_>, to: PlayerId, proposal: &Proposal) -> bool {
+    view.commitments.iter().any(|commitment| commitment.proposer == view.me.id && commitment.recipient == to
         && matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
         && std::mem::discriminant(&commitment.proposal) == std::mem::discriminant(proposal))
 }
 
 #[derive(Default)]
-struct OfferFacts<'a> {
-    shared: Vec<&'a BeliefStatus>,
-    valuable: Vec<&'a BeliefStatus>,
+struct OfferFacts {
+    shared: Vec<BeliefStatus>,
+    valuable: Vec<BeliefStatus>,
 }
 
-impl<'a> OfferFacts<'a> {
-    fn for_storylet(view: &'a Observation, content: &Content, storylet: &StoryletDef) -> Self {
+impl OfferFacts {
+    fn for_storylet(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef) -> Self {
         match storylet.offer {
             Some(OfferKind::ShareFacts) if content.tuning.gossip_facts>0 => {
                 let mut shared: Vec<_> = view.beliefs.iter().filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence
                     && content.facts[belief.fact.kind.index()].news.get() > 0).collect();
-                let context=crate::topics::TopicContext::from_view(view);let scorer=crate::topics::TopicScorer::new(content,&context);
+                let context=crate::topics::TopicContext::from_agent_view(view);let scorer=crate::topics::TopicScorer::new(content,&context);
                 shared.sort_by_cached_key(|belief| (std::cmp::Reverse(scorer.score(&belief.fact,belief.value,belief.learned)), belief.fact.kind, belief.fact.a, belief.fact.b));
                 shared.truncate(usize::from(content.tuning.gossip_facts));
                 Self { shared, valuable: Vec::new() }
@@ -185,17 +263,17 @@ impl<'a> OfferFacts<'a> {
     }
 }
 
-fn build(view: &Observation, content: &Content, storylet: &StoryletDef, cast: &[NamedPlayer], facts: &OfferFacts<'_>) -> Option<Act> {
+fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: &[PlayerId], facts: &OfferFacts) -> Option<Act> {
     let kind = storylet.offer.as_ref()?;
     let time = now(view);
     let window = Window { start: time, end: SimTime(time.0.checked_add(u32::from(storylet.window_minutes)).expect("offer window overflow")) };
-    let to = cast.get(1).map(|player| player.id);
+    let to = cast.get(1).copied();
     if *kind == OfferKind::AnnounceRaid {
         let boss = known_boss(view, content)?;
         if view.commitments.iter().any(|commitment| matches!(commitment.proposal, Proposal::RaidSignup { boss: existing } if existing == boss)
             && matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)) { return None; }
         let start = time.0.checked_add(u32::from(storylet.window_minutes)).expect("meeting time overflow");
-        return Some(Act::AnnounceRaid { boss, at: view.me.location.id, window: Window {
+        return Some(Act::AnnounceRaid { boss, at: view.me.location, window: Window {
             start: SimTime(start), end: SimTime(start.checked_add(u32::from(content.tuning.raid_grace_minutes)).expect("meeting deadline overflow")),
         } });
     }
@@ -206,25 +284,25 @@ fn build(view: &Observation, content: &Content, storylet: &StoryletDef, cast: &[
     }
     let proposal = match kind {
         OfferKind::InviteParty => {
-            if !crate::agent::willing_to_party(view,to){return None;}
+            if !crate::agent::willing_to_party_view(view,to){return None;}
             Proposal::PartyInvite
         },
         OfferKind::Friend => Proposal::Friend,
         OfferKind::SellFact => {
-            let fact = facts.valuable.iter().copied().find(|belief| !view.commitments.iter().any(|commitment| {
-                commitment.proposer.id == view.me.id && commitment.recipient.id == to && commitment.state == CommitmentState::Kept
+            let fact = facts.valuable.iter().find(|belief| !view.commitments.iter().any(|commitment| {
+                commitment.proposer == view.me.id && commitment.recipient == to && commitment.state == CommitmentState::Kept
                     && matches!(&commitment.proposal, Proposal::Exchange { give, .. } if give.goods.iter().any(|good| matches!(good, Good::Fact { fact } if *fact == belief.fact)))
             }))?;
             Proposal::Exchange { give: Bundle { goods: vec![Good::Fact { fact: fact.fact.clone() }] },
                 want: Bundle { goods: vec![Good::Col { amount: price(u32::from(content.facts[fact.fact.kind.index()].price), storylet.price_multiplier) }] },
-                at: view.me.location.id, window }
+                at: view.me.location, window }
         }
         OfferKind::SellMaterials => {
-            let material = view.me.inventory.iter().find(|entry| entry.item.is_none() && entry.qty > 0 && content.items[entry.kind.id.index()].kind == ItemKind::Material)?;
+            let material = view.me.inventory.iter().find(|entry| entry.item.is_none() && entry.qty > 0 && content.items[entry.kind.index()].kind == ItemKind::Material)?;
             let qty = if storylet.quantity == 0 { material.qty } else { material.qty.min(storylet.quantity) };
-            let base = u32::from(content.items[material.kind.id.index()].sell_price).checked_mul(u32::from(qty)).expect("material price overflow");
-            Proposal::Exchange { give: Bundle { goods: vec![Good::Items { kind: material.kind.id, qty }] },
-                want: Bundle { goods: vec![Good::Col { amount: price(base, storylet.price_multiplier) }] }, at: view.me.location.id, window }
+            let base = u32::from(content.items[material.kind.index()].sell_price).checked_mul(u32::from(qty)).expect("material price overflow");
+            Proposal::Exchange { give: Bundle { goods: vec![Good::Items { kind: material.kind, qty }] },
+                want: Bundle { goods: vec![Good::Col { amount: price(base, storylet.price_multiplier) }] }, at: view.me.location, window }
         }
         OfferKind::AskMaterials => {
             let (material, needed) = shortfall(view, content)?;
@@ -232,9 +310,9 @@ fn build(view: &Observation, content: &Content, storylet: &StoryletDef, cast: &[
             let base = u32::from(content.items[material.index()].sell_price).checked_mul(u32::from(qty)).expect("material price overflow");
             let amount = price(base, storylet.price_multiplier);
             if amount > view.me.col { return None; }
-            Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount }] }, want: Bundle { goods: vec![Good::Items { kind: material, qty }] }, at: view.me.location.id, window }
+            Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount }] }, want: Bundle { goods: vec![Good::Items { kind: material, qty }] }, at: view.me.location, window }
         }
-        OfferKind::Meet => Proposal::Meet { at: view.me.location.id, window },
+        OfferKind::Meet => Proposal::Meet { at: view.me.location, window },
         OfferKind::AskEscort => {
             let destination = desired_destination(view)?;
             let amount = price(u32::from(storylet.base_price), storylet.price_multiplier);
@@ -249,7 +327,7 @@ fn build(view: &Observation, content: &Content, storylet: &StoryletDef, cast: &[
             let amount = price(base, storylet.price_multiplier);
             if amount > view.me.col { return None; }
             Proposal::Commission { item: view.me.weapon.as_ref()?.item, plus: u8::try_from(upgrade.plus).expect("weapon plus fits"),
-                materials, payment: Bundle { goods: vec![Good::Col { amount }] }, at: view.me.location.id, window }
+                materials, payment: Bundle { goods: vec![Good::Col { amount }] }, at: view.me.location, window }
         }
         OfferKind::RaidSignup => Proposal::RaidSignup { boss: known_boss(view, content)? },
         OfferKind::AnnounceRaid | OfferKind::ShareFacts => unreachable!("handled before target proposals"),
@@ -258,64 +336,105 @@ fn build(view: &Observation, content: &Content, storylet: &StoryletDef, cast: &[
     Some(Act::Propose { to, proposal, via: Some(storylet.id) })
 }
 
-fn expand(view: &Observation, content: &Content, storylet: &StoryletDef, cast: &mut Vec<NamedPlayer>, matches: &mut Vec<Opportunity>, facts: &OfferFacts<'_>, roles: &[Vec<&NamedPlayer>]) {
-    if matches.len() >= MATCHES_PER_STORYLET { return; }
+struct OfferExpansion<'a> {
+    matches: Vec<Opportunity>,
+    count: usize,
+    claimed: Option<&'a Act>,
+    description: &'a str,
+    available: &'a dyn Fn(&Opportunity) -> bool,
+}
+
+impl OfferExpansion<'_> {
+    fn finished(&self) -> bool {
+        self.count >= MATCHES_PER_STORYLET || (self.claimed.is_some() && !self.matches.is_empty())
+    }
+}
+
+fn expand(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: &mut Vec<PlayerId>, expansion: &mut OfferExpansion<'_>, facts: &OfferFacts, roles: &[Vec<&PlayerId>]) {
+    if expansion.finished() { return; }
     let role = cast.len() - 1;
     if role == storylet.roles.len() {
         if let Some(act) = build(view, content, storylet, cast, facts) {
-            let description = content.templates.iter().find(|template| template.name == storylet.present)
-                .map_or_else(|| storylet.present.clone(), |template| template.text.clone());
-            matches.push(Opportunity { storylet: NamedStorylet { id: storylet.id }, description, cast: cast.clone(), act });
+            expansion.count += 1;
+            if expansion.claimed.is_none_or(|claimed| *claimed == act) {
+                let opportunity = Opportunity { storylet: storylet.id, description: expansion.description.into(), cast: cast.clone(), act };
+                if (expansion.available)(&opportunity) { expansion.matches.push(opportunity); }
+            }
         }
         return;
     }
     for &player in &roles[role] {
-        if cast.iter().any(|bound| bound.id == player.id) { continue; }
-        cast.push(player.clone());
-        expand(view, content, storylet, cast, matches, facts, roles);
+        if cast.contains(player) { continue; }
+        cast.push(*player);
+        expand(view, content, storylet, cast, expansion, facts, roles);
         cast.pop();
-        if matches.len() >= MATCHES_PER_STORYLET { break; }
+        if expansion.finished() { break; }
     }
 }
 
 /// Cooldowns are filtered by the resolver after matching; history never supplies a predicate.
-pub fn offers(view: &Observation, content: &Content, seed: u64) -> Vec<Opportunity> {
-    match_storylets(view, content, seed, content.storylets.iter())
+pub(crate) fn offers_view(view: &AgentView<'_>, content: &Content, seed: u64) -> Vec<Opportunity> {
+    match_storylets(view, content, seed, content.storylets.iter(), None, &|_| true)
 }
 
 /// Validation repeats only the claimed offer's matching against the current view.
-pub fn offers_for_storylet(view: &Observation, content: &Content, seed: u64, storylet: StoryletId) -> Vec<Opportunity> {
-    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter())
+pub(crate) fn offers_for_storylet_view(view: &AgentView<'_>, content: &Content, seed: u64, storylet: StoryletId) -> Vec<Opportunity> {
+    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), None, &|_| true)
 }
 
-fn match_storylets<'a>(view: &Observation, content: &Content, seed: u64, storylets: impl Iterator<Item = &'a StoryletDef>) -> Vec<Opportunity> {
+// Validation keeps the same successful-cast budget as a complete expansion and
+// materializes only matching acts, returning the first available cast in ascending ID order.
+pub(crate) fn matching_offer_view(view: &AgentView<'_>, content: &Content, seed: u64, storylet: StoryletId, act: &Act, available: impl Fn(&Opportunity) -> bool) -> Option<Opportunity> {
+    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), Some(act), &available).into_iter().next()
+}
+
+fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, storylets: impl Iterator<Item = &'a StoryletDef>, claimed: Option<&Act>, available: &dyn Fn(&Opportunity) -> bool) -> Vec<Opportunity> {
+    crate::allocation::phase(crate::allocation::Phase::Offers, || {
     let mut result = Vec::new();
     let mut selectors = BTreeMap::new();
+    let index = CandidateIndex::new(view, content);
     // Every storylet's considerations are read from the same observation.
     let considered = crate::agent::Deliberation::new(view, content);
     for storylet in storylets.filter(|storylet| storylet.kind == StoryletKind::Offer && !content.is_retired(storylet.id)) {
         assert_eq!(storylet.anchor, "actor", "offer anchor must be the deciding actor");
-        if !storylet.requires.iter().all(|name| predicate(view, content, name, view.me.id)) { continue; }
+        let runtime = content.runtime.storylet(storylet.id);
+        if !runtime.requires.iter().all(|&name| predicate(view, content, name, view.me.id, &index)) { continue; }
         let mut allowed = true;
         for term in &storylet.considerations {
             let consideration = &content.considerations[term.consideration.index()];
-            let input = crate::agent::input(&considered, content, &consideration.input, consideration.argument.as_ref());
+            let input = crate::agent::input(&considered, content, content.runtime.input(consideration.id), consideration.argument.as_ref());
             let value = content.curves[consideration.curve.index()].curve.eval(input);
             allowed &= !term.gate || value != 0;
         }
         if !allowed { continue; }
-        let roles: Vec<Vec<&NamedPlayer>> = storylet.roles.iter().map(|role| {
-            selectors.entry(role.selector.as_str()).or_insert_with(|| candidates(view, content, &role.selector, seed))
-                .iter().copied().filter(|player| role.requires.iter().all(|name| predicate(view, content, name, player.id))).collect()
+        let roles: Vec<Vec<&PlayerId>> = runtime.roles.iter().map(|role| {
+            selectors.entry(role.selector).or_insert_with(|| index.candidates(role.selector, seed))
+                .iter().copied().filter(|player| role.requires.iter().all(|&name| predicate(view, content, name, **player, &index))).collect()
         }).collect();
         if roles.iter().any(Vec::is_empty) { continue; }
-        let mut matches = Vec::new();
+        let description = runtime.template.map_or(storylet.present.as_str(), |index| content.templates[index].text.as_str());
+        let mut expansion = OfferExpansion { matches: Vec::new(), count: 0, claimed, description, available };
         let facts = OfferFacts::for_storylet(view, content, storylet);
-        expand(view, content, storylet, &mut vec![NamedPlayer { id: view.me.id }], &mut matches, &facts, &roles);
-        result.extend(matches);
+        expand(view, content, storylet, &mut vec![view.me.id], &mut expansion, &facts, &roles);
+        result.extend(expansion.matches);
     }
-    result.sort_by_key(|offer| (offer.storylet.id, offer.cast.iter().map(|player| player.id).collect::<Vec<_>>()));
+    result.sort_by(|left, right| left.storylet.cmp(&right.storylet)
+        .then_with(|| left.cast.cmp(&right.cast)));
     result
+    })
+}
+
+pub fn offers(view: &Observation, content: &Content, seed: u64) -> Vec<Opportunity> {
+    offers_view(&AgentView::from_observation(view), content, seed)
+}
+
+pub fn offers_for_storylet(view: &Observation, content: &Content, seed: u64, storylet: StoryletId) -> Vec<Opportunity> {
+    offers_for_storylet_view(&AgentView::from_observation(view), content, seed, storylet)
+}
+
+#[cfg(test)]
+fn matching_offer(view: &Observation, content: &Content, seed: u64, storylet: StoryletId, act: &Act, available: impl Fn(&Opportunity) -> bool) -> Option<Opportunity> {
+    matching_offer_view(&AgentView::from_observation(view), content, seed, storylet, act, available)
 }
 
 #[cfg(test)]
@@ -323,6 +442,24 @@ mod tests {
     use super::*;
     use a2_base::Permille;
     use a2_content::{FactKindDef, FactType, StoryletRoleDef};
+
+    fn resolved(content: &Content) -> Content {
+        let mut content = content.clone();
+        content.resolve_runtime().unwrap();
+        content
+    }
+
+    fn offers(view: &Observation, content: &Content, seed: u64) -> Vec<Opportunity> {
+        super::offers(view, &resolved(content), seed)
+    }
+
+    fn offers_for_storylet(view: &Observation, content: &Content, seed: u64, storylet: StoryletId) -> Vec<Opportunity> {
+        super::offers_for_storylet(view, &resolved(content), seed, storylet)
+    }
+
+    fn matching_offer(view: &Observation, content: &Content, seed: u64, storylet: StoryletId, act: &Act, available: impl Fn(&Opportunity) -> bool) -> Option<Opportunity> {
+        super::matching_offer(view, &resolved(content), seed, storylet, act, available)
+    }
 
     fn fixture() -> (Content, Observation) {
         let mut content = Content::empty("offers");
@@ -335,19 +472,36 @@ mod tests {
             roles: vec![StoryletRoleDef { name: "listener".into(), selector: "nearby-player".into(), requires: vec![] }],
             requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::ShareFacts), window_minutes: 60,
             quantity: 0, price_multiplier: 1000, base_price: 0, weight: 1, cooldown_minutes: 60, present: "news".into() });
-        let location = NamedLocation { id: LocationId(0) };
+        let location = LocationId(0);
         let view = Observation { protocol: PROTOCOL_VERSION, run_end: None, time: Clock { day: 0, minute_of_day: T0_MINUTE_OF_DAY },
             me: SelfStatus { id: PlayerId(0), name: "speaker".into(), alive: true, level: 1, xp: 0, xp_next: 1000, hp: 240, hp_max: 240, fatigue: 0, col: 300, knowledge_sales_this_week: 0,
-                location: location.clone(), visited_locations: vec![location.clone()], explored_locations: vec![], quests: vec![], weapon: None, armor: None, skills: vec![], inventory: vec![], party: None, raid: None,
+                location, visited_locations: vec![location], explored_locations: vec![], quests: vec![], weapon: None, armor: None, skills: vec![], inventory: vec![], party: None, raid: None,
                 policy: Policy { potion_below: Permille::new(400), retreat_below: Permille::new(200), tavern_talk: 2, share: ShareMode::Open, fights: FightMode::Habit }, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX },
             mind: MindStatus { traits: vec![], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0,
-                last_review_day: None, goals: vec![], intention: None, recent_shock: None },
-            here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { player: NamedPlayer { id: PlayerId(1) }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
+                last_review_day: None, goals: [].into(), intention: None, recent_shock: None },
+            here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
                 vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![] },
             last_outcome: None, beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
                 confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
             relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None };
+        content.resolve_runtime().unwrap();
         (content, view)
+    }
+
+    #[test]
+    fn borrowed_matching_preserves_owned_offers_for_each_subjective_view() {
+        let content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let world = crate::World::new(&content, &a2_battle::BattlePack::default(), 42);
+        for player in &world.players {
+            let owned = world.observe_state(player.id);
+            let borrowed = world.observe_view_minding(player.id, player.mind.clone());
+            let expected = super::offers(&owned, &world.content, world.seed);
+            assert_eq!(offers_view(&borrowed, &world.content, world.seed), expected, "player {}", player.id.0);
+            for storylet in content.storylets.iter().filter(|storylet| storylet.kind == StoryletKind::Offer) {
+                let expected: Vec<_> = expected.iter().filter(|offer| offer.storylet == storylet.id).cloned().collect();
+                assert_eq!(offers_for_storylet_view(&borrowed, &world.content, world.seed, storylet.id), expected);
+            }
+        }
     }
 
     #[test]
@@ -360,12 +514,12 @@ mod tests {
         content.storylets[0].requires = vec!["can-recruit-raid".into()];
         view.me.level = 8;
         content.careers.push(a2_content::CareerDef { id: CareerId(0), name: "frontliner".into(), slot: None, goals: vec![], considerations: vec![] });
-        view.mind.career = Some(NamedCareer { id: CareerId(0) });
+        view.mind.career = Some(CareerId(0));
         assert!(offers(&view, &content, 42).is_empty());
         for id in 0..8 {
             content.locations.push(a2_content::LocationDef { id: LocationId(id), name: format!("place-{id}"), kind: a2_content::LocationKind::Town, safe: true, level_min: 1, level_max: 8, hidden: false, difficulty: 0, inn_price: 0, encounter_table: None, encounters_per_hour: 0, spawn_pool: 0, respawn_per_hour: 0, tavern_sessions: vec![], monument: false });
         }
-        view.here.routes.push(RouteStatus { to: NamedLocation { id: LocationId(7) }, minutes: 60 });
+        view.here.routes.push(RouteStatus { to: LocationId(7), minutes: 60 });
         assert_eq!(offers(&view, &content, 42).len(), 1);
         for (id, name, value) in [(1, "raid-organizer", 1), (2, "raid-meeting", 120)] {
             let mut definition = content.facts[0].clone();
@@ -394,30 +548,30 @@ mod tests {
         let (mut content, mut view) = fixture();
         content.storylets[0].requires.push("needs-party".into());
         assert!(offers(&view, &content, 42).is_empty());
-        view.mind.intention = Some(IntentionStatus { goal: 0, method: NamedMethod { id: MethodId(0) },
-            step: 0, steps: vec![BoundStep::Action(Action::Hunt { hours: 1 })], last_step_at: SimTime::ZERO,
-            assumptions: vec![], utility: 1, started: SimTime::ZERO, protected_until: SimTime::ZERO, failures: 0, reasons: vec![] });
+        view.mind.intention = Some(IntentionStatus { goal: 0, method: MethodId(0),
+            step: 0, steps: [BoundStep::Action(Action::Hunt { hours: 1 })].into(), last_step_at: SimTime::ZERO,
+            assumptions: [].into(), utility: 1, started: SimTime::ZERO, protected_until: SimTime::ZERO, failures: 0, reasons: [].into() });
         assert_eq!(offers(&view, &content, 42).len(), 1);
         view.me.party = Some(PartyStatus { id: PartyId(0), suspended: false,
-            leader: NamedPlayer { id: PlayerId(0) },
-            members: vec![NamedPlayer { id: PlayerId(0) }, NamedPlayer { id: PlayerId(2) }], next_action: None });
+            leader: PlayerId(0),
+            members: vec![PlayerId(0), PlayerId(2)], next_action: None });
         assert_eq!(offers(&view, &content, 42).len(), 1);
-        view.me.party.as_mut().unwrap().leader.id = PlayerId(2);
+        view.me.party.as_mut().unwrap().leader = PlayerId(2);
         assert!(offers(&view, &content, 42).is_empty());
-        view.me.party.as_mut().unwrap().leader.id = PlayerId(0);
+        view.me.party.as_mut().unwrap().leader = PlayerId(0);
         view.me.party.as_mut().unwrap().suspended = true;
         assert!(offers(&view, &content, 42).is_empty());
         view.me.party.as_mut().unwrap().suspended = false;
-        view.me.party.as_mut().unwrap().members = (0..6).map(|id| NamedPlayer { id: PlayerId(id) }).collect();
+        view.me.party.as_mut().unwrap().members = (0..6).map(PlayerId).collect();
         assert!(offers(&view, &content, 42).is_empty());
     }
 
     #[test]
     fn party_offer_uses_own_relationship_willingness_and_can_recover_without_forgetting() {
         let (mut content,mut view)=fixture();content.storylets[0].offer=Some(OfferKind::InviteParty);content.storylets[0].roles[0].requires.push("trustworthy".into());
-        view.relationships.push(RelationshipStatus {player:view.here.players[0].player.clone(),trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:SimTime::ZERO,weight:10,text:"declined".into()}]});
-        view.here.players.push(PerceivedPlayer {player:NamedPlayer {id:PlayerId(2) },level:1,weapon:None,party:None,raid:None, missing_parts: Vec::new()});
-        let eligible=offers(&view,&content,42);assert_eq!(eligible.len(),1);assert_eq!(eligible[0].cast[1].id,PlayerId(2));assert_eq!(offers_for_storylet(&view,&content,42,StoryletId(0)),eligible);
+        view.relationships.push(RelationshipStatus {player:view.here.players[0].player,trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:SimTime::ZERO,weight:10,text:"declined".into()}]});
+        view.here.players.push(PerceivedPlayer {player:PlayerId(2),level:1,weapon:None,party:None,raid:None, missing_parts: Vec::new()});
+        let eligible=offers(&view,&content,42);assert_eq!(eligible.len(),1);assert_eq!(eligible[0].cast[1],PlayerId(2));assert_eq!(offers_for_storylet(&view,&content,42,StoryletId(0)),eligible);
         view.relationships[0].affinity=0;assert_eq!(offers(&view,&content,42).len(),2);assert_eq!(view.relationships[0].memories.len(),1);
         view.relationships[0].affinity = -20;view.relationships[0].trust=20;assert_eq!(offers(&view,&content,42).len(),2);
         view.relationships[0].trust=0;content.storylets[0].offer=Some(OfferKind::Meet);assert_eq!(offers(&view,&content,42).len(),2);
@@ -438,7 +592,7 @@ mod tests {
         let matches=offers(&view,&content,42);
         let Act::Tell {facts,..}=&matches[0].act else{panic!("shared information offer");};
         assert_eq!(facts[0].fact.kind,FactKindId(0));
-        view.relationships.push(RelationshipStatus {player:NamedPlayer {id:PlayerId(9) },affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![MemoryStatus {kind:"saved".into(),event:EventId(0),time:SimTime::ZERO,weight:1000,text:"remembered help".into()}]});
+        view.relationships.push(RelationshipStatus {player:PlayerId(9),affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![MemoryStatus {kind:"saved".into(),event:EventId(0),time:SimTime::ZERO,weight:1000,text:"remembered help".into()}]});
         let matches=offers(&view,&content,42);let Act::Tell {facts,..}=&matches[0].act else{panic!("shared information offer");};
         assert_eq!(facts[0].fact.kind,FactKindId(1));
     }
@@ -453,12 +607,190 @@ mod tests {
     }
 
     #[test]
+    fn candidate_membership_preserves_sampling_and_source_order_in_large_neighborhoods() {
+        let (mut content, mut view) = fixture();
+        let mut alive = content.facts[0].clone();
+        alive.id = FactKindId(1);
+        alive.name = "player-alive".into();
+        content.facts.push(alive);
+        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: 8, b: 0 }, value: 0, ..view.beliefs[0].clone() });
+        view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players.push(view.here.players[0].clone());
+        for id in (500..=1500).rev() {
+            view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
+                familiarity: Permille::ZERO, friend: id % 2 == 0, memories: vec![] });
+        }
+        content.resolve_runtime().unwrap();
+        let borrowed = AgentView::from_observation(&view);
+        let index = CandidateIndex::new(&borrowed, &content);
+        for selector in [Selector::NearbyPlayer, Selector::Friend] {
+            let mut expected: Vec<_> = if selector == Selector::NearbyPlayer {
+                view.here.players.iter().map(|present| present.player).collect()
+            } else {
+                view.relationships.iter().filter(|edge| edge.friend).map(|edge| edge.player).collect()
+            };
+            expected.sort();
+            expected.dedup();
+            expected.retain(|id| *id != view.me.id && *id != PlayerId(8));
+            let mut rng = crate::rng::stream(42, crate::rng::RngTag::Storylet, u64::from(view.me.id.0), u64::from(now(&AgentView::from_observation(&view)).0));
+            for position in 0..CANDIDATES_PER_ROLE {
+                let selected = rng.range(position as u32, expected.len() as u32) as usize;
+                expected.swap(position, selected);
+            }
+            expected.truncate(CANDIDATES_PER_ROLE);
+            expected.sort();
+            assert_eq!(index.candidates(selector, 42).iter().map(|player| **player).collect::<Vec<_>>(), expected);
+        }
+        assert_eq!(index.known().len(), 1249);
+        assert!(index.trust(PlayerId(1000)) == Some(-1));
+        assert!(index.trust(PlayerId(1501)).is_none());
+    }
+
+    fn scan_candidates(view: &AgentView<'_>, content: &Content, selector: Selector, seed: u64) -> Vec<PlayerId> {
+        let mut known: Vec<_> = view.here.players.iter().map(|present| present.player).collect();
+        known.extend(view.relationships.iter().filter(|edge| edge.friend).map(|edge| edge.player));
+        known.sort();
+        known.dedup();
+        known.retain(|player| *player != view.me.id
+            && !fact(view, content, FactName::PlayerAlive, player.0, 0).is_some_and(|belief| belief.value == 0));
+        known.retain(|player| match selector {
+            Selector::NearbyPlayer => view.here.players.iter().any(|present| present.player == *player),
+            Selector::Friend => view.relationships.iter().any(|edge| edge.player == *player && edge.friend),
+            Selector::KnownSmith => occupation(view, content, *player, CareerName::Smith),
+            Selector::KnownBuyer => occupation(view, content, *player, CareerName::Smith) || occupation(view, content, *player, CareerName::Merchant),
+            Selector::KnownRaidOrganizer => known_boss(view, content).is_some_and(|boss|
+                fact(view, content, FactName::RaidOrganizer, u32::from(boss.0), 0).is_some_and(|belief| belief.value == i32::try_from(player.0).expect("player ID fits fact"))),
+            unknown => panic!("unsupported test selector {}", unknown.name()),
+        });
+        if known.len() > CANDIDATES_PER_ROLE {
+            let mut rng = crate::rng::stream(seed, crate::rng::RngTag::Storylet, u64::from(view.me.id.0), u64::from(now(view).0));
+            for index in 0..CANDIDATES_PER_ROLE {
+                let selected = rng.range(index as u32, known.len() as u32) as usize;
+                known.swap(index, selected);
+            }
+            known.truncate(CANDIDATES_PER_ROLE);
+            known.sort();
+        }
+        known
+    }
+
+    #[test]
+    fn indexed_selectors_match_scanning_with_sparse_beliefs_in_a_crowd() {
+        let (mut content, mut view) = fixture();
+        for (id, name) in [(0, "smith"), (1, "merchant"), (2, "scout")] {
+            content.careers.push(a2_content::CareerDef { id: CareerId(id), name: name.into(), slot: None, goals: vec![], considerations: vec![] });
+        }
+        for (id, name) in [(1, "player-occupation"), (2, "player-alive"), (3, "raid-organizer")] {
+            let mut definition = content.facts[0].clone();
+            definition.id = FactKindId(id);
+            definition.name = name.into();
+            content.facts.push(definition);
+        }
+        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        for id in (4..=1200).step_by(17) {
+            view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
+                familiarity: Permille::ZERO, friend: false, memories: vec![] });
+            view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: 0, affinity: 0, respect: 0,
+                familiarity: Permille::ZERO, friend: true, memories: vec![] });
+        }
+        for (index, id) in (1..=1100).step_by(17).enumerate() {
+            view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: id, b: 0 }, value: (index % 3) as i32,
+                confidence: if index % 5 == 0 { Permille::ZERO } else { Permille::ONE }, ..view.beliefs[0].clone() });
+            if index % 11 == 0 {
+                view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: id, b: 1 }, value: 0, ..view.beliefs[0].clone() });
+            }
+        }
+        for id in (1..=1100).step_by(101) {
+            view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(2), a: id, b: 0 }, value: 0, ..view.beliefs[0].clone() });
+        }
+        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(3), a: 0, b: 0 }, value: 37, ..view.beliefs[0].clone() });
+        view.beliefs.sort_by_key(|belief| (belief.fact.kind, belief.fact.a, belief.fact.b));
+        content.resolve_runtime().unwrap();
+        let borrowed = AgentView::from_observation(&view);
+        let index = CandidateIndex::new(&borrowed, &content);
+        for selector in [Selector::NearbyPlayer, Selector::Friend, Selector::KnownSmith, Selector::KnownBuyer, Selector::KnownRaidOrganizer] {
+            for seed in [1, 42, 1337] {
+                assert_eq!(index.candidates(selector, seed).into_iter().copied().collect::<Vec<_>>(),
+                    scan_candidates(&borrowed, &content, selector, seed), "selector {selector:?}, seed {seed}");
+            }
+        }
+        assert_eq!(index.trust(PlayerId(4)), Some(-1));
+    }
+
+    #[test]
+    fn role_selectors_follow_subjective_occupations_and_remote_friends() {
+        let (mut content, mut view) = fixture();
+        for (id, name) in [(0, "smith"), (1, "merchant"), (2, "scout")] {
+            content.careers.push(a2_content::CareerDef { id: CareerId(id), name: name.into(), slot: None, goals: vec![], considerations: vec![] });
+        }
+        let mut occupation = content.facts[0].clone();
+        occupation.id = FactKindId(1);
+        occupation.name = "player-occupation".into();
+        content.facts.push(occupation);
+        let mut organizer = content.facts[0].clone();
+        organizer.id = FactKindId(2);
+        organizer.name = "raid-organizer".into();
+        content.facts.push(organizer);
+        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        view.here.players = (1..=3).map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        for id in 4..=5 {
+            view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: 0, affinity: 0, respect: 0,
+                familiarity: Permille::ZERO, friend: true, memories: vec![] });
+        }
+        for (player, career) in [(1, 0), (2, 1), (3, 2), (4, 0), (5, 1)] {
+            view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: player, b: 0 }, value: career, ..view.beliefs[0].clone() });
+        }
+        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(2), a: 0, b: 0 }, value: 4, ..view.beliefs[0].clone() });
+        content.resolve_runtime().unwrap();
+        let borrowed = AgentView::from_observation(&view);
+        let index = CandidateIndex::new(&borrowed, &content);
+        let selected = |selector| index.candidates(selector, 42).into_iter().copied().collect::<Vec<_>>();
+        assert_eq!(selected(Selector::NearbyPlayer), vec![PlayerId(1), PlayerId(2), PlayerId(3)]);
+        assert_eq!(selected(Selector::Friend), vec![PlayerId(4), PlayerId(5)]);
+        assert_eq!(selected(Selector::KnownSmith), vec![PlayerId(1), PlayerId(4)]);
+        assert_eq!(selected(Selector::KnownBuyer), vec![PlayerId(1), PlayerId(2), PlayerId(4), PlayerId(5)]);
+        assert_eq!(selected(Selector::KnownRaidOrganizer), vec![PlayerId(4)]);
+    }
+
+    #[test]
+    fn role_requirements_filter_the_sample_without_replacing_rejected_candidates() {
+        let (mut content, mut view) = fixture();
+        content.storylets[0].roles[0].requires.push("trustworthy".into());
+        view.here.players = (1..=1000).map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        let selected: Vec<_> = {
+            let borrowed = AgentView::from_observation(&view);
+            let index = CandidateIndex::new(&borrowed, &content);
+            index.candidates(Selector::NearbyPlayer, 42).into_iter().copied().collect()
+        };
+        for player in selected {
+            view.relationships.push(RelationshipStatus { player, trust: -1, affinity: 0, respect: 0,
+                familiarity: Permille::ZERO, friend: false, memories: vec![] });
+        }
+        assert!(offers(&view, &content, 42).is_empty());
+        for relationship in &mut view.relationships { relationship.trust = 0; }
+        assert_eq!(offers(&view, &content, 42).len(), CANDIDATES_PER_ROLE);
+    }
+
+    #[test]
+    fn crowded_neighborhood_keeps_expansion_bounded_at_large_population() {
+        let (mut content, mut view) = fixture();
+        let witness = content.storylets[0].roles[0].clone();
+        content.storylets[0].roles.push(witness);
+        view.here.players = (1..=100_000).map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        let matches = offers(&view, &content, 42);
+        assert_eq!(matches.len(), MATCHES_PER_STORYLET);
+        assert!(matches.iter().all(|offer| offer.cast.len() == 3 && offer.cast[1] != offer.cast[2]));
+        assert_eq!(matches.iter().flat_map(|offer| &offer.cast[1..]).collect::<std::collections::BTreeSet<_>>().len(), CANDIDATES_PER_ROLE);
+    }
+
+    #[test]
     fn crowded_offer_casts_sample_beyond_the_lowest_player_ids() {
         let (content, mut view) = fixture();
-        view.here.players = (1..=100).map(|id| PerceivedPlayer { player: NamedPlayer { id: PlayerId(id) }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players = (1..=100).map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         let matches = offers(&view, &content, 42);
         assert_eq!(matches.len(), CANDIDATES_PER_ROLE);
-        assert!(matches.iter().any(|offer| offer.cast[1].id.0 > 16));
+        assert!(matches.iter().any(|offer| offer.cast[1].0 > 16));
         assert_eq!(offers(&view, &content, 42), matches);
         assert_ne!(offers(&view, &content, 43), matches);
         assert_eq!(offers_for_storylet(&view, &content, 42, StoryletId(0)), matches);
@@ -469,7 +801,7 @@ mod tests {
     #[test]
     fn local_cast_limit_applies_independently_to_each_storylet() {
         let (mut content, mut view) = fixture();
-        view.here.players = (1..=20).map(|id| PerceivedPlayer { player: NamedPlayer { id: PlayerId(id) }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players = (1..=20).map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         for id in 1..5 {
             let mut declaration = content.storylets[0].clone();
             declaration.id = StoryletId(id);
@@ -477,8 +809,8 @@ mod tests {
         }
         let matches = offers(&view, &content, 42);
         assert_eq!(matches.len(), 5 * CANDIDATES_PER_ROLE);
-        assert!(matches.iter().all(|offer| offer.cast[1].id.0 <= 20));
-        assert!(matches.iter().any(|offer| offer.cast[1].id.0 > 16));
+        assert!(matches.iter().all(|offer| offer.cast[1].0 <= 20));
+        assert!(matches.iter().any(|offer| offer.cast[1].0 > 16));
     }
 
     #[test]
@@ -487,13 +819,37 @@ mod tests {
         let mut witness = content.storylets[0].roles[0].clone();
         witness.name = "witness".into();
         content.storylets[0].roles.push(witness);
-        view.here.players = (1..=20).map(|id| PerceivedPlayer { player: NamedPlayer { id: PlayerId(id) }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players = (1..=20).map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         let matches = offers(&view, &content, 42);
         assert_eq!(matches.len(), MATCHES_PER_STORYLET);
-        assert!(matches.iter().all(|offer| offer.cast.len() == 3 && offer.cast[1].id != offer.cast[2].id));
-        assert!(matches.windows(2).all(|pair| pair[0].cast.iter().map(|player| player.id).collect::<Vec<_>>() < pair[1].cast.iter().map(|player| player.id).collect::<Vec<_>>()));
-        assert!(matches.iter().all(|offer| offer.cast.iter().all(|player| player.id.0 <= 20)));
+        assert!(matches.iter().all(|offer| offer.cast.len() == 3 && offer.cast[1] != offer.cast[2]));
+        assert!(matches.windows(2).all(|pair| pair[0].cast < pair[1].cast));
+        assert!(matches.iter().all(|offer| offer.cast.iter().all(|player| player.0 <= 20)));
         assert_eq!(offers_for_storylet(&view, &content, 42, StoryletId(0)), matches);
+    }
+
+    #[test]
+    fn claimed_act_validation_preserves_cast_budget_and_cooldown_selection() {
+        let (mut content, mut view) = fixture();
+        let witness = content.storylets[0].roles[0].clone();
+        content.storylets[0].roles.push(witness);
+        view.here.players = (1..=20).map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        let matches = offers(&view, &content, 42);
+        assert_eq!(matches.len(), MATCHES_PER_STORYLET);
+        for offer in &matches {
+            let first = matches.iter().find(|candidate| candidate.act == offer.act).unwrap();
+            assert_eq!(matching_offer(&view, &content, 42, StoryletId(0), &offer.act, |_| true).as_ref(), Some(first));
+        }
+        let selected = &matches[10];
+        assert_eq!(matching_offer(&view, &content, 42, StoryletId(0), &selected.act, |offer| offer.cast == selected.cast).as_ref(), Some(selected));
+        content.resolve_runtime().unwrap();
+        let borrowed = AgentView::from_observation(&view);
+        let index = CandidateIndex::new(&borrowed, &content);
+        let to = **index.candidates(Selector::NearbyPlayer, 42).last().unwrap();
+        let Act::Tell { facts, via, .. } = matches[0].act.clone() else { panic!("gossip offer"); };
+        let excluded = Act::Tell { to, facts, via };
+        assert!(matches.iter().all(|offer| offer.act != excluded));
+        assert!(matching_offer(&view, &content, 42, StoryletId(0), &excluded, |_| true).is_none());
     }
 
     #[test]
@@ -502,7 +858,7 @@ mod tests {
         let mut second = content.storylets[0].clone();
         second.id = StoryletId(1);
         content.storylets.push(second);
-        let expected: Vec<_> = offers(&view, &content, 42).into_iter().filter(|offer| offer.storylet.id == StoryletId(1)).collect();
+        let expected: Vec<_> = offers(&view, &content, 42).into_iter().filter(|offer| offer.storylet == StoryletId(1)).collect();
         assert_eq!(offers_for_storylet(&view, &content, 42, StoryletId(1)), expected);
         assert!(offers_for_storylet(&view, &content, 42, StoryletId(u16::MAX)).is_empty());
         content.retired.push(a2_content::RetiredId::Storylet(StoryletId(1)));
@@ -510,10 +866,9 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "unregistered offer predicate")]
-    fn unknown_predicate_never_silently_matches() {
-        let (mut content, view) = fixture();
+    fn unknown_predicate_is_rejected_before_matching() {
+        let (mut content, _) = fixture();
         content.storylets[0].requires.push("misspelled-requirement".into());
-        let _ = offers(&view, &content, 42);
+        assert!(content.resolve_runtime().unwrap_err().contains("misspelled-requirement"));
     }
 }

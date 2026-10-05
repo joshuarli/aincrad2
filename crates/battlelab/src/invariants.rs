@@ -5,7 +5,7 @@ use a2_battle::pack::{BattlePack, EquipKind};
 use a2_battle::record::{Condition, EventKind};
 use a2_battle::state::State;
 use a2_battle::{ActorId, Battle, Decider, Doctrine, LifeState, Recorder, Setup, Step};
-use rayon::prelude::*;
+use a2_base::native_parallel;
 
 use crate::bounds;
 use crate::check::SuiteResult;
@@ -136,7 +136,8 @@ pub fn audit(pack: &BattlePack, setup: &Setup) -> Result<(), String> {
 /// Anatomy and bookkeeping invariants over random fights.
 pub fn random_fights(lab: &Lab, full: bool) -> SuiteResult {
     let count = if full { bounds::INVARIANT_FIGHTS.1 } else { bounds::INVARIANT_FIGHTS.0 };
-    let failure = (0..count).into_par_iter().find_map_first(|seed| audit(&lab.pack, &fuzz::random_setup(&lab.pack, seed)).err().map(|error| format!("fuzz seed {seed}: {error}")));
+    let range: Vec<_> = (0..count).collect();
+    let failure = native_parallel::map(&range, |&seed| audit(&lab.pack, &fuzz::random_setup(&lab.pack, seed)).err().map(|error| format!("fuzz seed {seed}: {error}"))).into_iter().flatten().next();
     failure.map_or_else(|| Ok(format!("{count} random fights hold every invariant")), Err)
 }
 
@@ -146,7 +147,8 @@ pub fn scenario_fights(lab: &Lab, full: bool) -> SuiteResult {
     let mut fights = 0;
     for scenario in &lab.scenarios.scenarios {
         for cell in scenario.cells() {
-            let failure = (scenario.seeds.0..scenario.seeds.0 + seeds).into_par_iter().find_map_first(|seed| audit(&lab.pack, &scenario.instantiate(&lab.pack, seed, &cell).setup).err().map(|error| format!("{} [{}] seed {seed}: {error}", scenario.name, scenario.cell_label(&cell))));
+            let range: Vec<_> = (scenario.seeds.0..scenario.seeds.0 + seeds).collect();
+            let failure = native_parallel::map(&range, |&seed| audit(&lab.pack, &scenario.instantiate(&lab.pack, seed, &cell).setup).err().map(|error| format!("{} [{}] seed {seed}: {error}", scenario.name, scenario.cell_label(&cell)))).into_iter().flatten().next();
             if let Some(failure) = failure { return Err(failure); }
             fights += seeds;
         }

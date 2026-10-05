@@ -40,6 +40,7 @@ aincrad2/
 │
 ├── crates/
 │   ├── base/        a2-base       IDs, fixed-point, time, keyed RNG
+│   ├── allocation-audit/ a2-allocation-audit opt-in native allocation and phase counters
 │   ├── content/     a2-content    compiled pack types, load, fingerprint
 │   ├── protocol/    a2-protocol   THE controller contract: Turn/Act/Action,
 │   │                              Observation, Failure (plain Rust types)
@@ -52,7 +53,8 @@ aincrad2/
 │   │                              beats, prose and sheet fragments
 │   ├── battlelab/   a2-battlelab  CLI `battlelab`: scenarios, sweeps, checks
 │   ├── cardinal/    a2-cardinal   KDL → pack compiler (lib + bin); world,
-│   │                              battle, narration, scenario and content-card targets
+│   │                              battle, narration and scenario targets
+│   ├── cards/       a2-cards      card validation, schemas, prompts and imports (bin)
 │   └── worldlab/    a2-worldlab   CLI `worldlab`
 ├── xtask/                         determinism, float ban
 │
@@ -82,16 +84,18 @@ Edges, from each crate's `Cargo.toml`. Dev-dependencies are marked.
 | Crate | Depends on |
 |---|---|
 | `a2-base` | `serde` |
+| `a2-allocation-audit` | standard library only; optional measurement dependency |
 | `a2-content` | `a2-base`, `serde`, `postcard`, `blake3` |
 | `a2-protocol` | `a2-base`, `serde` |
 | `a2-battle` | `a2-base`, `serde`, `postcard`, `blake3` |
 | `a2-battle-text` | `a2-base`, `a2-battle`, `serde`, `postcard`, `blake3` |
-| `a2-sim` | `a2-base`, `a2-content`, `a2-protocol`, `a2-battle`, `serde`, `postcard`, `blake3`, `rayon`; dev: `a2-cardinal` |
+| `a2-sim` | `a2-base`, `a2-content`, `a2-protocol`, `a2-battle`, `serde`, `postcard`, `blake3`; optional: `a2-allocation-audit`; dev: `a2-cardinal` |
 | `a2-analysis` | `a2-base`, `a2-content`, `a2-protocol`, `a2-sim`, `a2-battle`, `a2-battle-text`, `serde`, `postcard`; dev: `a2-cardinal` |
-| `a2-cardinal` | `a2-base`, `a2-content`, `a2-battle`, `a2-battle-text`, `blake3`, `lexopt`, `serde`, `serde_json`, `schemars`; dev: `a2-sim` |
-| `a2-battlelab` | `a2-base`, `a2-battle`, `a2-battle-text`, `a2-cardinal`, `lexopt`, `serde`, `serde_json`, `postcard`, `blake3`, `rayon` |
-| `a2-worldlab` | `a2-base`, `a2-protocol`, `a2-content`, `a2-sim`, `a2-battle`, `a2-battle-text`, `a2-analysis`, `a2-cardinal`, `lexopt`, `rayon`, `serde`, `serde_json`, `postcard`, `blake3`; dev: `a2-battlelab` |
-| `xtask` | `rayon` |
+| `a2-cardinal` | `a2-base`, `a2-content`, `a2-battle`, `a2-battle-text`, `blake3`, `lexopt`; dev: `a2-sim` |
+| `a2-battlelab` | `a2-base`, `a2-battle`, `a2-battle-text`, `a2-cardinal`, `lexopt`, `serde`, `serde_json`, `postcard`, `blake3` |
+| `a2-worldlab` | `a2-base`, `a2-protocol`, `a2-content`, `a2-sim`, `a2-battle`, `a2-battle-text`, `a2-analysis`, `a2-cardinal`, `lexopt`, `serde`, `serde_json`, `postcard`, `blake3`; optional: `a2-allocation-audit` |
+| `a2-cards` | `a2-cardinal`, `a2-content`, `a2-battle`, `lexopt`, `serde`, `serde_json`, `schemars` |
+| `xtask` | `a2-base` |
 
 `a2-battle` and `a2-battle-text` never depend on `a2-sim`, `a2-content` or
 `a2-cardinal`; `battlelab check` asserts it from `cargo metadata`. The world reaches
@@ -105,14 +109,18 @@ test fails if the engine's sources ever name a kind of controller.
 | Rule | Why |
 |---|---|
 | `base`, `content`, `protocol`, `sim`, `analysis`, `battle`, `battle-text` contain no floats (`clippy::float_arithmetic` + `make lint-floats` token ban); workspace clippy bans hash-ordered collections, `Instant`, `SystemTime` and `thread::spawn`; overflow checks are on in every profile | determinism (AGENTS.md invariant 1) |
-| `sim` may depend only on `base`, `content`, `protocol`, `battle`, `serde`, `postcard`, `blake3`, `rayon`; additions need a `DECISIONS.md` entry | every dependency is a determinism risk |
+| Normal `sim` may depend only on `base`, `content`, `protocol`, `battle`, `serde`, `postcard`, `blake3`; the default-off `allocation-audit` feature adds the isolated counter crate; additions need a `DECISIONS.md` entry | every dependency is a determinism risk |
 | Nothing below `sim` in the graph depends on `sim` | the contract and foundation crates stay light and stable |
 | The names content may reference (`a2_content::registry`) live in `content`, not `sim` | Cardinal validates a pack without simulation code; `sim` implements the same list. Cardinal uses `sim` only in tests |
 | `protocol` depends only on `base` and `serde` | the contract must be importable by anything, including future out-of-process tools |
-| All internal crates are named `a2-*`, `publish = false`, and inherit `[workspace.package]` and `[workspace.lints]` | one place to change editions, lints, MSRV |
+| All internal crates are named `a2-*`, `publish = false`, and inherit `[workspace.package]`; all except the isolated allocation counter inherit `[workspace.lints]` | one place to change editions, lints, MSRV; the approved counter owns its unsafe lint exception |
 | Every dependency version lives in `[workspace.dependencies]` | no version skew between crates |
-| `unsafe_code = "forbid"` everywhere | |
+| `unsafe_code = "forbid"` everywhere except `a2-allocation-audit` | the owner-approved measurement crate contains only the `System` allocator forwarder; normal tool builds do not link it |
 | `AGENTS.md` and this document's layout blocks name every crate under `crates/`; `battlelab check --docs` enforces it | the layout cannot drift from the tree |
+
+Worldlab tests compile their shipped world content once per process through
+`crates/worldlab/src/test_support.rs`. Report narration bounds come from
+`a2-battle-text`, so reports and their tests do not depend on battlelab.
 
 ### When to add a crate
 
@@ -136,17 +144,21 @@ Current versions:
 
 | Constant | Value | Defined in |
 |---|---|---|
-| `PROTOCOL_VERSION` | 7 | `crates/protocol/src/lib.rs` |
+| `PROTOCOL_VERSION` | 8 | `crates/protocol/src/lib.rs` |
 | `PACK_FORMAT` | 10 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 6 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |
 | `SCENARIO_FORMAT` | 2 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 10 | `crates/sim/src/world.rs` |
+| `SAVE_FORMAT` | 11 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 6 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
 from KDL; runs and snapshots are not migrated. Bump a version on every change that
-makes an old file misread.
+makes an old file misread. Protocol 7 replaces observation wrapper objects with
+bare typed IDs and stores repeat conditions as registered enum values. Snapshot
+11 adds passive attempted-turn, rejected-action, rejected-act and retry-fallback
+counters and typed repeat conditions. Pack 9 retains the removal of beta knowledge;
+the runtime reference cache is derived and excluded from encoding.
 
 Content IDs are dense indexes from deterministic source order for one pack, recorded
 in the lock files and regenerated on build ([content-cardinal.md](mvp/content-cardinal.md)).
@@ -160,6 +172,8 @@ fingerprint; runs and snapshots require the exact original pack fingerprints.
   JSON and postcard. (Internally tagged enums are banned: postcard can't decode
   them.)
 - Enum variants are kebab-case; field names are snake_case.
+- Entity references in observations, journals and turns are typed IDs, serialized
+  as JSON numbers. Presentation resolves names from the content pack or player registry.
 - No 64-bit integers or `usize` in the contract, so JSON numbers stay exact in any
   consumer.
 - Fixed-point values cross as integers in their unit (`Permille` 0..=1000). The

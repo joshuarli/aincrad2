@@ -6,28 +6,43 @@
 //! validate a pack and the two cannot drift. A name is added here together with its
 //! implementation in the simulation.
 
+use crate::runtime::{Input, Selector, Condition, Resolver, Truth, Predicate, StepArgument};
+
 /// The most steps one intention may hold, after sub-methods are expanded.
 pub const MAX_INTENTION_STEPS: usize = 8;
 
-pub const INPUTS: &[&str] = &[
-    "affinity", "armor-defense-gain", "armor-upgrade-available", "believed-frontier-danger-minus-risk-tolerance", "believed-training-danger-minus-risk-tolerance", "believed-zone-danger", "believed-zone-danger-minus-risk-tolerance",
-    "boss-pattern-confidence", "can-slot", "days-in-career", "days-since-betrayal",
-    "days-since-witnessed-death", "fatigue", "formed-raid-member", "friends-in-occupation", "frontier-information-gain", "hp-fraction",
-    "known-reliability", "known-smith-count", "known-zone-information-gain", "knows-location", "knows-npc-smith", "level",
-    "minutes-until-next-obligation", "needs-new-training-zone", "needs-training-for-frontier", "obligation-value", "party-size", "proficiency", "raid-level-gap", "raid-level-ready",
-    "slot-switch-cost", "trait", "trust", "unsold-valuable-facts", "upgrade-material-deficit", "upgrade-material-source-unavailable", "wallet",
-    "weapon-durability", "weapon-plus", "weapon-upgrade-possible",
-];
+pub const INPUTS: &[&str] = Input::NAMES;
 pub const SELECTORS: &[&str] = &[
-    "best-hunting-zone", "best-known-material-seller", "best-known-smith", "best-known-smith-location", "best-training-zone", "boss-room", "fact-buyers", "friend-to-accompany",
-    "frontier-target", "guide-content", "known-armor-vendor-location", "known-npc-smith-location", "known-page-vendor-location", "matching-target-item-seller", "nearest-safe-town", "own-raid-boss-room", "own-weapon", "party-candidates",
-    "pending-commission", "quest-for", "quest-material-zone", "raid-meeting", "safest-hunting-zone", "service-customers", "tavern",
-    "upgrade-material-zone", "upgrade-price-estimate", "upgraded-weapon-seller",
+    Selector::BestHuntingZone.name(),
+    Selector::BestKnownMaterialSeller.name(),
+    Selector::BestKnownSmith.name(),
+    Selector::BestKnownSmithLocation.name(),
+    Selector::BestTrainingZone.name(),
+    Selector::BossRoom.name(),
+    Selector::FactBuyers.name(),
+    Selector::FriendToAccompany.name(),
+    Selector::FrontierTarget.name(),
+    Selector::GuideContent.name(),
+    Selector::KnownArmorVendorLocation.name(),
+    Selector::KnownNpcSmithLocation.name(),
+    Selector::KnownPageVendorLocation.name(),
+    Selector::MatchingTargetItemSeller.name(),
+    Selector::NearestSafeTown.name(),
+    Selector::OwnRaidBossRoom.name(),
+    Selector::OwnWeapon.name(),
+    Selector::PartyCandidates.name(),
+    Selector::PendingCommission.name(),
+    Selector::QuestFor.name(),
+    Selector::QuestMaterialZone.name(),
+    Selector::RaidMeeting.name(),
+    Selector::SafestHuntingZone.name(),
+    Selector::ServiceCustomers.name(),
+    Selector::Tavern.name(),
+    Selector::UpgradeMaterialZone.name(),
+    Selector::UpgradePriceEstimate.name(),
+    Selector::UpgradedWeaponSeller.name(),
 ];
-pub const CONDITIONS: &[&str] = &[
-    "boss-defeated", "fatigue-high", "friend-unavailable", "knowledge-sales-at-least", "known-locations-at-least", "level-at-least", "location-known", "no-profitable-trade", "no-safe-hunting-zone", "no-upgrade-path", "nothing-sellable", "ongoing", "owns-target-item", "proficiency-at-least", "quest-items-owned", "raid-level-ready", "smithing-unslotted", "source-exhausted",
-    "upgrade-materials-owned", "wallet-at-least", "weapon-plus-at-least",
-];
+pub const CONDITIONS: &[&str] = Condition::NAMES;
 
 pub const METHOD_OPERATORS: &[&str] = &[
     "announce-raid", "attend", "buy", "copy-guide", "explore", "fight-boss", "hang-out",
@@ -36,38 +51,51 @@ pub const METHOD_OPERATORS: &[&str] = &[
 ];
 
 pub fn valid_method_argument(operator: &str, argument: &str) -> bool {
-    match operator {
-        "propose" => matches!(argument, "friend" | "party-invite" | "meet" | "raid-sign-up" | "commission" | "exchange" | "buy-upgraded-weapon" | "buy-materials" | "sell-materials" | "sell-guide" | "sell-fact" | "buy-target-item"),
-        "tell" => matches!(argument, "own-occupation" | "raid-meeting"),
-        "buy" => matches!(argument, "page" | "potion" | "material" | "weapon" | "armor"),
-        "npc-service" => matches!(argument, "upgrade" | "repair"),
+    let Some(argument)=StepArgument::parse(argument) else { return false; };
+    match Resolver::parse(operator) {
+        Some(Resolver::Propose) => matches!(argument, StepArgument::Friend | StepArgument::PartyInvite | StepArgument::Meet | StepArgument::RaidSignUp | StepArgument::Commission | StepArgument::Exchange | StepArgument::BuyUpgradedWeapon | StepArgument::BuyMaterials | StepArgument::SellMaterials | StepArgument::SellGuide | StepArgument::SellFact | StepArgument::BuyTargetItem),
+        Some(Resolver::Tell) => matches!(argument, StepArgument::OwnOccupation | StepArgument::RaidMeeting),
+        Some(Resolver::Buy) => matches!(argument, StepArgument::Page | StepArgument::Potion | StepArgument::Material | StepArgument::Weapon | StepArgument::Armor),
+        Some(Resolver::NpcService) => matches!(argument, StepArgument::Upgrade | StepArgument::Repair),
         _ => false,
     }
 }
 
 pub const REQUIRES: &[&str] = &[];
-pub const RESOLVERS: &[&str] = &[
-    "announce-raid", "battle-move", "buy", "copy-guide", "craft-prosthetic", "equip", "explore", "fight-boss", "hang-out",
-    "hunt", "leave-party", "npc-service", "propose", "read", "repair", "reply", "rest", "rest-to-heal",
-    "sell", "set-policy", "set-skill-slot", "take-quest", "tell", "travel", "treat", "turn-in",
-    "upgrade", "use", "wait", "withdraw", "write-guide",
-];
-pub const TRUTHS: &[&str] = &[
-    "boss-pattern", "boss-strength", "location-exists", "market-price", "monster-technique", "player-alive",
-    "player-location", "player-skill", "quest-available", "raid-meeting",
-    "raid-organizer", "route", "vendor-price", "zone-danger", "zone-material",
-];
+pub const RESOLVERS: &[&str] = Resolver::NAMES;
+pub const TRUTHS: &[&str] = Truth::NAMES;
 pub const VIEW_SELECTORS: &[&str] = &[
-    "friend", "known-buyer", "known-raid-organizer", "known-smith", "nearby-player",
+    Selector::Friend.name(),
+    Selector::KnownBuyer.name(),
+    Selector::KnownRaidOrganizer.name(),
+    Selector::KnownSmith.name(),
+    Selector::NearbyPlayer.name(),
 ];
 pub const VIEW_PREDICATES: &[&str] = &[
-    "bold", "can-recruit-raid", "has-materials", "knows-boss", "knows-valuable-fact", "loyal",
-    "needs-escort", "needs-material", "needs-party", "needs-upgrade", "occupation-broker",
-    "occupation-frontliner", "occupation-smith", "safe-town", "trustworthy",
+    Predicate::Bold.name(),
+    Predicate::CanRecruitRaid.name(),
+    Predicate::HasMaterials.name(),
+    Predicate::KnowsBoss.name(),
+    Predicate::KnowsValuableFact.name(),
+    Predicate::Loyal.name(),
+    Predicate::NeedsEscort.name(),
+    Predicate::NeedsMaterial.name(),
+    Predicate::NeedsParty.name(),
+    Predicate::NeedsUpgrade.name(),
+    Predicate::OccupationBroker.name(),
+    Predicate::OccupationFrontliner.name(),
+    Predicate::OccupationSmith.name(),
+    Predicate::SafeTown.name(),
+    Predicate::Trustworthy.name(),
 ];
 pub const OBSERVE_PREDICATES: &[&str] = &[
-    "broken-commitment-refusal", "death-caused-career-change", "hidden-location-three-hops",
-    "information-broker", "low-risk-town-stayers", "recurring-party", "specialist-smith",
+    Predicate::BrokenCommitmentRefusal.name(),
+    Predicate::DeathCausedCareerChange.name(),
+    Predicate::HiddenLocationThreeHops.name(),
+    Predicate::InformationBroker.name(),
+    Predicate::LowRiskTownStayers.name(),
+    Predicate::RecurringParty.name(),
+    Predicate::SpecialistSmith.name(),
 ];
 
 pub fn view_predicate(name: &str) -> bool { VIEW_PREDICATES.binary_search(&name).is_ok() }

@@ -122,6 +122,12 @@ without changing selected beliefs or learning events.
 | Told by a player (message, sale, an explicit Tell) | `sender_conf × trust_factor × hop_decay (900)` | `Told(sender)`, hops + 1 |
 | Read in a guide | `confidence-tell` (700) | `Book(item)`, hops + 1 |
 
+Life perception creates retained `player-alive` beliefs for deaths and refreshes
+life reports already held. Seeing an otherwise unknown living player creates no
+positive life claim. Missing life knowledge is not evidence of death or a stored
+assertion of survival. Existing positive reports acquired through other routes
+retain the same confidence, provenance and communication rules as other beliefs.
+
 `trust_factor` maps the listener's trust in the sender (−1000..1000) through the
 content curve `trust-factor` (−1000 gives 0, 0 gives 500, 1000 gives 1000). With no edge to the
 sender it uses the listener's `reputation(sender, aspect 1)` belief, and with neither the
@@ -278,9 +284,13 @@ A guide is a unique item carrying up to 16 facts:
 
 ### The Monument of Life
 
-The Town of Beginnings has the Monument of Life (as in canon): anyone present perceives `player-alive`
-truth for every player. It is the one place where deaths become certain, which makes visiting it, and
-spreading what you saw there, meaningful.
+The Town of Beginnings has the Monument of Life (as in canon): anyone present
+can inspect every player's life status. Perception retains death reports and
+confirms or corrects life reports already held; it does not fill memory with
+positive claims about all living players. Death reports remain ordinary beliefs
+with confidence, provenance, hops and retention limits, and can be told, traded
+or written into guides. This makes visiting the monument, and spreading what you
+saw there, meaningful.
 
 ## 6. Misinformation (two sources)
 
@@ -520,7 +530,9 @@ in a raid), the number of `hunts` together and a `loot_cursor` for round-robin l
   decides first**, with the leader's beliefs; then members decide in ID order,
   seeing the party's next action. Members' acts apply first. A nonzero `wait`
   acknowledges the leader's group action without a separate episode; other
-  actions fail with `NotAllowedHere`. A member may `leave-party` if the next
+  actions fail with `NotAllowedHere`. Proposal delivery during a shared wait
+  completes that group wait for all participants and queues leader then members
+  in ID order, so every recipient can submit a reply. A member may `leave-party` if the next
   action conflicts with their obligations, exceeds their risk tolerance, or
   they've soured on the leader; after leaving, their own action can proceed. A
   party left with fewer than two members dissolves; when the leader leaves, the

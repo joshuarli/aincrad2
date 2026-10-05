@@ -229,6 +229,14 @@ impl<'a> Ctx<'a> {
         let listed=Prose::join(terms.into_iter().take(SHOWN).map(|term|self.the(term))," · ");
         if more>0 {listed.say(format!(" · and {more} more"))} else {listed}
     }
+    /// Reverse indexes describe other definitions without expanding the linked codex
+    /// to every weapon and technique that shares a stat, gauge or tell.
+    fn related(&self,terms:impl IntoIterator<Item=Term>)->Prose {
+        const SHOWN:usize=14;
+        let terms:Vec<Term>=terms.into_iter().collect();let more=terms.len().saturating_sub(SHOWN);
+        let listed=Prose::join(terms.into_iter().take(SHOWN).map(|term|Prose::new(self.term_label(term)))," · ");
+        if more>0 {listed.say(format!(" · and {more} more"))} else {listed}
+    }
     /// A tag as a word. A namespaced tag (`treat:bleed`) is called by what follows the namespace.
     fn tag(&self,tag:TagId)->String {let name=&self.pack().tags[tag.index()];readable(name.rsplit(':').next().unwrap_or(name))}
     fn tags(&self,tags:&[TagId])->String {tags.iter().map(|tag|self.tag(*tag)).collect::<Vec<_>>().join(", ")}
@@ -339,18 +347,18 @@ impl<'a> Ctx<'a> {
         let applies=|effects:&[Effect]|any_effect(effects,|effect|matches!(effect,Effect::ApplyStatus {status:applied,..}|Effect::Protect {status:applied,..} if *applied==status));
         let mut causes:Vec<Prose>=Vec::new();
         let abilities:Vec<Term>=pack.abilities.iter().enumerate().filter(|(_,ability)|applies(&ability.effects)).map(|(index,_)|Term::Rule(Rule::Ability(AbilityId(index as u16)))).collect();
-        if !abilities.is_empty() {causes.push(self.list(abilities));}
+        if !abilities.is_empty() {causes.push(self.related(abilities));}
         for (index,gauge) in pack.gauges.iter().enumerate() {
             for threshold in gauge.thresholds.iter().filter(|threshold|threshold.status==status) {
-                causes.push(self.rule(Rule::Gauge(GaugeId(index as u8))).say(format!(" {} {}‰",if threshold.below {"below"} else {"at or above"},threshold.share)));
+                causes.push(Prose::new(self.term_label(Term::Rule(Rule::Gauge(GaugeId(index as u8))))).say(format!(" {} {}‰",if threshold.below {"below"} else {"at or above"},threshold.share)));
             }
         }
         for (index,other) in pack.statuses.iter().enumerate() {
-            if applies(&other.periodic)||other.triggers.iter().any(|(_,effects)|applies(effects)) {causes.push(Prose::new("bearing ").then(self.rule(Rule::Status(StatusId(index as u16)))));}
+            if applies(&other.periodic)||other.triggers.iter().any(|(_,effects)|applies(effects)) {causes.push(Prose::new("bearing ").then(Prose::new(self.term_label(Term::Rule(Rule::Status(StatusId(index as u16)))))));}
         }
         for zone in pack.zone_tags.iter().filter(|zone|zone.status==Some(status)) {causes.push(Prose::new(format!("acting on {} ground",readable(&zone.name))));}
         for boss in pack.bridge.iter().flat_map(|bridge|&bridge.bosses) {
-            for phase in boss.phases.iter().filter(|phase|phase.status==Some(status)) {causes.push(self.rule(Rule::Species(boss.species)).say(format!(" below {}‰ of its strength",phase.below)));}
+            for phase in boss.phases.iter().filter(|phase|phase.status==Some(status)) {causes.push(Prose::new(self.term_label(Term::Rule(Rule::Species(boss.species)))).say(format!(" below {}‰ of its strength",phase.below)));}
         }
         if let Some(role)=status_role(pack,status) {causes.push(Prose::new(role));}
         Prose::join(causes," · ")
@@ -366,7 +374,7 @@ impl<'a> Ctx<'a> {
         from.extend(pack.equipment.iter().enumerate().filter(|(_,piece)|piece.abilities.contains(&id)).map(|(index,_)|Term::Rule(Rule::Equipment(a2_battle::EquipmentId(index as u16)))));
         from.extend(pack.species.iter().enumerate().filter(|(_,species)|species.abilities.contains(&id)).map(|(index,_)|Term::Rule(Rule::Species(a2_battle::SpeciesId(index as u16)))));
         from.extend(pack.items.iter().enumerate().filter(|(_,item)|item.ability==id).map(|(index,_)|Term::Consumable(ItemRef(index as u16))));
-        self.list(from)
+        self.related(from)
     }
     fn ability_timing(&self,ability:&AbilityDef)->String {
         let mut timing=format!("{} to begin",ticks(ability.startup));
@@ -403,7 +411,7 @@ impl<'a> Ctx<'a> {
                 if !def.treat_tags.is_empty() {ends.push(Prose::new(format!("treatment of {}",self.tags(&def.treat_tags))));}
                 let removers:Vec<Term>=pack.abilities.iter().enumerate().filter(|(_,ability)|any_effect(&ability.effects,|effect|matches!(effect,Effect::RemoveStatus {tag,..} if def.tags.contains(tag))||matches!(effect,Effect::Treat {class,..} if def.treat_tags.contains(class))))
                     .map(|(index,_)|Term::Rule(Rule::Ability(AbilityId(index as u16)))).collect();
-                if !removers.is_empty() {ends.push(self.list(removers));}
+                if !removers.is_empty() {ends.push(self.related(removers));}
                 if pack.gauges.iter().any(|gauge|gauge.thresholds.iter().any(|threshold|threshold.status==id)) {ends.push(Prose::new(format!("the gauge coming back {}‰ past its line",pack.rules.threshold_slack)));}
                 Explained::new("Status effect",title,summary).fact("Told as",self.told_as(TermKind::Status,id.0,&def.name))
                     .fact("On a trigger",Prose::join(def.triggers.iter().map(|(on,effects)|Prose::new(format!("when {}: ",spaced(on))).then(self.effects(effects))),"; "))
@@ -482,7 +490,7 @@ impl<'a> Ctx<'a> {
                 Explained::new("Gauge",title,summary).fact("Told as",self.told_as(TermKind::Gauge,u16::from(id.0),&def.name))
                     .fact("Lines",lines)
                     .fact("Seen by others",Prose::new(match def.visibility {Visibility::Banded=>format!("in {} coarse bands",pack.rules.health_bands),Visibility::Hidden=>"never".to_owned()}))
-                    .fact("After the fight",Prose::new(if def.persistent {"Leaves the fight with whoever carries it"} else {""})).fact("Spent by",self.list(spent))
+                    .fact("After the fight",Prose::new(if def.persistent {"Leaves the fight with whoever carries it"} else {""})).fact("Spent by",self.related(spent))
             },
             Term::Rule(Rule::Stat(id))=>{
                 let def=&pack.stats[id.index()];
@@ -499,7 +507,7 @@ impl<'a> Ctx<'a> {
                 let summary=Prose::new(stat_role(pack,id).unwrap_or("A number worked out for each combatant from what they are and what they carry.")).say(" It is ").then(formula).say(".");
                 Explained::new("Stat",title,summary)
                     .fact("Stages",if def.stage_cap>0 {Prose::new("each ").name(Rule::Concept(Concept::Stage),"stage").say(format!(" moves it {}‰, up to {} either way",def.stage_step,def.stage_cap))} else {Prose::default()})
-                    .fact("Changed by",self.list(changed)).fact("Feeds",self.list(feeds))
+                    .fact("Changed by",self.related(changed)).fact("Feeds",self.related(feeds))
             },
             Term::Rule(Rule::Channel(id))=>{
                 let def=&pack.channels[id.index()];
@@ -509,7 +517,7 @@ impl<'a> Ctx<'a> {
                 let weapons=pack.equipment.iter().enumerate().filter(|(_,piece)|matches!(&piece.kind,EquipKind::Weapon(weapon) if weapon.channel==id)).map(|(index,_)|Term::Rule(Rule::Equipment(a2_battle::EquipmentId(index as u16))));
                 Explained::new("Damage channel",title,summary).fact("Told as",self.told_as(TermKind::Channel,u16::from(id.0),&def.name))
                     .fact("Pain",match pack.core.shock {Some(shock)=>Prose::new(format!("{}‰ of the damage that reaches the body, as ",def.shock)).then(self.rule(Rule::Gauge(shock))),None=>Prose::default()})
-                    .fact("Wounds",self.list(wounds)).fact("Dealt by",self.list(weapons))
+                    .fact("Wounds",self.list(wounds)).fact("Dealt by",self.related(weapons))
             },
             Term::Rule(Rule::Family(id))=>{
                 let def=&pack.families[id.index()];
@@ -518,11 +526,11 @@ impl<'a> Ctx<'a> {
                 let summary=Prose::new(format!("A family of weapons that share their techniques: {} and {}. Skill with one is ",count(def.abilities.len() as i64,"technique"),count(weapons.len() as i64,"weapon")))
                     .then(self.the(Word::Proficiency)).say(format!(" with them all.{learning}"));
                 Explained::new("Weapon family",title,summary).fact("Told as",self.told_as(TermKind::Family,u16::from(id.0),&def.name))
-                    .fact("Techniques",self.list(def.abilities.iter().map(|ability|Term::Rule(Rule::Ability(*ability))))).fact("Weapons",self.list(weapons))
+                    .fact("Techniques",self.list(def.abilities.iter().map(|ability|Term::Rule(Rule::Ability(*ability))))).fact("Weapons",self.related(weapons))
             },
             Term::Rule(Rule::Cue(id))=>{
                 let shown:Vec<Prose>=pack.abilities.iter().enumerate().flat_map(|(index,ability)|ability.telegraph.iter().filter(|tell|tell.cue==id).map(move |tell|(index,tell)))
-                    .map(|(index,tell)|self.rule(Rule::Ability(AbilityId(index as u16))).say(format!(" at tick {} (specificity {})",tell.at,tell.specificity))).collect();
+                    .map(|(index,tell)|Prose::new(self.term_label(Term::Rule(Rule::Ability(AbilityId(index as u16))))).say(format!(" at tick {} (specificity {})",tell.at,tell.specificity))).collect();
                 let thresholds=pack.rules.read_thresholds.iter().map(i32::to_string).collect::<Vec<_>>().join(", ");
                 let summary=Prose::new(format!("What a watcher sees as a technique begins: {} show it. How much it gives away is its ",count(shown.len() as i64,"technique"))).name(Rule::Concept(Concept::Specificity),"specificity")
                     .say(format!(", and reading each level takes perception of {thresholds}."));
@@ -532,13 +540,13 @@ impl<'a> Ctx<'a> {
                 let feeds=pack.stats.iter().enumerate().filter(|(_,stat)|stat.terms.iter().any(|term|term.source==StatSource::Attribute(id))).map(|(index,_)|Term::Rule(Rule::Stat(StatId(index as u8))));
                 let grows=pack.bridge.as_ref().and_then(|bridge|bridge.attributes.iter().find(|(attribute,_,_)|*attribute==id)).map_or(String::new(),|(_,base,per_level)|format!(" A player's is {base}, and {per_level}‰ more for each level past the first."));
                 let summary=Prose::new(format!("A raw measure of a combatant, set by its kind, that stats are worked out from.{grows}"));
-                Explained::new("Attribute",title,summary).fact("Feeds",self.list(feeds))
+                Explained::new("Attribute",title,summary).fact("Feeds",self.related(feeds))
             },
             Term::Rule(Rule::Capacity(id))=>{
                 let scales=pack.stats.iter().enumerate().filter(|(_,stat)|stat.scale_by.contains(&id)).map(|(index,_)|Term::Rule(Rule::Stat(StatId(index as u8))));
                 let role=if pack.core.grip==Some(id) {" The engine reads it as grip: what holds a weapon."} else if pack.core.mobility==Some(id) {" The engine reads it as mobility: what moves a body."} else {""};
                 let summary=Prose::new(format!("What a body's parts give together. A wounded part gives {}‰ of its share and a crippled one {}‰; what is lost scales the stats that rest on it.{role}",pack.rules.capacity_wounded,pack.rules.capacity_crippled));
-                Explained::new("Capacity",title,summary).fact("Scales",self.list(scales))
+                Explained::new("Capacity",title,summary).fact("Scales",self.related(scales))
             },
             Term::Rule(Rule::Stance(id))=>{
                 let def=&pack.stances[id.index()];
@@ -602,7 +610,7 @@ impl<'a> Ctx<'a> {
                 users.extend(pack.bridge.iter().flat_map(|bridge|&bridge.bosses).filter(|boss|boss.phases.iter().any(|phase|phase.doctrine==id)).map(|boss|Term::Rule(Rule::Species(boss.species))));
                 let mut users_listed:Vec<Term>=Vec::new();
                 for user in users {if !users_listed.contains(&user) {users_listed.push(user);}}
-                Explained::new("Doctrine",title,summary).fact("Fought by",self.list(users_listed))
+                Explained::new("Doctrine",title,summary).fact("Fought by",self.related(users_listed))
                     .fact("First rules",Prose::join(def.rules.iter().take(6).map(|rule|{
                         let when=self.predicate(&rule.when);
                         let does=match rule.ability {a2_battle::pack::AbilityRef::Id(ability)=>self.rule(Rule::Ability(ability)),a2_battle::pack::AbilityRef::Tag(tag)=>Prose::new(format!("the first {} action that can be taken",self.tag(tag)))};
@@ -633,7 +641,7 @@ impl<'a> Ctx<'a> {
             },
             Term::Career(id)=>{
                 let def=&content.careers[id.index()];
-                let holders=saved.world.players.iter().filter(|player|player.mind.career.as_ref().is_some_and(|held|held.id==id)).count();
+                let holders=saved.world.players.iter().filter(|player|player.mind.career.as_ref().is_some_and(|held|*held==id)).count();
                 let goals=def.goals.iter().map(|(goal,weight)|format!("{} {weight}",readable(&content.goals[goal.index()].name))).collect::<Vec<_>>().join(", ");
                 let mut summary=Prose::new(format!("A career: a player's own chosen way of getting by, which weights the goals they take up{}.",if goals.is_empty() {String::new()} else {format!(" ({goals})")}));
                 if let Some(skill)=def.slot {summary=summary.say(" It wants ").then(self.the(Term::Skill(skill))).say(" slotted.");}

@@ -42,7 +42,9 @@ review, the ten-seed arithmetic) are specified in
 review samples come from `worldlab sample <run> --alive 5 --dead 5 --why` on ten
 seeds. The blind lineup with an externally played life is an optional experiment.
 
-`worldlab bench --players 100,1000` appends measurements to `bench.csv`.
+`worldlab bench --players 100,1000 --day-cap 60` appends complete metric rows to
+`bench.json`; `--output` chooses another JSON file. Enable worldlab's default-off
+`allocation-audit` feature for runtime and phase allocation counters and timings.
 
 Chronicle ranking adds the authored kind base, its optional signed magnitude
 curve, the first-event-of-kind rarity bonus, and participant weight times the

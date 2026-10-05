@@ -12,9 +12,11 @@ path = "src/main.rs"
 
 [features]
 memory-audit = ["a2-sim/memory-audit"]
+allocation-audit = ["dep:a2-allocation-audit", "a2-sim/allocation-audit"]
 
 [dependencies]
 a2-base.workspace = true
+a2-allocation-audit = { workspace = true, optional = true }
 a2-protocol.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -27,11 +29,6 @@ a2-battle-text.workspace = true
 a2-analysis.workspace = true
 a2-cardinal.workspace = true
 lexopt.workspace = true
-rayon.workspace = true
-
-[dev-dependencies]
-# The narration quality bounds are stated once, with the other battle bounds.
-a2-battlelab = { path = "../battlelab" }
 
 [lints]
 workspace = true

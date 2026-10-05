@@ -105,7 +105,10 @@ If a group's leader dies in the episode, the surviving member with the lowest
 `PlayerId` becomes leader before decisions are taken. When raid formation
 suspends a party, members who do not join the raid retain their current episodes
 and receive individual completion wakes at the original end time; cancelling a
-participant's shared wake must not strand them.
+participant's shared wake must not strand them. A proposal that interrupts a
+shared wait finishes the matching group episode for every participant, then
+queues the leader first and surviving members in ascending ID order. Members
+retain a decision opportunity to reply to the delivered proposal.
 
 `decide_player` is the only place controllers differ:
 
@@ -114,7 +117,8 @@ fn decide_player(&mut self, p: PlayerId) {
     daily_review(p);                                     // once per day, before the first decision
     if players[p].controller is External { pending = Some(PendingDecision { .. }); return; } // the world stops
     for _ in 0..3 {
-        let turn = agent::decide(&self.observe_minding(p, ..), &self.content);
+        let view = self.observe_view_minding(p, ..);
+        let turn = agent::decide_with_evidence_view(&view, &self.content).0;
         if self.apply(p, turn).action_failure.is_none() { return; } // schedules the next wake
     }
     self.wait_after_rejection(p);                        // three rejected actions: wait 30 minutes
@@ -299,8 +303,9 @@ in content. There are no `exp`, `log`, `pow`, or `sqrt` calls anywhere.
 
 ## 6. The decide/apply boundary
 
-The agent's **view** is an `a2_protocol::Observation`, built by the world's
-observation code. It holds only:
+The native agent's **view** is a borrowed `AgentView`, built by the world's
+observation code. External controllers receive an owned `a2_protocol::Observation`
+with the same subjective fields. Both hold only:
 
 - the agent's own state (body, wallet, inventory, skills, mind, commitments);
 - its beliefs and relationships;
@@ -315,10 +320,11 @@ belief carries no text. Whoever shows something to a person looks the name up
 player could know (item stats, verb definitions) are read from the pack beside the
 view, never from the world.
 
-It has no path to truth about anything not perceived. `agent::decide` takes
-`(&Observation, &Content)` and does not import `World`. This is the mechanical
-guarantee against accidental omniscience, and the same `Observation` is what the text
-client serializes for the human.
+It has no path to truth about anything not perceived. `agent::decide_view` takes
+`(&AgentView, &Content)` and does not import `World`. This is the mechanical
+guarantee against accidental omniscience. Native decisions borrow inventory, skills,
+beliefs, relationships and memories; visible perception and message projections are
+built once per wake. The text client serializes the owned `Observation` adapter.
 
 A `Turn` is up to 32 instant `acts` plus one time-consuming `action` or `Wait`
 ([protocol.md](protocol.md)).
@@ -377,7 +383,7 @@ changes in one subsystem leave unrelated runs intact.
 |---|---|
 | Floats, libm differences | no floats; curves are integer tables |
 | Hash iteration | `HashMap`/`HashSet` banned |
-| Parallelism | no threads inside a simulation. Independent runs (the seeds of a batch, the checks of an evaluation) share a bounded worker pool (`a2_sim::native_parallel`: at most four workers, or `RAYON_NUM_THREADS`), and results are collected in input order. The scheduler and causal mutation are serial |
+| Parallelism | independent work uses scoped standard-library workers (`a2_base::native_parallel`: at most four workers by default, or `A2_WORKERS`), and results are collected in input order. Frozen subjective calculations may run in parallel when measured useful; current method scoring remains serial. Nested work runs on its current worker. The scheduler and causal mutation are serial |
 | Event ordering ties | `(time, seq)` total order |
 | Planning ties | candidates sorted by `(score desc, id asc)` |
 | RNG algorithm drift | in-house generator with test vectors |
@@ -445,29 +451,51 @@ two builds with different digests may still reproduce each other's runs.
 The budget is **< 64 KB of resident state per player**, measured as an allocation
 bound ([the gate](README.md#success-criteria)); chronicle backing is measured
 separately. This section lists each piece of per-agent state and its bound. Every
-change that adds per-agent state adds a row. Inline sizes are `size_of` as measured on an aarch64
-64-bit target and differ on others; collection backing is capacity times element size
-plus nested owned allocations.
+change that adds per-agent state adds a row. Inline sizes are `size_of` on the
+indicated 64-bit target and differ on others; collection backing is capacity times
+element size plus nested owned allocations.
 
 | Component | Bound / allocation accounting |
 |---|---|
-| Core `Player` | 1,208 B inline: body (20 B), `Option<Activity>` (88 B), policy (8 B), wealth history (28 B), build (72 B), `MindStatus` (184 B), cognition metrics (120 B), and the handle of each collection or map |
+| Core `Player` | 2,120 B inline: body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
 | Episode attribution | `EpisodeAttribution` is 40 B, inside the 88 B `Activity`; the cause `EventId` list is separately counted at capacity × 4 B |
 | Wealth history | 7 × 4 B inline, plus the review day |
 | Paid knowledge sales | `KnowledgeSales { week, count }`, 8 B inline, no heap |
 | Recent shock | `ShockStatus { event, time }` is 8 B; its `Option` is 12 B, inline in the mind, no heap |
 | Traits and drift | current and base traits, cumulative and pending drift (ordered maps) and per-trait weekly drift buckets; all tree backing counted. Each `DriftWeek` is 16 B (seven `i16` buckets and a flag). Review day 4 B and wealth-loss latch 1 B inline |
 | Skills and inventory | two inline skill slots; proficiency and stack-inventory ordered maps; unique item reference vector |
-| Mind | `MindStatus` is 184 B inline. Careers, goals and methods hold ids, not names. Heap: trait projections, goals with their abandonment records, the bound intention's steps, assumptions and reasons. The owned strings that remain are a consideration's name in a reason and a repeat step's `until` condition |
-| Beliefs | bounded by the pack's `belief-limit` (128 shipped) and per-kind caps; vector capacity × 32 B (a belief), so 4 KB at the limit. `monster-technique` takes at most 16 of them (its cap), inside that limit |
+| Mind | 1,080 B inline, including the optional 840 B intention. `FixedVec` stores at most 3 goals (176 B), 8 intention steps (584 B), 4 assumptions (104 B) and 3 reasons (128 B) inline, including slot discriminants and length fields, counted within `Player`. Careers, goals and methods hold IDs; repeat conditions are fixed `a2_base::Condition` values. Trait projections, goal abandonment records (up to 256 authored conditions) and consideration names in reasons retain counted backing |
+| Beliefs | bounded by the pack's `belief-limit` (128 shipped) and per-kind caps; vector capacity × 32 B (a belief), so 4 KB at the limit. `monster-technique` takes at most 16 of them (its cap), inside that limit. Life perception retains deaths and refreshes held life reports without creating a positive claim for each unknown living player |
 | Relationships | bounded by `relationship-limit` (64 shipped); 48 B per edge, plus the edge's separately allocated memory ring of at most 4 memories at 20 B |
 | Commitments and inbox | at most 8 refs (active commitments and the terminal results the current intention still references), at most 32 inbox refs; the full history is world-owned |
 | Quests, exploration and failures | active and completed quest refs, visited locations, completed explorations (`explored_locations`), rewarded discoveries and failures, each a vector at capacity × element size (2 B for a location id); the last action outcome (128 B inline, its loot, learned facts and event strings on the heap) |
 | Injuries, stress and build | `Vec<Wounding>` (28 B each, at most the battle pack's `injury-limit`, 12 shipped: 336 B plus the 24 B handle), `stress: u16`, and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). About 100 B inline and at most about 450 B with backing. A piece of gear remembers its last mending and what it was won from inside its 144 B item instance, no heap |
-| Passive cognition metrics | `CognitionMetrics` is 120 B inline: decision, switch and intention counters, a duration-frequency map (grows with distinct completed intention durations), a daily persistence vector (grows with run length) and the current day's intention vector. They are causal snapshot state, never controller inputs, and are counted |
+| Passive cognition metrics | 136 B inline, up from 120 B: four `u32` attempted-turn, rejected-action, rejected-act and retry-fallback counters add exactly 16 B. Existing storage includes decision, switch and intention counters, a duration-frequency map (grows with distinct completed intention durations), a daily persistence vector (grows with run length) and the current day's intention vector. They are causal snapshot state, never controller inputs, and are counted |
 
-Current inline sizes: `Player` 1,208 B, `MindStatus` 184 B, `World`
-3,120 B. The mind and its inline shock are inside `Player`; do not add them twice.
+Measured with pinned `nightly-2026-09-15` (`rustc 1.100.0-nightly`,
+`574ff7d98`) on `x86_64-unknown-linux-musl`, comparing upstream `8cd0431` with
+the integrated implementation:
+
+| Inline type | Upstream | Integrated | Change |
+|---|---:|---:|---:|
+| `Player` | 1,208 B | 2,120 B | +912 B |
+| `World` | 3,120 B | 960 B | −2,160 B |
+| `MindStatus` | 184 B | 1,080 B | +896 B |
+| `IntentionStatus` | 96 B | 840 B | +744 B |
+| `CognitionMetrics` | 120 B | 136 B | +16 B |
+
+These are inline layouts, not total resident allocations or snapshot sizes. The
+fixed goal and intention arrays remain resident even when empty; mind, intention
+and cognition storage are already inside `Player` and must not be added again.
+Nested action payloads, goal abandonment records and explanation strings retain
+separately counted backing. Repeat conditions have no string backing.
+
+World content and battle packs are immutable shared `Arc` handles. The world's
+960 B includes those handles; the allocation bound additionally charges each
+complete pack's inline storage and backing once per world, plus its 16 B `Arc`
+reference-count header on this target. Derived runtime reference tables and
+prelinked battle tables are included. This is conservative for a concurrent batch:
+several worlds may share a pack, but each world's bound charges the complete pack.
 
 World-owned state is counted in the same bound but not per player:
 
@@ -491,8 +519,8 @@ World-owned state is counted in the same bound but not per player:
   propagation records, story matches, the input log, enabled traces and the packs.
 
 **The bound.** `a2_sim::memory::state_allocation_bound` counts the world, collection
-capacity, owned content, retained runtime entity slots and nested allocations. Only
-chronicle backing is excluded. The B-tree estimate depends on the pinned
+capacity, shared content and battle packs, retained runtime entity slots and nested
+allocations. Only chronicle backing is excluded. The B-tree estimate depends on the pinned
 standard-library node layout: a node holds at most 11 entries and every non-root node
 at least 5, so `n` entries need at most `N(0) = 1`, `N(n > 0) = 1 + floor((n - 1) / 5)`
 nodes, each charged the full internal-node allocation. Belief insertion selects eviction victims
@@ -502,8 +530,7 @@ before inserting a new retained key, so a full cap triggers no temporary growth.
 peak sample by the player count against the 64 KB gate (65,536 bytes). A passing
 result is a sampled allocation-bound check, not measured RSS or proof of the true
 peak: allocator metadata, fragmentation, temporary allocations, caller-owned copies
-and unsampled intra-day peaks are outside that evidence. Seed 1 peaks at 4.07 MB, 40.7
-KB per player, while the median player ends the run holding the full 128 beliefs.
+and unsampled intra-day peaks are outside that evidence.
 
 **Peak verification.** Build worldlab with `--features memory-audit` and run
 `worldlab audit-memory RUN`. It replays the seed and input log, requires the exact
@@ -539,8 +566,8 @@ battle engine.
   `goals × methods × considerations` curve evaluations plus selector queries over
   beliefs.
 - `worldlab batch` records decisions per second and ns per decision for every run;
-  `worldlab bench` appends elapsed time, snapshot and chronicle size and belief counts
-  to `experiments/bench.csv`. No new mechanic may raise ns-per-decision by more than
+  `worldlab bench` appends complete metrics, population, day cap and instrumentation
+  flags to `experiments/bench.json`. Its default cap is 60 days. No new mechanic may raise ns-per-decision by more than
   2x without a decision entry.
 - A review or decision asks the same subjective questions many times (how far, do I
   know it, how dangerous, where would I train). `agent::Deliberation` borrows one

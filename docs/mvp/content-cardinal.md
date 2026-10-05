@@ -120,9 +120,10 @@ them. `build` compiles the world pack (with `--overlay`, §8), `build-battle` th
 battle pack (each `--with` layers a further directory on top, as the battle tests'
 rules layer does), `build-battle-text` the narration pack against a compiled battle
 pack, `build-scenarios` the scenario files, `check-bridge` the pairing of world and
-battle entries, `inventory` prints what the packs define as JSON, and
-`cards-schema`, `pack-prompt`, `check-cards` and `import-cards` serve content cards
-(below). `make content` and `make battle-content` run the builds into
+battle entries, and `inventory` prints what the packs define as JSON.
+The separate `a2-cards` binary provides `cards-schema`, `pack-prompt`,
+`check-cards` and `import-cards` (below). `make content` and `make battle-content`
+run the builds into
 `target/content/`. `worldlab` and `battlelab` compile from a tree directly, and
 `worldlab` runs the bridge check before it starts a world.
 
@@ -163,13 +164,13 @@ no line.
 
 A large pack written outside the repository arrives as content cards: strict JSON
 describing floors, zones, weapon types, techniques, statuses, body plans, creatures,
-bosses, items, quests and vendors on documented scales (`crates/cardinal/src/cards.rs`
-is the definition; `a2-cardinal cards-schema` prints it). A card file is one part:
+bosses, items, quests and vendors on documented scales (`crates/cards/src/cards.rs`
+is the definition; `a2-cards cards-schema` prints it). A card file is one part:
 `shared`, or `floor-01` to `floor-10`.
 
-`pack-prompt` prints the request for a pack (use `--template
-docs/content/pack-prompt.template.md --examples tests/cards/sample`), `check-cards`
-lists everything wrong with a pack one line each, and `import-cards` writes it into
+`a2-cards pack-prompt` prints the request for a pack (use `--template
+docs/content/pack-prompt.template.md --examples tests/cards/sample`), `a2-cards check-cards`
+lists everything wrong with a pack one line each, and `a2-cards import-cards` writes it into
 the tree as source.
 
 The request is printed, not kept: it is built from the template and from what the
@@ -503,3 +504,18 @@ Not now. Revisit if any of these become true:
 
 At that point the KDL definitions are the corpus that tells us what the language
 must express.
+
+## 10. Runtime references
+
+Compilation and loading resolve executable names and the simulation's named facts,
+chronicle kinds, curves, traits, skills, goals, careers, memory kinds and relationship
+rules into typed references. Playable compiled packs must retain every named definition
+used by the runtime; an absent definition is a compilation or load error. Kernel
+fixtures can construct partial packs and keep missing references as explicit options.
+
+The reference table is derived state, excluded from pack serialization and the content
+fingerprint. Code that constructs or edits a pack directly must rebuild it with
+`Content::resolve_runtime()` before using it. Sharing a pack through
+`World::new_shared` rejects a stale table instead of running against outdated
+references. This cache does not change the pack layout version. Card tooling
+depends on Cardinal; the compiler and runtime tools do not build the card schema generator.

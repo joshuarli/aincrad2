@@ -801,3 +801,66 @@ their numbers; `battlelab check` prints the same measured numbers.
 
 **Revisit when.** A creature's world side needs a number a rule reads: it is added with
 its reader, not in advance.
+
+### D57 — Borrow subjective state and isolate content tooling
+
+**Decision.** Native decisions use a borrowed subjective view with private backing
+state. Owned observations remain the controller and storage boundary. Packs are
+shared immutable references; executable names are resolved and validated before
+execution. Protocol version 8 uses direct typed IDs and typed repeated-step
+conditions; snapshot format 11 records passive rejection counters and those
+conditions. The derived runtime table is excluded from pack encoding.
+
+Card schemas, prompts, checking and imports move from Cardinal to the `a2-cards`
+binary, superseding the placement in D49 and D53. Bounded scoped native workers
+replace Rayon, superseding its retention in D53. They preserve ordered results;
+causal mutation stays serial. Serde and the battle engine remain unchanged.
+
+Life perception retains deaths and refreshes held life claims without creating a
+positive fact for every previously unknown living player. This changes acquired
+knowledge and belief eviction pressure. Shared party waits finish as one cohort
+when proposal delivery interrupts a member, preserving their completion ordering.
+
+**Why.** Borrowing and indexing remove repeated copies and scans while preserving
+the information agents can see. Separating card tooling and using standard-library
+workers reduce the runtime build's dependency closure. Sparse life observations
+reduce churn in bounded belief sets; measured batch outcomes judge the tradeoff.
+
+**Cost.** Old protocol clients and snapshots are rejected; no migration or command
+shim is supplied. Inline intention capacity increases resident player size. The
+borrowed projection and its owned adapter require parity tests, and missing required
+runtime names now fail at pack compilation or load.
+
+**Revisit when.** Content needs larger cognition bounds, batch outcomes expose a
+knowledge regression, or measured independent workloads outgrow the scoped workers.
+
+### D58 — Isolated, opt-in allocation measurements
+
+**Decision.** The owner approved an unsafe exception confined to
+`a2-allocation-audit`. Its std-only `GlobalAlloc` implementation forwards all four
+allocator methods unchanged to `System`; recording uses plain thread-local state,
+never allocates or unwinds, and aborts on overflow or unexpected reentry. All
+production simulation crates retain the unsafe prohibition. Worldlab and sim's
+`allocation-audit` features are off by default; normal tool dependency graphs do
+not contain the counter crate.
+
+A measured seed owns one thread-local run scope. Native view, review, offers,
+decision and battle engine scopes report gross and exclusive allocation traffic
+and passive elapsed time. World initialization and sampled state accounting count;
+content compilation, persistence, hashing, analysis and reports do not. Counters
+and clocks never enter world state, agent information or hashes. Tests require
+measured and ordinary runs to produce the same final hash and persistence to leave
+allocation counts unchanged.
+
+**Why.** Per-phase counts identify work that whole-process allocation counts hide.
+Keeping the pointer-forwarding code in one small crate gives it an auditable
+exception without weakening the simulation's rules or adding dependencies.
+
+**Cost.** Counting and phase clocks add measurement overhead. Their times are
+instrumented diagnostics, not evidence for the release speed gate. Requested
+bytes describe traffic rather than live memory, and independent child-thread
+allocations do not belong to a parent thread's run. Optional stack inspection
+uses an external profiler; stack capture is not part of the allocator callback.
+
+**Revisit when.** Runs perform independent internal work on child threads, or a
+phase profile demonstrates that optional allocation stack sampling is needed.

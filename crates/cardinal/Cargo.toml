@@ -17,9 +17,6 @@ a2-battle.workspace = true
 a2-battle-text.workspace = true
 blake3 = { workspace = true, features = ["std"] }
 lexopt.workspace = true
-serde.workspace = true
-serde_json.workspace = true
-schemars.workspace = true
 
 [lints]
 workspace = true

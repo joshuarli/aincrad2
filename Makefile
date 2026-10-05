@@ -9,7 +9,7 @@ MAKEFLAGS += --no-print-directory
 SEED ?= 1
 
 .PHONY: help setup check lint lint-floats test \
-        content battle-content battle-check battle-dashboard determinism run probe mvp ci clean
+        content battle-content battle-check battle-dashboard determinism run probe mvp ci clean clean-runs
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -86,6 +86,8 @@ mvp: ## Simulate one world and write its offline HTML history (SEED=n)
 # ── CI ────────────────────────────────────────────────────────────────────────
 ci: check test determinism battle-check ## Everything a change must pass: lints, tests, determinism, the battle suites
 
-clean: ## Remove build outputs
+clean: clean-runs ## Remove build outputs
 	cargo clean
+
+clean-runs: ## Remove generated simulation runs and batches
 	rm -rf runs batches

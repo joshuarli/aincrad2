@@ -24,7 +24,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     for day in 0..=world.time.day() {values.insert(format!("deaths.day.{day}"),0);}
     for player in &world.players {
         if let Some(career) = &player.mind.career {
-            *values.entry(format!("career.{}", world.content.careers[career.id.index()].name)).or_default() += 1;
+            *values.entry(format!("career.{}", world.content.careers[career.index()].name)).or_default() += 1;
         }
     }
     for event in &world.chronicle {
@@ -68,6 +68,13 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     let decisions:i64=world.players.iter().map(|player|i64::from(player.cognition.decisions)).sum();
     let switches:i64=world.players.iter().map(|player|i64::from(player.cognition.voluntary_switches)).sum();
     values.insert("decision_count".into(),decisions);
+    let attempts:i64=world.players.iter().map(|player|i64::from(player.cognition.turn_attempts)).sum();
+    let rejected:i64=world.players.iter().map(|player|i64::from(player.cognition.rejected_actions)).sum();
+    values.insert("turn_attempt_count".into(),attempts);
+    values.insert("rejected_action_count".into(),rejected);
+    values.insert("rejected_act_count".into(),world.players.iter().map(|player|i64::from(player.cognition.rejected_acts)).sum());
+    values.insert("retry_fallback_count".into(),world.players.iter().map(|player|i64::from(player.cognition.retry_fallbacks)).sum());
+    if attempts>0 {values.insert("rejected_action_share_permille".into(),mul_div(rejected,1000,attempts));}
     values.insert("voluntary_intention_switches".into(),switches);
     if !world.players.is_empty()&&world.time.0>0 {values.insert("voluntary_switches_per_player_day_milli".into(),mul_div(switches,1_440_000,world.players.len() as i64*i64::from(world.time.0)));}
     let waking:i64=world.players.iter().map(|player|i64::try_from(player.cognition.waking_minutes).expect("waking time fits")).sum();

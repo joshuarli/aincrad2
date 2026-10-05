@@ -11,7 +11,7 @@ floor 1 (5 monsters, 7 weapons, 4 armor pieces, 8 items, 3 quests, 1 vendor).
 
 ## Where it went
 
-`a2-cardinal import-cards content/cards/pack-01 --into content` writes it into the
+`a2-cards import-cards content/cards/pack-01 --into content` writes it into the
 tree as ordinary source, 162 files, each starting with `// Imported from content
 cards.`:
 
@@ -56,7 +56,7 @@ It compiles, fights and is narrated, and it is not ready to be played:
 
 - **Not calibrated.** Three level-10 adventurers kill two level-10 Trembling Oxen in
   200 of 200 fights without a death. Creature numbers are derived by rule from the
-  cards (see `crates/cardinal/src/import_floors.rs`); each floor needs `battlelab
+  cards (see `crates/cards/src/import_floors.rs`); each floor needs `battlelab
   sweep` scenarios and tuning before `pack.kdl` lists it.
 - **Templated writing.** 108 of the 122 creatures share one sentence of lore and one
   tell with only names changed, 108 share the verbs "struck, battered, cut", and all

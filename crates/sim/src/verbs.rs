@@ -3,6 +3,7 @@ use a2_base::ids::*;
 use a2_base::{Permille,SimTime};
 use a2_base::fixed::mul_div;
 use a2_content::ItemKind;
+use a2_content::runtime::{ChronicleName, DriftName, FactName, MemoryName, RelRuleName, SkillName, VerbName};
 use a2_protocol::*;
 use crate::state::*;
 use crate::rng::{stream,RngTag};
@@ -43,8 +44,8 @@ impl World {
     }
     fn validate_via(&self,id:PlayerId,via:Option<StoryletId>,act:&Act)->Result<Option<Opportunity>,Failure> {
         if let Some(via)=via {
-            let view=self.observe_state(id);
-            let offer=crate::storylet::offers_for_storylet(&view,&self.content,self.seed,via).into_iter().find(|offer|offer.act==*act&&self.offer_available(offer)).ok_or(Failure::InvalidParams)?;
+            let view=self.observe_view_minding(id,self.players[id.index()].mind.clone());
+            let offer=crate::storylet::matching_offer_view(&view,&self.content,self.seed,via,act,|offer|self.offer_available(offer)).ok_or(Failure::InvalidParams)?;
             return Ok(Some(offer));
         }
         Ok(None)
@@ -55,7 +56,7 @@ impl World {
         match act.clone() {
             Act::Buy {vendor,item,qty}=>{if qty==0{return Err(Failure::InvalidParams);}let v=self.content.vendors.get(vendor.index()).ok_or(Failure::TargetUnavailable)?;if v.location!=location{return Err(Failure::NotAtLocation);}let price=v.stock.iter().find(|s|s.item==item).ok_or(Failure::MissingItems)?.price;let cost=u32::from(price)*u32::from(qty);if cost>i32::MAX as u32{return Err(Failure::InvalidParams);}
         if self.players[id.index()].wallet<cost{return Err(Failure::InsufficientCol);}let kind=self.content.items[item.index()].kind;if matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide) {if self.players[id.index()].unique_items.len()+usize::from(qty)>16{return Err(Failure::InvalidParams);}}else if !self.players[id.index()].inventory.contains_key(&item)&&self.players[id.index()].inventory.len()>=24{return Err(Failure::InvalidParams);}
-        if !matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide)&&self.players[id.index()].inventory.get(&item).copied().unwrap_or(0).checked_add(qty).is_none(){return Err(Failure::InvalidParams);}self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);if matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide){for _ in 0..qty{self.create_item(item,id);}}else {let count=self.players[id.index()].inventory.entry(item).or_default();*count=count.checked_add(qty).ok_or(Failure::InvalidParams)?;}self.record("buy",vec![id],location,None,None,i32::try_from(cost).expect("price fits"));}
+        if !matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide)&&self.players[id.index()].inventory.get(&item).copied().unwrap_or(0).checked_add(qty).is_none(){return Err(Failure::InvalidParams);}self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);if matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide){for _ in 0..qty{self.create_item(item,id);}}else {let count=self.players[id.index()].inventory.entry(item).or_default();*count=count.checked_add(qty).ok_or(Failure::InvalidParams)?;}self.record(ChronicleName::Buy,vec![id],location,None,None,i32::try_from(cost).expect("price fits"));}
             Act::Sell {vendor,item,qty}=>{
                 if qty==0{return Err(Failure::InvalidParams);}
                 let v=self.content.vendors.get(vendor.index()).ok_or(Failure::TargetUnavailable)?;
@@ -70,28 +71,28 @@ impl World {
                     for instance in instances{self.transfer_item(instance,ItemOwner::Destroyed);}
                 }else{self.consume(id,item,qty)?;}
                 self.players[id.index()].wallet=balance;self.money_sources+=u64::from(price);
-                self.record("sell",vec![id],location,None,None,i32::try_from(price).expect("validated price fits"));
+                self.record(ChronicleName::Sell,vec![id],location,None,None,i32::try_from(price).expect("validated price fits"));
             }
             Act::TakeQuest {quest}=>{let q=self.content.quests.get(quest.index()).ok_or(Failure::TargetUnavailable)?;if q.location!=location{return Err(Failure::NotAtLocation);}
                 if self.players[id.index()].completed_quests.contains(&quest)||self.players[id.index()].quests.contains(&quest){return Err(Failure::InvalidParams);}
                 let teachings:Vec<_>=q.teaches.iter().map(|fact|{let key=FactKey {kind:fact.kind,a:fact.a,b:fact.b};let value=self.truth(&key).expect("quest teaching requires authored truth");Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false}}).collect();
                 self.players[id.index()].quests.push(quest);self.players[id.index()].quests.sort();
-                self.record("quest-taken",vec![id],location,None,None,i32::from(quest.0));for belief in teachings{self.learn(id,belief);}
+                self.record(ChronicleName::QuestTaken,vec![id],location,None,None,i32::from(quest.0));for belief in teachings{self.learn(id,belief);}
             }
             Act::TurnIn {quest}=>{let q=self.content.quests.get(quest.index()).ok_or(Failure::TargetUnavailable)?.clone();if q.location!=location{return Err(Failure::NotAtLocation);}
         if !self.players[id.index()].quests.contains(&quest){return Err(Failure::InvalidParams);}
-        if self.players[id.index()].unique_items.len()>=16{return Err(Failure::InvalidParams);}self.consume(id,q.needs,q.quantity)?;self.players[id.index()].quests.retain(|q|*q!=quest);self.players[id.index()].completed_quests.push(quest);self.players[id.index()].completed_quests.sort();let item=self.create_item(q.reward,id);self.record("quest-completed",vec![id],location,Some(item),None,i32::from(quest.0));}
+        if self.players[id.index()].unique_items.len()>=16{return Err(Failure::InvalidParams);}self.consume(id,q.needs,q.quantity)?;self.players[id.index()].quests.retain(|q|*q!=quest);self.players[id.index()].completed_quests.push(quest);self.players[id.index()].completed_quests.sort();let item=self.create_item(q.reward,id);self.record(ChronicleName::QuestCompleted,vec![id],location,Some(item),None,i32::from(quest.0));}
             Act::Equip {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}match self.content.items[instance.kind.index()].kind {ItemKind::Weapon=>self.players[id.index()].weapon=Some(item),ItemKind::Armor=>self.players[id.index()].armor=Some(item),_=>return Err(Failure::InvalidParams)}}
             Act::Use {kind}=>{let definition=self.content.items.get(kind.index()).ok_or(Failure::MissingItems)?;if definition.kind!=ItemKind::Consumable{return Err(Failure::InvalidParams);}let heal=u32::from(definition.heal);self.consume(id,kind,1)?;self.players[id.index()].body.hp=self.players[id.index()].body.hp.saturating_add(heal).min(self.players[id.index()].body.hp_max);}
-            Act::Read {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id)||self.content.items[instance.kind.index()].kind!=ItemKind::Guide{return Err(Failure::MissingItems);}for mut belief in instance.facts.clone(){belief.source=Source::Book(item);belief.learned=self.time;belief.confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));belief.hops=belief.hops.saturating_add(1);self.learn(id,belief);}self.record("guide-read",vec![id],location,Some(item),None,0);}
+            Act::Read {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id)||self.content.items[instance.kind.index()].kind!=ItemKind::Guide{return Err(Failure::MissingItems);}for mut belief in instance.facts.clone(){belief.source=Source::Book(item);belief.learned=self.time;belief.confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));belief.hops=belief.hops.saturating_add(1);self.learn(id,belief);}self.record(ChronicleName::GuideRead,vec![id],location,Some(item),None,0);}
             Act::SetSkillSlot {slot,skill}=>{if slot>=2||skill.index()>=self.content.skills.len(){return Err(Failure::InvalidParams);}let p=&mut self.players[id.index()];if p.slots.iter().enumerate().any(|(other,s)|other!=usize::from(slot)&&*s==Some(skill)){return Err(Failure::InvalidParams);}
         if let Some(old)=p.slots[usize::from(slot)] && old!=skill{p.proficiency.insert(old,Permille::ZERO);}p.slots[usize::from(slot)]=Some(skill);p.proficiency.entry(skill).or_insert(Permille::ZERO);self.observe_own_skills(id);}
             Act::SetPolicy {policy}=>{if policy.tavern_talk>4{return Err(Failure::InvalidParams);}self.players[id.index()].policy=policy;}
             Act::Tell {to,facts,via}=>{let offer=self.validate_via(id,via,&act)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !crate::social::valid_fact(&self.content,&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.players[id.index()].beliefs.iter().find(|b|b.key==key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
                 if value!=held.value&&!kind.lie_allowed{return Err(Failure::LieNotAllowed);}let mut belief=held.clone();belief.value=value;selected.push((belief,value!=held.value));}
                 let contact=!selected.is_empty();
-                for (belief,lie) in selected {self.tell_fact(id,to,belief);if lie {self.record("lie",vec![id,to],location,None,None,0);}}
-                if contact {let event=self.record("conversation",vec![id,to],location,None,None,0);self.relation_effect(id,to,"conversation",event,None);self.relation_effect(to,id,"conversation",event,None);}
+                for (belief,lie) in selected {self.tell_fact(id,to,belief);if lie {self.record(ChronicleName::Lie,vec![id,to],location,None,None,0);}}
+                if contact {let event=self.record(ChronicleName::Conversation,vec![id,to],location,None,None,0);self.relation_effect(id,to,RelRuleName::Conversation,event,None);self.relation_effect(to,id,RelRuleName::Conversation,event,None);}
                 self.consume_storylet(offer);}
             Act::Propose {to,proposal,via}=>{let offer=self.validate_via(id,via,&act)?;self.propose(id,to,proposal,via)?;self.consume_storylet(offer);}
             Act::AnnounceRaid {boss,at,window}=>self.announce_raid(id,boss,at,window)?,
@@ -102,7 +103,7 @@ impl World {
         if !v.smith&&matches!(service,NpcService::Upgrade {..}){return Err(Failure::NotAllowedHere);}let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}
         let kind=self.content.items[instance.kind.index()].kind;
         // A shop mends whatever wears; only a blade can be tempered further.
-        if !(kind==ItemKind::Weapon||(kind==ItemKind::Armor&&matches!(service,NpcService::Repair)&&self.content.items[instance.kind.index()].durability>0)){return Err(Failure::InvalidParams);}match service {NpcService::Repair=>{let fee=u32::from(self.content.tuning.npc_repair_fee);self.pay_sink(id,fee)?;self.mend_item(item,None);self.record("repair",vec![id],location,Some(item),None,0);},NpcService::Upgrade {plus}=>{self.validate_upgrade(id,item,plus,false)?;let fee=u32::from(self.content.tuning.npc_upgrade_fee);if self.players[id.index()].wallet<fee{return Err(Failure::InsufficientCol);}self.pay_sink(id,fee)?;self.upgrade_attempt(id,item,plus,None,true)?;}}}
+        if !(kind==ItemKind::Weapon||(kind==ItemKind::Armor&&matches!(service,NpcService::Repair)&&self.content.items[instance.kind.index()].durability>0)){return Err(Failure::InvalidParams);}match service {NpcService::Repair=>{let fee=u32::from(self.content.tuning.npc_repair_fee);self.pay_sink(id,fee)?;self.mend_item(item,None);self.record(ChronicleName::Repair,vec![id],location,Some(item),None,0);},NpcService::Upgrade {plus}=>{self.validate_upgrade(id,item,plus,false)?;let fee=u32::from(self.content.tuning.npc_upgrade_fee);if self.players[id.index()].wallet<fee{return Err(Failure::InsufficientCol);}self.pay_sink(id,fee)?;self.upgrade_attempt(id,item,plus,None,true)?;}}}
         }
         Ok(())
     }
@@ -130,11 +131,11 @@ impl World {
     }
     fn consume_storylet(&mut self,offer:Option<Opportunity>){
         if let Some(offer)=offer {
-            let id=offer.storylet.id;let cooldown=self.content.storylets[id.index()].cooldown_minutes;
-            let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().take(4).enumerate(){cast[slot]=player.id.0;}
+            let id=offer.storylet;let cooldown=self.content.storylets[id.index()].cooldown_minutes;
+            let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().take(4).enumerate(){cast[slot]=player.0;}
             self.storylet_cooldowns.insert((id,cast),SimTime(self.time.0.checked_add(u32::from(cooldown)).expect("time fits")));
-            let actors:Vec<_>=offer.cast.iter().map(|player|player.id).collect();let actor=actors[0];
-            let event=self.record("storylet-offer",actors.clone(),self.players[actor.index()].body.location,None,None,i32::from(id.0));
+            let actors:Vec<_>=offer.cast.to_vec();let actor=actors[0];
+            let event=self.record(ChronicleName::StoryletOffer,actors.clone(),self.players[actor.index()].body.location,None,None,i32::from(id.0));
             self.stories.push(StoryMatch {storylet:id,time:self.time,actors,event});
         }
     }
@@ -158,7 +159,7 @@ impl World {
             Action::Upgrade {item,plus,commission}=>{if let Some(cid)=commission {self.validate_commission(id,*cid,*item,*plus)?;}
         if !safe{return Err(Failure::NotAllowedHere);}self.validate_upgrade(id,*item,*plus,true)?;u32::from(self.content.tuning.upgrade_minutes)},
             Action::Repair {item}=>{if !safe{return Err(Failure::NotAllowedHere);}
-        if !self.has_skill(id,"smithing"){return Err(Failure::MissingSkill);}
+        if !self.has_skill(id,SkillName::Smithing){return Err(Failure::MissingSkill);}
         if !self.items.get(item.index()).is_some_and(|i|i.owner==ItemOwner::Player(id)&&matches!(self.content.items[i.kind.index()].kind,ItemKind::Weapon|ItemKind::Armor)&&self.content.items[i.kind.index()].durability>0){return Err(Failure::MissingItems);}u32::from(self.content.tuning.repair_minutes)},
             Action::WriteGuide {facts}=>{if !safe{return Err(Failure::NotAllowedHere);}
         if facts.is_empty()||facts.len()>16{return Err(Failure::InvalidParams);}
@@ -166,18 +167,18 @@ impl World {
             Action::CopyGuide {item}=>{if !safe{return Err(Failure::NotAllowedHere);}
         if p.unique_items.len()>=16{return Err(Failure::InvalidParams);}
         if !self.items.get(item.index()).is_some_and(|i|i.owner==ItemOwner::Player(id)&&self.content.items[i.kind.index()].kind==ItemKind::Guide){return Err(Failure::MissingItems);}let page=self.content.items.iter().find(|i|i.kind==ItemKind::Page).ok_or(Failure::MissingItems)?.id;if p.inventory.get(&page).copied().unwrap_or(0)==0{return Err(Failure::MissingItems);}u32::from(self.content.tuning.copy_guide_minutes)},
-            Action::FightBoss=>{let boss=self.content.bosses.iter().find(|b|b.location==location).ok_or(Failure::NotAllowedHere)?;if self.bosses[boss.id.index()].engaged_by.is_some(){return Err(Failure::BossEngaged);}let verb=self.content.verbs.iter().find(|verb|verb.name=="fight-boss").expect("fight-boss requires an authored verb definition");u32::from(verb.max_minutes.min(self.content.tuning.max_episode_minutes))},
+            Action::FightBoss=>{let boss=self.content.bosses.iter().find(|b|b.location==location).ok_or(Failure::NotAllowedHere)?;if self.bosses[boss.id.index()].engaged_by.is_some(){return Err(Failure::BossEngaged);}let verb=self.content.runtime.verb(VerbName::FightBoss).map(|kind|&self.content.verbs[kind.index()]).expect("fight-boss requires an authored verb definition");u32::from(verb.max_minutes.min(self.content.tuning.max_episode_minutes))},
             Action::Wait {minutes}=>{if *minutes==0{return Err(Failure::InvalidParams);}u32::from(*minutes).min(u32::from(self.content.tuning.max_episode_minutes))},
-            Action::Treat {patient}=>{if !safe{return Err(Failure::NotAllowedHere);}self.treatable(id,*patient)?;self.verb_minutes("treat")},
+            Action::Treat {patient}=>{if !safe{return Err(Failure::NotAllowedHere);}self.treatable(id,*patient)?;self.verb_minutes(VerbName::Treat)},
             Action::RestToHeal {hours}=>{if !safe{return Err(Failure::NotAllowedHere);}
         if *hours==0||*hours>6{return Err(Failure::InvalidParams);}u32::from(*hours)*60},
-            Action::CraftProsthetic {patient,part}=>{if !safe{return Err(Failure::NotAllowedHere);}self.fittable(id,*patient,*part)?;self.verb_minutes("craft-prosthetic")},
+            Action::CraftProsthetic {patient,part}=>{if !safe{return Err(Failure::NotAllowedHere);}self.fittable(id,*patient,*part)?;self.verb_minutes(VerbName::CraftProsthetic)},
             // A move in a fight is answered where the fight is waiting, never begun as an episode.
             Action::BattleMove {..}=>return Err(Failure::NotAllowedHere),
         };
         if duration==0 {return Err(Failure::InvalidParams);}
-        let verb_name=match &action {Action::Travel {..}=>"travel",Action::Rest {..}=>"rest",Action::Hunt {..}=>"hunt",Action::Explore=>"explore",Action::HangOut {..}=>"hang-out",Action::Upgrade {..}=>"upgrade",Action::Repair {..}=>"repair",Action::WriteGuide {..}=>"write-guide",Action::CopyGuide {..}=>"copy-guide",Action::FightBoss=>"fight-boss",Action::Wait {..}=>"wait",Action::Treat {..}=>"treat",Action::RestToHeal {..}=>"rest-to-heal",Action::CraftProsthetic {..}=>"craft-prosthetic",Action::BattleMove {..}=>unreachable!("refused above")};
-        if let Some(verb)=self.content.verbs.iter().find(|v|v.name==verb_name) && (duration<u32::from(verb.min_minutes)||duration>u32::from(verb.max_minutes)){return Err(Failure::InvalidParams);}
+        let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Upgrade {..}=>VerbName::Upgrade,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::CraftProsthetic {..}=>VerbName::CraftProsthetic,Action::BattleMove {..}=>unreachable!("refused above")};
+        if let Some(verb)=self.content.runtime.verb(verb_name).map(|kind|&self.content.verbs[kind.index()]) && (duration<u32::from(verb.min_minutes)||duration>u32::from(verb.max_minutes)){return Err(Failure::InvalidParams);}
         let full_duration=duration;
 
         let mut duration=duration.min(u32::from(self.content.tuning.max_episode_minutes));
@@ -236,7 +237,7 @@ impl World {
         for &member in members {let p=&mut self.players[member.index()];let recovered=mul_div(i64::from(minutes),i64::from(self.content.tuning.rest_fatigue_per_hour),60);p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)-recovered).max(0)).expect("fatigue fits");let heal=mul_div(i64::from(p.body.hp_max),i64::from(minutes),i64::from(self.content.tuning.rest_full_hp_minutes));p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");}
     }
     /// What an authored verb of fixed length takes.
-    fn verb_minutes(&self,name:&str)->u32 {u32::from(self.content.verbs.iter().find(|verb|verb.name==name).unwrap_or_else(||panic!("{name} requires an authored verb definition")).min_minutes)}
+    fn verb_minutes(&self,name:VerbName)->u32 {let id=self.content.runtime.verb(name).unwrap_or_else(||panic!("{} requires an authored verb definition",name.name()));u32::from(self.content.verbs[id.index()].min_minutes)}
     /// Whether `healer` can tend `patient` now: together, and something on the patient wants tending.
     fn treatable(&self,healer:PlayerId,patient:PlayerId)->Result<(),Failure> {
         let other=self.players.get(patient.index()).ok_or(Failure::TargetUnavailable)?;
@@ -260,8 +261,8 @@ impl World {
             tended+=1;
         }
         let actors=if healer==patient {vec![healer]}else{vec![healer,patient]};
-        let event=self.record("treated",actors,location,None,None,tended);
-        if healer!=patient {self.relation_effect(patient,healer,"treated-me",event,None);}
+        let event=self.record(ChronicleName::Treated,actors,location,None,None,tended);
+        if healer!=patient {self.relation_effect(patient,healer,RelRuleName::TreatedMe,event,None);}
         Ok(())
     }
     /// Bed rest: every wound that is mending mends that much sooner, and the nerves settle.
@@ -284,7 +285,7 @@ impl World {
     }
     /// Whether `smith` can make and fit a part for `patient` now, and the kind of thing it would be.
     fn fittable(&self,smith:PlayerId,patient:PlayerId,part:u8)->Result<ItemKindId,Failure> {
-        if !self.has_skill(smith,"smithing") {return Err(Failure::MissingSkill);}
+        if !self.has_skill(smith,SkillName::Smithing) {return Err(Failure::MissingSkill);}
         let other=self.players.get(patient.index()).ok_or(Failure::TargetUnavailable)?;
         if !other.is_alive()||other.body.location!=self.players[smith.index()].body.location {return Err(Failure::TargetUnavailable);}
         if !other.injuries.iter().any(|injury|injury.part==part&&injury.bare_loss()) {return Err(Failure::InvalidParams);}
@@ -303,37 +304,37 @@ impl World {
         self.items[item.index()].maker=Some(smith);
         let worn=self.players[patient.index()].injuries.iter_mut().find(|injury|injury.part==part&&injury.bare_loss()).expect("checked fittable");
         worn.prosthetic=Some(item);
-        self.grow_skill(smith,"smithing",self.content.tuning.smithing_skill_gain);
+        self.grow_skill(smith,SkillName::Smithing,self.content.tuning.smithing_skill_gain);
         let actors=if smith==patient {vec![smith]}else{vec![smith,patient]};
-        let event=self.record("prosthetic-made",actors,location,Some(item),None,i32::from(part));
-        if smith!=patient {self.relation_effect(patient,smith,"made-my-limb",event,None);}
+        let event=self.record(ChronicleName::ProstheticMade,actors,location,Some(item),None,i32::from(part));
+        if smith!=patient {self.relation_effect(patient,smith,RelRuleName::MadeMyLimb,event,None);}
         Ok(())
     }
     fn believed_travel(&self,id:PlayerId,from:LocationId,to:LocationId)->Option<u32> {
         if from==to{return Some(0);}
         let mut view=self.observe_state(id);
-        if from!=view.me.location.id {view.me.location=self.named_location(from);view.here.routes.clear();}
+        if from!=view.me.location {view.me.location=from;view.here.routes.clear();}
         crate::agent::travel_minutes(&view,&self.content,to)
     }
-    pub(crate) fn has_skill(&self,id:PlayerId,name:&str)->bool {self.content.skills.iter().find(|s|s.name==name).is_some_and(|s|self.players[id.index()].slots.contains(&Some(s.id)))}
-    pub(crate) fn skill(&self,id:PlayerId,name:&str)->u16 {self.content.skills.iter().find(|s|s.name==name).and_then(|s|self.players[id.index()].proficiency.get(&s.id)).map_or(0,|p|p.get())}
-    pub(crate) fn grow_skill(&mut self,id:PlayerId,name:&str,gain:u16){let Some(skill)=self.content.skills.iter().find(|s|s.name==name).map(|s|s.id)else{return;};if self.players[id.index()].slots.contains(&Some(skill)){let prof=self.players[id.index()].proficiency.entry(skill).or_insert(Permille::ZERO);let addition=mul_div(i64::from(gain),1000-i64::from(prof.get()),1000);*prof=Permille::new(i32::from(prof.get())+i32::try_from(addition).expect("gain fits"));}}
+    pub(crate) fn has_skill(&self,id:PlayerId,name:SkillName)->bool {self.content.runtime.skill(name).map(|kind|&self.content.skills[kind.index()]).is_some_and(|s|self.players[id.index()].slots.contains(&Some(s.id)))}
+    pub(crate) fn skill(&self,id:PlayerId,name:SkillName)->u16 {self.content.runtime.skill(name).map(|kind|&self.content.skills[kind.index()]).and_then(|s|self.players[id.index()].proficiency.get(&s.id)).map_or(0,|p|p.get())}
+    pub(crate) fn grow_skill(&mut self,id:PlayerId,name:SkillName,gain:u16){let Some(skill)=self.content.runtime.skill(name)else{return;};if self.players[id.index()].slots.contains(&Some(skill)){let prof=self.players[id.index()].proficiency.entry(skill).or_insert(Permille::ZERO);let addition=mul_div(i64::from(gain),1000-i64::from(prof.get()),1000);*prof=Permille::new(i32::from(prof.get())+i32::try_from(addition).expect("gain fits"));}}
     pub(crate) fn complete_episode(&mut self,id:PlayerId) {
         let Some(activity)=self.players[id.index()].activity.clone()else{return;};
         let members=self.group_members(id);let minutes=self.time.0-activity.started.0;
         let before:Vec<_>=members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:self.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.clone(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
         let mut wins=0u16;let location=self.players[id.index()].body.location;
         match activity.action.clone(){
-            Action::Travel {to}=>{let edge=self.content.edges.iter().find(|e|(e.from==location&&e.to==to)||(e.to==location&&e.from==to)).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {for &member in &members{self.fatigue(member,minutes,self.content.tuning.travel_fatigue);}self.record("travel",members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));return self.finish_episode(id,activity,minutes,wins,before);}}for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;if !self.players[member.index()].visited.contains(&to){self.players[member.index()].visited.push(to);self.players[member.index()].visited.sort();}self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.discover(member,to,true);self.observe_facts(member);self.settle_commitments(member);}self.record("travel-arrived",members.clone(),to,None,None,i32::try_from(minutes).expect("duration fits"));},
-            Action::Rest {..}=>{self.rest(&members,minutes);self.record("rest",members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));},
-            Action::Hunt {..}=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;if let Some(party)=self.players[id.index()].party{self.parties[party.index()].hunts+=1;self.record("party-hunt",members.clone(),location,None,None,i32::from(wins));}for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}}self.record("hunt",members.clone(),location,None,None,i32::from(wins));},
-            Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,activity.id);}self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}self.record("explore",members.clone(),location,None,None,0);},
+            Action::Travel {to}=>{let edge=self.content.edges.iter().find(|e|(e.from==location&&e.to==to)||(e.to==location&&e.from==to)).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {for &member in &members{self.fatigue(member,minutes,self.content.tuning.travel_fatigue);}self.record(ChronicleName::Travel,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));return self.finish_episode(id,activity,minutes,wins,before);}}for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;if !self.players[member.index()].visited.contains(&to){self.players[member.index()].visited.push(to);self.players[member.index()].visited.sort();}self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.discover(member,to,true);self.observe_facts(member);self.settle_commitments(member);}self.record(ChronicleName::TravelArrived,members.clone(),to,None,None,i32::try_from(minutes).expect("duration fits"));},
+            Action::Rest {..}=>{self.rest(&members,minutes);self.record(ChronicleName::Rest,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));},
+            Action::Hunt {..}=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;if let Some(party)=self.players[id.index()].party{self.parties[party.index()].hunts+=1;self.record(ChronicleName::PartyHunt,members.clone(),location,None,None,i32::from(wins));}for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}}self.record(ChronicleName::Hunt,members.clone(),location,None,None,i32::from(wins));},
+            Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,activity.id);}self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}self.record(ChronicleName::Explore,members.clone(),location,None,None,0);},
             Action::Upgrade {item,plus,commission}=>{if let Err(failure)=self.upgrade_attempt(id,item,plus,commission,false){self.players[id.index()].failures.push(failure);}},
-            Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.players[id.index()].failures.push(Failure::MissingItems);}else{self.mend_item(item,Some(id));self.grow_skill(id,"smithing",self.content.tuning.smithing_skill_gain);self.record("repair",vec![id],location,Some(item),None,0);}},
+            Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.players[id.index()].failures.push(Failure::MissingItems);}else{self.mend_item(item,Some(id));self.grow_skill(id,SkillName::Smithing,self.content.tuning.smithing_skill_gain);self.record(ChronicleName::Repair,vec![id],location,Some(item),None,0);}},
             Action::Treat {patient}=>{if let Err(failure)=self.complete_treat(id,patient){self.players[id.index()].failures.push(failure);}},
             Action::RestToHeal {..}=>{
                 self.rest(&members,minutes);
-                for &member in &members {let eased=self.convalesce(member,minutes);self.record("convalesced",vec![member],location,None,None,i32::from(eased));}
+                for &member in &members {let eased=self.convalesce(member,minutes);self.record(ChronicleName::Convalesced,vec![member],location,None,None,i32::from(eased));}
             },
             Action::CraftProsthetic {patient,part}=>{if let Err(failure)=self.complete_prosthetic(id,patient,part){self.players[id.index()].failures.push(failure);}},
             Action::WriteGuide {facts}=>{
@@ -354,23 +355,23 @@ impl World {
         let selected:Result<Vec<_>,_>=facts.iter().map(|fact|self.players[id.index()].beliefs.iter().find(|b|b.key==FactKey::from(fact)).cloned().ok_or(Failure::InvalidParams)).collect();
         let selected=selected?;let page=self.content.items.iter().find(|i|i.kind==ItemKind::Page).expect("page definition").id;let guide=self.content.items.iter().find(|i|i.kind==ItemKind::Guide).expect("guide definition").id;
         self.consume(id,page,1)?;let item=self.create_item(guide,id);self.items[item.index()].facts=selected;self.items[item.index()].author=Some(id);
-        self.record("guide-written",vec![id],self.players[id.index()].body.location,Some(item),None,0);Ok(())
+        self.record(ChronicleName::GuideWritten,vec![id],self.players[id.index()].body.location,Some(item),None,0);Ok(())
     }
     fn complete_copy_guide(&mut self,id:PlayerId,item:ItemId)->Result<(),Failure> {
         if self.players[id.index()].unique_items.len()>=16{return Err(Failure::InvalidParams);}
         let original=self.items.get(item.index()).filter(|i|i.owner==ItemOwner::Player(id)&&self.content.items[i.kind.index()].kind==ItemKind::Guide).cloned().ok_or(Failure::MissingItems)?;
         let page=self.content.items.iter().find(|i|i.kind==ItemKind::Page).expect("page definition").id;self.consume(id,page,1)?;
         let copy=self.create_item(original.kind,id);self.items[copy.index()].facts=original.facts;self.items[copy.index()].author=original.author;self.items[copy.index()].maker=Some(id);
-        self.record("guide-copied",vec![id],self.players[id.index()].body.location,Some(copy),None,0);Ok(())
+        self.record(ChronicleName::GuideCopied,vec![id],self.players[id.index()].body.location,Some(copy),None,0);Ok(())
     }
     fn finish_episode(&mut self,id:PlayerId,activity:Activity,minutes:u32,wins:u16,before:Vec<EpisodeBefore>) {
         let members:Vec<_>=before.iter().map(|p|p.id).collect();
         for prior in before {
             let member=prior.id;let p=&self.players[member.index()];
             let hp=mul_div(i64::from(p.body.hp),1000,i64::from(p.body.hp_max));
-            if p.is_alive()&&p.episode_damage>0&&hp<i64::from(self.content.tuning.narrow_survival_hp_threshold) {self.own_shock(member,"near-death",i32::try_from(hp).expect("HP fraction fits"));self.apply_drift(member,"narrow-survival");}
+            if p.is_alive()&&p.episode_damage>0&&hp<i64::from(self.content.tuning.narrow_survival_hp_threshold) {self.own_shock(member,ChronicleName::NearDeath,i32::try_from(hp).expect("HP fraction fits"));self.apply_drift(member,DriftName::NarrowSurvival);}
             let p=&mut self.players[member.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);let p=&self.players[member.index()];let unit=u32::from(self.content.tuning.xp_per_level);let total_before=u32::from(prior.level-1)*unit+prior.xp;let total_after=u32::from(p.body.level-1)*unit+p.body.xp;
-            let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.get(&kind).copied().unwrap_or(0));(gain>0).then(||InventoryEntry {item:None,kind:self.named_item(kind),qty:gain,plus:0,durability:0})}).collect();
+            let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.get(&kind).copied().unwrap_or(0));(gain>0).then_some(InventoryEntry {item:None,kind,qty:gain,plus:0,durability:0})}).collect();
             let learned=p.beliefs.iter().filter(|b|prior.beliefs.binary_search(&(b.key,b.value)).is_err()).map(|b|self.belief_status(b)).collect();
             let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,potions_used:p.episode_potions,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)).expect("wallet difference fits"),xp:total_after.saturating_sub(total_before),loot,learned,events:self.chronicle[prior.event_start..].iter().filter(|event|event.actors.contains(&member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
@@ -385,21 +386,21 @@ impl World {
         if let Some(raid)=self.players[id.index()].raid && let Some(leader)=survivors.first().copied() && !self.players[self.raids[raid.index()].leader.index()].is_alive(){self.raids[raid.index()].leader=leader;}
         let mut decisions=survivors;decisions.sort_by_key(|&player|(self.group_leader(player).is_some_and(|leader|leader!=player),player));for &member in &decisions{self.settle_commitments(member);}self.decision_queue.retain(|player|!decisions.contains(player));self.decision_queue.splice(0..0,decisions);
     }
-    fn grow_searching_for_episode(&mut self,id:PlayerId,minutes:u32,share:u16){let gain=mul_div(i64::from(self.content.tuning.searching_skill_gain)*i64::from(minutes),i64::from(share),60_000).min(1000);self.grow_skill(id,"searching",u16::try_from(gain).expect("searching gain fits"));}
+    fn grow_searching_for_episode(&mut self,id:PlayerId,minutes:u32,share:u16){let gain=mul_div(i64::from(self.content.tuning.searching_skill_gain)*i64::from(minutes),i64::from(share),60_000).min(1000);self.grow_skill(id,SkillName::Searching,u16::try_from(gain).expect("searching gain fits"));}
     fn fatigue(&mut self,id:PlayerId,minutes:u32,per_hour:u16){let extra=mul_div(i64::from(minutes),i64::from(per_hour),60);let p=&mut self.players[id.index()];p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)+extra).min(1000)).expect("fatigue fits");}
-    fn validate_upgrade(&self,id:PlayerId,item:ItemId,plus:u8,skill:bool)->Result<(),Failure>{if skill&&!self.has_skill(id,"smithing"){return Err(Failure::MissingSkill);}let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;let kind=&self.content.items[instance.kind.index()];if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}
+    fn validate_upgrade(&self,id:PlayerId,item:ItemId,plus:u8,skill:bool)->Result<(),Failure>{if skill&&!self.has_skill(id,SkillName::Smithing){return Err(Failure::MissingSkill);}let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;let kind=&self.content.items[instance.kind.index()];if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}
         if kind.kind!=ItemKind::Weapon||plus!=instance.plus+1||u16::from(plus)>kind.max_plus{return Err(Failure::InvalidParams);}let upgrade=self.content.upgrades.iter().find(|u|u.plus==u16::from(plus)).ok_or(Failure::InvalidParams)?;for &(kind,qty) in &upgrade.needs {if self.players[id.index()].inventory.get(&kind).copied().unwrap_or(0)<qty{return Err(Failure::MissingItems);}}Ok(())}
     fn validate_commission(&self,id:PlayerId,cid:CommitmentId,item:ItemId,plus:u8)->Result<(),Failure> {let c=self.commitments.get(cid.index()).ok_or(Failure::InvalidParams)?;if c.phase!=CPhase::Open||!c.obligations.iter().any(|o|o.who==id&&o.status==OStatus::Pending&&matches!(o.duty,Duty::Upgrade {item:i,plus:p} if i==item&&p==plus)){return Err(Failure::InvalidParams);}Ok(())}
     // A gain of one whole proficiency already saturates every starting value.
     // Widen authored products before that cap so large valid multipliers remain safe.
-    fn upgrade_attempt(&mut self,id:PlayerId,item:ItemId,plus:u8,commission:Option<CommitmentId>,npc:bool)->Result<(),Failure>{self.validate_upgrade(id,item,plus,!npc)?;if let Some(cid)=commission{self.validate_commission(id,cid,item,plus)?;}let upgrade=self.content.upgrades.iter().find(|u|u.plus==u16::from(plus)).expect("upgrade validated").clone();for (kind,qty) in upgrade.needs{self.consume(id,kind,qty)?;}let multiplier=if npc {i64::from(self.content.tuning.npc_success_multiplier)}else{i64::from(self.content.tuning.player_upgrade_success_base)+mul_div(i64::from(self.skill(id,"smithing")),1,i64::from(self.content.tuning.player_upgrade_skill_divisor))};let chance=Permille::new(i32::try_from(mul_div(i64::from(upgrade.base_success.get()),multiplier,1000)).expect("chance fits"));let success=stream(self.seed,RngTag::Upgrade,u64::from(item.0),u64::from(self.next_episode)).roll(chance);if success{self.items[item.index()].plus=plus;if !npc{self.items[item.index()].maker=Some(id);}}let history=&mut self.items[item.index()].upgrades;if history.len()>=16{history.remove(0);}history.push((self.time,id,plus,success));if !npc{let multiplier=if success{self.content.tuning.smithing_success_gain_multiplier}else{1};let gain=u64::from(self.content.tuning.smithing_skill_gain)*u64::from(plus)*u64::from(multiplier);self.grow_skill(id,"smithing",u16::try_from(gain.min(1000)).expect("bounded proficiency gain"));}let mut actors=vec![id];if let Some(cid)=commission{let customer=self.commitments[cid.index()].created_by;if customer!=id{actors.push(customer);}}self.record(if npc{"npc-upgrade"}else{"upgrade"},actors,self.players[id.index()].body.location,Some(item),commission,if success{i32::from(plus)}else{-i32::from(plus)});if let Some(cid)=commission {let indices:Vec<_>=self.commitments[cid.index()].obligations.iter().enumerate().filter(|(_,o)|o.who==id&&o.status==OStatus::Pending&&matches!(o.duty,Duty::Upgrade {item:i,..} if i==item)).map(|(i,_)|i).collect();for index in indices{self.terminal_obligation(cid,index,OStatus::Met);}self.settle_commitments(id);}Ok(())}
-    fn discover(&mut self,id:PlayerId,location:LocationId,physical:bool){let first=!self.locations[location.index()].discovered;self.locations[location.index()].discovered=true;let kind=self.content.facts.iter().find(|f|f.name=="location-exists").map(|f|f.id);if let Some(kind)=kind{self.learn(id,Belief {key:FactKey {kind,a:u32::from(location.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+    fn upgrade_attempt(&mut self,id:PlayerId,item:ItemId,plus:u8,commission:Option<CommitmentId>,npc:bool)->Result<(),Failure>{self.validate_upgrade(id,item,plus,!npc)?;if let Some(cid)=commission{self.validate_commission(id,cid,item,plus)?;}let upgrade=self.content.upgrades.iter().find(|u|u.plus==u16::from(plus)).expect("upgrade validated").clone();for (kind,qty) in upgrade.needs{self.consume(id,kind,qty)?;}let multiplier=if npc {i64::from(self.content.tuning.npc_success_multiplier)}else{i64::from(self.content.tuning.player_upgrade_success_base)+mul_div(i64::from(self.skill(id,SkillName::Smithing)),1,i64::from(self.content.tuning.player_upgrade_skill_divisor))};let chance=Permille::new(i32::try_from(mul_div(i64::from(upgrade.base_success.get()),multiplier,1000)).expect("chance fits"));let success=stream(self.seed,RngTag::Upgrade,u64::from(item.0),u64::from(self.next_episode)).roll(chance);if success{self.items[item.index()].plus=plus;if !npc{self.items[item.index()].maker=Some(id);}}let history=&mut self.items[item.index()].upgrades;if history.len()>=16{history.remove(0);}history.push((self.time,id,plus,success));if !npc{let multiplier=if success{self.content.tuning.smithing_success_gain_multiplier}else{1};let gain=u64::from(self.content.tuning.smithing_skill_gain)*u64::from(plus)*u64::from(multiplier);self.grow_skill(id,SkillName::Smithing,u16::try_from(gain.min(1000)).expect("bounded proficiency gain"));}let mut actors=vec![id];if let Some(cid)=commission{let customer=self.commitments[cid.index()].created_by;if customer!=id{actors.push(customer);}}self.record(if npc{ChronicleName::NpcUpgrade}else{ChronicleName::Upgrade},actors,self.players[id.index()].body.location,Some(item),commission,if success{i32::from(plus)}else{-i32::from(plus)});if let Some(cid)=commission {let indices:Vec<_>=self.commitments[cid.index()].obligations.iter().enumerate().filter(|(_,o)|o.who==id&&o.status==OStatus::Pending&&matches!(o.duty,Duty::Upgrade {item:i,..} if i==item)).map(|(i,_)|i).collect();for index in indices{self.terminal_obligation(cid,index,OStatus::Met);}self.settle_commitments(id);}Ok(())}
+    fn discover(&mut self,id:PlayerId,location:LocationId,physical:bool){let first=!self.locations[location.index()].discovered;self.locations[location.index()].discovered=true;let kind=self.content.runtime.fact(FactName::LocationExists);if let Some(kind)=kind{self.learn(id,Belief {key:FactKey {kind,a:u32::from(location.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
         if physical&&!self.players[id.index()].rewarded_discoveries.contains(&location){self.players[id.index()].rewarded_discoveries.push(location);self.players[id.index()].rewarded_discoveries.sort();self.gain_xp(id,u32::from(self.content.tuning.discovery_xp));}
-        if first {self.record("discovery",vec![id],location,None,None,0);}}
-    fn explore(&mut self,id:PlayerId,episode:EpisodeId){let location=self.players[id.index()].body.location;let edges:Vec<_>=self.content.edges.iter().filter(|e|e.hidden&&(e.from==location||e.to==location)).cloned().collect();let searching=self.skill(id,"searching");for edge in edges {let target=if edge.from==location{edge.to}else{edge.from};let difficulty=self.content.locations[target.index()].difficulty;let chance=Permille::new(i32::from(searching)+1000-i32::from(difficulty));if stream(self.seed,RngTag::Encounter,u64::from(id.0),u64::from(episode.0)+u64::from(edge.id.0)).roll(chance){self.discover(id,target,true);if let Some(kind)=self.content.facts.iter().find(|f|f.name=="route").map(|f|f.id){self.learn(id,Belief {key:FactKey {kind,a:u32::from(location.0),b:u32::from(target.0)},value:i32::from(edge.minutes),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}}}}
+        if first {self.record(ChronicleName::Discovery,vec![id],location,None,None,0);}}
+    fn explore(&mut self,id:PlayerId,episode:EpisodeId){let location=self.players[id.index()].body.location;let edges:Vec<_>=self.content.edges.iter().filter(|e|e.hidden&&(e.from==location||e.to==location)).cloned().collect();let searching=self.skill(id,SkillName::Searching);for edge in edges {let target=if edge.from==location{edge.to}else{edge.from};let difficulty=self.content.locations[target.index()].difficulty;let chance=Permille::new(i32::from(searching)+1000-i32::from(difficulty));if stream(self.seed,RngTag::Encounter,u64::from(id.0),u64::from(episode.0)+u64::from(edge.id.0)).roll(chance){self.discover(id,target,true);if let Some(kind)=self.content.runtime.fact(FactName::Route){self.learn(id,Belief {key:FactKey {kind,a:u32::from(location.0),b:u32::from(target.0)},value:i32::from(edge.minutes),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}}}}
     pub(crate) fn gain_xp(&mut self,id:PlayerId,xp:u32){let p=&mut self.players[id.index()];p.body.xp=p.body.xp.checked_add(xp).expect("xp overflow");let unit=u32::from(self.content.tuning.xp_per_level);assert!(unit>0,"playable content must define XP per level");while p.body.xp>=unit {p.body.xp-=unit;p.body.level=p.body.level.checked_add(1).expect("level overflow");let before=p.body.hp_max;p.body.hp_max=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level)*u32::from(p.body.level);p.body.hp+=p.body.hp_max-before;}}
-    pub(crate) fn apply_drift(&mut self,id:PlayerId,name:&str){if let Some(rule)=self.content.drift.iter().find(|r|r.name==name){for &(trait_id,delta) in &rule.changes {let drift=self.players[id.index()].pending_drift.entry(trait_id).or_default();*drift=drift.saturating_add(delta);}}}
-    pub(crate) fn own_shock(&mut self,id:PlayerId,name:&str,value:i32) {
+    pub(crate) fn apply_drift(&mut self,id:PlayerId,name:DriftName){if let Some(rule)=self.content.runtime.drift(name).map(|kind|&self.content.drift[kind.index()]){for &(trait_id,delta) in &rule.changes {let drift=self.players[id.index()].pending_drift.entry(trait_id).or_default();*drift=drift.saturating_add(delta);}}}
+    pub(crate) fn own_shock(&mut self,id:PlayerId,name:ChronicleName,value:i32) {
         let event=self.record(name,vec![id],self.players[id.index()].body.location,None,None,value);
         self.players[id.index()].mind.recent_shock=Some(ShockStatus {event,time:self.time});
     }
@@ -420,19 +421,19 @@ impl World {
         }
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let player=&mut self.players[id.index()];
-        player.mind.traits=player.traits.iter().map(|(&id,&value)|TraitStatus {kind:NamedTrait {id },value}).collect();
+        player.mind.traits=player.traits.iter().map(|(&id,&value)|TraitStatus {kind:id,value}).collect();
         for (trait_id,total) in beats {
             let mut causes=Vec::new();
             if let Some(shock)=self.players[id.index()].mind.recent_shock.as_ref() && day.saturating_sub(shock.time.day())<7 {
-                let kind=self.content.chronicle_kinds[self.chronicle[shock.event.index()].kind.index()].name.as_str();let rule=if kind=="near-death"{"narrow-survival"}else{"wealth-loss"};
-                if self.content.drift.iter().any(|def|def.name==rule&&def.changes.iter().any(|&(kind,_)|kind==trait_id)){causes.push(shock.event);}
+                let kind=self.content.runtime.chronicle_name(self.chronicle[shock.event.index()].kind);let rule=if kind==Some(ChronicleName::NearDeath){DriftName::NarrowSurvival}else{DriftName::WealthLoss};
+                if self.content.runtime.drift(rule).is_some_and(|id|self.content.drift[id.index()].changes.iter().any(|&(kind,_)|kind==trait_id)){causes.push(shock.event);}
             }
             for memory in self.players[id.index()].relations.iter().flat_map(|relation|&relation.memories).filter(|memory|day.saturating_sub(memory.day)<7) {
-                let name=self.content.memory_kinds[memory.kind.index()].name.as_str();let rule=match name {"commitment-broken"|"misinformed-me"=>"betrayed",other=>other};
-                if self.content.drift.iter().any(|def|def.name==rule&&def.changes.iter().any(|&(kind,_)|kind==trait_id)){causes.push(memory.event);}
+                let rule=match self.content.runtime.memory_name(memory.kind) {Some(MemoryName::CommitmentBroken|MemoryName::MisinformedMe)=>Some(DriftName::Betrayed),Some(MemoryName::Saved)=>Some(DriftName::Saved),Some(MemoryName::PartyMemberDied)=>Some(DriftName::PartyMemberDied),_=>None};
+                if rule.and_then(|name|self.content.runtime.drift(name)).is_some_and(|id|self.content.drift[id.index()].changes.iter().any(|&(kind,_)|kind==trait_id)){causes.push(memory.event);}
             }
             causes.sort();causes.dedup();causes.reverse();causes.truncate(2);
-            let event=self.record("trait-drift",vec![id],self.players[id.index()].body.location,None,None,total);self.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Trait(NamedTrait {id:trait_id }),weight:total}];self.chronicle[event.index()].reasons.extend(causes.into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:total.abs()}));
+            let event=self.record(ChronicleName::TraitDrift,vec![id],self.players[id.index()].body.location,None,None,total);self.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Trait(trait_id),weight:total}];self.chronicle[event.index()].reasons.extend(causes.into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:total.abs()}));
         }
     }
 

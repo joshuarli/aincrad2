@@ -62,8 +62,6 @@ pub const LEADER_STEADIES: i64 = 250;
 pub const WOLVES_WIN: (i64, i64) = (550, 850);
 /// Deaths per player per fight against that pack, permille.
 pub const WOLVES_DEATHS: (i64, i64) = (30, 200);
-/// A summary of a party fight runs to at most this many sentences.
-pub const PARTY_SUMMARY_SENTENCES: usize = 12;
 
 // ── knowledge ────────────────────────────────────────────────────────────────────
 
@@ -83,20 +81,10 @@ pub const FEINT_CATCHES: u64 = 300;
 
 // ── narration ────────────────────────────────────────────────────────────────────
 
-/// Summaries of the fights a world keeps recall something known from before the fight
-/// (a companion, a maker, an old wound) in at least this share of them, permille.
-pub const CALLBACK_SHARE: u64 = 300;
 
 /// The narration-quality corpus: this many seeded fights, from seed 1, of the first cell of each scenario.
 pub const QUALITY_SEEDS: u64 = 50;
 pub const QUALITY_SCENARIOS: [&str; 4] = ["duel-mirror", "party-3v3-wolves", "party-vs-kobolds", "party-leader-death"];
-/// The summaries account for at least this share of the events that belong to beats at
-/// or above the pack's beat threshold, permille over the corpus.
-pub const SUMMARY_COVERAGE: u64 = 900;
-/// Distinct beat kinds (phrase keys, a storylet's `present` key among them) the corpus must show.
-pub const BEAT_KINDS: usize = 8;
-/// Sentences of one full-tier narration that repeat an earlier one stay under this share, permille.
-pub const REPEATED_SHARE: usize = 100;
 /// Five-word runs of a full-tier narration that an earlier sentence of the same fight already used, permille over the corpus.
 pub const ECHOED_RUNS: u64 = 150;
 /// Verbs for a landed blow, of all the pack offers, that the corpus must reach.
@@ -113,3 +101,6 @@ pub const BOSS_STALE_COST: i64 = 200;
 pub const BOSS_SHORT_HANDED: i64 = 50;
 /// A company ordered to take the tail breaks it in at least this share of fights, permille.
 pub const TAIL_BROKEN: u64 = 250;
+
+// Shared narration bounds belong with the narration they constrain.
+pub use a2_battle_text::bounds::{PARTY_SUMMARY_SENTENCES, CALLBACK_SHARE, SUMMARY_COVERAGE, BEAT_KINDS, REPEATED_SHARE};

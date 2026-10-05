@@ -8,13 +8,10 @@
 //!   always means real nondeterminism.
 #![allow(clippy::print_stdout)]
 
-use rayon::prelude::*;
+use a2_base::native_parallel;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
-
-#[path = "../../crates/sim/src/native_parallel.rs"]
-mod native_parallel;
 
 const DETERMINISM_SEEDS: &[u64] = &[1, 2, 3, 42, 1337];
 
@@ -112,8 +109,8 @@ fn determinism() -> Result<(), String> {
     let worldlab = root.join("target/release/worldlab");
     let battlelab = root.join("target/release/battlelab");
     let twice = |label: String, command: &dyn Fn() -> Command| -> Result<String, String> {
-        let a = output(command().env("RAYON_NUM_THREADS", "1").current_dir(&root))?;
-        let b = output(command().env("RAYON_NUM_THREADS", "1").current_dir(&root))?;
+        let a = output(command().env("A2_WORKERS", "1").current_dir(&root))?;
+        let b = output(command().env("A2_WORKERS", "1").current_dir(&root))?;
         if a != b {
             return Err(format!("{label}: two runs differ:\n{a}\nvs\n{b}"));
         }
@@ -122,18 +119,18 @@ fn determinism() -> Result<(), String> {
 
     // Each run compiles the content tree itself and refuses a battle pack that does not
     // cover the world pack, so the compiler is inside what must repeat.
-    let results: Vec<Result<(u64, String), String>> = native_parallel::with_workers(|| DETERMINISM_SEEDS.par_iter().map(|&seed| {
+    let results: Vec<Result<(u64, String), String>> = native_parallel::map(DETERMINISM_SEEDS, |&seed| {
         twice(format!("seed {seed}"), &|| { let mut c = Command::new(&worldlab); c.args(["run", "--seed", &seed.to_string(), "--content", "content"]); c }).map(|hash| (seed, hash))
-    }).collect());
+    });
     for result in results {
         let (seed, hash) = result?;
         println!("seed {seed:>5}  {hash}");
     }
 
     // Every battle scenario marked for it, on the rules with the test layer on top.
-    let results: Vec<Result<(u64, String), String>> = native_parallel::with_workers(|| DETERMINISM_SEEDS.par_iter().map(|&seed| {
+    let results: Vec<Result<(u64, String), String>> = native_parallel::map(DETERMINISM_SEEDS, |&seed| {
         twice(format!("battle scenarios seed {seed}"), &|| { let mut c = Command::new(&battlelab); c.args(["digests", "--seed", &seed.to_string()]); c }).map(|digests| (seed, digests))
-    }).collect());
+    });
     let mut lines = Vec::new();
     for result in results {
         let (seed, digests) = result?;

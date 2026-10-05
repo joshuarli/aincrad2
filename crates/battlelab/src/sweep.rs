@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use a2_battle::record::{Degree, EventKind};
 use a2_battle::scenario::{Cell, Scenario};
 use a2_battle::{ActorId, LifeState, Outcome, Recorder, SideId, SideResult};
-use rayon::prelude::*;
+use a2_base::native_parallel;
 use serde::Serialize;
 
 use crate::lab::Lab;
@@ -159,10 +159,13 @@ pub fn tally(lab: &Lab, scenario: &Scenario, sides: &[(String, SideId)], actors:
 /// Runs `cell` over `seeds`. Every cell sees the same seeds, so cells differ by what
 /// was varied and not by luck.
 pub fn run_cell(lab: &Lab, scenario: &Scenario, cell: &Cell, seeds: (u64, u64)) -> CellStats {
-    let mut total = (seeds.0..=seeds.1).into_par_iter().map(|seed| {
+    let range: Vec<_> = (seeds.0..=seeds.1).collect();
+    let results = native_parallel::fold(&range, CellStats::default, |total, &seed| {
         let (instance, outcome) = lab.fight(scenario, seed, cell, Recorder::Log);
-        tally(lab, scenario, &instance.sides, &instance.actors, &instance.setup, &outcome)
-    }).reduce(CellStats::default, |mut left, right| { left.merge(right); left });
+        total.merge(tally(lab, scenario, &instance.sides, &instance.actors, &instance.setup, &outcome));
+    });
+    let mut total = CellStats::default();
+    for result in results { total.merge(result); }
     total.cell = scenario.cell_label(cell);
     total.vary = scenario.vary.as_ref().zip(cell.vary).map(|(vary, index)| vary.values[index]);
     total.matrix = scenario.matrices.iter().zip(&cell.matrix).map(|(matrix, &choice)| (matrix.target.clone(), matrix.options[choice].0.clone())).collect();

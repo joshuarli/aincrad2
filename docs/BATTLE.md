@@ -1045,7 +1045,9 @@ nonzero on any failure. The default tier takes about half a minute in a release 
 `--only <suite>` runs one. `--docs` checks only that every crate is named in the layout
 blocks of `AGENTS.md` and `docs/STRUCTURE.md`.
 
-Bounds are named constants in `crates/battlelab/src/bounds.rs`. A bound changes only in a
+Bounds are named constants in `crates/battlelab/src/bounds.rs`; narration bounds
+shared with world reports live in `crates/battle-text/src/bounds.rs` and are
+reexported by battlelab. A bound changes only in a
 commit that changes nothing else, together with the sweep output that shows it
 unreasonable (binomial noise larger than the tolerance, for instance). Missing a bound is
 a reason to tune content, never to relax the bound; a test is never weakened to make it

@@ -45,7 +45,8 @@ pub fn capture(world: &World) {
 }
 
 /// Conservative upper bound on the World's live allocation requests, including its
-/// inline storage, spare collection capacity, owned content clone and tombstones.
+/// inline storage, spare collection capacity, shared packs and tombstones.
+/// Shared packs are counted in full for each world, including their Arc headers.
 /// Only chronicle backing is excluded. Propagation, stories, inputs and enabled
 /// traces remain resident in World and are counted. This is not measured RSS:
 /// allocator metadata, fragmentation, stack temporaries and caller-owned copies
@@ -89,10 +90,10 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         })
         + table(fights, fight_backing)
         + combat_metrics_backing(combat_metrics) + misinformation_metrics_backing(misinformation_metrics)
-        + content_backing(content)
-        // The battle pack is carried beside the content pack and counted the same way; its
-        // inline size is already part of the world's.
-        + battle.memory_bytes().saturating_sub(bytes(1, size_of::<a2_battle::BattlePack>()))
+        + bytes(1, size_of::<Content>()) + content_backing(content) + bytes(2,size_of::<usize>())
+        // Shared packs live outside the World allocation and include their own inline storage.
+        + battle.memory_bytes() + bytes(2,size_of::<usize>())
+        + table(&links.boss_patterns, vec_backing) + table(&links.boss_drops, vec_backing) + vec_backing(&links.bosses) + vec_backing(&links.prosthetics)
         + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables) + table(&links.techniques, vec_backing)
 }
 
@@ -204,7 +205,7 @@ fn knowledge_sales_backing(sales: &crate::state::KnowledgeSales) -> u64 {
 
 fn cognition_backing(cognition: &crate::cognition_metrics::CognitionMetrics) -> u64 {
     let crate::cognition_metrics::CognitionMetrics {
-        decisions: _, voluntary_switches: _, intentions_started: _, intentions_completed: _,
+        decisions: _, turn_attempts: _, rejected_actions: _, rejected_acts: _, retry_fallbacks: _, voluntary_switches: _, intentions_started: _, intentions_completed: _,
         completed_intention_minutes: _, intention_durations, waking_minutes: _, career_aligned_minutes: _,
         days, current_day: _, current_intentions,
     } = cognition;
@@ -217,16 +218,16 @@ fn mind_backing(mind: &MindStatus) -> u64 {
         recent_shock: _, goals, intention,
     } = mind;
     vec_backing(traits)
-        + table(goals, goal_backing)
+        + goals.iter().map(goal_backing).sum::<u64>()
         + intention.as_ref().map_or(0, |intention| {
-            table(&intention.steps, |step| match step {
+            intention.steps.iter().map(|step| match step {
                     BoundStep::Action(action) => action_backing(action),
-                    BoundStep::Repeat {action,until,goal:_,target:_} => action_backing(action) + string_backing(until),
+                    BoundStep::Repeat {action,until:_,goal:_,target:_} => action_backing(action),
                     BoundStep::Act(act) => act_backing(act),
                     BoundStep::Attend {..} => 0,
                     BoundStep::Pending {..} => 0,
-                })
-                + vec_backing(&intention.assumptions) + table(&intention.reasons, reason_backing)
+                }).sum::<u64>()
+                + intention.reasons.iter().map(reason_backing).sum::<u64>()
         })
 }
 
@@ -294,7 +295,7 @@ fn content_backing(content: &Content) -> u64 {
         patterns, bosses, items, upgrades, vendors, quests, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
-        registry_refs,
+        registry_refs, runtime,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -328,6 +329,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
+        + runtime.heap_bytes()
 }
 
 fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
@@ -712,11 +714,11 @@ mod tests {
     #[test]
     fn audit_captures_evicted_relationship_memory_before_it_is_dropped() {
         let mut content=crate::tests::fixture();content.population.count=3;content.names.push("Three".into());content.tuning.relationship_limit=1;
-        content.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(0),name:"contact".into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});
+        content.rel_rules[0].affinity=0;content.rel_rules[0].familiarity=0;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         world.players[0].relations=vec![Relationship {to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024)}];
         let before=state_allocation_bound(&world);
-        let (_,report)=audit(||{world.relation_effect(PlayerId(0),PlayerId(2),"contact",EventId(0),None);capture(&world);});
+        let (_,report)=audit(||{world.relation_effect(PlayerId(0),PlayerId(2),a2_content::runtime::RelRuleName::Conversation,EventId(0),None);capture(&world);});
         assert_eq!(report.peak_bytes,before);assert!(state_allocation_bound(&world)<before);
         assert_eq!(world.players[0].relations[0].to,PlayerId(2));
     }
@@ -795,11 +797,11 @@ mod tests {
         let mut world = world();
         let before = state_allocation_bound(&world);
         let capacity = world.content.names[0].capacity();
-        world.content.names[0].reserve_exact(capacity + 100);
+        std::sync::Arc::make_mut(&mut world.content).names[0].reserve_exact(capacity + 100);
         assert_eq!(state_allocation_bound(&world) - before, u64::try_from(world.content.names[0].capacity() - capacity).unwrap());
-        world.content.quests.push(a2_content::QuestDef {id:QuestId(0),name:"quest".into(),location:LocationId(0),needs:ItemKindId(0),quantity:1,reward:ItemKindId(1),teaches:Vec::new()});
+        std::sync::Arc::make_mut(&mut world.content).quests.push(a2_content::QuestDef {id:QuestId(0),name:"quest".into(),location:LocationId(0),needs:ItemKindId(0),quantity:1,reward:ItemKindId(1),teaches:Vec::new()});
         let before = state_allocation_bound(&world);
-        world.content.quests.last_mut().unwrap().teaches.reserve_exact(8);
+        std::sync::Arc::make_mut(&mut world.content).quests.last_mut().unwrap().teaches.reserve_exact(8);
         assert_eq!(state_allocation_bound(&world) - before,
             u64::try_from(world.content.quests.last().unwrap().teaches.capacity() * std::mem::size_of::<a2_content::QuestFactDef>()).unwrap());
     }
@@ -931,7 +933,7 @@ mod tests {
     #[test]
     fn a_goal_counts_what_its_abandonment_record_holds() {
         let mut world = world();
-        world.players[0].mind.goals.push(GoalStatus {kind:NamedGoal {id:GoalKindId(0) },origin:GoalOrigin::Career(NamedCareer {id:CareerId(0) }),target:0,priority:0,progress:Permille::ZERO,failures:0,abandonment:Vec::new(),created:SimTime::ZERO});
+        world.players[0].mind.goals.push(GoalStatus {kind:GoalKindId(0),origin:GoalOrigin::Career(CareerId(0)),target:0,priority:0,progress:Permille::ZERO,failures:0,abandonment:Vec::new(),created:SimTime::ZERO});
         let before = state_allocation_bound(&world);
         world.players[0].mind.goals[0].abandonment.reserve_exact(4);
         assert_eq!(state_allocation_bound(&world) - before,
@@ -942,9 +944,9 @@ mod tests {
     fn intention_steps_count_nested_acts_proposals_and_strings() {
         let mut world = world();
         let before = state_allocation_bound(&world);
-        world.players[0].mind.intention = Some(IntentionStatus {goal:0,method:NamedMethod {id:MethodId(0) },step:0,steps:vec![BoundStep::Act(Act::Propose {to:PlayerId(1),proposal:Proposal::Exchange {give:Bundle {goods:Vec::with_capacity(8)},want:Bundle {goods:Vec::with_capacity(9)},at:LocationId(0),window:Window {start:SimTime::ZERO,end:SimTime(60)}},via:None}),BoundStep::Action(Action::WriteGuide {facts:Vec::with_capacity(10)})],last_step_at:SimTime::ZERO,assumptions:Vec::new(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"reason".into()},weight:1}]});
-        world.players[0].mind.intention.as_mut().unwrap().steps.push(BoundStep::Repeat {action:Action::WriteGuide {facts:Vec::with_capacity(12)},until:String::with_capacity(20),goal:NamedGoal {id:GoalKindId(0) },target:0});
-        world.players[0].mind.intention.as_mut().unwrap().steps.push(BoundStep::Pending {method:NamedMethod {id:MethodId(0) },step:0,goal:NamedGoal {id:GoalKindId(0) },target:0});
+        world.players[0].mind.intention = Some(IntentionStatus {goal:0,method:MethodId(0),step:0,steps:vec![BoundStep::Act(Act::Propose {to:PlayerId(1),proposal:Proposal::Exchange {give:Bundle {goods:Vec::with_capacity(8)},want:Bundle {goods:Vec::with_capacity(9)},at:LocationId(0),window:Window {start:SimTime::ZERO,end:SimTime(60)}},via:None}),BoundStep::Action(Action::WriteGuide {facts:Vec::with_capacity(10)})].into_iter().collect(),last_step_at:SimTime::ZERO,assumptions:Default::default(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"reason".into()},weight:1}].into_iter().collect()});
+        world.players[0].mind.intention.as_mut().unwrap().steps.push(BoundStep::Repeat {action:Action::WriteGuide {facts:Vec::with_capacity(12)},until:a2_base::Condition::Ongoing,goal:GoalKindId(0),target:0});
+        world.players[0].mind.intention.as_mut().unwrap().steps.push(BoundStep::Pending {method:MethodId(0),step:0,goal:GoalKindId(0),target:0});
         let nested = state_allocation_bound(&world);
         assert!(nested > before);
         let intention = world.players[0].mind.intention.as_mut().unwrap();
@@ -958,9 +960,7 @@ mod tests {
         let capacity = facts.capacity();
         facts.reserve_exact(capacity + 10);
         let fact_bytes = (facts.capacity() - capacity) * std::mem::size_of::<FactRef>();
-        let capacity = until.capacity();
-        until.reserve_exact(capacity + 10);
-        let condition_bytes = until.capacity() - capacity;
-        assert_eq!(state_allocation_bound(&world) - nested, u64::try_from(fact_bytes + condition_bytes).unwrap());
+        *until = a2_base::Condition::FatigueHigh;
+        assert_eq!(state_allocation_bound(&world) - nested, u64::try_from(fact_bytes).unwrap());
     }
 }

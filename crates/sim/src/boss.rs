@@ -2,6 +2,7 @@
 //! battle engine through the same path as every encounter; this module is the world's
 //! part of it: what the group goes in believing, what the boss still has left from
 //! earlier attempts, and what follows from how it ends.
+use a2_content::runtime::*;
 use a2_base::ids::*;
 use a2_base::{Permille,SimTime};
 use a2_base::fixed::mul_div;
@@ -29,7 +30,7 @@ impl World {
     pub(crate) fn boss_preparation(&self,boss:BossId,members:&[PlayerId])->Vec<(u16,i32,Permille)> {
         let raid=members.first().and_then(|id|self.players[id.index()].raid).filter(|raid|self.raids[raid.index()].active);
         if let Some(raid)=raid {return self.raids[raid.index()].prepared.clone();}
-        let Some(kind)=self.content.facts.iter().find(|fact|fact.name=="boss-pattern").map(|fact|fact.id) else {return Vec::new();};
+        let Some(kind)=self.content.runtime.fact(FactName::BossPattern) else {return Vec::new();};
         (0..self.content.bosses[boss.index()].phases.len()).filter_map(|phase| {
             let number=u16::try_from(phase+1).expect("phase fits");
             members.iter().flat_map(|&member|self.players[member.index()].beliefs.iter().map(move |belief|(member,belief)))
@@ -47,8 +48,8 @@ impl World {
         let mut briefing:Vec<KnowledgeFact>=Vec::new();
         if let Some(signature)=pack.core.signature {
             for (_,pattern,confidence) in self.boss_preparation(boss,party) {
-                let Some(name)=usize::try_from(pattern).ok().and_then(|pattern|self.content.patterns.get(pattern)).map(|pattern|pattern.name.as_str()) else {continue;};
-                let Some(&(_,tag))=mapping.patterns.iter().find(|(known,_)|known==name) else {continue;};
+                let Some(pattern)=u16::try_from(pattern).ok().map(PatternId) else {continue;};
+                let Some(&(_,tag))=self.links.boss_patterns[boss.index()].iter().find(|(known,_)|*known==pattern) else {continue;};
                 let confidence=confidence_byte(i32::from(confidence.get()));
                 for (ability,def) in pack.abilities.iter().enumerate() {
                     if !def.tags.contains(&tag)||!def.telegraph.iter().any(|cue|cue.specificity>=2) {continue;}
@@ -91,7 +92,7 @@ impl World {
     /// reached and that phase was something else: `(fact, what was believed, whose plan)`.
     /// Having no plan for a phase is ignorance, not misinformation.
     pub(crate) fn misleading_briefing(&self,boss:BossId,party:&[PlayerId],outcome:&Outcome)->Option<(FactKey,i32,PlayerId)> {
-        let kind=self.content.facts.iter().find(|fact|fact.name=="boss-pattern").map(|fact|fact.id)?;
+        let kind=self.content.runtime.fact(FactName::BossPattern)?;
         let reached=self.phases_reached(boss,outcome.carryover.get(party.len())?);
         let planner=party.first().and_then(|id|self.players[id.index()].raid).filter(|raid|self.raids[raid.index()].active).map(|raid|self.raids[raid.index()].leader).or(party.first().copied())?;
         self.boss_preparation(boss,party).into_iter().filter(|(phase,_,_)|usize::from(*phase)<=reached)
@@ -106,8 +107,8 @@ impl World {
         let members=self.living_members(&self.group_members(id));
         let raid=self.players[id.index()].raid.filter(|raid|self.raids[raid.index()].active);
         let prepared=self.boss_preparation(boss.id,&members);
-        let fact=self.content.facts.iter().find(|fact|fact.name=="boss-pattern").map(|fact|fact.id);
-        let attempt=self.record("boss-attempt",members.clone(),location,None,None,i32::from(boss.id.0));
+        let fact=self.content.runtime.fact(FactName::BossPattern);
+        let attempt=self.record(ChronicleName::BossAttempt,members.clone(),location,None,None,i32::from(boss.id.0));
         let fight=FightId(self.fight_count);
         let engaged=self.engage(&members,location,Met::Boss(boss.id),episode,0);
         // The fight is waiting on someone's choice: nothing has happened yet, and whoever
@@ -123,7 +124,7 @@ impl World {
             let number=u16::try_from(phase+1).expect("phase fits");
             let preparation=prepared.iter().find(|(known,_,_)|*known==number);
             if preparation.map(|(_,pattern,_)|*pattern)!=Some(i32::from(authored.pattern.0)) {
-                let event=self.record("boss-surprise",members.clone(),location,None,None,i32::from(number));
+                let event=self.record(ChronicleName::BossSurprise,members.clone(),location,None,None,i32::from(number));
                 let mut reasons=vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}];
                 if let Some(kind)=fact {reasons.push(Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind,a:u32::from(boss.id.0),b:u32::from(number)}),weight:preparation.map_or(0,|(_,_,confidence)|i32::from(confidence.get()))});}
                 self.chronicle[event.index()].reasons.extend(reasons);
@@ -142,8 +143,7 @@ impl World {
         if !living.is_empty() {
             let (pack,mapping)=(&self.battle,self.boss_mapping(boss.id));
             let body=&pack.bodies[pack.species[mapping.species.index()].body.index()];
-            let yielded:Vec<ItemKindId>=lord.broken.iter().flat_map(|part|mapping.drops.iter().filter(|(tag,_)|body.parts[part.index()].tags.contains(tag)).map(|(_,item)|item.as_str()))
-                .filter_map(|name|self.content.items.iter().find(|kind|kind.name==name).map(|kind|kind.id)).collect();
+            let yielded:Vec<ItemKindId>=lord.broken.iter().flat_map(|part|self.links.boss_drops[boss.id.index()].iter().filter(|(tag,_)|body.parts[part.index()].tags.contains(tag)).map(|(_,item)|*item)).collect();
             for kind in yielded {self.combat_drop(&living,location,kind,None);}
         }
         let cleared=!lord.alive&&!living.is_empty();
@@ -155,23 +155,23 @@ impl World {
                 .unwrap_or(living[0]);
             let item=self.create_item(boss.reward,winner);
             if self.players[winner.index()].unique_items.len()>16 {self.transfer_item(item,ItemOwner::Location(location));}
-            let last=self.record("last-attack",vec![winner],location,Some(item),None,i32::from(boss.id.0));
-            let clear=self.record("boss-cleared",members.clone(),location,None,None,i32::from(boss.id.0));
+            let last=self.record(ChronicleName::LastAttack,vec![winner],location,Some(item),None,i32::from(boss.id.0));
+            let clear=self.record(ChronicleName::BossCleared,members.clone(),location,None,None,i32::from(boss.id.0));
             for &member in &living {
-                self.apply_drift(member,"clear-participation");self.apply_pending_drift(member);
-                for &other in &living {if other!=member {self.relation_effect(member,other,"boss-clear",clear,None);}}
+                self.apply_drift(member,DriftName::ClearParticipation);self.apply_pending_drift(member);
+                for &other in &living {if other!=member {self.relation_effect(member,other,RelRuleName::BossClear,clear,None);}}
                 if member!=winner {
-                    self.relation_effect(member,winner,"last-attack-envy",last,None);
-                    let ambition=self.content.traits.iter().find(|kind|kind.name=="ambition").and_then(|kind|self.players[member.index()].traits.get(&kind.id)).copied().unwrap_or(Permille::ZERO);
+                    self.relation_effect(member,winner,RelRuleName::LastAttackEnvy,last,None);
+                    let ambition=self.content.runtime.trait_kind(TraitName::Ambition).map(|id|&self.content.traits[id.index()]).and_then(|kind|self.players[member.index()].traits.get(&kind.id)).copied().unwrap_or(Permille::ZERO);
                     let envy=mul_div(i64::from(ambition.get()),1,i64::from(self.content.tuning.last_attack_envy_divisor));
                     if let Some(relation)=self.players[member.index()].relations.iter_mut().find(|relation|relation.to==winner) {relation.affinity=a2_base::Signed::new(i32::from(relation.affinity.get())-i32::try_from(envy).expect("envy fits"));}
                 }
             }
-            let absent:Vec<_>=self.players.iter().filter(|player|player.is_alive()&&!members.contains(&player.id)&&player.mind.goals.iter().any(|goal|self.content.goals[goal.kind.id.index()].name=="clear-boss")).map(|player|player.id).collect();
-            for member in absent {self.record("clear-missed",vec![member],self.players[member.index()].body.location,None,None,i32::from(boss.id.0));}
+            let absent:Vec<_>=self.players.iter().filter(|player|player.is_alive()&&!members.contains(&player.id)&&player.mind.goals.iter().any(|goal|self.content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss))).map(|player|player.id).collect();
+            for member in absent {self.record(ChronicleName::ClearMissed,vec![member],self.players[member.index()].body.location,None,None,i32::from(boss.id.0));}
             self.bosses[boss.id.index()].engaged_by=None;
         } else {
-            self.record("boss-retreat",members.clone(),location,None,None,i32::from(boss.id.0));
+            self.record(ChronicleName::BossRetreat,members.clone(),location,None,None,i32::from(boss.id.0));
             // The room is open again to whoever comes next, and the boss is as this fight
             // left it until it has had its time undisturbed: a later attempt starts that time over.
             self.bosses[boss.id.index()].engaged_by=None;
@@ -367,7 +367,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_second_group_cannot_engage_an_occupied_boss() {
-        let mut world=chamber(2);world.content.tuning.max_episode_minutes=360;world.bosses[0].engaged_by=None;
+        let mut world=chamber(2);std::sync::Arc::make_mut(&mut world.content).tuning.max_episode_minutes=360;world.bosses[0].engaged_by=None;
         let fight=Turn {acts:vec![],action:Action::FightBoss};
         assert_eq!(world.apply(PlayerId(0),fight.clone()).action_failure,None);
         assert_eq!(world.apply(PlayerId(1),fight).action_failure,Some(Failure::BossEngaged));
@@ -377,8 +377,8 @@ pub(crate) mod tests {
     #[test]
     fn the_prize_goes_to_whoever_struck_the_last_blow_and_the_envy_of_it_scales_with_ambition() {
         let mut calm=chamber(3);raid(&mut calm,&TRUE_PLAN);
-        calm.content.traits.push(TraitDef {id:TraitId(0),name:"ambition".into()});
-        calm.content.rel_rules.iter_mut().find(|rule|rule.name=="last-attack-envy").unwrap().respect=80;
+        std::sync::Arc::make_mut(&mut calm.content).traits.push(TraitDef {id:TraitId(0),name:"ambition".into()});std::sync::Arc::make_mut(&mut calm.content).resolve_runtime().unwrap();
+        std::sync::Arc::make_mut(&mut calm.content).rel_rules.iter_mut().find(|rule|rule.name=="last-attack-envy").unwrap().respect=80;
         for player in &mut calm.players {player.traits.insert(TraitId(0),Permille::ZERO);}
         let calm=attempt_where(&calm,|world|cleared(world)&&living(world)==3);
         let episode=calm.fights[0].episode;
@@ -453,7 +453,7 @@ pub(crate) mod tests {
         let mut world=chamber(4);raid(&mut world,&TRUE_PLAN);
         // A tail that gives at the first good blow, so that the fight is about what follows from it.
         let plan=world.battle.species.iter().find(|species|species.name=="illfang").unwrap().body;
-        let tail=world.battle.bodies[plan.index()].parts.iter_mut().find(|part|part.name=="tail").unwrap();
+        let tail=std::sync::Arc::make_mut(&mut world.battle).bodies[plan.index()].parts.iter_mut().find(|part|part.name=="tail").unwrap();
         tail.integrity=8;tail.weight=40;
         let spine=ItemKindId(4);
         let carried=|world:&World|->Vec<PlayerId> {world.players.iter().filter(|player|player.inventory.get(&spine).copied().unwrap_or(0)>0).map(|player|player.id).collect()};
@@ -475,7 +475,7 @@ pub(crate) mod tests {
 
     #[test]
     fn whoever_chooses_for_themself_is_asked_inside_the_boss_fight_like_any_other() {
-        let mut world=chamber(1);world.content.tuning.max_episode_minutes=360;world.bosses[0].engaged_by=None;
+        let mut world=chamber(1);std::sync::Arc::make_mut(&mut world.content).tuning.max_episode_minutes=360;world.bosses[0].engaged_by=None;
         let me=PlayerId(0);
         world.setup_external(me,0).unwrap();
         assert_eq!(world.advance_until_external(),Some(me));

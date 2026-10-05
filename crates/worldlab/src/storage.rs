@@ -25,6 +25,7 @@ pub struct RunMeta {
 
 pub use a2_sim::state::InputRecord as Input;
 
+#[derive(Clone)]
 pub struct SavedRun {
     pub root: PathBuf,
     pub meta: RunMeta,
@@ -235,7 +236,7 @@ mod snapshot_tests {
         finish(&root, &meta, &world, &[]).unwrap();
         let restored = load(&root).unwrap();
         assert_eq!(restored.world.hash(), world.hash());
-        assert_eq!(restored.world.content, content);
+        assert_eq!(*restored.world.content, content);
         assert_eq!(nearest_snapshot(&restored, SimTime::ZERO).unwrap().time, SimTime::ZERO);
         let mut changed = world.clone();
         changed.time = SimTime(1441);

@@ -2,6 +2,7 @@
 //! It turns people, monsters and gear into a battle `Setup`, and reads a battle
 //! `Outcome` back as what the fight left on the people who were in it.
 
+use a2_content::runtime::*;
 use a2_base::ids::*;
 use a2_base::SimTime;
 use a2_base::fixed::{ceil_div,mul_div};
@@ -37,6 +38,8 @@ pub struct Links {
     pub prosthetics:Vec<Option<ProstheticId>>,
     /// For each world boss, which of the battle pack's boss mappings it fights as.
     pub bosses:Vec<Option<u16>>,
+    pub boss_patterns:Vec<Vec<(PatternId,a2_battle::TagId)>>,
+    pub boss_drops:Vec<Vec<(a2_battle::TagId,ItemKindId)>>,
 }
 
 impl Links {
@@ -49,8 +52,10 @@ impl Links {
             equipment:content.items.iter().map(|item|equipment(&item.name)).collect(),
             consumables:content.items.iter().map(|item|consumable(&item.name)).collect(),
             techniques:content.monsters.iter().map(|monster|species(&monster.name).map_or_else(Vec::new,|id|techniques(battle,id))).collect(),
-            technique_fact:content.facts.iter().find(|fact|fact.name=="monster-technique").map(|fact|fact.id),
+            technique_fact:content.runtime.fact(FactName::MonsterTechnique),
             bosses:content.bosses.iter().map(|boss|battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().position(|mapped|mapped.mirrors==boss.name)).map(|index|u16::try_from(index).expect("bosses fit"))).collect(),
+            boss_patterns:content.bosses.iter().map(|boss|battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==boss.name)).map_or_else(Vec::new,|mapping|mapping.patterns.iter().map(|(name,tag)|(content.patterns.iter().find(|pattern|pattern.name==*name).unwrap_or_else(||panic!("missing world boss pattern {name}")).id,*tag)).collect())).collect(),
+            boss_drops:content.bosses.iter().map(|boss|battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==boss.name)).map_or_else(Vec::new,|mapping|mapping.drops.iter().map(|(tag,name)|(*tag,content.items.iter().find(|item|item.name==*name).unwrap_or_else(||panic!("missing world boss drop {name}")).id)).collect())).collect(),
             prosthetics:content.items.iter().map(|item|battle.prosthetics.iter().position(|prosthetic|prosthetic.mirrors.as_deref()==Some(item.name.as_str())).map(|index|ProstheticId(u8::try_from(index).expect("prosthetics fit")))).collect(),
         }
     }
@@ -167,10 +172,10 @@ impl a2_battle::Decider for Chosen<'_> {
 impl FightRecord {
     /// The fight again, from what went into it and the choices made in it.
     pub fn resolve(&self,pack:&BattlePack,recorder:a2_battle::Recorder)->a2_battle::Outcome {
-        if self.choices.is_empty() {return a2_battle::resolve(pack,&self.setup,&mut a2_battle::Doctrine::new(pack),recorder);}
+        if self.choices.is_empty() {return crate::allocation::phase(crate::allocation::Phase::Fight, || a2_battle::resolve(pack,&self.setup,&mut a2_battle::Doctrine::new(pack),recorder));}
         let mut choosers:Vec<ActorId>=self.choices.iter().map(|(actor,_)|*actor).collect();choosers.sort();choosers.dedup();
         let mut deciders=Chosen::new(pack,&choosers,self.choices.iter().cloned());
-        let outcome=a2_battle::resolve(pack,&self.setup,&mut deciders,recorder);
+        let outcome=crate::allocation::phase(crate::allocation::Phase::Fight, || a2_battle::resolve(pack,&self.setup,&mut deciders,recorder));
         assert!(deciders.waiting.is_none(),"a kept fight holds every choice that was made in it");
         outcome
     }
@@ -193,8 +198,8 @@ impl World {
         let species=&pack.species[bridge.player_species.index()];
         let level=i32::from(player.body.level);
         let mut attributes:Vec<_>=bridge.attributes.iter().map(|&(attribute,base,per_level)|(attribute,base+pm(level-1,per_level))).collect();
-        if let Some((attribute,points))=bridge.searching&&self.has_skill(id,"searching") {
-            let keener=pm(i32::from(self.skill(id,"searching")),points);
+        if let Some((attribute,points))=bridge.searching&&self.has_skill(id,a2_content::runtime::SkillName::Searching) {
+            let keener=pm(i32::from(self.skill(id,a2_content::runtime::SkillName::Searching)),points);
             match attributes.iter_mut().find(|(known,_)|*known==attribute) {Some(entry)=>entry.1+=keener,None=>attributes.push((attribute,species.attributes[attribute.index()]+keener))}
         }
         let mut equipment=Vec::new();let mut proficiency=player.build.proficiency.clone();
@@ -204,7 +209,7 @@ impl World {
             equipment.push(Equipped {slot:def.slot,equipment:kind,integrity:integrity_of(def.integrity,instance.durability,world_kind.durability),quality,provenance:item.0+1});
             // The world's combat skill is skill with whatever is in hand, on top of what that kind of weapon has taught by use.
             if let EquipKind::Weapon(weapon)=&def.kind {
-                let skill=pm(i32::from(self.skill(id,"combat")),bridge.proficiency);
+                let skill=pm(i32::from(self.skill(id,a2_content::runtime::SkillName::Combat)),bridge.proficiency);
                 match proficiency.iter_mut().find(|(family,_)|*family==weapon.family) {Some(entry)=>entry.1=(entry.1+skill).min(1000),None=>proficiency.push((weapon.family,skill.min(1000)))}
             }
         }
@@ -315,7 +320,7 @@ impl World {
     pub(crate) fn repair_quality(&self,smith:Option<PlayerId>)->u16 {
         // A world whose battle pack declares no bridge has no fights to wear anything in: its mending is simply whole.
         let Some(bridge)=self.battle.bridge.as_ref() else {return 1000;};
-        let quality=match smith {Some(smith)=>bridge.repair_base+pm(i32::from(self.skill(smith,"smithing")),bridge.repair_skill),None=>bridge.repair_npc};
+        let quality=match smith {Some(smith)=>bridge.repair_base+pm(i32::from(self.skill(smith,a2_content::runtime::SkillName::Smithing)),bridge.repair_skill),None=>bridge.repair_npc};
         u16::try_from(quality.clamp(0,1000)).expect("clamped")
     }
 
@@ -359,7 +364,7 @@ impl World {
             let outcome=fight.resolve(&self.battle,a2_battle::Recorder::Off);
             if outcome.state_digest!=fight.digest {return Err("kept fight does not resolve to its recorded end".into());}
             let dead=outcome.carryover.iter().take(fight.players.len()).filter(|carry|carry.status==LifeState::Dead).count();
-            let recorded=fight.events.iter().filter(|id|self.content.chronicle_kinds[self.chronicle[id.index()].kind.index()].name=="death").count();
+            let recorded=fight.events.iter().filter(|id|self.content.runtime.chronicle_name(self.chronicle[id.index()].kind)==Some(ChronicleName::Death)).count();
             if dead!=recorded {return Err("kept fight death receipts violated".into());}
         }
         Ok(())

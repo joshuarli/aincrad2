@@ -987,7 +987,7 @@ mod tests {
         static HAVE: std::sync::OnceLock<Inventory> = std::sync::OnceLock::new();
         HAVE.get_or_init(|| {
             let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-            Inventory::of(&crate::compile(&root.join("content")).unwrap(), &crate::battle::compile_battle_unlocked(&root.join("content")).unwrap().0)
+            Inventory::of(&a2_cardinal::compile(&root.join("content")).unwrap(), &a2_cardinal::battle::compile_battle_unlocked(&root.join("content")).unwrap().0)
         })
     }
 

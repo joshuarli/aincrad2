@@ -9,6 +9,7 @@ pub const PACK_FORMAT: u32 = 10;
 mod definitions;
 pub use definitions::*;
 pub mod registry;
+pub mod runtime;
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SourceFile {
@@ -25,6 +26,8 @@ pub struct PackMeta {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Content {
+    #[serde(skip)]
+    pub runtime: runtime::RuntimeRefs,
     pub retired: Vec<RetiredId>,
     pub meta: PackMeta,
     pub tuning: TuningDef,
@@ -68,6 +71,7 @@ pub enum LoadError {
     NotAPack,
     Format { found: u32, expected: u32 },
     Decode(postcard::Error),
+    Runtime(String),
 }
 
 impl core::fmt::Display for LoadError {
@@ -75,6 +79,7 @@ impl core::fmt::Display for LoadError {
         match self {
             LoadError::NotAPack => write!(f, "not an aincrad2 content pack (bad magic)"),
             LoadError::Decode(e) => write!(f, "content pack decode error: {e}"),
+            LoadError::Runtime(e) => write!(f, "content pack runtime reference error: {e}"),
             LoadError::Format { found, expected } => {
                 write!(f, "content pack format {found}, expected {expected}")
             }
@@ -86,6 +91,7 @@ impl Content {
     /// An empty pack, for kernel tests that need no content.
     pub fn empty(name: &str) -> Content {
         Content {
+            runtime: runtime::RuntimeRefs::default(),
             retired: Vec::new(),
             meta: PackMeta {
                 name: name.into(),
@@ -149,13 +155,15 @@ impl Content {
                 expected: PACK_FORMAT,
             });
         }
-        let c: Content = postcard::from_bytes(body).map_err(LoadError::Decode)?;
+        let mut c: Content = postcard::from_bytes(body).map_err(LoadError::Decode)?;
         if c.meta.format != PACK_FORMAT {
             return Err(LoadError::Format {
                 found: c.meta.format,
                 expected: PACK_FORMAT,
             });
         }
+        c.resolve_runtime().map_err(LoadError::Runtime)?;
+        if !c.meta.sources.is_empty() && c.retired.is_empty() { c.validate_runtime().map_err(LoadError::Runtime)?; }
         Ok(c)
     }
 

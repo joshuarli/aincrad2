@@ -1118,7 +1118,7 @@ larder is to food what the arsenal is to weapons: what belongs to no floor.
 here. New card kinds: `fish`, `ingredient`, `dish`, `drink`, `water`, `material`
 (a stock and a worth, or a key and its harvest condition), `recipe`, `book`, `chest`,
 `dwelling`, `furnishing`, `pastime`, `trait`, `background`, `cast-member`.
-`a2-cardinal pack-prompt` grows a section for them, so a second request can go out the
+`a2-cards pack-prompt` grows a section for them, so a second request can go out the
 way the first did: *for each of floors 1 to 10, its keys and what carries them, its
 books and where they lie, its waters and tables, its dishes, its rooms to let; each
 following the floor's climate*.

@@ -7,8 +7,9 @@ a few goals, a committed plan, obligations to other people, and memories of
 what they did.
 
 Code: `crates/sim/src/agent.rs`, `storylet.rs`. Content: `content/rules/world/{traits,skills,careers,goals,methods,considerations,tuning,population}.kdl`.
-A decision's input is the player's own view, an `a2_protocol::Observation`
-([protocol.md §2](protocol.md)); it never reads the world.
+A native decision borrows the player's subjective `AgentView`; external controllers
+receive the same fields in an owned `a2_protocol::Observation`
+([protocol.md §2](protocol.md)). Decision code never reads the world.
 
 ## 1. Shape of the model
 
@@ -291,7 +292,8 @@ method "commission-known-smith" {
   pending so intervening exploration can supply missing routes.
 - **Repetition**: an action step may carry `until="…"`, a registered
   subjective condition. It binds as protocol `BoundStep::Repeat { action,
-  until, goal, target }`. After each completed episode, the next decision evaluates the
+  until, goal, target }`, with `until` stored as `a2_base::Condition`.
+  After each completed episode, the next decision evaluates the
   condition against the refreshed subjective view: advance when true; otherwise
   repeat the action. Repetition never reads world truth and survives emergency
   recovery and snapshot/replay. Instant acts, attendance macros and subgoals

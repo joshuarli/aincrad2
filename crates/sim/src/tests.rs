@@ -1,4 +1,5 @@
 //! Behavioral checks for the shared resolver and lockstep boundary.
+use a2_content::runtime::*;
 use a2_base::ids::*;
 use a2_base::{Permille,SimTime};
 use a2_content::*;
@@ -237,7 +238,7 @@ fn selling_unique_gear_selects_lowest_unequipped_item_and_keeps_equipment() {
 #[test]
 fn journal_renders_names_and_locations_without_another_participants_private_reasons() {
     let mut c=fixture();let kind=c.chronicle_kinds.iter_mut().find(|k|k.name=="conversation").unwrap();kind.template="{p0} talked to {p1} at {loc}: {reasons}.".into();
-    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let event=w.record("conversation",vec![PlayerId(0),PlayerId(1)],LocationId(0),None,None,0);w.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"private-plan".into()},weight:100}];
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let event=w.record(ChronicleName::Conversation,vec![PlayerId(0),PlayerId(1)],LocationId(0),None,None,0);w.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"private-plan".into()},weight:100}];
     let owner=w.journal(PlayerId(0));let other=w.journal(PlayerId(1));assert!(owner[0].text.contains("private-plan +100"));assert!(!other[0].text.contains("private-plan"));assert!(other[0].reasons.is_empty());assert!(other[0].text.contains("Town"));assert!(!other[0].text.contains('{'));
 }
 
@@ -261,6 +262,12 @@ fn searching_grows_per_hunting_hour_and_stops_for_trivial_monsters() {
 }
 
 #[test]
+fn every_player_starts_with_the_authored_trait_ranges() {
+    let mut c=fixture();c.traits=vec![TraitDef {id:TraitId(0),name:"boldness".into()},TraitDef {id:TraitId(1),name:"loyalty".into()}];c.population.trait_ranges=vec![(TraitId(0),100,100,100),(TraitId(1),500,500,500)];
+    let w=World::new(&c,&a2_battle::BattlePack::default(),3);for player in &w.players {assert_eq!(player.traits.len(),2);assert_eq!(player.traits[&TraitId(0)].get(),100);assert_eq!(player.traits[&TraitId(1)].get(),500);assert_eq!(player.base_traits,player.traits);}
+}
+
+#[test]
 fn taking_a_quest_teaches_only_its_authored_truth_keys() {
     let mut c=fixture();c.facts=vec![FactKindDef {id:FactKindId(0),name:"location-exists".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("location-exists".into()),track:false,floor:0,cap:256}];
     c.quests=vec![QuestDef {id:QuestId(0),name:"Find a source".into(),location:LocationId(0),needs:ItemKindId(1),quantity:1,reward:ItemKindId(0),teaches:vec![QuestFactDef {kind:FactKindId(0),a:1,b:0}]}];
@@ -275,18 +282,18 @@ fn successful_offer_logs_full_cast_once_and_mismatched_offer_has_no_story_effect
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let offer=w.observe(PlayerId(0)).opportunities.into_iter().next().unwrap();assert_eq!(offer.cast.len(),4);let mut invalid=w.clone();
     let mut mismatched=offer.act.clone();if let Act::Tell {facts,..}=&mut mismatched{facts[0].value=Some(0);}else{panic!("expected tell offer");}
     let failure=invalid.apply(PlayerId(0),Turn {acts:vec![mismatched],action:Action::Wait {minutes:10}});assert_eq!(failure.act_failures,vec![(0,Failure::InvalidParams)]);assert!(invalid.stories.is_empty());assert!(invalid.storylet_cooldowns.is_empty());
-    let report=w.apply(PlayerId(0),Turn {acts:vec![offer.act.clone()],action:Action::Wait {minutes:10}});assert!(report.act_failures.is_empty());assert_eq!(w.stories.len(),1);assert_eq!(w.stories[0].actors,offer.cast.iter().map(|player|player.id).collect::<Vec<_>>());assert_eq!(w.chronicle[w.stories[0].event.index()].kind,c.chronicle_kinds.iter().find(|kind|kind.name=="storylet-offer").unwrap().id);
-    let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().enumerate(){cast[slot]=player.id.0;}assert_eq!(w.storylet_cooldowns[&(StoryletId(0),cast)],SimTime(60));assert!(!w.observe(PlayerId(0)).opportunities.iter().any(|candidate|candidate.cast==offer.cast));
+    let report=w.apply(PlayerId(0),Turn {acts:vec![offer.act.clone()],action:Action::Wait {minutes:10}});assert!(report.act_failures.is_empty());assert_eq!(w.stories.len(),1);assert_eq!(w.stories[0].actors,offer.cast.clone());assert_eq!(w.chronicle[w.stories[0].event.index()].kind,c.chronicle_kinds.iter().find(|kind|kind.name=="storylet-offer").unwrap().id);
+    let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().enumerate(){cast[slot]=player.0;}assert_eq!(w.storylet_cooldowns[&(StoryletId(0),cast)],SimTime(60));assert!(!w.observe(PlayerId(0)).opportunities.iter().any(|candidate|candidate.cast==offer.cast));
 }
 
 #[test]
 fn daily_cleanup_preserves_offer_availability_at_the_expiry_boundary() {
     let c=fixture();let mut world=World::new(&c,&a2_battle::BattlePack::default(),3);world.queue.clear();world.decision_queue.clear();
-    let offer=Opportunity {storylet:NamedStorylet {id:StoryletId(0) },cast:vec![world.named_player(PlayerId(0)),world.named_player(PlayerId(1))],act:Act::Tell {to:PlayerId(1),facts:Vec::new(),via:Some(StoryletId(0))},description:"news".into()};
+    let offer=Opportunity {storylet:StoryletId(0),cast:vec![PlayerId(0),PlayerId(1)],act:Act::Tell {to:PlayerId(1),facts:Vec::new(),via:Some(StoryletId(0))},description:"news".into()};
     let expired=(StoryletId(0),[0,1,u32::MAX,u32::MAX]);let active=(StoryletId(1),[0,1,u32::MAX,u32::MAX]);
     world.storylet_cooldowns.insert(expired,SimTime(360));world.storylet_cooldowns.insert(active,SimTime(361));
     world.time=SimTime(359);assert!(!world.offer_available(&offer));world.time=SimTime(360);assert!(world.offer_available(&offer));
-    let mut active_offer=offer.clone();active_offer.storylet.id=StoryletId(1);assert!(!world.offer_available(&active_offer));
+    let mut active_offer=offer.clone();active_offer.storylet=StoryletId(1);assert!(!world.offer_available(&active_offer));
     world.schedule(SimTime(360),EventKind::DayStart);world.run_until(SimTime(360));
     assert!(!world.storylet_cooldowns.contains_key(&expired));assert_eq!(world.storylet_cooldowns.get(&active),Some(&SimTime(361)));
     assert!(world.offer_available(&offer));assert!(!world.offer_available(&active_offer));
@@ -314,13 +321,13 @@ fn terminal_world_rejects_turns_without_mutation_or_new_offers() {
 fn discovering_an_adjacent_hidden_location_does_not_mark_it_visited() {
     let mut c=fixture();c.tuning.discovery_xp=10;c.tuning.explore_minutes=60;let mut hidden=c.locations[1].clone();hidden.id=LocationId(2);hidden.name="Hidden place".into();hidden.hidden=true;c.locations.push(hidden);c.edges.push(EdgeDef {id:EdgeId(1),from:LocationId(1),to:LocationId(2),minutes:20,hidden:true,encounter_rate:0});
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);w.time=SimTime(80);w.complete_episode(PlayerId(0));
-    assert!(w.locations[2].discovered);assert_eq!(w.players[0].body.xp,20);assert_eq!(w.observe(PlayerId(0)).me.visited_locations.iter().map(|location|location.id).collect::<Vec<_>>(),vec![LocationId(0),LocationId(1)]);assert_eq!(w.observe(PlayerId(0)).me.explored_locations.iter().map(|location|location.id).collect::<Vec<_>>(),vec![LocationId(1)]);
+    assert!(w.locations[2].discovered);assert_eq!(w.players[0].body.xp,20);assert_eq!(w.observe(PlayerId(0)).me.visited_locations.clone(),vec![LocationId(0),LocationId(1)]);assert_eq!(w.observe(PlayerId(0)).me.explored_locations.clone(),vec![LocationId(1)]);
 }
 
 #[test]
 fn local_quotes_cover_owned_goods_services_and_actual_inn_coverage() {
     let mut c=fixture();c.vendors[0].smith=true;c.tuning.npc_repair_fee=10;c.tuning.npc_upgrade_fee=30;c.tuning.npc_success_multiplier=500;c.upgrades=vec![UpgradeDef {plus:1,needs:vec![(ItemKindId(1),2)],base_success:Permille::new(600)}];
-    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let view=w.observe(PlayerId(0));assert_eq!(view.here.inn,Some(InnQuote {fee:10,minutes:720}));let vendor=&view.here.vendors[0];assert_eq!(vendor.buyback.iter().map(|quote|(quote.kind.id,quote.unit_price)).collect::<Vec<_>>(),vec![(ItemKindId(0),25),(ItemKindId(1),12)]);let weapon=w.players[0].weapon.unwrap();assert_eq!(vendor.services,vec![NpcServiceQuote::Repair {item:weapon,fee:10},NpcServiceQuote::Upgrade {item:weapon,plus:1,fee:30,needs:vec![ItemRequirement {kind:NamedItemKind {id:ItemKindId(1) },qty:2}],success:Permille::new(300)}]);
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let view=w.observe(PlayerId(0));assert_eq!(view.here.inn,Some(InnQuote {fee:10,minutes:720}));let vendor=&view.here.vendors[0];assert_eq!(vendor.buyback.iter().map(|quote|(quote.kind,quote.unit_price)).collect::<Vec<_>>(),vec![(ItemKindId(0),25),(ItemKindId(1),12)]);let weapon=w.players[0].weapon.unwrap();assert_eq!(vendor.services,vec![NpcServiceQuote::Repair {item:weapon,fee:10},NpcServiceQuote::Upgrade {item:weapon,plus:1,fee:30,needs:vec![ItemRequirement {kind:ItemKindId(1),qty:2}],success:Permille::new(300)}]);
     assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Rest {hours:1}}).action_failure,None);w.time=SimTime(60);assert_eq!(w.observe(PlayerId(0)).here.inn,Some(InnQuote {fee:0,minutes:660}));w.players[0].body.location=LocationId(1);let outside=w.observe(PlayerId(0));assert!(outside.here.inn.is_none());assert!(outside.here.vendors.is_empty());
 }
 
@@ -328,7 +335,7 @@ fn local_quotes_cover_owned_goods_services_and_actual_inn_coverage() {
 fn accepted_quest_requirements_remain_known_away_from_the_giver() {
     let mut c=fixture();c.quests=vec![QuestDef {id:QuestId(0),name:"Known task".into(),location:LocationId(0),needs:ItemKindId(1),quantity:2,reward:ItemKindId(0),teaches:Vec::new()},QuestDef {id:QuestId(1),name:"Unaccepted task".into(),location:LocationId(0),needs:ItemKindId(1),quantity:1,reward:ItemKindId(0),teaches:Vec::new()}];
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();let result=w.apply(PlayerId(0),Turn {acts:vec![Act::TakeQuest {quest:QuestId(0)}],action:Action::Travel {to:LocationId(1)}});assert_eq!(result.action_failure,None);assert!(result.act_failures.is_empty());w.time=SimTime(20);w.complete_episode(PlayerId(0));
-    let view=w.observe(PlayerId(0));assert!(view.here.quest_givers.is_empty());assert_eq!(view.me.quests.len(),1);let quest=&view.me.quests[0];assert_eq!(quest.quest.id,QuestId(0));assert_eq!(quest.location.id,LocationId(0));assert_eq!(quest.needs,ItemRequirement {kind:NamedItemKind {id:ItemKindId(1) },qty:2});assert_eq!(quest.reward.id,ItemKindId(0));assert!(quest.accepted);assert!(!quest.completed);assert!(w.observe(PlayerId(1)).me.quests.is_empty());
+    let view=w.observe(PlayerId(0));assert!(view.here.quest_givers.is_empty());assert_eq!(view.me.quests.len(),1);let quest=&view.me.quests[0];assert_eq!(quest.quest,QuestId(0));assert_eq!(quest.location,LocationId(0));assert_eq!(quest.needs,ItemRequirement {kind:ItemKindId(1),qty:2});assert_eq!(quest.reward,ItemKindId(0));assert!(quest.accepted);assert!(!quest.completed);assert!(w.observe(PlayerId(1)).me.quests.is_empty());
     assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(0)}}).action_failure,None);w.time=SimTime(40);w.complete_episode(PlayerId(0));let completed=w.apply(PlayerId(0),Turn {acts:vec![Act::TurnIn {quest:QuestId(0)}],action:Action::Travel {to:LocationId(1)}});assert!(completed.act_failures.is_empty());assert_eq!(completed.action_failure,None);w.time=SimTime(60);w.complete_episode(PlayerId(0));let remembered=w.observe(PlayerId(0));assert!(remembered.here.quest_givers.is_empty());assert_eq!(remembered.me.quests.len(),1);assert!(remembered.me.quests[0].completed);assert!(!remembered.me.quests[0].accepted);
 }
 
@@ -337,7 +344,7 @@ fn a_proposal_reveals_only_explicit_unique_goods_and_guide_fact_keys() {
     let mut c=fixture();let mut guide=c.items[0].clone();guide.id=ItemKindId(2);guide.name="Guide".into();guide.kind=ItemKind::Guide;c.items.push(guide);c.facts=vec![FactKindDef {id:FactKindId(0),name:"location-exists".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("location-exists".into()),track:false,floor:0,cap:256}];
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let guide=w.create_item(ItemKindId(2),PlayerId(0));let key=crate::FactKey {kind:FactKindId(0),a:1,b:0};w.items[guide.index()].author=Some(PlayerId(0));w.items[guide.index()].facts=vec![crate::Belief {key,value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:w.time,contested:false}];let private_weapon=w.create_item(ItemKindId(0),PlayerId(0));
     w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item:guide}]},want:Bundle {goods:vec![Good::Col {amount:10}]},at:LocationId(0),window:Window {start:SimTime(10),end:SimTime(60)}},None).unwrap();
-    let view=w.observe(PlayerId(1));assert_eq!(view.commitments[0].offered_items,vec![OfferedItem {item:guide,kind:NamedItemKind {id:ItemKindId(2) },plus:0,durability:100,facts:vec![key.into()],author:Some(w.named_player(PlayerId(0)))}]);assert!(!view.commitments[0].offered_items.iter().any(|item|item.item==private_weapon));assert!(!view.beliefs.iter().any(|belief|belief.fact==key.into()));assert_eq!(w.items[guide.index()].owner,crate::ItemOwner::Player(PlayerId(0)));
+    let view=w.observe(PlayerId(1));assert_eq!(view.commitments[0].offered_items,vec![OfferedItem {item:guide,kind:ItemKindId(2),plus:0,durability:100,facts:vec![key.into()],author:Some(PlayerId(0))}]);assert!(!view.commitments[0].offered_items.iter().any(|item|item.item==private_weapon));assert!(!view.beliefs.iter().any(|belief|belief.fact==key.into()));assert_eq!(w.items[guide.index()].owner,crate::ItemOwner::Player(PlayerId(0)));
 }
 
 #[test]
@@ -351,9 +358,9 @@ fn completed_proposals_do_not_reveal_later_changes_to_transferred_items() {
 #[test]
 fn visits_and_pending_searches_do_not_imply_completed_exploration() {
     let mut c=fixture();c.tuning.explore_minutes=60;let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();w.join_party(PlayerId(0),PlayerId(1)).unwrap();
-    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));for player in [PlayerId(0),PlayerId(1)]{let view=w.observe(player);assert!(view.me.visited_locations.iter().any(|location|location.id==LocationId(1)));assert!(view.me.explored_locations.is_empty());}
+    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));for player in [PlayerId(0),PlayerId(1)]{let view=w.observe(player);assert!(view.me.visited_locations.contains(&LocationId(1)));assert!(view.me.explored_locations.is_empty());}
     assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);assert!(w.observe(PlayerId(0)).me.explored_locations.is_empty());w.time=SimTime(80);w.complete_episode(PlayerId(0));
-    for player in [PlayerId(0),PlayerId(1)]{assert_eq!(w.observe(player).me.explored_locations.iter().map(|location|location.id).collect::<Vec<_>>(),vec![LocationId(1)]);}
+    for player in [PlayerId(0),PlayerId(1)]{assert_eq!(w.observe(player).me.explored_locations.clone(),vec![LocationId(1)]);}
     assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);w.time=SimTime(140);w.complete_episode(PlayerId(0));assert_eq!(w.players[0].explored_locations,vec![LocationId(1)]);
 }
 
@@ -361,6 +368,7 @@ fn visits_and_pending_searches_do_not_imply_completed_exploration() {
 fn external_retry_exhaustion_preserves_rejection_when_fallback_wait_completes() {
     let c=fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.setup_external(PlayerId(0),0).unwrap();w.setup_external(PlayerId(1),1).unwrap();let player=w.advance_until_external().unwrap();assert_eq!(player,PlayerId(0));
     for _ in 0..3 {let report=w.submit_external(player,Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(99)}});assert_eq!(report.action_failure,Some(Failure::UnknownRoute));}
+    let metrics=&w.players[player.index()].cognition;assert_eq!((metrics.turn_attempts,metrics.rejected_actions,metrics.rejected_acts,metrics.retry_fallbacks),(3,3,0,1));
     assert_eq!(w.observe(player).failures,vec![Failure::UnknownRoute]);assert_eq!(w.players[0].activity.as_ref().unwrap().action,Action::Wait {minutes:30});let other=w.advance_until_external().unwrap();assert_eq!(other,PlayerId(1));assert_eq!(w.submit_external(other,wait(60)).action_failure,None);assert_eq!(w.advance_until_external(),Some(player));
     let view=w.observe(player);assert_eq!(view.failures,vec![Failure::UnknownRoute]);assert_eq!(view.last_outcome.as_ref().unwrap().action,Action::Wait {minutes:30});assert_eq!(view.last_outcome.as_ref().unwrap().minutes,30);
 }
@@ -378,7 +386,7 @@ fn followers_acknowledge_with_wait_or_leave_before_an_independent_action() {
 #[test]
 fn heuristic_retry_exhaustion_keeps_the_failure_after_waiting() {
     let c=false_route_plan_fixture();
-    let mut w=misinformed_route_world(&c);w.run_until(SimTime(0));assert_eq!(w.players[0].activity.as_ref().unwrap().action,Action::Wait {minutes:30});assert_eq!(w.observe(PlayerId(0)).failures,vec![Failure::UnknownRoute]);w.run_until(SimTime(30));let view=w.observe(PlayerId(0));assert_eq!(view.failures,vec![Failure::UnknownRoute]);assert_eq!(view.last_outcome.as_ref().unwrap().action,Action::Wait {minutes:30});assert_eq!(view.last_outcome.as_ref().unwrap().minutes,30);
+    let mut w=misinformed_route_world(&c);w.run_until(SimTime(0));let metrics=&w.players[0].cognition;assert_eq!((metrics.turn_attempts,metrics.rejected_actions,metrics.rejected_acts,metrics.retry_fallbacks),(3,3,0,1));assert_eq!(w.players[0].activity.as_ref().unwrap().action,Action::Wait {minutes:30});assert_eq!(w.observe(PlayerId(0)).failures,vec![Failure::UnknownRoute]);w.run_until(SimTime(30));let view=w.observe(PlayerId(0));assert_eq!(view.failures,vec![Failure::UnknownRoute]);assert_eq!(view.last_outcome.as_ref().unwrap().action,Action::Wait {minutes:30});assert_eq!(view.last_outcome.as_ref().unwrap().minutes,30);
 }
 
 fn persistent_plan_fixture()->Content {
@@ -405,7 +413,7 @@ fn actual_goal_lifecycle_is_chronicled_without_mistaking_success_for_abandonment
     for kind in &mut c.chronicle_kinds {if matches!(kind.name.as_str(),"goal-adopted"|"goal-abandoned"|"goal-achieved"){kind.template="{p0} {goal}: {reasons}.".into();}}
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.run_until(SimTime(0));assert_eq!(w.chronicle.iter().filter(|event|event.actors==vec![PlayerId(0)]&&c.chronicle_kinds[event.kind.index()].name=="goal-adopted").count(),1);
     w.gain_xp(PlayerId(0),1000);w.run_until(SimTime(30));let goals:Vec<_>=w.chronicle.iter().filter(|event|event.actors==vec![PlayerId(0)]&&c.chronicle_kinds[event.kind.index()].name.starts_with("goal-")).collect();assert_eq!(goals.iter().map(|event|c.chronicle_kinds[event.kind.index()].name.as_str()).collect::<Vec<_>>(),vec!["goal-adopted","goal-achieved"]);assert!(goals.iter().all(|event|event.value==i32::from(GoalKindId(0).0)));assert!(goals.iter().all(|event|event.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Consideration {id:ConsiderationId(0),..}))));
-    let journal=w.journal(PlayerId(0));let achieved=journal.iter().find(|entry|w.content.chronicle_kinds[entry.kind.id.index()].name=="goal-achieved").unwrap();assert!(achieved.text.contains("level-up"));assert!(achieved.text.contains("Level experience"));assert!(!achieved.text.contains('{'));
+    let journal=w.journal(PlayerId(0));let achieved=journal.iter().find(|entry|w.content.chronicle_kinds[entry.kind.index()].name=="goal-achieved").unwrap();assert!(achieved.text.contains("level-up"));assert!(achieved.text.contains("Level experience"));assert!(!achieved.text.contains('{'));
     let mut failures=false_route_plan_fixture();failures.goals[0].abandon_after_failures=1;let mut abandoned=misinformed_route_world(&failures);abandoned.run_until(SimTime(0));let events:Vec<_>=abandoned.chronicle.iter().filter(|event|event.actors==vec![PlayerId(0)]&&failures.chronicle_kinds[event.kind.index()].name.starts_with("goal-")).map(|event|failures.chronicle_kinds[event.kind.index()].name.as_str()).collect();assert_eq!(events,vec!["goal-adopted","goal-abandoned"]);
 }
 
@@ -426,7 +434,7 @@ fn fresh_episode_harm_queues_a_private_survival_shock_once() {
 #[test]
 fn weekly_drift_logs_only_actual_threshold_crossings_and_restores() {
     let c=shock_fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();
-    for day in 0..5 {w.time=SimTime(day*1440);w.apply_drift(PlayerId(0),"narrow-survival");w.apply_pending_drift(PlayerId(0));}
+    for day in 0..5 {w.time=SimTime(day*1440);w.apply_drift(PlayerId(0),DriftName::NarrowSurvival);w.apply_pending_drift(PlayerId(0));}
     assert_eq!(w.players[0].traits[&TraitId(0)].get(),300);let events:Vec<_>=w.chronicle.iter().filter(|event|c.chronicle_kinds[event.kind.index()].name=="trait-drift").collect();assert_eq!(events.len(),1);assert_eq!(events[0].value,-150);
     let restored=World::restore(&c,&a2_battle::BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(w.hash(),restored.hash());w.time=SimTime(12*1440);w.apply_pending_drift(PlayerId(0));assert!(!w.players[0].drift_week[&TraitId(0)].above_threshold);assert_eq!(w.players[0].drift_week[&TraitId(0)].changes,[0;7]);
 }
@@ -441,8 +449,8 @@ fn weekly_wealth_loss_triggers_once_until_recovery() {
 
 #[test]
 fn external_daily_observation_contains_applied_drift_before_input() {
-    let c=shock_fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();w.setup_external(PlayerId(0),0).unwrap();w.setup_external(PlayerId(1),1).unwrap();w.players[0].last_review_day=0;w.apply_drift(PlayerId(0),"narrow-survival");w.schedule(SimTime(1440),EventKind::Wake {player:PlayerId(0),generation:0});
-    assert_eq!(w.advance_until_external(),Some(PlayerId(0)));let view=w.observe(PlayerId(0));assert_eq!(view.mind.traits.iter().find(|trait_|trait_.kind.id==TraitId(0)).unwrap().value.get(),450);assert!(w.players[0].pending_drift.is_empty());assert!(w.input_log.is_empty());
+    let c=shock_fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();w.setup_external(PlayerId(0),0).unwrap();w.setup_external(PlayerId(1),1).unwrap();w.players[0].last_review_day=0;w.apply_drift(PlayerId(0),DriftName::NarrowSurvival);w.schedule(SimTime(1440),EventKind::Wake {player:PlayerId(0),generation:0});
+    assert_eq!(w.advance_until_external(),Some(PlayerId(0)));let view=w.observe(PlayerId(0));assert_eq!(view.mind.traits.iter().find(|trait_|trait_.kind==TraitId(0)).unwrap().value.get(),450);assert!(w.players[0].pending_drift.is_empty());assert!(w.input_log.is_empty());
 }
 
 fn profession_facts()->Vec<FactKindDef> {
@@ -454,7 +462,7 @@ fn chosen_profession_is_owned_then_shared_as_an_opinion_without_mind_access() {
     let mut c=persistent_plan_fixture();c.facts=profession_facts();c.tuning.hop_decay=1000;c.verbs[0].name="wait".into();c.verbs[0].resolver="wait".into();c.verbs[0].min_minutes=30;c.verbs[0].max_minutes=30;
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.setup_external(PlayerId(1),0).unwrap();w.run_until(SimTime(0));let view=w.observe(PlayerId(0));let occupation=view.beliefs.iter().find(|belief|belief.fact.kind==FactKindId(0)&&belief.fact.a==0).unwrap();assert_eq!(occupation.value,0);assert_eq!(occupation.source,BeliefSource::Observed);assert!(w.observe(PlayerId(1)).beliefs.iter().all(|belief|belief.fact.kind!=FactKindId(0)));assert_eq!(w.truth(&crate::FactKey::from(&occupation.fact)),None);
     let private_mind=w.players[1].mind.clone();w.time=SimTime(30);w.complete_episode(PlayerId(0));let report=w.apply(PlayerId(0),Turn {acts:vec![Act::Tell {to:PlayerId(1),facts:vec![Assertion {fact:occupation.fact.clone(),value:None}],via:None}],action:Action::Wait {minutes:30}});assert!(report.act_failures.is_empty());assert_eq!(report.action_failure,None);assert_eq!(w.players[1].mind,private_mind);
-    let receiver=w.observe(PlayerId(1));let learned=receiver.beliefs.iter().find(|belief|belief.fact==occupation.fact).unwrap();assert_eq!(learned.value,0);assert_eq!(learned.source,BeliefSource::Told {source:w.named_player(PlayerId(0))});
+    let receiver=w.observe(PlayerId(1));let learned=receiver.beliefs.iter().find(|belief|belief.fact==occupation.fact).unwrap();assert_eq!(learned.value,0);assert_eq!(learned.source,BeliefSource::Told {source:PlayerId(0)});
 }
 
 #[test]
@@ -467,14 +475,14 @@ fn either_controller_can_observe_and_tell_its_own_slotted_skill() {
 #[test]
 fn perceived_group_membership_stays_local_and_ignores_dead_players() {
     let mut c=fixture();c.population.count=4;c.names=vec!["One".into(),"Two".into(),"Three".into(),"Four".into()];let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.join_party(PlayerId(2),PlayerId(3)).unwrap();w.players[2].body.location=LocationId(1);w.players[3].life=crate::Life::Dead {at:SimTime::ZERO,event:EventId(0)};w.players[3].body.hp=0;
-    let view=w.observe(PlayerId(0));assert_eq!(view.here.players.len(),1);assert_eq!(view.here.players[0].player.id,PlayerId(1));assert_eq!(view.here.players[0].party,Some(PartyId(0)));assert_eq!(view.here.players[0].raid,None);
+    let view=w.observe(PlayerId(0));assert_eq!(view.here.players.len(),1);assert_eq!(view.here.players[0].player,PlayerId(1));assert_eq!(view.here.players[0].party,Some(PartyId(0)));assert_eq!(view.here.players[0].raid,None);
     w.players[1].body.location=LocationId(1);assert!(w.observe(PlayerId(0)).here.players.is_empty());
 }
 
 #[test]
 fn relationship_memory_uses_its_actual_event_minute_without_other_private_history() {
     let mut c=fixture();c.population.count=3;c.names.push("Three".into());c.memory_kinds=vec![MemoryKindDef {id:MemoryKindId(0),name:"misinformed-me".into()}];c.rel_rules=vec![RelRuleDef {id:RelRuleId(0),name:"misinformed-me".into(),trust:-160,affinity:0,respect:0,familiarity:10,memory:true}];let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);
-    w.time=SimTime(431);let witnessed=w.record("misinformed",vec![PlayerId(0),PlayerId(1)],LocationId(0),None,None,600);w.relation_effect(PlayerId(0),PlayerId(1),"misinformed-me",witnessed,None);
-    w.time=SimTime(453);let private=w.record("misinformed",vec![PlayerId(1),PlayerId(2)],LocationId(0),None,None,600);w.relation_effect(PlayerId(1),PlayerId(2),"misinformed-me",private,None);
+    w.time=SimTime(431);let witnessed=w.record(ChronicleName::Misinformed,vec![PlayerId(0),PlayerId(1)],LocationId(0),None,None,600);w.relation_effect(PlayerId(0),PlayerId(1),RelRuleName::MisinformedMe,witnessed,None);
+    w.time=SimTime(453);let private=w.record(ChronicleName::Misinformed,vec![PlayerId(1),PlayerId(2)],LocationId(0),None,None,600);w.relation_effect(PlayerId(1),PlayerId(2),RelRuleName::MisinformedMe,private,None);
     let view=w.observe(PlayerId(0));let memory=&view.relationships[0].memories[0];assert_eq!(memory.event,witnessed);assert_eq!(memory.time,SimTime(431));assert!(view.relationships.iter().flat_map(|relation|&relation.memories).all(|memory|memory.event!=private));assert!(w.journal(PlayerId(0)).iter().all(|entry|entry.event!=private));assert_eq!(w.observe(PlayerId(1)).relationships[0].memories[0].time,SimTime(453));
 }

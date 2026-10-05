@@ -25,7 +25,7 @@ fn player(view:&Observation,world:&a2_sim::World,value:&str)->Result<PlayerId> {
     if let Ok(raw)=value.parse::<u32>(){return Ok(PlayerId(raw));}
     let mut ids=std::collections::BTreeSet::new();
     if view.me.name==value{ids.insert(view.me.id);}
-    for id in view.here.players.iter().map(|entry|entry.player.id).chain(view.relationships.iter().map(|entry|entry.player.id)){if world.player_name(id)==value{ids.insert(id);}}
+    for id in view.here.players.iter().map(|entry|entry.player).chain(view.relationships.iter().map(|entry|entry.player)){if world.player_name(id)==value{ids.insert(id);}}
     match ids.into_iter().collect::<Vec<_>>().as_slice(){[id]=>Ok(*id),_=>Err("player name is unknown or ambiguous; use an ID".into())}
 }
 
@@ -122,7 +122,7 @@ mod tests {
 
     #[test]
     fn text_commands_map_to_protocol_without_advancing_the_world() {
-        let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let content=crate::test_support::content().clone();
         let world=a2_sim::World::new(&content,&a2_battle::BattlePack::default(),1);let before=world.hash();let view=world.observe(PlayerId(0));
         assert!(matches!(parse("hunt 3h",&view,&world).unwrap(),Command::Action(Action::Hunt{hours:3})));
         assert!(matches!(parse("reply 912 accept",&view,&world).unwrap(),Command::Act(Act::Reply{message:MessageId(912),accept:true})));

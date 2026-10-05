@@ -6,9 +6,11 @@ pub mod memory;
 pub mod cognition_metrics;
 pub mod world;
 pub mod agent;
+pub mod view;
 pub mod storylet;
 pub(crate) mod topics;
 mod attribution;
+mod allocation;
 mod observation;
 mod verbs;
 mod combat;
@@ -21,4 +23,6 @@ pub use state::*;
 #[cfg(test)]
 mod tests;
 
-pub mod native_parallel;
+
+#[cfg(test)]
+mod fixed_vec_tests;

@@ -1,6 +1,7 @@
 //! Encounters: who meets what in the wild, what the fight leaves on them, and what
 //! winning pays. The fight itself belongs to the battle engine; the bridge carries
 //! people into it and back.
+use a2_content::runtime::*;
 use a2_base::ids::*;
 use a2_base::Permille;
 use a2_base::fixed::mul_div;
@@ -65,7 +66,7 @@ impl World {
             // An episode can stop after a victory: the group won and is too hurt to go on.
             if fought.broke_off||self.retreat_below(&members,threshold)||!self.players[id.index()].is_alive() {
                 outcome.retreated=true;
-                let event=self.record("retreated",members.clone(),location,None,None,i32::from(group.monster.0));
+                let event=self.record(ChronicleName::Retreated,members.clone(),location,None,None,i32::from(group.monster.0));
                 if let Some(kept)=self.fights.iter_mut().find(|kept|kept.id==fight) {kept.events.push(event);}
                 break;
             }
@@ -103,9 +104,9 @@ impl World {
         // Whoever fights by hand fights by the choices they have made; everyone else by habit.
         let choosers:Vec<ActorId>=party.iter().enumerate().filter(|(_,id)|self.players[id.index()].policy.fights==a2_protocol::FightMode::ByHand).map(|(slot,_)|ActorId(u16::try_from(slot).expect("party fits"))).collect();
         let choices:Vec<(ActorId,a2_battle::ActionIntent)>=self.battle_inputs.iter().filter(|input|input.episode==episode&&input.index==index).map(|input|(ActorId(input.actor),input.intent.clone())).collect();
-        let outcome=if choosers.is_empty() {a2_battle::resolve(&self.battle,&setup,&mut a2_battle::Doctrine::new(&self.battle),Recorder::Off)}else{
+        let outcome=if choosers.is_empty() {crate::allocation::phase(crate::allocation::Phase::Fight, || a2_battle::resolve(&self.battle,&setup,&mut a2_battle::Doctrine::new(&self.battle),Recorder::Off))}else{
             let mut deciders=crate::bridge::Chosen::new(&self.battle,&choosers,choices.iter().cloned());
-            let outcome=a2_battle::resolve(&self.battle,&setup,&mut deciders,Recorder::Off);
+            let outcome=crate::allocation::phase(crate::allocation::Phase::Fight, || a2_battle::resolve(&self.battle,&setup,&mut deciders,Recorder::Off));
             if let Some((actor,view))=deciders.waiting {
                 // The fight cannot go on without a choice. Nothing of it is applied: the caller is
                 // working on a copy of the world, and will throw it away on seeing the question.
@@ -115,7 +116,7 @@ impl World {
             outcome
         };
         let fight=FightId(self.fight_count);self.fight_count=self.fight_count.checked_add(1).expect("fight count fits");
-        let zone_reasons:Vec<_>=self.content.facts.iter().find(|fact|fact.name=="zone-danger").into_iter().map(|fact|Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:fact.id,a:u32::from(location.0),b:0}),weight:0}).collect();
+        let zone_reasons:Vec<_>=self.content.runtime.fact(FactName::ZoneDanger).map(|id|&self.content.facts[id.index()]).into_iter().map(|fact|Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:fact.id,a:u32::from(location.0),b:0}),weight:0}).collect();
         let cause=match met {Met::Monsters {monster,..}=>i32::from(monster.0),Met::Boss(boss)=>i32::from(boss.0)};
         // Harm taken on a briefing that was wrong about a phase the fight reached is laid to that briefing.
         let misled=match met {Met::Boss(boss)=>self.misleading_briefing(boss,&party,&outcome),Met::Monsters {..}=>None};
@@ -148,7 +149,7 @@ impl World {
                 let Some(at)=self.players[id.index()].injuries.iter().position(|injury|injury.part==part&&injury.prosthetic.is_some()) else {continue;};
                 let item=self.players[id.index()].injuries[at].prosthetic.take().expect("found worn");
                 self.transfer_item(item,ItemOwner::Destroyed);
-                if carry.alive {self.record("prosthetic-lost",vec![id],location,Some(item),None,i32::from(part));}
+                if carry.alive {self.record(ChronicleName::ProstheticLost,vec![id],location,Some(item),None,i32::from(part));}
             }
             let player=&mut self.players[id.index()];
             player.episode_damage=player.episode_damage.checked_add(aftermath.harm).expect("episode damage fits");
@@ -167,7 +168,7 @@ impl World {
                 // A limb lost takes with it whatever was recorded of the parts below it.
                 if wound.wound.is_none() {let below=self.parts_below(wound.part);self.players[id.index()].injuries.retain(|known|!below.contains(&known.part));}
                 self.players[id.index()].injuries.push(wound);
-                if wound.lasting(&self.battle) {self.record("lasting-injury",vec![id],location,None,None,wound.chronicle_value());}
+                if wound.lasting(&self.battle) {self.record(ChronicleName::LastingInjury,vec![id],location,None,None,wound.chronicle_value());}
             }
             // A body keeps a bounded record: what is nearest to mended is forgotten first.
             let injuries=&mut self.players[id.index()].injuries;
@@ -198,7 +199,7 @@ impl World {
             let carry=&outcome.carryover[slot];
             if carry.status==LifeState::Fled {
                 self.combat_metrics.flights=self.combat_metrics.flights.checked_add(1).expect("flight count fits");
-                self.record("flight",vec![id],location,None,None,cause);
+                self.record(ChronicleName::Flight,vec![id],location,None,None,cause);
             }
             if carry.alive {continue;}
             self.die(id,location,members,&held,&zone_reasons,cause);
@@ -226,13 +227,13 @@ impl World {
             let mut rng=stream(self.seed,RngTag::Drop,u64::from(episode.0),u64::from(index));
             let col=rng.range(u32::from(definition.col_min),u32::from(definition.col_max)+1)*slain;
             let each=u32::try_from(mul_div(i64::from(col),1,i64::try_from(winners.len()).expect("party fits"))).expect("col fits");
-            let event=self.record("hunt",winners.clone(),location,None,None,cause);hunt=Some(event);
+            let event=self.record(ChronicleName::Hunt,winners.clone(),location,None,None,cause);hunt=Some(event);
             for (position,&member) in winners.iter().enumerate() {
                 let reward=each+if position==0 {col-each*u32::try_from(winners.len()).expect("party fits")}else{0};
                 self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(reward).expect("wallet fits");self.money_sources+=u64::from(reward);
                 self.gain_xp(member,xp);
-                let gain=u16::try_from(mul_div(i64::from(self.content.tuning.combat_skill_gain),i64::from(share),1000)).expect("skill gain fits");self.grow_skill(member,"combat",gain);
-                for &other in &winners {if other!=member {self.relation_effect(member,other,"party-hunt",event,None);}}
+                let gain=u16::try_from(mul_div(i64::from(self.content.tuning.combat_skill_gain),i64::from(share),1000)).expect("skill gain fits");self.grow_skill(member,a2_content::runtime::SkillName::Combat,gain);
+                for &other in &winners {if other!=member {self.relation_effect(member,other,RelRuleName::PartyHunt,event,None);}}
             }
             // Whoever did most of the work has a claim on what falls, whoever's turn it is to take it.
             let claim=u16::try_from(self.bridge().loot_claim.clamp(0,1000)).expect("clamped");
@@ -248,25 +249,25 @@ impl World {
                 (SocialKind::AllyRescued,Some(saved))=>{
                     self.combat_metrics.rescues=self.combat_metrics.rescues.checked_add(1).expect("rescue count fits");
                     if !self.players[saved.index()].is_alive() {continue;}
-                    let event=self.record("saved",vec![saved,subject],location,self.players[subject.index()].weapon,None,0);
-                    self.relation_effect(saved,subject,"saved",event,None);self.apply_drift(saved,"saved");event
+                    let event=self.record(ChronicleName::Saved,vec![saved,subject],location,self.players[subject.index()].weapon,None,0);
+                    self.relation_effect(saved,subject,RelRuleName::Saved,event,None);self.apply_drift(saved,DriftName::Saved);event
                 },
                 (SocialKind::AllyAbandoned,Some(left))=>{
-                    let event=self.record("abandoned",vec![left,subject],location,None,None,cause);
-                    for &witness in &survivors {if witness!=subject {self.relation_effect(witness,subject,"abandoned",event,None);}}
+                    let event=self.record(ChronicleName::Abandoned,vec![left,subject],location,None,None,cause);
+                    for &witness in &survivors {if witness!=subject {self.relation_effect(witness,subject,RelRuleName::Abandoned,event,None);}}
                     event
                 },
                 (SocialKind::FriendlyFire,Some(struck))=>{
-                    let event=self.record("friendly-fire",vec![struck,subject],location,None,None,0);
-                    if self.players[struck.index()].is_alive() {self.relation_effect(struck,subject,"friendly-fire",event,None);}
+                    let event=self.record(ChronicleName::FriendlyFire,vec![struck,subject],location,None,None,0);
+                    if self.players[struck.index()].is_alive() {self.relation_effect(struck,subject,RelRuleName::FriendlyFire,event,None);}
                     event
                 },
                 (SocialKind::MercyShown,Some(spared))=>{
-                    let event=self.record("mercy",vec![spared,subject],location,None,None,0);
-                    if self.players[spared.index()].is_alive() {self.relation_effect(spared,subject,"spared",event,None);}
+                    let event=self.record(ChronicleName::Mercy,vec![spared,subject],location,None,None,0);
+                    if self.players[spared.index()].is_alive() {self.relation_effect(spared,subject,RelRuleName::Spared,event,None);}
                     event
                 },
-                (SocialKind::Surrendered,_)=>self.record("surrender",vec![subject],location,None,None,cause),
+                (SocialKind::Surrendered,_)=>self.record(ChronicleName::Surrender,vec![subject],location,None,None,cause),
                 _=>continue,
             };
             if let Some(hunt)=hunt {self.chronicle[event.index()].reasons.push(Reason {reference:ReasonRef::Event(hunt),weight:1000});}
@@ -310,8 +311,8 @@ impl World {
             if unique {
                 let item=self.create_item(kind,owner);self.items[item.index()].won=won;
                 if let Some((claimant,_))=won&&claimant!=owner {
-                    let event=self.record("loot-claim",vec![claimant,owner],location,Some(item),None,0);
-                    self.relation_effect(claimant,owner,"loot-envy",event,None);
+                    let event=self.record(ChronicleName::LootClaim,vec![claimant,owner],location,Some(item),None,0);
+                    self.relation_effect(claimant,owner,RelRuleName::LootEnvy,event,None);
                 }
             }else {*self.players[owner.index()].inventory.entry(kind).or_default()+=1;}
         }
@@ -321,7 +322,7 @@ impl World {
     /// Death: the receipt and its reasons, what the dead carried passing to `heirs` (or
     /// lying where they fell), and what it does to everyone in `members` still alive.
     pub(crate) fn die(&mut self,id:PlayerId,location:LocationId,members:&[PlayerId],heirs:&[PlayerId],reasons:&[Reason],cause:i32) {
-        let event=self.record("death",vec![id],location,None,None,cause);
+        let event=self.record(ChronicleName::Death,vec![id],location,None,None,cause);
         let reasons:Vec<_>=reasons.iter().cloned().map(|mut reason|{if reason.weight==0 && let ReasonRef::Belief(ref fact)=reason.reference {reason.weight=self.players[id.index()].beliefs.iter().find(|belief|belief.key==FactKey::from(fact)).map_or(0,|belief|i32::from(belief.confidence.get()));}reason}).collect();
         self.chronicle[event.index()].reasons.extend(reasons);
         self.players[id.index()].life=Life::Dead {at:self.time,event};
@@ -332,9 +333,9 @@ impl World {
         for item in self.players[id.index()].unique_items.clone() {
             let owner=self.loot_owner(&heirs,|player|player.unique_items.len()<16);
             self.transfer_item(item,owner.map(ItemOwner::Player).unwrap_or(ItemOwner::Location(location)));
-            if let Some(owner)=owner {let loot=self.record("loot-after-death",vec![owner,id],location,Some(item),None,0);self.chronicle[loot.index()].reasons.push(Reason {reference:ReasonRef::Event(event),weight:1000});}
+            if let Some(owner)=owner {let loot=self.record(ChronicleName::LootAfterDeath,vec![owner,id],location,Some(item),None,0);self.chronicle[loot.index()].reasons.push(Reason {reference:ReasonRef::Event(event),weight:1000});}
         }
-        for survivor in survivors {self.apply_drift(survivor,"party-member-died");self.relation_effect(survivor,id,"party-member-died",event,None);}
+        for survivor in survivors {self.apply_drift(survivor,DriftName::PartyMemberDied);self.relation_effect(survivor,id,RelRuleName::PartyMemberDied,event,None);}
         let commitments:Vec<_>=self.commitments.iter().filter(|c|matches!(c.phase,CPhase::Proposed|CPhase::Open)&&c.obligations.iter().any(|o|o.who==id)).map(|c|c.id).collect();
         for cid in commitments {let signup=matches!(self.commitments[cid.index()].proposal,a2_protocol::Proposal::RaidSignup {..});let indices:Vec<_>=self.commitments[cid.index()].obligations.iter().enumerate().filter(|(_,o)|o.status==OStatus::Pending&&(!signup||o.who==id)).map(|(index,_)|index).collect();for index in indices {self.terminal_obligation(cid,index,OStatus::Void);}}
     }
@@ -524,7 +525,7 @@ pub(crate) mod tests {
         let (kept,_)=episode_where(&world,&[patient],BOAR,1,|_,fought|fought.won);
         assert_eq!(kept.players[1].injuries[0].prosthetic,Some(item),"a fight it came through leaves it where it was");
         // Iron outlasts any one fight here, so this one is made brittle to see what losing it does.
-        for made in &mut world.battle.prosthetics {made.integrity=40;}
+        for made in &mut std::sync::Arc::make_mut(&mut world.battle).prosthetics {made.integrity=40;}
         let (lost,_)=episode_where(&world,&[patient],HILL_WOLF,2,|world,_|world.players[1].is_alive()&&world.items[item.index()].owner==ItemOwner::Destroyed);
         assert_eq!(events(&lost,"prosthetic-lost")[0].item,Some(item));
         assert!(!lost.players[1].injuries.iter().any(|injury|injury.prosthetic.is_some()),"nothing is worn any more");
@@ -706,7 +707,7 @@ pub(crate) mod tests {
     #[test]
     fn breaking_off_a_fight_is_a_flight_and_ends_the_episode_without_a_win() {
         // Hurt enough coming in that a pair of boars is reason to leave at once, and with no draught to change that.
-        let mut base=fixture(1);base.content.encounter_tables[0].groups[0].count=2;base.players[0].body.hp=70;base.players[0].policy.retreat_below=Permille::new(300);base.players[0].inventory.clear();
+        let mut base=fixture(1);std::sync::Arc::make_mut(&mut base.content).encounter_tables[0].groups[0].count=2;base.players[0].body.hp=70;base.players[0].policy.retreat_below=Permille::new(300);base.players[0].inventory.clear();
         let (world,outcome)=(0..400).find_map(|episode|{let mut trial=base.clone();let outcome=trial.encounters(PlayerId(0),LocationId(0),60,4,EpisodeId(episode));(trial.players[0].is_alive()&&outcome.retreated&&outcome.wins==0).then_some((trial,outcome))}).expect("a hurt novice gets away from two boars in some seeded encounter");
         assert_eq!(outcome.wins,0);
         assert_eq!(events(&world,"flight")[0].actors,vec![PlayerId(0)]);
@@ -747,7 +748,7 @@ pub(crate) mod tests {
 
     #[test]
     fn xp_progression_changes_body_without_chronicle_emission() {
-        let mut world=fixture(1);world.content.tuning.hp_per_level=20;
+        let mut world=fixture(1);std::sync::Arc::make_mut(&mut world.content).tuning.hp_per_level=20;
         world.players[0].body.hp_max=220;world.players[0].body.hp=100;
         let events=world.chronicle.clone();world.gain_xp(PlayerId(0),2500);
         assert_eq!((world.players[0].body.level,world.players[0].body.xp,world.players[0].body.hp,world.players[0].body.hp_max),(3,500,140,260));
@@ -756,9 +757,9 @@ pub(crate) mod tests {
 
     #[test]
     fn authored_group_danger_changes_encounter_xp_rewards() {
-        let mut w=fixture(1);w.content.tuning.encounter_group_danger_after=2;w.content.tuning.encounter_group_danger_cap=0;
+        let mut w=fixture(1);std::sync::Arc::make_mut(&mut w.content).tuning.encounter_group_danger_after=2;std::sync::Arc::make_mut(&mut w.content).tuning.encounter_group_danger_cap=0;
         assert_eq!(w.danger_share(&[PlayerId(0)],BOAR,4),200);
-        w.content.tuning.encounter_group_danger_after=1;w.content.tuning.encounter_group_danger_cap=3;
+        std::sync::Arc::make_mut(&mut w.content).tuning.encounter_group_danger_after=1;std::sync::Arc::make_mut(&mut w.content).tuning.encounter_group_danger_cap=3;
         assert_eq!(w.danger_share(&[PlayerId(0)],BOAR,4),650);
     }
 
@@ -876,7 +877,11 @@ pub(crate) mod tests {
                 assert_eq!((restored.hash(),restored.observe(me).battle),(world.hash(),Some(request.clone())));
                 // Refused a third time, habit takes the choice and the fight goes on.
                 let mut left=world.clone();
+                let metrics=&left.players[me.index()].cognition;
+                let before=(metrics.turn_attempts,metrics.rejected_actions,metrics.rejected_acts,metrics.retry_fallbacks);
                 assert_eq!(left.submit_external(me,turn(Action::Wait {minutes:30})).action_failure,Some(Failure::NotAllowedHere));
+                let metrics=&left.players[me.index()].cognition;
+                assert_eq!((metrics.turn_attempts,metrics.rejected_actions,metrics.rejected_acts,metrics.retry_fallbacks),(before.0+1,before.1+1,before.2,before.3+1));
                 assert!(left.pending_battle().is_none()&&left.pending_decision().is_none()&&left.battle_inputs.len()==1);
                 refused=true;
             }
@@ -901,7 +906,7 @@ pub(crate) mod tests {
     fn whoever_did_the_killing_has_a_claim_on_what_falls_even_when_the_turn_is_anothers() {
         let mut world=fixture(2);veteran(&mut world,PlayerId(0));
         // A boar that drops a blade: a thing of its own, which remembers where it came from.
-        world.content.monsters[BOAR.index()].drops=vec![DropDef {item:ItemKindId(2),chance:Permille::ONE,quantity:1}];
+        std::sync::Arc::make_mut(&mut world.content).monsters[BOAR.index()].drops=vec![DropDef {item:ItemKindId(2),chance:Permille::ONE,quantity:1}];
         let members=[PlayerId(0),PlayerId(1)];
         let partied=|cursor:u32|{let mut world=world.clone();world.parties.push(Party {id:PartyId(0),leader:PlayerId(0),members:members.to_vec(),pending_members:vec![],suspended:false,active:true,hunts:0,loot_cursor:cursor});for player in &mut world.players {player.party=Some(PartyId(0));}world};
         let claim=world.bridge().loot_claim;
@@ -955,10 +960,10 @@ pub(crate) mod tests {
 
     pub(crate) fn boss_fixture()->World {
         let mut world=fixture(2);
-        world.content.verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
-        world.content.facts.push(FactKindDef {id:FactKindId(0),name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("boss-pattern".into()),track:true,floor:0,cap:1000});
-        world.content.patterns=(0..3).map(|id|PatternDef {id:PatternId(id),name:format!("pattern-{id}")}).collect();
-        world.content.bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(0),phases:(0..3).map(|phase|BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(phase),hp:100}).collect(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:80});
+        std::sync::Arc::make_mut(&mut world.content).verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
+        std::sync::Arc::make_mut(&mut world.content).facts.push(FactKindDef {id:FactKindId(0),name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("boss-pattern".into()),track:true,floor:0,cap:1000});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
+        std::sync::Arc::make_mut(&mut world.content).patterns=(0..3).map(|id|PatternDef {id:PatternId(id),name:format!("pattern-{id}")}).collect();
+        std::sync::Arc::make_mut(&mut world.content).bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(0),phases:(0..3).map(|phase|BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(phase),hp:100}).collect(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:80});
         world.bosses.push(BossState {hp:300,phase:0,engaged_by:Some(PlayerId(0)),attempts:1});
         world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:vec![(1,0,Permille::ONE),(2,1,Permille::ONE),(3,2,Permille::ONE)],loot_cursor:0});
         for player in &mut world.players {player.raid=Some(RaidId(0));}
@@ -968,9 +973,9 @@ pub(crate) mod tests {
     #[test]
     fn a_companion_reached_in_time_is_saved_and_remembers_who_reached_them() {
         let mut world=fixture(2);veteran(&mut world,PlayerId(1));
-        world.content.traits.push(TraitDef {id:TraitId(0),name:"sociability".into()});
-        world.content.drift.push(DriftRuleDef {id:DriftRuleId(0),name:"saved".into(),changes:vec![(TraitId(0),30)]});
-        let rule=world.content.rel_rules.iter_mut().find(|rule|rule.name=="saved").unwrap();rule.trust=100;rule.affinity=150;rule.respect=60;
+        std::sync::Arc::make_mut(&mut world.content).traits.push(TraitDef {id:TraitId(0),name:"sociability".into()});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
+        std::sync::Arc::make_mut(&mut world.content).drift.push(DriftRuleDef {id:DriftRuleId(0),name:"saved".into(),changes:vec![(TraitId(0),30)]});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
+        let rule=std::sync::Arc::make_mut(&mut world.content).rel_rules.iter_mut().find(|rule|rule.name=="saved").unwrap();rule.trust=100;rule.affinity=150;rule.respect=60;
         world.players[0].body.hp=4;
         let members=[PlayerId(0),PlayerId(1)];
         let (world,_)=episode_where(&world,&members,HILL_WOLF,1,|world,fought|fought.won&&world.players[0].is_alive()&&world.combat_metrics.rescues==1);
@@ -1022,9 +1027,9 @@ pub(crate) mod tests {
     #[test]
     fn a_lethal_fight_preserves_selected_wrong_belief_evidence() {
         let mut world=fixture(1);world.players[0].body.hp=10;
-        world.content.facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("zone-danger".into()),track:true,floor:0,cap:1000});
+        std::sync::Arc::make_mut(&mut world.content).facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("zone-danger".into()),track:true,floor:0,cap:1000});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
         attribution_episode(&mut world,a2_protocol::Action::Travel {to:LocationId(0)});
-        let cause=world.record("wrong-belief-use",vec![PlayerId(0)],LocationId(0),None,None,1);
+        let cause=world.record(ChronicleName::WrongBeliefUse,vec![PlayerId(0)],LocationId(0),None,None,1);
         world.chronicle[cause.index()].reasons.push(Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:FactKindId(0),a:0,b:0}),weight:0});
         let attribution=&mut world.players[0].activity.as_mut().unwrap().attribution;
         attribution.known=true;attribution.wrong_belief_causes=vec![cause];
@@ -1086,7 +1091,7 @@ pub(crate) mod tests {
         use a2_battle::{KnowledgeFact,Provenance,Subject};
         let mut world=fixture(1);veteran(&mut world,PlayerId(0));
         let kind=FactKindId(0);
-        world.content.facts.push(FactKindDef {id:kind,name:"monster-technique".into(),args:vec![FactType::Monster],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("monster-technique".into()),track:false,floor:0,cap:16});
+        std::sync::Arc::make_mut(&mut world.content).facts.push(FactKindDef {id:kind,name:"monster-technique".into(),args:vec![FactType::Monster],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("monster-technique".into()),track:false,floor:0,cap:16});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
         world.links=crate::bridge::Links::new(&world.content,&world.battle);
         let techniques=world.links.techniques[BOAR.index()].clone();
         assert!(!techniques.is_empty(),"a boar has something worth learning to read");

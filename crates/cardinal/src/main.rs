@@ -20,26 +20,13 @@ Commands:
       Compile a battle narration directory against a compiled battle pack.
   build-scenarios <DIR> --battle-pack <BATTLE_PACK> -o, --out <OUT>
       Compile scenario files against a compiled battle pack.
-  inventory <WORLD> <BATTLE>
-      Print what the world and battle packs already define, as JSON: what a content pack is written against.
-  cards-schema
-      Print the JSON Schema of one part of a content-card pack.
-  pack-prompt --world <WORLD> --battle <BATTLE> --template <TEMPLATE> --examples <EXAMPLES>
-      Print the prompt that asks for a content-card pack, from its template and what exists now.
-      --examples is a directory of example parts shown in the prompt; they must themselves pass the check.
-  import-cards <DIR> --into <INTO> [--dry-run]
-      Write a checked directory of content-card parts into a content tree as its own source files.
-      --into is the content tree to read what exists from and to write into; --dry-run says what
-      would be written and changes nothing.
-  check-cards <DIR> --world <WORLD> --battle <BATTLE>
-      Check a directory of content-card parts (`*.json`) against themselves and against what the packs already define.
 
 Options:
   -h, --help  Print this help (also accepted after a command)
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS: [&str; 10] = ["build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "inventory", "cards-schema", "pack-prompt", "import-cards", "check-cards"];
+const COMMANDS: [&str; 5] = ["build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios"];
 
 enum Cmd {
     Build { dir: PathBuf, out: PathBuf, overlay: Vec<PathBuf> },
@@ -47,11 +34,6 @@ enum Cmd {
     CheckBridge { world: PathBuf, battle: PathBuf },
     BuildBattleText { dir: PathBuf, battle_pack: PathBuf, out: PathBuf },
     BuildScenarios { dir: PathBuf, battle_pack: PathBuf, out: PathBuf },
-    Inventory { world: PathBuf, battle: PathBuf },
-    CardsSchema,
-    PackPrompt { world: PathBuf, battle: PathBuf, template: PathBuf, examples: PathBuf },
-    ImportCards { dir: PathBuf, into: PathBuf, dry_run: bool },
-    CheckCards { dir: PathBuf, world: PathBuf, battle: PathBuf },
 }
 
 enum Parsed { Help, Command(Cmd) }
@@ -82,9 +64,8 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     };
     if !COMMANDS.contains(&name.as_str()) { return Err(format!("unknown command '{name}'; see --help").into()); }
     let mut values = Vec::new();
-    let (mut out, mut battle_pack, mut world, mut battle) = (None, None, None, None);
-    let (mut template, mut examples, mut into) = (None, None, None);
-    let (mut overlay, mut layers, mut dry_run) = (Vec::new(), Vec::new(), false);
+    let (mut out, mut battle_pack) = (None, None);
+    let (mut overlay, mut layers) = (Vec::new(), Vec::new());
     while let Some(arg) = parser.next()? {
         match (name.as_str(), arg) {
             (_, Short('h') | Long("help")) => return Ok(Parsed::Help),
@@ -93,12 +74,6 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
             ("build", Long("overlay")) => overlay.push(path(&mut parser)?),
             ("build-battle", Long("with")) => layers.push(path(&mut parser)?),
             ("build-battle-text" | "build-scenarios", Long("battle-pack")) => battle_pack = Some(path(&mut parser)?),
-            ("pack-prompt" | "check-cards", Long("world")) => world = Some(path(&mut parser)?),
-            ("pack-prompt" | "check-cards", Long("battle")) => battle = Some(path(&mut parser)?),
-            ("pack-prompt", Long("template")) => template = Some(path(&mut parser)?),
-            ("pack-prompt", Long("examples")) => examples = Some(path(&mut parser)?),
-            ("import-cards", Long("into")) => into = Some(path(&mut parser)?),
-            ("import-cards", Long("dry-run")) => dry_run = true,
             (_, arg) => return Err(arg.unexpected().into()),
         }
     }
@@ -108,11 +83,6 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "check-bridge" => { let [world, battle] = positionals(values, ["WORLD", "BATTLE"])?; Cmd::CheckBridge { world, battle } }
         "build-battle-text" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildBattleText { dir, battle_pack: required(battle_pack, "--battle-pack")?, out: required(out, "--out")? } }
         "build-scenarios" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildScenarios { dir, battle_pack: required(battle_pack, "--battle-pack")?, out: required(out, "--out")? } }
-        "inventory" => { let [world, battle] = positionals(values, ["WORLD", "BATTLE"])?; Cmd::Inventory { world, battle } }
-        "cards-schema" => { positionals(values, [])?; Cmd::CardsSchema }
-        "pack-prompt" => { positionals(values, [])?; Cmd::PackPrompt { world: required(world, "--world")?, battle: required(battle, "--battle")?, template: required(template, "--template")?, examples: required(examples, "--examples")? } }
-        "import-cards" => { let [dir] = positionals(values, ["DIR"])?; Cmd::ImportCards { dir, into: required(into, "--into")?, dry_run } }
-        "check-cards" => { let [dir] = positionals(values, ["DIR"])?; Cmd::CheckCards { dir, world: required(world, "--world")?, battle: required(battle, "--battle")? } }
         other => unreachable!("{other} is in COMMANDS but has no case"),
     };
     Ok(Parsed::Command(cmd))
@@ -177,73 +147,6 @@ fn run(cmd: Cmd) -> Result<()> {
             let text = a2_cardinal::battle::text::compile_text(&dir, &pack)?;
             write(&out, text.to_bytes(), text.fingerprint())
         }
-        Cmd::Inventory { world, battle } => {
-            let inventory = a2_cardinal::cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
-            #[allow(clippy::print_stdout)]
-            {
-                println!("{}", inventory.to_json());
-            }
-            Ok(())
-        }
-        Cmd::CardsSchema => {
-            #[allow(clippy::print_stdout)]
-            {
-                println!("{}", a2_cardinal::cards::schema());
-            }
-            Ok(())
-        }
-        Cmd::PackPrompt { world, battle, template, examples } => {
-            let inventory = a2_cardinal::cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
-            let parts = a2_cardinal::cards::read(&examples)?;
-            let problems = a2_cardinal::cards::check(&parts, &inventory);
-            if !problems.is_empty() { return Err(format!("the example parts do not pass the check:\n{}", problems.join("\n")).into()); }
-            let mut shown = Vec::new();
-            for path in a2_cardinal::cards::files(&examples)? {
-                shown.push((path.file_name().and_then(|name| name.to_str()).unwrap_or("part.json").to_owned(), std::fs::read_to_string(&path)?));
-            }
-            let template = std::fs::read_to_string(&template)?;
-            let prompt = a2_cardinal::cards::prompt(&template, &inventory, &shown)?;
-            #[allow(clippy::print_stdout)]
-            {
-                print!("{prompt}");
-            }
-            Ok(())
-        }
-        Cmd::ImportCards { dir, into, dry_run } => {
-            if !dry_run { a2_cardinal::import::clear(&into)?; }
-            // What exists is read without touching the locks: they describe the tree with the
-            // pack in it, which is only true again once the import has been written.
-            let battle = a2_cardinal::battle::compile_battle_unlocked(&into)?.0;
-            let inventory = a2_cardinal::cards::Inventory::of(&a2_cardinal::compile(&into)?, &battle);
-            let parts = a2_cardinal::cards::read(&dir)?;
-            let engine = a2_cardinal::import::Engine::of(&battle);
-            let imported = a2_cardinal::import::import(&parts, &inventory, &engine);
-            let kept = if dry_run { Vec::new() } else { a2_cardinal::import::write(&into, &imported)? };
-            if !dry_run {
-                // What was written has to build, and the locks have to say so.
-                let battle = a2_cardinal::battle::compile_battle(&into)?;
-                a2_cardinal::battle::text::compile_text(&into, &battle)?;
-                a2_cardinal::battle::check_bridge(&a2_cardinal::compile(&into)?, &battle)?;
-            }
-            #[allow(clippy::print_stdout)]
-            {
-                for note in &imported.notes { println!("note: {note}"); }
-                for path in &kept { println!("kept: {path} is no longer an imported file and was left as it is"); }
-                println!("{} files{}, {} notes", imported.files.len(), if dry_run { " would be written" } else { " written" }, imported.notes.len());
-            }
-            Ok(())
-        }
-        Cmd::CheckCards { dir, world, battle } => {
-            let inventory = a2_cardinal::cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
-            let parts = a2_cardinal::cards::read(&dir)?;
-            let problems = a2_cardinal::cards::check(&parts, &inventory);
-            #[allow(clippy::print_stdout)]
-            {
-                for problem in &problems { println!("{problem}"); }
-                println!("{} parts, {} cards, {} problems", parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), problems.len());
-            }
-            if problems.is_empty() { Ok(()) } else { Err(format!("the pack has {} problems", problems.len()).into()) }
-        }
         Cmd::BuildScenarios { dir, battle_pack, out } => {
             let bytes = std::fs::read(&battle_pack)?;
             let pack = a2_battle::BattlePack::from_bytes(&bytes).map_err(|error| format!("{}: {error}", battle_pack.display()))?;
@@ -278,14 +181,6 @@ mod tests {
     }
 
     #[test]
-    fn import_cards_dry_run_is_off_unless_given() {
-        let Cmd::ImportCards { dry_run, .. } = command(&["import-cards", "d", "--into", "content"]) else { panic!("not import-cards") };
-        assert!(!dry_run);
-        let Cmd::ImportCards { dry_run, .. } = command(&["import-cards", "d", "--into", "content", "--dry-run"]) else { panic!("not import-cards") };
-        assert!(dry_run);
-    }
-
-    #[test]
     fn help_is_accepted_at_the_top_and_after_a_command() {
         assert!(matches!(parsed(&["--help"]), Ok(Parsed::Help)));
         assert!(matches!(parsed(&["build", "-h"]), Ok(Parsed::Help)));
@@ -300,6 +195,6 @@ mod tests {
         assert!(error(&["build", "content", "-o"]).contains("-o"));
         assert!(error(&["build", "a", "b", "-o", "x"]).contains("'b'"));
         assert!(error(&["check-bridge", "content"]).contains("BATTLE"));
-        assert!(error(&["cards-schema", "--out", "x"]).contains("--out"));
+        assert!(error(&["cards-schema"]).contains("unknown command"));
     }
 }

@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+RUN_FORMAT = 6
+
 PATTERNS = (
     "specialist-smith", "information-broker", "low-risk-town-stayers",
     "broken-commitment-refusal", "recurring-party",
@@ -56,7 +58,7 @@ def digest(value, label):
 
 def metadata(run):
     meta = load(run / "meta.json")
-    if not isinstance(meta, dict) or meta.get("format") != 6:
+    if not isinstance(meta, dict) or type(meta.get("format")) is not int or meta["format"] != RUN_FORMAT:
         raise ValueError(f"{run}: unsupported run metadata")
     for key in ("seed", "day_cap", "elapsed_micros"):
         integer(meta.get(key), f"{run}: {key}")
@@ -181,12 +183,14 @@ def report_batch(root, reference_code):
     measured_speed = gate([(row["seed"], row["elapsed_micros"]) for row in rows], 5_000_000, "maximum_micros")
     speed = dict(measured_speed)
     release_status = hard.get("speed", {}).get("status")
-    if release_status not in (None, "pass", "fail", "pending-release-build"):
+    if release_status not in (None, "pass", "fail", "pending-release-build", "pending-uninstrumented-build"):
         raise ValueError(f"{root}: unrecognized speed evidence")
     if release_status in ("pass", "fail") and release_status != measured_speed["status"]:
         raise ValueError(f"{root}: speed result contradicts batch timings")
     speed["measured_status"] = measured_speed["status"]
-    if not final or release_status not in ("pass", "fail"):
+    if release_status == "pending-uninstrumented-build":
+        speed["status"] = release_status
+    elif not final or release_status not in ("pass", "fail"):
         speed["status"] = "pending-full-release-run" if not final else "pending-release-build"
     sampled_failed = [row["seed"] for row in rows if row["peak_state_bytes"] >= 65536 * metas[row["seed"]]["players"]]
     sampled_maximum = max((row["peak_state_bytes"] + metas[row["seed"]]["players"] - 1) // metas[row["seed"]]["players"] for row in rows)

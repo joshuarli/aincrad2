@@ -56,8 +56,8 @@ def choose_turn(observation, index):
     routes = observation["here"]["routes"]
     action = {"wait": {"minutes": 30}}
     if index % 2 and routes:
-        route = min(routes, key=lambda entry: (entry["minutes"], entry["to"]["id"]))
-        action = {"travel": {"to": route["to"]["id"]}}
+        route = min(routes, key=lambda entry: (entry["minutes"], entry["to"]))
+        action = {"travel": {"to": route["to"]}}
     acts = []
     if index == 0:
         acts.append({"set-policy": {"policy": observation["self"]["policy"]}})

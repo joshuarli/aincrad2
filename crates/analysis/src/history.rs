@@ -52,10 +52,10 @@ pub fn reason_text(world: &World, reason: &a2_protocol::Reason) -> String {
     let reference = match &reason.reference {
         ReasonRef::Consideration { name, .. } => name.clone(),
         ReasonRef::Belief(fact) => format!("belief {}({},{})",fact.kind.0,fact.a,fact.b),
-        ReasonRef::Memory { about, slot } => format!("memory of {} (slot {})",world.player_name(about.id),slot),
+        ReasonRef::Memory { about, slot } => format!("memory of {} (slot {})",world.player_name(*about),slot),
         ReasonRef::Commitment(id) => format!("commitment {}",id.0),
         ReasonRef::Event(id) => format!("event {}",id.0),
-        ReasonRef::Trait(kind) => world.content.traits[kind.id.index()].name.clone(),
+        ReasonRef::Trait(kind) => world.content.traits[kind.index()].name.clone(),
     };
     format!("{reference} {:+}",reason.weight)
 }
@@ -110,7 +110,7 @@ pub fn causal_chain(world: &World, event: EventId) -> Vec<&ChronicleEvent> {
                 }
                 ReasonRef::Memory { about, slot } => {
                     if let Some(actor) = event.actors.first()
-                        && let Some(edge) = world.players[actor.index()].relations.iter().find(|edge| edge.to == about.id)
+                        && let Some(edge) = world.players[actor.index()].relations.iter().find(|edge| edge.to == *about)
                         && let Some(memory) = edge.memories.get(usize::from(*slot)) {
                         pending.push(memory.event);
                     }
@@ -213,7 +213,7 @@ mod tests {
         let mut small=event(0,1,0,None);small.value=1;
         let mut large=event(1,2,0,None);large.value=10;large.actors.push(PlayerId(0));
         let mut refusal=event(2,3,0,None);refusal.kind=ChronicleKindId(1);refusal.value=1000000;
-        refusal.reasons.push(Reason {reference:ReasonRef::Memory {about:a2_protocol::NamedPlayer {id:PlayerId(1) },slot:0},weight:-1});
+        refusal.reasons.push(Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:0},weight:-1});
         let mut positive=refusal.clone();positive.id=EventId(3);positive.reasons[0].weight=1;
         world.chronicle=vec![small,large,refusal,positive];
         assert_eq!(significance_scores(&world,&content),vec![28,63,44,23]);

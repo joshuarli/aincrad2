@@ -10,6 +10,9 @@ pub mod storage;
 pub mod report;
 
 #[cfg(test)]
+pub(crate) mod test_support;
+
+#[cfg(test)]
 mod recruitment_tests;
 
 // The build script cannot run its own tests; they run with this crate's.

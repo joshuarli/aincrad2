@@ -9,10 +9,12 @@ assertions and overflow checks on; separate build artifacts from `make mvp`).
 Release timing and `cargo xtask determinism` are separate steps; Makefile
 targets are in [STRUCTURE.md](../STRUCTURE.md#6-makefile).
 
-A simulation run is serial. The native tools use a worker pool only for
-independent work: `batch` runs its seeds and its replay and duplicate-run checks
-concurrently, and `cargo xtask determinism` its seeds. The pool is capped at four
-workers by default; `RAYON_NUM_THREADS=1` gives serial work on a busy host.
+A simulation run is serial. The native tools use scoped standard-library workers
+for independent work: `batch` runs its seeds and its replay and duplicate-run checks
+concurrently, and `cargo xtask determinism` its seeds. Workers are capped at four
+by default (or fewer on a smaller host); `A2_WORKERS=1` gives serial work on a busy
+host. Nested independent work runs on its current worker. Batch compilation shares
+immutable `Arc<Content>` and `Arc<BattlePack>` packs across its seeds.
 Results keep seed order, all seed jobs finish before the first error in seed
 order is returned, completed run directories remain after a failure, and
 aggregate files are written only after every seed succeeds. Release timing
@@ -291,11 +293,56 @@ biographies; an attributed harm can appear in a biography.
 ## 7. `bench`
 
 `bench` runs seed 42 at each population in `--players` (default `100,1000`) and
-appends a row per population to `experiments/bench.csv` (code identity, target,
-players, elapsed µs, snapshot and chronicle bytes, belief counts), so regressions
-show across commits. The speed gate is < 5 s per 100-player run from a release
-build; the 1,000-player row is informational. Performance work is in
+uses `--day-cap` (default `60`). It appends complete metric rows to
+`--output` (default `experiments/bench.json`), including code identity, population,
+cap, final hash and instrumentation flags. Existing CSV results remain on disk;
+new measurements use JSON. The speed gate is < 5 s per 100-player run from an
+uninstrumented release build; the 1,000-player row is informational. Performance work is in
 [PERF.md](../PERF.md).
+
+### Allocation and phase measurements
+
+The default-off `allocation-audit` feature installs a counting `System` allocator
+from the isolated, owner-approved `a2-allocation-audit` crate. Normal worldlab
+builds do not link that crate. For example:
+
+```sh
+cargo run --profile iteration -p a2-worldlab --features allocation-audit -- batch --seeds 1..10 --day-cap 60 -o batches/allocation-probe
+cargo run --profile iteration -p a2-worldlab --features allocation-audit -- bench --players 100,1000 --day-cap 60 -o experiments/allocation-bench.json
+```
+
+Each seed worker counts its own thread. `allocation.total.requests` counts
+allocations plus reallocations during world initialization, simulation and sampled
+state accounting. `allocation.total.bytes` counts requested sizes, including the
+full new size of each reallocation. Content compilation, snapshot and run I/O,
+hashing, analysis and reporting are excluded. Child-thread allocations are excluded;
+the simulation inside each seed is serial. These are allocation traffic counts,
+not live memory or RSS.
+
+`allocations_per_decision` divides the entire runtime count by decisions.
+`direct_allocations_per_decision` and `ns_per_direct_decision` instead measure
+native deliberation, ending before turn application. `allocations_per_fight` and
+`ns_per_fight` measure actual engine invocations; repeated external-controller
+probes count as invocations too. `allocation.{view,review,offers,decision,fight}`
+reports invocation counts, gross and exclusive request/byte counters, and timings.
+Gross phase costs include nested phases; exclusive costs belong to the innermost
+phase. A zero denominator is recorded as unavailable. Timings include the
+instrumentation's overhead and cannot establish the release speed gate.
+
+For optional allocation call stacks on Linux, run a dynamically linked,
+uninstrumented binary under
+[Heaptrack](https://github.com/KDE/heaptrack), an external profiler:
+
+```sh
+heaptrack target/release/worldlab bench --players 100 --day-cap 60 -o experiments/heaptrack-bench.json
+heaptrack_print HEAPTRACK_FILE
+```
+
+Heaptrack requires compatible dynamic allocator interception. The pinned musl
+static binaries cannot use this preload recipe; their in-tree counters still work.
+Use the trace path printed by Heaptrack for `HEAPTRACK_FILE`. It records process-wide
+allocation stacks, including compilation and I/O, so its totals differ from the
+scoped runtime counter. Stack capture is deliberately outside the allocator crate.
 
 ## 8. Evaluation
 
@@ -308,7 +355,7 @@ The MVP's go/no-go ([README.md](README.md#success-criteria)) is decided from
 |---|---|
 | `native_determinism` | running each seed again from scratch ends at the stored final hash |
 | `replay` | replaying each run from its initial snapshot with its input log ends at the stored hash; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client ([protocol.md §6](protocol.md#external-replay-check)) and reads `pending-local-scripted-inputs` here |
-| `speed` | every run under 5,000,000 µs; `pending-release-build` unless worldlab was built in the `release` profile |
+| `speed` | every run under 5,000,000 µs; `pending-release-build` unless worldlab was built in the `release` profile, and `pending-uninstrumented-build` when an audit feature is enabled |
 | `memory` | the sampled peak allocation bound is under 65,536 bytes per player. It counts content and all world state except chronicle backing, sampled at the start, daily and at the end, and can miss an intra-day peak |
 | `chronicle` | the largest `chronicle_bytes_per_player_day` is under 2,048 |
 | `invariants` | `validate_invariants` finds no error in any final world |
@@ -421,7 +468,9 @@ fight 12) opens that sheet directly; the other keys are `l` (place), `b` (boss),
 
 Each entry is rendered once into an inert `<template>` library with its tooltip text,
 however often it is mentioned, and a mention carries only its key, so file size grows
-with entities and terms rather than with mentions.
+with entities and terms rather than with mentions. The term library contains
+only terms reachable from the rendered history, entity sheets and their nested
+explanations; it does not eagerly render the entire content vocabulary.
 
 ### The codex
 

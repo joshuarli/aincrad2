@@ -1,7 +1,7 @@
 //! Subjective information available to a player at a decision point.
 
 use a2_base::ids::*;
-use a2_base::{Permille, SimTime};
+use a2_base::{Condition, FixedVec, Permille, SimTime};
 use serde::{Deserialize, Serialize};
 
 use crate::turn::{Act, Action, FactRef, Failure, Policy, Proposal, Window};
@@ -13,25 +13,12 @@ macro_rules! contract {
     )*};
 }
 
-macro_rules! named {
-    ($($name:ident($id:ty)),* $(,)?) => {$(contract! {
-        pub struct $name { pub id: $id }
-    })*};
-}
-
-named! {
-    NamedLocation(LocationId), NamedPlayer(PlayerId), NamedItemKind(ItemKindId),
-    NamedSkill(SkillId), NamedCareer(CareerId), NamedGoal(GoalKindId),
-    NamedMethod(MethodId), NamedTrait(TraitId), NamedVendor(VendorId), NamedBoss(BossId),
-    NamedQuest(QuestId), NamedStorylet(StoryletId), NamedChronicleKind(ChronicleKindId),
-}
-
 contract! {
     pub struct Clock { pub day: u32, pub minute_of_day: u32 }
 
     pub struct EquipmentStatus {
         pub item: ItemId,
-        pub kind: NamedItemKind,
+        pub kind: ItemKindId,
         pub plus: u8,
         pub durability: u16,
     }
@@ -55,27 +42,27 @@ contract! {
 
     pub struct InventoryEntry {
         pub item: Option<ItemId>,
-        pub kind: NamedItemKind,
+        pub kind: ItemKindId,
         pub qty: u16,
         pub plus: u8,
         pub durability: u16,
     }
 
-    pub struct SkillStatus { pub slot: u8, pub skill: NamedSkill, pub proficiency: Permille }
+    pub struct SkillStatus { pub slot: u8, pub skill: SkillId, pub proficiency: Permille }
 
     pub struct PartyStatus {
         pub id: PartyId,
         pub suspended: bool,
-        pub leader: NamedPlayer,
-        pub members: Vec<NamedPlayer>,
+        pub leader: PlayerId,
+        pub members: Vec<PlayerId>,
         pub next_action: Option<Action>,
     }
 
     pub struct RaidStatus {
         pub id: RaidId,
-        pub boss: NamedBoss,
-        pub leader: NamedPlayer,
-        pub members: Vec<NamedPlayer>,
+        pub boss: BossId,
+        pub leader: PlayerId,
+        pub members: Vec<PlayerId>,
         pub next_action: Option<Action>,
     }
 
@@ -91,9 +78,9 @@ contract! {
         pub fatigue: u16,
         pub col: u32,
         pub knowledge_sales_this_week: u32,
-        pub location: NamedLocation,
-        pub visited_locations: Vec<NamedLocation>,
-        pub explored_locations: Vec<NamedLocation>,
+        pub location: LocationId,
+        pub visited_locations: Vec<LocationId>,
+        pub explored_locations: Vec<LocationId>,
         pub weapon: Option<EquipmentStatus>,
         pub armor: Option<EquipmentStatus>,
         pub injuries: Vec<InjuryStatus>,
@@ -109,20 +96,20 @@ contract! {
         pub policy: Policy,
     }
 
-    pub struct TraitStatus { pub kind: NamedTrait, pub value: Permille }
+    pub struct TraitStatus { pub kind: TraitId, pub value: Permille }
 
     #[serde(rename_all = "kebab-case")]
     pub enum GoalOrigin {
-        Career(NamedCareer),
+        Career(CareerId),
         Event(EventId),
         Commitment(CommitmentId),
-        Relationship(NamedPlayer),
+        Relationship(PlayerId),
     }
 
     pub struct GoalAbandonStatus { pub condition: u8, pub since: SimTime }
 
     pub struct GoalStatus {
-        pub kind: NamedGoal,
+        pub kind: GoalKindId,
         pub origin: GoalOrigin,
         pub target: i32,
         pub priority: i32,
@@ -136,10 +123,10 @@ contract! {
     pub enum ReasonRef {
         Consideration { id: ConsiderationId, name: String },
         Belief(FactRef),
-        Memory { about: NamedPlayer, slot: u8 },
+        Memory { about: PlayerId, slot: u8 },
         Commitment(CommitmentId),
         Event(EventId),
-        Trait(NamedTrait),
+        Trait(TraitId),
     }
 
     pub struct Reason {
@@ -157,45 +144,45 @@ contract! {
     #[serde(rename_all = "kebab-case")]
     pub enum BoundStep {
         Action(Action),
-        Repeat { action: Action, until: String, goal: NamedGoal, target: i32 },
+        Repeat { action: Action, until: Condition, goal: GoalKindId, target: i32 },
         Act(Act),
         Attend { commitment: CommitmentId },
-        Pending { method: NamedMethod, step: u8, goal: NamedGoal, target: i32 },
+        Pending { method: MethodId, step: u8, goal: GoalKindId, target: i32 },
     }
 
     pub struct IntentionStatus {
         pub goal: u8,
-        pub method: NamedMethod,
+        pub method: MethodId,
         pub step: u8,
-        pub steps: Vec<BoundStep>,
+        pub steps: FixedVec<BoundStep,8>,
         pub last_step_at: SimTime,
-        pub assumptions: Vec<AssumptionStatus>,
+        pub assumptions: FixedVec<AssumptionStatus,4>,
         pub utility: i32,
         pub started: SimTime,
         pub protected_until: SimTime,
         pub failures: u8,
-        pub reasons: Vec<Reason>,
+        pub reasons: FixedVec<Reason,3>,
     }
 
     pub struct ShockStatus { pub event: EventId, pub time: SimTime }
 
     pub struct MindStatus {
         pub traits: Vec<TraitStatus>,
-        pub career: Option<NamedCareer>,
+        pub career: Option<CareerId>,
         pub career_since: SimTime,
-        pub candidate_career: Option<NamedCareer>,
+        pub candidate_career: Option<CareerId>,
         pub candidate_reviews: u8,
         pub last_review_day: Option<u32>,
         pub recent_shock: Option<ShockStatus>,
-        pub goals: Vec<GoalStatus>,
+        pub goals: FixedVec<GoalStatus,3>,
         pub intention: Option<IntentionStatus>,
     }
 
     #[serde(rename_all = "kebab-case")]
     pub enum BeliefSource {
         Observed,
-        Told { source: NamedPlayer },
-        Guide { author: NamedPlayer, item: ItemId },
+        Told { source: PlayerId },
+        Guide { author: PlayerId, item: ItemId },
     }
 
     pub struct BeliefStatus {
@@ -217,7 +204,7 @@ contract! {
     }
 
     pub struct RelationshipStatus {
-        pub player: NamedPlayer,
+        pub player: PlayerId,
         pub affinity: i16,
         pub trust: i16,
         pub respect: i16,
@@ -227,7 +214,7 @@ contract! {
     }
 
     pub struct PerceivedPlayer {
-        pub player: NamedPlayer,
+        pub player: PlayerId,
         pub level: u8,
         pub weapon: Option<EquipmentStatus>,
         /// Parts plainly gone with nothing worn in their place, as `craft-prosthetic` names them.
@@ -236,16 +223,16 @@ contract! {
         pub raid: Option<RaidId>,
     }
 
-    pub struct RouteStatus { pub to: NamedLocation, pub minutes: u16 }
+    pub struct RouteStatus { pub to: LocationId, pub minutes: u16 }
 
     pub struct VendorStock {
-        pub kind: NamedItemKind,
+        pub kind: ItemKindId,
         pub buy_price: u32,
         pub sell_price: u32,
     }
 
-    pub struct BuybackQuote { pub kind: NamedItemKind, pub unit_price: u32 }
-    pub struct ItemRequirement { pub kind: NamedItemKind, pub qty: u16 }
+    pub struct BuybackQuote { pub kind: ItemKindId, pub unit_price: u32 }
+    pub struct ItemRequirement { pub kind: ItemKindId, pub qty: u16 }
 
     #[serde(rename_all = "kebab-case")]
     pub enum NpcServiceQuote {
@@ -254,7 +241,7 @@ contract! {
     }
 
     pub struct VendorStatus {
-        pub vendor: NamedVendor,
+        pub vendor: VendorId,
         pub stock: Vec<VendorStock>,
         pub buyback: Vec<BuybackQuote>,
         pub services: Vec<NpcServiceQuote>,
@@ -263,17 +250,17 @@ contract! {
     pub struct InnQuote { pub fee: u32, pub minutes: u16 }
 
     pub struct QuestStatus {
-        pub quest: NamedQuest,
+        pub quest: QuestId,
         pub description: String,
-        pub location: NamedLocation,
+        pub location: LocationId,
         pub needs: ItemRequirement,
-        pub reward: NamedItemKind,
+        pub reward: ItemKindId,
         pub accepted: bool,
         pub completed: bool,
     }
 
     pub struct LocalPerception {
-        pub location: NamedLocation,
+        pub location: LocationId,
         pub inn: Option<InnQuote>,
         pub players: Vec<PerceivedPlayer>,
         pub vendors: Vec<VendorStatus>,
@@ -291,10 +278,10 @@ contract! {
 
     pub struct InboxMessage {
         pub id: MessageId,
-        pub from: NamedPlayer,
+        pub from: PlayerId,
         pub time: SimTime,
         pub content: MessageContent,
-        pub via: Option<NamedStorylet>,
+        pub via: Option<StoryletId>,
     }
 
     #[serde(rename_all = "kebab-case")]
@@ -306,7 +293,7 @@ contract! {
         Give { goods: crate::Bundle },
         Upgrade { item: ItemId, plus: u8 },
         Return { item: ItemId },
-        Escort { to: NamedLocation },
+        Escort { to: LocationId },
         RaidSignup,
     }
 
@@ -314,36 +301,36 @@ contract! {
     pub enum ObligationState { Pending, Kept, Broken, Withdrawn, Cancelled }
 
     pub struct ObligationStatus {
-        pub player: NamedPlayer,
+        pub player: PlayerId,
         pub duty: ObligationDuty,
         pub state: ObligationState,
     }
 
     pub struct OfferedItem {
         pub item: ItemId,
-        pub kind: NamedItemKind,
+        pub kind: ItemKindId,
         pub plus: u8,
         pub durability: u16,
         pub facts: Vec<FactRef>,
-        pub author: Option<NamedPlayer>,
+        pub author: Option<PlayerId>,
     }
 
     pub struct CommitmentStatus {
         pub id: CommitmentId,
-        pub proposer: NamedPlayer,
-        pub recipient: NamedPlayer,
+        pub proposer: PlayerId,
+        pub recipient: PlayerId,
         pub proposal: Proposal,
         pub state: CommitmentState,
         pub obligations: Vec<ObligationStatus>,
         pub offered_items: Vec<OfferedItem>,
         pub window: Option<Window>,
-        pub location: Option<NamedLocation>,
+        pub location: Option<LocationId>,
     }
 
     pub struct Opportunity {
-        pub storylet: NamedStorylet,
+        pub storylet: StoryletId,
         pub description: String,
-        pub cast: Vec<NamedPlayer>,
+        pub cast: Vec<PlayerId>,
         pub act: Act,
     }
 
@@ -363,9 +350,9 @@ contract! {
     pub struct JournalEntry {
         pub event: EventId,
         pub time: SimTime,
-        pub kind: NamedChronicleKind,
+        pub kind: ChronicleKindId,
         pub text: String,
-        pub participants: Vec<NamedPlayer>,
+        pub participants: Vec<PlayerId>,
         pub reasons: Vec<Reason>,
     }
 
@@ -471,6 +458,48 @@ contract! {
 /// with the view a decision is being made from.
 impl Default for MindStatus {
     fn default() -> Self {
-        MindStatus { traits: Vec::new(), career: None, career_since: SimTime(0), candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: Vec::new(), intention: None }
+        MindStatus { traits: Vec::new(), career: None, career_since: SimTime(0), candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: FixedVec::new(), intention: None }
     }
+}
+
+#[cfg(test)]
+mod bounded_sequence_tests {
+    use a2_base::FixedVec;
+    #[test]
+    fn bounded_sequences_keep_json_arrays_and_reject_excess_elements() {
+        let values:FixedVec<u8,3>=[1,2,3].into();
+        assert_eq!(serde_json::to_string(&values).unwrap(),"[1,2,3]");
+        assert_eq!(serde_json::from_str::<FixedVec<u8,3>>("[1,2,3]").unwrap(),values);
+        assert!(serde_json::from_str::<FixedVec<u8,3>>("[1,2,3,4]").is_err());
+    }
+}
+
+#[cfg(test)]
+mod reference_tests {
+    use super::*;
+
+    #[test]
+    fn observation_references_are_bare_ids_on_the_wire() {
+        let party = PartyStatus { id: PartyId(7), suspended: false, leader: PlayerId(1), members: vec![PlayerId(1), PlayerId(2)], next_action: None };
+        let json = serde_json::json!({"id":7,"suspended":false,"leader":1,"members":[1,2],"next_action":null});
+        assert_eq!(serde_json::to_value(&party).unwrap(), json);
+        assert_eq!(serde_json::from_value::<PartyStatus>(json).unwrap(), party);
+        let equipment = EquipmentStatus { item: ItemId(9), kind: ItemKindId(3), plus: 0, durability: 40 };
+        assert_eq!(serde_json::to_value(&equipment).unwrap(), serde_json::json!({"item":9,"kind":3,"plus":0,"durability":40}));
+        let memory = ReasonRef::Memory { about: PlayerId(2), slot: 1 };
+        assert_eq!(serde_json::to_value(&memory).unwrap(), serde_json::json!({"memory":{"about":2,"slot":1}}));
+        assert!(serde_json::from_value::<PartyStatus>(serde_json::json!({"id":7,"suspended":false,"leader":{"id":1},"members":[1,2],"next_action":null})).is_err());
+    }
+
+    #[test]
+    fn repeated_steps_preserve_condition_spellings_and_reject_unknown_rules() {
+        let step = BoundStep::Repeat { action: Action::Hunt { hours: 1 }, until: Condition::LevelAtLeast, goal: GoalKindId(3), target: 8 };
+        let json = serde_json::json!({"repeat":{"action":{"hunt":{"hours":1}},"until":"level-at-least","goal":3,"target":8}});
+        assert_eq!(serde_json::to_value(&step).unwrap(), json);
+        assert_eq!(serde_json::from_value::<BoundStep>(json.clone()).unwrap(), step);
+        let mut unknown = json;
+        unknown["repeat"]["until"] = serde_json::json!("missing-rule");
+        assert!(serde_json::from_value::<BoundStep>(unknown).is_err());
+    }
+
 }

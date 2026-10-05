@@ -137,7 +137,7 @@ impl Context<'_> {
                     ("biography-career-turn",vec![("{career}",Told::naming(&career.name.replace('-'," "),Entity::Career(career.id))),("{cause}",cause_text)],Theme::Career)
                 }else{
                     if event.value==0{return None;}
-                    let trait_=event.reasons.iter().find_map(|reason|match &reason.reference {ReasonRef::Trait(trait_)=>Some(Told::naming(&self.content.traits[trait_.id.index()].name.replace('-'," "),Entity::Trait(trait_.id))),_=>None}).expect("trait change records its affected trait");
+                    let trait_=event.reasons.iter().find_map(|reason|match &reason.reference {ReasonRef::Trait(trait_)=>Some(Told::naming(&self.content.traits[trait_.index()].name.replace('-'," "),Entity::Trait(*trait_))),_=>None}).expect("trait change records its affected trait");
                     ("biography-trait-turn",vec![("{trait}",trait_),("{direction}",if event.value<0{"decreased"}else{"increased"}.into()),("{cause}",cause_text)],Theme::Personality)
                 };
                 let mut line=self.point(event,template,&values);line.evidence.push(cause.id);Some((line,Emphasis::CausalConsequence,theme))
@@ -235,7 +235,7 @@ impl Context<'_> {
 mod tests {
     use super::*;
     use a2_base::ids::LocationId;
-    use a2_protocol::{NamedPlayer,Reason};
+    use a2_protocol::{Reason};
 
     fn fixture()->(Content,World) {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
@@ -259,7 +259,7 @@ mod tests {
         let level_goal=content.goals.iter().find(|goal|goal.name=="level-up").unwrap().id;
         let discover_goal=content.goals.iter().find(|goal|goal.name=="discover").unwrap().id;
         let mut drift=recorded(&content,7,6*1440,"trait-drift",&[0],10);
-        drift.reasons.push(Reason {reference:ReasonRef::Trait(a2_protocol::NamedTrait {id:content.traits[0].id }),weight:10});
+        drift.reasons.push(Reason {reference:ReasonRef::Trait(content.traits[0].id),weight:10});
         world.chronicle=vec![recorded(&content,0,0,"career-change",&[0],0),recorded(&content,1,1440,"conversation",&[0,1],0),
             recorded(&content,2,2*1440,"hunt",&[0],1),recorded(&content,3,3*1440,"buy",&[0],50),
             recorded(&content,4,6*1440,"level-up",&[0],10),recorded(&content,5,6*1440,"goal-achieved",&[0],i32::from(level_goal.0)),
@@ -345,7 +345,7 @@ mod tests {
         world.chronicle=vec![death,career];world.time=SimTime(20);
         let biography=index(&world,&content);let linked=biography.lines(PlayerId(0)).iter().find(|line|line.text.contains("profession")).unwrap();
         assert!(linked.text.contains("death"));assert_eq!(linked.evidence,vec![EventId(1),EventId(0)]);
-        world.chronicle[1].reasons=vec![Reason {reference:ReasonRef::Memory {about:NamedPlayer {id:PlayerId(1) },slot:0},weight:-100}];
+        world.chronicle[1].reasons=vec![Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:0},weight:-100}];
         let biography=index(&world,&content);assert!(biography.lines(PlayerId(0)).is_empty());
         world.chronicle[1].reasons=vec![Reason {reference:ReasonRef::Event(EventId(0)),weight:100}];world.chronicle[0].time=SimTime(11);
         let biography=index(&world,&content);assert!(biography.lines(PlayerId(0)).is_empty());

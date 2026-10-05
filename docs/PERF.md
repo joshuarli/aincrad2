@@ -4,9 +4,103 @@ The first of the three campaigns in [ROADMAP.md](ROADMAP.md). Its purpose is to 
 a simulation that does no accidental work, before the enrichment campaign puts more
 into every decision and ten floors multiply everything by ten.
 
-The first part of this document is measured. The plan after it is not built.
+Most of the implementation is landed. This pass closes at the owner's request;
+the remaining numeric targets are follow-up work, not claimed successes. The
+original plan and its historical measurements remain below for context.
 
-## Where things stand
+## Implemented in this pass
+
+Both upstream cleanup rounds are integrated through `df54888`. Normal tools keep
+the default allocator; the approved allocation counter is optional and isolated.
+[Measurement evidence](perf/campaign.json) records scopes and limitations.
+
+| Milestone | Result |
+|---|---|
+| P0 | Default-off `allocation-audit`; per-run and per-phase allocation/byte/time metrics, with separate whole-runtime and direct decision costs. Bench supports 100/1,000 players and a 60-day cap. Call stacks use an external profiler. |
+| P1 | `Named…` wrappers removed; controller IDs are direct typed IDs. |
+| P2 | Execution names resolve into validated pack caches; native rules use typed references. Protocol display strings and owned adapters remain. |
+| P3 | Native views borrow inventory, skills, exploration, beliefs, relationships and memory text. Derived projections remain owned. Owned/borrowed observations match for every player of a finished world. |
+| P4 | Claimed offers validate without rebuilding the full view; bounded cognition lists use inline `FixedVec`; packs share `Arc` backing; rejection and retry counts are reported. Score-only callers skip explanations. |
+| P5 | Candidate indexes are lazy; local membership, friends and occupation facts provide candidates in the same sampling/order contract. A 1,000-player, 60-day-cap smoke run completed; a quiet final timing was not repeated. |
+| P6 | Perception learns deaths and refreshes existing life claims, rather than filling beliefs with previously unknown living players. This changes acquired knowledge and eviction pressure. |
+| P7 | Cards moved to `a2-cards`; Rayon replaced by bounded scoped workers; tests share packs; the codex emits reachable entries; agent code is split by domain; `make clean-runs` is available. |
+| P8 | Keep serde/postcard. Codec replacement stays on hold; the build evidence does not justify expanding this pass into a codec rewrite. |
+
+Two regression fixes also landed: interrupting a shared party wait now completes
+its cohort coherently, and extended battle fixtures no longer rewrite the shared
+content lock. Both have tests.
+
+### Current allocation result
+
+The in-tree counter, on the integrated source with 100 players, seed 42 and a
+60-day cap, counted 18,691 decisions before a clear on day 20:
+
+| Scope | Allocation requests |
+|---|---:|
+| Whole runtime | 5,149,964 |
+| Whole runtime / decision | 275 |
+| Gross native deliberation / invocation | 150 |
+| View / invocation | 24 |
+| Review / invocation | 76 |
+| Offers / invocation | 25 |
+| Actual battle engine / invocation | 207 |
+
+Requests include reallocations. Whole-runtime counts include initialization and
+sampled state accounting; compilation, persistence, hashes and reports are
+excluded. Gross decision counts include nested phases, so rows must not be added.
+Timings from this instrumented probe ran during compilation and are not speed
+acceptance evidence. The 80/65 allocations-per-decision targets remain unmet;
+eager review explanations and temporary binding vectors are the largest remaining
+opportunities.
+
+Reproduce counts with:
+
+```sh
+cargo run --profile iteration -p a2-worldlab --features allocation-audit -- bench --players 100 --day-cap 60 -o experiments/allocation-bench.json
+```
+
+See [worldlab measurement contracts](mvp/worldlab.md#allocation-and-phase-measurements)
+for phase scopes, profiler commands and the 1,000-player command.
+
+### Earlier controlled measurements
+
+Before the upstream game/content cleanups, five alternating release pairs reduced
+seed-1 wall time from 1.607 s to 0.741 s and full-run allocations from 12,237,665 to
+4,946,815. Those runs made different numbers of decisions after the life change;
+allocations per decision fell from 491 to 324. These are historical measurements,
+not final-tree performance claims. An 80,000-fight comparison reduced median wall
+time from 2.750 s with Rayon to 2.355 s with scoped workers, with identical outputs.
+
+That pass's twenty-seed judgment had 20 clears instead of 19, no invariant failures,
+and all three required emergence patterns in every run. Survival/clear-day bootstrap
+intervals overlapped zero. The specialist-smith diagnostic fell from two runs to
+none, while information brokers rose from five to seven; this is a recorded quality
+tradeoff. A fresh final-tree behavior batch was not repeated after the last cleanup.
+
+The normal Linux `worldlab` dependency closure fell from 46 packages to 33.
+An isolated four-tool release build took 102.85 s with host compilation contention,
+so the 90-second clean-build target is not met by that measurement. No valid cold
+full-suite timing is claimed. The report size target was removed by the owner.
+
+### Contract changes
+
+Protocol 8, snapshot format 11 and pack format 10 reject older incompatible data.
+Card commands belong to `a2-cards`. Worker limits use `A2_WORKERS`; the default is
+four. Bench now writes metric rows as JSON, defaults to a 60-day cap and supports
+`--output`. See decisions D57 and D58 for the type and measurement boundaries.
+
+### Verification
+
+The integrated tree passes `make check test`: strict Clippy, the float-token ban,
+and 621 Rust tests. All 27 Python tests pass. Two separate native processes running
+seed 1 produce identical hashes with allocation auditing enabled. The earlier full
+CI run included multi-seed/battle determinism; that whole matrix was not repeated
+after the final cleanup.
+
+## Historical starting measurements
+
+The following numbers came from the slower macOS machine; they are not directly
+comparable to the Linux evidence above.
 
 One world, seed 1, a hundred players, to the first clear (`worldlab run --seed 1`):
 
@@ -47,7 +141,7 @@ Where the 12.3 million that remain go:
 | 4% | binding methods, routes |
 | 3% | the battle engine (about 210 allocations a fight) |
 
-## The plan
+## Original plan and remaining targets
 
 In this order. Every milestone ends with the tests green and a ten-seed batch whose
 behaviour metrics are identical to the one before it, unless the milestone says it
@@ -62,10 +156,13 @@ changes behaviour.
 | **P4** | **Loose ends of a decision** | turns validated without a second view; small fixed-size lists off the heap; rejected turns counted | under 65 allocations and 40 µs a decision |
 | **P5** | **Offers that scale** | storylet candidates found by index, not by scan | a thousand players run sixty days in minutes; behaviour identical at a hundred |
 | **P6** | **Belief churn** | who is alive is known as a set, not a hundred beliefs | judged by batch and `worldlab compare`: this one changes what people remember |
-| **P7** | **A thin build** | card tooling in its own crate; shared packs in tests; the report emits only what it links; `agent.rs` split; stale files gone | clean tool build and the whole test suite each under ninety seconds; a report under 2 MB |
+| **P7** | **A thin build** | card tooling in its own crate; shared packs in tests; the report emits only what it links; `agent.rs` split; stale files gone | clean tool build and the whole test suite each under ninety seconds |
 | **P8** | **serde, decided** | the binary format becomes ours, or stays | a decision with numbers behind it, recorded |
 
 ### P0. A number to steer by
+
+The counter is implemented with the owner-approved unsafe exception; the original
+proposal follows. Allocation call-stack capture uses an external profiler.
 
 Everything above was measured with a sampling allocator in a scratch checkout that is
 not in the repository. A campaign cannot be steered by a tool that lives in `/tmp`.
@@ -210,7 +307,9 @@ a clean `a2-battle` is ten seconds, most of it derives.
   matters: the state digest is a full serialization per fight, and the legal-intent
   list is rebuilt per decision.
 
-## Exit
+## Original exit targets
+
+These remain comparison targets; this pass does not claim all were reached.
 
 - A decision allocates a tenth of what it does now and takes under 40 µs.
 - A thousand players on one floor finish a sixty-day run in minutes.
@@ -218,7 +317,7 @@ a clean `a2-battle` is ten seconds, most of it derives.
 - Every behaviour metric of a ten-seed batch is what it was before the campaign,
   except for P6, which is judged for what it changes.
 
-## How this was measured
+## How the historical starting numbers were measured
 
 A sampling allocator in a scratch checkout: it counts every allocation and records the
 call stack of one in 499, built with inlining off so the stacks are readable.

@@ -1,19 +1,21 @@
 //! The authoritative owner of causal state and lockstep event processing.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 use a2_base::ids::*;
 use a2_base::{Permille, SimTime};
 use a2_battle::BattlePack;
 use a2_content::Content;
+use a2_content::runtime::{TraitName,ChronicleName, DriftName, FactName};
 use a2_protocol::{Action, FightMode, Policy, ShareMode, Turn, TurnReport, Failure};
 use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=10;
+pub const SAVE_FORMAT:u32=11;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
-fn empty_content()->Content { Content::empty("snapshot") }
+fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct World {
@@ -38,14 +40,24 @@ pub struct World {
     pub misinformation_metrics:MisinformationMetrics,
     #[serde(skip)] pub trace_player:Option<PlayerId>,
     #[serde(skip)] pub traces:Vec<DecisionRecord>,
-    #[serde(skip,default="empty_content")] pub content:Content,
-    #[serde(skip)] pub battle:BattlePack,
+    #[serde(skip,default="empty_content")] pub content:Arc<Content>,
+    #[serde(skip)] pub battle:Arc<BattlePack>,
     #[serde(skip)] pub links:crate::bridge::Links,
 }
 impl World {
     pub fn new(content:&Content,battle:&BattlePack,seed:u64)->Self {
-        validate_content_functions(content).expect("compiled content references an unavailable function");
-        let mut world=Self { seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),links:crate::bridge::Links::new(content,battle),time:SimTime::ZERO,seq:0,
+        let mut content=content.clone();content.resolve_runtime().expect("content runtime references must resolve");
+        Self::with_shared(Arc::new(content),Arc::new(battle.clone()),seed)
+    }
+    /// Independent worlds share immutable packs; simulation and histories stay private.
+    pub fn new_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64)->Self {
+        content.validate_runtime_cache().expect("shared worlds require current runtime references");
+        content.validate_runtime().expect("shared worlds require a compiled playable pack");
+        Self::with_shared(content,battle,seed)
+    }
+    fn with_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64)->Self {
+        validate_content_functions(&content).expect("compiled content references an unavailable function");
+        let mut world=Self { seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
             players:Vec::new(),items:Vec::new(),parties:Vec::new(),raids:Vec::new(),commitments:Vec::new(),messages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0}).collect(),
@@ -72,7 +84,7 @@ impl World {
             }
             let hp=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level);
             let name=names[raw as usize];
-            let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:a2_protocol::NamedTrait{id:*id },value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:Vec::new(),intention:None,recent_shock:None};
+            let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
                 policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX});
             let weapon=self.create_item(population.weapon,id); self.players[id.index()].weapon=Some(weapon);
@@ -90,7 +102,7 @@ impl World {
     pub fn snapshot(&self)->Vec<u8> {let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
     pub fn restore(content:&Content,battle:&BattlePack,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let mut world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
-        world.content=content.clone();world.battle=battle.clone();world.links=crate::bridge::Links::new(content,battle);world.validate_invariants()?;
+        let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.links=crate::bridge::Links::new(&world.content,&world.battle);world.validate_invariants()?;
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         Ok(world)}
     pub fn setup_external(&mut self,player:PlayerId,slot:u16)->Result<(),String> {let p=self.players.get_mut(player.index()).ok_or("unknown player")?;if !p.is_alive(){return Err("player is dead".into());}p.controller=Controller::External(slot);Ok(())}
@@ -115,7 +127,7 @@ impl World {
         if self.ended.is_some(){return;}
         for raw in 0..self.commitments.len(){let id=CommitmentId(u32::try_from(raw).expect("commitments fit"));let phase=self.commitments[raw].phase.clone();let pending:Vec<_>=self.commitments[raw].obligations.iter().enumerate().filter_map(|(index,o)|(o.status==OStatus::Pending).then_some(index)).collect();for index in pending{self.terminal_obligation(id,index,OStatus::Void);}
         if phase==CPhase::Proposed{self.commitments[raw].phase=CPhase::Expired;}else if phase==CPhase::Open{self.commitments[raw].phase=CPhase::Closed;}}
-        let value=match &reason{EndReason::FloorCleared {..}=>1,EndReason::AllDead=>2,EndReason::Stalled=>3};self.ended=Some(reason);if !self.content.chronicle_kinds.is_empty(){self.record("run-ended",Vec::new(),self.content.population.start,None,None,value);}
+        let value=match &reason{EndReason::FloorCleared {..}=>1,EndReason::AllDead=>2,EndReason::Stalled=>3};self.ended=Some(reason);if !self.content.chronicle_kinds.is_empty(){self.record(ChronicleName::RunEnded,Vec::new(),self.content.population.start,None,None,value);}
     }
     pub fn run_until(&mut self,until:SimTime) {self.advance_to(until);}
     pub fn advance_until_external(&mut self)->Option<PlayerId> {if !self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){return None;}self.advance_to(SimTime(u32::MAX));self.pending.as_ref().map(|p|p.player)}
@@ -171,39 +183,57 @@ impl World {
         self.daily_review(player);
         if matches!(self.players[player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player,seq:self.seq,attempt:0});return;}
         for _ in 0..3 {
-            let held=std::mem::take(&mut self.players[player.index()].mind);let mut view=self.observe_minding(player,held);let observed=self.players[player.index()].beliefs.clone();let old_career=view.mind.career.clone();let old_intention=view.mind.intention.as_ref().map(|i|(i.method.id,i.started));
-            let (mind,cause,goal_transitions)=crate::agent::review_in(&mut view,&self.content);crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&view,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
-            #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+            let (turn,uses,trace)=crate::allocation::phase(crate::allocation::Phase::Decision, || {
+            let held=std::mem::take(&mut self.players[player.index()].mind);
+            let mut view=self.observe_view_minding(player,held);
+            let old_career=view.mind.career;
+            let old_intention=view.mind.intention.as_ref().map(|intention|(intention.method,intention.started));
+            let (mind,cause,goal_transitions)=crate::agent::review_in_view(&mut view,&self.content);
+            let career_reasons=if old_career!=mind.career {mind.career.as_ref().map(|career|crate::agent::career_reasons_view(&view,&self.content,*career))}else{None};
+            let transitions:Vec<_>=goal_transitions.into_iter().map(|transition|{
+                let (kind,goal)=match transition {crate::agent::GoalTransition::Adopted(goal)=>(ChronicleName::GoalAdopted,goal),crate::agent::GoalTransition::Achieved(goal)=>(ChronicleName::GoalAchieved,goal),crate::agent::GoalTransition::Abandoned(goal)=>(ChronicleName::GoalAbandoned,goal)};
+                let reasons=crate::agent::goal_reasons_view(&view,&self.content,&goal);
+                (kind,goal.kind,reasons)
+            }).collect();
+            // Preserve derived perception across the review's mutations. Subjective sets
+            // are borrowed again afterwards, so learning the new occupation is visible.
+            let mut projection=view.into_projection();
+            crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&projection,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
             self.players[player.index()].mind=mind;
-            if let Some(career)=self.players[player.index()].mind.career.as_ref().map(|career|career.id) && let Some(kind)=self.content.facts.iter().find(|kind|kind.name=="player-occupation").map(|kind|kind.id) {
+            if let Some(career)=self.players[player.index()].mind.career.as_ref() && let Some(kind)=self.content.runtime.fact(FactName::PlayerOccupation) {
                 self.learn(player,Belief {key:FactKey {kind,a:player.0,b:0},value:i32::from(career.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
             }
-            if old_career!=self.players[player.index()].mind.career{let career=self.players[player.index()].mind.career.as_ref().expect("review adopts a career").id;let reasons=crate::agent::career_reasons(&view,&self.content,career);let event=self.record("career-change",vec![player],self.players[player.index()].body.location,None,None,i32::from(career.0));self.chronicle[event.index()].reasons=reasons;}
-            for transition in goal_transitions {
-                let (kind,goal)=match transition {crate::agent::GoalTransition::Adopted(goal)=>("goal-adopted",goal),crate::agent::GoalTransition::Achieved(goal)=>("goal-achieved",goal),crate::agent::GoalTransition::Abandoned(goal)=>("goal-abandoned",goal)};
-                let reasons=crate::agent::goal_reasons(&view,&self.content,&goal);
-                let event=self.record(kind,vec![player],self.players[player.index()].body.location,None,None,i32::from(goal.kind.id.0));self.chronicle[event.index()].reasons=reasons;
+            if let Some(reasons)=career_reasons {
+                let career=self.players[player.index()].mind.career.as_ref().expect("review adopts a career");
+                let event=self.record(ChronicleName::CareerChange,vec![player],self.players[player.index()].body.location,None,None,i32::from(career.0));self.chronicle[event.index()].reasons=reasons;
             }
-            if old_intention!=self.players[player.index()].mind.intention.as_ref().map(|i|(i.method.id,i.started)){self.record("intention-change",vec![player],self.players[player.index()].body.location,None,None,self.players[player.index()].mind.intention.as_ref().map_or(-1,|i|i32::from(i.method.id.0)));}
-            // The view decides with the reviewed mind and the player gets it back before the
-            // turn is applied; until then the player holds what the view was built around.
-            std::mem::swap(&mut view.mind,&mut self.players[player.index()].mind);
-            // The review may have changed what is believed (a new occupation, a refreshed one).
-            // Only beliefs that differ from the ones the view was built from are described
-            // again; when the set itself changed, all of them are.
-            let beliefs=&self.players[player.index()].beliefs;
-            if beliefs.len()==observed.len()&&beliefs.iter().zip(&observed).all(|(held,seen)|held.key==seen.key) {
-                for (index,belief) in beliefs.iter().enumerate() {if *belief!=observed[index] {view.beliefs[index]=self.belief_status(belief);}}
-            } else {view.beliefs=beliefs.iter().map(|belief|self.belief_status(belief)).collect();}
-            view.opportunities=self.offer_opportunities(&view);let trace=(self.trace_player==Some(player)).then(||crate::agent::trace(&view,&self.content));let (turn,uses)=crate::agent::decide_with_evidence(&view,&self.content);std::mem::swap(&mut view.mind,&mut self.players[player.index()].mind);let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
+            for (kind,goal,reasons) in transitions {let event=self.record(kind,vec![player],self.players[player.index()].body.location,None,None,i32::from(goal.0));self.chronicle[event.index()].reasons=reasons;}
+            if old_intention!=self.players[player.index()].mind.intention.as_ref().map(|intention|(intention.method,intention.started)){self.record(ChronicleName::IntentionChange,vec![player],self.players[player.index()].body.location,None,None,self.players[player.index()].mind.intention.as_ref().map_or(-1,|intention|i32::from(intention.method.0)));}
+            std::mem::swap(&mut projection.mind,&mut self.players[player.index()].mind);
+            let mut view=self.borrow_projection(player,projection);
+            let opportunities=self.offer_opportunities_view(&view);view.set_opportunities(opportunities);
+            let trace=(self.trace_player==Some(player)).then(||crate::agent::trace_view(&view,&self.content));
+            let (turn,uses)=crate::agent::decide_with_evidence_view(&view,&self.content);
+            self.players[player.index()].mind=view.into_projection().mind;
+            (turn,uses,trace)
+            });
+            let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
+            self.count_turn_report(player,&report);
             if report.action_failure.is_none(){self.capture_decision_evidence(player,first_episode,&turn.action,uses);}
             if let Some(trace)=trace {self.traces.push(DecisionRecord {time:self.time,player,trace,turn,report:report.clone()});}
             if report.action_failure.is_none(){return;}
         }
         self.wait_after_rejection(player);
     }
+    fn count_turn_report(&mut self,player:PlayerId,report:&TurnReport) {
+        let metrics=&mut self.players[player.index()].cognition;
+        metrics.turn_attempts=metrics.turn_attempts.checked_add(1).expect("turn attempt count overflow");
+        metrics.rejected_actions=metrics.rejected_actions.checked_add(u32::from(report.action_failure.is_some())).expect("action rejection count overflow");
+        metrics.rejected_acts=metrics.rejected_acts.checked_add(u32::try_from(report.act_failures.len()).expect("act failure count fits")).expect("act rejection count overflow");
+    }
     // The fallback advances time without replacing the rejected turn's diagnostic.
     fn wait_after_rejection(&mut self,player:PlayerId) {
+        let metrics=&mut self.players[player.index()].cognition;metrics.retry_fallbacks=metrics.retry_fallbacks.checked_add(1).expect("retry fallback count overflow");
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let failures=std::mem::take(&mut self.players[player.index()].failures);
         let _=self.apply(player,Turn {acts:Vec::new(),action:Action::Wait {minutes:30}});
@@ -216,13 +246,14 @@ impl World {
         self.daily_review(player);
         self.input_log.push(InputRecord {time:self.time,seq:pending.seq,player,attempt:pending.attempt,turn:turn.clone()});
         let report=self.apply(player,turn);
+        self.count_turn_report(player,&report);
         if report.action_failure.is_none(){self.pending=None;}
         else if pending.attempt>=2 {
             self.pending=None;
             // Refused three times: time moves on without them. In a fight that means habit
             // takes the choice, as it does for anyone who leaves fighting to habit.
             match self.pending_battle.take() {
-                Some(waiting)=>self.fight_by_habit(waiting),
+                Some(waiting)=>{let metrics=&mut self.players[player.index()].cognition;metrics.retry_fallbacks=metrics.retry_fallbacks.checked_add(1).expect("retry fallback count overflow");self.fight_by_habit(waiting)},
                 None=>self.wait_after_rejection(player),
             }
         }else {self.pending.as_mut().expect("pending").attempt+=1;}
@@ -245,7 +276,7 @@ impl World {
     pub(crate) fn review_wealth(&mut self,id:PlayerId) {
         let p=&self.players[id.index()];let baseline=p.wealth_history[0];let wallet=p.wallet;
         let lost=self.content.tuning.wealth_loss_threshold>0&&baseline>0&&wallet<=baseline&&i64::from(wallet)*1000<=i64::from(baseline)*i64::from(self.content.tuning.wealth_loss_threshold);
-        if lost&&!p.wealth_loss_active {self.own_shock(id,"wealth-loss",i32::try_from(baseline-wallet).expect("wealth loss fits fact"));self.apply_drift(id,"wealth-loss");}
+        if lost&&!p.wealth_loss_active {self.own_shock(id,ChronicleName::WealthLoss,i32::try_from(baseline-wallet).expect("wealth loss fits fact"));self.apply_drift(id,DriftName::WealthLoss);}
         self.players[id.index()].wealth_loss_active=lost;
     }
     pub(crate) fn note_knowledge_sale(&mut self,id:PlayerId) {
@@ -254,7 +285,7 @@ impl World {
         sales.count=sales.count.checked_add(1).expect("knowledge sales count fits");
     }
     pub(crate) fn observe_own_skills(&mut self,id:PlayerId) {
-        let Some(kind)=self.content.facts.iter().find(|kind|kind.name=="player-skill").map(|kind|kind.id) else{return;};
+        let Some(kind)=self.content.runtime.fact(FactName::PlayerSkill) else{return;};
         let skills:Vec<_>=self.players[id.index()].proficiency.iter().map(|(&skill,&value)|(skill,value)).collect();
         for (skill,value) in skills {self.learn(id,Belief {key:FactKey {kind,a:id.0,b:u32::from(skill.0)},value:i32::from(value.get()),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
     }
@@ -265,15 +296,15 @@ impl World {
         for belief in &mut p.beliefs {let decay=self.content.facts[belief.key.kind.index()].decay_per_day;belief.confidence=Permille::new(i32::from(belief.confidence.get())-i32::from(decay));}
         let pinned:std::collections::BTreeSet<_>=p.mind.intention.iter().flat_map(|i|&i.assumptions).map(|a|FactKey::from(&a.fact)).collect();
         p.beliefs.retain(|b|b.confidence.get()>=self.content.facts[b.key.kind.index()].floor||pinned.contains(&b.key)||self.content.facts[b.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&p.relations.iter().any(|r|r.friend&&r.to.0==b.key.a));
-        let loyalty=self.content.traits.iter().find(|t|t.name=="loyalty").and_then(|t|p.traits.get(&t.id)).copied().unwrap_or(Permille::ZERO);
+        let loyalty=self.content.runtime.trait_kind(TraitName::Loyalty).and_then(|id|p.traits.get(&id)).copied().unwrap_or(Permille::ZERO);
         for relation in &mut p.relations {if relation.last_contact>=day {continue;}relation.familiarity=Permille::new(i32::from(relation.familiarity.get())-i32::from(self.content.tuning.relationship_familiarity_decay));let trust_decay=i32::try_from(a2_base::fixed::mul_div(i64::from(self.content.tuning.relationship_trust_decay),1000-i64::from(loyalty.get()),1000)).expect("decay fits");let trust=i32::from(relation.trust.get());relation.trust=a2_base::Signed::new(trust-trust.signum()*trust.abs().min(trust_decay));let affinity=i32::from(relation.affinity.get());let decay=i32::from(self.content.tuning.relationship_affinity_decay);relation.affinity=a2_base::Signed::new(affinity-affinity.signum()*affinity.abs().min(decay));}
 
     }
     pub(crate) fn create_item(&mut self,kind:ItemKindId,player:PlayerId)->ItemId {let id=ItemId(u32::try_from(self.items.len()).expect("items fit"));let durability=self.content.items[kind.index()].durability;self.items.push(ItemInstance {id,kind,owner:ItemOwner::Player(player),plus:0,durability,created:self.time,maker:None,owners:vec![player],upgrades:Vec::new(),kills:0,facts:Vec::new(),author:None,mended:None,won:None});self.players[player.index()].unique_items.push(id);id}
     pub(crate) fn transfer_item(&mut self,item:ItemId,owner:ItemOwner) {if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
         if self.players[old.index()].armor==Some(item){self.players[old.index()].armor=None;}}
-        if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}self.items[item.index()].owner=owner.clone();let actors=self.items[item.index()].owners.last().copied().into_iter().collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start};self.record("item-transferred",actors,location,Some(item),None,0);}
-    pub(crate) fn record(&mut self,name:&str,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32)->EventId {let kind=self.content.chronicle_kinds.iter().find(|k|k.name==name).unwrap_or_else(||panic!("missing chronicle kind {name}"));let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));let reasons=actors.first().and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|i|i.reasons.clone()).unwrap_or_default();self.chronicle.push(ChronicleEvent {id,time:self.time,kind:kind.id,actors,location,reasons,item,commitment,value});id}
+        if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}self.items[item.index()].owner=owner.clone();let actors=self.items[item.index()].owners.last().copied().into_iter().collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start};self.record(ChronicleName::ItemTransferred,actors,location,Some(item),None,0);}
+    pub(crate) fn record(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32)->EventId {let kind=self.content.runtime.chronicle(name).unwrap_or_else(||panic!("missing chronicle kind {}",name.name()));let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));let reasons=actors.first().and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|i|i.reasons.iter().cloned().collect()).unwrap_or_default();self.chronicle.push(ChronicleEvent {id,time:self.time,kind,actors,location,reasons,item,commitment,value});id}
     pub fn validate_invariants(&self)->Result<(),String> {
         let total:u64=self.players.iter().map(|p|u64::from(p.wallet)).sum();
         let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;

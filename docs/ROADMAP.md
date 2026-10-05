@@ -34,6 +34,11 @@ performance ──► enrichment ──► ten floors ──► (the observer, s
 
 ### 1. Performance
 
+**Status.** Most optimizations are implemented; this pass is closed at the owner's
+request. [PERF.md](PERF.md) records the measured results and remaining allocation,
+build and final measurement targets. The original exit below is not a claim that
+every target passed.
+
 **Why first.** Enrichment puts a sheet, conditions, stocks and a home into every view
 of every decision, and ten floors multiply everything by ten. Both are cheap on a
 simulation that does no accidental work and ruinous on one that does.

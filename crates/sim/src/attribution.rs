@@ -1,11 +1,12 @@
 //! Passive measurement of recorded belief use and subsequent episode injury.
+use a2_content::runtime::*;
 use a2_base::ids::*;
 use a2_protocol::{Action, Reason, ReasonRef};
 use crate::{FactKey, World};
 
 impl World {
     pub(crate) fn truth_diagnostic(&self,kind:ChronicleKindId)->bool {
-        matches!(self.content.chronicle_kinds[kind.index()].name.as_str(),"wrong-belief-use"|"misinformation-harm"|"misinformation-attribution-unknown")
+        matches!(self.content.runtime.chronicle_name(kind),Some(ChronicleName::WrongBeliefUse|ChronicleName::MisinformationHarm|ChronicleName::MisinformationAttributionUnknown))
     }
     // Capture only the successful new episode; a follower's neutral acknowledgement
     // must not replace the leader's evidence or classify an opaque existing action.
@@ -29,7 +30,7 @@ impl World {
         }
     }
     fn record_wrong_use(&mut self,actor:PlayerId,key:FactKey,believed:i32,actual:i32)->EventId {
-        let event=self.record("wrong-belief-use",vec![actor],self.players[actor.index()].body.location,None,None,actual);
+        let event=self.record(ChronicleName::WrongBeliefUse,vec![actor],self.players[actor.index()].body.location,None,None,actual);
         self.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Belief(key.into()),weight:believed}];event
     }
     pub(crate) fn record_combat_injury(&mut self,victim:PlayerId,hp_damage:u32) {
@@ -41,7 +42,7 @@ impl World {
         self.misinformation_metrics.injured_episodes=self.misinformation_metrics.injured_episodes.checked_add(1).expect("injured episode count exhausted");
         if unknown {
             self.misinformation_metrics.unknown_episodes=self.misinformation_metrics.unknown_episodes.checked_add(1).expect("unknown episode count exhausted");
-            let event=self.record("misinformation-attribution-unknown",vec![victim],self.players[victim.index()].body.location,None,None,i32::try_from(hp_damage).expect("HP damage fits chronicle"));
+            let event=self.record(ChronicleName::MisinformationAttributionUnknown,vec![victim],self.players[victim.index()].body.location,None,None,i32::try_from(hp_damage).expect("HP damage fits chronicle"));
             self.chronicle[event.index()].reasons.clear();
         }
     }
@@ -65,7 +66,7 @@ impl World {
         let attribution=&self.players[victim.index()].activity.as_ref().expect("injury retains activity").attribution;
         if attribution.harm.is_some()||attribution.wrong_belief_causes.is_empty(){return;}
         let reasons=attribution.wrong_belief_causes.iter().map(|&event|Reason {reference:ReasonRef::Event(event),weight:1}).collect();
-        let event=self.record("misinformation-harm",vec![victim],self.players[victim.index()].body.location,None,None,i32::try_from(hp_damage).expect("HP damage fits chronicle"));
+        let event=self.record(ChronicleName::MisinformationHarm,vec![victim],self.players[victim.index()].body.location,None,None,i32::try_from(hp_damage).expect("HP damage fits chronicle"));
         self.chronicle[event.index()].reasons=reasons;
         self.players[victim.index()].activity.as_mut().expect("injury retains activity").attribution.harm=Some(event);
         self.misinformation_metrics.attributed_harms=self.misinformation_metrics.attributed_harms.checked_add(1).expect("attributed harm count exhausted");
@@ -101,7 +102,7 @@ mod tests {
         let harms:Vec<_>=restored.chronicle.iter().filter(|event|restored.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm").collect();
         assert_eq!(harms.len(),1);assert_eq!(harms[0].value,5);
         assert!(matches!(harms[0].reasons[0].reference,ReasonRef::Event(_)));
-        assert!(restored.journal(PlayerId(0)).iter().all(|event|!matches!(restored.content.chronicle_kinds[event.kind.id.index()].name.as_str(),"wrong-belief-use"|"misinformation-harm"|"misinformation-attribution-unknown")));
+        assert!(restored.journal(PlayerId(0)).iter().all(|event|!matches!(restored.content.chronicle_kinds[event.kind.index()].name.as_str(),"wrong-belief-use"|"misinformation-harm"|"misinformation-attribution-unknown")));
         restored.validate_invariants().unwrap();
     }
     #[test]
@@ -129,17 +130,17 @@ mod tests {
     fn completed_combat_keeps_truth_diagnostics_out_of_the_controller_outcome() {
         use a2_content::{MonsterDef,EncounterTableDef,EncounterGroupDef};
         let mut world=world();
-        world.content.tuning.party_xp=vec![1000];
-        world.content.monsters.push(MonsterDef {id:MonsterId(0),name:"Dire Wolf".into(),level:3,col_min:0,col_max:0,drops:vec![]});
+        std::sync::Arc::make_mut(&mut world.content).tuning.party_xp=vec![1000];
+        std::sync::Arc::make_mut(&mut world.content).monsters.push(MonsterDef {id:MonsterId(0),name:"Dire Wolf".into(),level:3,col_min:0,col_max:0,drops:vec![]});
         world.links=crate::bridge::Links::new(&world.content,&world.battle);
-        world.content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
-        world.content.locations[1].encounter_table=Some(EncounterTableId(0));world.content.locations[1].encounters_per_hour=1;world.locations[1].pool=1;
+        std::sync::Arc::make_mut(&mut world.content).encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
+        std::sync::Arc::make_mut(&mut world.content).locations[1].encounter_table=Some(EncounterTableId(0));std::sync::Arc::make_mut(&mut world.content).locations[1].encounters_per_hour=1;world.locations[1].pool=1;
         begin(&mut world,true);world.time=SimTime(60);world.complete_episode(PlayerId(0));
         let outcome=world.players[0].last_outcome.as_ref().unwrap();
         assert!(outcome.damage_taken>0);assert_eq!(world.misinformation_metrics.attributed_harms,1);
         assert!(outcome.events.iter().any(|kind|kind=="explore"));
         assert!(outcome.events.iter().all(|kind|!matches!(kind.as_str(),"wrong-belief-use"|"misinformation-harm"|"misinformation-attribution-unknown")));
-        assert!(world.journal(PlayerId(0)).iter().all(|event|!world.truth_diagnostic(event.kind.id)));
+        assert!(world.journal(PlayerId(0)).iter().all(|event|!world.truth_diagnostic(event.kind)));
         world.validate_invariants().unwrap();
     }
 

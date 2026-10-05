@@ -27,11 +27,13 @@ of them in the same change and say which.
      semantics), never ad hoc. Overflow checks are on in every profile; overflow
      is a bug, not wraparound.
    - Tie-breaks are explicit and end in ascending ID order.
-2. **Agents cannot see the world.** Decision code receives the agent's view (an
-   `a2_protocol::Observation`) and returns a `Turn`. It must not import `World` or call `truth()`. If you need
+2. **Agents cannot see the world.** Native decision code receives a borrowed
+   `AgentView` and returns a `Turn`.
+   External controllers receive an owned `a2_protocol::Observation` with the same
+   subjective fields. It must not import `World` or call `truth()`. If you need
    information in a decision, it must come from a belief, a perception, or the
    agent's own state. Only resolvers and observation code read truth.
-3. **Decision and mutation are separate.** `decide(&Observation, &Content) -> Turn`;
+3. **Decision and mutation are separate.** `decide_view(&AgentView, &Content) -> Turn`;
    `world.apply(player, turn)` validates against truth and mutates.
 4. **One verb, one definition.** A verb is defined once in content plus one
    resolver in `sim::verbs`. Heuristic agents and the human client both go
@@ -86,8 +88,8 @@ sit in the tree unbuilt. Test fixtures that need one pack alone take it with
 `a2_cardinal::export_facet`.
 
 Large packs arrive as content cards (`content/cards/`, checked by
-`a2-cardinal check-cards`); the request for one is printed by
-`a2-cardinal pack-prompt --world content --battle content --template
+`a2-cards check-cards`); the request for one is printed by
+`a2-cards pack-prompt --world content --battle content --template
 docs/content/pack-prompt.template.md --examples tests/cards/sample`.
 
 ## Contracts (docs/STRUCTURE.md)
@@ -121,6 +123,7 @@ acknowledgement step; judge them with `worldlab batch` and `worldlab compare`
 
 ```
 crates/base       a2-base: IDs, fixed-point, time, keyed RNG
+crates/allocation-audit a2-allocation-audit: opt-in native allocation and phase counters
 crates/content    a2-content: compiled pack types, load, fingerprint
 crates/protocol   a2-protocol: the controller contract
 crates/sim        a2-sim: world, scheduler, agents, verbs, storylets
@@ -129,6 +132,7 @@ crates/battle     a2-battle: battle engine, pack types, doctrine AI
 crates/battle-text a2-battle-text: battle narration, beats, prose
 crates/battlelab  battlelab CLI: scenarios, sweeps, checks, bench
 crates/cardinal   a2-cardinal: KDL → pack compiler, ids.lock
+crates/cards      a2-cards: content-card checking, schemas, prompts and imports
 crates/worldlab   worldlab CLI
 xtask/            determinism, lint-floats
 content/          one tree for all three packs (KDL); see "Content tree" below

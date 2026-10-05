@@ -7,6 +7,7 @@
 //! [`Dossier`], never the world, and nothing it produces can reach back into a battle.
 #![deny(clippy::float_arithmetic)]
 
+pub mod bounds;
 pub mod dossier;
 pub mod explain;
 pub mod mention;

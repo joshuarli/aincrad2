@@ -13,6 +13,10 @@ use crate::state::Activity;
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct CognitionMetrics {
     pub decisions: u32,
+    pub turn_attempts: u32,
+    pub rejected_actions: u32,
+    pub rejected_acts: u32,
+    pub retry_fallbacks: u32,
     pub voluntary_switches: u32,
     pub intentions_started: u32,
     pub intentions_completed: u32,
@@ -34,8 +38,8 @@ pub struct DayPersistence {
 
 pub fn record_review(metrics: &mut CognitionMetrics, before: &Observation, after: &MindStatus, time: SimTime, voluntary: bool) {
     metrics.decisions = metrics.decisions.checked_add(1).expect("decision count overflow");
-    let previous = before.mind.intention.as_ref().map(|intention| (intention.method.id, intention.started));
-    let next = after.intention.as_ref().map(|intention| (intention.method.id, intention.started));
+    let previous = before.mind.intention.as_ref().map(|intention| (intention.method, intention.started));
+    let next = after.intention.as_ref().map(|intention| (intention.method, intention.started));
     if previous == next { return; }
     if let Some((_, started)) = previous {
         metrics.intentions_completed = metrics.intentions_completed.checked_add(1).expect("intention count overflow");
@@ -53,14 +57,14 @@ pub fn record_review(metrics: &mut CognitionMetrics, before: &Observation, after
 pub fn record_episode(metrics: &mut CognitionMetrics, activity: &Activity, end: SimTime, mind: &MindStatus, content: &Content) {
     if matches!(activity.action, Action::Rest { .. }) { return; }
     let aligned = mind.intention.as_ref().and_then(|intention| mind.goals.get(usize::from(intention.goal)))
-        .zip(mind.career.as_ref()).is_some_and(|(goal, career)| content.careers[career.id.index()].goals.iter().any(|(kind, _)| *kind == goal.kind.id));
+        .zip(mind.career.as_ref()).is_some_and(|(goal, career)| content.careers[career.index()].goals.iter().any(|(kind, _)| *kind == goal.kind));
     let mut start = activity.started;
     while start < end {
         let day = start.day();
         let boundary = (u64::from(day) + 1) * u64::from(MINUTES_PER_DAY) - u64::from(T0_MINUTE_OF_DAY);
         let until = u32::try_from(boundary.min(u64::from(end.0))).expect("episode clock fits");
         let duration = until - start.0;
-        record_waking(metrics, day, duration, mind.intention.as_ref().map(|intention| (intention.method.id, intention.started)), aligned);
+        record_waking(metrics, day, duration, mind.intention.as_ref().map(|intention| (intention.method, intention.started)), aligned);
         start = SimTime(until);
     }
 }

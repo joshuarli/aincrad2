@@ -347,11 +347,20 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("a2-import-{name}-{}", std::process::id())).join("content");
         let _ = std::fs::remove_dir_all(&dir);
         let shipped = root().join("content");
-        for path in crate::source::source_files(&shipped).unwrap() {
-            let to = dir.join(path.strip_prefix(&shipped).unwrap());
-            std::fs::create_dir_all(to.parent().unwrap()).unwrap();
-            std::fs::copy(&path, to).unwrap();
+        fn copy_sources(from: &Path, to: &Path) {
+            for entry in std::fs::read_dir(from).unwrap() {
+                let entry = entry.unwrap();
+                let path = entry.path();
+                let target = to.join(entry.file_name());
+                if path.is_dir() {
+                    copy_sources(&path, &target);
+                } else if path.extension().is_some_and(|extension| extension == "kdl") {
+                    std::fs::create_dir_all(to).unwrap();
+                    std::fs::copy(&path, target).unwrap();
+                }
+            }
         }
+        copy_sources(&shipped, &dir);
         dir
     }
 
@@ -359,10 +368,10 @@ mod tests {
     fn builds(dir: &Path, floors: &str) {
         let manifest = std::fs::read_to_string(dir.join("pack.kdl")).unwrap();
         std::fs::write(dir.join("pack.kdl"), manifest.replace("floors 1\n", &format!("floors {floors}\n"))).unwrap();
-        let world = crate::compile(dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
-        let battle = crate::battle::compile_battle(dir).unwrap_or_else(|error| panic!("the battle pack compiles: {error:?}"));
-        crate::battle::text::compile_text(dir, &battle).unwrap_or_else(|error| panic!("the narration pack compiles: {error:?}"));
-        crate::battle::check_bridge(&world, &battle).unwrap_or_else(|error| panic!("every world thing has its battle counterpart: {error:?}"));
+        let world = a2_cardinal::compile(dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
+        let battle = a2_cardinal::battle::compile_battle(dir).unwrap_or_else(|error| panic!("the battle pack compiles: {error:?}"));
+        a2_cardinal::battle::text::compile_text(dir, &battle).unwrap_or_else(|error| panic!("the narration pack compiles: {error:?}"));
+        a2_cardinal::battle::check_bridge(&world, &battle).unwrap_or_else(|error| panic!("every world thing has its battle counterpart: {error:?}"));
     }
 
     #[test]
@@ -370,7 +379,7 @@ mod tests {
         let dir = tree("sample");
         // Only the tree as people wrote it: what an earlier import left, and its floors, go.
         clear(&dir).unwrap();
-        let (world, battle) = (crate::compile(&dir).unwrap(), crate::battle::compile_battle(&dir).unwrap());
+        let (world, battle) = (a2_cardinal::compile(&dir).unwrap(), a2_cardinal::battle::compile_battle(&dir).unwrap());
         let have = Inventory::of(&world, &battle);
         let parts = crate::cards::read(&root().join("tests/cards/sample")).unwrap();
         assert_eq!(crate::cards::check(&parts, &have), Vec::<String>::new());

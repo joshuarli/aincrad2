@@ -15,12 +15,24 @@ fn battle()->&'static (a2_battle::BattlePack,a2_battle_text::NarrationPack) {
     })
 }
 fn fixture()->SavedRun {
-    let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+    static FIXTURE:std::sync::OnceLock<SavedRun>=std::sync::OnceLock::new();
+    FIXTURE.get_or_init(make_fixture).clone()
+}
+fn make_fixture()->SavedRun {
+    let mut content=crate::test_support::content().clone();
     content.population.count=6;
     let (pack,text)=battle();
     let mut world=World::new(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0};
     SavedRun {root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),world,inputs:vec![]}
+}
+/// Recorded fights from a fixed eight-day corpus, reused without rerunning decisions.
+fn corpus(seed:u64)->&'static World {
+    static WORLDS:[std::sync::OnceLock<World>;4]=[const {std::sync::OnceLock::new()};4];
+    WORLDS[usize::try_from(seed-1).unwrap()].get_or_init(||{
+        let mut world=World::new(crate::test_support::content(),&battle().0,seed);
+        world.run_until(SimTime(8*1440));world
+    })
 }
 fn event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32)->EventId {
     let id=EventId(saved.world.chronicle.len() as u32);
@@ -418,15 +430,15 @@ fn betrayal_requires_recorded_causal_evidence_not_adjacent_events() {
 fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     use a2_battle::{EventKind,Recorder};
     use a2_battle_text::{narrate,Reading,Source,Tier,Viewpoint};
-    use a2_battlelab::bounds;
-    let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+    use a2_battle_text::bounds;
+    let content=crate::test_support::content().clone();
     let (pack,text)=battle();
     let (mut weighty,mut kept,mut fights,mut told_deaths)=(0u64,0u64,0usize,0usize);
     let (mut recalled,mut recallable,mut lines)=(0u64,0u64,0usize);
     let (mut clauses,mut tallies)=(0usize,0usize);
     let mut kinds=BTreeSet::new();let mut missed=std::collections::BTreeMap::new();
     for seed in [1,2] {
-        let mut world=World::new(&content,pack,seed);world.run_until(SimTime(8*1440));
+        let world=corpus(seed).clone();
         world.validate_invariants().unwrap();
         assert!(world.fights.len()>=10,"seed {seed} kept only {} fights",world.fights.len());
         let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0};
@@ -565,11 +577,10 @@ fn a_life_story_links_the_people_and_places_it_names() {
 #[test]
 fn every_kept_fight_of_a_real_run_ends_the_same_under_every_recorder() {
     use a2_battle::Recorder;
-    let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
     let (pack,_)=battle();
     let mut checked=0;
     for seed in [3,4] {
-        let mut world=World::new(&content,pack,seed);world.run_until(SimTime(8*1440));
+        let world=corpus(seed).clone();
         for fight in &world.fights {
             for recorder in [Recorder::Off,Recorder::Log,Recorder::Full] {
                 let outcome=fight.resolve(pack,recorder);
@@ -902,4 +913,22 @@ fn a_tooltip_holds_for_a_grace_period_and_then_for_as_long_as_the_pointer_is_in_
     assert!(script.contains("document.addEventListener('focusin'")&&script.contains("target.setAttribute('aria-describedby', el.id);"));
     let escape=script.split("if (event.key === 'Escape') {").nth(1).unwrap();
     assert!(escape.find("closeTips(0)").unwrap()<escape.find("closeTop()").unwrap());
+}
+#[test]
+fn common_gauges_do_not_expand_the_codex_to_unused_weapon_techniques() {
+    use a2_analysis::told::Rule;
+    let saved=fixture();
+    let family=saved.battle.families.iter().find(|family|family.name=="katana").unwrap();
+    let technique=family.abilities[0];
+    let key=Ref::Term(Term::Rule(Rule::Ability(technique))).key();
+    let ctx=context(&saved);
+    ctx.mention(Rule::Gauge(saved.battle.core.vitality));
+    let library=ctx.library();
+    assert!(!library.contains(&format!("data-sheet=\"{key}\"")),"a shared gauge must not pull in an unused technique");
+    ctx.mention(Rule::Ability(technique));
+    let library=ctx.library();
+    assert!(library.contains(&format!("data-sheet=\"{key}\"")),"a mentioned technique is still explained");
+    for target in library.split("data-term=\"").skip(1).chain(library.split("data-ref=\"").skip(1)).map(|rest|rest.split('"').next().unwrap()) {
+        assert!(library.contains(&format!("data-sheet=\"{target}\"")),"{target} has a linked explanation");
+    }
 }

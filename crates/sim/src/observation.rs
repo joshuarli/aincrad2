@@ -1,16 +1,14 @@
 //! Builds the same subjective view for every controller.
 use a2_base::ids::*;
+use a2_content::runtime::FactName;
 use a2_protocol::*;
 use crate::state::*;
 use crate::World;
 
 impl World {
-    pub(crate) fn named_player(&self,id:PlayerId)->NamedPlayer {NamedPlayer {id }}
     /// What a player is called. A view carries who, never what they are called: whoever shows
     /// a view to a person asks for the name then.
     pub fn player_name(&self,id:PlayerId)->&str {&self.content.names[self.players[id.index()].name.index()]}
-    pub(crate) fn named_location(&self,id:LocationId)->NamedLocation {NamedLocation {id }}
-    pub(crate) fn named_item(&self,id:ItemKindId)->NamedItemKind {NamedItemKind {id }}
     /// The fight that is waiting, as the one who must choose sees it: their own state
     /// exactly, everyone else as they perceive them, and what they may do, all by name.
     /// Built from the view the engine gave their decision and from nothing else.
@@ -44,33 +42,42 @@ impl World {
                 needs_treatment:wound.is_some_and(|def|def.needs_treatment),treated:injury.treated,prosthetic:injury.prosthetic,mends:injury.mends}
         }).collect()
     }
-    fn equipment(&self,id:ItemId)->EquipmentStatus {let item=&self.items[id.index()];EquipmentStatus {item:id,kind:self.named_item(item.kind),plus:item.plus,durability:item.durability}}
-    pub(crate) fn belief_status(&self,b:&Belief)->BeliefStatus {let source=match b.source {Source::Observed=>BeliefSource::Observed,Source::Told(p)=>BeliefSource::Told {source:self.named_player(p)},Source::Book(item)=>BeliefSource::Guide {author:self.named_player(self.items[item.index()].author.expect("guide author")),item}};BeliefStatus {fact:b.key.into(),value:b.value,confidence:b.confidence,source,learned:b.learned,last_confirmed:b.learned,hops:b.hops}}
+    fn equipment(&self,id:ItemId)->EquipmentStatus {let item=&self.items[id.index()];EquipmentStatus {item:id,kind:item.kind,plus:item.plus,durability:item.durability}}
+    pub(crate) fn belief_status(&self,b:&Belief)->BeliefStatus {let source=match b.source {Source::Observed=>BeliefSource::Observed,Source::Told(p)=>BeliefSource::Told {source:p},Source::Book(item)=>BeliefSource::Guide {author:self.items[item.index()].author.expect("guide author"),item}};BeliefStatus {fact:b.key.into(),value:b.value,confidence:b.confidence,source,learned:b.learned,last_confirmed:b.learned,hops:b.hops}}
     pub fn observe(&self,id:PlayerId)->Observation {let mut view=self.observe_state(id);if view.me.alive&&view.run_end.is_none(){view.opportunities=self.offer_opportunities(&view);}view}
     pub(crate) fn observe_state(&self,id:PlayerId)->Observation {self.observe_minding(id,self.players[id.index()].mind.clone())}
     /// The view of `id` around a mind handed in. A decision takes the player's mind out for
     /// its own view and puts it back before the turn is applied, so that deciding copies
     /// the mind once (in the review) and not once per place it is looked at.
-    pub(crate) fn observe_minding(&self,id:PlayerId,mind:MindStatus)->Observation {
+    fn observe_projection(&self,id:PlayerId,mind:MindStatus)->Observation {
+        crate::allocation::phase(crate::allocation::Phase::View, || {
         let player=&self.players[id.index()];let location=player.body.location;
-        let mut inventory:Vec<InventoryEntry>=player.inventory.iter().map(|(&kind,&qty)|InventoryEntry {item:None,kind:self.named_item(kind),qty,plus:0,durability:0}).collect();
-        inventory.extend(player.unique_items.iter().map(|&id|{let item=&self.items[id.index()];InventoryEntry {item:Some(id),kind:self.named_item(item.kind),qty:1,plus:item.plus,durability:item.durability}}));
-        let party=player.party.map(|id|{let party=&self.parties[id.index()];PartyStatus {id,suspended:party.suspended,next_action:self.players[party.leader.index()].activity.as_ref().map(|a|a.action.clone()),leader:self.named_player(party.leader),members:party.members.iter().map(|&id|self.named_player(id)).collect()}});
-        let raid=player.raid.map(|id|{let raid=&self.raids[id.index()];RaidStatus {id,boss:NamedBoss {id:raid.boss },leader:self.named_player(raid.leader),members:raid.members.iter().map(|&id|self.named_player(id)).collect(),next_action:self.players[raid.leader.index()].activity.as_ref().map(|a|a.action.clone())}});
-        let me=SelfStatus {knowledge_sales_this_week:if player.knowledge_sales.week==calendar_week(self.time) {player.knowledge_sales.count}else{0},id,name:self.player_name(id).to_owned(),alive:player.is_alive(),level:player.body.level,xp:player.body.xp,xp_next:u32::from(self.content.tuning.xp_per_level),hp:player.body.hp,hp_max:player.body.hp_max,fatigue:player.body.fatigue,col:player.wallet,location:self.named_location(location),visited_locations:player.visited.iter().map(|&id|self.named_location(id)).collect(),explored_locations:player.explored_locations.iter().map(|&id|self.named_location(id)).collect(),weapon:player.weapon.map(|id|self.equipment(id)),armor:player.armor.map(|id|self.equipment(id)),injuries:self.injury_statuses(player),stress:player.stress,stress_shaken:self.battle.bridge.as_ref().map_or(u16::MAX,|bridge|u16::try_from(bridge.stress_shaken.max(0)).expect("threshold fits")),skills:player.slots.iter().enumerate().filter_map(|(slot,id)|id.map(|id|SkillStatus {slot:u8::try_from(slot).expect("slot fits"),skill:NamedSkill {id },proficiency:player.proficiency[&id]})).collect(),inventory,party,raid,quests:player.quests.iter().chain(&player.completed_quests).copied().collect::<std::collections::BTreeSet<_>>().into_iter().map(|id|self.quest_status(&self.content.quests[id.index()],player)).collect(),policy:player.policy.clone()};
-        let mut here=LocalPerception {location:self.named_location(location),inn:self.inn_quote(player),players:self.players.iter().filter(|p|p.id!=id&&p.is_alive()&&p.body.location==location&&!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel{..}))).map(|p|PerceivedPlayer {party:p.party,raid:p.raid,player:self.named_player(p.id),level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.injuries.iter().filter(|injury|injury.bare_loss()).map(|injury|injury.part).collect()}).collect(),
+        let party=player.party.map(|id|{let party=&self.parties[id.index()];PartyStatus {id,suspended:party.suspended,next_action:self.players[party.leader.index()].activity.as_ref().map(|a|a.action.clone()),leader:party.leader,members:party.members.clone()}});
+        let raid=player.raid.map(|id|{let raid=&self.raids[id.index()];RaidStatus {id,boss:raid.boss,leader:raid.leader,members:raid.members.clone(),next_action:self.players[raid.leader.index()].activity.as_ref().map(|a|a.action.clone())}});
+        let me=SelfStatus {knowledge_sales_this_week:if player.knowledge_sales.week==calendar_week(self.time) {player.knowledge_sales.count}else{0},id,name:String::new(),alive:player.is_alive(),level:player.body.level,xp:player.body.xp,xp_next:u32::from(self.content.tuning.xp_per_level),hp:player.body.hp,hp_max:player.body.hp_max,fatigue:player.body.fatigue,col:player.wallet,location,visited_locations:Vec::new(),explored_locations:Vec::new(),weapon:player.weapon.map(|id|self.equipment(id)),armor:player.armor.map(|id|self.equipment(id)),injuries:self.injury_statuses(player),stress:player.stress,stress_shaken:self.battle.bridge.as_ref().map_or(u16::MAX,|bridge|u16::try_from(bridge.stress_shaken.max(0)).expect("threshold fits")),skills:Vec::new(),inventory:Vec::new(),party,raid,quests:player.quests.iter().chain(&player.completed_quests).copied().collect::<std::collections::BTreeSet<_>>().into_iter().map(|id|self.quest_status(&self.content.quests[id.index()],player)).collect(),policy:player.policy.clone()};
+        let mut here=LocalPerception {location,inn:self.inn_quote(player),players:self.players.iter().filter(|p|p.id!=id&&p.is_alive()&&p.body.location==location&&!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel{..}))).map(|p|PerceivedPlayer {party:p.party,raid:p.raid,player:p.id,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.injuries.iter().filter(|injury|injury.bare_loss()).map(|injury|injury.part).collect()}).collect(),
             vendors:self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
             quest_givers:self.content.quests.iter().filter(|q|q.location==location&&!self.content.is_retired(q.id)).map(|q|self.quest_status(q,player)).collect(),
             landmarks:if self.content.locations[location.index()].monument {vec!["monument-of-life".into()]}else{Vec::new()},
-            routes:self.content.edges.iter().filter_map(|edge|{if self.content.is_retired(edge.id){return None;}let to=if edge.from==location {edge.to}else if edge.to==location {edge.from}else{return None;};if edge.hidden&&!self.knows_route(id,location,to){return None;}Some(RouteStatus {to:self.named_location(to),minutes:edge.minutes})}).collect()};
+            routes:self.content.edges.iter().filter_map(|edge|{if self.content.is_retired(edge.id){return None;}let to=if edge.from==location {edge.to}else if edge.to==location {edge.from}else{return None;};if edge.hidden&&!self.knows_route(id,location,to){return None;}Some(RouteStatus {to,minutes:edge.minutes})}).collect()};
         if !player.is_alive(){here.inn=None;here.players.clear();here.vendors.clear();here.quest_givers.clear();here.landmarks.clear();here.routes.clear();}
-        let inbox=player.inbox.iter().filter_map(|id|{let m=&self.messages[id.index()];if m.read{return None;}let c=&self.commitments[m.commitment.index()];Some(InboxMessage {id:*id,from:self.named_player(m.from),time:m.created,content:MessageContent::Proposal(c.proposal.clone()),via:c.via.map(|id|NamedStorylet {id })})}).collect();
-        let commitments=player.commitments.iter().map(|id|{let c=&self.commitments[id.index()];let state=match c.phase {CPhase::Proposed=>CommitmentState::Proposed,CPhase::Refused=>CommitmentState::Refused,CPhase::Expired=>CommitmentState::Expired,CPhase::Open=>CommitmentState::Active,CPhase::Closed=>if c.obligations.iter().any(|o|matches!(o.status,OStatus::Broken(_))){CommitmentState::Broken}else if c.obligations.iter().any(|o|o.status==OStatus::Withdrawn){CommitmentState::Withdrawn}else{CommitmentState::Kept}};CommitmentStatus {id:*id,proposer:self.named_player(c.created_by),recipient:self.named_player(c.recipient),proposal:c.proposal.clone(),state,offered_items:self.offered_items(c),window:Some(c.window.clone()),location:c.location.map(|id|self.named_location(id)),obligations:c.obligations.iter().map(|o|ObligationStatus {player:self.named_player(o.who),duty:match &o.duty {Duty::BePresent=>ObligationDuty::Attend,Duty::Give(b)=>ObligationDuty::Give {goods:b.clone()},Duty::Upgrade {item,plus}=>ObligationDuty::Upgrade {item:*item,plus:*plus},Duty::ReturnItem(item)=>ObligationDuty::Return {item:*item},Duty::Pay(amount)=>ObligationDuty::Give {goods:Bundle {goods:vec![Good::Col {amount:*amount}]}}},state:match o.status {OStatus::Pending=>ObligationState::Pending,OStatus::Met=>ObligationState::Kept,OStatus::Broken(_)=>ObligationState::Broken,OStatus::Withdrawn=>ObligationState::Withdrawn,OStatus::Void=>ObligationState::Cancelled}}).collect()}}).collect();
-        let relationships=player.relations.iter().map(|r|RelationshipStatus {player:self.named_player(r.to),familiarity:r.familiarity,affinity:r.affinity.get(),trust:r.trust.get(),respect:i16::try_from(r.respect.get()).expect("respect fits"),friend:r.friend,memories:r.memories.iter().map(|m|MemoryStatus {kind:self.content.memory_kinds[m.kind.index()].name.clone(),event:m.event,time:self.chronicle.get(m.event.index()).expect("relationship memory references a recorded event").time,weight:m.magnitude,text:self.content.memory_kinds[m.kind.index()].name.clone()}).collect()}).collect();
-        Observation {protocol:PROTOCOL_VERSION,run_end:self.ended.as_ref().map(|end|match end {EndReason::FloorCleared {..}=>RunEnd::FloorCleared,EndReason::AllDead=>RunEnd::AllDead,EndReason::Stalled=>RunEnd::Stalled}),time:Clock {day:self.time.day(),minute_of_day:self.time.minute_of_day()},me,mind,here,last_outcome:player.last_outcome.clone(),beliefs:player.beliefs.iter().map(|b|self.belief_status(b)).collect(),relationships,inbox,commitments,opportunities:Vec::new(),failures:player.failures.clone(),battle:self.pending_battle.as_ref().filter(|waiting|waiting.player==id).map(|waiting|self.battle_request(waiting))}
+        let inbox=player.inbox.iter().filter_map(|id|{let m=&self.messages[id.index()];if m.read{return None;}let c=&self.commitments[m.commitment.index()];Some(InboxMessage {id:*id,from:m.from,time:m.created,content:MessageContent::Proposal(c.proposal.clone()),via:c.via})}).collect();
+        let commitments=player.commitments.iter().map(|id|{let c=&self.commitments[id.index()];let state=match c.phase {CPhase::Proposed=>CommitmentState::Proposed,CPhase::Refused=>CommitmentState::Refused,CPhase::Expired=>CommitmentState::Expired,CPhase::Open=>CommitmentState::Active,CPhase::Closed=>if c.obligations.iter().any(|o|matches!(o.status,OStatus::Broken(_))){CommitmentState::Broken}else if c.obligations.iter().any(|o|o.status==OStatus::Withdrawn){CommitmentState::Withdrawn}else{CommitmentState::Kept}};CommitmentStatus {id:*id,proposer:c.created_by,recipient:c.recipient,proposal:c.proposal.clone(),state,offered_items:self.offered_items(c),window:Some(c.window.clone()),location:c.location,obligations:c.obligations.iter().map(|o|ObligationStatus {player:o.who,duty:match &o.duty {Duty::BePresent=>ObligationDuty::Attend,Duty::Give(b)=>ObligationDuty::Give {goods:b.clone()},Duty::Upgrade {item,plus}=>ObligationDuty::Upgrade {item:*item,plus:*plus},Duty::ReturnItem(item)=>ObligationDuty::Return {item:*item},Duty::Pay(amount)=>ObligationDuty::Give {goods:Bundle {goods:vec![Good::Col {amount:*amount}]}}},state:match o.status {OStatus::Pending=>ObligationState::Pending,OStatus::Met=>ObligationState::Kept,OStatus::Broken(_)=>ObligationState::Broken,OStatus::Withdrawn=>ObligationState::Withdrawn,OStatus::Void=>ObligationState::Cancelled}}).collect()}}).collect();
+        Observation {protocol:PROTOCOL_VERSION,run_end:self.ended.as_ref().map(|end|match end {EndReason::FloorCleared {..}=>RunEnd::FloorCleared,EndReason::AllDead=>RunEnd::AllDead,EndReason::Stalled=>RunEnd::Stalled}),time:Clock {day:self.time.day(),minute_of_day:self.time.minute_of_day()},me,mind,here,last_outcome:player.last_outcome.clone(),beliefs:Vec::new(),relationships:Vec::new(),inbox,commitments,opportunities:Vec::new(),failures:player.failures.clone(),battle:self.pending_battle.as_ref().filter(|waiting|waiting.player==id).map(|waiting|self.battle_request(waiting))}
+        })
+    }
+    pub(crate) fn observe_minding(&self,id:PlayerId,mind:MindStatus)->Observation {
+        self.observe_view_minding(id,mind).into_observation()
+    }
+    pub(crate) fn observe_view_minding(&self,id:PlayerId,mind:MindStatus)->crate::view::AgentView<'_> {
+        self.borrow_projection(id,self.observe_projection(id,mind))
+    }
+    pub(crate) fn borrow_projection(&self,id:PlayerId,projection:Observation)->crate::view::AgentView<'_> {
+        let player=&self.players[id.index()];
+        crate::view::AgentView::borrowed(projection,player,&self.content,&self.items,&self.chronicle)
     }
     fn quest_status(&self,quest:&a2_content::QuestDef,player:&Player)->QuestStatus {
-        QuestStatus {quest:NamedQuest {id:quest.id },description:quest.name.clone(),location:self.named_location(quest.location),needs:ItemRequirement {kind:self.named_item(quest.needs),qty:quest.quantity},reward:self.named_item(quest.reward),accepted:player.quests.contains(&quest.id),completed:player.completed_quests.contains(&quest.id)}
+        QuestStatus {quest:quest.id,description:quest.name.clone(),location:quest.location,needs:ItemRequirement {kind:quest.needs,qty:quest.quantity},reward:quest.reward,accepted:player.quests.contains(&quest.id),completed:player.completed_quests.contains(&quest.id)}
     }
     fn offered_items(&self,commitment:&Commitment)->Vec<OfferedItem> {
         if !matches!(commitment.phase,CPhase::Proposed|CPhase::Open){return Vec::new();}
@@ -85,7 +92,7 @@ impl World {
         if let Proposal::Commission {item,..}=proposal{ids.insert(*item);}
         ids.into_iter().map(|id|{
             let item=&self.items[id.index()];
-            OfferedItem {item:id,kind:self.named_item(item.kind),plus:item.plus,durability:item.durability,facts:item.facts.iter().map(|belief|belief.key).collect::<std::collections::BTreeSet<_>>().into_iter().map(Into::into).collect(),author:item.author.map(|id|self.named_player(id))}
+            OfferedItem {item:id,kind:item.kind,plus:item.plus,durability:item.durability,facts:item.facts.iter().map(|belief|belief.key).collect::<std::collections::BTreeSet<_>>().into_iter().map(Into::into).collect(),author:item.author}
         }).collect()
     }
     fn inn_quote(&self,player:&Player)->Option<InnQuote> {
@@ -96,7 +103,7 @@ impl World {
     }
     fn vendor_status(&self,vendor:&a2_content::VendorDef,player:&Player)->VendorStatus {
         let kinds:std::collections::BTreeSet<_>=player.inventory.keys().copied().chain(player.unique_items.iter().map(|id|self.items[id.index()].kind)).collect();
-        let buyback=kinds.into_iter().map(|kind|BuybackQuote {kind:self.named_item(kind),unit_price:u32::from(self.content.items[kind.index()].sell_price)}).collect();
+        let buyback=kinds.into_iter().map(|kind|BuybackQuote {kind,unit_price:u32::from(self.content.items[kind.index()].sell_price)}).collect();
         let mut services=Vec::new();
         for &item in &player.unique_items {
             let instance=&self.items[item.index()];let definition=&self.content.items[instance.kind.index()];
@@ -105,12 +112,12 @@ impl World {
             if definition.kind!=a2_content::ItemKind::Weapon{continue;}
             if vendor.smith&&let Some(plus)=instance.plus.checked_add(1)&&u16::from(plus)<=definition.max_plus&&let Some(recipe)=self.content.upgrades.iter().find(|recipe|recipe.plus==u16::from(plus)) {
                 let chance=a2_base::fixed::mul_div(i64::from(recipe.base_success.get()),i64::from(self.content.tuning.npc_success_multiplier),1000);
-                services.push(NpcServiceQuote::Upgrade {item,plus,fee:u32::from(self.content.tuning.npc_upgrade_fee),needs:recipe.needs.iter().map(|&(kind,qty)|ItemRequirement {kind:self.named_item(kind),qty}).collect(),success:a2_base::Permille::new(i32::try_from(chance).expect("chance fits"))});
+                services.push(NpcServiceQuote::Upgrade {item,plus,fee:u32::from(self.content.tuning.npc_upgrade_fee),needs:recipe.needs.iter().map(|&(kind,qty)|ItemRequirement {kind,qty}).collect(),success:a2_base::Permille::new(i32::try_from(chance).expect("chance fits"))});
             }
         }
-        VendorStatus {vendor:NamedVendor {id:vendor.id },stock:vendor.stock.iter().map(|stock|VendorStock {kind:self.named_item(stock.item),buy_price:u32::from(stock.price),sell_price:u32::from(self.content.items[stock.item.index()].sell_price)}).collect(),buyback,services}
+        VendorStatus {vendor:vendor.id,stock:vendor.stock.iter().map(|stock|VendorStock {kind:stock.item,buy_price:u32::from(stock.price),sell_price:u32::from(self.content.items[stock.item.index()].sell_price)}).collect(),buyback,services}
     }
-    pub(crate) fn knows_route(&self,player:PlayerId,from:LocationId,to:LocationId)->bool {self.players[player.index()].beliefs.iter().any(|b|self.content.facts[b.key.kind.index()].name=="route"&&((b.key.a==u32::from(from.0)&&b.key.b==u32::from(to.0))||(b.key.b==u32::from(from.0)&&b.key.a==u32::from(to.0)))&&b.confidence>a2_base::Permille::ZERO)}
+    pub(crate) fn knows_route(&self,player:PlayerId,from:LocationId,to:LocationId)->bool {let Some(kind)=self.content.runtime.fact(FactName::Route) else{return false;};self.players[player.index()].beliefs.iter().any(|b|b.key.kind==kind&&((b.key.a==u32::from(from.0)&&b.key.b==u32::from(to.0))||(b.key.b==u32::from(from.0)&&b.key.a==u32::from(to.0)))&&b.confidence>a2_base::Permille::ZERO)}
     pub fn journal(&self,player:PlayerId)->Vec<JournalEntry> {
         self.chronicle.iter().filter(|event|event.actors.contains(&player)&&!self.truth_diagnostic(event.kind)).map(|event|{
             let kind=&self.content.chronicle_kinds[event.kind.index()];
@@ -123,24 +130,27 @@ impl World {
             text=text.replace("{reasons}",&reasons.iter().map(|reason|self.journal_reason(reason)).collect::<Vec<_>>().join(", "));
             if matches!(kind.name.as_str(),"goal-adopted"|"goal-abandoned"|"goal-achieved") {let goal=usize::try_from(event.value).ok().and_then(|id|self.content.goals.get(id)).expect("goal chronicle requires a valid goal ID");text=text.replace("{goal}",&goal.name);}
             assert!(!text.contains('{')&&!text.contains('}'),"unresolved chronicle template {}",kind.name);
-            JournalEntry {event:event.id,time:event.time,kind:NamedChronicleKind {id:kind.id },text,participants:event.actors.iter().map(|&id|self.named_player(id)).collect(),reasons}
+            JournalEntry {event:event.id,time:event.time,kind:kind.id,text,participants:event.actors.clone(),reasons}
         }).collect()
     }
     pub(crate) fn offer_available(&self,offer:&Opportunity)->bool {
-        let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().take(4).enumerate(){cast[slot]=player.id.0;}
-        self.storylet_cooldowns.get(&(offer.storylet.id,cast)).is_none_or(|until|*until<=self.time)
+        let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().take(4).enumerate(){cast[slot]=player.0;}
+        self.storylet_cooldowns.get(&(offer.storylet,cast)).is_none_or(|until|*until<=self.time)
     }
     pub(crate) fn offer_opportunities(&self,view:&Observation)->Vec<Opportunity> {
         crate::storylet::offers(view,&self.content,self.seed).into_iter().filter(|offer|self.offer_available(offer)).collect()
+    }
+    pub(crate) fn offer_opportunities_view(&self,view:&crate::view::AgentView<'_>)->Vec<Opportunity> {
+        crate::storylet::offers_view(view,&self.content,self.seed).into_iter().filter(|offer|self.offer_available(offer)).collect()
     }
     fn journal_reason(&self,reason:&Reason)->String {
         let description=match &reason.reference {
             ReasonRef::Consideration {name,..}=>name.clone(),
             ReasonRef::Belief(fact)=>format!("belief {}({},{})",fact.kind.0,fact.a,fact.b),
-            ReasonRef::Memory {about,slot}=>format!("memory of {} (slot {})",self.player_name(about.id),slot),
+            ReasonRef::Memory {about,slot}=>format!("memory of {} (slot {})",self.player_name(*about),slot),
             ReasonRef::Commitment(id)=>format!("commitment {}",id.0),
             ReasonRef::Event(id)=>format!("event {}",id.0),
-            ReasonRef::Trait(kind)=>self.content.traits[kind.id.index()].name.clone(),
+            ReasonRef::Trait(kind)=>self.content.traits[kind.index()].name.clone(),
         };
         format!("{description} {:+}",reason.weight)
     }

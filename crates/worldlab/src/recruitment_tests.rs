@@ -1,10 +1,10 @@
 use a2_base::{Permille, SimTime, ids::PlayerId};
-use a2_protocol::{Action, Act, BoundStep, GoalOrigin, GoalStatus, IntentionStatus, NamedGoal, NamedMethod, Proposal, Turn, Window};
+use a2_protocol::{Action, Act, BoundStep, GoalOrigin, GoalStatus, IntentionStatus, Proposal, Turn, Window};
 use a2_sim::{Belief, FactKey, Source, World};
 
 #[test]
 fn the_authored_tavern_sales_plan_offers_a_paid_fact_after_its_social_episode() {
-    let mut content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+    let mut content = crate::test_support::content().clone();
     content.population.count = 2;
     let mut world = World::new(&content,&a2_battle::BattlePack::default(),1);
     world.queue.clear();
@@ -13,20 +13,20 @@ fn the_authored_tavern_sales_plan_offers_a_paid_fact_after_its_social_episode() 
     let method = content.methods.iter().find(|method| method.name == "offer-facts-at-tavern").unwrap();
     let proposal_step = method.steps.iter().position(|step| matches!(step.operator, a2_content::StepOperator::Verb(id) if content.verbs[id.index()].name == "propose")).expect("the selling plan must offer a paid exchange");
     let goal = content.goals.iter().find(|goal| goal.name == "sell-knowledge").unwrap();
-    let named_goal = NamedGoal { id: goal.id };
-    let named_method = NamedMethod { id: method.id };
+    let goal_id = goal.id;
+    let method_id = method.id;
     let career = content.careers.iter().find(|career| career.name == "broker").unwrap();
-    world.players[0].mind.career = Some(a2_protocol::NamedCareer { id: career.id });
+    world.players[0].mind.career = Some(career.id);
     world.players[0].mind.last_review_day = Some(world.time.day());
-    world.players[0].mind.goals = vec![GoalStatus { kind: named_goal.clone(), origin: GoalOrigin::Career(world.players[0].mind.career.clone().unwrap()), target: 1, priority: 900, progress: Permille::ZERO, failures: 0, abandonment: vec![], created: world.time }];
+    world.players[0].mind.goals = [GoalStatus { kind: goal_id, origin: GoalOrigin::Career(world.players[0].mind.career.unwrap()), target: 1, priority: 900, progress: Permille::ZERO, failures: 0, abandonment: vec![], created: world.time }].into();
     let sessions = &content.locations[world.players[0].body.location.index()].tavern_sessions;
     let slot = sessions.iter().position(|(_, end)| u32::from(*end) > world.time.minute_of_day()).unwrap();
     let session_start = u32::from(sessions[slot].0);
     world.time = world.time.plus_minutes(session_start.saturating_sub(world.time.minute_of_day()));
     let action = Action::HangOut { slot: u8::try_from(slot).unwrap() };
-    world.players[0].mind.intention = Some(IntentionStatus { goal: 0, method: named_method.clone(), step: 0,
-        steps: vec![BoundStep::Action(action.clone()), BoundStep::Pending { method: named_method, step: u8::try_from(proposal_step).unwrap(), goal: named_goal, target: 1 }],
-        last_step_at: world.time, assumptions: vec![], utility: 1000, started: world.time, protected_until: world.time.plus_minutes(360), failures: 0, reasons: vec![] });
+    world.players[0].mind.intention = Some(IntentionStatus { goal: 0, method: method_id, step: 0,
+        steps: [BoundStep::Action(action.clone()), BoundStep::Pending { method: method_id, step: u8::try_from(proposal_step).unwrap(), goal: goal_id, target: 1 }].into(),
+        last_step_at: world.time, assumptions: [].into(), utility: 1000, started: world.time, protected_until: world.time.plus_minutes(360), failures: 0, reasons: [].into() });
     assert_eq!(world.apply(seller, Turn { acts: vec![], action }).action_failure, None);
     let end = world.players[0].activity.as_ref().unwrap().ends;
     world.run_until(end);
@@ -39,7 +39,7 @@ fn the_authored_tavern_sales_plan_offers_a_paid_fact_after_its_social_episode() 
 
 #[test]
 fn authored_boss_attempt_is_accepted_by_the_shared_action_resolver() {
-    let mut content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+    let mut content = crate::test_support::content().clone();
     content.population.count = 1;
     let mut world = World::new(&content,&a2_battle::BattlePack::default(),1);
     world.queue.clear();
@@ -59,7 +59,7 @@ fn authored_boss_attempt_is_accepted_by_the_shared_action_resolver() {
 
 #[test]
 fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs() {
-    let mut content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+    let mut content = crate::test_support::content().clone();
     assert_eq!(content.tuning.gossip_facts, 0);
     content.population.count = 6;
     let mut world = World::new(&content,&a2_battle::BattlePack::default(),1);
@@ -78,7 +78,7 @@ fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs
     assert_eq!(announcement.action_failure, None);
     world.run_until(world.time.plus_minutes(1));
     let goal = content.goals.iter().find(|goal| goal.name == "clear-boss").unwrap();
-    let named_goal = NamedGoal { id: goal.id };
+    let goal_id = goal.id;
     // An announcement is an explicit invitation even when it came from an
     // opportunistic offer rather than the actor's current career plan.
     world.players[0].mind.intention = None;
@@ -101,7 +101,7 @@ fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs
     let request = world.apply(learner, Turn { acts: vec![Act::Propose { to: organizer, proposal: Proposal::RaidSignup { boss: boss.id }, via: None }], action: Action::Wait { minutes: 1 } });
     assert!(request.act_failures.is_empty());
     assert_eq!(request.action_failure, None);
-    let message = world.observe(organizer).inbox.iter().find(|message| message.from.id == learner).unwrap().id;
+    let message = world.observe(organizer).inbox.iter().find(|message| message.from == learner).unwrap().id;
     let accepted = world.submit_external(organizer, Turn { acts: vec![Act::Reply { message, accept: true }], action: Action::Wait { minutes: 1 } });
     assert!(accepted.act_failures.is_empty());
     assert_eq!(accepted.action_failure, None);
@@ -109,12 +109,12 @@ fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs
     let join_method = content.methods.iter().find(|method| method.name == "join-raid").unwrap();
     let mut joined = world.observe(learner);
     let career = content.careers.iter().find(|career| career.name == "frontliner").unwrap();
-    joined.mind.career = Some(a2_protocol::NamedCareer { id: career.id });
+    joined.mind.career = Some(career.id);
     joined.mind.last_review_day = Some(joined.time.day);
-    joined.mind.goals = vec![GoalStatus { kind: named_goal, origin: GoalOrigin::Event(a2_base::ids::EventId(0)), target: 1, priority: 1000, progress: Permille::ZERO, failures: 0, abandonment: vec![], created: world.time }];
-    joined.mind.intention = Some(IntentionStatus { goal: 0, method: NamedMethod { id: join_method.id }, step: 0,
-        steps: vec![BoundStep::Act(Act::Propose { to: organizer, proposal: Proposal::RaidSignup { boss: boss.id }, via: None }), BoundStep::Attend { commitment: world.commitments[0].id }],
-        last_step_at: world.time, assumptions: vec![], utility: 1000, started: world.time, protected_until: start, failures: 0, reasons: vec![] });
+    joined.mind.goals = [GoalStatus { kind: goal_id, origin: GoalOrigin::Event(a2_base::ids::EventId(0)), target: 1, priority: 1000, progress: Permille::ZERO, failures: 0, abandonment: vec![], created: world.time }].into();
+    joined.mind.intention = Some(IntentionStatus { goal: 0, method: (join_method.id), step: 0,
+        steps: [BoundStep::Act(Act::Propose { to: organizer, proposal: Proposal::RaidSignup { boss: boss.id }, via: None }), BoundStep::Attend { commitment: world.commitments[0].id }].into(),
+        last_step_at: world.time, assumptions: [].into(), utility: 1000, started: world.time, protected_until: start, failures: 0, reasons: [].into() });
     joined.mind = a2_sim::agent::review(&joined, &content);
     assert_eq!(joined.mind.intention.as_ref().unwrap().step, 1, "{:?}", joined.mind.intention);
     assert!(!a2_sim::agent::decide(&joined, &content).acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::RaidSignup { .. }, .. } | Act::AnnounceRaid { .. })));

@@ -2,7 +2,7 @@
 //! Suites are plain functions over the loaded packs, each listed in the tier it runs in.
 
 use a2_battle::{Battle, Doctrine, Recorder, Step, resolve};
-use rayon::prelude::*;
+use a2_base::native_parallel;
 
 use crate::bounds;
 use crate::fuzz;
@@ -114,26 +114,28 @@ fn determinism(lab: &Lab, _: bool) -> SuiteResult {
 /// and the Log is identical whether or not a Trace is kept beside it.
 fn recorder_equivalence(lab: &Lab, full: bool) -> SuiteResult {
     let count = if full { bounds::EQUIVALENCE_FIGHTS.1 } else { bounds::EQUIVALENCE_FIGHTS.0 };
-    let failure = (0..count).into_par_iter().find_map_first(|seed| {
+    let seeds: Vec<_> = (0..count).collect();
+    let failure = native_parallel::map(&seeds, |&seed| {
         let setup = fuzz::random_setup(&lab.pack, seed);
         let run = |recorder| resolve(&lab.pack, &setup, &mut Doctrine::new(&lab.pack), recorder);
         let (off, log, traced) = (run(Recorder::Off), run(Recorder::Log), run(Recorder::Full));
         if off.state_digest != log.state_digest || log.state_digest != traced.state_digest { return Some(format!("fuzz seed {seed}: state differs between recorders")); }
         if log.log_digest != traced.log_digest || off.log_digest.is_some() || !off.log.events.is_empty() || log.trace.is_some() { return Some(format!("fuzz seed {seed}: log differs between recorders")); }
         None
-    });
+    }).into_iter().flatten().next();
     failure.map_or_else(|| Ok(format!("{count} random battles agree under off, log and full")), Err)
 }
 
 /// Permuting the order combatants and sides are listed in, with ids fixed, changes nothing.
 fn order_independence(lab: &Lab, _: bool) -> SuiteResult {
-    let failure = (0..bounds::ORDER_PERMUTATIONS).into_par_iter().find_map_first(|seed| {
+    let seeds: Vec<_> = (0..bounds::ORDER_PERMUTATIONS).collect();
+    let failure = native_parallel::map(&seeds, |&seed| {
         let setup = fuzz::random_setup(&lab.pack, seed % 40);
         let shuffled = fuzz::shuffled(&setup, seed);
         let run = |setup| resolve(&lab.pack, setup, &mut Doctrine::new(&lab.pack), Recorder::Log);
         let (first, second) = (run(&setup), run(&shuffled));
         (first.state_digest != second.state_digest || first.log_digest != second.log_digest).then(|| format!("fuzz seed {} permutation {seed}: listing order changed the result", seed % 40))
-    });
+    }).into_iter().flatten().next();
     failure.map_or_else(|| Ok(format!("{} permutations agree", bounds::ORDER_PERMUTATIONS)), Err)
 }
 
@@ -162,14 +164,15 @@ fn snapshot_resume(lab: &Lab, full: bool) -> SuiteResult {
     }
     let same = |straight: &a2_battle::Outcome, again: &a2_battle::Outcome| again.state_digest == straight.state_digest && again.log_digest == straight.log_digest;
     let count: u64 = if full { 500 } else { 60 };
-    let failure = (0..count).into_par_iter().find_map_first(|seed| {
+    let seeds: Vec<_> = (0..count).collect();
+    let failure = native_parallel::map(&seeds, |&seed| {
         let setup = fuzz::random_setup(&lab.pack, seed);
         let straight = resolve(&lab.pack, &setup, &mut Doctrine::new(&lab.pack), Recorder::Log);
         match resumed(lab, &setup) {
             Ok((again, _)) => (!same(&straight, &again)).then(|| format!("fuzz seed {seed}: resuming from snapshots changed the result")),
             Err(why) => Some(format!("fuzz seed {seed}: {why}")),
         }
-    });
+    }).into_iter().flatten().next();
     if let Some(failure) = failure { return Err(failure); }
     let seeds: u64 = if full { 25 } else { 5 };
     let (mut knowing, mut learned, mut habits) = (0u64, 0u64, 0u64);
@@ -198,7 +201,7 @@ fn limits(lab: &Lab, full: bool) -> SuiteResult {
     for scenario in &lab.scenarios.scenarios {
         for cell in scenario.cells() {
             let range: Vec<u64> = (scenario.seeds.0..=scenario.seeds.1.min(scenario.seeds.0 + seeds - 1)).collect();
-            let stalled = range.par_iter().filter(|&&seed| lab.fight(scenario, seed, &cell, Recorder::Off).1.stalled).count() as u64;
+            let stalled = native_parallel::map(&range, |&seed| lab.fight(scenario, seed, &cell, Recorder::Off).1.stalled).into_iter().filter(|stalled| *stalled).count() as u64;
             let total = range.len() as u64;
             // A fixture whose whole point is the limit may allow every seed to hit it.
             if stalled * 1000 > u64::from(scenario.timeouts_below) * total { return Err(format!("{} [{}]: {stalled}/{total} fights hit a structural limit (allowed {}‰)", scenario.name, scenario.cell_label(&cell), scenario.timeouts_below)); }

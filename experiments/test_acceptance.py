@@ -66,6 +66,19 @@ class AcceptanceTests(unittest.TestCase):
             "speed": {"status": "pass"}, "native_determinism": {"status": "pass"}, "replay": {"status": "pass"}}})
         return root, rows
 
+    def test_current_saved_run_metadata_is_accepted_and_old_formats_are_rejected(self):
+        root, _ = self.batch(count=1)
+        path = root / "s1" / "meta.json"
+        meta = json.loads(path.read_text())
+        meta["format"] = 6
+        self.save(path, meta)
+        self.assertEqual(acceptance.metadata(root / "s1"), meta)
+        for unsupported in (1, 5, 7, 6.0, True):
+            with self.subTest(format=unsupported):
+                self.save(path, {**meta, "format": unsupported})
+                with self.assertRaisesRegex(ValueError, "unsupported run metadata"):
+                    acceptance.metadata(root / "s1")
+
     def test_full_batch_without_audit_stays_pending_for_instrumented_coverage(self):
         root, _ = self.batch()
         report = acceptance.report_batch(root, self.code)
@@ -211,6 +224,17 @@ class AcceptanceTests(unittest.TestCase):
         evaluation["hard_gates"]["speed"]["status"] = "pending-release-build"
         self.save(root / "evaluation.json", evaluation)
         self.assertEqual(acceptance.report_batch(root, self.code)["gates"]["speed"]["status"], "pending-release-build")
+
+    def test_instrumented_timings_never_establish_speed_acceptance(self):
+        for count, day_cap in [(3, 60), (20, 365)]:
+            with self.subTest(count=count, day_cap=day_cap):
+                root, _ = self.batch(count=count, day_cap=day_cap)
+                evaluation = acceptance.load(root / "evaluation.json")
+                evaluation["hard_gates"]["speed"]["status"] = "pending-uninstrumented-build"
+                self.save(root / "evaluation.json", evaluation)
+                speed = acceptance.report_batch(root, self.code)["gates"]["speed"]
+                self.assertEqual(speed["status"], "pending-uninstrumented-build")
+                self.assertEqual(speed["measured_status"], "pass")
 
     def test_diagnostic_patterns_and_narrow_clear_spread_do_not_block(self):
         root, rows = self.batch()
