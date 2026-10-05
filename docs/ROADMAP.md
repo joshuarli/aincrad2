@@ -8,7 +8,7 @@ a schedule.
 
 | Phase | Name | What it adds | Rough length |
 |---|---|---|---|
-| 0 | **MVP: Floor 1, headless** | cognition, knowledge, commitments, economy, boss; worldlab; MCP | 10–12 weeks |
+| 0 | **MVP: Floor 1, headless** | cognition, knowledge, commitments, economy, boss; worldlab | 10–12 weeks |
 | 1 | **Observer** | WASM in the browser, WebGPU view of the living floor, inspector, browser play | 6–8 weeks |
 | 2 | **Society** | Floors 2–3, guilds as institutions, crime, more professions, 1,000 players | 3–4 months |
 | 3 | **JRPG vertical slice** | spatial/tactical layer for the human, dramaturgy, dialogue, art, audio: Floors 1–3 as a real game | 4–6 months |
@@ -28,12 +28,13 @@ P4 ──gate: depth holds at scale──► P5
 Specified in [mvp/README.md](mvp/README.md). The headless simulation of Floor 1
 with 100 players, the cognition model, knowledge and gossip, commitments,
 parties and raids, the material and information economy, the boss, worldlab,
-the text client and the MCP server.
+and the text client.
 
 **Gate:** hard gates pass; each emergence-checklist item met in ≥ 14/20 seeds; the
 100-biography review passes; deterministic scripted external replay passes.
-MCP remains available, while model-driven life trials and blind lineups are
-optional research. Go/no-go written into [DECISIONS.md](DECISIONS.md).
+Model-driven life trials and blind lineups are optional research (the MCP
+server that would carry them was removed during prototyping; see
+[DECISIONS.md](DECISIONS.md) D53). Go/no-go written into [DECISIONS.md](DECISIONS.md).
 
 **If it fails:** the next iteration is more cognition (better goals, methods,
 considerations, social policy), not Phase 1.
@@ -43,6 +44,11 @@ considerations, social policy), not Phase 1.
 ## Phase 1 — Observer
 
 Make the living floor visible, without letting visibility touch causality.
+
+The browser build (`crates/wasm`, the `wasm32-unknown-unknown` target), the MCP
+server, the generated TypeScript and JSON Schema contracts, the projection layout
+and the TypeScript toolchain were removed during prototyping (see
+[DECISIONS.md](DECISIONS.md) D53). They return with this phase.
 
 ### Deliverables
 
@@ -236,7 +242,7 @@ recognizable individuals.
 
 ## Cross-cutting tracks (every phase)
 
-- **Determinism CI**: determinism seeds, native twice vs WASM hash, replay of external runs.
+- **Determinism CI**: determinism seeds run natively twice, replay of external runs (a native-vs-browser hash comparison returns with Phase 1).
 - **Budgets**: per-agent memory, ns per decision, chronicle bytes per day,
   tracked in `experiments/bench.csv`.
 - **Evaluation**: every gate includes reading lives, not only numbers.

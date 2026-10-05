@@ -314,8 +314,8 @@ item "herbal-draught" ability="drink-draught" mirrors-item="Herbal Draught"
 monster, weapon, armor and healing consumable has exactly one counterpart, every
 `mirrors` names something the world pack defines, and the battle pack has a
 `bridge` block (who a player is in battle terms, how level, skills, fatigue and
-durability carry over, and which fights are worth keeping). `worldlab` and the
-MCP server run the same check before starting a world.
+durability carry over, and which fights are worth keeping). `worldlab` runs
+the same check before starting a world.
 
 The earlier `strike` table (verbs per weapon, monster and boss pattern for the
 battle log) is gone: those words are the narration pack's. Removing it changed
@@ -324,7 +324,7 @@ the compiled world pack, so `PACK_FORMAT` is 6.
 ## 3. The verb set (MVP)
 
 Each verb is declared once and drives: the heuristic planner (as an operator),
-the human text client (as a command), the MCP server (as a tool, including its
+the human text client (as a command, including its
 description), validation in `apply`, the resolver, and chronicle templates.
 
 ```kdl
@@ -376,8 +376,8 @@ verb "hunt" {
 | `withdraw(commitment)` | early exit from an obligation |
 | `leave-party` | |
 
-Eleven actions and sixteen acts. `attend` (used in methods) is a step macro over `travel` + `wait`, not a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The MCP tool list is generated from this table
-([protocol.md](protocol.md)).
+Eleven actions and sixteen acts. `attend` (used in methods) is a step macro over `travel` + `wait`, not a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The text client's command list
+comes from this table ([protocol.md](protocol.md)).
 
 ## 4. The Rust function registry
 
@@ -520,8 +520,7 @@ pub struct Content {
 ```
 
 - Serialized with `postcard`; **fingerprint = blake3(pack bytes)**.
-- Native tools compile in-process from KDL; the WASM build embeds the pack
-  bytes (`include_bytes!`).
+- Native tools compile in-process from KDL, or load a compiled pack file.
 - The fingerprint is recorded in every run's `meta.json` and checked on load.
 
 The `PACK_FORMAT` at that change was **4** (it is 6 now). Every `ItemKindDef` now includes a required

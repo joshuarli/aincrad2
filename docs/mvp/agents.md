@@ -505,7 +505,7 @@ from beliefs and perception and producing a `propose` or `tell` act. Every
 matching offer is a candidate act scored by its considerations (traits and
 career); the best one or two above a threshold are added to the turn, with
 ascending IDs only as the final tie-break. The
-human and MCP players see the same matches as suggestions. Optional offers
+human sees the same matches as suggestions. Optional offers
 respect resources already selected in the turn as well as existing promises.
 Material reservations are the maximum of the owner's next upgrade recipe and
 the aggregate pending material transfers plus pending commission work recipes.

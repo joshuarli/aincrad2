@@ -282,7 +282,7 @@ curves in content. There are no `exp`, `log`, `pow`, or `sqrt` calls anywhere.
                                                        │
                        AgentView (subjective, read-only)◄┘
                                 │
-                       decide(view) -> Turn         ◄── heuristic, human, or MCP
+                       decide(view) -> Turn         ◄── heuristic or human
                                 │
                        world.apply(player, turn)    ── validate vs truth, mutate,
                                                        schedule next wake
@@ -300,8 +300,8 @@ curves in content. There are no `exp`, `log`, `pow`, or `sqrt` calls anywhere.
 
 It has no method that returns truth about anything not perceived. `decide` lives
 in a module that does not import `World`. This is the mechanical guarantee
-against accidental omniscience, and the same `AgentView` is what the MCP server
-serializes for AI agents.
+against accidental omniscience, and the same `AgentView` is what the text client
+serializes for the human.
 
 ```rust
 pub struct Turn {
@@ -362,14 +362,14 @@ numbers), and code changes in one subsystem leave unrelated runs intact.
 |---|---|
 | Floats, libm differences | no floats; curves are integer tables |
 | Hash iteration | `HashMap`/`HashSet` banned |
-| Parallelism | native calculations read frozen inputs; results collected in input order; scheduler and causal mutation remain serial; the browser build takes the serial path, which computes the same result |
+| Parallelism | native calculations read frozen inputs; results collected in input order; scheduler and causal mutation remain serial |
 | Event ordering ties | `(time, seq)` total order |
 | Planning ties | candidates sorted by `(score desc, id asc)` |
 | RNG algorithm drift | in-house generator with test vectors |
 | Serialization | `postcard` over `serde`; struct field order is the format; sorted containers only |
 | Wall clock | banned; no `std::time` in `sim` |
 | Pointer/address-dependent behavior | none (no `Rc` identity, no sorting by address) |
-| Native vs browser integer widths | only fixed-width types (`u32`, `i64`…); never `usize` in serialized or hashed state. No gate compares the two targets' hashes; `a2-wasm` exports `run_hash` for checking one by hand |
+| Platform integer widths | only fixed-width types (`u32`, `i64`…); never `usize` in serialized or hashed state, so a saved state means the same on any platform |
 | External players | every submitted `Turn` is logged with `(time, seq, player, attempt)`; slot backend (live/replay) is outside hashed state |
 | Snapshot restore | queue is a `BTreeMap`, so restored state serializes identically |
 
@@ -469,8 +469,8 @@ They are causal snapshot state and are not excluded from memory accounting.
 Persistent `MindStatus` and action outcomes contain named protocol projections,
 so their strings are real heap allocations even though runtime identity uses IDs.
 Rewarded discoveries use a separate `Vec<LocationId>` because finding an adjacent
-hidden place does not mean entering it. Its handle is 24 B on native 64-bit
-targets or 12 B on WASM, plus capacity × 2 B for IDs. Completed explorations
+hidden place does not mean entering it. Its handle is 24 B on 64-bit
+targets, plus capacity × 2 B for IDs. Completed explorations
 use another `Vec<LocationId>` (`explored_locations`) with the same handle and
 2 B per allocated location slot. It distinguishes entering a place from
 completing its scouting episode, so planners do not repeat completed scouting.

@@ -1063,7 +1063,7 @@ that falsifies them, saying which of code or doc was wrong.
 ## II.1 Repository layout to create
 
 ```
-crates/battle/            a2-battle        engine (wasm-ok, no World)
+crates/battle/            a2-battle        engine (no World)
 crates/battle-text/       a2-battle-text   phrasebook, battle storylets, composer, sheet fragments
 crates/battlelab/         a2-battlelab     CLI (binary `battlelab`); bounds in src/bounds.rs
 content/rules/battle/           rules pack source (KDL) + ids.lock
@@ -1090,11 +1090,11 @@ healthy".
 | G2 lint | `cargo clippy --workspace --all-targets --all-features -- -D warnings` |
 | G3 float ban | `cargo xtask lint-floats` (extended to cover `crates/battle` and `crates/battle-text`) |
 | G4 tests | `cargo test --profile iteration-test --workspace --all-features` |
-| G5 wasm builds | `make wasm-check` (extended to include `a2-battle` and `a2-battle-text`) |
 | G6 determinism | `cargo xtask determinism` (extended with battle scenarios) |
-| G7 contracts | `cargo xtask codegen --check`, only if `crates/protocol` changed |
 | G8 umbrella | `cargo run -p a2-battlelab --release -- check` |
 | G9 docs | `cargo run -p a2-battlelab --release -- check --docs` |
+
+G5 (the browser build compiles) and G7 (generated contracts are fresh) went with the browser build (DECISIONS D53); the other gates keep their numbers.
 
 `battlelab check --docs` verifies mechanically: every crate in the workspace appears in the
 `AGENTS.md` and `docs/STRUCTURE.md` layout blocks; `PROGRESS.md` has no unticked task in a

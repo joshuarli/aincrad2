@@ -115,7 +115,7 @@ condition "well-fed" slot="meal" {
 - **Cost**: expiry is one scheduler event per condition, never a poll. At most eight
   per person, about 64 bytes.
 - **Told**: every condition has a `describe` line; the report's explainers, the text
-  client and MCP read that one line.
+  client read that one line.
 
 ### 2.3 Recipes
 
@@ -857,7 +857,7 @@ them the name. It is never assigned and it can be wrong.
   That has to be fixed in content before styles are handed out, or the cautious are
   simply handicapped. It is the first task of the sheet's milestone.
 - **External controllers.** An authored sheet within budget is how the cast is made
-  (§8) and how a human or an MCP agent makes a character. One mechanism, one validator,
+  (§8) and how a human makes a character. One mechanism, one validator,
   no check on who is asking.
 - **The report.** A character sheet per person, every trait and condition with its
   explainer.
@@ -997,9 +997,9 @@ recipes that ask for it, and the checker can refuse a rare material nothing asks
 | Per-person state | sheet (about 40 B), conditions (≤ 64 B), habits (≤ 16 B), stocks (20 B), known recipes (a bitset, ≤ 32 B), last meals and pastimes (≤ 24 B), home and heir (6 B), age and birthday (3 B); stacks keyed by kind and grade. Each gets its line in the memory budget table. `SAVE_FORMAT` bump. |
 | World state | water stocks; batches; opened chests; dwellings (tenants, paid-through, furnishings, store); weather. |
 | Battle setup and outcome | statuses a fighter enters with; attribute overrides and build nodes from the sheet; per-person doctrine. `check-bridge` learns `mirrors-condition`. The outcome already carries part conditions; drops read them. |
-| Protocol | `SelfStatus` gains sheet, conditions, habits, stocks, home; new verbs and proposal kinds; `PROTOCOL_VERSION` bump and `make codegen`. |
+| Protocol | `SelfStatus` gains sheet, conditions, habits, stocks, home; new verbs and proposal kinds; `PROTOCOL_VERSION` bump. |
 | RNG | new tags `Character`, `Fishing`, `Making`, `Chest`, `Weather`, appended. |
-| Verbs | new: `make`, `fish`, `relax`, `share-meal`, `rent`, `move-out`, `furnish`, `store`, `name-heir`, `teach`; proposal kinds `outing`, `spar`, `order`, `tenancy`, `lesson`. Gone: `upgrade`, `craft-prosthetic` (recipes under `make`). Each new one with content definition, resolver, tests, chronicle template and MCP schema entry. |
+| Verbs | new: `make`, `fish`, `relax`, `share-meal`, `rent`, `move-out`, `furnish`, `store`, `name-heir`, `teach`; proposal kinds `outing`, `spar`, `order`, `tenancy`, `lesson`. Gone: `upgrade`, `craft-prosthetic` (recipes under `make`). Each new one with content definition, resolver, tests, chronicle template. |
 | Economy | bulk materials stop being items; price facts for them become per stock. Rent joins the sinks; the flat inn price becomes the bunk's. |
 | Docs | VISION principle 2, mvp/README scope, ROADMAP phase 2, floor1.md §§7–8, agents.md, architecture.md budget table, DECISIONS. |
 

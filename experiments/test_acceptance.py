@@ -183,7 +183,6 @@ class AcceptanceTests(unittest.TestCase):
         self.assertEqual(partial_memory["status"], "pending-instrumented-audit-coverage")
         self.assertEqual(partial_memory["certificates"]["1"]["status"], "pass-instrumented-bound")
         self.assertEqual(partial_memory["certificate_coverage"]["missing_seeds"], [20])
-        self.assertIn("cross-target-determinism", report["pending"])
         self.assertIn("external-input-replay", report["pending"])
         self.assertIn("100-biography-human-grades", report["pending"])
         self.save(partial / "s20" / "memory-audit.json",
@@ -191,7 +190,6 @@ class AcceptanceTests(unittest.TestCase):
         result = subprocess.run(command, capture_output=True, text=True, check=True)
         report = json.loads(result.stdout)
         self.assertNotIn("unsampled-memory-peak", report["pending"])
-        self.assertIn("cross-target-determinism", report["pending"])
         self.assertIn("external-input-replay", report["pending"])
         self.assertIn("100-biography-human-grades", report["pending"])
 

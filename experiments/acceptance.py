@@ -303,8 +303,7 @@ def main():
             raise ValueError("paired batches must contain identical seed sets")
     except (ValueError, OSError) as error:
         parser.error(str(error))
-    pending = ["cross-target-determinism", "external-input-replay",
-               "100-biography-human-grades"]
+    pending = ["external-input-replay", "100-biography-human-grades"]
     if any(not report["gates"]["memory"]["certificate_coverage"]["fully_certified"] for report in reports):
         pending.append("unsampled-memory-peak")
     print(json.dumps({"format": 1, "freshness_reference": str(args.reference_run.resolve()),
@@ -313,7 +312,7 @@ def main():
                       "optional": {"live-Claude-play": "not-required-for-mvp",
                                    "blind-lineup-human-review": "not-required-for-mvp"},
                       "external_replay_requirement": "Local scripted external inputs must replay to the same hash; no MCP or paid model required.",
-                      "note": "Metadata consistency does not replace worldlab verify or cross-target determinism."}, separators=(",", ":")))
+                      "note": "Metadata consistency does not replace worldlab verify or cargo xtask determinism."}, separators=(",", ":")))
 
 
 if __name__ == "__main__":
