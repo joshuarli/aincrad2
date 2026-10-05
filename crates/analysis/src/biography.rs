@@ -264,6 +264,43 @@ mod tests {
         let death=lines.iter().position(|line|line.evidence==vec![EventId(26)]).unwrap();assert!(loss<death);
     }
     #[test]
+    fn reciprocal_broken_promises_leave_room_for_a_varied_life() {
+        let (mut content,_)=fixture();content.population.count=8;
+        let mut world=World::new(&content,1);world.chronicle.clear();
+        world.chronicle.push(recorded(&content,0,0,"career-change",&[0],0));
+        let mut all_broken=Vec::new();
+        for other in 1..8 {
+            for repetition in 0..4 {
+                let id=u32::try_from(world.chronicle.len()).unwrap();
+                let actors=if repetition%2==0{vec![0,other]}else{vec![other,0]};
+                world.chronicle.push(recorded(&content,id,id,"commitment-broken",&actors,0));all_broken.push(EventId(id));
+            }
+        }
+        let level=u32::try_from(world.chronicle.len()).unwrap();world.chronicle.push(recorded(&content,level,40,"level-up",&[0],5));
+        for time in 41..46 {
+            let id=u32::try_from(world.chronicle.len()).unwrap();world.chronicle.push(recorded(&content,id,time,"party-hunt",&[0,1,2],1));
+        }
+        let death=u32::try_from(world.chronicle.len()).unwrap();world.chronicle.push(recorded(&content,death,50,"death",&[0],0));
+        world.players[0].life=Life::Dead {at:SimTime(50),event:EventId(death)};world.time=SimTime(60);
+        let biography=index(&world,&content);let lines=biography.lines(PlayerId(0));
+        assert!(lines.len()<=MAX_BIOGRAPHY_LINES);
+        assert!(lines.iter().any(|line|line.text.contains("profession")));
+        assert!(lines.iter().any(|line|line.text.contains("reached level 5")));
+        assert!(lines.iter().any(|line|line.text.contains("repeatedly hunted alongside")));
+        assert!(lines.iter().any(|line|line.evidence==vec![EventId(death)]));
+        assert!(lines.last().unwrap().text.contains("did not survive"));
+        let broken:Vec<_>=lines.iter().filter(|line|line.text.contains("unkept obligations")||line.text.contains("broke a promise")).collect();
+        assert!(!broken.is_empty());assert!(broken.len()<=2);
+        for line in broken {
+            assert_eq!(line.evidence.len(),4);
+            assert!(line.from<line.to);
+            assert!(line.evidence.iter().all(|id|all_broken.contains(id)));
+            let counterparts:BTreeSet<_>=line.evidence.iter().flat_map(|id|&world.chronicle[id.index()].actors).filter(|actor|**actor!=PlayerId(0)).collect();
+            assert_eq!(counterparts.len(),1);
+        }
+    }
+
+    #[test]
     fn diagnostic_scores_are_excluded_even_when_requested_and_floor_clear_is_shared() {
         let (content,mut world)=fixture();
         let mut harm=recorded(&content,2,20,"misinformation-harm",&[0],5);
