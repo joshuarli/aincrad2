@@ -1,6 +1,7 @@
 # World enrichment
 
-Status: **plan, nothing built.** This document opens a campaign that makes the people
+Status: **E0 (the primitives) is built; E1 to E9 are plan.** §13 says what each
+milestone builds and which have landed. This document opens a campaign that makes the people
 of the first floor into individuals with bodies, tastes, habits and an address, and
 gives them a life outside fighting: catching, cooking, eating, drinking, making,
 resting, keeping house. It also puts a recognisable cast among them.
@@ -11,8 +12,11 @@ resting, keeping house. It also puts a recognisable cast among them.
 > [mvp/README.md](mvp/README.md), the "More professions" and "rented rooms" items of
 > Phase 2 in [ROADMAP.md](ROADMAP.md), the materials and smithing sections of
 > [mvp/floor1.md](mvp/floor1.md), and the wording "no metabolism" in principle 2 of
-> [VISION.md](VISION.md). Those are edited when the first milestone lands, not before.
-> Marriage, auctions, crime and guilds stay where they are.
+> [VISION.md](VISION.md). VISION and the MVP README were edited when the first
+> milestone landed; floor1.md's materials and smithing sections are rewritten when
+> making (E3) lands, so that the document never describes what is not built.
+> Marriage, auctions and crime stay where they are. Guilds are planned in
+> [FRONTIER.md](FRONTIER.md), the campaign after this one.
 
 Six subcampaigns, on a handful of shared primitives:
 
@@ -94,14 +98,24 @@ A **condition** is to the world what a status is to a fight: a named, timed stat
 person, defined in content, that carries modifiers.
 
 ```kdl
-condition "well-fed" slot="meal" {
+condition "well-fed" {
+    title "Well fed"
+    slot "meal"
     describe "A proper meal sits well. Tires more slowly and mends a little faster."
     lasts-minutes 600
-    grades 5                       // the grade of the dish is the intensity
-    modifier stat="fatigue-rate" kind="scale" amount=-40 per-grade=#true
-    modifier stat="mending-rate" kind="scale" amount=30 per-grade=#true
-    enters-fight-as "well-fed"     // a battle status of the same name; check-bridge enforces it
+    graded #true                   // the grade of the dish is the level its modifiers count
+    modifier stat="fatigue-rate" kind="scale" amount=-40 per-level=#true
+    modifier stat="mending-rate" kind="scale" amount=30 per-level=#true
     then "peckish"                 // what it becomes when it runs out
+}
+
+condition "hungry" {
+    title "Hungry"
+    slot "meal"
+    describe "Running on what is left."
+    lasts-minutes 1440
+    modifier stat="fatigue-rate" kind="scale" amount=300
+    in-a-fight "A hungry fighter tires sooner in any exchange that drags on."
 }
 ```
 
@@ -109,11 +123,16 @@ condition "well-fed" slot="meal" {
   occupied slot replaces the old one. This is what makes a daily routine a small
   puzzle with a right answer per person.
 - **Chains** (`then`): drunk becomes hungover, well-fed becomes peckish.
-- **Into a fight**: a condition may name the battle status it enters a fight as. The
-  bridge applies it at the start. A fight writes nothing back but the stress it
-  already carries out.
+- **Into a fight**: a condition reaches a fight in two ways. A modifier on a fight
+  attribute (`might`, `agility`, `endurance`, `perception`, `will`) moves that
+  attribute for the fight, by two points at most from any one source. And a battle
+  status may say it mirrors a condition (`mirrors-condition="hungry"`); whoever holds
+  the condition starts the fight in that status, at the condition's grade. A
+  condition that says something happens in a fight (`in-a-fight`) must do one or
+  the other; `check-bridge` enforces it. A fight writes nothing back but the stress
+  it already carries out.
 - **Cost**: expiry is one scheduler event per condition, never a poll. At most eight
-  per person, about 64 bytes.
+  per person (one to a slot, three without one), 8 bytes each.
 - **Told**: every condition has a `describe` line; the report's explainers, the text
   client read that one line.
 
@@ -218,6 +237,9 @@ leaving the easiest target alone. This is the cheapest and best thing in the pla
 it is only possible because fights are real.
 
 ### 2.6 Three small ones
+
+Habit is built with the primitives. Batch is built with the cup (E6), its first
+user, and weather with leisure (E8).
 
 - **Habit.** One number per substance or pastime a person can come to depend on
   (alcohol, caffeine, dice). It rises with use, falls by the day, and at authored
@@ -1042,9 +1064,13 @@ The thirteen scales of card pack 02, each with the word below its first rung:
 | a habit (§4.4) | none · occasional · regular · habitual · tolerant · dependent |
 | armor protection | none · light · modest · sound · heavy · formidable |
 
-A trait reads as its own level names (§7.3) and a grade as its own words (§2.4). The
-stress scale was written on a range of a thousand and the game counts stress to a
-hundred; one of them moves when scales are built.
+A trait reads as its own level names (§7.3) and a grade as its own words (§2.4). Two
+scales are moved onto the game's own units when they are imported: stress, written
+on a range of a thousand, onto the game's hundred (uneasy from 20, strained 40,
+shaken 60, worn down 80, at the edge 95), and the age of a belief onto whole days
+(fresh from 1, then 3, 5, 7, 9). Rule coefficients in the glossary are percentages
+and multiples; the calculation view under a blow is the one place that keeps the
+simulation's own figures.
 
 Where a number stays: col, counts, levels, pluses, days and hours, vitality in a
 fight's summary table, and the calculation view under a blow, which exists for people
@@ -1087,10 +1113,13 @@ could carry. None of it is an event.
 
 **What is written.** The request for all of this content, for all ten floors, is
 `docs/content/ENRICHMENT-PROMPT.md`. Its answer arrives as card pack 02
-(`content/cards/pack-02/`, whose README says what state it is in). So far one of its
-thirteen parts is in, complete: `shared-rules`, 166 cards (13 scales, 29 conditions, 3
-habits, 91 traits, 16 backgrounds, 14 pastimes). §3, §4.4, §7 and §9 of this plan are
-written from it. Still to come: `shared-larder`, `shared-cast`, and a part per floor.
+(`content/cards/pack-02/`, whose README says what state it is in). Four of its
+thirteen parts are in: `shared-rules`, 166 cards (13 scales, 29 conditions, 3
+habits, 91 traits, 16 backgrounds, 14 pastimes), from which §3, §4.4, §7 and §9 of
+this plan are written; `shared-larder` (108 cards); `shared-cast` (35 sheets); and
+`floor-01` (133 cards). Floors 2 to 10 are still to come and are wanted by the
+campaigns that build those floors. `a2-cards check-cards` checks the whole pack
+against the request's rules, and `import-cards` writes the kinds the game has.
 
 Milestone by milestone, the cards are imported into the tree below as the kinds they
 describe are built: E0 takes the scales, conditions and habits; E1 the traits and
@@ -1146,6 +1175,13 @@ view; one verb, one definition; no rule asks whether a player is human, or is ca
 
 ## 13. Plan
 
+**Landed: E0.** The campaign runs on the first floor and ends with the owner
+reading the HTML history; [FRONTIER.md](FRONTIER.md) follows that review. A world
+of the first floor lasts about three weeks (first clear on day 18 to 49), so a gate
+below that needs months of someone's life may be unreachable; where that is so the
+milestone records the gate as unmet for want of time and the next campaign's first
+milestone measures it again. No number is tuned to force such a gate.
+
 Each milestone ends with tests green, a ten-seed `worldlab batch` compared against
 the one before it, and the boss still cleared in at least 8 of 10 worlds. Ten seeds is
 the size of every batch in this plan. Primitives
@@ -1183,9 +1219,11 @@ What can go wrong, and what watches for it:
 - **Size.** This is larger than the battle campaign's content side. E0 to E3 stand on
   their own as a release; the rest can follow in any order after E3.
 
-## 14. Decisions wanted
+## 14. Decisions
 
-Each has a recommendation; none blocks writing more plan.
+The campaign is built on the recommendation in each entry below, the owner having
+asked for it to be carried through. Any of them can be reversed; each says what the
+alternative was.
 
 1. Section 8.2 is a sketch from canon; the sheets themselves are asked for in the
    content request and arrive as the pack's `shared-cast` part.

@@ -914,3 +914,29 @@ theft, marriage and a world-wide auction house stay out.
 the first milestone cannot make a floor longer without the front standing still
 (its front-advance and stalled-world measures fail twice); or a hundred people prove
 too few for two organisations and a raid on the third floor.
+
+### D60 — The enrichment campaign is built on its plan's own recommendations
+
+**Decision.** The thirteen questions [ENRICHMENT.md](ENRICHMENT.md) left open are
+settled as it recommended: hunger is unpleasant and never fatal; a third skill slot
+opens at level 6; the cast is fourteen sheets and their tied friends; Heathcliff is
+left out; people under twenty do not drink; bulk materials are numbers the moment
+they are picked up; one verb, `make`, with tempering and made parts as recipes under
+it; Tailoring and Carpentry join and Mixing replaces Brewing; longing is a seventh
+temperament axis; whoever holds a deed may let rooms; weather is one roll a day; and
+what the first part of the card pack left unwritten (what people enjoy by
+temperament, who holds drink, a body in a fight, lifestyle traits from what happened
+to someone) is written in this repository as the milestones need it. The campaign
+runs on the first floor and stops for the owner's review of the HTML history.
+
+**Why.** The owner asked for the campaign to be carried through; each recommendation
+is the plan's own, argued there against its alternative.
+
+**Cost.** A gate that needs months of a life cannot be met in a world that ends in
+about three weeks. Such a gate is recorded as unmet for want of time and measured
+again when floors last longer ([FRONTIER.md](FRONTIER.md)); no number is tuned to
+force it.
+
+**Revisit when.** A milestone's batch shows a recommendation was wrong, or the
+owner's review reverses one.
+
