@@ -5,8 +5,10 @@ reads their histories, explains outcomes, and compares rule sets across many
 seeds. The game client comes much later; worldlab is how we find out whether
 there is anything worth putting in it.
 
-`make test` runs the complete Rust suite in the optimized iteration profile
-with debug assertions enabled, followed by the TypeScript tests. Overflow
+`make test` runs the complete Rust suite in the optimized `iteration-test`
+profile with debug assertions enabled, followed by the TypeScript tests.
+It inherits `iteration` settings and uses separate build artifacts, so switching
+between tests and `make mvp` does not invalidate their caches. Overflow
 checks remain enabled. `make check test` is the normal integration loop;
 release timing and cross-target determinism remain separate verification steps.
 
@@ -23,6 +25,9 @@ targets.
 checks replay and duplicate runs concurrently. Seed logs, metrics rows and
 verification errors retain the requested seed order. `cargo xtask determinism`
 runs independent golden-seed checks concurrently and prints the ordered result.
+All seed jobs finish before the first error in requested seed order is returned.
+Completed run directories remain after failure; aggregate results are written
+only after every seed run succeeds.
 Elapsed timing still includes host contention and worker overhead; release
 acceptance timing should use one worker on an otherwise quiet host.
 
@@ -308,6 +313,12 @@ worldlab history runs/my-world -o runs/my-world/history.html
 `mvp` invokes the simulation once, saves it, then renders that completed run.
 Repeated entity mentions reuse each completed detail card during rendering,
 so each referenced player biography is generated once per report.
+The report lists the top ten players by cumulative XP, including fallen players,
+with ascending player ID breaking ties. Each player pill shows its server rank;
+XP strength and podium flair use editable `--xp-*` and `--rank-*` CSS variables.
+Top-ten animations respect reduced-motion preferences. Items, equipped gear,
+spares and pack contents use authored rarity and the `--rarity-*` palette;
+equipment cards also retain upgrade and durability details.
 `history` only reads a saved run; it does not simulate or replay. Read-only
 presentation accepts a different current source fingerprint when the saved pack
 and snapshot formats remain compatible. The report preserves the original run's

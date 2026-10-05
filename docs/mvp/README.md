@@ -87,7 +87,8 @@ their single authored definitions and explains paired-seed experiments.
 - Hunger, cooking, tailoring, housing, marriage, mail attachments, auctions.
 - Generated dialogue or invented narrative events. The curated offline world
   history report summarizes recorded events and their causal links.
-- Dramaturgy beyond a significance score.
+- Invented narrative events or motives. Biographies curate recorded events with
+  authored templates and recognized storylet evidence.
 - LLM-generated dialogue. LLMs only appear as external players.
 - Scaling work beyond keeping per-agent budgets honest.
 - Parallel causal mutation or concurrent scheduler event application.

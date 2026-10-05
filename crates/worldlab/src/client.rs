@@ -121,7 +121,7 @@ mod tests {
         assert!(matches!(parse("reply 912 accept",&view,&content).unwrap(),Command::Act(Act::Reply{message:MessageId(912),accept:true})));
         assert!(matches!(parse("look",&view,&content).unwrap(),Command::Inspect(_)));
         let start=&content.locations[content.population.start.index()];
-        let tell=format!("tell 1 location-exists {}",start.name);
+        let tell=format!("tell 1 location-exists {}",start.id.0);
         let Command::Act(Act::Tell{to,facts,..})=parse(&tell,&view,&content).unwrap() else{panic!("tell must produce an act");};
         assert_eq!(to,PlayerId(1));assert_eq!(facts[0].fact.a,u32::from(start.id.0));assert_eq!(facts[0].value,None);
         assert_eq!(world.hash(),before);

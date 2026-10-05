@@ -137,7 +137,7 @@ fn cap_time(days:u32)->Result<SimTime> {if days==0 {return Err(miette!("day cap 
 fn compile(options:&RunOptions)->Result<Content> {
     let mut content=a2_cardinal::compile_with_overlays(&options.content,&options.overlay)?;
     if let Some(players)=options.players { if players==0 {return Err(miette!("players must be positive"));}
-        if usize::from(players)>content.names.len(){return Err(miette!("population {players} exceeds {} authored unique names",content.names.len()));}content.population.count=players;content.population.beta_count=content.population.beta_count.min(players); }
+        if usize::from(players)>content.names.len(){return Err(miette!("population {players} exceeds {} generated unique names",content.names.len()));}content.population.count=players;content.population.beta_count=content.population.beta_count.min(players); }
     Ok(content)
 }
 fn run(options:&RunOptions)->Result<(World,u64,u64)> {

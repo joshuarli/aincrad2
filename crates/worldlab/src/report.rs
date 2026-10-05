@@ -48,7 +48,7 @@ fn rich(saved:&SavedRun,text:&str,standings:&Standings,biographies:&BiographyInd
     let mut out=String::new();let mut token=false;
     for part in text.split('\0') {
         if token {out.push_str(pills.entry(part.to_owned()).or_insert_with(||pill(saved,part,standings,biographies)));} else {out.push_str(&escape(part));}
-        token=!token;
+        token= !token;
     }
     out
 }
@@ -71,7 +71,7 @@ impl Standings {
         let mut players=vec![Standing {rank:0,xp:0,strength:0};xp.len()];
         for (index,id) in order.iter().enumerate() {
             // Presentation tiers express experience relative to this population.
-            let strength=if highest==0 {0} else {u8::try_from(xp[id.index()]*4/highest).expect("strength is at most four")};
+            let strength=(xp[id.index()]*4).checked_div(highest).map_or(0,|share|u8::try_from(share).expect("strength is at most four"));
             players[id.index()]=Standing {rank:index+1,xp:xp[id.index()],strength};
         }
         Self {order,players}
@@ -451,8 +451,9 @@ mod tests {
         let mut saved=fixture();saved.content.names[saved.world.players[0].name.index()]="<reader> & friend".into();
         event(&mut saved,"death",vec![PlayerId(0)],100);
         let scores=history::significance_scores(&saved.world,&saved.content);
-        let card=pill(&saved,"P0",&scores);let mut cache=BTreeMap::new();
-        assert_eq!(rich(&saved,"Before \0P0\0 & after \0P0\0",&scores,&mut cache),format!("Before {card} &amp; after {card}"));
+        let standings=Standings::new(&saved);let biographies=BiographyIndex::new(&saved.world,&saved.content,&scores);
+        let card=pill(&saved,"P0",&standings,&biographies);let mut cache=BTreeMap::new();
+        assert_eq!(rich(&saved,"Before \0P0\0 & after \0P0\0",&standings,&biographies,&mut cache),format!("Before {card} &amp; after {card}"));
     }
     #[test]
     fn history_is_offline_escaped_repeatable_and_honest_about_stalling() {

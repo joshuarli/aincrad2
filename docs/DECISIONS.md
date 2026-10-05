@@ -335,3 +335,29 @@ biographies.
 **Decision:** implementation and automated gates pass. Final MVP go/no-go is
 pending the human biography review; no qualitative pass is claimed.
 *Revisit:* after human biography grading.
+
+### D27 — Faster experiments, curated lives and editable content identity
+
+Native independent seed runs and checks use bounded workers. Threads may also
+evaluate frozen simulation inputs when measurements justify it; scheduler events
+and causal mutations keep their deterministic total order. Small method-scoring
+batches did not benefit from threading on the loaded development host. Individual
+proposal replies now compute only the evidence they need, and report cards reuse
+indexed biographies and story detections.
+
+Biographies use authored templates and recorded storylet evidence, with at most
+twelve curated beats and durable causal links. Raw chronicle evidence remains
+available. Reports show cumulative-XP rankings and authored item rarity colors.
+
+Content IDs are regenerated densely from source order; retained source
+definitions and append-only enforcement are disabled, with legacy code preserved
+in tests. Player names are composed from authored given/family pools and selected
+without replacement by the seeded name stream. Required item rarity changes the
+pack boundary to format 4; old packs require their original executable. Runtime
+entity slots remain stable for history references, and snapshots still require
+the exact original content fingerprint.
+
+Raid formation now captures each shared boss-pattern belief with its original
+sender before sharing mutates the listeners' beliefs. This fixes a reproduced
+panic and corrects donor provenance, intentionally changing some world hashes.
+Golden hashes must be regenerated for this fix and the changed content pack.

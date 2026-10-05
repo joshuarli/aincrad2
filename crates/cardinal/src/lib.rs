@@ -240,7 +240,7 @@ mod tests {
             for (name,pool) in [("given-names",given),("family-names",family)] {
                 if let Some(pool)=pool {fields.push_str(&format!("    {name}{}\n",pool.iter().map(|value|format!(" {value:?}")).collect::<String>()));}
             }
-            std::fs::write(path,source.replacen("\n}",&format!("\n{fields}}"),1)).unwrap();
+            std::fs::write(path,source.replacen("\n}",&format!("\n{fields}}}"),1)).unwrap();
         }
     }
 
