@@ -32,7 +32,6 @@ fn names(_saved:&SavedRun,actors:&[PlayerId])->String {
 // Text segments are escaped there; tokens never pass through `escape`.
 fn ptok(id:PlayerId)->String {format!("\0P{}\0",id.0)}
 fn ltok(id:LocationId)->String {format!("\0L{}\0",id.0)}
-fn itok(id:ItemKindId)->String {format!("\0I{}\0",id.0)}
 fn btok(id:BossId)->String {format!("\0B{}\0",id.0)}
 fn pill(saved:&SavedRun,token:&str,standings:&Standings,biographies:&BiographyIndex,battles:&BattleIndex)->String {
     let (kind,raw)=token.split_at(token.find(|c:char|!c.is_ascii_alphabetic()).unwrap_or(token.len()));
