@@ -186,9 +186,8 @@ pub fn dashboard(tables: &[Table], budget: &[String]) -> String {
         let standing = table.standing();
         for (row, name) in table.names.iter().enumerate() {
             let _ = write!(out, "<tr><th class=\"side\">{}</th>", escape(name));
-            for column in 0..table.names.len() {
+            for (column, cell) in table.cells[row].iter().enumerate() {
                 if row == column { out.push_str("<td class=\"self\">·</td>"); continue; }
-                let cell = &table.cells[row][column];
                 let rate = cell.win_rate();
                 // From red at no wins through paper at even to green at every win.
                 let (hue, strength) = if rate >= 500 { (140, rate - 500) } else { (8, 500 - rate) };
