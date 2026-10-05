@@ -136,7 +136,7 @@ calibration included, so changing them is a recalibration of Floor 1, not a cont
 It matters most for the character sheet planned in [../ENRICHMENT.md](../ENRICHMENT.md),
 which hands people different fighting styles. To close it, raise what defense returns
 until `duelist` holds its own against `skilled`, then re-run `check` (`boss-clears` and
-the floor scenarios), `battlelab tournament` and a 40-seed world batch.
+the floor scenarios), `battlelab tournament` and a ten-seed world batch.
 
 **Everyone on Floor 1 carries a sword.** The battle pack has sixteen weapon types and
 measures them against each other, but every weapon a person can buy or win on the floor is

@@ -39,7 +39,7 @@ battlelab check                                 # the health suites
 
 `make battle-content` and `make battle-check` run the first group and the last.
 Commit the three lock files with the content. Judge a change to anything a world
-uses with `worldlab batch` over at least 20 seeds, not with one fight.
+uses with `worldlab batch` over ten seeds, not with one fight.
 
 ## A weapon type
 

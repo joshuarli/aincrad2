@@ -84,7 +84,7 @@ mvp: ## Simulate one world and write its offline HTML history (SEED=n)
 		printf 'Open %s/history.html in your browser.\n' "$$mvp_dir"
 
 # ── CI ────────────────────────────────────────────────────────────────────────
-ci: check test determinism ## Everything CI runs, locally
+ci: check test determinism battle-check ## Everything a change must pass: lints, tests, determinism, the battle suites
 
 clean: ## Remove build outputs
 	cargo clean

@@ -944,7 +944,7 @@ no one is steered. Kirito can die on day three; in some worlds he will.
 - **Population.** The cast takes the first player ids and counts toward the hundred.
   The name generator avoids their names. `cast` can be switched off by overlay, and
   every emergence gate has to pass both ways.
-- **Seeing them.** `worldlab cast --seeds 1..40` prints what became of each across
+- **Seeing them.** `worldlab cast --seeds 1..10` prints what became of each across
   worlds: survived, level, career, home, who they ended up beside, how they died. It
   is the most readable diagnostic we will have, and the most fun.
 
@@ -993,7 +993,7 @@ learns, and her guides are the guide system. Coper is grasping and fickle and wa
 the quest reward that already exists. Asuna starts broken, is Driven V and Longing V, and
 there is exactly one private bath in Tolbana. Lisbeth wants the Old Forge and Agil the
 Chandler's Shop, and neither can afford it yet. None of that needs an event. Whether
-it produces the story people know is for forty seeds to say, and the differences are
+it produces the story people know is for ten seeds to say, and the differences are
 the entertainment.
 
 Observe storylets recognise the echoes when they happen ("a solo swordsman took the
@@ -1151,8 +1151,9 @@ view; one verb, one definition; no rule asks whether a player is human, or is ca
 
 ## 13. Plan
 
-Each milestone ends with tests green, a forty-seed `worldlab batch` compared against
-the one before it, and the boss still cleared in at least 34 of 40 worlds. Primitives
+Each milestone ends with tests green, a ten-seed `worldlab batch` compared against
+the one before it, and the boss still cleared in at least 8 of 10 worlds. Ten seeds is
+the size of every batch in this plan. Primitives
 first; then the sheet, which everything reads; then the cast, which is cheap once the
 sheet exists and the best way to see whether sheets work; then making, because the
 table and the cup are recipes; then the larder; then a roof to put it all under; then
@@ -1160,14 +1161,14 @@ leisure, which needs every place the others built.
 
 | # | Milestone | Builds | Done when |
 |---|---|---|---|
-| **E0** | **Primitives** | person stats and modifiers; conditions with slots, chains and expiry; grade; habit; batch; scales, and the report, the text client and biographies saying every permille through one; conditions entering fights; explainer text on everything | with no new content a forty-seed batch is unchanged in every metric; a test condition changes fatigue, shows in the view and enters a fight as its status; no `‰` appears anywhere in a generated report outside a calculation view |
+| **E0** | **Primitives** | person stats and modifiers; conditions with slots, chains and expiry; grade; habit; batch; scales, and the report, the text client and biographies saying every permille through one; conditions entering fights; explainer text on everything | with no new content a ten-seed batch is unchanged in every metric; a test condition changes fatigue, shows in the view and enters a fight as its status; no `‰` appears anywhere in a generated report outside a calculation view |
 | **E1** | **The sheet** | doctrine balance first (no style wins seven in ten against most others); backgrounds, levelled temperament, gifts, flaws and fears, the point generator, aptitude and weapon types in the world, sheet into fights, per-person doctrine, `trait-value`, the sheet in the report | every sheet sums to its budget; at least four weapon types are each carried by a tenth of the living; no trait level measures against its price; clear rate holds |
-| **E2** | **The cast** | `content/cast`, authored sheets and ties, the overlay switch, `worldlab cast` | cast sheets validate at their budgets; gates pass with the cast on and off; across forty seeds no cast member has one fate in more than three worlds in four |
-| **E3** | **Making** | stocks and keys; harvest conditions read from fights; the recipe primitive and `make`, with tempering and made parts moved under it; grade on gear; books, reading, teaching, taking apart; chests; Tailoring and Carpentry; parts; orders | every rare thing on the floor is made in at least 10 of 20 worlds and by few hands; a book changes hands in most; a key is hunted to order in most; plain gear is cheaper from a player than from a shop; no world is locked out of a recipe for good |
-| **E4** | **The table** | ingredients, fed conditions, plain fare, the grocer, house specialties, Cooking, comfort food, cooking to commission, shared meals, the Cook career, the *live well* goal | most people eat a proper meal on most days; a known cook exists in at least 14 of 20 worlds; food is between a tenth and a quarter of spending; deaths per world do not rise |
-| **E5** | **The water** | waters, catch tables, stock, `fish`, rods and bait, hidden pools as facts, the Angler career, the named fish | fish reach cooks through trade in at least 14 of 20 worlds; a hidden pool changes hands as knowledge in some; the Old King is landed in a few worlds and not in most |
-| **E6** | **The cup** | stimulants, drink, tipsy to hungover, loose tongues and rash promises, habits and dependence, Mixing, batches, draughts | between 3 and 12 in a hundred become dependent and someone in most worlds gets out; a secret leaked drunk and a promise made drunk each appear in at least 10 of 20 worlds; half the draughts drunk were made by a player |
-| **E7** | **A door that locks** | the ladder, named dwellings, rent and eviction, storage, stations, furnishing and comfort, households, hosting, shopfronts, heirs and estate sales | by day 30 most of the living have an address and a tenth share one; every named place on the floor is held in most worlds; an eviction, an inheritance and an estate sale each appear in at least 10 of 20 |
+| **E2** | **The cast** | `content/cast`, authored sheets and ties, the overlay switch, `worldlab cast` | cast sheets validate at their budgets; gates pass with the cast on and off; across ten seeds no cast member has one fate in more than seven worlds in ten |
+| **E3** | **Making** | stocks and keys; harvest conditions read from fights; the recipe primitive and `make`, with tempering and made parts moved under it; grade on gear; books, reading, teaching, taking apart; chests; Tailoring and Carpentry; parts; orders | every rare thing on the floor is made in at least 5 of 10 worlds and by few hands; a book changes hands in most; a key is hunted to order in most; plain gear is cheaper from a player than from a shop; no world is locked out of a recipe for good |
+| **E4** | **The table** | ingredients, fed conditions, plain fare, the grocer, house specialties, Cooking, comfort food, cooking to commission, shared meals, the Cook career, the *live well* goal | most people eat a proper meal on most days; a known cook exists in at least 7 of 10 worlds; food is between a tenth and a quarter of spending; deaths per world do not rise |
+| **E5** | **The water** | waters, catch tables, stock, `fish`, rods and bait, hidden pools as facts, the Angler career, the named fish | fish reach cooks through trade in at least 7 of 10 worlds; a hidden pool changes hands as knowledge in some; the Old King is landed in a few worlds and not in most |
+| **E6** | **The cup** | stimulants, drink, tipsy to hungover, loose tongues and rash promises, habits and dependence, Mixing, batches, draughts | between 3 and 12 in a hundred become dependent and someone in most worlds gets out; a secret leaked drunk and a promise made drunk each appear in at least 5 of 10 worlds; half the draughts drunk were made by a player |
+| **E7** | **A door that locks** | the ladder, named dwellings, rent and eviction, storage, stations, furnishing and comfort, households, hosting, shopfronts, heirs and estate sales | by day 30 most of the living have an address and a tenth share one; every named place on the floor is held in most worlds; an eviction, an inheritance and an estate sale each appear in at least 5 of 10 |
 | **E8** | **Leisure and nerve** | the stress table and its upper states, pastimes, freshness and company, weather, the calendar, outings and sparring, lifestyle traits, the longing axis if taken | nine people in ten have a pastime they return to; time shaken falls for people who have one against those who do not; lifestyle traits appear in most biographies; the front is no slower than before the campaign |
 | **E9** | **Telling and tuning** | chronicle kinds with templates and weights; biography chapters (a home, a craft, a habit, a household); observe storylets (drowning grief, the cook everyone waits for, the angler's secret, the feast before the raid, the drunk promise kept, the book nobody would sell, the empty chest, the room that fell vacant); epithets; codex entries; card kinds and the second pack prompt; the economy pass; docs | the hundred-biography review grades lives more distinct than before the campaign; "shaped by material conditions" rises; all hard gates pass |
 

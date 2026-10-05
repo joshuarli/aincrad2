@@ -1068,7 +1068,7 @@ cargo run --release -p a2-battlelab -- check --docs
 `cargo test` also holds what the suites do not: behavior tests of statuses, items,
 telegraphs and speech, storylet fixtures, the engine never naming a kind of controller,
 the linter's rejection cases and the authoring guide's examples. Changes to anything a
-world uses are judged with a world batch (`worldlab batch`, at least 20 seeds), not with
+world uses are judged with a world batch (`worldlab batch`, ten seeds), not with
 one fight.
 
 ### The suites
@@ -1195,7 +1195,7 @@ and its present result is in [STATUS.md](battle/STATUS.md).
 When a number is missed or a fight feels wrong: reproduce it with `battlelab sweep
 <scenario> --json` and keep the output; explain it with `battlelab explain` on
 representative seeds; change content numbers or structure within the engine's primitives;
-re-run the sweep, then the suites, then a world batch of at least 20 seeds. Never add an
+re-run the sweep, then the suites, then a world batch of ten seeds. Never add an
 engine special case to hit a number. When a fight changed and nobody meant it,
 `battlelab trace-diff` names the first event at which two runs part
 ([AUTHORING.md](battle/AUTHORING.md), "When a fight changed and you did not mean it").

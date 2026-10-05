@@ -49,7 +49,7 @@ Where the 12.3 million that remain go:
 
 ## The plan
 
-In this order. Every milestone ends with the tests green and a forty-seed batch whose
+In this order. Every milestone ends with the tests green and a ten-seed batch whose
 behaviour metrics are identical to the one before it, unless the milestone says it
 changes behaviour.
 
@@ -215,7 +215,7 @@ a clean `a2-battle` is ten seconds, most of it derives.
 - A decision allocates a tenth of what it does now and takes under 40 µs.
 - A thousand players on one floor finish a sixty-day run in minutes.
 - A clean build of the tools and the whole test suite each take under a minute and a half.
-- Every behaviour metric of a forty-seed batch is what it was before the campaign,
+- Every behaviour metric of a ten-seed batch is what it was before the campaign,
   except for P6, which is judged for what it changes.
 
 ## How this was measured

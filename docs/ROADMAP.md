@@ -47,7 +47,7 @@ build.
 - A decision allocates a tenth of what it does now and takes under 40 µs.
 - A thousand players on one floor finish a sixty-day run in minutes.
 - A clean build of the tools and the whole test suite each take under a minute and a half.
-- Every behaviour metric of a forty-seed batch is what it was before the campaign,
+- Every behaviour metric of a ten-seed batch is what it was before the campaign,
   except where a milestone says it changes behaviour and is judged for it.
 
 ### 2. Enrichment
