@@ -60,3 +60,16 @@ pub const WOLVES_WIN: (i64, i64) = (550, 850);
 pub const WOLVES_DEATHS: (i64, i64) = (30, 200);
 /// A summary of a party fight runs to at most this many sentences.
 pub const PARTY_SUMMARY_SENTENCES: usize = 12;
+
+// ── narration ────────────────────────────────────────────────────────────────────
+
+/// The narration-quality corpus: this many seeded fights, from seed 1, of the first cell of each scenario.
+pub const QUALITY_SEEDS: u64 = 50;
+pub const QUALITY_SCENARIOS: [&str; 4] = ["duel-mirror", "party-3v3-wolves", "party-vs-kobolds", "party-leader-death"];
+/// The summaries account for at least this share of the events that belong to beats at
+/// or above the pack's beat threshold, permille over the corpus.
+pub const SUMMARY_COVERAGE: u64 = 900;
+/// Distinct beat kinds (phrase keys, a storylet's `present` key among them) the corpus must show.
+pub const BEAT_KINDS: usize = 8;
+/// Sentences of one full-tier narration that repeat an earlier one stay under this share, permille.
+pub const REPEATED_SHARE: usize = 100;

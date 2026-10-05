@@ -76,7 +76,7 @@ phrase "attack-resolved" when="degree=hit family=sword" {
     text "{attacker} turned the wrist and {verb} {victim}'s {part}."
     text "{attacker}'s blade came round and {verb} {victim}'s {part}."
     text "{attacker} cut in under {victim}'s reach and {verb} {victim.their} {part}."
-    text "{attacker} feinted high, then {verb} {victim}'s {part} on the real stroke."
+    text "{attacker} stepped in and {verb} {victim}'s {part}."
     text "{attacker}'s edge {verb} {victim}'s {part} through the {armor}."
 }
 phrase "attack-resolved" when="degree=hit family=spear" {

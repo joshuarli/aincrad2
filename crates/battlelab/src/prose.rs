@@ -20,17 +20,6 @@ pub const SUMMARY_SHARE: usize = 400;
 /// A fight with at least `HITS_FOR_VARIETY` landed blows uses at least this many distinct verbs for them.
 pub const DISTINCT_VERBS: usize = 6;
 pub const HITS_FOR_VARIETY: u32 = 20;
-/// The narration-quality corpus: this many seeded fights, from seed 1, of the first cell of each scenario.
-pub const QUALITY_SEEDS: u64 = 50;
-pub const QUALITY_SCENARIOS: [&str; 4] = ["duel-mirror", "party-3v3-wolves", "party-vs-kobolds", "party-leader-death"];
-/// The summaries account for at least this share of the events that belong to beats at
-/// or above the pack's beat threshold, permille over the corpus.
-pub const SUMMARY_COVERAGE: u64 = 900;
-/// Distinct beat kinds (phrase keys, a storylet's `present` key among them) the corpus must show.
-pub const BEAT_KINDS: usize = 8;
-/// Sentences of one full-tier narration that repeat an earlier one stay under this share, permille.
-pub const REPEATED_SHARE: usize = 100;
-
 /// Every event kind can always be said: a template with no conditions whose holes the
 /// moment always fills.
 pub fn fallbacks(lab: &Lab, _: bool) -> SuiteResult {
@@ -136,10 +125,10 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
     let mut coverage = Coverage::new(lab);
     let (mut weighty, mut kept) = (0u64, 0u64);
     let mut worst_repeats = 0;
-    for name in QUALITY_SCENARIOS {
+    for name in crate::bounds::QUALITY_SCENARIOS {
         let scenario = lab.scenario(name).map_err(|error| error.to_string())?;
         let cell = scenario.cells().remove(0);
-        for seed in 1..=QUALITY_SEEDS {
+        for seed in 1..=crate::bounds::QUALITY_SEEDS {
             let (instance, outcome) = lab.fight(scenario, seed, &cell, Recorder::Log);
             let dossier = lab.dossier(&instance);
             let reading = Reading::new(Source { pack: &lab.pack, text, setup: &instance.setup, dossier: &dossier, log: &outcome.log, trace: None });
@@ -151,7 +140,7 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
             }
             let distinct: std::collections::BTreeSet<&str> = full.sentences.iter().map(|sentence| sentence.text.as_str()).collect();
             let repeats = (full.sentences.len() - distinct.len()) * 1000 / full.sentences.len().max(1);
-            if repeats >= REPEATED_SHARE { return Err(format!("{name} seed {seed}: {repeats}‰ of the full tier's {} sentences repeat an earlier one", full.sentences.len())); }
+            if repeats >= crate::bounds::REPEATED_SHARE { return Err(format!("{name} seed {seed}: {repeats}‰ of the full tier's {} sentences repeat an earlier one", full.sentences.len())); }
             worst_repeats = worst_repeats.max(repeats);
             let heavy: std::collections::BTreeSet<a2_battle::EventId> = reading.beats.iter().filter(|beat| beat.significance >= text.beat_threshold).flat_map(|beat| beat.evidence.iter().copied()).collect();
             weighty += heavy.len() as u64;
@@ -161,8 +150,8 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
     let silent = coverage.silent();
     if let Some(kind) = silent.iter().find(|kind| text.weight(**kind) >= text.line_threshold) { return Err(format!("`{}` occurred {} times and no full-tier sentence ever told it", EVENT_KEYS[*kind], coverage.occurred[*kind])); }
     let share = kept * 1000 / weighty.max(1);
-    if share < SUMMARY_COVERAGE { return Err(format!("summaries cover {share}‰ of the {weighty} events in beats at or above the beat threshold; {SUMMARY_COVERAGE}‰ are required")); }
-    if coverage.keys.len() < BEAT_KINDS { return Err(format!("only {} distinct beat kinds appear across the corpus", coverage.keys.len())); }
+    if share < crate::bounds::SUMMARY_COVERAGE { return Err(format!("summaries cover {share}‰ of the {weighty} events in beats at or above the beat threshold; {}‰ are required", crate::bounds::SUMMARY_COVERAGE)); }
+    if coverage.keys.len() < crate::bounds::BEAT_KINDS { return Err(format!("only {} distinct beat kinds appear across the corpus", coverage.keys.len())); }
     let bookkeeping: Vec<&str> = silent.iter().map(|kind| EVENT_KEYS[*kind]).collect();
     let fired = coverage.fired.iter().filter(|count| **count > 0).count();
     Ok(format!("{} fights: every event kind that occurred is told except bookkeeping below the line threshold ({}); summaries cover {share}‰ of weighty events; {} beat kinds; {fired} of {} storylets fired; at most {worst_repeats}‰ repeated sentences in a fight",

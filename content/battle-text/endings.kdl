@@ -104,8 +104,8 @@ phrase "toll" {
 
 // Blows that told but that a summary had no room to tell one by one.
 phrase "meanwhile" {
-    text "Not every blow that told is set down here. Others: {count}."
-    text "What else told along the way fell on {victim}: {count} more."
+    text "Other blows that told along the way: {count}."
+    text "Besides those, blows that left a mark: {count}."
 }
 phrase "meanwhile" when="count-at-least=2" {
     text "{count} other blows told along the way, most of them on {victim}."

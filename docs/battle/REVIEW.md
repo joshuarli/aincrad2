@@ -76,3 +76,34 @@ listed. Nothing here waits for feedback.
 - Shallow wounds now clot; before that, winners routinely bled to death from scratches.
 - Artifacts in `runs/battle-review/m3/`: five sweeps, three narrated wolf fights and
   a leader-death fight (text and HTML).
+
+## M4. Skill vocabulary and battle storylets
+
+- Statuses are the one attachment for everything lasting: stacking, duration, modifiers,
+  periodic harm, triggers, control with resistance and immunity afterwards. Gauges hold
+  statuses at thresholds (winded, reeling, flowing, berserk). Items are abilities: a
+  draught is slow and wasted if the drinker is struck, a bandage treats and never heals.
+- Four sword skills, two spells and a summon (test layer), seven consumables, coatings,
+  a sidearm draw, thrown area items, and a small environment reaction table.
+- The Cardinal linter rejects trigger and derived-stat cycles, abilities nobody can use or
+  afford, statuses with no way on or off, abilities without an intent, and reports
+  effect-budget outliers.
+- Battle storylets are a new engine in `a2-battle-text` with the world's surface syntax:
+  an anchor event, up to four roles cast from the anchor and the two sides, requirements,
+  and temporal predicates over the log. Thirteen ship for the ten story shapes
+  (first blood, two kinds of rescue, last stand, disarm, comeback, telegraph punished,
+  friendly fire, two rout cascades, two ironic reversals, near miss). They read the
+  finished log and cannot change a fight (tested by re-running it).
+- `battlelab coverage <scenario>` shows which event kinds reached prose, what told them,
+  and which storylets never fired; `battlelab narrate --explain` names the storylet or
+  phrase and the evidence behind every sentence.
+- Summaries now end the middle of a long fight with one sentence counting the blows that
+  left a mark but had no room of their own, with those blows as its evidence. Without it
+  a twelve-sentence summary accounted for about 69% of weighty events; with it, 93%.
+- Known gaps: `rescue-interposed`, `friendly-fire` and (nearly) `telegraph-punished` do
+  not fire in the four corpus scenarios, because none of them has interception next to
+  an area attack or frequent interruption; their fixtures cover them. Some strike
+  phrases add manner ("turned the wrist", "got in close") that no event records.
+- Artifacts in `runs/battle-review/m4/`: two wolf-fight summaries, a leader-death
+  summary, an explained full-tier duel, coverage reports for the duel and the wolves,
+  and one HTML sheet.
