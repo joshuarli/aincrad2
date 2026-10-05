@@ -6,6 +6,10 @@ persisting produces flat lives. The model below is built around **things that pe
 a few goals, a committed plan, obligations to other people, and memories of
 what they did.
 
+Code: `crates/sim/src/agent.rs`, `storylet.rs`. Content: `content/rules/world/{traits,skills,careers,goals,methods,considerations,tuning,population}.kdl`.
+A decision's input is the player's own view, an `a2_protocol::Observation`
+([protocol.md §2](protocol.md)); it never reads the world.
+
 ## 1. Shape of the model
 
 ```
@@ -15,7 +19,7 @@ what they did.
  relationships ───┘        ▼
                         GOALS  (≤ 3 active; origin, priority, progress, abandonment)
                            │
- commitments ──► OBLIGATIONS (due soon → compete with goals for the next intention)
+ commitments ──► OBLIGATIONS (due soon → compete with the current intention)
                            │
                            ▼
                      INTENTION  = goal + METHOD (HTN-lite template) + bound steps
@@ -28,90 +32,101 @@ Four persistent layers, each slower than the one below it:
 
 | Layer | Changes | Mechanism that keeps it stable |
 |---|---|---|
-| Traits | almost never (bounded drift on shocks) | content-defined drift events, ±200 cap |
-| Career | every few days at most | hysteresis margin + days-in-a-row requirement |
+| Traits | almost never (bounded drift on shocks) | content-defined drift rules, ±200 cap |
+| Career | every few days at most | hysteresis margin + reviews-in-a-row requirement |
 | Goals | daily review or on completion/failure | abandonment conditions, failure counts |
-| Intention | when a step fails, an assumption breaks, or something clearly better appears | inertia bonus, minimum duration, assumption tracking |
+| Intention | when a step fails, an assumption breaks, or something clearly better appears | inertia margin, minimum duration, assumption tracking |
 
 The heuristic agent and every external controller go through the same `Turn`
-type. Everything in this document is the *heuristic* controller.
+type. Everything in this document is the *heuristic* controller. Fights are
+resolved by the battle engine, not by a decision: an agent chooses where to
+hunt, for how long and with whom, and its `Policy` carries the potion and
+retreat thresholds the fight uses (§2). How an encounter becomes a fight is in
+[BATTLE.md §9](../BATTLE.md#9-the-world-boundary).
 
 ## 2. Traits
 
-Six dimensions, each a `Permille` base plus a `Signed` drift (capped at ±200).
-Effective value = `clamp(base + drift)`.
+Six dimensions, declared in content (`trait` in `traits.kdl`). Each is a
+`Permille` base plus a `Signed` drift (capped at ±200, `trait-drift-limit`).
+Effective value = `clamp(base + drift)`. Players hold them by trait ID; considerations
+name a trait as their argument and Cardinal resolves it to the ID. A few rules in
+the engine look a trait up by its name (`boldness`, `ambition`, `sociability`,
+`loyalty`, `greed`) in the pack; a trait the pack does not declare reads as 0. `curiosity` is
+reached only through considerations.
 
-| Trait | Low end | High end | Mechanical effects |
+| Trait | Low end | High end | What reads it |
 |---|---|---|---|
-| **boldness** | timid | reckless | accepted risk band for zones; retreat HP threshold in combat; raid sign-up; career weights toward Frontliner/Scout vs Townie |
-| **ambition** | content | driven | goal targets (level, +N, col); weight on Clear Boss; tolerance for long methods |
-| **curiosity** | routine | explorer | weight on Discover; value of unknown facts; tavern attendance for news |
-| **sociability** | loner | social | tavern attendance; gossip volume; party preference vs solo; size of friend list |
-| **loyalty** | fickle | steadfast | commitment keep-score; trust decay rate; reluctance to leave parties |
-| **greed** | generous | grasping | pricing; secrecy of valuable facts; willingness to lie; willingness to break deals for profit |
+| **boldness** | timid | reckless | zone risk tolerance (0 levels above own level up to 300, 1 level up to 699, 2 levels from 700; curve `risk-levels-by-boldness`); the potion and retreat thresholds of the player's `Policy` (potion 600 to 250, retreat 600 to 150 permille, curves `policy-*-by-boldness`); the risk of signing up to a raid; career considerations `bold` and `timid` |
+| **ambition** | content | driven | value of a raid sign-up; consideration `ambitious` (Frontliner, `organize-raid`, `continue-formed-raid`); envy at losing the last attack on a boss (affinity toward the winner falls by ambition / `last-attack-envy-divisor`) |
+| **curiosity** | routine | explorer | consideration `curious` (Scout, Broker, exploration and quest methods) |
+| **sociability** | loner | social | conversation capacity at taverns (1 to 4 partners); value of a friend, party or meeting proposal; considerations `social` and `smith-independence` |
+| **loyalty** | fickle | steadfast | the keep score of a commitment; staying in a group; trust gained from a good act is scaled up by loyalty and trust lost is scaled down by it; trust decay; considerations `loyal` (Townie) and the `loyal` predicate of the friendship offers |
+| **greed** | generous | grasping | how freely facts are shared (`policy-share-by-greed`: open, guarded, secretive); motivation to take commercial proposals; what a fact costs its seller; considerations `greedy`, `smith-motivation`, `smith-interest` |
 
-Traits are sampled at spawn from per-population distributions in content
-(triangular, integer math).
+Traits are sampled at spawn from per-population ranges in content
+(`population.kdl`: minimum, mode, maximum, triangular, integer math; all six are 0, 500,
+1000 in the pack).
 
 ### Drift
 
-Trait drift is how "became cautious after his friend died" happens without a
-script. Drift events are a content table:
+Drift is how "became cautious after his friend died" happens without a script. Drift is a content
+table (`drift` rules); the engine applies a rule by its name:
 
-| Event | Drift |
-|---|---|
-| a party member died in the same episode | boldness −80 |
-| survived an episode below 10% HP | boldness −50 |
-| participated in a boss clear (applied in the run's final event) | boldness +40, ambition +30 |
-| was betrayed (broken commitment, detected lie) | loyalty −20, sociability −20 |
-| was saved (ended an encounter at ≤ 15% HP; someone else dealt the killing blow) | sociability +30 |
-| lost ≥ 50% of wealth in a week | greed +40 |
+| Rule | Applied when | Drift |
+|---|---|---|
+| `party-member-died` | a party member died in the same episode (to each survivor) | boldness −80 |
+| `narrow-survival` | survived an episode below 10% HP | boldness −50 |
+| `clear-participation` | took part in a boss clear (applied in the run's final event) | boldness +40, ambition +30 |
+| `betrayed` | a counterparty broke a commitment, or a held belief turned out wrong and a teller is blamed | loyalty −20, sociability −20 |
+| `saved` | was rescued in a fight (the rescued player) | sociability +30 |
+| `wealth-loss` | lost at least 50% of wealth in a week | greed +40 |
+
+`traits.kdl` also declares a rule `witnessed-party-death` with the same effect as
+`party-member-died`; nothing applies it.
 
 Drift is applied at the next daily review. Each trait retains seven daily
 buckets of effective signed changes after clamping; elapsed days rotate and
 clear those buckets. A `trait-drift` event records a crossing where the absolute
-seven-day sum exceeds the authored threshold (100 in the pack). It can cross
+seven-day sum exceeds the threshold (`trait-drift-significance`, 100). It can cross
 again only after falling back to or below the threshold. A shock that cannot
 change an already clamped trait does not create a drift beat.
 
-Near-death requires fresh damage in the completed episode and a survivor ending
-below the authored HP threshold (10% in the pack); waiting while wounded does
-not repeat it. Wealth loss compares the current wallet with the oldest of seven
-daily-review wallet samples. A positive baseline losing at least the authored
-50%, compared by exact integer cross-products, triggers a `wealth-loss` event
-and drift once on crossing; recovery or a
-changed rolling baseline clears the latch. Both events retain actual cause
-references in the player's subjective shock metadata. Daily body, belief and
-trait review happens before either controller receives its decision view, so
-external players see the same effective drift timing as heuristic players.
-External career and goal choices remain under their controller's control.
+Near-death requires fresh damage in the completed episode and a survivor below
+`narrow-survival-hp-threshold` (100 permille); waiting while wounded does not repeat it. Wealth loss
+compares the wallet with the oldest of seven daily-review samples; a positive baseline losing at least
+`wealth-loss-threshold` (500 permille), by exact integer cross-products, triggers the event and drift once
+on crossing, and recovery or a changed baseline clears the latch. Both events keep actual cause references
+in the player's shock metadata. Daily body, belief and trait review happens before either controller
+receives its view, so external players see the same drift timing; their career and goal choices stay theirs.
 
 ## 3. Skills: two slots
 
-Floor 1 players have **two skill slots** and three skills to choose from:
+Players have **two skill slots** and three skills to choose from (`skills.kdl`):
 
 | Skill | Use |
 |---|---|
-| **Combat** | adds to combat power; proficiency grows with won encounters, scaled by danger |
-| **Smithing** | weapon upgrades and repair; success chance scales with proficiency |
-| **Searching** | finds hidden locations and routes while exploring; reduces ambush damage; improves the accuracy of what is learned about zones |
+| **Combat** | its proficiency sharpens the player's weapon proficiency in a fight; grows with won encounters, scaled by the player's share of the work |
+| **Smithing** | weapon upgrades and repair; the chance of a player's upgrade is `player-upgrade-success-base` (500 permille) plus proficiency divided by `player-upgrade-skill-divisor` (2); grows with each attempt, double on success |
+| **Searching** | an exploring player finds each hidden route from the place with chance proficiency + 1000 − the target's difficulty (permille); while slotted it is a perception stat in fights; grows with explore and hunt hours |
 
 Slotting a skill is an instant act (`set-skill-slot`). Removing a skill from a
 slot **resets its proficiency to zero** (as in canon). That one rule turns
 specialization into lock-in: switching careers late is expensive, which makes
-early choices matter and makes biographies have chapters.
+early choices matter and makes biographies have chapters. A skill grows only
+while slotted.
 
 **Who fills the slots.** Everyone spawns with **Combat in slot 1 and slot 2
-empty**. Each career declares the skill it wants slotted (Smith → Smithing,
-Scout and Broker → Searching, others → none required). Adopting a career fills
-the empty slot with that skill as part of the career-change decision; if both
-slots are full, the career's score includes a `slot-switch-cost` consideration
-equal to the proficiency that would be lost, so late switches happen only when
-the case is strong. Careers therefore gate on *can slot* the skill, not on
-*already has* it.
+empty** (`combat-skill` in `population.kdl`). Each career declares the skill it wants slotted
+(Smith: Smithing; Scout and Broker: Searching; the others: none). A player whose
+career wants an unslotted skill slots it in the first empty slot, or if both are full
+in the slot with the least proficiency (ties to the lower slot). The career's score
+includes a slot-cost consideration (`smith-slot-cost`, `search-slot-cost`) equal to
+the proficiency that would be lost, so late switches happen only when the case is
+strong. Careers therefore gate on *can slot* the skill, not on *already has* it.
 
-Proficiency is `Permille`-scaled (0..1000), grows with use along a content
-curve with diminishing returns.
+Proficiency is `Permille`-scaled (0..1000); each gain is scaled by the headroom left, `gain × (1000 −
+proficiency) / 1000`: `combat-skill-gain` 30, `searching-skill-gain` 20, `smithing-skill-gain` 20. The
+floor's skill rules are in [floor1.md §6](floor1.md#6-skills).
 
 ## 4. Careers
 
@@ -121,28 +136,37 @@ agent makes and can revisit. Being *known* as the best smith is still emergent
 (reputation is beliefs other people hold); choosing to be a smith is a cause,
 not an outcome.
 
-| Career | Core goals it weights up | Typical slots |
+A career is a set of weighted goals, an optional skill, and considerations that score it (`careers.kdl`):
+
+| Career | Goals (weight) | Slot |
 |---|---|---|
-| **Frontliner** | Level Up, Upgrade Weapon, Discover (labyrinth), Clear Boss | Combat + Searching/Combat-adjacent |
-| **Hunter** | Level Up (moderate), Earn Col via materials | Combat + any |
-| **Scout** | Discover, Sell Knowledge | Searching + Combat |
-| **Smith** | Practice Craft, Earn Col via services | Smithing + Combat |
-| **Broker** | Sell Knowledge, Keep Company (sources) | Searching + any |
-| **Merchant** | Trade for Profit, Earn Col | any |
-| **Townie** | Stay Safe, Earn Col (low risk) | any |
+| **Frontliner** | Clear Boss 1800, Level Up 900, Upgrade Weapon 800, Discover 600 | none |
+| **Hunter** | Earn Col 800, Level Up 700 | none |
+| **Scout** | Discover 1000, Sell Knowledge 500 | Searching |
+| **Smith** | Practice Craft 900, Earn Col 500, Upgrade Weapon 400 | Smithing |
+| **Broker** | Sell Knowledge 900, Keep Company 600, Discover 500 | Searching |
+| **Merchant** | Trade for Profit 900, Earn Col 700 | none |
+| **Townie** | Stay Safe 900, Earn Col 300, Keep Company 500 | none |
+
+Each career is scored by the matching trait considerations (Frontliner and Hunter `bold`, Scout `curious`,
+Merchant `greedy`, Townie `timid`, and so on); Smith has the gates `can-slot-smithing` and `smith-interest`
+(greed 800 or more) plus motivation, independence, experience and slot-cost terms.
+
+A goal's weight is the priority it gets while the career holds it. A career with more
+than three goals gets its three heaviest; the rest are adopted when a slot frees.
 
 ### Career selection
 
-At each daily review, every career gets a score from considerations over the
-agent's view: traits, slotted skills and proficiency, the cost of re-slotting,
-wealth, level, beliefs about demand (e.g. "how many smiths do I know of?",
-"what are people paying for upgrades?"), what friends are believed to do
-(`player-occupation` beliefs), and recent shocks.
+At each daily review, every career gets a score from its considerations over the
+agent's view. In the pack that is traits, slotted skills and proficiency, and the
+cost of re-slotting. Content may use any registered input (§7), such as beliefs
+about demand or what friends are believed to do (`player-occupation` beliefs).
 
 The current career keeps its place unless an alternative beats it by the
-**switch margin** (content: e.g. +150 score) on **3 consecutive reviews**. Shock
+**career margin** (`career-margin`, 150) on **3 consecutive reviews** (`career-reviews`),
+the same alternative each time. A career whose gate fails (a gate consideration at zero) is never chosen. Shock
 events (a witnessed death, a near death, a betrayal, financial ruin) halve the
-margin and the day requirement for that review, which is how sudden life
+margin and the review count for that review (150 becomes 75, 3 becomes 1), which is how sudden life
 changes happen, with a recorded cause. The persisted own `recent_shock` stores
 its event and time; like witnessed death/betrayal memories, it applies when
 its day falls inclusively between the previous review day and the current day.
@@ -151,7 +175,8 @@ not merely news of a friend dying. Career-change reasons retain the most recent
 actual shock event and two leading utility terms within the existing three-slot
 limit, weighted by the actual margin reduction.
 
-Day 0: every agent picks an initial career from traits alone. Many will pick
+A career change drops all goals and the current intention. Day 0: every agent picks
+an initial career from the same scores (traits and slot costs). Many will pick
 Townie or Hunter; the first deaths and the first rumors move people around.
 
 Career changes are chronicle events with reasons; they are the main chapter
@@ -159,44 +184,44 @@ breaks in a biography.
 
 ## 5. Goals
 
-```rust
-pub struct Goal {
-    pub kind: GoalKindId,
-    pub params: GoalParams,     // e.g. target level, ItemKindId, LocationId, amount
-    pub origin: GoalOrigin,     // Career | Event | Commitment | Relationship
-    pub priority: Score,        // recomputed at review
-    pub created: SimTime,
-    pub progress: Permille,
-    pub failures: u8,           // method failures toward this goal
-}
-```
+A goal as the mind holds it (`GoalStatus`) has a kind, an `origin` (why it was adopted:
+`Career(career)`, `Event(event)`, `Commitment(commitment)` or `Relationship(player)`; the engine adopts
+goals from the career, and Keep Company from the relationship with a friend when it has one), a
+`target` fixed at adoption that the completion test compares to, a `priority` (the career's weight,
+the base of every method score), `progress` (permille, recomputed at review), a `failures` count,
+the abandon conditions that currently hold with the time each began, and the creation time.
+Origin survives projection and snapshot/replay; re-scoring a goal does not rewrite
+its original cause.
 
-The persisted protocol `GoalOrigin` records the adoption cause as
-`Career(NamedCareer)`, `Event(EventId)`, `Commitment(CommitmentId)` or
-`Relationship(NamedPlayer)`. Origin survives projection and snapshot/replay;
-re-scoring a goal does not rewrite its original cause.
+At most **3 active goals**. Goal generation runs at daily review: the career's goals
+are offered in descending weight (ties by goal ID) until three are held. A weekly
+goal already completed this week is not offered again (below). Low HP adds
+nothing: that is an emergency, not a goal.
+Goals are dropped on completion, on `failures ≥ 3` (`abandon-after-failures`),
+or when one of their abandon conditions has held for its authored number of days
+(`abandon-if "<condition>" days=N`; 0 means at once). Dropping a goal clears the
+intention that served it.
 
-At most **3 active goals**. Goal generation runs at daily review: the career
-proposes goals with weights; traits and state add or suppress some (low HP adds
-nothing — that's an emergency, not a goal); relationships can add Keep Company.
-Goals are dropped on completion, on `failures ≥ 3`, when estimated feasibility
-falls below a threshold, or when displaced by a much higher-priority goal.
+### Goal catalog
 
-### Goal catalog (MVP)
+Every goal kind is content (`goals.kdl`): a completion test, abandon conditions and the
+methods that serve it (listed there; 2 to 7 per goal). Targets are set when a goal is adopted: Level Up the next level,
+Upgrade Weapon the next plus, Earn Col and Trade for Profit the current wallet plus the
+starting wallet, Discover one more known location, Practice Craft proficiency 1000.
 
-| Goal | Completion | Abandon when | Example methods |
-|---|---|---|---|
-| **Level Up** (target L) | level ≥ L | 3 failures; boldness drop makes all believed zones too risky | train in a rewarding known zone · party training · find a new training ground · do quest |
-| **Upgrade Weapon** (+N) | weapon at +N | no smith known for 3 days and own Smithing absent | commission known smith · self-upgrade · buy upgraded weapon |
-| **Acquire Item** (kind) | owns one | believed source exhausted | buy from vendor · do the quest · buy from player |
-| **Earn Col** (amount, purpose) | wallet ≥ amount | purpose gone | hunt and sell · sell services · sell knowledge · arbitrage |
-| **Practice Craft** (proficiency P) | proficiency ≥ P | Smithing unslotted | take commissions · upgrade own spare weapons |
-| **Discover** (frontier) | the target is known | 3 failed explorations | explore zone · explore labyrinth tier · buy a guide |
-| **Clear Boss** | boss defeated | (in the MVP the clear ends the run; the final event records who had this goal and wasn't there) | scout boss room · organize raid · join raid |
-| **Sell Knowledge** | completed K paid knowledge exchanges this calendar week (5 in the pack) | nothing sellable for 3 days | write guide and sell · offer facts at tavern · sell to known buyers |
-| **Trade for Profit** | margin target | no spread believed | buy materials in field towns, sell to smiths |
-| **Keep Company** (friend) | — (ongoing while affinity high) | affinity drops; friend dies | invite to party · go where they are · hang out |
-| **Stay Safe** | — (ongoing) | boldness rises past threshold | low-risk hunts in the West Field · cheap inn · tavern |
+| Goal | Completes when | Abandoned when (besides 3 failures) |
+|---|---|---|
+| **Level Up** | level ≥ target | `no-safe-hunting-zone` |
+| **Upgrade Weapon** | weapon at +target | `no-upgrade-path` for 3 days: no known smith, Smithing unslotted and no known NPC smith |
+| **Acquire Item** | owns the target item | `source-exhausted`: the last hunt found nothing |
+| **Earn Col** | wallet ≥ target | — |
+| **Practice Craft** | Smithing proficiency ≥ target | `smithing-unslotted` |
+| **Discover** | known locations ≥ target | — |
+| **Clear Boss** | the boss is defeated (the clear ends the run; the final event records who had this goal and was absent) | — |
+| **Sell Knowledge** | `knowledge-sales-week-target` (5) paid knowledge exchanges this calendar week | `nothing-sellable` for 3 days |
+| **Trade for Profit** | wallet ≥ target | `no-profitable-trade` |
+| **Keep Company** | never (ongoing) | `friend-unavailable`: the friend is believed dead or no longer a friend with positive affinity |
+| **Stay Safe** | never (ongoing) | — |
 
 Paid knowledge progress counts one completed paid `Exchange` selling facts or
 a guide, even if it transfers multiple fact keys. Gifts do not count. The
@@ -204,66 +229,61 @@ player's counter resets when `floor(day / 7)` changes, is exposed as
 `knowledge_sales_this_week`, and prevents re-adopting an already completed weekly
 goal until the next week.
 
-**Emergencies** are not goals. Low HP, high fatigue or an empty potion stock
-preempt everything with a fixed Recover routine (retreat, rest, restock) and do
-not displace the current intention; it resumes afterwards. This keeps survival
-behavior from eroding plan persistence. Recovery rest uses a visible inn quote.
-When short of col, the controller sells only enough owned stack goods at actual
-local buyback quotes to cover that fee and already selected purchases. It sells
-surplus before reserved materials; urgent recovery can then consume reserved
-goods. Needed recovery reserves the current safe inn's quoted fee before
-optional potions, and skips optional armor. It uses the actual wallet, without
-assuming future sales or inventing free rest. After an observed group-rest `InsufficientCol`, a member that can fund
-its own quoted inn may leave the group and rest alone. This is a response to
-the failed shared payment, rather than a rule to dissolve resting parties.
-A recovering follower keeps a compatible advertised group route when it
-matches its own known safe recovery/supply first hop, or a safe group rest
-that its own quote makes affordable. Incompatible or unadvertised recovery
-can require leaving.
-Followers budget the leader's current advertised hunting work rather than an
-abandoned private hunt. Waiting together remains compatible across different
-wait durations, while due commitments still enforce their travel horizon.
+**Emergencies** are not goals. HP at or below `emergency-hp` (300 permille), fatigue at
+or above `emergency-fatigue` (850), or an empty potion stock with an affordable known supply
+elsewhere preempt everything with a fixed Recover routine (retreat, rest, restock) and do
+not displace the current intention; it resumes afterwards, so survival behavior does not erode plan
+persistence. Recovery rest uses a visible inn quote. When short of col, the controller sells only enough
+owned stack goods at actual local buyback quotes to cover that fee and already selected purchases, surplus
+before reserved materials; urgent recovery can then consume reserved goods. Needed recovery reserves the
+inn's quoted fee before optional potions, skips optional armor, and uses the actual wallet, assuming no
+future sales. After an observed group-rest `InsufficientCol`, a member that can fund its own quoted inn may
+leave the group and rest alone. A recovering follower keeps a compatible advertised group route when it
+matches its own known safe recovery or supply first hop, or a safe group rest its own quote makes affordable;
+incompatible or unadvertised recovery can require leaving. Followers budget the leader's advertised hunting
+work, not an abandoned private hunt, and due commitments still enforce their travel horizon.
 
-Ordinary hunt preparation budgets fatigue only to the earlier of the emergency
-threshold and attack-penalty onset. Hunt hours use that remaining budget, the
-authored hourly fatigue cost and existing episode/verb caps. If even one hour
-cannot fit, the agent uses quoted inn recovery while preserving its intention.
-This preparation does not lower the global health-emergency threshold; zero
-hourly hunt fatigue adds no fatigue-duration cap.
+**Body care.** Between emergencies and plans a player sees to its body in a safe place: it treats its own
+wounds, a slotted smith makes a prosthetic for itself and then for anyone present who lacks a part, and it takes
+bed rest (`rest-to-heal`) when stress is at the shaken level or a serious injury is mending. It repairs a broken
+weapon itself (Smithing slotted) or at a shop it can afford, travelling for it; worn-out armor is mended when
+the road passes a smith. A leader does not hold a company for its own body.
 
-Income hunt loops stop their repeated hunt when the emergency fatigue limit is
-reached or the safe budget cannot fit another hour, then return and sell before
-rest resets fatigue. A new hunting cycle prepares at the inn before departure
-when needed. Preparation looks through known planned travel to the next actual
-work step, including pending hunting steps; another time-consuming work step
-stops that lookahead. It never assumes an unknown route. Zero hourly hunting
-fatigue leaves the fatigue-duration behavior unchanged. This lookahead applies
-to independent plans, including private work resumed after leaving a group.
+Hunt preparation budgets fatigue only to the earlier of the emergency threshold and attack-penalty onset
+(`fatigue-penalty-at`, 700); hunt hours use that remaining budget, the hourly cost (`hunt-fatigue`, 200) and
+the episode and verb caps. If one hour cannot fit, the agent uses quoted inn recovery and keeps its
+intention. This does not lower the global emergency threshold; zero hourly hunt fatigue adds no cap. Income
+hunt loops stop when the emergency limit is reached or the budget cannot fit another hour, then return and
+sell before rest resets fatigue. A new cycle prepares at the inn first when needed; preparation looks
+through known planned travel to the next time-consuming work step (another such step stops the lookahead)
+and never assumes an unknown route. This applies to independent plans, including private work resumed
+after leaving a group.
 
 ## 6. Methods (HTN-lite)
 
-A method is a content-defined template that achieves a goal:
+A method is a content-defined template that achieves a goal (`methods.kdl`; 42 methods
+across the 11 goals):
 
 ```kdl
-method "commission-known-smith" for="upgrade-weapon" {
-    consider "knows-a-smith" gate=#true
-    consider "can-afford-upgrade"
-    consider "trust-in-best-smith"
-    consider "distance-to-best-smith"
-    min-minutes 240
-
-    step "earn-col" kind="subgoal" amount=(sel)"upgrade-price-estimate"
-    step "travel" to=(sel)"best-known-smith-location"
-    step "propose" to=(sel)"best-known-smith" what="commission"
-    step "attend"  commitment=(sel)"pending-commission"
+method "commission-known-smith" {
+    for "upgrade-weapon"
+    min-minutes 60
+    consider "weapon-upgrade-possible" gate=#true
+    consider "upgrade-materials-ready" gate=#true
+    consider "known-smith" gate=#true
+    step "travel" selector="best-known-smith-location"
+    step "propose" selector="best-known-smith" argument="commission"
+    step "attend" selector="pending-commission"
 }
 ```
 
-- **Steps** are a verb, an instant act, or a subgoal (one level of subgoal
-  only — no deep recursion).
-- **Parameters** come from **selectors**: named Rust functions over
-  `AgentView` (e.g. `best-known-smith`, `best-hunting-zone`,
-  `nearest-safe-town`). Selectors read beliefs, never truth.
+- **Steps** are a verb or instant act (the registered operators, §7), an `attend`, or a
+  subgoal (`step "level-up" kind="subgoal"`; one level of subgoal only, no deep
+  recursion). A method expands to at most 8 steps once subgoals are expanded; Cardinal
+  checks the count.
+- **Parameters** come from **selectors**: named Rust functions over the agent's view (e.g.
+  `best-known-smith`, `nearest-safe-town`) that read beliefs, never truth. `argument` names the kind of act
+  or proposal (`commission`, `party-invite`, `sell-fact`, `potion`, `armor`...).
 - **Binding** happens when a step starts (late binding), so a plan adapts to
   new information without being thrown away. Child-method pending steps capture
   their own `goal` and `target`; repetition retains that same child goal and
@@ -282,36 +302,26 @@ method "commission-known-smith" for="upgrade-weapon" {
   destination after a recovery detour; recovery never silently changes the
   hunting ground. Cardinal rejects unknown or inadmissible conditions
   rather than accepting an unevaluated string.
-- **`attend(commitment)`** is not a verb but a built-in step macro: travel to
-  the commitment's location (if not there), then `wait` until the player's
-  obligations in it are terminal or the window closes. Exchanges, payments and
-  returns execute automatically on co-location; an `Upgrade` obligation is met
-  by the smith's own `upgrade` action.
-  Following a proposal or raid announcement, it binds that exact agreement.
-  Raid announcements match the organizer, boss, location and advertised window;
-  an unrelated invitation cannot satisfy raid attendance. Missing evidence
-  leaves the step pending until ordinary bounded failure and replanning.
+- **`attend(commitment)`** is a built-in step macro, not a verb: travel to the commitment's location (if not
+  there), then `wait` until the player's obligations in it are terminal or the window closes. Exchanges,
+  payments and returns execute automatically on co-location; an `Upgrade` obligation is met by the smith's own
+  `upgrade` action. Following a proposal or raid announcement, it binds that exact agreement (a raid
+  announcement matches organizer, boss, location and advertised window; an unrelated invitation cannot satisfy
+  raid attendance). Missing evidence leaves the step pending until ordinary bounded failure and replanning.
 - **`min-minutes`** is the minimum time an intention using this method is
   protected from voluntary re-selection (failures and emergencies still break
-  it).
+  it). Every method in the pack uses 60.
 
-Training methods select `best-training-zone` from known danger beliefs and
-route knowledge, checking the authored danger-to-XP curve against the agent's
-level and visible party maximum. A zone with zero expected training XP is
-inadmissible for training; a cash hunt there can still be worthwhile. A bound
-level-training hunt rechecks its current source against the highest visible
-own-party level and replans when its subjective XP share becomes zero.
-Material/cash hunts and completed child goals keep their distinct purposes. With no
-rewarding training source, Level Up and boss preparation can travel to and
-explore an admissible frontier. Discover may use one Level Up subgoal before
-travel and exploration when the frontier needs more training; ordinary risk
-gates still apply. Information purchases require a missing relevant fact and
-affordable payment rather than repeating purchases of known information. The
-requested key must be advertised in the buyer's inbox or come from a remembered
-Told/Guide source that is presently local; knowing someone's occupation or a
-location's existence does not prove information stock. Stored tavern plans
-select a local session that has not elapsed and wait within the maximum episode
-duration when the next session is farther away.
+Training methods select `best-training-zone` from known danger beliefs and route knowledge, checking the
+authored danger-to-XP curve (`xp-danger`) against the agent's level and visible party maximum. A zone with
+zero expected training XP is inadmissible for training (a cash hunt there can still be worthwhile), and a
+bound training hunt replans when its subjective XP share becomes zero. With no rewarding training source,
+Level Up and boss preparation can travel to and explore an admissible frontier, and Discover may use one
+Level Up subgoal first when the frontier needs more training; ordinary risk gates still apply. Information
+purchases require a missing relevant fact and affordable payment; the requested key must be advertised in the
+buyer's inbox or come from a remembered Told/Guide source that is presently local (knowing someone's
+occupation or a location's existence does not prove stock). Stored tavern plans select a local session that
+has not elapsed and wait within the maximum episode duration when the next one is farther away.
 
 Level Up and Clear Boss have optional two-step armor-preparation methods:
 travel to a known supplier, then buy armor. Suppliers come from visible local
@@ -321,10 +331,9 @@ equipped armor; ordinary training remains available when funds are insufficient.
 Owned armor selection ranks base defense, including legal zero-durability armor,
 then ascending item ID. Equipping armor does not skip weapon repair.
 
-Working owned weapons are compared by actual base attack plus per-plus attack,
-against the worn weapon's effective contribution (halved when broken). A
-stronger quest reward can therefore replace a starting weapon at the same
-upgrade level. Both equipment paths use the shared Buy/Equip acts.
+Working owned weapons are compared by actual base attack plus per-plus attack against the worn weapon's
+effective contribution (halved when broken), so a stronger quest reward can replace a starting weapon at the
+same upgrade level. Both equipment paths use the shared Buy/Equip acts.
 
 An accepted upgrade obligation becomes ready only with actual weapon custody,
 the next-plus recipe materials and slotted Smithing. The smith travels through
@@ -338,118 +347,119 @@ Material gathering targets the first missing kind in the next recipe, requiring
 a positive, sufficiently confident held `zone-material` fact, an acceptable
 subjective risk and a known route. `upgrade-material-source-unavailable` also covers known sources that are
 unreachable or too risky. With no feasible matching source, the authored
-find-source method travels to an admissible frontier and explores; unrelated
+`find-upgrade-material-source` method travels to an admissible frontier and explores; unrelated
 hunting is not treated as progress toward the missing material.
 
-Boss-room scouting additionally requires the authored raid-readiness level;
-under-level preparation uses training and frontier discovery. Party training
-proposes an invite, attends that exact agreement, then travels and hunts.
-Delivery alone does not complete the agreement: refusal, expiry or break counts
-as a plan failure.
+Boss-room scouting additionally requires the raid-readiness level (`raid-min-level`, 8); under-level
+preparation uses training and frontier discovery. Party training proposes an invite, attends that exact
+agreement, then travels and hunts; refusal, expiry or break counts as a plan failure, delivery alone does not
+complete it. An organizer must know a complete route to the boss room before announcing a raid; knowing the
+destination alone is not enough, and missing routes leave frontier discovery available instead.
 
-An organizer must know a complete route to the boss room before announcing a
-raid. Knowing the destination alone does not make the mission executable;
-missing routes leave frontier discovery available instead.
-
-A formed raid's member can choose the authored continue-formed-raid method for
+A formed raid's member can choose `continue-formed-raid` for
 Clear Boss without creating another meeting or sign-up. Its gate uses the actor's
 own raid membership and readiness level; travel targets that raid's designated boss
 through known routes. Existing utility comparisons, protection and recovery
 still apply. Boss-fight planning uses the authored fight duration bounded by the
-maximum episode length.
+maximum episode length (`max-episode-minutes`, 360).
 For a follower with an existing Clear Boss goal, an advertised first hop along
 its known route to the raid's boss, or a fight at that known room, contributes
 that goal's priority to the value of staying. Unknown routes, detours and
 waiting add no goal benefit. Stronger alternatives and the existing health,
 risk, level and commitment safeguards can still cause departure.
 
-The knowledge prospecting method introduces the actor at a tavern, hangs out,
-then proposes a paid fact exchange and attends it. It requires valuable held
-information; meeting customers alone does not complete an information sale.
-
-The MVP needs roughly 25–35 methods across the 11 goal kinds.
+The knowledge methods (`sell-facts`, `offer-facts-at-tavern`) go to a tavern, may introduce the actor and
+hang out, then propose a paid fact exchange and attend it; they require valuable held information, and
+meeting customers alone does not complete a sale.
 
 ## 7. Considerations (utility)
 
-A consideration is `input → curve → weighted score`:
+A consideration is `input → curve → weighted score` (`considerations.kdl`, curves in `tuning.kdl`):
 
 ```kdl
-consideration "zone-risk-fits-boldness" {
+consideration "risk-fits" {
     input "believed-zone-danger-minus-risk-tolerance"
-    curve "risk-acceptance"     // e.g. (−300, 1000) (0, 800) (200, 100) (400, 0)
+    curve "risk-acceptance"     // points (-300, 1000) (0, 800) (200, 100) (400, 0)
     weight 900
 }
 ```
 
-- **Inputs** are named Rust functions over `AgentView` returning `i32`. An
-  input may take one typed argument (a skill, a location, an occupation), bound
-  in the consideration definition: `input "can-slot" arg="smithing"`.
-- A method's score is `goal.priority + Σ weight × curve(input) / 1000`.
-- A consideration marked `gate=#true` vetoes the method when its curve returns
-  0 (e.g. "knows a smith").
-- Every scored term is kept as `(ConsiderationId, contribution)`; the top three
+- **Inputs** are named Rust functions over the agent's view returning `i32`. An
+  input may take one typed argument (a trait, skill, location or career), written with
+  `argument`. The pack has 38 considerations over 40 registered inputs.
+- A method's score is `goal.priority + Σ weight × curve(input) / 1000`. A career's score
+  is the same sum from zero; an offer storylet's from its `weight`.
+- A consideration marked `gate=#true` on a method, career or storylet vetoes it when
+  its curve returns 0 (e.g. "knows a smith").
+- Every scored term is kept as a reason (`ReasonRef::Consideration`, contribution); the top three
   by magnitude become the **reason codes** of the chosen intention.
 
-### Input functions (MVP set, ~30)
+The registered names are the lists in `crates/content/src/registry.rs`. The simulation
+implements every name, and Cardinal refuses a pack that uses any other.
+
+### Inputs
 
 Self: `level`, `hp-fraction`, `fatigue`, `wallet`, `weapon-plus`,
-`weapon-durability`, `proficiency(skill)`, `slot-switch-cost(skill)`, `days-in-career`, `trait(t)`.
+`weapon-durability`, `weapon-upgrade-possible`, `proficiency(skill)`, `slot-switch-cost(skill)`,
+`can-slot(skill)`, `days-in-career`, `trait(t)`.
 For an unknown unsafe destination, risk starts with the lowest positive
 high-confidence wilderness danger belief, or the player's own level if none
 exists. It adds the content-authored uncertainty curve evaluated at the known
-route's travel duration. A safe origin's zero danger never becomes the
+route's travel duration (`uncertainty-danger-by-travel-minutes`). A safe origin's zero danger never becomes the
 wilderness baseline; no remote encounter truth enters this estimate. Reliable positive remembered routes
 keep both endpoint locations known, including a safe waypoint after returning
 home. `friend-to-accompany` selects an actual friend; it has no stranger
 fallback, while party recruitment can select local players.
 
-Beliefs: `believed-zone-danger(z)`, `believed-zone-danger-minus-risk-tolerance`,
-`knows-location(l)`, `known-smith-count`, `believed-upgrade-price`,
-`believed-material-price(item)`, `unsold-valuable-facts`,
-`frontier-known` (labyrinth tier), `believes-raid-meeting`,
-`boss-pattern-confidence`. Social: `trust(p)`, `affinity(p)`,
-`friends-in-occupation(o)`, `friends-at(location)`, `party-size`,
-`known-reliability(p)`. Commitments: `minutes-until-next-obligation`,
-`obligation-value`. Shocks: `days-since-witnessed-death`,
-`days-since-betrayal`.
+Beliefs: zone, training and frontier danger against risk tolerance, `knows-location(l)`, `knows-npc-smith`,
+`known-smith-count`, `unsold-valuable-facts`, information gain of a frontier or known zone, whether a new
+training zone or frontier training is needed, `boss-pattern-confidence`, armor availability and gain, upgrade
+material deficit and source availability. Raids: `raid-level-gap`, `raid-level-ready`, `formed-raid-member`.
+Social: `trust`, `affinity`, `known-reliability` (of the best known smith, else a friend),
+`friends-in-occupation(o)`, `party-size`. Commitments: `minutes-until-next-obligation`, `obligation-value`.
+Shocks: `days-since-witnessed-death`, `days-since-betrayal`.
 
-### Selectors (MVP set, ~20)
+### Selectors, conditions, operators
 
-`best-hunting-zone`, `safest-hunting-zone`, `nearest-safe-town`,
-`best-known-smith`, `best-known-smith-location`, `best-buyer-for(item)`,
-`best-seller-of(item)`, `frontier-target`, `quest-for(goal)`,
-`friend-to-accompany`, `party-candidates`, `raid-meeting`,
-`upgrade-price-estimate`, `pending-commission`, `guide-content`,
-`fact-buyers`, `tavern`.
+The registered names are in `crates/content/src/registry.rs`: selectors (locations such as
+`best-hunting-zone`, `best-training-zone`, `nearest-safe-town`, `tavern`, `frontier-target`, `boss-room`;
+players such as `best-known-smith`, `fact-buyers`, `party-candidates`; and `pending-commission`,
+`guide-content`, `upgrade-price-estimate`), conditions for `until` and `abandon-if`, and step
+operators (the verbs plus `attend`, a macro and not a verb;
+[content-cardinal.md §3](content-cardinal.md#3-the-verb-set-mvp)).
 
 ## 8. Intentions
 
-```rust
-pub struct Intention {
-    pub goal: GoalSlot,           // which active goal, or Obligation(CommitmentId)
-    pub method: MethodId,
-    pub step: u8,
-    pub bound: SmallVec<[Binding; 8]>,
-    pub started: SimTime,
-    pub protected_until: SimTime, // started + method.min_minutes
-    pub assumptions: SmallVec<[FactKey; 4]>, // beliefs the plan relies on
-    pub reasons: [Reason; 3],
-}
-```
+An intention as the mind holds it (`IntentionStatus`) names the goal slot it serves and the
+method; holds the bound `steps` (`BoundStep`: `Action`, `Repeat`, `Act`, `Attend`, or `Pending` for a step
+not yet bound) and the current `step`; and records `last_step_at`, the `utility` of the method at the last
+review, `started`, `protected_until` (`started + min-minutes`), a `failures` count and the top three
+`reasons`. Its `assumptions` are up to four beliefs the plan relies on, each held at confidence at
+least `assumption-confidence` (500): the boss pattern when a boss fight is planned, `location-exists`
+and `zone-danger` of travel targets, and `player-alive`, `player-location` and `player-occupation`
+of proposal targets.
+
+Obligations are not intentions. A due commitment is handled in the decision (§9) and the
+intention resumes afterwards.
 
 ### When an agent reconsiders
 
-1. **Step failed** (`apply` or a resolver returned a `Failure`). Count a failure
-   on the goal, then replan.
+The review runs at every wake, before the decision.
+
+1. **Step failed** (`apply` or a resolver returned a `Failure`, or a proposal step went unanswered or refused). Count a failure
+   on the goal, drop the intention, then replan.
 2. **Assumption broken.** When a belief in `assumptions` changes value or drops
-   below the confidence threshold, the intention is marked dirty. Example: the
+   below the confidence threshold, a consideration gate no longer holds, or the planned
+   training zone gives no XP share, the intention is dropped. Example: the
    agent hears the smith it is walking toward has died.
-3. **Obligation due.** A commitment's window opens within its travel time.
-4. **Goal completed.**
-5. **Daily review.**
+3. **Method completed.** All steps are done: replan, or renew (below).
+4. **Goal completed or abandoned.**
+5. **Career changed** at the daily review.
 6. **Voluntary**: only after `protected_until`, and only if the best alternative
-   beats the current intention's score plus the **inertia bonus** (content,
-   e.g. +200).
+   method scores more than the current intention's score plus the **inertia margin**
+   (`method-margin`, 100).
+
+An emergency does not end the intention (§5).
 
 When a method cycle ends but its goal remains unfinished, the same method may
 renew its steps if its consideration gates and assumptions remain valid and
@@ -460,7 +470,7 @@ margin once protection expires. A retained refusal blocks the identical
 proposal to that peer until its actual window ends; a different purpose or
 partner can still bind. After the exact record is evicted, a refusal memory
 provides only a bounded peer pause from its actual response timestamp, using
-the authored maximum episode duration. Real goal completion, failure or broken
+the maximum episode duration. Real goal completion, failure or broken
 assumptions ends that intention identity.
 
 Otherwise the agent takes the next step. This is the whole anti-thrash
@@ -470,39 +480,48 @@ recorded.
 ## 9. The decision procedure (one wake)
 
 ```
-decide(view):
-  1. Inbox: for each message in arrival order
-       - information → belief update (knowledge-and-social.md §3)
-       - proposal → evaluate_proposal → reply act (accept/refuse, with reasons)
-       - replies to my proposals → update pending commitments / plans
-  2. Emergency? → Recover routine (does not replace the intention)
-  3. Obligations: for each commitment whose window opens within travel time
-       keep = keep_score(c)            // §11
-       alt  = best alternative intention score
-       if keep ≥ alt → obligation becomes the intention (attend; or upgrade, for a smith's commission)
-       else if early enough → withdraw act (smaller penalty)
-       else → let it lapse (broken at deadline)
-  4. Intention valid and protected or not beaten? → next step
-     else → replan:
-       candidates = for each active goal, for each method: score (gates first)
-       pick max by (score desc, method id asc); record reasons
-  5. Opportunistic instant acts (social policy, §10)
-  6. Return Turn { acts, action }
+at each wake, for a heuristic player (an external player gets only the daily review):
+  daily review (once per day): wealth and drift, belief and relationship decay, observe
+    the place's facts and own skills
+  review: career (daily), goals, intention, as in §4, §5, §8
+  decide(view):
+    1. Policy: derive potion and retreat thresholds, tavern talk and share mode from
+       traits; set it when it differs. Fight mode is left as it is.
+    2. Leave the party or raid if its next action conflicts with an obligation, the
+       player's risk, level or health, or a soured relationship. Slot the career's skill.
+       Equip a better owned weapon or armor. Buy a potion if none is held and one is affordable.
+    3. With no working weapon at all: buy the cheapest affordable one here, travel to a known
+       vendor that sells one, or wait at the agreed meeting for a weapon out on commission.
+    4. A party or raid follower waits: the leader decides the group's action.
+    5. Emergency or needed rest? → Recover routine (does not replace the intention)
+    6. Obligations: for each accepted or active commitment whose window opens within
+       travel time (plus the current step's length)
+         keep = keep_score(c)            // §11
+         alt  = the current intention's utility
+         if keep ≥ alt → attend (or upgrade, for a smith's commission)
+         else if the window has not opened → withdraw act (smaller penalty)
+         else → let it lapse (broken at deadline)
+    7. Body care, weapon repair, quest turn-in (§5)
+    8. Next step of the intention (acts first, then the one action); with none, wait for
+       the next tavern session or wait out an episode
+    9. Offers (social policy, §10)
+   10. Inbox: a reply act for each proposal, in arrival order (§11)
+   11. Return Turn { acts, action }, at most 32 acts: planned acts, replies, then at most
+       two optional offers
 ```
 
-### Placeholder policy (M2 only)
-
-Before M3, agents use a fixed policy: hunt the zone matching their level band,
-return to town when fatigued or hurt, rest, repeat. It exists only to calibrate
-zone difficulty and is deleted in M3.
+A proposal reply that accepts a party or meeting invitation turns the turn's action into a wait,
+so a joiner does not start work the party will not share. Information that arrives with
+a message or a trade updates beliefs in the world ([knowledge-and-social.md §3](knowledge-and-social.md#3-beliefs)), not in
+the decision.
 
 ## 10. Social policy (opportunistic acts)
 
-Step 5 evaluates **offer storylets** ([STORYLETS.md](../STORYLETS.md)): authored
+Step 9 evaluates **offer storylets** ([STORYLETS.md](../STORYLETS.md)): authored
 social situations matched against the agent's own view, each casting its roles
-from beliefs and perception and producing a `propose` or `tell` act. Every
-matching offer is a candidate act scored by its considerations (traits and
-career); the best one or two above a threshold are added to the turn, with
+from beliefs and perception and producing a `propose`, `tell` or `announce-raid` act. Every
+matching offer is a candidate act scored by its storylet weight plus its considerations; the best
+ones scoring at least `offer-threshold` (200) are added to the turn, at most two, with
 ascending IDs only as the final tie-break. The
 human sees the same matches as suggestions. Optional offers
 respect resources already selected in the turn as well as existing promises.
@@ -524,131 +543,91 @@ then waits within the episode/window limit when no usable owned replacement or
 affordable local supply exists. An unknown route receives no truth fallback.
 The terminal commission releases that wait.
 
-Party invitation selection also requires own trust plus affinity at least
-zero, or no relationship edge. Expired refusal cooldowns do not erase a soured
-relationship; actual relationship repair can restore eligibility. The same own
-view predicate governs leaving for a soured relationship, and explicit external
-proposal permissions remain unchanged.
+Party invitation willingness is in [knowledge-and-social.md §10](knowledge-and-social.md#10-parties-and-raids).
 
 Service occupation announcements use ordinary Tell acts to local recipients
 outside the speaker's own party, ordered by the speaker's familiarity (absent
 edge means zero) and then player ID. They do not inspect recipients' minds or
 maintain an introduction ledger.
 
-The MVP set (≈ 10–15 storylets) covers at least:
+The pack has eleven offer storylets, listed in [STORYLETS.md §2](../STORYLETS.md#2-anatomy). Adding a
+social initiative is authoring when it reuses a registered offer kind, and an engine change when it needs a new
+act shape.
 
-| Storylet | Matches when |
-|---|---|
-| Offer facts for sale | Broker/Scout career, co-located players, unsold valuable facts |
-| Offer materials | Hunter/Merchant, co-located known buyer, holding materials above own needs |
-| Invite to party | remaining bound plan includes hunt, exploration, boss combat or unsafe travel; actor ungrouped or an unsuspended party leader with fewer than 6 members; no raid; candidates present |
-| Propose meeting | needs something from a remote friend (trade, delivery) |
-| Warn / share news | witnessed a death or learned a high-danger fact, sociability high |
-| Announce raid | Frontliner, knows boss room and a complete route there, believes enough players are strong enough, boldness + ambition high |
-| Ask for material | own commission or upgrade is short of a material; a present player is believed to source it |
-| Ask for escort | wants to travel through a zone above own risk tolerance; a present, stronger, trusted player |
-
-Because these are content, adding a new kind of social initiative ("ask a
-broker about the boss", "offer to repay a debt early") is an authoring task,
-not an engine change. They are intentionally few in the MVP. Most social contact happens through the `hang-out`
-verb at taverns, which resolves contacts in bulk. Automatic news exchange and
-the warn/share-news initiative are disabled in the current MVP by
+Most social contact happens through the `hang-out`
+verb at taverns. Automatic news exchange and
+the share-a-discovery initiative are disabled in the current pack by
 `gossip-facts = 0`; explicit Tell, occupation introductions and paid knowledge
 transfers remain available
-([knowledge-and-social.md §4](knowledge-and-social.md#4-gossip)).
+([knowledge-and-social.md §4](knowledge-and-social.md#4-gossip-off-in-the-current-pack)).
 
 ## 11. Evaluating proposals and keeping promises
 
 ### Responding to a proposal
 
 ```
-accept_score = value_to_me(proposal)                     // content per proposal kind
-             + trust_term(sender)                         // direct edge, else reputation belief
-             + affinity_term(sender)
-             − risk_term(proposal)   × (1000 − boldness)
-             − conflict_term(proposal vs current intention & obligations)
-accept if accept_score ≥ threshold(kind)
+accept_score = value(proposal)                           // by proposal kind
+             + trust(sender)                              // direct edge, else the reputation belief
+             + affinity(sender)
+             − risk(proposal)
+             − conflict(proposal)
+             + Σ terms                                    // each recorded as a reason
+accept if accept_score ≥ proposal-threshold (400)
 ```
+
+`value` is, by kind: the exchange surplus (curve `proposal-exchange-surplus`) for an exchange; the
+payment for a commission or escort; the amount for a pay; the player's own sociability for a friend,
+party invitation or meeting; the player's own ambition for a raid sign-up. `risk` is the destination's
+danger above the player's level times 100 for an escort, `1000 − boldness` for a raid sign-up, 1000 for a
+commission without Smithing slotted, and enough to force a refusal for a party invitation while already
+grouped or a friendship already held. Selling the sole equipped weapon also
+adds the priority of the gear-dependent goals (level, weapon plus, proficiency, boss) it would lose to the
+opportunity cost; enough compensation can still make the sale worthwhile. `conflict`
+refuses a meeting place the player has no route to. Terms are a negative term for each
+remembered broken promise or betrayal by the sender, and for commercial proposals a term from
+greed (`proposal-commercial-by-greed`).
 
 The terms are recorded as reason codes on the reply. A refusal whose top reason
 is a memory of a broken commitment is exactly the "Bob refuses Alice" chain from
-the vision, and worldlab can show it. Selling the sole equipped weapon also
-includes lost progress on gear-dependent goals in the opportunity cost; enough
-compensation can still make the sale worthwhile.
+the vision, and worldlab can show it (`worldlab why`).
 
 ### Keeping a commitment
 
 ```
-keep_score = base_obligation(kind)
-           + loyalty × k_loyalty
-           + Σ over counterparties (trust + affinity) × k_rel
-           + expected_reputation_cost        // how many people are likely to hear
-alt_score  = score of the best non-obligation intention right now
+keep_score = obligation-base (1500)
+           + obligation-loyalty-weight (500) × loyalty / 1000
+           + obligation-relationship-weight (300) × (trust + affinity toward the counterparty) / 1000
+alt_score  = utility of the current intention
 ```
 
-Break when `alt_score > keep_score`. A greedy, low-loyalty agent with a lucrative
+A commitment is due when its window opens within the travel time to it plus the length of the
+current step, and has not closed. When due, the player attends if `keep_score ≥ alt_score`. Otherwise it
+withdraws if the window has not opened yet; after that the obligation lapses and is broken at the deadline.
+A greedy, low-loyalty agent with a lucrative
 alternative and weak ties will flake; a loyal one with friends in the party will
 show up even when it is costly. Withdrawing before the window opens is a
 separate, cheaper failure (smaller trust penalty) and agents prefer it when they
-see the conflict early.
+see the conflict early. Counterparties' rules are in
+[knowledge-and-social.md §7](knowledge-and-social.md#7-relationships). A group member weighs
+leaving against the same loyalty and relationship terms plus `method-margin` and, for a raid
+heading to its boss, the Clear Boss priority.
 
 ## 12. Reason codes
 
-```rust
-pub enum ReasonRef {
-    Consideration(ConsiderationId),
-    Belief(FactKey),
-    Memory { about: PlayerId, slot: u8 },
-    Commitment(CommitmentId),
-    Event(EventId),         // a shock, a death
-    Trait(TraitId),
-}
-pub struct Reason { pub r#ref: ReasonRef, pub weight: i32 }
-```
-
-Top three by absolute weight are stored on every intention and attached to
-chronicle entries for career changes, goal adoption/abandonment, commitment
-breaks, refusals, and party departures. That is ~60 bytes per significant
-decision and is what makes `worldlab why` possible without a replay. Full
-breakdowns (every term) are Tier 3, regenerated on demand.
+A `Reason` is a weight and a reference: a consideration, a belief, a memory of a player (`Memory { about,
+slot }`), a commitment, an event (a shock, a death) or a trait. The top three by absolute weight are stored on
+every intention and attached to chronicle entries for career changes, goal adoption, achievement and
+abandonment, and refusals. That is what makes `worldlab why` possible without a replay. The full scoring of a
+decision (every career and method candidate, proposal and obligation) is regenerated from the observation on
+demand and stored nowhere (`worldlab trace`).
 
 ## 13. Anti-flatness metrics
 
-Computed by `worldlab` per run:
+Each player carries passive counters no controller reads (`cognition_metrics.rs`); `worldlab` reports them
+([worldlab.md](worldlab.md)). Targets: voluntary intention switches under 3 per player-day; over 60% of waking
+time on an intention aligned with the career; median completed intention above 4 sim-hours; at least 5 of 7
+careers held; 0.3 to 1.5 career changes per agent per 30 days (fewer is static, more is thrash); high
+method-sequence diversity (flag it if 80% of agents share one 5-gram of methods). Metric names are in
+`crates/analysis/src/metrics.rs`.
 
-| Metric | Target |
-|---|---|
-| Intention switches per agent-day (voluntary) | < 3 |
-| Share of waking time spent on an intention aligned with the career | > 60% |
-| Median intention duration | > 4 sim-hours |
-| Careers held by ≥ 1 agent | ≥ 5 of 7 |
-| Career changes per agent per 30 days | 0.3–1.5 (too few = static, too many = thrash) |
-| Distinct method sequences among sampled biographies | high; flag if 80% of agents share one 5-gram of methods |
-
-## 14. A day in the life (illustrative)
-
-Haru (bold 620, ambition 540, curiosity 300, sociability 710, loyalty 680,
-greed 220), day 6, career Hunter, slots Combat + Searching.
-
-- 06:10 wake in Horunka. Goals: Level Up (8), Keep Company (Mei), Earn Col (600
-  for armor). Intention: party grind in the forest with Mei and Taro (method
-  `party-grind`, protected until 10:00).
-- 06:10–09:40 party hunt in Horunka Forest. Resolver: four hard fights won (11 kills), Taro drops to
-  6% HP, survives. Haru's Searching proficiency triggers the discovery of an
-  unmarked trail → belief `location-exists(Hidden Hollow)` (observed).
-- 09:40 wake. Inbox: Ren offers to buy boar hides. Accepts (trust 410, fair
-  price) → commitment: meet in Horunka 18:00. Taro's near-death becomes
-  drift for Taro, not Haru.
-- 09:40 replan? No: intention still valid. Next step: hunt again.
-- 13:00 returns, sells hides to vendor except those promised to Ren.
-- 18:00 attends the meeting. Ren doesn't come (he found a better buyer in
-  Tolbana). Commitment broken by Ren at 20:00 → Haru: trust in Ren −150,
-  memory "broke a deal", belief `reputation(Ren, unreliable)`.
-- 20:00 hang-out at the Horunka tavern: tells Mei and two others about the
-  hollow (sociability high, greed low) and about Ren.
-- Day 9: Ren proposes a party for the labyrinth. Haru refuses; top reason:
-  `Memory{about: Ren, slot: 0}` (−420).
-
-This illustrates the architecture with automatic gossip enabled. The current
-MVP retains the goals, commitment lifecycle and relationship consequences,
-while knowledge transfer uses explicit Tell, sales and guidebooks.
+Waking time counts everything but rest; recovery, waiting and social episodes count.

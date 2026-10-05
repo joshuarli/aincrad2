@@ -2,86 +2,87 @@
 
 ## One-line summary
 
-Simulate the first floor of the death game — 100 players, from login day until
-the floor boss falls or nobody is left trying — with no renderer, and find out
-whether the lives it produces are worth reading.
+Simulate the first floor of the death game, 100 players from login day until the
+floor boss falls or nobody is left trying, with no renderer, and find out whether
+the lives it produces are worth reading.
 
-## What the MVP must answer
+## What the MVP answers
 
 1. **Does the thesis work?** Do persistent intentions, a truth/belief split,
-   commitments and explicit knowledge transfer produce biographies that are distinct and causally
-   coherent, rather than Brownian motion?
-2. **Is the core API right?** Can an external controller act using only the
-   shared verbs and its own beliefs, and replay its input log exactly? Verify
-   this locally with scripted inputs; paid LLM trials are optional.
+   commitments and explicit knowledge transfer produce biographies that are distinct
+   and causally coherent, rather than Brownian motion?
+2. **Is the core API right?** Can an external controller act using only the shared
+   verbs and its own beliefs, and replay its input log exactly? This is verified
+   locally with scripted inputs; paid LLM trials are optional.
 3. **Is it cheap?** Does a full run fit comfortably in the native budget, with
    identical world hashes every time it is repeated?
 
-Everything after the MVP (WebGPU, more floors, guilds, the JRPG layer) builds on
-those answers. A "no" to (1) means the next work is deeper cognition, not more
-content.
+Everything after the MVP ([ROADMAP.md](../ROADMAP.md)) builds on those answers. A "no"
+to (1) means the next work is deeper cognition, not more content.
 
 For practical balance changes, start with [the central tuning guide](../TUNING.md).
-It maps shared parameters, curves, policy weights and entity-local values to
-their single authored definitions and explains paired-seed experiments.
+It maps shared parameters, curves, policy weights and entity-local values to their
+single authored definitions and explains paired-seed experiments.
 
 ## Fixed parameters
 
 | Parameter | Value |
 |---|---|
 | Players | 100 |
-| World | Floor 1 only, ~12 locations as a graph |
+| World | Floor 1 only, 12 locations as a graph. Floors 2 to 10 sit in the content tree and are not built (`content/pack.kdl` lists the built floors) |
 | End condition | Floor boss defeated **or** all players dead; experiments also cap at 365 days ("stalled") |
-| Expected run length | 30–60 sim-days to first clear (tuning target) |
+| Expected run length | 30 to 60 sim-days to first clear (tuning target; [floor1.md](floor1.md#12-population-and-calibration-targets) says where the content stands) |
 | Death | Permanent for everyone, human included |
+| Starting knowledge | The same for everyone: no player begins knowing more than another |
 | External controllers | Lockstep only |
-| Numbers | Integers / fixed-point only; ordered mutation, native parallel calculations |
+| Numbers | Integers and fixed-point only; ordered mutation |
 | Content | KDL compiled by Cardinal; logic as named Rust functions |
-| Targets | Native only (tools, tests, determinism); the browser build was removed during prototyping ([D53](../DECISIONS.md)) |
+| Targets | Native only (tools, tests, determinism). The browser build was removed during prototyping ([D53](../DECISIONS.md)) |
 
 ## In scope
 
 - **Kernel**: discrete-event scheduler, typed IDs, keyed RNG, fixed-point math,
-  snapshots, world hash. → [architecture.md](architecture.md)
+  snapshots, world hash. See [architecture.md](architecture.md).
 - **Cognition**: traits, careers, goals, methods (HTN-lite), considerations
   (utility), intentions with inertia, replanning, reason codes, trait drift.
-  → [agents.md](agents.md)
+  See [agents.md](agents.md).
 - **Knowledge**: compiled fact schema, bounded beliefs with confidence and
-  provenance, observation, explicit Tell, guidebooks, information sales,
-  lies, the Monument of Life.
-  → [knowledge-and-social.md](knowledge-and-social.md)
+  provenance, observation, explicit Tell, guidebooks, information sales, lies, the
+  Monument of Life. See [knowledge-and-social.md](knowledge-and-social.md).
 - **Social**: 4-dimension relationships with memory rings, friend lists and
   messages, commitments with a full lifecycle, parties, raid groups, decentralized
-  reputation. Automatic tavern gossip and unsolicited fact sharing are deferred.
-  → [knowledge-and-social.md](knowledge-and-social.md)
-- **World**: Floor 1 locations, leveling, three skills in two
-  slots, materials, weapon upgrades and durability, system vendors and quests,
-  the labyrinth and the floor boss. → [floor1.md](floor1.md)
+  reputation. Automatic tavern gossip and unsolicited fact sharing are deferred
+  (`gossip-facts 0` in the tuning). See [knowledge-and-social.md](knowledge-and-social.md).
+- **World**: Floor 1's locations, leveling, three skills in two slots, materials,
+  weapon upgrades and durability, system vendors and quests, the labyrinth and the
+  floor boss. See [floor1.md](floor1.md).
 - **Battle**: every encounter and every boss attempt is a real fight in the battle
   engine (anatomy, armor, techniques with tells, doctrines, wounds that last),
-  narrated from its log. → [../BATTLE.md](../BATTLE.md), [../battle/AUTHORING.md](../battle/AUTHORING.md)
-- **Storylets**: offer storylets as the agents' social initiatives (asks,
-  escorts, info sales, raid recruitment — player-to-player quests as real
-  commitments) and observe storylets as worldlab's pattern detectors.
-  → [../STORYLETS.md](../STORYLETS.md)
-- **Content pipeline**: Cardinal compiler, `ids.lock`, ~two dozen verbs, fingerprint,
-  overlays for experiments. → [content-cardinal.md](content-cardinal.md)
+  narrated from its log. See [../BATTLE.md](../BATTLE.md) and
+  [../battle/AUTHORING.md](../battle/AUTHORING.md).
+- **Storylets**: offer storylets as the agents' social initiatives (asks, escorts,
+  info sales, raid recruitment: player-to-player quests as real commitments) and
+  observe storylets as worldlab's pattern detectors. See [../STORYLETS.md](../STORYLETS.md).
+- **Content pipeline**: the Cardinal compiler, three `ids.lock` files, 31 verbs,
+  fingerprints, overlays for experiments, content cards. See
+  [content-cardinal.md](content-cardinal.md).
 - **Controllers**: one protocol for heuristic agents and a text client for humans;
-  input log; replay. → [protocol.md](protocol.md)
-- **Performance**: bounded native workers for independent seed runs and
-  verification, with frozen-input calculations permitted inside a simulation
-  when measurements justify them. Preserve ordered event application and
-  repeatable hashes.
+  input log; replay. See [protocol.md](protocol.md).
+- **Performance**: independent seed runs and the evaluation checks share a bounded
+  native worker pool; one simulation runs serially. The determinism rules allow
+  frozen-input calculations inside a simulation when measurements justify them
+  (AGENTS.md); none is built. See [../PERF.md](../PERF.md).
 - **Tooling**: `worldlab` with chronicle queries, biographies, provenance,
-  knowledge-propagation timelines, `why`, on-demand traces, batch runs and A/B
-  comparison. → [worldlab.md](worldlab.md)
+  knowledge-propagation timelines, `why`, on-demand traces, batch runs, A/B
+  comparison and the offline HTML history. See [worldlab.md](worldlab.md).
 
 ## Explicitly out of scope
 
-- Any renderer, WebGPU or otherwise. (Nothing draws.)
-- Floors beyond 1.
-- Guilds (canon unlocks them on Floor 3) and any formal organization beyond
-  parties and raid groups.
+- Any renderer, WebGPU or otherwise. Nothing draws.
+- Floors beyond 1 in the built world. The floors 2 to 10 content is the subject of
+  the third campaign in [ROADMAP.md](../ROADMAP.md).
+- Guilds (canon unlocks them on Floor 3) and any formal organization beyond parties
+  and raid groups.
 - Player-killing, orange players, theft. Betrayal comes from broken commitments,
   unpaid debts and lies.
 - A drawn tactical interface. Every fight is resolved by the battle engine inside an
@@ -89,92 +90,92 @@ their single authored definitions and explains paired-seed experiments.
   nothing draws it.
 - Tile maps or positions within a location.
 - Custom DSL syntax. Content is KDL data.
-- Hunger, cooking, tailoring, housing, marriage, mail attachments, auctions.
-- Generated dialogue or invented narrative events. The curated offline world
-  history report summarizes recorded events and their causal links.
-- Invented narrative events or motives. Biographies curate recorded events with
-  authored templates and recognized storylet evidence.
+- Food, drink, housing and crafts beyond smithing. The enrichment campaign
+  ([ROADMAP.md](../ROADMAP.md), [ENRICHMENT.md](../ENRICHMENT.md)) brings in food,
+  housing and five crafts; today there is no hunger, cooking, tailoring or rented
+  room. Marriage, mail attachments and auctions are not planned.
+- Generated dialogue and invented narrative events or motives. The offline world
+  history and the biographies curate recorded events with authored templates and
+  recognized storylet evidence.
 - LLM-generated dialogue. LLMs only appear as external players.
-- Scaling work beyond keeping per-agent budgets honest.
+- Scaling beyond keeping per-agent budgets honest.
 - Parallel causal mutation or concurrent scheduler event application.
-  Native independent calculations and independent simulation runs may use threads.
 
 ## Success criteria
 
+A run is judged by `worldlab batch` over ten seeds, which writes
+`evaluation.json` (hard gates, emergence, the qualitative review's status and the
+go/no-go) beside the batch's `metrics.json` and `metrics.csv`. The decision is
+recorded in [DECISIONS.md](../DECISIONS.md). [worldlab.md](worldlab.md#8-evaluation)
+describes the evaluation.
+
 ### Hard gates (must pass)
 
-| Gate | Threshold |
-|---|---|
-| Determinism | Same seed → identical world hash from two separate native runs |
-| Replay | A run with an external player replays from its input log to the same hash |
-| Speed | 100-player run to first clear (or 365 days) in **< 5 s** native release build |
-| Memory | Peak simulation state **< 64 KB per player** (excluding chronicle) |
-| Chronicle | **< 2 KB per player per sim-day** average, Tier 2 |
-| Invariants | Property tests pass: col conserved except at documented sources/sinks, every item has exactly one owner or location, no player in two places, every commitment ends in exactly one terminal state |
+| Gate | Threshold | How it is evaluated |
+|---|---|---|
+| Determinism | Same seed gives an identical world hash from two separate native runs | `cargo xtask determinism` runs each determinism seed twice in separate processes. The batch evaluation also re-simulates every run in-process and compares the hash |
+| Replay | A run with an external player replays from its input log to the same hash | The evaluation replays every saved run from its snapshots and input log to its saved hash, and reports `external_replay` as pending until a scripted external run (`experiments/external_replay.py`) is verified |
+| Speed | 100-player run to first clear (or 365 days) in **< 5 s** | Elapsed time of each run; the gate reads `pending-release-build` unless worldlab is a release build |
+| Memory | Peak simulation state **< 64 KB per player** (excluding chronicle) | The sampled allocation bound ([architecture.md](architecture.md#11-memory-budget-per-player)); `audit-memory` gives the instrumented peak |
+| Chronicle | **< 2 KB per player per sim-day** average | `chronicle_bytes_per_player_day`, from the serialized Tier 2 events |
+| Invariants | Property tests pass; no run's final world fails validation: col conserved except at documented sources and sinks, every item has exactly one owner or location, no player in two places, every commitment ends in exactly one terminal state | `cargo test`, and `validate_invariants` on every run |
 
-### Required emergence (across 20 seeds; each item must occur in ≥ 14 of them, none hardcoded)
+### Required emergence (across ten seeds; each item in at least 7 of them, none hardcoded)
 
-- A town-stayer group (never past the West Field after day 3) of ≥ 5 players,
-  correlated with low risk tolerance.
-- A broken commitment followed by the wronged player later refusing a proposal
-  from the breaker, with the broken commitment in the refusal's reason codes.
-- A recurring party (same ≥ 3 members, ≥ 5 hunts together).
+- A town-stayer group (alive after day 3 and never past the West Field, the first
+  field) of at least 5 players, whose mean boldness is below the population's.
+- A broken commitment followed by the wronged player later refusing a proposal from
+  the breaker, with the broken commitment in the refusal's causal chain.
+- A recurring party (the same 3 members, at least 5 hunts together).
 
-The floor must clear through normal simulation in at least 14 of the 20 seeds
-by the 365-day cap. The 30–60-day range remains a balance target.
+The floor must clear through normal simulation in at least 7 of the 10 seeds by the
+365-day cap. The 30 to 60 day range remains a balance target.
+
+The patterns are detected by `a2_analysis::stories` from recorded events and their
+causal references. The evaluation computes the required occurrences as
+`ceil(14 * seeds / 20)` (7 for ten seeds) and reports pass or fail only when the batch
+has at least 20 seeds of 100 players with a 365-day cap; any smaller batch reports
+`diagnostic`. A ten-seed batch therefore reads its counts against this table by hand
+until the evaluation's own threshold is changed.
 
 ### Emergence diagnostics (reported, without required occurrence rates)
 
-The user reduced the required scope to prioritize finishing a simpler MVP.
-Retain these systems and their evidence detectors:
+These systems and their evidence detectors are kept, and counted in every batch:
 
 - A smith who upgrades at least five other players' weapons.
 - An information or guide seller with at least five distinct customers.
 - A career change caused by a witnessed death (reason codes show it).
 - Hidden-location knowledge spreading through three hops.
 
-First-clear day variation is also reported without a minimum spread. These
-diagnostics do not block acceptance; hard and qualitative gates still apply.
+First-clear day variation is also reported (the range, with a 10 day target)
+without a minimum spread. These diagnostics do not block acceptance; the hard and
+qualitative gates still apply.
 
 ### Qualitative gate
 
-For 10 seeds, sample 5 survivors and 5 dead per seed (100 biographies), read
-them, and grade each: distinct / coherent / shaped by relationships / shaped by
-knowledge / shaped by material conditions / persistent across time. Failing
-this gate means the next milestone is more cognition work, not Phase 1.
+For ten seeds, sample 5 survivors and 5 dead per seed (100 biographies), read them,
+and grade each from 0 to 2 on: distinct, coherent, shaped by relationships, shaped
+by knowledge, shaped by material conditions, persistent across time. Pass: median
+total at least 8 of 12, and fewer than 10% of biographies scoring 4 or less.
+`worldlab batch` extracts the sample and writes `biography-grades.csv` and
+`qualitative-review.json`; the status stays pending until a reader grades. Failing
+this gate sends the next work to cognition, not to more content.
 
-The MCP server that once served AI agents was removed ([D53](../DECISIONS.md)).
-Paid LLM play trials and a blind lineup mixing LLM-played lives with simulated
-lives are optional experiments, not MVP verification requirements.
-
-## Milestones
-
-Rough estimate: 10–12 weeks for one strong systems programmer working with AI
-assistance. Each milestone has an acceptance test; don't start the next one
-without it.
-
-| # | Milestone | Weeks | Acceptance |
-|---|---|---|---|
-| **M0** | **Kernel.** Workspace, lints, CI, `fixed`, `rng`, IDs, time, scheduler, snapshot, world hash, repeated-run hash check | 1 | Empty world with dummy agents ticking 365 days produces the same hash from two separate native runs |
-| **M1** | **Cardinal + Floor 1 data.** KDL parsing, schema validation, `ids.lock`, fingerprint, overlays; locations, edges, monsters, items, verbs, vendors | 1–2 | `cardinal build content` produces a pack; a broken reference fails with a file:line error |
-| **M2** | **Bodies.** Spawning, travel, hunt, rest, vendors, leveling, durability, death, Monument of Life, chronicle v0, `worldlab run/summary/bio`. Placeholder policy | 2–3 | `worldlab batch` over 20 seeds shows death rate per encounter by (level − zone band) and won fights per level inside target bands |
-| **M3** | **Cognition.** Traits, careers, goals, methods, considerations, intentions, inertia, replanning, `AgentView`, reason codes, `decide → Turn` | 3–5 | Sampled agents hold the same intention for ≥ 70% of their waking hours across a day; career distribution shifts measurably with trait distributions; thrash metric under budget |
-| **M4** | **Knowledge.** Fact schema, beliefs, observation, truth/belief split in planning, explicit Tell, guidebooks, tracked facts; automatic gossip deferred | 5–6 | Two agents with identical state but different beliefs choose different plans; explicit knowledge transfer and propagation can be inspected in worldlab |
-| **M5** | **Social.** Relationships, memory rings, friend lists, messages, commitments, parties, reputation facts, trait drift, lies, offer storylets | 6–8 | Broken-commitment → refusal chain appears with reason codes; recurring parties appear |
-| **M6** | **Economy.** Material trade, smithing skill and upgrades, repair, merchants, information sales, deferred payment | 8–9 | Shared trading and crafting paths settle correctly; specialist density and removing the top smith are diagnostic experiments |
-| **M7** | **Boss and ending.** Labyrinth discovery, raid meetings, raid commitments, boss resolver with patterns, last-attack bonus, end condition | 9–10 | Normal simulation clears at least 14 of 20 seeds by the cap; 30–60 days remains the target, and stale-belief deaths are diagnostic |
-| **M8** | **External controllers.** Protocol, text client, input log, replay | 10–11 | A scripted external-controller run replays from its input log to the same hash without paid services |
-| **M9** | **Evaluation.** Tier 3 traces, `why --deep`, `batch`/`compare`, observe storylets as detectors, the 100-biography review | 11–12 | All hard gates pass; emergence checklist evaluated; go/no-go recorded in `DECISIONS.md` |
-
-The controller protocol's types (`AgentView`, `Turn`, `Act`) are designed in M3
-so that M8 is an adapter, not a retrofit.
+Paid LLM play trials and a blind lineup mixing LLM-played lives with simulated lives
+are optional experiments, not verification requirements.
 
 ## Order of reading
 
-1. [architecture.md](architecture.md) — the kernel everything sits on.
-2. [agents.md](agents.md) — the part most likely to decide success.
+1. [architecture.md](architecture.md): the kernel everything sits on.
+2. [agents.md](agents.md): the part most likely to decide success.
 3. [knowledge-and-social.md](knowledge-and-social.md)
 4. [floor1.md](floor1.md)
-5. [content-cardinal.md](content-cardinal.md)
-6. [protocol.md](protocol.md)
-7. [worldlab.md](worldlab.md)
+5. [../BATTLE.md](../BATTLE.md): how fights work.
+6. [content-cardinal.md](content-cardinal.md)
+7. [protocol.md](protocol.md)
+8. [worldlab.md](worldlab.md)
+
+Beside these: [../VISION.md](../VISION.md) (the thesis), [../ROADMAP.md](../ROADMAP.md)
+(what comes next), [../STRUCTURE.md](../STRUCTURE.md) (crates and formats),
+[../STORYLETS.md](../STORYLETS.md), [../TUNING.md](../TUNING.md) and
+[../DECISIONS.md](../DECISIONS.md).

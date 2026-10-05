@@ -19,11 +19,10 @@ protocol.
 (deeper cognition), never outward (more floors).
 
 ### D3 — 100 players in the MVP
-Scaling is deferred. 100 players with ~10 beta testers (superseded by D55: there are
-no beta testers) is enough for social structure on one floor and keeps every run small
-enough to read.
-*Revisit:* Phase 2 raises the target to ~1,000; performance budgets are still
-written per-agent so scale problems show up early.
+Scaling is deferred. 100 players is enough for social structure on one floor and keeps
+every run small enough to read.
+*Revisit:* the performance campaign in the roadmap raises the target to a thousand
+players on one floor; budgets are written per agent so scale problems show up early.
 
 ### D4 — Episodes are atomic and resolve at completion
 An activity (a hunt, a trip, an upgrade) is an episode with a duration. Its
@@ -33,7 +32,8 @@ included, is capped at 6 sim-hours so atomicity never looks wrong, and action
 durations are truncated so they never run past the player's next obligation.
 The one exception to atomicity is `wait`, which is woken early by a
 counterparty's arrival, a message, or a commitment window opening.
-*Revisit:* when the tactical layer (Phase 3) needs to enter an in-progress episode.
+*Revisit:* when something other than a fight must enter an episode in progress. A fight played
+by hand is the one pause, and it replays the episode instead (D45).
 
 ### D5 — No floats; deterministic parallel calculations
 All simulation numbers are integers or fixed-point (permille / scaled integers).
@@ -42,8 +42,7 @@ may calculate independent candidates against the same frozen subjective view.
 Results retain their input order and existing stable tie breaks. Causal mutation
 and scheduler events retain their serial total order, so a later decision still
 sees all earlier effects. Independent seed runs may also run concurrently.
-WASM uses the serial calculation, avoiding browser thread requirements while
-producing the same world hashes. (The WASM sentence is superseded by D53.)
+
 
 ### D6 — Permadeath for every player; the human is just a controller
 There is no distinction between the human and a simulated player beyond who
@@ -54,12 +53,11 @@ hitting it is reported as "stalled", which is itself a result.
 *Revisit:* never for the rules; UI affordances for the human are fine.
 
 ### D7 — External controllers are lockstep only
-When an externally controlled player (human or MCP agent) reaches a decision
-point, the simulation blocks until it answers. Their actions are recorded in the
-input log, so runs with external players replay exactly.
-*Revisit:* a real-time ratio may be layered on for the browser game, but the
-simulation itself stays lockstep. (MCP agents and the browser game are superseded
-by D53.)
+When an externally controlled player (the text client, scripted inputs) reaches a
+decision point, the simulation blocks until it answers. Their actions are recorded in
+the input log, so runs with external players replay exactly.
+*Revisit:* a real-time ratio may be layered on for a future game client, but the
+simulation itself stays lockstep.
 
 ### D8 — Content is KDL compiled by Cardinal; no custom syntax in the MVP
 Content (places, monsters, items, verbs, goals, methods, considerations, fact
@@ -68,12 +66,11 @@ validated, direct-indexed pack with a fingerprint. Logic that content needs
 (resolvers, consideration inputs, selectors) is named Rust functions referenced
 by ID. A real DSL syntax is designed only after we know what verbs need to
 express.
-*Revisit:* Phase 4, if data-only definitions hit real limits.
+*Revisit:* if data-only definitions hit real limits.
 
 ### D9 — WebGPU comes after the MVP
-The MVP builds for WASM and checks native/WASM hash equality in CI, but has no
-renderer. The WebGPU observer is the first post-MVP phase. (The WASM build and the
-CI check are superseded by D53.)
+The MVP has no renderer; the observer is a later campaign (see the roadmap). The WASM
+build and the CI hash check this entry first described are gone (D52, D53).
 *Revisit:* no.
 
 ### D10 — Four storage tiers
@@ -96,35 +93,26 @@ Choosing coarse vs. detailed resolution may depend only on simulation state (for
 example, the human avatar's location), never on a camera or inspector.
 
 ### D13 — LLMs are inputs, never the heuristic agents' brains
-Simulated players run deterministic heuristic cognition. LLM agents may play as
-external players over MCP (superseded by D53: the MCP server is removed); their
-actions are inputs. Dialogue realization by LLM
-may come later and must be non-authoritative.
+Simulated players run deterministic heuristic cognition. An LLM
+agent playing as an external player is an input source like any other, and its actions
+are inputs (the MCP server that offered this was removed, D53). Dialogue realization by
+LLM may come later and must be non-authoritative.
 
 ### D15 — Guilds and PK are out of the MVP
 In canon, guild creation unlocks on Floor 3, which is a convenient scope cut.
 Parties, repeated parties and raid groups give us organization-precursor data
 first. Betrayal arrives through broken commitments, unpaid debts and lies rather
 than player-killing.
-*Revisit:* Phase 2.
+*Revisit:* when the roadmap reaches society.
 
-### D16 — Monorepo with Rust-defined, generated contracts
-One repository: Rust workspace (`crates/<name>` holding package `a2-<name>`, plus `xtask`), pnpm workspace
-(`web/packages/*`, `web/apps/*`), content, docs. Every cross-boundary type is
-defined in `a2-protocol` and generated for TypeScript (ts-rs, branded IDs, no
-64-bit integers) and JSON Schema (schemars); generated files are committed and
-CI fails if they are stale. Wire format: externally tagged enums, kebab-case
-variants, snake_case fields. Every boundary has a version constant. The
-simulation runs in a Web Worker; low-frequency traffic is JSON, the per-frame
-projection is flat `u32` rows read zero-copy. TypeScript 7 (strict), Oxlint
-(type-aware), Vitest, Vite. Deno is the TS task layer, pnpm owns npm
-dependencies, no formatter is configured. `make` is porcelain over
-`cargo xtask`. Spec: `docs/STRUCTURE.md`.
-*Revisit:* the UI framework is chosen at the start of Phase 1; the renderer
-language (TS + raw WebGPU vs Rust `wgpu`) likewise.
-(Superseded by D53: the pnpm workspace, the generated TypeScript and JSON Schema,
-the browser worker and the TypeScript toolchain are removed; the wire rules and
-the version constants remain.)
+### D16 — Monorepo with Rust-defined contracts
+One repository: a Rust workspace (`crates/<name>` holding package `a2-<name>`, plus
+`xtask`), content and docs. Every cross-boundary type is defined in `a2-protocol` as plain
+Rust. Wire rules: externally tagged enums, kebab-case variants, snake_case fields, no
+64-bit integers; every boundary has a version constant. `make` is porcelain over cargo and
+`cargo xtask`, and no formatter is configured. Spec: `docs/STRUCTURE.md`.
+(Superseded in part by D53: the pnpm workspace, the generated TypeScript and JSON Schema,
+the browser worker and the TypeScript toolchain are removed and return with the observer.)
 
 ### D17 — Storylets are how authored content meets simulated history
 Three kinds, declared explicitly: **offer** (social acts evaluated from a
@@ -133,9 +121,9 @@ player's own view; quests between players are real commitments), **observe**
 **event** (Cardinal's authored interventions through game-layer actors only).
 Matching is anchored and bounded, never a global query engine. No dependency on
 existing storylet libraries; storylets are a Cardinal content category. MVP:
-offer storylets replace the hand-written social-policy rules (M5); observe
-storylets implement the emergence detectors (M9). Spec: `docs/STORYLETS.md`.
-*Revisit:* a dedicated storylet syntax in Phase 4 if KDL strains.
+offer storylets replace the hand-written social-policy rules; observe storylets
+implement the emergence detectors. Spec: `docs/STORYLETS.md`.
+*Revisit:* a dedicated storylet syntax if KDL strains.
 
 ### D18 — No grind
 Progress comes from few, dangerous, rewarding fights plus discovery, trade and
@@ -146,7 +134,7 @@ carries and safe group farming don't pay; ~1–2 substantial encounter groups pe
 hunting hour; hunting is tiring (~3 h a day); zones have finite spawn pools that
 respawn slowly; every win drops something that matters; skill proficiency is
 danger-scaled too; low combat variance so outcomes follow preparation and
-knowledge; physically reaching a new location pays 200‰ of a level (learning of
+knowledge (see D37); physically reaching a new location pays 200‰ of a level (learning of
 it pays nothing); the human's travel and waiting are compressed. Floor 1
 target: 4–6 fair solo fights per level, a frontliner at level ~10 around day
 15–30 after 40–70 won fights, with the last stretch before the boss about gear,
@@ -154,15 +142,11 @@ knowledge and the raid rather than levels. *Revisit:* if biographies show career
 progression, tune the curves — never add filler fights.
 
 
-### D19 — Version the implemented headless boundaries
-The implemented controller contract is `PROTOCOL_VERSION = 2`, the compiled
-content format is `PACK_FORMAT = 2`, and snapshots use `SAVE_FORMAT = 2` with an
-explicit magic/version header. Breaking boundary changes require version bumps
-and regenerated Rust-defined contracts. Snapshot restore rejects a different
-content fingerprint; replay additionally requires the matching code identity
-(superseded by D51: replay is checked against recorded hashes).
-This supersedes assumptions that the kernel-only wire shapes remain
-compatible with complete Floor 1 state.
+### D19 — Version the headless boundaries
+The controller contract, the compiled content format and snapshots each carry a version
+constant and an explicit magic/version header; breaking changes bump them (the current
+values are in `docs/STRUCTURE.md`). Snapshot restore rejects a different content
+fingerprint; replay is checked against recorded hashes (D51).
 *Revisit:* at the next breaking type, pack or snapshot change.
 
 ### D20 — Explicit social work and terminal settlement
@@ -186,162 +170,70 @@ advances through a real waiting episode while preserving the last diagnostic
 for the next observation. Party followers acknowledge the leader's action with
 a nonzero `Wait`; other actions fail explicitly after their instant acts apply.
 
-### D21 — MVP go/no-go remains pending evidence
-The headless implementation and evaluation tools are available; implementation
-alone does not establish the thesis or authorize Phase 1. Party formation is
-evaluated through co-located invitations and explicit `Meet` commitments for
-remote friends, rather than implicit appointments without proposal terms.
-Record a verdict only
-after full hard-gate validation, a recorded 20-seed emergence evaluation,
-deterministic scripted external replay and the human 100-biography review.
-Sampled allocation accounting is not RSS measurement, and generated biographies
-are not a human qualitative review. No passing verdict is asserted here.
+### D21 — MVP go/no-go needs evidence
+Implementation alone does not establish the thesis. A verdict is recorded only after hard-gate
+validation, a recorded emergence evaluation, deterministic scripted external replay and the
+human 100-biography review. Sampled allocation accounting is not RSS measurement, and
+generated biographies are not a human qualitative review. No passing verdict is asserted.
+(The gates were reduced by D23, D24 and D26.)
 *Revisit:* when those artifacts and reviews are complete; failed emergence or
 qualitative gates call for deeper cognition before a renderer.
 
-
-### D22 — 2026-10-04 baseline fails the MVP gates; corrected evaluation pending
-The 20 full 365-day runs in the v6 baseline all stalled. The median native
-release simulation time was 12.4547475 s, exceeding the 5 s gate. The maximum
-sampled owned-allocation bound was 143,730 B per player (140.361 KiB), exceeding
-the 64 KB memory gate. Seeds 7, 10 and 11 failed the party-roster invariant;
-that pending-join defect has since been fixed, so this baseline is not valid
-acceptance evidence for the corrected implementation.
-
-Raw pattern presence was broken-commitment refusal in 19 seeds, town-stayers in
-20, information broker in 8 and recurring party in 5; the other checklist
-patterns occurred in none. These counts do not establish the required emergence
-checklist. The source artifact is
-[`batches/mvp-v6-base/metrics.json`](../batches/mvp-v6-base/metrics.json).
-Biography generation and evaluation correctly rejected invalid snapshots;
-there has been no complete human biography review or passing verdict. A
-corrected full rerun, hard gates, scripted external replay and qualitative review remain
-pending. This failed baseline does not authorize Phase 1.
-*Revisit:* after the corrected implementation is frozen and evaluated over the
-full seed set with valid snapshots.
-
+### D22 — The first baseline failed the gates
+The 20 full runs of the first complete baseline all stalled, missed the speed and memory
+gates, and three seeds failed the party-roster invariant (a pending-join defect since
+fixed). It was not acceptance evidence. Superseded by the frozen-source evidence of D26.
 
 ### D23 — Scripted external replay verifies the controller boundary
-The user removed model-driven external life trials from MVP verification.
-MCP remains implemented (superseded by D53), and deterministic scripted external turns must replay
-from their input log to the same hash. Paid model trials and the LLM blind
-lineup are optional research; neither blocks the MVP. This supersedes the
-original external-play and blind-lineup requirements without claiming that any
-remaining gate has passed.
-*Revisit:* only if external model trials become an explicitly requested research
-objective.
-
+Deterministic scripted external turns replay from their input log to the same hash. Paid
+model trials and the LLM blind lineup are optional research and block nothing. (The MCP
+server that carried model trials was removed, D53.)
+*Revisit:* only if external model trials become an explicitly requested research objective.
 
 ### D24 — Defer automatic gossip to prioritize MVP acceptance
-The user reduced the current scope: authored `gossip-facts = 0` disables
-automatic tavern gossip and unsolicited ShareFacts offers. Explicit Tell,
-paid information exchanges, guidebooks and direct perception remain shared
-controller paths. The hidden-location three-hop emergence requirement is
-removed; its built detector remains optional analysis. The other seven
-emergence requirements, hard gates and human biography review remain.
+Authored `gossip-facts = 0` disables automatic tavern gossip and unsolicited ShareFacts
+offers. Explicit Tell, paid information exchanges, guidebooks and direct perception remain
+shared controller paths. The hidden-location three-hop emergence requirement is removed; its
+detector remains optional analysis. The uncommitted disclosure layer is removed rather than
+made a prerequisite. This scope decision asserts no passing MVP verdict.
+*Revisit:* automatic gossip and disclosure tracking, if they are explicitly prioritized again.
 
-The uncommitted disclosure layer is removed rather than made a prerequisite.
-Current boundaries remain protocol 2, pack format 3 and save format 3. MCP
-implementation and scripted external replay remain; paid model trials stay
-optional. The one-run offline HTML history remains pending after core
-acceptance. This scope decision asserts no passing MVP verdict.
-*Revisit:* automatic gossip and disclosure tracking after the reduced MVP has
-been accepted, if they are explicitly prioritized again.
-
-### D25 — Gentler combat, repaired raid planning and an offline history checkpoint
-The user authorized lower difficulty. Ordinary enemies now have roughly half
-their former attack and four-fifths their HP/defense; boss phase budgets fit a
-prepared small raid within the existing exchange limit. Permanent death,
-surprise, rewards and the seven emergence requirements remain unchanged.
-
-Verified fixes cover the final-grace raid deadline, shared signup projection,
-explicit recruiting from live announcements, failed formation as an unmet plan
-prerequisite, and the mismatch between the authored boss duration and its
-resolver. Brokers' tavern plans now offer paid facts, and explicit Tell records
-contact once per act. Knowledge-sale events record the whole incoming payment;
-aggregate Col in a bundle must fit the signed chronicle value. No protocol,
-pack or save shape changed; new content IDs were appended.
-
-`make mvp` now runs one simulation and writes its offline, curated HTML history.
-Separate memory instrumentation can certify the peak owned-state allocation
-bound through an exact replay without contaminating release timing. `make test`
-runs the complete suite with optimization, debug assertions and overflow checks;
-the existing worldlab test group fell from 47.65 s to 3.49 s after compilation.
-Workspace checks, Python tests and all five golden seeds (twice native and once
-WASM) passed. Golden hashes changed intentionally for these simulation and
-content changes.
-
-This is an implementation checkpoint, not a passing MVP verdict. The archived
-release probes in `batches/mvp-release-probe` still stalled at day 60, and their
-executable and authored sources are in `batches/mvp-release-checkpoint`.
-Further raid-cohesion work, the final paired 20-seed evaluation, exact peak
-certificates, scripted external replay and the human biography review remain.
-*Revisit:* after the remaining behavior fixes and acceptance evidence are complete.
+### D25 — Gentler combat, repaired raid planning and an offline history
+The owner authorized lower difficulty: ordinary enemies got roughly half their former attack
+and four-fifths their HP and defense, and boss phase budgets were fitted to a prepared small
+raid (superseded as mechanism by D37 and D46: every fight is a battle-engine fight).
+Permanent death, surprise and rewards were unchanged. Fixes to raid planning (the
+final-grace deadline, shared signup projection, recruiting from live announcements, failed
+formation as an unmet plan prerequisite) and to knowledge-sale chronicle values landed.
+`make mvp` writes the offline, curated HTML history, and `make test` runs the suite with
+optimization, debug assertions and overflow checks.
 
 ### D26 — Smaller raids and a reduced emergence acceptance scope
-The user explicitly requested both easier simulation balance and fewer required
-emergence criteria. Raid formation and continued membership now require two
-participants; boss HP and attack budgets are reduced further. Permanent death,
-surprise, shared verbs, deterministic decisions and economic rules remain.
+The owner asked for both easier simulation balance and fewer required emergence criteria.
+Raid formation and continued membership require two participants. Across 20 seeds,
+town-stayers, broken-commitment refusals and recurring parties must each occur in at least
+14, and normal simulation must clear the floor in at least 14 seeds by the cap (the MVP
+README states these over ten seeds). Specialist smiths, information brokers and
+death-caused career changes remain implemented and reported without required occurrence
+rates (the stale-belief death detector is gone, D55). First-clear timing spread is
+diagnostic. Determinism, external replay, speed, memory, chronicle, invariants and the
+100-biography human review retain their requirements; paid services remain optional.
+This supersedes the seven-pattern and ten-day-spread requirements of earlier entries.
 
-Across 20 seeds, town-stayers, broken-commitment refusals and recurring parties
-must each occur in at least 14. Normal simulation must clear the floor in at
-least 14 seeds by the cap. Specialist smiths, information brokers, stale-belief
-deaths (superseded by D55: the detector is gone) and death-caused career changes remain implemented and reported, without
-required occurrence rates. First-clear timing spread is also diagnostic. This
-supersedes the seven-pattern and ten-day-spread requirements retained in D24
-and D25. Determinism, external replay, speed, memory, chronicle, invariants and
-the 100-biography human review retain their requirements; paid services remain
-optional.
+Raid planning gained these rules: attendance results within the current plan are kept
+within the existing eight commitment references and counted when proposing more work;
+followers' advertised work is forecast; initial travel requires a held route and later steps
+remain lazy; organizers need a held route to the boss before announcing; raid attendance
+must refer to the actual signup, and a turn must not announce the same organizer's raid
+twice. Invariant validation rejects overdue activities for living players, and individual
+completion wakes are preserved for members outside a new raid (a partially formed raid once
+stranded its prepared organizer in an old shared wait).
 
-Integration fixes preserve current-plan attendance results within the existing
-eight commitment references, count those results when proposing more work,
-forecast followers' actual advertised work, recognize compatible waits and
-value progress toward an actor's own raid goal. Initial travel requires a held
-route; later steps remain lazy. Organizers need a held route to the boss before
-announcing, and every formed member can plan continued mission progress.
-Raid attendance must refer to the actual signup, and a turn must not announce
-the same organizer's raid twice.
-
-The first full release batch cleared 19 of 20 seeds, but failed the hard gates:
-seed 3 stalled and exceeded speed/memory budgets. Its prepared organizer was
-stranded in an old shared wait after partial raid formation cancelled the
-party's only completion wake. The fix preserves individual completion wakes
-for members outside the new raid, and invariant validation rejects overdue
-activities for living players. Regressions cover partial attendance and tavern
-episodes. Sorted belief lookup and per-kind eviction optimizations preserve
-all 20 world hashes; build-profile detection supports both Cargo layouts.
-
-Frozen-source release evidence is in `batches/mvp-complete`, with its normal
-and memory-audit executables and authored content in
-`batches/mvp-complete-source`. All 20 seeds clear on days 13–53; each required
-pattern occurs in all 20. Maximum simulation time is 4,046,887 microseconds.
-All 20 exact replay certificates pass the owned-state memory bound; the maximum
-is 5,799,945 bytes across 100 players. Chronicle and invariant gates pass.
-Native repeat/replay checks pass for all 20; all five golden seeds match twice
-natively and under WASM. The locally scripted external-controller replay passes
-with four recorded inputs and zero paid model calls. Evidence logs and the
-acceptance report are retained in `batches/mvp-complete/evidence`.
-
-The paired 20-seed, 60-day comparison retains the same code, population and
-horizon: original enemy budgets produce zero clears, chosen budgets produce
-20. Those loaded diagnostic runs are not release-speed evidence; the separate
-365-day-cap batch above supplies that gate. `worldlab compare` records the
-paired differences. Required emergence passes; the five other patterns remain
-diagnostic, including absent specialist and death-driven patterns.
-
-`make mvp` produces its one-run offline history, inspected on desktop and a
-390-pixel mobile viewport. The sample is 877 main-story words, with supporting
-evidence collapsed. The blinded 100-biography packet is ready in
-`batches/mvp-complete-review`; grades remain blank.
-After a human fills the six grade columns, `python3 experiments/assess_review.py
---review batches/mvp-complete-review --reference-run batches/mvp-complete/s1`
-checks the packet's provenance and writes its assessment. All 24 experiment
-tests pass; the actual blank packet correctly remains pending with zero graded
-biographies.
-
-**Decision:** implementation and automated gates pass. Final MVP go/no-go is
-pending the human biography review; no qualitative pass is claimed.
+The frozen-source release batch cleared all 20 seeds in 13 to 53 days within the speed and
+memory gates and passed native repeat and replay checks and the scripted external replay
+with zero paid model calls. Enemy budgets mattered: in a paired 60-day comparison the
+original budgets produced no clears and the chosen ones produced 20. The final go/no-go
+waits on the human biography review; no qualitative pass is claimed.
 *Revisit:* after human biography grading.
 
 ### D27 — Faster experiments, curated lives and editable content identity
@@ -349,9 +241,7 @@ pending the human biography review; no qualitative pass is claimed.
 Native independent seed runs and checks use bounded workers. Threads may also
 evaluate frozen simulation inputs when measurements justify it; scheduler events
 and causal mutations keep their deterministic total order. Small method-scoring
-batches did not benefit from threading on the loaded development host. Individual
-proposal replies now compute only the evidence they need, and report cards reuse
-indexed biographies and story detections.
+batches did not benefit from threading.
 
 Biographies use authored templates and recorded storylet evidence, with at most
 twelve curated beats and durable causal links. Raw chronicle evidence remains
@@ -360,15 +250,10 @@ available. Reports show cumulative-XP rankings and authored item rarity colors.
 Content IDs are regenerated densely from source order; retained source
 definitions and append-only enforcement are disabled, with legacy code preserved
 in tests. Player names are composed from authored given/family pools and selected
-without replacement by the seeded name stream. Required item rarity changes the
-pack boundary to format 4; old packs require their original executable. Runtime
-entity slots remain stable for history references, and snapshots still require
-the exact original content fingerprint.
-
-Raid formation now captures each shared boss-pattern belief with its original
-sender before sharing mutates the listeners' beliefs. This fixes a reproduced
-panic and corrects donor provenance, intentionally changing some world hashes.
-Golden hashes must be regenerated for this fix and the changed content pack.
+without replacement by the seeded name stream. Runtime entity slots remain stable for history references, and
+snapshots still require the exact original content fingerprint. Raid formation captures
+each shared boss-pattern belief with its original sender before sharing mutates the
+listeners' beliefs, so donor provenance is right.
 
 ### D28 — Remove pinned golden hashes and `make bless`
 
@@ -393,10 +278,8 @@ hashes of two git refs directly rather than storing them.
 `docs/BATTLE.md` replaces the abstract combat resolver with a deterministic,
 event-driven battle engine: anatomy, per-part armor, phased actions, a
 perception-limited decision layer, and narration built on storylets. This
-supersedes the "abstract combat" framing of D2 and D18 and the Phase 3 "tactical
-combat for the human" item in the roadmap. `docs/mvp/floor1.md` §5 and the roadmap
-text are rewritten when the world first runs on the new engine, not before; until
-then they describe the code as it is.
+supersedes the "abstract combat" framing of D2 and D18 and the roadmap's old "tactical
+combat for the human" item.
 *Revisit:* if the engine's per-fight cost or authoring burden threatens the MVP.
 
 ### D30 — Three battle crates, independent of the world
@@ -478,13 +361,10 @@ The world resolves every encounter in the battle engine through one bridge
 left on them comes back out of the `Outcome`. This supersedes the "abstract combat"
 part of D2 and the "low combat variance" clause of D18 as mechanisms; their aims
 stand (fights few, dangerous, decided by preparation and level, readable afterwards).
-The boss fight alone keeps the old exchange loop, in a module marked legacy, until
-the raid layer replaces it. A level is the battle attribute `experience`; nothing
+(The boss fight kept the old exchange loop until D46 moved it.) A level is the battle attribute `experience`; nothing
 else about a person's attributes changes with level. Hit points remain the world's
 measure between fights and move by the same share vitality moved in the fight.
 People carry injuries, stress and what their weapon has taught them between fights.
-*Revisit:* when the boss moves to the engine, delete the legacy module and the
-tuning keys only it reads. Done in D46.
 
 ### D38 — A kept fight is its setup
 
@@ -734,9 +614,9 @@ loses what an author meant.
 
 **Decision.** Food and drink, fishing, pastimes, habits, housing, a rebuilt materials
 and crafting system, a point-bought character sheet and an authored canon cast join
-the MVP as the world-enrichment campaign ([ENRICHMENT.md](ENRICHMENT.md)). It is a
-plan; nothing is built. The scope lines it supersedes in VISION, the MVP README, the
-roadmap and floor1.md are edited when its first milestone lands.
+the MVP as the world-enrichment campaign ([ENRICHMENT.md](ENRICHMENT.md)). It is the
+second campaign of the roadmap and is not built yet; the scope lines it supersedes in
+VISION, the MVP README and floor1.md are edited when its first milestone lands.
 
 **Why.** People who differ only by six numbers, own nothing anyone made, live nowhere
 and do nothing between fights but mend cannot have the lives the north star asks for.
@@ -781,24 +661,19 @@ program; record the revision explicitly beside the digest then, at save time.
 **Decision.** `wasm32-wasip1`, wasmtime and `a2-runner` are removed. `cargo xtask
 determinism` takes no flags: it builds `worldlab` and `battlelab` in release, runs
 `worldlab run --seed N` and `battlelab digests --seed N` twice each in separate
-processes for seeds 1, 2, 3, 42 and 1337, and requires identical output. The browser
-target (`wasm32-unknown-unknown` with `wasm-bindgen`) stays: `make wasm-check` and
-`make wasm` still gate that the simulation, analysis and battle crates compile for it
-(superseded by D53: the browser target is removed too).
+processes for seeds 1, 2, 3, 42 and 1337, and requires identical output. (The browser
+target this entry kept was removed too, D53.)
 
 **Why.** The WASI runner existed to compare hashes across targets. It was the only
 reason for a second executable, a second toolchain target, a tool outside the
 toolchain, and three modes of one command, and the gate was already being run without
 it. The determinism rules (no floats, fixed-width integers, ordered containers, keyed
-streams) are what make the browser build agree; they are enforced by lints and stay.
+streams) are lint-enforced and stay.
 
-**Cost.** No gate compares a browser hash with a native one any more. `a2-wasm` still
-exports `run_hash` for doing so by hand, and a browser test should take that over when
-the browser client exists. The determinism run now compiles the content tree in each
-process, which puts Cardinal inside what must repeat.
+**Cost.** No gate compares a browser hash with a native one. The determinism run
+compiles the content tree in each process, which puts Cardinal inside what must repeat.
 
-**Revisit when.** The browser client runs worlds: add a headless-browser comparison of
-`run_hash` against `worldlab run` then.
+**Revisit when.** The browser client runs worlds (see D53).
 
 ### D53 — Native tools only: the browser build, the MCP server and generated contracts are removed
 

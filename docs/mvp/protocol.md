@@ -5,23 +5,29 @@ state, and they share one interface:
 
 ```rust
 pub enum Controller {          // part of World state (hashed)
-    Heuristic,                 // agent::decide — deterministic cognition (agents.md)
-    External(SlotId),          // a human at the text client, or scripted inputs
-}
-
-pub enum SlotBackend {         // lives in World::external, which is NOT serialized or hashed
-    Live(Box<dyn ExternalSource>),   // text client
-    Replay(InputLogReader),          // reads Turns back from inputs.log
+    Heuristic,                 // agent::decide: deterministic cognition (agents.md)
+    External(u16),             // a human at the text client, or scripted inputs; the number is a slot
 }
 ```
 
-Whether an external slot is live or replaying is a property of the harness,
-not of the world, so a replayed run hashes identically to the original.
+`World::setup_external(player, slot)` turns a living player into an external
+one. The turns an external controller submits are appended to
+`World::input_log` (§4). The log is part of the saved world, so a replayed run
+hashes identically to the original.
 
 The simulation asks a controller for a `Turn` when the player reaches a
-decision point, giving it an `AgentView`. That is the entire contract. There is
+decision point, giving it an `Observation`. That is the entire contract. There is
 no human-only or AI-only verb, rule or information channel
 ([D6](../DECISIONS.md), [AGENTS.md](../../AGENTS.md) invariant 5).
+
+The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn`,
+`Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
+JSON and postcard. The wire rules and the table of formats are in
+[STRUCTURE.md §4](../STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
+constant in the crate (`6`); every observation carries it as `protocol`.
+
+No model-driven controller exists. Anything that can turn an `Observation`
+into a `Turn` can drive a player.
 
 ## 1. Lockstep
 
@@ -30,73 +36,74 @@ no human-only or AI-only verb, rule or information channel
   controller submits a valid `Turn`. Nothing else happens in the world meanwhile.
 - Only one decision can ever be pending, so multiple external players need no
   coordination: they simply take turns in event order.
-- There are no timeouts in the simulation. Harnesses may impose budgets (e.g.
-  max tool calls) outside it.
+- There are no timeouts in the simulation; a harness may impose budgets.
 
-## 2. Observation: the serialized `AgentView`
+## 2. Observation
 
 What an external controller receives at each decision point. The same structure
-backs `AgentView` for heuristic agents; the JSON is a projection of it.
+is the view heuristic agents decide from; the JSON is a projection of it.
 
-The target shape is below. It follows the wire rules
-([STRUCTURE.md §4](../STRUCTURE.md#4-the-contracts)): externally tagged enums,
-kebab-case variants, snake_case fields, numeric IDs, no 64-bit integers.
-**In observations every entity reference is an `{ "id", "name" }` pair** so
-humans and LLMs can read it; in turns, references are bare IDs. The Rust type
-(`a2_protocol::Observation`) is versioned independently of the compiled pack.
-Protocol version 2 adds the player's inventory, skills, policy, persistent mind,
-local perception, outcomes, beliefs, relationships, inbox, commitments and
-offer opportunities. References in observations carry typed IDs and names;
-commands continue to use bare typed IDs. The mind retains at most one recent
-shock, identified by the player's own chronicle event and time, so career review
-can cite an actual near-death or wealth loss. It reveals no other player's private
+**Views carry ids, not names.** Every entity reference in an observation is an
+`{ "id": ... }` object (`NamedPlayer`, `NamedLocation`, `NamedItemKind` and
+their siblings hold only `id`), and a belief carries no text. Whoever shows a
+view to a person looks the name up (`World::player_name`, `content.<kind>[id].name`
+in the loaded pack). The strings that remain are the player's own `self.name`,
+the names of other combatants in a fight request, and descriptive text (quest
+descriptions, offer descriptions, memory text, journal text). In turns,
+references are bare ids.
+
+The observation includes the player's inventory, skills, policy, persistent
+mind, local perception, outcomes, beliefs, relationships, inbox, commitments,
+offer opportunities and, while a fight waits, the fight (§4). Beliefs and
+relationships are bounded; heuristic and external controllers receive the same
+subjective decision state. The mind retains at most one recent shock,
+identified by the player's own chronicle event and time, so career review can
+cite an actual near-death or wealth loss. It reveals no other player's private
 shocks. `self.knowledge_sales_this_week` counts the player's completed paid
 fact/guide exchanges in the current calendar week (`floor(day / 7)`), once per
 exchange regardless of the number of topics or books. The count resets with
 the week and reveals no other player's sales.
 
+The example is abridged: `self` also carries `injuries`, `stress` and
+`stress_shaken`, and the observation carries `mind`, `beliefs`, `relationships`,
+`opportunities` and `battle`. `a2_protocol::Observation` is the complete contract.
+
 ```json
 {
-  "protocol": 2,
+  "protocol": 6,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
     "id": 17, "name": "Haru", "alive": true, "level": 7, "xp": 140, "xp_next": 1000,
     "hp": 312, "hp_max": 480, "fatigue": 410, "col": 655, "knowledge_sales_this_week": 2,
-    "location": { "id": 3, "name": "Horunka Forest" },
-    "visited_locations": [ { "id": 3, "name": "Horunka Forest" } ],
-    "explored_locations": [],
-    "weapon": { "item": 3021, "kind": { "id": 5, "name": "Small Sword" }, "plus": 2, "durability": 61 },
-    "armor": { "item": 3022, "kind": { "id": 9, "name": "Leather Coat" }, "plus": 0, "durability": 80 },
-    "skills": [ { "slot": 0, "skill": { "id": 0, "name": "Combat" }, "proficiency": 214 } ],
-    "inventory": [ { "item": null, "kind": { "id": 12, "name": "Boar Hide" }, "qty": 9, "plus": 0, "durability": 0 } ],
-    "quests": [],
+    "location": { "id": 3 },
+    "weapon": { "item": 3021, "kind": { "id": 5 }, "plus": 2, "durability": 61 },
+    "skills": [ { "slot": 0, "skill": { "id": 0 }, "proficiency": 214 } ],
+    "inventory": [ { "item": null, "kind": { "id": 12 }, "qty": 9, "plus": 0, "durability": 0 } ],
     "party": { "id": 44, "suspended": false,
-               "leader": { "id": 17, "name": "Haru" },
-               "members": [ { "id": 17, "name": "Haru" }, { "id": 23, "name": "Mei" }, { "id": 61, "name": "Taro" } ],
+               "leader": { "id": 17 },
+               "members": [ { "id": 17 }, { "id": 23 }, { "id": 61 } ],
                "next_action": { "hunt": { "hours": 3 } } },
     "raid": null,
     "policy": { "potion_below": 450, "retreat_below": 250, "tavern_talk": 2, "share": "guarded", "fights": "habit" }
   },
   "last_outcome": {
     "action": { "hunt": { "hours": 3 } }, "minutes": 210, "encounters_won": 4,
-    "damage_taken": 288, "potions_used": 1, "col": 74, "xp": 940,
-    "loot": [ { "item": null, "kind": { "id": 13, "name": "Wolf Fang" }, "qty": 2, "plus": 0, "durability": 0 } ],
-    "learned": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "text": "Hidden Hollow exists", "value": 1,
+    "damage_taken": 288, "potions_used": 1, "col": 74, "xp": 940, "loot": [],
+    "learned": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "value": 1,
                    "confidence": 1000, "source": "observed", "learned": 8580, "last_confirmed": 8580, "hops": 0 } ],
     "events": [ "saved" ]
   },
   "here": {
-    "location": { "id": 3, "name": "Horunka Forest" },
+    "location": { "id": 3 },
     "inn": null,
-    "players": [ { "player": { "id": 23, "name": "Mei" }, "level": 6, "party": 44, "raid": null,
-                   "weapon": { "item": 4000, "kind": { "id": 5, "name": "Small Sword" }, "plus": 1, "durability": 61 } } ],
+    "players": [ { "player": { "id": 23 }, "level": 6, "missing_parts": [], "party": 44, "raid": null,
+                   "weapon": { "item": 4000, "kind": { "id": 5 }, "plus": 1, "durability": 61 } } ],
     "vendors": [], "quest_givers": [], "landmarks": [],
-    "routes": [ { "to": { "id": 2, "name": "Horunka" }, "minutes": 20 },
-                { "to": { "id": 4, "name": "Hidden Hollow" }, "minutes": 40 } ]
+    "routes": [ { "to": { "id": 2 }, "minutes": 20 }, { "to": { "id": 4 }, "minutes": 40 } ]
   },
   "inbox": [
-    { "id": 912, "from": { "id": 40, "name": "Ren" }, "time": 8640,
+    { "id": 912, "from": { "id": 40 }, "time": 8640,
       "content": { "proposal": { "exchange": {
         "give": { "goods": [ { "col": { "amount": 90 } } ] },
         "want": { "goods": [ { "items": { "kind": 12, "qty": 9 } } ] },
@@ -108,11 +115,9 @@ the week and reveals no other player's sales.
 }
 ```
 
-Version 2 includes bounded beliefs and relationships in each observation so the
-heuristic and external controller receive the same subjective decision state.
-The player's chronicle is not pushed every turn. The example above illustrates
-the local-perception portion; the `a2_protocol::Observation` type is the complete
-wire contract.
+A belief's `source` is `"observed"`, `"inferred"`, `{ "told": { "source": { "id" } } }`
+or `{ "guide": { "author": { "id" }, "item" } }`. The player's chronicle is not
+pushed every turn: the text client's `journal` command reads it on request.
 
 `run_end` is the public terminal notification: `"floor-cleared"`, `"all-dead"`,
 `"stalled"`, or `null` while the run continues. A player's death is separately
@@ -120,18 +125,19 @@ reported by `self.alive = false`; its local perception then has no current
 players, vendors, quests or routes. A controller stops submitting turns after
 its death or a terminal notification.
 
-Own party and raid rosters include named members and the leader's committed
-`next_action`, when there is one. They never reveal another group's plan.
-A party's `suspended` flag preserves membership during a raid while ordinary
-party actions are suspended. Persistent goals expose their origin and
+Own party and raid rosters list their members by id and include the leader's
+committed `next_action`, when there is one. They never reveal another group's
+plan. A party's `suspended` flag preserves membership during a raid while
+ordinary party actions are suspended. Persistent goals expose their origin and
 abandonment timers; intention steps retain bound actions and repetition
 conditions so the same subjective state supports every controller.
 
-From M5 the observation also lists `opportunities`: the offer storylets that
-match *this player's* view right now, each with its cast and the act it would
-submit (e.g. "ask Taro to escort you to Tolbana for 100 col"). Heuristic agents
-choose among exactly the same matches; for external players they are
-suggestions they can submit, edit or ignore.
+`opportunities` lists the offer storylets that match *this player's* view right
+now, each with its cast and the act it would submit (for example, ask Taro to
+escort you to Tolbana for 100 col). The simulation computes them for a living
+player while the run continues. Heuristic agents choose among exactly the same
+matches; for external players they are suggestions they can submit, edit or
+ignore.
 
 ## 3. The `Turn`
 
@@ -147,7 +153,8 @@ suggestions they can submit, edit or ignore.
 ```
 
 This is exactly what `a2_protocol::Turn` serializes to (a wire-format test pins
-it). The second `tell` is a lie if Haru doesn't believe the Hollow's danger is 9.
+it, and `tests/conformance/*.json` fixtures round-trip). The second `tell` is a
+lie if Haru doesn't believe the Hollow's danger is 9.
 
 - `acts`: up to `MAX_ACTS_PER_TURN` (32) instant acts, applied **in order**. An
   oversized turn from an active player applies no acts and starts no action;
@@ -175,152 +182,164 @@ it). The second `tell` is a lie if Haru doesn't believe the Hollow's danger is 9
   `wait` is invalid. After `leave-party` releases membership, the same turn's
   action is validated normally as the player's own episode.
 
+The verb set (the `Action` and `Act` variants, and the proposal kinds) is in
+[content-cardinal.md §3](content-cardinal.md#3-the-verb-set-mvp); the text client's
+`help` prints each verb with its description. `Action::BattleMove` (§4) is the one
+action that exists only while a fight waits.
+
 Monetary Pay amounts, individual Col goods and aggregate Col in each proposal
 bundle must not exceed `i32::MAX`. Aggregate validation runs before mutation;
 splitting an excessive payment into smaller entries does not bypass the limit.
 
-Verb names, parameter schemas and descriptions are generated from content
-([content-cardinal.md §3](content-cardinal.md#3-the-verb-set-mvp)).
-
-Version 2 also adds the instant `announce-raid` act with `boss`, `at` and
-`window` fields. It establishes a meeting before other players send
-`raid-signup` proposals to the organizer. An announcement is a player action;
-raid formation follows accepted sign-ups and actual attendance.
-
-The `use` act in version 2 takes `kind: ItemKindId` and consumes one stackable
-consumable. Stack entries have no unique item ID; their observation `item`
-field is `null`. Equipment and guide references continue to use `ItemId`.
+`announce-raid` (`boss`, `at`, `window`) establishes a meeting before other players
+send `raid-signup` proposals to the organizer; raid formation follows accepted
+sign-ups and actual attendance. `use` takes `kind: ItemKindId` and consumes one
+stackable consumable; stack entries have no unique item id, so their observation
+`item` is `null`. Equipment and guide references use `ItemId`.
 
 ## 4. Input log and replay
 
 Every `Turn` an external controller submits (including ones whose action was
-invalid) is appended to `inputs.log` as a postcard frame
-`(time, seq, player, attempt, Turn)`. Replaying a run sets the slot's backend to
-`Replay`, which returns logged turns in order. If the simulation asks for a
-decision that does not match the next frame (different time, seq, player or
-attempt), replay stops with a **divergence error** pointing at the frame —
+invalid) is appended to `World::input_log` as
+`InputRecord { time, seq, player, attempt, turn }`. The log is part of the
+saved world. A run directory stores it as `inputs.log`, a sequence of
+length-prefixed postcard frames; loading a run refuses an `inputs.log` that
+differs from the final snapshot's log.
+
+Replaying a run (`World::replay`, `worldlab verify`) marks the players named in
+the log as external and feeds the logged turns back in order. If the simulation
+asks for a decision that does not match the next frame (different time, seq,
+player or attempt), replay stops with a **divergence error** naming the frame,
 which means the code, content or seed differ from the original run.
 
 Heuristic players are not logged; they are regenerated.
 
 ### Fights that wait for a choice
 
-A fight is resolved inside the episode that meets it, and for anyone who leaves
-fighting to habit that is all there is to say. For a player who decides for
-themself it has to stop and ask. The design, in four statements:
+A fight is resolved inside the episode that meets it; for anyone who leaves
+fighting to habit that is all there is to say. A player whose policy says
+`fights: by-hand` is asked at each of their decisions in a fight. How the fight
+stops, is asked about and resumes is in
+[BATTLE.md, "A fight played by hand"](../BATTLE.md#a-fight-played-by-hand). What the
+protocol carries:
 
-1. **The question is an ordinary pending decision.** When an episode that meets
-   things is about to end and someone living in the group decides for themself,
-   the episode is first tried on a copy of the world. If a fight in it reaches one
-   of that player's decisions with no choice to play, the copy is thrown away,
-   nothing has happened, and the world stops with the usual pending decision for
-   that player plus `pending_battle`: which fight, who they are in it, and the
-   exact `CombatView` the engine built for the decision. The observation carries it
-   as `battle`, a `BattleRequest`: the player's own state exactly, everyone else as
-   they perceive them, the blows they can see coming, and up to 48 `options` by
-   ability name and target.
-2. **The answer is a `Turn`.** Its action is `battle-move { option, aim }`: an index
-   into `options`, and an aim from that option's `aims` when the blow can be aimed.
-   While a fight waits no act is taken and no other action is accepted
-   (`not-allowed-here`); a choice that was not offered is `invalid-params` and the
-   question stands. Outside a fight `battle-move` is refused. A third refusal lets
-   habit take the choice, as a third refusal elsewhere lets time pass.
-3. **Choices are replayed, not resumed.** Each accepted choice is appended to the
-   world's `battle_inputs` for that episode and the episode ends again from its
-   start: every fight in it is resolved from its `Setup` with the choices made so
-   far, until one needs another or the episode completes. Then the choices are
-   dropped, except that a kept fight stores its own. The engine is deterministic,
-   so this is the same fight each time; it means a world never holds a half-run
-   battle, a snapshot taken mid-fight is an ordinary snapshot, and the input log
-   needs no new frame type.
-4. **Past the decider, there is one path.** The engine is given a `Deciders` that
-   answers with habit for some combatants and with the stored choices for others.
-   It validates, begins and resolves every intent the same way and never learns
-   which kind it was given (`the_engine_never_names_a_kind_of_controller`).
+1. **The question** is an ordinary pending decision. The player's observation
+   carries `battle`, a `BattleRequest`: `encounter`, `actor` (their own id in the
+   fight), `tick`, `self` (their gauges, statuses, hurt parts, morale and band,
+   exactly), `allies` and `enemies` (each as perceived: id, name, kind, coarse
+   health, out, distance, engaged, guarding, open, visibly hurt parts), `intents`
+   (blows they can see coming, and how much of each they can read) and `options`
+   (up to 48: an ability name, a target and the `aims` it may take).
+2. **The answer** is a `Turn` whose action is `battle-move { option, aim }`: an
+   index into `options`, and an aim from that option's `aims` (omitted or `null`
+   when the blow cannot be aimed). While a fight waits, every act fails and every
+   other action is refused (`not-allowed-here`); a choice that was not offered is
+   `invalid-params` and the question stands. Outside a fight `battle-move` is
+   `not-allowed-here`. A third refusal lets habit take the choice.
+3. **The log is unchanged.** Battle moves are turns, logged with the time and
+   sequence of the episode's end. The world never holds a half-run battle, so a
+   snapshot taken mid-fight is an ordinary snapshot.
 
-The input log is unchanged: battle moves are turns, logged with the time and
-sequence of the episode's end, and replay matches them like any others.
+Only an external controller is asked; a heuristic player whose policy says `by-hand`
+fights by habit.
 
 ## 5. What the observation shows
 
-Visible local players disclose only their current party and raid IDs alongside
-public equipment and level. These memberships reveal no distant players,
-other group rosters, or private intentions.
+Visible local players disclose only their current party and raid ids alongside
+public equipment, level and any parts plainly gone. These memberships reveal no
+distant players, other group rosters, or private intentions.
 
-The observation includes the player's own visited and explored locations in
-ID order. Travel history distinguishes visited places from locations merely
-learned about; exploration history records completed searches at their actual
-location, separately from arrival.
-Local perception also contains the visible inn's fee and coverage duration,
-local vendors' buyback quotes for the player's inventory, and repair/upgrade
-quotes for their weapons. Upgrade quotes include required materials and the
-advertised success chance. These quotes are absent when no corresponding
-local service is visible; they reveal no distant vendors or other inventories.
-Accepted/completed quests stay in `self.quests` away from their giver, retaining
-the known location, required material and quantity, and reward. Active commitments
-summarize only unique items explicitly offered in their proposal: item kind,
-condition and public author metadata. Offered guides list fact keys, never
-unread fact values.
+The observation includes the player's own visited and explored locations in id
+order (a place learned about is not a place visited; exploration records completed
+searches at their actual location). Local perception contains the visible inn's fee
+and coverage duration, local vendors' buyback quotes for the player's inventory,
+and repair and upgrade quotes for their weapons (upgrade quotes include the
+required materials and the advertised success chance); these are absent when no
+such service is visible and reveal no distant vendors or inventories. Accepted and
+completed quests stay in `self.quests` away from their giver, with the known
+location, required material and quantity, and reward. Active commitments summarize
+only unique items explicitly offered in their proposal (kind, condition, public
+author metadata); offered guides list fact keys, never unread fact values.
 
 Everything an external player can learn about the world it learns the way any
 player does: by being there, by being told, by reading. There is no way to ask
-for truth. These model-driven trials are optional research; MVP verification
-uses deterministic scripted external turns and exact input-log replay.
-An MCP server that served AI agents was removed ([D53](../DECISIONS.md)); the
-protocol above is unchanged and an adapter can be rebuilt on it.
+for truth.
 
 ## 6. The text client (`worldlab play`)
 
 ```
-worldlab play --as 17 --seed 42
+worldlab play --as <PLAYER> [--seed N] [--content DIR] [--players N] [--overlay FILE]
+              [--battle-content DIR] [--battle-text DIR] [--day-cap DAYS] [-o RUN_DIR]
 ```
 
-A REPL over the same protocol: prints the observation in readable form and
-accepts commands that map one-to-one to acts and actions:
+`--as` names the external player by id or unique name; the other flags are the run
+options ([worldlab.md §2](worldlab.md#2-commands)). With `-o` the session is saved
+as a run directory (`inputs.log` included), so `verify` and `trace` work on it.
+
+A REPL over the same protocol. Whenever a decision is pending it prints the
+observation as JSON (ids, not names), then reads one line: a command, or a
+complete `Turn` as a JSON object. Inspection commands never advance the clock:
 
 ```
-> look
-> beliefs location-exists
+look                      the whole observation
+status | mind             self, or the mind
+beliefs [fact-kind]       held beliefs, optionally of one kind
+relationships | messages | commitments
+journal [days]            chronicle events the player took part in, with rendered text
+help                      the verbs, with their descriptions
+quit
+```
+
+Every other command maps one-to-one to an act or an action (`help` lists them with
+their descriptions; the argument forms are in `crates/worldlab/src/client.rs`).
+Acts queue; an action sends the queued acts and itself as one `Turn` and prints the
+`TurnReport` (`act_failures`, `action_failure`):
+
+```
 > reply 912 accept
-> tell 23 location-exists "Hidden Hollow"
+> tell 23 location-exists 4
 > hunt 3h
 ```
 
-Its existence in the MVP proves the "no protagonist exceptions" rule before any
-UI exists. A later client, such as the Phase 1 browser observer, would speak the same protocol.
+Locations, item kinds, quests, skills and fact kinds are given by name or id;
+players by id (or by name for someone in view). A fight's choice is `battle-move
+<option> [aim]` (also `move`). The session ends on `quit`, at end of input or at
+the day cap, and prints the final world hash.
 
-Run the local external replay verification with a binary built from the source
-being verified and the corresponding content directory:
+### External replay check
+
+`experiments/external_replay.py` verifies the external input path locally, with no
+model or network calls. Run it with a worldlab binary built from the source being
+verified:
 
 ```sh
 python3 experiments/external_replay.py --worldlab target/release/worldlab \
   --content content --output runs/external-replay-final
 ```
 
-The output directory must be new. The script copies the binary into it, reads
-the player's observations through `worldlab play`, checks that `look` leaves
-the observation unchanged, and submits four shared `Turn` objects. The first
-turn reapplies the player's observed policy and waits; subsequent turns alternate
-travel along a visible route with waiting. It accepts only successful turn
-reports, checks that the clock advanced, and quits at a pending external
-decision. It then checks the four framed inputs, runs the copied binary's
-`verify` command against the saved checkpoint, and checks that its replay trace
-contains the exact submitted turns and successful results. `report.json` records the exact
-code/content fingerprints and matching final hash; `transcript.jsonl`, stderr,
-the copied binary, replay trace, and the run files preserve the evidence. No model or network
-calls are involved.
+The output directory must be new (`--seed`, default 42, and `--player`, default 17,
+choose the session). The script drives `worldlab play` with the copied binary: it
+checks that `look` leaves the observation unchanged, submits four shared `Turn`
+objects (the first reapplies the observed policy and waits, the rest alternate
+travel with waiting), accepts only successful reports, and quits at a pending
+decision. It then checks the four framed inputs, runs `worldlab verify` on the
+saved run, and checks that `worldlab trace` over the same window reproduces the
+submitted turns with successful results. `report.json` records the code and content
+fingerprints and the final hash; the transcript, stderr, binary, trace and run
+files keep the evidence.
 
-This finite checkpoint verifies the external input-log replay requirement.
-It does not claim a completed life, a floor clear, or qualitative controller
-evaluation. The separate resolver/replay regression checks the death boundary
-where same-minute survivor decisions must remain pending.
+This finite checkpoint verifies the external input-log replay. It does not
+claim a completed life, a floor clear, or qualitative controller evaluation.
+The resolver and replay tests separately cover the death boundary, where
+same-minute survivor decisions must remain pending.
 
 ## 7. Failures fed back to controllers
 
-Resolvers and `apply` report structured failures (`TargetUnavailable`,
-`NotAtLocation`, `InsufficientCol`, `PartyFull`, `BossEngaged`,
-`UnknownRoute`, `WeaponBroken`, …). Heuristic agents receive them in
-`AgentView.failures` and replan; external controllers receive them in the
+Resolvers and `apply` report structured failures: `TargetUnavailable`,
+`NotAtLocation`, `NotAllowedHere`, `UnknownRoute`, `InsufficientCol`,
+`MissingItems`, `MissingSkill`, `WeaponBroken`, `PartyFull`, `BossEngaged`,
+`LieNotAllowed` and `InvalidParams`. Heuristic agents receive them in
+`Observation.failures` and replan; external controllers receive them in the
 observation. Failures are also the most common trigger for belief correction:
 trying to reach a smith who has died teaches you that the smith has died.
 
@@ -328,8 +347,9 @@ trying to reach a smith who has died teaches you that the smith has died.
 
 Some choices happen *inside* an episode, where no controller is consulted:
 when to drink a potion, when a party leader calls a retreat, which tavern
-conversations a player has, and what they let slip in them. These are
-**reflexes**, and they work the same for every player:
+conversations a player has, what they let slip in them, and whether a fight
+waits for them. These are **reflexes**, and they work the same for every
+player:
 
 ```rust
 pub struct Policy {
@@ -342,16 +362,17 @@ pub struct Policy {
 ```
 
 - Heuristic players derive their `Policy` from traits at each daily review.
-- External players start with a default policy and change it with the act
-  `set-policy`. Tavern sharing follows the same `share` rules for every
-  controller: Open allows eligible held facts; Guarded withholds secrecy ≥ 300
-  even from friends; Secretive allows only deaths (`player-alive = 0`) and
-  reputation. Held values are shared unchanged, including misinformation. The
-  resolver never fabricates a value: lying requires an explicit `tell` with a
-  supplied `value`.
-- Before the gossip topic budget, local perception suppresses positive survival
-  and current-location reports about visibly present non-traveling players.
-  Remote reports, traveling-player reports and deaths remain eligible.
+- External players start with a default policy (`tavern_talk` 1, `share`
+  open, `fights` habit, thresholds from the tuning block) and change it with
+  the act `set-policy`. A `tavern_talk` above 4 is `invalid-params`. Tavern
+  sharing follows the same `share` rules for every controller: Open allows
+  eligible held facts; Guarded withholds secrecy ≥ 300 even from friends;
+  Secretive allows only deaths (`player-alive = 0`) and reputation. Held values
+  are shared unchanged, including misinformation. The resolver never
+  fabricates a value: lying requires an explicit `tell` with a supplied `value`.
+- Before the gossip topic budget, positive survival and current-location reports
+  about visibly present non-traveling players are suppressed; remote and traveling
+  reports and deaths stay eligible.
 
 This keeps "no protagonist exceptions" honest: the human has the same
 reflexes as everyone else, and controls them through the same verb set.

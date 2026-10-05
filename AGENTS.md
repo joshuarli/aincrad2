@@ -7,8 +7,9 @@ of them in the same change and say which.
 ## Hard invariants (the simulation is worthless if any of these break)
 
 1. **Determinism.** `code version + content fingerprint + seed + input log`
-   must reproduce a run bit-for-bit. CI checks this by running each case twice
-   in separate native processes and requiring identical hashes.
+   must reproduce a run bit-for-bit. `make determinism` (part of `make ci`) checks
+   this by running each case twice in separate native processes and requiring
+   identical hashes.
    - No `f32`/`f64` anywhere in `crates/{base,content,protocol,sim,analysis,battle,battle-text}`
      (`#![deny(clippy::float_arithmetic)]` plus `make lint-floats`, which bans
      the tokens outright). Use `Permille`, `Score`, and the integer helpers in
@@ -26,11 +27,11 @@ of them in the same change and say which.
      semantics), never ad hoc. Overflow checks are on in every profile; overflow
      is a bug, not wraparound.
    - Tie-breaks are explicit and end in ascending ID order.
-2. **Agents cannot see the world.** Decision code receives `AgentView` and
-   returns a `Turn`. It must not import `World` or call `truth()`. If you need
+2. **Agents cannot see the world.** Decision code receives the agent's view (an
+   `a2_protocol::Observation`) and returns a `Turn`. It must not import `World` or call `truth()`. If you need
    information in a decision, it must come from a belief, a perception, or the
    agent's own state. Only resolvers and observation code read truth.
-3. **Decision and mutation are separate.** `decide(&AgentView) -> Turn`;
+3. **Decision and mutation are separate.** `decide(&Observation, &Content) -> Turn`;
    `world.apply(player, turn)` validates against truth and mutates.
 4. **One verb, one definition.** A verb is defined once in content plus one
    resolver in `sim::verbs`. Heuristic agents and the human client both go
@@ -99,7 +100,8 @@ TypeScript or JSON Schema (see D53 in `docs/DECISIONS.md`).
 
 ## Commands
 
-`make help` lists everything. Before pushing: `make check test determinism`.
+`make help` lists everything. There is no CI service: `make ci` (`check`, `test`,
+`determinism` and the battle suites) is the gate a change must pass.
 Determinism stores no pinned hashes, so intentional behavior changes need no
 acknowledgement step; judge them with `worldlab batch` and `worldlab compare`
 (see Testing). There is no formatter anywhere: do not add rustfmt config,
@@ -112,7 +114,7 @@ acknowledgement step; judge them with `worldlab batch` and `worldlab compare`
 - `cargo xtask determinism` runs each determinism seed, and each battle scenario
   marked for it, twice in separate native processes and requires identical
   hashes. No hash is stored, so a failure always means real nondeterminism.
-- Behavior changes are judged with `worldlab batch` over ≥20 seeds and
+- Behavior changes are judged with `worldlab batch` over ten seeds and
   `worldlab compare`, not from one run and not from a pinned hash.
 
 ## Layout
@@ -137,6 +139,7 @@ content/          one tree for all three packs (KDL); see "Content tree" below
   cards/          content-card packs as received (JSON); not compiled
 tests/battle      battle scenarios and a test-only rules layer (KDL)
 tests/cards       a small card pack the card checker's tests and the pack prompt use
+tests/conformance protocol wire fixtures the protocol tests round-trip
 docs/             design
 experiments/      content overlays + batch configs for A/B runs
 ```
