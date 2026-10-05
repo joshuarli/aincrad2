@@ -16,13 +16,6 @@ Each batch stores complete run directories (layout in
 exclusively to protect earlier experiments; choose a new output directory for each
 result.
 
-[`original-difficulty.kdl`](original-difficulty.kdl),
-[`easier-floor.kdl`](easier-floor.kdl) and [`gentler-floor.kdl`](gentler-floor.kdl)
-are stale. They patch Floor 1 monsters by names the current bestiary no longer has
-(`little-nepent`, for one), so `--overlay` fails with `cannot patch missing monster`;
-they need rewriting against the current content, or deleting. The other overlays
-apply.
-
 [`social-smiths.kdl`](social-smiths.kdl) tests whether valuing customer contact
 keeps smiths available for commission demand. It changes one method's existing
 social consideration, preserving prices, recipes, skills and success rates;
@@ -47,7 +40,7 @@ review, the ten-seed arithmetic) are specified in
 [mvp/README.md](../docs/mvp/README.md#success-criteria); the memory bound in
 [architecture.md](../docs/mvp/architecture.md#11-memory-budget-per-player). The
 review samples come from `worldlab sample <run> --alive 5 --dead 5 --why` on ten
-seeds. Paid model trials and the LLM blind lineup are optional experiments.
+seeds. The blind lineup with an externally played life is an optional experiment.
 
 `worldlab bench --players 100,1000` appends measurements to `bench.csv`.
 
@@ -63,10 +56,10 @@ After the final binary and content freeze, run paired release batches:
 
 ```sh
 target/release/worldlab batch --seeds 1..10 --day-cap 365 -o batches/final-base
-target/release/worldlab batch --seeds 1..10 --day-cap 365 --overlay experiments/hard-forest.kdl -o batches/final-hard-forest
-target/release/worldlab compare batches/final-base batches/final-hard-forest > batches/final-compare.txt
+target/release/worldlab batch --seeds 1..10 --day-cap 365 --overlay experiments/cautious-frontier.kdl -o batches/final-cautious-frontier
+target/release/worldlab compare batches/final-base batches/final-cautious-frontier > batches/final-compare.txt
 python3 experiments/acceptance.py --batch batches/final-base \
-    --batch batches/final-hard-forest --reference-run batches/final-base/s1 \
+    --batch batches/final-cautious-frontier --reference-run batches/final-base/s1 \
     > batches/final-acceptance.json
 ```
 
@@ -98,8 +91,8 @@ evidence instead of assigning zeroes. The helper reads artifact metadata; it
 does not itself replay snapshots or prove the binary matches mutable sources.
 Native determinism and replay results come from the saved evaluation; missing
 results remain pending. Local scripted external replay
-and biography review stay pending until separately verified. Paid model play
-and the blind lineup are listed as optional, not pending requirements.
+and biography review stay pending until separately verified. The blind lineup
+is listed as optional, not a pending requirement.
 Passing a sampled allocation bound cannot establish an unsampled peak.
 
 Check the report's threshold and provenance fixtures independently of Cargo:
