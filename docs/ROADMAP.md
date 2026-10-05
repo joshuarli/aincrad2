@@ -1,56 +1,122 @@
-# Roadmap: from Floor 1 to the full game
+# Roadmap
 
-The project moves through six phases. Each ends at a **gate**: a test that must
-pass before the next phase starts. Failing a gate sends work *inward* (deeper
-simulation), never *outward* (more content). Durations assume one strong systems
-programmer working with AI assistance; anything past Phase 3 is a direction, not
-a schedule.
+Where the project is, what comes next in what order, and what waits beyond that.
 
-| Phase | Name | What it adds | Rough length |
-|---|---|---|---|
-| 0 | **MVP: Floor 1, headless** | cognition, knowledge, commitments, economy, boss; worldlab | 10–12 weeks |
-| 1 | **Observer** | WASM in the browser, WebGPU view of the living floor, inspector, browser play | 6–8 weeks |
-| 2 | **Society** | Floors 2–3, guilds as institutions, crime, more professions, 1,000 players | 3–4 months |
-| 3 | **JRPG vertical slice** | spatial/tactical layer for the human, dramaturgy, dialogue, art, audio: Floors 1–3 as a real game | 4–6 months |
-| 4 | **Depth and scale** | floor authoring pipeline to ~Floor 25, DSL v2, culture, 2–10k players | open |
-| 5 | **The full castle** | 100 floors, multi-year runs, polish, distribution, public benchmark mode | open |
+## Where it stands
+
+One floor, a hundred simulated players, headless. Every player holds beliefs that can
+be wrong, pursues goals through plans, makes and breaks commitments, has relationships
+with memory, takes a career. Every fight is a real fight in the battle engine, told
+from its log. A run is read through the HTML history `make mvp` writes.
+
+| What | Where it is described |
+|---|---|
+| The thesis and the principles | [VISION.md](VISION.md) |
+| The world, the agents, knowledge, the first floor | [mvp/](mvp/README.md) |
+| The battle system and where it stands | [BATTLE.md](BATTLE.md), [battle/STATUS.md](battle/STATUS.md) |
+| How the repository is put together | [STRUCTURE.md](STRUCTURE.md) |
+| Why things are the way they are | [DECISIONS.md](DECISIONS.md) |
+
+The project is native tools only for now. The browser build, the MCP server and the
+generated contracts were removed during prototyping ([DECISIONS.md](DECISIONS.md) D53)
+and return with the observer, below.
+
+## The plan
+
+Three campaigns, in this order. Each has its own document, its own milestones and its
+own exit. A campaign that fails its exit sends work *inward* (a better simulation),
+never *outward* (more content).
 
 ```
-P0 ──gate: lives worth reading──► P1 ──gate: watching changes nothing──► P2
-   ──gate: institutions with history──► P3 ──gate: players tell unscripted stories──►
-P4 ──gate: depth holds at scale──► P5
+performance ──► enrichment ──► ten floors ──► (the observer, society, the game)
+   PERF.md       ENRICHMENT.md    below
 ```
 
----
+### 1. Performance
 
-## Phase 0 — MVP: Floor 1, headless
+**Why first.** Enrichment puts a sheet, conditions, stocks and a home into every view
+of every decision, and ten floors multiply everything by ten. Both are cheap on a
+simulation that does no accidental work and ruinous on one that does.
 
-Specified in [mvp/README.md](mvp/README.md). The headless simulation of Floor 1
-with 100 players, the cognition model, knowledge and gossip, commitments,
-parties and raids, the material and information economy, the boss, worldlab,
-and the text client.
+**What.** [PERF.md](PERF.md): take the remaining accidental work out of a decision
+(views that borrow instead of copy; ids in place of names; names resolved when the pack
+loads), make offer matching scale past a hundred players, and finish thinning the
+build.
 
-**Gate:** hard gates pass; each emergence-checklist item met in ≥ 14/20 seeds; the
-100-biography review passes; deterministic scripted external replay passes.
-Model-driven life trials and blind lineups are optional research (the MCP
-server that would carry them was removed during prototyping; see
-[DECISIONS.md](DECISIONS.md) D53). Go/no-go written into [DECISIONS.md](DECISIONS.md).
+**Exit.**
+- A decision allocates a tenth of what it does now and takes under 40 µs.
+- A thousand players on one floor finish a sixty-day run in minutes.
+- A clean build of the tools and the whole test suite each take under a minute and a half.
+- Every behaviour metric of a forty-seed batch is what it was before the campaign,
+  except where a milestone says it changes behaviour and is judged for it.
 
-**If it fails:** the next iteration is more cognition (better goals, methods,
-considerations, social policy), not Phase 1.
+### 2. Enrichment
 
----
+**Why second.** Ten floors of people who differ by six numbers and do nothing between
+fights but mend would be ten times nothing. The first floor has to produce lives worth
+reading before there are more floors to read.
 
-## Phase 1 — Observer
+**What.** [ENRICHMENT.md](ENRICHMENT.md), milestones E0 to E9: a character sheet
+bought from points; food, drink, fishing and pastimes; materials as fuel and keys,
+recipes found in books, five crafts; housing; a cast of canon characters built from
+more points; words in place of bare numbers everywhere a person reads.
+
+**Content.** The campaign needs far more content than exists. The request for all of
+it, for all ten floors, is written ([content/ENRICHMENT-PROMPT.md](content/ENRICHMENT-PROMPT.md))
+and can be answered while the performance campaign runs. What comes back is checked
+and imported the way the first pack was ([mvp/content-cardinal.md](mvp/content-cardinal.md)).
+
+**Exit.** The plan's own: all hard gates pass; the hundred-biography review grades
+lives more distinct than before; nothing added is left without two measured effects
+on things that already existed. E0 to E3 (primitives, the sheet, the cast, making)
+stand as a release on their own.
+
+### 3. Ten floors
+
+**Why third.** The floors exist as content: zones, creatures, bosses and gear for
+floors 2 to 10 are in the tree, compile, fight and are narrated. They are not built
+into the world, not calibrated, and mostly written from one template.
+
+**What it takes** (to be planned in full when the second campaign ends):
+
+- **The world goes on.** Clearing a floor opens the next for everyone, with a gate
+  between town hubs. The highest floor becomes a run parameter; a run ends when it is
+  cleared or everyone is dead. Travel, knowledge and prices span floors.
+- **Calibration, floor by floor.** Each floor's creatures and boss are tuned with
+  `battlelab sweep` against parties of that floor's levels, then judged by world
+  batch, as the first floor was. No floor is listed in `pack.kdl` before it passes.
+- **Real writing.** The first pack's creatures share their lore and tells. Each floor's
+  bestiary is rewritten so that no two creatures read alike, as the first floor's now do.
+- **Each floor's life.** The enrichment content for the floor (its keys, waters,
+  dishes, books, chests, dwellings) is imported with it.
+- **Growth past level twelve.** What levels thirteen to forty-eight mean: skill slots,
+  techniques that open with proficiency, weapon tiers, what a tenth-floor smith can
+  make that a first-floor one cannot.
+- **More people, longer runs.** A hundred people thin out over ten floors, and ten
+  clears are most of a year. Population and run length are set from what the
+  performance campaign makes affordable; the history report has to stay readable at
+  ten times the events.
+- **Bosses that are not Illfang.** Nine more, each with phases, a wrong story about it
+  that people come to believe, and a part worth breaking.
+
+**Exit.** Random biographies from the tenth floor read as well as random biographies
+from the first. A world reaches the tenth floor's boss in most seeds. Each floor is
+told apart by what people there eat, make, fear and fight.
+
+## After
+
+Directions, not a schedule. They keep the order the project has always had.
+
+### The observer
 
 Make the living floor visible, without letting visibility touch causality.
 
 The browser build (`crates/wasm`, the `wasm32-unknown-unknown` target), the MCP
 server, the generated TypeScript and JSON Schema contracts, the projection layout
 and the TypeScript toolchain were removed during prototyping (see
-[DECISIONS.md](DECISIONS.md) D53). They return with this phase.
+[DECISIONS.md](DECISIONS.md) D53). They return here.
 
-### Deliverables
+**Deliverables**
 
 - **Browser runtime.** `wasm-bindgen` build of `sim` with the content pack
   embedded, running in a **Web Worker** (to keep the UI responsive — the
@@ -73,14 +139,14 @@ and the TypeScript toolchain were removed during prototyping (see
   UI (the text client's commands with buttons). Lockstep: the world waits for
   the human.
 
-### Decision to make at phase start
+**Decision to make at the start**
 
 Renderer language: **TypeScript + raw WebGPU** (small WASM, fast iteration, DOM
 UI next to it) vs. **Rust `wgpu` compiled to WASM** (one language, shared types).
 Current lean: TypeScript for the client, with the projection format defined in
 Rust and generated as TS types.
 
-### Gate
+**Gate**
 
 - CI runs a seed headless and the same seed through the browser runtime with the
   projection being read every step: identical world hash.
@@ -89,18 +155,12 @@ Rust and generated as TS types.
 - A person who has never seen the project can watch a seed and point at a
   story ("that party keeps going back to the forest", "everyone went to Tolbana").
 
----
+### Society
 
-## Phase 2 — Society
+Extend depth into institutions and conflict.
 
-Extend depth into institutions and conflict, and the world to three floors.
+**Deliverables**
 
-### Deliverables
-
-- **Floors 2 and 3.** Clearing a floor opens the next for everyone, with a
-  teleport gate between town hubs. Max floor becomes a run parameter (end
-  condition unchanged: max floor cleared or everyone dead). Each floor brings new
-  materials, a boss with stale-able knowledge, and new hidden places.
 - **Guilds as institutions.** Unlocked by a Floor 3 guild quest (canon). Guilds
   are strategic agents in their own right: members, leader and officers,
   treasury, shared inventory, **shared beliefs** (a guild knowledge pool with
@@ -114,37 +174,28 @@ Extend depth into institutions and conflict, and the world to three floors.
   (including the upgrade-swap scam), bounties, safe-zone rules, harassment
   protection. Criminal careers become possible and costly. This is where the
   reputation system gets its sharpest test.
-- **More professions.** One or two more crafts that interlock with smithing
-  (e.g. cooking for raid buffs from field ingredients), player stalls/shops,
-  rented rooms. Each must create demand for at least two existing activities.
 - **1,000 players.** Hot/cold split of player state if profiling demands it;
   hierarchical fidelity *only if measured* and only keyed to simulation state.
 - **Event storylets (Cardinal events).** Field bosses, rare spawns, floor-clear
   quests and seasonal events as authored interventions by the game layer, triggered
   by world state — scarce opportunities that create competition and news
   ([STORYLETS.md §1](STORYLETS.md#event-storylets--cardinal-acts)).
-- **Synthetic beta pre-history.** A cheap generator for the closed beta (who
-  partied, rivalries, legends, stale knowledge) seeding beta testers'
-  relationships and beliefs ([STORYLETS.md §7](STORYLETS.md#7-pre-history-the-beta)).
 - **Relationship band crossings** in the chronicle, enabling `held-for`
   temporal storylet predicates.
 
-### Gate
+**Gate**
 
 - Guild histories pass a biography-style review (founding causes, membership
   turnover with reasons, at least one schism or merger in most seeds).
-- The emergence checklist from Phase 0 still passes at 1,000 players across
-  three floors (depth didn't dilute).
-- Full three-floor 1,000-player run within the native budget set at phase start.
+- The emergence checklist still passes at 1,000 players across the ten floors
+  (depth did not dilute), within the budget the performance campaign set.
 
----
-
-## Phase 3 — JRPG vertical slice
+### The JRPG slice
 
 Turn the simulation into a game a person wants to play: Floors 1–3, from login
 to the Floor 3 clear, as the human.
 
-### Deliverables
+**Deliverables**
 
 - **Spatial layer.** Tile maps for each location. The human's avatar moves in
   real space; other players present are placed and animated according to their
@@ -152,7 +203,7 @@ to the Floor 3 clear, as the human.
 - **Tactical combat for the human.** Every encounter already runs on the battle
   engine ([BATTLE.md](BATTLE.md), [D37](DECISIONS.md)): sword skills, timing,
   anatomy, party positioning and doctrines for every participant, simulated or
-  human. What this phase adds is the human's seat in it: the pause API surfaced
+  human. What this adds is the human's seat in it: the pause API surfaced
   as an interface (what they perceive, what is legal, what it would cost), so the
   human's fights are the same fights with one decider replaced. Fights are few,
   hard and decisive ([D18](DECISIONS.md)): readable enemy patterns, outcomes
@@ -181,18 +232,16 @@ to the Floor 3 clear, as the human.
   themes, battle layers, tension transitions).
 - **Save/ironman UX.** Continue, never reload.
 
-### Gate
+**Gate**
 
 Playtests: players can recount at least one story that happened to them which
 nobody scripted, and want to play another seed to see what else happens. The
 simulation's gates still pass with the human present (no protagonist drift in
 the metrics).
 
----
+### Depth and scale
 
-## Phase 4 — Depth and scale
-
-### Directions
+**Directions**
 
 - **Floor authoring pipeline.** Floors as authored grammar: floor archetypes
   (field town, labyrinth style, boss mechanics with phase patterns that can go
@@ -216,15 +265,13 @@ the metrics).
 - **Audio DSL / generative music.** Leitmotifs for guilds and recurring people,
   deterministic variation.
 
-### Gate
+**Gate**
 
 Depth holds at scale: random biographies on Floor 20 read as well as random
 biographies on Floor 1, and societies at 5,000 players still produce
 recognizable individuals.
 
----
-
-## Phase 5 — The full castle
+### The full castle
 
 - **100 floors.** The complete death game: the end condition is the original one
   — Floor 100 cleared, or everyone dead. Canon took two years to reach Floor 75;
@@ -238,15 +285,15 @@ recognizable individuals.
 - **Distribution.** Static site (WASM + assets), offline-capable, saves in the
   browser with export.
 
----
+## Throughout
 
-## Cross-cutting tracks (every phase)
-
-- **Determinism CI**: determinism seeds run natively twice, replay of external runs (a native-vs-browser hash comparison returns with Phase 1).
-- **Budgets**: per-agent memory, ns per decision, chronicle bytes per day,
-  tracked in `experiments/bench.csv`.
-- **Evaluation**: every gate includes reading lives, not only numbers.
-- **Decisions log**: every change of direction gets a `DECISIONS.md` entry.
+- **Determinism**: every seed and every battle scenario run twice in separate
+  processes and compared (`cargo xtask determinism`); replay of saved runs. A
+  native-against-browser comparison returns with the observer.
+- **Budgets**: allocations and time per decision, memory per player, chronicle bytes
+  per day; measured by batch and written into [PERF.md](PERF.md).
+- **Evaluation**: every exit includes reading lives, not only numbers.
+- **Decisions**: every change of direction gets an entry in [DECISIONS.md](DECISIONS.md).
 
 ## Never
 
