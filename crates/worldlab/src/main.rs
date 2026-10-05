@@ -186,6 +186,7 @@ fn save_final(root:&Path,content:&Content,world:&World,day_cap:u32,elapsed:u64,p
     let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,
         end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:elapsed};
     storage::write_binary(&root.join("chronicle.bin"),&world.chronicle)?;
+    storage::write_binary(&root.join("battles.bin"),&world.battles)?;
     storage::write_binary(&root.join("propagation.bin"),&world.propagation)?;
     storage::write_binary(&root.join("story-log.bin"),&stories::observe(world,content))?;
     fs::write(root.join("observations.json"),serde_json::to_vec_pretty(&stories::detect(world,content)).into_diagnostic()?).into_diagnostic()?;
@@ -499,7 +500,7 @@ mod tests {
         assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Hunt {hours:3}}).action_failure.is_none());
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
-        let saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:1,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0},content,inputs:world.input_log.clone(),world:world.clone()};
+        let saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0},content,inputs:world.input_log.clone(),world:world.clone()};
         let mut replayed=before_completion.clone();advance_replay_boundary(&mut replayed,&saved,world.time,true);
         assert_eq!(replayed.hash(),world.hash(),"external driver stops before same-minute survivor decisions");
         let mut historical=before_completion;advance_replay_boundary(&mut historical,&saved,world.time,false);
@@ -557,6 +558,8 @@ mod tests {
         assert_eq!(saved.world.ended,Some(a2_sim::state::EndReason::Stalled));
         assert_eq!(saved.world.chronicle.iter().filter(|event|saved.content.chronicle_kinds[event.kind.index()].name=="run-ended").count(),1);
         assert_eq!(saved.meta.final_hash,a2_sim::world::hex(&saved.world.hash()));
+        let battles:Vec<a2_sim::state::BattleRecord>=storage::read_binary(&root.join("battles.bin")).unwrap();
+        assert_eq!(battles,saved.world.battles);
         fs::remove_dir_all(root).unwrap();
     }
     #[test]

@@ -7,7 +7,7 @@ use a2_sim::World;
 use miette::{IntoDiagnostic, Result, miette};
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 1;
+pub const RUN_FORMAT: u32 = 2;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
@@ -139,6 +139,16 @@ mod tests {
     use a2_protocol::{Action, Turn};
     use a2_base::ids::PlayerId;
 
+    #[test]
+    fn run_format_rejects_old_snapshots_before_loading_content() {
+        let root=std::env::temp_dir().join(format!("a2-old-run-format-test-{}",std::process::id()));
+        fs::create_dir(&root).unwrap();
+        let meta=RunMeta {format:1,seed:0,content_fingerprint:String::new(),code:String::new(),players:0,day_cap:0,end_reason:String::new(),final_hash:String::new(),elapsed_micros:0};
+        fs::write(root.join("meta.json"),serde_json::to_vec(&meta).unwrap()).unwrap();
+        let error=load(&root).err().expect("old run formats must fail");
+        assert_eq!(error.to_string(),"run format 1, expected 2");
+        fs::remove_dir_all(root).unwrap();
+    }
     #[test]
     fn input_frames_preserve_rejected_attempts_and_detect_truncation() {
         let path = std::env::temp_dir().join(format!("a2-input-test-{}", std::process::id()));

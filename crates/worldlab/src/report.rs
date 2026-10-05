@@ -3,7 +3,7 @@ use std::collections::{BTreeMap,BTreeSet};
 use std::fmt::Write;
 use a2_analysis::{biography::BiographyIndex,history,stories::{self,Detection}};
 use a2_base::ids::{BossId,EventId,ItemKindId,LocationId,PlayerId};
-use a2_sim::state::{ChronicleEvent,EndReason};
+use a2_sim::state::{BattleCombatant,BattleEnemy,BattleEquipment,BattleRecord,BattleResult,BattleStep,ChronicleEvent,EndReason};
 use crate::storage::SavedRun;
 
 struct Chapter {title:&'static str,paragraphs:Vec<String>,evidence:Vec<EventId>}
@@ -34,20 +34,20 @@ fn ptok(id:PlayerId)->String {format!("\0P{}\0",id.0)}
 fn ltok(id:LocationId)->String {format!("\0L{}\0",id.0)}
 fn itok(id:ItemKindId)->String {format!("\0I{}\0",id.0)}
 fn btok(id:BossId)->String {format!("\0B{}\0",id.0)}
-fn pill(saved:&SavedRun,token:&str,standings:&Standings,biographies:&BiographyIndex)->String {
+fn pill(saved:&SavedRun,token:&str,standings:&Standings,biographies:&BiographyIndex,battles:&BattleIndex)->String {
     let (kind,raw)=token.split_at(token.find(|c:char|!c.is_ascii_alphabetic()).unwrap_or(token.len()));
     match kind {
-        "P"=>raw.parse().map(PlayerId).map(|id|player_pill(saved,id,standings,biographies)).unwrap_or_else(|_|escape(token)),
+        "P"=>raw.parse().map(PlayerId).map(|id|player_pill(saved,id,standings,biographies,battles)).unwrap_or_else(|_|escape(token)),
         "L"=>raw.parse().map(LocationId).map(|id|location_pill(saved,id)).unwrap_or_else(|_|escape(token)),
         "I"=>raw.parse().map(ItemKindId).map(|id|item_pill(saved,id)).unwrap_or_else(|_|escape(token)),
         "B"=>raw.parse().map(BossId).map(|id|boss_pill(saved,id)).unwrap_or_else(|_|escape(token)),
         _=>escape(token),
     }
 }
-fn rich(saved:&SavedRun,text:&str,standings:&Standings,biographies:&BiographyIndex,pills:&mut BTreeMap<String,String>)->String {
+fn rich(saved:&SavedRun,text:&str,standings:&Standings,biographies:&BiographyIndex,battles:&BattleIndex,pills:&mut BTreeMap<String,String>)->String {
     let mut out=String::new();let mut token=false;
     for part in text.split('\0') {
-        if token {out.push_str(pills.entry(part.to_owned()).or_insert_with(||pill(saved,part,standings,biographies)));} else {out.push_str(&escape(part));}
+        if token {out.push_str(pills.entry(part.to_owned()).or_insert_with(||pill(saved,part,standings,biographies,battles)));} else {out.push_str(&escape(part));}
         token= !token;
     }
     out
@@ -77,7 +77,70 @@ impl Standings {
         Self {order,players}
     }
 }
-fn player_pill(saved:&SavedRun,id:PlayerId,standings:&Standings,biographies:&BiographyIndex)->String {
+// Battle event IDs are durable references; their values need not be chronicle slots.
+// Build the lookup once and share the recorded detail markup across player cards.
+struct BattleIndex {by_event:BTreeMap<EventId,Vec<usize>>,cards:Vec<String>}
+impl BattleIndex {
+    fn new(saved:&SavedRun)->Self {
+        let mut by_event=BTreeMap::<EventId,Vec<usize>>::new();
+        let cards=saved.world.battles.iter().enumerate().map(|(index,battle)| {
+            for event in &battle.events {by_event.entry(*event).or_default().push(index);}
+            battle_pill(saved,battle)
+        }).collect();
+        Self {by_event,cards}
+    }
+    fn links(&self,evidence:&[EventId])->String {
+        let indices:BTreeSet<_>=evidence.iter().filter_map(|event|self.by_event.get(event)).flatten().copied().collect();
+        indices.into_iter().map(|index|format!(" {}",self.cards[index])).collect()
+    }
+}
+fn battle_equipment(saved:&SavedRun,equipment:Option<&BattleEquipment>)->String {
+    equipment.map(|item| {
+        let definition=&saved.content.items[item.kind.index()];
+        format!("<span class=\"battle-gear\" data-rarity=\"{}\">{} +{}</span> · durability {} · attack {} · defense {}",rarity_name(definition.rarity),escape(&proper_name(&definition.name)),item.plus,item.durability,item.attack,item.defense)
+    }).unwrap_or_else(||"none".into())
+}
+fn battle_combatant(saved:&SavedRun,battle:&BattleRecord,combatant:&BattleCombatant)->String {
+    match combatant {
+        BattleCombatant::Player(id)=>history::player_name(&saved.world,&saved.content,*id).to_owned(),
+        BattleCombatant::Monster(index)=>match &battle.enemy {
+            BattleEnemy::Monster {kind,..}=>format!("{} #{}",proper_name(&saved.content.monsters[kind.index()].name),u32::from(*index)+1),
+            BattleEnemy::Boss {..}=>panic!("a boss fight cannot contain an ordinary monster target"),
+        },
+        BattleCombatant::Boss=>match &battle.enemy {
+            BattleEnemy::Boss {kind,..}=>proper_name(&saved.content.bosses[kind.index()].name),
+            BattleEnemy::Monster {..}=>panic!("an ordinary encounter cannot contain a boss target"),
+        },
+    }
+}
+fn battle_pattern(saved:&SavedRun,value:i32)->String {
+    usize::try_from(value).ok().and_then(|index|saved.content.patterns.get(index)).map(|pattern|proper_name(&pattern.name)).unwrap_or_else(||format!("unrecognized pattern {value}"))
+}
+fn battle_pill(saved:&SavedRun,battle:&BattleRecord)->String {
+    let label=if battle.raid.is_some(){"Raid battle"}else{match battle.enemy {BattleEnemy::Boss {..}=>"Boss battle",BattleEnemy::Monster {..}=>"Fatal battle"}};
+    let result=match battle.result {BattleResult::Won=>"Victory",BattleResult::Unresolved=>"Unresolved",BattleResult::Retreated=>"Retreated",BattleResult::Defeated=>"Defeated"};
+    let enemy=match &battle.enemy {
+        BattleEnemy::Monster {kind,count,level,hp,attack,defense}=>format!("{} ×{} · level {} · {} HP each · attack {} · defense {}",proper_name(&saved.content.monsters[kind.index()].name),count,level,hp,attack,defense),
+        BattleEnemy::Boss {kind,hp}=>format!("{} · {} initial HP",proper_name(&saved.content.bosses[kind.index()].name),hp),
+    };
+    let location=proper_name(&saved.content.locations[battle.location.index()].name);
+    let mut card=format!("<span class=\"pill p-battle\" tabindex=\"0\" data-battle=\"{}\" aria-label=\"{} details\">{}<span class=\"card battle-card\"><span class=\"t\">{} · {}</span><span class=\"s\">Day {} · {} · {}</span><span class=\"r\">{}</span><span class=\"h\">Starting participants</span><span class=\"battle-participants\">",battle.id.0,label,label,label,result,battle.time.day(),escape(&location),result,escape(&enemy));
+    for participant in &battle.participants {
+        write!(card,"<span class=\"battle-participant\"><strong>{}</strong><span class=\"r\">Level {} · HP {} / {} · fatigue {}</span><span class=\"r\">Attack {} · defense {} · combat {}‰ · searching {}‰</span><span class=\"r\">Weapon: {}</span><span class=\"r\">Armor: {}</span><span class=\"r\">Potions {} · use below {}‰ HP · retreat threshold {}‰</span></span>",escape(history::player_name(&saved.world,&saved.content,participant.player)),participant.level,participant.hp,participant.hp_max,participant.fatigue,participant.attack,participant.defense,participant.combat_proficiency,participant.searching_proficiency,battle_equipment(saved,participant.weapon.as_ref()),battle_equipment(saved,participant.armor.as_ref()),participant.potion_count,participant.potion_below.get(),participant.retreat_below.get()).expect("string write");
+    }
+    card.push_str("</span><span class=\"h\">Combat in recorded order</span><span class=\"battle-steps\" role=\"list\">");
+    for (index,step) in battle.steps.iter().enumerate() {
+        let text=match step {
+            BattleStep::Phase {phase,pattern,hp,attack,targets,surprise,prepared_pattern,prepared_confidence}=>format!("Phase {} · {} · HP {} · attack {} · {} targets · {} · briefing: {}{}",phase,proper_name(&saved.content.patterns[pattern.index()].name),hp,attack,targets,if *surprise{"surprised"}else{"prepared"},prepared_pattern.map(|value|battle_pattern(saved,value)).unwrap_or_else(||"no known pattern".into()),prepared_confidence.map(|confidence|format!(" at {}‰ confidence",confidence.get())).unwrap_or_default()),
+            BattleStep::Hit(hit)=>format!("Exchange {}{} · {} → {} · {} damage · HP {} → {} · attack {} vs defense {} · variance {}‰ · multiplier {}‰{}",hit.exchange,hit.phase.map(|phase|format!(" / phase {phase}")).unwrap_or_default(),battle_combatant(saved,battle,&hit.attacker),battle_combatant(saved,battle,&hit.target),hit.damage,hit.hp_before,hit.hp_after,hit.attack,hit.defense,hit.variance,hit.multiplier,if hit.surprise{" · surprise"}else{""}),
+            BattleStep::Potion {player,item,healed,hp_before,hp_after}=>format!("{} used {} · healed {} · HP {} → {}",history::player_name(&saved.world,&saved.content,*player),proper_name(&saved.content.items[item.index()].name),healed,hp_before,hp_after),
+            BattleStep::Death {player,event}=>format!("{} died · recorded event #{}",history::player_name(&saved.world,&saved.content,*player),event.0),
+        };
+        write!(card,"<span class=\"battle-step\" role=\"listitem\"><span class=\"step-number\">{}.</span> {}</span>",index+1,escape(&text)).expect("string write");
+    }
+    write!(card,"</span><span class=\"h\">Result</span><span class=\"r\">{}</span></span></span>",result).expect("string write");card
+}
+fn player_pill(saved:&SavedRun,id:PlayerId,standings:&Standings,biographies:&BiographyIndex,battles:&BattleIndex)->String {
     let Some(player)=saved.world.players.get(id.index()) else{return escape("a player");};
     let name=history::player_name(&saved.world,&saved.content,id);
     let career=player.mind.career.as_ref().map(|c|readable(&c.name)).unwrap_or_else(||"no settled profession".into());
@@ -110,7 +173,7 @@ fn player_pill(saved:&SavedRun,id:PlayerId,standings:&Standings,biographies:&Bio
         card.push_str("<span class=\"h\">Life story</span><span class=\"r\">No recorded history yet.</span>");
     } else {
         card.push_str("<span class=\"h\">Life story</span><span class=\"bio\">");
-        for line in life {write!(card,"<span class=\"b\">{}</span>",escape(&line.render(false))).expect("string write");}
+        for line in life {write!(card,"<span class=\"b\">{}{}</span>",escape(&line.render(false)),battles.links(&line.evidence)).expect("string write");}
         card.push_str("</span>");
     }
     card.push_str("</span></span>");card
@@ -224,17 +287,9 @@ pub fn render(saved:&SavedRun)->String {
     for player in &world.players {if let Some(career)=&player.mind.career {*careers.entry(readable(&career.name)).or_insert(0usize)+=1;}}
     let mut roles:Vec<_>=careers.into_iter().collect();roles.sort_by_key(|(role,count)|(std::cmp::Reverse(*count),role.clone()));
     let roles=roles.iter().take(3).map(|(role,count)|format!("{count} {role}{}",if *count==1 {""}else{"s"})).collect::<Vec<_>>().join(", ");
-    beginnings.add(format!("Across the run, players visited {} different places, and the highest level reached was {}. Their careers at the ending included {}. The opening town remained part of those journeys as players returned between encounters, and experience accumulated at different speeds. Careers could change during a life; the names attached to the final roles are only the last part of that longer history.",visited.len(),highest,if roles.is_empty(){"no settled careers"}else{&roles}),events(saved,"level-up").last().map(|e|e.id));
+    beginnings.add(format!("Across the run, players visited {} different places, and the highest level reached was {}. Their careers at the ending included {}. The opening town remained part of those journeys as players returned between encounters, and experience accumulated at different speeds. Careers could change during a life; the names attached to the final roles are only the last part of that longer history.",visited.len(),highest,if roles.is_empty(){"no settled careers"}else{&roles}),[]);
     if let Some(first)=deaths.first() {
         beginnings.add(format!("The first recorded death was {} on day {}, in {}. That loss occurred {}. There was no return for that player. The other lives continued from the same evening, and the possessions left behind could pass into someone else's hands.",names(saved,&first.actors),first.time.day(),ltok(first.location),if first.time.day()<=3 {"within the opening days"}else{"after the opening days"}),[first.id]);
-    }
-    if let Some(leader)=world.players.iter().filter(|p|p.is_alive()).min_by_key(|p|(std::cmp::Reverse(p.body.level),p.id)) {
-        let milestones:Vec<_>=world.chronicle.iter().filter(|e|kind(saved,e)=="level-up"&&e.actors.first()==Some(&leader.id)).collect();
-        if let Some(last)=milestones.last() {
-            let first=milestones.first().expect("milestones exist");
-            let weapon=leader.weapon.map(|id|format!("a +{} {}",world.items[id.index()].plus,itok(world.items[id.index()].kind))).unwrap_or_else(||"no equipped weapon".into());
-            beginnings.add(format!("Among the survivors, {} reached level {}. The first level gain came on day {}, and the latest on day {}. The journey took in {} different places. At the ending, {} was in {}, carrying {}. The level gains and the equipment belong to the same continuing life, extending from the opening days into the closing part of the run.",names(saved,&[leader.id]),leader.body.level,first.time.day(),last.time.day(),leader.visited.len(),names(saved,&[leader.id]),ltok(leader.body.location),weapon),[first.id,last.id]);
-        }
     }
     chapters.push(beginnings);
 
@@ -356,22 +411,23 @@ fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64],detections
     let mut pills=BTreeMap::new();
     let standings=Standings::new(saved);
     let biographies=BiographyIndex::with_detections(&saved.world,&saved.content,scores,detections);
+    let battles=BattleIndex::new(saved);
     out.push_str("<section id=\"rankings\"><h2>Server XP rankings</h2><p class=\"ranking-note\">Top 10 at the final snapshot, including fallen players. Total XP includes completed levels; ties follow player ID.</p><ol class=\"rankings\">");
     for id in standings.order.iter().take(10) {
         let player=&saved.world.players[id.index()];
         let token=ptok(*id);
-        write!(out,"<li>{}<span class=\"standing\">Level {} · {} XP · {}</span></li>",rich(saved,&token,&standings,&biographies,&mut pills),player.body.level,standings.players[id.index()].xp,if player.is_alive(){"Alive"}else{"Fallen"}).expect("string write");
+        write!(out,"<li>{}<span class=\"standing\">Level {} · {} XP · {}</span></li>",rich(saved,&token,&standings,&biographies,&battles,&mut pills),player.body.level,standings.players[id.index()].xp,if player.is_alive(){"Alive"}else{"Fallen"}).expect("string write");
     }
     out.push_str("</ol></section>");
     let mut seen=BTreeSet::new();
     for (index,chapter) in chapters.iter().enumerate() {
         write!(out,"<section id=\"chapter-{index}\"><p class=\"number\">{:02}</p><h2>{}</h2>",index+1,escape(chapter.title)).expect("string write");
-        for paragraph in &chapter.paragraphs {write!(out,"<p>{}</p>",rich(saved,paragraph,&standings,&biographies,&mut pills)).expect("string write");}
+        for paragraph in &chapter.paragraphs {write!(out,"<p>{}</p>",rich(saved,paragraph,&standings,&biographies,&battles,&mut pills)).expect("string write");}
         let ids:BTreeSet<_>=chapter.evidence.iter().copied().collect();
         if !ids.is_empty(){write!(out,"<details><summary>Recorded evidence · {} entries</summary><ol>",ids.len()).expect("string write");
-            for id in ids {let event=&saved.world.chronicle[id.index()];
-                if seen.insert(id){write!(out,"<li id=\"event-{}\">{}</li>",id.0,rich(saved,&event_html(saved,event),&standings,&biographies,&mut pills)).expect("string write");}
-                else{write!(out,"<li><a href=\"#event-{}\">Event {} · day {}</a></li>",id.0,id.0,event.time.day()).expect("string write");}
+            for id in ids {let event=saved.world.chronicle.iter().find(|event|event.id==id).expect("chapter evidence references a recorded event");
+                if seen.insert(id){write!(out,"<li id=\"event-{}\">{}{}</li>",id.0,rich(saved,&event_html(saved,event),&standings,&biographies,&battles,&mut pills),battles.links(&[id])).expect("string write");}
+                else{write!(out,"<li><a href=\"#event-{}\">Event {} · day {}</a>{}</li>",id.0,id.0,event.time.day(),battles.links(&[id])).expect("string write");}
             }out.push_str("</ol></details>");
         }out.push_str("</section>");
     }
@@ -400,12 +456,12 @@ const PILLS:&str=r#"
 .p-player[data-rank="3"]{--player-color:var(--rank-3);font-weight:600;animation-duration:3.3s}
 .rank{font-size:.8em;letter-spacing:.02em;font-weight:700}
 .p-location{border-color:#3f6b5e;background:#e9f0e4}
-.p-item{--item-color:var(--rarity-common);color:var(--item-color);border-color:var(--item-color);background:#202829}
-.p-item[data-rarity="poor"]{--item-color:var(--rarity-poor)}
-.p-item[data-rarity="uncommon"]{--item-color:var(--rarity-uncommon)}
-.p-item[data-rarity="rare"]{--item-color:var(--rarity-rare)}
-.p-item[data-rarity="epic"]{--item-color:var(--rarity-epic)}
-.p-item[data-rarity="legendary"]{--item-color:var(--rarity-legendary)}
+.p-item,.battle-gear{--item-color:var(--rarity-common);color:var(--item-color);border-color:var(--item-color);background:#202829}
+.p-item[data-rarity="poor"],.battle-gear[data-rarity="poor"]{--item-color:var(--rarity-poor)}
+.p-item[data-rarity="uncommon"],.battle-gear[data-rarity="uncommon"]{--item-color:var(--rarity-uncommon)}
+.p-item[data-rarity="rare"],.battle-gear[data-rarity="rare"]{--item-color:var(--rarity-rare)}
+.p-item[data-rarity="epic"],.battle-gear[data-rarity="epic"]{--item-color:var(--rarity-epic)}
+.p-item[data-rarity="legendary"],.battle-gear[data-rarity="legendary"]{--item-color:var(--rarity-legendary)}
 .p-boss{border-color:#7a1f1f;background:#f7e0e0;color:#5c1515}
 .pill > .card{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:100%;width:300px;max-width:80vw;background:#fffdf7;color:#263b39;border:1px solid #bcc3b6;border-radius:10px;box-shadow:0 8px 30px rgba(38,59,57,.25);padding:10px 12px;font-size:12px;font-weight:400;line-height:1.6;white-space:normal;z-index:5;text-align:left}
 .pill:hover > .card,.pill:focus > .card,.pill:focus-within > .card{display:block}
@@ -418,6 +474,17 @@ const PILLS:&str=r#"
 .pill > .card > .bio{display:block;max-height:32vh;overflow:auto;margin-top:4px;border-top:1px solid #bcc3b6;padding-top:6px}
 .pill > .card > .bio > .b{display:block;margin-bottom:4px}
 .card .p-item{margin:2px 0;font-size:11px}
+.p-battle{border-color:#9b4a33;background:#f8e8d9;color:#783b29;margin:2px 0;font-size:11px;vertical-align:baseline}
+.pill > .battle-card{width:520px;max-height:65vh;overflow:auto;overscroll-behavior:contain}
+.battle-gear{padding:1px 5px;border:1px solid var(--item-color);border-radius:4px}
+.battle-participants,.battle-steps,.battle-participant,.battle-step{display:block}
+.battle-participant{padding:6px 0;border-bottom:1px solid #d7dacf}
+.battle-participant > .r{display:block}
+.battle-step{padding:5px 0;border-bottom:1px solid #e3e4dc}
+.step-number{color:#9b4a33;font-weight:600}
+.bio .p-battle{display:block;border-radius:6px;white-space:normal;width:100%;margin-top:4px}
+.bio .p-battle > .battle-card{position:static;transform:none;max-width:none;width:100%;max-height:40vh;margin:4px 0;box-shadow:none;font-size:11px}
+
 .rankings{list-style:none;padding:0;font-family:system-ui,sans-serif;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
 .rankings li{padding:8px 0;border-bottom:1px solid #cbd0c2}
 .standing{display:block;font-size:11px;color:var(--muted);margin-top:4px}
@@ -446,14 +513,86 @@ mod tests {
         let id=EventId(saved.world.chronicle.len() as u32);
         saved.world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:saved.content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:saved.content.population.start,reasons:vec![],item:None,commitment:None,value:0});id
     }
+    fn recorded_battle(saved:&SavedRun,events:Vec<EventId>)->BattleRecord {
+        use a2_base::{Permille,ids::{BattleId,EpisodeId,MonsterId}};
+        use a2_sim::state::{BattleHit,BattleParticipant};
+        let item=saved.world.players[0].weapon.unwrap();let kind=saved.world.items[item.index()].kind;
+        BattleRecord {id:BattleId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:Some(0),location:saved.content.population.start,raid:None,
+            enemy:BattleEnemy::Monster {kind:MonsterId(0),count:2,level:5,hp:91,attack:40,defense:12},
+            participants:vec![BattleParticipant {player:PlayerId(0),level:7,hp:31,hp_max:80,fatigue:613,attack:37,defense:19,combat_proficiency:450,searching_proficiency:120,potion_count:1,potion_below:Permille::new(600),retreat_below:Permille::new(200),
+                weapon:Some(BattleEquipment {item,kind,plus:3,durability:17,attack:22,defense:0}),armor:None}],
+            steps:vec![BattleStep::Hit(BattleHit {exchange:1,phase:None,attacker:BattleCombatant::Monster(0),target:BattleCombatant::Player(PlayerId(0)),attack:40,defense:19,variance:1000,multiplier:1000,surprise:true,damage:11,hp_before:31,hp_after:20}),
+                BattleStep::Potion {player:PlayerId(0),item:saved.content.population.potion,healed:13,hp_before:20,hp_after:33},
+                BattleStep::Hit(BattleHit {exchange:2,phase:None,attacker:BattleCombatant::Monster(1),target:BattleCombatant::Player(PlayerId(0)),attack:40,defense:19,variance:1000,multiplier:1000,surprise:false,damage:40,hp_before:33,hp_after:0}),
+                BattleStep::Death {player:PlayerId(0),event:events[0]}],events,result:BattleResult::Defeated}
+    }
+    #[test]
+    fn fatal_battle_cards_use_recorded_state_and_preserve_order_and_escaping() {
+        let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
+        saved.content.names[saved.world.players[0].name.index()]="<fighter & friend>".into();
+        saved.content.monsters[0].name="<enemy & teeth>".into();
+        let weapon=saved.world.players[0].weapon.unwrap();let kind=saved.world.items[weapon.index()].kind;
+        saved.content.items[kind.index()].name="<old & blade>".into();saved.content.items[kind.index()].rarity=a2_content::ItemRarity::Rare;
+        saved.world.battles.push(recorded_battle(&saved,vec![death]));
+        saved.world.items[weapon.index()].plus=0;saved.world.items[weapon.index()].durability=2;
+        let html=render(&saved);
+        assert!(html.contains("Fatal battle"));assert!(html.contains("Level 7 · HP 31 / 80 · fatigue 613"));
+        assert!(html.contains("Attack 37 · defense 19 · combat 450‰ · searching 120‰"));
+        assert!(html.contains("&lt;old &amp; Blade&gt; +3</span> · durability 17 · attack 22"));
+        assert!(html.contains("&lt;enemy &amp; Teeth&gt; ×2 · level 5 · 91 HP each"));
+        assert!(html.contains("&lt;fighter &amp; friend&gt;"));assert!(!html.contains("<fighter & friend>"));
+        let index=BattleIndex::new(&saved);let card=index.links(&[death]);
+        let hit=card.find("11 damage · HP 31 → 20").unwrap();let heal=card.find("healed 13 · HP 20 → 33").unwrap();
+        let fatal=card.find("40 damage · HP 33 → 0").unwrap();let died=card.find("died · recorded event #0").unwrap();
+        assert!(hit<heal&&heal<fatal&&fatal<died);assert!(card.contains("Result</span><span class=\"r\">Defeated"));
+        assert!(html.contains("data-battle=\"0\" aria-label=\"Fatal battle details\""));
+        assert!(html.contains(".bio .p-battle > .battle-card{position:static"));
+        assert!(html.contains(".pill:focus-within > .card"));
+        assert!(!card.contains("surprise bonus"));
+    }
+    #[test]
+    fn battle_links_use_explicit_event_ids_and_deduplicate_each_fight() {
+        let mut saved=fixture();saved.world.battles.push(recorded_battle(&saved,vec![EventId(901),EventId(902)]));
+        let index=BattleIndex::new(&saved);
+        assert_eq!(index.links(&[EventId(901),EventId(902),EventId(901)]).matches("class=\"pill p-battle\"").count(),1);
+        assert!(index.links(&[EventId(0)]).is_empty());
+        assert!(index.links(&[EventId(902)]).contains("HP 31 → 20"));
+    }
+    #[test]
+    fn boss_and_raid_beats_link_their_phase_records_in_player_lives_and_evidence() {
+        use a2_base::{Permille,ids::{PatternId,RaidId}};
+        for raid in [None,Some(RaidId(0))] {
+            let mut saved=fixture();let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0)],100);
+            let mut battle=recorded_battle(&saved,vec![attempt]);battle.raid=raid;
+            battle.enemy=BattleEnemy::Boss {kind:BossId(0),hp:500};battle.result=BattleResult::Retreated;
+            battle.steps=vec![BattleStep::Phase {phase:1,pattern:PatternId(0),hp:500,attack:49,targets:2,surprise:true,prepared_pattern:Some(0),prepared_confidence:Some(Permille::new(750))}];
+            saved.world.battles.push(battle);let html=render(&saved);
+            let label=if raid.is_some(){"Raid battle"}else{"Boss battle"};
+            assert!(html.contains(&format!("aria-label=\"{label} details\"")));
+            assert!(html.contains("HP 500 · attack 49 · 2 targets · surprised"));
+            assert!(html.contains("at 750‰ confidence"));
+            let player_card=html.split("<span class=\"bio\">").nth(1).unwrap().split("</span></span></span>").next().unwrap();
+            assert!(player_card.contains("class=\"pill p-battle\""));
+            let evidence=html.split("<li id=\"event-0\">").nth(1).unwrap().split("</li>").next().unwrap();
+            assert!(evidence.contains("class=\"pill p-battle\""));
+        }
+    }
+    #[test]
+    fn routine_hunts_have_no_battle_details_and_levels_need_no_chronicle_events() {
+        let mut saved=fixture();event(&mut saved,"hunt",vec![PlayerId(0)],100);saved.world.players[0].body.level=8;
+        let html=render(&saved);
+        assert!(!html.contains("class=\"pill p-battle\""));assert!(html.contains("highest level reached was 8"));
+        assert!(!html.contains("first level gain"));assert!(!html.contains("latest on day"));
+    }
     #[test]
     fn cached_mentions_preserve_escaped_names_and_identical_detail_cards() {
         let mut saved=fixture();saved.content.names[saved.world.players[0].name.index()]="<reader> & friend".into();
         event(&mut saved,"death",vec![PlayerId(0)],100);
         let scores=history::significance_scores(&saved.world,&saved.content);
         let standings=Standings::new(&saved);let biographies=BiographyIndex::new(&saved.world,&saved.content,&scores);
-        let card=pill(&saved,"P0",&standings,&biographies);let mut cache=BTreeMap::new();
-        assert_eq!(rich(&saved,"Before \0P0\0 & after \0P0\0",&standings,&biographies,&mut cache),format!("Before {card} &amp; after {card}"));
+        let battles=BattleIndex::new(&saved);
+        let card=pill(&saved,"P0",&standings,&biographies,&battles);let mut cache=BTreeMap::new();
+        assert_eq!(rich(&saved,"Before \0P0\0 & after \0P0\0",&standings,&biographies,&battles,&mut cache),format!("Before {card} &amp; after {card}"));
     }
     #[test]
     fn history_is_offline_escaped_repeatable_and_honest_about_stalling() {

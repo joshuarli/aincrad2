@@ -55,7 +55,7 @@ pub struct ChronicleEvent {
 
 | Area | Kinds |
 |---|---|
-| Life | death (with cause and the beliefs held about the place), near-death, level milestone (every 3 levels), trait shift, career change |
+| Life | death (with cause and the beliefs held about the place), near-death, trait shift, career change |
 | Goals | goal adopted (significant only), goal abandoned, goal achieved |
 | Discovery | first discovery of a location (global), personal discovery of a hidden place, boss pattern observed |
 | Knowledge | lie told (simulation-only truth), misinformation consequence (bad info preceded harm), guide written, fact sold |
@@ -76,6 +76,23 @@ each distinct actor at the inspected snapshot. A negative memory reason marks
 a reversal. Scores are recomputed for inspection and never affect decisions.
 In the MVP significance is used to rank biography lines and summaries; in
 Phase 3 it drives what the game surfaces.
+
+### Significant battle records
+
+A completed fight retains its ordered combat breakdown when a player dies, or
+when it is a boss or raid fight. Ordinary encounters without a death discard
+the temporary breakdown. Recorded starting participants include their level,
+HP, equipment, attack, defense, fatigue, proficiencies, potions and retreat
+policy; enemy and phase data describe the actual resolved fight. Ordered steps
+retain hits and their HP changes, healing, phase changes, surprises and deaths,
+followed by the result. The records carry explicit chronicle event IDs, so a
+biography or evidence entry can identify the fight without treating an event ID
+as a chronicle array offset. Presentation reads these recorded values directly.
+
+Final run exports include `battles.bin` as a typed Postcard file alongside the
+chronicle; snapshots also retain battle records. Saved run format 2 rejects
+format 1 directories because their snapshots lack the new records. Existing
+archived runs remain inspectable with their preserved executable.
 
 ### Separate stream: propagation records
 
@@ -329,6 +346,13 @@ XP strength and podium flair use editable `--xp-*` and `--rank-*` CSS variables.
 Top-ten animations respect reduced-motion preferences. Items, equipped gear,
 spares and pack contents use authored rarity and the `--rarity-*` palette;
 equipment cards also retain upgrade and durability details.
+Significant battle beats in a player's life story and chapter evidence show a
+battle pill. Hover it or move keyboard focus to it to inspect starting fighters
+and the complete combat sequence. Battle cards scroll; inside a player's scroll
+area, they expand in place so their details remain reachable. Repeated evidence
+for the same fight produces one battle pill per biography line. Routine fights
+have no retained battle detail. XP and levels in the overview come from the final
+body state; the chronicle contains no level-up events.
 `history` only reads a saved run; it does not simulate or replay. Read-only
 presentation accepts a different current source fingerprint when the saved pack
 and snapshot formats remain compatible. The report preserves the original run's
