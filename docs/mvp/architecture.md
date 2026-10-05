@@ -570,10 +570,11 @@ verbs        combat       social       memory
   stored, not serialized, and reads only what the observation holds. A helper that
   asks such a question takes the deliberation; a new one must be opened for any
   other observation, including a modified copy.
-- Measured shares of one 100-player run (release, seed 1, `sample`): decisions
-  (review, decide, building and dropping the observation, offers) are about 60%,
-  finishing episodes about 20%, of which belief learning is half and the battle
-  engine about 5–7% of the run (3,400 fights at ~75 µs and ~215 allocations each,
-  2% of all allocations). The allocator and `memmove` are a quarter of the run:
-  a run makes about 30 million allocations, almost all of them the owned names in
-  per-decision observations.
+- Measured shares of a 100-player run (release, `sample` over five seeds, after the
+  2026-10 optimization pass): decisions are a little under 60% (review 22%,
+  building the observation 13% and dropping it 10%, matching offers 10%), applying
+  turns 13%, finishing episodes 21% (belief learning 10%, fights 9.5%, of which the
+  battle engine itself is 7%). A run fights about 3,400 times at roughly 27 µs and
+  215 allocations each, under 3% of the run's allocations. The allocator and `memmove`
+  are a third of the run: about 27 million allocations, almost all of them the
+  owned names in per-decision observations. That, not arithmetic, is the next cost.
