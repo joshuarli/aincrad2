@@ -97,7 +97,12 @@ impl Battle<'_> {
             // Wounds on the part take their share of what the condition left.
             let penalty: i32 = fighter.wounds.iter().filter(|wound| wound.part.index() == part).map(|wound| pack.wounds[wound.wound.index()].penalty).sum();
             let keep = pm(keep, (1000 - penalty).max(0));
-            for &(capacity, amount) in &def.capacities { out[capacity.index()] += pm(amount, keep); }
+            // A made part gives each capacity only as far as it was built to.
+            let built = fighter.parts[part].prosthetic.map(|prosthetic| &pack.prosthetics[prosthetic.index()].capacities);
+            for &(capacity, amount) in &def.capacities {
+                let restored = built.map_or(1000, |built| built.iter().find(|(known, _)| *known == capacity).map_or(0, |(_, share)| *share));
+                out[capacity.index()] += pm(pm(amount, keep), restored);
+            }
         }
     }
 

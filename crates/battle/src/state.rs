@@ -17,6 +17,8 @@ pub struct PartState {
     /// Accumulated structural damage.
     pub damage: i32,
     pub condition: Condition,
+    /// The part is a made one: it works as far as it was built to, and has no flesh to wound.
+    pub prosthetic: Option<ProstheticId>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]

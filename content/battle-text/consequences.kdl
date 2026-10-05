@@ -193,3 +193,17 @@ phrase "guard-resolved" {
 phrase "guard-resolved" when="held=false" {
     text "{defender}'s guard did not hold against {attacker}."
 }
+// A made part: what someone wears where a part was lost, and what a blow does to it.
+phrase "entered-hurt" when="made=true" {
+    text "{actor} came into it with a made thing of iron and leather where {actor.their} {part} had been."
+    text "Where {actor}'s {part} had been there was the work of a smith, strapped on and trusted."
+    text "{actor} fought with a made {part} in place of the one {actor.they} had lost."
+}
+phrase "part-condition-changed" when="made=true" {
+    text "The blow rang on {actor}'s made {part} and bent it out of true."
+    text "{actor}'s made {part} took that one, and was the worse for it."
+}
+phrase "part-condition-changed" when="made=true condition=gone" {
+    text "The blow tore {actor}'s made {part} from its straps and sent it spinning away."
+    text "{actor}'s made {part} was knocked clean off, and {actor.they} were back to what the old wound had left."
+}

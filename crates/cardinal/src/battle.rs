@@ -18,7 +18,7 @@ use crate::source::*;
 pub mod lint;
 pub mod text;
 
-const CATEGORIES: &[&str] = &["attribute", "capacity", "stat", "channel", "gauge", "body-plan", "wound", "slot", "family", "equipment", "item", "ability", "status", "stance", "cue", "fact", "doctrine", "species", "spec", "zone-state"];
+const CATEGORIES: &[&str] = &["attribute", "capacity", "stat", "channel", "gauge", "body-plan", "wound", "prosthetic", "slot", "family", "equipment", "item", "ability", "status", "stance", "cue", "fact", "doctrine", "species", "spec", "zone-state"];
 const SINGLETONS: &[&str] = &["rules", "core", "reaction", "bridge"];
 
 /// A node being read, with the top-level declaration it belongs to for error locations.
@@ -494,6 +494,23 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
         pack.wounds.push(def);
     }
 
+    for source in of("prosthetic") {
+        let at = At::top(source);
+        at.allow(&["mirrors-item"], &["part-tags", "capacity", "integrity"])?;
+        let mut def = ProstheticDef { name: source.name()?.to_owned(), integrity: at.field_int("integrity", 1000)?, mirrors: at.prop_str("mirrors-item").map(str::to_owned), ..ProstheticDef::default() };
+        let tags = at.kid("part-tags")?.ok_or_else(|| at.error("a prosthetic says which part it replaces: `part-tags \"hand\"`"))?;
+        for tag in tags.args_str()? { def.part_tags.push(names.tag(tag)); }
+        for capacity in at.named("capacity") {
+            let share: i32 = capacity.arg_int(1)?;
+            if !(0..=1000).contains(&share) { return Err(capacity.error("a made part restores between 0 and 1000 permille of what the natural one gave")); }
+            def.capacities.push((CapacityId(names.get(capacity, "capacity", capacity.arg_str(0)?)? as u8), share));
+        }
+        if def.integrity <= 0 { return Err(at.error("integrity is a positive permille of the natural part's")); }
+        // It must be wearable by something: a part of some body carries every tag it asks for.
+        if !pack.bodies.iter().any(|body| body.parts.iter().any(|part| def.part_tags.iter().all(|tag| part.tags.contains(tag)))) { return Err(at.error("no part of any body plan carries all of these tags")); }
+        pack.prosthetics.push(def);
+    }
+
     for source in of("family") {
         let at = At::top(source);
         at.allow(&[], &["ability"])?;
@@ -692,7 +709,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
     let mut bridges = nodes.iter().filter(|source| source.category() == "bridge");
     if let Some(source) = bridges.next() {
         let at = At::top(source);
-        at.allow(&[], &["player", "attribute", "proficiency", "use-gain", "searching", "flee-share", "fatigue-stamina", "wear", "stress-fade", "untreated-heal", "injury-limit", "retained-fights", "retain"])?;
+        at.allow(&[], &["player", "attribute", "proficiency", "use-gain", "searching", "flee-share", "fatigue-stamina", "wear", "stress-fade", "untreated-heal", "convalesce", "stress-shaken", "repair", "injury-limit", "retained-fights", "retain"])?;
         let player = at.kid("player")?.ok_or_else(|| at.error("missing field player"))?;
         player.allow(&["species", "doctrine"], &[])?;
         let searching = match at.kid("searching")? {
@@ -701,10 +718,20 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
         };
         let retain = at.kid("retain")?.ok_or_else(|| at.error("missing field retain"))?;
         retain.allow(&["death", "maimed", "raid", "social"], &[])?;
+        let convalesce = at.kid("convalesce")?.ok_or_else(|| at.error("missing field convalesce"))?;
+        convalesce.allow(&["mending", "stress"], &[])?;
+        let shaken = at.kid("stress-shaken")?.ok_or_else(|| at.error("missing field stress-shaken"))?;
+        shaken.allow(&["retreat"], &[])?;
+        let repair = at.kid("repair")?.ok_or_else(|| at.error("missing field repair"))?;
+        repair.allow(&["base", "skill", "npc"], &[])?;
+        let quality = |name: &str| -> Result<i32> { let value: i32 = repair.need_int(name)?; if (0..=1000).contains(&value) { Ok(value) } else { Err(repair.error(format!("{name} is a permille of full durability"))) } };
         let mut def = BridgeDef {
             player_species: SpeciesId(names.get(player, "species", player.need_str("species")?)?), player_doctrine: DoctrineId(names.get(player, "doctrine", player.need_str("doctrine")?)?),
             attributes: Vec::new(), proficiency: at.field_int("proficiency", 1000)?, use_gain: at.field_int("use-gain", 0)?, searching, flee_share: at.field_int("flee-share", 1000)?, fatigue_stamina: at.field_int("fatigue-stamina", 0)?,
             wear: at.field_int("wear", 1000)?, stress_fade: at.field_int("stress-fade", 0)?, untreated_heal: at.field_int("untreated-heal", 1000)?,
+            convalesce: convalesce.need_int("mending")?, convalesce_stress: convalesce.need_int("stress")?,
+            stress_shaken: shaken.arg_int(0)?, shaken_retreat: shaken.need_int("retreat")?,
+            repair_base: quality("base")?, repair_skill: quality("skill")?, repair_npc: quality("npc")?,
             injury_limit: at.need_field_int("injury-limit")?, retained_fights: at.need_field_int("retained-fights")?,
             retain: RetainWeights { death: retain.int_or("death", 0)?, maimed: retain.int_or("maimed", 0)?, raid: retain.int_or("raid", 0)?, social: retain.int_or("social", 0)? },
         };
@@ -945,10 +972,16 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
                 for proficiency in combatant.named("proficiency") { def.build.proficiency.push((names.family(proficiency, proficiency.arg_str(0)?)?, proficiency.arg_int(1)?)); }
                 for ability in combatant.named("ability") { def.build.abilities.push(names.ability(ability, ability.arg_str(0)?)?); }
                 for injury in combatant.named("injury") {
-                    injury.allow(&["part", "wound", "treated"], &[])?;
+                    injury.allow(&["part", "wound", "treated", "prosthetic"], &[])?;
                     let part = body.parts.iter().position(|def| def.name == injury.need_str("part").unwrap_or("")).ok_or_else(|| injury.error("unknown part"))?;
                     let wound = injury.prop_str("wound").map(|wound| names.wound(injury, wound)).transpose()?;
-                    def.injuries.push(Injury { part: PartId(part as u8), wound, severity: wound.map_or(3, |wound| pack.wounds[wound.index()].severity), permanent: wound.is_none_or(|wound| pack.wounds[wound.index()].permanent), treated: injury.prop_bool("treated")? });
+                    let prosthetic = injury.prop_str("prosthetic").map(|name| {
+                        let found = pack.prosthetics.iter().position(|def| def.name == name).ok_or_else(|| injury.error(format!("unknown prosthetic {name}")))?;
+                        if wound.is_some() { return Err(injury.error("a prosthetic replaces a part that is gone: leave out `wound`")); }
+                        if !pack.prosthetics[found].part_tags.iter().all(|tag| body.parts[part].tags.contains(tag)) { return Err(injury.error(format!("{name} does not fit the {}", body.parts[part].name))); }
+                        Ok(ProstheticId(found as u8))
+                    }).transpose()?;
+                    def.injuries.push(Injury { part: PartId(part as u8), wound, severity: wound.map_or(3, |wound| pack.wounds[wound.index()].severity), permanent: wound.is_none_or(|wound| pack.wounds[wound.index()].permanent), treated: injury.prop_bool("treated")?, prosthetic });
                 }
                 for bind in combatant.named("bind") {
                     bind.allow(&["attribute", "gauge", "count", "present", "confidence", "about", "level"], &[])?;
@@ -1040,11 +1073,13 @@ pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()
         match item.kind {
             a2_content::ItemKind::Weapon | a2_content::ItemKind::Armor => tally(if item.kind == a2_content::ItemKind::Weapon { "weapon" } else { "armor" }, &item.name, pack.equipment.iter().filter(|equipment| equipment.mirrors.as_deref() == Some(item.name.as_str())).count()),
             a2_content::ItemKind::Consumable if item.heal > 0 => tally("consumable", &item.name, pack.items.iter().filter(|consumable| consumable.mirrors.as_deref() == Some(item.name.as_str())).count()),
+            a2_content::ItemKind::Prosthetic => tally("prosthetic", &item.name, pack.prosthetics.iter().filter(|prosthetic| prosthetic.mirrors.as_deref() == Some(item.name.as_str())).count()),
             _ => {}
         }
     }
     for (what, name) in pack.species.iter().filter_map(|species| species.mirrors.as_deref().map(|name| ("species", name)))
-        .chain(pack.equipment.iter().filter_map(|equipment| equipment.mirrors.as_deref().map(|name| ("equipment", name)))).chain(pack.items.iter().filter_map(|item| item.mirrors.as_deref().map(|name| ("item", name)))) {
+        .chain(pack.equipment.iter().filter_map(|equipment| equipment.mirrors.as_deref().map(|name| ("equipment", name)))).chain(pack.items.iter().filter_map(|item| item.mirrors.as_deref().map(|name| ("item", name))))
+        .chain(pack.prosthetics.iter().filter_map(|prosthetic| prosthetic.mirrors.as_deref().map(|name| ("prosthetic", name)))) {
         let known = world.monsters.iter().any(|monster| monster.name == name) || world.items.iter().any(|item| item.name == name);
         if !known { problems.push(format!("battle {what} mirrors \"{name}\", which the world pack does not define")); }
     }

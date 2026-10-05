@@ -20,16 +20,20 @@ impl Battle<'_> {
         let target_id = self.st.actors[target].id;
         let by_id = by.map(|by| self.st.actors[by].id);
         let body = &pack.bodies[self.st.actors[target].body.index()];
-        let vital_share = part.map_or(1000, |part| body.parts[part].vital_share);
+        // A made part has no flesh: a blow to it costs no blood and leaves no wound, only what
+        // the force behind it carries into the body and what it does to the part itself.
+        let made = part.and_then(|part| self.st.actors[target].parts[part].prosthetic);
+        let vital_share = if made.is_some() { 0 } else { part.map_or(1000, |part| body.parts[part].vital_share) };
         let loss = pm(delivered.max(0), vital_share) + transfer;
         let event = self.emit(EventKind::DamageApplied { target: target_id, by: by_id, part: part.map(|part| PartId(part as u8)), channel, amount: delivered.max(0), vitality: loss }, Some(cause));
         self.detail(event, Detail::Penetration { power: force, delivered, part_damage: if part.is_some() { delivered.max(0) } else { 0 }, vitality: loss, transfer });
         let vitality_max = self.st.actors[target].gauges[pack.core.vitality.index()].max;
         let lost = -self.change_gauge(target, pack.core.vitality, -loss, event, false);
-        let mut shock = pm(delivered.max(0), channel_def.shock);
+        let mut shock = if made.is_some() { 0 } else { pm(delivered.max(0), channel_def.shock) };
         if let Some(part) = part && delivered > 0 {
             let def = &body.parts[part];
             let integrity = pm(def.integrity, self.st.actors[target].bulk).max(1);
+            let integrity = made.map_or(integrity, |made| pm(integrity, pack.prosthetics[made.index()].integrity).max(1));
             self.st.actors[target].parts[part].damage += delivered;
             // The wound is chosen by how deep this one blow went into the part.
             let depth = share(delivered, integrity);
@@ -39,7 +43,7 @@ impl Battle<'_> {
             let mut buffer = [0usize; 12];
             let mut found = 0;
             for (index, wound) in pack.wounds.iter().enumerate() {
-                if found < buffer.len() && (wound.channels.is_empty() || wound.channels.contains(&channel)) && (wound.depth_min..=wound.depth_max).contains(&depth) && wound.part_tags.iter().all(|tag| def.tags.contains(tag)) { buffer[found] = index; found += 1; }
+                if made.is_none() && found < buffer.len() && (wound.channels.is_empty() || wound.channels.contains(&channel)) && (wound.depth_min..=wound.depth_max).contains(&depth) && wound.part_tags.iter().all(|tag| def.tags.contains(tag)) { buffer[found] = index; found += 1; }
             }
             let candidates = &buffer[..found];
             let mut cripples = false;
@@ -62,7 +66,9 @@ impl Battle<'_> {
                 self.st.actors[target].moments[Moment::Wounded as usize] = self.st.now + 1;
             }
             let portion = share(self.st.actors[target].parts[part].damage, integrity);
-            let (to, threshold) = if portion >= channel_def.sever_at { (Condition::Gone, channel_def.sever_at) }
+            // Any blow hard enough knocks a made part off; only some channels take a living one.
+            let sever_at = if made.is_some() { 1000 } else { channel_def.sever_at };
+            let (to, threshold) = if portion >= sever_at { (Condition::Gone, sever_at) }
                 else if portion >= body.crippled_at || cripples { (Condition::Crippled, body.crippled_at) }
                 else if portion >= body.wounded_at { (Condition::Wounded, body.wounded_at) }
                 else { (Condition::Sound, 0) };
@@ -107,7 +113,7 @@ impl Battle<'_> {
             if def.parent.is_some_and(|parent| below.contains(&parent.index())) { below.push(child); }
         }
         if to == Condition::Gone {
-            if body.parts[part].severable {
+            if body.parts[part].severable && self.st.actors[actor].parts[part].prosthetic.is_none() {
                 let by_id = by.map(|by| self.st.actors[by].id);
                 self.emit(EventKind::PartSevered { actor: id, part: PartId(part as u8), by: by_id }, Some(event));
             }

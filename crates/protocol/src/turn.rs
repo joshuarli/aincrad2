@@ -42,6 +42,14 @@ contract! {
         CopyGuide { item: ItemId },
         FightBoss,
         Wait { minutes: u16 },
+        /// Set bones and dress wounds that will not mend rightly untended: the actor's
+        /// own, or those of someone who is here.
+        Treat { patient: PlayerId },
+        /// Bed rest at an inn: everything rest restores, and wounds mend faster for it.
+        RestToHeal { hours: u8 },
+        /// Make and fit a part for someone here who has lost one (`part` as their
+        /// injuries name it). Needs Smithing; the patient pays unless it is the smith.
+        CraftProsthetic { patient: PlayerId, part: u8 },
     }
 
     /// Instant verbs, applied in order. A failing act has no effect and does not

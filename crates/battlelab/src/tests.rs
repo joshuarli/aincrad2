@@ -216,7 +216,7 @@ fn stabilization_halts_blood_loss_without_restoring_the_fallen() {
     // One fighter starts a breath from collapse and bleeding; their ally only ever tends the fallen.
     let mut hurt = human(&lab, 0, 0);
     hurt.start_gauges = vec![(lab.pack.core.vitality, 1)];
-    hurt.injuries = vec![a2_battle::Injury { part: a2_battle::PartId(0), wound: Some(deep_cut), severity: 2, permanent: false, treated: false }];
+    hurt.injuries = vec![a2_battle::Injury { part: a2_battle::PartId(0), wound: Some(deep_cut), severity: 2, permanent: false, treated: false, prosthetic: None }];
     let battle_setup = setup(vec![hurt, human(&lab, 1, 0), human(&lab, 2, 1)], 11);
     let mut battle = Battle::new(&lab.pack, &battle_setup, Recorder::Log);
     let mut medic = Single { want: ability(&lab, "stabilize"), wait: lab.pack.core.wait };
@@ -285,7 +285,7 @@ fn a_two_handed_weapon_cannot_be_used_or_taken_back_up_with_one_working_hand() {
     // The left hand was lost in an earlier fight.
     let body = &lab.pack.bodies[spearman.body.index()];
     let left_hand = body.parts.iter().position(|part| part.name == "left-hand").unwrap();
-    spearman.injuries = vec![a2_battle::Injury { part: a2_battle::PartId(left_hand as u8), wound: None, severity: 3, permanent: true, treated: true }];
+    spearman.injuries = vec![a2_battle::Injury { part: a2_battle::PartId(left_hand as u8), wound: None, severity: 3, permanent: true, treated: true, prosthetic: None }];
     let mut battle = Battle::new(&lab.pack, &setup(vec![spearman, human(&lab, 1, 1)], 5), Recorder::Off);
     // The burdened spearman is a little slower to the first decision; let the other fighter wait.
     let request = loop {

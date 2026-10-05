@@ -295,3 +295,35 @@ verb "announce-raid" {
     chronicle "raid-announced"
 }
 
+verb "treat" {
+    kind "action"
+    resolver "treat"
+    describe "Set bones and dress wounds that will not mend rightly untended: your own, or those of someone beside you."
+    min-minutes 45
+    max-minutes 45
+    fatigue-per-hour 0
+    learns 
+    chronicle "treated"
+}
+
+verb "rest-to-heal" {
+    kind "action"
+    resolver "rest-to-heal"
+    describe "Keep to a bed at an inn. Everything sleep restores, and wounds that are mending mend much sooner for it."
+    min-minutes 240
+    max-minutes 360
+    fatigue-per-hour 0
+    learns 
+    chronicle "convalesced"
+}
+
+verb "craft-prosthetic" {
+    kind "action"
+    resolver "craft-prosthetic"
+    describe "Make and fit a part for someone beside you who has lost one, using your Smithing skill. They pay unless it is your own."
+    min-minutes 120
+    max-minutes 120
+    fatigue-per-hour 0
+    learns 
+    chronicle "prosthetic-made"
+}

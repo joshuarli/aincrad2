@@ -283,7 +283,7 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),18);assert_eq!(first.verbs.len(),27);
+        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),18);assert_eq!(first.verbs.len(),30);
         assert!(first.beta_pack.iter().any(|fact|fact.stale));
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
@@ -346,7 +346,7 @@ mod tests {
         world.players[player.index()].mind=view.mind.clone();
         let report=world.apply(player,a2_sim::agent::decide(&view,&pack));assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
         let owned=world.players[player.index()].unique_items.iter().copied().filter(|id|pack.items[world.items[id.index()].kind.index()].kind==ItemKind::Armor).collect::<Vec<_>>();
-        assert_eq!(owned.len(),1);assert_eq!(world.items[owned[0].index()].durability,0);
+        assert_eq!(owned.len(),1);assert_eq!(world.items[owned[0].index()].durability,pack.items[world.items[owned[0].index()].kind.index()].durability,"bought whole");assert!(world.items[owned[0].index()].durability>0,"armor wears, so it has something to wear down");
         let ends=world.players[player.index()].activity.as_ref().unwrap().ends;world.run_until(ends);
         let mut view=world.observe(player);view.here.players.clear();view.opportunities.clear();view.mind=a2_sim::agent::review(&view,&pack);
         assert!(!a2_sim::agent::trace(&view,&pack).methods.iter().any(|method|method.allowed && pack.methods[usize::from(method.id)].name.starts_with("buy-armor-for-")),"owned armor prevents a duplicate purchase before equipping");

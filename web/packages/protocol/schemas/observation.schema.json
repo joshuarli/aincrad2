@@ -690,6 +690,86 @@
             "wait"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Set bones and dress wounds that will not mend rightly untended: the actor's\nown, or those of someone who is here.",
+          "properties": {
+            "treat": {
+              "additionalProperties": false,
+              "properties": {
+                "patient": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "patient"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "treat"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Bed rest at an inn: everything rest restores, and wounds mend faster for it.",
+          "properties": {
+            "rest-to-heal": {
+              "additionalProperties": false,
+              "properties": {
+                "hours": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "hours"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "rest-to-heal"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make and fit a part for someone here who has lost one (`part` as their\ninjuries name it). Needs Smithing; the patient pays unless it is the smith.",
+          "properties": {
+            "craft-prosthetic": {
+              "additionalProperties": false,
+              "properties": {
+                "part": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "patient": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "patient",
+                "part"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "craft-prosthetic"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -1490,6 +1570,70 @@
         "from",
         "time",
         "content"
+      ],
+      "type": "object"
+    },
+    "InjuryStatus": {
+      "description": "Something a fight left on the body. `wound` is absent for a part that is gone.",
+      "properties": {
+        "mends": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "needs_treatment": {
+          "description": "It will not mend rightly until someone treats it.",
+          "type": "boolean"
+        },
+        "part": {
+          "description": "The part, as `craft-prosthetic` names it.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "part_name": {
+          "type": "string"
+        },
+        "permanent": {
+          "type": "boolean"
+        },
+        "prosthetic": {
+          "description": "The made part worn in place of one that is gone.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "severity": {
+          "description": "1 light, 2 serious, 3 grave.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "treated": {
+          "type": "boolean"
+        },
+        "wound": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "part",
+        "part_name",
+        "severity",
+        "permanent",
+        "needs_treatment",
+        "treated"
       ],
       "type": "object"
     },
@@ -2454,6 +2598,16 @@
           "minimum": 0,
           "type": "integer"
         },
+        "missing_parts": {
+          "description": "Parts plainly gone with nothing worn in their place, as `craft-prosthetic` names them.",
+          "items": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
         "party": {
           "format": "uint32",
           "minimum": 0,
@@ -2486,7 +2640,8 @@
       },
       "required": [
         "player",
-        "level"
+        "level",
+        "missing_parts"
       ],
       "type": "object"
     },
@@ -3060,6 +3215,12 @@
           "minimum": 0,
           "type": "integer"
         },
+        "injuries": {
+          "items": {
+            "$ref": "#/$defs/InjuryStatus"
+          },
+          "type": "array"
+        },
         "inventory": {
           "items": {
             "$ref": "#/$defs/InventoryEntry"
@@ -3118,6 +3279,20 @@
           },
           "type": "array"
         },
+        "stress": {
+          "description": "What fights have left on the nerves; it eases with days and with bed rest.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stress_shaken": {
+          "description": "At or above this, nerve is shaken and the body retreats sooner.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
         "visited_locations": {
           "items": {
             "$ref": "#/$defs/NamedLocation"
@@ -3160,6 +3335,9 @@
         "location",
         "visited_locations",
         "explored_locations",
+        "injuries",
+        "stress",
+        "stress_shaken",
         "skills",
         "inventory",
         "quests",

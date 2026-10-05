@@ -1430,7 +1430,7 @@ fn combat_recovery_needed(view: &Observation, content: &Content) -> bool {
         .or_else(|| view.me.party.as_ref().filter(|party| !party.suspended).map(|party| (&party.leader, party.next_action.as_ref())));
     if let Some((leader, action)) = group && leader.id != view.me.id {
         return match action {
-            Some(Action::Hunt { .. } | Action::Rest { .. }) => true,
+            Some(Action::Hunt { .. } | Action::Rest { .. } | Action::RestToHeal { .. }) => true,
             Some(Action::Travel { to }) => safe_town(view, content, false).filter(|town| *town != view.me.location.id)
                 .and_then(|town| route(view, content, town)).is_some_and(|(first, _)| first == *to),
             _ => false,
@@ -1877,10 +1877,17 @@ fn next_action(view: &Observation, content: &Content, acts: &mut Vec<Act>) -> Op
     None
 }
 
+/// What an authored verb of fixed length takes.
+fn verb_minutes(content: &Content, name: &str) -> u32 {
+    u32::from(content.verbs.iter().find(|verb| verb.name == name).unwrap_or_else(|| panic!("{name} verb exists")).min_minutes)
+}
+
 fn action_minutes(view: &Observation, content: &Content, action: &Action) -> u32 {
     match action {
         Action::Travel { to } => route(view, content, *to).map_or(u32::from(content.tuning.max_episode_minutes), |(_, minutes)| minutes),
-        Action::Hunt { hours } | Action::Rest { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
+        Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
+        Action::Treat { .. } => verb_minutes(content, "treat"),
+        Action::CraftProsthetic { .. } => verb_minutes(content, "craft-prosthetic"),
         Action::Explore => u32::from(content.tuning.explore_minutes),
         Action::HangOut { slot } => content.locations[view.me.location.id.index()].tavern_sessions.get(usize::from(*slot))
             .map_or(0, |(_, end)| u32::from(*end).saturating_sub(view.time.minute_of_day)),
@@ -1925,7 +1932,7 @@ fn leaves_group(view: &Observation, content: &Content) -> bool {
                 let destination = if health_emergency(view, content) || combat_recovery_needed(view, content) { safe_town(view, content, false) } else { potion_supply(view, content) };
                 destination.and_then(|destination| route(view, content, destination)).is_some_and(|(first, _)| first == *to)
             }
-            Some(Action::Rest { .. }) if (health_emergency(view, content) || combat_recovery_needed(view, content)) && content.locations[view.me.location.id.index()].safe => {
+            Some(Action::Rest { .. } | Action::RestToHeal { .. }) if (health_emergency(view, content) || combat_recovery_needed(view, content)) && content.locations[view.me.location.id.index()].safe => {
                 view.here.inn.as_ref().is_some_and(|quote| quote.fee <= view.me.col)
             }
             _ => false,
@@ -1953,7 +1960,7 @@ fn leaves_group(view: &Observation, content: &Content) -> bool {
     if let Some(planned) = next_action(view, content, &mut Vec::new()) {
         let compatible = match (&planned, action) {
             (Action::Travel { to: own }, Action::Travel { to: group }) => own == group,
-            (Action::Hunt { .. }, Action::Hunt { .. }) | (Action::Rest { .. }, Action::Rest { .. })
+            (Action::Hunt { .. }, Action::Hunt { .. }) | (Action::Rest { .. } | Action::RestToHeal { .. }, Action::Rest { .. } | Action::RestToHeal { .. })
                 | (Action::Wait { .. }, Action::Wait { .. }) => true,
             _ => planned == *action,
         };
@@ -2022,9 +2029,38 @@ fn equip_owned(view: &Observation, content: &Content, acts: &mut Vec<Act>) {
     }
 }
 
+/// Whether a rest that is about to be taken should be taken in bed: something is mending
+/// that lying still would mend sooner, or nerve is shaken. It costs nothing a rest does
+/// not, so it only needs to be long enough to count as one.
+fn bed_rest_wanted(view: &Observation, content: &Content, hours: u8) -> bool {
+    let Some(verb) = content.verbs.iter().find(|verb| verb.name == "rest-to-heal") else { return false; };
+    if u32::from(hours) * MINUTES_PER_HOUR < u32::from(verb.min_minutes) { return false; }
+    view.me.stress >= view.me.stress_shaken
+        || view.me.injuries.iter().any(|injury| injury.severity >= 2 && injury.mends.is_some() && (injury.treated || !injury.needs_treatment))
+}
+
+/// Seeing to the body borrows an episode the way mending a blade does: a wound that
+/// wants setting is set at the first safe place, and a smith makes a part for whoever
+/// in front of them is missing one, themself first.
+fn tend_body(view: &Observation, content: &Content) -> Option<Action> {
+    if !content.locations[view.me.location.id.index()].safe || !view.failures.is_empty() { return None; }
+    if content.verbs.iter().any(|verb| verb.name == "treat") && view.me.injuries.iter().any(|injury| injury.needs_treatment && !injury.treated && !injury.permanent) {
+        return Some(Action::Treat { patient: view.me.id });
+    }
+    let smith = skill_id(content, Some("smithing")).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill.id == skill));
+    if !smith || !content.verbs.iter().any(|verb| verb.name == "craft-prosthetic") { return None; }
+    if let Some(lost) = view.me.injuries.iter().find(|injury| injury.wound.is_none() && injury.prosthetic.is_none()) {
+        return Some(Action::CraftProsthetic { patient: view.me.id, part: lost.part });
+    }
+    view.here.players.iter().filter_map(|other| other.missing_parts.first().map(|part| (other.player.id, *part))).min()
+        .map(|(patient, part)| Action::CraftProsthetic { patient, part })
+}
+
 /// Maintenance borrows an episode without changing the intention that needs the equipment.
+/// A blade worn to nothing comes first; armor worn to nothing after it.
 fn maintain_weapon(view: &Observation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
-    let weapon = view.me.weapon.as_ref().filter(|weapon| weapon.durability == 0)?;
+    let worn_out = |piece: &&EquipmentStatus| piece.durability == 0 && content.items[piece.kind.id.index()].durability > 0;
+    let weapon = view.me.weapon.as_ref().filter(|weapon| weapon.durability == 0).or_else(|| view.me.armor.as_ref().filter(worn_out))?;
     if acts.iter().any(|act| matches!(act, Act::Equip { item } if view.me.inventory.iter().any(|entry| entry.item == Some(*item) && content.items[entry.kind.id.index()].kind == ItemKind::Weapon))) { return None; }
     let own_smithing = skill_id(content, Some("smithing")).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill.id == skill));
     if content.locations[view.me.location.id.index()].safe {
@@ -2393,7 +2429,8 @@ fn decide_internal(view: &Observation, content: &Content, capture: bool) -> (Tur
                 if acts.len() == MAX_ACTS_PER_TURN { return finish_decision(view, content, acts, Action::Wait { minutes: content.tuning.max_episode_minutes }, capture, false); }
                 acts.push(Act::LeaveParty);
             }
-            Action::Rest { hours: u8::try_from(mul_div(i64::from(content.tuning.max_episode_minutes), 1, i64::from(MINUTES_PER_HOUR))).expect("rest hours fit").clamp(1, 6) }
+            let hours = u8::try_from(mul_div(i64::from(content.tuning.max_episode_minutes), 1, i64::from(MINUTES_PER_HOUR))).expect("rest hours fit").clamp(1, 6);
+            if bed_rest_wanted(view, content, hours) { Action::RestToHeal { hours } } else { Action::Rest { hours } }
         } else {
             let destination = if needs_rest { safe_town(view, content, false).filter(|location| *location != view.me.location.id) } else { potion_supply(view, content) };
             destination.and_then(|target| route(view, content, target)).map_or(Action::Wait { minutes: content.tuning.max_episode_minutes }, |(to, _)| Action::Travel { to })
@@ -2411,6 +2448,7 @@ fn decide_internal(view: &Observation, content: &Content, capture: bool) -> (Tur
             acts.push(Act::Withdraw { commitment: commitment.id });
         }
     }
+    if let Some(action) = tend_body(view, content) { return finish_decision(view, content, acts, action, capture, false); }
     if let Some(action) = maintain_weapon(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
     if let Some(quest) = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && quest_ready(view, quest))
         .filter_map(|quest| route(view, content, quest.location.id).map(|(_, minutes)| (minutes, quest.quest.id, quest.location.id))).min() {
@@ -2510,7 +2548,7 @@ mod tests {
     fn view() -> Observation {
         let location = NamedLocation { id: LocationId(0), name: "place-0".into() };
         Observation { protocol: PROTOCOL_VERSION, run_end: None, time: Clock { day: 0, minute_of_day: T0_MINUTE_OF_DAY },
-            me: SelfStatus { id: PlayerId(0), name: "player".into(), alive: true, level: 3, xp: 0, xp_next: 100, hp: 100, hp_max: 100, fatigue: 0, col: 100, location: location.clone(), knowledge_sales_this_week: 0, quests: Vec::new(), explored_locations: Vec::new(), visited_locations: vec![location.clone()], weapon: None, armor: None, raid: None,
+            me: SelfStatus { id: PlayerId(0), name: "player".into(), alive: true, level: 3, xp: 0, xp_next: 100, hp: 100, hp_max: 100, fatigue: 0, col: 100, location: location.clone(), knowledge_sales_this_week: 0, quests: Vec::new(), explored_locations: Vec::new(), visited_locations: vec![location.clone()], weapon: None, armor: None, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX, raid: None,
                 skills: vec![SkillStatus { slot: 0, skill: NamedSkill { id: SkillId(0), name: "combat".into() }, proficiency: Permille::new(800) }], inventory: vec![], party: None,
                 policy: Policy { potion_below: Permille::new(300), retreat_below: Permille::new(200), tavern_talk: 1, share: ShareMode::Open } },
             mind: MindStatus { traits: vec![TraitStatus { kind: NamedTrait { id: TraitId(0), name: "boldness".into() }, value: Permille::new(600) }, TraitStatus { kind: NamedTrait { id: TraitId(1), name: "sociability".into() }, value: Permille::new(500) }], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: vec![], intention: None },
@@ -3353,14 +3391,14 @@ mod tests {
         content.verbs[1].name = "tell".into();
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("service-customers".into()), argument: Some("own-occupation".into()), until: None }];
         let mut actor = view();
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "customer".into() }, level: 1, weapon: None, party: None, raid: None });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "customer".into() }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         let mut opinion = zone_belief(0, 1);
         opinion.fact.kind = FactKindId(3);
         actor.beliefs.push(opinion);
         actor.mind = review(&actor, &content);
         let turn = decide(&actor, &content);
         assert!(turn.acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(1), facts, .. } if facts.len() == 1 && facts[0].fact.kind == FactKindId(3) && facts[0].fact.a == actor.me.id.0 && facts[0].value.is_none())));
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(2), name: "unfamiliar customer".into() }, level: 1, weapon: None, party: None, raid: None });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(2), name: "unfamiliar customer".into() }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player.clone(), trust: 0, affinity: 0, respect: 0, familiarity: Permille::new(100), friend: false, memories: vec![] });
         actor.mind.intention = None;
         actor.mind = review(&actor, &content);
@@ -3427,7 +3465,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("fact-buyers".into()), argument: Some("exchange".into()), until: None }];
         let mut actor = view();
         actor.me.col = 0;
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "supplier".into() }, level: 1, weapon: None, party: None, raid: None });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "supplier".into() }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         actor.me.col = 100;
@@ -3699,7 +3737,7 @@ mod tests {
     #[test]
     fn a_locally_visible_party_member_is_not_an_available_invitation_target() {
         let mut actor = view();
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "grouped".into() }, level: 1, weapon: None, party: Some(PartyId(1)), raid: None });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "grouped".into() }, level: 1, weapon: None, party: Some(PartyId(1)), raid: None, missing_parts: Vec::new() });
         assert!(!party_invite_available(&actor, PlayerId(1)));
     }
 
@@ -3730,7 +3768,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
         let mut actor = view();
         let partner = NamedPlayer { id: PlayerId(1), name: "partner".into() };
-        actor.here.players.push(PerceivedPlayer { player: partner.clone(), level: 3, weapon: None, party: None, raid: None });
+        actor.here.players.push(PerceivedPlayer { player: partner.clone(), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         let deadline = window(&actor, &content);
         actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: partner, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(deadline.clone()), location: Some(actor.me.location.clone()) });
@@ -3786,7 +3824,7 @@ mod tests {
         content.methods[0].steps.insert(1, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None });
         let mut actor = view();
         let partner = NamedPlayer { id: PlayerId(1), name: "partner".into() };
-        actor.here.players.push(PerceivedPlayer { player: partner.clone(), level: 3, weapon: None, party: None, raid: None });
+        actor.here.players.push(PerceivedPlayer { player: partner.clone(), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         for (id, proposal, state) in [(0, Proposal::Friend, CommitmentState::Kept), (1, Proposal::PartyInvite, CommitmentState::Proposed)] {
             actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: partner.clone(), proposal, state, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
@@ -3923,11 +3961,11 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("fact-buyers".into()), argument: Some("exchange".into()), until: None }];
         let mut actor = view();
         actor.beliefs.clear();
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "stranger".into() }, level: 3, weapon: None, party: None, raid: None });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "stranger".into() }, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         let supplier = NamedPlayer { id: PlayerId(2), name: "supplier".into() };
-        actor.here.players.push(PerceivedPlayer { player: supplier.clone(), level: 3, weapon: None, party: None, raid: None });
+        actor.here.players.push(PerceivedPlayer { player: supplier.clone(), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         let mut stale = zone_belief(1, 4);
         stale.confidence = Permille::new(100);
         stale.source = BeliefSource::Told { source: supplier };
@@ -4020,7 +4058,7 @@ mod tests {
         content.verbs[1].name = "propose".into();
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
         let mut actor = view();
-        for id in 1..3 { actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: "partner".into() }, level: 3, weapon: None, party: None, raid: None }); }
+        for id in 1..3 { actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: "partner".into() }, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() }); }
         actor.mind = review(&actor, &content);
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: actor.here.players[0].player.clone(), proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         actor.mind = review(&actor, &content);
@@ -4033,7 +4071,7 @@ mod tests {
     fn souring_from_refusals_changes_party_partner_until_own_relationship_recovers() {
         let mut content=pack();content.goals[0].complete="ongoing".into();content.verbs[1].name="propose".into();
         content.methods[0].steps=vec![StepDef {operator:StepOperator::Verb(VerbId(1)),selector:Some("party-candidates".into()),argument:Some("party-invite".into()),until:None},StepDef {operator:StepOperator::Attend,selector:None,argument:None,until:None}];
-        let mut actor=view();for id in 1..3 {actor.here.players.push(PerceivedPlayer {player:NamedPlayer {id:PlayerId(id),name:format!("partner-{id}")},level:3,weapon:None,party:None,raid:None});}
+        let mut actor=view();for id in 1..3 {actor.here.players.push(PerceivedPlayer {player:NamedPlayer {id:PlayerId(id),name:format!("partner-{id}")},level:3,weapon:None,party:None,raid:None, missing_parts: Vec::new() });}
         let response=now(&actor);actor.time.minute_of_day+=u32::from(content.tuning.max_episode_minutes);
         actor.relationships.push(RelationshipStatus {player:actor.here.players[0].player.clone(),trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:response,weight:10,text:"declined".into()}]});
         actor.mind=review(&actor,&content);let turn=decide(&actor,&content);
@@ -4117,7 +4155,7 @@ mod tests {
         content.verbs[1].name = "propose".into();
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("friend-to-accompany".into()), argument: Some("party-invite".into()), until: None }];
         let mut actor = view();
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "stranger".into() }, level: 3, weapon: None, party: None, raid: None });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "stranger".into() }, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         content.methods[0].steps[0].selector = Some("party-candidates".into());
@@ -4416,7 +4454,7 @@ mod tests {
         content.goals[0].methods.push(MethodId(1));
         let mut actor = view();
         actor.me.level = 8;
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "organizer".into() }, level: 8, weapon: None, party: None, raid: None });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "organizer".into() }, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         for (kind, value) in [(3, 120), (4, 1)] {
             actor.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(kind), a: 0, b: 0 }, value, ..zone_belief(0, 0) });
         }
@@ -4508,7 +4546,7 @@ mod tests {
         actor.relationships[0].trust = 0;
         actor.here.players.clear();
         assert!(bind_step(&actor, &content, &goal, &content.methods[0].steps[0], 0).is_some());
-        actor.here.players.push(PerceivedPlayer { player: actor.relationships[0].player.clone(), level: 8, weapon: None, party: None, raid: None });
+        actor.here.players.push(PerceivedPlayer { player: actor.relationships[0].player.clone(), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(3)).unwrap().fact.b = 1;
         actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(3)).unwrap().value = 10;
         assert!(bind_step(&actor, &content, &goal, &content.methods[0].steps[0], 0).is_some());
@@ -4656,7 +4694,7 @@ mod tests {
             actor.beliefs.push(BeliefStatus { fact, value, ..zone_belief(0, 0) });
         }
         for id in (1..=8).rev() {
-            actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("peer-{id}") }, level: if id <= 6 { 8 } else { 1 }, weapon: None, party: None, raid: None });
+            actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("peer-{id}") }, level: if id <= 6 { 8 } else { 1 }, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         }
         actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player.clone(), affinity: 100, trust: 100, respect: 0, familiarity: Permille::ONE, friend: true, memories: vec![] });
         let turn = decide(&actor, &content);
@@ -4681,7 +4719,7 @@ mod tests {
         let repeated = finish_decision(&actor, &content, vec![one_tell], Action::Wait { minutes: 60 }, false, true).0;
         assert_eq!(repeated.acts.len(), 7);
         for id in 10..50 {
-            actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("peer-{id}") }, level: 8, weapon: None, party: None, raid: None });
+            actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("peer-{id}") }, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         }
         actor.inbox.push(InboxMessage { id: MessageId(0), from: actor.here.players[0].player.clone(), time: now(&actor), content: MessageContent::Proposal(Proposal::Friend), via: None });
         let bounded = finish_decision(&actor, &content, vec![], Action::Wait { minutes: 60 }, false, true).0;

@@ -93,7 +93,9 @@ impl World {
             Act::LeaveParty=>self.leave_party(id),
             Act::NpcService {vendor,service,item}=>{let v=self.content.vendors.get(vendor.index()).ok_or(Failure::TargetUnavailable)?;if v.location!=location{return Err(Failure::NotAtLocation);}
         if !v.smith&&matches!(service,NpcService::Upgrade {..}){return Err(Failure::NotAllowedHere);}let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}
-        if self.content.items[instance.kind.index()].kind!=ItemKind::Weapon{return Err(Failure::InvalidParams);}match service {NpcService::Repair=>{let fee=u32::from(self.content.tuning.npc_repair_fee);self.pay_sink(id,fee)?;self.items[item.index()].durability=self.content.items[self.items[item.index()].kind.index()].durability;self.record("repair",vec![id],location,Some(item),None,0);},NpcService::Upgrade {plus}=>{self.validate_upgrade(id,item,plus,false)?;let fee=u32::from(self.content.tuning.npc_upgrade_fee);if self.players[id.index()].wallet<fee{return Err(Failure::InsufficientCol);}self.pay_sink(id,fee)?;self.upgrade_attempt(id,item,plus,None,true)?;}}}
+        let kind=self.content.items[instance.kind.index()].kind;
+        // A shop mends whatever wears; only a blade can be tempered further.
+        if !(kind==ItemKind::Weapon||(kind==ItemKind::Armor&&matches!(service,NpcService::Repair)&&self.content.items[instance.kind.index()].durability>0)){return Err(Failure::InvalidParams);}match service {NpcService::Repair=>{let fee=u32::from(self.content.tuning.npc_repair_fee);self.pay_sink(id,fee)?;self.mend_item(item,None);self.record("repair",vec![id],location,Some(item),None,0);},NpcService::Upgrade {plus}=>{self.validate_upgrade(id,item,plus,false)?;let fee=u32::from(self.content.tuning.npc_upgrade_fee);if self.players[id.index()].wallet<fee{return Err(Failure::InsufficientCol);}self.pay_sink(id,fee)?;self.upgrade_attempt(id,item,plus,None,true)?;}}}
         }
         Ok(())
     }
@@ -150,7 +152,7 @@ impl World {
         if !safe{return Err(Failure::NotAllowedHere);}self.validate_upgrade(id,*item,*plus,true)?;u32::from(self.content.tuning.upgrade_minutes)},
             Action::Repair {item}=>{if !safe{return Err(Failure::NotAllowedHere);}
         if !self.has_skill(id,"smithing"){return Err(Failure::MissingSkill);}
-        if !self.items.get(item.index()).is_some_and(|i|i.owner==ItemOwner::Player(id)&&self.content.items[i.kind.index()].kind==ItemKind::Weapon){return Err(Failure::MissingItems);}u32::from(self.content.tuning.repair_minutes)},
+        if !self.items.get(item.index()).is_some_and(|i|i.owner==ItemOwner::Player(id)&&matches!(self.content.items[i.kind.index()].kind,ItemKind::Weapon|ItemKind::Armor)&&self.content.items[i.kind.index()].durability>0){return Err(Failure::MissingItems);}u32::from(self.content.tuning.repair_minutes)},
             Action::WriteGuide {facts}=>{if !safe{return Err(Failure::NotAllowedHere);}
         if facts.is_empty()||facts.len()>16{return Err(Failure::InvalidParams);}
         if p.unique_items.len()>=16{return Err(Failure::InvalidParams);}let page=self.content.items.iter().find(|i|i.kind==ItemKind::Page).ok_or(Failure::MissingItems)?.id;if p.inventory.get(&page).copied().unwrap_or(0)==0{return Err(Failure::MissingItems);}for fact in facts {if !p.beliefs.iter().any(|b|b.key==FactKey::from(fact)){return Err(Failure::InvalidParams);}}u32::from(self.content.tuning.write_guide_minutes)},
@@ -159,9 +161,13 @@ impl World {
         if !self.items.get(item.index()).is_some_and(|i|i.owner==ItemOwner::Player(id)&&self.content.items[i.kind.index()].kind==ItemKind::Guide){return Err(Failure::MissingItems);}let page=self.content.items.iter().find(|i|i.kind==ItemKind::Page).ok_or(Failure::MissingItems)?.id;if p.inventory.get(&page).copied().unwrap_or(0)==0{return Err(Failure::MissingItems);}u32::from(self.content.tuning.copy_guide_minutes)},
             Action::FightBoss=>{let boss=self.content.bosses.iter().find(|b|b.location==location).ok_or(Failure::NotAllowedHere)?;if self.bosses[boss.id.index()].engaged_by.is_some(){return Err(Failure::BossEngaged);}let verb=self.content.verbs.iter().find(|verb|verb.name=="fight-boss").expect("fight-boss requires an authored verb definition");u32::from(verb.max_minutes.min(self.content.tuning.max_episode_minutes))},
             Action::Wait {minutes}=>{if *minutes==0{return Err(Failure::InvalidParams);}u32::from(*minutes).min(u32::from(self.content.tuning.max_episode_minutes))},
+            Action::Treat {patient}=>{if !safe{return Err(Failure::NotAllowedHere);}self.treatable(id,*patient)?;self.verb_minutes("treat")},
+            Action::RestToHeal {hours}=>{if !safe{return Err(Failure::NotAllowedHere);}
+        if *hours==0||*hours>6{return Err(Failure::InvalidParams);}u32::from(*hours)*60},
+            Action::CraftProsthetic {patient,part}=>{if !safe{return Err(Failure::NotAllowedHere);}self.fittable(id,*patient,*part)?;self.verb_minutes("craft-prosthetic")},
         };
         if duration==0 {return Err(Failure::InvalidParams);}
-        let verb_name=match &action {Action::Travel {..}=>"travel",Action::Rest {..}=>"rest",Action::Hunt {..}=>"hunt",Action::Explore=>"explore",Action::HangOut {..}=>"hang-out",Action::Upgrade {..}=>"upgrade",Action::Repair {..}=>"repair",Action::WriteGuide {..}=>"write-guide",Action::CopyGuide {..}=>"copy-guide",Action::FightBoss=>"fight-boss",Action::Wait {..}=>"wait"};
+        let verb_name=match &action {Action::Travel {..}=>"travel",Action::Rest {..}=>"rest",Action::Hunt {..}=>"hunt",Action::Explore=>"explore",Action::HangOut {..}=>"hang-out",Action::Upgrade {..}=>"upgrade",Action::Repair {..}=>"repair",Action::WriteGuide {..}=>"write-guide",Action::CopyGuide {..}=>"copy-guide",Action::FightBoss=>"fight-boss",Action::Wait {..}=>"wait",Action::Treat {..}=>"treat",Action::RestToHeal {..}=>"rest-to-heal",Action::CraftProsthetic {..}=>"craft-prosthetic"};
         if let Some(verb)=self.content.verbs.iter().find(|v|v.name==verb_name) && (duration<u32::from(verb.min_minutes)||duration>u32::from(verb.max_minutes)){return Err(Failure::InvalidParams);}
         let full_duration=duration;
 
@@ -180,14 +186,92 @@ impl World {
             }
         }
         if duration==0{return Err(Failure::InvalidParams);}
-        if duration<full_duration&&matches!(action,Action::Travel {..}|Action::Upgrade {..}|Action::Repair {..}|Action::WriteGuide {..}|Action::CopyGuide {..}|Action::FightBoss){return Err(Failure::InvalidParams);}
-        if matches!(action,Action::Rest{..}) {let members=self.group_members(id);let price=u32::from(self.content.locations[location.index()].inn_price);let paying:Vec<_>=members.into_iter().filter(|member|self.players[member.index()].last_inn.is_none_or(|time|self.time.0-time.0>=u32::from(self.content.tuning.inn_stay_minutes))).collect();if paying.iter().any(|member|self.players[member.index()].wallet<price){return Err(Failure::InsufficientCol);}for member in paying{self.pay_sink(member,price)?;self.players[member.index()].last_inn=Some(self.time);}}
+        if duration<full_duration&&matches!(action,Action::Travel {..}|Action::Upgrade {..}|Action::Repair {..}|Action::WriteGuide {..}|Action::CopyGuide {..}|Action::FightBoss|Action::Treat {..}|Action::CraftProsthetic {..}){return Err(Failure::InvalidParams);}
+        if matches!(action,Action::Rest{..}|Action::RestToHeal{..}) {let members=self.group_members(id);let price=u32::from(self.content.locations[location.index()].inn_price);let paying:Vec<_>=members.into_iter().filter(|member|self.players[member.index()].last_inn.is_none_or(|time|self.time.0-time.0>=u32::from(self.content.tuning.inn_stay_minutes))).collect();if paying.iter().any(|member|self.players[member.index()].wallet<price){return Err(Failure::InsufficientCol);}for member in paying{self.pay_sink(member,price)?;self.players[member.index()].last_inn=Some(self.time);}}
         if matches!(action,Action::FightBoss){let boss=self.content.bosses.iter().find(|b|b.location==location).expect("validated").id;self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;}
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
         let members=self.group_members(id);for member in &members {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_potions=0;p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default()});}
         let generation=self.players[id.index()].wake_gen;if let Action::HangOut {slot}=action {let exists=self.queue.iter().any(|(&(time,_),event)|time==ends&&matches!(event,EventKind::TavernSession {location:l,slot:s} if *l==location&&*s==slot));if !exists{self.schedule(ends,EventKind::TavernSession {location,slot});}}else{self.schedule(ends,EventKind::Wake {player:id,generation});}
+        Ok(())
+    }
+    /// What sleep restores: breath and blood, by the time spent.
+    fn rest(&mut self,members:&[PlayerId],minutes:u32) {
+        for &member in members {let p=&mut self.players[member.index()];let recovered=mul_div(i64::from(minutes),i64::from(self.content.tuning.rest_fatigue_per_hour),60);p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)-recovered).max(0)).expect("fatigue fits");let heal=mul_div(i64::from(p.body.hp_max),i64::from(minutes),i64::from(self.content.tuning.rest_full_hp_minutes));p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");}
+    }
+    /// What an authored verb of fixed length takes.
+    fn verb_minutes(&self,name:&str)->u32 {u32::from(self.content.verbs.iter().find(|verb|verb.name==name).unwrap_or_else(||panic!("{name} requires an authored verb definition")).min_minutes)}
+    /// Whether `healer` can tend `patient` now: together, and something on the patient wants tending.
+    fn treatable(&self,healer:PlayerId,patient:PlayerId)->Result<(),Failure> {
+        let other=self.players.get(patient.index()).ok_or(Failure::TargetUnavailable)?;
+        if !other.is_alive()||other.body.location!=self.players[healer.index()].body.location {return Err(Failure::TargetUnavailable);}
+        if !other.injuries.iter().any(|injury|injury.untended(&self.battle)) {return Err(Failure::InvalidParams);}
+        Ok(())
+    }
+    /// Sets and dresses everything on the patient that wanted it. From now each such wound
+    /// mends in its authored days, where untended it would have taken longer.
+    fn complete_treat(&mut self,healer:PlayerId,patient:PlayerId)->Result<(),Failure> {
+        self.treatable(healer,patient)?;
+        let (now,location)=(self.time,self.players[healer.index()].body.location);
+        let mut tended=0i32;
+        for at in 0..self.players[patient.index()].injuries.len() {
+            let injury=self.players[patient.index()].injuries[at];
+            if !injury.untended(&self.battle) {continue;}
+            let days=u32::from(self.battle.wounds[usize::from(injury.wound.expect("untended wounds are wounds"))].heal_days);
+            let set=SimTime(now.0.saturating_add(days.saturating_mul(1440)));
+            let known=&mut self.players[patient.index()].injuries[at];
+            known.treated=true;known.mends=Some(known.mends.map_or(set,|mends|mends.min(set)));
+            tended+=1;
+        }
+        let actors=if healer==patient {vec![healer]}else{vec![healer,patient]};
+        let event=self.record("treated",actors,location,None,None,tended);
+        if healer!=patient {self.relation_effect(patient,healer,"treated-me",event,None);}
+        Ok(())
+    }
+    /// Bed rest: every wound that is mending mends that much sooner, and the nerves settle.
+    /// Returns how many wounds it helped.
+    fn convalesce(&mut self,id:PlayerId,minutes:u32)->u16 {
+        let Some(bridge)=self.battle.bridge.as_ref() else {return 0;};
+        let gained=u32::try_from(mul_div(i64::from(minutes),i64::from(bridge.convalesce.max(0)),60)).expect("mending fits");
+        let eased=u16::try_from(mul_div(i64::from(minutes),i64::from(bridge.convalesce_stress.max(0)),60)).expect("ease fits");
+        let (now,pack)=(self.time,&self.battle);
+        let player=&mut self.players[id.index()];
+        let mut helped=0;
+        for injury in &mut player.injuries {
+            // A bone nobody has set does not knit faster for lying still.
+            if injury.untended(pack) {continue;}
+            if let Some(mends)=injury.mends {injury.mends=Some(SimTime(mends.0.saturating_sub(gained).max(now.0)));helped+=1;}
+        }
+        player.stress=player.stress.saturating_sub(eased);
+        player.injuries.retain(|injury|injury.mends.is_none_or(|mends|mends>now));
+        helped
+    }
+    /// Whether `smith` can make and fit a part for `patient` now, and the kind of thing it would be.
+    fn fittable(&self,smith:PlayerId,patient:PlayerId,part:u8)->Result<ItemKindId,Failure> {
+        if !self.has_skill(smith,"smithing") {return Err(Failure::MissingSkill);}
+        let other=self.players.get(patient.index()).ok_or(Failure::TargetUnavailable)?;
+        if !other.is_alive()||other.body.location!=self.players[smith.index()].body.location {return Err(Failure::TargetUnavailable);}
+        if !other.injuries.iter().any(|injury|injury.part==part&&injury.bare_loss()) {return Err(Failure::InvalidParams);}
+        let kind=self.links.prosthetic_for(&self.battle,part).ok_or(Failure::InvalidParams)?;
+        if other.unique_items.len()>=16 {return Err(Failure::InvalidParams);}
+        Ok(kind)
+    }
+    /// Makes the part, fits it, and takes the fee, or as much of it as the patient has: a
+    /// smith does not leave someone one-handed over what they cannot pay. The thing made is
+    /// the patient's, and remembers its maker.
+    fn complete_prosthetic(&mut self,smith:PlayerId,patient:PlayerId,part:u8)->Result<(),Failure> {
+        let kind=self.fittable(smith,patient,part)?;
+        let location=self.players[smith.index()].body.location;
+        if smith!=patient {let fee=u32::from(self.content.tuning.prosthetic_fee).min(self.players[patient.index()].wallet);self.players[patient.index()].wallet-=fee;self.players[smith.index()].wallet=self.players[smith.index()].wallet.checked_add(fee).expect("wallet fits");}
+        let item=self.create_item(kind,patient);
+        self.items[item.index()].maker=Some(smith);
+        let worn=self.players[patient.index()].injuries.iter_mut().find(|injury|injury.part==part&&injury.bare_loss()).expect("checked fittable");
+        worn.prosthetic=Some(item);
+        self.grow_skill(smith,"smithing",self.content.tuning.smithing_skill_gain);
+        let actors=if smith==patient {vec![smith]}else{vec![smith,patient]};
+        let event=self.record("prosthetic-made",actors,location,Some(item),None,i32::from(part));
+        if smith!=patient {self.relation_effect(patient,smith,"made-my-limb",event,None);}
         Ok(())
     }
     fn believed_travel(&self,id:PlayerId,from:LocationId,to:LocationId)->Option<u32> {
@@ -206,11 +290,17 @@ impl World {
         let mut wins=0u16;let location=self.players[id.index()].body.location;
         match activity.action.clone(){
             Action::Travel {to}=>{let edge=self.content.edges.iter().find(|e|(e.from==location&&e.to==to)||(e.to==location&&e.from==to)).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {for &member in &members{self.fatigue(member,minutes,self.content.tuning.travel_fatigue);}self.record("travel",members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));return self.finish_episode(id,activity,minutes,wins,before);}}for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;if !self.players[member.index()].visited.contains(&to){self.players[member.index()].visited.push(to);self.players[member.index()].visited.sort();}self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.discover(member,to,true);self.observe_facts(member);self.settle_commitments(member);}self.record("travel-arrived",members.clone(),to,None,None,i32::try_from(minutes).expect("duration fits"));},
-            Action::Rest {..}=>{for &member in &members {let p=&mut self.players[member.index()];let recovered=mul_div(i64::from(minutes),i64::from(self.content.tuning.rest_fatigue_per_hour),60);p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)-recovered).max(0)).expect("fatigue fits");let heal=mul_div(i64::from(p.body.hp_max),i64::from(minutes),i64::from(self.content.tuning.rest_full_hp_minutes));p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");}self.record("rest",members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));},
+            Action::Rest {..}=>{self.rest(&members,minutes);self.record("rest",members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));},
             Action::Hunt {..}=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;if let Some(party)=self.players[id.index()].party{self.parties[party.index()].hunts+=1;self.record("party-hunt",members.clone(),location,None,None,i32::from(wins));}for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}}self.record("hunt",members.clone(),location,None,None,i32::from(wins));},
             Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,activity.id);}self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}self.record("explore",members.clone(),location,None,None,0);},
             Action::Upgrade {item,plus,commission}=>{if let Err(failure)=self.upgrade_attempt(id,item,plus,commission,false){self.players[id.index()].failures.push(failure);}},
-            Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.players[id.index()].failures.push(Failure::MissingItems);}else{self.items[item.index()].durability=self.content.items[self.items[item.index()].kind.index()].durability;self.grow_skill(id,"smithing",self.content.tuning.smithing_skill_gain);self.record("repair",vec![id],location,Some(item),None,0);}},
+            Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.players[id.index()].failures.push(Failure::MissingItems);}else{self.mend_item(item,Some(id));self.grow_skill(id,"smithing",self.content.tuning.smithing_skill_gain);self.record("repair",vec![id],location,Some(item),None,0);}},
+            Action::Treat {patient}=>{if let Err(failure)=self.complete_treat(id,patient){self.players[id.index()].failures.push(failure);}},
+            Action::RestToHeal {..}=>{
+                self.rest(&members,minutes);
+                for &member in &members {let eased=self.convalesce(member,minutes);self.record("convalesced",vec![member],location,None,None,i32::from(eased));}
+            },
+            Action::CraftProsthetic {patient,part}=>{if let Err(failure)=self.complete_prosthetic(id,patient,part){self.players[id.index()].failures.push(failure);}},
             Action::WriteGuide {facts}=>{
                 let result=self.complete_write_guide(id,&facts);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}
             },

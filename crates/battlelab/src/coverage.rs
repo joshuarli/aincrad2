@@ -108,6 +108,7 @@ fn cond_text(lab: &Lab, cond: &Cond) -> String {
         Cond::Stopped(value) => format!("stopped={}", truth(value)),
         Cond::Finisher(value) => format!("finisher={}", truth(value)),
         Cond::Severed(value) => format!("severed={}", truth(value)),
+        Cond::Made(value) => format!("made={}", truth(value)),
         Cond::Knows(value) => format!("knows={}", truth(value)),
         Cond::Person(value) => format!("person={}", truth(value)),
         Cond::Participant(value) => format!("participant={}", truth(value)),

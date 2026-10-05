@@ -250,3 +250,26 @@ memory "party-hunt" {}
 memory "boss-clear" {}
 
 memory "last-attack-envy" {}
+
+// Someone who set your bones, or made you a hand: remembered, and trusted for it.
+rel-rule "treated-me" {
+    trust 80
+    affinity 80
+    respect 30
+    familiarity 30
+    memory #true
+}
+
+memory "treated-me" {
+}
+
+rel-rule "made-my-limb" {
+    trust 120
+    affinity 120
+    respect 150
+    familiarity 40
+    memory #true
+}
+
+memory "made-my-limb" {
+}

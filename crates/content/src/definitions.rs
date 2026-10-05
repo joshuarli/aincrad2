@@ -15,7 +15,7 @@ macro_rules! definition {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum LocationKind { Town, Village, Field, Labyrinth, Boss }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum ItemKind { Material, Weapon, Armor, Consumable, Page, Guide }
+pub enum ItemKind { Material, Weapon, Armor, Consumable, Page, Guide, Prosthetic }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum ItemRarity { Poor, Common, Uncommon, Rare, Epic, Legendary }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -38,7 +38,7 @@ definition!(#[derive(Default)] TuningDef {
     rest_fatigue_per_hour: u16, rest_full_hp_minutes: u16, inn_stay_minutes: u16,
     explore_minutes: u16, upgrade_minutes: u16, repair_minutes: u16,
     write_guide_minutes: u16, copy_guide_minutes: u16, max_episode_minutes: u16,
-    potion_heal: u16, npc_success_multiplier: u16, npc_upgrade_fee: u16, npc_repair_fee: u16,
+    potion_heal: u16, npc_success_multiplier: u16, npc_upgrade_fee: u16, npc_repair_fee: u16, prosthetic_fee: u16,
     player_repair_fee: u16, combat_skill_gain: u16, searching_skill_gain: u16,
     smithing_skill_gain: u16, boss_surprise_multiplier: u16, boss_reset_minutes: u16,
     career_margin: u16, method_margin: u16,

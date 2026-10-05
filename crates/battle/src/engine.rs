@@ -87,14 +87,21 @@ impl<'p> Battle<'p> {
         let mut parts = vec![PartState::default(); body.parts.len()];
         let mut wounds = Vec::new();
         for injury in &setup.injuries {
-            match injury.wound {
-                None => parts[injury.part.index()].condition = Condition::Gone,
-                Some(wound) => wounds.push(WoundState { part: injury.part, wound, severity: injury.severity, treated: injury.treated, bled: 0 }),
+            match (injury.wound, injury.prosthetic) {
+                (None, None) => parts[injury.part.index()].condition = Condition::Gone,
+                (None, Some(prosthetic)) => {
+                    let fits = pack.prosthetics[prosthetic.index()].part_tags.iter().all(|tag| body.parts[injury.part.index()].tags.contains(tag));
+                    assert!(fits, "prosthetic `{}` does not fit the {}", pack.prosthetics[prosthetic.index()].name, body.parts[injury.part.index()].name);
+                    parts[injury.part.index()].prosthetic = Some(prosthetic);
+                }
+                (Some(wound), _) => wounds.push(WoundState { part: injury.part, wound, severity: injury.severity, treated: injury.treated, bled: 0 }),
             }
         }
-        // A missing part takes everything below it.
+        // A missing part takes everything below it, and a made part stands for everything below it.
         for part in 0..parts.len() {
-            if let Some(parent) = body.parts[part].parent && parts[parent.index()].condition == Condition::Gone { parts[part].condition = Condition::Gone; }
+            let Some(parent) = body.parts[part].parent else { continue; };
+            if parts[parent.index()].condition == Condition::Gone { parts[part].condition = Condition::Gone; }
+            if parts[part].prosthetic.is_none() { parts[part].prosthetic = parts[parent.index()].prosthetic; }
         }
         let mount = |slot: EquipSlot| body.parts.iter().position(|part| part.slots.contains(&slot)).map(|part| PartId(part as u8));
         let mut gear: Vec<Gear> = Vec::new();
@@ -165,7 +172,7 @@ impl<'p> Battle<'p> {
         self.st.actors[index].vital_lost = pack.core.tag_vital.is_some_and(|vital| body.parts.iter().zip(&self.st.actors[index].parts).any(|(def, state)| state.condition == Condition::Gone && def.tags.contains(&vital)));
         for fact in &setup.knowledge { crate::knowledge::remember(pack, &mut self.st.actors[index], *fact); }
         // What a combatant brought with them is part of the record of the fight they brought it to.
-        for injury in &setup.injuries { self.emit(EventKind::EnteredHurt { actor: setup.id, part: injury.part, wound: injury.wound }, Some(self.st.root)); }
+        for injury in &setup.injuries { self.emit(EventKind::EnteredHurt { actor: setup.id, part: injury.part, wound: injury.wound, prosthetic: injury.prosthetic }, Some(self.st.root)); }
         self.st.actors[index].moments[Moment::BattleStart as usize] = self.st.now + 1;
         self.st.recount = true;
         self.refresh(index);
@@ -757,13 +764,16 @@ impl<'p> Battle<'p> {
         for actor in &self.st.actors {
             let mut injuries: Vec<Injury> = actor.wounds.iter().map(|wound| {
                 let def = &pack.wounds[wound.wound.index()];
-                Injury { part: wound.part, wound: Some(wound.wound), severity: wound.severity, permanent: def.permanent, treated: wound.treated }
+                Injury { part: wound.part, wound: Some(wound.wound), severity: wound.severity, permanent: def.permanent, treated: wound.treated, prosthetic: None }
             }).collect();
             let body = &pack.bodies[actor.body.index()];
             for (part, state) in actor.parts.iter().enumerate() {
-                // Only the topmost lost part is an injury; what hung below it went with it.
-                let parent_gone = body.parts[part].parent.is_some_and(|parent| actor.parts[parent.index()].condition == Condition::Gone);
-                if state.condition == Condition::Gone && !parent_gone { injuries.push(Injury { part: PartId(part as u8), wound: None, severity: 3, permanent: true, treated: false }); }
+                // Only the topmost lost part is an injury; what hung below it went with it. A made
+                // part is still the loss it replaced, for as long as it stayed on.
+                let parent = body.parts[part].parent.map(|parent| &actor.parts[parent.index()]);
+                let topmost = !parent.is_some_and(|parent| parent.condition == Condition::Gone || parent.prosthetic.is_some());
+                let worn = state.prosthetic.filter(|_| state.condition != Condition::Gone);
+                if topmost && (state.condition == Condition::Gone || worn.is_some()) { injuries.push(Injury { part: PartId(part as u8), wound: None, severity: 3, permanent: true, treated: false, prosthetic: worn }); }
             }
             injuries.sort();
             let vitality = actor.gauges[pack.core.vitality.index()].cur;

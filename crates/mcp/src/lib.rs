@@ -233,7 +233,7 @@ mod tests {
     #[test]
     fn all_shared_verbs_have_parameter_schemas_and_tools_match_generated_inputs() {
         let names: Vec<_> = verb_parameter_schemas().into_iter().map(|(name, _)| name).collect();
-        let mut expected = vec!["travel", "rest", "hunt", "explore", "hang-out", "upgrade", "repair", "write-guide", "copy-guide", "fight-boss", "wait", "buy", "sell", "take-quest", "turn-in", "equip", "use", "read", "set-skill-slot", "set-policy", "tell", "propose", "reply", "withdraw", "leave-party", "announce-raid", "npc-service"];
+        let mut expected = vec!["travel", "rest", "hunt", "explore", "hang-out", "upgrade", "repair", "write-guide", "copy-guide", "fight-boss", "wait", "buy", "sell", "take-quest", "turn-in", "equip", "use", "read", "set-skill-slot", "set-policy", "tell", "propose", "reply", "withdraw", "leave-party", "announce-raid", "npc-service", "treat", "rest-to-heal", "craft-prosthetic"];
         expected.sort();
         assert_eq!(names, expected);
         let schemas = a2_protocol::codegen::tool_input_schemas();

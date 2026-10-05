@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 2;
+pub const BATTLE_PACK_FORMAT: u32 = 3;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -29,6 +29,7 @@ pub struct BattlePack {
     pub gauges: Vec<GaugeDef>,
     pub bodies: Vec<BodyPlanDef>,
     pub wounds: Vec<WoundDef>,
+    pub prosthetics: Vec<ProstheticDef>,
     pub slots: Vec<String>,
     pub families: Vec<FamilyDef>,
     pub equipment: Vec<EquipmentDef>,
@@ -74,6 +75,19 @@ pub struct BridgeDef {
     pub stress_fade: i32,
     /// How much longer a wound that needs treatment takes to mend without it, permille of its authored days.
     pub untreated_heal: i32,
+    /// Minutes of mending an hour of bed rest adds on top of the hour itself.
+    pub convalesce: i32,
+    /// Points of carried stress an hour of bed rest eases.
+    pub convalesce_stress: i32,
+    /// Carried stress at or above which nerve is shaken: the person breaks off a fight
+    /// sooner, their retreat threshold scaled by `shaken_retreat` permille.
+    pub stress_shaken: i32,
+    pub shaken_retreat: i32,
+    /// How whole a mended piece is, permille of its full durability: `repair_base` plus
+    /// `repair_skill` permille of the smith's proficiency, or `repair_npc` from a shop.
+    pub repair_base: i32,
+    pub repair_skill: i32,
+    pub repair_npc: i32,
     /// Most injuries one person keeps a record of.
     pub injury_limit: u16,
     /// Most fights a run keeps the full record of.
@@ -413,6 +427,22 @@ pub struct WoundDef {
     pub weight: u16,
     /// Counts as a fracture for crippling: the part cannot be better than crippled.
     pub cripples: bool,
+}
+
+/// A made part worn where a lost one was. It stands for the lost part and everything
+/// that hung below it, and gives back only what it is built to give.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct ProstheticDef {
+    pub name: String,
+    /// The lost part must carry every one of these tags.
+    pub part_tags: Vec<TagId>,
+    /// What it restores, as permille of what the natural part and all below it gave to
+    /// each capacity. A capacity not listed is not restored.
+    pub capacities: Vec<(CapacityId, i32)>,
+    /// How much it takes before it is knocked off, permille of the natural part's integrity.
+    pub integrity: i32,
+    /// The world item this is the fighting form of.
+    pub mirrors: Option<String>,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

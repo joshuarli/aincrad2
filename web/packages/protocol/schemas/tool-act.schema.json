@@ -690,6 +690,86 @@
             "wait"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Set bones and dress wounds that will not mend rightly untended: the actor's\nown, or those of someone who is here.",
+          "properties": {
+            "treat": {
+              "additionalProperties": false,
+              "properties": {
+                "patient": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "patient"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "treat"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Bed rest at an inn: everything rest restores, and wounds mend faster for it.",
+          "properties": {
+            "rest-to-heal": {
+              "additionalProperties": false,
+              "properties": {
+                "hours": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "hours"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "rest-to-heal"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make and fit a part for someone here who has lost one (`part` as their\ninjuries name it). Needs Smithing; the patient pays unless it is the smith.",
+          "properties": {
+            "craft-prosthetic": {
+              "additionalProperties": false,
+              "properties": {
+                "part": {
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "patient": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "patient",
+                "part"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "craft-prosthetic"
+          ],
+          "type": "object"
         }
       ]
     },

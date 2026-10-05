@@ -337,10 +337,10 @@ mod tests {
         let view = Observation { protocol: PROTOCOL_VERSION, run_end: None, time: Clock { day: 0, minute_of_day: T0_MINUTE_OF_DAY },
             me: SelfStatus { id: PlayerId(0), name: "speaker".into(), alive: true, level: 1, xp: 0, xp_next: 1000, hp: 240, hp_max: 240, fatigue: 0, col: 300, knowledge_sales_this_week: 0,
                 location: location.clone(), visited_locations: vec![location.clone()], explored_locations: vec![], quests: vec![], weapon: None, armor: None, skills: vec![], inventory: vec![], party: None, raid: None,
-                policy: Policy { potion_below: Permille::new(400), retreat_below: Permille::new(200), tavern_talk: 2, share: ShareMode::Open } },
+                policy: Policy { potion_below: Permille::new(400), retreat_below: Permille::new(200), tavern_talk: 2, share: ShareMode::Open }, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX },
             mind: MindStatus { traits: vec![], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0,
                 last_review_day: None, goals: vec![], intention: None, recent_shock: None },
-            here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "listener".into() }, level: 1, weapon: None, party: None, raid: None }],
+            here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "listener".into() }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
                 vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![] },
             last_outcome: None, beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, text: "place exists".into(), value: 1,
                 confidence: Permille::ONE, source: BeliefSource::Beta, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
@@ -413,7 +413,7 @@ mod tests {
     fn party_offer_uses_own_relationship_willingness_and_can_recover_without_forgetting() {
         let (mut content,mut view)=fixture();content.storylets[0].offer=Some(OfferKind::InviteParty);content.storylets[0].roles[0].requires.push("trustworthy".into());
         view.relationships.push(RelationshipStatus {player:view.here.players[0].player.clone(),trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:SimTime::ZERO,weight:10,text:"declined".into()}]});
-        view.here.players.push(PerceivedPlayer {player:NamedPlayer {id:PlayerId(2),name:"another partner".into()},level:1,weapon:None,party:None,raid:None});
+        view.here.players.push(PerceivedPlayer {player:NamedPlayer {id:PlayerId(2),name:"another partner".into()},level:1,weapon:None,party:None,raid:None, missing_parts: Vec::new()});
         let eligible=offers(&view,&content,42);assert_eq!(eligible.len(),1);assert_eq!(eligible[0].cast[1].id,PlayerId(2));assert_eq!(offers_for_storylet(&view,&content,42,StoryletId(0)),eligible);
         view.relationships[0].affinity=0;assert_eq!(offers(&view,&content,42).len(),2);assert_eq!(view.relationships[0].memories.len(),1);
         view.relationships[0].affinity = -20;view.relationships[0].trust=20;assert_eq!(offers(&view,&content,42).len(),2);
@@ -452,7 +452,7 @@ mod tests {
     #[test]
     fn crowded_offer_casts_sample_beyond_the_lowest_player_ids() {
         let (content, mut view) = fixture();
-        view.here.players = (1..=100).map(|id| PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("listener-{id}") }, level: 1, weapon: None, party: None, raid: None }).collect();
+        view.here.players = (1..=100).map(|id| PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("listener-{id}") }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         let matches = offers(&view, &content, 42);
         assert_eq!(matches.len(), CANDIDATES_PER_ROLE);
         assert!(matches.iter().any(|offer| offer.cast[1].id.0 > 16));
@@ -466,7 +466,7 @@ mod tests {
     #[test]
     fn local_cast_limit_applies_independently_to_each_storylet() {
         let (mut content, mut view) = fixture();
-        view.here.players = (1..=20).map(|id| PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("listener-{id}") }, level: 1, weapon: None, party: None, raid: None }).collect();
+        view.here.players = (1..=20).map(|id| PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("listener-{id}") }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         for id in 1..5 {
             let mut declaration = content.storylets[0].clone();
             declaration.id = StoryletId(id);
@@ -484,7 +484,7 @@ mod tests {
         let mut witness = content.storylets[0].roles[0].clone();
         witness.name = "witness".into();
         content.storylets[0].roles.push(witness);
-        view.here.players = (1..=20).map(|id| PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("listener-{id}") }, level: 1, weapon: None, party: None, raid: None }).collect();
+        view.here.players = (1..=20).map(|id| PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("listener-{id}") }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         let matches = offers(&view, &content, 42);
         assert_eq!(matches.len(), MATCHES_PER_STORYLET);
         assert!(matches.iter().all(|offer| offer.cast.len() == 3 && offer.cast[1].id != offer.cast[2].id));

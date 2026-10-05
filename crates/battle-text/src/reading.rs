@@ -64,6 +64,8 @@ pub struct Features {
     pub finisher: bool,
     pub killed: bool,
     pub severed: bool,
+    /// The part the moment is about is a made one, worn where a lost part was.
+    pub made: bool,
     pub dropped: bool,
     pub item: Option<EquipmentId>,
     pub item_provenance: u32,
@@ -167,6 +169,8 @@ impl<'a> Reading<'a> {
         }).collect();
         let vitals: Vec<(ActorId, i32, i32)> = opening.state().actors.iter().map(|fighter| { let vitality = fighter.gauges[pack.core.vitality.index()]; (fighter.id, vitality.cur, vitality.max) }).collect();
         // What each part has come to so far, for telling a blow to a place already hurt.
+        // Parts that are made ones, as each combatant's entry into the fight declared them.
+        let mut made: Vec<(ActorId, PartId)> = Vec::new();
         let mut worn: Vec<(ActorId, PartId, Condition)> = opening.state().actors.iter().flat_map(|fighter| {
             fighter.parts.iter().enumerate().filter(|(_, part)| part.condition != Condition::Sound).map(|(index, part)| (fighter.id, PartId(index as u8), part.condition))
         }).collect();
@@ -235,6 +239,13 @@ impl<'a> Reading<'a> {
                 }
                 EventKind::PartConditionChanged { actor, part, to, .. } => {
                     wear(&mut worn, actor, part, to);
+                    // A made part stands for everything below it, so a blow to any of that is a blow to it.
+                    let body = source.body(actor);
+                    let mut at = Some(part);
+                    while let Some(here) = at {
+                        if made.contains(&(actor, here)) { features.made = true; }
+                        at = body.and_then(|body| body.parts.get(here.index())).and_then(|def| def.parent);
+                    }
                     if features.condition.is_none_or(|known| to > known) { features.condition = Some(to); }
                     if features.actor.is_none() { features.actor = Some(actor); features.part = Some(part); features.part_of = Some(actor); }
                 }
@@ -260,14 +271,16 @@ impl<'a> Reading<'a> {
                     }
                     features.actor = Some(actor);
                 }
-                EventKind::EnteredHurt { actor, part, wound } => {
+                EventKind::EnteredHurt { actor, part, wound, prosthetic } => {
                     features.count += 1;
+                    if prosthetic.is_some() { made.push((actor, part)); }
                     // The gravest of them is the one told by name: a part gone before a wound.
-                    if features.actor.is_none() || (wound.is_none() && !features.severed) {
+                    if features.actor.is_none() || (wound.is_none() && !features.severed && !features.made) {
                         features.part = Some(part);
                         features.part_of = Some(actor);
                         features.wound = wound;
-                        features.severed = wound.is_none();
+                        features.severed = wound.is_none() && prosthetic.is_none();
+                        features.made = prosthetic.is_some();
                     }
                     features.actor = Some(actor);
                 }

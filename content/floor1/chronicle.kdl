@@ -391,3 +391,23 @@ chronicle "surrender" {
     significance 500
     template "{p0} threw down their weapon at {loc}."
 }
+
+chronicle "treated" {
+    significance 200
+    template "{p0} set and dressed {p1}'s wounds at {loc}."
+}
+
+chronicle "convalesced" {
+    significance 0
+    template "{p0} kept to a bed at {loc}."
+}
+
+chronicle "prosthetic-made" {
+    significance 700
+    template "{p0} made {p1} a part to wear where one had been lost, and fitted it at {loc}."
+}
+
+chronicle "prosthetic-lost" {
+    significance 500
+    template "{p0}'s made part was knocked from them in a fight at {loc}, and is gone."
+}

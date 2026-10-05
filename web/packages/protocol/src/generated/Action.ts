@@ -3,9 +3,10 @@ import type { CommitmentId } from "./CommitmentId.js";
 import type { FactRef } from "./FactRef.js";
 import type { ItemId } from "./ItemId.js";
 import type { LocationId } from "./LocationId.js";
+import type { PlayerId } from "./PlayerId.js";
 
 /**
  * Time-consuming verbs. Exactly one per turn. Ignored for party/raid members
  * (the leader's action drives the group); their acts still apply.
  */
-export type Action = { "travel": { to: LocationId, } } | { "rest": { hours: number, } } | { "hunt": { hours: number, } } | "explore" | { "hang-out": { slot: number, } } | { "upgrade": { item: ItemId, plus: number, commission: CommitmentId | null, } } | { "repair": { item: ItemId, } } | { "write-guide": { facts: Array<FactRef>, } } | { "copy-guide": { item: ItemId, } } | "fight-boss" | { "wait": { minutes: number, } };
+export type Action = { "travel": { to: LocationId, } } | { "rest": { hours: number, } } | { "hunt": { hours: number, } } | "explore" | { "hang-out": { slot: number, } } | { "upgrade": { item: ItemId, plus: number, commission: CommitmentId | null, } } | { "repair": { item: ItemId, } } | { "write-guide": { facts: Array<FactRef>, } } | { "copy-guide": { item: ItemId, } } | "fight-boss" | { "wait": { minutes: number, } } | { "treat": { patient: PlayerId, } } | { "rest-to-heal": { hours: number, } } | { "craft-prosthetic": { patient: PlayerId, part: number, } };

@@ -70,6 +70,7 @@ item "Novice's Traveling Cloak" {
     rarity "common"
     kind "armor"
     defense 6
+    durability 60
     buy-price 150
     sell-price 37
 }
@@ -78,6 +79,7 @@ item "Kobold Hide Vest" {
     rarity "uncommon"
     kind "armor"
     defense 12
+    durability 90
     buy-price 700
     sell-price 175
 }
@@ -86,6 +88,7 @@ item "Coat of Midnight" {
     rarity "epic"
     kind "armor"
     defense 20
+    durability 140
     buy-price 0
     sell-price 0
 }
@@ -152,4 +155,27 @@ upgrade 7 {
 upgrade 8 {
     needs "Kobold Iron" 6
     base-success 140
+}
+
+// Made parts: what a smith makes for someone who has lost a hand, an arm or a leg.
+// Nobody sells them; each is made for the one who will wear it.
+item "Iron Hand" {
+    rarity "uncommon"
+    kind "prosthetic"
+    buy-price 0
+    sell-price 0
+}
+
+item "Braced Arm" {
+    rarity "uncommon"
+    kind "prosthetic"
+    buy-price 0
+    sell-price 0
+}
+
+item "Peg Leg" {
+    rarity "uncommon"
+    kind "prosthetic"
+    buy-price 0
+    sell-price 0
 }

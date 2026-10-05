@@ -30,6 +30,7 @@ export type { GoalOrigin } from "./GoalOrigin.js";
 export type { GoalStatus } from "./GoalStatus.js";
 export type { Good } from "./Good.js";
 export type { InboxMessage } from "./InboxMessage.js";
+export type { InjuryStatus } from "./InjuryStatus.js";
 export type { InnQuote } from "./InnQuote.js";
 export type { IntentionStatus } from "./IntentionStatus.js";
 export type { InventoryEntry } from "./InventoryEntry.js";

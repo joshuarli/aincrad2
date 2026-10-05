@@ -76,6 +76,9 @@ wound "ruined-knee" 16
 wound "lost-eye" 17
 wound "scorch" 18
 wound "burn" 19
+prosthetic "iron-hand" 0
+prosthetic "braced-arm" 1
+prosthetic "peg-leg" 2
 doctrine "swing" 0
 doctrine "idle" 1
 doctrine "guard-when-low" 2

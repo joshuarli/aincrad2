@@ -439,6 +439,6 @@ fn level_band(place:&a2_content::LocationDef)->String {
 fn item_kind_name(kind:a2_content::ItemKind)->&'static str {
     match kind {
         a2_content::ItemKind::Weapon=>"Weapon",a2_content::ItemKind::Armor=>"Armor",a2_content::ItemKind::Material=>"Material",
-        a2_content::ItemKind::Consumable=>"Consumable",a2_content::ItemKind::Page=>"Blank page",a2_content::ItemKind::Guide=>"Guide",
+        a2_content::ItemKind::Consumable=>"Consumable",a2_content::ItemKind::Page=>"Blank page",a2_content::ItemKind::Guide=>"Guide",a2_content::ItemKind::Prosthetic=>"Made part",
     }
 }

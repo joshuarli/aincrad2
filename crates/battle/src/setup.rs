@@ -130,6 +130,8 @@ pub struct Injury {
     pub permanent: bool,
     /// Bleeding stopped or bone set; the function penalty remains until it mends.
     pub treated: bool,
+    /// What is worn in place of a part that is gone. Comes back `None` if it was knocked off.
+    pub prosthetic: Option<ProstheticId>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

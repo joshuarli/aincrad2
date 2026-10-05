@@ -194,6 +194,6 @@ mod tests {
             collect_references(schema, &mut referenced);
             for name in referenced { assert!(schema["$defs"].get(&name).is_some(), "unresolved schema definition {name}"); }
         }
-        assert_eq!(schemas.len(), 27);
+        assert_eq!(schemas.len(), 30);
     }
 }

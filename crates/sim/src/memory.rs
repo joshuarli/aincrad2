@@ -265,7 +265,8 @@ fn action_backing(action: &Action) -> u64 {
         Action::WriteGuide {facts} => vec_backing(facts),
         Action::Travel {..} | Action::Rest {..} | Action::Hunt {..} | Action::Explore
         | Action::HangOut {..} | Action::Upgrade {..} | Action::Repair {..}
-        | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..} => 0,
+        | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..}
+        | Action::Treat {..} | Action::RestToHeal {..} | Action::CraftProsthetic {..} => 0,
     }
 }
 
@@ -358,7 +359,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         durability_per_encounter: _, hunt_fatigue: _, explore_fatigue: _, travel_fatigue: _, fatigue_penalty_at: _, fatigue_attack_multiplier: _,
         rest_fatigue_per_hour: _, rest_full_hp_minutes: _, inn_stay_minutes: _, explore_minutes: _, upgrade_minutes: _, repair_minutes: _,
         write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, potion_heal: _, npc_success_multiplier: _, npc_upgrade_fee: _,
-        npc_repair_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _, boss_surprise_multiplier: _,
+        npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _, boss_surprise_multiplier: _,
         boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,
         relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, raid_min_level: _, raid_min_size: _,
         career_reviews: _, assumption_confidence: _, emergency_hp: _, emergency_fatigue: _, offer_threshold: _, proposal_threshold: _,

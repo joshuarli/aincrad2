@@ -28,6 +28,7 @@ define_id!(
     PartId(u8)
 );
 define_id!(WoundId(u8));
+define_id!(ProstheticId(u8));
 define_id!(EquipSlot(u8));
 define_id!(FamilyId(u8));
 define_id!(EquipmentId(u16));

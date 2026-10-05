@@ -37,6 +37,8 @@ tuning {
     npc-success-multiplier 600
     npc-upgrade-fee 300
     npc-repair-fee 120
+    // What a smith is paid for making and fitting a part.
+    prosthetic-fee 200
     player-repair-fee 20
     // Player crafting success multiplier: permille base plus smithing proficiency divided by the positive divisor.
     player-upgrade-success-base 500

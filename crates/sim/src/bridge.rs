@@ -5,7 +5,7 @@
 use a2_base::ids::*;
 use a2_base::SimTime;
 use a2_base::fixed::{ceil_div,mul_div};
-use a2_battle::ids::{AbilityId,EquipmentId,ItemRef,PartId,SpeciesId,WoundId};
+use a2_battle::ids::{AbilityId,EquipmentId,ItemRef,PartId,ProstheticId,SpeciesId,WoundId};
 use a2_battle::num::pm;
 use a2_battle::pack::{BridgeDef,EquipKind};
 use a2_battle::{ActorId,Arena,BattlePack,Build,Carryover,CombatantSetup,Equipped,Injury,KnowledgeFact,LifeState,Limits,Objective,Placement,Provenance,Setup,SideId,SideSetup,Subject};
@@ -33,6 +33,8 @@ pub struct Links {
     pub techniques:Vec<Vec<AbilityId>>,
     /// The world fact that says a person knows how a kind of monster fights, if the world pack has it.
     pub technique_fact:Option<FactKindId>,
+    /// For each world item kind, the made part it is in a fight, if it is one.
+    pub prosthetics:Vec<Option<ProstheticId>>,
 }
 
 impl Links {
@@ -46,9 +48,19 @@ impl Links {
             consumables:content.items.iter().map(|item|consumable(&item.name)).collect(),
             techniques:content.monsters.iter().map(|monster|species(&monster.name).map_or_else(Vec::new,|id|techniques(battle,id))).collect(),
             technique_fact:content.facts.iter().find(|fact|fact.name=="monster-technique").map(|fact|fact.id),
+            prosthetics:content.items.iter().map(|item|battle.prosthetics.iter().position(|prosthetic|prosthetic.mirrors.as_deref()==Some(item.name.as_str())).map(|index|ProstheticId(u8::try_from(index).expect("prosthetics fit")))).collect(),
         }
     }
     pub fn monster(&self,id:MonsterId)->SpeciesId {self.monsters[id.index()].expect("every world monster has a battle counterpart")}
+    /// The kind of item a smith makes for a lost `part` of a person: the first made part,
+    /// in the battle pack's order, that fits it and that the world has an item for.
+    pub fn prosthetic_for(&self,battle:&BattlePack,part:u8)->Option<ItemKindId> {
+        let body=&battle.bodies[battle.species[battle.bridge.as_ref()?.player_species.index()].body.index()];
+        let tags=&body.parts.get(usize::from(part))?.tags;
+        let fits=|id:ProstheticId|battle.prosthetics[id.index()].part_tags.iter().all(|tag|tags.contains(tag));
+        let (kind,_)=self.prosthetics.iter().enumerate().filter_map(|(kind,made)|made.filter(|id|fits(*id)).map(|id|(kind,id))).min_by_key(|(_,id)|*id)?;
+        Some(ItemKindId(u16::try_from(kind).expect("item kinds fit")))
+    }
 }
 
 /// The abilities a member of `species` can use whose telegraph says when the blow will land.
@@ -67,7 +79,9 @@ pub fn confidence_byte(permille:i32)->u8 {u8::try_from(mul_div(i64::from(permill
 /// An injury a person carries between fights. `wound` is `None` for a part that is gone;
 /// `mends` is `None` for what never will.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Wounding {pub part:u8,pub wound:Option<u8>,pub severity:u8,pub permanent:bool,pub treated:bool,pub since:SimTime,pub mends:Option<SimTime>}
+pub struct Wounding {pub part:u8,pub wound:Option<u8>,pub severity:u8,pub permanent:bool,pub treated:bool,pub since:SimTime,pub mends:Option<SimTime>,
+    /// The made part worn where this one was lost.
+    pub prosthetic:Option<ItemId>}
 
 impl Wounding {
     /// Worth a line in a life: it never mends, or it takes setting and weeks.
@@ -76,7 +90,11 @@ impl Wounding {
     pub fn chronicle_value(&self)->i32 {i32::from(self.part)|(self.wound.map_or(0,|wound|i32::from(wound)+1)<<8)}
     /// The injury as a fight sees it. Whatever was carried out of an earlier fight has long
     /// since stopped bleeding, dressed or not: what remains of it is what it does to the part.
-    fn injury(&self)->Injury {Injury {part:PartId(self.part),wound:self.wound.map(WoundId),severity:self.severity,permanent:self.permanent,treated:true}}
+    fn injury(&self,prosthetic:Option<ProstheticId>)->Injury {Injury {part:PartId(self.part),wound:self.wound.map(WoundId),severity:self.severity,permanent:self.permanent,treated:true,prosthetic}}
+    /// A wound that will not mend rightly until someone sets or dresses it.
+    pub fn untended(&self,pack:&BattlePack)->bool {!self.treated&&!self.permanent&&self.wound.is_some_and(|wound|pack.wounds[usize::from(wound)].needs_treatment)}
+    /// A part that is gone with nothing worn in its place.
+    pub fn bare_loss(&self)->bool {self.wound.is_none()&&self.prosthetic.is_none()}
 }
 
 /// What a chronicle value written by [`Wounding::chronicle_value`] names: the part, and the wound unless the part was lost.
@@ -110,7 +128,9 @@ impl FightRecord {
 }
 
 /// How one person's body came out of a fight, in the world's units.
-pub(crate) struct Aftermath {pub hp:u32,pub harm:u32,pub fresh:Vec<Wounding>}
+pub(crate) struct Aftermath {pub hp:u32,pub harm:u32,pub fresh:Vec<Wounding>,
+    /// Parts whose made replacement did not come back out of the fight.
+    pub unmade:Vec<u8>}
 
 impl World {
     pub(crate) fn bridge(&self)->&BridgeDef {self.battle.bridge.as_ref().expect("a world's battle pack declares a bridge")}
@@ -138,8 +158,8 @@ impl World {
             }
         }
         if let Some(item)=player.armor&&let Some(kind)=self.links.equipment[self.items[item.index()].kind.index()] {
-            let def=&pack.equipment[kind.index()];
-            equipment.push(Equipped {slot:def.slot,equipment:kind,integrity:def.integrity,quality:1000,provenance:item.0+1});
+            let (instance,def)=(&self.items[item.index()],&pack.equipment[kind.index()]);
+            equipment.push(Equipped {slot:def.slot,equipment:kind,integrity:integrity_of(def.integrity,instance.durability,self.content.items[instance.kind.index()].durability),quality:1000,provenance:item.0+1});
         }
         // The briefing: what this person believes about how each kind they are about to meet
         // fights, as sure as they are of it and from wherever they have it.
@@ -158,10 +178,18 @@ impl World {
         if let Some(stamina)=pack.core.stamina {start_shares.push((stamina,1000-pm(i32::from(player.body.fatigue).min(1000),bridge.fatigue_stamina)));}
         CombatantSetup {id:actor,side:PARTY,species:bridge.player_species,body:species.body,attributes,
             build:Build {nodes:player.build.nodes.clone(),abilities:player.build.abilities.clone(),proficiency},equipment,consumables,
-            injuries:player.injuries.iter().map(Wounding::injury).collect(),start_shares,
+            injuries:player.injuries.iter().map(|injury|injury.injury(injury.prosthetic.and_then(|item|self.links.prosthetics[self.items[item.index()].kind.index()]))).collect(),start_shares,
             start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.stress))).into_iter().collect(),
             knowledge,doctrine:bridge.player_doctrine,placement:Placement::default(),leader,
-            retreat_below:pm(i32::from(player.policy.retreat_below.get()),bridge.flee_share).max(1),potion_below:i32::from(player.policy.potion_below.get())}
+            retreat_below:self.retreat_share(id),potion_below:i32::from(player.policy.potion_below.get())}
+    }
+
+    /// The share of vitality at which this person breaks off a fight: their own policy, and
+    /// sooner when what earlier fights left on their nerves has not eased.
+    pub(crate) fn retreat_share(&self,id:PlayerId)->i32 {
+        let (bridge,player)=(self.bridge(),&self.players[id.index()]);
+        let chosen=pm(i32::from(player.policy.retreat_below.get()),bridge.flee_share).max(1);
+        if i32::from(player.stress)>=bridge.stress_shaken {pm(chosen,bridge.shaken_retreat).clamp(1,1000)}else{chosen}
     }
 
     fn monster_combatant(&self,monster:MonsterId,actor:ActorId)->CombatantSetup {
@@ -196,13 +224,23 @@ impl World {
             let def=injury.wound.map(|wound|&pack.wounds[wound.index()]);
             let days=def.map_or(0,|def|{let days=i64::from(def.heal_days);if def.needs_treatment&&!injury.treated {mul_div(days,i64::from(bridge.untreated_heal),1000)}else{days}});
             let mends=if injury.permanent||def.is_none() {None}else{Some(SimTime(self.time.0.saturating_add(u32::try_from(days).expect("heal days fit").saturating_mul(MINUTES_PER_DAY))))};
-            fresh.push(Wounding {part:injury.part.0,wound:injury.wound.map(|wound|wound.0),severity:injury.severity,permanent:injury.permanent||def.is_none(),treated:injury.treated,since:self.time,mends});
+            fresh.push(Wounding {part:injury.part.0,wound:injury.wound.map(|wound|wound.0),severity:injury.severity,permanent:injury.permanent||def.is_none(),treated:injury.treated,since:self.time,mends,prosthetic:None});
         }
-        Aftermath {hp,harm:body.hp.saturating_sub(hp),fresh}
+        // A made part that went in and is not worn coming out was knocked off, or went with the limb above it.
+        let unmade=entered.injuries.iter().filter(|injury|injury.prosthetic.is_some()&&!carry.injuries.iter().any(|after|after.part==injury.part&&after.prosthetic.is_some())).map(|injury|injury.part.0).collect();
+        Aftermath {hp,harm:body.hp.saturating_sub(hp),fresh,unmade}
     }
 
-    /// Durability a carried weapon lost: its share of integrity spent, in the world item's own points.
-    pub(crate) fn weapon_wear(&self,item:ItemId,carry:&Carryover,entered:&CombatantSetup)->u16 {
+    /// The parts of a person's body that hang below `part`.
+    pub(crate) fn parts_below(&self,part:u8)->Vec<u8> {
+        let body=&self.battle.bodies[self.battle.species[self.bridge().player_species.index()].body.index()];
+        let mut below=vec![usize::from(part)];
+        for (index,def) in body.parts.iter().enumerate() {if def.parent.is_some_and(|parent|below.contains(&parent.index())) {below.push(index);}}
+        below[1..].iter().map(|index|u8::try_from(*index).expect("parts fit")).collect()
+    }
+
+    /// Durability a carried piece lost: its share of integrity spent, in the world item's own points.
+    pub(crate) fn gear_wear(&self,item:ItemId,carry:&Carryover,entered:&CombatantSetup)->u16 {
         let instance=&self.items[item.index()];let world_kind=&self.content.items[instance.kind.index()];
         let Some(kind)=self.links.equipment[instance.kind.index()] else {return 0;};
         let def=&self.battle.equipment[kind.index()];
@@ -220,6 +258,25 @@ impl World {
             player.injuries.retain(|injury|injury.mends.is_none_or(|mends|mends>now));
             player.stress=player.stress.saturating_sub(fade);
         }
+    }
+
+    /// How whole a piece is left by a mending, permille of its full durability.
+    pub(crate) fn repair_quality(&self,smith:Option<PlayerId>)->u16 {
+        // A world whose battle pack declares no bridge has no fights to wear anything in: its mending is simply whole.
+        let Some(bridge)=self.battle.bridge.as_ref() else {return 1000;};
+        let quality=match smith {Some(smith)=>bridge.repair_base+pm(i32::from(self.skill(smith,"smithing")),bridge.repair_skill),None=>bridge.repair_npc};
+        u16::try_from(quality.clamp(0,1000)).expect("clamped")
+    }
+
+    /// Mends a piece: back to the share of its full durability the work was good for, never
+    /// below what it still had, and the piece remembers whose work it was.
+    pub(crate) fn mend_item(&mut self,item:ItemId,smith:Option<PlayerId>) {
+        let quality=self.repair_quality(smith);
+        let full=self.content.items[self.items[item.index()].kind.index()].durability;
+        let restored=u16::try_from(mul_div(i64::from(full),i64::from(quality),1000)).expect("durability fits");
+        let (now,instance)=(self.time,&mut self.items[item.index()]);
+        instance.durability=instance.durability.max(restored);
+        instance.mended=Some(crate::state::Mend {time:now,by:smith,quality,count:instance.mended.map_or(0,|mend|mend.count).saturating_add(1)});
     }
 
     pub fn fight_for_event(&self,event:EventId)->Option<&FightRecord> {self.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok())}

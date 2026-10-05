@@ -49,6 +49,7 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
             "stopped" => Cond::Stopped(truth(at, value)?),
             "finisher" => Cond::Finisher(truth(at, value)?),
             "severed" => Cond::Severed(truth(at, value)?),
+            "made" => Cond::Made(truth(at, value)?),
             "knows" => Cond::Knows(truth(at, value)?),
             "person" => Cond::Person(truth(at, value)?),
             "participant" => Cond::Participant(truth(at, value)?),

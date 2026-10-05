@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::storylet::Storylet;
 
-pub const NARRATION_FORMAT: u32 = 3;
+pub const NARRATION_FORMAT: u32 = 4;
 pub const NARRATION_MAGIC: [u8; 4] = *b"A2BN";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -62,6 +62,8 @@ pub enum Cond {
     Finisher(bool),
     /// The part was severed.
     Severed(bool),
+    /// The part is a made one, worn where a lost part was.
+    Made(bool),
     /// The viewpoint knows the technique by name.
     Knows(bool),
     /// The subject is a named person rather than a creature.

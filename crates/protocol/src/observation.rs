@@ -37,6 +37,23 @@ contract! {
         pub durability: u16,
     }
 
+    /// Something a fight left on the body. `wound` is absent for a part that is gone.
+    pub struct InjuryStatus {
+        /// The part, as `craft-prosthetic` names it.
+        pub part: u8,
+        pub part_name: String,
+        pub wound: Option<String>,
+        /// 1 light, 2 serious, 3 grave.
+        pub severity: u8,
+        pub permanent: bool,
+        /// It will not mend rightly until someone treats it.
+        pub needs_treatment: bool,
+        pub treated: bool,
+        /// The made part worn in place of one that is gone.
+        pub prosthetic: Option<ItemId>,
+        pub mends: Option<SimTime>,
+    }
+
     pub struct InventoryEntry {
         pub item: Option<ItemId>,
         pub kind: NamedItemKind,
@@ -80,6 +97,11 @@ contract! {
         pub explored_locations: Vec<NamedLocation>,
         pub weapon: Option<EquipmentStatus>,
         pub armor: Option<EquipmentStatus>,
+        pub injuries: Vec<InjuryStatus>,
+        /// What fights have left on the nerves; it eases with days and with bed rest.
+        pub stress: u16,
+        /// At or above this, nerve is shaken and the body retreats sooner.
+        pub stress_shaken: u16,
         pub skills: Vec<SkillStatus>,
         pub inventory: Vec<InventoryEntry>,
         pub quests: Vec<QuestStatus>,
@@ -212,6 +234,8 @@ contract! {
         pub player: NamedPlayer,
         pub level: u8,
         pub weapon: Option<EquipmentStatus>,
+        /// Parts plainly gone with nothing worn in their place, as `craft-prosthetic` names them.
+        pub missing_parts: Vec<u8>,
         pub party: Option<PartyId>,
         pub raid: Option<RaidId>,
     }

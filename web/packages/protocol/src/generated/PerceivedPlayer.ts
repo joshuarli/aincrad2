@@ -4,4 +4,8 @@ import type { NamedPlayer } from "./NamedPlayer.js";
 import type { PartyId } from "./PartyId.js";
 import type { RaidId } from "./RaidId.js";
 
-export type PerceivedPlayer = { player: NamedPlayer, level: number, weapon: EquipmentStatus | null, party: PartyId | null, raid: RaidId | null, };
+export type PerceivedPlayer = { player: NamedPlayer, level: number, weapon: EquipmentStatus | null, 
+/**
+ * Parts plainly gone with nothing worn in their place, as `craft-prosthetic` names them.
+ */
+missing_parts: Array<number>, party: PartyId | null, raid: RaidId | null, };

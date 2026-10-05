@@ -180,6 +180,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
             Cond::Stopped(stopped) => features.stopped == stopped && features.degree.is_some_and(|degree| degree != Degree::Miss),
             Cond::Finisher(finisher) => features.finisher == finisher,
             Cond::Severed(severed) => features.severed == severed,
+            Cond::Made(made) => features.made == made,
             Cond::Knows(knows) => features.ability.is_some_and(|ability| source.knows(self.viewpoint, ability, lead)) == knows,
             Cond::Person(person) => features.actor.is_some_and(|actor| self.named(actor)) == person,
             Cond::Participant(inside) => matches!(self.viewpoint, Viewpoint::Participant(_)) == inside,

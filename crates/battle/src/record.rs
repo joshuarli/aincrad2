@@ -100,7 +100,8 @@ pub enum EventKind {
     /// A weapon's integrity ran out: it goes on working, badly.
     WeaponWorn { actor: ActorId, equipment: EquipmentId },
     /// A combatant came into the fight with an injury from before it: a wound on a part, or the part gone.
-    EnteredHurt { actor: ActorId, part: PartId, wound: Option<WoundId> },
+    /// `prosthetic` is what is worn in place of a part that is gone.
+    EnteredHurt { actor: ActorId, part: PartId, wound: Option<WoundId>, prosthetic: Option<ProstheticId> },
 }
 
 /// Number of `EventKind` variants, for tables keyed by kind.

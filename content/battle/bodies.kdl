@@ -311,3 +311,24 @@ wound "burn" {
     treat "burn"
     weight 10
 }
+
+// Made parts, worn where a lost one was. Each gives back part of what the natural part
+// and everything below it gave, and nothing it was not built for: an iron hand closes on
+// a hilt but never as a hand does, and a peg bears weight without a foot's spring.
+// Where several fit a lost part, the first listed is the one made for it.
+prosthetic "iron-hand" mirrors-item="Iron Hand" {
+    part-tags "hand"
+    capacity "grip" 600
+    integrity 1500
+}
+prosthetic "braced-arm" mirrors-item="Braced Arm" {
+    part-tags "arm"
+    capacity "grip" 450
+    integrity 1300
+}
+prosthetic "peg-leg" mirrors-item="Peg Leg" {
+    part-tags "leg"
+    capacity "balance" 600
+    capacity "mobility" 450
+    integrity 1300
+}

@@ -43,9 +43,10 @@ pub fn describe(source: Source<'_>, event: &Event) -> String {
         EventKind::PartSevered { actor, part, .. } => format!("{}'s {} severed", who(actor), part_name(source, actor, part)),
         EventKind::ItemDropped { actor, equipment, .. } => format!("{} dropped {}", who(actor), pack.equipment[equipment.index()].name),
         EventKind::ItemRecovered { actor, equipment, part } => format!("{} took {} back up in {}", who(actor), pack.equipment[equipment.index()].name, part_name(source, actor, part)),
-        EventKind::EnteredHurt { actor, part, wound } => match wound {
-            Some(wound) => format!("{} entered with an old {} on {}", who(actor), pack.wounds[wound.index()].name, part_name(source, actor, part)),
-            None => format!("{} entered without {}", who(actor), part_name(source, actor, part)),
+        EventKind::EnteredHurt { actor, part, wound, prosthetic } => match (wound, prosthetic) {
+            (Some(wound), _) => format!("{} entered with an old {} on {}", who(actor), pack.wounds[wound.index()].name, part_name(source, actor, part)),
+            (None, Some(prosthetic)) => format!("{} entered with {} for {}", who(actor), pack.prosthetics[prosthetic.index()].name, part_name(source, actor, part)),
+            (None, None) => format!("{} entered without {}", who(actor), part_name(source, actor, part)),
         },
         EventKind::WeaponWorn { actor, equipment } => format!("{}'s {} is worn out", who(actor), pack.equipment[equipment.index()].name),
         EventKind::StatusApplied { actor, status, stacks, .. } => format!("{} gained {} ×{stacks}", who(actor), pack.statuses[status.index()].name),

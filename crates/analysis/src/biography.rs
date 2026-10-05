@@ -417,7 +417,7 @@ mod tests {
         let body=&pack.bodies[pack.species[pack.bridge.as_ref().unwrap().player_species.index()].body.index()];
         let hand=u8::try_from(body.parts.iter().position(|part|part.name=="right-hand").unwrap()).unwrap();
         let finger=u8::try_from(pack.wounds.iter().position(|wound|wound.name=="lost-finger").unwrap()).unwrap();
-        let injury=|wound|a2_sim::bridge::Wounding {part:hand,wound,severity:2,permanent:true,treated:false,since:SimTime(10),mends:None}.chronicle_value();
+        let injury=|wound|a2_sim::bridge::Wounding {part:hand,wound,severity:2,permanent:true,treated:false,since:SimTime(10),mends:None,prosthetic:None}.chronicle_value();
         world.chronicle.push(recorded(&content,0,10,"lasting-injury",&[0],injury(Some(finger))));
         world.chronicle.push(recorded(&content,1,20,"lasting-injury",&[1],injury(None)));
         world.chronicle.push(recorded(&content,2,30,"abandoned",&[2,3],0));

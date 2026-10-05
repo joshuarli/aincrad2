@@ -201,8 +201,8 @@ fn a_draught_restores_strength_and_never_structure() {
         drinker.consumables = vec![(draught, 1)];
         drinker.start_gauges = vec![(lab.pack.core.vitality, 30)];
         drinker.injuries = vec![
-            a2_battle::Injury { part: part("left-arm"), wound: Some(wound(&lab, "fracture")), severity: 2, permanent: false, treated: false },
-            a2_battle::Injury { part: part("left-hand"), wound: None, severity: 3, permanent: true, treated: false },
+            a2_battle::Injury { part: part("left-arm"), wound: Some(wound(&lab, "fracture")), severity: 2, permanent: false, treated: false, prosthetic: None },
+            a2_battle::Injury { part: part("left-hand"), wound: None, severity: 3, permanent: true, treated: false, prosthetic: None },
         ];
         // The other fighter stands far off and idle: nothing interrupts the drinking.
         let mut bystander = human(&lab, 1, 1);
@@ -235,7 +235,7 @@ fn a_bandage_stops_the_bleeding_it_is_put_on() {
     let (bandage, blood) = (item(&lab, "bandage"), lab.pack.core.blood.unwrap());
     let mut bleeder = human(&lab, 0, 0);
     bleeder.consumables = vec![(bandage, 1)];
-    bleeder.injuries = vec![a2_battle::Injury { part: a2_battle::PartId(0), wound: Some(wound(&lab, "deep-cut")), severity: 2, permanent: false, treated: false }];
+    bleeder.injuries = vec![a2_battle::Injury { part: a2_battle::PartId(0), wound: Some(wound(&lab, "deep-cut")), severity: 2, permanent: false, treated: false, prosthetic: None }];
     let mut bystander = human(&lab, 1, 1);
     bystander.doctrine = doctrine(&lab, "idle");
     bystander.placement.band = 3;
@@ -507,4 +507,43 @@ fn a_tempo_credit_hands_an_ally_an_early_decision_only_where_the_rules_allow_it(
     assert!(!granted, "where the rules allow no credits the call hands over nothing");
     assert!(decisions_with > decisions_without, "an early decision is a decision more: {decisions_with} against {decisions_without}");
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn a_made_hand_closes_on_a_hilt_again_but_not_as_a_hand_does_and_can_be_knocked_off() {
+    let lab = lab();
+    let body = &lab.pack.bodies[lab.pack.species.iter().find(|def| def.name == "human").unwrap().body.index()];
+    let hand = a2_battle::PartId(body.parts.iter().position(|part| part.name == "left-hand").unwrap() as u8);
+    let grip = lab.pack.core.grip.unwrap();
+    let iron = a2_battle::ids::ProstheticId(lab.pack.prosthetics.iter().position(|def| def.name == "iron-hand").unwrap() as u8);
+    let lost = |prosthetic| a2_battle::Injury { part: hand, wound: None, severity: 3, permanent: true, treated: true, prosthetic };
+    let with = |injury: Option<a2_battle::Injury>| { let mut fighter = human(&lab, 0, 0); fighter.injuries = injury.into_iter().collect(); fighter };
+    let closes = |fighter: a2_battle::CombatantSetup| Battle::new(&lab.pack, &setup(vec![fighter, human(&lab, 1, 1)], 1), Recorder::Off).state().actors[0].capacities[grip.index()];
+    let (whole, fitted, bare) = (closes(with(None)), closes(with(Some(lost(Some(iron))))), closes(with(Some(lost(None)))));
+    assert!(bare < fitted && fitted < whole, "a made hand gives back some of the grip, never all: {bare} < {fitted} < {whole}");
+    assert_eq!(fitted - bare, a2_battle::num::pm(whole - bare, 600), "it restores exactly what it was built to restore");
+
+    // Fought with: it has no flesh to wound or sever, it can be struck, and a hard enough blow takes it off.
+    let (mut struck, mut knocked_off, mut kept) = (0, 0, 0);
+    for seed in 1..=300 {
+        let fight = setup(vec![with(Some(lost(Some(iron)))), human(&lab, 1, 1)], seed);
+        let outcome = a2_battle::resolve(&lab.pack, &fight, &mut Doctrine::new(&lab.pack), Recorder::Log);
+        for event in &outcome.log.events {
+            match event.kind {
+                EventKind::WoundCreated { target, part, .. } => assert!(!(target == ActorId(0) && part == hand), "seed {seed}: a made hand was wounded"),
+                EventKind::PartSevered { actor, part, .. } => assert!(!(actor == ActorId(0) && part == hand), "seed {seed}: a made hand was severed like a living one"),
+                EventKind::DamageApplied { target, part: Some(part), vitality, .. } if target == ActorId(0) && part == hand => { struck += 1; assert_eq!(vitality, 0, "seed {seed}: a blow to a made hand cost blood"); }
+                _ => {}
+            }
+        }
+        // It comes out of the fight as the loss it replaced, worn or not.
+        let carried: Vec<_> = outcome.carryover[0].injuries.iter().filter(|injury| injury.part == hand).collect();
+        // Unless the arm above it went this time: then the arm is the loss, and what it wore went with it.
+        let arm = body.parts[hand.index()].parent.unwrap();
+        if outcome.carryover[0].injuries.iter().any(|injury| injury.part == arm && injury.wound.is_none()) { assert!(carried.is_empty(), "seed {seed}"); continue; }
+        assert_eq!(carried.len(), 1, "seed {seed}: the lost hand is one injury going out as it was coming in");
+        assert_eq!(carried[0].wound, None);
+        match carried[0].prosthetic { Some(worn) => { assert_eq!(worn, iron); kept += 1; } None => knocked_off += 1 }
+    }
+    assert!(struck > 0 && knocked_off > 0 && kept > knocked_off, "struck {struck} times, knocked off in {knocked_off} fights, kept in {kept}");
 }
