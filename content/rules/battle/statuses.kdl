@@ -70,8 +70,10 @@ status "taunted" tags="provoked" {
     bias "fixate"
 }
 
+// A turned blow is paid for in breath, point for point: nothing turns a run of heavy
+// blows for nothing, and the arm that has turned a few needs a moment before the next.
 status "parrying" tags="stance" {
-    defend "parry" bonus=20
+    defend "parry" bonus=20 stamina=1000
 }
 
 // Down, but no longer slipping away.

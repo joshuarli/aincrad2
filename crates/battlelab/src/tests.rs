@@ -441,6 +441,25 @@ fn a_decision_weighs_at_most_the_structural_cap_of_candidates_however_many_abili
 }
 
 #[test]
+fn every_way_a_person_fights_closes_with_an_enemy_who_will_not_come_to_them() {
+    use a2_battle::SideResult;
+    let lab = lab();
+    for name in ["adventurer", "bold", "cautious", "opportunist", "skilled", "honorable", "duelist"] {
+        let mut fighter = human(&lab, 0, 0);
+        fighter.doctrine = doctrine(&lab, name);
+        // Two bands off and never moving: nothing happens unless the fighter crosses the ground.
+        let mut still = human(&lab, 1, 1);
+        still.doctrine = doctrine(&lab, "idle");
+        still.placement.band = 2;
+        let mut fight = setup(vec![fighter, still], 3);
+        fight.arena.bands = 3;
+        let outcome = a2_battle::resolve(&lab.pack, &fight, &mut a2_battle::Doctrine::new(&lab.pack), a2_battle::Recorder::Off);
+        assert!(!outcome.stalled, "{name} stood where it was until the fight was called off");
+        assert_eq!(outcome.results, vec![(a2_battle::SideId(0), SideResult::Won), (a2_battle::SideId(1), SideResult::Lost)], "{name} against someone who only stands there");
+    }
+}
+
+#[test]
 fn flight_ends_the_fight_as_fled_and_leaves_the_fugitive_alive_in_the_outcome() {
     use a2_battle::{EventKind, LifeState, SideResult};
     let lab = lab();
@@ -876,33 +895,75 @@ fn a_timed_parry_turns_the_blow_and_draws_the_answering_cut() {
     use a2_battle::pack::GuardKind;
     use a2_battle::{Battle, Decider, EventKind, Recorder, Step};
     let lab = lab();
-    let (parry, counter) = (ability(&lab, "parry"), ability(&lab, "counter-cut"));
+    let (parry, counter, wait) = (ability(&lab, "parry"), ability(&lab, "counter-cut"), lab.pack.core.wait);
+    let stamina = lab.pack.core.stamina.unwrap();
     let mut turned = 0;
     for seed in 1..=30 {
-        let mut battle = Battle::new(&lab.pack, &setup(vec![human(&lab, 0, 0), human(&lab, 1, 1)], seed), Recorder::Log);
+        let mut battle = Battle::new(&lab.pack, &setup(vec![human(&lab, 0, 0), human(&lab, 1, 1)], seed), Recorder::Full);
         let mut swinger = a2_battle::Doctrine::new(&lab.pack);
         let outcome = loop {
             match battle.advance() {
                 Step::Done(outcome) => break outcome,
                 Step::Need(request) => {
-                    // The defender does nothing but hold a parry ready, again and again.
-                    let choice = if request.actor.0 == 1 { Single { want: parry, wait: lab.pack.core.wait }.choose(&request.view) } else { swinger.choose(&request.view) };
+                    // The defender does nothing but hold a parry ready, again and again, while
+                    // there is breath to pay for a turned blow and its answer; short of that
+                    // it gathers itself.
+                    let want = if request.view.gauge_share(stamina) >= 400 { parry } else { wait };
+                    let choice = if request.actor.0 == 1 { Single { want, wait }.choose(&request.view) } else { swinger.choose(&request.view) };
                     battle.submit(request.actor, choice).unwrap();
                 }
             }
         };
+        let trace = outcome.trace.as_ref().unwrap();
         for (index, event) in outcome.log.events.iter().enumerate() {
             let EventKind::GuardResolved { defender, kind: GuardKind::Parry, held: true, absorbed, .. } = event.kind else { continue; };
             assert_eq!(defender.0, 1);
             assert!(absorbed > 0, "a parry that holds takes the whole blow");
             let blow = event.cause.unwrap();
             assert!(!outcome.log.events.iter().any(|later| later.cause == Some(blow) && matches!(later.kind, EventKind::DamageApplied { target, .. } if target.0 == 1)), "seed {seed}: a turned blow reached the body");
+            // Turning it is paid for in breath.
+            let paid = trace.for_event(event.id).find_map(|detail| match detail { a2_battle::record::Detail::Guard { stamina, .. } => Some(*stamina), _ => None }).unwrap();
+            assert!(paid > 0, "seed {seed}: a blow was turned for nothing");
             // The answer follows as a reaction caused by the parry itself.
             assert!(outcome.log.events[index..].iter().any(|later| later.cause == Some(event.id) && matches!(later.kind, EventKind::Reacted { actor, ability, against } if actor.0 == 1 && ability == counter && against.0 == 0)), "seed {seed}: no answering cut after a held parry");
             turned += 1;
         }
     }
     assert!(turned > 0, "a parry held at the right moment across thirty fights");
+}
+
+#[test]
+fn a_parry_that_takes_the_last_breath_still_turns_the_blow_and_has_no_answer_left() {
+    use a2_battle::pack::GuardKind;
+    use a2_battle::{Battle, Decider, EventKind, Recorder, Step};
+    let lab = lab();
+    let (parry, counter) = (ability(&lab, "parry"), ability(&lab, "counter-cut"));
+    let (mut turned, mut unanswered) = (0, 0);
+    for seed in 1..=30 {
+        // Enough breath to set the parry, not enough to pay for the blow it turns.
+        let mut spent = human(&lab, 1, 1);
+        spent.start_gauges = vec![(lab.pack.core.stamina.unwrap(), 10)];
+        let mut battle = Battle::new(&lab.pack, &setup(vec![human(&lab, 0, 0), spent], seed), Recorder::Log);
+        let mut swinger = a2_battle::Doctrine::new(&lab.pack);
+        let outcome = loop {
+            match battle.advance() {
+                Step::Done(outcome) => break outcome,
+                Step::Need(request) => {
+                    let choice = if request.actor.0 == 1 { Single { want: parry, wait: lab.pack.core.wait }.choose(&request.view) } else { swinger.choose(&request.view) };
+                    battle.submit(request.actor, choice).unwrap();
+                }
+            }
+        };
+        for event in &outcome.log.events {
+            let EventKind::GuardResolved { kind: GuardKind::Parry, held: true, .. } = event.kind else { continue; };
+            let blow = event.cause.unwrap();
+            assert!(!outcome.log.events.iter().any(|later| later.cause == Some(blow) && matches!(later.kind, EventKind::DamageApplied { target, .. } if target.0 == 1)), "seed {seed}: a turned blow reached the body");
+            turned += 1;
+            unanswered += u32::from(!outcome.log.events.iter().any(|later| later.cause == Some(event.id) && matches!(later.kind, EventKind::Reacted { ability, .. } if ability == counter)));
+        }
+    }
+    assert!(turned > 0, "a parry held at the right moment across thirty fights");
+    assert!(unanswered * 2 > turned, "an arm with nothing left turned {turned} blows and answered all but {unanswered}");
 }
 
 #[test]

@@ -18,22 +18,38 @@ doctrine "guard-when-low" {
     rule do="tag:basic"
 }
 
-// Presses the attack whatever it costs. Never leaves.
+// Presses the attack whatever it costs: plain cuts while it is whole, the heavy
+// technique once it is hurt. Never covers up and never leaves.
 doctrine "bold" {
     rule do="recover-weapon" target="self" when="has-tag(disarmed)"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:skill" when="and(cmp(gauge-share(vitality), lt, const(400)), cmp(gauge-share(stamina), ge, const(300)))"
     rule do="tag:basic"
     utility damage=1000 defense=200 escape=50 idle=10
     boldness 900
 }
 
 // Covers up when something is coming, answers in the opening it leaves, and
-// gets out while there is still strength to get out with.
+// gets out while there is still strength to get out with. It turns a blow with
+// the blade while it has the breath to (a parry is paid for in stamina, blow for
+// blow) and holds a plain guard when it has no blade to turn one with.
 doctrine "cautious" {
     rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
-    rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(stamina), ge, const(150)))"
-    rule do="riposte" when="opening(engaged)"
+    rule do="parry" target="self" when="and(cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(550)))"
+    rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), not(ability-ready(parry)), cmp(gauge-share(stamina), ge, const(150)))"
+    rule do="watch" target="self" when="cmp(threat-eta, le, const(14))"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    // One return cut, straight off a parry, a moment's watching or a blow taken. A second
+    // on the heels of the first goes into a gap that is closing and is still recovering
+    // when the next blow lands.
+    rule do="riposte" when="and(opening(engaged), or(cmp(ticks-since(acted), le, const(18)), cmp(ticks-since(hit-taken), le, const(8))))"
+    // After a cut of its own it looks before it cuts again: two fighters who come ready
+    // on the same instant cannot see what the other has chosen, and whoever cuts blind
+    // is always mid-swing when there is something to turn. Without a blade to turn it
+    // with there is nothing to wait for.
+    rule do="watch" target="self" when="and(cmp(ticks-since(acted), ge, const(19)), ability-ready(parry))"
     rule do="tag:basic"
     utility damage=700 defense=900 escape=600 idle=10
     retreat-below 300
@@ -41,14 +57,27 @@ doctrine "cautious" {
     potion-below 350
 }
 
-// Waits for the other to commit, slips the blow, punishes the recovery.
+// Waits for the other to commit, slips the blow, punishes the recovery: a short return
+// cut as a rule, a full one against someone it has watched lead with slow techniques,
+// whose recovery is long enough for it. Outnumbered there is no waiting for an opening
+// that two more blows will close, and it goes for the weakest like anyone else.
 doctrine "opportunist" {
     rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="dodge" target="self" when="and(cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(200)))"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:skill" target="lowest(gauge-share(vitality))" when="and(cmp(count(enemies), ge, const(2)), cmp(gauge-share(stamina), ge, const(600)))"
+    rule do="tag:basic" target="lowest(gauge-share(vitality))" when="cmp(count(enemies), ge, const(2))"
     rule do="watch" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(stamina), ge, const(200)))"
-    rule do="riposte" when="opening(engaged)"
+    rule do="tag:basic" when="and(opening(engaged), cmp(ticks-since(acted), le, const(12)), expects(skill))"
+    // One return cut, straight off a dodge, a moment's watching or a blow taken; never
+    // a second on the heels of the first.
+    rule do="riposte" when="and(opening(engaged), or(cmp(ticks-since(acted), le, const(18)), cmp(ticks-since(hit-taken), le, const(8))))"
+    // After a cut of its own it looks before it cuts again, so that it is free when the
+    // other commits. Only the weapons that can answer in a gap gain by the pause, and
+    // those are the ones that can parry.
+    rule do="watch" target="self" when="and(cmp(ticks-since(acted), ge, const(19)), ability-ready(parry))"
     rule do="tag:aimed" target="part(exposed)" when="and(opening(engaged), cmp(gauge-share(stamina), ge, const(300)))"
     rule do="tag:basic"
     utility damage=900 defense=500 escape=300 idle=10
@@ -57,26 +86,36 @@ doctrine "opportunist" {
     potion-below 350
 }
 
-// A trained fighter: opens with a sword skill while there is breath for it.
+// A trained fighter: leads with a sword skill while there is breath for it, covers
+// nothing, and leaves when it has gone wrong.
 doctrine "skilled" {
     rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="recover-weapon" target="self" when="has-tag(disarmed)"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
     rule do="tag:skill" when="cmp(gauge-share(stamina), ge, const(600))"
     rule do="tag:basic"
     utility damage=1000 defense=300 escape=100 idle=10
+    retreat-below 250
     boldness 700
     potion-below 350
 }
 
-// Fights fair and takes prisoners; yields rather than die when it believes the other will too.
+// Fights fair and takes prisoners; yields rather than die when it believes the other
+// will too. No feints and no lying in wait for an opening: it stands to meet a blow on
+// the blade when one is coming, and attacks by the book when none is.
 doctrine "honorable" {
     rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="has-tag(disarmed)"
     rule do="surrender" target="self" when="and(cmp(gauge-share(vitality), lt, retreat-threshold), known(takes-prisoners))"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="parry" target="self" when="and(cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(300)))"
+    rule do="watch" target="self" when="and(cmp(threat-eta, le, const(14)), ability-ready(parry), cmp(gauge-share(stamina), ge, const(300)))"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:skill" when="cmp(gauge-share(stamina), ge, const(600))"
     rule do="tag:basic"
     utility damage=800 defense=500 escape=400 idle=10
-    retreat-below 250
+    retreat-below 300
     boldness 500
     potion-below 350
     mercy
@@ -142,17 +181,24 @@ doctrine "support" {
     potion-below 350
 }
 
-// Someone who has done this for a long time: opens with a skill, and when the other
-// has started slipping blows, shows them one that is not coming.
+// Someone who has done this for a long time: opens with a skill, cuts into every
+// recovery, slips the blow it can time, and when the other has started slipping
+// blows, shows them one that is not coming. Outnumbered it fights like anyone else,
+// at the weakest: a return cut at one opponent is an opening for the next.
 doctrine "duelist" {
     rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="dodge" target="self" when="and(cmp(threat-read, ge, const(2)), cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(200)))"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:skill" target="lowest(gauge-share(vitality))" when="and(cmp(count(enemies), ge, const(2)), cmp(gauge-share(stamina), ge, const(600)))"
+    rule do="tag:basic" target="lowest(gauge-share(vitality))" when="cmp(count(enemies), ge, const(2))"
     rule do="feint" when="and(cmp(ticks-since(missed), le, const(40)), cmp(gauge-share(stamina), ge, const(300)))"
     rule do="riposte" when="opening(engaged)"
     rule do="tag:skill" when="cmp(gauge-share(stamina), ge, const(600))"
     rule do="tag:basic"
     utility damage=1000 defense=500 escape=200 idle=10
+    retreat-below 250
     boldness 700
     potion-below 350
 }

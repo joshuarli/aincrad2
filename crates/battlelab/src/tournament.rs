@@ -60,6 +60,15 @@ impl Table {
         }).collect()
     }
 
+    /// Everything an entrant's fights against all the others came to, summed.
+    pub fn total(&self, row: usize) -> Pairing {
+        (0..self.names.len()).filter(|&column| column != row).fold(Pairing::default(), |sum, column| {
+            let cell = &self.cells[row][column];
+            Pairing { fights: sum.fights + cell.fights, wins: sum.wins + cell.wins, losses: sum.losses + cell.losses, unresolved: sum.unresolved + cell.unresolved, ticks: sum.ticks + cell.ticks,
+                deaths: sum.deaths + cell.deaths, maimed: sum.maimed + cell.maimed, fled: sum.fled + cell.fled, left: sum.left + cell.left }
+        })
+    }
+
     /// Mean win rate of each entrant against all the others, permille, best first.
     pub fn standing(&self) -> Vec<(String, u32)> {
         let mut rows: Vec<(String, u32)> = self.names.iter().enumerate().map(|(row, name)| {
@@ -163,7 +172,13 @@ pub fn standard(lab: &Lab, seeds: u32) -> Result<Vec<Table>, String> {
 /// The table as text: standings, then anything that beats nearly everything.
 pub fn report(table: &Table) -> String {
     let mut out = format!("{} ({} entrants, {} fights a pairing)\n", table.title, table.names.len(), table.seeds * 2);
-    for (name, rate) in table.standing() { let _ = writeln!(out, "  {name:<18} wins {:>3}.{}% of its fights", rate / 10, rate % 10); }
+    // What a win rate alone hides: who pays for theirs in deaths, and who gives up wins to walk away.
+    let share = |count: u32, of: u32| (u64::from(count) * 1000).checked_div(u64::from(of)).unwrap_or(0);
+    for (name, rate) in table.standing() {
+        let total = table.total(table.names.iter().position(|known| *known == name).expect("a standing names an entrant"));
+        let (died, fled) = (share(total.deaths, total.fights), share(total.fled, total.fights));
+        let _ = writeln!(out, "  {name:<18} wins {:>3}.{}% of its fights, dies in {:>2}.{}%, breaks off in {:>2}.{}%, {} ticks a fight", rate / 10, rate % 10, died / 10, died % 10, fled / 10, fled % 10, total.ticks.checked_div(u64::from(total.fights)).unwrap_or(0));
+    }
     let dominant = table.dominant();
     if dominant.is_empty() { let _ = writeln!(out, "  nothing wins {}% against {}% of the field", bounds::DOMINANT_WIN / 10, bounds::DOMINANT_SPREAD / 10); }
     for (name, beaten, others) in dominant { let _ = writeln!(out, "  DOMINANT {name}: wins {}% or more against {beaten} of {others}", bounds::DOMINANT_WIN / 10); }
@@ -245,6 +260,8 @@ mod tests {
         let table = Table { title: "made up".into(), names, cells, seeds: 50 };
         assert_eq!(table.dominant(), vec![("tyrant".to_owned(), 5, 5)]);
         assert_eq!(table.standing()[0], ("tyrant".to_owned(), 800));
+        assert_eq!((table.total(0).fights, table.total(0).wins, table.total(1).wins), (500, 400, 3 * 80 + 20 + 50));
+        assert!(report(&table).contains("tyrant             wins  80.0% of its fights, dies in  0.0%, breaks off in  0.0%, 0 ticks a fight"), "{}", report(&table));
         let page = dashboard(&[table], &["slash: 1.0 a tick".to_owned()]);
         assert!(page.contains("tyrant wins 70% or more against 5 of 5") && page.contains("<td class=\"self\">") && page.contains("slash: 1.0 a tick"));
     }

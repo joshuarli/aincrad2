@@ -74,12 +74,13 @@ it; the suites are described in BATTLE.md §10.
 - Weapons against a longsword (attacker's win rate, 1,000 seeds,
   `battlelab sweep duel-channel-matrix`): bare sword 50.9%, spear 60.2%, warhammer 55.2%;
   against a mail shirt 1.7%, 42.8%, 64.3%; against plate 1.7%, 28.7%, 57.3%.
-- Doctrines (`duel-doctrine-matrix`): cautious flees in 61.7% of its fights and bold in
-  none; bold dies in 38.9% and cautious in 5.4%. Bold beats cautious 91.8% and is beaten
-  by opportunist (42.6% against 59.3%); opportunist beats cautious 60.0%.
+- Doctrines (`duel-doctrine-matrix`, nobody trained in a sword skill): cautious flees in
+  50.4% of its fights and bold in none; bold dies in 55.0% and cautious in 4.7%. Bold and
+  cautious are near even (bold wins 48.0% from one seat, cautious 54.1% from the other);
+  opportunist beats bold (62.5% against 38.1%) and cautious (68.9% against 31.5%).
 
 *Parties:* a front-liner cuts the damage reaching the rear-rank ally by 56.1%; flights get
-away in 94.8%, 89.2%, 84.9%, 80.4% of attempts against 1 to 4 pursuers; after the leader
+away in 95.2%, 89.1%, 84.6%, 79.5% of attempts against 1 to 4 pursuers; after the leader
 falls someone routs in 100% of fights, with the leader standing in 0%; a level-appropriate
 wolf pack (`party-3v3-wolves`) loses to the party 20.0% of the time and costs 14.7% of its
 members per fight.
@@ -103,13 +104,19 @@ tail sweeps and before none.
 sentences, and 12 of 23 storylets fire in the corpus (all have fixtures).
 
 *Weapons and doctrines* (`battlelab tournament`, 300 fights a pairing; `make
-battle-dashboard` for the page): among thirteen plain weapons nothing wins 70% against 80%
-of the field, bare (hand-axe 64.8% best, halberd 26.6% worst) or in mail (mace 65.1% best,
-halberd 26.1% worst; the staff and the halberd are the weak ones). Among doctrines with a
-longsword `skilled` wins 83.8%, `duelist` 79.0%, `adventurer` 56.2%, `swing` 50.7%, `bold`
-50.5%, `opportunist` 43.2%, `honorable` 23.5%, `cautious` 12.7%, and the tournament exits
-nonzero because `skilled` wins 70% or more against all seven others and `duelist` against
-six (see the gaps).
+battle-dashboard` for the page): the tournament exits zero. Among thirteen plain weapons
+nothing wins 70% against 80% of the field, bare (warhammer 75.6% best, staff 24.8% worst)
+or in mail (warhammer 76.9% best, halberd 23.2% worst); the warhammer wins 70% or more
+against 7 of the 12 others bare and 8 in mail, where 10 would flag it (see the gaps).
+Among doctrines with a longsword `cautious` and `duelist` win 54.0%, `bold` 53.8%,
+`skilled` 51.9%, `opportunist` 50.7%, `honorable` 50.2%, `adventurer` 44.7% and the plain
+`swing` 40.3%. The most one-sided pairing among the seven a person might fight by is
+`duelist` over `opportunist` at 72.0%; over 2,000 fights a pairing (`--seeds 1000`) the
+seven win 46.5% to 53.8% and the widest pairing is `duelist` over `bold` at 69.2%. What a
+style pays for its wins differs more than how many it has: `bold` never breaks off and
+dies in 40.2% of its fights; the other six die in 3.6% (`honorable`) to 10.2%
+(`opportunist`) and break off in 38.8% to 50.2%. `cautious` breaks off in 40.6% and dies
+in 5.3%. Fights with `opportunist` in them are the longest (325 ticks against 243 to 290).
 
 *A world batch* (`worldlab batch --seeds 1..40 -o <dir>`, release, 365-day cap):
 
@@ -127,16 +134,53 @@ six (see the gaps).
 
 Each says what is not as intended, why it was left and what would close it.
 
-**Plain aggression beats the defensive doctrines in a duel between people.**
-`battlelab tournament` flags two doctrines (`skilled`, `duelist`); defense is worth less
-than the tempo it costs when the other fighter simply keeps cutting. It was not tuned
-because what defense returns is set by numbers (the `dodging` status, `riposte`,
-`read-evasion` in `content/rules/battle/`) that every world fight depends on, the lord's
-calibration included, so changing them is a recalibration of Floor 1, not a content tweak.
-It matters most for the character sheet planned in [../ENRICHMENT.md](../ENRICHMENT.md),
-which hands people different fighting styles. To close it, raise what defense returns
-until `duelist` holds its own against `skilled`, then re-run `check` (`boss-clears` and
-the floor scenarios), `battlelab tournament` and a ten-seed world batch.
+**The answers to a blow belong to the sword alone.** With a longsword no way of fighting
+wins seven duels in ten against most others (above), and a defensive one is no longer a
+slow death. But `riposte`, `parry` with its `counter-cut`, and `feint` exist only in the
+sword family, and the doctrines name them. With a spear, a mace, a rapier or a warhammer
+in every hand (`duel-doctrine-matrix` widened to the eight doctrines, the weapon changed
+and its family trained, 200 fights a pairing) `cautious` wins 8% to 35% of the round-robin
+and `opportunist` 5% to 26%: they guard, dodge and strike plainly, which is all those
+weapons give them. `bold`, which never breaks off, wins 66% to 83%. No world shows it,
+because everyone on Floor 1 carries a sword (a gap of its own, below). It matters for the
+character sheet planned in [../ENRICHMENT.md](../ENRICHMENT.md), which gives people a
+weapon type and a fighting style together. To close it, give each weapon family a return blow and a
+way to turn one, tag them, have the doctrines pick by tag as they pick `tag:basic`, and
+run the doctrine table once per family.
+
+**The defensive styles stand on the price of a parry.** A held parry costs its bearer the
+blow's force in stamina (`parrying`, `content/rules/battle/statuses.kdl`) and `cautious`
+parries only above 55% of its breath, so it turns the first two or three blows of a duel
+and then one in several. Those are few and large events, and the stamina arithmetic behind
+them moves in steps: with the price a tenth lower `cautious` wins 63.3% of its fights and
+beats `honorable` and `adventurer` 83%; a tenth higher, 47.9%. A fighter with more
+endurance than the ordinary ten sits on a different step. It was left because a parry
+turns a blow whole or not at all, and nothing in content makes it turn part of one. No
+world fight parries, ripostes or feints, so pricing the parry moved nothing in a world
+(ten seeds, every metric the same). To close it, let a parry fail by degrees or cost
+footing as a guard does, so that a duel does not hang on three of them, and re-run the
+tournament.
+
+**The warhammer wins three duels in four once people break off.** The weapon tables are
+fought by `skilled`, which now leaves below a quarter of its vitality as the people it
+stands for do. A weapon that lands fewer and heavier blows empties that quarter first: the
+warhammer wins 75.6% bare and 76.9% in mail, where the best weapon won 65% when both
+fought to the death. It is short of the flag (70% against 7 and 8 of the 12 others; 10
+would raise it). Weapon numbers were left alone because no world carries anything but a
+sword. To close it, tune the hammer family (`content/arsenal/hammer.kdl`) against
+`battlelab tournament` before weapon types reach the world.
+
+**The styles are tuned as duels between people, not against a pack.** Nobody in a world
+fights by any of them but `adventurer` yet. Alone against two hill wolves at the fourth
+level (`floor1-hill-wolf-pair` with the hunter's doctrine as a `matrix` axis, one
+draught, sword proficiency 600 and a retreat threshold of 300; 200 seeds) `adventurer`
+wins 47% and dies in 8%; `cautious` 56% and 5%; `honorable` 50% and 3%; `skilled` 49% and
+8%; `duelist` 39% and 8%; `opportunist` 19% and 9%, leaving 71% of the time, because
+slipping one blow and answering it cannot keep pace with two quick biters; and `bold` wins
+46% and dies in 54%, since it has no rule for leaving and ignores the retreat threshold a
+person carries. To close it, judge each style with such a matrix over the `floor1-*`
+scenarios and a world batch before it is handed out, and give `bold` out, if at all,
+knowing what it costs.
 
 **Everyone on Floor 1 carries a sword.** The battle pack has sixteen weapon types and
 measures them against each other, but every weapon a person can buy or win on the floor is
@@ -220,6 +264,10 @@ BATTLE.md Appendix B.
 and are neither calibrated nor properly written (most of the writing is one template with
 the names changed; `content/cards/pack-01/README.md` says so). Floor 1's additions from
 the card pack are not in, and the world still ends when the first floor's boss dies.
+Many of their creatures name `bold`, `cautious` or `guard-when-low`, and the first two are
+written for a person with a sword (they close the distance, `bold` turns to its heaviest
+technique when hurt, `cautious` looks for a parry before it guards); those creatures need
+doctrines of their own before their floors are built.
 
 **Balance of person against person is relational, not tuned for feel.** Armor is very
 strong (a longsword wins 1.7% against mail), a sword does almost nothing to it, and a 20%

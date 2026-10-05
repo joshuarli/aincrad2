@@ -1417,8 +1417,9 @@ and whether it maps to an existing primitive or needs a new one.
 - Harvest conditions: drops that depend on which parts a fight broke or spared. The
   engine already knows (`Carryover.broken`); [ENRICHMENT.md](ENRICHMENT.md) §2.5 builds a
   materials system on it.
-- A fighting style per person, chosen from who they are, once defense pays (see
-  [STATUS.md](battle/STATUS.md), "Plain aggression beats the defensive doctrines").
+- A fighting style per person, chosen from who they are. The doctrines are balanced for
+  it with a sword in hand; the other weapon families have no return blow and no parry yet
+  (see [STATUS.md](battle/STATUS.md), "The answers to a blow belong to the sword alone").
 - Raid roles and orders used by world raids, once raids are large enough to need them.
 - Ground and weather in a fight: the engine has zones with environment states; no Floor 1
   fight uses one.
