@@ -52,7 +52,7 @@ invariants, chronology size, elapsed simulation time and a conservative bound on
 The bound counts content and all world state except chronicle backing. It is
 sampled initially, daily and at the end, and excludes allocator overhead,
 fragmentation and temporary allocations; it can miss an intra-day peak. Speed gates require a
-release build. Cross-target determinism requires `cargo xtask determinism`.
+release build. Repeated-run determinism requires `cargo xtask determinism`.
 Biography grades remain a required pending gate until a reader reviews them.
 Deterministic replay of local scripted external inputs also remains required.
 MCP play, paid model trials and the LLM blind lineup are optional experiments;
@@ -64,8 +64,6 @@ material conditions and persistence from 0 to 2. The spec requires a median
 sum of at least 8 and fewer than 10% of biographies scoring 4 or less.
 
 `worldlab bench --players 100,1000` appends measurements to `bench.csv`.
-`--wasm` uses an already-built `target/wasm32-wasip1/release/a2-runner.wasm`
-under wasmtime and checks its hash against the native run before recording it.
 
 Chronicle ranking adds the authored kind base, its optional signed magnitude
 curve, the first-event-of-kind rarity bonus, and participant weight times the

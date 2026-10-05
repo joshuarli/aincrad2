@@ -55,6 +55,7 @@ dependencies = [
  "a2-battle",
  "a2-battle-text",
  "a2-cardinal",
+ "blake3",
  "clap",
  "miette",
  "postcard",
@@ -118,17 +119,6 @@ dependencies = [
  "serde",
  "serde_json",
  "ts-rs",
-]
-
-[[package]]
-name = "a2-runner"
-version = "0.0.0"
-dependencies = [
- "a2-base",
- "a2-battle",
- "a2-content",
- "a2-sim",
- "blake3",
 ]
 
 [[package]]

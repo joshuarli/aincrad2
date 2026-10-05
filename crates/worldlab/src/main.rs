@@ -61,7 +61,7 @@ enum Cmd {
     Trace { run:PathBuf, #[arg(long)] player:String, #[arg(long)] from:String, #[arg(long)] to:String },
     Batch { #[arg(long,default_value="1..20")] seeds:String, #[command(flatten)] options:RunOptions },
     Compare { a:PathBuf, b:PathBuf },
-    Bench { #[arg(long,default_value="100,1000")] players:String, #[arg(long)] wasm:bool, #[arg(long,default_value="content")] content:PathBuf },
+    Bench { #[arg(long,default_value="100,1000")] players:String, #[arg(long,default_value="content")] content:PathBuf },
     Play { #[arg(long="as")] player:String, #[command(flatten)] options:RunOptions },
 }
 
@@ -125,7 +125,7 @@ fn main() -> Result<()> {
         Cmd::Trace { run,player,from,to } => {let saved=storage::load(&run)?;trace(&saved,resolve_player(&saved,&player)?,parse_time(&from)?,parse_time(&to)?)?;}
         Cmd::Batch { seeds,options } => batch(&seeds,&options)?,
         Cmd::Compare { a,b } => compare(&a,&b)?,
-        Cmd::Bench { players,wasm,content } => bench(&players,wasm,&content)?,
+        Cmd::Bench { players,content } => bench(&players,&content)?,
         Cmd::Play { player,options } => play(&player,&options)?,
     }
     Ok(())
@@ -396,7 +396,6 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
     let result=serde_json::json!({
         "source":storage::code_identity()?, "hard_gates": {
             "native_determinism":{"status":if native_determinism {"pass"}else{"fail"}},
-            "wasm_determinism":{"status":"pending","required":"cargo xtask determinism under wasmtime"},
             "replay":{"status":if replay_ok {"pass"}else{"fail"},"external_input_runs":external_runs,"external_replay_status":"pending-local-scripted-inputs","external_replay_requirement":"local scripted external inputs replay to the same hash; no MCP or paid model required"},
             "speed":{"status":if a2_worldlab::BUILD_PROFILE!="release" {"pending-release-build"} else if speed_pass {"pass"}else{"fail"},"maximum_micros":rows.iter().map(|r|r.elapsed_micros).max(),"threshold_micros":5_000_000},
             "memory":{"status":if state_per_player.iter().all(|bytes|*bytes<65536) {"pass-sampled-allocation-bound"}else{"fail-sampled-allocation-bound"},"peak_allocation_bound_bytes_per_player":state_per_player.iter().max(),"threshold_bytes_per_player":65536,"note":"conservative owned allocation bound includes all world state and content except chronicle backing; sampled initially, daily and at the end; excludes allocator metadata, fragmentation and temporary allocations; an unsampled intra-day peak may be missed"},
@@ -429,7 +428,7 @@ fn bootstrap(differences:&[i64],key:u64)->(i64,i64) {
     for _ in 0..1000 {let sample:Vec<_>=(0..differences.len()).map(|_|differences[rng.range(0,differences.len() as u32) as usize]).collect();samples.push(statistics::median(&sample).expect("nonempty differences"));}
     samples.sort_unstable();(samples[25],samples[974])
 }
-fn bench(players:&str,wasm:bool,path:&Path)->Result<()> {
+fn bench(players:&str,path:&Path)->Result<()> {
     fs::create_dir_all("experiments").into_diagnostic()?;
     let mut rows=String::new();if !Path::new("experiments/bench.csv").exists(){rows.push_str("code,target,players,elapsed_micros,snapshot_bytes,chronicle_bytes,beliefs_p50,beliefs_p99\n");}
     for count in players.split(',') {
@@ -438,14 +437,6 @@ fn bench(players:&str,wasm:bool,path:&Path)->Result<()> {
         let (world,elapsed,_)=run(&options)?;let metrics=metrics::measure(&world,&world.content);
         rows.push_str(&format!("{},native,{count},{elapsed},{},{},{},{}\n",storage::code_identity()?,metrics.values["snapshot_bytes"],metrics.values["chronicle_bytes"],metrics.values["beliefs_p50"],metrics.values["beliefs_p99"]));
         println!("native {count}: {elapsed} µs, {} snapshot bytes",metrics.values["snapshot_bytes"]);
-        if wasm {
-            let pack=PathBuf::from(format!("experiments/bench-{count}.pack"));fs::write(&pack,world.content.to_bytes()).into_diagnostic()?;
-            #[allow(clippy::disallowed_types)]
-        let start=Instant::now();let output=std::process::Command::new("wasmtime").args(["run","--dir",".","target/wasm32-wasip1/release/a2-runner.wasm","42"]).arg(&pack).arg("365").output().into_diagnostic()?;
-            if !output.status.success(){return Err(miette!("WASM benchmark failed: {}",String::from_utf8_lossy(&output.stderr)));}
-            let hash=String::from_utf8(output.stdout).into_diagnostic()?;if hash.trim()!=a2_sim::world::hex(&world.hash()){return Err(miette!("WASM benchmark hash differs"));}
-            rows.push_str(&format!("{},wasm,{count},{},,,,,\n",storage::code_identity()?,start.elapsed().as_micros()));fs::remove_file(pack).into_diagnostic()?;
-        }
     }
     use std::io::Write;let mut file=fs::OpenOptions::new().create(true).append(true).open("experiments/bench.csv").into_diagnostic()?;file.write_all(rows.as_bytes()).into_diagnostic()?;Ok(())
 }

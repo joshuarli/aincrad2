@@ -10,7 +10,7 @@ profile with debug assertions enabled, followed by the TypeScript tests.
 It inherits `iteration` settings and uses separate build artifacts, so switching
 between tests and `make mvp` does not invalidate their caches. Overflow
 checks remain enabled. `make check test` is the normal integration loop;
-release timing and cross-target determinism remain separate verification steps.
+release timing and repeated-run determinism remain separate verification steps.
 
 Native parallel calculations may read a frozen subjective view and retain the
 existing utility and ID tie breaks. Current method scoring stays serial: its
@@ -128,7 +128,7 @@ worldlab why      runs/s42 <event-id> [--deep]
 worldlab trace    runs/s42 --player 17 --from d6 --to d7
 worldlab batch    --seeds 1..20 [--overlay x.kdl] -o batches/base
 worldlab compare  batches/base batches/hard-forest
-worldlab bench    [--players 100,1000] [--wasm]
+worldlab bench    [--players 100,1000]
 worldlab play     --as 17 --seed 42        # text client (protocol.md)
 ```
 
@@ -294,8 +294,8 @@ biographies; an actual attributed harm can appear in a biography.
 
 ## 7. `bench`
 
-Fixed-seed timing runs for the cost metrics above, native and (with `--wasm`)
-under wasmtime. Results append to `experiments/bench.csv` so regressions are
+Fixed-seed timing runs for the cost metrics above. Results append to
+`experiments/bench.csv` so regressions are
 visible across commits. The MVP gate is < 5 s per full 100-player run native;
 the 1,000-player row is informational.
 

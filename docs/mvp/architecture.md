@@ -362,21 +362,21 @@ numbers), and code changes in one subsystem leave unrelated runs intact.
 |---|---|
 | Floats, libm differences | no floats; curves are integer tables |
 | Hash iteration | `HashMap`/`HashSet` banned |
-| Parallelism | native calculations read frozen inputs; results collected in input order; scheduler and causal mutation remain serial; WASM serial path matches |
+| Parallelism | native calculations read frozen inputs; results collected in input order; scheduler and causal mutation remain serial; the browser build takes the serial path, which computes the same result |
 | Event ordering ties | `(time, seq)` total order |
 | Planning ties | candidates sorted by `(score desc, id asc)` |
 | RNG algorithm drift | in-house generator with test vectors |
 | Serialization | `postcard` over `serde`; struct field order is the format; sorted containers only |
 | Wall clock | banned; no `std::time` in `sim` |
 | Pointer/address-dependent behavior | none (no `Rc` identity, no sorting by address) |
-| Native vs WASM integer widths | only fixed-width types (`u32`, `i64`…); never `usize` in serialized or hashed state |
+| Native vs browser integer widths | only fixed-width types (`u32`, `i64`…); never `usize` in serialized or hashed state. No gate compares the two targets' hashes; `a2-wasm` exports `run_hash` for checking one by hand |
 | External players | every submitted `Turn` is logged with `(time, seq, player, attempt)`; slot backend (live/replay) is outside hashed state |
 | Snapshot restore | queue is a `BTreeMap`, so restored state serializes identically |
 
 **World hash**: `blake3(postcard(World))` with skipped fields excluded.
-CI (`cargo xtask determinism`): run the determinism seeds twice natively and
-once as a `wasm32-wasip1` binary under wasmtime; all three hashes must match.
-No hash is stored, so a failure always means real nondeterminism. Behavior
+CI (`cargo xtask determinism`): run each determinism seed, and each battle
+scenario marked for it, twice in separate native processes; the hashes must
+match. No hash is stored, so a failure always means real nondeterminism. Behavior
 drift is judged separately with multi-seed `worldlab batch` and `worldlab compare`.
 
 ## 10. Storage tiers

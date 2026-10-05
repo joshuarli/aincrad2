@@ -1,5 +1,5 @@
 //! Scenarios: authored fixtures that turn a seed into a `Setup`. Cardinal compiles
-//! them from KDL; tools and the determinism runner load the compiled pack.
+//! them from KDL; tools load the compiled pack.
 //!
 //! A scenario may be a family of related fights: a `vary` ladder and any number of
 //! `matrix` axes span a set of cells, and every cell is run with the same seeds so
@@ -30,7 +30,7 @@ impl ScenarioPack {
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Scenario {
     pub name: String,
-    /// Included in the cross-target determinism run.
+    /// Included in the repeated-process determinism run.
     pub determinism: bool,
     /// Inclusive seed range sweeps use.
     pub seeds: (u64, u64),

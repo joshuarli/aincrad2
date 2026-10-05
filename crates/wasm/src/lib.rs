@@ -1,7 +1,7 @@
 //! Browser entry points. The JS side lives in `web/packages/engine`.
 //!
-//! These bootstrap exports report the shared contract versions and verify
-//! deterministic initialization across browser, native and WASI targets.
+//! These bootstrap exports report the shared contract versions and let the page
+//! compare its world hashes with a native run of the same seed and packs.
 
 use wasm_bindgen::prelude::*;
 
@@ -16,7 +16,7 @@ pub fn projection_version() -> u32 {
 }
 
 /// World hash for a seed with an empty pack — used to cross-check the browser
-/// build against native and wasip1 runs.
+/// build against a native run.
 #[wasm_bindgen]
 pub fn bootstrap_hash(seed: u32) -> String {
     let content = a2_content::Content::empty("bootstrap");

@@ -371,9 +371,9 @@ on every intended behavior change and on every content-pack fingerprint change
 (the world hash embeds the fingerprint), so its failure meant "something changed",
 not "something is nondeterministic".
 
-`cargo xtask determinism [--require-wasm]` now checks self-consistency only:
-for each determinism seed, native run 1 equals native run 2 and equals the
-`wasm32-wasip1` run under wasmtime when available or required. Hashes are
+`cargo xtask determinism` now checks self-consistency only: for each determinism
+seed, native run 1 equals native run 2 (the `wasm32-wasip1` run this entry first
+included was removed by D51). Hashes are
 printed for information and nothing is stored, so a failure always indicates a
 real determinism bug. Behavior drift is judged by `worldlab batch` over at
 least 20 seeds and `worldlab compare`.
@@ -748,3 +748,26 @@ replayed day before it prints.
 
 **Revisit when.** Runs need to be attributed to a source revision rather than to a
 program; record the revision explicitly beside the digest then, at save time.
+
+### D51 — WASI is gone; determinism is checked natively
+
+**Decision.** `wasm32-wasip1`, wasmtime and `a2-runner` are removed. `cargo xtask
+determinism` takes no flags: it builds `worldlab` and `battlelab` in release, runs
+`worldlab run --seed N` and `battlelab digests --seed N` twice each in separate
+processes for seeds 1, 2, 3, 42 and 1337, and requires identical output. The browser
+target (`wasm32-unknown-unknown` with `wasm-bindgen`) stays: `make wasm-check` and
+`make wasm` still gate that the simulation, analysis and battle crates compile for it.
+
+**Why.** The WASI runner existed to compare hashes across targets. It was the only
+reason for a second executable, a second toolchain target, a tool outside the
+toolchain, and three modes of one command, and the gate was already being run without
+it. The determinism rules (no floats, fixed-width integers, ordered containers, keyed
+streams) are what make the browser build agree; they are enforced by lints and stay.
+
+**Cost.** No gate compares a browser hash with a native one any more. `a2-wasm` still
+exports `run_hash` for doing so by hand, and a browser test should take that over when
+the browser client exists. The determinism run now compiles the content tree in each
+process, which puts Cardinal inside what must repeat.
+
+**Revisit when.** The browser client runs worlds: add a headless-browser comparison of
+`run_hash` against `worldlab run` then.

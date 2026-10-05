@@ -7,7 +7,9 @@ of them in the same change and say which.
 ## Hard invariants (the simulation is worthless if any of these break)
 
 1. **Determinism.** `code version + content fingerprint + seed + input log`
-   must reproduce a run bit-for-bit on native and on `wasm32`. CI checks this.
+   must reproduce a run bit-for-bit. CI checks this natively, with separate
+   processes; the browser build must keep compiling from the same sources and
+   keeps the rules below, but no gate compares its hashes with native ones.
    - No `f32`/`f64` anywhere in `crates/{base,content,protocol,sim,analysis,battle,battle-text}`
      (`#![deny(clippy::float_arithmetic)]` plus `make lint-floats`, which bans
      the tokens outright). Use `Permille`, `Score`, and the integer helpers in
@@ -20,8 +22,8 @@ of them in the same change and say which.
      `RngTag` discriminants are append-only.
    - Native threads may evaluate independent work against frozen inputs. Apply
      causal mutations and scheduler events in their existing total order; collect
-     parallel results in input order with explicit ties. WASM uses the serial
-     calculation and must produce the same hash.
+     parallel results in input order with explicit ties. The browser build uses
+     the serial calculation, which must produce the same result.
    - Integer division rounds via the helpers in `a2_base::fixed` (floor
      semantics), never ad hoc. Overflow checks are on in every profile; overflow
      is a bug, not wraparound.
@@ -124,9 +126,9 @@ them with `worldlab batch` and `worldlab compare` (see Testing).
 
 - `cargo test` runs unit + property tests (money conservation, item ownership
   uniqueness, commitment lifecycle validity, no player in two places).
-- `cargo xtask determinism` runs the determinism seeds twice natively and once
-  under `wasm32-wasip1` (wasmtime) and requires all world hashes to match each
-  other. No hash is stored, so a failure always means real nondeterminism.
+- `cargo xtask determinism` runs each determinism seed, and each battle scenario
+  marked for it, twice in separate native processes and requires identical
+  hashes. No hash is stored, so a failure always means real nondeterminism.
 - Behavior changes are judged with `worldlab batch` over ≥20 seeds and
   `worldlab compare`, not from one run and not from a pinned hash.
 
@@ -144,7 +146,6 @@ crates/battlelab  battlelab CLI: scenarios, sweeps, checks, bench       (native)
 crates/cardinal   a2-cardinal: KDL → pack compiler, ids.lock            (native)
 crates/worldlab   worldlab CLI                                          (native)
 crates/mcp        MCP server over the controller protocol               (native)
-crates/runner     seed → hash, native and wasm32-wasip1                 (CI)
 crates/wasm       wasm-bindgen entry points for the browser             (wasm32)
 xtask/            codegen, determinism
 web/packages/     @aincrad2/protocol (generated), @aincrad2/engine, …
