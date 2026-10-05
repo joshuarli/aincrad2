@@ -193,9 +193,10 @@ A **scale** turns a number into a word for the reader. Nobody is shown "Smithing
 312‰"; they are shown "Smithing II (Journeyman)".
 
 **The cast.** A few people in every world are recognisable characters from the source
-(Kirito, Asuna, Klein, Agil, Argo and others). Their sheet, their friends on day one
-and what they know on day one are written by hand; their lives are not. Nobody is
-protected. You write their sheets (§6).
+(Kirito, Asuna, Klein, Agil, Argo and others). Their sheet and their friends on day
+one are written by hand, and they are built from more points than other people. That
+is their whole advantage: they start knowing nothing anyone else does not, and their
+lives are not written. Nobody is protected. You write their sheets (§6).
 
 ## 3. The closed lists
 
@@ -1165,12 +1166,13 @@ What belongs to no floor.
 |---|---|---|
 | `cast-member` | 22 to 28 | **Core** (`"tier": "core"`), fourteen: Kirito, Asuna, Klein, Agil, Argo, Diavel, Kibaou, Lind, Coper, Lisbeth, Silica, Sachi, Nishida, Sasha. **Extended** (`"tier": "extended"`): Mito, Nezha, Keita, Tetsuo, Sasamaru, Ducker, Thinker, Yulier, Kuradeel, Godfree, Schmitt, Yolko, Caynz, Griselda, Grimlock, Rosalia, and Klein's five friends if you can name them. Leave out Heathcliff and anyone whose role is murder |
 
-Rules for the cast: budget is 20 points (40 for Kirito and Asuna only); traits must be
-ones you defined in `shared-rules`, and the sheet must add up (levels cost 1, 3, 6,
-10, 15 times the weight; flaws and fears refund, to at most a third of the budget).
-Use what the source establishes: weapon, age where given, temperament, who logged in
-with whom, what they knew on day one and whether it was right. Where the source is
-silent, choose plainly and list the field in `guessed`.
+Rules for the cast: an ordinary person has 20 points; a cast member has 30, and Kirito
+and Asuna 40. Traits must be ones you defined in `shared-rules`, and the sheet must add
+up (levels cost 1, 3, 6, 10, 15 times the weight; flaws and fears refund, to at most a
+third of the budget). Use what the source establishes: weapon, age where given,
+temperament, who logged in with whom. Do not give anyone knowledge of the game in
+advance: nobody has any. Where the source is silent, choose plainly and list the field
+in `guessed`.
 
 ### `floor-01` to `floor-10`
 
@@ -1332,10 +1334,9 @@ type Errand = { card: "errand", id: string, name: string, floor: number, giver: 
 
 // ---- the cast
 type CastMember = { card: "cast-member", id: string, tier: "core" | "extended", handle: string /* what they are called in the game */, real_name: string | null,
-                    age: number, background: string, budget: number /* 20, or 40 for Kirito and Asuna */,
+                    age: number, background: string, budget: number /* 30, or 40 for Kirito and Asuna */,
                     temperament: { axis: string /* a temperament trait id */, end: "low" | "high", level: number }[],
                     traits: { trait: string, level: number }[], weapon: string /* weapon type id */, comfort_food: string,
-                    knows: { what: string /* one thing known on day one, plainly */, right: boolean }[],
                     friends: string[] /* cast ids of people they logged in with or already know */, starts: string /* state on day one, one sentence */,
                     guessed: string[] /* names of fields the source does not settle */ };
 ```
