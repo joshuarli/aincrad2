@@ -3,7 +3,7 @@ use std::collections::{BTreeMap,BTreeSet};
 use std::fmt::Write;
 use a2_analysis::{biography::BiographyIndex,history,stories::{self,Detection}};
 use a2_base::ids::{BossId,EventId,ItemKindId,LocationId,PlayerId};
-use a2_sim::state::{BattleCombatant,BattleEnemy,BattleEquipment,BattleRecord,BattleResult,BattleStep,ChronicleEvent,EndReason};
+use a2_sim::state::{BattleCombatant,BattleEnemy,BattleEquipment,BattleHit,BattleRecord,BattleResult,BattleStep,ChronicleEvent,EndReason};
 use crate::storage::SavedRun;
 
 struct Chapter {title:&'static str,paragraphs:Vec<String>,evidence:Vec<EventId>}
@@ -115,27 +115,64 @@ fn battle_combatant(saved:&SavedRun,battle:&BattleRecord,combatant:&BattleCombat
 fn battle_pattern(saved:&SavedRun,value:i32)->String {
     usize::try_from(value).ok().and_then(|index|saved.content.patterns.get(index)).map(|pattern|proper_name(&pattern.name)).unwrap_or_else(||format!("unrecognized pattern {value}"))
 }
+fn battle_damage_pill(hit:&BattleHit)->String {
+    let applied=hit.hp_before.saturating_sub(hit.hp_after);
+    let boss_hit=matches!((hit.attacker,hit.target),(BattleCombatant::Player(_),BattleCombatant::Boss));
+    let calculation=if boss_hit {
+        format!("Boss hit: min(attack {}, remaining HP {}) = {} damage. No defense or variance applies.",hit.attack,hit.hp_before,hit.damage)
+    }else{
+        format!("Base: max(attack {} − defense {}, 1). Variance: max(floor(base × {} / 1000), 1). Bonus: floor(variance result × {} / 1000).",hit.attack,hit.defense,hit.variance,hit.multiplier)
+    };
+    let overkill=hit.damage.saturating_sub(applied);
+    format!("<span class=\"pill p-damage\" tabindex=\"0\" aria-label=\"{} damage, inspect calculation\">{} damage<span class=\"card damage-card\"><span class=\"t\">Damage calculation</span><span class=\"r\">{}</span><span class=\"r\">{} damage {} · applied {} · overkill {}</span><span class=\"r\">Applied: min(recorded damage {}, HP {}) = {}</span><span class=\"r\">HP {} → {}</span>{}</span></span>",hit.damage,hit.damage,escape(&calculation),if boss_hit{"Resolved"}else{"Rolled"},hit.damage,applied,overkill,hit.damage,hit.hp_before,applied,hit.hp_before,hit.hp_after,if hit.surprise{"<span class=\"r\">The attack caught its target off guard.</span>"}else{""})
+}
 fn battle_pill(saved:&SavedRun,battle:&BattleRecord)->String {
     let label=if battle.raid.is_some(){"Raid battle"}else{match battle.enemy {BattleEnemy::Boss {..}=>"Boss battle",BattleEnemy::Monster {..}=>"Fatal battle"}};
     let result=match battle.result {BattleResult::Won=>"Victory",BattleResult::Unresolved=>"Unresolved",BattleResult::Retreated=>"Retreated",BattleResult::Defeated=>"Defeated"};
-    let enemy=match &battle.enemy {
-        BattleEnemy::Monster {kind,count,level,hp,attack,defense}=>format!("{} ×{} · level {} · {} HP each · attack {} · defense {}",proper_name(&saved.content.monsters[kind.index()].name),count,level,hp,attack,defense),
-        BattleEnemy::Boss {kind,hp}=>format!("{} · {} initial HP",proper_name(&saved.content.bosses[kind.index()].name),hp),
+    let (enemy_name,enemy,enemy_details)=match &battle.enemy {
+        BattleEnemy::Monster {kind,count,level,hp,attack,defense}=>{
+            let name=proper_name(&saved.content.monsters[kind.index()].name);
+            (name.clone(),format!("{name} ×{count}"),format!("{name} ×{count} · level {level} · {hp} HP each · attack {attack} · defense {defense}"))
+        },
+        BattleEnemy::Boss {kind,hp}=>{
+            let name=proper_name(&saved.content.bosses[kind.index()].name);
+            (name.clone(),name.clone(),format!("{name} · {hp} initial HP"))
+        },
     };
     let location=proper_name(&saved.content.locations[battle.location.index()].name);
-    let mut card=format!("<span class=\"pill p-battle\" tabindex=\"0\" data-battle=\"{}\" aria-label=\"{} details\">{}<span class=\"card battle-card\"><span class=\"t\">{} · {}</span><span class=\"s\">Day {} · {} · {}</span><span class=\"r\">{}</span><span class=\"h\">Starting participants</span><span class=\"battle-participants\">",battle.id.0,label,label,label,result,battle.time.day(),escape(&location),result,escape(&enemy));
+    let mut card=format!("<span class=\"pill p-battle\" tabindex=\"0\" data-battle=\"{}\" aria-label=\"{} details\">{}<span class=\"card battle-card\"><span class=\"t\">{} · {}</span><span class=\"s\">Day {} · {}</span><span class=\"r\">{} fighter{} faced {}.</span><button class=\"fight-toggle\" type=\"button\" aria-expanded=\"false\">Fight details</button><span class=\"fight-details\" hidden><span class=\"r\">{}</span><span class=\"h\">Starting fighters</span><span class=\"battle-participants\">",battle.id.0,label,label,label,result,battle.time.day(),escape(&location),battle.participants.len(),if battle.participants.len()==1{""}else{"s"},escape(&enemy),escape(&enemy_details));
     for participant in &battle.participants {
         write!(card,"<span class=\"battle-participant\"><strong>{}</strong><span class=\"r\">Level {} · HP {} / {} · fatigue {}</span><span class=\"r\">Attack {} · defense {} · combat {}‰ · searching {}‰</span><span class=\"r\">Weapon: {}</span><span class=\"r\">Armor: {}</span><span class=\"r\">Potions {} · use below {}‰ HP · retreat threshold {}‰</span></span>",escape(history::player_name(&saved.world,&saved.content,participant.player)),participant.level,participant.hp,participant.hp_max,participant.fatigue,participant.attack,participant.defense,participant.combat_proficiency,participant.searching_proficiency,battle_equipment(saved,participant.weapon.as_ref()),battle_equipment(saved,participant.armor.as_ref()),participant.potion_count,participant.potion_below.get(),participant.retreat_below.get()).expect("string write");
     }
-    card.push_str("</span><span class=\"h\">Combat in recorded order</span><span class=\"battle-steps\" role=\"list\">");
-    for (index,step) in battle.steps.iter().enumerate() {
+    card.push_str("</span>");
+    for step in &battle.steps {
+        match step {
+            BattleStep::Phase {phase,pattern,hp,attack,targets,surprise,prepared_pattern,prepared_confidence}=>write!(card,"<span class=\"r\">{}</span>",escape(&format!("Phase {} · {} · HP {} · attack {} · {} targets · {} · briefing: {}{}",phase,proper_name(&saved.content.patterns[pattern.index()].name),hp,attack,targets,if *surprise{"surprised"}else{"prepared"},prepared_pattern.map(|value|battle_pattern(saved,value)).unwrap_or_else(||"no known pattern".into()),prepared_confidence.map(|confidence|format!(" at {}‰ confidence",confidence.get())).unwrap_or_default()))).expect("string write"),
+            BattleStep::Potion {player,healed,hp_before,hp_after,..}=>write!(card,"<span class=\"r\">{} restored {} HP · HP {} → {}</span>",escape(history::player_name(&saved.world,&saved.content,*player)),healed,hp_before,hp_after).expect("string write"),
+            _=>{},
+        }
+    }
+    card.push_str("</span><span class=\"battle-steps\" role=\"list\">");
+    let mut round=None;
+    for step in &battle.steps {
         let text=match step {
-            BattleStep::Phase {phase,pattern,hp,attack,targets,surprise,prepared_pattern,prepared_confidence}=>format!("Phase {} · {} · HP {} · attack {} · {} targets · {} · briefing: {}{}",phase,proper_name(&saved.content.patterns[pattern.index()].name),hp,attack,targets,if *surprise{"surprised"}else{"prepared"},prepared_pattern.map(|value|battle_pattern(saved,value)).unwrap_or_else(||"no known pattern".into()),prepared_confidence.map(|confidence|format!(" at {}‰ confidence",confidence.get())).unwrap_or_default()),
-            BattleStep::Hit(hit)=>format!("Exchange {}{} · {} → {} · {} damage · HP {} → {} · attack {} vs defense {} · variance {}‰ · multiplier {}‰{}",hit.exchange,hit.phase.map(|phase|format!(" / phase {phase}")).unwrap_or_default(),battle_combatant(saved,battle,&hit.attacker),battle_combatant(saved,battle,&hit.target),hit.damage,hit.hp_before,hit.hp_after,hit.attack,hit.defense,hit.variance,hit.multiplier,if hit.surprise{" · surprise"}else{""}),
-            BattleStep::Potion {player,item,healed,hp_before,hp_after}=>format!("{} used {} · healed {} · HP {} → {}",history::player_name(&saved.world,&saved.content,*player),proper_name(&saved.content.items[item.index()].name),healed,hp_before,hp_after),
-            BattleStep::Death {player,event}=>format!("{} died · recorded event #{}",history::player_name(&saved.world,&saved.content,*player),event.0),
+            BattleStep::Phase {phase,pattern,surprise,..}=>{
+                round=None;
+                write!(card,"<span class=\"battle-round\">Phase {phase}</span>").expect("string write");
+                escape(&format!("{} {} {}.{}",enemy_name,if *phase==1{"readies"}else{"switches to"},proper_name(&saved.content.patterns[pattern.index()].name),if *surprise {if battle.raid.is_some(){" The raid was caught off guard."}else{" The fighters were caught off guard."}}else{""}))
+            },
+            BattleStep::Hit(hit)=>{
+                let current=(hit.phase,hit.exchange);
+                if round!=Some(current) {
+                    let heading=if hit.exchange==0{"Opening attack".into()}else{format!("Round {}",hit.exchange)};
+                    write!(card,"<span class=\"battle-round\">{heading}</span>").expect("string write");round=Some(current);
+                }
+                format!("{} hit {} for {}.",escape(&battle_combatant(saved,battle,&hit.attacker)),escape(&battle_combatant(saved,battle,&hit.target)),battle_damage_pill(hit))
+            },
+            BattleStep::Potion {player,item,healed,..}=>escape(&format!("{} drank {}, restoring {} HP.",history::player_name(&saved.world,&saved.content,*player),proper_name(&saved.content.items[item.index()].name),healed)),
+            BattleStep::Death {player,..}=>escape(&format!("{} fell.",history::player_name(&saved.world,&saved.content,*player))),
         };
-        write!(card,"<span class=\"battle-step\" role=\"listitem\"><span class=\"step-number\">{}.</span> {}</span>",index+1,escape(&text)).expect("string write");
+        write!(card,"<span class=\"battle-step\" role=\"listitem\">{}</span>",text).expect("string write");
     }
     write!(card,"</span><span class=\"h\">Result</span><span class=\"r\">{}</span>",result).expect("string write");
     if battle.result==BattleResult::Won&&saved.world.chronicle.iter().any(|event|battle.events.contains(&event.id)&&kind(saved,event)=="retreated") {
@@ -485,7 +522,18 @@ const PILLS:&str=r#"
 .battle-participant{padding:6px 0;border-bottom:1px solid #d7dacf}
 .battle-participant > .r{display:block}
 .battle-step{padding:5px 0;border-bottom:1px solid #e3e4dc}
-.step-number{color:#9b4a33;font-weight:600}
+
+.fight-toggle{display:block;margin:8px 0;padding:3px 8px;border:1px solid #bcc3b6;border-radius:5px;background:#f4f0e5;color:var(--ink);font:inherit;cursor:pointer}
+.fight-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fight-details{display:block;padding:8px 0;border-bottom:1px solid #d7dacf}
+.fight-details[hidden]{display:none}
+.fight-details > .r{display:block;margin-top:4px}
+.fight-details > .h{display:block;margin-top:8px;font-weight:600}
+.battle-round{display:block;margin-top:10px;color:#9b4a33;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.p-damage{padding:0 4px;border-color:#b8aaa0;border-style:dashed;background:#fffdf7;color:#783b29;font-size:inherit}
+.battle-step .p-damage:is(:hover,:focus-within){display:block;width:100%;white-space:normal}
+.battle-step .p-damage > .card{position:static;transform:none;width:100%;max-width:none;max-height:32vh;margin:4px 0;box-shadow:none}
+
 .bio .p-battle{display:block;border-radius:6px;white-space:normal;width:100%;margin-top:4px}
 .bio .p-battle > .battle-card{position:static;transform:none;max-width:none;width:100%;max-height:40vh;margin:4px 0;box-shadow:none;font-size:11px}
 
@@ -539,7 +587,15 @@ function openPlayer(pill) {
 }
 document.addEventListener('click', event => {
     const pill = event.target.closest('.p-player');
-    if (pill) openPlayer(pill);
+    if (pill) { openPlayer(pill); return; }
+    const toggle = event.target.closest('.fight-toggle');
+    if (toggle) {
+        const details = toggle.nextElementSibling;
+        details.hidden = !details.hidden;
+        toggle.setAttribute('aria-expanded', String(!details.hidden));
+        toggle.textContent = details.hidden ? 'Fight details' : 'Hide fight details';
+        schedule();
+    }
 });
 document.addEventListener('keydown', event => {
     if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.p-player')) {
@@ -654,13 +710,44 @@ mod tests {
         assert!(html.contains("&lt;enemy &amp; Teeth&gt; ×2 · level 5 · 91 HP each"));
         assert!(html.contains("&lt;fighter &amp; friend&gt;"));assert!(!html.contains("<fighter & friend>"));
         let index=BattleIndex::new(&saved);let card=index.links(&[death]);
-        let hit=card.find("11 damage · HP 31 → 20").unwrap();let heal=card.find("healed 13 · HP 20 → 33").unwrap();
-        let fatal=card.find("40 damage · HP 33 → 0").unwrap();let died=card.find("died · recorded event #0").unwrap();
+        let log=card.split("<span class=\"battle-steps\" role=\"list\">").nth(1).unwrap();
+        let hit=log.find("11 damage<span").unwrap();let heal=log.find("restoring 13 HP.").unwrap();
+        let fatal=log.find("40 damage<span").unwrap();let died=log.find("fell.").unwrap();
         assert!(hit<heal&&heal<fatal&&fatal<died);assert!(card.contains("Result</span><span class=\"r\">Defeated"));
         assert!(html.contains("data-battle=\"0\" aria-label=\"Fatal battle details\""));
         assert!(html.contains(".bio .p-battle > .battle-card{position:static"));
         assert!(html.contains(".pill:not(.p-player):focus-within > .card"));
         assert!(!card.contains("surprise bonus"));
+    }
+    #[test]
+    fn combat_prose_hides_starting_stats_and_damage_math_until_inspected() {
+        let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
+        saved.content.names[saved.world.players[0].name.index()]="<fighter>".into();
+        let battle=recorded_battle(&saved,vec![death]);let card=battle_pill(&saved,&battle);
+        let details=card.split("<span class=\"fight-details\" hidden>").nth(1).unwrap().split("<span class=\"battle-steps\"").next().unwrap();
+        assert!(details.contains("Level 7 · HP 31 / 80 · fatigue 613"));
+        assert!(details.contains("Attack 37 · defense 19"));
+        assert!(card.contains("aria-expanded=\"false\">Fight details</button>"));
+        let log=card.split("<span class=\"battle-steps\" role=\"list\">").nth(1).unwrap();
+        assert!(log.contains("hit &lt;fighter&gt; for <span class=\"pill p-damage\""));
+        assert!(log.contains("&lt;fighter&gt; drank"));assert!(log.contains("restoring 13 HP."));assert!(log.contains("&lt;fighter&gt; fell."));
+        assert!(!log.contains("Exchange"));assert!(!log.contains("recorded event #"));
+        let BattleStep::Hit(hit)=&battle.steps[2]else{panic!("fixture has a fatal hit")};
+        let damage=battle_damage_pill(hit);
+        assert!(damage.contains("40 damage<span class=\"card damage-card\">"));
+        assert!(damage.contains("Rolled damage 40 · applied 33 · overkill 7"));
+        assert!(damage.contains("HP 33 → 0"));
+        assert!(damage.contains("max(floor(base × 1000 / 1000), 1)"));
+        assert!(damage.contains("floor(variance result × 1000 / 1000)"));
+        assert!(card.contains("tabindex=\"0\" aria-label=\"40 damage, inspect calculation\""));
+    }
+    #[test]
+    fn boss_damage_details_use_the_recorded_attack_cap() {
+        let hit=BattleHit {exchange:1,phase:Some(1),attacker:BattleCombatant::Player(PlayerId(0)),target:BattleCombatant::Boss,attack:118,defense:0,variance:1000,multiplier:1000,surprise:false,damage:10,hp_before:10,hp_after:0};
+        let card=battle_damage_pill(&hit);
+        assert!(card.contains("min(attack 118, remaining HP 10) = 10 damage"));
+        assert!(card.contains("Resolved damage 10 · applied 10 · overkill 0"));
+        assert!(!card.contains("Base: max"));
     }
     #[test]
     fn a_linked_hunting_retreat_preserves_the_battle_victory() {
@@ -696,7 +783,9 @@ mod tests {
             saved.world.battles.push(battle);let html=render(&saved);
             let label=if raid.is_some(){"Raid battle"}else{"Boss battle"};
             assert!(html.contains(&format!("aria-label=\"{label} details\"")));
-            assert!(html.contains("HP 500 · attack 49 · 2 targets · surprised"));
+            assert!(html.contains("HP 500 · attack 49 · 2 targets · surprised"),"optional fight details retain the phase facts");
+            assert!(html.contains("readies"));
+            assert!(html.contains(if raid.is_some(){"The raid was caught off guard."}else{"The fighters were caught off guard."}));
             assert!(html.contains("at 750‰ confidence"));
             let player_card=html.split("<span class=\"bio\">").nth(1).unwrap().split("</span></span></span>").next().unwrap();
             assert!(player_card.contains("class=\"pill p-battle\""));

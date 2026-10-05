@@ -359,8 +359,11 @@ embedded DOM script and requires no external assets.
 
 Significant battle beats in a player's life story and chapter evidence show a
 battle pill. Hover it or move keyboard focus to it to inspect starting fighters
-and the complete combat sequence. Inside the life story, battle cards expand in
-place so their details remain reachable. Repeated evidence for the same fight
+and the complete combat sequence. The log reads as short hits, healing and
+losses, grouped by phase and round. Hover or focus a damage amount for its
+recorded HP change, attack calculation and overkill; open Fight details for
+starting stats, equipment and phase preparation. Inside the life story, battle
+cards and their damage explanations expand in place so they remain reachable. Repeated evidence for the same fight
 produces one battle pill per biography line. Routine fights have no retained
 battle detail. XP and levels in the overview come from the final body state;
 the chronicle contains no level-up events.
