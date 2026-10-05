@@ -88,6 +88,18 @@ phrase "status-applied" when="status=parrying" {
 phrase "status-applied" when="status=stabilized" {
     text "{actor} was breathing easier, though still down."
 }
+phrase "status-applied" when="status=hungry" {
+    text "{actor} had come to this on an empty stomach."
+    text "{actor} had not eaten, and it was going to tell."
+}
+phrase "status-applied" when="status=grieving" {
+    text "{actor} had brought a loss along, and it was not far from {actor.their} mind."
+    text "Part of {actor} was still somewhere else, with someone who was gone."
+}
+phrase "status-applied" when="status=slept-rough" {
+    text "{actor} was stiff from a night on hard ground."
+    text "{actor} moved like someone who had slept badly and cold."
+}
 phrase "status-expired" {
     text "{actor} was no longer {status}."
 }
@@ -99,6 +111,10 @@ phrase "status-expired" when="status=shaken" {
 phrase "status-expired" when="status=staggered" {
     text "{actor} got {actor.their} feet back under {actor.them}."
     text "{actor} found {actor.their} balance again."
+}
+phrase "status-expired" when="status=slept-rough" {
+    text "The stiffness had worked itself out of {actor}."
+    text "{actor} had warmed to the work."
 }
 phrase "status-expired" when="status=winded" {
     text "{actor} had {actor.their} breath back."

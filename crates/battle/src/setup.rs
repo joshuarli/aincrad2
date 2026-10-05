@@ -91,6 +91,10 @@ pub struct CombatantSetup {
     pub start_shares: Vec<(GaugeId, i32)>,
     /// Gauge values to start at; these win over any share.
     pub start_gauges: Vec<(GaugeId, i32)>,
+    /// Statuses the combatant walks in with, and at how many stacks. Each lasts its
+    /// authored duration (for the whole fight when that is 0) and is nobody's doing but
+    /// the bearer's.
+    pub start_statuses: Vec<(StatusId, u8)>,
     pub knowledge: Vec<KnowledgeFact>,
     pub doctrine: DoctrineId,
     pub placement: Placement,

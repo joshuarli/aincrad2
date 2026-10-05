@@ -18,10 +18,13 @@ pub(crate) struct Applying {
     pub stacks: u8,
     pub by: Option<usize>,
     pub held: bool,
+    /// Something the bearer brought into the fight rather than something done to them
+    /// in it: control protection has nothing to resist.
+    pub carried: bool,
 }
 
 impl Applying {
-    pub fn new(status: StatusId, by: Option<usize>) -> Applying { Applying { status, ticks: 0, stacks: 1, by, held: false } }
+    pub fn new(status: StatusId, by: Option<usize>) -> Applying { Applying { status, ticks: 0, stacks: 1, by, held: false, carried: false } }
 }
 
 impl Battle<'_> {
@@ -61,13 +64,13 @@ impl Battle<'_> {
     /// Applies a status. Control effects are resisted during post-control immunity and
     /// while control protection lasts. Returns whether it took hold.
     pub(crate) fn apply_status(&mut self, actor: usize, applying: Applying, cause: EventId) -> bool {
-        let Applying { status, ticks, stacks, by, held } = applying;
+        let Applying { status, ticks, stacks, by, held, carried } = applying;
         let pack = self.pack;
         let def = &pack.statuses[status.index()];
         let now = self.st.now;
         if !matches!(self.st.actors[actor].life, LifeState::Active | LifeState::Downed) { return false; }
         let ticks = if ticks == 0 { def.duration } else { ticks };
-        if def.control && !held {
+        if def.control && !held && !carried {
             // Control cannot be topped up while it lasts: it runs its course, and then the
             // immunity it leaves behind runs its own. Otherwise refreshing is the stun-lock.
             if now < self.st.actors[actor].immune_until || self.st.actors[actor].statuses.iter().any(|state| state.status == status) { return false; }

@@ -547,3 +547,48 @@ fn a_made_hand_closes_on_a_hilt_again_but_not_as_a_hand_does_and_can_be_knocked_
     }
     assert!(struck > 0 && knocked_off > 0 && kept > knocked_off, "struck {struck} times, knocked off in {knocked_off} fights, kept in {kept}");
 }
+
+#[test]
+fn what_a_combatant_walks_in_with_is_on_them_from_the_first_tick_and_wears_off_by_its_own_time() {
+    let lab = lab();
+    let status = |name: &str| a2_battle::StatusId(lab.pack.statuses.iter().position(|def| def.name == name).unwrap() as u16);
+    let (rough, hungry, netted) = (status("slept-rough"), status("hungry"), status("netted"));
+    let (lasts, wind, rate) = (lab.pack.statuses[rough.index()].duration, lab.pack.stats.iter().position(|stat| stat.name == "wind").unwrap(), lab.pack.core.rate.index());
+    assert!(lasts > 0 && lab.pack.statuses[hungry.index()].duration == 0, "one that wears off and one that is there for the whole fight");
+    let fight = |carried: Vec<(a2_battle::StatusId, u8)>| {
+        let mut burdened = human(&lab, 0, 0);
+        burdened.start_statuses = carried;
+        // The other stands far off and idle, so nothing but time touches what was carried in.
+        let mut bystander = human(&lab, 1, 1);
+        bystander.doctrine = doctrine(&lab, "idle");
+        bystander.placement.band = 3;
+        let mut fight = setup(vec![burdened, bystander], 21);
+        fight.arena.bands = 4;
+        fight.limits.max_ticks = lasts + 40;
+        fight
+    };
+    let (plain, carried) = (fight(vec![]), fight(vec![(rough, 1), (hungry, 1)]));
+    let (unburdened, burdened) = (Battle::new(&lab.pack, &plain, Recorder::Off), Battle::new(&lab.pack, &carried, Recorder::Off));
+    let (before, after) = (&unburdened.state().actors[0], &burdened.state().actors[0]);
+    assert!(before.statuses.is_empty());
+    assert_eq!(after.statuses.iter().map(|held| (held.status, held.until, held.by)).collect::<Vec<_>>(), [(rough, lasts, Some(0)), (hungry, 0, Some(0))], "held before anything is timed, each its own doing");
+    assert!(after.stats[wind] < before.stats[wind] && after.stats[rate] < before.stats[rate], "and already telling");
+    assert!(after.clocks[0].ready_at >= before.clocks[0].ready_at, "the first decision is timed by the fighter as they are");
+    let outcome = a2_battle::resolve(&lab.pack, &carried, &mut Doctrine::new(&lab.pack), Recorder::Log);
+    let on: Vec<_> = outcome.log.events.iter().filter_map(|event| match event.kind { EventKind::StatusApplied { actor: ActorId(0), status, stacks, by } => Some((event.tick, status, stacks, by)), _ => None }).filter(|(_, status, ..)| [rough, hungry].contains(status)).collect();
+    assert_eq!(on, [(0, rough, 1, Some(ActorId(0))), (0, hungry, 1, Some(ActorId(0)))]);
+    let off: Vec<_> = outcome.log.events.iter().filter_map(|event| match event.kind { EventKind::StatusExpired { actor: ActorId(0), status } => Some((event.tick, status)), _ => None }).filter(|(_, status)| [rough, hungry].contains(status)).collect();
+    assert_eq!(off, [(lasts, rough)], "the stiffness works itself out; the hunger does not");
+    assert_eq!(a2_battle::resolve(&lab.pack, &carried, &mut Doctrine::new(&lab.pack), Recorder::Off).state_digest, outcome.state_digest, "the same fight twice");
+    // Control protection soaks what is done to a fighter in a fight. What they brought in is not done to them.
+    let mut lord = of_species(&lab, "illfang", 0, 0);
+    lord.start_statuses = vec![(netted, 1)];
+    let mut bystander = human(&lab, 1, 1);
+    bystander.placement.band = 3;
+    let mut caught = setup(vec![lord, bystander], 21);
+    caught.arena.bands = 4;
+    let battle = Battle::new(&lab.pack, &caught, Recorder::Off);
+    let (lord, control) = (&battle.state().actors[0], lab.pack.core.control.unwrap());
+    assert!(lab.pack.statuses[netted.index()].control && lord.gauges[control.index()].present && lord.gauges[control.index()].cur == lord.gauges[control.index()].max);
+    assert_eq!(lord.statuses.iter().map(|held| held.status).collect::<Vec<_>>(), [netted]);
+}

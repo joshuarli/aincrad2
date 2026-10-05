@@ -45,8 +45,11 @@ added only when they create consequences for those.
    beats a big one whose systems coexist. Floor 1 must produce societies worth
    reading before Floor 2 is built into the world.
 2. **Every system earns its place.** One primitive with five downstream
-   consequences beats five isolated mechanics. No metabolism, no bathroom
-   schedules, no decorative skills.
+   consequences beats five isolated mechanics. No meter that kills, no bathroom
+   schedules, no decorative skills. Food, a home and a craft are in the world
+   because each creates demand for at least two things that were already there;
+   nobody starves, and a piece that ends up feeding nothing is deleted
+   ([ENRICHMENT.md](ENRICHMENT.md)).
 3. **Truth and belief are separate, mechanically.** Agents plan against beliefs;
    the world resolves against truth. The gap between them is where the
    information game, misinformation, scouting and betrayal live. Decision code

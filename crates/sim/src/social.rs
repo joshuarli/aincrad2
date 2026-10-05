@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use a2_base::fixed::{mul_div, Permille, Signed};
 use a2_base::ids::*;
 use a2_content::FactType;
+use a2_content::stats::Stat;
 use a2_protocol::{Action, Bundle, Failure, Good, Proposal, ShareMode, Window};
 use crate::rng::{stream, RngTag};
 use crate::state::*;
@@ -200,6 +201,8 @@ impl World {
         if trust>0 {trust+=mul_div(i64::from(trust),i64::from(loyalty.get()),1000) as i32;}
         else {trust=mul_div(i64::from(trust),i64::from(1000-loyalty.get()),1000) as i32;}
         let memory_kind=self.content.runtime.rel_memory(rule_id);
+        // How readily this person warms to anyone: it scales what they gain, never what they lose.
+        let warmed=if affinity_delta>0 {i32::try_from(mul_div(i64::from(affinity_delta),self.rate(from,Stat::WarmthGain),1000)).expect("affinity change fits")}else{i32::from(affinity_delta)};
         #[cfg(feature = "memory-audit")]
         if self.players[from.index()].relations.len()>=limit&&!self.players[from.index()].relations.iter().any(|edge|edge.to==to) {crate::memory::capture(self);}
         let edges=&mut self.players[from.index()].relations;
@@ -212,7 +215,7 @@ impl World {
         }
         let edge=edges.iter_mut().find(|r|r.to==to).expect("edge inserted");
         edge.familiarity=Permille::new(i32::from(edge.familiarity.get())+i32::from(familiarity_delta));
-        edge.trust=Signed::new(i32::from(edge.trust.get())+trust);edge.affinity=Signed::new(i32::from(edge.affinity.get())+i32::from(affinity_delta));
+        edge.trust=Signed::new(i32::from(edge.trust.get())+trust);edge.affinity=Signed::new(i32::from(edge.affinity.get())+warmed);
         edge.respect=Permille::new(i32::from(edge.respect.get())+i32::from(respect_delta));edge.last_contact=self.time.day();
         if retain_memory {
             let kind=memory_kind.unwrap_or_else(||panic!("missing memory kind {}",rule.name()));

@@ -79,7 +79,9 @@ beside the chronicle.
 an unknown command or option is an error). Commands:
 
 - Simulate: `run` (prints the final world hash), `mvp` (run, then write
-  `history.html`), `batch`, `play` (the text client, [protocol.md §6](protocol.md#6-the-text-client-worldlab-play)).
+  `history.html`), `batch`, `play` (the text client, which reads an observation out
+  in words or, with `--json`, prints it as the protocol carries it;
+  [protocol.md §6](protocol.md#6-the-text-client-worldlab-play)).
 - Read a run: `history`, `verify`, `summary`, `bio`, `sample`, `player`,
   `chronicle`, `item`, `fact`, `rel`, `stories`, `why`, `trace`.
 - Compare: `compare`, `bench`.
@@ -155,8 +157,10 @@ lines resting on a kept fight, the fight. Templates are authored in
   claim requires the participants to be alive at that event's position in the
   chronicle.
 
-`--why` adds the supporting event IDs. Raw kind labels, reason weights and belief
-coordinates belong to `chronicle`, `why` and `trace`. Omitting a receipt changes
+`--why` adds the supporting event IDs. Raw kind labels and belief coordinates
+belong to `chronicle` and `why`; what each reason weighed belongs to `why`'s JSON
+and `trace`. No line prints a share or a level as a figure: the figures a
+biography gives are col, counts and days. Omitting a receipt changes
 presentation, not the saved chronicle. Example:
 
 ```
@@ -176,7 +180,10 @@ sample every time.
 - `player <run> <player> [--at T]`: the player's full state as JSON, at the end
   or replayed to `T`.
 - `chronicle`: one rendered line per event, filtered by `--kind`, `--actor`,
-  `--from`, `--to`.
+  `--from`, `--to`. A line names the event's reasons (a consideration or trait by
+  name, `belief <kind>(a,b)`, `memory of <name>`, `commitment N`, `event N`) and
+  never what each weighed. `summary`, `item`, `rel` and the client's `journal`
+  render events the same way.
 - `stories`: the emergence patterns detected (actors and evidence), then the
   observe-storylet matches (§8); filter by `--storylet` and `--actor`.
 - `rel <run> <a> <b>`: each direction's relationship (affinity, trust, respect,
@@ -192,11 +199,11 @@ Fights have their own bench, `battlelab` (`cargo run -q -p a2-battlelab --
 
 `why <run> <event-id>` walks the event's causal chain (the event, then the
 earlier events its reasons reference). For each it prints the rendered line (day,
-id, text, reasons with weights, kind) and the reasons as JSON, and for a belief
-reason the belief's propagation per actor.
+id, text with its reasons by name, kind), then the reasons as JSON with the weight
+of each, and for a belief reason the belief's propagation per actor.
 
 ```
-d0 #100    Sora Sasaki made an offer at Town of Beginnings (belief 0(0,0) +1000, belief 2(0,0) +998, timid +801). [storylet-offer]
+d0 #100    Sora Sasaki made an offer at Town of Beginnings (belief location-exists(0,0), belief zone-danger(0,0), timid). [storylet-offer]
 ```
 
 **`--deep`** also runs the trace of §4 for the event's first actor over the day
@@ -445,12 +452,14 @@ Every entity in the prose (player, place, boss, creature, item, recorded fight) 
 link, battle logs included, and so is every term of the game: a status, wound, body
 part, gauge, stat, damage channel, weapon family, technique and its tells, a piece
 of equipment as a fight knows it, a kind of combatant, a doctrine, a skill, a kind
-of fact, a career, a boss pattern, and the report's own words (level, col, last
-blow, damage dealt). An entity link is underlined in its kind's colour; a term has
+of fact, a career, a boss pattern, a condition, a habit, a scale, and the report's
+own words (level, col, last blow, damage dealt). An entity link is underlined in its kind's colour; a term has
 a dotted rule and a quiet tint by its family.
 
 Hovering or focusing any of them shows a small tooltip: what kind of thing it is,
-its name, and what its sheet opens with, links and all. Once shown, a tooltip
+its name, and what its sheet opens with, links and all. A mention that stands for
+someone's figure carries a line of its own, shown under the name: the figure behind
+the word. Once shown, a tooltip
 ignores closing for two seconds, counted down by a small ring in its top-left
 corner, so the pointer can cross the gap to it; after that it stays while the
 pointer is on it or on its term. A term inside a tooltip opens a tooltip of its own
@@ -472,6 +481,26 @@ with entities and terms rather than with mentions. The term library contains
 only terms reachable from the rendered history, entity sheets and their nested
 explanations; it does not eagerly render the entire content vocabulary.
 
+### Words before numbers
+
+A number is shown only where the reader could act on it: col, a count, a level, a
+plus, a day, hours, an id a command takes, and vitality and damage in a fight's
+summary. Every other quantity of a person is read on a **scale**, a ladder of words
+authored in `content/rules/world/scales.kdl`, and `a2_analysis::scales` is the one
+place that does the reading. A reading is short where it stands (`II (Journeyman)`
+on a ranked scale, the word alone on any other: `fond`, `battered`) and is a mention
+of the scale's codex entry; its tooltip line gives the figure ("Journeyman: 200 to
+399 of 1000; Haru Sato stands at 312."). Skill proficiency, health, fatigue, stress,
+a habit's hold, and warmth, trust and respect toward someone are read this way.
+Carried stress is counted against the most the fight rules' stress gauge holds.
+
+A rule's coefficient is kept in thousandths and said as a percentage, with one
+decimal only when it is needed (`70%`, `12.5%`), or as a multiple where that reads
+better ("2 times as long"). A line a rule draws on a scaled quantity is said as the
+scale's word with the figure beside it ("Journeyman (300 of 1000)"). The page
+prints neither `‰` nor a bare figure out of a thousand, with one exception: the
+calculation view under a blow keeps every figure of the engine's trace.
+
 ### The codex
 
 `report/codex.rs` is the one place that names and explains a term. An explanation is
@@ -479,12 +508,20 @@ derived from the compiled packs the run was saved with, never written per entry:
 status says how long it lasts and stacks, what it changes and does over time, and
 everything in the pack that causes or ends it; a technique gives its timings, cost,
 effect and what each tell looks like and when; a gauge its maximum and drift, then
-the statuses its thresholds hold. What the opening paragraph says the rows below do
-not repeat. A pack with more of anything is explained without a change to the
-report. Only what no pack defines is worded by hand, in three tables at the end of
-that file (the engine's own notions such as margin, graze and posture; the roles it
-gives gauges and stats it knows by role; the report's vocabulary), taking their
-numbers from the pack's rules and the world's tuning.
+the statuses its thresholds hold. A condition opens with its authored line and how
+long it lasts, then its slot, what it changes while it lasts ("tires 1.5% slower
+per grade", "+1 perception in a fight"), its in-a-fight line with the status its
+bearer enters a fight in, what it becomes when it runs out, what it follows and
+which habit's absence brings it on. A habit gives its line, how much each use and
+each day move it, where tolerance and dependence begin on the habit scale and what
+going without then brings on. A scale gives its line, its words from the least,
+and each rung with the figure it begins at. What the opening paragraph says the rows
+below do not repeat. A pack with more of anything is explained without a change to
+the report. Only what no pack defines is worded by hand, in the tables at the end
+of that file (how a change to one of a person's stats is said; the engine's own
+notions such as margin, graze and posture; the roles it gives gauges and stats it
+knows by role; the report's vocabulary), taking their numbers from the pack's rules
+and the world's tuning.
 
 Explanation text is written once as prose that knows which of its words are terms.
 Words it does not mark are read too: any status, wound, gauge or stat a passage
@@ -498,10 +535,13 @@ fight, and back.
 
 ### A player's sheet
 
-A player sheet holds key facts, slotted skills, injuries carried, the kinds of fact
-they hold beliefs in, the life story as a dated timeline, the equipment they have
-on (weapon, armor, a made part if worn; what else they own is not equipment) and
-their pack when not empty. Significant battle beats in a life story or chapter
+A player sheet holds key facts (for the living, health, fatigue and stress as their
+scales' words), slotted skills each with its rank and word, the conditions carried
+(title, grade as a numeral where the condition is graded, hours left), habits with
+how far each has hold, the three people known best with warmth, trust and respect
+toward each, injuries carried, the kinds of fact they hold beliefs in, the life
+story as a dated timeline, the equipment they have on (weapon, armor, a made part
+if worn; what else they own is not equipment) and their pack when not empty. Significant battle beats in a life story or chapter
 show a fight chip (kind and result).
 
 ### A fight's sheet
@@ -522,9 +562,11 @@ engine counts it, a blow counting for what its target had left; if a pack ever l
 vitality change between blows unannounced, the summary says its totals do not add
 up rather than pretending they do.
 
-Below the summary: who went in (expand one for strength left, thresholds, draughts
-brought and old wounds), then the fight as the battle narrator tells it from the
-record resolved again: a headline, a summary, and the blow-by-blow in exchanges,
+Below the summary: who went in, each with the strength they entered at as a word
+of the health scale and any status they entered in because of a condition
+("enters hungry from Hungry"); expanding one gives the shares of strength below
+which they drink and leave, the draughts brought and old wounds. Then comes the
+fight as the battle narrator tells it from the record resolved again: a headline, a summary, and the blow-by-blow in exchanges,
 switched in place. A blow that wounded opens onto its own calculation (margin,
 guard, armor, wound) taken from the engine's trace, never recomputed. The blow by
 blow also says what each blow did, in the sheet only; the narrator's words are

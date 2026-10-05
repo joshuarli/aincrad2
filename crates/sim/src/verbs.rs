@@ -4,6 +4,7 @@ use a2_base::{Permille,SimTime};
 use a2_base::fixed::mul_div;
 use a2_content::ItemKind;
 use a2_content::runtime::{ChronicleName, DriftName, FactName, MemoryName, RelRuleName, SkillName, VerbName};
+use a2_content::stats::Stat;
 use a2_protocol::*;
 use crate::state::*;
 use crate::rng::{stream,RngTag};
@@ -179,6 +180,8 @@ impl World {
         if duration==0 {return Err(Failure::InvalidParams);}
         let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Upgrade {..}=>VerbName::Upgrade,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::CraftProsthetic {..}=>VerbName::CraftProsthetic,Action::BattleMove {..}=>unreachable!("refused above")};
         if let Some(verb)=self.content.runtime.verb(verb_name).map(|kind|&self.content.verbs[kind.index()]) && (duration<u32::from(verb.min_minutes)||duration>u32::from(verb.max_minutes)){return Err(Failure::InvalidParams);}
+        // The verb's bounds are on the work; how long the work takes is the worker's own pace.
+        let duration=if matches!(action,Action::Explore) {self.paced_minutes(id,SkillName::Searching,duration)}else{duration};
         let full_duration=duration;
 
         let mut duration=duration.min(u32::from(self.content.tuning.max_episode_minutes));
@@ -234,7 +237,7 @@ impl World {
     }
     /// What sleep restores: breath and blood, by the time spent.
     fn rest(&mut self,members:&[PlayerId],minutes:u32) {
-        for &member in members {let p=&mut self.players[member.index()];let recovered=mul_div(i64::from(minutes),i64::from(self.content.tuning.rest_fatigue_per_hour),60);p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)-recovered).max(0)).expect("fatigue fits");let heal=mul_div(i64::from(p.body.hp_max),i64::from(minutes),i64::from(self.content.tuning.rest_full_hp_minutes));p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");}
+        for &member in members {let (rest,recovery)=(self.rate(member,Stat::RestRate),self.rate(member,Stat::HpRecovery));let p=&mut self.players[member.index()];let recovered=mul_div(i64::from(minutes)*i64::from(self.content.tuning.rest_fatigue_per_hour),rest,60_000);p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)-recovered).max(0)).expect("fatigue fits");let heal=mul_div(i64::from(p.body.hp_max)*i64::from(minutes),recovery,i64::from(self.content.tuning.rest_full_hp_minutes)*1000);p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");}
     }
     /// What an authored verb of fixed length takes.
     fn verb_minutes(&self,name:VerbName)->u32 {let id=self.content.runtime.verb(name).unwrap_or_else(||panic!("{} requires an authored verb definition",name.name()));u32::from(self.content.verbs[id.index()].min_minutes)}
@@ -269,8 +272,8 @@ impl World {
     /// Returns how many wounds it helped.
     fn convalesce(&mut self,id:PlayerId,minutes:u32)->u16 {
         let Some(bridge)=self.battle.bridge.as_ref() else {return 0;};
-        let gained=u32::try_from(mul_div(i64::from(minutes),i64::from(bridge.convalesce.max(0)),60)).expect("mending fits");
-        let eased=u16::try_from(mul_div(i64::from(minutes),i64::from(bridge.convalesce_stress.max(0)),60)).expect("ease fits");
+        let gained=u32::try_from(mul_div(i64::from(minutes)*i64::from(bridge.convalesce.max(0)),self.rate(id,Stat::MendingRate),60_000)).expect("mending fits");
+        let eased=u16::try_from(mul_div(i64::from(minutes)*i64::from(bridge.convalesce_stress.max(0)),self.rate(id,Stat::StressFade),60_000)).expect("ease fits");
         let (now,pack)=(self.time,&self.battle);
         let player=&mut self.players[id.index()];
         let mut helped=0;
@@ -387,7 +390,7 @@ impl World {
         let mut decisions=survivors;decisions.sort_by_key(|&player|(self.group_leader(player).is_some_and(|leader|leader!=player),player));for &member in &decisions{self.settle_commitments(member);}self.decision_queue.retain(|player|!decisions.contains(player));self.decision_queue.splice(0..0,decisions);
     }
     fn grow_searching_for_episode(&mut self,id:PlayerId,minutes:u32,share:u16){let gain=mul_div(i64::from(self.content.tuning.searching_skill_gain)*i64::from(minutes),i64::from(share),60_000).min(1000);self.grow_skill(id,SkillName::Searching,u16::try_from(gain).expect("searching gain fits"));}
-    fn fatigue(&mut self,id:PlayerId,minutes:u32,per_hour:u16){let extra=mul_div(i64::from(minutes),i64::from(per_hour),60);let p=&mut self.players[id.index()];p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)+extra).min(1000)).expect("fatigue fits");}
+    pub(crate) fn fatigue(&mut self,id:PlayerId,minutes:u32,per_hour:u16){let extra=mul_div(i64::from(minutes)*i64::from(per_hour),self.rate(id,Stat::FatigueRate),60_000);let p=&mut self.players[id.index()];p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)+extra).min(1000)).expect("fatigue fits");}
     fn validate_upgrade(&self,id:PlayerId,item:ItemId,plus:u8,skill:bool)->Result<(),Failure>{if skill&&!self.has_skill(id,SkillName::Smithing){return Err(Failure::MissingSkill);}let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;let kind=&self.content.items[instance.kind.index()];if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}
         if kind.kind!=ItemKind::Weapon||plus!=instance.plus+1||u16::from(plus)>kind.max_plus{return Err(Failure::InvalidParams);}let upgrade=self.content.upgrades.iter().find(|u|u.plus==u16::from(plus)).ok_or(Failure::InvalidParams)?;for &(kind,qty) in &upgrade.needs {if self.players[id.index()].inventory.get(&kind).copied().unwrap_or(0)<qty{return Err(Failure::MissingItems);}}Ok(())}
     fn validate_commission(&self,id:PlayerId,cid:CommitmentId,item:ItemId,plus:u8)->Result<(),Failure> {let c=self.commitments.get(cid.index()).ok_or(Failure::InvalidParams)?;if c.phase!=CPhase::Open||!c.obligations.iter().any(|o|o.who==id&&o.status==OStatus::Pending&&matches!(o.duty,Duty::Upgrade {item:i,plus:p} if i==item&&p==plus)){return Err(Failure::InvalidParams);}Ok(())}

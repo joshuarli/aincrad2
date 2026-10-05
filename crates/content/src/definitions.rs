@@ -3,6 +3,7 @@
 use a2_base::fixed::{Curve, Permille};
 use a2_base::ids::*;
 use serde::{Deserialize, Serialize};
+use crate::stats::{ConditionSlot, ModifierDef};
 
 macro_rules! definition {
     ($(#[$meta:meta])* $name:ident { $($field:ident : $ty:ty),* $(,)? }) => {
@@ -107,6 +108,32 @@ definition!(StoryletDef { id:StoryletId, name:String, kind:StoryletKind, anchor:
     verb:Option<VerbId>, offer:Option<OfferKind>, window_minutes:u16, quantity:u16, price_multiplier:u16,
     base_price:u16, weight:u16, cooldown_minutes:u16, present:String });
 definition!(TemplateDef { name:String, text:String });
+definition!(
+    /// A named, timed state on a person. `graded` means it is held at a grade from 1 to 5,
+    /// which is the level its per-level modifiers count; otherwise it is always grade 1.
+    /// `then` is the condition it becomes when it runs out.
+    ConditionDef { id:ConditionId, name:String, title:String, slot:Option<ConditionSlot>, describe:String, lasts_minutes:u16, graded:bool, modifiers:Vec<ModifierDef>, in_a_fight:Option<String>, then:Option<ConditionId> });
+definition!(
+    /// Something a person can come to depend on. Its level runs 0..=1000: use raises it, each
+    /// day lowers it, and at or above `dependence_at` a day without it brings on `without`.
+    HabitDef { id:HabitId, name:String, title:String, describe:String, gain_per_use:u16, fade_per_day:u16, tolerance_at:u16, dependence_at:u16, without:ConditionId, dry_days_to_clear:u16 });
+definition!(ScaleRung { at:i32, rank:Option<String>, word:String });
+definition!(
+    /// The words for a number: each rung names every value from its `at` up to the next
+    /// rung's, and `below` names whatever lies under the first.
+    ScaleDef { id:ScaleId, name:String, quantity:String, describe:String, below:String, rungs:Vec<ScaleRung> });
+impl ScaleDef {
+    fn rung(&self, value:i32)->Option<usize> { self.rungs.iter().rposition(|rung|rung.at<=value) }
+    /// The rank, where the scale has them, and the word for `value`.
+    pub fn read(&self, value:i32)->(Option<&str>,&str) {
+        match self.rung(value) { Some(index)=>(self.rungs[index].rank.as_deref(),&self.rungs[index].word), None=>(None,&self.below) }
+    }
+    /// The values that read as `value` does: from the first bound up to but not including
+    /// the second. A side with no bound runs on without end.
+    pub fn bounds(&self, value:i32)->(Option<i32>,Option<i32>) {
+        match self.rung(value) { Some(index)=>(Some(self.rungs[index].at),self.rungs.get(index+1).map(|rung|rung.at)), None=>(None,self.rungs.first().map(|rung|rung.at)) }
+    }
+}
 definition!(#[derive(Default)] RegistryRefs { inputs:Vec<String>, selectors:Vec<String>, conditions:Vec<String>, predicates:Vec<String>, resolvers:Vec<String>, truths:Vec<String> });
 /// Legacy packs retain retired table slots; normal compilation leaves this list empty.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
@@ -135,6 +162,9 @@ pub enum RetiredId {
     Chronicle(ChronicleKindId),
     Storylet(StoryletId),
     Name(NameId),
+    Condition(ConditionId),
+    Habit(HabitId),
+    Scale(ScaleId),
 }
 impl From<LocationId> for RetiredId { fn from(id:LocationId)->Self { Self::Location(id) } }
 impl From<EdgeId> for RetiredId { fn from(id:EdgeId)->Self { Self::Edge(id) } }
@@ -160,3 +190,22 @@ impl From<MemoryKindId> for RetiredId { fn from(id:MemoryKindId)->Self { Self::M
 impl From<ChronicleKindId> for RetiredId { fn from(id:ChronicleKindId)->Self { Self::Chronicle(id) } }
 impl From<StoryletId> for RetiredId { fn from(id:StoryletId)->Self { Self::Storylet(id) } }
 impl From<NameId> for RetiredId { fn from(id:NameId)->Self { Self::Name(id) } }
+impl From<ConditionId> for RetiredId { fn from(id:ConditionId)->Self { Self::Condition(id) } }
+impl From<HabitId> for RetiredId { fn from(id:HabitId)->Self { Self::Habit(id) } }
+impl From<ScaleId> for RetiredId { fn from(id:ScaleId)->Self { Self::Scale(id) } }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_scale_reads_each_value_as_the_highest_rung_it_has_reached() {
+        let rung=|at:i32,rank:Option<&str>,word:&str|ScaleRung {at,rank:rank.map(str::to_owned),word:word.into()};
+        let scale=ScaleDef {id:ScaleId(0),name:"skill-proficiency".into(),quantity:"skill proficiency".into(),describe:String::new(),below:"Untrained".into(),rungs:vec![rung(1,Some("I"),"Novice"),rung(200,Some("II"),"Journeyman"),rung(400,None,"Adept")]};
+        for (value,rank,word,bounds) in [(i32::MIN,None,"Untrained",(None,Some(1))),(0,None,"Untrained",(None,Some(1))),(1,Some("I"),"Novice",(Some(1),Some(200))),(199,Some("I"),"Novice",(Some(1),Some(200))),(200,Some("II"),"Journeyman",(Some(200),Some(400))),(399,Some("II"),"Journeyman",(Some(200),Some(400))),(400,None,"Adept",(Some(400),None)),(i32::MAX,None,"Adept",(Some(400),None))] {
+            assert_eq!(scale.read(value),(rank,word),"{value}");assert_eq!(scale.bounds(value),bounds,"{value}");
+        }
+        let bare=ScaleDef {rungs:Vec::new(),..scale};
+        assert_eq!(bare.read(5),(None,"Untrained"));assert_eq!(bare.bounds(5),(None,None));
+    }
+}

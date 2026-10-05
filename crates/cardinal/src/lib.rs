@@ -17,7 +17,7 @@ use kdl::Node;
 pub use error::{Error, Result};
 pub use source::export_facet;
 
-const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name"];
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale"];
 
 /// Compile a base pack, writing dense source-order IDs only after validation succeeds.
 pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
@@ -86,13 +86,13 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             let target_children=target.node.ensure_children();
             for change in changes {
                 let key=change.name();
-                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if");
-                let candidates:Vec<_>=target_children.iter().enumerate().filter(|(_,field)|field.name()==key && (!repeated || field.arg(0)==change.arg(0)) && (key!="group" || field.prop("count")==change.prop("count")) && (key!="step" || change.prop("selector").is_none() || field.prop("selector")==change.prop("selector"))).map(|(index,_)|index).collect();
+                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if"|"modifier"|"rung");
+                let candidates:Vec<_>=target_children.iter().enumerate().filter(|(_,field)|field.name()==key && (!repeated || field.arg(0)==change.arg(0)) && (key!="group" || field.prop("count")==change.prop("count")) && (key!="step" || change.prop("selector").is_none() || field.prop("selector")==change.prop("selector")) && (key!="modifier" || (field.prop("stat")==change.prop("stat") && field.prop("kind")==change.prop("kind")))).map(|(index,_)|index).collect();
                 if candidates.len()>1 {return Err(source.error(format!("ambiguous patch field {key}")));}
                 let matching=candidates.first().copied();
                 if let Some(index)=matching {target_children[index]=change.clone();} else {
-                    // Curve points are keyed by input and must remain ordered when an overlay adds an interior point.
-                    let insertion=if key=="point" {integer(change,0).and_then(|input|target_children.iter().position(|field|field.name()=="point" && integer(field,0).is_some_and(|existing|existing>input)))}else{None};
+                    // Curve points and scale rungs are keyed by input and must remain ordered when an overlay adds an interior one.
+                    let insertion=if matches!(key,"point"|"rung") {integer(change,0).and_then(|input|target_children.iter().position(|field|field.name()==key && integer(field,0).is_some_and(|existing|existing>input)))}else{None};
                     if let Some(index)=insertion {target_children.insert(index,change.clone());}else{target_children.push(change.clone());}
                 }
             }
@@ -555,6 +555,130 @@ mod tests {
     fn calibration_warnings_do_not_prevent_experiments() {
         let fixture=Fixture::new();fixture.replace("wolves.kdl","level 3","level 20");assert!(compile(&fixture.dir).is_ok());
     }
+    impl Fixture {
+        /// Adds declarations to the end of one of the pack's files.
+        fn declare(&self,file:&str,text:&str) {let path=self.file(file);let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,format!("{source}\n{text}\n")).unwrap();}
+    }
+    const TEST_CONDITION:&str="condition \"test-warm\" {\n    title \"Warm\"\n    slot \"mood\"\n    describe \"Warm for now.\"\n    lasts-minutes 90\n    graded #true\n    modifier stat=\"fatigue-rate\" kind=\"scale\" amount=-17 per-level=#true\n    modifier stat=\"will\" kind=\"flat\" amount=1\n    modifier stat=\"speed:searching\" kind=\"scale\" amount=21\n    modifier stat=\"habit-gain:test-tea\" kind=\"scale\" amount=-100\n    modifier stat=\"stress-gain:fear\" kind=\"scale\" amount=41\n    in-a-fight \"Steadier.\"\n    then \"test-cold\"\n}\ncondition \"test-cold\" {\n    title \"Cold\"\n    describe \"Cold again.\"\n    lasts-minutes 10080\n}";
+    const TEST_HABIT:&str="habit \"test-tea\" {\n    title \"Tea\"\n    describe \"A cup at the same hour.\"\n    gain-per-use 30\n    fade-per-day 5\n    tolerance-at 310\n    dependence-at 610\n    without \"test-cold\"\n    dry-days-to-clear 9\n}";
+    const TEST_SCALE:&str="scale \"test-depth\" {\n    quantity \"depth\"\n    describe \"How far down.\"\n    below \"dry\"\n    rung -5 \"damp\"\n    rung 10 \"deep\" rank=\"II\"\n}";
+
+    #[test]
+    fn conditions_habits_and_scales_compile_from_their_declarations() {
+        use a2_base::ids::{ConditionId,HabitId,ScaleId,SkillId};
+        use a2_content::stats::{ConditionSlot,FightAttribute,ModifierDef,ModifierKind,Stat,StressCause};
+        let fixture=Fixture::new();
+        // The habit is declared after the condition that names it and before the one it names: references resolve in any order.
+        fixture.declare("conditions.kdl",TEST_CONDITION);fixture.declare("habits.kdl",TEST_HABIT);fixture.declare("scales.kdl",TEST_SCALE);
+        let pack=compile(&fixture.dir).unwrap();
+        let warm=pack.conditions.iter().find(|condition|condition.name=="test-warm").unwrap();let cold=pack.conditions.iter().find(|condition|condition.name=="test-cold").unwrap();
+        let tea=pack.habits.iter().find(|habit|habit.name=="test-tea").unwrap();let searching=pack.skills.iter().find(|skill|skill.name=="searching").unwrap().id;
+        let modifier=|stat,kind,amount,per_level|ModifierDef {stat,kind,amount,per_level};
+        assert_eq!(*warm,ConditionDef {id:warm.id,name:"test-warm".into(),title:"Warm".into(),slot:Some(ConditionSlot::Mood),describe:"Warm for now.".into(),lasts_minutes:90,graded:true,in_a_fight:Some("Steadier.".into()),then:Some(cold.id),
+            modifiers:vec![modifier(Stat::FatigueRate,ModifierKind::Scale,-17,true),modifier(Stat::Fight(FightAttribute::Will),ModifierKind::Flat,1,false),modifier(Stat::Speed(searching),ModifierKind::Scale,21,false),modifier(Stat::HabitGain(tea.id),ModifierKind::Scale,-100,false),modifier(Stat::StressGainFrom(StressCause::Fear),ModifierKind::Scale,41,false)]});
+        assert_eq!(*cold,ConditionDef {id:cold.id,name:"test-cold".into(),title:"Cold".into(),slot:None,describe:"Cold again.".into(),lasts_minutes:10080,graded:false,modifiers:Vec::new(),in_a_fight:None,then:None});
+        assert_eq!(*tea,HabitDef {id:tea.id,name:"test-tea".into(),title:"Tea".into(),describe:"A cup at the same hour.".into(),gain_per_use:30,fade_per_day:5,tolerance_at:310,dependence_at:610,without:cold.id,dry_days_to_clear:9});
+        let depth=pack.scales.iter().find(|scale|scale.name=="test-depth").unwrap();
+        assert_eq!((depth.quantity.as_str(),depth.describe.as_str(),depth.below.as_str()),("depth","How far down.","dry"));
+        assert_eq!(depth.rungs,vec![ScaleRung {at:-5,rank:None,word:"damp".into()},ScaleRung {at:10,rank:Some("II".into()),word:"deep".into()}]);
+        assert_eq!((depth.read(-6),depth.read(-5),depth.read(10)),((None,"dry"),(None,"damp"),(Some("II"),"deep")));
+        for (index,condition) in pack.conditions.iter().enumerate() {assert_eq!(condition.id,ConditionId(u16::try_from(index).unwrap()));}
+        for (index,habit) in pack.habits.iter().enumerate() {assert_eq!(habit.id,HabitId(u16::try_from(index).unwrap()));}
+        for (index,scale) in pack.scales.iter().enumerate() {assert_eq!(scale.id,ScaleId(u16::try_from(index).unwrap()));}
+        assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
+        let lock=std::fs::read_to_string(fixture.root.join("ids.lock")).unwrap();
+        for line in [format!("condition \"test-warm\" {}",warm.id.0),format!("habit \"test-tea\" {}",tea.id.0),format!("scale \"test-depth\" {}",depth.id.0)] {assert!(lock.lines().any(|known|known==line),"{line}");}
+        assert_ne!(searching,SkillId(u16::MAX));
+    }
+
+    #[test]
+    fn the_shipped_tree_holds_the_scales_conditions_and_habits_and_roundtrips_them() {
+        use a2_content::runtime::ScaleName;
+        use a2_content::stats::Stat;
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
+        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(13,29,3));
+        assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
+        for &name in ScaleName::ALL {assert_eq!(pack.scales[pack.runtime.scale(name).unwrap().index()].name,name.name());}
+        // Stress is carried on 0..100 and nerve is shaken at 60: the scale's word for 60 has to be that one.
+        let stress=&pack.scales[pack.runtime.scale(ScaleName::Stress).unwrap().index()];
+        assert_eq!((stress.read(59).1,stress.read(60).1),("strained","shaken"));
+        for condition in &pack.conditions {
+            assert!(!condition.title.is_empty()&&!condition.describe.is_empty(),"{}",condition.name);
+            // Every skill a condition speeds or slows is one the world has.
+            for modifier in &condition.modifiers {if let Stat::Speed(skill)=modifier.stat {assert!(skill.index()<pack.skills.len());}}
+        }
+        let chain:Vec<_>=std::iter::successors(pack.conditions.iter().find(|condition|condition.name=="well-fed"),|condition|condition.then.map(|next|&pack.conditions[next.index()])).map(|condition|condition.name.as_str()).collect();
+        assert_eq!(chain,["well-fed","peckish","hungry"]);
+        for habit in &pack.habits {assert!(pack.conditions[habit.without.index()].slot.is_some(),"{}",habit.name);}
+    }
+
+    #[test]
+    fn invalid_conditions_habits_and_scales_are_refused_where_they_are_written() {
+        let refused=|file:&str,from:&str,to:&str|{let fixture=Fixture::new();fixture.declare("conditions.kdl",TEST_CONDITION);fixture.declare("habits.kdl",TEST_HABIT);fixture.declare("scales.kdl",TEST_SCALE);fixture.replace(file,from,to);let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains(&format!("{file}:")),"{error}");assert!(!fixture.root.join("ids.lock").exists());error};
+        for (from,to,message) in [
+            ("lasts-minutes 90","lasts-minutes 0","lasts-minutes must be within 1..10080"),
+            ("lasts-minutes 10080","lasts-minutes 10081","lasts-minutes must be within 1..10080"),
+            ("amount=-17 per-level=#true","amount=-1001 per-level=#true","modifier on fatigue-rate: a scale amount stays within -1000..1000"),
+            ("stat=\"will\" kind=\"flat\" amount=1","stat=\"will\" kind=\"flat\" amount=101","modifier on will: a flat amount stays within -100..100"),
+            ("stat=\"will\" kind=\"flat\" amount=1","stat=\"will\" kind=\"scale\" amount=1","modifier on will: a fight attribute takes flat modifiers only"),
+            ("stat=\"will\" kind=\"flat\" amount=1","stat=\"will\" kind=\"share\" amount=1","unknown modifier kind share"),
+            ("stat=\"fatigue-rate\" kind=\"scale\" amount=-17","stat=\"luck\" kind=\"scale\" amount=-17","modifier names an unknown stat luck"),
+            ("stat=\"stress-gain:fear\" kind=\"scale\" amount=41","stat=\"stress-gain:boredom\" kind=\"scale\" amount=41","modifier names an unknown stress cause boredom"),
+            ("stat=\"speed:searching\" kind=\"scale\" amount=21","stat=\"speed:carpentry\" kind=\"scale\" amount=21","modifier names an unknown skill carpentry"),
+            ("stat=\"habit-gain:test-tea\"","stat=\"habit-gain:test-coffee\"","modifier names an unknown habit test-coffee"),
+            ("slot \"mood\"\n    describe \"Warm for now.\"","slot \"snack\"\n    describe \"Warm for now.\"","unknown condition slot snack"),
+            ("then \"test-cold\"","then \"test-colder\"","unknown person condition test-colder"),
+            ("then \"test-cold\"","then \"test-warm\"","person condition test-warm leads through `then` into a cycle that never ends"),
+            ("describe \"Cold again.\"","describe \"Cold again.\"\n    then \"test-warm\"","into a cycle that never ends"),
+            ("lasts-minutes 90\n    graded #true","lasts-minutes 90\n    graded 1","graded must be boolean"),
+            ("amount=-17 per-level=#true","amount=-17 per-level=1","per-level must be boolean"),
+            ("amount=-17 per-level=#true","amount=-17 per-grade=1","unknown property per-grade on modifier"),
+            ("    title \"Warm\"\n","","missing string title"),
+            ("lasts-minutes 90","lasts-minutes 90\n    grades 5","unknown field grades"),
+        ] {let error=refused("conditions.kdl",from,to);assert!(error.contains(message),"{message}: {error}");}
+        for (from,to,message) in [
+            ("tolerance-at 310","tolerance-at 0","habit thresholds require 0 < tolerance-at < dependence-at <= 1000"),
+            ("tolerance-at 310","tolerance-at 610","habit thresholds require"),
+            ("dependence-at 610","dependence-at 1001","habit thresholds require"),
+            ("dry-days-to-clear 9","dry-days-to-clear 0","dry-days-to-clear must be positive"),
+            ("without \"test-cold\"","without \"test-thirst\"","unknown person condition test-thirst"),
+            ("    fade-per-day 5\n","","missing integer fade-per-day"),
+        ] {let error=refused("habits.kdl",from,to);assert!(error.contains(message),"{message}: {error}");}
+        let nine:String=(0..9).map(|at|format!("    rung {at} \"r{at}\"\n")).collect();
+        for (from,to,message) in [
+            ("rung 10 \"deep\"","rung -5 \"deep\"","scale rungs must be strictly ascending"),
+            ("    rung -5 \"damp\"\n    rung 10 \"deep\" rank=\"II\"\n","","a scale has 1..8 rungs"),
+            ("    rung -5 \"damp\"\n    rung 10 \"deep\" rank=\"II\"\n",nine.as_str(),"a scale has 1..8 rungs"),
+            ("rung 10 \"deep\" rank=\"II\"","rung 10 \"deep\" rank=2","invalid property type rank"),
+            ("rung 10 \"deep\" rank=\"II\"","rung 10","rung requires a value and a word"),
+            ("quantity \"depth\"","quantity 7","missing string quantity"),
+        ] {let error=refused("scales.kdl",from,to);assert!(error.contains(message),"{message}: {error}");}
+        // Every scale the game reads by name has to be there, as for every other named definition.
+        let fixture=Fixture::new();fixture.replace("scales.kdl","scale \"stress\"","scale \"strain\"");
+        let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("missing runtime scale stress"),"{error}");assert!(!fixture.root.join("ids.lock").exists());
+    }
+
+    #[test]
+    fn an_overlay_patches_one_modifier_or_rung_and_leaves_the_others() {
+        use a2_content::stats::{ModifierKind,Stat};
+        let fixture=Fixture::new();fixture.declare("conditions.kdl",TEST_CONDITION);fixture.declare("habits.kdl",TEST_HABIT);fixture.declare("scales.kdl",TEST_SCALE);
+        let base=compile(&fixture.dir).unwrap();
+        let overlay=fixture.root.join("warmer.kdl");
+        std::fs::write(&overlay,"patch condition \"test-warm\" {\n    lasts-minutes 120\n    modifier stat=\"fatigue-rate\" kind=\"scale\" amount=-40 per-level=#true\n    modifier stat=\"rest-rate\" kind=\"scale\" amount=25\n}\npatch scale \"test-depth\" {\n    rung 10 \"deeper\"\n    rung 3 \"wet\"\n}\npatch habit \"test-tea\" { gain-per-use 44 }\n").unwrap();
+        let patched=compile_with_overlays(&fixture.dir,&[overlay]).unwrap();
+        let find=|pack:&Content|pack.conditions.iter().find(|condition|condition.name=="test-warm").unwrap().clone();
+        let (before,after)=(find(&base),find(&patched));
+        assert_eq!((after.id,after.lasts_minutes),(before.id,120));
+        assert_eq!(after.modifiers.len(),before.modifiers.len()+1);
+        assert_eq!((after.modifiers[0].stat,after.modifiers[0].kind,after.modifiers[0].amount,after.modifiers[0].per_level),(Stat::FatigueRate,ModifierKind::Scale,-40,true));
+        assert_eq!(after.modifiers[1..before.modifiers.len()],before.modifiers[1..]);
+        assert_eq!((after.modifiers.last().unwrap().stat,after.modifiers.last().unwrap().amount),(Stat::RestRate,25));
+        let depth=patched.scales.iter().find(|scale|scale.name=="test-depth").unwrap();
+        assert_eq!(depth.rungs.iter().map(|rung|(rung.at,rung.rank.as_deref(),rung.word.as_str())).collect::<Vec<_>>(),[(-5,None,"damp"),(3,None,"wet"),(10,None,"deeper")]);
+        assert_eq!(patched.habits.iter().find(|habit|habit.name=="test-tea").unwrap().gain_per_use,44);
+        assert_ne!(base.fingerprint(),patched.fingerprint());
+    }
+
     #[test]
     fn legacy_retirement_keeps_table_slots_and_rejects_live_references() {
         let fixture=Fixture::new();let path=fixture.file("skills.kdl");

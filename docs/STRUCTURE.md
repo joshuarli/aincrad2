@@ -144,21 +144,25 @@ Current versions:
 
 | Constant | Value | Defined in |
 |---|---|---|
-| `PROTOCOL_VERSION` | 8 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 10 | `crates/content/src/lib.rs` |
-| `BATTLE_PACK_FORMAT` | 6 | `crates/battle/src/pack.rs` |
+| `PROTOCOL_VERSION` | 9 | `crates/protocol/src/lib.rs` |
+| `PACK_FORMAT` | 11 | `crates/content/src/lib.rs` |
+| `BATTLE_PACK_FORMAT` | 7 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |
 | `SCENARIO_FORMAT` | 2 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 11 | `crates/sim/src/world.rs` |
+| `SAVE_FORMAT` | 12 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 6 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
 from KDL; runs and snapshots are not migrated. Bump a version on every change that
 makes an old file misread. Protocol 7 replaces observation wrapper objects with
-bare typed IDs and stores repeat conditions as registered enum values. Snapshot
+bare typed IDs and stores repeat conditions as registered enum values; protocol 9
+adds a person's conditions and habits to `SelfStatus`. Snapshot
 11 adds passive attempted-turn, rejected-action, rejected-act and retry-fallback
-counters and typed repeat conditions. Pack 9 retains the removal of beta knowledge;
-the runtime reference cache is derived and excluded from encoding.
+counters and typed repeat conditions; snapshot 12 adds each person's conditions and
+habits and the scheduler's condition-end event. Pack 9 retains the removal of beta
+knowledge; pack 11 adds the condition, habit and scale tables; the runtime reference
+cache is derived and excluded from encoding. Battle pack 7 adds the world condition a
+status mirrors.
 
 Content IDs are dense indexes from deterministic source order for one pack, recorded
 in the lock files and regenerated on build ([content-cardinal.md](mvp/content-cardinal.md)).

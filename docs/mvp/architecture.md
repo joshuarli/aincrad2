@@ -44,7 +44,8 @@ enum EventKind {
     CommitmentDeadline { id: CommitmentId },      // settle anything still open
     TavernSession { location: LocationId, slot: u8 }, // a gossip session ends: resolve all attendees
     BossReset { boss: BossId },                   // boss whole again, a set time after the last failed attempt
-    DayStart,                                     // heal, replenish spawn pools, prune cooldowns, schedule the next
+    DayStart,                                     // heal, ease habits, replenish spawn pools, prune cooldowns, schedule the next
+    ConditionEnd { player: PlayerId, condition: ConditionId, until: SimTime }, // a condition has run its time
 }
 ```
 
@@ -54,6 +55,13 @@ short bumps it. When a wake pops with a stale generation, it is discarded. This 
 how `wait` gets woken early without searching the queue: a waiting player is woken
 when a message arrives or raid formation includes it. A `wait` is otherwise capped by
 `max-episode-minutes` (360), like every episode.
+
+**A condition ends by its own event.** Taking on a condition schedules one
+`ConditionEnd` for the minute it runs out, carrying that minute. When it pops, the
+player still holding that kind until exactly that minute loses it, and if the
+condition names a `then` and the player is alive, takes that on at grade 1 (which
+schedules its own end). A condition replaced or renewed in the meantime ends at
+another minute, so the earlier event finds nothing and is discarded. Nothing polls.
 
 **Groups act as one.** A party or raid episode is one episode: every living member
 receives the same `Activity` (same `EpisodeId`), and only the leader's wake is
@@ -95,6 +103,7 @@ loop {
         CommitmentDeadline { id } => deadline(id),
         BossReset { boss } => /* boss whole again */,
         DayStart => day_start(),
+        ConditionEnd { player, condition, until } => end_condition(player, condition, until),
         _ => {} // stale wake
     }
     if everyone is dead { finish(AllDead) }
@@ -231,6 +240,9 @@ pub struct Player {
 
     // wounds and the body's long account (see ../BATTLE.md)
     pub injuries: Vec<Wounding>, pub stress: u16, pub build: Build,
+    // what they are carrying for now, and what has hold of them
+    pub conditions: Vec<ActiveCondition>, // kind, grade, until; in the order taken on; at most 8
+    pub habits: Vec<HabitState>,          // kind, level, last use day; ascending by kind; at most 4
     // ... plus quests, visited and explored locations, the last outcome, failures,
     // drift bookkeeping and passive cognition metrics
 }
@@ -238,6 +250,28 @@ pub struct Player {
 
 `Controller::External(slot)` is hashed state; what stands behind the slot (a live
 harness or a replay) is outside the world.
+
+A person holds at most one condition in each of the five slots (`meal`, `drink`,
+`stimulant`, `mood`, `sleep`) and at most three with no slot. `World::apply_condition`
+puts one on from now for its authored minutes: into an occupied slot it takes the
+occupant's place; an unslotted kind already held is renewed (new grade, new end); a
+fourth unslotted one takes the place of the one ending soonest (lowest id on a tie).
+The dead take on nothing. `World::stat(player, stat, base)` is the one reader of a
+person's stats: `floor((base + flats) × max(0, 1000 + scales) / 1000)` over the
+modifiers of everything the person holds (`a2_content::stats::modified`), which is
+`base` when nothing they hold touches the stat. Rates (fatigue, rest, mending, hit
+point recovery, stress gain and fade, warmth gain, the speed of a skill, habit gain)
+are read at base 1000 and applied as a permille share of the tuning number at the
+point of use; `shaken-at` is read over the bridge's threshold and a fight attribute
+over 0, as the points to add.
+
+`World::use_habit` raises a habit's level by its authored gain (scaled by the
+person's `habit-gain` for it, capped at 1000) and marks today; a fifth habit takes
+the place of the one with the least hold. At each day start, for every living
+person's habits in order, the level falls by the authored fade; a habit not given
+in to for `dry-days-to-clear` days is dropped; otherwise one at or above
+`dependence-at` that was not given in to on the day just ended or today puts its
+`without` condition on the person.
 
 ### Collections rules
 
@@ -255,7 +289,8 @@ Two families:
   `EncounterTableId`, `BossId`, `ItemKindId`, `VerbId`, `QuestId`, `SkillId`,
   `FactKindId`, `GoalKindId`, `CareerId`, `MethodId`, `ConsiderationId`, `CurveId`,
   `ChronicleKindId`, `NameId`, `TraitId`, `MemoryKindId`, `PatternId`, `VendorId`,
-  `TavernId`, `RelRuleId`, `DriftRuleId`, `StoryletId`. Assigned by Cardinal and
+  `TavernId`, `RelRuleId`, `DriftRuleId`, `StoryletId`, `ConditionId`, `HabitId`,
+  `ScaleId`. Assigned by Cardinal and
   regenerated in `ids.lock` in deterministic source order. They are dense within
   one fingerprinted pack; deleting authored content requires no retained source
   declaration. Changed packs may renumber IDs, and snapshots reject a mismatched
@@ -457,7 +492,7 @@ element size plus nested owned allocations.
 
 | Component | Bound / allocation accounting |
 |---|---|
-| Core `Player` | 2,120 B inline: body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
+| Core `Player` | 2,168 B inline: body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
 | Episode attribution | `EpisodeAttribution` is 40 B, inside the 88 B `Activity`; the cause `EventId` list is separately counted at capacity × 4 B |
 | Wealth history | 7 × 4 B inline, plus the review day |
 | Paid knowledge sales | `KnowledgeSales { week, count }`, 8 B inline, no heap |
@@ -470,6 +505,8 @@ element size plus nested owned allocations.
 | Commitments and inbox | at most 8 refs (active commitments and the terminal results the current intention still references), at most 32 inbox refs; the full history is world-owned |
 | Quests, exploration and failures | active and completed quest refs, visited locations, completed explorations (`explored_locations`), rewarded discoveries and failures, each a vector at capacity × element size (2 B for a location id); the last action outcome (128 B inline, its loot, learned facts and event strings on the heap) |
 | Injuries, stress and build | `Vec<Wounding>` (28 B each, at most the battle pack's `injury-limit`, 12 shipped: 336 B plus the 24 B handle), `stress: u16`, and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). About 100 B inline and at most about 450 B with backing. A piece of gear remembers its last mending and what it was won from inside its 144 B item instance, no heap |
+| Conditions | `Vec<ActiveCondition>`: 8 B each (kind, grade, the minute it ends), at most 8 (one per slot and three unslotted): 64 B of backing plus the 24 B handle inline. Each held condition also has one `ConditionEnd` in the world's scheduler (12 B payload, counted with the queue) |
+| Habits | `Vec<HabitState>`: 8 B each (kind, level, last use day), at most 4: 32 B of backing plus the 24 B handle inline |
 | Passive cognition metrics | 136 B inline, up from 120 B: four `u32` attempted-turn, rejected-action, rejected-act and retry-fallback counters add exactly 16 B. Existing storage includes decision, switch and intention counters, a duration-frequency map (grows with distinct completed intention durations), a daily persistence vector (grows with run length) and the current day's intention vector. They are causal snapshot state, never controller inputs, and are counted |
 
 Measured with pinned `nightly-2026-09-15` (`rustc 1.100.0-nightly`,
@@ -478,8 +515,8 @@ the integrated implementation:
 
 | Inline type | Upstream | Integrated | Change |
 |---|---:|---:|---:|
-| `Player` | 1,208 B | 2,120 B | +912 B |
-| `World` | 3,120 B | 960 B | −2,160 B |
+| `Player` | 1,208 B | 2,168 B | +960 B |
+| `World` | 3,120 B | 992 B | −2,128 B |
 | `MindStatus` | 184 B | 1,080 B | +896 B |
 | `IntentionStatus` | 96 B | 840 B | +744 B |
 | `CognitionMetrics` | 120 B | 136 B | +16 B |
@@ -491,7 +528,7 @@ Nested action payloads, goal abandonment records and explanation strings retain
 separately counted backing. Repeat conditions have no string backing.
 
 World content and battle packs are immutable shared `Arc` handles. The world's
-960 B includes those handles; the allocation bound additionally charges each
+992 B includes those handles; the allocation bound additionally charges each
 complete pack's inline storage and backing once per world, plus its 16 B `Arc`
 reference-count header on this target. Derived runtime reference tables and
 prelinked battle tables are included. This is conservative for a concurrent batch:
@@ -552,7 +589,7 @@ is 874 B).
 
 The crate graph is in [STRUCTURE.md](../STRUCTURE.md). Modules inside `a2-sim`:
 `world`, `state`, `rng`, `agent`, `observation`, `storylet`, `topics`, `attribution`,
-`verbs`, `social`, `memory`, `cognition_metrics`, `native_parallel`, and `bridge`,
+`verbs`, `social`, `conditions`, `memory`, `cognition_metrics`, `native_parallel`, and `bridge`,
 `combat` and `boss`, which are the only code that knows both the world and the
 battle engine.
 

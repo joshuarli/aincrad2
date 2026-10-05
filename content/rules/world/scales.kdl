@@ -1,0 +1,147 @@
+pack "world"
+
+// Imported from content cards.
+// The scales that turn a number into a word for the reader.
+
+scale "skill-proficiency" {
+    quantity "skill proficiency"
+    describe "How practiced someone is at a skill, from first attempts to work they can rely on under pressure."
+    below "Untrained"
+    rung 1 "Novice" rank="I"
+    rung 200 "Journeyman" rank="II"
+    rung 400 "Adept" rank="III"
+    rung 650 "Expert" rank="IV"
+    rung 850 "Master" rank="V"
+}
+
+scale "belief-confidence" {
+    quantity "confidence in a belief"
+    describe "How strongly someone presently expects a belief to be true; confidence can rise on weak evidence as easily as on good evidence."
+    below "uncertain"
+    rung 100 "doubtful"
+    rung 300 "leaning"
+    rung 500 "likely"
+    rung 700 "confident"
+    rung 900 "certain"
+}
+
+scale "belief-age" {
+    quantity "age of a belief"
+    describe "How long an idea has sat in someone's working picture of the world; old beliefs are harder to notice and reconsider."
+    below "new"
+    rung 1 "fresh"
+    rung 3 "settled"
+    rung 5 "old"
+    rung 7 "entrenched"
+    rung 9 "long-held"
+}
+
+scale "warmth" {
+    quantity "personal warmth"
+    describe "The felt warmth one person has toward another, from mere ease in company to a bond that changes plans."
+    below "cold"
+    rung 100 "civil"
+    rung 300 "comfortable"
+    rung 500 "fond"
+    rung 700 "attached"
+    rung 900 "devoted"
+}
+
+scale "trust" {
+    quantity "trust"
+    describe "How readily someone will place safety, money, information or a promise in another person's hands."
+    below "wary"
+    rung 100 "guarded"
+    rung 300 "testing"
+    rung 500 "trusting"
+    rung 700 "reliant"
+    rung 900 "unreserved"
+}
+
+scale "respect" {
+    quantity "respect"
+    describe "How much weight someone gives another person's judgement, competence and standing when choices are difficult."
+    below "dismissive"
+    rung 100 "noted"
+    rung 300 "regarded"
+    rung 500 "respected"
+    rung 700 "esteemed"
+    rung 900 "authoritative"
+}
+
+scale "stress" {
+    quantity "accumulated stress"
+    describe "What fear, loss, debt, hunger and bad nights have piled up; rest and ordinary company can wear it down before it breaks someone."
+    below "calm"
+    rung 20 "uneasy"
+    rung 40 "strained"
+    rung 60 "shaken"
+    rung 80 "worn down"
+    rung 95 "at the edge"
+}
+
+scale "health-between-fights" {
+    quantity "health between fights"
+    describe "How sound the body is after danger has passed, including wounds still closing and the reserves left for the next day."
+    below "critical"
+    rung 100 "failing"
+    rung 300 "battered"
+    rung 500 "recovering"
+    rung 700 "sound"
+    rung 900 "hale"
+}
+
+scale "fatigue" {
+    quantity "fatigue"
+    describe "How much wakefulness, travel and work have taken out of someone since proper rest."
+    below "fresh"
+    rung 150 "used"
+    rung 350 "tired"
+    rung 550 "weary"
+    rung 750 "spent"
+    rung 900 "exhausted"
+}
+
+scale "success-chance" {
+    quantity "chance of success"
+    describe "A plain-language reading of a resolved chance before the attempt is made, not a promise about what the next roll will do."
+    below "hopeless"
+    rung 50 "long shot"
+    rung 250 "unlikely"
+    rung 500 "even"
+    rung 750 "likely"
+    rung 950 "near certain"
+}
+
+scale "home-comfort" {
+    quantity "home comfort"
+    describe "How well a place answers ordinary needs for warmth, privacy, sleep and room to keep one's things."
+    below "wretched"
+    rung 100 "bare"
+    rung 300 "plain"
+    rung 500 "comfortable"
+    rung 700 "good"
+    rung 900 "fine"
+}
+
+scale "habit" {
+    quantity "strength of a habit"
+    describe "How far repeated use has moved from an occasional choice toward tolerance, craving and dependence."
+    below "none"
+    rung 100 "occasional"
+    rung 300 "regular"
+    rung 500 "habitual"
+    rung 700 "tolerant"
+    rung 900 "dependent"
+}
+
+scale "armor-protection" {
+    quantity "armor protection"
+    describe "How much protection a worn set gives in ordinary language after coverage, material and condition are considered together."
+    below "none"
+    rung 100 "light"
+    rung 300 "modest"
+    rung 500 "sound"
+    rung 700 "heavy"
+    rung 900 "formidable"
+}

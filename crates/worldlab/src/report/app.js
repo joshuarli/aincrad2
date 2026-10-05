@@ -187,7 +187,10 @@ function openTip(target, level, event) {
     const lede = first?.classList.contains('lede') ? first : null;
     const text = tipLine('tip-text', entry.dataset.tip);
     if (lede && !entry.dataset.tip) text.replaceChildren(...Array.from(lede.childNodes, node => node.cloneNode(true)));
-    el.append(tipLine('tip-kind', entry.dataset.eyebrow), tipLine('tip-title', entry.dataset.title), text);
+    el.append(tipLine('tip-kind', entry.dataset.eyebrow), tipLine('tip-title', entry.dataset.title));
+    // A mention may carry a line of its own, said before the entry's words: the figure behind a word.
+    if (target.dataset.note) el.append(tipLine('tip-note', target.dataset.note));
+    el.append(text);
     tips.append(el);
     target.setAttribute('aria-describedby', el.id);
     shown.push({ el, target, since: performance.now(), closing: 0 });

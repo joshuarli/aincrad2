@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=11;
+pub const SAVE_FORMAT:u32=12;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
 fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
@@ -86,7 +86,7 @@ impl World {
             let name=names[raw as usize];
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
-                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX});
+                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new()});
             let weapon=self.create_item(population.weapon,id); self.players[id.index()].weapon=Some(weapon);
             self.observe_facts(id);self.schedule(self.time,EventKind::Wake {player:id,generation:0});
         }
@@ -170,6 +170,7 @@ impl World {
                 EventKind::TavernSession {location,slot}=>self.gossip(location,slot),
                 EventKind::BossReset {boss}=>{let state=&mut self.bosses[boss.index()];state.hp=self.content.bosses[boss.index()].phases.iter().map(|p|p.hp).sum();state.phase=0;state.engaged_by=None;},
                 EventKind::DayStart=>{self.day_start();},
+                EventKind::ConditionEnd {player,condition,until}=>self.end_condition(player,condition,until),
                 _=>{}
             }
             // Sequence identifies the precise event that requested the external decision.
@@ -272,6 +273,7 @@ impl World {
     fn day_start(&mut self) {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         if self.battle.bridge.is_some() {self.mend();}
+        self.habits_day();
         self.storylet_cooldowns.retain(|_,until|*until>self.time);for (state,def) in self.locations.iter_mut().zip(&self.content.locations){let elapsed=self.time.0-state.replenished.0;let groups=a2_base::fixed::mul_div(i64::from(def.respawn_per_hour),i64::from(elapsed),60);state.pool=u16::try_from((i64::from(state.pool)+groups).min(i64::from(def.spawn_pool))).expect("pool fits");state.replenished=self.time;}self.schedule(SimTime(self.time.0.checked_add(1440).expect("time fits")),EventKind::DayStart);}
     pub(crate) fn review_wealth(&mut self,id:PlayerId) {
         let p=&self.players[id.index()];let baseline=p.wealth_history[0];let wallet=p.wallet;
@@ -327,6 +329,7 @@ impl World {
         }
         let metrics=&self.misinformation_metrics;
         if u64::from(metrics.attributed_harms)+u64::from(metrics.unknown_episodes)>u64::from(metrics.injured_episodes) {return Err("misinformation counters disagree".into());}
+        let condition_ends:std::collections::BTreeSet<(PlayerId,ConditionId,SimTime)>=self.queue.values().filter_map(|event|match event {EventKind::ConditionEnd {player,condition,until}=>Some((*player,*condition,*until)),_=>None}).collect();
         for (index,p) in self.players.iter().enumerate() {
             if p.id.index()!=index||p.name.index()>=self.content.names.len()||p.body.level==0||p.body.hp>p.body.hp_max||p.body.location.index()>=self.locations.len() {return Err("player body invariant violated".into());}
             if let Some(activity)=&p.activity {
@@ -347,6 +350,7 @@ impl World {
             if p.mind.goals.len()>3||p.mind.intention.as_ref().is_some_and(|i|i.steps.len()>a2_content::registry::MAX_INTENTION_STEPS||i.assumptions.len()>4||i.reasons.len()>3) {return Err("mind budget violated".into());}
             if p.slots[0].is_some()&&p.slots[0]==p.slots[1]||p.slots.iter().flatten().any(|id|id.index()>=self.content.skills.len()) {return Err("skill slots violated".into());}
             for item in [p.weapon,p.armor].into_iter().flatten() {if !self.items.get(item.index()).is_some_and(|i|i.owner==ItemOwner::Player(p.id)){return Err("equipped item ownership violated".into());}}
+            self.validate_conditions(p,&condition_ends)?;
             if let Some(id)=p.party && p.is_alive()&&!self.parties.get(id.index()).is_some_and(|g|g.active&&g.members.contains(&p.id)){return Err("party membership violated".into());}
             if let Some(id)=p.raid && p.is_alive()&&!self.raids.get(id.index()).is_some_and(|g|g.active&&g.members.contains(&p.id)){return Err("raid membership violated".into());}
         }

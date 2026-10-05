@@ -4,12 +4,13 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 10;
+pub const PACK_FORMAT: u32 = 11;
 
 mod definitions;
 pub use definitions::*;
 pub mod registry;
 pub mod runtime;
+pub mod stats;
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SourceFile {
@@ -57,6 +58,9 @@ pub struct Content {
     pub commitment_kinds: Vec<CommitmentKindDef>,
     pub chronicle_kinds: Vec<ChronicleKindDef>,
     pub storylets: Vec<StoryletDef>,
+    pub conditions: Vec<ConditionDef>,
+    pub habits: Vec<HabitDef>,
+    pub scales: Vec<ScaleDef>,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -125,6 +129,9 @@ impl Content {
             commitment_kinds: Vec::new(),
             chronicle_kinds: Vec::new(),
             storylets: Vec::new(),
+            conditions: Vec::new(),
+            habits: Vec::new(),
+            scales: Vec::new(),
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),

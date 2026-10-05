@@ -10,9 +10,11 @@ use std::cell::{Cell,OnceCell,RefCell};
 use std::collections::{BTreeMap,BTreeSet,VecDeque};
 use std::fmt::{Display,Write};
 use std::ops::Range;
-use a2_analysis::{biography::BiographyIndex,history};
+use a2_analysis::{biography::BiographyIndex,history,scales};
 use a2_analysis::told::{Entity,Mentioned,Rule};
+use a2_base::fixed::mul_div;
 use a2_base::ids::{BossId,EventId,FightId,ItemId,ItemKindId,LocationId,MonsterId,PlayerId};
+use a2_content::runtime::ScaleName;
 use a2_sim::bridge::FightRecord;
 use a2_sim::state::Life;
 use super::codex::{class_name,place_name,NamedTerms,Term,Word};
@@ -124,11 +126,17 @@ impl<'a> Ctx<'a> {
 
     /// The inline link for something, under its own name; its entry joins the library the
     /// first time it is mentioned.
-    pub(super) fn mention(&self,target:impl Into<Ref>)->String {self.link(target.into(),None)}
+    pub(super) fn mention(&self,target:impl Into<Ref>)->String {self.link(target.into(),None,None)}
     /// The link under the words a passage uses ("the hill wolf", "Ren", "strength"), which
     /// need not be the thing's own name. It opens the same entry as every other mention.
-    pub(super) fn mention_as(&self,target:impl Into<Ref>,label:&str)->String {self.link(target.into(),Some(label))}
-    fn link(&self,target:Ref,label:Option<&str>)->String {
+    pub(super) fn mention_as(&self,target:impl Into<Ref>,label:&str)->String {self.link(target.into(),Some(label),None)}
+    /// Someone's figure said in the scale's words, as a mention of the scale. The figure
+    /// itself rides behind the words as a note for whoever hovers: `subject` is whose it is.
+    pub(super) fn reading(&self,reading:scales::Reading<'_>,subject:&str)->String {
+        self.link(Ref::Term(Term::Scale(reading.scale().def.id)),Some(&reading.short()),Some(&reading.explain(subject)))
+    }
+    /// `note` is said under the entry's own words in this one mention's tooltip.
+    fn link(&self,target:Ref,label:Option<&str>,note:Option<&str>)->String {
         let key=target.key();
         {
             let mut library=self.library.borrow_mut();
@@ -145,7 +153,7 @@ impl<'a> Ctx<'a> {
             Ref::Fight(id)=>format!("<a class=\"chip\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
             // A term is mentioned far more often than anything else, so its link carries the
             // key and nothing more: the key's first word is what the stylesheet tints it by.
-            Ref::Term(_)=>format!("<a data-term=\"{key}\" href=\"#{key}\">{label}</a>"),
+            Ref::Term(_)=>format!("<a data-term=\"{key}\" href=\"#{key}\"{}>{label}</a>",note.map_or(String::new(),|note|format!(" data-note=\"{}\"",escape(note)))),
         }
     }
     /// What something is called when a passage has no words of its own for it.
@@ -257,7 +265,7 @@ impl<'a> Ctx<'a> {
         let mut body=facts.html("");
         write!(body,"<h3>{}</h3><ol class=\"phases\">",self.mention_as(Word::Phase,"Phases")).expect("string write");
         for (index,phase) in boss.phases.iter().enumerate() {
-            let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {format!("Below {}‰ of its strength",phase.below_hp.get())}).say(": the ").then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
+            let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {format!("Below {} of its strength",scales::percent(i64::from(phase.below_hp.get())))}).say(": the ").then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
             if let Some(fought)=mirrored.and_then(|mirrored|mirrored.phases.get(index)) {
                 said=said.say(", fought by the ").then(self.the(Term::Doctrine(fought.doctrine))).say(" doctrine");
                 if fought.adds>0 {said=said.say(if fought.adds_per==0 {format!("; {} of its guard arrive",fought.adds)} else {format!("; {} of its guard arrive for every {} who came against it",fought.adds,fought.adds_per)});}
@@ -273,7 +281,7 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let monster=&saved.content.monsters[id.index()];
         let haunts:Vec<String>=saved.content.locations.iter().filter(|place|self.creatures_at(place).contains(&id)).map(|place|self.mention(Ref::Location(place.id))).collect();
         let guarded:Vec<String>=saved.content.bosses.iter().filter(|boss|boss.sentinel==id).map(|boss|self.mention(Ref::Boss(boss.id))).collect();
-        let drops:Vec<String>=monster.drops.iter().map(|drop|format!("{}{} · {}‰",self.mention(Ref::Kind(drop.item)),if drop.quantity>1 {format!(" ×{}",drop.quantity)} else {String::new()},drop.chance.get())).collect();
+        let drops:Vec<String>=monster.drops.iter().map(|drop|format!("{}{} · {}",self.mention(Ref::Kind(drop.item)),if drop.quantity>1 {format!(" ×{}",drop.quantity)} else {String::new()},scales::percent(i64::from(drop.chance.get())))).collect();
         let mut facts=Facts::default().add(self.mention_as(Word::Level,"Level"),monster.level)
             .add(self.mention_as(Word::Col,"Col"),format!("{}–{}",monster.col_min,monster.col_max));
         if let Some(species)=saved.world.links.monsters.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Species(species)));}
@@ -300,15 +308,41 @@ impl<'a> Ctx<'a> {
         let standing=self.standings.players[id.index()];
         let known=player.relations.iter().filter(|edge|edge.familiarity.get()>0).count();
         let col=|amount:u32|format!("{amount} {}",self.mention(Word::Col));
+        let name=history::player_name(&saved.world,&saved.content,id);
+        let read=|scale:ScaleName,value:i32,of:&str|self.reading(self.scale(scale).read(value),&format!("{name}{of}"));
         let mut facts=Facts::default().add(self.mention_as(Word::Rank,"Server rank"),format!("#{}",standing.rank)).add(self.mention_as(Word::Xp,"Total XP"),grouped(standing.xp));
         facts=match player.life {
-            Life::Alive=>facts.add("Wallet",col(player.wallet)).add("Location",self.mention(Ref::Location(player.body.location))).add("Knows",format!("{known} players")),
+            // How the body and nerves stand is said of the living only, and in words: the figures are behind them.
+            Life::Alive=>facts.add("Wallet",col(player.wallet)).add("Location",self.mention(Ref::Location(player.body.location))).add("Knows",format!("{known} players"))
+                .add(self.mention_as(Word::Health,"Health"),read(ScaleName::HealthBetweenFights,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max.max(1)))).expect("a share fits"),""))
+                .add("Fatigue",read(ScaleName::Fatigue,i32::from(player.body.fatigue),"")).add("Stress",read(ScaleName::Stress,i32::from(player.stress),"")),
             Life::Dead {..}=>facts.add("Held",col(player.wallet)).add("Knew",format!("{known} players")),
         };
         // What takes a line to say gets a row of its own under the short facts.
         let mut held_facts=Facts::default();
-        let skills:Vec<String>=player.slots.iter().flatten().map(|skill|format!("{} {}‰",self.mention(Term::Skill(*skill)),player.proficiency.get(skill).map_or(0,|held|held.get()))).collect();
+        let skills:Vec<String>=player.slots.iter().flatten().map(|skill|format!("{} {}",self.mention(Term::Skill(*skill)),read(ScaleName::SkillProficiency,player.proficiency.get(skill).map_or(0,|held|i32::from(held.get())),""))).collect();
         if !skills.is_empty() {held_facts=held_facts.add(self.mention_as(Word::SkillSlot,"Skills"),skills.join(" · "));}
+        // What is being carried for now, with its grade where it has one and how long it still runs.
+        if player.is_alive()&&!player.conditions.is_empty() {
+            let carried:Vec<String>=player.conditions.iter().map(|held|{
+                let def=&saved.content.conditions[held.kind.index()];
+                format!("{}{} <span class=\"meta\">({})</span>",self.mention(Term::Condition(held.kind)),if def.graded {format!(" {}",scales::numeral(held.grade))} else {String::new()},scales::time_left(held.until.0.saturating_sub(saved.world.time.0)))
+            }).collect();
+            held_facts=held_facts.add("Conditions",carried.join(" · "));
+        }
+        if !player.habits.is_empty() {
+            held_facts=held_facts.add("Habits",player.habits.iter().map(|known|format!("{} {}",self.mention(Term::Habit(known.kind)),read(ScaleName::Habit,i32::from(known.level),&format!("'s {}",self.term_label(Term::Habit(known.kind)).to_lowercase())))).collect::<Vec<_>>().join(" · "));
+        }
+        // The few people known best, and how this one stands toward each.
+        let mut ties:Vec<&a2_sim::state::Relationship>=player.relations.iter().filter(|edge|edge.familiarity.get()>0).collect();
+        ties.sort_by_key(|edge|(std::cmp::Reverse(edge.friend),std::cmp::Reverse(edge.familiarity.get()),edge.to));
+        if !ties.is_empty() {
+            held_facts=held_facts.add("Closest ties",ties.iter().take(3).map(|edge|{
+                let other=history::player_name(&saved.world,&saved.content,edge.to);
+                let toward=|scale:ScaleName,value:i32,what:&str|read(scale,value,&format!("'s {what} toward {other}"));
+                format!("{}: warmth {}, trust {}, respect {}",self.mention(Ref::Player(edge.to)),toward(ScaleName::Warmth,i32::from(edge.affinity.get()),"warmth"),toward(ScaleName::Trust,i32::from(edge.trust.get()),"trust"),toward(ScaleName::Respect,i32::from(edge.respect.get()),"respect"))
+            }).collect::<Vec<_>>().join("<br>"));
+        }
         if let Some(bridge)=&saved.battle.bridge {
             let body=saved.battle.species[bridge.player_species.index()].body;
             let hurts:Vec<String>=player.injuries.iter().map(|injury|{

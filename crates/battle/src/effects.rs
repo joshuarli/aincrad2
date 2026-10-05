@@ -54,7 +54,7 @@ impl Battle<'_> {
             }
             Effect::ApplyStatus { status, ticks, stacks, who } => {
                 let subject = pick(who);
-                self.apply_status(subject, crate::statuses::Applying { status: *status, ticks: *ticks, stacks: (*stacks).max(1), by: Some(ctx.actor), held: false }, ctx.cause);
+                self.apply_status(subject, crate::statuses::Applying { status: *status, ticks: *ticks, stacks: (*stacks).max(1), by: Some(ctx.actor), held: false, carried: false }, ctx.cause);
             }
             Effect::RemoveStatus { tag, who } => {
                 let subject = pick(who);
@@ -114,7 +114,7 @@ impl Battle<'_> {
                     let id = ActorId(self.st.actors.last().map_or(0, |last| last.id.0) + 1);
                     let setup = crate::setup::CombatantSetup {
                         id, side, species: *species, body: def.body, attributes: Vec::new(), build: Default::default(), equipment: Vec::new(), consumables: Vec::new(),
-                        injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(), knowledge: Vec::new(), doctrine: def.doctrine, placement, leader: false, retreat_below: 0, potion_below: 0,
+                        injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), knowledge: Vec::new(), doctrine: def.doctrine, placement, leader: false, retreat_below: 0, potion_below: 0,
                     };
                     self.enter(&setup);
                     self.emit(EventKind::Summoned { actor: id, by: Some(by) }, Some(ctx.cause));

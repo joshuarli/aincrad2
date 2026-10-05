@@ -206,6 +206,11 @@ impl<'p> Battle<'p> {
         }
         self.st.actors[index].vitality_start = self.st.actors[index].gauges[pack.core.vitality.index()].cur;
         for gauge in 0..pack.gauges.len() { self.gauge_thresholds(index, GaugeId(gauge as u8), self.st.root); }
+        // What a combatant walks in with is on them before anything is timed, so it bears on
+        // their first decision as on every later one.
+        for &(status, stacks) in &setup.start_statuses {
+            self.apply_status(index, crate::statuses::Applying { stacks: stacks.max(1), carried: true, ..crate::statuses::Applying::new(status, Some(index)) }, self.st.root);
+        }
         self.refresh(index);
         let source = self.source(index, 0);
         self.schedule(self.st.now + pack.rules.upkeep_ticks, OccPhase::Upkeep, source, What::Upkeep { actor: index as u16 });

@@ -95,6 +95,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + battle.memory_bytes() + bytes(2,size_of::<usize>())
         + table(&links.boss_patterns, vec_backing) + table(&links.boss_drops, vec_backing) + vec_backing(&links.bosses) + vec_backing(&links.prosthetics)
         + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables) + table(&links.techniques, vec_backing)
+        + vec_backing(&links.conditions)
 }
 
 fn fight_backing(fight: &crate::bridge::FightRecord) -> u64 {
@@ -162,7 +163,7 @@ fn player_backing(player: &Player) -> u64 {
         wake_gen: _, party: _, raid: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, beliefs, relations, commitments, inbox, quests, completed_quests,
-        visited, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _,
+        visited, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits,
     } = player;
     activity.as_ref().map_or(0, activity_backing)
         + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
@@ -176,6 +177,7 @@ fn player_backing(player: &Player) -> u64 {
         + mind_backing(mind) + last_outcome.as_ref().map_or(0, outcome_backing)
         + cognition_backing(cognition)
         + vec_backing(injuries) + build_backing(build)
+        + vec_backing(conditions) + vec_backing(habits)
 }
 
 fn build_backing(build: &a2_battle::Build) -> u64 {
@@ -295,7 +297,7 @@ fn content_backing(content: &Content) -> u64 {
         patterns, bosses, items, upgrades, vendors, quests, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
-        registry_refs, runtime,
+        registry_refs, runtime, conditions, habits, scales,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -326,6 +328,9 @@ fn content_backing(content: &Content) -> u64 {
         + table(commitment_kinds, commitment_kind_def_backing)
         + table(chronicle_kinds, chronicle_kind_def_backing)
         + table(storylets, storylet_def_backing)
+        + table(conditions, condition_def_backing)
+        + table(habits, habit_def_backing)
+        + table(scales, scale_def_backing)
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
@@ -648,6 +653,47 @@ fn storylet_def_backing(value: &a2_content::StoryletDef) -> u64 {
         + string_backing(present)
 }
 
+fn condition_def_backing(value: &a2_content::ConditionDef) -> u64 {
+    let a2_content::ConditionDef {
+        id: _, name, title, slot: _, describe, lasts_minutes: _, graded: _, modifiers,
+        in_a_fight, then: _,
+    } = value;
+    string_backing(name)
+        + string_backing(title)
+        + string_backing(describe)
+        + vec_backing(modifiers)
+        + optional_string_backing(in_a_fight)
+}
+
+fn habit_def_backing(value: &a2_content::HabitDef) -> u64 {
+    let a2_content::HabitDef {
+        id: _, name, title, describe, gain_per_use: _, fade_per_day: _, tolerance_at: _,
+        dependence_at: _, without: _, dry_days_to_clear: _,
+    } = value;
+    string_backing(name)
+        + string_backing(title)
+        + string_backing(describe)
+}
+
+fn scale_rung_backing(value: &a2_content::ScaleRung) -> u64 {
+    let a2_content::ScaleRung {
+        at: _, rank, word,
+    } = value;
+    optional_string_backing(rank)
+        + string_backing(word)
+}
+
+fn scale_def_backing(value: &a2_content::ScaleDef) -> u64 {
+    let a2_content::ScaleDef {
+        id: _, name, quantity, describe, below, rungs,
+    } = value;
+    string_backing(name)
+        + string_backing(quantity)
+        + string_backing(describe)
+        + string_backing(below)
+        + table(rungs, scale_rung_backing)
+}
+
 fn template_def_backing(value: &a2_content::TemplateDef) -> u64 {
     let a2_content::TemplateDef {
         name, text,
@@ -811,7 +857,7 @@ mod tests {
         use a2_battle::{ActorId,Arena,Build,CombatantSetup,Limits,Placement,Setup,SideId};
         let mut world=world();let before=state_allocation_bound(&world);
         let combatant=CombatantSetup {id:ActorId(0),side:SideId(0),species:a2_battle::SpeciesId(0),body:a2_battle::BodyPlanId(0),attributes:Vec::with_capacity(6),build:Build::default(),
-            equipment:Vec::with_capacity(2),consumables:Vec::new(),injuries:Vec::with_capacity(3),start_shares:Vec::with_capacity(2),start_gauges:Vec::new(),knowledge:Vec::new(),
+            equipment:Vec::with_capacity(2),consumables:Vec::new(),injuries:Vec::with_capacity(3),start_shares:Vec::with_capacity(2),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),
             doctrine:a2_battle::DoctrineId(0),placement:Placement::default(),leader:false,retreat_below:0,potion_below:0};
         let mut combatants=Vec::with_capacity(4);combatants.push(combatant);
         world.fights.push(crate::bridge::FightRecord {id:FightId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,boss:None,monster:MonsterId(0),count:1,
@@ -830,6 +876,28 @@ mod tests {
         let mut world=world();let before=state_allocation_bound(&world);
         world.players[0].injuries.reserve_exact(5);world.players[0].build.proficiency.reserve_exact(3);
         let expected=world.players[0].injuries.capacity()*size_of::<crate::bridge::Wounding>()+world.players[0].build.proficiency.capacity()*size_of::<(a2_battle::FamilyId,i32)>();
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
+    }
+
+    #[test]
+    fn held_conditions_and_habits_count_toward_a_player_and_their_definitions_toward_the_pack() {
+        let mut world=world();let before=state_allocation_bound(&world);
+        world.players[0].conditions.reserve_exact(MAX_CONDITIONS);world.players[0].habits.reserve_exact(MAX_HABITS);
+        let expected=world.players[0].conditions.capacity()*size_of::<ActiveCondition>()+world.players[0].habits.capacity()*size_of::<HabitState>();
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
+        assert_eq!((size_of::<ActiveCondition>(),size_of::<HabitState>()),(8,8),"at their bounds a person's conditions are 64 B of backing and their habits 32 B");
+        let before=state_allocation_bound(&world);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.conditions.push(a2_content::ConditionDef {id:ConditionId(0),name:String::with_capacity(3),title:String::with_capacity(5),slot:None,describe:String::with_capacity(7),lasts_minutes:1,graded:false,modifiers:Vec::with_capacity(4),in_a_fight:Some(String::with_capacity(11)),then:None});
+        content.habits.push(a2_content::HabitDef {id:HabitId(0),name:String::with_capacity(13),title:String::with_capacity(17),describe:String::with_capacity(19),gain_per_use:1,fade_per_day:1,tolerance_at:1,dependence_at:2,without:ConditionId(0),dry_days_to_clear:1});
+        content.scales.push(a2_content::ScaleDef {id:ScaleId(0),name:String::with_capacity(23),quantity:String::with_capacity(29),describe:String::with_capacity(31),below:String::with_capacity(37),rungs:vec![a2_content::ScaleRung {at:1,rank:Some(String::with_capacity(41)),word:String::with_capacity(43)}]});
+        let (conditions,habits,scales,rungs)=(content.conditions.capacity(),content.habits.capacity(),content.scales.capacity(),content.scales[0].rungs.capacity());
+        let (condition,habit,scale)=(&content.conditions[0],&content.habits[0],&content.scales[0]);
+        let strings:usize=[&condition.name,&condition.title,&condition.describe,condition.in_a_fight.as_ref().unwrap(),&habit.name,&habit.title,&habit.describe,&scale.name,&scale.quantity,&scale.describe,&scale.below,scale.rungs[0].rank.as_ref().unwrap(),&scale.rungs[0].word].iter().map(|text|text.capacity()).sum();
+        assert!(strings>=3+5+7+11+13+17+19+23+29+31+37+41+43);
+        let modifiers=condition.modifiers.capacity();
+        let expected=conditions*size_of::<a2_content::ConditionDef>()+habits*size_of::<a2_content::HabitDef>()+scales*size_of::<a2_content::ScaleDef>()+rungs*size_of::<a2_content::ScaleRung>()
+            +modifiers*size_of::<a2_content::stats::ModifierDef>()+strings;
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
     }
 

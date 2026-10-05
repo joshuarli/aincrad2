@@ -68,7 +68,7 @@ owns!(WoundDef { name, channels, part_tags, treat_tags });
 owns!(FamilyDef { name, abilities });
 owns!(ItemDef { name, mirrors });
 owns!(AbilityDef { name, tags, intents, costs, requires, target_requires, shape, effects, telegraph });
-owns!(StatusDef { name, tags, modifiers, seals, periodic, triggers, bias, treat_tags });
+owns!(StatusDef { name, tags, modifiers, seals, periodic, triggers, bias, treat_tags, mirrors });
 owns!(StanceDef { name, modifiers });
 owns!(CueDef { name });
 owns!(FactDef { name });
@@ -100,7 +100,7 @@ impl BattlePack {
 owns!(crate::setup::ZoneDef { features, states });
 owns!(crate::setup::SideSetup { orders });
 owns!(crate::setup::Build { nodes, abilities, proficiency });
-owns!(crate::setup::CombatantSetup { attributes, build, equipment, consumables, injuries, start_shares, start_gauges, knowledge });
+owns!(crate::setup::CombatantSetup { attributes, build, equipment, consumables, injuries, start_shares, start_gauges, start_statuses, knowledge });
 impl Heap for crate::setup::ScriptStep {
     fn heap(&self) -> u64 {
         use crate::setup::{ScriptAction, ScriptWhen};

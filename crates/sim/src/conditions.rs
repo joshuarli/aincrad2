@@ -1,0 +1,513 @@
+//! What a person is carrying for the moment: timed conditions and the habits that grow
+//! on them, and through both, the person's stats. A condition ends by one scheduled
+//! event; nothing here is polled.
+
+use a2_base::ids::*;
+use a2_base::SimTime;
+use a2_base::fixed::{ceil_div,mul_div};
+use a2_content::Content;
+use a2_content::runtime::SkillName;
+use a2_content::stats::{ModifierDef,Stat};
+use crate::World;
+use crate::state::*;
+
+/// Everything that modifies a person's stats, each with the level it is held at. Every
+/// reader of a stat goes through this one list, so a new kind of source is added here.
+fn modifier_sources<'a>(content:&'a Content,player:&'a Player)->impl Iterator<Item=(&'a [ModifierDef],u8)> {
+    player.conditions.iter().map(|held|(content.conditions[held.kind.index()].modifiers.as_slice(),held.grade))
+}
+
+impl World {
+    /// A person's value of `stat` over `base`. With nothing on them that touches it, this is `base`.
+    pub fn stat(&self,player:PlayerId,stat:Stat,base:i32)->i32 {
+        a2_content::stats::modified(stat,base,modifier_sources(&self.content,&self.players[player.index()]))
+    }
+
+    /// A rate-like stat as a share of the ordinary rate, permille, never negative.
+    pub(crate) fn rate(&self,player:PlayerId,stat:Stat)->i64 {i64::from(self.stat(player,stat,1000).max(0))}
+
+    /// How long `minutes` of work in `skill` takes this person at their own pace.
+    pub(crate) fn paced_minutes(&self,player:PlayerId,skill:SkillName,minutes:u32)->u32 {
+        let Some(skill)=self.content.runtime.skill(skill) else {return minutes;};
+        let speed=self.rate(player,Stat::Speed(skill)).max(1);
+        u32::try_from(ceil_div(i64::from(minutes)*1000,speed)).expect("a paced duration fits")
+    }
+
+    /// Puts a condition on a living person from now for its authored time, and schedules
+    /// its end. `grade` counts only for a graded condition and is held within 1..=5.
+    ///
+    /// A condition with a slot takes the place of whatever held that slot. One without a
+    /// slot renews itself if already held; otherwise it is added, and past the bound on
+    /// those it takes the place of the one that would have ended soonest (lowest id on a
+    /// tie). Whatever it displaces simply goes: only running out leads to a `then`.
+    pub fn apply_condition(&mut self,player:PlayerId,condition:ConditionId,grade:u8) {
+        if !self.players[player.index()].is_alive() {return;}
+        let content=&self.content;
+        let def=&content.conditions[condition.index()];
+        let fresh=ActiveCondition {kind:condition,grade:if def.graded {grade.clamp(1,5)}else{1},until:SimTime(self.time.0.checked_add(u32::from(def.lasts_minutes)).expect("time fits"))};
+        let slot_of=|held:&ActiveCondition|content.conditions[held.kind.index()].slot;
+        let held=&mut self.players[player.index()].conditions;
+        let place=match def.slot {
+            Some(slot)=>held.iter().position(|known|slot_of(known)==Some(slot)),
+            None=>held.iter().position(|known|known.kind==condition).or_else(||{
+                let loose=||held.iter().enumerate().filter(|(_,known)|slot_of(known).is_none());
+                if loose().count()<MAX_UNSLOTTED_CONDITIONS {None}else{loose().min_by_key(|(_,known)|(known.until,known.kind)).map(|(index,_)|index)}
+            }),
+        };
+        match place {Some(index)=>held[index]=fresh,None=>held.push(fresh)}
+        self.schedule(fresh.until,EventKind::ConditionEnd {player,condition,until:fresh.until});
+    }
+
+    /// A scheduled end has come due. It ends the condition it was scheduled for and
+    /// nothing else: if that one was replaced or renewed since, this end is stale.
+    pub(crate) fn end_condition(&mut self,player:PlayerId,condition:ConditionId,until:SimTime) {
+        let held=&mut self.players[player.index()].conditions;
+        let Some(index)=held.iter().position(|known|known.kind==condition&&known.until==until) else {return;};
+        held.remove(index);
+        if let Some(next)=self.content.conditions[condition.index()].then {self.apply_condition(player,next,1);}
+    }
+
+    /// How far `habit` has hold of this person, 0..=1000.
+    pub fn habit_level(&self,player:PlayerId,habit:HabitId)->u16 {
+        self.players[player.index()].habits.iter().find(|known|known.kind==habit).map_or(0,|known|known.level)
+    }
+
+    /// The person gives in to `habit` once, today. A person carries only so many habits:
+    /// one more takes the place of the one with the least hold (lowest id on a tie).
+    pub fn use_habit(&mut self,player:PlayerId,habit:HabitId) {
+        let gain=mul_div(i64::from(self.content.habits[habit.index()].gain_per_use),self.rate(player,Stat::HabitGain(habit)),1000);
+        let today=self.time.day();
+        let habits=&mut self.players[player.index()].habits;
+        let at=match habits.binary_search_by_key(&habit,|known|known.kind) {
+            Ok(at)=>at,
+            Err(_)=>{
+                if habits.len()>=MAX_HABITS {
+                    let least=habits.iter().enumerate().min_by_key(|(_,known)|(known.level,known.kind)).map(|(index,_)|index).expect("a full list has a least");
+                    habits.remove(least);
+                }
+                let at=habits.partition_point(|known|known.kind<habit);
+                habits.insert(at,HabitState {kind:habit,level:0,last_use_day:today});
+                at
+            }
+        };
+        habits[at].level=u16::try_from((i64::from(habits[at].level)+gain).min(1000)).expect("a habit level fits");
+        habits[at].last_use_day=today;
+    }
+
+    /// A day has turned for every habit of the living: its hold eases; after enough days
+    /// without, it lifts; and while it still has hold of someone who went without all of
+    /// the day just ended, going without is felt.
+    pub(crate) fn habits_day(&mut self) {
+        let today=self.time.day();
+        for raw in 0..self.players.len() {
+            if self.players[raw].habits.is_empty()||!self.players[raw].is_alive() {continue;}
+            let id=self.players[raw].id;
+            let mut missed=Vec::new();
+            let content=&self.content;
+            self.players[raw].habits.retain_mut(|known|{
+                let def=&content.habits[known.kind.index()];
+                known.level=known.level.saturating_sub(def.fade_per_day);
+                let dry=today.saturating_sub(known.last_use_day);
+                if dry>=u32::from(def.dry_days_to_clear) {return false;}
+                if known.level>=def.dependence_at&&dry>=2 {missed.push(def.without);}
+                true
+            });
+            for condition in missed {self.apply_condition(id,condition,1);}
+        }
+    }
+
+    pub(crate) fn validate_conditions(&self,p:&Player,ends:&std::collections::BTreeSet<(PlayerId,ConditionId,SimTime)>)->Result<(),String> {
+        let slot_of=|held:&ActiveCondition|self.content.conditions[held.kind.index()].slot;
+        if p.conditions.len()>MAX_CONDITIONS||p.conditions.iter().any(|held|held.kind.index()>=self.content.conditions.len()) {return Err("condition bound or identity violated".into());}
+        if p.conditions.iter().any(|held|!(1..=5).contains(&held.grade)||(held.grade!=1&&!self.content.conditions[held.kind.index()].graded)) {return Err("condition grade violated".into());}
+        for (index,held) in p.conditions.iter().enumerate() {
+            let clash=|other:&ActiveCondition|other.kind==held.kind||slot_of(held).is_some()&&slot_of(other)==slot_of(held);
+            if p.conditions[..index].iter().any(clash) {return Err("two conditions share a slot or a kind".into());}
+            // Each is held until an end that is still to come, and that end is scheduled.
+            if held.until<self.time||!ends.contains(&(p.id,held.kind,held.until)) {return Err("a held condition has no end scheduled".into());}
+        }
+        if p.conditions.iter().filter(|held|slot_of(held).is_none()).count()>MAX_UNSLOTTED_CONDITIONS {return Err("unslotted condition bound violated".into());}
+        if p.habits.len()>MAX_HABITS||p.habits.windows(2).any(|pair|pair[0].kind>=pair[1].kind)||p.habits.iter().any(|known|known.kind.index()>=self.content.habits.len()||known.level>1000||known.last_use_day>self.time.day()) {return Err("habit bound, order or identity violated".into());}
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_content::stats::{ConditionSlot,FightAttribute,ModifierKind};
+    use a2_content::{ConditionDef,HabitDef,VerbDef,VerbKind};
+    use a2_protocol::{Action,Turn};
+
+    const FED:ConditionId=ConditionId(0);
+    const PECKISH:ConditionId=ConditionId(1);
+    const HUNGRY:ConditionId=ConditionId(2);
+    const TIPSY:ConditionId=ConditionId(3);
+    const CRAVING:ConditionId=ConditionId(4);
+    /// The first of five conditions that hold no slot.
+    const LOOSE:u16=5;
+    const ALE:HabitId=HabitId(0);
+    const P:PlayerId=PlayerId(0);
+
+    fn modifier(stat:Stat,kind:ModifierKind,amount:i16,per_level:bool)->ModifierDef {ModifierDef {stat,kind,amount,per_level}}
+    fn condition(content:&mut Content,name:&str,slot:Option<ConditionSlot>,lasts_minutes:u16,graded:bool,modifiers:Vec<ModifierDef>,then:Option<ConditionId>)->ConditionId {
+        let id=ConditionId(u16::try_from(content.conditions.len()).unwrap());
+        content.conditions.push(ConditionDef {id,name:name.into(),title:name.into(),slot,describe:name.into(),lasts_minutes,graded,modifiers,in_a_fight:None,then});
+        id
+    }
+    /// The shared fixture with a meal chain, a drink, a craving, five loose conditions and a habit.
+    fn content()->Content {
+        let mut content=crate::tests::fixture();
+        condition(&mut content,"fed",Some(ConditionSlot::Meal),600,true,vec![modifier(Stat::FatigueRate,ModifierKind::Scale,-15,true),modifier(Stat::HpRecovery,ModifierKind::Scale,15,true)],Some(PECKISH));
+        condition(&mut content,"peckish",Some(ConditionSlot::Meal),240,false,vec![modifier(Stat::FatigueRate,ModifierKind::Scale,10,false)],Some(HUNGRY));
+        condition(&mut content,"hungry",Some(ConditionSlot::Meal),1440,false,vec![modifier(Stat::FatigueRate,ModifierKind::Scale,30,false),modifier(Stat::RestRate,ModifierKind::Scale,-200,false)],None);
+        condition(&mut content,"tipsy",Some(ConditionSlot::Drink),180,false,vec![modifier(Stat::HabitGain(ALE),ModifierKind::Scale,500,false)],None);
+        condition(&mut content,"craving",Some(ConditionSlot::Mood),360,false,Vec::new(),None);
+        for index in 0..5 {condition(&mut content,&format!("loose-{index}"),None,100+index*10,true,Vec::new(),None);}
+        content.habits.push(HabitDef {id:ALE,name:"ale".into(),title:"Ale".into(),describe:"ale".into(),gain_per_use:300,fade_per_day:10,tolerance_at:400,dependence_at:700,without:CRAVING,dry_days_to_clear:5});
+        content.tuning.travel_fatigue=300;
+        content
+    }
+    /// A world with nothing scheduled, so the only events are the ones a test causes.
+    fn world()->World {let mut world=World::new(&content(),&a2_battle::BattlePack::default(),7);world.queue.clear();world}
+    fn held(world:&World)->Vec<(ConditionId,u8,u32)> {world.players[0].conditions.iter().map(|held|(held.kind,held.grade,held.until.0)).collect()}
+    fn ends(world:&World)->Vec<(u32,ConditionId)> {world.queue.iter().filter_map(|(&(time,_),event)|match event {EventKind::ConditionEnd {condition,..}=>Some((time.0,*condition)),_=>None}).collect()}
+
+    #[test]
+    fn a_condition_scales_the_fatigue_gained_by_its_authored_share() {
+        let mut world=world();
+        world.fatigue(P,60,200);assert_eq!(world.players[0].body.fatigue,200,"nothing held: the tuning number");
+        world.players[0].body.fatigue=0;world.apply_condition(P,FED,2);
+        assert_eq!(world.stat(P,Stat::FatigueRate,1000),970);
+        world.fatigue(P,60,200);assert_eq!(world.players[0].body.fatigue,194);
+        world.players[0].body.fatigue=0;world.apply_condition(P,HUNGRY,1);
+        world.fatigue(P,60,200);assert_eq!(world.players[0].body.fatigue,206);
+        // One division for the time and the share together: nothing is lost to rounding twice.
+        world.players[0].body.fatigue=0;world.fatigue(P,7,100);assert_eq!(world.players[0].body.fatigue,12);
+        // The other person holds nothing and tires as before.
+        world.fatigue(PlayerId(1),60,200);assert_eq!(world.players[1].body.fatigue,200);
+    }
+
+    #[test]
+    fn travel_and_rest_read_a_persons_rates_through_the_ordinary_verbs() {
+        let run=|condition:Option<(ConditionId,u8)>|{
+            let mut content=content();
+            content.verbs.push(VerbDef {id:VerbId(0),name:"rest".into(),kind:VerbKind::Action,resolver:"rest".into(),describe:"Rest".into(),min_minutes:60,max_minutes:360,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
+            let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+            if let Some((condition,grade))=condition {world.apply_condition(P,condition,grade);}
+            // Straight to the end of each episode: nobody decides anything in between.
+            let act=|world:&mut World,action:Action|{
+                let report=world.apply(P,Turn {acts:Vec::new(),action});assert_eq!((report.act_failures.len(),report.action_failure),(0,None));
+                world.time=world.players[0].activity.as_ref().expect("the action began").ends;world.complete_episode(P);
+            };
+            act(&mut world,Action::Travel {to:LocationId(1)});
+            let walked=world.players[0].body.fatigue;
+            act(&mut world,Action::Travel {to:LocationId(0)});
+            world.players[0].body.fatigue=600;world.players[0].body.hp=10;
+            act(&mut world,Action::Rest {hours:1});
+            assert_eq!(world.time,SimTime(100));
+            (walked,world.players[0].body.fatigue,world.players[0].body.hp)
+        };
+        // 20 minutes at 300 an hour; an hour's rest gives back 150 fatigue and a sixth of 240 hit points.
+        assert_eq!(run(None),(100,450,50));
+        assert_eq!(run(Some((FED,4))),(94,450,52),"well fed: tires 6% slower and heals 6% faster");
+        assert_eq!(run(Some((HUNGRY,1))),(103,480,50),"hungry: tires faster and rests a fifth worse");
+    }
+
+    #[test]
+    fn a_slot_holds_one_condition_and_the_newcomer_takes_its_place() {
+        let mut world=world();
+        world.apply_condition(P,FED,3);world.apply_condition(P,TIPSY,1);
+        assert_eq!(held(&world),[(FED,3,600),(TIPSY,1,180)]);
+        world.time=SimTime(50);world.apply_condition(P,HUNGRY,4);
+        assert_eq!(held(&world),[(HUNGRY,1,1490),(TIPSY,1,180)],"the meal slot changed hands in place; an ungraded condition is grade 1 whatever was asked");
+        assert_eq!(world.stat(P,Stat::FatigueRate,1000),1030,"what was displaced modifies nothing");
+        world.validate_invariants().unwrap();
+        // The displaced meal's end comes and goes without touching its successor or starting its chain.
+        world.run_until(SimTime(600));
+        assert_eq!(held(&world),[(HUNGRY,1,1490)]);
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_grade_is_held_within_one_to_five() {
+        let mut world=world();
+        world.apply_condition(P,FED,0);assert_eq!(held(&world),[(FED,1,600)]);
+        world.apply_condition(P,FED,9);assert_eq!(held(&world),[(FED,5,600)]);
+        assert_eq!(world.stat(P,Stat::FatigueRate,1000),925);
+    }
+
+    #[test]
+    fn an_unslotted_condition_renews_itself_and_a_fourth_displaces_the_soonest_to_end() {
+        let mut world=world();let loose=|index:u16|ConditionId(LOOSE+index);
+        world.apply_condition(P,loose(2),1);world.apply_condition(P,loose(0),2);
+        assert_eq!(held(&world),[(loose(2),1,120),(loose(0),2,100)]);
+        world.time=SimTime(40);world.apply_condition(P,loose(0),5);
+        assert_eq!(held(&world),[(loose(2),1,120),(loose(0),5,140)],"held again: a new grade and a new end, one entry");
+        world.apply_condition(P,loose(4),1);
+        assert_eq!(held(&world),[(loose(2),1,120),(loose(0),5,140),(loose(4),1,180)]);
+        world.apply_condition(P,loose(1),1);
+        assert_eq!(held(&world),[(loose(1),1,150),(loose(0),5,140),(loose(4),1,180)],"three is the bound: the one ending soonest gave way");
+        // On a tie for soonest, the lower id goes.
+        let mut world=World::new(&content(),&a2_battle::BattlePack::default(),7);world.queue.clear();
+        world.apply_condition(P,loose(3),1);world.time=SimTime(10);world.apply_condition(P,loose(2),1);world.time=SimTime(15);world.apply_condition(P,loose(4),1);
+        assert_eq!(held(&world),[(loose(3),1,130),(loose(2),1,130),(loose(4),1,155)]);
+        world.apply_condition(P,loose(0),1);
+        assert_eq!(held(&world),[(loose(3),1,130),(loose(0),1,115),(loose(4),1,155)]);
+        // Slots are apart from the bound: all five and three loose make the eight a person can hold.
+        world.apply_condition(P,FED,1);world.apply_condition(P,TIPSY,1);world.apply_condition(P,CRAVING,1);
+        assert_eq!(world.players[0].conditions.len(),6);
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_condition_ends_at_its_minute_and_not_before_and_a_chain_runs_by_events_alone() {
+        let mut world=world();
+        world.apply_condition(P,FED,2);
+        assert_eq!(ends(&world),[(600,FED)],"one end, scheduled when it was taken on");
+        world.run_until(SimTime(599));assert_eq!(held(&world),[(FED,2,600)]);
+        world.run_until(SimTime(600));assert_eq!(held(&world),[(PECKISH,1,840)],"what it becomes starts where it stopped, at grade 1");
+        assert_eq!(ends(&world),[(840,PECKISH)]);
+        world.run_until(SimTime(839));assert_eq!(held(&world),[(PECKISH,1,840)]);
+        world.run_until(SimTime(840));assert_eq!(held(&world),[(HUNGRY,1,2280)]);
+        world.run_until(SimTime(2279));assert_eq!(held(&world),[(HUNGRY,1,2280)]);
+        world.validate_invariants().unwrap();
+        world.run_until(SimTime(2280));assert!(held(&world).is_empty());assert!(world.queue.is_empty(),"the chain is over and nothing is left scheduled");
+    }
+
+    #[test]
+    fn the_shipped_meal_chain_runs_from_well_fed_to_hungry_and_stops() {
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let content=a2_cardinal::compile(&directory).unwrap();
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+        let named=|name:&str|content.conditions.iter().find(|condition|condition.name==name).unwrap();
+        let (fed,peckish,hungry)=(named("well-fed"),named("peckish"),named("hungry"));
+        world.apply_condition(P,fed.id,3);
+        let mut now=u32::from(fed.lasts_minutes);
+        assert_eq!(world.stat(P,Stat::FatigueRate,1000),1000-45);
+        world.run_until(SimTime(now));assert_eq!(held(&world),[(peckish.id,1,now+u32::from(peckish.lasts_minutes))]);
+        now+=u32::from(peckish.lasts_minutes);
+        world.run_until(SimTime(now));assert_eq!(held(&world),[(hungry.id,1,now+u32::from(hungry.lasts_minutes))]);
+        assert_eq!(world.stat(P,Stat::FatigueRate,1000),1030);
+        world.run_until(SimTime(now+u32::from(hungry.lasts_minutes)));
+        assert!(held(&world).is_empty()&&world.queue.is_empty());
+    }
+
+    #[test]
+    fn a_stale_end_does_nothing() {
+        let mut world=world();
+        world.apply_condition(P,FED,2);
+        world.time=SimTime(100);world.apply_condition(P,FED,2);
+        assert_eq!(ends(&world),[(600,FED),(700,FED)]);
+        world.run_until(SimTime(650));
+        assert_eq!(held(&world),[(FED,2,700)],"the first end named a minute this meal no longer ends at");
+        // An end for something not held at all, and one for the right kind at the wrong minute.
+        world.schedule(SimTime(660),EventKind::ConditionEnd {player:P,condition:TIPSY,until:SimTime(660)});
+        world.schedule(SimTime(660),EventKind::ConditionEnd {player:P,condition:FED,until:SimTime(660)});
+        world.run_until(SimTime(699));assert_eq!(held(&world),[(FED,2,700)]);
+        world.run_until(SimTime(700));assert_eq!(held(&world),[(PECKISH,1,940)],"the end it was renewed to is the one that counts, once");
+        // Taken on twice in one minute: two ends for the same minute, one condition to end.
+        let mut world=World::new(&content(),&a2_battle::BattlePack::default(),7);world.queue.clear();
+        world.apply_condition(P,FED,1);world.apply_condition(P,FED,1);
+        world.run_until(SimTime(600));assert_eq!(held(&world),[(PECKISH,1,840)]);assert_eq!(ends(&world),[(840,PECKISH)]);
+    }
+
+    #[test]
+    fn the_dead_take_on_nothing_and_what_they_held_ends_without_a_successor() {
+        let mut world=world();
+        world.apply_condition(P,FED,1);
+        world.players[0].life=Life::Dead {at:SimTime(5),event:EventId(0)};world.players[0].body.hp=0;
+        world.apply_condition(P,TIPSY,1);assert_eq!(held(&world),[(FED,1,600)]);
+        world.run_until(SimTime(600));assert!(held(&world).is_empty()&&ends(&world).is_empty());
+    }
+
+    #[test]
+    fn a_snapshot_taken_mid_condition_restores_to_the_same_world_and_the_end_still_comes() {
+        let content=content();let battle=a2_battle::BattlePack::default();
+        let mut world=World::new(&content,&battle,7);world.queue.clear();
+        world.apply_condition(P,FED,4);world.use_habit(P,ALE);
+        world.run_until(SimTime(300));
+        let mut restored=World::restore(&content,&battle,&world.snapshot()).unwrap();
+        assert_eq!(restored.hash(),world.hash());
+        assert_eq!(held(&restored),[(FED,4,600)]);assert_eq!(restored.habit_level(P,ALE),300);
+        for world in [&mut world,&mut restored] {world.run_until(SimTime(600));assert_eq!(held(world),[(PECKISH,1,840)]);}
+        assert_eq!(restored.hash(),world.hash());
+    }
+
+    #[test]
+    fn a_habit_grows_with_use_fades_by_the_day_and_lifts_after_enough_days_without() {
+        let mut world=world();
+        assert_eq!(world.habit_level(P,ALE),0);
+        world.use_habit(P,ALE);assert_eq!(world.habit_level(P,ALE),300);
+        world.apply_condition(P,TIPSY,1);world.use_habit(P,ALE);
+        assert_eq!(world.habit_level(P,ALE),750,"what raises the gain raises it by its share");
+        world.use_habit(P,ALE);world.use_habit(P,ALE);assert_eq!(world.habit_level(P,ALE),1000,"a level tops out");
+        assert_eq!(world.players[0].habits,[HabitState {kind:ALE,level:1000,last_use_day:0}]);
+        world.validate_invariants().unwrap();
+        // Day 1 begins at minute 360. Used on the day just ended: the hold eases and nothing is missed.
+        world.schedule(SimTime(360),EventKind::DayStart);
+        world.run_until(SimTime(360));
+        assert_eq!((world.time.day(),world.habit_level(P,ALE)),(1,990));assert!(held(&world).is_empty());
+        // A whole day without: the next morning it is felt.
+        world.run_until(SimTime(360+1440));
+        assert_eq!(world.habit_level(P,ALE),980);assert_eq!(held(&world),[(CRAVING,1,360+1440+360)]);
+        // Giving in settles the next morning; the craving already begun runs its own time.
+        world.use_habit(P,ALE);assert_eq!(world.players[0].habits[0].last_use_day,2);
+        world.run_until(SimTime(360+2*1440));
+        assert_eq!(world.habit_level(P,ALE),990);assert!(held(&world).is_empty());
+        // Below dependence, going without is not felt at all.
+        world.players[0].habits[0].level=600;
+        world.run_until(SimTime(360+4*1440));
+        assert_eq!(world.habit_level(P,ALE),580);assert!(held(&world).is_empty());
+        // Five dry days after the last use on day 2, it has lifted.
+        world.run_until(SimTime(360+5*1440));assert_eq!(world.players[0].habits.len(),1);
+        world.run_until(SimTime(360+6*1440));assert!(world.players[0].habits.is_empty());assert_eq!(world.habit_level(P,ALE),0);
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_fifth_habit_takes_the_place_of_the_one_with_the_least_hold() {
+        let mut content=content();
+        for index in 1..5 {content.habits.push(HabitDef {id:HabitId(index),gain_per_use:100*index,..content.habits[0].clone()});}
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+        for index in [3,1,4,2] {world.use_habit(P,HabitId(index));}
+        assert_eq!(world.players[0].habits.iter().map(|known|(known.kind.0,known.level)).collect::<Vec<_>>(),[(1,100),(2,200),(3,300),(4,400)],"kept in id order");
+        world.use_habit(P,ALE);
+        assert_eq!(world.players[0].habits.iter().map(|known|(known.kind.0,known.level)).collect::<Vec<_>>(),[(0,300),(2,200),(3,300),(4,400)]);
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn invariants_refuse_what_a_person_cannot_hold() {
+        let refused=|change:&dyn Fn(&mut World)|{let mut world=world();world.apply_condition(P,FED,2);world.use_habit(P,ALE);world.validate_invariants().unwrap();change(&mut world);world.validate_invariants().unwrap_err()};
+        let extra=|world:&mut World,kind:ConditionId|{world.players[0].conditions.push(ActiveCondition {kind,grade:1,until:SimTime(50)});world.schedule(SimTime(50),EventKind::ConditionEnd {player:P,condition:kind,until:SimTime(50)});};
+        assert_eq!(refused(&|world|extra(world,HUNGRY)),"two conditions share a slot or a kind");
+        assert_eq!(refused(&|world|extra(world,FED)),"two conditions share a slot or a kind");
+        assert_eq!(refused(&|world|for index in 0..4 {extra(world,ConditionId(LOOSE+index));}),"unslotted condition bound violated");
+        assert_eq!(refused(&|world|{for index in 0..5 {extra(world,ConditionId(LOOSE+index));}extra(world,TIPSY);extra(world,CRAVING);extra(world,TIPSY);}),"condition bound or identity violated","a ninth");
+        assert_eq!(refused(&|world|extra(world,ConditionId(99))),"condition bound or identity violated");
+        assert_eq!(refused(&|world|world.players[0].conditions[0].grade=6),"condition grade violated");
+        assert_eq!(refused(&|world|world.players[0].conditions[0].grade=0),"condition grade violated");
+        assert_eq!(refused(&|world|{extra(world,TIPSY);world.players[0].conditions[1].grade=2;}),"condition grade violated","an ungraded condition has no grade but 1");
+        assert_eq!(refused(&|world|world.players[0].conditions[0].until=SimTime(601)),"a held condition has no end scheduled");
+        assert_eq!(refused(&|world|world.queue.clear()),"a held condition has no end scheduled");
+        assert_eq!(refused(&|world|world.players[0].habits[0].level=1001),"habit bound, order or identity violated");
+        assert_eq!(refused(&|world|world.players[0].habits.push(HabitState {kind:ALE,level:1,last_use_day:0})),"habit bound, order or identity violated");
+        assert_eq!(refused(&|world|world.players[0].habits[0].kind=HabitId(9)),"habit bound, order or identity violated");
+        assert_eq!(refused(&|world|world.players[0].habits[0].last_use_day=1),"habit bound, order or identity violated");
+    }
+
+    #[test]
+    fn a_persons_pace_shortens_or_lengthens_work_and_never_to_nothing() {
+        let mut content=content();
+        let quick=condition(&mut content,"quick",None,60,false,vec![modifier(Stat::Speed(SkillId(2)),ModifierKind::Scale,20,false)],None);
+        let slow=condition(&mut content,"slow",None,60,false,vec![modifier(Stat::Speed(SkillId(2)),ModifierKind::Scale,-20,false)],None);
+        let stopped=condition(&mut content,"stopped",None,60,false,vec![modifier(Stat::Speed(SkillId(2)),ModifierKind::Scale,-1000,false)],None);
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+        assert_eq!(world.paced_minutes(P,SkillName::Searching,120),120);
+        world.apply_condition(P,quick,1);assert_eq!(world.paced_minutes(P,SkillName::Searching,120),118);
+        assert_eq!(world.paced_minutes(P,SkillName::Smithing,120),120,"speed is of one skill");
+        world.apply_condition(P,slow,1);assert_eq!(world.paced_minutes(P,SkillName::Searching,120),120,"the two cancel");
+        world.players[0].conditions.remove(0);assert_eq!(world.paced_minutes(P,SkillName::Searching,120),123);
+        world.apply_condition(P,stopped,1);assert_eq!(world.paced_minutes(P,SkillName::Searching,120),120_000);
+        // Exploring takes the explorer's own time. The verb's bounds are on the work, so a
+        // pace on either side of them is still allowed.
+        let explore=|held:Option<ConditionId>|{
+            let mut content=content.clone();content.tuning.explore_minutes=120;
+            content.verbs.push(VerbDef {id:VerbId(0),name:"explore".into(),kind:VerbKind::Action,resolver:"explore".into(),describe:"Explore".into(),min_minutes:120,max_minutes:120,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
+            let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();world.players[0].body.location=LocationId(1);
+            if let Some(held)=held {world.apply_condition(P,held,1);}
+            let report=world.apply(P,Turn {acts:Vec::new(),action:Action::Explore});assert_eq!((report.act_failures.len(),report.action_failure),(0,None));
+            world.players[0].activity.as_ref().unwrap().ends.0
+        };
+        assert_eq!((explore(None),explore(Some(quick)),explore(Some(slow))),(120,118,123));
+    }
+
+    #[test]
+    fn warmth_gained_is_scaled_and_warmth_lost_is_not() {
+        use a2_content::runtime::RelRuleName;
+        let mut content=content();
+        let cold=condition(&mut content,"cold",None,60,false,vec![modifier(Stat::WarmthGain,ModifierKind::Scale,-200,false)],None);
+        let affinity=|world:&World|world.players[0].relations.iter().find(|edge|edge.to==PlayerId(1)).unwrap().affinity.get();
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+        world.relation_effect(P,PlayerId(1),RelRuleName::Conversation,EventId(0),None);assert_eq!(affinity(&world),10);
+        world.apply_condition(P,cold,1);
+        world.relation_effect(P,PlayerId(1),RelRuleName::Conversation,EventId(0),None);assert_eq!(affinity(&world),18);
+        // It is the one whose edge it is that warms, not the one warmed to.
+        world.relation_effect(PlayerId(1),P,RelRuleName::Conversation,EventId(0),None);
+        assert_eq!(world.players[1].relations[0].affinity.get(),10);
+        std::sync::Arc::make_mut(&mut world.content).rel_rules[0].affinity= -10;
+        world.relation_effect(P,PlayerId(1),RelRuleName::Conversation,EventId(0),None);assert_eq!(affinity(&world),8);
+    }
+
+    #[test]
+    fn a_condition_moves_a_fight_attribute_and_one_with_a_status_walks_into_the_fight_with_it() {
+        use crate::combat::tests::{battle_pack,fixture_content,world_of};
+        use a2_battle::{ActorId,EventKind as Fought,Recorder};
+        let mut content=fixture_content(1);
+        let steeled=condition(&mut content,"steeled",None,600,true,vec![modifier(Stat::Fight(FightAttribute::Will),ModifierKind::Flat,1,true),modifier(Stat::Fight(FightAttribute::Agility),ModifierKind::Flat,-1,false)],None);
+        // Named as the battle pack's statuses say they mirror.
+        let rough=condition(&mut content,"slept-rough",Some(ConditionSlot::Sleep),720,false,Vec::new(),None);
+        let hungry=condition(&mut content,"hungry",Some(ConditionSlot::Meal),1440,true,Vec::new(),None);
+        let plain=condition(&mut content,"plain",None,600,false,Vec::new(),None);
+        let mut world=world_of(&content);world.queue.clear();
+        let pack=battle_pack();
+        let attribute=|name:&str|a2_battle::AttributeId(u8::try_from(pack.attributes.iter().position(|known|known==name).unwrap()).unwrap());
+        let status=|name:&str|a2_battle::StatusId(u16::try_from(pack.statuses.iter().position(|known|known.name==name).unwrap()).unwrap());
+        let before=world.combatant(P,ActorId(0),false,&[]);
+        assert!(before.start_statuses.is_empty());
+        let value=|setup:&a2_battle::CombatantSetup,name:&str|setup.attributes.iter().find(|(known,_)|*known==attribute(name)).map_or(pack.species[setup.species.index()].attributes[attribute(name).index()],|(_,value)|*value);
+        world.apply_condition(P,plain,1);
+        assert_eq!(world.combatant(P,ActorId(0),false,&[]),before,"a condition that touches nothing a fight reads leaves the setup as it was");
+        world.apply_condition(P,steeled,5);world.apply_condition(P,hungry,3);world.apply_condition(P,rough,1);
+        let entered=world.combatant(P,ActorId(0),false,&[]);
+        assert_eq!(value(&entered,"will"),value(&before,"will")+2,"five levels of one point each, held to two");
+        assert_eq!(value(&entered,"agility"),value(&before,"agility")-1);
+        assert_eq!(value(&entered,"might"),value(&before,"might"));
+        assert_eq!(entered.start_statuses,[(status("hungry"),3),(status("slept-rough"),1)],"in the order held, at the grade held");
+        // The fight itself: the statuses are on the fighter before anything else happens.
+        let setup=world.encounter_setup(&[P],MonsterId(0),1,EpisodeId(0),0);
+        let outcome=a2_battle::resolve(pack,&setup,&mut a2_battle::Doctrine::new(pack),Recorder::Log);
+        let walked_in:Vec<_>=outcome.log.events.iter().filter_map(|event|match event.kind {Fought::StatusApplied {actor,status,by,..} if event.tick==0&&actor==ActorId(0)=>Some((status,by)),_=>None}).collect();
+        assert_eq!(walked_in,[(status("hungry"),Some(ActorId(0))),(status("slept-rough"),Some(ActorId(0)))]);
+        let battle=a2_battle::Battle::new(pack,&setup,Recorder::Off);
+        let fighter=&battle.state().actors[0];
+        assert_eq!(fighter.statuses.iter().map(|held|held.status).collect::<Vec<_>>(),[status("hungry"),status("slept-rough")],"held at the start, before any tick");
+        let unburdened=a2_battle::Battle::new(pack,&a2_battle::Setup {combatants:vec![before.clone(),setup.combatants[1].clone()],..setup.clone()},Recorder::Off);
+        let wind=pack.stats.iter().position(|stat|stat.name=="wind").unwrap();
+        assert!(fighter.stats[wind]<unburdened.state().actors[0].stats[wind],"and already telling on what the fighter can do");
+        // The same fight twice is the same fight.
+        assert_eq!(a2_battle::resolve(pack,&setup,&mut a2_battle::Doctrine::new(pack),Recorder::Off).state_digest,outcome.state_digest);
+    }
+
+    #[test]
+    fn nerve_is_judged_against_a_persons_own_threshold() {
+        use crate::combat::tests::{fixture_content,world_of};
+        use a2_battle::ActorId;
+        let mut content=fixture_content(1);
+        let frayed=condition(&mut content,"frayed",None,600,false,vec![modifier(Stat::ShakenAt,ModifierKind::Flat,-2,false)],None);
+        let mut world=world_of(&content);world.queue.clear();
+        let shaken=u16::try_from(world.bridge().stress_shaken).unwrap();
+        world.players[0].stress=shaken-2;world.players[0].policy.retreat_below=a2_base::Permille::new(300);
+        let steady=world.combatant(P,ActorId(0),false,&[]).retreat_below;
+        assert_eq!(world.observe(P).me.stress_shaken,shaken);
+        world.apply_condition(P,frayed,1);
+        assert_eq!(world.observe(P).me.stress_shaken,shaken-2);
+        assert!(world.combatant(P,ActorId(0),false,&[]).retreat_below>steady,"the same stress is past a lowered threshold");
+    }
+
+    #[test]
+    fn the_shipped_world_schedules_no_condition_end_when_nothing_applies_one() {
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let content=a2_cardinal::compile(&directory).unwrap();
+        let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
+        let shortest=u32::from(content.conditions.iter().map(|condition|condition.lasts_minutes).min().unwrap());
+        let mut world=World::new(&content,&battle,42);
+        // Any condition taken on would still be held one shortest duration later.
+        for step in 1..=(3*1440/shortest) {
+            world.run_until(SimTime(step*shortest));
+            assert!(ends(&world).is_empty(),"minute {}",world.time.0);
+            assert!(world.players.iter().all(|player|player.conditions.is_empty()&&player.habits.is_empty()),"minute {}",world.time.0);
+        }
+    }
+}

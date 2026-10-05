@@ -5,17 +5,20 @@
 //!
 //! An explanation is derived from the compiled content, never written per entry, so a
 //! pack with more of anything is explained without a change here. Only what no pack
-//! defines is worded by hand, and all of it lives in three tables at the end of this
-//! file: the engine's own notions, the roles the engine gives named gauges and stats,
-//! and the report's own vocabulary.
+//! defines is worded by hand, and all of it lives in the tables at the end of this
+//! file: how a change to a person's stat is said, the engine's own notions, the roles
+//! the engine gives named gauges and stats, and the report's own vocabulary.
 use std::collections::BTreeMap;
+use a2_analysis::scales::{self,percent,signed_percent,times};
 use a2_analysis::told::Rule;
-use a2_base::ids::{CareerId,FactKindId,PatternId,SkillId,TraitId};
+use a2_base::ids::{CareerId,ConditionId,FactKindId,HabitId,PatternId,ScaleId,SkillId,TraitId};
 use a2_battle::expr::{Op,Predicate,Quantity};
 use a2_battle::pack::{AbilityDef,Bias,Effect,EquipKind,GuardKind,Leave,ModKind,Modifier,MoveDir,Power,Stacking,StatSource,Visibility,Who};
 use a2_battle::{AbilityId,BattlePack,BodyPlanId,DoctrineId,GaugeId,ItemRef,PartId,StatId,StatusId,TagId};
 use a2_battle_text::Concept;
 use a2_battle_text::pack::TermKind;
+use a2_content::runtime::ScaleName;
+use a2_content::stats::{ModifierDef,ModifierKind,Stat,StressCause};
 use a2_content::{ItemKind,LocationKind};
 use super::sheets::{Ctx,Entry,Facts,Prose,Ref};
 use super::{escape,proper_name,readable};
@@ -37,6 +40,12 @@ pub(super) enum Term {
     Trait(TraitId),
     /// A named way a boss fights through one of its phases.
     Pattern(PatternId),
+    /// A named, timed state a person carries between fights.
+    Condition(ConditionId),
+    /// Something a person can come to depend on.
+    Habit(HabitId),
+    /// The ladder of words a quantity is read on.
+    Scale(ScaleId),
     Word(Word),
 }
 
@@ -84,6 +93,7 @@ impl Term {
             },
             Term::Consumable(id)=>format!("draught-{}",id.0),Term::Doctrine(id)=>format!("doctrine-{}",id.0),Term::Body(id)=>format!("body-{}",id.0),
             Term::Skill(id)=>format!("skill-{}",id.0),Term::Fact(id)=>format!("fact-{}",id.0),Term::Career(id)=>format!("career-{}",id.0),Term::Trait(id)=>format!("trait-{}",id.0),Term::Pattern(id)=>format!("pattern-{}",id.0),
+            Term::Condition(id)=>format!("condition-{}",id.0),Term::Habit(id)=>format!("habit-{}",id.0),Term::Scale(id)=>format!("scale-{}",id.0),
             Term::Word(word)=>format!("word-{}",spaced(word).replace(' ',"-")),
         }
     }
@@ -96,7 +106,8 @@ impl Term {
                 Rule::Family(_)|Rule::Equipment(_)=>"gear",Rule::Species(_)=>"creature",Rule::Fact(_)=>"lore",Rule::Concept(_)=>"rule",
             },
             Term::Consumable(_)=>"gear",Term::Doctrine(_)=>"creature",Term::Body(_)=>"part",
-            Term::Skill(_)|Term::Fact(_)|Term::Career(_)|Term::Trait(_)|Term::Pattern(_)=>"lore",
+            Term::Skill(_)|Term::Fact(_)|Term::Career(_)|Term::Trait(_)|Term::Pattern(_)|Term::Habit(_)|Term::Scale(_)=>"lore",
+            Term::Condition(_)=>"status",
             Term::Word(_)=>"word",
         }
     }
@@ -142,6 +153,12 @@ fn any_effect(effects:&[Effect],test:impl Fn(&Effect)->bool)->bool {let mut foun
 
 impl<'a> Ctx<'a> {
     fn pack(&self)->&'a BattlePack {&self.saved.battle}
+    /// One of the pack's scales with what its figures count. Carried stress is counted
+    /// against the most the fight rules' stress gauge holds.
+    pub(super) fn scale(&self,name:ScaleName)->scales::Scale<'a> {
+        let scale=scales::scale(&self.saved.content,name);
+        match (name,self.pack().core.stress) {(ScaleName::Stress,Some(gauge))=>scale.of(self.pack().gauges[gauge.index()].max_base),_=>scale}
+    }
     /// The term's name as a word in a sentence: its key in the pack said as words, since
     /// that is the name the rules know it by. A technique with a proper name goes by it.
     pub(super) fn term_label(&self,term:Term)->String {
@@ -162,6 +179,8 @@ impl<'a> Ctx<'a> {
             Term::Consumable(id)=>readable(&pack.items[id.index()].name),Term::Doctrine(id)=>readable(&pack.doctrines[id.index()].name),Term::Body(id)=>readable(&pack.bodies[id.index()].name),
             Term::Skill(id)=>readable(&content.skills[id.index()].name),Term::Fact(id)=>readable(&content.facts[id.index()].name),Term::Career(id)=>readable(&content.careers[id.index()].name),
             Term::Pattern(id)=>readable(&content.patterns[id.index()].name),Term::Trait(id)=>readable(&content.traits[id.index()].name),
+            // A condition and a habit go by the title their author gave them, a scale by the quantity it reads.
+            Term::Condition(id)=>content.conditions[id.index()].title.clone(),Term::Habit(id)=>content.habits[id.index()].title.clone(),Term::Scale(id)=>content.scales[id.index()].quantity.clone(),
             Term::Word(word)=>word_name(word).to_owned(),
         }
     }
@@ -241,8 +260,36 @@ impl<'a> Ctx<'a> {
     fn tag(&self,tag:TagId)->String {let name=&self.pack().tags[tag.index()];readable(name.rsplit(':').next().unwrap_or(name))}
     fn tags(&self,tags:&[TagId])->String {tags.iter().map(|tag|self.tag(*tag)).collect::<Vec<_>>().join(", ")}
     fn modifier(&self,modifier:&Modifier)->Prose {
-        let amount=match modifier.kind {ModKind::Flat=>format!(" {:+}",modifier.amount),ModKind::Stage=>format!(" {:+} stage{}",modifier.amount,if modifier.amount.abs()==1 {""} else {"s"}),ModKind::Permille=>format!(" {:+}‰",modifier.amount)};
+        let amount=match modifier.kind {ModKind::Flat=>format!(" {:+}",modifier.amount),ModKind::Stage=>format!(" {:+} stage{}",modifier.amount,if modifier.amount.abs()==1 {""} else {"s"}),ModKind::Permille=>format!(" {}",signed_percent(i64::from(modifier.amount)))};
         self.rule(Rule::Stat(modifier.stat)).say(amount).say(if modifier.per_stack {" per stack"} else {""})
+    }
+    /// One change a condition makes to whoever carries it, in words: "tires 1.5% slower
+    /// per grade". A rate is kept in thousandths of the ordinary rate, so a flat amount
+    /// on one and a scaling of one are the same share of it; a flat amount on a stat
+    /// counted in points is that many points.
+    fn person_modifier(&self,modifier:&ModifierDef)->Prose {
+        let amount=i64::from(modifier.amount);
+        let per=if modifier.per_level {" per grade"} else {""};
+        let said=match (modifier.stat,modifier.kind) {
+            (Stat::Fight(attribute),kind)=>{
+                let known=self.pack().attributes.iter().position(|name|name==attribute.name()).map(|index|Rule::Attribute(a2_battle::AttributeId(index as u8)));
+                Prose::new(match kind {ModifierKind::Flat=>format!("{amount:+} "),ModifierKind::Scale=>format!("{} ",signed_percent(amount))})
+                    .then(known.map_or_else(||Prose::new(attribute.name()),|rule|self.rule(rule))).say(" in a fight")
+            },
+            (Stat::ShakenAt,ModifierKind::Flat)=>Prose::new(format!("nerve is shaken {} of stress {}",count(amount.abs(),"point"),if amount>0 {"later"} else {"sooner"})),
+            (stat,kind)=>{
+                let (lead,more,less)=stat_words(stat);
+                let lead=match stat {Stat::HabitGain(habit)=>self.the(Term::Habit(habit)).say(format!(" {lead}")),_=>Prose::new(lead)};
+                let by=if kind==ModifierKind::Flat&&matches!(stat,Stat::Persuasion|Stat::LeisureNeed|Stat::ComfortNeed) {count(amount.abs(),"point")} else {percent(amount.abs())};
+                let said=lead.say(format!(" {by} {}",if amount>0 {more} else {less}));
+                match stat {
+                    Stat::StressGainFrom(cause)=>said.say(format!(" from {}",stress_cause_name(cause))),
+                    Stat::Speed(skill)=>said.say(" at ").then(self.the(Term::Skill(skill))),
+                    _=>said,
+                }
+            },
+        };
+        said.say(per)
     }
     fn modifiers(&self,modifiers:&[Modifier])->Prose {Prose::join(modifiers.iter().map(|modifier|self.modifier(modifier)),", ")}
     fn quantity(&self,quantity:&Quantity)->Prose {
@@ -250,11 +297,11 @@ impl<'a> Ctx<'a> {
             Quantity::Const(value)=>Prose::new(value.to_string()),
             Quantity::Stat(stat)=>self.rule(Rule::Stat(*stat)),
             Quantity::Gauge(gauge)=>self.rule(Rule::Gauge(*gauge)),
-            Quantity::GaugeShare(gauge)=>self.rule(Rule::Gauge(*gauge)).say(" (‰ of its maximum)"),
+            Quantity::GaugeShare(gauge)=>self.rule(Rule::Gauge(*gauge)).say(" (share of its maximum)"),
             Quantity::StatusStacks(status)=>Prose::new("stacks of ").then(self.rule(Rule::Status(*status))),
             Quantity::PartCondition(tag)=>Prose::new(format!("the worst condition of a {} part",self.tag(*tag))),
-            Quantity::PartIntegrityShare(tag)=>Prose::new(format!("the least integrity left in a {} part (‰)",self.tag(*tag))),
-            Quantity::Capacity(capacity)=>self.rule(Rule::Capacity(*capacity)).say(" (‰ of full)"),
+            Quantity::PartIntegrityShare(tag)=>Prose::new(format!("the least share of integrity left in a {} part",self.tag(*tag))),
+            Quantity::Capacity(capacity)=>self.rule(Rule::Capacity(*capacity)).say(" (share of full)"),
             Quantity::Count(_)=>Prose::new("a count of combatants"),
             Quantity::TicksSince(moment)=>Prose::new(format!("ticks since {}",spaced(moment))),
             Quantity::KnownConfidence(fact)=>Prose::new("confidence in ").then(self.rule(Rule::Fact(*fact))),
@@ -269,11 +316,27 @@ impl<'a> Ctx<'a> {
             Quantity::WatchedRead=>Prose::new("how well a blow at someone else was read (0–3)"),
         }
     }
+    /// One side of a comparison. A bare figure set against a share is thousandths of the
+    /// whole, and set against proficiency it is a place on that scale.
+    fn side(&self,quantity:&Quantity,against:&Quantity)->Prose {
+        fn own(quantity:&Quantity)->&Quantity {match quantity {Quantity::OfActor(inner)=>own(inner),other=>other}}
+        match (quantity,own(against)) {
+            (Quantity::Const(value),Quantity::GaugeShare(_)|Quantity::PartIntegrityShare(_)|Quantity::Capacity(_)|Quantity::RetreatThreshold|Quantity::PotionThreshold)=>Prose::new(percent(i64::from(*value))),
+            (Quantity::Const(value),Quantity::Proficiency)=>self.scaled(ScaleName::SkillProficiency,*value),
+            _=>self.quantity(quantity),
+        }
+    }
+    /// A line a rule draws on a scaled quantity: the scale's word for it, which opens the
+    /// scale, with the figure beside it.
+    fn scaled(&self,name:ScaleName,value:i32)->Prose {
+        let reading=self.scale(name).read(value);let said=reading.threshold();
+        Prose::default().name(Term::Scale(reading.scale().def.id),reading.word()).say(&said[reading.word().len()..])
+    }
     fn predicate(&self,predicate:&Predicate)->Prose {
         let within=|bands:&u8|format!("within {}",count(*bands,"band"));
         match predicate {
             Predicate::True=>Prose::default(),
-            Predicate::Cmp(left,op,right)=>self.quantity(left).say(match op {Op::Lt=>" below ",Op::Le=>" at most ",Op::Eq=>" exactly ",Op::Ge=>" at least ",Op::Gt=>" above "}).then(self.quantity(right)),
+            Predicate::Cmp(left,op,right)=>self.side(left,right).say(match op {Op::Lt=>" below ",Op::Le=>" at most ",Op::Eq=>" exactly ",Op::Ge=>" at least ",Op::Gt=>" above "}).then(self.side(right,left)),
             Predicate::HasTag(tag)=>Prose::new(format!("is {}",self.tag(*tag))),
             Predicate::Not(inner)=>Prose::new("not (").then(self.predicate(inner)).say(")"),
             Predicate::And(all)=>Prose::join(all.iter().map(|each|self.predicate(each))," and "),
@@ -294,18 +357,21 @@ impl<'a> Ctx<'a> {
         let bands=|bands:&u8|count(*bands,"band");
         match effect {
             Effect::Damage(spec)=>{
-                let mut said=Prose::new(match spec.power {Power::Weapon=>format!("strikes for {}‰ of the weapon's power",spec.scale),Power::Fixed(power)=>format!("strikes with {}‰ of {power} force",spec.scale)});
+                let mut said=Prose::new(match spec.power {Power::Weapon=>format!("strikes for {} of the weapon's power",percent(i64::from(spec.scale))),Power::Fixed(power)=>format!("strikes with {} of {power} force",percent(i64::from(spec.scale)))});
                 if let Some(channel)=spec.channel {said=said.say(" as ").then(self.rule(Rule::Channel(channel))).say(" damage");}
                 if spec.accuracy!=0 {said=said.say(format!(", accuracy {:+}",spec.accuracy));}
-                if spec.penetration!=0 {said=said.say(format!(", past {}‰ of armor",spec.penetration));}
+                if spec.penetration!=0 {said=said.say(format!(", past {} of armor",percent(i64::from(spec.penetration))));}
                 if spec.unavoidable {said=said.say(", unavoidably");}
                 if !spec.on_hit.is_empty() {said=said.say("; on a hit ").then(self.effects(&spec.on_hit));}
                 said
             },
             Effect::Gauge {gauge,amount,share,who}=>{
                 let verb=match amount {Quantity::Const(value) if *value<0=>"drains ",Quantity::Const(_)=>"restores ",_=>"changes by "};
-                let amount=match amount {Quantity::Const(value)=>Prose::new(value.abs().to_string()),other=>self.quantity(other)};
-                Prose::new(verb).then(amount).say(if *share {"‰ of maximum "} else {" "}).then(self.rule(Rule::Gauge(*gauge))).say(on(who))
+                let amount_is_fixed=matches!(amount,Quantity::Const(_));
+                // An amount given as a share is thousandths of the gauge's maximum.
+                let amount=match amount {Quantity::Const(value) if *share=>Prose::new(percent(i64::from(value.abs()))),Quantity::Const(value)=>Prose::new(value.abs().to_string()),other=>self.quantity(other)};
+                let of=match (share,amount_is_fixed) {(false,_)=>" ",(true,true)=>" of maximum ",(true,false)=>" thousandths of maximum "};
+                Prose::new(verb).then(amount).say(of).then(self.rule(Rule::Gauge(*gauge))).say(on(who))
             },
             Effect::Treat {class,who}=>Prose::new(format!("treats what answers to {}{}",self.tag(*class),on(who))),
             Effect::ApplyStatus {status,ticks:lasting,stacks,who}=>Prose::new("applies ").then(self.rule(Rule::Status(*status)))
@@ -334,7 +400,7 @@ impl<'a> Ctx<'a> {
             Effect::Zone {state,present}=>Prose::new(format!("{} {} where the target stands",if *present {"leaves"} else {"clears"},pack.zone_tags.get(usize::from(*state)).map_or_else(||"a ground state".to_owned(),|zone|readable(&zone.name)))),
             Effect::Swap=>Prose::new("stows the weapon in hand and draws another"),
             Effect::Warn=>Prose::new("passes on the user's reading of every blow in flight"),
-            Effect::Tell {share}=>Prose::new(format!("tells the target what the user is sure of, held at {share}‰ of the user's confidence")),
+            Effect::Tell {share}=>Prose::new(format!("tells the target what the user is sure of, held at {} of the user's confidence",percent(i64::from(*share)))),
             Effect::Order {part}=>Prose::new(format!("orders the side onto the target{}",part.map_or(String::new(),|part|format!("'s {}",self.tag(part))))),
         }
     }
@@ -350,7 +416,7 @@ impl<'a> Ctx<'a> {
         if !abilities.is_empty() {causes.push(self.related(abilities));}
         for (index,gauge) in pack.gauges.iter().enumerate() {
             for threshold in gauge.thresholds.iter().filter(|threshold|threshold.status==status) {
-                causes.push(Prose::new(self.term_label(Term::Rule(Rule::Gauge(GaugeId(index as u8))))).say(format!(" {} {}‰",if threshold.below {"below"} else {"at or above"},threshold.share)));
+                causes.push(Prose::new(self.term_label(Term::Rule(Rule::Gauge(GaugeId(index as u8))))).say(format!(" {} {}",if threshold.below {"below"} else {"at or above"},percent(i64::from(threshold.share)))));
             }
         }
         for (index,other) in pack.statuses.iter().enumerate() {
@@ -358,7 +424,7 @@ impl<'a> Ctx<'a> {
         }
         for zone in pack.zone_tags.iter().filter(|zone|zone.status==Some(status)) {causes.push(Prose::new(format!("acting on {} ground",readable(&zone.name))));}
         for boss in pack.bridge.iter().flat_map(|bridge|&bridge.bosses) {
-            for phase in boss.phases.iter().filter(|phase|phase.status==Some(status)) {causes.push(Prose::new(self.term_label(Term::Rule(Rule::Species(boss.species)))).say(format!(" below {}‰ of its strength",phase.below)));}
+            for phase in boss.phases.iter().filter(|phase|phase.status==Some(status)) {causes.push(Prose::new(self.term_label(Term::Rule(Rule::Species(boss.species)))).say(format!(" below {} of its strength",percent(i64::from(phase.below)))));}
         }
         if let Some(role)=status_role(pack,status) {causes.push(Prose::new(role));}
         Prose::join(causes," · ")
@@ -412,7 +478,7 @@ impl<'a> Ctx<'a> {
                 let removers:Vec<Term>=pack.abilities.iter().enumerate().filter(|(_,ability)|any_effect(&ability.effects,|effect|matches!(effect,Effect::RemoveStatus {tag,..} if def.tags.contains(tag))||matches!(effect,Effect::Treat {class,..} if def.treat_tags.contains(class))))
                     .map(|(index,_)|Term::Rule(Rule::Ability(AbilityId(index as u16)))).collect();
                 if !removers.is_empty() {ends.push(self.related(removers));}
-                if pack.gauges.iter().any(|gauge|gauge.thresholds.iter().any(|threshold|threshold.status==id)) {ends.push(Prose::new(format!("the gauge coming back {}‰ past its line",pack.rules.threshold_slack)));}
+                if pack.gauges.iter().any(|gauge|gauge.thresholds.iter().any(|threshold|threshold.status==id)) {ends.push(Prose::new(format!("the gauge coming back {} past its line",percent(i64::from(pack.rules.threshold_slack)))));}
                 Explained::new("Status effect",title,summary).fact("Told as",self.told_as(TermKind::Status,id.0,&def.name))
                     .fact("On a trigger",Prose::join(def.triggers.iter().map(|(on,effects)|Prose::new(format!("when {}: ",spaced(on))).then(self.effects(effects))),"; "))
                     .fact("Caused by",causes).fact("Ended by",Prose::join(ends," · "))
@@ -422,11 +488,11 @@ impl<'a> Ctx<'a> {
             Term::Rule(Rule::Wound(id))=>{
                 let def=&pack.wounds[id.index()];
                 let bleeding=if def.bleed==0 {String::new()} else if def.clots==0 {format!("Bleeds {} blood each upkeep until treated",def.bleed)} else {format!("Bleeds {} blood each upkeep for {}",def.bleed,count(def.clots,"upkeep"))};
-                let healing=if def.permanent {"Never mends".to_owned()} else {format!("Mends in {}{}",count(def.heal_days,"day"),if def.needs_treatment {format!(", once treated; left untreated it takes {}‰ as long",pack.bridge.as_ref().map_or(1000,|bridge|bridge.untreated_heal))} else {String::new()})};
-                let mut summary=Prose::new(format!("A severity {} wound left by a blow that goes {}–{}‰ deep into ",def.severity,def.depth_min,def.depth_max))
+                let healing=if def.permanent {"Never mends".to_owned()} else {format!("Mends in {}{}",count(def.heal_days,"day"),if def.needs_treatment {format!(", once treated; left untreated it takes {} as long",times(i64::from(pack.bridge.as_ref().map_or(1000,|bridge|bridge.untreated_heal))))} else {String::new()})};
+                let mut summary=Prose::new(format!("A severity {} wound left by a blow that goes {} deep into ",def.severity,percent_span(i64::from(def.depth_min),i64::from(def.depth_max))))
                     .say(if def.part_tags.is_empty() {"a part".to_owned()} else {format!("a {} part",self.tags(&def.part_tags))});
                 if !def.channels.is_empty() {summary=summary.say(" with ").then(Prose::join(def.channels.iter().map(|channel|self.rule(Rule::Channel(*channel)))," or ")).say(" damage");}
-                let lost=if def.penalty>0 {format!("Takes {}‰ of what the part gives",def.penalty)} else {String::new()};
+                let lost=if def.penalty>0 {format!("Takes {} of what the part gives",percent(i64::from(def.penalty)))} else {String::new()};
                 let costs:Vec<&str>=[lost.as_str(),bleeding.as_str()].into_iter().filter(|cost|!cost.is_empty()).collect();
                 summary=summary.say(if costs.is_empty() {".".to_owned()} else {format!(". {}.",costs.join("; "))}).say(format!(" {healing}."));
                 Explained::new("Wound",title,summary).fact("Told as",self.told_as(TermKind::Wound,u16::from(id.0),&def.name))
@@ -438,12 +504,12 @@ impl<'a> Ctx<'a> {
                 let weight:u32=plan.parts.iter().map(|other|u32::from(other.weight)).sum();
                 let struck=u32::from(def.weight)*1000/weight.max(1);
                 let mut summary=Prose::new("Part of a ").then(self.the(Term::Body(body))).say(format!(" body with {} ",def.integrity)).name(Rule::Concept(Concept::Integrity),"integrity")
-                    .say(format!(": {struck}‰ of the blows that land on the body find it, and {}‰ of the damage done to it also comes off ",def.vital_share)).then(self.rule(Rule::Gauge(pack.core.vitality)))
-                    .say(format!(". It is wounded once {}‰ of its integrity is gone and crippled at {}‰.",plan.wounded_at,plan.crippled_at));
+                    .say(format!(": {} of the blows that land on the body find it, and {} of the damage done to it also comes off ",percent(i64::from(struck)),percent(i64::from(def.vital_share)))).then(self.rule(Rule::Gauge(pack.core.vitality)))
+                    .say(format!(". It is wounded once {} of its integrity is gone and crippled at {}.",percent(i64::from(plan.wounded_at)),percent(i64::from(plan.crippled_at))));
                 if def.severable {summary=summary.say(" It can be severed.");}
                 Explained::new("Body part",title,summary).fact("Told as",self.told_as(TermKind::Part,def.name_tag.0,&def.name))
                     .fact("Attached to",def.parent.map_or_else(Prose::default,|parent|self.rule(Rule::Part {body,part:parent})))
-                    .fact("Gives",Prose::join(def.capacities.iter().map(|(capacity,amount)|self.rule(Rule::Capacity(*capacity)).say(format!(" {amount}")))," · "))
+                    .fact("Gives",Prose::join(def.capacities.iter().map(|(capacity,amount)|self.rule(Rule::Capacity(*capacity)).say(format!(" {}",percent(i64::from(*amount)))))," · "))
                     .fact("Holds",Prose::new(def.slots.iter().map(|slot|readable(&pack.slots[slot.index()])).collect::<Vec<_>>().join(", ")))
             },
             Term::Rule(Rule::Ability(id))=>{
@@ -457,7 +523,7 @@ impl<'a> Ctx<'a> {
                 let tells=Prose::join(def.telegraph.iter().map(|tell|Prose::new(format!("at tick {}: ",tell.at)).then(self.rule(Rule::Cue(tell.cue))).say(" (").name(Rule::Concept(Concept::Specificity),"specificity").say(format!(" {})",tell.specificity)))," · ");
                 let mut needs:Vec<Prose>=Vec::new();
                 if def.hands>0 {needs.push(Prose::new(count(def.hands,"hand")));}
-                if def.proficiency>0 {needs.push(Prose::new(format!("{}‰ ",def.proficiency)).then(self.the(Word::Proficiency)));}
+                if def.proficiency>0 {needs.push(self.scaled(ScaleName::SkillProficiency,def.proficiency).say(" ").then(self.the(Word::Proficiency)));}
                 if def.requires!=Predicate::True {needs.push(self.predicate(&def.requires));}
                 if def.target_requires!=Predicate::True {needs.push(Prose::new("of the target: ").then(self.predicate(&def.target_requires)));}
                 let mut stopped:Vec<Prose>=Vec::new();
@@ -480,11 +546,11 @@ impl<'a> Ctx<'a> {
                 if def.regen!=0||def.regen_stat.is_some() {
                     drift=Prose::new(format!("{} each upkeep",def.regen.abs()));
                     if let Some(stat)=def.regen_stat {drift=drift.say(" + ").then(self.rule(Rule::Stat(stat)));}
-                    drift=drift.say(format!(", toward {}‰ of its maximum; an upkeep comes every {}",def.rest,ticks(pack.rules.upkeep_ticks)));
+                    drift=drift.say(format!(", toward {} of its maximum; an upkeep comes every {}",percent(i64::from(def.rest)),ticks(pack.rules.upkeep_ticks)));
                 }
-                let lines=Prose::join(def.thresholds.iter().map(|threshold|Prose::new(format!("{} {}‰: ",if threshold.below {"below"} else {"at or above"},threshold.share)).then(self.rule(Rule::Status(threshold.status))))," · ");
+                let lines=Prose::join(def.thresholds.iter().map(|threshold|Prose::new(format!("{} {}: ",if threshold.below {"below"} else {"at or above"},percent(i64::from(threshold.share)))).then(self.rule(Rule::Status(threshold.status))))," · ");
                 let mut summary=Prose::new(gauge_role(pack,id).unwrap_or("A measure every combatant carries through a fight."))
-                    .say(" Its maximum is ").then(maximum).say(match def.start {1000=>" and it starts full.".to_owned(),0=>" and it starts empty.".to_owned(),share=>format!(" and it starts at {share}‰ of that.")});
+                    .say(" Its maximum is ").then(maximum).say(match def.start {1000=>" and it starts full.".to_owned(),0=>" and it starts empty.".to_owned(),share=>format!(" and it starts at {} of that.",percent(i64::from(share)))});
                 if !drift.is_empty() {summary=summary.say(" It drifts by ").then(drift).say(".");}
                 let spent:Vec<Term>=pack.abilities.iter().enumerate().filter(|(_,ability)|ability.costs.iter().any(|(gauge,_)|*gauge==id)).map(|(index,_)|Term::Rule(Rule::Ability(AbilityId(index as u16)))).collect();
                 Explained::new("Gauge",title,summary).fact("Told as",self.told_as(TermKind::Gauge,u16::from(id.0),&def.name))
@@ -494,7 +560,7 @@ impl<'a> Ctx<'a> {
             },
             Term::Rule(Rule::Stat(id))=>{
                 let def=&pack.stats[id.index()];
-                let terms=Prose::join(def.terms.iter().map(|term|match term.source {StatSource::Attribute(attribute)=>self.rule(Rule::Attribute(attribute)),StatSource::Stat(stat)=>self.rule(Rule::Stat(stat))}.say(format!(" × {}‰",term.permille)))," + ");
+                let terms=Prose::join(def.terms.iter().map(|term|match term.source {StatSource::Attribute(attribute)=>self.rule(Rule::Attribute(attribute)),StatSource::Stat(stat)=>self.rule(Rule::Stat(stat))}.say(format!(" × {}",scales::factor(i64::from(term.permille)))))," + ");
                 let mut formula=if def.base!=0||terms.is_empty() {Prose::new(def.base.to_string())} else {Prose::default()};
                 if !terms.is_empty() {let joiner=if formula.is_empty() {""} else {" + "};formula=formula.say(joiner).then(terms);}
                 if !def.scale_by.is_empty() {formula=formula.say(", scaled by ").then(self.list(def.scale_by.iter().map(|capacity|Term::Rule(Rule::Capacity(*capacity)))));}
@@ -506,23 +572,23 @@ impl<'a> Ctx<'a> {
                 feeds.extend(pack.gauges.iter().enumerate().filter(|(_,gauge)|gauge.max_stat==Some(id)||gauge.regen_stat==Some(id)).map(|(index,_)|Term::Rule(Rule::Gauge(GaugeId(index as u8)))));
                 let summary=Prose::new(stat_role(pack,id).unwrap_or("A number worked out for each combatant from what they are and what they carry.")).say(" It is ").then(formula).say(".");
                 Explained::new("Stat",title,summary)
-                    .fact("Stages",if def.stage_cap>0 {Prose::new("each ").name(Rule::Concept(Concept::Stage),"stage").say(format!(" moves it {}‰, up to {} either way",def.stage_step,def.stage_cap))} else {Prose::default()})
+                    .fact("Stages",if def.stage_cap>0 {Prose::new("each ").name(Rule::Concept(Concept::Stage),"stage").say(format!(" moves it {}, up to {} either way",percent(i64::from(def.stage_step)),def.stage_cap))} else {Prose::default()})
                     .fact("Changed by",self.related(changed)).fact("Feeds",self.related(feeds))
             },
             Term::Rule(Rule::Channel(id))=>{
                 let def=&pack.channels[id.index()];
-                let summary=Prose::new(format!("A way damage is delivered. Of what armor absorbs of it, {}‰ wears the armor and {}‰ still reaches the body as blunt trauma; {}‰ of the force that lands comes off footing, and it takes a part off once {}‰ of the part's integrity is gone.{}",
-                    def.ablation,def.transfer,def.poise,def.sever_at,if def.elemental {" It is elemental."} else {""}));
+                let summary=Prose::new(format!("A way damage is delivered. Of what armor absorbs of it, {} wears the armor and {} still reaches the body as blunt trauma; {} of the force that lands comes off footing, and it takes a part off once {} of the part's integrity is gone.{}",
+                    percent(i64::from(def.ablation)),percent(i64::from(def.transfer)),percent(i64::from(def.poise)),percent(i64::from(def.sever_at)),if def.elemental {" It is elemental."} else {""}));
                 let wounds=pack.wounds.iter().enumerate().filter(|(_,wound)|wound.channels.contains(&id)).map(|(index,_)|Term::Rule(Rule::Wound(a2_battle::WoundId(index as u8))));
                 let weapons=pack.equipment.iter().enumerate().filter(|(_,piece)|matches!(&piece.kind,EquipKind::Weapon(weapon) if weapon.channel==id)).map(|(index,_)|Term::Rule(Rule::Equipment(a2_battle::EquipmentId(index as u16))));
                 Explained::new("Damage channel",title,summary).fact("Told as",self.told_as(TermKind::Channel,u16::from(id.0),&def.name))
-                    .fact("Pain",match pack.core.shock {Some(shock)=>Prose::new(format!("{}‰ of the damage that reaches the body, as ",def.shock)).then(self.rule(Rule::Gauge(shock))),None=>Prose::default()})
+                    .fact("Pain",match pack.core.shock {Some(shock)=>Prose::new(format!("{} of the damage that reaches the body, as ",percent(i64::from(def.shock)))).then(self.rule(Rule::Gauge(shock))),None=>Prose::default()})
                     .fact("Wounds",self.list(wounds)).fact("Dealt by",self.related(weapons))
             },
             Term::Rule(Rule::Family(id))=>{
                 let def=&pack.families[id.index()];
                 let weapons:Vec<Term>=pack.equipment.iter().enumerate().filter(|(_,piece)|matches!(&piece.kind,EquipKind::Weapon(weapon) if weapon.family==id)).map(|(index,_)|Term::Rule(Rule::Equipment(a2_battle::EquipmentId(index as u16)))).collect();
-                let learning=pack.bridge.as_ref().map_or(String::new(),|bridge|format!(" Each action resolved with one teaches {}‰ of what is still to learn of the family.",bridge.use_gain));
+                let learning=pack.bridge.as_ref().map_or(String::new(),|bridge|format!(" Each action resolved with one teaches {} of what is still to learn of the family.",percent(i64::from(bridge.use_gain))));
                 let summary=Prose::new(format!("A family of weapons that share their techniques: {} and {}. Skill with one is ",count(def.abilities.len() as i64,"technique"),count(weapons.len() as i64,"weapon")))
                     .then(self.the(Word::Proficiency)).say(format!(" with them all.{learning}"));
                 Explained::new("Weapon family",title,summary).fact("Told as",self.told_as(TermKind::Family,u16::from(id.0),&def.name))
@@ -538,14 +604,14 @@ impl<'a> Ctx<'a> {
             },
             Term::Rule(Rule::Attribute(id))=>{
                 let feeds=pack.stats.iter().enumerate().filter(|(_,stat)|stat.terms.iter().any(|term|term.source==StatSource::Attribute(id))).map(|(index,_)|Term::Rule(Rule::Stat(StatId(index as u8))));
-                let grows=pack.bridge.as_ref().and_then(|bridge|bridge.attributes.iter().find(|(attribute,_,_)|*attribute==id)).map_or(String::new(),|(_,base,per_level)|format!(" A player's is {base}, and {per_level}‰ more for each level past the first."));
+                let grows=pack.bridge.as_ref().and_then(|bridge|bridge.attributes.iter().find(|(attribute,_,_)|*attribute==id)).map_or(String::new(),|(_,base,per_level)|format!(" A player's is {base}, and {} more for each level past the first.",percent(i64::from(*per_level))));
                 let summary=Prose::new(format!("A raw measure of a combatant, set by its kind, that stats are worked out from.{grows}"));
                 Explained::new("Attribute",title,summary).fact("Feeds",self.related(feeds))
             },
             Term::Rule(Rule::Capacity(id))=>{
                 let scales=pack.stats.iter().enumerate().filter(|(_,stat)|stat.scale_by.contains(&id)).map(|(index,_)|Term::Rule(Rule::Stat(StatId(index as u8))));
                 let role=if pack.core.grip==Some(id) {" The engine reads it as grip: what holds a weapon."} else if pack.core.mobility==Some(id) {" The engine reads it as mobility: what moves a body."} else {""};
-                let summary=Prose::new(format!("What a body's parts give together. A wounded part gives {}‰ of its share and a crippled one {}‰; what is lost scales the stats that rest on it.{role}",pack.rules.capacity_wounded,pack.rules.capacity_crippled));
+                let summary=Prose::new(format!("What a body's parts give together. A wounded part gives {} of its share and a crippled one {}; what is lost scales the stats that rest on it.{role}",percent(i64::from(pack.rules.capacity_wounded)),percent(i64::from(pack.rules.capacity_crippled))));
                 Explained::new("Capacity",title,summary).fact("Scales",self.related(scales))
             },
             Term::Rule(Rule::Stance(id))=>{
@@ -554,8 +620,8 @@ impl<'a> Ctx<'a> {
             },
             Term::Rule(Rule::Prosthetic(id))=>{
                 let def=&pack.prosthetics[id.index()];
-                let gives=Prose::join(def.capacities.iter().map(|(capacity,share)|Prose::new(format!("{share}‰ of the ")).then(self.rule(Rule::Capacity(*capacity))))," and ");
-                let summary=Prose::new(format!("A made part worn where a lost {} part was. It gives back ",self.tags(&def.part_tags))).then(gives).say(format!(" the natural part gave, and is knocked off after taking {}‰ of that part's integrity.",def.integrity));
+                let gives=Prose::join(def.capacities.iter().map(|(capacity,share)|Prose::new(format!("{} of the ",percent(i64::from(*share)))).then(self.rule(Rule::Capacity(*capacity))))," and ");
+                let summary=Prose::new(format!("A made part worn where a lost {} part was. It gives back ",self.tags(&def.part_tags))).then(gives).say(format!(" the natural part gave, and is knocked off after taking {} of that part's integrity.",percent(i64::from(def.integrity))));
                 Explained::new("Made part",title,summary)
             },
             Term::Rule(Rule::Fact(id))=>{
@@ -570,11 +636,11 @@ impl<'a> Ctx<'a> {
                 let (eyebrow,mut summary)=match &def.kind {
                     EquipKind::Weapon(weapon)=>(if def.natural {"Natural weapon"} else {"Weapon in a fight"},Prose::new(if def.natural {"Part of the body that bears it, in the "} else {"A weapon of the "}).then(self.rule(Rule::Family(weapon.family)))
                         .say(format!(" family: power {} as ",weapon.power)).then(self.rule(Rule::Channel(weapon.channel)))
-                        .say(format!(" damage at reach {}, held in {}, past {}‰ of armor, and stopping {} when it blocks.",weapon.reach,count(weapon.hands,"hand"),weapon.penetration,weapon.block))),
-                    EquipKind::Armor(armor)=>("Armor in a fight",Prose::new("Armor over ").say(armor.covers.iter().map(|(tag,share)|format!("{} parts ({share}‰)",self.tag(*tag))).collect::<Vec<_>>().join(", ")).say(", stopping ")
+                        .say(format!(" damage at reach {}, held in {}, past {} of armor, and stopping {} when it blocks.",weapon.reach,count(weapon.hands,"hand"),percent(i64::from(weapon.penetration)),weapon.block))),
+                    EquipKind::Armor(armor)=>("Armor in a fight",Prose::new("Armor over ").say(armor.covers.iter().map(|(tag,share)|format!("{} parts ({})",self.tag(*tag),percent(i64::from(*share)))).collect::<Vec<_>>().join(", ")).say(", stopping ")
                         .then(Prose::join(armor.protection.iter().map(|(channel,amount)|Prose::new(format!("{amount} ")).then(self.rule(Rule::Channel(*channel))))," · ")).say(".")),
                 };
-                summary=summary.say(format!(" It has {} ",def.integrity)).name(Rule::Concept(Concept::Integrity),"integrity").say(if def.encumbrance!=0 {format!(" and slows its bearer by {}‰.",def.encumbrance)} else {".".to_owned()});
+                summary=summary.say(format!(" It has {} ",def.integrity)).name(Rule::Concept(Concept::Integrity),"integrity").say(if def.encumbrance!=0 {format!(" and slows its bearer by {}.",percent(i64::from(def.encumbrance)))} else {".".to_owned()});
                 let world=saved.world.links.equipment.iter().position(|mirrored|*mirrored==Some(id)).map_or_else(Prose::default,|kind|self.the(Ref::Kind(a2_base::ids::ItemKindId(kind as u16))));
                 Explained::new(eyebrow,title,summary).fact("Told as",self.told_as(TermKind::Equipment,id.0,&def.name)).fact("In the world",world)
                     .fact("Techniques",self.list(def.abilities.iter().map(|ability|Term::Rule(Rule::Ability(*ability))))).fact("While carried",self.modifiers(&def.modifiers))
@@ -582,8 +648,8 @@ impl<'a> Ctx<'a> {
             Term::Rule(Rule::Species(id))=>{
                 let def=&pack.species[id.index()];
                 let mut summary=Prose::new("A kind of combatant with a ").then(self.the(Term::Body(def.body))).say(" body that fights by the ").then(self.the(Term::Doctrine(def.doctrine)))
-                    .say(format!(" doctrine. Its parts are {}‰ as sturdy as the body plan's, and at zero ",def.bulk)).then(self.rule(Rule::Gauge(pack.core.vitality))).say(if def.downed {" it falls unconscious instead of dying."} else {" it dies."});
-                if !def.scales.is_empty() {summary=summary.say(" It holds ").then(Prose::join(def.scales.iter().map(|(gauge,scale)|Prose::new(format!("{scale}‰ of the usual ")).then(self.rule(Rule::Gauge(*gauge)))),", ")).say(".");}
+                    .say(format!(" doctrine. Its parts are {} as sturdy as the body plan's, and at zero ",percent(i64::from(def.bulk)))).then(self.rule(Rule::Gauge(pack.core.vitality))).say(if def.downed {" it falls unconscious instead of dying."} else {" it dies."});
+                if !def.scales.is_empty() {summary=summary.say(" It holds ").then(Prose::join(def.scales.iter().map(|(gauge,scale)|Prose::new(format!("{} of the usual ",percent(i64::from(*scale)))).then(self.rule(Rule::Gauge(*gauge)))),", ")).say(".");}
                 let world=saved.world.links.monsters.iter().position(|mirrored|*mirrored==Some(id)).map_or_else(Prose::default,|monster|self.the(Ref::Monster(a2_base::ids::MonsterId(monster as u16))));
                 Explained::new("Kind of combatant",title,summary).fact("Told as",self.told_as(TermKind::Species,id.0,&def.name)).fact("In the world",world)
                     .fact("Attributes",Prose::join(def.attributes.iter().enumerate().map(|(index,value)|self.rule(Rule::Attribute(a2_battle::AttributeId(index as u8))).say(format!(" {value}")))," · "))
@@ -601,9 +667,9 @@ impl<'a> Ctx<'a> {
             },
             Term::Doctrine(id)=>{
                 let def=&pack.doctrines[id.index()];
-                let weights=def.utility.iter().map(|(intent,weight)|format!("{} {weight}‰",spaced(intent))).collect::<Vec<_>>().join(", ");
-                let mut summary=Prose::new(format!("A way of fighting: {} tried in order, then whatever weighs most{}. Leaves below {}‰ ",count(def.rules.len() as i64,"rule"),if weights.is_empty() {String::new()} else {format!(" ({weights})")},def.retreat_below))
-                    .then(self.rule(Rule::Gauge(pack.core.vitality))).say(format!(" and drinks below {}‰, where the combatant brings no thresholds of its own (0‰ is never); it discounts danger to itself by {}‰.",def.potion_below,def.boldness));
+                let weights=def.utility.iter().map(|(intent,weight)|format!("{} {}",spaced(intent),percent(i64::from(*weight)))).collect::<Vec<_>>().join(", ");
+                let mut summary=Prose::new(format!("A way of fighting: {} tried in order, then whatever weighs most{}. Leaves below {} ",count(def.rules.len() as i64,"rule"),if weights.is_empty() {String::new()} else {format!(" ({weights})")},percent(i64::from(def.retreat_below))))
+                    .then(self.rule(Rule::Gauge(pack.core.vitality))).say(format!(" and drinks below {}, where the combatant brings no thresholds of its own (0% is never); it discounts danger to itself by {}.",percent(i64::from(def.potion_below)),percent(i64::from(def.boldness))));
                 if def.mercy {summary=summary.say(" It accepts a surrender.");}
                 if def.focus {summary=summary.say(" It joins the target its allies are on.");}
                 let mut users:Vec<Term>=pack.species.iter().enumerate().filter(|(_,species)|species.doctrine==id).map(|(index,_)|Term::Rule(Rule::Species(a2_battle::SpeciesId(index as u16)))).collect();
@@ -619,22 +685,25 @@ impl<'a> Ctx<'a> {
             },
             Term::Body(id)=>{
                 let def=&pack.bodies[id.index()];
-                let summary=Prose::new(format!("A body plan of {}. A part is wounded once {}‰ of its integrity is gone and crippled at {}‰; the body holds {} {} in engagement at once.",count(def.parts.len() as i64,"part"),def.wounded_at,def.crippled_at,def.engage,if def.engage==1 {"enemy"} else {"enemies"}));
+                let summary=Prose::new(format!("A body plan of {}. A part is wounded once {} of its integrity is gone and crippled at {}; the body holds {} {} in engagement at once.",count(def.parts.len() as i64,"part"),percent(i64::from(def.wounded_at)),percent(i64::from(def.crippled_at)),def.engage,if def.engage==1 {"enemy"} else {"enemies"}));
                 Explained::new("Body plan",title,summary).fact("Parts",self.list((0..def.parts.len()).map(|part|Term::Rule(Rule::Part {body:id,part:PartId(part as u8)}))))
             },
             Term::Skill(id)=>{
                 let careers=content.careers.iter().filter(|career|career.slot==Some(id)).map(|career|Term::Career(career.id));
                 let holders=saved.world.players.iter().filter(|player|player.slots.contains(&Some(id))).count();
+                let ladder=self.scale(ScaleName::SkillProficiency);
+                let (least,most)=(ladder.read(i32::MIN),ladder.read(i32::MAX));
                 let summary=Prose::new("A skill a player holds in one of two ").then(self.the(Word::SkillSlot)).say("s. ").name(Word::Proficiency,"Proficiency")
-                    .say(format!(" with it grows with use toward 1000‰ and is lost when the skill leaves its slot. {holders} of {} players ended the run with it slotted.",saved.world.players.len()));
+                    .say(" with it grows with use, from ").name(Term::Scale(ladder.def.id),least.short()).say(" toward ").name(Term::Scale(ladder.def.id),most.short())
+                    .say(format!(", and is lost when the skill leaves its slot. {holders} of {} players ended the run with it slotted.",saved.world.players.len()));
                 Explained::new("Skill",title,summary).fact("Slotted by",self.list(careers))
             },
             Term::Fact(id)=>{
                 let def=&content.facts[id.index()];
                 let about=def.args.iter().map(spaced).collect::<Vec<_>>().join(" and ");
-                let summary=Prose::new("A kind of fact a player can hold a ").then(self.the(Word::Belief)).say(format!(" in: it gives {} for {}. Confidence in it {}; it is kept back from telling at secrecy {}‰ and spreads as news at {}‰{}.",
-                    article(&spaced(def.value)),if about.is_empty() {"the world at large".to_owned()} else {article(&about)},if def.decay_per_day>0 {format!("fades by {}‰ a day",def.decay_per_day)} else {"does not fade".to_owned()},
-                    def.secrecy.get(),def.news.get(),if def.price>0 {format!("; it sells for about {} col",def.price)} else {String::new()}));
+                let summary=Prose::new("A kind of fact a player can hold a ").then(self.the(Word::Belief)).say(format!(" in: it gives {} for {}. Confidence in it {}; it is kept back from telling at secrecy {} and spreads as news at {}{}.",
+                    article(&spaced(def.value)),if about.is_empty() {"the world at large".to_owned()} else {article(&about)},if def.decay_per_day>0 {format!("fades by {} of certainty a day",percent(i64::from(def.decay_per_day)))} else {"does not fade".to_owned()},
+                    percent(i64::from(def.secrecy.get())),percent(i64::from(def.news.get())),if def.price>0 {format!("; it sells for about {} col",def.price)} else {String::new()}));
                 let holders=saved.world.players.iter().filter(|player|player.beliefs.iter().any(|belief|belief.key.kind==id)).count();
                 Explained::new("Kind of fact",title,summary).fact("Held by",Prose::new(format!("{holders} of {} players at the end of the run",saved.world.players.len())))
                     .fact("Lies",Prose::new(if def.lie_allowed {"May be told falsely"} else {"Cannot be told falsely"}))
@@ -642,25 +711,61 @@ impl<'a> Ctx<'a> {
             Term::Career(id)=>{
                 let def=&content.careers[id.index()];
                 let holders=saved.world.players.iter().filter(|player|player.mind.career.as_ref().is_some_and(|held|*held==id)).count();
-                let goals=def.goals.iter().map(|(goal,weight)|format!("{} {weight}",readable(&content.goals[goal.index()].name))).collect::<Vec<_>>().join(", ");
+                let goals=def.goals.iter().map(|(goal,weight)|format!("{} {}",readable(&content.goals[goal.index()].name),percent(i64::from(*weight)))).collect::<Vec<_>>().join(", ");
                 let mut summary=Prose::new(format!("A career: a player's own chosen way of getting by, which weights the goals they take up{}.",if goals.is_empty() {String::new()} else {format!(" ({goals})")}));
                 if let Some(skill)=def.slot {summary=summary.say(" It wants ").then(self.the(Term::Skill(skill))).say(" slotted.");}
-                summary=summary.say(format!(" {holders} of {} players ended the run in it; a change of career takes a better one by {} on {} reviews running.",saved.world.players.len(),content.tuning.career_margin,content.tuning.career_reviews));
+                summary=summary.say(format!(" {holders} of {} players ended the run in it; a change of career takes one better by {} on {} reviews running.",saved.world.players.len(),percent(i64::from(content.tuning.career_margin)),content.tuning.career_reviews));
                 Explained::new("Career",title,summary)
             },
             Term::Trait(id)=>{
-                let moved=content.drift.iter().flat_map(|rule|rule.changes.iter().filter(|(changed,_)|*changed==id).map(move |(_,amount)|format!("{} {amount:+}",readable(&rule.name)))).collect::<Vec<_>>().join(" · ");
-                let summary=Prose::new(format!("A dimension of a player's character, in ‰. It is set when the player arrives and drifts with what happens to them, never more than {} from where it began; a week's drift past {} is a turn worth telling in a life.",content.tuning.trait_drift_limit,content.tuning.trait_drift_significance));
+                let moved=content.drift.iter().flat_map(|rule|rule.changes.iter().filter(|(changed,_)|*changed==id).map(move |(_,amount)|format!("{} {}",readable(&rule.name),signed_percent(i64::from(*amount))))).collect::<Vec<_>>().join(" · ");
+                let summary=Prose::new(format!("A dimension of a player's character, from none of it to all of it. It is set when the player arrives and drifts with what happens to them, never more than {} of the whole from where it began; a week's drift past {} is a turn worth telling in a life.",percent(i64::from(content.tuning.trait_drift_limit)),percent(i64::from(content.tuning.trait_drift_significance))));
                 Explained::new("Trait",title,summary).fact("Moved by",Prose::new(moved))
             },
             Term::Pattern(id)=>{
                 let phases:Vec<Prose>=content.bosses.iter().flat_map(|boss|boss.phases.iter().enumerate().filter(|(_,phase)|phase.pattern==id).map(move |(index,phase)|(boss,index,phase)))
-                    .map(|(boss,index,phase)|self.the(Ref::Boss(boss.id)).say(if index==0 {" from the start".to_owned()} else {format!(" below {}‰ of its strength",phase.below_hp.get())})).collect();
+                    .map(|(boss,index,phase)|self.the(Ref::Boss(boss.id)).say(if index==0 {" from the start".to_owned()} else {format!(" below {} of its strength",percent(i64::from(phase.below_hp.get())))})).collect();
                 let name=&content.patterns[id.index()].name;
                 let looks=pack.bridge.iter().flat_map(|bridge|&bridge.bosses).flat_map(|boss|&boss.patterns).find(|(pattern,_)|pattern==name).map(|(_,tag)|self.tagged(*tag)).unwrap_or_default();
                 let summary=Prose::new("A named way a ").then(self.the(Word::FloorBoss)).say(" fights through one of its ").name(Word::Phase,"phases")
                     .say(format!(". Believing a phase follows it is knowing the look of {} before they are thrown.",count(looks.len() as i64,"technique")));
                 Explained::new("Boss pattern",title,summary).fact("Fought as",Prose::join(phases," · ")).fact("Techniques",self.list(looks))
+            },
+            Term::Condition(id)=>{
+                let def=&content.conditions[id.index()];
+                let summary=Prose::new(&def.describe).say(format!(" Lasts {}{}.",scales::duration(u32::from(def.lasts_minutes)),if def.graded {format!(", held at a grade from {} to {}",scales::numeral(1),scales::numeral(5))} else {String::new()}));
+                let mut fight=Prose::new(def.in_a_fight.as_deref().unwrap_or_default());
+                if let Some(status)=saved.world.links.conditions.get(id.index()).copied().flatten() {
+                    let lead=if fight.is_empty() {"Whoever carries it enters a fight "} else {" Whoever carries it enters a fight "};
+                    fight=fight.say(lead).then(self.rule(Rule::Status(status))).say(if def.graded {", a stack for each grade."} else {"."});
+                }
+                let craved=Prose::join(content.habits.iter().filter(|habit|habit.without==id).map(|habit|Prose::new("a day without, once dependent on ").then(self.the(Term::Habit(habit.id))))," · ");
+                Explained::new("Condition",def.title.clone(),summary)
+                    .fact("Slot",def.slot.map_or_else(Prose::default,|slot|Prose::new(format!("{}: another {} condition takes its place",slot.name(),slot.name()))))
+                    .fact("While it lasts",Prose::join(def.modifiers.iter().map(|modifier|self.person_modifier(modifier)),"; "))
+                    .fact("In a fight",fight)
+                    .fact("Becomes",def.then.map_or_else(Prose::default,|next|self.the(Term::Condition(next)).say(" when it runs out")))
+                    .fact("Follows",self.list(content.conditions.iter().filter(|other|other.then==Some(id)).map(|other|Term::Condition(other.id))))
+                    .fact("Brought on by",craved)
+            },
+            Term::Habit(id)=>{
+                let def=&content.habits[id.index()];
+                let holders=saved.world.players.iter().filter(|player|player.habits.iter().any(|known|known.kind==id)).count();
+                let summary=Prose::new(&def.describe).say(format!(" Giving in to it strengthens its hold by {} of the whole, each day eases it by {}, and {} without it lift it altogether.",
+                    percent(i64::from(def.gain_per_use)),percent(i64::from(def.fade_per_day)),count(def.dry_days_to_clear,"day")));
+                Explained::new("Habit",def.title.clone(),summary)
+                    .fact("Read on",self.the(Term::Scale(self.scale(ScaleName::Habit).def.id)))
+                    .fact("Tolerance",Prose::new("from ").then(self.scaled(ScaleName::Habit,i32::from(def.tolerance_at))))
+                    .fact("Dependence",Prose::new("from ").then(self.scaled(ScaleName::Habit,i32::from(def.dependence_at))).say(": a day without then brings on ").then(self.the(Term::Condition(def.without))))
+                    .fact("Held by",Prose::new(format!("{holders} of {} players at the end of the run",saved.world.players.len())))
+            },
+            Term::Scale(id)=>{
+                let def=&content.scales[id.index()];
+                // A scale the rules ask for by name says what its figures count; any other is its rungs alone.
+                let scale=ScaleName::ALL.iter().find(|name|content.runtime.scale(**name)==Some(id)).map_or(scales::Scale {def,measure:scales::Measure::Plain},|name|self.scale(*name));
+                let words=std::iter::once(def.below.as_str()).chain(def.rungs.iter().map(|rung|rung.word.as_str())).collect::<Vec<_>>().join(", ");
+                let summary=Prose::new(&def.describe).say(format!(" The words for {}, from the least: {words}.",def.quantity));
+                Explained::new("Scale",title,summary).fact("Rungs",Prose::new(scale.ladder()))
             },
             Term::Word(word)=>Explained::new("",title,self.word(word)),
         }
@@ -673,14 +778,14 @@ impl<'a> Ctx<'a> {
         let gauge=|gauge:Option<GaugeId>,word:&str|match gauge {Some(gauge)=>Prose::default().name(Rule::Gauge(gauge),word),None=>Prose::new(word)};
         match concept {
             Concept::Miss=>Prose::new("A blow whose ").then(margin()).say(format!(" fell below −{}: it does nothing.",rules.graze_band)),
-            Concept::Graze=>Prose::new("A blow whose ").then(margin()).say(format!(" fell within {} below zero: it lands with {}‰ of its power.",rules.graze_band,rules.graze_damage)),
+            Concept::Graze=>Prose::new("A blow whose ").then(margin()).say(format!(" fell within {} below zero: it lands with {} of its power.",rules.graze_band,percent(i64::from(rules.graze_damage)))),
             Concept::Hit=>Prose::new("A blow whose ").then(margin()).say(format!(" was zero or more and below {}: it lands in full.",rules.crit_margin)),
-            Concept::Precise=>Prose::new("A blow whose ").then(margin()).say(format!(" reached {} (an opening lowers that by {}): armor covers {}‰ as much against it and it wounds {}‰ as deep.",rules.crit_margin,rules.open_crit_shift,rules.crit_coverage,rules.precise_depth)),
+            Concept::Precise=>Prose::new("A blow whose ").then(margin()).say(format!(" reached {} (an opening lowers that by {}): armor covers {} as much against it and it wounds {} as deep.",rules.crit_margin,rules.open_crit_shift,percent(i64::from(rules.crit_coverage)),times(i64::from(rules.precise_depth)))),
             Concept::Block=>Prose::new("A guard that puts a weapon or shield in the way: it absorbs what the piece can stop, at a cost in ").then(gauge(pack.core.stamina,"stamina")).say(" and ").then(gauge(pack.core.poise,"poise")).say(" for the force it took."),
             Concept::Parry=>Prose::new("A guard that turns a blow aside: when it holds, the blow is spent and whoever parried may answer; when it fails, the blow lands as if unguarded."),
             Concept::Sound=>Prose::new("A part that gives everything it has to give."),
-            Concept::Wounded=>Prose::new(format!("A part that has lost enough of its integrity to give only {}‰ of what it gave.",rules.capacity_wounded)),
-            Concept::Crippled=>Prose::new(format!("A part past use: it gives {}‰ of what it gave, and what it held is dropped.",rules.capacity_crippled)),
+            Concept::Wounded=>Prose::new(format!("A part that has lost enough of its integrity to give only {} of what it gave.",percent(i64::from(rules.capacity_wounded)))),
+            Concept::Crippled=>Prose::new(format!("A part past use: it gives {} of what it gave, and what it held is dropped.",percent(i64::from(rules.capacity_crippled)))),
             Concept::Gone=>Prose::new("A part severed or ruined beyond any use; everything that hung below it went with it."),
             Concept::Severed=>Prose::new("A part taken off by a blow whose channel reached its severing share of the part's integrity. The loss never mends."),
             Concept::Death=>Prose::new("A combatant out of the fight for good. Someone downed and left untreated dies after ").say(count(rules.downed_upkeeps,"upkeep")).say("."),
@@ -700,13 +805,13 @@ impl<'a> Ctx<'a> {
             Concept::Tick=>Prose::new(format!("The fight's unit of time. Every action is so many ticks; a combatant's upkeep comes every {}.",rules.upkeep_ticks)),
             Concept::Integrity=>Prose::new("How much a part or a piece of equipment takes before it gives way. Wounds are measured in shares of it."),
             Concept::Severity=>Prose::new("How grave a wound is, from 1 (light) to 3 (grave)."),
-            Concept::Depth=>Prose::new(format!("How far one blow went into a part, in ‰ of the part's integrity; a precise hit counts {}‰ as deep. Depth chooses the wound.",rules.precise_depth)),
+            Concept::Depth=>Prose::new(format!("How far one blow went into a part, as a share of the part's integrity; a precise hit counts {} as deep. Depth chooses the wound.",times(i64::from(rules.precise_depth)))),
             Concept::Specificity=>Prose::new("How much a tell gives away: 1 that something is coming, 2 when, 3 what."),
             Concept::Perturbation=>Prose::new(format!("The part of a blow no one controls: a draw of at most ±{} from a stream named by the fight's seed, the actor and a counter, so the same fight always draws the same.",rules.margin_spread)),
-            Concept::Posture=>Prose::new(format!("How much of its evasion a combatant keeps: all of it when free, {}‰ while beginning an action and {}‰ while recovering from one.",rules.evasion_startup,rules.evasion_recovery)),
-            Concept::CalledShot=>Prose::new(format!("A blow aimed at a part: the aimed parts weigh {}‰ in where it lands, at a cost of {} accuracy.",rules.aim_focus,rules.aim_penalty)),
+            Concept::Posture=>Prose::new(format!("How much of its evasion a combatant keeps: all of it when free, {} while beginning an action and {} while recovering from one.",percent(i64::from(rules.evasion_startup)),percent(i64::from(rules.evasion_recovery)))),
+            Concept::CalledShot=>Prose::new(format!("A blow aimed at a part: the aimed parts weigh {} in where it lands, at a cost of {} accuracy.",percent(i64::from(rules.aim_focus)),rules.aim_penalty)),
             Concept::Helpless=>Prose::new("Unable to avoid, guard or react: blows are met with no defense at all."),
-            Concept::Coverage=>Prose::new(format!("The share of a spot a piece of armor covers; a roll under it finds armor, and a precise hit faces {}‰ of it.",rules.crit_coverage)),
+            Concept::Coverage=>Prose::new(format!("The share of a spot a piece of armor covers; a roll under it finds armor, and a precise hit faces {} of it.",percent(i64::from(rules.crit_coverage)))),
             Concept::Protection=>Prose::new("How much of a channel's force a piece of armor stops when it covers the spot."),
             Concept::Stage=>Prose::new("A categorical step on a stat: stages from every source add up, are capped, and each moves the stat by its authored share."),
             Concept::Exchange=>Prose::new("A stretch of the fight between two pauses: the telling starts a new one when more than a few ticks pass with nothing to tell."),
@@ -726,12 +831,16 @@ impl<'a> Ctx<'a> {
             Word::Attack=>Prose::new("The world's measure of how hard something strikes. A weapon's attack, with its upgrades, sets how well made its counterpart is in a fight."),
             Word::Defense=>Prose::new("The world's measure of how much something shrugs off. In a fight a piece of armor is known by its coverage and protection instead."),
             Word::SkillSlot=>Prose::new("One of the two places a player holds a skill. A skill taken out of its slot loses all its proficiency, so a late change of trade is dear."),
-            Word::Proficiency=>Prose::new("Practice, in ‰ of mastery. A skill's grows with use; in a fight a point of the world's combat skill is worth ").say(bridge.map_or(0,|bridge|bridge.proficiency).to_string()).say("‰ with the weapon in hand, on top of what that family of weapons has taught by use."),
+            Word::Proficiency=>{
+                let ladder=self.scale(ScaleName::SkillProficiency);
+                Prose::new("Practice, read on the ").then(self.the(Term::Scale(ladder.def.id))).say(format!(" scale ({}). A skill's grows with use; in a fight {} of the world's combat skill carries over to the weapon in hand, on top of what that family of weapons has taught by use.",
+                    std::iter::once(ladder.def.below.as_str()).chain(ladder.def.rungs.iter().map(|rung|rung.word.as_str())).collect::<Vec<_>>().join(", "),percent(i64::from(bridge.map_or(0,|bridge|bridge.proficiency)))))
+            },
             Word::Belief=>Prose::new(format!("What a player holds true, with a confidence and a source: seen, told or read. A player keeps at most {} and acts on beliefs, never on the truth.",tuning.belief_limit)),
-            Word::Durability=>Prose::new(format!("How much use a piece has left. A fight wears it by {}‰ of the integrity it lost there, and mending restores it.",bridge.map_or(0,|bridge|bridge.wear))),
+            Word::Durability=>Prose::new(format!("How much use a piece has left. A fight wears it by {} of the integrity it lost there, and mending restores it.",percent(i64::from(bridge.map_or(0,|bridge|bridge.wear))))),
             Word::Upgrade=>Prose::new(format!("Work on a weapon that raises its plus, each plus adding to its attack. A try takes {} minutes and materials, and can fail.",tuning.upgrade_minutes)),
             Word::Vendor=>Prose::new("A shop that sells from a fixed stock and buys anything at its lower price."),
-            Word::Drops=>Prose::new("What a creature may leave behind, each with its chance in ‰ for every one killed."),
+            Word::Drops=>Prose::new("What a creature may leave behind, each with its chance for every one killed."),
             Word::SafeHaven=>Prose::new("A place where nothing attacks and players can rest, trade and meet."),
             Word::DangerousGround=>Prose::new("A place where creatures are met; how often and which is set by its encounter table."),
             Word::LevelBand=>Prose::new("The levels a place is meant for. Hunting there far above it earns little experience; far below it is how people die."),
@@ -745,7 +854,7 @@ impl<'a> Ctx<'a> {
             Word::Side=>Prose::new("Who fought together. The party is the players; everything they met is on the other side, with whatever its fight called in."),
             Word::Draughts=>Prose::new("Healing draughts carried into the fight."),
             Word::DrinkBelow=>Prose::new("The share of full strength below which this fighter means to drink a draught: their own policy."),
-            Word::LeaveBelow=>Prose::new(format!("The share of full strength below which this fighter means to break off: {}‰ of their own retreat policy, and sooner once stress has shaken them.",bridge.map_or(1000,|bridge|bridge.flee_share))),
+            Word::LeaveBelow=>Prose::new(format!("The share of full strength below which this fighter means to break off: {} of their own retreat policy, and sooner once stress has shaken them.",percent(i64::from(bridge.map_or(1000,|bridge|bridge.flee_share))))),
             Word::OldWounds=>Prose::new(format!("Injuries carried in from earlier fights. A person keeps a record of at most {}.",bridge.map_or(0,|bridge|bridge.injury_limit))),
             Word::Commission=>Prose::new("An agreement between two players for work on a piece of equipment: the customer hands over the piece and materials, the smith attempts the upgrade, returns it and is paid."),
             Word::FloorBoss=>Prose::new(format!("The enemy whose defeat clears the floor and ends the run. Players at level {} or above gather a raid of at least {} to try it.",tuning.raid_min_level,tuning.raid_min_size)),
@@ -754,10 +863,34 @@ impl<'a> Ctx<'a> {
     }
 }
 
+/// A span of shares as one figure: "10–30%".
+fn percent_span(from:i64,to:i64)->String {format!("{}–{}",percent(from).trim_end_matches('%'),percent(to))}
 fn article(noun:&str)->String {format!("{} {noun}",if noun.starts_with(['a','e','i','o','u']) {"an"} else {"a"})}
 
 // ── What no pack defines ─────────────────────────────────────────────────────
-// The three tables below are the only hand-written explanations in the report.
+// The tables below are the only hand-written explanations in the report.
+
+/// How a change to one of a person's stats is said: what it is a rate of, and the word
+/// for more of it and for less. The stats are a closed set the world's rules read, so
+/// their words are written here and not in a pack.
+fn stat_words(stat:Stat)->(&'static str,&'static str,&'static str) {
+    match stat {
+        Stat::FatigueRate=>("tires","faster","slower"),Stat::RestRate=>("rests off fatigue","faster","slower"),
+        Stat::MendingRate=>("wounds mend","faster","slower"),Stat::HpRecovery=>("recovers health","faster","slower"),
+        Stat::StressGain|Stat::StressGainFrom(_)=>("takes","more stress","less stress"),Stat::StressFade=>("stress eases","faster","slower"),
+        Stat::ShakenAt=>("takes","more stress to shake","less stress to shake"),Stat::LeisureNeed=>("needs","more leisure","less leisure"),
+        Stat::WarmthGain=>("warms to people","faster","slower"),Stat::Persuasion=>("persuades","better","worse"),
+        Stat::ComfortNeed=>("needs","more comfort","less comfort"),Stat::Speed(_)=>("works","faster","slower"),
+        Stat::HabitGain(_)=>("takes hold","faster","slower"),Stat::Fight(_)=>("fights","better","worse"),
+    }
+}
+fn stress_cause_name(cause:StressCause)->&'static str {
+    match cause {
+        StressCause::FriendDied=>"a friend's death",StressCause::SawDeath=>"seeing a death",StressCause::NearDeath=>"nearly dying",StressCause::Betrayed=>"betrayal",
+        StressCause::Debt=>"debt",StressCause::SleptRough=>"sleeping rough",StressCause::Unfed=>"going unfed",StressCause::Craving=>"a craving",
+        StressCause::Homesick=>"homesickness",StressCause::Fear=>"fear",
+    }
+}
 
 /// The word for one of the engine's notions, as a sheet's title and in a sentence.
 fn concept_name(concept:Concept)->&'static str {

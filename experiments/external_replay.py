@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive the local text controller and verify its saved external input replay."""
+"""Drive the local text controller in its wire form and verify its saved external input replay."""
 import argparse
 import json
 import os
@@ -14,7 +14,7 @@ PROMPT = b"Enter a command (help lists verbs), a Turn JSON object, or quit.\n"
 
 
 def documents(text):
-    """The text client prints pretty JSON documents between human prompts."""
+    """With --json the text client prints pretty JSON documents between its prompts."""
     decoder = json.JSONDecoder()
     values = []
     pending = ""
@@ -126,7 +126,7 @@ def run(binary, content, output, seed, player):
     copied = output / "worldlab"
     shutil.copy2(binary, copied)
     saved = output / "run"
-    command = [str(copied), "play", "--as", str(player), "--seed", str(seed),
+    command = [str(copied), "play", "--as", str(player), "--json", "--seed", str(seed),
         "--content", str(content), "--day-cap", "1", "--output", str(saved)]
     with (output / "client.stderr").open("wb") as stderr, (output / "transcript.jsonl").open("w") as transcript:
         client = Client(command, stderr, transcript)

@@ -1,6 +1,11 @@
 mod cards;
 mod import;
 mod import_floors;
+mod import_life;
+mod life;
+mod life_check;
+mod near;
+mod pack;
 
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -22,10 +27,13 @@ Commands:
       --examples is a directory of example parts shown in the prompt; they must themselves pass the check.
   import-cards <DIR> --into <INTO> [--dry-run]
       Write a checked directory of content-card parts into a content tree as its own source files.
+      An arsenal pack becomes weapon types, statuses, body plans and floors; a life pack becomes the
+      world pack's scales, conditions and habits, and its other kinds are noted and left.
       --into is the content tree to read what exists from and to write into; --dry-run says what
       would be written and changes nothing.
   check-cards <DIR> --world <WORLD> --battle <BATTLE>
       Check a directory of content-card parts (`*.json`) against themselves and against what the packs already define.
+      The cards say which kind of pack the directory is: an arsenal pack or a life pack, never both.
 
 Options:
   -h, --help  Print this help (also accepted after a command)
@@ -140,21 +148,26 @@ fn run(cmd: Cmd) -> Result<()> {
             Ok(())
         }
         Cmd::ImportCards { dir, into, dry_run } => {
-            if !dry_run { import::clear(&into)?; }
-            // What exists is read without touching the locks: they describe the tree with the
-            // pack in it, which is only true again once the import has been written.
-            let battle = a2_cardinal::battle::compile_battle_unlocked(&into)?.0;
-            let inventory = cards::Inventory::of(&a2_cardinal::compile(&into)?, &battle);
-            let parts = cards::read(&dir)?;
-            let engine = import::Engine::of(&battle);
-            let imported = import::import(&parts, &inventory, &engine);
-            let kept = if dry_run { Vec::new() } else { import::write(&into, &imported)? };
-            if !dry_run {
-                // What was written has to build, and the locks have to say so.
-                let battle = a2_cardinal::battle::compile_battle(&into)?;
-                a2_cardinal::battle::text::compile_text(&into, &battle)?;
-                a2_cardinal::battle::check_bridge(&a2_cardinal::compile(&into)?, &battle)?;
-            }
+            let (imported, kept) = match pack::read(&dir)? {
+                pack::Pack::Arsenal(parts) => {
+                    if !dry_run { import::clear(&into, import::owns)?; }
+                    // What exists is read without touching the locks: they describe the tree with the
+                    // pack in it, which is only true again once the import has been written.
+                    let battle = a2_cardinal::battle::compile_battle_unlocked(&into)?.0;
+                    let inventory = cards::Inventory::of(&a2_cardinal::compile(&into)?, &battle);
+                    let engine = import::Engine::of(&battle);
+                    let imported = import::import(&parts, &inventory, &engine);
+                    let kept = if dry_run { Vec::new() } else { import::write(&into, &imported)? };
+                    if !dry_run {
+                        // What was written has to build, and the locks have to say so.
+                        let battle = a2_cardinal::battle::compile_battle(&into)?;
+                        a2_cardinal::battle::text::compile_text(&into, &battle)?;
+                        a2_cardinal::battle::check_bridge(&a2_cardinal::compile(&into)?, &battle)?;
+                    }
+                    (imported, kept)
+                }
+                pack::Pack::Life(parts) => import_life::into(&into, &parts, dry_run)?,
+            };
             #[allow(clippy::print_stdout)]
             {
                 for note in &imported.notes { println!("note: {note}"); }
@@ -165,12 +178,15 @@ fn run(cmd: Cmd) -> Result<()> {
         }
         Cmd::CheckCards { dir, world, battle } => {
             let inventory = cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
-            let parts = cards::read(&dir)?;
-            let problems = cards::check(&parts, &inventory);
+            let (parts, cards, problems, allowed) = match pack::read(&dir)? {
+                pack::Pack::Arsenal(parts) => (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), cards::check(&parts, &inventory), Vec::new()),
+                pack::Pack::Life(parts) => { let checked = life_check::check(&parts, &inventory); (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed) }
+            };
             #[allow(clippy::print_stdout)]
             {
+                for allowance in &allowed { println!("allowed: {allowance}"); }
                 for problem in &problems { println!("{problem}"); }
-                println!("{} parts, {} cards, {} problems", parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), problems.len());
+                println!("{parts} parts, {cards} cards, {} problems{}", problems.len(), if allowed.is_empty() { String::new() } else { format!(", {} allowed", allowed.len()) });
             }
             if problems.is_empty() { Ok(()) } else { Err(format!("the pack has {} problems", problems.len()).into()) }
         }

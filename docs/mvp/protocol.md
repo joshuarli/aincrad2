@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](../STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`8`); every observation carries it as `protocol`.
+constant in the crate (`9`); every observation carries it as `protocol`.
 
 No model-driven controller exists. Anything that can turn an `Observation`
 into a `Turn` can drive a player.
@@ -65,13 +65,21 @@ fact/guide exchanges in the current calendar week (`floor(day / 7)`), once per
 exchange regardless of the number of topics or books. The count resets with
 the week and reveals no other player's sales.
 
-The example is abridged: `self` also carries `injuries`, `stress` and
-`stress_shaken`, and the observation carries `mind`, `beliefs`, `relationships`,
+`self.conditions` lists what the person is carrying for now, in the order it was
+taken on: each a condition `kind`, the `grade` it is held at (1 to 5; always 1 for a
+condition that has no grades) and `until`, the minute it runs out. `self.habits`
+lists what has some hold on them, ascending by `kind`, each with its `level` (0 to
+1000). Both are bare ids into the pack's `conditions` and `habits` tables.
+`self.stress_shaken` is the person's own threshold: what they are carrying can move
+it. Protocol version 9 adds these two lists.
+
+The example is abridged: `self` also carries `injuries`, `stress`,
+`stress_shaken`, `conditions` and `habits`, and the observation carries `mind`, `beliefs`, `relationships`,
 `opportunities` and `battle`. `a2_protocol::Observation` is the complete contract.
 
 ```json
 {
-  "protocol": 8,
+  "protocol": 9,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
@@ -271,7 +279,7 @@ for truth.
 ## 6. The text client (`worldlab play`)
 
 ```
-worldlab play --as <PLAYER> [--seed N] [--content DIR] [--players N] [--overlay FILE]
+worldlab play --as <PLAYER> [--json] [--seed N] [--content DIR] [--players N] [--overlay FILE]
               [--battle-content DIR] [--battle-text DIR] [--day-cap DAYS] [-o RUN_DIR]
 ```
 
@@ -280,11 +288,11 @@ options ([worldlab.md §2](worldlab.md#2-commands)). With `-o` the session is sa
 as a run directory (`inputs.log` included), so `verify` and `trace` work on it.
 
 A REPL over the same protocol. Whenever a decision is pending it prints the
-observation as JSON (ids, not names), then reads one line: a command, or a
-complete `Turn` as a JSON object. Inspection commands never advance the clock:
+observation, then reads one line: a command, or a complete `Turn` as a JSON
+object. Inspection commands never advance the clock:
 
 ```
-look                      the whole observation
+look                      the observation
 status | mind             self, or the mind
 beliefs [fact-kind]       held beliefs, optionally of one kind
 relationships | messages | commitments
@@ -293,10 +301,32 @@ help                      the verbs, with their descriptions
 quit
 ```
 
+The client prints in one of two forms; the protocol is the same under both, and a
+controller always receives integers.
+
+- **For a person** (the default): the observation in words. Health, fatigue,
+  stress, skill proficiency, a habit's hold, a belief's confidence and age, warmth,
+  trust and respect, and a quoted chance of success are each the word the pack's
+  scale has for the figure ([worldlab.md §9](worldlab.md#words-before-numbers));
+  conditions show their title, grade, time left and authored line. Col, counts,
+  levels, experience, days, hours, durability and every id a command takes stay
+  numbers, and people and places are named with their id beside them. A policy's
+  thresholds and what has no scale yet (a trait, familiarity, a goal's progress) are
+  percentages. `look` counts the beliefs held and `beliefs` lists them. A nested
+  protocol value (a proposal, an action, an opening's act) is shown in its compact
+  JSON, which is what a command takes back. A `TurnReport` reads `Done.` or names
+  each act and action that did not happen.
+- **For a program** (`--json`): every observation, inspection, journal and
+  `TurnReport` as pretty-printed JSON exactly as the protocol carries it (ids, not
+  names; thousandths, not words). The prompt line is the same in both forms.
+
+Commands take what the protocol takes in either form: `set-policy` thresholds are
+thousandths (`400` is 40%).
+
 Every other command maps one-to-one to an act or an action (`help` lists them with
 their descriptions; the argument forms are in `crates/worldlab/src/client.rs`).
 Acts queue; an action sends the queued acts and itself as one `Turn` and prints the
-`TurnReport` (`act_failures`, `action_failure`):
+`TurnReport` (`act_failures`, `action_failure` under `--json`):
 
 ```
 > reply 912 accept
@@ -321,7 +351,7 @@ python3 experiments/external_replay.py --worldlab target/release/worldlab \
 ```
 
 The output directory must be new (`--seed`, default 42, and `--player`, default 17,
-choose the session). The script drives `worldlab play` with the copied binary: it
+choose the session). The script drives `worldlab play --json` with the copied binary: it
 checks that `look` leaves the observation unchanged, submits four shared `Turn`
 objects (the first reapplies the observed policy and waits, the rest alternate
 travel with waiting), accepts only successful reports, and quits at a pending

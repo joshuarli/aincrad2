@@ -50,6 +50,12 @@ contract! {
 
     pub struct SkillStatus { pub slot: u8, pub skill: SkillId, pub proficiency: Permille }
 
+    /// A timed state on the person: which, at what grade (1..=5), and when it runs out.
+    pub struct ConditionStatus { pub kind: ConditionId, pub grade: u8, pub until: SimTime }
+
+    /// How far a habit has hold of the person, 0..=1000.
+    pub struct HabitStatus { pub kind: HabitId, pub level: u16 }
+
     pub struct PartyStatus {
         pub id: PartyId,
         pub suspended: bool,
@@ -88,6 +94,10 @@ contract! {
         pub stress: u16,
         /// At or above this, nerve is shaken and the body retreats sooner.
         pub stress_shaken: u16,
+        /// What the person is carrying for now, in the order it was taken on.
+        pub conditions: Vec<ConditionStatus>,
+        /// What has some hold on them, ascending by kind.
+        pub habits: Vec<HabitStatus>,
         pub skills: Vec<SkillStatus>,
         pub inventory: Vec<InventoryEntry>,
         pub quests: Vec<QuestStatus>,
@@ -489,6 +499,14 @@ mod reference_tests {
         let memory = ReasonRef::Memory { about: PlayerId(2), slot: 1 };
         assert_eq!(serde_json::to_value(&memory).unwrap(), serde_json::json!({"memory":{"about":2,"slot":1}}));
         assert!(serde_json::from_value::<PartyStatus>(serde_json::json!({"id":7,"suspended":false,"leader":{"id":1},"members":[1,2],"next_action":null})).is_err());
+        let condition = ConditionStatus { kind: ConditionId(4), grade: 3, until: SimTime(1560) };
+        let json = serde_json::json!({"kind":4,"grade":3,"until":1560});
+        assert_eq!(serde_json::to_value(&condition).unwrap(), json);
+        assert_eq!(serde_json::from_value::<ConditionStatus>(json).unwrap(), condition);
+        let habit = HabitStatus { kind: HabitId(1), level: 720 };
+        let json = serde_json::json!({"kind":1,"level":720});
+        assert_eq!(serde_json::to_value(&habit).unwrap(), json);
+        assert_eq!(serde_json::from_value::<HabitStatus>(json).unwrap(), habit);
     }
 
     #[test]

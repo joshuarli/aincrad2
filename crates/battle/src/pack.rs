@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 6;
+pub const BATTLE_PACK_FORMAT: u32 = 7;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -161,7 +161,7 @@ impl BossBridge {
                 let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped { slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
                 steps.push(ScriptStep { when: when(), action: ScriptAction::Spawn(Box::new(CombatantSetup {
                     id: ActorId(arriving), side, species: sentinel, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), injuries: Vec::new(),
-                    start_shares: Vec::new(), start_gauges: Vec::new(), knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
+                    start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
                 })) });
                 arriving += 1;
             }
@@ -859,6 +859,8 @@ pub struct StatusDef {
     pub open: bool,
     /// Carried out of the fight in the bearer's carryover.
     pub lasting: bool,
+    /// The world condition a person holding it walks into a fight with this status for.
+    pub mirrors: Option<String>,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

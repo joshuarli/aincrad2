@@ -17,7 +17,7 @@ fn human(lab: &Lab, id: u16, side: u8) -> CombatantSetup {
     let sword = sword(lab);
     CombatantSetup {
         id: ActorId(id), side: SideId(side), species: a2_battle::SpeciesId(species as u16), body: lab.pack.species[species].body, attributes: vec![], build: Default::default(),
-        equipment: vec![a2_battle::Equipped { slot: lab.pack.equipment[sword.index()].slot, equipment: sword, integrity: 100, quality: 1000, provenance: 0 }], consumables: vec![], injuries: vec![], start_shares: vec![], start_gauges: vec![],
+        equipment: vec![a2_battle::Equipped { slot: lab.pack.equipment[sword.index()].slot, equipment: sword, integrity: 100, quality: 1000, provenance: 0 }], consumables: vec![], injuries: vec![], start_shares: vec![], start_gauges: vec![], start_statuses: vec![],
         knowledge: vec![], doctrine: lab.pack.species[species].doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
     }
 }

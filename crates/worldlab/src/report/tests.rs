@@ -1,5 +1,7 @@
 use super::*;
 use crate::storage::{RunMeta,RUN_FORMAT};
+use a2_analysis::scales;
+use a2_content::runtime::ScaleName;
 use a2_base::{SimTime,ids::FightId};
 use a2_sim::bridge::{FightRecord,FightResult};
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
@@ -134,7 +136,12 @@ fn a_fatal_fight_sheet_is_told_from_the_record_and_escapes_every_name() {
     assert!(sheet.contains(&format!("faced <a class=\"ref\" href=\"#{0}\" data-ref=\"{0}\"",monster.key())),"the creature faced is a link");
     assert!(sheet.contains("&lt;fighter &amp; friend&gt;"));assert!(!html.contains("<fighter & friend>"));
     assert!(!sheet.contains("Carried"),"what a fighter carried is not a fact of the fight: {sheet}");
-    assert!(unlinked(&sheet).contains("333‰ strength")&&unlinked(&sheet).contains("1000‰ strength"),"each fighter enters at the strength they had");
+    // Strength on entering is said as health is between fights; the figure rides behind the word.
+    let health=|share:i32|scales::read(&saved.content,ScaleName::HealthBetweenFights,share);
+    assert_ne!(health(333).word(),health(1000).word());
+    assert!(unlinked(&sheet).contains(&format!("strength: {}</span>",health(333).short()))&&unlinked(&sheet).contains(&format!("strength: {}</span>",health(1000).short())),"each fighter enters at the strength they had");
+    assert!(sheet.contains(&format!("{}: {};",health(333).word(),health(333).range()))&&sheet.contains("strength on entering stands at 333."),"and whoever asks is told the figure");
+    assert!(!sheet.contains("class=\"meta carried\""),"no one here carried a condition into the fight");
     // The telling is the narrator's, from the fight resolved again.
     let told=sheet.split("data-battle-sheet").nth(1).expect("the narrated fragment is embedded");
     assert!(told.contains("&lt;fighter &amp; friend&gt;"),"the narrator is given the world's names, escaped");
@@ -667,7 +674,7 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     let (def,text)=(&pack.statuses[status.index()],entry_text(&library,&key));
     if def.duration>0 {assert!(text.contains(&format!("Lasts {} tick",def.duration)),"how long {} lasts: {text}",def.name);}
     for modifier in &def.modifiers {
-        let amount=match modifier.kind {ModKind::Flat=>format!(" {:+}",modifier.amount),ModKind::Stage=>format!(" {:+} stage",modifier.amount),ModKind::Permille=>format!(" {:+}‰",modifier.amount)};
+        let amount=match modifier.kind {ModKind::Flat=>format!(" {:+}",modifier.amount),ModKind::Stage=>format!(" {:+} stage",modifier.amount),ModKind::Permille=>format!(" {}",scales::signed_percent(i64::from(modifier.amount)))};
         assert!(text.contains(&format!("{}{amount}",pack.stats[modifier.stat.index()].name.replace('-'," "))),"what {} changes: {text}",def.name);
     }
     if !def.periodic.is_empty() {assert!(text.contains(&format!("Every {} tick",def.interval)),"{text}");}
@@ -677,7 +684,7 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     // A wound a blow left.
     let (wound,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::WoundCreated {kind,..}=>mentioned(Term::Rule(Rule::Wound(kind))).map(|key|(kind,key)),_=>None}).expect("the log names a wound");
     let (def,text)=(&pack.wounds[wound.index()],entry_text(&library,&key));
-    assert!(text.contains(&format!("A severity {} wound",def.severity))&&text.contains(&format!("{}–{}‰ deep",def.depth_min,def.depth_max)),"{text}");
+    assert!(text.contains(&format!("A severity {} wound",def.severity))&&text.contains(&format!("{}–{} deep",scales::percent(i64::from(def.depth_min)).trim_end_matches('%'),scales::percent(i64::from(def.depth_max)))),"{text}");
     if !def.permanent {assert!(text.contains(&format!("Mends in {} day",def.heal_days)),"{text}");}
     if def.bleed>0 {assert!(text.contains(&format!("leeds {} blood",def.bleed)),"{text}");}
     // A technique someone struck with.
@@ -727,6 +734,8 @@ fn every_term(saved:&SavedRun)->Vec<Term> {
     terms.extend(content.skills.iter().map(|skill|Term::Skill(skill.id)));terms.extend(content.facts.iter().map(|fact|Term::Fact(fact.id)));
     terms.extend(content.careers.iter().map(|career|Term::Career(career.id)));terms.extend(content.patterns.iter().map(|pattern|Term::Pattern(pattern.id)));
     terms.extend(content.traits.iter().map(|kind|Term::Trait(kind.id)));
+    terms.extend(content.conditions.iter().map(|condition|Term::Condition(condition.id)));terms.extend(content.habits.iter().map(|habit|Term::Habit(habit.id)));
+    terms.extend(content.scales.iter().map(|scale|Term::Scale(scale.id)));
     terms.extend(Word::ALL.map(Term::Word));
     terms
 }
@@ -748,6 +757,8 @@ fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
         let text=entry_text(&library,key);
         assert!(!text.contains('{')&&!text.contains("  ")&&!sheet_in(&library,key).contains("data-title=\"\""),"{key}: {text}");
         assert!(tooltip(&library,key).len()>=20,"{key} says what it is: {}",tooltip(&library,key));
+        // A rule's coefficient is a percentage or a multiple, and a line on a scale is the scale's word.
+        assert!(!text.contains('‰')&&!text.to_lowercase().contains("permille"),"{key} counts in thousandths at the reader: {text}");
     }
     // What an entry's sheet links to is in the library too: nothing opens onto nothing.
     for target in library.split("data-term=\"").skip(1).chain(library.split("data-ref=\"").skip(1)).map(|rest|rest.split('"').next().unwrap()) {
@@ -931,4 +942,92 @@ fn common_gauges_do_not_expand_the_codex_to_unused_weapon_techniques() {
     for target in library.split("data-term=\"").skip(1).chain(library.split("data-ref=\"").skip(1)).map(|rest|rest.split('"').next().unwrap()) {
         assert!(library.contains(&format!("data-sheet=\"{target}\"")),"{target} has a linked explanation");
     }
+}
+
+/// The page with every calculation view taken out: what is left is what a reader is told
+/// without asking for the arithmetic.
+fn without_calculations(html:&str)->String {
+    let mut parts=html.split("<div class=\"calc\">");
+    let mut out=parts.next().unwrap().to_owned();
+    for part in parts {out.push_str(part.split_once("</div>").expect("a calculation view closes").1);}
+    out
+}
+#[test]
+fn a_real_runs_report_says_quantities_in_words_outside_its_calculation_views() {
+    let content=crate::test_support::content();let (pack,text)=battle();
+    let mut world=corpus(3).clone();
+    // Someone the standings name, alive and practiced at a slotted skill, so their sheet is in the page.
+    let run=SavedRun {root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world:world.clone(),inputs:vec![]};
+    let practiced=|player:&a2_sim::state::Player|player.slots.iter().flatten().find_map(|skill|player.proficiency.get(skill).filter(|held|held.get()>0).map(|held|(*skill,i32::from(held.get()))));
+    let (player,(skill,held))=Standings::new(&run).order.iter().take(10).find_map(|id|{let player=&world.players[id.index()];practiced(player).filter(|_|player.is_alive()).map(|found|(*id,found))}).expect("one of the ten strongest is alive and practiced");
+    let condition=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition");
+    world.apply_condition(player,condition.id,3);
+    let habit=&content.habits[0];
+    world.use_habit(player,habit.id);
+    let saved=SavedRun {world,..run};
+    let html=render(&saved);
+    assert!(html.contains("<div class=\"calc\">"),"the run kept a fight with arithmetic to fold away");
+    let told=without_calculations(&html);
+    for counted in ["‰","permille","Permille"] {
+        let at=told.find(counted);
+        assert!(at.is_none(),"the page says {counted} outside a calculation: …{}…",at.map_or("",|at|{let from=told[..at].char_indices().rev().nth(160).map_or(0,|(index,_)|index);&told[from..(at+160).min(told.len())]}));
+    }
+    let sheet=unlinked(sheet_in(&html,&Ref::Player(player).key()));
+    assert!(sheet.contains(&format!("{} {} ",condition.title,scales::numeral(3)))&&sheet.contains(" h left"),"the condition, its grade and how long it runs: {sheet}");
+    let reading=scales::read(content,ScaleName::SkillProficiency,held);
+    assert!(reading.rank().is_some(),"a practiced skill has a rank");
+    assert!(sheet.contains(&format!("{} {}",content.skills[skill.index()].name.replace('-'," "),reading.short())),"a skill reads as its rank and word, {}: {sheet}",reading.short());
+    assert!(sheet.contains(&format!("{} {}",habit.title,scales::read(content,ScaleName::Habit,i32::from(saved.world.habit_level(player,habit.id))).short())),"a habit reads as how far it has hold: {sheet}");
+    // The words open what they mean, and the figure is behind the word for whoever asks.
+    let linked=sheet_in(&html,&Ref::Player(player).key());
+    assert!(linked.contains(&format!("data-term=\"{}\"",Ref::Term(Term::Condition(condition.id)).key()))&&linked.contains(&format!("data-term=\"{}\"",Ref::Term(Term::Habit(habit.id)).key())));
+    assert!(linked.contains(&format!("data-note=\"{}: {}; ",reading.word(),reading.range()))&&linked.contains(&format!("stands at {held}.\"")),"{linked}");
+    for key in [Ref::Term(Term::Condition(condition.id)).key(),Ref::Term(Term::Habit(habit.id)).key(),Ref::Term(Term::Scale(reading.scale().def.id)).key()] {assert_eq!(html.matches(&format!("data-sheet=\"{key}\"")).count(),1,"{key} is explained once");}
+}
+#[test]
+fn a_condition_is_explained_from_its_definition_and_shown_on_whoever_enters_a_fight_in_it() {
+    use a2_analysis::told::Rule;
+    let mut saved=fixture();
+    // A condition the fight rules know: whoever carries it enters a fight in its status.
+    let (condition,status)=saved.world.links.conditions.iter().enumerate().find_map(|(index,status)|status.map(|status|(&saved.content.conditions[index],status))).map(|(condition,status)|(condition.clone(),status)).expect("the fight rules mirror a condition");
+    saved.world.apply_condition(PlayerId(1),condition.id,2);
+    let death=event(&mut saved,"death",vec![PlayerId(0)],100);
+    saved.world.fights.push(kept_fight(&saved,vec![death]));
+    assert_eq!(saved.world.fights[0].setup.combatants[1].start_statuses.iter().map(|(status,_)|*status).collect::<Vec<_>>(),vec![status]);
+    let ctx=context(&saved);ctx.mention(Ref::Fight(FightId(0)));ctx.mention(Term::Condition(condition.id));
+    let library=ctx.library();
+    let (status_key,condition_key)=(Ref::Term(Term::Rule(Rule::Status(status))).key(),Ref::Term(Term::Condition(condition.id)).key());
+    let roster=sheet_in(&library,"e0").split("<ul class=\"roster\">").nth(1).unwrap().split("</ul>").next().unwrap();
+    let entries:Vec<&str>=roster.split("<li>").skip(1).collect();
+    assert!(!entries[0].contains("carried"),"the one who carried nothing enters as they are: {}",entries[0]);
+    let grade=if condition.graded {format!(" {}",scales::numeral(2))} else {String::new()};
+    assert!(entries[1].contains(&format!("<span class=\"meta carried\">enters <a data-term=\"{status_key}\" href=\"#{status_key}\">"))&&unlinked(entries[1]).contains(&format!("{grade} from {}</span>",condition.title))&&entries[1].contains(&format!("data-term=\"{condition_key}\"")),"{}",entries[1]);
+    // The entry says what the definition says: its line, how long, what it changes and what it becomes.
+    let text=entry_text(&library,&condition_key);
+    assert!(text.contains(&condition.describe)&&text.contains(&format!("Lasts {}",scales::duration(u32::from(condition.lasts_minutes)))),"{text}");
+    if let Some(told)=&condition.in_a_fight {assert!(text.contains(told.as_str()),"{text}");}
+    assert!(sheet_in(&library,&condition_key).contains(&format!("data-term=\"{status_key}\"")),"the status it enters a fight as is linked");
+    if let Some(slot)=condition.slot {assert!(text.contains(&format!("<dt>Slot</dt><dd>{}",slot.name())),"{text}");}
+    if let Some(next)=condition.then {assert!(text.contains(&format!("<dt>Becomes</dt><dd>{} when it runs out",saved.content.conditions[next.index()].title)),"{text}");}
+}
+#[test]
+fn what_a_condition_changes_is_said_in_words() {
+    use a2_base::ids::{ConditionId,HabitId};
+    use a2_content::stats::{ConditionSlot,FightAttribute,ModifierDef,ModifierKind,Stat,StressCause};
+    let mut saved=fixture();
+    let skill=saved.content.skills[0].id;
+    let modifier=|stat,kind,amount,per_level|ModifierDef {stat,kind,amount,per_level};
+    let id=ConditionId(u16::try_from(saved.content.conditions.len()).unwrap());
+    saved.content.conditions.push(a2_content::ConditionDef {id,name:"test-fare".into(),title:"Test fare".into(),slot:Some(ConditionSlot::Meal),describe:"A plate set down for the telling of it.".into(),lasts_minutes:90,graded:true,
+        modifiers:vec![modifier(Stat::FatigueRate,ModifierKind::Scale,-15,true),modifier(Stat::MendingRate,ModifierKind::Scale,125,false),modifier(Stat::StressGainFrom(StressCause::Unfed),ModifierKind::Scale,40,false),
+            modifier(Stat::Speed(skill),ModifierKind::Flat,-100,false),modifier(Stat::HabitGain(HabitId(0)),ModifierKind::Scale,500,false),modifier(Stat::ShakenAt,ModifierKind::Flat,5,true),modifier(Stat::Fight(FightAttribute::Will),ModifierKind::Flat,1,true),modifier(Stat::ComfortNeed,ModifierKind::Flat,-1,false),modifier(Stat::Persuasion,ModifierKind::Scale,200,false)],
+        in_a_fight:None,then:None});
+    saved.world.links.conditions.push(None);
+    let ctx=context(&saved);ctx.mention(Term::Condition(id));
+    let library=ctx.library();
+    let text=entry_text(&library,&Ref::Term(Term::Condition(id)).key());
+    let changes=text.split("<dt>While it lasts</dt><dd>").nth(1).expect("its changes are a row").split("</dd>").next().unwrap();
+    let habit=&saved.content.habits[0].title;let skill=saved.content.skills[skill.index()].name.replace('-'," ");
+    assert_eq!(changes,format!("tires 1.5% slower per grade; wounds mend 12.5% faster; takes 4% more stress from going unfed; works 10% slower at {skill}; {habit} takes hold 50% faster; nerve is shaken 5 points of stress later per grade; +1 will in a fight per grade; needs 1 point less comfort; persuades 20% better"));
+    assert!(text.contains("Lasts 1 h 30 min, held at a grade from I to V."),"{text}");
 }

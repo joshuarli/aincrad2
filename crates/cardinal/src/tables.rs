@@ -1,6 +1,7 @@
 use super::*;
 use a2_content::{ItemKind, LocationKind, VerbKind};
 use a2_content::registry as content_registry;
+use a2_content::stats::{ConditionSlot, ModifierDef, ModifierKind, Stat};
 
 struct Reader<'a> { source:&'a SourceNode, ids:&'a Ids }
 impl Reader<'_> {
@@ -25,6 +26,9 @@ impl Reader<'_> {
             let name=entry.value().as_string().ok_or_else(||self.source.error(format!("{name} requires names")))?;self.id(category,name)
         }).collect()}
     }
+    /// The id of a `condition` entity. Goals name completion conditions too, which are
+    /// functions and not these, so the error says which kind was meant.
+    fn person_condition(&self,name:&str)->Result<ConditionId> {self.ids.values.get(&("condition".to_owned(),name.to_owned())).map(|id|ConditionId(*id)).ok_or_else(||self.source.error(format!("unknown person condition {name}")))}
     fn pm(&self,name:&str)->Result<a2_base::fixed::Permille> {let value:u16=self.n(name)?;if value>1000{return Err(self.source.error(format!("{name} must be 0..1000")));}Ok(a2_base::fixed::Permille::new(i32::from(value)))}
     fn considers(&self)->Result<Vec<WeightedConsideration>> {
         children(self.node()).iter().filter(|node|node.name()=="consider").map(|node|Ok(WeightedConsideration {
@@ -52,6 +56,22 @@ fn registry(reader:&Reader<'_>,category:&str,name:String,refs:&mut Vec<String>)-
     if reader.node().prop("retired").and_then(|value|value.as_bool())==Some(true) {return Ok(name);}
     if !content_registry::contains(category,&name) {return Err(reader.source.error(format!("unknown {category} function {name}")));}
     refs.push(name.clone());Ok(name)
+}
+
+/// One `modifier` child. Its stat is spelled as one string; a stat that is one per skill
+/// or habit names a skill or habit of this pack.
+fn modifier(reader:&Reader<'_>,node:&Node)->Result<ModifierDef> {
+    let spelling=property_string(reader,node,"stat")?;
+    let named=|category:&str,name:&str|reader.ids.values.get(&(category.to_owned(),name.to_owned())).copied();
+    let stat=Stat::parse(spelling,|name|named("skill",name).map(SkillId),|name|named("habit",name).map(HabitId)).map_err(|error|reader.source.error(format!("modifier names an {error}")))?;
+    let kind=match property_string(reader,node,"kind")? {"flat"=>ModifierKind::Flat,"scale"=>ModifierKind::Scale,other=>return Err(reader.source.error(format!("unknown modifier kind {other}")))};
+    let amount:i16=property(reader,node,"amount")?;
+    let limit=match kind {ModifierKind::Flat=>100,ModifierKind::Scale=>1000};
+    if i32::from(amount).abs()>limit {return Err(reader.source.error(format!("modifier on {spelling}: a {} amount stays within -{limit}..{limit}",property_string(reader,node,"kind")?)));}
+    // A fight attribute is read as the points added to it, which a share of nothing never is.
+    if matches!(stat,Stat::Fight(_)) && kind==ModifierKind::Scale {return Err(reader.source.error(format!("modifier on {spelling}: a fight attribute takes flat modifiers only")));}
+    let per_level=match node.prop("per-level") {None=>false,Some(value)=>value.as_bool().ok_or_else(||reader.source.error("per-level must be boolean"))?};
+    Ok(ModifierDef {stat,kind,amount,per_level})
 }
 
 fn quest_fact(reader:&Reader<'_>,nodes:&[SourceNode],node:&Node)->Result<QuestFactDef> {
@@ -97,6 +117,9 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "chronicle"=>RetiredId::Chronicle(ChronicleKindId(id)),
             "storylet"=>RetiredId::Storylet(StoryletId(id)),
             "name"=>RetiredId::Name(NameId(id)),
+            "condition"=>RetiredId::Condition(ConditionId(id)),
+            "habit"=>RetiredId::Habit(HabitId(id)),
+            "scale"=>RetiredId::Scale(ScaleId(id)),
             _=>return Err(Error::new(format!("unknown retired category {category}"))),
         });
     }
@@ -178,11 +201,31 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 let requires=children(node).iter().filter(|node|node.name()=="require").map(|node|registry(&r,"predicate",string(node,0).ok_or_else(||source.error("require needs predicate"))?.to_owned(),&mut pack.registry_refs.predicates)).collect::<Result<_>>()?;
                 pack.storylets.push(StoryletDef{id:StoryletId(r.own()?),name:name()?,kind,anchor:r.s("anchor")?,roles,requires,considerations:r.considers()?,verb:text(node,"verb").map(|name|r.id("verb",&name).map(VerbId)).transpose()?,offer:text(node,"offer").map(|value|match value.as_str(){"invite-party"=>Ok(OfferKind::InviteParty),"share-facts"=>Ok(OfferKind::ShareFacts),"sell-fact"=>Ok(OfferKind::SellFact),"sell-materials"=>Ok(OfferKind::SellMaterials),"ask-materials"=>Ok(OfferKind::AskMaterials),"meet"=>Ok(OfferKind::Meet),"ask-escort"=>Ok(OfferKind::AskEscort),"commission"=>Ok(OfferKind::Commission),"raid-signup"=>Ok(OfferKind::RaidSignup),"friend"=>Ok(OfferKind::Friend),"announce-raid"=>Ok(OfferKind::AnnounceRaid),_=>Err(source.error("unknown offer kind"))}).transpose()?,window_minutes:r.opt_n("window-minutes")?,quantity:r.opt_n("quantity")?,price_multiplier:r.opt_n("price-multiplier")?,base_price:r.opt_n("base-price")?,weight:r.n("weight")?,cooldown_minutes:r.n("cooldown-minutes")?,present:r.s("present")?});
             }
+            "condition"=>{
+                let slot=text(node,"slot").map(|name|ConditionSlot::parse(&name).ok_or_else(||source.error(format!("unknown condition slot {name}")))).transpose()?;
+                let lasts_minutes:u16=r.n("lasts-minutes")?;
+                if !(1..=1440*7).contains(&lasts_minutes) {return Err(source.error("lasts-minutes must be within 1..10080"));}
+                let modifiers=children(node).iter().filter(|node|node.name()=="modifier").map(|node|modifier(&r,node)).collect::<Result<_>>()?;
+                pack.conditions.push(ConditionDef{id:ConditionId(r.own()?),name:name()?,title:r.s("title")?,slot,describe:r.s("describe")?,lasts_minutes,graded:r.b("graded")?,modifiers,in_a_fight:text(node,"in-a-fight"),then:text(node,"then").map(|name|r.person_condition(&name)).transpose()?});
+            }
+            "habit"=>{
+                let habit=HabitDef{id:HabitId(r.own()?),name:name()?,title:r.s("title")?,describe:r.s("describe")?,gain_per_use:r.n("gain-per-use")?,fade_per_day:r.n("fade-per-day")?,tolerance_at:r.n("tolerance-at")?,dependence_at:r.n("dependence-at")?,without:r.person_condition(&r.s("without")?)?,dry_days_to_clear:r.n("dry-days-to-clear")?};
+                if habit.tolerance_at==0 || habit.tolerance_at>=habit.dependence_at || habit.dependence_at>1000 {return Err(source.error("habit thresholds require 0 < tolerance-at < dependence-at <= 1000"));}
+                // A habit that clears after no dry days at all would be gone before it could be felt.
+                if habit.dry_days_to_clear==0 {return Err(source.error("dry-days-to-clear must be positive"));}
+                pack.habits.push(habit);
+            }
+            "scale"=>{
+                let rungs=children(node).iter().filter(|node|node.name()=="rung").map(|node|Ok(ScaleRung{at:positional(&r,node,0)?,rank:node.prop("rank").and_then(|value|value.as_string()).map(str::to_owned),word:string(node,1).ok_or_else(||source.error("rung requires a value and a word"))?.to_owned()})).collect::<Result<Vec<_>>>()?;
+                if rungs.is_empty() || rungs.len()>8 {return Err(source.error("a scale has 1..8 rungs"));}
+                if rungs.windows(2).any(|pair|pair[0].at>=pair[1].at) {return Err(source.error("scale rungs must be strictly ascending"));}
+                pack.scales.push(ScaleDef{id:ScaleId(r.own()?),name:name()?,quantity:r.s("quantity")?,describe:r.s("describe")?,below:r.s("below")?,rungs});
+            }
             _=>return Err(source.error("unsupported category")),
         }
     }
     macro_rules! sort {($($field:ident),*)=>{$(pack.$field.sort_by_key(|def|def.id);)*};}
-    sort!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets);
+    sort!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets,conditions,habits,scales);
     for refs in [&mut pack.registry_refs.inputs,&mut pack.registry_refs.selectors,&mut pack.registry_refs.conditions,&mut pack.registry_refs.predicates,&mut pack.registry_refs.resolvers,&mut pack.registry_refs.truths] {refs.sort();refs.dedup();}
     pack.names.sort_by_key(|name|ids.values[&("name".to_owned(),name.clone())]);
     pack.upgrades.sort_by_key(|def|def.plus);
@@ -201,7 +244,19 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     if nodes.iter().filter(|source|source.category()=="population").count()!=1 {return Err(fail("exactly one population block is required"));}
     for source in nodes {validate_fields(source)?;}
     macro_rules! dense {($($field:ident),*)=>{$(for (index,def) in pack.$field.iter().enumerate(){if def.id.index()!=index{return Err(fail(concat!(stringify!($field)," IDs must form a dense table")));}})*};}
-    dense!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets);
+    dense!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets,conditions,habits,scales);
+    // A condition becomes its `then` when it runs out. A chain may be any length, but it has to stop.
+    for condition in pack.conditions.iter().filter(|def|!pack.is_retired(def.id)) {
+        let (mut next,mut steps)=(condition.then,0);
+        while let Some(id)=next {
+            steps+=1;
+            if steps>pack.conditions.len() {
+                let source=nodes.iter().find(|source|source.category()=="condition" && source.name().ok()==Some(condition.name.as_str())).expect("compiled condition source");
+                return Err(source.error(format!("person condition {} leads through `then` into a cycle that never ends",condition.name)));
+            }
+            next=pack.conditions[id.index()].then;
+        }
+    }
     for rule in pack.rel_rules.iter().filter(|rule|rule.memory && !pack.is_retired(rule.id)) {
         if !pack.memory_kinds.iter().any(|memory|memory.name==rule.name && !pack.is_retired(memory.id)) {
             let source=nodes.iter().find(|source|source.category()=="rel-rule" && source.name().ok()==Some(rule.name.as_str())).expect("compiled relationship rule source");
@@ -345,10 +400,13 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "verb"=>&["kind","resolver","describe","min-minutes","max-minutes","fatigue-per-hour","learns","chronicle"],
         "rel-rule"=>&["trust","affinity","respect","familiarity","memory"],
         "commitment"=>&["grace-minutes"],"chronicle"=>&["significance","template","magnitude-curve"],
+        "condition"=>&["title","slot","describe","lasts-minutes","graded","modifier","in-a-fight","then"],
+        "habit"=>&["title","describe","gain-per-use","fade-per-day","tolerance-at","dependence-at","without","dry-days-to-clear"],
+        "scale"=>&["quantity","describe","below","rung"],
         "template"=>&["text"],"storylet"=>&["kind","anchor","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
         _=>&[]
     };
-    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach"];
+    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung"];
     for entry in source.node.entries() {if let Some(property)=entry.name() && (property!="retired" || entry.value().as_bool().is_none() || !CATEGORIES.contains(&source.category())) {return Err(source.error("entities only accept a boolean retired property"));}}
     let positional_count=source.node.entries().iter().filter(|entry|entry.name().is_none()).count();
     let expected=if matches!(source.category(),"tuning"|"population") {0} else {1};
@@ -361,22 +419,24 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         let positional_count=child.entries().iter().filter(|entry|entry.name().is_none()).count();
         let required=match name {
             "args"|"learns"|"chronicle"|"methods"|"party-xp"|"given-names"|"family-names"|"tier"|"finisher"=>None,
-            "point"|"xp-danger"|"tavern-session"=>Some(2),
+            "point"|"xp-danger"|"tavern-session"|"rung"=>Some(2),
+            "modifier"=>Some(0),
             "needs" if source.category()=="upgrade"=>Some(2),
             "trait" if source.category()=="population"=>Some(4),
             "trait"=>Some(2),
             _=>Some(1),
         };
         if let Some(required)=required && positional_count!=required {return Err(source.error(format!("{name} requires {required} positional argument(s)")));}
-        let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory"];
-        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","anchor","offer","present","verb","start","weapon","potion","combat-skill"];
+        let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory","graded"];
+        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","anchor","offer","present","verb","start","weapon","potion","combat-skill","title","in-a-fight","then","without","below"];
         if bool_fields.contains(&name) && (child.entries().len()!=1 || child.arg(0).and_then(|value|value.as_bool()).is_none()) {return Err(source.error(format!("{name} requires one boolean")));}
-        if string_fields.contains(&name) && (child.entries().len()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}
+        // A scale's quantity is what it measures, in words; elsewhere a quantity is a count.
+        if (string_fields.contains(&name) || (name=="quantity" && source.category()=="scale")) && (child.entries().len()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}
         if name=="step" && child.prop("kind").is_some_and(|value|value.as_string()!=Some("subgoal")) {return Err(source.error("step kind must be subgoal when present"));}
-        let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],_=>&[]};
+        let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],"modifier"=>&["stat","kind","amount","per-level"],"rung"=>&["rank"],_=>&[]};
         for entry in child.entries() {if let Some(property)=entry.name(){
             let property_name=property;
-            let correct=if property_name=="gate" {entry.value().as_bool().is_some()}else if matches!(property_name,"selector"|"argument"|"kind"|"from"|"pattern"|"until"|"intro") {entry.value().as_string().is_some()}else{entry.value().as_integer().is_some()};
+            let correct=if matches!(property_name,"gate"|"per-level") {entry.value().as_bool().is_some()}else if matches!(property_name,"selector"|"argument"|"kind"|"from"|"pattern"|"until"|"intro"|"stat"|"rank") {entry.value().as_string().is_some()}else{entry.value().as_integer().is_some()};
             if !correct{return Err(source.error(format!("invalid property type {property_name}")));}
             if !properties.contains(&property){return Err(source.error(format!("unknown property {} on {name}",property)));}}}
         if name=="teach" {continue;}

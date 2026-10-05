@@ -2,8 +2,9 @@ use a2_base::ids::*;
 use a2_content::Content;
 use a2_protocol::*;
 use crate::Result;
+use crate::reader::Inspect;
 
-pub enum Command { Inspect(serde_json::Value), Act(Act), Action(Action), Turn(Turn), Journal(Option<u32>), Help, Quit }
+pub enum Command { Inspect(Inspect), Act(Act), Action(Action), Turn(Turn), Journal(Option<u32>), Help, Quit }
 
 fn required<'a>(words:&[&'a str],index:usize,meaning:&str)->Result<&'a str> {
     words.get(index).copied().ok_or_else(||format!("missing {meaning}").into())
@@ -45,17 +46,17 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
     Ok(match command {
         "quit"=>Command::Quit,
         "help"=>Command::Help,
-        "look"=>Command::Inspect(serde_json::to_value(view)?),
-        "status"=>Command::Inspect(serde_json::to_value(&view.me)?),
+        "look"=>Command::Inspect(Inspect::Look),
+        "status"=>Command::Inspect(Inspect::Status),
         "journal"=>Command::Journal(words.get(1).map(|days|number(days,"journal days")).transpose()?),
-        "mind"=>Command::Inspect(serde_json::to_value(&view.mind)?),
+        "mind"=>Command::Inspect(Inspect::Mind),
         "beliefs"=>{
             let kind=words.get(1).map(|name|content.facts.iter().find(|kind|kind.name==*name).map(|kind|kind.id).ok_or_else(||format!("unknown fact kind {name}"))).transpose()?;
-            Command::Inspect(serde_json::to_value(view.beliefs.iter().filter(|belief|kind.is_none_or(|kind|belief.fact.kind==kind)).collect::<Vec<_>>())?)
+            Command::Inspect(Inspect::Beliefs(kind))
         }
-        "relationships"=>Command::Inspect(serde_json::to_value(&view.relationships)?),
-        "messages"=>Command::Inspect(serde_json::to_value(&view.inbox)?),
-        "commitments"=>Command::Inspect(serde_json::to_value(&view.commitments)?),
+        "relationships"=>Command::Inspect(Inspect::Relationships),
+        "messages"=>Command::Inspect(Inspect::Messages),
+        "commitments"=>Command::Inspect(Inspect::Commitments),
         "travel"=>Command::Action(Action::Travel{to:location(content,arg(1,"destination")?)?}),
         "hunt"=>Command::Action(Action::Hunt{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
         "rest"=>Command::Action(Action::Rest{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
@@ -126,7 +127,10 @@ mod tests {
         let world=a2_sim::World::new(&content,&a2_battle::BattlePack::default(),1);let before=world.hash();let view=world.observe(PlayerId(0));
         assert!(matches!(parse("hunt 3h",&view,&world).unwrap(),Command::Action(Action::Hunt{hours:3})));
         assert!(matches!(parse("reply 912 accept",&view,&world).unwrap(),Command::Act(Act::Reply{message:MessageId(912),accept:true})));
-        assert!(matches!(parse("look",&view,&world).unwrap(),Command::Inspect(_)));
+        assert!(matches!(parse("look",&view,&world).unwrap(),Command::Inspect(Inspect::Look)));
+        let kind=&content.facts[0];
+        assert!(matches!(parse(&format!("beliefs {}",kind.name),&view,&world).unwrap(),Command::Inspect(Inspect::Beliefs(Some(id))) if id==kind.id));
+        assert!(parse("beliefs no-such-kind",&view,&world).is_err());
         let start=&content.locations[content.population.start.index()];
         let tell=format!("tell 1 location-exists {}",start.id.0);
         let Command::Act(Act::Tell{to,facts,..})=parse(&tell,&view,&world).unwrap() else{panic!("tell must produce an act");};

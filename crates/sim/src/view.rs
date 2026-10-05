@@ -194,6 +194,8 @@ pub struct SelfView<'a> {
     pub injuries: Cow<'a,[InjuryStatus]>,
     pub stress: u16,
     pub stress_shaken: u16,
+    pub conditions: Cow<'a,[ConditionStatus]>,
+    pub habits: Cow<'a,[HabitStatus]>,
     pub skills: Skills<'a>,
     pub inventory: Inventory<'a>,
     pub quests: Cow<'a,[QuestStatus]>,
@@ -203,17 +205,17 @@ pub struct SelfView<'a> {
 }
 impl<'a> SelfView<'a> {
     fn from_observation(status:&'a SelfStatus)->Self {
-        Self {id:status.id,alive:status.alive,level:status.level,xp:status.xp,xp_next:status.xp_next,hp:status.hp,hp_max:status.hp_max,fatigue:status.fatigue,col:status.col,knowledge_sales_this_week:status.knowledge_sales_this_week,location:status.location,stress:status.stress,stress_shaken:status.stress_shaken,name:Cow::Borrowed(&status.name),weapon:status.weapon.clone(),armor:status.armor.clone(),injuries:Cow::Borrowed(&status.injuries),quests:Cow::Borrowed(&status.quests),party:status.party.as_ref().map(Cow::Borrowed),raid:status.raid.as_ref().map(Cow::Borrowed),policy:status.policy.clone(),
+        Self {id:status.id,alive:status.alive,level:status.level,xp:status.xp,xp_next:status.xp_next,hp:status.hp,hp_max:status.hp_max,fatigue:status.fatigue,col:status.col,knowledge_sales_this_week:status.knowledge_sales_this_week,location:status.location,stress:status.stress,stress_shaken:status.stress_shaken,conditions:Cow::Borrowed(&status.conditions),habits:Cow::Borrowed(&status.habits),name:Cow::Borrowed(&status.name),weapon:status.weapon.clone(),armor:status.armor.clone(),injuries:Cow::Borrowed(&status.injuries),quests:Cow::Borrowed(&status.quests),party:status.party.as_ref().map(Cow::Borrowed),raid:status.raid.as_ref().map(Cow::Borrowed),policy:status.policy.clone(),
             skills:Skills {source:SkillProjection::Owned(&status.skills)},inventory:Inventory {source:InventoryProjection::Owned(&status.inventory)},visited_locations:&status.visited_locations,explored_locations:&status.explored_locations}
     }
     fn borrowed(status:SelfStatus,player:&'a crate::state::Player,content:&'a Content,items:&'a [ItemInstance])->Self {
-        let SelfStatus {id,name,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,visited_locations,explored_locations,weapon,armor,injuries,stress,stress_shaken,skills,inventory,quests,party,raid,policy}=status;
+        let SelfStatus {id,name,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,visited_locations,explored_locations,weapon,armor,injuries,stress,stress_shaken,conditions,habits,skills,inventory,quests,party,raid,policy}=status;
         let _=(name,inventory,skills,visited_locations,explored_locations);
-        Self {id,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,stress,stress_shaken,name:Cow::Borrowed(&content.names[player.name.index()]),weapon,armor,injuries:Cow::Owned(injuries),quests:Cow::Owned(quests),party:party.map(Cow::Owned),raid:raid.map(Cow::Owned),policy,
+        Self {id,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,stress,stress_shaken,conditions:Cow::Owned(conditions),habits:Cow::Owned(habits),name:Cow::Borrowed(&content.names[player.name.index()]),weapon,armor,injuries:Cow::Owned(injuries),quests:Cow::Owned(quests),party:party.map(Cow::Owned),raid:raid.map(Cow::Owned),policy,
             skills:Skills {source:SkillProjection::Borrowed {slots:&player.slots,proficiency:&player.proficiency}},inventory:Inventory {source:InventoryProjection::Borrowed {stacks:&player.inventory,unique:&player.unique_items,items}},visited_locations:&player.visited,explored_locations:&player.explored_locations}
     }
     fn into_status(self,retain:bool)->SelfStatus {
-        SelfStatus {id:self.id,alive:self.alive,level:self.level,xp:self.xp,xp_next:self.xp_next,hp:self.hp,hp_max:self.hp_max,fatigue:self.fatigue,col:self.col,knowledge_sales_this_week:self.knowledge_sales_this_week,location:self.location,stress:self.stress,stress_shaken:self.stress_shaken,name:if retain {self.name.into_owned()}else{String::new()},weapon:self.weapon,armor:self.armor,injuries:self.injuries.into_owned(),quests:self.quests.into_owned(),party:self.party.map(Cow::into_owned),raid:self.raid.map(Cow::into_owned),policy:self.policy,
+        SelfStatus {id:self.id,alive:self.alive,level:self.level,xp:self.xp,xp_next:self.xp_next,hp:self.hp,hp_max:self.hp_max,fatigue:self.fatigue,col:self.col,knowledge_sales_this_week:self.knowledge_sales_this_week,location:self.location,stress:self.stress,stress_shaken:self.stress_shaken,conditions:self.conditions.into_owned(),habits:self.habits.into_owned(),name:if retain {self.name.into_owned()}else{String::new()},weapon:self.weapon,armor:self.armor,injuries:self.injuries.into_owned(),quests:self.quests.into_owned(),party:self.party.map(Cow::into_owned),raid:self.raid.map(Cow::into_owned),policy:self.policy,
             inventory:if retain {self.inventory.iter().collect()}else{Vec::new()},skills:if retain {self.skills.iter().collect()}else{Vec::new()},visited_locations:if retain {self.visited_locations.to_vec()}else{Vec::new()},explored_locations:if retain {self.explored_locations.to_vec()}else{Vec::new()}}
     }
 }
@@ -297,12 +299,17 @@ mod tests {
         player.beliefs.push(Belief {key:crate::FactKey {kind:FactKindId(0),a:1,b:0},value:3,confidence:Permille::ONE,source:Source::Told(PlayerId(1)),hops:1,learned:SimTime(12),contested:true});
         player.relations.push(Relationship {to:PlayerId(1),familiarity:Permille::new(300),trust:Signed::new(-80),affinity:Signed::new(40),respect:Permille::new(200),friend:true,last_contact:400,memories:vec![crate::Memory {kind:MemoryKindId(0),event,day:0,magnitude:80,commitment:None}]});
         player.visited.push(LocationId(1));player.explored_locations.push(LocationId(1));
+        player.conditions=vec![crate::ActiveCondition {kind:ConditionId(3),grade:4,until:SimTime(600)},crate::ActiveCondition {kind:ConditionId(1),grade:1,until:SimTime(90)}];
+        player.habits=vec![crate::HabitState {kind:HabitId(0),level:720,last_use_day:0},crate::HabitState {kind:HabitId(2),level:15,last_use_day:0}];
         for life in [Life::Alive,Life::Dead {at:SimTime(15),event}] {
             world.players[0].life=life;
             let owned=world.observe_state(PlayerId(0));
             let borrowed=world.observe_view_minding(PlayerId(0),world.players[0].mind.clone());
             assert_eq!(borrowed.me.inventory.iter().collect::<Vec<_>>(),owned.me.inventory);
             assert_eq!(borrowed.me.skills.iter().collect::<Vec<_>>(),owned.me.skills);
+            assert_eq!(owned.me.conditions,[ConditionStatus {kind:ConditionId(3),grade:4,until:SimTime(600)},ConditionStatus {kind:ConditionId(1),grade:1,until:SimTime(90)}],"as held, in the order held");
+            assert_eq!(owned.me.habits,[HabitStatus {kind:HabitId(0),level:720},HabitStatus {kind:HabitId(2),level:15}]);
+            assert_eq!((&*borrowed.me.conditions,&*borrowed.me.habits),(owned.me.conditions.as_slice(),owned.me.habits.as_slice()));
             let debug=format!("{borrowed:?}");assert!(!debug.contains("991122333"));assert!(!debug.contains("772244"));assert!(!debug.contains("last_contact"));assert!(!debug.contains("contested"));
             assert_eq!(borrowed.into_observation(),owned);
             let mut external=owned;external.relationships[0].memories[0].text="a separate explanation".into();

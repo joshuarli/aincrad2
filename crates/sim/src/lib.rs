@@ -17,6 +17,7 @@ mod combat;
 pub mod bridge;
 mod boss;
 mod social;
+mod conditions;
 pub use world::World;
 pub use state::*;
 

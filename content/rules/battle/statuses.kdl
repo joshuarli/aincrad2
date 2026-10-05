@@ -157,3 +157,22 @@ status "smoke-blind" tags="smoke" {
     modifier stat="accuracy" kind="stage" amount=-2 category="smoke"
     modifier stat="perception" kind="permille" amount=-500 category="smoke"
 }
+
+// What a person walks in with. The world puts each on at the start of a fight for the
+// condition it mirrors; nothing inside a fight applies one.
+
+// An empty stomach: less wind to spend before the breath goes.
+status "hungry" tags="carried" mirrors-condition="hungry" {
+    modifier stat="wind" kind="permille" amount=-50 category="hunger"
+}
+
+// A loss not yet carried: nerve gives a little sooner.
+status "grieving" tags="carried" mirrors-condition="grieving" {
+    modifier stat="resolve" kind="permille" amount=-50 category="grief"
+}
+
+// A night on hard ground: slow to get moving until the body warms to the work.
+status "slept-rough" tags="carried" mirrors-condition="slept-rough" {
+    duration 60
+    modifier stat="rate" kind="permille" amount=-40 category="stiffness"
+}

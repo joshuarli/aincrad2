@@ -31,7 +31,8 @@ content/
   text.ids.lock            the same for the narration pack
   rules/
     world/                 tuning, verbs, goals, methods, careers, considerations, traits,
-                           facts, social, skills, chronicle, biographies, storylets, population
+                           facts, social, skills, chronicle, biographies, storylets, population,
+                           conditions, habits, scales
     battle/                rules, statuses, bodies, body plans, doctrines, actions, cues, armor,
                            consumables, people, stock creatures, the bridge
     text/                  settings, strikes, consequences, endings, states, storylets,
@@ -162,41 +163,99 @@ no line.
 
 ### Content cards
 
-A large pack written outside the repository arrives as content cards: strict JSON
-describing floors, zones, weapon types, techniques, statuses, body plans, creatures,
-bosses, items, quests and vendors on documented scales (`crates/cards/src/cards.rs`
-is the definition; `a2-cards cards-schema` prints it). A card file is one part:
-`shared`, or `floor-01` to `floor-10`.
+A large pack written outside the repository arrives as content cards: strict JSON,
+one part per file, every number on a documented scale and every reference by id. A
+field no card kind has is refused, and so is a card kind nobody knows. There are two
+kinds of pack, and they share no kind of card, so the cards in a directory say which
+it is. A directory holds one pack; parts of both kinds together are an error.
 
-`a2-cards pack-prompt` prints the request for a pack (use `--template
+- An **arsenal pack** says how the floors are fought: floors, zones, weapon types,
+  techniques, statuses, body plans, creatures, bosses, items, quests and vendors
+  (`crates/cards/src/cards.rs` is the definition; `a2-cards cards-schema` prints it).
+  Its parts are `shared` and `floor-01` to `floor-10`.
+- A **life pack** says how they are lived on: scales, conditions, habits, traits,
+  backgrounds, pastimes, ingredients, fish, waters, dishes, drinks, feast days,
+  materials, keys, gear, tools, furnishings, recipes, books, chests, each floor's
+  weather and towns, dwellings, vistas, errands and the cast
+  (`crates/cards/src/life.rs`). Its parts are `shared-rules`, `shared-larder`,
+  `shared-cast` and `floor-01` to `floor-10`; a part too long for one file continues in
+  another with the same part name. A life card must write every field, `null` where
+  it has nothing to say.
+
+`a2-cards pack-prompt` prints the request for an arsenal pack (use `--template
 docs/content/pack-prompt.template.md --examples tests/cards/sample`), `a2-cards check-cards`
-lists everything wrong with a pack one line each, and `a2-cards import-cards` writes it into
-the tree as source.
+lists everything wrong with a pack of either kind one line each, as
+`part / kind id: what`, and `a2-cards import-cards` writes a pack into the tree as source.
 
-The request is printed, not kept: it is built from the template and from what the
-tree defines at that moment (`inventory`), so it is never stale. `--examples` is a
-directory of example parts the prompt shows; they must pass the check themselves
-(`tests/cards/sample` does).
+The request for an arsenal pack is printed, not kept: it is built from the template
+and from what the tree defines at that moment (`inventory`), so it is never stale.
+`--examples` is a directory of example parts the prompt shows; they must pass the
+check themselves (`tests/cards/sample` does). The request for the life pack is
+`docs/content/ENRICHMENT-PROMPT.md`.
 
-`import-cards` writes weapon types into `arsenal/` (and `arsenal/natural/` for what
-creatures are born with), shared statuses into `rules/statuses.kdl`, body plans into
-`rules/battle/body-plans.kdl`, and each floor that comes with its `floor` card into
-`floors/<n>/`. Every file it writes starts with `// Imported from content cards.`;
-importing again replaces a file only while that line stands, so removing the line
-keeps a file as hand-written. It prints a note for everything it left out or changed,
-and it never touches a floor the tree already has by hand. Imported floors are not
-built until `pack.kdl` lists them, which should follow tuning with `battlelab sweep`,
-not precede it. `--dry-run` says what would be written and changes nothing.
+A life pack is checked (`crates/cards/src/life_check.rs`) for: ids well formed, unique
+within their kind and not those of things that exist; every reference resolving in
+the pack or in the compiled world and battle packs (zones, creatures and their body
+plans' parts, vendors, items); every value on its closed list, a person stat's
+argument included; every number on its scale, the first floor's scales carried up the
+floors as the request says; how many cards of each kind a part holds; the tier rule for
+recipes; the economy closing (every key wanted, every recipe in one book, every chest
+book in a chest, every ingredient in a dish, every fish in a water and a dish); cast
+sheets adding up to their budgets exactly; and no descriptive text being a near-copy
+of another (0.72 alike or more, by the longest runs of characters two texts share).
+Ids of what exists are spelled as the request listed them, every mark in a name a
+hyphen: `illfang-s-chamber`. The world pack does not say which floor a thing belongs
+to, so a material, boss part or town of the built tree that no floor part answers is
+reported under `floors`.
+
+Where a pack leaves the request on purpose, the checker holds an allowance for that one
+problem, by its exact words and with its reason (`ALLOWANCES` in `life_check.rs`). An
+allowed problem is printed as `allowed:` and not counted; a card or a count that
+changes loses its allowance.
+
+`import-cards` writes an arsenal pack's weapon types into `arsenal/` (and
+`arsenal/natural/` for what creatures are born with), shared statuses into
+`rules/statuses.kdl`, body plans into `rules/battle/body-plans.kdl`, and each floor
+that comes with its `floor` card into `floors/<n>/`. It never touches a floor the tree
+already has by hand. Imported floors are not built until `pack.kdl` lists them, which
+should follow tuning with `battlelab sweep`, not precede it.
+
+Of a life pack it writes the three kinds the game has: scales into
+`rules/world/scales.kdl`, conditions into `rules/world/conditions.kdl` and habits into
+`rules/world/habits.kdl`, in the cards' order. Three rules apply, each said in a note:
+
+- the `stress` scale's rungs are written on 0 to 1000 and stress is carried on 0 to
+  100, so each rung is written at `(at + 50) / 10`;
+- the `belief-age` scale is read in whole days, so each rung is written at `at / 100`;
+- a modifier on a stat the game cannot hold yet (the speed of a skill the world pack
+  does not define, a habit the pack does not have, a stat the game has no word for) is
+  left out, with a `//` comment in its place naming it. Importing again once the game
+  has the thing writes the modifier.
+
+Nothing else is rescaled or capped. A modifier that grows with a grade is written as
+it is: the game bounds what one source may add to a fight attribute. Every other kind
+of life card is checked and left where it is, with one note per kind.
+
+Every file an import writes carries the line `// Imported from content cards.` in its
+first lines; importing again replaces a file only while that line stands, so removing
+the line keeps a file as hand-written. Each kind of pack replaces only its own files:
+importing a life pack leaves what an arsenal pack wrote as it is, and the other way
+round. An arsenal pack is imported against the tree as people wrote it, so its files
+are removed before what exists is read. The world pack does not build without its
+scales, so a life pack is imported against the tree with its earlier import still in
+place. `import-cards` prints a note for everything it left out or changed, and
+`--dry-run` says what would be written and changes nothing.
 
 Packs as received are kept under `content/cards/`:
 
-- `pack-01`: the shared arsenal and floors 1 to 10 (761 cards). Imported; the notes
-  on what the import left out or changed are in `IMPORT-NOTES.txt` beside it. Checking
-  it again now reports its cards as already existing, which is expected.
-- `pack-02`: the shared rules for the life of the ten floors (traits, backgrounds,
-  pastimes, scales, conditions and habits). These describe things the game does not
-  have, so nothing checks or imports them yet; they wait for the work that builds what
-  they describe.
+- `pack-01`: an arsenal pack, the shared arsenal and floors 1 to 10 (761 cards).
+  Imported; the notes on what the import left out or changed are in
+  `IMPORT-NOTES.txt` beside it. Checking it again now reports its cards as already
+  existing, which is expected.
+- `pack-02`: a life pack, so far its shared rules, larder and cast and its first floor
+  (442 cards). It checks clean, with twenty-two allowances. Its scales, conditions and
+  habits are imported; the rest describe things the game does not have yet and wait
+  for the work that builds them.
 
 ## 2. Examples by category
 
@@ -231,6 +290,55 @@ method "commission-known-smith" {
 }
 ```
 
+- A **condition** is a named, timed state on a person; a **habit** is something a
+  person can come to depend on; a **scale** is the words for a number. Each takes its
+  name as its one argument and its fields as children:
+
+```kdl
+condition "well-fed" {
+    title "Well fed"
+    slot "meal"                 // optional: meal, drink, stimulant, mood or sleep
+    describe "A proper meal has settled hunger ..."
+    lasts-minutes 600           // 1 to 10080
+    graded #true                // optional: held at a grade from 1 to 5
+    modifier stat="fatigue-rate" kind="scale" amount=-15 per-level=#true
+    in-a-fight "..."            // optional: what it does in a fight, as a sentence
+    then "peckish"              // optional: what it becomes when it runs out
+}
+
+habit "alcohol" {
+    title "Alcohol"
+    describe "..."
+    gain-per-use 24             // levels run 0 to 1000
+    fade-per-day 8
+    tolerance-at 420
+    dependence-at 720
+    without "craving"           // the condition a dependent person gets on a day without
+    dry-days-to-clear 30
+}
+
+scale "skill-proficiency" {
+    quantity "skill proficiency"
+    describe "..."
+    below "Untrained"           // the word for anything under the first rung
+    rung 1 "Novice" rank="I"    // from this value up to the next rung's; rank optional
+    rung 200 "Journeyman" rank="II"
+}
+```
+
+  A person holds one condition per `slot` (a new one replaces the old) and up to
+  three that have no slot. A `modifier` changes one **person stat**, a closed set
+  defined in Rust (`a2_content::stats::Stat`), spelled as one string: `fatigue-rate`,
+  `rest-rate`, `mending-rate`, `hp-recovery`, `stress-gain`, `stress-gain:<cause>`,
+  `stress-fade`, `shaken-at`, `leisure-need`, `warmth-gain`, `persuasion`,
+  `comfort-need`, `speed:<skill>`, `habit-gain:<habit>`, and the fight attributes
+  `might`, `agility`, `endurance`, `perception` and `will`. The stress causes are
+  `friend-died`, `saw-death`, `near-death`, `betrayed`, `debt`, `slept-rough`, `unfed`,
+  `craving`, `homesick` and `fear`. `kind` is `flat` (points) or `scale` (permille of
+  the stat); `per-level=#true` takes the amount once per grade of the condition. A
+  stat's value is `floor((base + flats) × max(0, 1000 + scales) / 1000)`; one
+  condition moves a fight attribute by two points at most. Thirteen scales are named
+  by the runtime (§10) and must be present.
 - A `rel-rule` with `memory #true` needs a `memory` declaration of the same name.
 - Optional armor preparation is authored as ordinary Level Up and Clear Boss
   methods: travel through `known-armor-vendor-location`, then the shared buy act
@@ -253,9 +361,18 @@ equipment "anneal-blade" slot="main-hand" integrity=120 mirrors-item="Anneal Bla
 item "herbal-draught" ability="drink-draught" mirrors-item="Herbal Draught"
 ```
 
+A status may likewise say which condition a person walks into a fight with it for:
+
+```kdl
+status "hungry" tags="carried" mirrors-condition="hungry" { ... }
+```
+
 `a2-cardinal check-bridge content content` fails unless every world
 monster, weapon, armor and healing consumable has exactly one counterpart, every
-`mirrors` names something the world pack defines, and the battle pack has a
+`mirrors` names something the world pack defines, no condition is mirrored twice,
+every condition with an `in-a-fight` line either modifies a fight attribute or
+`shaken-at` or has its one mirroring status, every fight attribute a condition
+modifies is an attribute of the battle pack, and the battle pack has a
 `bridge` block (who a player is in battle terms, how level, skills, fatigue and
 durability carry over, and which fights are worth keeping). `worldlab` runs
 the same check before starting a world. The words for verbs per weapon, monster and
@@ -436,6 +553,14 @@ for other behavior and adds no per-agent state.
   hunt-fatigue cost is no greater than the smaller of `emergency-fatigue` and
   `fatigue-penalty-at`. This guarantees a fully recovered player can prepare at
   least one hunting hour. Zero cost is valid.
+- A condition lasts 1 to 10080 minutes, names a known slot, and its `then` chain
+  ends: a chain that returns to a condition already in it is an error. A modifier
+  names a known stat, stress cause, skill and habit; a `scale` amount is within
+  ±1000 and a `flat` one within ±100; a fight attribute takes flat modifiers only.
+  A habit's thresholds satisfy `0 < tolerance-at < dependence-at <= 1000` and its
+  `dry-days-to-clear` is positive. A scale has 1 to 8 rungs in strictly ascending
+  order. An unknown condition named by `then` or `without` is reported as an
+  unknown person condition, apart from the goal conditions of the registry (§4).
 - Storylets declare a `kind`; every role is reachable from the anchor through an
   indexed relation; offer storylets reference only view-level predicates (never
   truth) and carry an offer verb; observe storylets only record a match, anchored
@@ -447,15 +572,15 @@ for other behavior and adds no per-agent state.
 tuning and population, locations, edges, monsters, encounter tables, patterns,
 bosses, items, upgrades, vendors, quests, skills, facts, traits, drift rules, curves,
 considerations, careers, goals, methods, verbs, relationship rules, memory kinds,
-commitment kinds, chronicle kinds, storylets, templates, names and the registry
-names used. A table's index is its ID.
+commitment kinds, chronicle kinds, storylets, conditions, habits, scales, templates,
+names and the registry names used. A table's index is its ID.
 
 - Serialized with `postcard` behind the magic `A2PK` and `PACK_FORMAT` as a
   little-endian `u32`; **fingerprint = blake3(pack bytes)**. Any other format is
   rejected before decoding and the pack must be rebuilt from KDL.
 - The battle pack (`A2BP`, `BATTLE_PACK_FORMAT`), the narration pack (`A2BN`,
   `NARRATION_FORMAT`) and the scenario pack (`SCENARIO_FORMAT`) are framed the same
-  way. The current values are `PACK_FORMAT` 9, `BATTLE_PACK_FORMAT` 6,
+  way. The current values are `PACK_FORMAT` 11, `BATTLE_PACK_FORMAT` 7,
   `NARRATION_FORMAT` 6 and `SCENARIO_FORMAT` 2; [STRUCTURE.md](../STRUCTURE.md#4-the-contracts)
   owns the table of formats and versions.
 - Native tools compile in-process from KDL, or load a compiled pack file.
@@ -479,8 +604,9 @@ patch curve "uncertainty-danger-by-travel-minutes" { point 90 5 }
 
 - A patch replaces the fields it names and adds those the declaration lacks. A
   field that repeats (`point`, `needs`, `group`, `stock`, `goal`, `consider`,
-  `phase`, `drop`, `step`, `xp-danger`, ...) is matched by its first argument; a
-  curve point added between two others is inserted in order. A patch on a
+  `phase`, `drop`, `step`, `xp-danger`, `rung`, ...) is matched by its first
+  argument, and a condition's `modifier` by its `stat` and `kind`; a curve point or
+  scale rung added between two others is inserted in order. A patch on a
   declaration that does not exist, or one that matches a field ambiguously, is an
   error. `patch` is allowed only in an overlay.
 - An overlay may also declare new entities; it may not delete.
@@ -508,8 +634,8 @@ must express.
 ## 10. Runtime references
 
 Compilation and loading resolve executable names and the simulation's named facts,
-chronicle kinds, curves, traits, skills, goals, careers, memory kinds and relationship
-rules into typed references. Playable compiled packs must retain every named definition
+chronicle kinds, curves, traits, skills, goals, careers, memory kinds, relationship
+rules and scales into typed references. Playable compiled packs must retain every named definition
 used by the runtime; an absent definition is a compilation or load error. Kernel
 fixtures can construct partial packs and keep missing references as explicit options.
 

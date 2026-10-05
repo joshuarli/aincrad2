@@ -1,0 +1,192 @@
+//! Person stats: the closed set of quantities the world's rules read about one person,
+//! and the modifiers content places on them. The set is defined here, in Rust; content
+//! chooses among its members and never adds one.
+
+use a2_base::fixed::mul_div;
+use a2_base::ids::{HabitId, SkillId};
+use serde::{Deserialize, Serialize};
+
+macro_rules! spelled {
+    ($(#[$meta:meta])* $kind:ident { $($variant:ident => $name:literal),* $(,)? }) => {
+        $(#[$meta])*
+        #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+        pub enum $kind { $($variant),* }
+        impl $kind {
+            pub const ALL: &'static [Self] = &[$(Self::$variant),*];
+            pub const fn name(self) -> &'static str { match self { $(Self::$variant => $name),* } }
+            pub fn parse(name: &str) -> Option<Self> { match name { $($name => Some(Self::$variant),)* _ => None } }
+        }
+    };
+}
+
+spelled!(
+    /// A person holds at most one condition in each slot: a new one replaces the old.
+    ConditionSlot { Meal => "meal", Drink => "drink", Stimulant => "stimulant", Mood => "mood", Sleep => "sleep" }
+);
+spelled!(
+    /// The attributes of a fighter that a person's state may shift. The battle pack's
+    /// attribute of the same name is the one moved.
+    FightAttribute { Might => "might", Agility => "agility", Endurance => "endurance", Perception => "perception", Will => "will" }
+);
+spelled!(
+    /// What put stress on someone.
+    StressCause { FriendDied => "friend-died", SawDeath => "saw-death", NearDeath => "near-death", Betrayed => "betrayed", Debt => "debt", SleptRough => "slept-rough", Unfed => "unfed", Craving => "craving", Homesick => "homesick", Fear => "fear" }
+);
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum Stat {
+    FatigueRate, RestRate, MendingRate, HpRecovery,
+    StressGain, StressGainFrom(StressCause), StressFade, ShakenAt, LeisureNeed,
+    WarmthGain, Persuasion, ComfortNeed,
+    Speed(SkillId), HabitGain(HabitId), Fight(FightAttribute),
+}
+
+/// Why an authored stat spelling names nothing. Each carries the offending name.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum StatError { Stat(String), Cause(String), Skill(String), Habit(String) }
+impl core::fmt::Display for StatError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            StatError::Stat(name) => write!(f, "unknown stat {name}"),
+            StatError::Cause(name) => write!(f, "unknown stress cause {name}"),
+            StatError::Skill(name) => write!(f, "unknown skill {name}"),
+            StatError::Habit(name) => write!(f, "unknown habit {name}"),
+        }
+    }
+}
+
+impl Stat {
+    /// Reads an authored spelling: a bare name, or `family:argument` for the stats that
+    /// are one per stress cause, skill or habit. Skills and habits are the pack's own, so
+    /// the caller resolves their names.
+    pub fn parse(spelling: &str, skill: impl Fn(&str) -> Option<SkillId>, habit: impl Fn(&str) -> Option<HabitId>) -> Result<Stat, StatError> {
+        if let Some((family, argument)) = spelling.split_once(':') {
+            return match family {
+                "stress-gain" => StressCause::parse(argument).map(Stat::StressGainFrom).ok_or_else(|| StatError::Cause(argument.to_owned())),
+                "speed" => skill(argument).map(Stat::Speed).ok_or_else(|| StatError::Skill(argument.to_owned())),
+                "habit-gain" => habit(argument).map(Stat::HabitGain).ok_or_else(|| StatError::Habit(argument.to_owned())),
+                _ => Err(StatError::Stat(spelling.to_owned())),
+            };
+        }
+        Ok(match spelling {
+            "fatigue-rate" => Stat::FatigueRate, "rest-rate" => Stat::RestRate, "mending-rate" => Stat::MendingRate, "hp-recovery" => Stat::HpRecovery,
+            "stress-gain" => Stat::StressGain, "stress-fade" => Stat::StressFade, "shaken-at" => Stat::ShakenAt, "leisure-need" => Stat::LeisureNeed,
+            "warmth-gain" => Stat::WarmthGain, "persuasion" => Stat::Persuasion, "comfort-need" => Stat::ComfortNeed,
+            other => Stat::Fight(FightAttribute::parse(other).ok_or_else(|| StatError::Stat(spelling.to_owned()))?),
+        })
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ModifierKind { Flat, Scale }
+
+/// One change to one stat. `amount` is points when flat and permille when a scale; with
+/// `per_level` it is taken once for each level of whatever carries it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ModifierDef { pub stat: Stat, pub kind: ModifierKind, pub amount: i16, pub per_level: bool }
+
+/// The most one source may add to or take from a fight attribute. Those sit near ten, so
+/// a source that scaled with its level could otherwise decide a fight on its own.
+pub const FIGHT_ATTRIBUTE_STEP: i64 = 2;
+
+/// A person's value of `stat`: `floor((base + flats) * max(0, 1000 + scales) / 1000)`.
+///
+/// Each source is a list of modifiers and the level it is held at. Both sums commute, so
+/// the order sources are given in never changes the result, and with no modifier on
+/// `stat` the result is `base` exactly. A source's flat total on a fight attribute is
+/// clamped to [`FIGHT_ATTRIBUTE_STEP`] either way before it is added.
+pub fn modified<'a>(stat: Stat, base: i32, sources: impl IntoIterator<Item = (&'a [ModifierDef], u8)>) -> i32 {
+    let (mut flat, mut scale) = (0i64, 0i64);
+    for (modifiers, level) in sources {
+        let (mut own_flat, mut own_scale) = (0i64, 0i64);
+        for modifier in modifiers.iter().filter(|modifier| modifier.stat == stat) {
+            let amount = i64::from(modifier.amount) * if modifier.per_level { i64::from(level) } else { 1 };
+            match modifier.kind { ModifierKind::Flat => own_flat += amount, ModifierKind::Scale => own_scale += amount }
+        }
+        if matches!(stat, Stat::Fight(_)) { own_flat = own_flat.clamp(-FIGHT_ATTRIBUTE_STEP, FIGHT_ATTRIBUTE_STEP); }
+        flat += own_flat;
+        scale += own_scale;
+    }
+    i32::try_from(mul_div(i64::from(base) + flat, (1000 + scale).max(0), 1000)).expect("a modified stat fits")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn modifier(stat: Stat, kind: ModifierKind, amount: i16, per_level: bool) -> ModifierDef { ModifierDef { stat, kind, amount, per_level } }
+
+    #[test]
+    fn a_stat_nothing_modifies_is_its_base() {
+        let other = [modifier(Stat::RestRate, ModifierKind::Scale, 500, false), modifier(Stat::Speed(SkillId(1)), ModifierKind::Flat, 9, true)];
+        for base in [-7, 0, 1, 60, 999, 1000, 1001, i32::MAX, i32::MIN] {
+            assert_eq!(modified(Stat::FatigueRate, base, []), base);
+            assert_eq!(modified(Stat::FatigueRate, base, [(&other[..], 5)]), base);
+            assert_eq!(modified(Stat::Speed(SkillId(0)), base, [(&other[..], 5)]), base, "a stat's argument is part of which stat it is");
+        }
+    }
+
+    #[test]
+    fn flats_are_added_before_the_summed_scales_and_the_result_floors() {
+        let first = [modifier(Stat::ShakenAt, ModifierKind::Flat, 3, false), modifier(Stat::ShakenAt, ModifierKind::Scale, 100, false)];
+        let second = [modifier(Stat::ShakenAt, ModifierKind::Scale, 150, false), modifier(Stat::ShakenAt, ModifierKind::Flat, -1, false)];
+        // (60 + 3 - 1) * (1000 + 100 + 150) / 1000 = 77.5
+        assert_eq!(modified(Stat::ShakenAt, 60, [(&first[..], 1), (&second[..], 1)]), 77);
+        assert_eq!(modified(Stat::ShakenAt, 60, [(&second[..], 1), (&first[..], 1)]), 77, "sources commute");
+        // Scales add to each other; they do not compound.
+        let twice = [modifier(Stat::FatigueRate, ModifierKind::Scale, 500, false), modifier(Stat::FatigueRate, ModifierKind::Scale, 500, false)];
+        assert_eq!(modified(Stat::FatigueRate, 1000, [(&twice[..], 1)]), 2000);
+        // Floor, not truncation, below zero.
+        let down = [modifier(Stat::Persuasion, ModifierKind::Flat, -3, false), modifier(Stat::Persuasion, ModifierKind::Scale, -500, false)];
+        assert_eq!(modified(Stat::Persuasion, 0, [(&down[..], 1)]), -2);
+        // A scale cannot turn a quantity inside out.
+        let gone = [modifier(Stat::RestRate, ModifierKind::Scale, -1500, false)];
+        assert_eq!(modified(Stat::RestRate, 1000, [(&gone[..], 1)]), 0);
+    }
+
+    #[test]
+    fn a_levelled_modifier_counts_once_for_each_level_of_its_source() {
+        let fed = [modifier(Stat::FatigueRate, ModifierKind::Scale, -15, true), modifier(Stat::FatigueRate, ModifierKind::Scale, -4, false)];
+        assert_eq!(modified(Stat::FatigueRate, 1000, [(&fed[..], 1)]), 981);
+        assert_eq!(modified(Stat::FatigueRate, 1000, [(&fed[..], 4)]), 936);
+        assert_eq!(modified(Stat::FatigueRate, 1000, [(&fed[..], 4), (&fed[..], 2)]), 902);
+    }
+
+    #[test]
+    fn one_source_moves_a_fight_attribute_by_two_at_most_and_several_add_up() {
+        let will = Stat::Fight(FightAttribute::Will);
+        let savour = [modifier(will, ModifierKind::Flat, 1, true)];
+        assert_eq!(modified(will, 0, [(&savour[..], 1)]), 1);
+        assert_eq!(modified(will, 0, [(&savour[..], 5)]), 2);
+        let ruin = [modifier(will, ModifierKind::Flat, -2, false), modifier(will, ModifierKind::Flat, -2, false)];
+        assert_eq!(modified(will, 0, [(&ruin[..], 1)]), -2);
+        assert_eq!(modified(will, 10, [(&ruin[..], 1), (&ruin[..], 1), (&savour[..], 1)]), 7);
+        // The clamp is on fight attributes alone.
+        let nerve = [modifier(Stat::ShakenAt, ModifierKind::Flat, 1, true)];
+        assert_eq!(modified(Stat::ShakenAt, 60, [(&nerve[..], 5)]), 65);
+        assert_eq!(modified(Stat::Fight(FightAttribute::Might), 0, [(&savour[..], 5)]), 0);
+    }
+
+    #[test]
+    fn every_authored_spelling_reads_and_an_unknown_one_names_what_is_wrong() {
+        let skill = |name: &str| (name == "searching").then_some(SkillId(2));
+        let habit = |name: &str| (name == "alcohol").then_some(HabitId(0));
+        let read = |spelling: &str| Stat::parse(spelling, skill, habit);
+        for (spelling, stat) in [("fatigue-rate", Stat::FatigueRate), ("rest-rate", Stat::RestRate), ("mending-rate", Stat::MendingRate), ("hp-recovery", Stat::HpRecovery),
+            ("stress-gain", Stat::StressGain), ("stress-fade", Stat::StressFade), ("shaken-at", Stat::ShakenAt), ("leisure-need", Stat::LeisureNeed),
+            ("warmth-gain", Stat::WarmthGain), ("persuasion", Stat::Persuasion), ("comfort-need", Stat::ComfortNeed),
+            ("speed:searching", Stat::Speed(SkillId(2))), ("habit-gain:alcohol", Stat::HabitGain(HabitId(0)))] {
+            assert_eq!(read(spelling), Ok(stat), "{spelling}");
+        }
+        for &cause in StressCause::ALL { assert_eq!(read(&format!("stress-gain:{}", cause.name())), Ok(Stat::StressGainFrom(cause))); }
+        for &attribute in FightAttribute::ALL { assert_eq!(read(attribute.name()), Ok(Stat::Fight(attribute))); }
+        assert_eq!(read("luck"), Err(StatError::Stat("luck".into())));
+        assert_eq!(read("carry:searching"), Err(StatError::Stat("carry:searching".into())));
+        assert_eq!(read("stress-gain:boredom"), Err(StatError::Cause("boredom".into())));
+        assert_eq!(read("speed:carpentry"), Err(StatError::Skill("carpentry".into())));
+        assert_eq!(read("habit-gain:dice"), Err(StatError::Habit("dice".into())));
+        assert_eq!(StatError::Skill("carpentry".into()).to_string(), "unknown skill carpentry");
+        for &slot in ConditionSlot::ALL { assert_eq!(ConditionSlot::parse(slot.name()), Some(slot)); }
+        assert_eq!(ConditionSlot::parse("snack"), None);
+    }
+}

@@ -25,7 +25,14 @@ pub fn player_name<'a>(world: &World, content: &'a Content, player: PlayerId) ->
     &content.names[world.players[player.index()].name.index()]
 }
 
+/// One line for an event: its day, its id, what happened and the kind it was recorded as.
 pub fn render(world: &World, content: &Content, event: &ChronicleEvent) -> String {
+    format!("d{} #{:<6} {} [{}]", event.time.day(), event.id.0, sentence(world, content, event, &event.reasons), content.chronicle_kinds[event.kind.index()].name)
+}
+
+/// What happened, as the event's kind tells it, giving `reasons` for it. A reader who may
+/// not know everyone's reasons is told the event with the ones they do know.
+pub fn sentence(world: &World, content: &Content, event: &ChronicleEvent, reasons: &[a2_protocol::Reason]) -> String {
     let definition = &content.chronicle_kinds[event.kind.index()];
     let actors: Vec<&str> = event.actors.iter().map(|id| player_name(world, content, *id)).collect();
     let mut text = definition.template.clone();
@@ -37,27 +44,28 @@ pub fn render(world: &World, content: &Content, event: &ChronicleEvent) -> Strin
     for index in 0..3 {
         text = text.replace(&format!("{{p{index}}}"), actors.get(index).copied().unwrap_or("system"));
     }
-    text = text.replace("{reasons}", &event.reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", "));
+    text = text.replace("{reasons}", &reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", "));
     if text.contains("{injury}") { text = text.replace("{injury}", &crate::fights::injury_text(world, event.value)); }
     text = text.replace("{value}", &event.value.to_string());
     if text.contains("{goal}") {
         let goal=content.goals.get(usize::try_from(event.value).expect("goal chronicle value is nonnegative")).expect("goal chronicle references an authored goal");
         text=text.replace("{goal}",&goal.name);
     }
-    format!("d{} #{:<6} {} [{}]", event.time.day(), event.id.0, text, definition.name)
+    text
 }
 
+/// A reason by what it was. How much it weighed is arithmetic, which a decision trace
+/// keeps and a told event leaves out.
 pub fn reason_text(world: &World, reason: &a2_protocol::Reason) -> String {
     use a2_protocol::ReasonRef;
-    let reference = match &reason.reference {
+    match &reason.reference {
         ReasonRef::Consideration { name, .. } => name.clone(),
-        ReasonRef::Belief(fact) => format!("belief {}({},{})",fact.kind.0,fact.a,fact.b),
-        ReasonRef::Memory { about, slot } => format!("memory of {} (slot {})",world.player_name(*about),slot),
+        ReasonRef::Belief(fact) => format!("belief {}({},{})",world.content.facts[fact.kind.index()].name,fact.a,fact.b),
+        ReasonRef::Memory { about, .. } => format!("memory of {}",world.player_name(*about)),
         ReasonRef::Commitment(id) => format!("commitment {}",id.0),
         ReasonRef::Event(id) => format!("event {}",id.0),
         ReasonRef::Trait(kind) => world.content.traits[kind.index()].name.clone(),
-    };
-    format!("{reference} {:+}",reason.weight)
+    }
 }
 
 /// Rank events using authored base and signed magnitude curves, first-kind rarity,
@@ -176,6 +184,26 @@ mod tests {
         assert!(text.contains("Riku Sasaki saved Shun Ito during an encounter"));
         assert!(!text.contains("zero HP"));assert!(!text.contains("resurrect"));
         assert_eq!(saved.actors,vec![PlayerId(0),PlayerId(1)]);
+    }
+
+    #[test]
+    fn a_told_event_names_its_reasons_and_leaves_out_what_each_weighed() {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=2;content.names[0]="Shun Ito".into();content.names[1]="Riku Sasaki".into();
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
+        let mut adopted=event(0,1440,0,None);adopted.kind=content.chronicle_kinds.iter().find(|kind|kind.name=="goal-adopted").unwrap().id;adopted.location=content.population.start;
+        let (fact,held)=(&content.facts[0],&content.traits[0]);
+        adopted.reasons=vec![Reason {reference:ReasonRef::Consideration {id:a2_base::ids::ConsiderationId(0),name:"timid".into()},weight:801},
+            Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:fact.id,a:4,b:0}),weight:-998},
+            Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:2},weight:-640},Reason {reference:ReasonRef::Trait(held.id),weight:73}];
+        let told=format!("timid, belief {}(4,0), memory of Riku Sasaki, {}",fact.name,held.name);
+        let text=render(&world,&content,&adopted);
+        assert!(text.contains(&told),"{text}");
+        for figure in ["801","998","640","73","slot"] {assert!(!text.contains(figure),"{figure} is the trace's to show: {text}");}
+        assert!(text.starts_with("d1 #0 ")&&text.ends_with("[goal-adopted]"),"{text}");
+        // Told to someone who knows none of the reasons, the event keeps its words.
+        let bare=sentence(&world,&content,&adopted,&[]);
+        assert!(bare.starts_with("Shun Ito ")&&!bare.contains("timid")&&!bare.contains('{'),"{bare}");
     }
 
     #[test]

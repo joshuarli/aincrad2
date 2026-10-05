@@ -1,0 +1,306 @@
+pack "world"
+
+// Imported from content cards.
+// The timed states a person can be in, and what each does to them.
+
+condition "well-fed" {
+    title "Well fed"
+    slot "meal"
+    describe "A proper meal has settled hunger and left enough in reserve for work, recovery and a long walk before the next plate matters."
+    lasts-minutes 600
+    graded #true
+    modifier stat="fatigue-rate" kind="scale" amount=-15 per-level=#true
+    modifier stat="hp-recovery" kind="scale" amount=15 per-level=#true
+    then "peckish"
+}
+
+condition "peckish" {
+    title "Peckish"
+    slot "meal"
+    describe "The last meal is wearing off; it is easy to ignore for a while, but the body has started keeping count."
+    lasts-minutes 240
+    modifier stat="fatigue-rate" kind="scale" amount=10
+    modifier stat="stress-gain:unfed" kind="scale" amount=10
+    then "hungry"
+}
+
+condition "hungry" {
+    title "Hungry"
+    slot "meal"
+    describe "The body is running on what it has left. Work feels longer, wounds close slowly and small irritations arrive with an empty stomach."
+    lasts-minutes 1440
+    modifier stat="fatigue-rate" kind="scale" amount=30
+    modifier stat="mending-rate" kind="scale" amount=-20
+    modifier stat="stress-gain:unfed" kind="scale" amount=40
+    in-a-fight "A hungry fighter tires sooner in any exchange that drags on."
+}
+
+condition "fish-savour" {
+    title "Fish savour"
+    describe "A well-cooked catch leaves the senses unusually keen: moving water, a footstep and a change in a foe's stance all seem easier to pick out."
+    lasts-minutes 600
+    graded #true
+    modifier stat="perception" kind="flat" amount=1 per-level=#true
+    in-a-fight "Fine fish makes small cues in a fight harder to miss."
+}
+
+condition "red-meat-savour" {
+    title "Red-meat savour"
+    describe "A dense meat meal leaves a fighter with more staying power once the first burst of effort is gone."
+    lasts-minutes 600
+    graded #true
+    modifier stat="endurance" kind="flat" amount=1 per-level=#true
+    in-a-fight "The benefit shows most when a fight becomes a test of endurance."
+}
+
+condition "greens-savour" {
+    title "Greens savour"
+    describe "Greens, herbs and clear broths leave the body repairing itself more readily through the hours after a meal."
+    lasts-minutes 600
+    graded #true
+    modifier stat="mending-rate" kind="scale" amount=20 per-level=#true
+    modifier stat="hp-recovery" kind="scale" amount=10 per-level=#true
+}
+
+condition "sweet-savour" {
+    title "Sweet savour"
+    describe "Something sweet gives an immediate lift that makes an ugly hour easier to carry, even though it does not solve what caused it."
+    lasts-minutes 240
+    graded #true
+    modifier stat="stress-fade" kind="scale" amount=20 per-level=#true
+    modifier stat="warmth-gain" kind="scale" amount=10 per-level=#true
+}
+
+condition "grain-savour" {
+    title "Grain savour"
+    describe "Bread, rice or porridge sits steadily rather than brightly, keeping the long middle of a working day from turning into a slog."
+    lasts-minutes 600
+    graded #true
+    modifier stat="fatigue-rate" kind="scale" amount=-15 per-level=#true
+}
+
+condition "dairy-savour" {
+    title "Dairy savour"
+    describe "Milk, cream and fresh cheese take some of the edge off the nerves; sudden trouble is a little less likely to rattle the person who ate them."
+    lasts-minutes 600
+    graded #true
+    modifier stat="shaken-at" kind="flat" amount=1 per-level=#true
+    in-a-fight "The first shock of a fight is easier to keep in proportion."
+}
+
+condition "alert" {
+    title "Alert"
+    slot "stimulant"
+    describe "Coffee or strong tea has pushed sleepiness back for a few hours; attention comes quickly and routine searching feels less dull."
+    lasts-minutes 240
+    modifier stat="fatigue-rate" kind="scale" amount=-30
+    modifier stat="speed:searching" kind="scale" amount=20
+    modifier stat="perception" kind="flat" amount=1
+    in-a-fight "Awareness is sharper, though the borrowed wakefulness does not replace rest."
+}
+
+condition "jittery" {
+    title "Jittery"
+    slot "stimulant"
+    describe "A second strong cup has gone past useful alertness. Fingers hurry ahead of judgement and precise work takes conscious effort."
+    lasts-minutes 180
+    modifier stat="agility" kind="flat" amount=-1
+    modifier stat="speed:smithing" kind="scale" amount=-20
+    // speed:carpentry (scale -20) is left out: the world has no carpentry skill yet
+    in-a-fight "Fast corrections and fine timing are less reliable until the tremor passes."
+}
+
+condition "tipsy" {
+    title "Tipsy"
+    slot "drink"
+    describe "One or two drinks have softened caution without taking the evening away; company feels easier and private thoughts feel more shareable."
+    lasts-minutes 180
+    modifier stat="stress-fade" kind="scale" amount=30
+    modifier stat="persuasion" kind="flat" amount=1
+    modifier stat="perception" kind="flat" amount=-1
+    in-a-fight "Judgement is a little slower even while confidence rises."
+}
+
+condition "drunk" {
+    title "Drunk"
+    slot "drink"
+    describe "Too much has blurred the order of things. Promises sound easy, secrets feel less important and the floor does not seem entirely still."
+    lasts-minutes 240
+    modifier stat="agility" kind="flat" amount=-2
+    modifier stat="perception" kind="flat" amount=-2
+    modifier stat="will" kind="flat" amount=-1
+    modifier stat="stress-fade" kind="scale" amount=40
+    in-a-fight "Coordination and judgement are poor enough that a serious fight is reckless."
+    then "hungover"
+}
+
+condition "hungover" {
+    title "Hungover"
+    slot "drink"
+    describe "The warmth of the night before has become thirst, a heavy head and a patience that runs out early."
+    lasts-minutes 480
+    modifier stat="fatigue-rate" kind="scale" amount=30
+    modifier stat="stress-gain" kind="scale" amount=20
+    modifier stat="perception" kind="flat" amount=-1
+    in-a-fight "Noise, movement and repeated decisions are harder to tolerate."
+}
+
+condition "craving" {
+    title "Craving"
+    slot "mood"
+    describe "The expected drink has not come. Attention keeps circling back to it, and ordinary annoyances arrive already sharpened."
+    lasts-minutes 360
+    modifier stat="stress-gain:craving" kind="scale" amount=50
+    modifier stat="stress-fade" kind="scale" amount=-30
+    modifier stat="will" kind="flat" amount=-1
+    in-a-fight "A dependent drinker under craving has less patience for restraint."
+}
+
+condition "caffeine-withdrawal" {
+    title "Caffeine withdrawal"
+    slot "stimulant"
+    describe "The usual cup is missing: the head feels packed with wool and even simple tasks seem to begin a few seconds late."
+    lasts-minutes 480
+    modifier stat="fatigue-rate" kind="scale" amount=30
+    modifier stat="speed:searching" kind="scale" amount=-20
+    modifier stat="perception" kind="flat" amount=-1
+    in-a-fight "Attention is slow to settle on a threat."
+}
+
+condition "dice-craving" {
+    title "Dice craving"
+    slot "mood"
+    describe "There has been no game for too long. Spare coin looks like stakes and an idle table looks like an opportunity."
+    lasts-minutes 360
+    modifier stat="stress-gain:craving" kind="scale" amount=40
+    modifier stat="leisure-need" kind="flat" amount=1
+    modifier stat="stress-fade" kind="scale" amount=-20
+}
+
+condition "grieving" {
+    title "Grieving"
+    slot "mood"
+    describe "Someone important is gone and the fact keeps returning in the gaps between tasks; sleep and company help only in pieces."
+    lasts-minutes 1440
+    modifier stat="stress-fade" kind="scale" amount=-30
+    modifier stat="rest-rate" kind="scale" amount=-20
+    modifier stat="warmth-gain" kind="scale" amount=-20
+    in-a-fight "Concentration can break when a quiet moment leaves room for the loss."
+}
+
+condition "homesick" {
+    title "Homesick"
+    slot "mood"
+    describe "A smell, a phrase or a remembered meal has made home painfully specific: a station platform, a family table, a room that cannot be reached."
+    lasts-minutes 720
+    modifier stat="stress-fade" kind="scale" amount=-20
+    modifier stat="warmth-gain" kind="scale" amount=-10
+    modifier stat="comfort-need" kind="flat" amount=1
+}
+
+condition "in-good-spirits" {
+    title "In good spirits"
+    slot "mood"
+    describe "For a while the world feels manageable. Conversation comes easily and small setbacks do not immediately become heavy ones."
+    lasts-minutes 360
+    modifier stat="stress-fade" kind="scale" amount=40
+    modifier stat="warmth-gain" kind="scale" amount=30
+    modifier stat="persuasion" kind="flat" amount=1
+}
+
+condition "worn-down" {
+    title "Worn down"
+    slot "mood"
+    describe "Too many hard days have begun to blur together. The person is still functioning, but every fresh demand costs more than it should."
+    lasts-minutes 720
+    modifier stat="fatigue-rate" kind="scale" amount=20
+    modifier stat="stress-gain" kind="scale" amount=30
+    modifier stat="will" kind="flat" amount=-1
+    in-a-fight "A long fight feels like one burden too many."
+}
+
+condition "broken-nerve" {
+    title "Broken nerve"
+    slot "mood"
+    describe "Fear has outrun discipline. The body expects the next danger before it arrives and refuses to treat ordinary risk as ordinary."
+    lasts-minutes 480
+    modifier stat="shaken-at" kind="flat" amount=-2
+    modifier stat="stress-gain:fear" kind="scale" amount=40
+    modifier stat="will" kind="flat" amount=-2
+    in-a-fight "The first hard shock can turn hesitation into panic."
+    then "worn-down"
+}
+
+condition "clean-and-rested" {
+    title "Clean and rested"
+    slot "mood"
+    describe "Hot water, clean clothes and an hour without armor have taken the road off; the body feels like it belongs to its owner again."
+    lasts-minutes 480
+    modifier stat="stress-fade" kind="scale" amount=50
+    modifier stat="warmth-gain" kind="scale" amount=20
+    modifier stat="rest-rate" kind="scale" amount=20
+}
+
+condition "slept-well" {
+    title "Slept well"
+    slot "sleep"
+    describe "A full night in a proper bed has left no debt from the night itself, and the first hours of the day come without resistance."
+    lasts-minutes 720
+    modifier stat="rest-rate" kind="scale" amount=30
+    modifier stat="fatigue-rate" kind="scale" amount=-20
+    modifier stat="stress-fade" kind="scale" amount=20
+}
+
+condition "slept-badly" {
+    title "Slept badly"
+    slot "sleep"
+    describe "Noise, worry or a poor mattress kept breaking the night into pieces; morning arrived before rest did."
+    lasts-minutes 600
+    modifier stat="fatigue-rate" kind="scale" amount=30
+    modifier stat="stress-gain" kind="scale" amount=20
+    modifier stat="rest-rate" kind="scale" amount=-20
+}
+
+condition "slept-rough" {
+    title "Slept rough"
+    slot "sleep"
+    describe "The night was spent on boards, earth or a common-room floor with gear for a pillow and no private place to put one's guard down."
+    lasts-minutes 720
+    modifier stat="fatigue-rate" kind="scale" amount=40
+    modifier stat="stress-gain:slept-rough" kind="scale" amount=50
+    modifier stat="comfort-need" kind="flat" amount=1
+    in-a-fight "Stiffness and poor rest make the first exertion of the day feel older than it is."
+}
+
+condition "food-poisoned" {
+    title "Food poisoned"
+    slot "meal"
+    describe "Something eaten raw or badly handled has turned on the stomach; strength comes and goes in waves and the safest plan is to stay near a bed."
+    lasts-minutes 360
+    modifier stat="hp-recovery" kind="scale" amount=-40
+    modifier stat="mending-rate" kind="scale" amount=-30
+    modifier stat="fatigue-rate" kind="scale" amount=30
+    modifier stat="endurance" kind="flat" amount=-1
+    in-a-fight "Sustained effort is difficult while the sickness lasts."
+    then "worn-down"
+}
+
+condition "warmed-through" {
+    title "Warmed through"
+    slot "mood"
+    describe "Heat from a bath, fire or hot cup has reached hands and shoulders as well as skin, making cold rooms and cold company easier to bear."
+    lasts-minutes 240
+    modifier stat="warmth-gain" kind="scale" amount=40
+    modifier stat="stress-fade" kind="scale" amount=20
+}
+
+condition "refreshed" {
+    title "Refreshed"
+    slot "sleep"
+    describe "A short nap ended before it became heavy sleep; the person rises clearer than they lay down and has bought a few useful hours."
+    lasts-minutes 240
+    modifier stat="fatigue-rate" kind="scale" amount=-20
+    modifier stat="rest-rate" kind="scale" amount=20
+    modifier stat="perception" kind="flat" amount=1
+    in-a-fight "The edge of tiredness is gone for a while."
+}

@@ -2,6 +2,7 @@
 #![allow(clippy::print_stdout)]
 
 mod client;
+mod reader;
 
 #[cfg(feature="allocation-audit")]
 #[global_allocator]
@@ -57,7 +58,7 @@ Commands:
   batch [--seeds <SEEDS>] [RUN OPTIONS]
   compare <A> <B>
   bench [--players <PLAYERS>] [--content <CONTENT>] [--day-cap <DAYS>] [-o <OUTPUT>]
-  play --as <PLAYER> [RUN OPTIONS]
+  play --as <PLAYER> [--json] [RUN OPTIONS]
   help
 
 RUN OPTIONS (run, mvp, batch and play):
@@ -120,7 +121,8 @@ enum Cmd {
     Batch { seeds:String, options:RunOptions },
     Compare { a:PathBuf, b:PathBuf },
     Bench { players:String, content:PathBuf, day_cap:u32, output:PathBuf },
-    Play { player:String, options:RunOptions },
+    /// `json` prints what a controller receives, for a program driving the client, in place of the reading for a person.
+    Play { player:String, options:RunOptions, json:bool },
 }
 
 enum Parsed { Help, Command(Cmd) }
@@ -159,7 +161,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let mut bench_day_cap=None;
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
-    let (mut why,mut deep)=(false,false);
+    let (mut why,mut deep,mut json)=(false,false,false);
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"mvp"|"batch"|"play");
         match arg {
@@ -190,6 +192,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("deep") if name=="why"=>deep=true,
             Long("player") if name=="trace"=>player=Some(text(&mut parser)?),
             Long("as") if name=="play"=>player=Some(text(&mut parser)?),
+            Long("json") if name=="play"=>json=true,
             arg=>return Err(arg.unexpected().into()),
         }
     }
@@ -214,7 +217,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..10".to_owned()),options}}
         "compare"=>{let [a,b]=positionals(values,["A","B"])?;Cmd::Compare {a:a.into(),b:b.into()}}
         "bench"=>{positionals(values,[])?;Cmd::Bench {players:bench_players.unwrap_or_else(||"100,1000".to_owned()),content:bench_content.unwrap_or_else(||"content".into()),day_cap:bench_day_cap.unwrap_or(60),output:options.output.unwrap_or_else(||"experiments/bench.json".into())}}
-        "play"=>{positionals(values,[])?;Cmd::Play {player:required(player,"--as")?,options}}
+        "play"=>{positionals(values,[])?;Cmd::Play {player:required(player,"--as")?,options,json}}
         other=>unreachable!("{other} is in COMMANDS but has no case"),
     };
     Ok(Parsed::Command(cmd))
@@ -300,7 +303,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Batch { seeds,options } => batch(&seeds,&options)?,
         Cmd::Compare { a,b } => compare(&a,&b)?,
         Cmd::Bench { players,content,day_cap,output } => bench(&players,&content,day_cap,&output)?,
-        Cmd::Play { player,options } => play(&player,&options)?,
+        Cmd::Play { player,options,json } => play(&player,&options,json)?,
     }
     Ok(())
 }
@@ -672,7 +675,10 @@ fn bench(players:&str,path:&Path,day_cap:u32,output:&Path)->Result<()> {
     if let Some(parent)=output.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}
     fs::write(output,serde_json::to_vec_pretty(&rows)?)?;Ok(())
 }
-fn play(player:&str,options:&RunOptions)->Result<()> {
+/// The text client. A person is shown each observation in words; with `json` every
+/// observation, inspection and report is printed as the protocol carries it, which is what a
+/// program driving the client parses.
+fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
     let content=compile(options)?;let battle=compile_battle(options,&content)?;let mut world=World::new_shared(Arc::clone(&content),Arc::clone(&battle.pack),options.seed);
     let id=if let Ok(raw)=player.parse::<u32>() {PlayerId(raw)}else{let ids:Vec<_>=world.players.iter().filter(|p|content.names[p.name.index()]==player).map(|p|p.id).collect();match ids.as_slice(){[id]=>*id,_=>return Err("player name is absent or ambiguous; use an ID".into())}};
     world.setup_external(id,0).map_err(|e|e.to_string())?;
@@ -684,17 +690,22 @@ fn play(player:&str,options:&RunOptions)->Result<()> {
         if world.pending_decision().is_none(){break;}
         let waiting=world.pending_decision().expect("pending decision").player;
         let pending=world.pending_decision().expect("pending decision");let marker=(world.time,pending.seq,pending.attempt);
-        if last_observation!=Some(marker){print_json(&world.observe(waiting))?;last_observation=Some(marker);}
+        let show=|part:reader::Inspect,world:&World|->Result<()> {let view=world.observe(waiting);if json {print_json(&part.json(&view)?)} else {println!("{}",part.read(&view,world));Ok(())}};
+        let told=|report:&a2_protocol::TurnReport|->Result<()> {if json {print_json(report)} else {println!("{}",reader::report(report));Ok(())}};
+        if last_observation!=Some(marker){show(reader::Inspect::Look,&world)?;last_observation=Some(marker);}
         println!("Enter a command (help lists verbs), a Turn JSON object, or quit.");
         let Some(line)=lines.next() else {break;};let line=line?;
         match client::parse(&line,&world.observe(waiting),&world) {
             Ok(client::Command::Quit)=>break,
             Ok(client::Command::Help)=>{println!("look | status | mind | beliefs [kind] | relationships | messages | commitments | journal [days]");for verb in &content.verbs {println!("{}: {}",verb.name,verb.describe);}println!("Instant acts queue until the next action. JSON Turn input also supports every verb.");}
-            Ok(client::Command::Inspect(value))=>print_json(&value)?,
-            Ok(client::Command::Journal(days))=>print_json(&world.journal(waiting).into_iter().filter(|event|days.is_none_or(|days|event.time.day()>=world.time.day().saturating_sub(days))).collect::<Vec<_>>())?,
+            Ok(client::Command::Inspect(part))=>show(part,&world)?,
+            Ok(client::Command::Journal(days))=>{
+                let entries=world.journal(waiting).into_iter().filter(|event|days.is_none_or(|days|event.time.day()>=world.time.day().saturating_sub(days))).collect::<Vec<_>>();
+                if json {print_json(&entries)?;} else {println!("{}",reader::journal(&entries,&world));}
+            }
             Ok(client::Command::Act(act))=>{draft.push(act);println!("{} acts queued for the next action",draft.len());}
-            Ok(client::Command::Action(action))=>{let turn=a2_protocol::Turn{acts:std::mem::take(&mut draft),action};print_json(&world.submit_external(waiting,turn))?;}
-            Ok(client::Command::Turn(mut turn))=>{let mut acts=std::mem::take(&mut draft);acts.append(&mut turn.acts);turn.acts=acts;print_json(&world.submit_external(waiting,turn))?;}
+            Ok(client::Command::Action(action))=>{let turn=a2_protocol::Turn{acts:std::mem::take(&mut draft),action};told(&world.submit_external(waiting,turn))?;}
+            Ok(client::Command::Turn(mut turn))=>{let mut acts=std::mem::take(&mut draft);acts.append(&mut turn.acts);turn.acts=acts;told(&world.submit_external(waiting,turn))?;}
             Err(error)=>println!("{error}"),
         }
         if let Some(root)=&options.output {save_final(root,&content,&world,options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak)?;}
@@ -952,8 +963,11 @@ mod tests {
     }
     #[test]
     fn play_takes_the_run_options_and_its_player() {
-        let Cmd::Play {player,options}=command(&["play","--as","17","--seed","42","--content","c"]) else {panic!("not play")};
-        assert_eq!((player.as_str(),options.seed,options.content),("17",42,PathBuf::from("c")));
+        let Cmd::Play {player,options,json}=command(&["play","--as","17","--seed","42","--content","c"]) else {panic!("not play")};
+        assert_eq!((player.as_str(),options.seed,options.content,json),("17",42,PathBuf::from("c"),false),"a person is shown words unless the wire form is asked for");
+        let Cmd::Play {json,..}=command(&["play","--as","17","--json"]) else {panic!("not play")};
+        assert!(json);
+        assert!(error(&["run","--json"]).contains("--json"),"only the client has a wire form to print");
     }
     #[test]
     fn help_is_accepted_at_the_top_and_after_a_command() {

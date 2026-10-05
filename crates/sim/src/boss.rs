@@ -74,7 +74,7 @@ impl World {
         let share=i32::try_from(mul_div(i64::from(self.bosses[boss.index()].hp.min(total)),1000,i64::from(total.max(1)))).expect("share fits").clamp(1,1000);
         combatants.push(CombatantSetup {id:lord,side:MONSTERS,species:mapping.species,body:species.body,attributes:Vec::new(),build:Build::default(),
             equipment:species.loadout.iter().map(|&equipment|{let def=&pack.equipment[equipment.index()];Equipped {slot:def.slot,equipment,integrity:def.integrity,quality:1000,provenance:0}}).collect(),
-            consumables:Vec::new(),injuries:Vec::new(),start_shares:vec![(pack.core.vitality,share)],start_gauges:Vec::new(),knowledge:Vec::new(),doctrine:mapping.phases[0].doctrine,
+            consumables:Vec::new(),injuries:Vec::new(),start_shares:vec![(pack.core.vitality,share)],start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),doctrine:mapping.phases[0].doctrine,
             placement:Placement::default(),leader:false,retreat_below:0,potion_below:0});
         let script=mapping.script(pack,lord,MONSTERS,lord.0+1,party.len());
         Setup {seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},

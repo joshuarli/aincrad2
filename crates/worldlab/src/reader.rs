@@ -1,0 +1,367 @@
+//! The text client's reading of an observation for a person: the same subjective
+//! fields a controller receives, said in words. A quantity the pack has a scale for is
+//! given as the scale's word; col, counts, levels, days, hours and the ids a command takes
+//! stay numbers. The world is asked only for what things are called and for the pack.
+use a2_analysis::scales::{self,percent};
+use a2_base::SimTime;
+use a2_base::fixed::mul_div;
+use a2_base::ids::*;
+use a2_base::time::{MINUTES_PER_DAY,T0_MINUTE_OF_DAY};
+use a2_content::runtime::ScaleName;
+use a2_content::{Content,FactType};
+use a2_protocol::*;
+use a2_sim::World;
+
+/// A part of an observation, as the inspection commands name them.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum Inspect {Look,Status,Mind,Beliefs(Option<FactKindId>),Relationships,Messages,Commitments}
+
+impl Inspect {
+    /// The part as the protocol carries it: what a controller that parses the client is given.
+    pub fn json(self,view:&Observation)->serde_json::Result<serde_json::Value> {
+        match self {
+            Inspect::Look=>serde_json::to_value(view),Inspect::Status=>serde_json::to_value(&view.me),Inspect::Mind=>serde_json::to_value(&view.mind),
+            Inspect::Beliefs(kind)=>serde_json::to_value(view.beliefs.iter().filter(|belief|kind.is_none_or(|kind|belief.fact.kind==kind)).collect::<Vec<_>>()),
+            Inspect::Relationships=>serde_json::to_value(&view.relationships),Inspect::Messages=>serde_json::to_value(&view.inbox),Inspect::Commitments=>serde_json::to_value(&view.commitments),
+        }
+    }
+    /// The part as a person reads it, one line for each thing said.
+    pub fn read(self,view:&Observation,world:&World)->String {
+        let reader=Reader {view,world};
+        match self {
+            Inspect::Look=>reader.look(),Inspect::Status=>reader.status(),Inspect::Mind=>reader.mind(),Inspect::Beliefs(kind)=>reader.beliefs(kind),
+            Inspect::Relationships=>reader.relationships(),Inspect::Messages=>reader.messages(),Inspect::Commitments=>reader.commitments(),
+        }.join("\n")
+    }
+}
+
+/// What came of a turn: nothing to say when all of it happened, else each thing that did not.
+pub fn report(report:&TurnReport)->String {
+    let mut failed:Vec<String>=report.act_failures.iter().map(|(index,failure)|format!("Act {index} did not happen: {}",wire(failure))).collect();
+    failed.extend(report.action_failure.iter().map(|failure|format!("The action did not happen: {}",wire(failure))));
+    if failed.is_empty() {"Done.".into()} else {failed.join("\n")}
+}
+
+/// The player's own journal: each event on its day, with the reasons the player knows for it.
+pub fn journal(entries:&[JournalEntry],world:&World)->String {
+    if entries.is_empty() {return "Nothing recorded.".into();}
+    entries.iter().map(|entry|{
+        let event=world.chronicle.iter().find(|event|event.id==entry.event).expect("a journal entry is of a recorded event");
+        format!("Day {} · #{} {}",entry.time.day(),entry.event.0,a2_analysis::history::sentence(world,&world.content,event,&entry.reasons))
+    }).collect::<Vec<_>>().join("\n")
+}
+
+/// A value of the protocol as it is typed back to the client: its compact wire form, and
+/// the bare word when that is all it is.
+fn wire(value:&impl serde::Serialize)->String {
+    let said=serde_json::to_string(value).expect("a protocol value serializes");
+    match said.strip_prefix('"').and_then(|rest|rest.strip_suffix('"')) {Some(word)=>word.to_owned(),None=>said}
+}
+fn each<T>(items:&[T],said:impl Fn(&T)->String)->String {items.iter().map(said).collect::<Vec<_>>().join(" · ")}
+
+struct Reader<'a> {view:&'a Observation,world:&'a World}
+impl Reader<'_> {
+    fn content(&self)->&Content {&self.world.content}
+    /// The moment of the observation in the simulation's own minutes.
+    fn now(&self)->SimTime {SimTime((self.view.time.day*MINUTES_PER_DAY+self.view.time.minute_of_day).saturating_sub(T0_MINUTE_OF_DAY))}
+    fn clock(time:SimTime)->String {format!("day {}, {:02}:{:02}",time.day(),mul_div(i64::from(time.minute_of_day()),1,60),time.minute_of_day().rem_euclid(60))}
+    /// Someone by name when the view shows or knows them, and always by the id commands take.
+    fn who(&self,id:PlayerId)->String {
+        let view=self.view;
+        if id==view.me.id {return format!("{} ({})",view.me.name,id.0);}
+        if view.here.players.iter().any(|seen|seen.player==id)||view.relationships.iter().any(|known|known.player==id) {format!("{} ({})",self.world.player_name(id),id.0)} else {format!("player {}",id.0)}
+    }
+    fn place(&self,id:LocationId)->String {self.content().locations.get(id.index()).map_or_else(||format!("place {}",id.0),|place|format!("{} ({})",place.name,id.0))}
+    fn kind(&self,id:ItemKindId)->&str {&self.content().items[id.index()].name}
+    /// A figure as the word the pack's scale of that name has for it.
+    fn read(&self,name:ScaleName,value:i32)->String {scales::read(self.content(),name,value).short()}
+    fn gear(&self,slot:&str,held:&Option<EquipmentStatus>)->String {
+        match held {Some(held)=>format!("{slot}: {}{} (item {}), durability {}",self.kind(held.kind),if held.plus>0 {format!(" +{}",held.plus)} else {String::new()},held.item.0,held.durability),None=>format!("{slot}: none")}
+    }
+    /// One side of a fact by what kind of thing it is.
+    fn typed(&self,kind:FactType,raw:i64)->String {
+        let content=self.content();
+        let index=usize::try_from(raw).ok();
+        let named=|name:Option<&String>|name.map_or_else(||raw.to_string(),|name|name.clone());
+        match kind {
+            FactType::Location=>u16::try_from(raw).map_or_else(|_|raw.to_string(),|id|self.place(LocationId(id))),
+            FactType::Player=>u32::try_from(raw).map_or_else(|_|raw.to_string(),|id|self.who(PlayerId(id))),
+            FactType::Item=>named(index.and_then(|index|content.items.get(index)).map(|item|&item.name)),
+            FactType::Boss=>named(index.and_then(|index|content.bosses.get(index)).map(|boss|&boss.name)),
+            FactType::Skill=>named(index.and_then(|index|content.skills.get(index)).map(|skill|&skill.name)),
+            FactType::Quest=>named(index.and_then(|index|content.quests.get(index)).map(|quest|&quest.name)),
+            FactType::Monster=>named(index.and_then(|index|content.monsters.get(index)).map(|monster|&monster.name)),
+            FactType::Pattern=>named(index.and_then(|index|content.patterns.get(index)).map(|pattern|&pattern.name)),
+            FactType::Occupation=>named(index.and_then(|index|content.careers.get(index)).map(|career|&career.name)),
+            FactType::Bool=>if raw!=0 {"yes".into()} else {"no".into()},
+            FactType::Minutes=>u32::try_from(raw).map_or_else(|_|raw.to_string(),scales::duration),
+            FactType::Level=>format!("level {raw}"),
+            FactType::Col=>format!("{raw} col"),
+            FactType::Time=>u32::try_from(raw).map_or_else(|_|raw.to_string(),|minute|Self::clock(SimTime(minute))),
+            FactType::Proficiency=>i32::try_from(raw).map_or_else(|_|raw.to_string(),|value|self.read(ScaleName::SkillProficiency,value)),
+            // An opinion is kept in thousandths and has no scale of its own.
+            FactType::Opinion=>percent(raw),
+            FactType::Phase|FactType::Aspect|FactType::Yield|FactType::Power=>raw.to_string(),
+        }
+    }
+    fn fact(&self,fact:&FactRef)->String {
+        let Some(def)=self.content().facts.get(fact.kind.index()) else {return format!("fact {}({},{})",fact.kind.0,fact.a,fact.b);};
+        let sides:Vec<String>=def.args.iter().zip([fact.a,fact.b]).map(|(kind,raw)|self.typed(*kind,i64::from(raw))).collect();
+        format!("{}({})",def.name,sides.join(", "))
+    }
+    fn belief(&self,belief:&BeliefStatus)->String {
+        let value=self.content().facts.get(belief.fact.kind.index()).map_or_else(||belief.value.to_string(),|def|self.typed(def.value,i64::from(belief.value)));
+        let age=i32::try_from(mul_div(i64::from(self.now().0.saturating_sub(belief.learned.0)),1,i64::from(MINUTES_PER_DAY))).expect("days fit");
+        let source=match &belief.source {BeliefSource::Observed=>"seen".to_owned(),BeliefSource::Told {source}=>format!("told by {}",self.who(*source)),BeliefSource::Guide {author,item}=>format!("read in item {} by {}",item.0,self.who(*author))};
+        format!("{} is {value}: {}, {}; {source}{}",self.fact(&belief.fact),self.read(ScaleName::BeliefConfidence,i32::from(belief.confidence.get())),self.read(ScaleName::BeliefAge,age),
+            if belief.hops>0 {format!(", {} hand{} from whoever saw it",belief.hops,if belief.hops==1 {""} else {"s"})} else {String::new()})
+    }
+
+    fn status(&self)->Vec<String> {
+        let (me,content)=(&self.view.me,self.content());
+        let mut lines=vec![format!("{} ({}){} · level {} · {} of {} XP toward the next · {} col",me.name,me.id.0,if me.alive {""} else {" · dead"},me.level,me.xp,me.xp_next,me.col)];
+        let health=i32::try_from(mul_div(i64::from(me.hp),1000,i64::from(me.hp_max.max(1)))).expect("a share fits");
+        lines.push(format!("Health {} · fatigue {} · stress {}{}",self.read(ScaleName::HealthBetweenFights,health),self.read(ScaleName::Fatigue,i32::from(me.fatigue)),self.read(ScaleName::Stress,i32::from(me.stress)),
+            if me.stress>=me.stress_shaken {" (nerve shaken: fights are left sooner)"} else {""}));
+        if !me.conditions.is_empty() {
+            lines.push(format!("Conditions: {}",each(&me.conditions,|held|{
+                let def=&content.conditions[held.kind.index()];
+                format!("{}{} ({})",def.title,if def.graded {format!(" {}",scales::numeral(held.grade))} else {String::new()},scales::time_left(held.until.0.saturating_sub(self.now().0)))
+            })));
+            lines.extend(me.conditions.iter().map(|held|{let def=&content.conditions[held.kind.index()];format!("  {}: {}",def.title,def.describe)}));
+        }
+        if !me.habits.is_empty() {lines.push(format!("Habits: {}",each(&me.habits,|known|format!("{} {}",content.habits[known.kind.index()].title,self.read(ScaleName::Habit,i32::from(known.level))))));}
+        if !me.skills.is_empty() {lines.push(format!("Skills: {}",each(&me.skills,|held|format!("slot {} {} {}",held.slot,content.skills[held.skill.index()].name,self.read(ScaleName::SkillProficiency,i32::from(held.proficiency.get()))))));}
+        lines.push(format!("{} · {}",self.gear("Weapon",&me.weapon),self.gear("Armor",&me.armor)));
+        if !me.injuries.is_empty() {
+            lines.push(format!("Injuries: {}",each(&me.injuries,|injury|{
+                let what=match &injury.wound {Some(wound)=>format!("{wound} on the {} (part {})",injury.part_name,injury.part),None=>format!("the {} gone (part {})",injury.part_name,injury.part)};
+                let mends=if injury.permanent {"permanent".to_owned()} else {injury.mends.map_or_else(||"mending".to_owned(),|at|format!("mends day {}",at.day()))};
+                format!("{what}, {mends}{}{}",if injury.needs_treatment&&!injury.treated {", untreated"} else {""},injury.prosthetic.map_or(String::new(),|item|format!(", made part item {}",item.0)))
+            })));
+        }
+        if !me.inventory.is_empty() {
+            lines.push(format!("Pack: {}",each(&me.inventory,|entry|match entry.item {
+                Some(item)=>format!("{}{} (item {}), durability {}",self.kind(entry.kind),if entry.plus>0 {format!(" +{}",entry.plus)} else {String::new()},item.0,entry.durability),
+                None=>format!("{} ×{}",self.kind(entry.kind),entry.qty),
+            })));
+        }
+        if !me.quests.is_empty() {lines.push(format!("Quests: {}",each(&me.quests,|quest|self.quest(quest))));}
+        if let Some(party)=&me.party {lines.push(format!("Party {}{} led by {}: {}{}",party.id.0,if party.suspended {" (suspended)"} else {""},self.who(party.leader),each(&party.members,|id|self.who(*id)),party.next_action.as_ref().map_or(String::new(),|action|format!("; next {}",wire(action)))));}
+        if let Some(raid)=&me.raid {lines.push(format!("Raid {} on {} led by {}: {}{}",raid.id.0,content.bosses[raid.boss.index()].name,self.who(raid.leader),each(&raid.members,|id|self.who(*id)),raid.next_action.as_ref().map_or(String::new(),|action|format!("; next {}",wire(action)))));}
+        lines.push(format!("Policy: drinks below {} of health · leaves a fight below {} · tavern talk {} · shares: {} · fights: {}",percent(i64::from(me.policy.potion_below.get())),percent(i64::from(me.policy.retreat_below.get())),me.policy.tavern_talk,
+            wire(&me.policy.share),wire(&me.policy.fights)));
+        if me.knowledge_sales_this_week>0 {lines.push(format!("Knowledge sold this week: {}",me.knowledge_sales_this_week));}
+        lines
+    }
+    fn quest(&self,quest:&QuestStatus)->String {
+        format!("{} ({}) at {}: bring {} ×{} for {}{}",self.content().quests[quest.quest.index()].name,quest.quest.0,self.place(quest.location),self.kind(quest.needs.kind),quest.needs.qty,self.kind(quest.reward),
+            if quest.completed {", done"} else if quest.accepted {", taken"} else {""})
+    }
+    fn mind(&self)->Vec<String> {
+        let (mind,content)=(&self.view.mind,self.content());
+        let mut lines=Vec::new();
+        // A trait has no scale of its own; it is said as how much of the trait there is.
+        if !mind.traits.is_empty() {lines.push(format!("Character: {}",each(&mind.traits,|held|format!("{} {}",content.traits[held.kind.index()].name,percent(i64::from(held.value.get()))))));}
+        lines.push(match mind.career {Some(career)=>format!("Career: {} since day {}",content.careers[career.index()].name,mind.career_since.day()),None=>"Career: none settled".into()});
+        if let Some(candidate)=mind.candidate_career {lines.push(format!("Weighing a change to {}: better on {} review{} running",content.careers[candidate.index()].name,mind.candidate_reviews,if mind.candidate_reviews==1 {""} else {"s"}));}
+        if let Some(shock)=&mind.recent_shock {lines.push(format!("Shaken by event #{} on day {}",shock.event.0,shock.time.day()));}
+        for goal in mind.goals.iter() {
+            lines.push(format!("Goal: {} (target {}), {} done{}",content.goals[goal.kind.index()].name,goal.target,percent(i64::from(goal.progress.get())),if goal.failures>0 {format!(", failed {} time{}",goal.failures,if goal.failures==1 {""} else {"s"})} else {String::new()}));
+        }
+        if let Some(intention)=&mind.intention {
+            let reasons=intention.reasons.iter().map(|reason|a2_analysis::history::reason_text(self.world,reason)).collect::<Vec<_>>().join(", ");
+            lines.push(format!("Intention: {}, step {} of {}, since {}{}",content.methods[intention.method.index()].name,u32::from(intention.step)+1,intention.steps.len(),Self::clock(intention.started),if reasons.is_empty() {String::new()} else {format!("; because {reasons}")}));
+        }
+        lines
+    }
+    fn beliefs(&self,kind:Option<FactKindId>)->Vec<String> {
+        let held:Vec<String>=self.view.beliefs.iter().filter(|belief|kind.is_none_or(|kind|belief.fact.kind==kind)).map(|belief|self.belief(belief)).collect();
+        if held.is_empty() {vec!["No such beliefs.".into()]} else {held}
+    }
+    fn relationships(&self)->Vec<String> {
+        if self.view.relationships.is_empty() {return vec!["No one known.".into()];}
+        self.view.relationships.iter().flat_map(|known|{
+            // Familiarity has no scale of its own; it is said as how much of a stranger's distance is gone.
+            let line=format!("{}: warmth {} · trust {} · respect {} · familiarity {}{}",self.who(known.player),self.read(ScaleName::Warmth,i32::from(known.affinity)),self.read(ScaleName::Trust,i32::from(known.trust)),
+                self.read(ScaleName::Respect,i32::from(known.respect)),percent(i64::from(known.familiarity.get())),if known.friend {" · friend"} else {""});
+            std::iter::once(line).chain(known.memories.iter().map(|memory|format!("  day {}: {} (#{})",memory.time.day(),memory.text,memory.event.0)))
+        }).collect()
+    }
+    fn messages(&self)->Vec<String> {
+        if self.view.inbox.is_empty() {return vec!["No messages.".into()];}
+        self.view.inbox.iter().flat_map(|message|{
+            let head=format!("Message {} from {}, {}",message.id.0,self.who(message.from),Self::clock(message.time));
+            match &message.content {
+                MessageContent::Proposal(proposal)=>vec![format!("{head}: proposes {}",wire(proposal))],
+                MessageContent::Reply {message:answered,accept}=>vec![format!("{head}: {} message {}",if *accept {"accepts"} else {"refuses"},answered.0)],
+                MessageContent::Information(told)=>std::iter::once(format!("{head}: tells")).chain(told.iter().map(|belief|format!("  {}",self.belief(belief)))).collect(),
+            }
+        }).collect()
+    }
+    fn commitments(&self)->Vec<String> {
+        if self.view.commitments.is_empty() {return vec!["No commitments.".into()];}
+        self.view.commitments.iter().flat_map(|held|{
+            let head=format!("Commitment {} ({}), {} to {}: {}{}{}",held.id.0,wire(&held.state),self.who(held.proposer),self.who(held.recipient),wire(&held.proposal),
+                held.location.map_or(String::new(),|at|format!(" at {}",self.place(at))),held.window.as_ref().map_or(String::new(),|window|format!(", {} to {}",Self::clock(window.start),Self::clock(window.end))));
+            std::iter::once(head).chain(held.obligations.iter().map(|duty|format!("  {} owes {} ({})",self.who(duty.player),wire(&duty.duty),wire(&duty.state))))
+        }).collect()
+    }
+    fn here(&self)->Vec<String> {
+        let here=&self.view.here;
+        let mut lines=Vec::new();
+        if let Some(inn)=&here.inn {lines.push(format!("Inn: {} col for {}",inn.fee,scales::duration(u32::from(inn.minutes))));}
+        if !here.players.is_empty() {lines.push(format!("People: {}",each(&here.players,|seen|format!("{} level {}{}{}",self.who(seen.player),seen.level,seen.weapon.as_ref().map_or(String::new(),|weapon|format!(" with {}{}",self.kind(weapon.kind),if weapon.plus>0 {format!(" +{}",weapon.plus)} else {String::new()})),
+            if seen.missing_parts.is_empty() {String::new()} else {format!(", missing part {}",seen.missing_parts.iter().map(u8::to_string).collect::<Vec<_>>().join(" and "))}))));}
+        for vendor in &here.vendors {
+            lines.push(format!("Vendor {} ({})",self.content().vendors[vendor.vendor.index()].name,vendor.vendor.0));
+            if !vendor.stock.is_empty() {lines.push(format!("  sells: {}",each(&vendor.stock,|stock|format!("{} {} col",self.kind(stock.kind),stock.buy_price))));}
+            if !vendor.buyback.is_empty() {lines.push(format!("  buys: {}",each(&vendor.buyback,|quote|format!("{} {} col",self.kind(quote.kind),quote.unit_price))));}
+            for service in &vendor.services {
+                lines.push(match service {
+                    NpcServiceQuote::Repair {item,fee}=>format!("  repairs item {} for {fee} col",item.0),
+                    NpcServiceQuote::Upgrade {item,plus,fee,needs,success}=>format!("  upgrades item {} to +{plus} for {fee} col{}: {}",item.0,if needs.is_empty() {String::new()} else {format!(" and {}",each(needs,|need|format!("{} ×{}",self.kind(need.kind),need.qty)))},self.read(ScaleName::SuccessChance,i32::from(success.get()))),
+                });
+            }
+        }
+        if !here.quest_givers.is_empty() {lines.push(format!("Quests offered: {}",each(&here.quest_givers,|quest|self.quest(quest))));}
+        if !here.landmarks.is_empty() {lines.push(format!("Landmarks: {}",here.landmarks.join(" · ")));}
+        if !here.routes.is_empty() {lines.push(format!("Routes: {}",each(&here.routes,|route|format!("{}, {}",self.place(route.to),scales::duration(u32::from(route.minutes))))));}
+        lines
+    }
+    fn outcome(&self,outcome:&ActionOutcome)->Vec<String> {
+        let mut said=vec![format!("took {}",scales::duration(outcome.minutes))];
+        if outcome.encounters_won>0 {said.push(format!("{} encounter{} won",outcome.encounters_won,if outcome.encounters_won==1 {""} else {"s"}));}
+        if outcome.damage_taken>0 {said.push(format!("{} damage taken",outcome.damage_taken));}
+        if outcome.potions_used>0 {said.push(format!("{} draught{} drunk",outcome.potions_used,if outcome.potions_used==1 {""} else {"s"}));}
+        if outcome.col!=0 {said.push(format!("{:+} col",outcome.col));}
+        if outcome.xp>0 {said.push(format!("+{} XP",outcome.xp));}
+        if !outcome.loot.is_empty() {said.push(format!("loot {}",outcome.loot.iter().map(|entry|format!("{} ×{}",self.kind(entry.kind),entry.qty)).collect::<Vec<_>>().join(", ")));}
+        let mut lines=vec![format!("Last action {}: {}",wire(&outcome.action),said.join(", "))];
+        lines.extend(outcome.learned.iter().map(|belief|format!("  learned {}",self.belief(belief))));
+        lines.extend(outcome.events.iter().map(|event|format!("  {event}")));
+        lines
+    }
+    /// A fight waiting on a choice. Vitality and the other gauges are a fight's own
+    /// figures, and an option is taken by its number.
+    fn battle(&self,battle:&BattleRequest)->Vec<String> {
+        let parts=|parts:&[BattlePart]|if parts.is_empty() {String::new()} else {format!(", {}",parts.iter().map(|part|format!("{} {}",part.name,wire(&part.condition))).collect::<Vec<_>>().join(", "))};
+        let other=|other:&BattleOther|format!("  {} {}{}: health {} of {} bands, {} band{} away{}{}{}{}{}",other.actor,other.kind,if other.name.is_empty() {String::new()} else {format!(" {}",other.name)},other.health,other.health_bands,other.distance,if other.distance==1 {""} else {"s"},
+            if other.out {", out of the fight"} else {""},if other.engaged_with_me {", on you"} else {""},if other.guarding {", guarding"} else {""},if other.open {", open"} else {""},parts(&other.hurt_parts));
+        let mut lines=vec![format!("A fight waits on you (encounter {}, tick {}): {}{}{}; nerve {}; band {}",battle.encounter,battle.tick,each(&battle.me.gauges,|gauge|format!("{} {} of {}",gauge.name,gauge.current,gauge.maximum)),
+            if battle.me.statuses.is_empty() {String::new()} else {format!("; {}",battle.me.statuses.join(", "))},parts(&battle.me.hurt_parts),battle.me.morale,battle.me.band)];
+        if !battle.allies.is_empty() {lines.push("Allies:".into());lines.extend(battle.allies.iter().map(other));}
+        lines.push("Enemies:".into());lines.extend(battle.enemies.iter().map(other));
+        lines.extend(battle.intents.iter().map(|intent|format!("  {} shows {}{}{}{}",intent.source,intent.cue,intent.ability.as_ref().map_or(String::new(),|ability|format!(" ({ability})")),intent.lands_in.map_or(String::new(),|ticks|format!(", landing in {ticks} ticks")),if intent.at_me {", at you"} else {""})));
+        lines.push("Options (battle-move <number> [aim]):".into());
+        lines.extend(battle.options.iter().enumerate().map(|(index,option)|format!("  {index}: {}{}{}",option.ability,option.target.map_or(String::new(),|target|format!(" at {target}")),if option.aims.is_empty() {String::new()} else {format!(" (aims: {})",option.aims.join(", "))})));
+        lines
+    }
+    fn look(&self)->Vec<String> {
+        let view=self.view;
+        let mut lines=vec![format!("Day {}, {:02}:{:02} · {}",view.time.day,mul_div(i64::from(view.time.minute_of_day),1,60),view.time.minute_of_day.rem_euclid(60),self.place(view.here.location))];
+        if let Some(end)=&view.run_end {lines.push(format!("The run has ended: {}",wire(end)));}
+        lines.extend(self.status());
+        lines.extend(self.mind());
+        lines.extend(self.here());
+        if let Some(outcome)=&view.last_outcome {lines.extend(self.outcome(outcome));}
+        if !view.failures.is_empty() {lines.push(format!("Did not happen: {}",each(&view.failures,wire)));}
+        // Beliefs run to dozens, so the whole reading counts them and `beliefs` lists them.
+        if !view.beliefs.is_empty() {lines.push(format!("Beliefs: {} held (`beliefs [kind]` lists them)",view.beliefs.len()));}
+        for (heading,section) in [("Known people",(!view.relationships.is_empty()).then(||self.relationships())),
+            ("Messages",(!view.inbox.is_empty()).then(||self.messages())),("Commitments",(!view.commitments.is_empty()).then(||self.commitments()))] {
+            if let Some(section)=section {lines.push(format!("{heading}:"));lines.extend(section.into_iter().map(|line|format!("  {line}")));}
+        }
+        if !view.opportunities.is_empty() {lines.push("Openings:".into());lines.extend(view.opportunities.iter().map(|opening|format!("  {}: {}",opening.description,wire(&opening.act))));}
+        if let Some(battle)=&view.battle {lines.extend(self.battle(battle));}
+        lines
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::Permille;
+
+    /// A day-old world with someone fed, drinking and practiced, as the client would show them.
+    fn world()->World {
+        static PACK:std::sync::OnceLock<a2_battle::BattlePack>=std::sync::OnceLock::new();
+        let pack=PACK.get_or_init(||a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap().0);
+        let content=crate::test_support::content().clone();
+        let mut world=World::new(&content,pack,1);
+        world.run_until(SimTime(600));
+        let graded=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition").id;
+        world.apply_condition(PlayerId(0),graded,3);
+        world.use_habit(PlayerId(0),content.habits[0].id);
+        let skill=world.players[0].slots.iter().flatten().next().copied().expect("everyone starts with a skill slotted");
+        world.players[0].proficiency.insert(skill,Permille::new(312));
+        world.players[0].body.hp=world.players[0].body.hp_max/3;
+        world
+    }
+
+    #[test]
+    fn a_person_is_shown_words_for_what_the_protocol_carries_as_figures() {
+        let world=world();let content=&world.content;let view=world.observe(PlayerId(0));
+        let status=Inspect::Status.read(&view,&world);
+        let word=|scale,value|scales::read(content,scale,value).short();
+        let graded=content.conditions.iter().find(|condition|condition.graded).unwrap();
+        let held=view.me.conditions.iter().find(|held|held.kind==graded.id).expect("the condition is in the view");
+        assert!(status.contains(&format!("{} III ({})",graded.title,scales::time_left(held.until.0-world.time.0)))&&status.contains(&format!("  {}: {}",graded.title,graded.describe)),"a condition with its grade, its time and its line: {status}");
+        assert!(status.contains(&format!("Habits: {} {}",content.habits[0].title,word(ScaleName::Habit,i32::from(view.me.habits[0].level)))),"{status}");
+        let skill=&view.me.skills.iter().find(|held|held.proficiency.get()==312).expect("the practiced skill is slotted");
+        let rung=scales::read(content,ScaleName::SkillProficiency,312);
+        assert!(rung.rank().is_some()&&status.contains(&format!("slot {} {} {}",skill.slot,content.skills[skill.skill.index()].name,rung.short())),"a skill by rank and word: {status}");
+        assert!(status.contains(&format!("Health {} · fatigue {} · stress {}",word(ScaleName::HealthBetweenFights,i32::try_from(view.me.hp*1000/view.me.hp_max).unwrap()),word(ScaleName::Fatigue,i32::from(view.me.fatigue)),word(ScaleName::Stress,i32::from(view.me.stress)))),"{status}");
+        // What a person acts on stays a number.
+        assert!(status.contains(&format!("level {} · {} of {} XP toward the next · {} col",view.me.level,view.me.xp,view.me.xp_next,view.me.col)),"{status}");
+        assert!(status.contains(&format!("drinks below {} of health",percent(i64::from(view.me.policy.potion_below.get())))),"{status}");
+        // The whole reading holds every part but the list of beliefs, which it counts, and none of it counts in thousandths.
+        let look=Inspect::Look.read(&view,&world);
+        for part in [status.as_str(),&Inspect::Mind.read(&view,&world),&Inspect::Relationships.read(&view,&world)] {
+            for line in part.lines() {assert!(look.contains(line.trim_start()),"the whole reading leaves out: {line}");}
+        }
+        let beliefs=Inspect::Beliefs(None).read(&view,&world);
+        assert!(look.contains(&format!("Beliefs: {} held",view.beliefs.len()))&&beliefs.lines().count()==view.beliefs.len(),"{look}");
+        assert!(look.starts_with(&format!("Day {}, ",view.time.day))&&look.contains(&content.locations[view.me.location.index()].name),"{look}");
+        for told in [&look,&beliefs] {assert!(!told.contains('‰')&&!told.to_lowercase().contains("permille"),"{told}");}
+        assert!(!view.beliefs.is_empty()&&!view.relationships.is_empty(),"the reading was of someone who believes things and knows people");
+        let belief=&view.beliefs[0];
+        let age=i32::try_from((world.time.0-belief.learned.0)/1440).unwrap();
+        assert!(beliefs.contains(&format!(": {}, {}; ",word(ScaleName::BeliefConfidence,i32::from(belief.confidence.get())),word(ScaleName::BeliefAge,age))),"a belief by how sure and how old: {beliefs}");
+        let known=&view.relationships[0];
+        assert!(look.contains(&format!("{} ({}): warmth {} · trust {} · respect {}",world.player_name(known.player),known.player.0,word(ScaleName::Warmth,i32::from(known.affinity)),word(ScaleName::Trust,i32::from(known.trust)),word(ScaleName::Respect,i32::from(known.respect)))),"{look}");
+    }
+
+    #[test]
+    fn the_wire_form_of_every_inspection_is_the_protocol_values_own() {
+        let world=world();let view=world.observe(PlayerId(0));
+        assert_eq!(Inspect::Look.json(&view).unwrap(),serde_json::to_value(&view).unwrap());
+        assert_eq!(serde_json::from_value::<Observation>(Inspect::Look.json(&view).unwrap()).unwrap(),view,"a controller reads back exactly what the simulation gave");
+        assert_eq!(Inspect::Status.json(&view).unwrap(),serde_json::to_value(&view.me).unwrap());
+        assert_eq!(Inspect::Mind.json(&view).unwrap(),serde_json::to_value(&view.mind).unwrap());
+        assert_eq!(Inspect::Relationships.json(&view).unwrap(),serde_json::to_value(&view.relationships).unwrap());
+        let kind=view.beliefs[0].fact.kind;
+        let of_kind=Inspect::Beliefs(Some(kind)).json(&view).unwrap();
+        assert_eq!(of_kind.as_array().unwrap().len(),view.beliefs.iter().filter(|belief|belief.fact.kind==kind).count());
+        assert!(Inspect::Status.json(&view).unwrap()["skills"][0]["proficiency"].is_u64(),"the protocol still carries integers");
+    }
+
+    #[test]
+    fn a_turns_result_and_a_journal_are_said_plainly() {
+        assert_eq!(report(&TurnReport {act_failures:vec![],action_failure:None}),"Done.");
+        assert_eq!(report(&TurnReport {act_failures:vec![(1,Failure::InsufficientCol)],action_failure:Some(Failure::UnknownRoute)}),"Act 1 did not happen: insufficient-col\nThe action did not happen: unknown-route");
+        let mut world=world();
+        assert_eq!(journal(&[],&world),"Nothing recorded.");
+        world.run_until(SimTime(3*1440));
+        let (player,entries)=world.players.iter().map(|player|(player.id,world.journal(player.id))).find(|(_,entries)|entries.iter().any(|entry|!entry.reasons.is_empty())).expect("someone did something for a reason in three days");
+        let told=journal(&entries,&world);
+        assert_eq!(told.lines().count(),entries.len());
+        let reasoned=entries.iter().position(|entry|!entry.reasons.is_empty()).unwrap();
+        let line=told.lines().nth(reasoned).unwrap();
+        assert!(line.starts_with(&format!("Day {} · #{} ",entries[reasoned].time.day(),entries[reasoned].event.0))&&line.contains(world.player_name(player)),"{line}");
+        for reason in &entries[reasoned].reasons {
+            let named=a2_analysis::history::reason_text(&world,reason);
+            assert!(line.contains(&named)&&!line.contains(&format!("{named} {:+}",reason.weight)),"a reason is named, and its weight is the trace's to show: {line}");
+        }
+    }
+}

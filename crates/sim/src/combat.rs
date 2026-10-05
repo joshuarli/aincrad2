@@ -8,11 +8,23 @@ use a2_base::fixed::mul_div;
 use a2_battle::num::pm;
 use a2_battle::{ActorId,LifeState,Recorder,SideResult,SocialKind};
 use a2_content::ItemKind;
+use a2_content::stats::Stat;
 use a2_protocol::{Reason,ReasonRef};
 use crate::bridge::{FightRecord,FightResult,PARTY};
 use crate::state::*;
 use crate::rng::{stream,RngTag};
 use crate::World;
+
+/// The stress a person carries out of a fight. What the fight added to what they brought
+/// in is scaled by how hard things land on them (`gain`, permille); what they brought is
+/// theirs either way, and a fight that added nothing leaves it as it came out. `limit`
+/// is the top of the scale stress is kept on, which a scaled gain does not pass.
+fn stress_after(entered:&a2_battle::CombatantSetup,gauge:a2_battle::GaugeId,carried_out:i32,gain:i64,limit:i64)->i64 {
+    let out=i64::from(carried_out.max(0));
+    let carried_in=entered.start_gauges.iter().find(|(known,_)|*known==gauge).map_or(0,|(_,value)|i64::from(*value));
+    if out<=carried_in||gain==1000 {return out;}
+    (carried_in+mul_div(out-carried_in,gain,1000)).min(limit.max(out))
+}
 
 pub(crate) struct EncounterOutcome {pub wins:u16,pub retreated:bool,pub danger_share:u16}
 /// How one encounter ended for the group that met it. A group that neither won nor
@@ -124,6 +136,8 @@ impl World {
         let (use_gain,injury_limit,weights,stress_gauge)=(bridge.use_gain,usize::from(bridge.injury_limit),bridge.retain,self.battle.core.stress);
         // Whoever is still on the field when it ends shares what was won and inherits what the dead carried.
         let held:Vec<PlayerId>=party.iter().zip(&outcome.carryover).filter(|(_,carry)|matches!(carry.status,LifeState::Active|LifeState::Downed)).map(|(id,_)|*id).collect();
+        let stress_gain:Vec<i64>=party.iter().map(|&id|self.rate(id,Stat::StressGain)).collect();
+        let stress_limit=stress_gauge.map_or(0,|gauge|i64::from(self.battle.gauges[gauge.index()].max_base));
         let mut maimed=0u32;
         for (slot,&id) in party.iter().enumerate() {
             let (carry,entered)=(&outcome.carryover[slot],&setup.combatants[slot]);
@@ -154,7 +168,7 @@ impl World {
             let player=&mut self.players[id.index()];
             player.episode_damage=player.episode_damage.checked_add(aftermath.harm).expect("episode damage fits");
             player.body.hp=aftermath.hp;
-            if let Some(stress)=stress_gauge&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {player.stress=u16::try_from((*value).max(0)).expect("stress fits");}
+            if let Some(stress)=stress_gauge&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {player.stress=u16::try_from(stress_after(entered,stress,*value,stress_gain[slot],stress_limit)).expect("stress fits");}
             for &(family,uses) in &carry.proficiency {
                 let at=match player.build.proficiency.iter().position(|(known,_)|*known==family) {Some(at)=>at,None=>{player.build.proficiency.push((family,0));player.build.proficiency.len()-1}};
                 let known=&mut player.build.proficiency[at].1;
@@ -476,6 +490,73 @@ pub(crate) mod tests {
         assert!(world.players[1].relations.iter().any(|edge|edge.to==me&&edge.trust.get()>0),"the patient remembers who did it");
         // Set once is set: there is nothing left to treat.
         assert_eq!(world.apply(me,a2_protocol::Turn {acts:vec![],action:Action::Treat {patient:friend}}).action_failure,Some(Failure::InvalidParams));
+    }
+
+    /// Adds a condition carrying `modifiers` to a world already built, and puts it on its first person.
+    fn afflict(world:&mut World,modifiers:Vec<a2_content::stats::ModifierDef>) {
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        let id=ConditionId(u16::try_from(content.conditions.len()).unwrap());
+        content.conditions.push(ConditionDef {id,name:format!("test-{}",id.0),title:String::new(),slot:None,describe:String::new(),lasts_minutes:10080,graded:false,modifiers,in_a_fight:None,then:None});
+        world.links.conditions.push(None);
+        world.apply_condition(PlayerId(0),id,1);
+    }
+    fn scaled(stat:Stat,amount:i16)->a2_content::stats::ModifierDef {a2_content::stats::ModifierDef {stat,kind:a2_content::stats::ModifierKind::Scale,amount,per_level:false}}
+
+    #[test]
+    fn a_persons_own_rates_scale_what_bed_rest_and_the_days_do_for_wounds_and_nerves() {
+        let mut world=ward(1);let me=PlayerId(0);
+        let (gain,ease,fade)=(i64::from(world.bridge().convalesce),i64::from(world.bridge().convalesce_stress),i64::from(world.bridge().stress_fade));
+        afflict(&mut world,vec![scaled(Stat::MendingRate,250),scaled(Stat::StressFade,-500)]);
+        let cut=wounded(&mut world,me,"torso",Some("deep-cut"));
+        let bone=wounded(&mut world,me,"left-arm",Some("fracture"));
+        world.players[0].stress=70;
+        act(&mut world,me,Action::RestToHeal {hours:6});
+        let abed=u32::try_from(mul_div(360*gain,1250,60_000)).unwrap();
+        assert_eq!(world.players[0].injuries[0].mends,Some(SimTime(cut.mends.unwrap().0-abed)),"a quarter more mending for the same hours abed");
+        assert_eq!(world.players[0].injuries[1].mends,bone.mends,"and none for a bone still unset");
+        let settled=70-u16::try_from(mul_div(360*ease,500,60_000)).unwrap();
+        assert_eq!(world.players[0].stress,settled,"nerves that settle at half the rate");
+        // Each morning takes a quarter of a day more off every wound that is mending, and no less than now.
+        let before=world.players[0].injuries[0].mends.unwrap();
+        world.mend();
+        assert_eq!(world.players[0].injuries[0].mends,Some(SimTime(before.0-360)));
+        assert_eq!(world.players[0].injuries[1].mends,bone.mends);
+        assert_eq!(world.players[0].stress,settled-u16::try_from(mul_div(fade,500,1000)).unwrap());
+        world.players[0].injuries[0].mends=Some(SimTime(world.time.0+100));world.players[0].injuries.truncate(1);
+        world.mend();
+        assert!(world.players[0].injuries.is_empty(),"a wound brought forward to this morning has closed");
+        // A slow mender has the difference put on instead.
+        let mut slow=ward(1);afflict(&mut slow,vec![scaled(Stat::MendingRate,-100)]);
+        let cut=wounded(&mut slow,me,"torso",Some("deep-cut"));
+        slow.mend();
+        assert_eq!(slow.players[0].injuries[0].mends,Some(SimTime(cut.mends.unwrap().0+144)));
+        // The dead are not mending.
+        slow.players[0].life=crate::Life::Dead {at:slow.time,event:EventId(0)};slow.mend();
+        assert_eq!(slow.players[0].injuries[0].mends,Some(SimTime(cut.mends.unwrap().0+144)));
+    }
+
+    #[test]
+    fn only_what_a_fight_added_to_stress_is_scaled_by_how_hard_things_land() {
+        let mut world=fixture(1);let stress=world.battle.core.stress.expect("the battle rules carry stress");
+        world.players[0].stress=30;
+        let entered=world.combatant(PlayerId(0),ActorId(0),false,&[]);
+        assert_eq!(stress_after(&entered,stress,48,1000,100),48,"as it came out");
+        assert_eq!(stress_after(&entered,stress,48,1500,100),57,"the eighteen the fight added, half again");
+        assert_eq!(stress_after(&entered,stress,48,500,100),39);
+        assert_eq!(stress_after(&entered,stress,49,500,100),39,"a share of the gain floors");
+        assert_eq!(stress_after(&entered,stress,30,1500,100),30);
+        assert_eq!(stress_after(&entered,stress,12,1500,100),12,"what a fight eased is not scaled back up");
+        assert_eq!(stress_after(&entered,stress,90,1500,100),100,"a scaled gain stops at the top of the scale");
+        assert_eq!(stress_after(&entered,stress,-4,1000,100),0);
+        // Through a real fight: the same fight, and a person on whom everything lands twice as hard.
+        let run=|gain:Option<i16>|{
+            let mut world=fixture(1);world.players[0].stress=30;
+            if let Some(gain)=gain {afflict(&mut world,vec![scaled(Stat::StressGain,gain)]);}
+            world.engage(&[PlayerId(0)],LocationId(0),Met::Monsters {monster:BOAR,count:1},EpisodeId(0),0);
+            i64::from(world.players[0].stress)
+        };
+        let (plain,hard)=(run(None),run(Some(1000)));
+        assert!(plain>=30);assert_eq!(hard,(30+2*(plain-30)).min(100.max(plain)));
     }
 
     #[test]

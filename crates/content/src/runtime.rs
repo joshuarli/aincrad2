@@ -230,6 +230,22 @@ names!(SkillName {
     Smithing => "smithing",
 });
 
+names!(ScaleName {
+    ArmorProtection => "armor-protection",
+    BeliefAge => "belief-age",
+    BeliefConfidence => "belief-confidence",
+    Fatigue => "fatigue",
+    Habit => "habit",
+    HealthBetweenFights => "health-between-fights",
+    HomeComfort => "home-comfort",
+    Respect => "respect",
+    SkillProficiency => "skill-proficiency",
+    Stress => "stress",
+    SuccessChance => "success-chance",
+    Trust => "trust",
+    Warmth => "warmth",
+});
+
 names!(CareerName {
     Broker => "broker",
     Frontliner => "frontliner",
@@ -489,6 +505,7 @@ pub struct RuntimeRefs {
     verb_ids: [Option<VerbId>; VerbName::ALL.len()],
     verb_names: Vec<Option<VerbName>>,
     commitment_ids: [Option<usize>; CommitmentName::ALL.len()],
+    scale_ids: [Option<ScaleId>; ScaleName::ALL.len()],
     rel_memories: Vec<Option<MemoryKindId>>,
     memory_classes: Vec<MemoryClass>,
     inputs: Vec<Input>,
@@ -511,7 +528,7 @@ impl Default for RuntimeRefs {
         skill_ids: [None; SkillName::ALL.len()],
         career_ids: [None; CareerName::ALL.len()], career_names: Vec::new(),
         verb_ids: [None; VerbName::ALL.len()], verb_names: Vec::new(),
-        commitment_ids: [None; CommitmentName::ALL.len()], rel_memories: Vec::new(), memory_classes: Vec::new(),
+        commitment_ids: [None; CommitmentName::ALL.len()], scale_ids: [None; ScaleName::ALL.len()], rel_memories: Vec::new(), memory_classes: Vec::new(),
         inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(),
     } }
 }
@@ -560,6 +577,7 @@ impl RuntimeRefs {
     pub fn verb(&self, name: VerbName) -> Option<VerbId> { self.verb_ids[name as usize] }
     pub fn verb_name(&self, id: VerbId) -> Option<VerbName> { self.verb_names.get(id.index()).copied().flatten() }
     pub fn commitment(&self,name:CommitmentName)->Option<usize> { self.commitment_ids[name as usize] }
+    pub fn scale(&self, name: ScaleName) -> Option<ScaleId> { self.scale_ids[name as usize] }
     pub fn memory_class(&self,id:MemoryKindId)->MemoryClass { self.memory_classes[id.index()] }
     pub fn rel_memory(&self,id:RelRuleId)->Option<MemoryKindId> { self.rel_memories[id.index()] }
     pub fn input(&self, id: ConsiderationId) -> Input { self.inputs[id.index()] }
@@ -609,6 +627,7 @@ impl Content {
         resolve!(skills, SkillName, skill_ids);
         resolve!(careers, CareerName, career_ids, career_names);
         resolve!(verbs, VerbName, verb_ids, verb_names);
+        resolve!(scales, ScaleName, scale_ids);
         for (index, def) in self.commitment_kinds.iter().enumerate() {
             if let Some(name) = CommitmentName::parse(&def.name) && runtime.commitment_ids[name as usize].replace(index).is_some() { return Err(format!("duplicate runtime commitment name {}", def.name)); }
         }
@@ -672,6 +691,7 @@ impl Content {
         for name in &[SkillName::Combat, SkillName::Searching, SkillName::Smithing] { if self.runtime.skill(*name).is_none() { return Err(format!("missing runtime skill {}", name.name())); } }
         for name in &[CareerName::Broker, CareerName::Frontliner, CareerName::Hunter, CareerName::Merchant, CareerName::Scout, CareerName::Smith] { if self.runtime.career(*name).is_none() { return Err(format!("missing runtime career {}", name.name())); } }
         for name in &[VerbName::AnnounceRaid, VerbName::Buy, VerbName::CopyGuide, VerbName::CraftProsthetic, VerbName::Explore, VerbName::FightBoss, VerbName::HangOut, VerbName::Hunt, VerbName::LeaveParty, VerbName::NpcService, VerbName::Propose, VerbName::Repair, VerbName::Rest, VerbName::RestToHeal, VerbName::Sell, VerbName::TakeQuest, VerbName::Tell, VerbName::Travel, VerbName::Treat, VerbName::TurnIn, VerbName::Upgrade, VerbName::Wait, VerbName::WriteGuide] { if self.runtime.verb(*name).is_none() { return Err(format!("missing runtime verb {}", name.name())); } }
+        for name in ScaleName::ALL { if self.runtime.scale(*name).is_none() { return Err(format!("missing runtime scale {}", name.name())); } }
         Ok(())
     }
 }

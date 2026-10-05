@@ -82,7 +82,7 @@ fn fighter(lab: &Lab, human: SpeciesId, entrant: &Entrant, id: u16) -> Combatant
     if let EquipKind::Weapon(weapon) = &pack.equipment[entrant.weapon.index()].kind { build.proficiency.push((weapon.family, 1000)); }
     CombatantSetup {
         id: ActorId(id), side: SideId(id as u8), species: human, body: pack.species[human.index()].body, attributes: Vec::new(), build,
-        equipment: std::iter::once(entrant.weapon).chain(entrant.armor).map(wear).collect(), consumables: Vec::new(), injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(),
+        equipment: std::iter::once(entrant.weapon).chain(entrant.armor).map(wear).collect(), consumables: Vec::new(), injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(),
         knowledge: Vec::new(), doctrine: entrant.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
     }
 }

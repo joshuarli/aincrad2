@@ -628,6 +628,51 @@ pub struct VendorCard {
     pub stock: Vec<Stock>,
 }
 
+/// What kind of ground a zone is, as the world pack has it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Ground { Town, Village, Field, Labyrinth, BossRoom }
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Zone {
+    pub id: String,
+    pub ground: Ground,
+    pub hidden: bool,
+}
+
+/// A creature or a floor's lord, and the body plan it fights in where the battle pack gives it one.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Creature {
+    pub id: String,
+    pub plan: Option<String>,
+    pub boss: bool,
+}
+
+/// A body plan's parts, each with whether it can be severed.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Plan {
+    pub id: String,
+    pub parts: Vec<(String, bool)>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum GoodKind { Material, Weapon, Armor, Other }
+
+/// An item kind of the world, with its rarity as the cards spell one.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Good {
+    pub id: String,
+    pub kind: GoodKind,
+    pub rarity: String,
+}
+
+/// What breaking a part of a floor's lord yields.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct PartDrop {
+    pub boss: String,
+    pub part: String,
+    pub item: String,
+}
+
 /// What the compiled packs already define, by kind: `(id, display name)`. A pack is
 /// written against this, and may refer to anything in it but may not define it again.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -637,6 +682,17 @@ pub struct Inventory {
     pub gauges: Vec<String>,
     pub stats: Vec<String>,
     pub part_tags: Vec<String>,
+    /// What life cards are written against: the world's own things, with what a rule has
+    /// to know of each beyond its name. Their ids are spelled as `hyphenated` spells a
+    /// name, and none of them is part of `to_json`.
+    pub zones: Vec<Zone>,
+    pub creatures: Vec<Creature>,
+    pub plans: Vec<Plan>,
+    pub goods: Vec<Good>,
+    pub part_drops: Vec<PartDrop>,
+    pub vendors: Vec<String>,
+    pub quests: Vec<String>,
+    pub skills: Vec<String>,
 }
 
 /// `Frenzy Boar` and `frenzy-boar` are the same thing.
@@ -644,6 +700,17 @@ pub fn slug(name: &str) -> String {
     let mut out = String::new();
     for ch in name.chars() {
         if ch.is_ascii_alphanumeric() { out.push(ch.to_ascii_lowercase()); } else if ch == '\'' { } else if !out.ends_with('-') && !out.is_empty() { out.push('-'); }
+    }
+    out.trim_end_matches('-').to_owned()
+}
+
+/// A name as the request for life cards spelled ids: lower case, with every run of
+/// anything else one hyphen. `Illfang's Chamber` is `illfang-s-chamber` here and
+/// `illfangs-chamber` to `slug`; the two packs were each written against their own.
+pub fn hyphenated(name: &str) -> String {
+    let mut out = String::new();
+    for ch in name.chars() {
+        if ch.is_ascii_alphanumeric() { out.push(ch.to_ascii_lowercase()); } else if !out.ends_with('-') && !out.is_empty() { out.push('-'); }
     }
     out.trim_end_matches('-').to_owned()
 }
@@ -679,7 +746,43 @@ impl Inventory {
         }
         let mut part_tags: BTreeSet<String> = BTreeSet::new();
         for body in &battle.bodies { for part in &body.parts { for tag in &part.tags { part_tags.insert(battle.tags[tag.index()].clone()); } } }
-        Inventory { entries, gauges: battle.gauges.iter().map(|gauge| gauge.name.clone()).collect(), stats: battle.stats.iter().map(|stat| stat.name.clone()).collect(), part_tags: part_tags.into_iter().collect() }
+        let zones = world.locations.iter().map(|location| Zone {
+            id: hyphenated(&location.name), hidden: location.hidden,
+            ground: match location.kind { a2_content::LocationKind::Town => Ground::Town, a2_content::LocationKind::Village => Ground::Village, a2_content::LocationKind::Field => Ground::Field, a2_content::LocationKind::Labyrinth => Ground::Labyrinth, a2_content::LocationKind::Boss => Ground::BossRoom },
+        }).collect();
+        let plan = |species: &a2_battle::pack::SpeciesDef| battle.bodies[species.body.index()].name.clone();
+        let bosses = battle.bridge.iter().flat_map(|bridge| &bridge.bosses);
+        let mut creatures: Vec<Creature> = world.monsters.iter().map(|monster| Creature {
+            id: hyphenated(&monster.name), boss: false,
+            plan: battle.species.iter().find(|species| species.mirrors.as_deref() == Some(monster.name.as_str())).map(plan),
+        }).collect();
+        creatures.extend(world.bosses.iter().map(|boss| Creature {
+            id: hyphenated(&boss.name), boss: true,
+            plan: bosses.clone().find(|bridge| bridge.mirrors == boss.name).map(|bridge| plan(&battle.species[bridge.species.index()])),
+        }));
+        let plans = battle.bodies.iter().map(|body| Plan { id: body.name.clone(), parts: body.parts.iter().map(|part| (part.name.clone(), part.severable)).collect() }).collect();
+        let goods = world.items.iter().map(|item| Good {
+            id: hyphenated(&item.name),
+            kind: match item.kind { a2_content::ItemKind::Material => GoodKind::Material, a2_content::ItemKind::Weapon => GoodKind::Weapon, a2_content::ItemKind::Armor => GoodKind::Armor, _ => GoodKind::Other },
+            rarity: match item.rarity { a2_content::ItemRarity::Poor => "poor", a2_content::ItemRarity::Common => "common", a2_content::ItemRarity::Uncommon => "uncommon", a2_content::ItemRarity::Rare => "rare", a2_content::ItemRarity::Epic => "epic", a2_content::ItemRarity::Legendary => "legendary" }.to_owned(),
+        }).collect();
+        let part_drops = bosses.flat_map(|bridge| bridge.drops.iter().map(|(part, item)| PartDrop { boss: hyphenated(&bridge.mirrors), part: battle.tags[part.index()].clone(), item: hyphenated(item) })).collect();
+        Inventory {
+            entries, gauges: battle.gauges.iter().map(|gauge| gauge.name.clone()).collect(), stats: battle.stats.iter().map(|stat| stat.name.clone()).collect(), part_tags: part_tags.into_iter().collect(),
+            zones, creatures, plans, goods, part_drops,
+            vendors: world.vendors.iter().map(|vendor| hyphenated(&vendor.name)).collect(), quests: world.quests.iter().map(|quest| hyphenated(&quest.name)).collect(),
+            skills: world.skills.iter().map(|skill| skill.name.clone()).collect(),
+        }
+    }
+
+    /// What kind of thing of the world has this id, if any does.
+    pub fn exists(&self, id: &str) -> Option<&'static str> {
+        if self.zones.iter().any(|zone| zone.id == id) { Some("zone") }
+        else if self.creatures.iter().any(|creature| creature.id == id) { Some("creature") }
+        else if self.goods.iter().any(|good| good.id == id) { Some("item") }
+        else if self.vendors.iter().any(|vendor| vendor == id) { Some("vendor") }
+        else if self.quests.iter().any(|quest| quest == id) { Some("quest") }
+        else { None }
     }
 
     /// The inventory as JSON, one line per kind: what exists as an id, or as `{id, name}`
@@ -979,11 +1082,11 @@ pub fn files(dir: &std::path::Path) -> Result<Vec<std::path::PathBuf>, String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// What the shipped packs hold, compiled once.
-    fn inventory() -> &'static Inventory {
+    pub(crate) fn inventory() -> &'static Inventory {
         static HAVE: std::sync::OnceLock<Inventory> = std::sync::OnceLock::new();
         HAVE.get_or_init(|| {
             let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

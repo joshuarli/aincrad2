@@ -57,6 +57,9 @@ define_id!(TavernId(u16));
 define_id!(RelRuleId(u16));
 define_id!(DriftRuleId(u16));
 define_id!(StoryletId(u16));
+define_id!(ConditionId(u16));
+define_id!(HabitId(u16));
+define_id!(ScaleId(u16));
 
 // ── runtime IDs (u32, monotonic, never reused) ────────────────────────────────
 define_id!(PlayerId(u32));

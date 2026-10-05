@@ -8,3 +8,4 @@ pub mod metrics;
 pub mod stories;
 pub mod fights;
 pub mod told;
+pub mod scales;

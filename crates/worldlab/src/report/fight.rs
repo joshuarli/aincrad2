@@ -1,11 +1,12 @@
 //! A kept fight as a sheet: how everyone came out of it, who went in and as what, then
 //! the fight as the narrator tells it from the record resolved again.
 use std::fmt::Write;
-use a2_analysis::fights;
+use a2_analysis::{fights,history,scales};
 use a2_analysis::told::Rule;
 use a2_base::fixed::mul_div;
 use a2_battle::{AbilityId,ActorId,Degree,Event,EventKind,GaugeId,LifeState,Log,Outcome,PartId,SideId,SpeciesId,StatusId,WoundId};
 use a2_battle_text::{Links,Mention,Reading,Source,Viewpoint};
+use a2_content::runtime::ScaleName;
 use a2_sim::bridge::{FightRecord,FightResult};
 use super::codex::{Term,Word};
 use super::sheets::{Ctx,Entry,Facts,Ref};
@@ -268,11 +269,20 @@ impl<'a> Ctx<'a> {
             }).collect::<Vec<_>>();
             let draughts=combatant.consumables.iter().map(|(_,count)|u32::from(*count)).sum::<u32>();
             let mut facts=Facts::default();
-            if draughts>0 {facts=facts.add(self.mention_as(Word::Draughts,"Draughts"),draughts).add(self.mention_as(Word::DrinkBelow,"Drinks"),format!("below {}‰",combatant.potion_below));}
-            facts=facts.add(self.mention_as(Word::LeaveBelow,"Leaves"),format!("below {}‰",combatant.retreat_below));
+            if draughts>0 {facts=facts.add(self.mention_as(Word::Draughts,"Draughts"),draughts).add(self.mention_as(Word::DrinkBelow,"Drinks"),format!("below {}",scales::percent(i64::from(combatant.potion_below))));}
+            facts=facts.add(self.mention_as(Word::LeaveBelow,"Leaves"),format!("below {}",scales::percent(i64::from(combatant.retreat_below))));
             if !wounds.is_empty() {facts=facts.add(self.mention_as(Word::OldWounds,"Old wounds"),wounds.join(" · "));}
             let entered=share(pack.core.vitality);
-            write!(body,"<li><details class=\"fighter\"><summary><span class=\"who\">{}</span>{}<span class=\"hpn\">{entered}‰ {}</span></summary>{}</details></li>",
+            // How sound they went in is said as health is between fights, which is where it was left.
+            let health=self.reading(self.scale(ScaleName::HealthBetweenFights).read(entered),&format!("{}'s {strength} on entering",history::player_name(&saved.world,&saved.content,*player)));
+            // A status someone enters in is there because of a condition they carried to the fight.
+            let carried=combatant.start_statuses.iter().map(|(status,stacks)|{
+                let condition=saved.world.links.conditions.iter().position(|mirrored|*mirrored==Some(*status)).map(|index|&saved.content.conditions[index]);
+                let grade=if condition.is_some_and(|condition|condition.graded) {format!(" {}",scales::numeral(*stacks))} else {String::new()};
+                format!("enters {}{grade}{}",self.mention(Rule::Status(*status)),condition.map_or(String::new(),|condition|format!(" from {}",self.mention(Term::Condition(condition.id)))))
+            }).collect::<Vec<_>>();
+            let carried=if carried.is_empty() {String::new()} else {format!("<span class=\"meta carried\">{}</span>",carried.join(" · "))};
+            write!(body,"<li><details class=\"fighter\"><summary><span class=\"who\">{}</span>{}<span class=\"hpn\">{}: {health}</span>{carried}</summary>{}</details></li>",
                 self.mention(Ref::Player(*player)),hp_bar(entered,entered,1000,"Strength on entering"),self.mention_as(Rule::Gauge(pack.core.vitality),strength),facts.html("compact")).expect("string write");
         }
         body.push_str("</ul>");

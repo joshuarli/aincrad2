@@ -1,0 +1,37 @@
+pack "world"
+
+// Imported from content cards.
+// What repeated use turns into, and what going without it is.
+
+habit "alcohol" {
+    title "Alcohol"
+    describe "Repeated evenings of drinking move from custom to tolerance and then to a body that notices when the expected drink does not come."
+    gain-per-use 24
+    fade-per-day 8
+    tolerance-at 420
+    dependence-at 720
+    without "craving"
+    dry-days-to-clear 30
+}
+
+habit "caffeine" {
+    title "Caffeine"
+    describe "A daily stimulant becomes ordinary quickly: first it stops feeling strong, then missing it is more noticeable than taking it."
+    gain-per-use 36
+    fade-per-day 10
+    tolerance-at 300
+    dependence-at 650
+    without "caffeine-withdrawal"
+    dry-days-to-clear 14
+}
+
+habit "dice" {
+    title "Dice"
+    describe "What begins as an hour's game can become a need to put coin at risk, with larger stakes required to make the table feel alive."
+    gain-per-use 18
+    fade-per-day 6
+    tolerance-at 450
+    dependence-at 760
+    without "dice-craving"
+    dry-days-to-clear 21
+}

@@ -763,7 +763,12 @@ and envy rules. Loot and XP remain world-side.
   it a person breaks off fights at one and a half times their chosen retreat threshold,
   and agents take their rests in bed until it eases. Retreating sooner is deterministic,
   visible in fights and reversible by rest; refusing to fight at all would idle the
-  frontier.
+  frontier. The threshold, how fast stress fades and how much of what a fight adds is
+  kept are a person's own (the stats `shaken-at`, `stress-fade` and `stress-gain`):
+  only the rise over what was carried in is scaled, and never past the top of the
+  gauge. Their `mending-rate` scales what bed rest gains and puts a day's difference
+  on or off every tended wound each morning; with nothing on a person that touches
+  these, each is the bridge block's number.
 - **Reputation and loot rights.** Witnessed rescue, abandonment, cowardice, friendly
   fire and mercy become relationship and reputation updates through rule-level social
   events. A thing of its own that falls in a fight records who did most to win it (a
@@ -884,12 +889,32 @@ rumor). The searching skill is a perception stat, so a fully trained searcher se
 four points keener; there is no ambush, a searcher's keener perception lets them read a
 heavy blow in time to step out of it.
 
+What a person is carrying for the moment comes in with them. Each of their conditions
+(the world's timed states: fed, hungry, drunk, grieving) may modify a fight attribute
+(`might`, `agility`, `endurance`, `perception`, `will`, the battle attribute of the same
+name): the sum of those modifiers is added to the attribute, one condition moving it by
+two points at most, and an attribute nothing moves is not written into the setup at all.
+A condition's modifier on `shaken-at` moves the stress at which that person's nerve
+counts as shaken and their retreat comes sooner. And a status may declare
+`mirrors-condition="<world condition>"`: a person holding that condition enters with the
+status among the combatant's `start_statuses`, at as many stacks as the condition's
+grade, in the order the conditions are held. The engine puts each on before the
+combatant's first decision is timed, for the status's authored duration (the whole fight
+when that is 0), as the bearer's own doing and past control protection, and records it
+as an ordinary `StatusApplied` at the tick the combatant entered. A fight writes nothing
+back to a condition.
+
 The battle pack travels beside the world pack (`World::new(&content, &battle_pack,
 seed)`); snapshots and run directories store both fingerprints and the compiled battle
 pack, and `worldlab` takes `--battle-content` and `--battle-text`. `a2-cardinal
 check-bridge content content` fails unless every world monster, weapon, armor and potion
 has exactly one battle counterpart, declared by `mirrors-monster` or `mirrors-item` in
-the file that writes it.
+the file that writes it. For conditions it fails when a status's `mirrors-condition`
+names no world condition, when two statuses mirror one condition, when a condition
+modifies a fight attribute the battle pack does not have, and when a condition that
+carries an `in-a-fight` line does nothing a fight reads: such a condition needs a
+modifier on a fight attribute or on `shaken-at`, or its one mirroring status. The battle
+lint accepts a mirrored status that nothing inside a fight applies or removes.
 
 ### Out
 
@@ -1460,7 +1485,8 @@ bands), the sides (objective and orders each), the combatants and a `script` of
 game-layer steps. A combatant brings its species and body plan, attribute overrides, a
 build, equipment (with integrity, quality and an opaque provenance key), consumables,
 persisted injuries (including the prosthetic worn in place of a lost part), starting
-gauges, knowledge (the briefing and prior learning), a doctrine, a placement, whether it
+gauges, the statuses it walks in with and their stacks, knowledge (the briefing and
+prior learning), a doctrine, a placement, whether it
 leads its side and the retreat and potion thresholds of the person. A script step fires
 at a tick or the first time a predicate holds of a combatant, and removes a combatant,
 spawns one, applies an effect or replaces a doctrine; each is recorded in the log as a
@@ -1715,6 +1741,12 @@ rules {
     pattern-cap 5                         // watchings that count
     pattern-habit 3                       // watchings after which `expects` holds
     tempo-credits #true                   // the `tempo` effect exists; it never targets its own actor
+}
+
+// content/rules/battle/statuses.kdl: what a person holding a world condition walks in with (§9)
+status "slept-rough" tags="carried" mirrors-condition="slept-rough" {
+    duration 60                           // ticks; without one it is theirs for the whole fight
+    modifier stat="rate" kind="permille" amount=-40 category="stiffness"
 }
 
 // a made part: the lost part must carry every tag in part-tags

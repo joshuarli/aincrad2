@@ -6,11 +6,12 @@ use a2_content::runtime::*;
 use a2_base::ids::*;
 use a2_base::SimTime;
 use a2_base::fixed::{ceil_div,mul_div};
-use a2_battle::ids::{AbilityId,EquipmentId,ItemRef,PartId,ProstheticId,SpeciesId,WoundId};
+use a2_battle::ids::{AbilityId,AttributeId,EquipmentId,ItemRef,PartId,ProstheticId,SpeciesId,StatusId,WoundId};
 use a2_battle::num::pm;
 use a2_battle::pack::{BridgeDef,EquipKind};
 use a2_battle::{ActorId,Arena,BattlePack,Build,Carryover,CombatantSetup,Equipped,Injury,KnowledgeFact,LifeState,Limits,Objective,Placement,Provenance,Setup,SideId,SideSetup,Subject};
 use a2_content::Content;
+use a2_content::stats::{FightAttribute,Stat};
 use serde::{Deserialize,Serialize};
 use crate::World;
 use crate::state::Source;
@@ -40,6 +41,10 @@ pub struct Links {
     pub bosses:Vec<Option<u16>>,
     pub boss_patterns:Vec<Vec<(PatternId,a2_battle::TagId)>>,
     pub boss_drops:Vec<Vec<(a2_battle::TagId,ItemKindId)>>,
+    /// For each world condition, the status a person holding it walks into a fight with, if it has one.
+    pub conditions:Vec<Option<StatusId>>,
+    /// The battle attribute of the same name as each fight attribute a person's stats can move.
+    pub fight_attributes:[Option<AttributeId>;FightAttribute::ALL.len()],
 }
 
 impl Links {
@@ -57,6 +62,8 @@ impl Links {
             boss_patterns:content.bosses.iter().map(|boss|battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==boss.name)).map_or_else(Vec::new,|mapping|mapping.patterns.iter().map(|(name,tag)|(content.patterns.iter().find(|pattern|pattern.name==*name).unwrap_or_else(||panic!("missing world boss pattern {name}")).id,*tag)).collect())).collect(),
             boss_drops:content.bosses.iter().map(|boss|battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==boss.name)).map_or_else(Vec::new,|mapping|mapping.drops.iter().map(|(tag,name)|(*tag,content.items.iter().find(|item|item.name==*name).unwrap_or_else(||panic!("missing world boss drop {name}")).id)).collect())).collect(),
             prosthetics:content.items.iter().map(|item|battle.prosthetics.iter().position(|prosthetic|prosthetic.mirrors.as_deref()==Some(item.name.as_str())).map(|index|ProstheticId(u8::try_from(index).expect("prosthetics fit")))).collect(),
+            conditions:content.conditions.iter().map(|condition|battle.statuses.iter().position(|status|status.mirrors.as_deref()==Some(condition.name.as_str())).map(|index|StatusId(u16::try_from(index).expect("statuses fit")))).collect(),
+            fight_attributes:std::array::from_fn(|index|battle.attributes.iter().position(|name|name==FightAttribute::ALL[index].name()).map(|at|AttributeId(u8::try_from(at).expect("attributes fit")))),
         }
     }
     pub fn monster(&self,id:MonsterId)->SpeciesId {self.monsters[id.index()].expect("every world monster has a battle counterpart")}
@@ -202,6 +209,14 @@ impl World {
             let keener=pm(i32::from(self.skill(id,a2_content::runtime::SkillName::Searching)),points);
             match attributes.iter_mut().find(|(known,_)|*known==attribute) {Some(entry)=>entry.1+=keener,None=>attributes.push((attribute,species.attributes[attribute.index()]+keener))}
         }
+        // What the person is carrying moves their attributes by a point or two. Nothing is
+        // written for an attribute nothing moves, so a person carrying nothing enters as ever.
+        for &moved in FightAttribute::ALL {
+            let points=self.stat(id,Stat::Fight(moved),0);
+            if points==0 {continue;}
+            let attribute=self.links.fight_attributes[moved as usize].unwrap_or_else(||panic!("the battle pack has no attribute named {}",moved.name()));
+            match attributes.iter_mut().find(|(known,_)|*known==attribute) {Some(entry)=>entry.1+=points,None=>attributes.push((attribute,species.attributes.get(attribute.index()).copied().unwrap_or(0)+points))}
+        }
         let mut equipment=Vec::new();let mut proficiency=player.build.proficiency.clone();
         if let Some(item)=player.weapon&&let Some(kind)=self.links.equipment[self.items[item.index()].kind.index()] {
             let (instance,def)=(&self.items[item.index()],&pack.equipment[kind.index()]);let world_kind=&self.content.items[instance.kind.index()];
@@ -236,6 +251,7 @@ impl World {
             build:Build {nodes:player.build.nodes.clone(),abilities:player.build.abilities.clone(),proficiency},equipment,consumables,
             injuries:player.injuries.iter().map(|injury|injury.injury(injury.prosthetic.and_then(|item|self.links.prosthetics[self.items[item.index()].kind.index()]))).collect(),start_shares,
             start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.stress))).into_iter().collect(),
+            start_statuses:player.conditions.iter().filter_map(|held|self.links.conditions[held.kind.index()].map(|status|(status,held.grade))).collect(),
             knowledge,doctrine:bridge.player_doctrine,placement:Placement::default(),leader,
             retreat_below:self.retreat_share(id),potion_below:i32::from(player.policy.potion_below.get())}
     }
@@ -245,14 +261,14 @@ impl World {
     pub(crate) fn retreat_share(&self,id:PlayerId)->i32 {
         let (bridge,player)=(self.bridge(),&self.players[id.index()]);
         let chosen=pm(i32::from(player.policy.retreat_below.get()),bridge.flee_share).max(1);
-        if i32::from(player.stress)>=bridge.stress_shaken {pm(chosen,bridge.shaken_retreat).clamp(1,1000)}else{chosen}
+        if i32::from(player.stress)>=self.stat(id,Stat::ShakenAt,bridge.stress_shaken) {pm(chosen,bridge.shaken_retreat).clamp(1,1000)}else{chosen}
     }
 
     fn monster_combatant(&self,monster:MonsterId,actor:ActorId)->CombatantSetup {
         let pack=&self.battle;let id=self.links.monster(monster);let species=&pack.species[id.index()];
         CombatantSetup {id:actor,side:MONSTERS,species:id,body:species.body,attributes:Vec::new(),build:Build::default(),
             equipment:species.loadout.iter().map(|&equipment|{let def=&pack.equipment[equipment.index()];Equipped {slot:def.slot,equipment,integrity:def.integrity,quality:1000,provenance:0}}).collect(),
-            consumables:Vec::new(),injuries:Vec::new(),start_shares:Vec::new(),start_gauges:Vec::new(),knowledge:Vec::new(),doctrine:species.doctrine,placement:Placement::default(),leader:false,retreat_below:0,potion_below:0}
+            consumables:Vec::new(),injuries:Vec::new(),start_shares:Vec::new(),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),doctrine:species.doctrine,placement:Placement::default(),leader:false,retreat_below:0,potion_below:0}
     }
 
     /// The fight for one encounter: the living party in id order, then the monsters, all
@@ -308,11 +324,25 @@ impl World {
     }
 
     /// Mending and forgetting, once a day: wounds whose time has come close, and carried stress eases.
+    /// Someone who mends faster or slower than most has a day's difference taken off or
+    /// put on every wound that is mending.
     pub(crate) fn mend(&mut self) {
-        let (now,fade)=(self.time,u16::try_from(self.bridge().stress_fade.max(0)).expect("stress fade fits"));
-        for player in &mut self.players {
+        let (now,fade)=(self.time,i64::from(self.bridge().stress_fade.max(0)));
+        for raw in 0..self.players.len() {
+            let id=self.players[raw].id;
+            let (mending,easing)=(self.rate(id,Stat::MendingRate),self.rate(id,Stat::StressFade));
+            let pack=&self.battle;
+            let player=&mut self.players[raw];
+            if mending!=1000&&player.is_alive() {
+                let sooner=mul_div(mending-1000,i64::from(MINUTES_PER_DAY),1000);
+                for injury in &mut player.injuries {
+                    // A bone nobody has set knits no faster for a good constitution.
+                    if injury.untended(pack) {continue;}
+                    if let Some(mends)=injury.mends {injury.mends=Some(SimTime(u32::try_from((i64::from(mends.0)-sooner).clamp(i64::from(now.0),i64::from(u32::MAX))).expect("clamped")));}
+                }
+            }
             player.injuries.retain(|injury|injury.mends.is_none_or(|mends|mends>now));
-            player.stress=player.stress.saturating_sub(fade);
+            player.stress=player.stress.saturating_sub(u16::try_from(mul_div(fade,easing,1000)).expect("stress fade fits"));
         }
     }
 

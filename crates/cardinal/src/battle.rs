@@ -628,8 +628,8 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
 
     for source in of("status") {
         let at = At::top(source);
-        at.allow(&["tags"], &["stacking", "duration", "modifier", "helpless", "no-act", "no-move", "seals", "defend", "every", "on", "control", "bias", "treat", "open", "lasting"])?;
-        let mut def = StatusDef { name: source.name()?.to_owned(), tags: names.tag_list(at.prop_str("tags")), max_stacks: 1, duration: at.field_int("duration", 0)?, helpless: at.flag("helpless")?, no_act: at.flag("no-act")?, no_move: at.flag("no-move")?, open: at.flag("open")?, lasting: at.flag("lasting")?, ..StatusDef::default() };
+        at.allow(&["tags", "mirrors-condition"], &["stacking", "duration", "modifier", "helpless", "no-act", "no-move", "seals", "defend", "every", "on", "control", "bias", "treat", "open", "lasting"])?;
+        let mut def = StatusDef { name: source.name()?.to_owned(), tags: names.tag_list(at.prop_str("tags")), mirrors: at.prop_str("mirrors-condition").map(str::to_owned), max_stacks: 1, duration: at.field_int("duration", 0)?, helpless: at.flag("helpless")?, no_act: at.flag("no-act")?, no_move: at.flag("no-move")?, open: at.flag("open")?, lasting: at.flag("lasting")?, ..StatusDef::default() };
         if let Some(stacking) = at.kid("stacking")? {
             stacking.allow(&["max"], &[])?;
             def.stacking = match stacking.arg_str(0)? { "refresh" => Stacking::Refresh, "add" => Stacking::Add, "replace" => Stacking::Replace, other => return Err(stacking.error(format!("unknown stacking rule {other}"))) };
@@ -1107,7 +1107,9 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
 }
 
 /// Every world monster, weapon, armor and battle-usable consumable must have exactly one
-/// counterpart in the battle pack, declared by `mirrors-monster` / `mirrors-item`.
+/// counterpart in the battle pack, declared by `mirrors-monster` / `mirrors-item`. A
+/// person's condition needs one only when it says it matters in a fight and moves
+/// nothing a fight reads: then a status declares it with `mirrors-condition`.
 pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()> {
     if pack.bridge.is_none() { return Err(Error::new("the battle pack has no `bridge` block: it cannot stand beside a world pack")); }
     let mut problems = Vec::new();
@@ -1128,6 +1130,20 @@ pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()
         .chain(pack.prosthetics.iter().filter_map(|prosthetic| prosthetic.mirrors.as_deref().map(|name| ("prosthetic", name)))) {
         let known = world.monsters.iter().any(|monster| monster.name == name) || world.items.iter().any(|item| item.name == name);
         if !known { problems.push(format!("battle {what} mirrors \"{name}\", which the world pack does not define")); }
+    }
+    for status in &pack.statuses {
+        if let Some(name) = status.mirrors.as_deref() && !world.conditions.iter().any(|condition| condition.name == name) { problems.push(format!("battle status `{}` mirrors condition \"{name}\", which the world pack does not define", status.name)); }
+    }
+    for condition in world.conditions.iter().filter(|condition| !world.is_retired(condition.id)) {
+        let mirrored = pack.statuses.iter().filter(|status| status.mirrors.as_deref() == Some(condition.name.as_str())).count();
+        if mirrored > 1 { problems.push(format!("condition \"{}\" has {mirrored} battle counterparts", condition.name)); }
+        // What a fight reads of a person's state: their attributes, and the nerve they retreat on.
+        let felt = condition.modifiers.iter().any(|modifier| matches!(modifier.stat, a2_content::stats::Stat::Fight(_) | a2_content::stats::Stat::ShakenAt));
+        // A fight attribute a condition moves is the battle pack's attribute of that name.
+        for modifier in &condition.modifiers {
+            if let a2_content::stats::Stat::Fight(attribute) = modifier.stat && !pack.attributes.iter().any(|name| name == attribute.name()) { problems.push(format!("condition \"{}\" moves {}, which is no attribute of the battle pack", condition.name, attribute.name())); }
+        }
+        if condition.in_a_fight.is_some() && !felt && mirrored == 0 { problems.push(format!("condition \"{}\" says what it does in a fight and does nothing there: give it a modifier on a fight attribute or on shaken-at, or a battle status with mirrors-condition", condition.name)); }
     }
     // Every world boss fights as exactly one mapped species, phase for phase at the world's
     // own thresholds, with the world's sentinel for company and the world's names for
@@ -1362,5 +1378,45 @@ mod tests {
         let mut bare = pack.clone();
         bare.bridge = None;
         assert!(refused(&bare).contains("no `bridge` block"));
+    }
+    #[test]
+    fn the_bridge_check_ties_a_condition_that_matters_in_a_fight_to_something_a_fight_reads() {
+        use a2_content::stats::{FightAttribute, ModifierDef, ModifierKind, Stat};
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).expect("workspace root").to_path_buf();
+        let world = crate::compile(&root.join("content")).unwrap();
+        let (pack, _) = compile_battle_unlocked(&root.join("content")).unwrap();
+        check_bridge(&world, &pack).unwrap();
+        let mirror = |pack: &BattlePack, name: &str| pack.statuses.iter().position(|status| status.mirrors.as_deref() == Some(name)).unwrap_or_else(|| panic!("a status mirrors {name}"));
+        // Shipped: the conditions that speak of a fight and touch nothing a fight reads each have their status.
+        for name in ["hungry", "grieving", "slept-rough"] {
+            let condition = world.conditions.iter().find(|condition| condition.name == name).unwrap();
+            assert!(condition.in_a_fight.is_some() && !condition.modifiers.iter().any(|modifier| matches!(modifier.stat, Stat::Fight(_) | Stat::ShakenAt)), "{name}");
+            assert!(!pack.statuses[mirror(&pack, name)].modifiers.is_empty(), "{name}");
+        }
+        let unmirrored = |name: &str| { let mut pack = pack.clone(); let at = mirror(&pack, name); pack.statuses[at].mirrors = None; pack };
+        let silent = check_bridge(&world, &unmirrored("hungry")).unwrap_err().to_string();
+        assert!(silent.contains("condition \"hungry\" says what it does in a fight and does nothing there"), "{silent}");
+        // A modifier on a fight attribute, or on the nerve a retreat is judged by, is something a fight reads.
+        for stat in [Stat::Fight(FightAttribute::Endurance), Stat::ShakenAt] {
+            let mut felt = world.clone();
+            felt.conditions.iter_mut().find(|condition| condition.name == "hungry").unwrap().modifiers.push(ModifierDef { stat, kind: ModifierKind::Flat, amount: -1, per_level: false });
+            check_bridge(&felt, &unmirrored("hungry")).unwrap();
+        }
+        // A condition that says nothing about fights needs nothing.
+        let mut quiet = world.clone();
+        quiet.conditions.iter_mut().find(|condition| condition.name == "hungry").unwrap().in_a_fight = None;
+        check_bridge(&quiet, &unmirrored("hungry")).unwrap();
+        let mut nerveless = pack.clone();
+        nerveless.attributes.iter_mut().find(|name| *name == "will").unwrap().push_str("power");
+        assert!(check_bridge(&world, &nerveless).unwrap_err().to_string().contains("moves will, which is no attribute of the battle pack"));
+        let mut doubled = pack.clone();
+        let twin = doubled.statuses[mirror(&pack, "grieving")].clone();
+        doubled.statuses.push(twin);
+        assert!(check_bridge(&world, &doubled).unwrap_err().to_string().contains("condition \"grieving\" has 2 battle counterparts"));
+        let mut stray = pack.clone();
+        let at = mirror(&pack, "slept-rough");
+        stray.statuses[at].mirrors = Some("slept-on-clouds".into());
+        let error = check_bridge(&world, &stray).unwrap_err().to_string();
+        assert!(error.contains("battle status `slept-rough` mirrors condition \"slept-on-clouds\", which the world pack does not define") && error.contains("condition \"slept-rough\" says what it does in a fight"), "{error}");
     }
 }

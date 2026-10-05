@@ -434,7 +434,7 @@ main > section > p + p { margin-top: var(--space-4); }
 }
 [data-term]:hover, [data-term]:focus-visible { background: color-mix(in srgb, var(--term) 14%, transparent); text-decoration-color: var(--term); }
 /* The same tint marks a term's tooltip and its sheet, which know their family by name. */
-[data-kind="status"], [data-term^="status-"] { --term: var(--k-status); }
+[data-kind="status"], [data-term^="status-"], [data-term^="condition-"] { --term: var(--k-status); }
 [data-kind="wound"], [data-term^="wound-"] { --term: var(--k-wound); }
 [data-kind="part"], [data-term^="part-"], [data-term^="body-"], [data-term^="made-"] { --term: var(--k-part); }
 [data-kind="gauge"], [data-term^="gauge-"] { --term: var(--k-gauge); }
@@ -443,7 +443,7 @@ main > section > p + p { margin-top: var(--space-4); }
 [data-kind="technique"], [data-term^="move-"], [data-term^="cue-"] { --term: var(--k-technique); }
 [data-kind="gear"], [data-term^="family-"], [data-term^="arm-"], [data-term^="draught-"] { --term: var(--k-gear); }
 [data-kind="creature"], [data-term^="kind-"], [data-term^="doctrine-"] { --term: var(--k-creature); }
-[data-kind="lore"], [data-term^="lore-"], [data-term^="fact-"], [data-term^="skill-"], [data-term^="career-"], [data-term^="trait-"], [data-term^="pattern-"] { --term: var(--k-lore); }
+[data-kind="lore"], [data-term^="lore-"], [data-term^="fact-"], [data-term^="skill-"], [data-term^="career-"], [data-term^="trait-"], [data-term^="pattern-"], [data-term^="habit-"], [data-term^="scale-"] { --term: var(--k-lore); }
 /* The report's own words and the engine's notions keep the colour of the text around them. */
 [data-term^="rule-"], [data-term^="word-"] { color: inherit; }
 /* In a label the dotted rule is enough: the label keeps its own colour and weight. */
@@ -478,6 +478,7 @@ main > section > p + p { margin-top: var(--space-4); }
 .tip-kind:empty { display: none; }
 .tip-title { font: 600 var(--text-sm) / 1.3 var(--font-sans); }
 .tip-text:empty { display: none; }
+.tip-note { font-variant-numeric: tabular-nums; font-weight: 600; }
 
 /* ── Dialogs ─────────────────────────────────────────────────────────────── */
 /* A sheet opens as a dialog over the page. Opening something from inside one
@@ -657,9 +658,10 @@ main > section > p + p { margin-top: var(--space-4); }
     transition: transform var(--duration-1) var(--ease);
 }
 .fighter[open] .who::before, .hit[open] .line::before { transform: rotate(90deg); }
-.fighter .meta, .hpn { font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.fighter .meta, .facts .meta, .hpn { font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .fighter .hp { grid-column: 1; }
 .fighter .hpn { grid-column: 2; text-align: right; }
+.fighter .carried { grid-column: 1 / -1; }
 .fighter .facts, .enemy .facts { margin: 0 var(--space-3) var(--space-3); }
 .fighter .facts + .facts { margin-top: calc(-1 * var(--space-2)); }
 .fighter[open] > summary { padding-bottom: var(--space-3); }

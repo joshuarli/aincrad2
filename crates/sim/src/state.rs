@@ -40,6 +40,18 @@ pub struct CombatMetrics {
 // mends, one that keeps a person from full use of a part for days, and the rest.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct InjuryCounts { pub permanent:u32, pub serious:u32, pub light:u32 }
+/// A condition a person holds now, and the minute it runs out. The scheduler carries an
+/// end event for exactly this `until`; an end that names another minute is stale.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ActiveCondition { pub kind:ConditionId, pub grade:u8, pub until:SimTime }
+/// How far a habit has hold of someone, 0..=1000, and the day they last gave in to it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct HabitState { pub kind:HabitId, pub level:u16, pub last_use_day:u32 }
+/// Structural bounds on what one person holds: a condition in each of the five slots and
+/// three outside any slot; four habits.
+pub const MAX_CONDITIONS:usize=8;
+pub const MAX_UNSLOTTED_CONDITIONS:usize=3;
+pub const MAX_HABITS:usize=4;
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Player {
     pub id:PlayerId, pub name:NameId, pub controller:Controller, pub life:Life,
@@ -59,6 +71,10 @@ pub struct Player {
     pub mind:a2_protocol::MindStatus, pub last_outcome:Option<a2_protocol::ActionOutcome>,
     pub cognition:crate::cognition_metrics::CognitionMetrics,
     pub wealth_history:[u32;7], pub last_review_day:u32,
+    /// In the order they were taken on; a replacement takes the place of what it replaced.
+    pub conditions:Vec<ActiveCondition>,
+    /// Ascending by kind.
+    pub habits:Vec<HabitState>,
 }
 impl Player { pub fn is_alive(&self)->bool { self.life==Life::Alive } }
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
@@ -106,7 +122,9 @@ pub struct LocationState { pub pool:u16, pub replenished:SimTime, pub discovered
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct BossState { pub hp:u32, pub phase:u16, pub engaged_by:Option<PlayerId>, pub attempts:u32 }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum EventKind { Wake {player:PlayerId,generation:u32}, CommitmentWindowOpen {id:CommitmentId}, CommitmentDeadline {id:CommitmentId}, TavernSession {location:LocationId,slot:u8}, BossReset {boss:BossId}, DayStart }
+pub enum EventKind { Wake {player:PlayerId,generation:u32}, CommitmentWindowOpen {id:CommitmentId}, CommitmentDeadline {id:CommitmentId}, TavernSession {location:LocationId,slot:u8}, BossReset {boss:BossId}, DayStart,
+    /// A condition taken on to last until `until` has run its time.
+    ConditionEnd {player:PlayerId,condition:ConditionId,until:SimTime} }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum EndReason { FloorCleared {boss:BossId}, AllDead, Stalled }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
