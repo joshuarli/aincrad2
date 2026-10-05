@@ -8,6 +8,7 @@ use a2_content::registry::MAX_INTENTION_STEPS;
 use a2_content::{ConsiderationArgument, Content, ItemKind, StepDef, StepOperator, WeightedConsideration};
 use a2_protocol::*;
 use serde::{Deserialize, Serialize};
+use std::cell::OnceCell;
 
 pub const MAX_DECISION_BELIEF_USES: usize = 4;
 
@@ -65,6 +66,47 @@ pub struct RetentionScore {
     pub retained: bool,
 }
 
+/// What one deliberation has already worked out about its own observation.
+///
+/// A review or a decision asks the same subjective questions over and over: how far is
+/// that place, do I know it exists, how dangerous do I believe it is, where would I
+/// train. Each answer depends only on the observation and the pack, and both are
+/// borrowed here for as long as the answers are kept, so nothing kept can go stale and
+/// nothing has to be invalidated. It is working memory for one call: never stored, never
+/// part of any state, and it reads nothing an observation does not hold.
+pub(crate) struct Deliberation<'a> {
+    observation: &'a Observation,
+    content: &'a Content,
+    routes: OnceCell<Vec<Option<(u32, LocationId)>>>,
+    known: OnceCell<Vec<bool>>,
+    dangers: OnceCell<Vec<Option<i32>>>,
+    risks: OnceCell<Vec<OnceCell<i32>>>,
+    frontier: OnceCell<Option<LocationId>>,
+    training_zone: OnceCell<Option<LocationId>>,
+    /// By whether the safest zone was asked for.
+    hunting_zone: [OnceCell<Option<LocationId>>; 2],
+    /// By whether the town must hold tavern sessions.
+    safe_town: [OnceCell<Option<LocationId>>; 2],
+}
+
+impl<'a> Deliberation<'a> {
+    pub(crate) fn new(observation: &'a Observation, content: &'a Content) -> Self {
+        Deliberation { observation, content, routes: OnceCell::new(), known: OnceCell::new(), dangers: OnceCell::new(), risks: OnceCell::new(),
+            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()] }
+    }
+    /// Answers are kept for the pack the deliberation was opened with and no other.
+    fn same_pack(&self, content: &Content) { assert!(std::ptr::eq(self.content, content), "a deliberation answers for one pack"); }
+    fn shortest_routes(&self, content: &Content) -> &[Option<(u32, LocationId)>] { self.same_pack(content); self.routes.get_or_init(|| shortest_routes(self.observation, content)) }
+    fn known_locations(&self, content: &Content) -> &[bool] { self.same_pack(content); self.known.get_or_init(|| known_locations_table(self.observation, content)) }
+    fn zone_dangers(&self, content: &Content) -> &[Option<i32>] { self.same_pack(content); self.dangers.get_or_init(|| zone_dangers_table(self.observation, content)) }
+    fn risks(&self, content: &Content) -> &[OnceCell<i32>] { self.same_pack(content); self.risks.get_or_init(|| vec![OnceCell::new(); content.locations.len()]) }
+}
+
+impl std::ops::Deref for Deliberation<'_> {
+    type Target = Observation;
+    fn deref(&self) -> &Observation { self.observation }
+}
+
 fn assumptions_valid(view: &Observation, intention: &IntentionStatus) -> bool {
     intention.assumptions.iter().all(|a| view.beliefs.iter().any(|b| b.fact == a.fact && b.value == a.value && b.confidence >= a.confidence_min))
 }
@@ -109,23 +151,78 @@ fn belief<'a>(view: &'a Observation, content: &Content, name: &str, a: u32, b: u
     view.beliefs.iter().find(|f| f.fact.kind == kind && f.fact.a == a && f.fact.b == b)
 }
 
-fn knows_location(view: &Observation, content: &Content, id: LocationId) -> bool {
+fn knows_location(view: &Deliberation, content: &Content, id: LocationId) -> bool {
+    match view.known_locations(content).get(id.index()) { Some(known) => *known, None => knows_location_directly(view, content, id) }
+}
+
+fn knows_location_directly(view: &Observation, content: &Content, id: LocationId) -> bool {
     id == view.me.location.id || view.here.routes.iter().any(|r| r.to.id == id)
         || belief(view, content, "location-exists", u32::from(id.0), 0).is_some_and(|b| b.value != 0 && b.confidence.get() >= content.tuning.assumption_confidence)
         || fact_kind(content, "route").is_some_and(|kind| view.beliefs.iter().any(|belief| belief.fact.kind == kind && belief.value > 0
             && belief.confidence.get() >= content.tuning.assumption_confidence && (belief.fact.a == u32::from(id.0) || belief.fact.b == u32::from(id.0))))
 }
 
-fn zone_danger(view: &Observation, content: &Content, id: LocationId) -> Option<i32> {
+/// `knows_location_directly` for every location of the pack in one pass over the beliefs.
+fn known_locations_table(view: &Observation, content: &Content) -> Vec<bool> {
+    let count = content.locations.len();
+    let mut known = vec![false; count];
+    let mut mark = |id: u32| if let Some(slot) = usize::try_from(id).ok().and_then(|index| known.get_mut(index)) { *slot = true; };
+    mark(u32::from(view.me.location.id.0));
+    for r in &view.here.routes { mark(u32::from(r.to.id.0)); }
+    let threshold = content.tuning.assumption_confidence;
+    // Only the first belief about a place's existence speaks for it, as a lookup would find it.
+    if let Some(kind) = fact_kind(content, "location-exists") {
+        let mut answered = vec![false; count];
+        for b in view.beliefs.iter().filter(|b| b.fact.kind == kind && b.fact.b == 0) {
+            let Some(seen) = usize::try_from(b.fact.a).ok().and_then(|index| answered.get_mut(index)) else { continue };
+            if std::mem::replace(seen, true) { continue; }
+            if b.value != 0 && b.confidence.get() >= threshold { mark(b.fact.a); }
+        }
+    }
+    if let Some(kind) = fact_kind(content, "route") {
+        for b in view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value > 0 && b.confidence.get() >= threshold) { mark(b.fact.a); mark(b.fact.b); }
+    }
+    known
+}
+
+fn zone_danger(view: &Deliberation, content: &Content, id: LocationId) -> Option<i32> {
+    match view.zone_dangers(content).get(id.index()) { Some(danger) => *danger, None => zone_danger_directly(view, content, id) }
+}
+
+fn zone_danger_directly(view: &Observation, content: &Content, id: LocationId) -> Option<i32> {
     belief(view, content, "zone-danger", u32::from(id.0), 0)
         .filter(|b| b.confidence.get() >= content.tuning.assumption_confidence).map(|b| b.value)
 }
 
+/// `zone_danger_directly` for every location of the pack in one pass over the beliefs.
+fn zone_dangers_table(view: &Observation, content: &Content) -> Vec<Option<i32>> {
+    let count = content.locations.len();
+    let mut dangers = vec![None; count];
+    let Some(kind) = fact_kind(content, "zone-danger") else { return dangers };
+    let mut answered = vec![false; count];
+    for b in view.beliefs.iter().filter(|b| b.fact.kind == kind && b.fact.b == 0) {
+        let Some(index) = usize::try_from(b.fact.a).ok().filter(|index| *index < count) else { continue };
+        if std::mem::replace(&mut answered[index], true) { continue; }
+        if b.confidence.get() >= content.tuning.assumption_confidence { dangers[index] = Some(b.value); }
+    }
+    dangers
+}
+
 /// Route knowledge is read from perception and beliefs, including public routes.
 /// The content graph supplies identities only; its hidden edges cannot reveal a path.
-fn route(view: &Observation, content: &Content, target: LocationId) -> Option<(LocationId, u32)> {
+fn route(view: &Deliberation, content: &Content, target: LocationId) -> Option<(LocationId, u32)> {
     let start = view.me.location.id;
     if target == start { return Some((start, 0)); }
+    let (first, cost) = view.shortest_routes(content).get(target.index()).copied().flatten().map(|(cost, first)| (first, cost))?;
+    Some((first, cost))
+}
+
+/// Every believed shortest way from where the observer stands, in one search: per
+/// location, the travel minutes and the first step. A location is answered with what the
+/// search held when it reached that location, least minutes first and then least
+/// location id, and of equally short ways the one whose first step has the least id.
+fn shortest_routes(view: &Observation, content: &Content) -> Vec<Option<(u32, LocationId)>> {
+    let start = view.me.location.id;
     let mut known = Vec::<(LocationId, LocationId, u32)>::new();
     for r in &view.here.routes { known.push((start, r.to.id, u32::from(r.minutes))); }
     if let Some(kind) = fact_kind(content, "route") {
@@ -138,14 +235,17 @@ fn route(view: &Observation, content: &Content, target: LocationId) -> Option<(L
     known.sort_unstable();
     known.dedup();
     let mut costs = vec![None::<(u32, LocationId)>; content.locations.len()];
+    let mut reached = vec![None::<(u32, LocationId)>; content.locations.len()];
     let mut visited = vec![false; content.locations.len()];
-    if start.index() >= costs.len() || target.index() >= costs.len() { return None; }
+    if start.index() >= costs.len() { return reached; }
     costs[start.index()] = Some((0, start));
     loop {
-        let current = costs.iter().enumerate().filter(|(i, value)| !visited[*i] && value.is_some())
-            .min_by_key(|(i, value)| (value.expect("filtered").0, *i)).map(|(i, _)| LocationId(u16::try_from(i).expect("location ID fits")))?;
+        let Some(current) = costs.iter().enumerate().filter(|(i, value)| !visited[*i] && value.is_some())
+            .min_by_key(|(i, value)| (value.expect("filtered").0, *i)).map(|(i, _)| LocationId(u16::try_from(i).expect("location ID fits"))) else { return reached; };
         let (cost, first) = costs[current.index()].expect("reachable node");
-        if current == target { return Some((first, cost)); }
+        // The answer for a place is fixed when the search arrives there; a later equal
+        // way through a place already left never replaces it.
+        reached[current.index()] = Some((cost, first));
         visited[current.index()] = true;
         for &(a, b, minutes) in &known {
             let next = if a == current { b } else if b == current { a } else { continue };
@@ -159,21 +259,24 @@ fn route(view: &Observation, content: &Content, target: LocationId) -> Option<(L
 }
 
 pub fn travel_minutes(view: &Observation, content: &Content, target: LocationId) -> Option<u32> {
+    let view = &Deliberation::new(view, content);
     route(view, content, target).map(|(_, minutes)| minutes)
 }
 
-fn hunting_zone(view: &Observation, content: &Content, safest: bool) -> Option<LocationId> {
-    content.locations.iter().filter(|l| !content.is_retired(l.id) && !l.safe && l.kind != a2_content::LocationKind::Boss && knows_location(view, content, l.id))
-        .filter_map(|l| {
-            let danger = zone_danger(view, content, l.id)?;
-            let distance = route(view, content, l.id)?.1;
-            if risk(view, content, l.id) > 0 { return None; }
-            let merit = if safest { -danger } else { -(danger - i32::from(view.me.level) - 1).abs() };
-            Some((l.id, merit, distance))
-        }).min_by_key(|(id, merit, distance)| (-*merit, *distance, *id)).map(|(id, _, _)| id)
+fn hunting_zone(view: &Deliberation, content: &Content, safest: bool) -> Option<LocationId> {
+    *view.hunting_zone[usize::from(safest)].get_or_init(|| {
+        content.locations.iter().filter(|l| !content.is_retired(l.id) && !l.safe && l.kind != a2_content::LocationKind::Boss && knows_location(view, content, l.id))
+            .filter_map(|l| {
+                let danger = zone_danger(view, content, l.id)?;
+                let distance = route(view, content, l.id)?.1;
+                if risk(view, content, l.id) > 0 { return None; }
+                let merit = if safest { -danger } else { -(danger - i32::from(view.me.level) - 1).abs() };
+                Some((l.id, merit, distance))
+            }).min_by_key(|(id, merit, distance)| (-*merit, *distance, *id)).map(|(id, _, _)| id)
+    })
 }
 
-fn training_share(view: &Observation, content: &Content, location: LocationId) -> Option<u16> {
+fn training_share(view: &Deliberation, content: &Content, location: LocationId) -> Option<u16> {
     let highest = view.me.party.as_ref().filter(|party| !party.suspended).map_or(view.me.level, |party| {
         view.here.players.iter().filter(|player| party.members.iter().any(|member| member.id == player.player.id))
             .map(|player| player.level).chain(std::iter::once(view.me.level)).max().expect("own level supplied")
@@ -183,18 +286,20 @@ fn training_share(view: &Observation, content: &Content, location: LocationId) -
         .map(|(_, share)| *share).next_back().unwrap_or(0))
 }
 
-fn training_zone(view: &Observation, content: &Content) -> Option<LocationId> {
-    content.locations.iter().filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id))
-        .filter_map(|location| {
-            let share = training_share(view, content, location.id)?;
-            if share == 0 || risk(view, content, location.id) > 0 { return None; }
-            route(view, content, location.id).map(|(_, minutes)| (std::cmp::Reverse(share), minutes, location.id))
-        }).min().map(|(_, _, location)| location)
+fn training_zone(view: &Deliberation, content: &Content) -> Option<LocationId> {
+    *view.training_zone.get_or_init(|| {
+        content.locations.iter().filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id))
+            .filter_map(|location| {
+                let share = training_share(view, content, location.id)?;
+                if share == 0 || risk(view, content, location.id) > 0 { return None; }
+                route(view, content, location.id).map(|(_, minutes)| (std::cmp::Reverse(share), minutes, location.id))
+            }).min().map(|(_, _, location)| location)
+    })
 }
 
 // A location's existence does not establish that a nearby stranger knows its
 // danger. Advertised stock and remembered sources provide supplier evidence.
-fn information_supply(view: &Observation, content: &Content) -> Option<(PlayerId, FactRef)> {
+fn information_supply(view: &Deliberation, content: &Content) -> Option<(PlayerId, FactRef)> {
     let kind = fact_kind(content, "zone-danger")?;
     content.locations.iter().filter(|location| !location.safe && !content.is_retired(location.id) && knows_location(view, content, location.id))
         .filter(|location| zone_danger(view, content, location.id).is_none())
@@ -215,41 +320,47 @@ fn information_supply(view: &Observation, content: &Content) -> Option<(PlayerId
         }).min_by_key(|(minutes, supplier, fact)| (*minutes, fact.a, *supplier)).map(|(_, supplier, fact)| (supplier, fact))
 }
 
-fn safe_town(view: &Observation, content: &Content, tavern: bool) -> Option<LocationId> {
-    content.locations.iter().filter(|l| !content.is_retired(l.id) && l.safe && (!tavern || !l.tavern_sessions.is_empty()) && knows_location(view, content, l.id))
-        .filter_map(|l| route(view, content, l.id).map(|(_, distance)| (distance, l.id)))
-        .min().map(|(_, id)| id)
+fn safe_town(view: &Deliberation, content: &Content, tavern: bool) -> Option<LocationId> {
+    *view.safe_town[usize::from(tavern)].get_or_init(|| {
+        content.locations.iter().filter(|l| !content.is_retired(l.id) && l.safe && (!tavern || !l.tavern_sessions.is_empty()) && knows_location(view, content, l.id))
+            .filter_map(|l| route(view, content, l.id).map(|(_, distance)| (distance, l.id)))
+            .min().map(|(_, id)| id)
+    })
 }
 
-fn risk(view: &Observation, content: &Content, location: LocationId) -> i32 {
+fn risk(view: &Deliberation, content: &Content, location: LocationId) -> i32 {
     if content.locations[location.index()].safe { return -1000; }
-    let estimate = zone_danger(view, content, location).unwrap_or_else(|| {
-        // A safe origin says nothing about an unknown wilderness destination. Longer
-        // unobserved journeys add uncertainty to the lowest known wilderness danger.
-        let baseline = content.locations.iter().filter(|place| !place.safe)
-            .filter_map(|place| zone_danger(view, content, place.id)).filter(|danger| *danger > 0)
-            .min().unwrap_or(i32::from(view.me.level));
-        let minutes = route(view, content, location).map_or(i32::MAX, |(_, minutes)| score_input(i64::from(minutes)));
-        let uncertainty = content.curves.iter().find(|curve| curve.name == "uncertainty-danger-by-travel-minutes")
-            .expect("unknown route uncertainty curve exists").curve.eval(minutes);
-        baseline.checked_add(uncertainty).expect("subjective danger overflow")
-    });
-    let tolerance = content.curves.iter().find(|curve| curve.name == "risk-levels-by-boldness")
-        .expect("risk tolerance curve exists").curve.eval(trait_value(view, "boldness"));
-    (estimate - i32::from(view.me.level) - tolerance).checked_mul(1000).expect("risk score overflow")
+    *view.risks(content)[location.index()].get_or_init(|| {
+        let estimate = zone_danger(view, content, location).unwrap_or_else(|| {
+            // A safe origin says nothing about an unknown wilderness destination. Longer
+            // unobserved journeys add uncertainty to the lowest known wilderness danger.
+            let baseline = content.locations.iter().filter(|place| !place.safe)
+                .filter_map(|place| zone_danger(view, content, place.id)).filter(|danger| *danger > 0)
+                .min().unwrap_or(i32::from(view.me.level));
+            let minutes = route(view, content, location).map_or(i32::MAX, |(_, minutes)| score_input(i64::from(minutes)));
+            let uncertainty = content.curves.iter().find(|curve| curve.name == "uncertainty-danger-by-travel-minutes")
+                .expect("unknown route uncertainty curve exists").curve.eval(minutes);
+            baseline.checked_add(uncertainty).expect("subjective danger overflow")
+        });
+        let tolerance = content.curves.iter().find(|curve| curve.name == "risk-levels-by-boldness")
+            .expect("risk tolerance curve exists").curve.eval(trait_value(view, "boldness"));
+        (estimate - i32::from(view.me.level) - tolerance).checked_mul(1000).expect("risk score overflow")
+    })
 }
 
 /// New waypoints come before revisiting explored zones, even when a waypoint is a town.
 /// Town travel reveals onward public routes without requiring a wilderness action.
-fn frontier(view: &Observation, content: &Content) -> Option<LocationId> {
-    let visited = |id| view.me.visited_locations.iter().any(|location| location.id == id);
-    let explored = |id| view.me.explored_locations.iter().any(|location| location.id == id);
-    content.locations.iter().filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss && knows_location(view, content, l.id))
-        .filter(|l| !l.safe || !visited(l.id))
-        .filter(|l| risk(view, content, l.id) <= 0)
-        .filter(|l| !(l.id == view.me.location.id && view.last_outcome.as_ref().is_some_and(|outcome| matches!(outcome.action, Action::Explore))))
-        .filter_map(|l| route(view, content, l.id).map(|(_, distance)| (explored(l.id), distance, visited(l.id), zone_danger(view, content, l.id).is_some(), l.id)))
-        .min().map(|(_, _, _, _, id)| id)
+fn frontier(view: &Deliberation, content: &Content) -> Option<LocationId> {
+    *view.frontier.get_or_init(|| {
+        let visited = |id| view.me.visited_locations.iter().any(|location| location.id == id);
+        let explored = |id| view.me.explored_locations.iter().any(|location| location.id == id);
+        content.locations.iter().filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss && knows_location(view, content, l.id))
+            .filter(|l| !l.safe || !visited(l.id))
+            .filter(|l| risk(view, content, l.id) <= 0)
+            .filter(|l| !(l.id == view.me.location.id && view.last_outcome.as_ref().is_some_and(|outcome| matches!(outcome.action, Action::Explore))))
+            .filter_map(|l| route(view, content, l.id).map(|(_, distance)| (explored(l.id), distance, visited(l.id), zone_danger(view, content, l.id).is_some(), l.id)))
+            .min().map(|(_, _, _, _, id)| id)
+    })
 }
 
 fn skill_id(content: &Content, argument: Option<&str>) -> Option<SkillId> {
@@ -277,7 +388,7 @@ fn best_smith(view: &Observation, content: &Content) -> Option<PlayerId> {
         }).min_by_key(|(id, score)| (-*score, *id)).map(|(id, _)| id)
 }
 
-fn npc_smith_location(view: &Observation, content: &Content) -> Option<LocationId> {
+fn npc_smith_location(view: &Deliberation, content: &Content) -> Option<LocationId> {
     content.vendors.iter().filter(|vendor| vendor.smith && !content.is_retired(vendor.id) && knows_location(view, content, vendor.location))
         .filter_map(|vendor| route(view, content, vendor.location).map(|(_, distance)| (distance, vendor.location, vendor.id)))
         .min().map(|(_, location, _)| location)
@@ -315,7 +426,7 @@ fn missing_upgrade_material(view: &Observation, content: &Content) -> Option<Ite
 
 // A familiar hunting zone does not establish a source for a different material.
 // Gathering requires a positive, confident yield belief and a feasible route.
-fn material_zone(view: &Observation, content: &Content, kind: ItemKindId) -> Option<LocationId> {
+fn material_zone(view: &Deliberation, content: &Content, kind: ItemKindId) -> Option<LocationId> {
     fact_kind(content, "zone-material").and_then(|fact| view.beliefs.iter()
         .filter(|belief| belief.fact.kind == fact && belief.fact.b == u32::from(kind.0) && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
         .filter_map(|belief| {
@@ -325,7 +436,7 @@ fn material_zone(view: &Observation, content: &Content, kind: ItemKindId) -> Opt
         }).min().map(|(_, _, location)| location))
 }
 
-fn information_gain(view: &Observation, content: &Content, location: LocationId) -> i32 {
+fn information_gain(view: &Deliberation, content: &Content, location: LocationId) -> i32 {
     let safe = content.locations[location.index()].safe;
     let examined = if safe { view.me.visited_locations.iter().any(|visited| visited.id == location) }
         else { view.me.explored_locations.iter().any(|explored| explored.id == location) };
@@ -337,7 +448,7 @@ fn friend(view: &Observation) -> Option<PlayerId> {
         .min_by_key(|r| (-r.affinity, r.player.id)).map(|r| r.player.id)
 }
 
-fn known_page_vendor(view: &Observation, content: &Content) -> Option<LocationId> {
+fn known_page_vendor(view: &Deliberation, content: &Content) -> Option<LocationId> {
     let page = content.items.iter().find(|item| item.kind == ItemKind::Page && !content.is_retired(item.id))?.id;
     if view.here.vendors.iter().any(|vendor| vendor.stock.iter().any(|quote| quote.kind.id == page && quote.buy_price <= uncommitted_col(view))) { return Some(view.me.location.id); }
     let kind = fact_kind(content, "vendor-price")?;
@@ -358,7 +469,7 @@ fn owned_armor_defense(view: &Observation, content: &Content) -> u16 {
 
 // Known prices and routes identify a supplier; the actor's own equipment sets
 // the improvement. An unequipped owned coat already meets that preparation need.
-fn armor_supply(view: &Observation, content: &Content) -> Option<(LocationId, ItemKindId, u16)> {
+fn armor_supply(view: &Deliberation, content: &Content) -> Option<(LocationId, ItemKindId, u16)> {
     let owned = owned_armor_defense(view, content);
     let affordable = uncommitted_col(view);
     let candidate = |location: LocationId, kind: ItemKindId, price: u32| {
@@ -407,7 +518,7 @@ fn raid_attendance(view: &Observation, boss: BossId) -> Option<&CommitmentStatus
 
 // A known meeting is joinable through an available conversation channel and a
 // subjective route that reaches the appointment before its advertised start.
-fn joinable_raid_meeting(view: &Observation, content: &Content, boss: BossId) -> Option<(PlayerId, LocationId)> {
+fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss: BossId) -> Option<(PlayerId, LocationId)> {
     if view.me.raid.is_some() || raid_attendance(view, boss).is_some() { return None; }
     let organizer = belief(view, content, "raid-organizer", u32::from(boss.0), 0)
         .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)?;
@@ -432,14 +543,14 @@ fn joinable_raid_meeting(view: &Observation, content: &Content, boss: BossId) ->
 // Organizers need their own complete boss route before recruiting for that trip.
 // Both planned and opportunistic announcements yield to a reachable trusted
 // meeting; an existing attendance obligation also prevents competing pledges.
-pub(crate) fn can_announce_raid(view: &Observation, content: &Content, boss: BossId) -> bool {
+pub(crate) fn can_announce_raid(view: &Deliberation, content: &Content, boss: BossId) -> bool {
     let room = content.bosses[boss.index()].location;
     commitment_slots_used(view) < 8 && view.me.raid.is_none() && u16::from(view.me.level) >= content.tuning.raid_min_level
         && knows_location(view, content, room) && route(view, content, room).is_some()
         && raid_attendance(view, boss).is_none() && joinable_raid_meeting(view, content, boss).is_none()
 }
 
-fn location_selector(view: &Observation, content: &Content, name: &str) -> Option<LocationId> {
+fn location_selector(view: &Deliberation, content: &Content, name: &str) -> Option<LocationId> {
     match name {
         "known-armor-vendor-location" => armor_supply(view, content).map(|(location, _, _)| location),
         "best-hunting-zone" => hunting_zone(view, content, false),
@@ -491,7 +602,7 @@ fn ratio(value: u32, maximum: u32) -> i32 {
     i32::try_from(mul_div(i64::from(value), 1000, i64::from(maximum.max(1)))).expect("status fraction fits")
 }
 
-pub fn input(view: &Observation, content: &Content, name: &str, argument: Option<&ConsiderationArgument>) -> i32 {
+pub(crate) fn input(view: &Deliberation, content: &Content, name: &str, argument: Option<&ConsiderationArgument>) -> i32 {
     match name {
         "armor-upgrade-available" => if armor_supply(view, content).is_some() { 1000 } else { 0 },
         "armor-defense-gain" => armor_supply(view, content).map_or(0, |(_, _, gain)| i32::from(gain)),
@@ -565,7 +676,7 @@ pub fn input(view: &Observation, content: &Content, name: &str, argument: Option
     }
 }
 
-fn scores(view: &Observation, content: &Content, refs: &[WeightedConsideration], base: i32) -> (i32, bool, Vec<Reason>) {
+fn scores(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32) -> (i32, bool, Vec<Reason>) {
     let mut total = base;
     let mut allowed = true;
     let mut terms = Vec::new();
@@ -608,6 +719,7 @@ fn known_locations(view: &Observation, content: &Content) -> i32 {
 }
 
 pub fn career_reasons(view: &Observation, content: &Content, career: CareerId) -> Vec<Reason> {
+    let view = &Deliberation::new(view, content);
     let mut reasons = top_reasons(career_candidates(view, content).into_iter().find(|candidate| candidate.id == career.0)
         .map_or_else(Vec::new, |candidate| candidate.terms));
     if let Some(event) = recent_career_shock(view) {
@@ -620,7 +732,7 @@ pub fn career_reasons(view: &Observation, content: &Content, career: CareerId) -
     top_reasons(reasons)
 }
 
-fn target(view: &Observation, content: &Content, goal: GoalKindId) -> i32 {
+fn target(view: &Deliberation, content: &Content, goal: GoalKindId) -> i32 {
     match content.goals[goal.index()].complete.as_str() {
         "level-at-least" => i32::from(view.me.level) + 1,
         "weapon-plus-at-least" => view.me.weapon.as_ref().map_or(1, |w| i32::from(w.plus) + 1),
@@ -637,7 +749,7 @@ fn target(view: &Observation, content: &Content, goal: GoalKindId) -> i32 {
     }
 }
 
-pub fn goal_completed(view: &Observation, content: &Content, goal: &GoalStatus) -> bool {
+pub(crate) fn goal_completed(view: &Deliberation, content: &Content, goal: &GoalStatus) -> bool {
     match content.goals[goal.kind.id.index()].complete.as_str() {
         "owns-target-item" => u16::try_from(goal.target).ok().is_some_and(|kind| view.me.inventory.iter().any(|entry| entry.kind.id == ItemKindId(kind) && entry.qty > 0)),
         "level-at-least" => i32::from(view.me.level) >= goal.target,
@@ -655,6 +767,7 @@ pub fn goal_completed(view: &Observation, content: &Content, goal: &GoalStatus) 
 
 /// Origin references survive later method choices; stored plan terms explain the chosen work.
 pub fn goal_reasons(view: &Observation, content: &Content, goal: &GoalStatus) -> Vec<Reason> {
+    let view = &Deliberation::new(view, content);
     let mut reasons = match &goal.origin {
         GoalOrigin::Career(career) => career_reasons(view, content, career.id),
         GoalOrigin::Event(event) => vec![Reason { reference: ReasonRef::Event(*event), weight: goal.priority }],
@@ -674,7 +787,7 @@ pub fn goal_reasons(view: &Observation, content: &Content, goal: &GoalStatus) ->
     top_reasons(reasons)
 }
 
-fn goal_progress(view: &Observation, content: &Content, goal: &GoalStatus) -> Permille {
+fn goal_progress(view: &Deliberation, content: &Content, goal: &GoalStatus) -> Permille {
     if goal_completed(view, content, goal) { return Permille::ONE; }
     let value = match content.goals[goal.kind.id.index()].complete.as_str() {
         "level-at-least" => {
@@ -692,7 +805,7 @@ fn goal_progress(view: &Observation, content: &Content, goal: &GoalStatus) -> Pe
     Permille::new(value)
 }
 
-fn condition(view: &Observation, content: &Content, goal: &GoalStatus, name: &str) -> bool {
+fn condition(view: &Deliberation, content: &Content, goal: &GoalStatus, name: &str) -> bool {
     match name {
         "fatigue-high" => view.me.fatigue >= content.tuning.emergency_fatigue || hunt_fatigue_budget_exhausted(view, content),
         "smithing-unslotted" => skill_id(content, Some("smithing")).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill.id == id)),
@@ -885,7 +998,7 @@ fn social_step_failed(view: &Observation, intention: &IntentionStatus) -> bool {
 
 // Levelling can exhaust a once-useful source while the parent purpose remains
 // unmet. Cash and material hunts retain their source despite trivial XP.
-fn training_source_exhausted(view: &Observation, content: &Content, intention: &IntentionStatus) -> bool {
+fn training_source_exhausted(view: &Deliberation, content: &Content, intention: &IntentionStatus) -> bool {
     let slot = usize::from(intention.step);
     let Some(BoundStep::Repeat { action: Action::Hunt { .. }, until, goal: kind, target }) = intention.steps.get(slot) else { return false; };
     if !matches!(until.as_str(), "level-at-least" | "raid-level-ready") { return false; }
@@ -909,7 +1022,7 @@ fn proposal_value(view: &Observation, content: &Content, proposal: &Proposal) ->
     }
 }
 
-fn proposal_score(view: &Observation, content: &Content, message: &InboxMessage, proposal: &Proposal) -> ProposalScore {
+fn proposal_score(view: &Deliberation, content: &Content, message: &InboxMessage, proposal: &Proposal) -> ProposalScore {
     let edge = view.relationships.iter().find(|r| r.player.id == message.from.id);
     let trust = edge.map_or_else(|| belief(view, content, "reputation", message.from.id.0, 0).map_or(0, |b| b.value), |r| i32::from(r.trust));
     let affinity = edge.map_or(0, |r| i32::from(r.affinity));
@@ -1008,7 +1121,7 @@ fn tavern_attendance(view: &Observation, content: &Content) -> Option<(u8, Actio
     Some((slot, action))
 }
 
-fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &StepDef, depth: u8) -> Option<Vec<BoundStep>> {
+fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatus, step: &StepDef, depth: u8) -> Option<Vec<BoundStep>> {
     match step.operator {
         StepOperator::Attend => {
             let c = view.commitments.iter().filter(|c| matches!(c.state, CommitmentState::Accepted | CommitmentState::Active))
@@ -1264,7 +1377,7 @@ fn bind_step(view: &Observation, content: &Content, goal: &GoalStatus, step: &St
     }
 }
 
-fn bind_method(view: &Observation, content: &Content, goal: &GoalStatus, method: MethodId, depth: u8) -> Option<Vec<BoundStep>> {
+fn bind_method(view: &Deliberation, content: &Content, goal: &GoalStatus, method: MethodId, depth: u8) -> Option<Vec<BoundStep>> {
     if content.is_retired(method) { return None; }
     let definition = &content.methods[method.index()];
     assert!(!definition.steps.is_empty() && definition.steps.len() <= MAX_INTENTION_STEPS, "method exceeds intention step budget");
@@ -1290,7 +1403,7 @@ fn step_goal(parent: &GoalStatus, kind: &NamedGoal, target: i32) -> GoalStatus {
     GoalStatus { kind: kind.clone(), target, ..parent.clone() }
 }
 
-fn materialize(view: &Observation, content: &Content, intention: &mut IntentionStatus) {
+fn materialize(view: &Deliberation, content: &Content, intention: &mut IntentionStatus) {
     let Some(goal) = view.mind.goals.get(usize::from(intention.goal)) else { return; };
     let mut cursor = usize::from(intention.step);
     let mut expansions = 0;
@@ -1340,7 +1453,7 @@ fn materialize(view: &Observation, content: &Content, intention: &mut IntentionS
     }
 }
 
-fn method_candidates(view: &Observation, content: &Content) -> Vec<CandidateScore> {
+fn method_candidates(view: &Deliberation, content: &Content) -> Vec<CandidateScore> {
     let mut candidates = Vec::new();
     for (slot, goal) in view.mind.goals.iter().enumerate() {
         if content.is_retired(goal.kind.id) { continue; }
@@ -1356,7 +1469,7 @@ fn method_candidates(view: &Observation, content: &Content) -> Vec<CandidateScor
     candidates
 }
 
-fn career_candidates(view: &Observation, content: &Content) -> Vec<CandidateScore> {
+fn career_candidates(view: &Deliberation, content: &Content) -> Vec<CandidateScore> {
     let mut result: Vec<_> = content.careers.iter().filter(|c| !content.is_retired(c.id)).map(|c| {
         let (utility, allowed, terms) = scores(view, content, &c.considerations, 0);
         CandidateScore { id: c.id.0, goal: None, utility, allowed, terms }
@@ -1365,7 +1478,7 @@ fn career_candidates(view: &Observation, content: &Content) -> Vec<CandidateScor
     result
 }
 
-fn potion_supply(view: &Observation, content: &Content) -> Option<LocationId> {
+fn potion_supply(view: &Deliberation, content: &Content) -> Option<LocationId> {
     if view.me.inventory.iter().any(|entry| entry.kind.id == content.population.potion && entry.qty > 0) { return None; }
     if view.here.vendors.iter().any(|vendor| vendor.stock.iter().any(|quote| quote.kind.id == content.population.potion && quote.buy_price <= uncommitted_col(view))) {
         return Some(view.me.location.id);
@@ -1388,7 +1501,7 @@ fn health_emergency(view: &Observation, content: &Content) -> bool {
 // Followers budget the advertised group work rather than a private hunt they
 // are not performing. A compatible group rest or known inn route can already
 // provide recovery. Zero hunt fatigue needs no recovery.
-fn combat_recovery_needed(view: &Observation, content: &Content) -> bool {
+fn combat_recovery_needed(view: &Deliberation, content: &Content) -> bool {
     if !hunt_fatigue_budget_exhausted(view, content) { return false; }
     let group = view.me.raid.as_ref().map(|raid| (&raid.leader, raid.next_action.as_ref()))
         .or_else(|| view.me.party.as_ref().filter(|party| !party.suspended).map(|party| (&party.leader, party.next_action.as_ref())));
@@ -1405,7 +1518,7 @@ fn combat_recovery_needed(view: &Observation, content: &Content) -> bool {
 
 // An independent plan, including one resumed after leaving a group, looks
 // through known travel to hunting. Other timed work stops that lookahead.
-fn planned_combat_recovery_needed(view: &Observation, content: &Content) -> bool {
+fn planned_combat_recovery_needed(view: &Deliberation, content: &Content) -> bool {
     if !hunt_fatigue_budget_exhausted(view, content) { return false; }
     view.mind.intention.as_ref().is_some_and(|intention| {
         intention.steps[usize::from(intention.step)..].iter().find_map(|step| match step {
@@ -1431,11 +1544,11 @@ fn planned_combat_recovery_needed(view: &Observation, content: &Content) -> bool
     })
 }
 
-fn emergency(view: &Observation, content: &Content) -> bool {
+fn emergency(view: &Deliberation, content: &Content) -> bool {
     health_emergency(view, content) || potion_supply(view, content).is_some_and(|location| location != view.me.location.id)
 }
 
-fn obligation_score(view: &Observation, content: &Content, c: &CommitmentStatus, alternative: i32) -> ObligationScore {
+fn obligation_score(view: &Deliberation, content: &Content, c: &CommitmentStatus, alternative: i32) -> ObligationScore {
     let partner = if c.proposer.id == view.me.id { &c.recipient } else { &c.proposer };
     let relationship = view.relationships.iter().find(|r| r.player.id == partner.id).map_or(0, |r| i32::from(r.trust) + i32::from(r.affinity));
     let keep = i32::from(content.tuning.obligation_base)
@@ -1455,6 +1568,7 @@ fn obligation_score(view: &Observation, content: &Content, c: &CommitmentStatus,
 // Resolving one reply needs only that proposal's evidence. Reconstructing all
 // career and method candidates adds unrelated planning work to every reply.
 pub(crate) fn reply_reasons(view: &Observation, content: &Content, message: MessageId) -> Vec<Reason> {
+    let view = &Deliberation::new(view, content);
     view.inbox.iter().find(|entry| entry.id == message).and_then(|entry| match &entry.content {
         MessageContent::Proposal(proposal) => Some(proposal_score(view, content, entry, proposal).terms),
         _ => None,
@@ -1462,6 +1576,7 @@ pub(crate) fn reply_reasons(view: &Observation, content: &Content, message: Mess
 }
 
 pub fn trace(view: &Observation, content: &Content) -> DecisionTrace {
+    let view = &Deliberation::new(view, content);
     let methods = method_candidates(view, content);
     let alternative = methods.iter().find(|c| c.allowed).map_or(0, |c| c.utility);
     DecisionTrace {
@@ -1543,7 +1658,7 @@ fn planned_episode_succeeded(view: &Observation, intention: &IntentionStatus) ->
     false
 }
 
-fn advance(view: &Observation, content: &Content, intention: &mut IntentionStatus) {
+fn advance(view: &Deliberation, content: &Content, intention: &mut IntentionStatus) {
     // A received response can wake the proposer before time advances. The actual
     // matching commitment proves this instant act succeeded without a timestamp trick.
     while let Some(BoundStep::Act(act)) = intention.steps.get(usize::from(intention.step)) {
@@ -1607,6 +1722,7 @@ pub fn review_with_cause(view: &Observation, content: &Content) -> (MindStatus, 
 
 /// Lifecycle events are captured at mutation boundaries, including same-time re-adoption.
 pub fn review_with_transitions(view: &Observation, content: &Content) -> (MindStatus, ReviewCause, Vec<GoalTransition>) {
+    let view = &Deliberation::new(view, content);
     let mut transitions = Vec::new();
     let mut mind = view.mind.clone();
     let mut cause = ReviewCause::Retained;
@@ -1737,9 +1853,12 @@ pub fn review_with_transitions(view: &Observation, content: &Content) -> (MindSt
         }
     }
     for goal in &mut mind.goals { goal.progress = goal_progress(view, content, goal); }
-    let mut current = view.clone();
+    // Methods are chosen as the reviewed mind would choose them. That is another
+    // observation, so it is deliberated on its own and shares no answer with this one.
+    let mut current = view.observation.clone();
     current.mind = mind.clone();
-    let candidates = method_candidates(&current, content);
+    let reviewed = Deliberation::new(&current, content);
+    let candidates = method_candidates(&reviewed, content);
     if let Some(best) = candidates.iter().find(|c| c.allowed) {
         let replace = mind.intention.as_ref().is_none_or(|i| quest_cleanup.is_none() && now(view) >= i.protected_until && best.utility > i.utility + i32::from(content.tuning.method_margin));
         if replace {
@@ -1747,15 +1866,15 @@ pub fn review_with_transitions(view: &Observation, content: &Content) -> (MindSt
             let goal_slot = best.goal.expect("method has goal");
             let goal = &mind.goals[usize::from(goal_slot)];
             let method = &content.methods[usize::from(best.id)];
-            let steps = bind_method(&current, content, goal, method.id, 0).expect("candidate was bindable");
-            let assumptions = assumptions(&current, content, &steps);
+            let steps = bind_method(&reviewed, content, goal, method.id, 0).expect("candidate was bindable");
+            let assumptions = assumptions(&reviewed, content, &steps);
             mind.intention = Some(IntentionStatus { goal: goal_slot, method: NamedMethod { id: method.id, name: method.name.clone() }, step: 0, steps, last_step_at: now(view), assumptions, utility: best.utility,
                 started: now(view), protected_until: now(view).plus_minutes(u32::from(method.min_minutes)), failures: 0, reasons: top_reasons(best.terms.clone()) });
         }
     }
     if let Some(mut intention) = mind.intention.take() {
         current.mind = mind.clone();
-        materialize(&current, content, &mut intention);
+        materialize(&Deliberation::new(&current, content), content, &mut intention);
         if intention.started == now(view) {
             let mut reasons = intention.reasons.clone();
             reasons.extend(intention.assumptions.iter().filter_map(|a| {
@@ -1777,7 +1896,7 @@ fn quest_ready(view: &Observation, quest: &QuestStatus) -> bool {
 
 // After handover, custody and supplied materials enable an independent work trip.
 // The agreed meeting remains the place for returning the completed weapon.
-fn commission_work(view: &Observation, content: &Content, commitment: &CommitmentStatus) -> Option<Action> {
+fn commission_work(view: &Deliberation, content: &Content, commitment: &CommitmentStatus) -> Option<Action> {
     let obligation = commitment.obligations.iter().find(|obligation| obligation.player.id == view.me.id && obligation.state == ObligationState::Pending && matches!(obligation.duty, ObligationDuty::Upgrade { .. }))?;
     let ObligationDuty::Upgrade { item, plus } = obligation.duty else { unreachable!("filtered upgrade duty"); };
     let smithing = skill_id(content, Some("smithing"))?;
@@ -1791,7 +1910,7 @@ fn commission_work(view: &Observation, content: &Content, commitment: &Commitmen
     route(view, content, workshop).map(|(to, _)| Action::Travel { to })
 }
 
-fn attend(view: &Observation, content: &Content, commitment: CommitmentId) -> Option<Action> {
+fn attend(view: &Deliberation, content: &Content, commitment: CommitmentId) -> Option<Action> {
     let c = view.commitments.iter().find(|c| c.id == commitment)?;
     if c.state == CommitmentState::Proposed {
         return Some(Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) });
@@ -1810,7 +1929,7 @@ fn attend(view: &Observation, content: &Content, commitment: CommitmentId) -> Op
     Some(Action::Wait { minutes: u16::try_from(minutes.min(u32::from(content.tuning.max_episode_minutes))).expect("bounded wait") })
 }
 
-fn next_action(view: &Observation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
+fn next_action(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
     let intention = view.mind.intention.as_ref()?;
     for (offset, step) in intention.steps[usize::from(intention.step)..].iter().enumerate() {
         match step {
@@ -1846,7 +1965,7 @@ fn verb_minutes(content: &Content, name: &str) -> u32 {
     u32::from(content.verbs.iter().find(|verb| verb.name == name).unwrap_or_else(|| panic!("{name} verb exists")).min_minutes)
 }
 
-fn action_minutes(view: &Observation, content: &Content, action: &Action) -> u32 {
+fn action_minutes(view: &Deliberation, content: &Content, action: &Action) -> u32 {
     match action {
         Action::Travel { to } => route(view, content, *to).map_or(u32::from(content.tuning.max_episode_minutes), |(_, minutes)| minutes),
         Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
@@ -1882,7 +2001,7 @@ fn group_follower(view: &Observation) -> bool {
 // travel, waiting and unknown routes supply none. Having mustered is an obligation
 // like any other that was accepted, and whoever also wants the boss dead has their own
 // reason on top of it.
-fn raid_goal_progress_value(view: &Observation, content: &Content, action: &Action) -> i32 {
+fn raid_goal_progress_value(view: &Deliberation, content: &Content, action: &Action) -> i32 {
     let Some(room) = location_selector(view, content, "own-raid-boss-room") else { return 0; };
     let advances = match action {
         Action::Travel { to } if room != view.me.location.id => route(view, content, room).is_some_and(|(first, _)| first == *to),
@@ -1895,7 +2014,7 @@ fn raid_goal_progress_value(view: &Observation, content: &Content, action: &Acti
     priority + i32::from(content.tuning.obligation_base)
 }
 
-fn leaves_group(view: &Observation, content: &Content) -> bool {
+fn leaves_group(view: &Deliberation, content: &Content) -> bool {
     let group = view.me.raid.as_ref().map(|raid| (&raid.leader, raid.next_action.as_ref()))
         .or_else(|| view.me.party.as_ref().filter(|party| !party.suspended).map(|party| (&party.leader, party.next_action.as_ref())));
     let Some((leader, action)) = group else { return false; };
@@ -2034,7 +2153,7 @@ fn tend_body(view: &Observation, content: &Content) -> Option<Action> {
 
 /// Maintenance borrows an episode without changing the intention that needs the equipment.
 /// A blade worn to nothing comes first; armor worn to nothing after it.
-fn maintain_weapon(view: &Observation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
+fn maintain_weapon(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
     let worn_out = |piece: &&EquipmentStatus| piece.durability == 0 && content.items[piece.kind.id.index()].durability > 0;
     // A leader keeps a company standing about for a blade they cannot fight without, not for a coat.
     let weapon = view.me.weapon.as_ref().filter(|weapon| weapon.durability == 0).or_else(|| view.me.armor.as_ref().filter(worn_out).filter(|_| !leads_company(view)))?;
@@ -2148,7 +2267,7 @@ fn outgoing_goods(act: &Act) -> Vec<&Good> {
 }
 
 /// Optional initiatives cannot double-promise the collateral of chosen work.
-fn offer_respects_resources(view: &Observation, content: &Content, offer: &Act, planned: &[Act]) -> bool {
+fn offer_respects_resources(view: &Deliberation, content: &Content, offer: &Act, planned: &[Act]) -> bool {
     if matches!(offer, Act::Propose { .. } | Act::AnnounceRaid { .. }) {
         let selected = planned.iter().filter(|act| matches!(act, Act::Propose { .. } | Act::AnnounceRaid { .. })).count();
         let existing = commitment_slots_used(view);
@@ -2194,7 +2313,7 @@ fn offer_respects_resources(view: &Observation, content: &Content, offer: &Act, 
 
 /// Replacing sold equipment borrows an episode and uses only quoted stock or
 /// previously learned prices. The next observation supplies the new unique ID.
-fn replace_weapon(view: &Observation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
+fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
     if view.me.weapon.is_some() || view.me.inventory.iter().any(|entry| entry.item.is_some() && entry.durability > 0 && content.items[entry.kind.id.index()].kind == ItemKind::Weapon) { return None; }
     if let Some(commission) = view.commitments.iter().find(|commitment| {
         let Proposal::Commission { item, .. } = commitment.proposal else { return false; };
@@ -2287,7 +2406,7 @@ fn recruit_raid(view: &Observation, content: &Content, acts: &mut Vec<Act>) {
 }
 
 /// Planned acts have priority over inbox replies and optional offers on every return path.
-fn finish_turn(view: &Observation, content: &Content, acts: Vec<Act>, mut action: Action) -> Turn {
+fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>, mut action: Action) -> Turn {
     let (mut essential, offers): (Vec<_>, Vec<_>) = acts.into_iter().partition(|act| !matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. }));
     assert!(essential.len() <= MAX_ACTS_PER_TURN, "planned act prefix exceeds shared turn budget");
     let mut joining = false;
@@ -2309,7 +2428,7 @@ fn finish_turn(view: &Observation, content: &Content, acts: Vec<Act>, mut action
 // This is deliberately partial evidence: explicit selected risk inputs and the
 // used first-hop route are covered. Uninstrumented inputs, losing targets and
 // future boss phases cannot become causes just because their facts are held.
-fn finish_decision(view: &Observation, content: &Content, acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
+fn finish_decision(view: &Deliberation, content: &Content, acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
     let mut turn = finish_turn(view, content, acts, action);
     recruit_raid(view, content, &mut turn.acts);
     if !capture { return (turn, Vec::new()); }
@@ -2361,15 +2480,17 @@ fn finish_decision(view: &Observation, content: &Content, acts: Vec<Act>, action
 
 /// All decisions, including social initiatives and recovery, use controller verbs.
 pub fn decide(view: &Observation, content: &Content) -> Turn {
+    let view = &Deliberation::new(view, content);
     decide_internal(view, content, false).0
 }
 
 /// Companion evidence leaves the selected turn unchanged and excludes future steps.
 pub fn decide_with_evidence(view: &Observation, content: &Content) -> (Turn, Vec<DecisionBeliefUse>) {
+    let view = &Deliberation::new(view, content);
     decide_internal(view, content, true)
 }
 
-fn decide_internal(view: &Observation, content: &Content, capture: bool) -> (Turn, Vec<DecisionBeliefUse>) {
+fn decide_internal(view: &Deliberation, content: &Content, capture: bool) -> (Turn, Vec<DecisionBeliefUse>) {
     let mut acts = Vec::new();
     let policy = policy(view, content);
     if policy != view.me.policy { acts.push(Act::SetPolicy { policy }); }
@@ -2540,6 +2661,76 @@ mod tests {
         BeliefStatus { fact: FactRef { kind: FactKindId(1), a: location, b: 0 }, text: "zone danger".into(), value, confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }
     }
 
+    /// The search one question at a time, as it was before a deliberation kept its answers:
+    /// it stops the moment it arrives at the place asked about.
+    fn route_asked_alone(view: &Observation, content: &Content, target: LocationId) -> Option<(LocationId, u32)> {
+        let start = view.me.location.id;
+        if target == start { return Some((start, 0)); }
+        let mut known = Vec::<(LocationId, LocationId, u32)>::new();
+        for r in &view.here.routes { known.push((start, r.to.id, u32::from(r.minutes))); }
+        if let Some(kind) = fact_kind(content, "route") {
+            for b in view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value > 0 && b.confidence.get() >= content.tuning.assumption_confidence) {
+                if let (Ok(a), Ok(z)) = (u16::try_from(b.fact.a), u16::try_from(b.fact.b)) { known.push((LocationId(a), LocationId(z), u32::try_from(b.value).unwrap())); }
+            }
+        }
+        known.sort_unstable();
+        known.dedup();
+        let mut costs = vec![None::<(u32, LocationId)>; content.locations.len()];
+        let mut visited = vec![false; content.locations.len()];
+        if start.index() >= costs.len() || target.index() >= costs.len() { return None; }
+        costs[start.index()] = Some((0, start));
+        loop {
+            let current = costs.iter().enumerate().filter(|(i, value)| !visited[*i] && value.is_some())
+                .min_by_key(|(i, value)| (value.unwrap().0, *i)).map(|(i, _)| LocationId(i as u16))?;
+            let (cost, first) = costs[current.index()].unwrap();
+            if current == target { return Some((first, cost)); }
+            visited[current.index()] = true;
+            for &(a, b, minutes) in &known {
+                let next = if a == current { b } else if b == current { a } else { continue };
+                if next.index() >= costs.len() { continue; }
+                let candidate = (cost + minutes, if current == start { next } else { first });
+                if costs[next.index()].is_none_or(|old| candidate < old) { costs[next.index()] = Some(candidate); }
+            }
+        }
+    }
+
+    #[test]
+    fn answers_kept_for_one_deliberation_are_the_answers_each_question_gets_alone() {
+        let mut content = pack();
+        let template = content.locations[1].clone();
+        for id in 3..9 { content.locations.push(LocationDef { id: LocationId(id), name: format!("place-{id}"), ..template.clone() }); }
+        let places = content.locations.len() as u32;
+        let told = |kind: u16, a: u32, b: u32, value: i32, confidence: i32| BeliefStatus { fact: FactRef { kind: FactKindId(kind), a, b }, value, confidence: Permille::new(confidence), ..zone_belief(0, 0) };
+        let (mut routed, mut unreachable, mut tied) = (0, 0, 0);
+        for seed in 0..400u64 {
+            let mut rng = a2_base::rng::stream(seed, 7, 0, 0);
+            let mut view = view();
+            let here = rng.range(0, places);
+            view.me.location = NamedLocation { id: LocationId(here as u16), name: String::new() };
+            // Few distinct durations, so equally short ways are common; a perceived way may take no time.
+            view.here.routes = (0..rng.range(0, 4)).map(|_| RouteStatus { to: NamedLocation { id: LocationId(rng.range(0, places + 1) as u16), name: String::new() }, minutes: rng.range(0, 3) as u16 }).collect();
+            view.beliefs.clear();
+            for _ in 0..rng.range(0, 14) {
+                // Some ways are disbelieved, some are not ways at all, some lead outside the pack.
+                view.beliefs.push(told(2, rng.range(0, places + 1), rng.range(0, places + 1), rng.range(0, 4) as i32 - 1, if rng.range(0, 5) == 0 { 400 } else { 900 }));
+            }
+            // More than one belief may claim to be about one place; only the first is found.
+            for _ in 0..rng.range(0, 8) { view.beliefs.push(told(0, rng.range(0, places + 1), rng.range(0, 2), rng.range(0, 2) as i32, if rng.range(0, 3) == 0 { 400 } else { 900 })); }
+            for _ in 0..rng.range(0, 8) { view.beliefs.push(told(1, rng.range(0, places + 1), rng.range(0, 2), rng.range(0, 9) as i32, if rng.range(0, 3) == 0 { 400 } else { 900 })); }
+            let deliberation = Deliberation::new(&view, &content);
+            // Asked in an order of the seed's choosing, and every place more than once.
+            for turn in 0..2 * (places + 2) {
+                let target = LocationId(((turn * (1 + seed as u32 % 5) + seed as u32) % (places + 2)) as u16);
+                let alone = route_asked_alone(&view, &content, target);
+                assert_eq!(route(&deliberation, &content, target), alone, "seed {seed}: the way to {target:?}");
+                assert_eq!(knows_location(&deliberation, &content, target), knows_location_directly(&view, &content, target), "seed {seed}: knowing {target:?}");
+                assert_eq!(zone_danger(&deliberation, &content, target), zone_danger_directly(&view, &content, target), "seed {seed}: the danger of {target:?}");
+                match alone { Some((_, minutes)) if target.0 != here as u16 => { routed += 1; tied += u32::from(minutes == 0); } Some(_) => {} None => unreachable += 1 }
+            }
+        }
+        assert!(routed > 1000 && unreachable > 1000 && tied > 100, "the cases cover ways, no ways and ways of no length: {routed} {unreachable} {tied}");
+    }
+
     #[test]
     fn identical_self_state_with_different_beliefs_produces_different_plans() {
         let content = pack();
@@ -2592,7 +2783,7 @@ mod tests {
         assert_eq!(review(&actor, &content).career.as_ref().unwrap().id, CareerId(0));
         actor.relationships.push(RelationshipStatus { player: NamedPlayer { id: PlayerId(1), name: "lost companion".into() }, trust: 0, affinity: 40, respect: 0, familiarity: Permille::new(60), friend: false,
             memories: vec![MemoryStatus { kind: "party-member-died".into(), event: EventId(7), time: now(&actor), weight: 40, text: "companion died during shared combat".into() }] });
-        assert_eq!(input(&actor, &content, "days-since-witnessed-death", None), 0);
+        assert_eq!(input(&Deliberation::new(&actor, &content), &content, "days-since-witnessed-death", None), 0);
         let (changed, cause) = review_with_cause(&actor, &content);
         assert_eq!(changed.career.as_ref().unwrap().id, CareerId(1));
         assert_eq!(cause, ReviewCause::CareerChanged);
@@ -2600,7 +2791,7 @@ mod tests {
         assert_eq!(reasons.len(), 3);
         assert!(reasons.iter().any(|reason| reason.reference == ReasonRef::Event(EventId(7)) && reason.weight == 75));
         actor.time.day += 2;
-        assert_eq!(input(&actor, &content, "days-since-witnessed-death", None), 2);
+        assert_eq!(input(&Deliberation::new(&actor, &content), &content, "days-since-witnessed-death", None), 2);
         actor.mind.last_review_day = Some(2);
         assert!(!career_reasons(&actor, &content, CareerId(1)).iter().any(|reason| reason.reference == ReasonRef::Event(EventId(7))));
         assert_eq!(review(&actor, &content).career.as_ref().unwrap().id, CareerId(0));
@@ -2736,13 +2927,13 @@ mod tests {
         let mut actor = view();
         actor.me.visited_locations.push(NamedLocation { id: LocationId(1), name: "place-1".into() });
         actor.me.explored_locations.push(NamedLocation { id: LocationId(1), name: "place-1".into() });
-        assert_eq!(frontier(&actor, &content), Some(LocationId(2)));
-        assert_eq!(input(&actor, &content, "believed-frontier-danger-minus-risk-tolerance", None), -1000);
+        assert_eq!(frontier(&Deliberation::new(&actor, &content), &content), Some(LocationId(2)));
+        assert_eq!(input(&Deliberation::new(&actor, &content), &content, "believed-frontier-danger-minus-risk-tolerance", None), -1000);
         actor.me.location = NamedLocation { id: LocationId(2), name: "place-2".into() };
         let step = StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None };
         content.verbs.push(VerbDef { id: VerbId(2), name: "explore".into(), kind: VerbKind::Action, resolver: "explore".into(), describe: "Explore".into(), min_minutes: 60, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
         actor.mind = review(&actor, &content);
-        assert!(bind_step(&actor, &content, &actor.mind.goals[0], &step, 0).unwrap().is_empty());
+        assert!(bind_step(&Deliberation::new(&actor, &content), &content, &actor.mind.goals[0], &step, 0).unwrap().is_empty());
     }
 
     #[test]
@@ -3000,12 +3191,12 @@ mod tests {
         let mut actor = view();
         actor.me.armor = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0), name: "coat".into() }, plus: 0, durability: 0 });
         let mut acts = Vec::new();
-        assert_eq!(maintain_weapon(&actor, &content, &mut acts), None, "no smith here and no skill: it waits");
+        assert_eq!(maintain_weapon(&Deliberation::new(&actor, &content), &content, &mut acts), None, "no smith here and no skill: it waits");
         assert!(acts.is_empty());
         actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1), name: "smithing".into() }, proficiency: Permille::new(500) });
-        assert_eq!(maintain_weapon(&actor, &content, &mut acts), Some(Action::Repair { item: ItemId(0) }));
+        assert_eq!(maintain_weapon(&Deliberation::new(&actor, &content), &content, &mut acts), Some(Action::Repair { item: ItemId(0) }));
         actor.me.armor.as_mut().unwrap().durability = 1;
-        assert_eq!(maintain_weapon(&actor, &content, &mut acts), None, "armor with anything left in it is left alone");
+        assert_eq!(maintain_weapon(&Deliberation::new(&actor, &content), &content, &mut acts), None, "armor with anything left in it is left alone");
     }
 
     #[test]
@@ -3058,8 +3249,8 @@ mod tests {
         let mut unrelated_source = zone_belief(1, 100);
         unrelated_source.fact = FactRef { kind: FactKindId(3), a: 1, b: 1 };
         actor.beliefs.push(unrelated_source);
-        assert_eq!(location_selector(&actor, &content, "upgrade-material-zone"), None);
-        assert_eq!(input(&actor, &content, "upgrade-material-source-unavailable", None), 1000);
+        assert_eq!(location_selector(&Deliberation::new(&actor, &content), &content, "upgrade-material-zone"), None);
+        assert_eq!(input(&Deliberation::new(&actor, &content), &content, "upgrade-material-source-unavailable", None), 1000);
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(1));
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
@@ -3069,7 +3260,7 @@ mod tests {
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         assert_eq!(decide(&actor, &content).action, Action::Explore);
-        assert_eq!(location_selector(&actor, &content, "upgrade-material-zone"), None);
+        assert_eq!(location_selector(&Deliberation::new(&actor, &content), &content, "upgrade-material-zone"), None);
         actor.time.minute_of_day += 30;
         actor.me.explored_locations.push(actor.me.location.clone());
         let mut learned_source = zone_belief(1, 50);
@@ -3078,12 +3269,12 @@ mod tests {
         actor.last_outcome.as_mut().unwrap().learned.push(learned_source.clone());
         actor.beliefs.push(learned_source);
         actor.mind = review(&actor, &content);
-        assert_eq!(input(&actor, &content, "upgrade-material-source-unavailable", None), 0);
+        assert_eq!(input(&Deliberation::new(&actor, &content), &content, "upgrade-material-source-unavailable", None), 0);
         assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(0));
         assert_eq!(decide(&actor, &content).action, Action::Hunt { hours: 1 });
         actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "material-0".into() }, qty: 1, plus: 0, durability: 0 });
-        assert_eq!(input(&actor, &content, "upgrade-material-source-unavailable", None), 0);
-        assert_eq!(location_selector(&actor, &content, "upgrade-material-zone"), None);
+        assert_eq!(input(&Deliberation::new(&actor, &content), &content, "upgrade-material-source-unavailable", None), 0);
+        assert_eq!(location_selector(&Deliberation::new(&actor, &content), &content, "upgrade-material-zone"), None);
     }
 
     #[test]
@@ -3117,7 +3308,7 @@ mod tests {
         assert_eq!(review(&actor, &content).intention, intention);
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
         actor.me.col = 0;
-        assert!(!emergency(&actor, &content));
+        assert!(!emergency(&Deliberation::new(&actor, &content), &content));
     }
 
     #[test]
@@ -3383,8 +3574,8 @@ mod tests {
         route.fact.b = 2;
         actor.beliefs.push(route);
         actor.here.routes[1].minutes = 240;
-        assert!(risk(&actor, &content, LocationId(2)) > 0);
-        assert_eq!(frontier(&actor, &content), Some(LocationId(1)));
+        assert!(risk(&Deliberation::new(&actor, &content), &content, LocationId(2)) > 0);
+        assert_eq!(frontier(&Deliberation::new(&actor, &content), &content), Some(LocationId(1)));
     }
 
     #[test]
@@ -3447,7 +3638,7 @@ mod tests {
         let mut actor = view();
         for id in 0..32 { actor.inbox.push(InboxMessage { id: MessageId(id), from: NamedPlayer { id: PlayerId(id + 1), name: "sender".into() }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Friend), via: None }); }
         let purchase = Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 };
-        let turn = finish_turn(&actor, &content, vec![purchase.clone()], Action::Wait { minutes: 1 });
+        let turn = finish_turn(&Deliberation::new(&actor, &content), &content, vec![purchase.clone()], Action::Wait { minutes: 1 });
         assert_eq!(turn.acts[0], purchase);
         assert_eq!(turn.acts.len(), MAX_ACTS_PER_TURN);
     }
@@ -3629,11 +3820,11 @@ mod tests {
         let mut actor = view();
         actor.me.level = 6;
         actor.beliefs = vec![zone_belief(1, 1), zone_belief(2, 6)];
-        assert_eq!(training_zone(&actor, &content), Some(LocationId(2)));
+        assert_eq!(training_zone(&Deliberation::new(&actor, &content), &content), Some(LocationId(2)));
         actor.beliefs.pop();
-        assert_eq!(training_zone(&actor, &content), None);
-        assert_eq!(hunting_zone(&actor, &content, false), Some(LocationId(1)));
-        assert_eq!(input(&actor, &content, "needs-new-training-zone", None), 1000);
+        assert_eq!(training_zone(&Deliberation::new(&actor, &content), &content), None);
+        assert_eq!(hunting_zone(&Deliberation::new(&actor, &content), &content, false), Some(LocationId(1)));
+        assert_eq!(input(&Deliberation::new(&actor, &content), &content, "needs-new-training-zone", None), 1000);
     }
 
     #[test]
@@ -3684,9 +3875,9 @@ mod tests {
         let turn = decide(&actor, &content);
         assert!(turn.acts.contains(&sale));
         assert!(!turn.acts.contains(&trade));
-        assert!(!offer_respects_resources(&actor, &content, &trade, std::slice::from_ref(&sale)));
+        assert!(!offer_respects_resources(&Deliberation::new(&actor, &content), &content, &trade, std::slice::from_ref(&sale)));
         actor.me.inventory[0].qty = 10;
-        assert!(offer_respects_resources(&actor, &content, &trade, &[sale]));
+        assert!(offer_respects_resources(&Deliberation::new(&actor, &content), &content, &trade, &[sale]));
     }
 
     #[test]
@@ -3713,7 +3904,7 @@ mod tests {
         actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "ore".into() }, qty: 4, plus: 0, durability: 0 });
         let commission = Act::Propose { to: PlayerId(1), proposal: Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location.id, window: window(&actor, &content) }, via: None };
         let offer = Act::Propose { to: PlayerId(1), proposal: Proposal::Exchange { give: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, want: Bundle { goods: vec![Good::Col { amount: 16 }] }, at: actor.me.location.id, window: window(&actor, &content) }, via: Some(StoryletId(0)) };
-        assert!(!offer_respects_resources(&actor, &content, &offer, &[commission]));
+        assert!(!offer_respects_resources(&Deliberation::new(&actor, &content), &content, &offer, &[commission]));
     }
 
     #[test]
@@ -3809,7 +4000,7 @@ mod tests {
         let content = pack();
         let mut actor = view();
         for id in 0..2 { actor.inbox.push(InboxMessage { id: MessageId(id), from: NamedPlayer { id: PlayerId(id + 1), name: "leader".into() }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None }); }
-        let turn = finish_turn(&actor, &content, vec![], Action::Travel { to: LocationId(1) });
+        let turn = finish_turn(&Deliberation::new(&actor, &content), &content, vec![], Action::Travel { to: LocationId(1) });
         assert_eq!(turn.acts.iter().filter(|act| matches!(act, Act::Reply { accept: true, .. })).count(), 1);
         assert!(matches!(turn.action, Action::Wait { .. }));
     }
@@ -3891,7 +4082,7 @@ mod tests {
             assert!(can_propose(&one_slot, &content, PlayerId(1), &Proposal::Friend));
             let selected = Act::Propose { to: PlayerId(2), proposal: Proposal::Friend, via: None };
             let offer = Act::Propose { to: PlayerId(1), proposal: Proposal::Friend, via: None };
-            assert!(!offer_respects_resources(&one_slot, &content, &offer, &[selected]));
+            assert!(!offer_respects_resources(&Deliberation::new(&one_slot, &content), &content, &offer, &[selected]));
         }
     }
 
@@ -3963,20 +4154,20 @@ mod tests {
         content.facts.push(FactKindDef { id: FactKindId(3), name: "vendor-price".into(), args: vec![], value: FactType::Col, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
         let mut actor = view();
         actor.me.col = 150;
-        assert_eq!(location_selector(&actor, &content, "known-armor-vendor-location"), None);
+        assert_eq!(location_selector(&Deliberation::new(&actor, &content), &content, "known-armor-vendor-location"), None);
         let mut price = zone_belief(2, 150);
         price.fact = FactRef { kind: FactKindId(3), a: 2, b: 0 };
         actor.beliefs.push(price);
-        assert_eq!(location_selector(&actor, &content, "known-armor-vendor-location"), Some(LocationId(2)));
-        assert_eq!(input(&actor, &content, "armor-defense-gain", None), 6);
+        assert_eq!(location_selector(&Deliberation::new(&actor, &content), &content, "known-armor-vendor-location"), Some(LocationId(2)));
+        assert_eq!(input(&Deliberation::new(&actor, &content), &content, "armor-defense-gain", None), 6);
         actor.beliefs.last_mut().unwrap().confidence = Permille::new(499);
-        assert_eq!(input(&actor, &content, "armor-upgrade-available", None), 0);
+        assert_eq!(input(&Deliberation::new(&actor, &content), &content, "armor-upgrade-available", None), 0);
         actor.beliefs.last_mut().unwrap().confidence = Permille::ONE;
         actor.me.col = 149;
-        assert_eq!(input(&actor, &content, "armor-upgrade-available", None), 0);
+        assert_eq!(input(&Deliberation::new(&actor, &content), &content, "armor-upgrade-available", None), 0);
         actor.me.col = 150;
         actor.here.routes.retain(|route| route.to.id != LocationId(2));
-        assert_eq!(location_selector(&actor, &content, "known-armor-vendor-location"), None);
+        assert_eq!(location_selector(&Deliberation::new(&actor, &content), &content, "known-armor-vendor-location"), None);
     }
 
     #[test]
@@ -4189,7 +4380,7 @@ mod tests {
         let mut remembered = zone_belief(1, 60);
         remembered.fact = FactRef { kind: FactKindId(2), a: 1, b: 2 };
         actor.beliefs.push(remembered);
-        assert_eq!(frontier(&actor, &content), Some(LocationId(2)));
+        assert_eq!(frontier(&Deliberation::new(&actor, &content), &content), Some(LocationId(2)));
         assert_eq!(travel_minutes(&actor, &content, LocationId(2)), Some(80));
     }
 
@@ -4252,7 +4443,7 @@ mod tests {
         let proposal = Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location.id, window: window(&actor, &content) };
         let planned = Act::Propose { to: PlayerId(1), proposal: proposal.clone(), via: None };
         let duplicate = Act::Propose { to: PlayerId(2), proposal: proposal.clone(), via: Some(StoryletId(0)) };
-        assert!(!offer_respects_resources(&actor, &content, &duplicate, &[planned]));
+        assert!(!offer_respects_resources(&Deliberation::new(&actor, &content), &content, &duplicate, &[planned]));
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: NamedPlayer { id: PlayerId(1), name: "smith".into() }, proposal: proposal.clone(), state: CommitmentState::Proposed, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         assert!(!can_propose(&actor, &content, PlayerId(2), &proposal));
     }
@@ -4334,7 +4525,7 @@ mod tests {
         actor.here.vendors[0].stock[1].buy_price = 10;
         assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
         let offer = Act::Propose { to: PlayerId(1), proposal: Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: 70 }] }, want: Bundle { goods: vec![] }, at: actor.me.location.id, window: window(&actor, &content) }, via: None };
-        assert!(!offer_respects_resources(&actor, &content, &offer, &[Act::Buy { vendor: VendorId(0), item: ItemKindId(1), qty: 2 }]));
+        assert!(!offer_respects_resources(&Deliberation::new(&actor, &content), &content, &offer, &[Act::Buy { vendor: VendorId(0), item: ItemKindId(1), qty: 2 }]));
         actor.me.hp = 1;
         actor.here.vendors[0].stock.pop();
         actor.here.inn.as_mut().unwrap().fee = 100;
@@ -4416,7 +4607,7 @@ mod tests {
         actor.mind = review(&actor, &content);
         assert_eq!(decide(&actor, &content).action, Action::FightBoss);
         assert_eq!(actor.mind.intention.as_ref().unwrap().started, started);
-        assert_eq!(action_minutes(&actor, &content, &Action::FightBoss), 180);
+        assert_eq!(action_minutes(&Deliberation::new(&actor, &content), &content, &Action::FightBoss), 180);
         let mut follower = view();
         follower.me.level = 8;
         follower.me.raid = actor.me.raid.clone();
@@ -4432,7 +4623,7 @@ mod tests {
         let mut outside = follower.clone();
         outside.me.raid = None;
         outside.mind.intention = None;
-        assert_eq!(input(&outside, &content, "formed-raid-member", None), 0);
+        assert_eq!(input(&Deliberation::new(&outside, &content), &content, "formed-raid-member", None), 0);
         assert!(!trace(&outside, &content).methods[0].allowed);
         let mut unknown_route = follower.clone();
         unknown_route.here.routes.clear();
@@ -4554,7 +4745,7 @@ mod tests {
         content.verbs.push(VerbDef { id: VerbId(4), name: "explore".into(), kind: VerbKind::Action, resolver: "explore".into(), describe: "Explore".into(), min_minutes: 30, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
         content.methods.push(MethodDef { id: MethodId(2), name: "scout-route".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("frontier-target".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(4)), selector: None, argument: None, until: None }] });
         content.goals[0].methods.push(MethodId(2));
-        assert!(!can_announce_raid(&actor, &content, BossId(0)));
+        assert!(!can_announce_raid(&Deliberation::new(&actor, &content), &content, BossId(0)));
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(2));
         let scouting = decide(&actor, &content);
@@ -4565,7 +4756,7 @@ mod tests {
         remembered_route.fact = FactRef { kind: FactKindId(2), a: 1, b: 2 };
         actor.beliefs.push(remembered_route);
         actor.time.minute_of_day += 60;
-        assert!(can_announce_raid(&actor, &content, BossId(0)));
+        assert!(can_announce_raid(&Deliberation::new(&actor, &content), &content, BossId(0)));
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(0));
         assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::AnnounceRaid { boss: BossId(0), .. })));
@@ -4619,17 +4810,17 @@ mod tests {
         assert!(!turn.acts.iter().any(|act| matches!(act, Act::AnnounceRaid { .. })));
         let goal = actor.mind.goals[0].clone();
         actor.time.minute_of_day += 120;
-        assert!(bind_step(&actor, &content, &goal, &content.methods[0].steps[0], 0).is_some());
+        assert!(bind_step(&Deliberation::new(&actor, &content), &content, &goal, &content.methods[0].steps[0], 0).is_some());
         actor.time.minute_of_day -= 120;
         actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player.clone(), trust: -1, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![] });
-        assert!(bind_step(&actor, &content, &goal, &content.methods[0].steps[0], 0).is_some());
+        assert!(bind_step(&Deliberation::new(&actor, &content), &content, &goal, &content.methods[0].steps[0], 0).is_some());
         actor.relationships[0].trust = 0;
         actor.here.players.clear();
-        assert!(bind_step(&actor, &content, &goal, &content.methods[0].steps[0], 0).is_some());
+        assert!(bind_step(&Deliberation::new(&actor, &content), &content, &goal, &content.methods[0].steps[0], 0).is_some());
         actor.here.players.push(PerceivedPlayer { player: actor.relationships[0].player.clone(), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(3)).unwrap().fact.b = 1;
         actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(3)).unwrap().value = 10;
-        assert!(bind_step(&actor, &content, &goal, &content.methods[0].steps[0], 0).is_some());
+        assert!(bind_step(&Deliberation::new(&actor, &content), &content, &goal, &content.methods[0].steps[0], 0).is_some());
     }
 
     #[test]
@@ -4646,7 +4837,7 @@ mod tests {
         actor.mind.intention = Some(intention.clone());
         assert!(planned_episode_succeeded(&actor, &intention));
         assert!(!can_propose(&actor, &content, organizer.id, &Proposal::RaidSignup { boss: BossId(0) }));
-        advance(&actor, &content, &mut intention);
+        advance(&Deliberation::new(&actor, &content), &content, &mut intention);
         assert_eq!(intention.step, 1);
         actor.mind.intention = Some(intention);
         assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::RaidSignup { .. }, .. })));
@@ -4654,7 +4845,7 @@ mod tests {
         actor.commitments[0].recipient = participant;
         actor.commitments[0].obligations.remove(0);
         let goal = &actor.mind.goals[0];
-        let rebound = bind_step(&actor, &content, goal, &content.methods[0].steps[0], 0).unwrap();
+        let rebound = bind_step(&Deliberation::new(&actor, &content), &content, goal, &content.methods[0].steps[0], 0).unwrap();
         assert!(matches!(&rebound[0], BoundStep::Act(Act::AnnounceRaid { window, .. }) if *window == deadline));
     }
 
@@ -4698,9 +4889,9 @@ mod tests {
 
         let mut absent = without_announcement;
         let attend = &content.methods[0].steps[1];
-        assert!(bind_step(&absent, &content, &absent.mind.goals[0], attend, 0).is_none());
+        assert!(bind_step(&Deliberation::new(&absent, &content), &content, &absent.mind.goals[0], attend, 0).is_none());
         let generic = StepDef { selector: None, ..attend.clone() };
-        assert!(matches!(bind_step(&absent, &content, &absent.mind.goals[0], &generic, 0).unwrap()[0], BoundStep::Attend { commitment: CommitmentId(3) }));
+        assert!(matches!(bind_step(&Deliberation::new(&absent, &content), &content, &absent.mind.goals[0], &generic, 0).unwrap()[0], BoundStep::Attend { commitment: CommitmentId(3) }));
         absent.time.minute_of_day += 120;
         absent.last_outcome = actor.last_outcome.clone();
         absent.mind = review(&absent, &content);
@@ -4736,20 +4927,20 @@ mod tests {
         another_boss.name = "another-boss".into();
         content.bosses.push(another_boss);
         let other_meeting = Act::AnnounceRaid { boss: BossId(1), at: actor.me.location.id, window: window(&actor, &content) };
-        assert!(!offer_respects_resources(&actor, &content, &other_meeting, std::slice::from_ref(&selected)));
+        assert!(!offer_respects_resources(&Deliberation::new(&actor, &content), &content, &other_meeting, std::slice::from_ref(&selected)));
 
         for id in 0..8 {
             actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: NamedPlayer { id: PlayerId(id + 100), name: format!("partner-{id}") }, proposal: Proposal::Friend, state: CommitmentState::Accepted, obligations: vec![], offered_items: vec![], window: None, location: Some(actor.me.location.clone()) });
         }
-        assert!(!can_announce_raid(&actor, &content, BossId(0)));
+        assert!(!can_announce_raid(&Deliberation::new(&actor, &content), &content, BossId(0)));
         actor.mind.intention = None;
         actor.mind = review(&actor, &content);
         assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::AnnounceRaid { .. })));
         actor.commitments.pop();
-        assert!(can_announce_raid(&actor, &content, BossId(0)));
+        assert!(can_announce_raid(&Deliberation::new(&actor, &content), &content, BossId(0)));
         let proposal = Act::Propose { to: PlayerId(2), proposal: Proposal::Friend, via: None };
-        assert!(!offer_respects_resources(&actor, &content, &offer, std::slice::from_ref(&proposal)));
-        assert!(!offer_respects_resources(&actor, &content, &proposal, &[selected]));
+        assert!(!offer_respects_resources(&Deliberation::new(&actor, &content), &content, &offer, std::slice::from_ref(&proposal)));
+        assert!(!offer_respects_resources(&Deliberation::new(&actor, &content), &content, &proposal, &[selected]));
     }
 
     #[test]
@@ -4786,24 +4977,24 @@ mod tests {
         } else { None }).collect();
         assert_eq!(recipients, vec![PlayerId(1), PlayerId(2), PlayerId(3), PlayerId(4), PlayerId(5), PlayerId(6), PlayerId(8)]);
         let goal = &actor.mind.goals[0];
-        let bound = bind_step(&actor, &content, goal, &content.methods[0].steps[0], 0).unwrap();
+        let bound = bind_step(&Deliberation::new(&actor, &content), &content, goal, &content.methods[0].steps[0], 0).unwrap();
         assert!(matches!(&bound[0], BoundStep::Act(Act::Tell { to: PlayerId(1), facts: assertions, .. }) if assertions.len()==3));
         let announcement = Act::AnnounceRaid { boss: BossId(0), at: actor.me.location.id, window: actor.commitments[0].window.clone().unwrap() };
         actor.mind.intention.as_mut().unwrap().steps.insert(0, BoundStep::Act(announcement));
         assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::AnnounceRaid { .. })));
         let mut advanced = actor.mind.intention.clone().unwrap();
-        advance(&actor, &content, &mut advanced);
+        advance(&Deliberation::new(&actor, &content), &content, &mut advanced);
         assert_eq!(advanced.step, 1);
         assert_eq!(advanced.started, actor.mind.intention.as_ref().unwrap().started);
         actor.mind.intention = Some(advanced);
         let one_tell = turn.acts.iter().find(|act| matches!(act, Act::Tell { .. })).unwrap().clone();
-        let repeated = finish_decision(&actor, &content, vec![one_tell], Action::Wait { minutes: 60 }, false, true).0;
+        let repeated = finish_decision(&Deliberation::new(&actor, &content), &content, vec![one_tell], Action::Wait { minutes: 60 }, false, true).0;
         assert_eq!(repeated.acts.len(), 7);
         for id in 10..50 {
             actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("peer-{id}") }, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         }
         actor.inbox.push(InboxMessage { id: MessageId(0), from: actor.here.players[0].player.clone(), time: now(&actor), content: MessageContent::Proposal(Proposal::Friend), via: None });
-        let bounded = finish_decision(&actor, &content, vec![], Action::Wait { minutes: 60 }, false, true).0;
+        let bounded = finish_decision(&Deliberation::new(&actor, &content), &content, vec![], Action::Wait { minutes: 60 }, false, true).0;
         assert_eq!(bounded.acts.len(), MAX_ACTS_PER_TURN);
         assert!(matches!(bounded.acts[0], Act::Reply { message: MessageId(0), .. }));
         assert_eq!(bounded.acts.iter().filter(|act| matches!(act, Act::Tell { .. })).count(), MAX_ACTS_PER_TURN-1);
@@ -4829,9 +5020,9 @@ mod tests {
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: NamedPlayer { id: PlayerId(1), name: "partner".into() }, proposal: Proposal::Meet { at: actor.me.location.id, window: Window { start: now(&actor), end } }, state: CommitmentState::Active,
             obligations: vec![], offered_items: vec![], window: Some(Window { start: now(&actor), end }), location: Some(actor.me.location.clone()) });
         actor.time.minute_of_day += 20;
-        assert_eq!(attend(&actor, &content, CommitmentId(0)), Some(Action::Wait { minutes: 280 }));
+        assert_eq!(attend(&Deliberation::new(&actor, &content), &content, CommitmentId(0)), Some(Action::Wait { minutes: 280 }));
         actor.commitments[0].window.as_mut().unwrap().start = now(&actor).plus_minutes(60);
-        assert_eq!(attend(&actor, &content, CommitmentId(0)), Some(Action::Wait { minutes: 60 }));
+        assert_eq!(attend(&Deliberation::new(&actor, &content), &content, CommitmentId(0)), Some(Action::Wait { minutes: 60 }));
     }
 
 }

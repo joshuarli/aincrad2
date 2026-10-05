@@ -99,7 +99,7 @@ fn predicate(view: &Observation, content: &Content, name: &str, subject: PlayerI
         "knows-valuable-fact" => view.beliefs.iter().any(|belief| content.facts[belief.fact.kind.index()].price > 0
             && belief.confidence.get() >= content.tuning.assumption_confidence),
         "knows-boss" => known_boss(view, content).is_some(),
-        "can-recruit-raid" => known_boss(view, content).is_some_and(|boss| crate::agent::can_announce_raid(view, content, boss))
+        "can-recruit-raid" => known_boss(view, content).is_some_and(|boss| crate::agent::can_announce_raid(&crate::agent::Deliberation::new(view, content), content, boss))
             && occupation(view, content, view.me.id, "frontliner"),
         "trustworthy" => view.relationships.iter().find(|edge| edge.player.id == subject).is_none_or(|edge| edge.trust >= 0),
         "occupation-smith" => occupation(view, content, subject, "smith"),
@@ -291,13 +291,15 @@ pub fn offers_for_storylet(view: &Observation, content: &Content, seed: u64, sto
 fn match_storylets<'a>(view: &Observation, content: &Content, seed: u64, storylets: impl Iterator<Item = &'a StoryletDef>) -> Vec<Opportunity> {
     let mut result = Vec::new();
     let mut selectors = BTreeMap::new();
+    // Every storylet's considerations are read from the same observation.
+    let considered = crate::agent::Deliberation::new(view, content);
     for storylet in storylets.filter(|storylet| storylet.kind == StoryletKind::Offer && !content.is_retired(storylet.id)) {
         assert_eq!(storylet.anchor, "actor", "offer anchor must be the deciding actor");
         if !storylet.requires.iter().all(|name| predicate(view, content, name, view.me.id)) { continue; }
         let mut allowed = true;
         for term in &storylet.considerations {
             let consideration = &content.considerations[term.consideration.index()];
-            let input = crate::agent::input(view, content, &consideration.input, consideration.argument.as_ref());
+            let input = crate::agent::input(&considered, content, &consideration.input, consideration.argument.as_ref());
             let value = content.curves[consideration.curve.index()].curve.eval(input);
             allowed &= !term.gate || value != 0;
         }
