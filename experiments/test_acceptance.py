@@ -50,7 +50,7 @@ class AcceptanceTests(unittest.TestCase):
         for seed in range(1, count + 1):
             run = root / f"s{seed}"
             run.mkdir()
-            meta = {"format": 1, "seed": seed, "players": 100, "day_cap": day_cap,
+            meta = {"format": 6, "seed": seed, "players": 100, "day_cap": day_cap,
                     "elapsed_micros": 4_999_999, "code": self.code,
                     "content_fingerprint": "b" * 64, "final_hash": f"{seed:064x}",
                     "end_reason": "FloorCleared { boss: BossId(0) }"}

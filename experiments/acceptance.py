@@ -56,7 +56,7 @@ def digest(value, label):
 
 def metadata(run):
     meta = load(run / "meta.json")
-    if not isinstance(meta, dict) or meta.get("format") != 1:
+    if not isinstance(meta, dict) or meta.get("format") != 6:
         raise ValueError(f"{run}: unsupported run metadata")
     for key in ("seed", "day_cap", "elapsed_micros"):
         integer(meta.get(key), f"{run}: {key}")
@@ -168,7 +168,7 @@ def report_batch(root, reference_code):
     if len({meta["day_cap"] for meta in metas.values()}) != 1 or len({meta["players"] for meta in metas.values()}) != 1:
         raise ValueError(f"{root}: mixed run configurations")
     rows.sort(key=lambda row: row["seed"])
-    final = len(rows) >= 20 and all(meta["day_cap"] == 365 and meta["players"] == 100 for meta in metas.values())
+    final = len(rows) >= 10 and all(meta["day_cap"] == 365 and meta["players"] == 100 for meta in metas.values())
     evaluation = load(root / "evaluation.json") if (root / "evaluation.json").exists() else None
     hard = {}
     if evaluation is not None:

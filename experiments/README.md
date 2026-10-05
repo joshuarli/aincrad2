@@ -102,15 +102,6 @@ and biography review stay pending until separately verified. Paid model play
 and the blind lineup are listed as optional, not pending requirements.
 Passing a sampled allocation bound cannot establish an unsampled peak.
 
-**Known gap.** `acceptance.py` (and `assess_review.py`, which imports it) accepts
-only run metadata with `"format": 1`, while worldlab writes `RUN_FORMAT` 6
-(`crates/worldlab/src/storage.rs`). Both reject every current run with
-`unsupported run metadata`, so `make probe` ends in that error after its batch has
-finished, and the final report and the review assessment cannot be produced from a
-current run until the scripts and their fixtures (`test_acceptance.py` writes
-`"format": 1`) are brought up to the current format. `review.py` and
-`external_replay.py` do not read the format and work.
-
 Check the report's threshold and provenance fixtures independently of Cargo:
 
 ```sh

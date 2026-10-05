@@ -133,10 +133,9 @@ The floor must clear through normal simulation in at least 7 of the 10 seeds by 
 
 The patterns are detected by `a2_analysis::stories` from recorded events and their
 causal references. The evaluation computes the required occurrences as
-`ceil(14 * seeds / 20)` (7 for ten seeds) and reports pass or fail only when the batch
-has at least 20 seeds of 100 players with a 365-day cap; any smaller batch reports
-`diagnostic`. A ten-seed batch therefore reads its counts against this table by hand
-until the evaluation's own threshold is changed.
+`ceil(14 * seeds / 20)` (7 for ten seeds) and reports pass or fail when the batch has
+at least ten seeds of 100 players with a 365-day cap; any smaller batch reports
+`diagnostic`.
 
 ### Emergence diagnostics (reported, without required occurrence rates)
 

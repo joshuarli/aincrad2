@@ -25,7 +25,7 @@ class AssessReviewTests(unittest.TestCase):
         for seed in range(1, 11):
             run = self.root / f"s{seed}"
             run.mkdir()
-            meta = {"format": 1, "seed": seed, "players": 20, "day_cap": 365,
+            meta = {"format": 6, "seed": seed, "players": 20, "day_cap": 365,
                     "elapsed_micros": 1, "code": self.code,
                     "content_fingerprint": self.content, "final_hash": f"{seed:064x}",
                     "end_reason": "FloorCleared { boss: BossId(0) }"}

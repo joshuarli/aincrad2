@@ -211,7 +211,7 @@ to the Floor 3 clear, as the human.
   victory paying out in something that matters. There is no second resolver to
   keep in step, so the world cannot behave differently around the human.
 - **Dramaturgy v1: the director.** Recognition, not manufacture
-  ([STORYLETS.md §5](STORYLETS.md#5-the-director-and-realization-phase-3)):
+  ([STORYLETS.md §5](STORYLETS.md#5-the-director-and-realization)):
   - significance-ranked and storylet-recognized events relevant to the human
     (people they know, places they've been, items they've held);
   - **story threads**: recognized patterns that persist (a rivalry, a debt

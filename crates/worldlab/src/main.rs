@@ -61,7 +61,7 @@ RUN OPTIONS (run, mvp, batch and play):
   -o, --output <OUTPUT>
 
 Other defaults:
-  batch --seeds 1..20 (a range A..B, or a comma list), sample --alive 5 --dead 5, fact --b 0,
+  batch --seeds 1..10 (a range A..B, or a comma list), sample --alive 5 --dead 5, fact --b 0,
   bench --players 100,1000 --content content
 
 Options:
@@ -199,7 +199,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "stories"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stories {run:run.into(),storylet,actor}}
         "why"=>{let [run,event]=positionals(values,["RUN","EVENT"])?;Cmd::Why {run:run.into(),event:number(&event,"<EVENT>")?,deep}}
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
-        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..20".to_owned()),options}}
+        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..10".to_owned()),options}}
         "compare"=>{let [a,b]=positionals(values,["A","B"])?;Cmd::Compare {a:a.into(),b:b.into()}}
         "bench"=>{positionals(values,[])?;Cmd::Bench {players:bench_players.unwrap_or_else(||"100,1000".to_owned()),content:bench_content.unwrap_or_else(||"content".into())}}
         "play"=>{positionals(values,[])?;Cmd::Play {player:required(player,"--as")?,options}}
@@ -512,7 +512,7 @@ fn biography_review(root:&Path,rows:&[BatchRow])->Result<()> {
 }
 fn csv_cell(value:&str)->String {if value.contains([',','"','\n']) {format!("\"{}\"",value.replace('"',"\"\""))}else{value.into()}}
 fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
-    let mut native_determinism=true;let mut replay_ok=true;let mut full_acceptance=rows.len()>=20;
+    let mut native_determinism=true;let mut replay_ok=true;let mut full_acceptance=rows.len()>=10;
     let checks:Vec<Result<(bool,bool,bool,bool)>>=a2_sim::native_parallel::with_workers(|| rows.par_iter().map(|row| {
         let saved=storage::load(&root.join(format!("s{}",row.seed)))?;
         let replayed=replay(&saved,None,saved.world.time)?;
@@ -812,7 +812,7 @@ mod tests {
         let Cmd::Batch {seeds,options}=command(&["batch","--overlay","a.kdl","--overlay=b.kdl","--seeds","1..3","-o","out","--players","6","--day-cap","1"]) else {panic!("not batch")};
         assert_eq!((seeds.as_str(),options.overlay,options.output,options.players,options.day_cap),("1..3",vec![PathBuf::from("a.kdl"),PathBuf::from("b.kdl")],Some(PathBuf::from("out")),Some(6),1));
         let Cmd::Batch {seeds,..}=command(&["batch"]) else {panic!("not batch")};
-        assert_eq!(seeds,"1..20");
+        assert_eq!(seeds,"1..10");
     }
     #[test]
     fn subcommand_options_default_and_positionals_keep_their_order() {
