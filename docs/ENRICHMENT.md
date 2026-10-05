@@ -950,11 +950,6 @@ no one is steered. Kirito can die on day three; in some worlds he will.
 
 ### 8.2 The roster
 
-The roster named in the request was not at `../laputa` (decision 1). What follows is
-adapted from canon and from the eleven names in the older `../aincrad` project, cut to
-who matters on the first floor. Ages where canon gives none are guesses, marked for
-review in the cast files.
-
 | Who | Budget | Sheet, in the pack's words | Starts |
 |---|---|---|---|
 | **Kirito** (Kazuto Kirigaya, 14) | ×2 | Sword aptitude V, Light-footed IV, Field sense III, Fearless, Driven, Curious, Solitary, Homesick; kendo club member | one-handed sword; no friends in the game but one he meets on day one; naps in any patch of sun |
@@ -1192,8 +1187,7 @@ What can go wrong, and what watches for it:
 
 Each has a recommendation; none blocks writing more plan.
 
-1. **The roster.** `../laputa` does not exist here, and `../laputa-systems` is empty.
-   Section 8.2 is a sketch from canon; the sheets themselves are asked for in the
+1. Section 8.2 is a sketch from canon; the sheets themselves are asked for in the
    content request and arrive as the pack's `shared-cast` part.
 2. **Hunger.** Soft, as written: a day without a meal is unpleasant and never fatal.
 3. **A third skill slot at level 6**, as in canon. Recommended: with eight skills,
