@@ -3,7 +3,6 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use lexopt::prelude::*;
-use miette::{IntoDiagnostic, Result};
 
 const HELP: &str = "Compile aincrad2 content packs
 
@@ -58,6 +57,8 @@ enum Cmd {
 enum Parsed { Help, Command(Cmd) }
 
 type ParseResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 fn path(parser: &mut lexopt::Parser) -> ParseResult<PathBuf> { Ok(parser.value()?.into()) }
 
@@ -119,9 +120,9 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
 
 fn write(out: &std::path::Path, bytes: Vec<u8>, fingerprint: [u8; 32]) -> Result<()> {
     if let Some(parent) = out.parent() {
-        std::fs::create_dir_all(parent).into_diagnostic()?;
+        std::fs::create_dir_all(parent)?;
     }
-    std::fs::write(out, bytes).into_diagnostic()?;
+    std::fs::write(out, bytes)?;
     #[allow(clippy::print_stdout)]
     {
         println!("{} {}", a2_battle::hex(&fingerprint), out.display());
@@ -129,11 +130,11 @@ fn write(out: &std::path::Path, bytes: Vec<u8>, fingerprint: [u8; 32]) -> Result
     Ok(())
 }
 
-fn main() -> Result<ExitCode> {
+fn main() -> ExitCode {
     match parse(std::env::args_os().skip(1)) {
-        Ok(Parsed::Help) => { #[allow(clippy::print_stdout)] { print!("{HELP}"); } Ok(ExitCode::SUCCESS) }
-        Ok(Parsed::Command(cmd)) => { run(cmd)?; Ok(ExitCode::SUCCESS) }
-        Err(error) => { eprintln!("error: {error}"); Ok(ExitCode::from(2)) }
+        Ok(Parsed::Help) => { #[allow(clippy::print_stdout)] { print!("{HELP}"); } ExitCode::SUCCESS }
+        Ok(Parsed::Command(cmd)) => match run(cmd) { Ok(()) => ExitCode::SUCCESS, Err(error) => { eprintln!("error: {error}"); ExitCode::FAILURE } },
+        Err(error) => { eprintln!("error: {error}"); ExitCode::from(2) }
     }
 }
 
@@ -142,9 +143,9 @@ fn run(cmd: Cmd) -> Result<()> {
         Cmd::Build { dir, out, overlay } => {
             let pack = a2_cardinal::compile_with_overlays(&dir, &overlay)?;
             if let Some(parent) = out.parent() {
-                std::fs::create_dir_all(parent).into_diagnostic()?;
+                std::fs::create_dir_all(parent)?;
             }
-            std::fs::write(&out, pack.to_bytes()).into_diagnostic()?;
+            std::fs::write(&out, pack.to_bytes())?;
             #[allow(clippy::print_stdout)]
             {
                 println!(
@@ -171,8 +172,8 @@ fn run(cmd: Cmd) -> Result<()> {
             Ok(())
         }
         Cmd::BuildBattleText { dir, battle_pack, out } => {
-            let bytes = std::fs::read(&battle_pack).into_diagnostic()?;
-            let pack = a2_battle::BattlePack::from_bytes(&bytes).map_err(|error| miette::miette!("{}: {error}", battle_pack.display()))?;
+            let bytes = std::fs::read(&battle_pack)?;
+            let pack = a2_battle::BattlePack::from_bytes(&bytes).map_err(|error| format!("{}: {error}", battle_pack.display()))?;
             let text = a2_cardinal::battle::text::compile_text(&dir, &pack)?;
             write(&out, text.to_bytes(), text.fingerprint())
         }
@@ -193,15 +194,15 @@ fn run(cmd: Cmd) -> Result<()> {
         }
         Cmd::PackPrompt { world, battle, template, examples } => {
             let inventory = a2_cardinal::cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
-            let parts = a2_cardinal::cards::read(&examples).map_err(|error| miette::miette!("{error}"))?;
+            let parts = a2_cardinal::cards::read(&examples)?;
             let problems = a2_cardinal::cards::check(&parts, &inventory);
-            if !problems.is_empty() { return Err(miette::miette!("the example parts do not pass the check:\n{}", problems.join("\n"))); }
+            if !problems.is_empty() { return Err(format!("the example parts do not pass the check:\n{}", problems.join("\n")).into()); }
             let mut shown = Vec::new();
-            for path in a2_cardinal::cards::files(&examples).map_err(|error| miette::miette!("{error}"))? {
-                shown.push((path.file_name().and_then(|name| name.to_str()).unwrap_or("part.json").to_owned(), std::fs::read_to_string(&path).into_diagnostic()?));
+            for path in a2_cardinal::cards::files(&examples)? {
+                shown.push((path.file_name().and_then(|name| name.to_str()).unwrap_or("part.json").to_owned(), std::fs::read_to_string(&path)?));
             }
-            let template = std::fs::read_to_string(&template).into_diagnostic()?;
-            let prompt = a2_cardinal::cards::prompt(&template, &inventory, &shown).map_err(|error| miette::miette!("{error}"))?;
+            let template = std::fs::read_to_string(&template)?;
+            let prompt = a2_cardinal::cards::prompt(&template, &inventory, &shown)?;
             #[allow(clippy::print_stdout)]
             {
                 print!("{prompt}");
@@ -209,15 +210,15 @@ fn run(cmd: Cmd) -> Result<()> {
             Ok(())
         }
         Cmd::ImportCards { dir, into, dry_run } => {
-            if !dry_run { a2_cardinal::import::clear(&into).map_err(|error| miette::miette!("{error}"))?; }
+            if !dry_run { a2_cardinal::import::clear(&into)?; }
             // What exists is read without touching the locks: they describe the tree with the
             // pack in it, which is only true again once the import has been written.
             let battle = a2_cardinal::battle::compile_battle_unlocked(&into)?.0;
             let inventory = a2_cardinal::cards::Inventory::of(&a2_cardinal::compile(&into)?, &battle);
-            let parts = a2_cardinal::cards::read(&dir).map_err(|error| miette::miette!("{error}"))?;
+            let parts = a2_cardinal::cards::read(&dir)?;
             let engine = a2_cardinal::import::Engine::of(&battle);
             let imported = a2_cardinal::import::import(&parts, &inventory, &engine);
-            let kept = if dry_run { Vec::new() } else { a2_cardinal::import::write(&into, &imported).map_err(|error| miette::miette!("{error}"))? };
+            let kept = if dry_run { Vec::new() } else { a2_cardinal::import::write(&into, &imported)? };
             if !dry_run {
                 // What was written has to build, and the locks have to say so.
                 let battle = a2_cardinal::battle::compile_battle(&into)?;
@@ -234,18 +235,18 @@ fn run(cmd: Cmd) -> Result<()> {
         }
         Cmd::CheckCards { dir, world, battle } => {
             let inventory = a2_cardinal::cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
-            let parts = a2_cardinal::cards::read(&dir).map_err(|error| miette::miette!("{error}"))?;
+            let parts = a2_cardinal::cards::read(&dir)?;
             let problems = a2_cardinal::cards::check(&parts, &inventory);
             #[allow(clippy::print_stdout)]
             {
                 for problem in &problems { println!("{problem}"); }
                 println!("{} parts, {} cards, {} problems", parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), problems.len());
             }
-            if problems.is_empty() { Ok(()) } else { Err(miette::miette!("the pack has {} problems", problems.len())) }
+            if problems.is_empty() { Ok(()) } else { Err(format!("the pack has {} problems", problems.len()).into()) }
         }
         Cmd::BuildScenarios { dir, battle_pack, out } => {
-            let bytes = std::fs::read(&battle_pack).into_diagnostic()?;
-            let pack = a2_battle::BattlePack::from_bytes(&bytes).map_err(|error| miette::miette!("{}: {error}", battle_pack.display()))?;
+            let bytes = std::fs::read(&battle_pack)?;
+            let pack = a2_battle::BattlePack::from_bytes(&bytes).map_err(|error| format!("{}: {error}", battle_pack.display()))?;
             let scenarios = a2_cardinal::battle::compile_scenarios(&dir, &pack)?;
             let bytes = scenarios.to_bytes();
             let fingerprint = *blake3::hash(&bytes).as_bytes();

@@ -27,7 +27,6 @@ a2-battle-text.workspace = true
 a2-analysis.workspace = true
 a2-cardinal.workspace = true
 lexopt.workspace = true
-miette.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 rayon.workspace = true

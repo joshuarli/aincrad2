@@ -5,7 +5,9 @@ use std::path::{Path, PathBuf};
 use a2_battle::scenario::{Cell, Instance, Scenario, ScenarioPack};
 use a2_battle::{BattlePack, Doctrine, Outcome, Recorder};
 use a2_battle_text::{Dossier, NarrationPack, PersonCard, Pronouns};
-use miette::{Result, miette};
+
+/// What the tool commands return: one line of text is all anyone does with an error.
+pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 /// Where the authored sources live. Every command accepts overrides.
 #[derive(Clone, Debug)]
@@ -41,7 +43,7 @@ impl Lab {
     }
 
     pub fn scenario(&self, name: &str) -> Result<&Scenario> {
-        self.scenarios.get(name).ok_or_else(|| miette!("unknown scenario {name}; known: {}", self.scenarios.scenarios.iter().map(|scenario| scenario.name.as_str()).collect::<Vec<_>>().join(", ")))
+        self.scenarios.get(name).ok_or_else(|| format!("unknown scenario {name}; known: {}", self.scenarios.scenarios.iter().map(|scenario| scenario.name.as_str()).collect::<Vec<_>>().join(", ")).into())
     }
 
     pub fn fight(&self, scenario: &Scenario, seed: u64, cell: &Cell, recorder: Recorder) -> (Instance, Outcome) {
@@ -52,7 +54,7 @@ impl Lab {
 }
 
 pub fn recorder(name: &str) -> Result<Recorder> {
-    match name { "off" => Ok(Recorder::Off), "log" => Ok(Recorder::Log), "full" => Ok(Recorder::Full), other => Err(miette!("unknown recorder {other}; use off, log or full")) }
+    match name { "off" => Ok(Recorder::Off), "log" => Ok(Recorder::Log), "full" => Ok(Recorder::Full), other => Err(format!("unknown recorder {other}; use off, log or full").into()) }
 }
 
 /// The workspace root, for commands that read or write project files.

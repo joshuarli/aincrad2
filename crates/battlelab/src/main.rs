@@ -4,10 +4,9 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use a2_battlelab::lab::{Lab, Sources, recorder, root};
+use a2_battlelab::lab::{Lab, Result, Sources, recorder, root};
 use a2_battlelab::{bench, check, coverage, diff, sweep, tell};
 use lexopt::prelude::*;
-use miette::{IntoDiagnostic, Result, miette};
 
 const HELP: &str = "Workbench for the battle engine
 
@@ -106,7 +105,7 @@ fn required<T>(value: Option<T>, flag: &str) -> ParseResult<T> { value.ok_or_els
 /// Exactly the positional arguments a command names, in order: too few or too many is an error.
 fn positionals<const N: usize>(values: Vec<OsString>, names: [&str; N]) -> ParseResult<[String; N]> {
     if values.len() > N { return Err(format!("unexpected argument '{}'", values[N].to_string_lossy()).into()); }
-    let values = values.into_iter().map(|value| value.string()).collect::<Result<Vec<_>, _>>()?;
+    let values = values.into_iter().map(|value| value.string()).collect::<std::result::Result<Vec<_>, _>>()?;
     Ok(<[String; N]>::try_from(values).map_err(|values| format!("missing argument <{}>", names[values.len()]))?)
 }
 
@@ -174,18 +173,21 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     Ok(Parsed::Run(Cli { sources, cmd }))
 }
 
-fn main() -> Result<ExitCode> {
-    let cli = match parse(std::env::args_os().skip(1)) {
-        Ok(Parsed::Help) => { print!("{HELP}"); return Ok(ExitCode::SUCCESS); }
-        Ok(Parsed::Run(cli)) => cli,
-        Err(error) => { eprintln!("error: {error}"); return Ok(ExitCode::from(2)); }
-    };
+fn main() -> ExitCode {
+    match parse(std::env::args_os().skip(1)) {
+        Ok(Parsed::Help) => { print!("{HELP}"); ExitCode::SUCCESS }
+        Ok(Parsed::Run(cli)) => match run(cli) { Ok(code) => code, Err(error) => { eprintln!("error: {error}"); ExitCode::FAILURE } },
+        Err(error) => { eprintln!("error: {error}"); ExitCode::from(2) }
+    }
+}
+
+fn run(cli: Cli) -> Result<ExitCode> {
     match cli.cmd {
         Cmd::Run { scenario, seed, recorder: mode, cell, out } => {
             let lab = Lab::load(&cli.sources)?;
             let scenario = lab.scenario(&scenario)?;
             let cells = scenario.cells();
-            let cell = cells.get(cell).ok_or_else(|| miette!("{} has {} cells", scenario.name, cells.len()))?;
+            let cell = cells.get(cell).ok_or_else(|| format!("{} has {} cells", scenario.name, cells.len()))?;
             let (instance, outcome) = lab.fight(scenario, seed, cell, recorder(&mode)?);
             for event in &outcome.log.events {
                 println!("{:>5} #{:<4} {} {:?}", event.tick, event.id.0, event.cause.map_or("     ".to_owned(), |cause| format!("<{:<4}", cause.0)), event.kind);
@@ -193,7 +195,7 @@ fn main() -> Result<ExitCode> {
             for (name, id) in &instance.actors { println!("actor {name} = {}", id.0); }
             for (side, result) in &outcome.results { println!("side {} {:?}", instance.sides.iter().find(|(_, id)| id == side).map_or("?", |(name, _)| name), result); }
             println!("duration {} ticks, state {}", outcome.duration, a2_battle::hex(&outcome.state_digest));
-            if let Some(out) = out { std::fs::write(&out, postcard_bytes(&outcome)).into_diagnostic()?; }
+            if let Some(out) = out { std::fs::write(&out, postcard_bytes(&outcome))?; }
         }
         Cmd::Digests { seed } => {
             let lab = Lab::load(&cli.sources)?;
@@ -210,9 +212,9 @@ fn main() -> Result<ExitCode> {
         Cmd::Sweep { scenario, seeds, json } => {
             let lab = Lab::load(&cli.sources)?;
             let scenario = lab.scenario(&scenario)?;
-            let seeds = seeds.map(|seeds| sweep::parse_seeds(&seeds)).transpose().map_err(|error| miette!("{error}"))?;
+            let seeds = seeds.map(|seeds| sweep::parse_seeds(&seeds)).transpose().map_err(|error| error.to_string())?;
             let result = sweep::run(&lab, scenario, seeds);
-            if json { println!("{}", serde_json::to_string_pretty(&result).into_diagnostic()?); } else { print!("{}", sweep::text(&result)); }
+            if json { println!("{}", serde_json::to_string_pretty(&result)?); } else { print!("{}", sweep::text(&result)); }
         }
         Cmd::Narrate { scenario, seed, tier, viewpoint, explain, cell } => {
             let lab = Lab::load(&cli.sources)?;
@@ -222,7 +224,7 @@ fn main() -> Result<ExitCode> {
         Cmd::Coverage { scenario, seeds } => {
             let lab = Lab::load(&cli.sources)?;
             let scenario = lab.scenario(&scenario)?;
-            let seeds = seeds.map(|seeds| sweep::parse_seeds(&seeds)).transpose().map_err(|error| miette!("{error}"))?.unwrap_or(scenario.seeds);
+            let seeds = seeds.map(|seeds| sweep::parse_seeds(&seeds)).transpose().map_err(|error| error.to_string())?.unwrap_or(scenario.seeds);
             print!("{}", coverage::text(&lab, &scenario.name, &coverage::run(&lab, scenario, seeds)));
         }
         Cmd::Explain { scenario, seed, event, cell } => {
@@ -234,22 +236,22 @@ fn main() -> Result<ExitCode> {
             let lab = Lab::load(&cli.sources)?;
             let told = tell::Told::new(&lab, lab.scenario(&scenario)?, seed, cell)?;
             let page = tell::html(&lab, &told, told.viewpoint(&viewpoint)?, &format!("{scenario} · seed {seed}"));
-            if let Some(parent) = out.parent() { std::fs::create_dir_all(parent).into_diagnostic()?; }
-            std::fs::write(&out, page).into_diagnostic()?;
+            if let Some(parent) = out.parent() { std::fs::create_dir_all(parent)?; }
+            std::fs::write(&out, page)?;
             println!("{}", out.display());
         }
         Cmd::TraceDiff { a, b } => {
-            let load = |path: &PathBuf| -> Result<a2_battle::Outcome> { serde_json::from_slice(&std::fs::read(path).into_diagnostic()?).into_diagnostic() };
+            let load = |path: &PathBuf| -> Result<a2_battle::Outcome> { serde_json::from_slice(&std::fs::read(path)?).map_err(Into::into) };
             println!("{}", diff::report(&load(&a)?.log, &load(&b)?.log));
         }
         Cmd::Tournament { seeds, dashboard, json } => {
             let lab = Lab::load(&cli.sources)?;
-            let tables = a2_battlelab::tournament::standard(&lab, seeds).map_err(|error| miette::miette!("{error}"))?;
-            if json { println!("{}", serde_json::to_string_pretty(&tables).into_diagnostic()?); }
+            let tables = a2_battlelab::tournament::standard(&lab, seeds).map_err(|error| error.to_string())?;
+            if json { println!("{}", serde_json::to_string_pretty(&tables)?); }
             else { for table in &tables { print!("{}", a2_battlelab::tournament::report(table)); } }
             if let Some(path) = dashboard {
-                if let Some(parent) = path.parent() { std::fs::create_dir_all(parent).into_diagnostic()?; }
-                std::fs::write(&path, a2_battlelab::tournament::dashboard(&tables, &a2_cardinal::battle::lint::budget_report(&lab.pack))).into_diagnostic()?;
+                if let Some(parent) = path.parent() { std::fs::create_dir_all(parent)?; }
+                std::fs::write(&path, a2_battlelab::tournament::dashboard(&tables, &a2_cardinal::battle::lint::budget_report(&lab.pack)))?;
                 println!("dashboard: {}", path.display());
             }
             if tables.iter().any(|table| !table.dominant().is_empty()) { std::process::exit(1); }
@@ -263,7 +265,7 @@ fn main() -> Result<ExitCode> {
                 let path = root().join("docs/battle/BENCH.md");
                 let mut text = std::fs::read_to_string(&path).unwrap_or_else(|_| "# Battle benchmarks\n\nPer-fight cost under each recorder, from `battlelab bench <scenario> --write`\n(release build). Absolute times are machine-specific; the ratios are what gates read.\n".to_owned());
                 text.push_str(&format!("\n{table}"));
-                std::fs::write(&path, text).into_diagnostic()?;
+                std::fs::write(&path, text)?;
             }
         }
         Cmd::Check { full, docs, only } => {
@@ -273,7 +275,7 @@ fn main() -> Result<ExitCode> {
                     Err(failure) => { println!("FAIL  {failure}"); ExitCode::FAILURE }
                 });
             }
-            let lab = match Lab::load(&cli.sources) { Ok(lab) => { println!("ok    {:<24} both packs compile and lint clean", "content"); lab } Err(error) => { println!("FAIL  {:<24} {error:?}", "content"); return Ok(ExitCode::FAILURE); } };
+            let lab = match Lab::load(&cli.sources) { Ok(lab) => { println!("ok    {:<24} both packs compile and lint clean", "content"); lab } Err(error) => { println!("FAIL  {:<24} {error}", "content"); return Ok(ExitCode::FAILURE); } };
             if !check::run(&lab, full, only.as_deref()) { return Ok(ExitCode::FAILURE); }
         }
     }

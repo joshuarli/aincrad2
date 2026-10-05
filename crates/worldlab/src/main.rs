@@ -19,8 +19,8 @@ use a2_base::SimTime;
 use a2_content::Content;
 use a2_sim::World;
 use a2_worldlab::storage::{self, RunMeta, SavedRun};
+use a2_worldlab::Result;
 use lexopt::prelude::*;
-use miette::{IntoDiagnostic, Result, miette};
 use serde::{Deserialize, Serialize};
 use rayon::prelude::*;
 
@@ -129,7 +129,7 @@ fn required<T>(value:Option<T>,flag:&str)->ParseResult<T> { value.ok_or_else(||f
 /// Exactly the positional arguments a command names, in order: too few or too many is an error.
 fn positionals<const N:usize>(values:Vec<OsString>,names:[&str;N])->ParseResult<[String;N]> {
     if values.len()>N {return Err(format!("unexpected argument '{}'",values[N].to_string_lossy()).into());}
-    let values=values.into_iter().map(|value|value.string()).collect::<Result<Vec<_>,_>>()?;
+    let values=values.into_iter().map(|value|value.string()).collect::<std::result::Result<Vec<_>,_>>()?;
     Ok(<[String;N]>::try_from(values).map_err(|values|format!("missing argument <{}>",names[values.len()]))?)
 }
 
@@ -211,11 +211,11 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
 #[derive(Clone, Serialize, Deserialize)]
 struct BatchRow { seed:u64, metrics:Metrics, patterns:Vec<String>, elapsed_micros:u64, final_hash:String, invariant_error:Option<String>, peak_state_bytes:u64 }
 
-fn main() -> Result<ExitCode> {
+fn main() -> ExitCode {
     match parse(std::env::args_os().skip(1)) {
-        Ok(Parsed::Help) => { print!("{HELP}"); Ok(ExitCode::SUCCESS) }
-        Ok(Parsed::Command(cmd)) => { execute(cmd)?; Ok(ExitCode::SUCCESS) }
-        Err(error) => { eprintln!("error: {error}"); Ok(ExitCode::from(2)) }
+        Ok(Parsed::Help) => { print!("{HELP}"); ExitCode::SUCCESS }
+        Ok(Parsed::Command(cmd)) => match execute(cmd) { Ok(()) => ExitCode::SUCCESS, Err(error) => { eprintln!("error: {error}"); ExitCode::FAILURE } },
+        Err(error) => { eprintln!("error: {error}"); ExitCode::from(2) }
     }
 }
 
@@ -227,7 +227,7 @@ fn execute(cmd:Cmd)->Result<()> {
         #[cfg(feature="memory-audit")]
         Cmd::AuditMemory { run } => audit_memory(&run)?,
         Cmd::Verify { run:path } => { let saved=storage::load(&path)?; let replayed=replay(&saved, None, saved.world.time)?;
-            if replayed.hash()!=saved.world.hash() { return Err(miette!("replay final hash differs: {} != {}",a2_sim::world::hex(&replayed.hash()),saved.meta.final_hash)); }
+            if replayed.hash()!=saved.world.hash() { return Err(format!("replay final hash differs: {} != {}",a2_sim::world::hex(&replayed.hash()),saved.meta.final_hash).into()); }
             println!("verified {}",saved.meta.final_hash); }
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
         Cmd::Bio { run,player,why } => { let saved=storage::load(&run)?;let biographies=BiographyIndex::new(&saved.world,&saved.content,&history::significance_scores(&saved.world,&saved.content)); print_bio(&saved,resolve_player(&saved,&player)?,why,&biographies); }
@@ -240,16 +240,16 @@ fn execute(cmd:Cmd)->Result<()> {
             }
         }
         Cmd::Player { run,player,at } => { let saved=storage::load(&run)?; let id=resolve_player(&saved,&player)?;
-            let world=if let Some(at)=at { let at=parse_time(&at)?;if at>saved.world.time{return Err(miette!("requested time follows the end of the recorded run"));}require_reproduction(&saved,at,at)?;replay(&saved,Some(at),at)? } else {saved.world.clone()};
+            let world=if let Some(at)=at { let at=parse_time(&at)?;if at>saved.world.time{return Err("requested time follows the end of the recorded run".into());}require_reproduction(&saved,at,at)?;replay(&saved,Some(at),at)? } else {saved.world.clone()};
             print_json(&world.players[id.index()])?; }
         Cmd::Chronicle { run,kind,actor,from,to } => { let saved=storage::load(&run)?;
             let filter=ChronicleFilter {kind:kind.as_deref(),actor:actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?,from:from.as_deref().map(parse_time).transpose()?,to:to.as_deref().map(parse_time).transpose()?};
             for event in history::query(&saved.world,&saved.content,&filter) {println!("{}",history::render(&saved.world,&saved.content,event));} }
-        Cmd::Item { run,item } => { let saved=storage::load(&run)?; let item=saved.world.items.get(ItemId(item).index()).ok_or_else(||miette!("unknown item {item}"))?;
+        Cmd::Item { run,item } => { let saved=storage::load(&run)?; let item=saved.world.items.get(ItemId(item).index()).ok_or_else(||format!("unknown item {item}"))?;
             print_json(item)?; for event in &saved.world.chronicle {if event.item==Some(item.id) {println!("{}",history::render(&saved.world,&saved.content,event));}} }
         Cmd::Fact { run,kind,a,b } => { let saved=storage::load(&run)?;
-            let kind=saved.content.facts.iter().find(|f|f.name==kind).ok_or_else(||miette!("unknown fact kind {kind}"))?;
-            let a=match a.parse::<u32>() {Ok(id)=>id,Err(_)=>u32::from(saved.content.locations.iter().find(|l|l.name==a).ok_or_else(||miette!("unknown fact argument {a}"))?.id.0)};
+            let kind=saved.content.facts.iter().find(|f|f.name==kind).ok_or_else(||format!("unknown fact kind {kind}"))?;
+            let a=match a.parse::<u32>() {Ok(id)=>id,Err(_)=>u32::from(saved.content.locations.iter().find(|l|l.name==a).ok_or_else(||format!("unknown fact argument {a}"))?.id.0)};
             for record in saved.world.propagation.iter().filter(|r|r.key.kind==kind.id&&r.key.a==a&&r.key.b==b) {print_json(record)?;} }
         Cmd::Rel { run,a,b } => { let saved=storage::load(&run)?; let a=resolve_player(&saved,&a)?;let b=resolve_player(&saved,&b)?;
             for (from,to) in [(a,b),(b,a)] {println!("{} -> {}",history::player_name(&saved.world,&saved.content,from),history::player_name(&saved.world,&saved.content,to));
@@ -260,7 +260,7 @@ fn execute(cmd:Cmd)->Result<()> {
             for matched in stories::observe(&saved.world,&saved.content).iter().chain(&saved.world.stories) {let name=&saved.content.storylets[matched.storylet.index()].name;
                 if storylet.as_ref().is_none_or(|s|s==name)&&actor.is_none_or(|id|matched.actors.contains(&id)) {print_json(matched)?;} } }
         Cmd::Why { run,event,deep } => { let saved=storage::load(&run)?;
-            let event=saved.world.chronicle.iter().find(|e|e.id==EventId(event)).ok_or_else(||miette!("unknown event {event}"))?;
+            let event=saved.world.chronicle.iter().find(|e|e.id==EventId(event)).ok_or_else(||format!("unknown event {event}"))?;
             for linked in history::causal_chain(&saved.world,event.id) {
                 println!("{}",history::render(&saved.world,&saved.content,linked));print_json(&linked.reasons)?;
                 for reason in &linked.reasons {
@@ -272,7 +272,7 @@ fn execute(cmd:Cmd)->Result<()> {
                     }
                 }
             }
-            if deep {let actor=event.actors.first().ok_or_else(||miette!("system event has no player decision"))?; trace(&saved,*actor,SimTime(event.time.0.saturating_sub(1440)),event.time)?;} }
+            if deep {let actor=event.actors.first().ok_or("system event has no player decision")?; trace(&saved,*actor,SimTime(event.time.0.saturating_sub(1440)),event.time)?;} }
         Cmd::Trace { run,player,from,to } => {let saved=storage::load(&run)?;trace(&saved,resolve_player(&saved,&player)?,parse_time(&from)?,parse_time(&to)?)?;}
         Cmd::Batch { seeds,options } => batch(&seeds,&options)?,
         Cmd::Compare { a,b } => compare(&a,&b)?,
@@ -282,17 +282,17 @@ fn execute(cmd:Cmd)->Result<()> {
     Ok(())
 }
 
-fn print_json(value:&impl Serialize)->Result<()> {println!("{}",serde_json::to_string_pretty(value).into_diagnostic()?);Ok(())}
+fn print_json(value:&impl Serialize)->Result<()> {println!("{}",serde_json::to_string_pretty(value)?);Ok(())}
 fn parse_time(value:&str)->Result<SimTime> {
-    if let Some(day)=value.strip_prefix('d') { let day:u32=day.parse().into_diagnostic()?;
-        if day==0 {Ok(SimTime::ZERO)} else {Ok(SimTime(day.checked_mul(1440).and_then(|minute|minute.checked_sub(1080)).ok_or_else(||miette!("day exceeds simulation time range"))?))}
-    } else {Ok(SimTime(value.parse().into_diagnostic()?))}
+    if let Some(day)=value.strip_prefix('d') { let day:u32=day.parse()?;
+        if day==0 {Ok(SimTime::ZERO)} else {Ok(SimTime(day.checked_mul(1440).and_then(|minute|minute.checked_sub(1080)).ok_or("day exceeds simulation time range")?))}
+    } else {Ok(SimTime(value.parse()?))}
 }
-fn cap_time(days:u32)->Result<SimTime> {if days==0 {return Err(miette!("day cap must be positive"));}Ok(SimTime(days.checked_mul(1440).ok_or_else(||miette!("day cap exceeds time range"))?))}
+fn cap_time(days:u32)->Result<SimTime> {if days==0 {return Err("day cap must be positive".into());}Ok(SimTime(days.checked_mul(1440).ok_or("day cap exceeds time range")?))}
 fn compile(options:&RunOptions)->Result<Content> {
     let mut content=a2_cardinal::compile_with_overlays(&options.content,&options.overlay)?;
-    if let Some(players)=options.players { if players==0 {return Err(miette!("players must be positive"));}
-        if usize::from(players)>content.names.len(){return Err(miette!("population {players} exceeds {} generated unique names",content.names.len()));}content.population.count=players;content.population.beta_count=content.population.beta_count.min(players); }
+    if let Some(players)=options.players { if players==0 {return Err("players must be positive".into());}
+        if usize::from(players)>content.names.len(){return Err(format!("population {players} exceeds {} generated unique names",content.names.len()).into());}content.population.count=players;content.population.beta_count=content.population.beta_count.min(players); }
     Ok(content)
 }
 /// What fights are resolved under and told with.
@@ -319,16 +319,16 @@ fn run_with_content(options:&RunOptions,content:&Content,battle:&BattleRules)->R
         if world.ended.is_some() {break;}
     }
     world.finish_stalled();peak=peak.max(state_bytes(&world));
-    let elapsed=u64::try_from(elapsed.as_micros()).into_diagnostic()?;
+    let elapsed=u64::try_from(elapsed.as_micros())?;
     if let Some(root)=&options.output {save_final(root,content,&world,options.day_cap,elapsed,peak)?;}
     Ok((world,elapsed,peak))
 }
 fn state_bytes(world:&World)->u64 {a2_sim::memory::state_allocation_bound(world)}
 fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
-    fs::write(path,a2_worldlab::report::render(saved)).into_diagnostic()
+    fs::write(path,a2_worldlab::report::render(saved)).map_err(Into::into)
 }
 fn run_mvp(options:&RunOptions)->Result<PathBuf> {
-    let root=options.output.as_ref().ok_or_else(||miette!("mvp requires -o RUN_DIR to preserve the run behind its history"))?;
+    let root=options.output.as_ref().ok_or("mvp requires -o RUN_DIR to preserve the run behind its history")?;
     let _=run(options)?;
     let path=root.join("history.html");write_history(&storage::load(root)?,&path)?;Ok(path)
 }
@@ -337,13 +337,13 @@ fn audit_memory(path:&Path)->Result<()> {
     let saved=storage::load(path)?;
     let (result,audit)=a2_sim::memory::audit(|| {
         let world=replay(&saved,None,saved.world.time)?;
-        a2_sim::memory::capture(&world);Ok::<_,miette::Report>(world)
+        a2_sim::memory::capture(&world);Ok::<_,Box<dyn std::error::Error + Send + Sync>>(world)
     });
     let replayed=result?;
-    if replayed.hash()!=saved.world.hash(){return Err(miette!("memory audit replay differs from saved final hash"));}
-    if audit.checkpoints==0{return Err(miette!("memory audit captured no states"));}
+    if replayed.hash()!=saved.world.hash(){return Err("memory audit replay differs from saved final hash".into());}
+    if audit.checkpoints==0{return Err("memory audit captured no states".into());}
     let report=serde_json::json!({"seed":saved.meta.seed,"code":saved.meta.code,"content_fingerprint":saved.meta.content_fingerprint,"final_hash":saved.meta.final_hash,"players":saved.meta.players,"peak_bytes":audit.peak_bytes,"checkpoints":audit.checkpoints,"below_64kib_per_player":audit.peak_bytes<65_536u64*u64::from(saved.meta.players),"measurement":"instrumented peak conservative owned-state allocation bound; excludes chronicle backing, allocator overhead, fragmentation and temporary allocations","speed_acceptance":"not-measured"});
-    fs::write(path.join("memory-audit.json"),serde_json::to_vec_pretty(&report).into_diagnostic()?).into_diagnostic()?;
+    fs::write(path.join("memory-audit.json"),serde_json::to_vec_pretty(&report)?)?;
     print_json(&report)
 }
 fn save_final(root:&Path,content:&Content,world:&World,day_cap:u32,elapsed:u64,peak:u64)->Result<()> {
@@ -353,8 +353,8 @@ fn save_final(root:&Path,content:&Content,world:&World,day_cap:u32,elapsed:u64,p
     storage::write_binary(&root.join("fights.bin"),&world.fights)?;
     storage::write_binary(&root.join("propagation.bin"),&world.propagation)?;
     storage::write_binary(&root.join("story-log.bin"),&stories::observe(world,content))?;
-    fs::write(root.join("observations.json"),serde_json::to_vec_pretty(&stories::detect(world,content)).into_diagnostic()?).into_diagnostic()?;
-    fs::write(root.join("peak-state-bytes.txt"),peak.to_string()).into_diagnostic()?;
+    fs::write(root.join("observations.json"),serde_json::to_vec_pretty(&stories::detect(world,content))?)?;
+    fs::write(root.join("peak-state-bytes.txt"),peak.to_string())?;
     storage::finish(root,&meta,world,&world.input_log)
 }
 /// Replay regenerates what a run did not store, so it is evidence only when this
@@ -366,15 +366,15 @@ fn require_reproduction(saved:&SavedRun,from:SimTime,until:SimTime)->Result<()> 
     let following=storage::following_snapshot(saved,until)?;
     let expected=following.as_ref().unwrap_or(&saved.world);
     let replayed=replay(saved,Some(from),expected.time)?;
-    if replayed.hash()!=expected.hash() {return Err(miette!("this executable does not reproduce the recorded run between minute {} and minute {}: replay arrives at {}, the run stored {}. Replay and deep traces need a build that behaves as the one that recorded the run",from.0,expected.time.0,a2_sim::world::hex(&replayed.hash()),a2_sim::world::hex(&expected.hash())));}
+    if replayed.hash()!=expected.hash() {return Err(format!("this executable does not reproduce the recorded run between minute {} and minute {}: replay arrives at {}, the run stored {}. Replay and deep traces need a build that behaves as the one that recorded the run",from.0,expected.time.0,a2_sim::world::hex(&replayed.hash()),a2_sim::world::hex(&expected.hash())).into());}
     Ok(())
 }
 fn replay(saved:&SavedRun,nearest:Option<SimTime>,until:SimTime)->Result<World> {
     let mut world=if let Some(time)=nearest {storage::nearest_snapshot(saved,time)?}else{
-        let initial=World::restore(&saved.content,&saved.battle,&fs::read(saved.root.join("snapshots/d000.bin")).into_diagnostic()?).map_err(|e|miette!("{e}"))?;
+        let initial=World::restore(&saved.content,&saved.battle,&fs::read(saved.root.join("snapshots/d000.bin"))?).map_err(|e|e.to_string())?;
         let mut fresh=World::new(&saved.content,&saved.battle,saved.meta.seed);
-        for player in &initial.players {if let a2_sim::state::Controller::External(slot)=player.controller {fresh.setup_external(player.id,slot).map_err(|e|miette!("{e}"))?;}}
-        if fresh.hash()!=initial.hash() {return Err(miette!("initial snapshot differs from fresh seeded world"));}fresh
+        for player in &initial.players {if let a2_sim::state::Controller::External(slot)=player.controller {fresh.setup_external(player.id,slot).map_err(|e|e.to_string())?;}}
+        if fresh.hash()!=initial.hash() {return Err("initial snapshot differs from fresh seeded world".into());}fresh
     };
     #[cfg(feature="memory-audit")]
     a2_sim::memory::capture(&world);
@@ -382,8 +382,8 @@ fn replay(saved:&SavedRun,nearest:Option<SimTime>,until:SimTime)->Result<World> 
     let already=world.input_log.len();
     for (index,input) in saved.inputs.iter().enumerate().skip(already).filter(|(_,input)|input.time<=until) {
         world.run_until(until);
-        let pending=world.pending_decision().ok_or_else(||miette!("input {index} has no pending decision"))?;
-        if world.time!=input.time||pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt {return Err(miette!("input {index} does not match pending time, player, sequence and attempt"));}
+        let pending=world.pending_decision().ok_or_else(||format!("input {index} has no pending decision"))?;
+        if world.time!=input.time||pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt {return Err(format!("input {index} does not match pending time, player, sequence and attempt").into());}
         let _=world.submit_external(input.player,input.turn.clone());
     }
     if world.hash()!=saved.world.hash() || until!=saved.world.time {advance_replay_boundary(&mut world,saved,until,nearest.is_none());}
@@ -398,9 +398,9 @@ fn advance_replay_boundary(world:&mut World,saved:&SavedRun,until:SimTime,exact_
     }else{world.run_until(until);}
 }
 fn resolve_player(saved:&SavedRun,value:&str)->Result<PlayerId> {
-    if let Ok(id)=value.parse::<u32>() {return saved.world.players.get(id as usize).map(|p|p.id).ok_or_else(||miette!("unknown player {id}"));}
+    if let Ok(id)=value.parse::<u32>() {return saved.world.players.get(id as usize).map(|p|p.id).ok_or_else(||format!("unknown player {id}").into());}
     let ids:Vec<_>=saved.world.players.iter().filter(|p|saved.content.names[p.name.index()]==value).map(|p|p.id).collect();
-    match ids.as_slice() {[id]=>Ok(*id),[]=>Err(miette!("unknown player {value}")),_=>Err(miette!("player name {value} is ambiguous; use an ID"))}
+    match ids.as_slice() {[id]=>Ok(*id),[]=>Err(format!("unknown player {value}").into()),_=>Err(format!("player name {value} is ambiguous; use an ID").into())}
 }
 fn print_bio(saved:&SavedRun,player:PlayerId,why:bool,biographies:&BiographyIndex) {
     let p=&saved.world.players[player.index()];
@@ -429,16 +429,16 @@ fn print_summary(saved:&SavedRun)->Result<()> {
     for (event,_) in events.into_iter().take(15) {println!("{}",history::render(&saved.world,&saved.content,event));}Ok(())
 }
 fn trace(saved:&SavedRun,player:PlayerId,from:SimTime,to:SimTime)->Result<()> {
-    if from>to {return Err(miette!("trace start follows end"));}
-    if to>saved.world.time{return Err(miette!("trace window extends beyond the recorded run"));}
+    if from>to {return Err("trace start follows end".into());}
+    if to>saved.world.time{return Err("trace window extends beyond the recorded run".into());}
     require_reproduction(saved,from,to)?;
     let mut world=storage::nearest_snapshot(saved,from)?;
     world.trace_player=Some(player);
     let already=world.input_log.len();
     for (index,input) in saved.inputs.iter().enumerate().skip(already).filter(|(_,input)|input.time<=to) {
         world.run_until(to);
-        let pending=world.pending_decision().ok_or_else(||miette!("trace input {index} has no pending decision"))?;
-        if world.time!=input.time||pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt {return Err(miette!("trace input {index} differs from pending slot"));}
+        let pending=world.pending_decision().ok_or_else(||format!("trace input {index} has no pending decision"))?;
+        if world.time!=input.time||pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt {return Err(format!("trace input {index} differs from pending slot").into());}
         let report=world.submit_external(input.player,input.turn.clone());
         if input.player==player&&input.time>=from{print_json(&serde_json::json!({"time":input.time,"player":input.player,"sequence":input.seq,"attempt":input.attempt,"controller":"external","scoring":null,"turn":input.turn,"report":report}))?;}
     }
@@ -449,28 +449,28 @@ fn trace(saved:&SavedRun,player:PlayerId,from:SimTime,to:SimTime)->Result<()> {
 
 fn seeds(value:&str)->Result<Vec<u64>> {
     if let Some((start,end))=value.split_once("..") {
-        let start:u64=start.parse().into_diagnostic()?;let end:u64=end.parse().into_diagnostic()?;
-        if start>end || end-start>10_000 {return Err(miette!("seed range must ascend and contain at most 10001 seeds"));}
+        let start:u64=start.parse()?;let end:u64=end.parse()?;
+        if start>end || end-start>10_000 {return Err("seed range must ascend and contain at most 10001 seeds".into());}
         Ok((start..=end).collect())
-    }else{value.split(',').map(|s|s.parse().into_diagnostic()).collect()}
+    }else{value.split(',').map(|s|s.parse().map_err(Into::into)).collect()}
 }
 fn batch(seed_text:&str,options:&RunOptions)->Result<()> {
-    let root=options.output.as_ref().ok_or_else(||miette!("batch requires --output"))?;
-    if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()){fs::create_dir_all(parent).into_diagnostic()?;}
+    let root=options.output.as_ref().ok_or("batch requires --output")?;
+    if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()){fs::create_dir_all(parent)?;}
     let seeds=seeds(seed_text)?;let mut seen=BTreeSet::new();
-    for &seed in &seeds {if !seen.insert(seed) {return Err(miette!("duplicate seed {seed}"));}}
+    for &seed in &seeds {if !seen.insert(seed) {return Err(format!("duplicate seed {seed}").into());}}
     let content=compile(options)?;let battle=compile_battle(options,&content)?;
-    fs::create_dir(root).into_diagnostic()?;
+    fs::create_dir(root)?;
     let results:Vec<Result<(BatchRow,String)>>=a2_sim::native_parallel::with_workers(|| seeds.par_iter().map(|&seed| {
         let mut per_run=options.clone();per_run.seed=seed;per_run.output=Some(root.join(format!("s{seed}")));
         let (world,elapsed,peak)=run_with_content(&per_run,&content,&battle)?;
         let mut measured=metrics::measure(&world,&world.content);
-        measured.values.insert("elapsed_micros".into(),i64::try_from(elapsed).into_diagnostic()?);
-        if elapsed>0{measured.values.insert("decisions_per_second".into(),a2_base::fixed::mul_div(measured.values["decision_count"],1_000_000,i64::try_from(elapsed).into_diagnostic()?));}
-        if measured.values["decision_count"]>0{measured.values.insert("ns_per_decision".into(),a2_base::fixed::mul_div(i64::try_from(elapsed).into_diagnostic()?,1000,measured.values["decision_count"]));}
-        measured.values.insert("peak_allocation_bound_bytes".into(),i64::try_from(peak).into_diagnostic()?);
+        measured.values.insert("elapsed_micros".into(),i64::try_from(elapsed)?);
+        if elapsed>0{measured.values.insert("decisions_per_second".into(),a2_base::fixed::mul_div(measured.values["decision_count"],1_000_000,i64::try_from(elapsed)?));}
+        if measured.values["decision_count"]>0{measured.values.insert("ns_per_decision".into(),a2_base::fixed::mul_div(i64::try_from(elapsed)?,1000,measured.values["decision_count"]));}
+        measured.values.insert("peak_allocation_bound_bytes".into(),i64::try_from(peak)?);
         // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
-        let recalled=a2_analysis::fights::recollection(&world,&world.content,&battle.text).map_err(|error|miette::miette!("seed {seed}: {error}"))?;
+        let recalled=a2_analysis::fights::recollection(&world,&world.content,&battle.text).map_err(|error|format!("seed {seed}: {error}"))?;
         measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
         let mut patterns:Vec<_>=stories::detect(&world,&world.content).into_iter().map(|d|d.pattern).collect();patterns.sort();patterns.dedup();
         let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
@@ -479,11 +479,11 @@ fn batch(seed_text:&str,options:&RunOptions)->Result<()> {
     }).collect());
     let mut rows=Vec::with_capacity(results.len());
     for result in results {let (row,message)=result?;rows.push(row);println!("{message}");}
-    fs::write(root.join("metrics.json"),serde_json::to_vec_pretty(&rows).into_diagnostic()?).into_diagnostic()?;
+    fs::write(root.join("metrics.json"),serde_json::to_vec_pretty(&rows)?)?;
     let names:BTreeSet<_>=rows.iter().flat_map(|row|row.metrics.values.keys().cloned()).collect();
     let mut csv=String::from("seed");for name in &names {csv.push(',');csv.push_str(&csv_cell(name));}csv.push('\n');
     for row in &rows {csv.push_str(&row.seed.to_string());for name in &names {csv.push(',');if let Some(value)=row.metrics.values.get(name){csv.push_str(&value.to_string());}}csv.push('\n');}
-    fs::write(root.join("metrics.csv"),csv).into_diagnostic()?;
+    fs::write(root.join("metrics.csv"),csv)?;
     biography_review(root,&rows)?;
     evaluation(root,&rows)
 }
@@ -505,9 +505,9 @@ fn biography_review(root:&Path,rows:&[BatchRow])->Result<()> {
             }
         }
     }
-    fs::write(root.join("biographies.txt"),biographies).into_diagnostic()?;
-    fs::write(root.join("biography-grades.csv"),grades).into_diagnostic()?;
-    fs::write(root.join("qualitative-review.json"),serde_json::to_vec_pretty(&serde_json::json!({"sampled_biographies":sampled,"required":100,"status":"pending-human-grades","pass_threshold":{"median_total_at_least":8,"share_scoring_four_or_less_below_percent":10},"blind_lineup":"optional-not-run","blind_lineup_required_for_mvp":false})).into_diagnostic()?).into_diagnostic()?;
+    fs::write(root.join("biographies.txt"),biographies)?;
+    fs::write(root.join("biography-grades.csv"),grades)?;
+    fs::write(root.join("qualitative-review.json"),serde_json::to_vec_pretty(&serde_json::json!({"sampled_biographies":sampled,"required":100,"status":"pending-human-grades","pass_threshold":{"median_total_at_least":8,"share_scoring_four_or_less_below_percent":10},"blind_lineup":"optional-not-run","blind_lineup_required_for_mvp":false}))?)?;
     Ok(())
 }
 fn csv_cell(value:&str)->String {if value.contains([',','"','\n']) {format!("\"{}\"",value.replace('"',"\"\""))}else{value.into()}}
@@ -528,7 +528,7 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
     let clears:Vec<_>=rows.iter().filter_map(|r|r.metrics.values.get("clear_day").copied()).collect();
     let variation=clears.iter().max().zip(clears.iter().min()).map(|(max,min)|max-min);
     let seeds_without_clear_metric:Vec<_>=rows.iter().filter(|r|!r.metrics.values.contains_key("clear_day")).map(|r|r.seed).collect();
-    let required_occurrences=rows.len().checked_mul(14).ok_or_else(||miette!("batch is too large for emergence threshold calculation"))?.div_ceil(20);
+    let required_occurrences=rows.len().checked_mul(14).ok_or("batch is too large for emergence threshold calculation")?.div_ceil(20);
     let required_pattern_pass=full_acceptance&&stories::MVP_REQUIRED_PATTERNS.iter().all(|name|counts[*name]>=required_occurrences);
     let clear_count_pass=full_acceptance&&clears.len()>=required_occurrences;
     let emergence_pass=required_pattern_pass&&clear_count_pass;
@@ -557,13 +557,13 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
         "optional_experiments":{"external_claude_play":{"status":"not-required-for-mvp"},"blind_lineup":{"status":"not-required-for-mvp"}},
         "unavailable_metrics":rows.first().map(|r|&r.metrics.unavailable),"go_no_go":if !native_determinism||!replay_ok||(a2_worldlab::BUILD_PROFILE=="release"&&!speed_pass)||!chronicle_pass||state_per_player.iter().any(|bytes|*bytes>=65536)||rows.iter().any(|row|row.invariant_error.is_some())||(full_acceptance&&!emergence_pass) {"no-go-automated-gates-failed"}else{"pending-hard-and-human-gates"}
     });
-    fs::write(root.join("evaluation.json"),serde_json::to_vec_pretty(&result).into_diagnostic()?).into_diagnostic()?;
+    fs::write(root.join("evaluation.json"),serde_json::to_vec_pretty(&result)?)?;
     println!("evaluation: {}",root.join("evaluation.json").display());Ok(())
 }
-fn read_rows(root:&Path)->Result<Vec<BatchRow>> {serde_json::from_slice(&fs::read(root.join("metrics.json")).into_diagnostic()?).into_diagnostic()}
+fn read_rows(root:&Path)->Result<Vec<BatchRow>> {serde_json::from_slice(&fs::read(root.join("metrics.json"))?).map_err(Into::into)}
 fn compare(a:&Path,b:&Path)->Result<()> {
     let a:BTreeMap<_,_>=read_rows(a)?.into_iter().map(|r|(r.seed,r)).collect();let b:BTreeMap<_,_>=read_rows(b)?.into_iter().map(|r|(r.seed,r)).collect();
-    if a.is_empty()||a.keys().ne(b.keys()) {return Err(miette!("comparison requires identical non-empty seed sets"));}
+    if a.is_empty()||a.keys().ne(b.keys()) {return Err("comparison requires identical non-empty seed sets".into());}
     let names:BTreeSet<_>=a.values().chain(b.values()).flat_map(|r|r.metrics.values.keys().cloned()).collect();
     println!("metric | A median | B median | paired median difference | 95% bootstrap interval | exceeds noise");
     for (index,name) in names.iter().enumerate() {
@@ -580,21 +580,21 @@ fn bootstrap(differences:&[i64],key:u64)->(i64,i64) {
     samples.sort_unstable();(samples[25],samples[974])
 }
 fn bench(players:&str,path:&Path)->Result<()> {
-    fs::create_dir_all("experiments").into_diagnostic()?;
+    fs::create_dir_all("experiments")?;
     let mut rows=String::new();if !Path::new("experiments/bench.csv").exists(){rows.push_str("code,target,players,elapsed_micros,snapshot_bytes,chronicle_bytes,beliefs_p50,beliefs_p99\n");}
     for count in players.split(',') {
-        let count:u16=count.parse().into_diagnostic()?;if count==0 {return Err(miette!("benchmark population must be positive"));}
+        let count:u16=count.parse()?;if count==0 {return Err("benchmark population must be positive".into());}
         let options=RunOptions {seed:42,content:path.to_owned(),players:Some(count),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:365,output:None};
         let (world,elapsed,_)=run(&options)?;let metrics=metrics::measure(&world,&world.content);
         rows.push_str(&format!("{},native,{count},{elapsed},{},{},{},{}\n",storage::code_identity()?,metrics.values["snapshot_bytes"],metrics.values["chronicle_bytes"],metrics.values["beliefs_p50"],metrics.values["beliefs_p99"]));
         println!("native {count}: {elapsed} µs, {} snapshot bytes",metrics.values["snapshot_bytes"]);
     }
-    use std::io::Write;let mut file=fs::OpenOptions::new().create(true).append(true).open("experiments/bench.csv").into_diagnostic()?;file.write_all(rows.as_bytes()).into_diagnostic()?;Ok(())
+    use std::io::Write;let mut file=fs::OpenOptions::new().create(true).append(true).open("experiments/bench.csv")?;file.write_all(rows.as_bytes())?;Ok(())
 }
 fn play(player:&str,options:&RunOptions)->Result<()> {
     let content=compile(options)?;let battle=compile_battle(options,&content)?;let mut world=World::new(&content,&battle.pack,options.seed);
-    let id=if let Ok(raw)=player.parse::<u32>() {PlayerId(raw)}else{let ids:Vec<_>=world.players.iter().filter(|p|content.names[p.name.index()]==player).map(|p|p.id).collect();match ids.as_slice(){[id]=>*id,_=>return Err(miette!("player name is absent or ambiguous; use an ID"))}};
-    world.setup_external(id,0).map_err(|e|miette!("{e}"))?;
+    let id=if let Ok(raw)=player.parse::<u32>() {PlayerId(raw)}else{let ids:Vec<_>=world.players.iter().filter(|p|content.names[p.name.index()]==player).map(|p|p.id).collect();match ids.as_slice(){[id]=>*id,_=>return Err("player name is absent or ambiguous; use an ID".into())}};
+    world.setup_external(id,0).map_err(|e|e.to_string())?;
     if let Some(root)=&options.output {storage::create(root,&content,&battle.pack,&battle.text,&world)?;}
     #[allow(clippy::disallowed_types)]
     let start=Instant::now();let until=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);let stdin=io::stdin();let mut lines=stdin.lock().lines();let mut draft=Vec::new();let mut last_observation=None;
@@ -605,7 +605,7 @@ fn play(player:&str,options:&RunOptions)->Result<()> {
         let pending=world.pending_decision().expect("pending decision");let marker=(world.time,pending.seq,pending.attempt);
         if last_observation!=Some(marker){print_json(&world.observe(waiting))?;last_observation=Some(marker);}
         println!("Enter a command (help lists verbs), a Turn JSON object, or quit.");
-        let Some(line)=lines.next() else {break;};let line=line.into_diagnostic()?;
+        let Some(line)=lines.next() else {break;};let line=line?;
         match client::parse(&line,&world.observe(waiting),&content) {
             Ok(client::Command::Quit)=>break,
             Ok(client::Command::Help)=>{println!("look | status | mind | beliefs [kind] | relationships | messages | commitments | journal [days]");for verb in &content.verbs {println!("{}: {}",verb.name,verb.describe);}println!("Instant acts queue until the next action. JSON Turn input also supports every verb.");}
@@ -616,10 +616,10 @@ fn play(player:&str,options:&RunOptions)->Result<()> {
             Ok(client::Command::Turn(mut turn))=>{let mut acts=std::mem::take(&mut draft);acts.append(&mut turn.acts);turn.acts=acts;print_json(&world.submit_external(waiting,turn))?;}
             Err(error)=>println!("{error}"),
         }
-        if let Some(root)=&options.output {save_final(root,&content,&world,options.day_cap,u64::try_from(start.elapsed().as_micros()).into_diagnostic()?,peak)?;}
+        if let Some(root)=&options.output {save_final(root,&content,&world,options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak)?;}
     }
     if world.pending_decision().is_none()&&world.time>=until{world.finish_stalled();peak=peak.max(state_bytes(&world));}
-    if let Some(root)=&options.output {save_final(root,&content,&world,options.day_cap,u64::try_from(start.elapsed().as_micros()).into_diagnostic()?,peak)?;}
+    if let Some(root)=&options.output {save_final(root,&content,&world,options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak)?;}
     println!("{}",a2_sim::world::hex(&world.hash()));Ok(())
 }
 

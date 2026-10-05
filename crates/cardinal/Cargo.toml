@@ -15,8 +15,6 @@ a2-base.workspace = true
 a2-content.workspace = true
 a2-battle.workspace = true
 a2-battle-text.workspace = true
-kdl.workspace = true
-miette.workspace = true
 blake3 = { workspace = true, features = ["std"] }
 lexopt.workspace = true
 serde.workspace = true
