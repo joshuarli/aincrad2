@@ -141,8 +141,9 @@ impl Context<'_> {
                 if !self.alive_at(primary,event)||!self.alive_at(player,event){return None;}
                 Some((self.point(event,"biography-retreat",&[]),Emphasis::Consequence,Theme::Boss))
             }
-            "saved" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-rescue",&[("{other}",self.name(event.actors[1]))]),Emphasis::Consequence,Theme::Relationships)),
-            "saved" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-rescued",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Survival)),
+            // Combat records the saved member before the rescuer.
+            "saved" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-rescued",&[("{other}",self.name(event.actors[1]))]),Emphasis::Consequence,Theme::Survival)),
+            "saved" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-rescue",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Relationships)),
             "discovery" if self.content.locations[event.location.index()].hidden=>Some((self.point(event,"biography-discovery",&[]),Emphasis::Recognition,Theme::Discovery)),
             "loot-after-death"|"inheritance" if personal&&event.actors.len()>=2=>{
                 let other=event.actors[1];let Life::Dead {at,event:death}=self.world.players[other.index()].life else{return None;};
