@@ -13,6 +13,7 @@ use miette::{Result, miette};
 use miette::{IntoDiagnostic, WrapErr};
 
 pub mod battle;
+pub mod cards;
 mod source;
 mod tables;
 

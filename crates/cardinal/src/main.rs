@@ -50,6 +50,33 @@ enum Cmd {
         #[arg(short, long)]
         out: PathBuf,
     },
+    /// Print what the world and battle packs already define, as JSON: what a content pack is written against.
+    Inventory {
+        world: PathBuf,
+        battle: PathBuf,
+    },
+    /// Print the JSON Schema of one part of a content-card pack.
+    CardsSchema,
+    /// Print the prompt that asks for a content-card pack, from its template and what exists now.
+    PackPrompt {
+        #[arg(long)]
+        world: PathBuf,
+        #[arg(long)]
+        battle: PathBuf,
+        #[arg(long)]
+        template: PathBuf,
+        /// A directory of example parts shown in the prompt; they must themselves pass the check.
+        #[arg(long)]
+        examples: PathBuf,
+    },
+    /// Check a directory of content-card parts (`*.json`) against themselves and against what the packs already define.
+    CheckCards {
+        dir: PathBuf,
+        #[arg(long)]
+        world: PathBuf,
+        #[arg(long)]
+        battle: PathBuf,
+    },
 }
 
 fn write(out: &std::path::Path, bytes: Vec<u8>, fingerprint: [u8; 32]) -> Result<()> {
@@ -102,6 +129,49 @@ fn main() -> Result<()> {
             let pack = a2_battle::BattlePack::from_bytes(&bytes).map_err(|error| miette::miette!("{}: {error}", battle_pack.display()))?;
             let text = a2_cardinal::battle::text::compile_text(&dir, &pack)?;
             write(&out, text.to_bytes(), text.fingerprint())
+        }
+        Cmd::Inventory { world, battle } => {
+            let inventory = a2_cardinal::cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
+            #[allow(clippy::print_stdout)]
+            {
+                println!("{}", inventory.to_json());
+            }
+            Ok(())
+        }
+        Cmd::CardsSchema => {
+            #[allow(clippy::print_stdout)]
+            {
+                println!("{}", a2_cardinal::cards::schema());
+            }
+            Ok(())
+        }
+        Cmd::PackPrompt { world, battle, template, examples } => {
+            let inventory = a2_cardinal::cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
+            let parts = a2_cardinal::cards::read(&examples).map_err(|error| miette::miette!("{error}"))?;
+            let problems = a2_cardinal::cards::check(&parts, &inventory);
+            if !problems.is_empty() { return Err(miette::miette!("the example parts do not pass the check:\n{}", problems.join("\n"))); }
+            let mut shown = Vec::new();
+            for path in a2_cardinal::cards::files(&examples).map_err(|error| miette::miette!("{error}"))? {
+                shown.push((path.file_name().and_then(|name| name.to_str()).unwrap_or("part.json").to_owned(), std::fs::read_to_string(&path).into_diagnostic()?));
+            }
+            let template = std::fs::read_to_string(&template).into_diagnostic()?;
+            let prompt = a2_cardinal::cards::prompt(&template, &inventory, &shown).map_err(|error| miette::miette!("{error}"))?;
+            #[allow(clippy::print_stdout)]
+            {
+                print!("{prompt}");
+            }
+            Ok(())
+        }
+        Cmd::CheckCards { dir, world, battle } => {
+            let inventory = a2_cardinal::cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
+            let parts = a2_cardinal::cards::read(&dir).map_err(|error| miette::miette!("{error}"))?;
+            let problems = a2_cardinal::cards::check(&parts, &inventory);
+            #[allow(clippy::print_stdout)]
+            {
+                for problem in &problems { println!("{problem}"); }
+                println!("{} parts, {} cards, {} problems", parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), problems.len());
+            }
+            if problems.is_empty() { Ok(()) } else { Err(miette::miette!("the pack has {} problems", problems.len())) }
         }
         Cmd::BuildScenarios { dir, battle_pack, out } => {
             let bytes = std::fs::read(&battle_pack).into_diagnostic()?;
