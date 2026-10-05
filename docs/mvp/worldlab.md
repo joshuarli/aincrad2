@@ -343,31 +343,39 @@ worldlab history runs/my-world -o runs/my-world/history.html
 `mvp` invokes the simulation once, saves it, then renders that completed run.
 Repeated entity mentions reuse each completed detail card during rendering,
 so each referenced player biography is generated once per report.
-The report lists the top ten players by cumulative XP, including fallen players,
-with ascending player ID breaking ties. Each player pill shows its server rank;
-XP strength and podium flair use editable `--xp-*` and `--rank-*` CSS variables.
-Top-ten animations respect reduced-motion preferences. Items, equipped gear,
-spares and pack contents use authored rarity and the `--rarity-*` palette;
-equipment cards also retain upgrade and durability details.
-Click a player pill, or focus it and press Enter or Space, to read the life in a
-large centered dialog. Its equipment and stats sit beside a wider
-life story. The close button, Escape, and clicking the backdrop dismiss the
-dialog and return keyboard focus to its player pill. Item and battle cards still
-open on hover or focus; floating cards stay within the viewport and scroll if
-their content exceeds the available space. This reading interface uses one small
-embedded DOM script and requires no external assets.
+The report lists the ten strongest players by cumulative XP, including fallen
+players, with ascending player ID breaking ties.
 
-Significant battle beats in a player's life story and chapter paragraphs show a
-battle pill. Hover it or move keyboard focus to it to inspect starting fighters
-and the complete combat sequence. The log reads as short hits, healing and
-losses, grouped by phase and round. Hover or focus a damage amount for its
-recorded HP change, attack calculation and overkill; open Fight details for
-starting stats, equipment and phase preparation. Inside the life story, battle
-cards and their damage explanations expand in place so they remain reachable.
-Repeated evidence for the same fight produces one battle pill per biography
-line and per chapter. Routine fights have no retained battle detail. XP and
-levels in the overview come from the final body state; the chronicle contains
-no level-up events.
+Every entity in the prose (player, place, boss, item, recorded fight) is a link.
+Hovering or focusing one shows a one-line preview (the top three players carry a
+medal, the rest of the top ten a ringed dot); clicking it opens a detail
+sheet in a single inspector. On wide screens the inspector docks beside the
+story so reading continues; on narrow ones it covers the page. Sheets link to
+one another (player → fight → place) and Back retraces the path; Escape or the
+close button dismisses the inspector and returns focus to the link that opened
+it. Following a link inside a sheet slides a new pane over it instead of repainting,
+so Back shows the previous sheet exactly as it was left. Each sheet is rendered once into an inert `<template>` library, however
+often it is mentioned, so file size grows with entities rather than mentions.
+
+A player sheet holds the life story as a dated timeline, key facts, equipment
+and pack. Significant battle beats in a life story or chapter show a fight chip
+(kind and result). A fight sheet lists the starting fighters (expand one for its
+full stats and equipment as of the fight), the enemy, and the combat log grouped
+by phase and round. Each hit is one row, worded from the attacker's authored strike
+([content-cardinal.md](content-cardinal.md)) and the share of health it took, naming the
+weapon on a fighter's first blow, with its damage and an HP bar, graded red to green, that
+traces what the blow removed (a boss bar measures its current phase); expanding the row shows the recorded calculation
+and overkill in place. Repeated evidence for the same fight produces one chip
+per biography line and per chapter. Routine fights have no retained battle
+detail. XP and levels come from the final body state; the chronicle contains no
+level-up events.
+
+Presentation lives in `crates/worldlab/src/report/`: `style.css` is the design
+system (scales, then light and dark color roles, then components; XP tiers,
+podium medals and item rarity are roles too), `app.js` is the one small embedded
+script, and `sheets.rs` renders mentions and sheets. The page follows the
+reader's color scheme and reduced-motion preference, reads as plain text without
+the script, and prints without the inspector. No external assets are used.
 
 `history` only reads a saved run; it does not simulate or replay. Read-only
 presentation accepts a different current source fingerprint when the saved pack
