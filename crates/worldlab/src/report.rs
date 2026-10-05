@@ -342,10 +342,10 @@ pub fn render(saved:&SavedRun)->String {
         None=>format!("This saved history stops on day {} while the run is still in progress. {} players remain alive. It records neither a floor clear nor the death of the whole population; the story beyond this saved boundary remains unwritten.",world.time.day(),survivors),
     };
     ending_chapter.add(end_text,events(saved,"run-ended").iter().chain(events(saved,"boss-cleared").iter()).map(|e|e.id));chapters.push(ending_chapter);
-    html(saved,&chapters,ending,&scores)
+    html(saved,&chapters,ending,&scores,&detections)
 }
 
-fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64])->String {
+fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64],detections:&[Detection])->String {
     let words=chapters.iter().flat_map(|c|&c.paragraphs).map(|p|p.split_whitespace().count()).sum::<usize>();
     let mut out=String::from("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>A world history</title><style>");
     out.push_str(STYLE);out.push_str(PILLS);out.push_str("</style></head><body><main><header><p class=\"eyebrow\">A single world · A recorded history</p><h1>The lives between<br>the first and last day</h1>");
@@ -355,7 +355,7 @@ fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64])->String {
     // each card once, including its biography, and reuse the escaped markup.
     let mut pills=BTreeMap::new();
     let standings=Standings::new(saved);
-    let biographies=BiographyIndex::new(&saved.world,&saved.content,scores);
+    let biographies=BiographyIndex::with_detections(&saved.world,&saved.content,scores,detections);
     out.push_str("<section id=\"rankings\"><h2>Server XP rankings</h2><p class=\"ranking-note\">Top 10 at the final snapshot, including fallen players. Total XP includes completed levels; ties follow player ID.</p><ol class=\"rankings\">");
     for id in standings.order.iter().take(10) {
         let player=&saved.world.players[id.index()];
