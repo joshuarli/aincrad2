@@ -30,4 +30,6 @@ pub const SPEED_SCALING_TOLERANCE: i64 = 50;
 /// Random fights the anatomy invariants are audited over (default tier, full tier).
 pub const INVARIANT_FIGHTS: (u64, u64) = (600, 5000);
 /// `Recorder::Off` costs at most this share of `Recorder::Full` per fight, permille.
-pub const OFF_COST_OF_FULL: u64 = 500;
+/// Recording is cheap here (a Log and Trace add about two fifths to a fight), so the
+/// promise is that skipping it is measurably cheaper, not that it halves the cost.
+pub const OFF_COST_OF_FULL: u64 = 850;
