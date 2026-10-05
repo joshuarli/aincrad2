@@ -472,3 +472,11 @@ contract! {
         pub battle: Option<BattleRequest>,
     }
 }
+
+/// A mind with nothing in it: what a player holds for the moment its own mind is out
+/// with the view a decision is being made from.
+impl Default for MindStatus {
+    fn default() -> Self {
+        MindStatus { traits: Vec::new(), career: None, career_since: SimTime(0), candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: Vec::new(), intention: None }
+    }
+}
