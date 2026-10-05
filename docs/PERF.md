@@ -157,10 +157,9 @@ technique of sixteen weapon types, on a floor where everyone carries a sword. Em
 entry only if something on the page links to it.
 
 **7. Stale things on disk.** `experiments/acceptance.py` expects run format 1;
-`docs/battle/baseline-*.json` and `docs/battle/evidence/` are measurements of a resolver
-that no longer exists; `web/` and its `node_modules` are untracked leftovers of the
-deleted toolchain; `batches/` and `runs/` grow by gigabytes a batch. Delete the first
-three; give the last two a `make clean-runs`.
+`web/` and its `node_modules` are untracked leftovers of the deleted toolchain;
+`batches/` and `runs/` grow by gigabytes a batch. Delete the first two; give the last two
+a `make clean-runs`.
 
 **8. One very large file.** `crates/sim/src/agent.rs` is 5,057 lines, about half of it
 tests. It compiles as one unit and every edit to a consideration rebuilds all of it.

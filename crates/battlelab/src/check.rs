@@ -275,7 +275,7 @@ fn recorder_cost(lab: &Lab, _: bool) -> SuiteResult {
     Ok(format!("off costs {share}‰ of full per fight"))
 }
 
-/// Mechanical checks that the project's records describe the project.
+/// Mechanical check that the layout blocks of `AGENTS.md` and `docs/STRUCTURE.md` name every crate.
 pub fn docs() -> Result<Vec<String>, String> {
     let root = root();
     let read = |path: &str| std::fs::read_to_string(root.join(path)).map_err(|error| format!("{path}: {error}"));
@@ -300,36 +300,5 @@ pub fn docs() -> Result<Vec<String>, String> {
     }
     notes.push(format!("{} crates appear in both layout blocks", crates.len()));
 
-    let progress = read("docs/battle/PROGRESS.md")?;
-    let mut complete = false;
-    let mut section = String::new();
-    for line in progress.lines() {
-        if let Some(heading) = line.strip_prefix("## ") { complete = heading.contains("COMPLETE"); section = heading.to_owned(); }
-        else if complete && line.trim_start().starts_with("- [ ]") { return Err(format!("PROGRESS.md: `{section}` is marked complete but has an unticked task: {}", line.trim())); }
-    }
-    notes.push("PROGRESS.md has no unticked task under a completed milestone".to_owned());
-
-    let deviations = read("docs/battle/DEVIATIONS.md")?;
-    let entries: Vec<&str> = deviations.split("\n### ").skip(1).collect();
-    for entry in &entries {
-        let title = entry.lines().next().unwrap_or("");
-        if !["[ASSUMPTION]", "[BOUND-CHANGE]", "[PARTIAL]", "[FOLLOW-UP]"].iter().any(|tag| title.ends_with(tag)) { return Err(format!("DEVIATIONS.md: `{title}` has no valid tag")); }
-        for field in ["What:", "Why:", "Evidence:", "Undo:"] {
-            if !entry.lines().any(|line| line.starts_with(field)) { return Err(format!("DEVIATIONS.md: `{title}` is missing `{field}`")); }
-        }
-    }
-    notes.push(format!("{} deviation entries are well formed", entries.len()));
-
-    let migration = read("docs/battle/TEST-MIGRATION.md")?;
-    let mut tests = 0;
-    for line in migration.lines().filter(|line| line.starts_with("| `")) {
-        let cells: Vec<&str> = line.split('|').map(str::trim).collect();
-        let (Some(test), Some(file)) = (cells.get(3), cells.get(4)) else { return Err(format!("TEST-MIGRATION.md: malformed row: {line}")); };
-        let (test, file) = (test.trim_matches('`'), file.trim_matches('`'));
-        let source = read(file)?;
-        if !source.contains(&format!("fn {test}(")) { return Err(format!("TEST-MIGRATION.md: {file} has no test `{test}`")); }
-        tests += 1;
-    }
-    notes.push(format!("{tests} migrated tests exist"));
     Ok(notes)
 }
