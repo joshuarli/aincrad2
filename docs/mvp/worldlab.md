@@ -120,7 +120,14 @@ A curated life of at most twelve chronological beats, authored through the pack'
 biography and observe-storylet templates. Career turns, losses, broken promises,
 explicit consequences, discoveries and boss outcomes take precedence over routine
 activity. Repeated hunting, trading, conversation and equipment work are compressed
-into readable summaries of recorded activity. These spans do not imply continuous
+into readable summaries of recorded activity. Repeated losses share a representative
+beat; broken obligations are grouped by their participating players, including
+reciprocal records. Selection establishes one beat per narrative theme before
+considering a second, with at most two beats from any theme. This preserves space
+for profession, progression, relationships and recognized patterns during a flood
+of similar consequences. Grouped beats retain all contributing evidence IDs and
+show the full recorded time span; their sentence describes a representative event.
+These spans do not imply continuous
 activity, and overlapping event receipts are not counted as separate expeditions
 or transactions. A player's own death and factual ending remain visible even when
 the life contains more notable events than the card can hold.
