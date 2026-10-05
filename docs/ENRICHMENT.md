@@ -258,9 +258,12 @@ nothing but a bed lowers it.
 | under 20, fed, rested and pleased in the last day | *in good spirits* | learns a little faster, warms to people faster, work comes out a grade better at the margin |
 | 60 and over | *shaken* (exists) | breaks off fights early |
 | 80 and over | *worn down* | sleeps badly, work a grade worse, weighs safety over ambition |
-| 100 | *broken* | will not leave town for some days; told in the chronicle; friends can see it |
+| 100 | *broken nerve* | will not leave town for some days; told in the chronicle; friends can see it |
 
 We do not model self-harm. A broken person withdraws; that is all.
+
+These states are written: `in-good-spirits`, `worn-down` and `broken-nerve` are
+conditions in card pack 02 (§11), with `grieving`, `homesick` and the rest.
 
 **What lowers it** is most of this document. The daily fade stays, so a person left
 alone does recover. Leisure is faster, and it is the only road to *good spirits*.
@@ -284,8 +287,10 @@ pastime "bathe" {
 What an hour of it is worth to a given person on a given day is
 `eases-per-hour × enjoys(pastime) × freshness × company × comfort`:
 
-- `enjoys` comes from the person's traits (§7): the timid like baths and fishing, the
-  bold sparring and dice, the gregarious anything in company.
+- `enjoys` comes from the person's traits (§7). As written so far it comes from the
+  lifestyle trait that doing a thing earns (an Angler enjoys fishing more at every
+  level) and from a gift or two; what people enjoy by temperament (the timid a bath,
+  the bold dice, the gregarious anything in company) is still to be written (§14).
 - **Freshness** falls each time the same pastime is repeated within a few days and
   recovers with time. Nobody fishes seven days running unless they love it. A
   favourite still emerges, and becomes a lifestyle trait (§7.4).
@@ -294,20 +299,24 @@ What an hour of it is worth to a given person on a given day is
   kept or broken, and it warms the tie when kept.
 - **Comfort** is where it happens: a good tavern, a furnished home (§6.4).
 
-| Pastime | Where | Costs | Also gives | Who likes it |
-|---|---|---|---|---|
-| **Fishing** (§4.1) | any water | bait, time | fish, Fishing skill | calm, patient, curious |
-| **A meal out** | tavern, inn | the meal | the fed condition; the house specialty | everyone; gourmands most |
-| **An evening's drinking** (§4.4) | tavern session | the drinks | talk, loosened tongues | gregarious, bold, grieving |
-| **A bath** | a bathhouse; a home that has one | fee | *clean and rested* | calm; a few people a great deal |
-| **A nap in the grass** | a safe field, daylight, no rain | time | fatigue back | loners, the easy-going |
-| **Sparring** | any safe place, a willing partner | time, a little durability | a little weapon practice; a real first-strike duel in the battle engine, told like any fight | bold, driven |
-| **Dice** | tavern session | stakes | col changes hands; a habit | bold, grasping |
-| **A walk to a view** | a scenic place, found by exploring | travel | a place worth telling friends about (a fact) | curious |
-| **Reading** | anywhere quiet, a book in hand | time | whatever the book holds (§5.3), slowly, without a teacher | settled, curious |
-| **Eating together** | anywhere with food | the food | one dish for everyone present, and warmth all round | gregarious, steadfast |
-| **An evening in** | one's own home | nothing | the home's comfort; with guests, hosting (§6.5) | settled, solitary |
-| **Tending a plot** | a home with a garden | time | a few herbs a week | settled, calm |
+The fourteen pastimes of card pack 02:
+
+| Pastime | Needs | Fee | Eases an hour | Leaves | Also gives | Liked by |
+|---|---|---|---|---|---|---|
+| **Fishing** (§4.1) | a water | 0 | 8 | | fish, Fishing | Angler, Keen-eyed |
+| **A meal out** | a tavern | 25 | 10 | *in good spirits* | the fed condition; the house specialty | Restaurant regular, Warm-hearted |
+| **An evening's drinking** (§4.4) | a tavern | 24 | 12 | *tipsy* | talk, loosened tongues; the alcohol habit | Tavern regular |
+| **A bath** | a bath | 15 | 14 | *clean and rested* | | Bath regular, Restful sleeper |
+| **A nap in the grass** | a safe field, daylight | 0 | 6 | *refreshed* | fatigue back | Field napper, Hardy |
+| **Sparring** | a willing partner | 0 | 7 | | weapon practice; a real first-strike duel in the battle engine, told like any fight | Sparring hand, Cool under pressure |
+| **Dice** | a tavern | 10 | 9 | *in good spirits* | col changes hands; the dice habit | Dice regular, Sharp dealer |
+| **A walk to a view** | a vista, found by exploring | 0 | 9 | | a place worth telling friends about (a fact) | Walker, Keen-eyed |
+| **Reading** | a book | 0 | 8 | | what the book holds (§5.3), slowly | Reader, Capacious memory |
+| **Eating together** | a kitchen | 5 | 11 | *in good spirits* | one dish for everyone present, warmth all round | Table companion, Warm-hearted |
+| **An evening in** | a home | 0 | 12 | *in good spirits* | the home's comfort; with guests, hosting (§6.5) | Homebody, Restful sleeper |
+| **Tending a plot** | a garden | 0 | 10 | | a few herbs a week | Gardener, Steady hands |
+| **Cooking at home** | a kitchen | 0 | 10 | | Cooking; the meal | Home cook, Deft fingers |
+| **Browsing the market** | a market day | 0 | 7 | | prices overheard (facts) | Market regular, Sharp dealer |
 
 Existing verbs carry much of this: `hang-out` is already the tavern, `use` already
 consumes, `propose` already makes an outing. New: `relax(pastime)`, and the proposal
@@ -446,8 +455,17 @@ morning, to be kept sober or broken.
 3. **Getting out**: enough dry days in a row and it lifts. A warm friend who sees it
    may ask them to stop: a proposal, and a promise.
 
-How fast a habit builds is a person stat, so it differs by person (§7): some can drink
-every night and some cannot touch it. Dice use the same primitive.
+How fast a habit builds is a person stat, so it can differ by person (§7). Dice use
+the same primitive. The three habits as written, on a scale of a thousand:
+
+| Habit | A use adds | A day takes off | Tolerance at | Dependence at | Without it | Dry days to clear |
+|---|---|---|---|---|---|---|
+| alcohol | 24 | 8 | 420 | 720 | *craving* | 30 |
+| caffeine | 36 | 10 | 300 | 650 | *caffeine withdrawal* | 14 |
+| dice | 18 | 6 | 450 | 760 | *dice craving* | 21 |
+
+Nothing written yet makes one person hold drink better than another or take to it
+faster (§14).
 
 **Making it** is the craft of **Mixing** (canon's name): ale, cider, wine, mead and
 spirits as batches (§2.6) that take days and gain a grade if left, up to a cap, so a
@@ -456,8 +474,8 @@ only a vendor sells. A brewer and an apothecary are the same hands with differen
 books. That gives the craft a product fighters need and a reason for hunters to bring
 herbs home.
 
-**Age.** Sheets carry an age. People under twenty do not drink: they carry
-*abstainer* from the start. This matches canon's cast, most of whom are children.
+**Age.** Sheets carry an age (§7). People under twenty do not drink: the rule reads
+the age, and needs no trait. This matches canon's cast, most of whom are children.
 
 ## 5. Subcampaign C: making
 
@@ -760,41 +778,67 @@ Noriko Ishikawa, 44 · nurse · birthday day 212 · comfort: miso soup
 
 ### 7.3 The traits
 
-**Temperament** (levels I to V toward either end, none at the middle):
+Card pack 02 holds the traits: 91 of them (§11). What follows is what it wrote.
 
-| Axis | Low end | High end |
+**Temperament** (seven axes; levels I to V toward either end, none at the middle;
+each level has its own word):
+
+| Axis | Low end, I to V | High end, I to V |
 |---|---|---|
-| boldness | Timid | Brave |
-| ambition | Content | Driven |
-| curiosity | Settled | Curious |
-| sociability | Solitary | Gregarious |
-| loyalty | Fickle | Steadfast |
-| greed | Open-handed | Grasping |
-| *longing* (proposed) | At Home Here | Longing |
+| courage | Wary · Cautious · Timid · Fearful · Craven | Bold · Brave · Daring · Fearless · Audacious |
+| drive | Content · Easygoing · Unhurried · Unambitious · Complacent | Purposeful · Ambitious · Driven · Relentless · Consumed |
+| curiosity | Settled · Conventional · Uninquiring · Habit-bound · Incurious | Interested · Inquisitive · Curious · Exploring · Restless |
+| sociability | Reserved · Private · Solitary · Withdrawn · Reclusive | Companionable · Sociable · Gregarious · Outgoing · Crowd-seeking |
+| steadfastness | Changeable · Fickle · Flighty · Unreliable · Mercurial | Reliable · Steady · Steadfast · Loyal · Unyielding |
+| grasping | Generous · Open-handed · Free-giving · Selfless · Prodigal | Careful · Possessive · Grasping · Avaricious · Miserly |
+| longing | Present · Settled · At Home Here · Rooted · Reconciled | Nostalgic · Homesick · Longing · Yearning · Haunted |
 
-Neither end is simply better (the brave level fastest and die most), so most ends cost
-little or nothing; `trait-value` decides.
+The first six are the axes the game has (boldness, ambition, curiosity, sociability,
+loyalty, greed) under the names a reader sees. Neither end is simply better (the
+brave level fastest and die most), so they cost nothing and carry no modifiers:
+decision code reads them as numbers, as it does now.
 
-**Longing** is proposed as a seventh axis because it is canon's own subject. Someone
+**Longing** is the seventh axis, and new, because it is canon's own subject. Someone
 who longs for outside is driven toward the boss, is homesick, and is never quite
 settled. Someone at home here keeps house, takes a craft, and may quietly stop wanting
 the game to end. It drifts: a home, a household and a trade pull it down; a death
 pulls it up. Whether a world's front thins as its towns grow comfortable is then
-something the simulation says, not something we wrote. (Decision 10.)
+something the simulation says, not something we wrote. (Decision 10; the pack has
+written the axis, so the decision left is whether rules read it.)
 
-**Gifts** (cost) and **flaws** (refund), each I to V unless marked:
+**Gifts** (cost) and **flaws** (refund), each in levels I to V. Every gift but two has
+a flaw that is its opposite, and nobody holds both.
 
-| Group | Gifts | Flaws |
-|---|---|---|
-| Body | Strong, Quick, Hardy (mends and rests faster), Keen-eyed, Tireless, Hard-headed (holds drink) | Frail, Clumsy, Short-sighted, Sickly, Light-headed |
-| Nerve | Steady (less stress taken), Composed (shaken later), Resilient (fades faster) | Nervous, Brittle, Brooding |
-| Fears | none | afraid of insects, of the dark below ground, of deep water, of blood, of heights: stress in the presence of the thing, by level |
-| Mind | Quick Study, Long Memory (holds more beliefs), Sharp (reads a tell sooner) | Slow Study, Forgetful |
-| People | Silver-tongued, Likeable, Shrewd (prices) | Tactless, Gullible |
-| Hands | an **aptitude** per weapon type (Swordsman, Fencer, Spearman, Axeman…) and per craft (Smith's Hands, Sure Stitch, Joiner's Eye, Fine Palate, Mixer's Nose, Angler's Patience): faster learning, a head start, a little reach | Two Left Hands (per craft) |
-| Technique | a **knack** for one fighting technique (Riposte, Parry, Feint, a charge…): a battle build node | none |
-| Appetite | Temperate (habits build slowly) | Prone (habits build fast), Glutton, Sweet Tooth |
-| Keeping | Frugal (needs little comfort) | Particular (needs a great deal) |
+| Gift | Weight | Does | Its flaw | Weight |
+|---|---|---|---|---|
+| Quick study | 2 | learns everything faster | Slow learner | −2 |
+| Steady hands | 1 | quicker at the forge and the bench | Clumsy | −1 |
+| Strong-backed | 2 | carries more | Slight build | −2 |
+| Hardy | 2 | tires slower, rests better | Tires easily | −2 |
+| Cool under pressure | 3 | a near death shakes them less; shaken later | Rattled easily | −3 |
+| Persuasive | 2 | proposals land | Tongue-tied | −2 |
+| Sharp dealer | 1 | better prices | Easy mark | −1 |
+| Fast healer | 3 | wounds mend and hit points return faster | Slow healer | −3 |
+| Capacious memory | 2 | holds more beliefs | Forgetful | −2 |
+| Warm-hearted | 1 | ties warm faster | Cold-natured | −1 |
+| Restful sleeper | 1 | rest restores more | Restless sleeper | −1 |
+| Light-footed | 2 | quicker in a fight, tires slower | Heavy-footed | −2 |
+| Iron will | 3 | takes less stress; will in a fight | Weak nerve | −3 |
+| Deft fingers | 2 | quicker at the loom and the still | Fumble-fingered | −2 |
+| Keen-eyed | 2 | searching finds better | none | |
+| Field sense | 2 | searching finds more and better | none | |
+
+**Fears** (flaws, weight −1 or −2): of deep water, of dark places, of heights, of
+insects, of blood. Each raises the stress taken in the presence of the thing, by level.
+
+**Aptitudes** (weight 1): one for each of the fifteen weapon types and each of the
+eight skills. A level of aptitude is a fifth faster learning of that weapon or skill.
+
+**Knacks** (weight 1): Riposte, Parry, Feint, Charge, Aimed Blow, Guard, Dodge, First
+Strike. A knack is a battle build node; the card can only name it.
+
+**Appetite and keeping** (weight 1): Small appetite or Hearty appetite; Travels light
+(needs little comfort) or Keeps everything (needs a good deal).
 
 **Fears** do more than any other flaw for the price. Someone afraid of insects is a
 different person in the wasp fields: the battle engine already tags species, so the
@@ -808,30 +852,56 @@ within it, and change type only when something clearly better comes to hand. Thi
 also what gives the first floor more than one weapon identity in the world, which the
 battle plan's breadth pass asks for and deliberately leaves to this campaign.
 
-**Backgrounds** (a short list, each a small bundle with a cost): middle-schooler,
-high-schooler, university student, office worker, shopkeeper, tradesman, cook, nurse,
-athlete, kendo club, programmer, hardcore gamer, retired. A background sets an age
-range, one or two starting traits, the odds of each comfort food, and how the
-biography's first line reads.
+**Backgrounds** (sixteen, each a small bundle with a cost of 2 to 4 points): an age
+range, one to three starting traits, two to four comfort foods, and the first line of
+a biography.
+
+| Background | Ages | Cost | Comes with | Comfort food |
+|---|---|---|---|---|
+| Middle-schooler | 12–15 | 2 | Quick study | curry rice, hamburg steak, omurice |
+| High-schooler | 15–18 | 3 | Quick study, Searching aptitude | curry rice, ramen, fried chicken |
+| University student | 18–24 | 3 | Capacious memory, Searching aptitude | gyudon, curry rice, onigiri |
+| Office worker | 22–60 | 3 | Persuasive, Sharp dealer | ramen, tonkatsu, curry rice |
+| Shopkeeper | 20–65 | 3 | Sharp dealer, Persuasive | grilled mackerel, miso soup, rice |
+| Tradesman | 18–65 | 4 | Steady hands, Carpentry aptitude, Strong-backed | pork cutlet, rice, pickles |
+| Cook | 18–65 | 3 | Deft fingers, Cooking aptitude | staff curry, omelette rice, grilled fish |
+| Nurse | 20–65 | 4 | Cool under pressure, Warm-hearted | ochazuke, udon, nikujaga |
+| Teacher | 22–65 | 4 | Persuasive, Capacious memory | soba, rice and miso soup, sweet bean buns |
+| Athlete | 15–35 | 4 | Hardy, Light-footed | rice bowls, grilled chicken, udon |
+| Kendo club member | 13–22 | 2 | Sword aptitude, knack: Parry | curry rice, yakisoba, rice balls |
+| Programmer | 18–60 | 4 | Quick study, Capacious memory | instant ramen, curry rice, gyudon |
+| Hardcore gamer | 13–45 | 3 | Combat aptitude, Quick study | pizza toast, cup noodles, curry rice |
+| Farmer's child | 12–30 | 4 | Hardy, Strong-backed | rice, pickled vegetables, grilled fish |
+| Retired worker | 55–78 | 3 | Restful sleeper, Field sense | simmered fish, rice and pickles, tea with sweets |
+| Service worker | 18–55 | 4 | Persuasive, Deft fingers | ramen, fried rice, curry bread |
 
 ### 7.4 Lifestyle traits
 
 A lifestyle trait is **recognised from what a person has actually done**, by the same
 kind of rule that recognises a storylet, and it feeds back into what they enjoy.
 
-| Trait | Earned by | Effect |
+The fourteen written so far are each the regular of a pastime. Every level makes the
+pastime worth a little more to them.
+
+| Trait | First level earned by | And also |
 |---|---|---|
-| Angler I to V | hours fished | enjoys fishing more; freshness falls slower |
-| Gourmand | eating well, often | needs better food for the same lift; pays for it |
-| Drinker / Abstainer | evenings drunk / a long dry spell, or age | taste for or against the tavern cup |
-| Early Riser / Night Owl | when they keep choosing to be awake | a small edge in their hours; friction under one roof |
-| Homebody / Wanderer | weeks at one address / places seen | where they like to be |
-| House-proud | furnishing a home | enjoys an evening in; hosts more |
-| Regular (of a place) | evenings at the same tavern | warms faster to others who are |
-| Sparring Partner | duels fought for sport | enjoys it; a little weapon practice |
-| Gambler | evenings at dice | enjoys it; the habit builds faster |
-| Bookish | hours reading | learns from books below the proficiency they ask |
-| Scarred, Survivor, Oathkeeper, Oathbreaker | what happened to them | how they weigh risk and promises |
+| Angler | twenty hours with a line in the water | a better catch |
+| Tavern regular | ten evenings drinking in taverns | |
+| Bath regular | eight baths | stress fades a little faster |
+| Field napper | ten daytime naps away from a bed | rests a little better |
+| Sparring hand | twenty hours of sparring | Combat grows a little faster |
+| Dice regular | fifteen hours at dice | the dice habit builds faster |
+| Walker | fifty kilometres walked on no errand | tires a little slower |
+| Reader | twenty hours of reading | holds one more belief |
+| Table companion | twenty meals shared by choice | ties warm a little faster |
+| Homebody | fourteen evenings in at one address | needs more comfort |
+| Gardener | twenty hours tending a plot | |
+| Home cook | twenty meals cooked in a home kitchen | Cooking grows a little faster |
+| Market regular | eight market days | a better price |
+| Restaurant regular | twelve meals bought for pleasure | |
+
+Still to be written are the ones that come from what happened to a person and not
+from what they chose to do: Scarred, Survivor, Oathkeeper, Oathbreaker (§14).
 
 They fade with neglect. Gaining or losing one is a chronicle event and a line in a
 biography: "took to fishing after the second raid".
@@ -885,22 +955,26 @@ adapted from canon and from the eleven names in the older `../aincrad` project, 
 who matters on the first floor. Ages where canon gives none are guesses, marked for
 review in the cast files.
 
-| Who | Budget | Sheet, in canon's terms | Starts |
+| Who | Budget | Sheet, in the pack's words | Starts |
 |---|---|---|---|
-| **Kirito** (Kazuto Kirigaya, 14) | ×2 | Swordsman V, Quick V, Sharp IV, Brave IV, Driven III, Curious III, Solitary III, Longing II; kendo club, hardcore gamer; naps in any patch of sun | one-handed sword; no friends in the game but one he meets on day one |
-| **Asuna** (Asuna Yuuki, 15) | ×2 | Fencer V, knack: Riposte, Quick IV, Driven V, Longing V, Fine Palate IV, Sure Stitch II, Quick Study IV, Particular III; never played a game; would pay anything for a bath | rapier; no game knowledge at all; begins *broken*, shut in an inn, as in canon |
-| **Klein** (Ryotaro Tsuboi, 24) | ×1.5 | Gregarious IV, Steadfast V, Likeable III, aptitude for the curved sword, Hard-headed II; office worker | curved sword; five friends who logged in with him, already warm; they will want one roof |
-| **Agil** (Andrew Mills, 27) | ×1.5 | Strong IV, Axeman III, Shrewd III, Open-handed III, Steady III, At Home Here II; shopkeeper | two-handed axe; wants a shopfront |
-| **Argo** (the Rat, 16) | ×1.5 | Quick IV, Curious V, Shrewd IV, Grasping II, Long Memory IV, Silver-tongued III | claws; Searching; sells what she learns, including who asked, and writes it down |
-| **Diavel** (22) | ×1.5 | Brave III, Driven IV, Silver-tongued IV, Likeable III, Swordsman III | sword and shield; calls raids |
-| **Kibaou** (24) | ×1.5 | Brave III, Tactless III, Driven III, Steadfast II | sword |
-| **Lind** (20) | ×1.5 | Driven III, Steadfast IV toward whoever leads him | curved sword; warm to Diavel |
-| **Coper** (16) | ×1.5 | Grasping IV, Fickle IV, Swordsman II, Timid II | wants the Anneal Blade first |
-| **Lisbeth** (Rika Shinozaki, 15) | ×1.5 | Smith's Hands V, Gregarious III, Strong II, House-proud to come | mace; Smithing; wants a forge of her own |
-| **Silica** (Keiko Ayano, 12) | ×1.5 | Quick III, Likeable IV, Timid II, Nervous I | dagger; the youngest person in the world |
-| **Sachi** (16) | ×1.5 | Timid V, Nervous III, Steadfast IV, Spearman I, afraid of the dark below ground III | spear; four club friends who logged in with her (Keita, Tetsuo, Sasamaru, Ducker), carried as plain names with ties |
-| **Nishida** (58) | ×1.5 | Angler's Patience V, Composed IV, Settled IV, Content IV, At Home Here III | will never see the front; the best angler alive on day one |
-| **Sasha** (24) | ×1.5 | Steadfast V, Open-handed IV, Timid III, Likeable III; teacher | holds the Church Dormitory and takes in whoever has nothing |
+| **Kirito** (Kazuto Kirigaya, 14) | ×2 | Sword aptitude V, Light-footed IV, Field sense III, Fearless, Driven, Curious, Solitary, Homesick; kendo club member | one-handed sword; no friends in the game but one he meets on day one; naps in any patch of sun |
+| **Asuna** (Asuna Yuuki, 15) | ×2 | Rapier aptitude V, knack: Riposte, Light-footed IV, Consumed, Haunted, Cooking aptitude IV, Tailoring aptitude II, Quick study III; never played a game | rapier; begins with a *broken nerve*, shut in an inn, as in canon; would pay anything for a bath |
+| **Klein** (Ryotaro Tsuboi, 24) | ×1.5 | Outgoing, Unyielding, Warm-hearted III, Curved Sword aptitude II; office worker | curved sword; five friends who logged in with him, already warm; they will want one roof |
+| **Agil** (Andrew Mills, 27) | ×1.5 | Strong-backed IV, Greataxe aptitude III, Sharp dealer III, Free-giving, Iron will II, At Home Here; shopkeeper | two-handed axe; wants a shopfront |
+| **Argo** (the Rat, 16) | ×1.5 | Light-footed III, Restless, Sharp dealer IV, Possessive, Capacious memory IV, Persuasive III, Searching aptitude III | knife; sells what she learns, including who asked, and writes it down |
+| **Diavel** (22) | ×1.5 | Daring, Relentless, Persuasive IV, Warm-hearted III, Sword aptitude III | sword and shield; calls raids |
+| **Kibaou** (24) | ×1.5 | Daring, Tongue-tied III, Driven, Steady | sword |
+| **Lind** (20) | ×1.5 | Driven, Loyal to whoever leads him | curved sword; warm to Diavel |
+| **Coper** (16) | ×1.5 | Avaricious, Unreliable, Sword aptitude II, Cautious | wants the Anneal Blade first |
+| **Lisbeth** (Rika Shinozaki, 15) | ×1.5 | Smithing aptitude V, Gregarious, Strong-backed II, Steady hands III | mace; Smithing; wants a forge of her own |
+| **Silica** (Keiko Ayano, 12) | ×1.5 | Light-footed III, Warm-hearted IV, Cautious, Rattled easily I; middle-schooler | knife; the youngest person in the world |
+| **Sachi** (16) | ×1.5 | Craven, Weak nerve III, Loyal, Spear aptitude I, Afraid of dark places III; high-schooler | spear; four club friends who logged in with her (Keita, Tetsuo, Sasamaru, Ducker), carried as plain names with ties |
+| **Nishida** (58) | ×1.5 | Fishing aptitude V, Cool under pressure IV, Habit-bound, Unambitious, At Home Here; retired worker | will never see the front; the best angler alive on day one |
+| **Sasha** (24) | ×1.5 | Unyielding, Selfless, Timid, Warm-hearted III; teacher | holds the Church Dormitory and takes in whoever has nothing |
+
+These are sketches in the traits that now exist; they have not been added up. The
+`shared-cast` part of the pack (§11) will carry the sheets that do add up to their
+budgets, and replaces this table when it arrives.
 
 Fourteen sheets and nine tied friends. An **extended roster**, authored but enabled
 only in larger worlds: Mito, Nezha and the Legend Braves, Thinker and Yulier,
@@ -939,39 +1013,43 @@ One more primitive carries it: a **scale** is a named ladder from a range of a
 quantity to a word, in content, like everything else.
 
 ```kdl
-scale "proficiency" {
-    describe "How practised someone is at a skill. Each rank opens harder recipes and techniques."
-    below 50   "Untrained"
-    rung  50   "I"   "Novice"
-    rung  250  "II"  "Journeyman"
-    rung  450  "III" "Adept"
-    rung  650  "IV"  "Expert"
-    rung  850  "V"   "Master"
+scale "skill-proficiency" {
+    describe "How practiced someone is at a skill, from first attempts to work they can rely on under pressure."
+    below "Untrained"
+    rung 1    "I"   "Novice"
+    rung 200  "II"  "Journeyman"
+    rung 400  "III" "Adept"
+    rung 650  "IV"  "Expert"
+    rung 850  "V"   "Master"
 }
 ```
 
-So a sheet reads **Smithing II (Journeyman)**, hovering it says "Journeyman: 250 to
-449 of 1000; this smith stands at 312. Kobold-iron work asks for 300.", and nothing
+So a sheet reads **Smithing II (Journeyman)**, hovering it says "Journeyman: 200 to
+399 of 1000; this smith stands at 312. Kobold-iron work asks for 300.", and nothing
 in the report prints a bare ‰ again. Skill ranks use the same I to V as traits, which
 is deliberate: a person is a list of named things at levels, all read the same way.
 
-The scales the first floor needs:
+The thirteen scales of card pack 02, each with the word below its first rung:
 
 | Quantity | Reads as |
 |---|---|
-| skill proficiency; weapon-type practice | Untrained · I Novice · II Journeyman · III Adept · IV Expert · V Master |
-| a trait (§7) | its own level names, I to V |
-| how sure a belief is | a rumour · heard it said · fairly sure · sure · saw it myself |
-| how old a belief is | fresh · days old · stale |
-| each side of a tie (warmth, trust, respect, debt) | a stranger · an acquaintance · a friend · close · would die for; wary · trusts · swears by; and so on, one ladder each |
-| stress | calm · uneasy · shaken · worn down · broken |
-| health between fights | unhurt · scratched · hurt · badly hurt · barely standing |
-| fatigue | fresh · tired · worn out · spent |
-| a chance (an upgrade, a catch, a recipe) | a long shot · unlikely · even odds · likely · near certain |
-| grade (§2.4) | its own words |
-| comfort of a home (§6.4) | bare · plain · snug · fine · splendid |
-| a habit (§4.4) | a taste for it · a habit · needs it |
-| armor coverage and protection, in a sheet | patchy · partial · good · full; light · sturdy · heavy |
+| skill proficiency | Untrained · I Novice · II Journeyman · III Adept · IV Expert · V Master |
+| how sure a belief is | uncertain · doubtful · leaning · likely · confident · certain |
+| how old a belief is | new · fresh · settled · old · entrenched · long-held |
+| warmth | cold · civil · comfortable · fond · attached · devoted |
+| trust | wary · guarded · testing · trusting · reliant · unreserved |
+| respect | dismissive · noted · regarded · respected · esteemed · authoritative |
+| stress | calm · uneasy · strained · shaken · worn down · at the edge |
+| health between fights | critical · failing · battered · recovering · sound · hale |
+| fatigue | fresh · used · tired · weary · spent · exhausted |
+| a chance (an upgrade, a catch, a recipe) | hopeless · long shot · unlikely · even · likely · near certain |
+| comfort of a home (§6.4) | wretched · bare · plain · comfortable · good · fine |
+| a habit (§4.4) | none · occasional · regular · habitual · tolerant · dependent |
+| armor protection | none · light · modest · sound · heavy · formidable |
+
+A trait reads as its own level names (§7.3) and a grade as its own words (§2.4). The
+stress scale was written on a range of a thousand and the game counts stress to a
+hundred; one of them moves when scales are built.
 
 Where a number stays: col, counts, levels, pluses, days and hours, vitality in a
 fight's summary table, and the calculation view under a blow, which exists for people
@@ -1011,6 +1089,17 @@ Every sentence of that is a mechanism in this document and a line some biography
 could carry. None of it is an event.
 
 ## 11. Content, cards, and where it lives
+
+**What is written.** The request for all of this content, for all ten floors, is
+`docs/content/ENRICHMENT-PROMPT.md`. Its answer arrives as card pack 02
+(`content/cards/pack-02/`, whose README says what state it is in). So far one of its
+thirteen parts is in, complete: `shared-rules`, 166 cards (13 scales, 29 conditions, 3
+habits, 91 traits, 16 backgrounds, 14 pastimes). §3, §4.4, §7 and §9 of this plan are
+written from it. Still to come: `shared-larder`, `shared-cast`, and a part per floor.
+
+Milestone by milestone, the cards are imported into the tree below as the kinds they
+describe are built: E0 takes the scales, conditions and habits; E1 the traits and
+backgrounds; E8 the pastimes.
 
 ```
 content/
@@ -1103,8 +1192,8 @@ What can go wrong, and what watches for it:
 Each has a recommendation; none blocks writing more plan.
 
 1. **The roster.** `../laputa` does not exist here, and `../laputa-systems` is empty.
-   The only roster found is eleven names in `../aincrad/content/config.ini`. Section
-   8.2 is built from canon and those names. Point me at the full one and I will adapt it.
+   Section 8.2 is a sketch from canon; the sheets themselves are asked for in the
+   content request and arrive as the pack's `shared-cast` part.
 2. **Hunger.** Soft, as written: a day without a meal is unpleasant and never fatal.
 3. **A third skill slot at level 6**, as in canon. Recommended: with eight skills,
    two slots makes everyone a specialist and nobody a person.
@@ -1123,3 +1212,15 @@ Each has a recommendation; none blocks writing more plan.
 10. **Longing**, a seventh axis. Recommended, with the front's pace watched closely.
 11. **Player landlords** (letting rooms in a deed). Recommended in, last.
 12. **Weather.** Recommended in: one roll a day, and a dozen things read it.
+13. **What the first part of the pack does not say.** Four things this plan describes
+    that `shared-rules` did not write. Each is a handful of cards, to be asked for
+    with the parts still outstanding or written here:
+    - what people enjoy by temperament (the timid a bath, the bold dice): no pastime is
+      liked by a temperament, only by the lifestyle trait it earns and a gift or two;
+    - holding drink and taking to it: nothing touches `alcohol-tolerance` or
+      `habit-gain:alcohol`, so everyone drinks alike;
+    - a body in a fight: only Iron will and Weak nerve reach a fight attribute, so the
+      sheet does not yet make anyone stronger, quicker or keener in a fight;
+    - lifestyle traits that come from what happened to someone: Scarred, Survivor,
+      Oathkeeper, Oathbreaker.
+    Also: savours grow by a fight stat per grade of dish (to be capped on import).
