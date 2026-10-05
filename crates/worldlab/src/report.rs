@@ -1,7 +1,7 @@
 //! A read-only world history with inspectable evidence and no external assets.
 use std::collections::{BTreeMap,BTreeSet};
 use std::fmt::Write;
-use a2_analysis::{history,stories::{self,Detection}};
+use a2_analysis::{biography::BiographyIndex,history,stories::{self,Detection}};
 use a2_base::ids::{BossId,EventId,ItemKindId,LocationId,PlayerId};
 use a2_sim::state::{ChronicleEvent,EndReason};
 use crate::storage::SavedRun;
@@ -34,20 +34,20 @@ fn ptok(id:PlayerId)->String {format!("\0P{}\0",id.0)}
 fn ltok(id:LocationId)->String {format!("\0L{}\0",id.0)}
 fn itok(id:ItemKindId)->String {format!("\0I{}\0",id.0)}
 fn btok(id:BossId)->String {format!("\0B{}\0",id.0)}
-fn pill(saved:&SavedRun,token:&str,scores:&[i64])->String {
+fn pill(saved:&SavedRun,token:&str,standings:&Standings,biographies:&BiographyIndex)->String {
     let (kind,raw)=token.split_at(token.find(|c:char|!c.is_ascii_alphabetic()).unwrap_or(token.len()));
     match kind {
-        "P"=>raw.parse().map(PlayerId).map(|id|player_pill(saved,id,scores)).unwrap_or_else(|_|escape(token)),
+        "P"=>raw.parse().map(PlayerId).map(|id|player_pill(saved,id,standings,biographies)).unwrap_or_else(|_|escape(token)),
         "L"=>raw.parse().map(LocationId).map(|id|location_pill(saved,id)).unwrap_or_else(|_|escape(token)),
         "I"=>raw.parse().map(ItemKindId).map(|id|item_pill(saved,id)).unwrap_or_else(|_|escape(token)),
         "B"=>raw.parse().map(BossId).map(|id|boss_pill(saved,id)).unwrap_or_else(|_|escape(token)),
         _=>escape(token),
     }
 }
-fn rich(saved:&SavedRun,text:&str,scores:&[i64],pills:&mut BTreeMap<String,String>)->String {
+fn rich(saved:&SavedRun,text:&str,standings:&Standings,biographies:&BiographyIndex,pills:&mut BTreeMap<String,String>)->String {
     let mut out=String::new();let mut token=false;
     for part in text.split('\0') {
-        if token {out.push_str(pills.entry(part.to_owned()).or_insert_with(||pill(saved,part,scores)));} else {out.push_str(&escape(part));}
+        if token {out.push_str(pills.entry(part.to_owned()).or_insert_with(||pill(saved,part,standings,biographies)));} else {out.push_str(&escape(part));}
         token=!token;
     }
     out
@@ -57,7 +57,27 @@ fn gear_name(saved:&SavedRun,item:a2_base::ids::ItemId)->String {
     let kind=&saved.content.items[instance.kind.index()].name;
     if instance.plus>0 {format!("{} +{}",proper_name(kind),instance.plus)} else {proper_name(kind)}
 }
-fn player_pill(saved:&SavedRun,id:PlayerId,scores:&[i64])->String {
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+struct Standing {rank:usize,xp:u64,strength:u8}
+struct Standings {order:Vec<PlayerId>,players:Vec<Standing>}
+impl Standings {
+    fn new(saved:&SavedRun)->Self {
+        let xp:Vec<_>=saved.world.players.iter().map(|player| {
+            u64::from(player.body.level.checked_sub(1).expect("players start at level one"))*u64::from(saved.content.tuning.xp_per_level)+u64::from(player.body.xp)
+        }).collect();
+        let mut order:Vec<_>=saved.world.players.iter().map(|player|player.id).collect();
+        order.sort_by_key(|id|(std::cmp::Reverse(xp[id.index()]),*id));
+        let highest=xp.iter().copied().max().unwrap_or(0);
+        let mut players=vec![Standing {rank:0,xp:0,strength:0};xp.len()];
+        for (index,id) in order.iter().enumerate() {
+            // Presentation tiers express experience relative to this population.
+            let strength=if highest==0 {0} else {u8::try_from(xp[id.index()]*4/highest).expect("strength is at most four")};
+            players[id.index()]=Standing {rank:index+1,xp:xp[id.index()],strength};
+        }
+        Self {order,players}
+    }
+}
+fn player_pill(saved:&SavedRun,id:PlayerId,standings:&Standings,biographies:&BiographyIndex)->String {
     let Some(player)=saved.world.players.get(id.index()) else{return escape("a player");};
     let name=history::player_name(&saved.world,&saved.content,id);
     let career=player.mind.career.as_ref().map(|c|readable(&c.name)).unwrap_or_else(||"no settled profession".into());
@@ -75,25 +95,22 @@ fn player_pill(saved:&SavedRun,id:PlayerId,scores:&[i64])->String {
             format!("Knew {} players",known),
         ),
     };
-    let weapon=player.weapon.map(|item|gear_name(saved,item)).unwrap_or_else(||"none".into());
-    let armor=player.armor.map(|item|gear_name(saved,item)).unwrap_or_else(||"none".into());
-    let spare:Vec<_>=player.unique_items.iter().filter(|item|Some(**item)!=player.weapon&&Some(**item)!=player.armor).map(|item|gear_name(saved,*item)).collect();
-    let mut pack:Vec<_>=player.inventory.iter().map(|(kind,qty)|format!("{} ×{}",proper_name(&saved.content.items[kind.index()].name),qty)).collect();
-    pack.sort();
-    let mut card=format!("<span class=\"pill p-player\" tabindex=\"0\">{}<span class=\"card\"><span class=\"t\">{}</span><span class=\"s\">{}</span><span class=\"r\">{}</span><span class=\"r\">{}</span><span class=\"h\">Equipment</span><span class=\"r\">Weapon: {}</span><span class=\"r\">Armor: {}</span>",
-        escape(name),escape(name),escape(&sub),escape(&line),escape(&place),escape(&weapon),escape(&armor));
-    if !spare.is_empty() {write!(card,"<span class=\"r\">Also carries: {}</span>",escape(&spare.join(", "))).expect("string write");}
+    let standing=standings.players[id.index()];
+    let weapon=player.weapon.map(|item|equipment_pill(saved,item)).unwrap_or_else(||"none".into());
+    let armor=player.armor.map(|item|equipment_pill(saved,item)).unwrap_or_else(||"none".into());
+    let spare:Vec<_>=player.unique_items.iter().filter(|item|Some(**item)!=player.weapon&&Some(**item)!=player.armor).map(|item|equipment_pill(saved,*item)).collect();
+    let pack:Vec<_>=player.inventory.iter().map(|(kind,qty)|format!("{} ×{}",item_pill(saved,*kind),qty)).collect();
+    let mut card=format!("<span class=\"pill p-player\" tabindex=\"0\" data-player=\"{}\" data-rank=\"{}\" data-xp=\"{}\" data-strength=\"{}\" data-top-ten=\"{}\"><span class=\"rank\">#{}</span> {}<span class=\"card\"><span class=\"t\">{}</span><span class=\"s\">{}</span><span class=\"r\">Server rank #{} · {} total XP</span><span class=\"r\">{}</span><span class=\"r\">{}</span><span class=\"h\">Equipment</span><span class=\"r\">Weapon: {}</span><span class=\"r\">Armor: {}</span>",
+        id.0,standing.rank,standing.xp,standing.strength,standing.rank<=10,standing.rank,escape(name),escape(name),escape(&sub),standing.rank,standing.xp,escape(&line),escape(&place),weapon,armor);
+    if !spare.is_empty() {write!(card,"<span class=\"r\">Also carries: {}</span>",spare.join(", ")).expect("string write");}
     let pack_text=if pack.is_empty() {"empty".to_string()} else {pack.join(", ")};
-    write!(card,"<span class=\"r\">Pack: {}</span>",escape(&pack_text)).expect("string write");
-    // The full biography answers the MVP thesis directly: do persistent
-    // intentions, beliefs, commitments and knowledge transfer produce a life
-    // that reads as distinct and causally coherent, or Brownian motion?
-    let life=history::biography_with_scores(&saved.world,&saved.content,id,true,scores);
+    write!(card,"<span class=\"r\">Pack: {}</span>",pack_text).expect("string write");
+    let life=biographies.lines(id);
     if life.is_empty() {
         card.push_str("<span class=\"h\">Life story</span><span class=\"r\">No recorded history yet.</span>");
     } else {
         card.push_str("<span class=\"h\">Life story</span><span class=\"bio\">");
-        for line in &life {write!(card,"<span class=\"b\">{}</span>",escape(line)).expect("string write");}
+        for line in life {write!(card,"<span class=\"b\">{}</span>",escape(&line.render(false))).expect("string write");}
         card.push_str("</span>");
     }
     card.push_str("</span></span>");card
@@ -110,7 +127,19 @@ fn location_pill(saved:&SavedRun,id:LocationId)->String {
     format!("<span class=\"pill p-location\" tabindex=\"0\">{}<span class=\"card\"><span class=\"t\">{}</span><span class=\"s\">{} · {}</span><span class=\"r\">{}</span><span class=\"r\">Visited by {} of {} players</span></span></span>",
         escape(&proper_name(&place.name)),escape(&proper_name(&place.name)),kind,safety,escape(&band),visitors,saved.world.players.len())
 }
-fn item_pill(saved:&SavedRun,id:ItemKindId)->String {
+fn item_pill(saved:&SavedRun,id:ItemKindId)->String {item_detail_pill(saved,id,None)}
+fn equipment_pill(saved:&SavedRun,id:a2_base::ids::ItemId)->String {
+    let instance=&saved.world.items[id.index()];
+    item_detail_pill(saved,instance.kind,Some(instance))
+}
+fn rarity_name(rarity:a2_content::ItemRarity)->&'static str {
+    match rarity {
+        a2_content::ItemRarity::Poor=>"poor",a2_content::ItemRarity::Common=>"common",
+        a2_content::ItemRarity::Uncommon=>"uncommon",a2_content::ItemRarity::Rare=>"rare",
+        a2_content::ItemRarity::Epic=>"epic",a2_content::ItemRarity::Legendary=>"legendary",
+    }
+}
+fn item_detail_pill(saved:&SavedRun,id:ItemKindId,instance:Option<&a2_sim::state::ItemInstance>)->String {
     let Some(item)=saved.content.items.get(id.index()) else{return escape("an item");};
     let kind=match item.kind {
         a2_content::ItemKind::Weapon=>"Weapon",a2_content::ItemKind::Armor=>"Armor",a2_content::ItemKind::Material=>"Material",
@@ -120,12 +149,17 @@ fn item_pill(saved:&SavedRun,id:ItemKindId)->String {
         a2_content::ItemKind::Weapon=>format!("Attack {} · +{} per plus · up to +{}",item.attack,item.per_plus,item.max_plus),
         a2_content::ItemKind::Armor=>format!("Defense {}",item.defense),
         a2_content::ItemKind::Consumable=>format!("Restores {} HP",saved.content.tuning.potion_heal),
-        _=>"".into(),
+        _=>String::new(),
     };
+    let rarity=rarity_name(item.rarity);
+    let name=instance.map(|item|gear_name(saved,item.id)).unwrap_or_else(||proper_name(&item.name));
     let price=if item.buy_price>0 {format!("Buys at {} · sells at {} col",item.buy_price,item.sell_price)} else {"Not sold by vendors".into()};
-    format!("<span class=\"pill p-item\" tabindex=\"0\">{}<span class=\"card\"><span class=\"t\">{}</span><span class=\"s\">{}</span>{}<span class=\"r\">{}</span></span></span>",
-        escape(&proper_name(&item.name)),escape(&proper_name(&item.name)),kind,
-        if detail.is_empty() {String::new()} else {format!("<span class=\"r\">{}</span>",escape(&detail))},escape(&price))
+    let mut card=format!("<span class=\"pill p-item\" tabindex=\"0\" data-rarity=\"{rarity}\">{}<span class=\"card\"><span class=\"t\">{}</span><span class=\"s\">{} · {kind}</span>",escape(&name),escape(&name),proper_name(rarity));
+    if !detail.is_empty() {write!(card,"<span class=\"r\">{}</span>",escape(&detail)).expect("string write");}
+    if let Some(instance)=instance {
+        write!(card,"<span class=\"r\">Durability {} / {}</span>",instance.durability,item.durability).expect("string write");
+    }
+    write!(card,"<span class=\"r\">{}</span></span></span>",escape(&price)).expect("string write");card
 }
 fn boss_pill(saved:&SavedRun,id:BossId)->String {
     let Some(boss)=saved.content.bosses.get(id.index()) else{return escape("the boss");};
@@ -316,18 +350,27 @@ fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64])->String {
     let mut out=String::from("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>A world history</title><style>");
     out.push_str(STYLE);out.push_str(PILLS);out.push_str("</style></head><body><main><header><p class=\"eyebrow\">A single world · A recorded history</p><h1>The lives between<br>the first and last day</h1>");
     write!(out,"<p class=\"dek\">A history of {} players, through day {}.</p><div class=\"facts\"><span>{}</span><span>{} words</span><span>Seed {}</span></div></header><nav aria-label=\"Chapters\">",saved.world.players.len(),saved.world.time.day(),escape(ending),words,saved.meta.seed).expect("string write");
-    for (index,chapter) in chapters.iter().enumerate(){write!(out,"<a href=\"#chapter-{index}\">{}</a>",escape(chapter.title)).expect("string write");}out.push_str("</nav><article>");
+    for (index,chapter) in chapters.iter().enumerate(){write!(out,"<a href=\"#chapter-{index}\">{}</a>",escape(chapter.title)).expect("string write");}out.push_str("<a href=\"#rankings\">XP rankings</a></nav><article>");
     // A completed snapshot gives every repeated mention the same card. Build
     // each card once, including its biography, and reuse the escaped markup.
     let mut pills=BTreeMap::new();
+    let standings=Standings::new(saved);
+    let biographies=BiographyIndex::new(&saved.world,&saved.content,scores);
+    out.push_str("<section id=\"rankings\"><h2>Server XP rankings</h2><p class=\"ranking-note\">Top 10 at the final snapshot, including fallen players. Total XP includes completed levels; ties follow player ID.</p><ol class=\"rankings\">");
+    for id in standings.order.iter().take(10) {
+        let player=&saved.world.players[id.index()];
+        let token=ptok(*id);
+        write!(out,"<li>{}<span class=\"standing\">Level {} · {} XP · {}</span></li>",rich(saved,&token,&standings,&biographies,&mut pills),player.body.level,standings.players[id.index()].xp,if player.is_alive(){"Alive"}else{"Fallen"}).expect("string write");
+    }
+    out.push_str("</ol></section>");
     let mut seen=BTreeSet::new();
     for (index,chapter) in chapters.iter().enumerate() {
         write!(out,"<section id=\"chapter-{index}\"><p class=\"number\">{:02}</p><h2>{}</h2>",index+1,escape(chapter.title)).expect("string write");
-        for paragraph in &chapter.paragraphs {write!(out,"<p>{}</p>",rich(saved,paragraph,scores,&mut pills)).expect("string write");}
+        for paragraph in &chapter.paragraphs {write!(out,"<p>{}</p>",rich(saved,paragraph,&standings,&biographies,&mut pills)).expect("string write");}
         let ids:BTreeSet<_>=chapter.evidence.iter().copied().collect();
         if !ids.is_empty(){write!(out,"<details><summary>Recorded evidence · {} entries</summary><ol>",ids.len()).expect("string write");
             for id in ids {let event=&saved.world.chronicle[id.index()];
-                if seen.insert(id){write!(out,"<li id=\"event-{}\">{}</li>",id.0,rich(saved,&event_html(saved,event),scores,&mut pills)).expect("string write");}
+                if seen.insert(id){write!(out,"<li id=\"event-{}\">{}</li>",id.0,rich(saved,&event_html(saved,event),&standings,&biographies,&mut pills)).expect("string write");}
                 else{write!(out,"<li><a href=\"#event-{}\">Event {} · day {}</a></li>",id.0,id.0,event.time.day()).expect("string write");}
             }out.push_str("</ol></details>");
         }out.push_str("</section>");
@@ -342,22 +385,47 @@ const STYLE:&str=r#"
 :root{color-scheme:light;--ink:#263b39;--muted:#61716a;--paper:#f4f0e5;--accent:#9b4a33}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.8 Georgia,'Times New Roman',serif}main{max-width:1060px;margin:auto;padding:72px 48px 32px}header{border-top:3px solid var(--ink);padding:30px 0 48px}h1{font-size:clamp(38px,6vw,76px);font-weight:normal;line-height:1.08;letter-spacing:-.045em;margin:24px 0}.eyebrow,.facts,.number,nav,summary,footer{font-family:system-ui,sans-serif}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.24em;color:var(--accent)}.dek{font-size:22px;color:var(--muted);margin:24px 0}.facts{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}.facts span{border:1px solid #bcc3b6;padding:3px 12px;border-radius:24px}nav{border-top:1px solid #bcc3b6;border-bottom:1px solid #bcc3b6;padding:18px 0;display:flex;flex-wrap:wrap;gap:7px 20px;font-size:12px}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}nav a{text-decoration:none}article{max-width:710px;margin:60px auto}section{margin:0 0 64px;scroll-margin-top:24px}.number{font-size:11px;letter-spacing:.2em;color:var(--accent);margin-bottom:8px}h2{font-size:31px;line-height:1.25;font-weight:normal;margin:8px 0 28px}p{margin:0 0 22px}details{font-size:12px;color:var(--muted);border-top:1px solid #cbd0c2;padding-top:10px;margin-top:24px}summary{cursor:pointer;letter-spacing:.02em}details ol{padding-left:20px;line-height:1.7}details li{padding:5px 0}footer{border-top:1px solid #bcc3b6;padding:30px 0;font-size:12px;line-height:1.7;color:var(--muted)}footer details{margin-top:16px}dl{display:grid;grid-template-columns:90px 1fr;gap:8px}dt{font-weight:bold}dd{margin:0;overflow-wrap:anywhere;font-family:monospace}@media(max-width:600px){main{padding:32px 22px}body{font-size:17px}article{margin-top:40px}h2{font-size:28px}section{margin-bottom:48px}}@media print{main{padding:0}nav,details{display:none}section{break-inside:avoid}body{background:white;font-size:12pt}header{padding-bottom:20px}h1{font-size:34pt}article{max-width:none;margin:24px 0}}
 "#;
 
+// The palette and XP tiers are presentation choices, exposed for local styling.
 const PILLS:&str=r#"
+:root{--xp-0:#87928e;--xp-1:#617b72;--xp-2:#397a67;--xp-3:#376cb0;--xp-4:#8054ba;--rank-1:#be831e;--rank-2:#70869c;--rank-3:#ad6c43;--rarity-poor:#9d9d9d;--rarity-common:#ffffff;--rarity-uncommon:#1eff00;--rarity-rare:#0070dd;--rarity-epic:#a335ee;--rarity-legendary:#ff8000}
 .pill{display:inline-block;position:relative;padding:0 10px;border-radius:999px;border:1px solid #bcc3b6;background:#fffdf7;font-family:system-ui,sans-serif;font-size:.8em;line-height:1.9;white-space:nowrap;cursor:default}
-.p-player{border-color:#9b4a33;background:#fbeede}
+.p-player{--player-color:var(--xp-0);color:var(--player-color);border-color:var(--player-color);background:color-mix(in srgb,var(--player-color) 8%,#fffdf7)}
+.p-player[data-strength="1"]{--player-color:var(--xp-1)}
+.p-player[data-strength="2"]{--player-color:var(--xp-2)}
+.p-player[data-strength="3"]{--player-color:var(--xp-3)}
+.p-player[data-strength="4"]{--player-color:var(--xp-4);font-weight:600}
+.p-player[data-top-ten="true"]{animation:rank-glow 4s ease-in-out infinite}
+.p-player[data-rank="1"]{--player-color:var(--rank-1);font-weight:700;animation-duration:2s}
+.p-player[data-rank="2"]{--player-color:var(--rank-2);font-weight:600;animation-duration:2.7s}
+.p-player[data-rank="3"]{--player-color:var(--rank-3);font-weight:600;animation-duration:3.3s}
+.rank{font-size:.8em;letter-spacing:.02em;font-weight:700}
 .p-location{border-color:#3f6b5e;background:#e9f0e4}
-.p-item{border-color:#8a6d1f;background:#faf3d9}
+.p-item{--item-color:var(--rarity-common);color:var(--item-color);border-color:var(--item-color);background:#202829}
+.p-item[data-rarity="poor"]{--item-color:var(--rarity-poor)}
+.p-item[data-rarity="uncommon"]{--item-color:var(--rarity-uncommon)}
+.p-item[data-rarity="rare"]{--item-color:var(--rarity-rare)}
+.p-item[data-rarity="epic"]{--item-color:var(--rarity-epic)}
+.p-item[data-rarity="legendary"]{--item-color:var(--rarity-legendary)}
 .p-boss{border-color:#7a1f1f;background:#f7e0e0;color:#5c1515}
-.pill .card{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);min-width:220px;max-width:min(300px,80vw);background:#fffdf7;color:#263b39;border:1px solid #bcc3b6;border-radius:10px;box-shadow:0 8px 30px rgba(38,59,57,.25);padding:10px 12px;font-size:12px;line-height:1.6;white-space:normal;z-index:5;text-align:left}
-.pill:hover .card,.pill:focus .card,.pill:focus-within .card{display:block}
-.pill .card .t{display:block;font-size:13px;font-weight:bold}
-.pill .card .s{display:block;color:#61716a}
-.pill .card .r{display:block;margin-top:2px}
-.pill .card .h{display:block;margin-top:8px;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.12em;color:#9b4a33}
-.pill .card .bio{display:block;max-height:32vh;overflow:auto;margin-top:4px;border-top:1px solid #bcc3b6;padding-top:6px}
-.pill .card .bio .b{display:block;margin-bottom:4px}
-@media(max-width:600px){.pill .card{max-width:70vw}}
-@media print{.pill .card{display:none!important}}
+.pill > .card{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:100%;width:300px;max-width:80vw;background:#fffdf7;color:#263b39;border:1px solid #bcc3b6;border-radius:10px;box-shadow:0 8px 30px rgba(38,59,57,.25);padding:10px 12px;font-size:12px;font-weight:400;line-height:1.6;white-space:normal;z-index:5;text-align:left}
+.pill:hover > .card,.pill:focus > .card,.pill:focus-within > .card{display:block}
+.pill:focus{outline:2px solid var(--accent);outline-offset:3px}
+.pill:focus-within,.pill:hover{z-index:6}
+.pill > .card > .t{display:block;font-size:13px;font-weight:bold}
+.pill > .card > .s{display:block;color:#61716a}
+.pill > .card > .r{display:block;margin-top:2px}
+.pill > .card > .h{display:block;margin-top:8px;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.12em;color:#9b4a33}
+.pill > .card > .bio{display:block;max-height:32vh;overflow:auto;margin-top:4px;border-top:1px solid #bcc3b6;padding-top:6px}
+.pill > .card > .bio > .b{display:block;margin-bottom:4px}
+.card .p-item{margin:2px 0;font-size:11px}
+.rankings{list-style:none;padding:0;font-family:system-ui,sans-serif;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+.rankings li{padding:8px 0;border-bottom:1px solid #cbd0c2}
+.standing{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.ranking-note{font-size:14px;color:var(--muted)}
+@keyframes rank-glow{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--player-color) 15%,transparent)}50%{box-shadow:0 0 12px 2px color-mix(in srgb,var(--player-color) 40%,transparent)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.p-player[data-top-ten="true"]{animation:none}}
+@media(max-width:600px){.pill > .card{max-width:70vw}.rankings{grid-template-columns:1fr}}
+@media print{.pill > .card{display:none!important}.p-player[data-top-ten="true"]{animation:none}.p-item{color:#263b39;background:white}.rankings{grid-template-columns:repeat(2,minmax(0,1fr))}}
 "#;
 
 #[cfg(test)]
@@ -408,11 +476,64 @@ mod tests {
         assert!(html.contains("class=\"pill p-location\""),"locations render as pills");
         assert!(html.contains("Equipment"),"player cards list full equipment");
         assert!(html.contains("Life story"),"player cards carry the biography that the MVP thesis is judged by");
-        assert!(html.contains(".pill:hover .card"),"hover reveals detail cards without scripts");
+        assert!(html.contains(".pill:hover > .card"),"hover reveals detail cards without scripts");
         assert!(html.contains("tabindex=\"0\""),"pills are keyboard-focusable for touch and keyboard users");
         let card=&saved.content.names[saved.world.players[0].name.index()].replace('&',"&amp;").replace('<',"&lt;");
         assert!(html.contains(&format!("<span class=\"t\">{card}</span>")),"player cards carry the escaped name");
         assert!(!html.contains("<script>"),"no scripts are introduced");
+    }
+    #[test]
+    fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
+        let mut saved=fixture();
+        saved.content.tuning.xp_per_level=100;
+        for player in &mut saved.world.players {player.body.level=1;player.body.xp=0;}
+        saved.world.players[0].body.xp=99;
+        saved.world.players[1].body.level=2;
+        saved.world.players[2].body.level=2;
+        saved.world.players[2].body.xp=1;
+        let death=event(&mut saved,"death",vec![PlayerId(2)],100);
+        saved.world.players[2].life=a2_sim::state::Life::Dead {at:SimTime(100),event:death};
+        let standings=Standings::new(&saved);
+        assert_eq!(standings.order,vec![PlayerId(2),PlayerId(1),PlayerId(0),PlayerId(3),PlayerId(4),PlayerId(5)]);
+        assert_eq!(standings.players[2],Standing {rank:1,xp:101,strength:4});
+        assert_eq!(standings.players[0].xp,99);
+        assert_eq!(standings.players[5].strength,0);
+        let html=render(&saved);
+        assert!(html.contains("<h2>Server XP rankings</h2>"));
+        assert!(html.contains("data-player=\"2\" data-rank=\"1\" data-xp=\"101\""));
+        assert!(html.contains("Server rank #1 · 101 total XP"));
+        assert!(html.contains("Level 2 · 101 XP · Fallen"));
+    }
+    #[test]
+    fn leaderboard_limits_to_ten_and_all_player_mentions_share_the_rank() {
+        let mut saved=fixture();
+        saved.content.population.count=12;saved.world=World::new(&saved.content,1);saved.world.chronicle.clear();
+        for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(index).unwrap();}
+        event(&mut saved,"death",vec![PlayerId(11)],100);
+        let html=render(&saved);
+        let leaderboard=html.split("<ol class=\"rankings\">").nth(1).unwrap().split("</ol>").next().unwrap();
+        assert_eq!(leaderboard.matches("<li>").count(),10);
+        assert!(leaderboard.contains("data-player=\"11\" data-rank=\"1\""));
+        assert!(!leaderboard.contains("data-player=\"1\""));
+        assert!(html.matches("data-player=\"11\" data-rank=\"1\" data-xp=\"11\"").count()>=2);
+    }
+    #[test]
+    fn equipment_pills_keep_authored_rarity_instance_details_and_escaping() {
+        let mut saved=fixture();
+        let weapon=saved.world.players[0].weapon.unwrap();
+        let kind=saved.world.items[weapon.index()].kind;
+        saved.content.items[kind.index()].rarity=a2_content::ItemRarity::Epic;
+        saved.content.items[kind.index()].name="<forged & blade>".into();
+        saved.world.items[weapon.index()].plus=3;saved.world.items[weapon.index()].durability=17;
+        let html=render(&saved);
+        assert!(html.contains("Weapon: <span class=\"pill p-item\" tabindex=\"0\" data-rarity=\"epic\">"));
+        assert!(html.contains("&lt;forged &amp; Blade&gt; +3"));
+        assert!(html.contains("Durability 17 /"));
+        assert!(!html.contains("<forged & blade>"));
+        assert!(html.contains(".pill:hover > .card,.pill:focus > .card,.pill:focus-within > .card"));
+        assert!(!html.contains(".pill:hover .card"));
+        assert!(html.contains("prefers-reduced-motion:reduce"));
+        assert!(html.contains("--rarity-legendary:#ff8000"));
     }
     #[test]
     fn recurring_group_narrative_has_real_joint_hunts_and_deduplicated_cast() {
