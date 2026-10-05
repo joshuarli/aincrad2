@@ -39,9 +39,6 @@ kdl = "6.7"
 miette = { version = "7.6", features = ["fancy-no-backtrace"] }
 rayon = "1.12"
 
-# browser bindings — pinned exactly: must match the wasm-bindgen-cli version in the Makefile
-wasm-bindgen = "=0.2.129"
-
 [workspace.lints.rust]
 unsafe_code = "forbid"
 unused_must_use = "deny"
