@@ -242,6 +242,23 @@ scenario "floor1-hill-wolf-pair" {
     metric "death-rate" per="vary"
 }
 
+// Three adventurers against three wolves. A pack that goes for the weakest needs more than one
+// person to choose between, so this is the only fight where that doctrine can be seen at work.
+scenario "floor1-hill-wolf-party" {
+    seeds 1 60
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" level=6 count=3 retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 300
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "wolf" species="hill-wolf" count=3
+    }
+    metric "win-rate"
+}
+
 scenario "floor1-ruin-kobold-sentry" {
     seeds 1 400
     vary "level" 3 4 5 6 7 8 9

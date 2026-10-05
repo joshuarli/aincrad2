@@ -93,12 +93,6 @@ enum Cmd {
         #[arg(short, long)]
         out: PathBuf,
     },
-    /// Write the gallery: a page for each curated fight and an index of what to look for.
-    Demo {
-        /// The directory the pages are written into.
-        #[arg(short, long, default_value = "runs/battle-demo")]
-        out: PathBuf,
-    },
     /// Report the first event at which two saved runs diverge.
     TraceDiff { a: PathBuf, b: PathBuf },
     /// Time fights under each recorder.
@@ -195,14 +189,6 @@ fn main() -> Result<ExitCode> {
             if let Some(parent) = out.parent() { std::fs::create_dir_all(parent).into_diagnostic()?; }
             std::fs::write(&out, page).into_diagnostic()?;
             println!("{}", out.display());
-        }
-        Cmd::Demo { out } => {
-            let lab = Lab::load(&cli.sources)?;
-            let hung = a2_battlelab::demo::hang(&lab).map_err(|error| miette::miette!("{error}"))?;
-            std::fs::create_dir_all(&out).into_diagnostic()?;
-            for (file, page) in a2_battlelab::demo::pages(&lab, &hung) { std::fs::write(out.join(file), page).into_diagnostic()?; }
-            for piece in &hung { println!("{:<20} {} seed {}", piece.exhibit.slug, piece.exhibit.scenario, piece.seed); }
-            println!("{}", out.join("index.html").display());
         }
         Cmd::TraceDiff { a, b } => {
             let load = |path: &PathBuf| -> Result<a2_battle::Outcome> { serde_json::from_slice(&std::fs::read(path).into_diagnostic()?).into_diagnostic() };

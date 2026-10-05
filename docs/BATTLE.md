@@ -1666,7 +1666,7 @@ the demo gallery.
   doctrine; ≥ 3 distinguishable weapon identities; every armor piece distinct.
 - [ ] M8.6 `make battle-demo` builds `runs/battle-demo/index.html`: a gallery of ≥ 12
   curated narrated fights (duel, armored duel, maiming, wolf pack, kobold ambush, rout,
-  rescue, caster interrupt, wrong-briefing, boss raid, prosthetic veteran, surrender).
+  rescue, caster interrupt, wrong-briefing, boss raid, prosthetic veteran, surrender) (built, then removed at the owner's instruction; see docs/battle/DEVIATIONS.md).
 - [ ] M8.7 Final documentation sweep; remove obsolete notes; ensure no code comments cite
   plan sections.
 
@@ -1676,7 +1676,7 @@ the demo gallery.
 - A8.2 Dominant-strategy search flags no build/doctrine that wins ≥ 70% against ≥ 80% of
   matchups; flagged outliers (if any) are tuned in content and the report is attached.
 - A8.3 `make battle-demo` produces the gallery; every curated fight has headline, summary
-  and full tiers, an explain view, and passes the narration metrics.
+  and full tiers, an explain view, and passes the narration metrics (built, then removed at the owner's instruction; see docs/battle/DEVIATIONS.md).
 - A8.4 `AUTHORING.md` examples are compiled by a test (docs cannot rot).
 - A8.5 All `FOLLOW-UP` items in DEVIATIONS.md are either resolved or listed in REVIEW.md
   under "Known gaps" with impact.
@@ -1733,7 +1733,7 @@ All of the following, verified by running the commands:
 2. Gates G1–G9 pass on the final commit, and `battlelab check` exits 0.
 3. `worldlab batch --seeds 1..20` completes with the world-level criteria of B1.A2–A4
    and A7.5 and the memory audit passing.
-4. `make battle-demo` produces the gallery of ≥ 12 narrated fights; the viewer structure
+4. `make battle-demo` produces the gallery of ≥ 12 narrated fights (built, then removed at the owner's instruction; see docs/battle/DEVIATIONS.md); the viewer structure
    tests pass (calculations expand in place, tiers switch, strings are escaped). Review
    screenshots, if a browser is available, are saved under `runs/battle-review/final/`.
 5. No old combat code remains; no dead code, no references to removed types; docs

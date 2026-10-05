@@ -310,3 +310,9 @@ Why: Found while giving each kobold rank its own doctrine: changing the trooper'
 Evidence: The lint case "placed-shove" in `crates/cardinal/src/battle.rs`. Two sentinels against one level-7 hunter went from 73% won and 1% dead to 44% won and 36% dead; in forty worlds kobolds still kill almost nobody (hill wolves and wasps do nearly all of it) and 36 of 40 clear against 38 before, with the same deaths per world.
 Undo: Retag `content/arsenal/hammer.kdl` and drop the lint block; the sentinels go back to being harmless.
 
+### 2026-10-05 The battle gallery was built and then removed  [PARTIAL]
+What: M8.6 and A8.3 asked for `make battle-demo`, a gallery of at least twelve curated narrated fights. It was built (thirteen fights, each found by what happens in it, each held to the narration audit by a test) and passed its acceptance, then removed at the owner's instruction: fights are read in the history report (`make mvp`), which shows the same telling with links and explanations. Of the eight scenarios written for it, one was kept as `floor1-hill-wolf-party`, the only fight where a party meets the hill wolves, whose doctrine (all on the weakest) shows only when there is more than one target; the other seven were deleted with the gallery.
+Why: A second place to read fights, when fights are read in the history report, is code and scenarios to keep working for no reader.
+Evidence: `battlelab html`, `tell::page` and `tell::html` remain; the history report opens any kept fight.
+Undo: `git revert` of the removal commit, or `git show 27b245e` for what the gallery was.
+

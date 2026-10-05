@@ -38,12 +38,10 @@ What is not as the plan describes, with what it costs. Each has its entry in
 
 ## What to look at first
 
-1. `make battle-demo`, then `runs/battle-demo/index.html`: thirteen fights with what
-   to look for in each.
-2. `make mvp SEED=1`, then the history it writes: click anything underlined; open a
+1. `make mvp SEED=1`, then the history it writes: click anything underlined; open a
    fight from someone's life.
-3. `make battle-dashboard`: who beats whom.
-4. `docs/battle/AUTHORING.md`: how to add a creature, a weapon, a status, a storylet.
+2. `make battle-dashboard`: who beats whom.
+3. `docs/battle/AUTHORING.md`: how to add a creature, a weapon, a status, a storylet.
 
 ## Not built, and worth building
 
@@ -342,10 +340,6 @@ From the parking lot of the plan, in the order I would take them:
   is recorded as a deviation and not tuned, because the numbers that would fix it are
   the ones the whole first floor is calibrated on.
 - The narration-quality suite also bounds echoing, verb variety and summary length.
-- `make battle-demo` writes `runs/battle-demo/index.html`: thirteen fights chosen for
-  what happens in them, each with what to look for, its headline and summary, and a
-  page with the blow by blow and the calculations. Start here to see what the
-  engine and the narrator do.
 - Floor 1's monsters no longer repeat each other: the burrower and the flowering
   nepent have their own bodies, the hill wolves hunt as a pack, and each kobold rank
   fights its own way. Kobolds with mauls now use their slow swing; they never had.
