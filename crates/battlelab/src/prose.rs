@@ -174,7 +174,7 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
     let echo = repeated_runs * 1000 / runs.max(1);
     if echo > crate::bounds::ECHOED_RUNS { return Err(format!("{echo}‰ of five-word runs in the full tier repeat an earlier sentence of the same fight; at most {}‰ allowed", crate::bounds::ECHOED_RUNS)); }
     if used.len() < crate::bounds::VERBS_USED { return Err(format!("only {} of the pack's {} verbs for a blow appear across the corpus; {} wanted", used.len(), vocabulary.len(), crate::bounds::VERBS_USED)); }
-    let per_fight = summary_sentences * 10 / coverage.fights.max(1) as u64;
+    let per_fight = summary_sentences * 10 / coverage.fights.max(1);
     if !(crate::bounds::SUMMARY_LENGTH.0..=crate::bounds::SUMMARY_LENGTH.1).contains(&per_fight) { return Err(format!("a summary runs to {}.{} sentences on average; {}.{} to {}.{} wanted", per_fight / 10, per_fight % 10, crate::bounds::SUMMARY_LENGTH.0 / 10, crate::bounds::SUMMARY_LENGTH.0 % 10, crate::bounds::SUMMARY_LENGTH.1 / 10, crate::bounds::SUMMARY_LENGTH.1 % 10)); }
     let bookkeeping: Vec<&str> = silent.iter().map(|kind| EVENT_KEYS[*kind]).collect();
     let fired = coverage.fired.iter().filter(|count| **count > 0).count();
