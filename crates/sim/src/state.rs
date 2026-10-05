@@ -48,6 +48,8 @@ pub enum BattleEnemy {
     Boss {kind:BossId,hp:u32},
 }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+// Searching strength is zero when its skill is not equipped; stored proficiency
+// alone does not protect a participant from an ambush.
 pub struct BattleParticipant {
     pub player:PlayerId, pub level:u8, pub hp:u32, pub hp_max:u32, pub fatigue:u16,
     pub attack:u32, pub defense:u32, pub combat_proficiency:u16, pub searching_proficiency:u16,

@@ -114,7 +114,7 @@ impl World {
         let participants=self.living_members(members).into_iter().map(|id| {
             let player=&self.players[id.index()];
             BattleParticipant {player:id,level:player.body.level,hp:player.body.hp,hp_max:player.body.hp_max,fatigue:player.body.fatigue,
-                attack:self.attack(id),defense:self.defense(id),combat_proficiency:self.skill(id,"combat"),searching_proficiency:self.skill(id,"searching"),
+                attack:self.attack(id),defense:self.defense(id),combat_proficiency:self.skill(id,"combat"),searching_proficiency:if self.has_skill(id,"searching"){self.skill(id,"searching")}else{0},
                 potion_count:player.inventory.get(&self.content.population.potion).copied().unwrap_or(0),potion_below:player.policy.potion_below,retreat_below:player.policy.retreat_below,
                 weapon:player.weapon.map(|item|self.battle_equipment(item)),armor:player.armor.map(|item|self.battle_equipment(item))}
         }).collect();
@@ -544,6 +544,15 @@ mod tests {
         assert_eq!((hits[1].attacker,hits[1].hp_before,hits[1].hp_after),(BattleCombatant::Player(PlayerId(1)),80,40));
         assert!(battle.steps.iter().any(|step|matches!(step,BattleStep::Potion {healed:115,hp_before:85,hp_after:200,..})));
         world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn battle_searching_strength_uses_only_equipped_proficiency() {
+        let mut world=boss_fixture();
+        for player in &mut world.players {player.slots[1]=None;}
+        assert!(world.combat(&[PlayerId(0),PlayerId(1)],LocationId(0),MonsterId(0),1,EpisodeId(0),0));
+        let battle=&world.battles[0];assert!(battle.participants.iter().all(|participant|participant.searching_proficiency==0));
+        assert!(matches!(&battle.steps[0],BattleStep::Hit(hit) if hit.surprise&&matches!(hit.attacker,BattleCombatant::Monster(_))));
     }
 
     #[test]
