@@ -1,0 +1,125 @@
+// The blow itself. The template that asks the most of the moment wins; the plain
+// frames at the top are what every landed blow can fall back on.
+
+phrase "attack-resolved" {
+    text "{attacker} {verb} {victim}."
+}
+phrase "attack-resolved" when="degree=hit" {
+    text "{attacker} {verb} {victim}'s {part}."
+    text "{attacker}'s {weapon} {verb} {victim}'s {part}."
+    text "{attacker} came in and {verb} {victim}'s {part}."
+    text "{attacker} {verb} {victim}'s {part} before {victim.they} could turn it."
+}
+phrase "attack-resolved" when="degree=precise" {
+    text "{attacker} found the opening and {verb} {victim}'s {part}."
+    text "{attacker} picked the spot and {verb} {victim}'s {part}."
+    text "{attacker}'s {weapon} went exactly where it was meant to: it {verb} {victim}'s {part}."
+    text "{victim} was a breath too slow, and {attacker} {verb} {victim.their} {part}."
+}
+phrase "attack-resolved" when="degree=graze" {
+    text "{attacker} only {verb} {victim}'s {part}."
+    text "{attacker}'s {weapon} barely {verb} {victim}'s {part}."
+    text "{victim} twisted away; {attacker} {verb} {victim.their} {part} and no more."
+}
+phrase "attack-resolved" when="degree=miss" {
+    text "{attacker} swung wide of {victim}."
+    text "{attacker}'s {weapon} found only air."
+    text "{victim} was not there when {attacker}'s blow arrived."
+    text "{attacker} misjudged it and struck nothing."
+}
+
+// Armor and guards.
+phrase "attack-resolved" when="stopped=true" {
+    text "{attacker}'s blow spent itself on {victim}'s {armor}."
+    text "{victim}'s {armor} turned {attacker}'s {weapon}."
+    text "{attacker} struck {victim}'s {part}, and the {armor} held."
+}
+phrase "attack-resolved" when="guard=block held=true" {
+    text "{victim} took {attacker}'s blow on {victim.their} guard and felt it through both arms."
+    text "{attacker}'s {weapon} drove through {victim}'s guard and {verb} {victim.their} {part}."
+    text "{victim} got {victim.their} guard in the way; {attacker} still {verb} {victim.their} {part}."
+}
+phrase "attack-resolved" when="guard=block held=true stopped=true" {
+    text "{victim} caught {attacker}'s blow squarely on {victim.their} guard."
+    text "{attacker}'s {weapon} rang against {victim}'s guard and stopped there."
+    text "{victim} turned {attacker}'s blow aside."
+}
+phrase "attack-resolved" when="guard=parry held=true" {
+    text "{victim} beat {attacker}'s {weapon} aside and left {attacker.them} open."
+    text "{victim} met the blow and turned it; {attacker} stumbled past."
+}
+
+// What particular weapons do to particular places.
+phrase "attack-resolved" when="channel=slash severity=serious part-tag=limb" {
+    text "{attacker}'s blade opened {victim}'s {part}, and the blood came quickly."
+    text "{attacker} drew the edge across {victim}'s {part} and it parted to the muscle."
+}
+phrase "attack-resolved" when="channel=slash severity=grave part-tag=limb" {
+    text "{attacker}'s edge bit to the bone of {victim}'s {part}."
+    text "{attacker} put all {attacker.their} weight behind the cut; it went through meat and into the bone of {victim}'s {part}."
+}
+phrase "attack-resolved" when="channel=slash severity=serious part-tag=torso" {
+    text "{attacker} opened a long cut across {victim}'s body."
+    text "{attacker}'s {weapon} laid {victim}'s side open."
+}
+phrase "attack-resolved" when="channel=slash severity=serious part-tag=head" {
+    text "{attacker}'s edge laid {victim}'s scalp open, and blood ran into {victim.their} eyes."
+}
+phrase "attack-resolved" when="channel=pierce severity=serious" {
+    text "{attacker}'s point went deep into {victim}'s {part}."
+    text "{attacker} drove the {weapon} into {victim}'s {part} and wrenched it free."
+}
+phrase "attack-resolved" when="channel=blunt severity=serious part-tag=limb" {
+    text "Something in {victim}'s {part} gave with a crack under {attacker}'s {weapon}."
+    text "{attacker}'s {weapon} came down on {victim}'s {part}, and the bone did not hold."
+}
+phrase "attack-resolved" when="channel=blunt severity=serious part-tag=torso" {
+    text "{attacker}'s {weapon} drove the breath out of {victim}; ribs gave under it."
+}
+phrase "attack-resolved" when="channel=blunt severity=serious part-tag=head" {
+    text "{attacker}'s {weapon} caught {victim} on the skull, and {victim.their} eyes lost their focus."
+}
+phrase "attack-resolved" when="channel=blunt severity=grave" {
+    text "{attacker}'s {weapon} crushed {victim}'s {part}."
+    text "{victim}'s {part} broke under {attacker}'s {weapon} in a way that would not mend soon."
+}
+
+// Severing: the wording tells it, so no separate sentence follows.
+phrase "attack-resolved" when="severed=true" {
+    text "{attacker}'s {weapon} took {victim}'s {part} off."
+    text "{attacker} cut through {victim}'s {part}; it fell away."
+    text "{attacker}'s stroke went clean through {victim}'s {part}."
+}
+phrase "attack-resolved" when="severed=true part-tag=hand" {
+    text "{attacker}'s {weapon} took {victim}'s {part} off at the wrist."
+    text "{attacker} struck at the wrist, and {victim}'s {part} was gone."
+}
+
+// The last blow.
+phrase "attack-resolved" when="finisher=true killed=true" {
+    text "{attacker} {verb} {victim}."
+    text "{attacker} {verb} {victim} with a last blow to the {part}."
+    text "{attacker}'s {weapon} found {victim}'s {part}, and {victim.they} did not rise."
+}
+phrase "attack-resolved" when="finisher=true killed=false" {
+    text "{attacker} {verb} {victim}; {victim.they} went down and stayed there, breathing."
+    text "{attacker}'s {weapon} found {victim}'s {part}, and {victim} folded."
+}
+phrase "attack-resolved" when="finisher=true killed=true desperate=true" {
+    text "{victim} had nothing left, and {attacker} {verb} {victim.them}."
+    text "{attacker} ended it: one more blow to the {part}, and {victim} was still."
+}
+
+// Several exchanges nobody needs blow by blow.
+phrase "exchange-run" {
+    text "{attacker} and {victim} traded {count} blows."
+    text "{count} more exchanges passed between {attacker} and {victim}."
+}
+phrase "exchange-run" when="count-at-least=4" {
+    text "{attacker} and {victim} circled and struck, {count} times, neither giving way."
+    text "For a while it was only steel and breath: {count} exchanges."
+}
+phrase "exchange-run" when="degree=miss" {
+    text "{attacker} and {victim} tested each other; {count} blows found nothing."
+    text "{count} feints and misses passed between {attacker} and {victim}."
+}

@@ -1,0 +1,40 @@
+// Statuses. Each one changes what is possible or how well; none is decoration.
+
+status "guarding" tags="stance" {
+    defend "block" bonus=0 stamina=800
+}
+status "dodging" tags="stance" {
+    modifier stat="evasion" kind="stage" amount=3 category="stance"
+}
+// Poise ran out: an opening, and whatever was being wound up is lost.
+status "staggered" tags="control" {
+    duration 14
+    no-act
+    open
+    modifier stat="evasion" kind="stage" amount=-2 category="footing"
+}
+status "downed" tags="incapacitated" {
+    helpless
+}
+// Blood loss: slower, clumsier, easier to hit.
+status "faint" tags="blood-loss" {
+    modifier stat="accuracy" kind="stage" amount=-1 category="blood"
+    modifier stat="evasion" kind="stage" amount=-1 category="blood"
+    modifier stat="rate" kind="permille" amount=-150 category="blood"
+}
+status "winded" tags="fatigue" {
+    modifier stat="evasion" kind="stage" amount=-1 category="fatigue"
+    modifier stat="power" kind="stage" amount=-1 category="fatigue"
+}
+status "reeling" tags="pain" {
+    modifier stat="accuracy" kind="stage" amount=-1 category="pain"
+    modifier stat="guard" kind="stage" amount=-1 category="pain"
+}
+// Pain past bearing: the body gives out for a moment.
+status "collapsed" tags="pain control" {
+    helpless
+    no-act
+    open
+}
+// A weapon lies dropped and a hand could still take it up.
+status "disarmed" tags="disarmed"

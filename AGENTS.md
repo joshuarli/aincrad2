@@ -121,6 +121,7 @@ xtask/            codegen, determinism
 web/packages/     @aincrad2/protocol (generated), @aincrad2/engine, …
 content/floor1    Floor 1 content pack (KDL)
 content/battle    battle rules pack (KDL, own ids.lock)
+content/battle-text battle narration pack (KDL, own ids.lock)
 tests/battle      battle scenarios (KDL)
 docs/             design
 experiments/      content overlays + batch configs for A/B runs

@@ -136,7 +136,7 @@ impl CombatView {
 
 impl Battle<'_> {
     /// Projects truth into what combatant `a` can tell, deciding for `clock`.
-    pub(crate) fn build_view(&self, a: usize, clock: u8, view: &mut CombatView) {
+    pub(crate) fn build_view(&self, a: usize, clock: u8, view: &mut CombatView, spare: &mut Vec<Perceived>) {
         let pack = self.pack;
         let me = &self.st.actors[a];
         view.now = self.st.now;
@@ -181,11 +181,13 @@ impl Battle<'_> {
         }
         own.proficiency = self.wielded_proficiency(a);
 
-        view.allies.clear();
-        view.enemies.clear();
+        // Perceptions are refilled in place so their buffers survive from one decision to the next.
+        spare.append(&mut view.allies);
+        spare.append(&mut view.enemies);
         for (index, other) in self.st.actors.iter().enumerate() {
             if index == a || matches!(other.life, LifeState::Fled) { continue; }
-            let perceived = self.perceive(a, index);
+            let mut perceived = spare.pop().unwrap_or_default();
+            self.perceive(a, index, &mut perceived);
             if other.side == me.side { view.allies.push(perceived); } else { view.enemies.push(perceived); }
         }
         view.intents.clear();
@@ -202,46 +204,50 @@ impl Battle<'_> {
     }
 
     /// What `viewer` can see of `index`: bands, posture, visible gear and injuries.
-    fn perceive(&self, viewer: usize, index: usize) -> Perceived {
+    fn perceive(&self, viewer: usize, index: usize, out: &mut Perceived) {
         let pack = self.pack;
         let (me, other) = (&self.st.actors[viewer], &self.st.actors[index]);
         let bands = i32::from(pack.rules.health_bands.max(1));
         let vitality = other.gauges[pack.core.vitality.index()];
         // The band is the ceiling of the share, so a living combatant never reads as band 0
         // and exact vitality inside a band is invisible.
-        let health = if vitality.max <= 0 || vitality.cur <= 0 { 0 } else {
+        out.health = if vitality.max <= 0 || vitality.cur <= 0 { 0 } else {
             u8::try_from((i64::from(vitality.cur) * i64::from(bands) + i64::from(vitality.max) - 1) / i64::from(vitality.max)).expect("band fits")
         };
-        let mut injuries = Vec::new();
-        let mut exposed = Vec::new();
+        out.injuries.clear();
+        out.exposed.clear();
         for (part, state) in other.parts.iter().enumerate() {
             let id = PartId(part as u8);
-            if state.condition != Condition::Sound { injuries.push((id, state.condition)); }
-            if state.condition != Condition::Gone && !self.armored(index, part) { exposed.push(id); }
+            if state.condition != Condition::Sound { out.injuries.push((id, state.condition)); }
+            if state.condition != Condition::Gone && !self.armored(index, part) { out.exposed.push(id); }
         }
-        let mut weapon = None;
-        let mut armor = Vec::new();
+        out.weapon = None;
+        out.armor.clear();
         for gear in other.gear.iter().filter(|gear| !gear.lost) {
             let def = &pack.equipment[gear.def.index()];
             match def.kind {
-                EquipKind::Weapon(_) if !def.natural && weapon.is_none() => weapon = Some(gear.def),
-                EquipKind::Armor(_) if gear.integrity > 0 => armor.push(gear.def),
+                EquipKind::Weapon(_) if !def.natural && out.weapon.is_none() => out.weapon = Some(gear.def),
+                EquipKind::Armor(_) if gear.integrity > 0 => out.armor.push(gear.def),
                 _ => {}
             }
         }
         let flag = |test: fn(&crate::pack::StatusDef) -> bool| other.statuses.iter().any(|status| test(&pack.statuses[status.status.index()]));
-        let engaged_with_me = me.engaged.binary_search(&(index as u16)).is_ok();
         let pressed_by = other.engaged.iter().filter(|&&engager| self.st.actors[usize::from(engager)].side == me.side && usize::from(engager) != viewer).count();
-        Perceived {
-            id: other.id, side: self.st.sides[usize::from(other.side)].id, species: other.species,
-            life: Some(other.life), health,
-            posture: other.clocks.first().map_or(Phase::Idle, |clock| clock.phase),
-            band: other.band, slot: other.slot, distance: me.band.abs_diff(other.band),
-            engaged_with_me, pressed_by: u8::try_from(pressed_by).unwrap_or(u8::MAX),
-            injuries, exposed, weapon, armor,
-            guarding: flag(|def| def.defend.is_some()), open: flag(|def| def.open), helpless: flag(|def| def.helpless) || other.life == LifeState::Downed,
-            morale: other.morale, leader: other.leader,
-        }
+        out.id = other.id;
+        out.side = self.st.sides[usize::from(other.side)].id;
+        out.species = other.species;
+        out.life = Some(other.life);
+        out.posture = other.clocks.first().map_or(Phase::Idle, |clock| clock.phase);
+        out.band = other.band;
+        out.slot = other.slot;
+        out.distance = me.band.abs_diff(other.band);
+        out.engaged_with_me = me.engaged.binary_search(&(index as u16)).is_ok();
+        out.pressed_by = u8::try_from(pressed_by).unwrap_or(u8::MAX);
+        out.guarding = flag(|def| def.defend.is_some());
+        out.open = flag(|def| def.open);
+        out.helpless = flag(|def| def.helpless) || other.life == LifeState::Downed;
+        out.morale = other.morale;
+        out.leader = other.leader;
     }
 }
 
@@ -339,7 +345,7 @@ impl Battle<'_> {
     /// could make of it. This is a different event from the action's start.
     pub(crate) fn observe_cue(&mut self, actor: usize, clock: u8, index: usize) {
         let pack = self.pack;
-        let Some(action) = self.st.actors[actor].clocks[usize::from(clock)].action.clone() else { return; };
+        let Some(action) = self.st.actors[actor].clocks[usize::from(clock)].action else { return; };
         let telegraph = pack.abilities[action.ability.index()].telegraph[index];
         let (source, side) = (self.st.actors[actor].id, self.st.actors[actor].side);
         for observer in 0..self.st.actors.len() {
@@ -349,7 +355,7 @@ impl Battle<'_> {
             let intent = ObservedIntent {
                 source, cue: telegraph.cue, specificity,
                 ability: (specificity >= 3).then_some(action.ability),
-                at_me: action.targets.first().is_some_and(|target| usize::from(*target) == observer),
+                at_me: action.target.is_some_and(|target| usize::from(target) == observer),
                 eta: (specificity >= 2).then_some(action.resolve_at),
                 seen: self.st.now,
             };

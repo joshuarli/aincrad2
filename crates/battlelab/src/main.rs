@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use a2_battlelab::lab::{Lab, Sources, recorder, root};
-use a2_battlelab::{bench, check, diff};
+use a2_battlelab::{bench, check, diff, sweep, tell};
 use clap::{Parser, Subcommand};
 use miette::{IntoDiagnostic, Result, miette};
 
@@ -32,6 +32,53 @@ enum Cmd {
         /// Save the recorded outcome for `trace-diff`.
         #[arg(short, long)]
         out: Option<PathBuf>,
+    },
+    /// Run every cell of a scenario over a seed range and count what happened.
+    Sweep {
+        scenario: String,
+        /// Inclusive range `A..B`; defaults to the scenario's own.
+        #[arg(long)]
+        seeds: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Tell one fight as prose.
+    Narrate {
+        scenario: String,
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        #[arg(long, default_value = "full")]
+        tier: String,
+        /// `omniscient`, or a combatant's scenario name.
+        #[arg(long, default_value = "omniscient")]
+        viewpoint: String,
+        /// After each sentence, show the template and evidence behind it.
+        #[arg(long)]
+        explain: bool,
+        #[arg(long, default_value_t = 0)]
+        cell: usize,
+    },
+    /// Show an event, everything it caused, and the recorded calculation behind each step.
+    Explain {
+        scenario: String,
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        #[arg(long)]
+        event: u32,
+        #[arg(long, default_value_t = 0)]
+        cell: usize,
+    },
+    /// Write one fight as a standalone HTML page.
+    Html {
+        scenario: String,
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        #[arg(long, default_value = "omniscient")]
+        viewpoint: String,
+        #[arg(long, default_value_t = 0)]
+        cell: usize,
+        #[arg(short, long)]
+        out: PathBuf,
     },
     /// Report the first event at which two saved runs diverge.
     TraceDiff { a: PathBuf, b: PathBuf },
@@ -74,6 +121,31 @@ fn main() -> Result<ExitCode> {
             for (side, result) in &outcome.results { println!("side {} {:?}", instance.sides.iter().find(|(_, id)| id == side).map_or("?", |(name, _)| name), result); }
             println!("duration {} ticks, state {}", outcome.duration, a2_battle::hex(&outcome.state_digest));
             if let Some(out) = out { std::fs::write(&out, postcard_bytes(&outcome)).into_diagnostic()?; }
+        }
+        Cmd::Sweep { scenario, seeds, json } => {
+            let lab = Lab::load(&cli.sources)?;
+            let scenario = lab.scenario(&scenario)?;
+            let seeds = seeds.map(|seeds| sweep::parse_seeds(&seeds)).transpose().map_err(|error| miette!("{error}"))?;
+            let result = sweep::run(&lab, scenario, seeds);
+            if json { println!("{}", serde_json::to_string_pretty(&result).into_diagnostic()?); } else { print!("{}", sweep::text(&result)); }
+        }
+        Cmd::Narrate { scenario, seed, tier, viewpoint, explain, cell } => {
+            let lab = Lab::load(&cli.sources)?;
+            let told = tell::Told::new(&lab, lab.scenario(&scenario)?, seed, cell)?;
+            print!("{}", tell::prose(&lab, &told, tell::tier(&tier)?, told.viewpoint(&viewpoint)?, explain));
+        }
+        Cmd::Explain { scenario, seed, event, cell } => {
+            let lab = Lab::load(&cli.sources)?;
+            let told = tell::Told::new(&lab, lab.scenario(&scenario)?, seed, cell)?;
+            print!("{}", tell::explain_event(&lab, &told, event)?);
+        }
+        Cmd::Html { scenario, seed, viewpoint, cell, out } => {
+            let lab = Lab::load(&cli.sources)?;
+            let told = tell::Told::new(&lab, lab.scenario(&scenario)?, seed, cell)?;
+            let page = tell::html(&lab, &told, told.viewpoint(&viewpoint)?, &format!("{scenario} · seed {seed}"));
+            if let Some(parent) = out.parent() { std::fs::create_dir_all(parent).into_diagnostic()?; }
+            std::fs::write(&out, page).into_diagnostic()?;
+            println!("{}", out.display());
         }
         Cmd::TraceDiff { a, b } => {
             let load = |path: &PathBuf| -> Result<a2_battle::Outcome> { serde_json::from_slice(&std::fs::read(path).into_diagnostic()?).into_diagnostic() };

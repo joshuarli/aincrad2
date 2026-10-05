@@ -266,6 +266,7 @@ impl Names {
             "stabilize" => { at.allow(&[], &[])?; Effect::Stabilize }
             "protect" => { at.allow(&["status", "ticks"], &[])?; Effect::Protect { status: self.status(at, at.need_str("status")?)?, ticks: at.need_int("ticks")? } }
             "tempo" => { at.allow(&[], &[])?; Effect::Tempo }
+            "rearm" => { at.allow(&[], &[])?; Effect::Rearm }
             other => return Err(at.error(format!("unknown effect {other}"))),
         })
     }
@@ -493,7 +494,7 @@ pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> {
 
     for source in of("ability") {
         let at = At::top(source);
-        at.allow(&["tags"], &["intent", "phases", "cost", "overdraw", "selector", "effect", "telegraph", "interrupt", "cooldown", "charges", "hands", "proficiency", "aimable", "requires", "reaction", "stance"])?;
+        at.allow(&["tags"], &["intent", "phases", "cost", "overdraw", "selector", "effect", "telegraph", "interrupt", "cooldown", "charges", "hands", "proficiency", "aimable", "requires", "target-requires", "reaction", "stance"])?;
         let mut def = AbilityDef { name: source.name()?.to_owned(), tags: names.tag_list(at.prop_str("tags")), ..AbilityDef::default() };
         if let Some(intent) = at.kid("intent")? { for word in intent.args_str()? { if let Some(kind) = intent_kind(intent, word)? && !def.intents.contains(&kind) { def.intents.push(kind); } } }
         if let Some(phases) = at.kid("phases")? {
@@ -510,6 +511,7 @@ pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> {
                 def.costs.push((names.gauge(cost, name)?, amount));
             }
         }
+        if def.costs.len() > a2_battle::state::MAX_COSTS { return Err(at.error(format!("an ability draws on at most {} gauges", a2_battle::state::MAX_COSTS))); }
         def.overdraw = at.flag("overdraw")?;
         if let Some(selector) = at.kid("selector")? {
             selector.allow(&["range", "shape"], &[])?;
@@ -538,6 +540,7 @@ pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> {
         def.proficiency = at.field_int("proficiency", 0)?;
         def.aimable = at.flag("aimable")?;
         def.requires = names.pred(at, at.kid("requires")?.map(|requires| requires.arg_str(0)).transpose()?)?;
+        def.target_requires = names.pred(at, at.kid("target-requires")?.map(|requires| requires.arg_str(0)).transpose()?)?;
         if let Some(reaction) = at.kid("reaction")? {
             reaction.allow(&["on", "delay", "tag"], &[])?;
             def.reaction = Some(Reaction { on: trigger_kind(reaction, reaction.need_str("on")?)?, tag: reaction.prop_str("tag").map(|tag| names.tag(tag)), delay: reaction.int_or("delay", 0)? });
@@ -694,7 +697,7 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
     const GAUGES: &[&str] = &["vitality", "blood", "stamina", "shock", "poise", "morale", "momentum", "barrier", "control", "rage"];
     const STATS: &[&str] = &["rate", "accuracy", "evasion", "guard", "power", "perception", "resolve", "leadership"];
     const ABILITIES: &[&str] = &["wait", "flee", "surrender"];
-    const STATUSES: &[&str] = &["staggered", "downed", "shaken", "broken"];
+    const STATUSES: &[&str] = &["staggered", "downed", "shaken", "broken", "disarmed"];
     const TAGS: &[&str] = &["tag-vital", "tag-limb", "tag-head"];
     const CAPACITIES: &[&str] = &["grip", "mobility"];
     let all: Vec<&str> = [GAUGES, STATS, ABILITIES, STATUSES, TAGS, CAPACITIES, &["signature"]].concat();
@@ -712,7 +715,7 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
         rate: stat("rate")?.ok_or_else(|| need("rate"))?, accuracy: stat("accuracy")?, evasion: stat("evasion")?, guard: stat("guard")?, power: stat("power")?, perception: stat("perception")?,
         resolve: stat("resolve")?, leadership: stat("leadership")?,
         wait: ability("wait")?.ok_or_else(|| need("wait"))?, flee: ability("flee")?, surrender: ability("surrender")?,
-        staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?,
+        staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?, disarmed: status("disarmed")?,
         grip: capacity("grip")?, mobility: capacity("mobility")?,
         signature: bound("signature")?.map(|(kid, value)| Ok::<_, miette::Report>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
         ..Core::default()

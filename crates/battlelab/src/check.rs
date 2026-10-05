@@ -25,6 +25,16 @@ pub fn suites() -> Vec<Suite> {
         Suite { name: "order-independence", full_only: false, run: order_independence },
         Suite { name: "snapshot-resume", full_only: false, run: snapshot_resume },
         Suite { name: "limits", full_only: false, run: limits },
+        Suite { name: "scenario-equivalence", full_only: false, run: scenario_equivalence },
+        Suite { name: "invariants-random", full_only: false, run: crate::invariants::random_fights },
+        Suite { name: "invariants-scenarios", full_only: false, run: crate::invariants::scenario_fights },
+        Suite { name: "mirror-fairness", full_only: false, run: crate::relations::mirror_fairness },
+        Suite { name: "armor-monotonicity", full_only: false, run: crate::relations::armor_monotonicity },
+        Suite { name: "channel-identity", full_only: false, run: crate::relations::channel_identity },
+        Suite { name: "speed", full_only: false, run: crate::relations::speed },
+        Suite { name: "narration-fallbacks", full_only: false, run: crate::prose::fallbacks },
+        Suite { name: "narration-duels", full_only: false, run: crate::prose::mirror_duels },
+        Suite { name: "recorder-cost", full_only: true, run: recorder_cost },
     ]
 }
 
@@ -151,6 +161,33 @@ fn limits(lab: &Lab, full: bool) -> SuiteResult {
         }
     }
     Ok(if worst.0 == 0 { "no unexpected stalemates".to_owned() } else { format!("worst: {} with {}/{} stalemates", worst.2, worst.0, worst.1) })
+}
+
+/// Fast and full runs of every authored scenario end in the identical state.
+fn scenario_equivalence(lab: &Lab, full: bool) -> SuiteResult {
+    let seeds: u64 = if full { 100 } else { 20 };
+    let mut fights = 0;
+    for scenario in &lab.scenarios.scenarios {
+        for cell in scenario.cells() {
+            for seed in scenario.seeds.0..scenario.seeds.0 + seeds {
+                let (_, fast) = lab.fight(scenario, seed, &cell, Recorder::Off);
+                let (_, traced) = lab.fight(scenario, seed, &cell, Recorder::Full);
+                if fast.state_digest != traced.state_digest { return Err(format!("{} [{}] seed {seed}: the fast and full runs end differently", scenario.name, scenario.cell_label(&cell))); }
+                fights += 1;
+            }
+        }
+    }
+    Ok(format!("{fights} scenario fights end identically fast and full"))
+}
+
+/// Not recording must be worth it: a ratio of two timings on the same machine.
+fn recorder_cost(lab: &Lab, _: bool) -> SuiteResult {
+    let scenario = lab.scenario("duel-mirror").map_err(|error| error.to_string())?;
+    let lines = crate::bench::measure(lab, scenario, 2000);
+    let cost = |name: &str| lines.iter().find(|line| line.recorder == name).map_or(1, |line| line.nanos_per_fight.max(1));
+    let share = cost("off") * 1000 / cost("full");
+    if share > bounds::OFF_COST_OF_FULL { return Err(format!("off costs {share}‰ of full per fight ({} ns vs {} ns); allowed {}‰", cost("off"), cost("full"), bounds::OFF_COST_OF_FULL)); }
+    Ok(format!("off costs {share}‰ of full per fight"))
 }
 
 /// Mechanical checks that the project's records describe the project.

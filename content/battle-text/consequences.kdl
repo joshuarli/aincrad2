@@ -1,0 +1,115 @@
+// What follows a blow: wounds, parts failing, weapons falling, people going down.
+
+phrase "damage-applied" {
+    text "{victim} was hurt."
+}
+phrase "wound-created" {
+    text "{victim} took a {wound} to the {part}."
+}
+phrase "armor-damaged" {
+    text "{actor}'s {armor} took the worst of it."
+    text "{actor}'s {armor} was the worse for the blow."
+}
+
+phrase "part-condition-changed" {
+    text "{actor}'s {part} was failing."
+}
+phrase "part-condition-changed" when="condition=wounded" {
+    text "{actor}'s {part} was hurt and slowing."
+}
+phrase "part-condition-changed" when="condition=crippled" {
+    text "{actor}'s {part} was useless now."
+    text "{actor}'s {part} would no longer answer."
+    text "{actor} could not make the {part} do anything."
+}
+phrase "part-condition-changed" when="condition=crippled part-tag=leg" {
+    text "{actor}'s {part} would no longer take weight."
+    text "{actor} was dragging the {part} now."
+}
+phrase "part-condition-changed" when="condition=crippled part-tag=hand" {
+    text "{actor}'s {part} would not close."
+    text "{actor}'s fingers had stopped obeying."
+}
+phrase "part-condition-changed" when="condition=crippled part-tag=torso" {
+    text "{actor} was bent around the wound in {actor.their} body."
+    text "{actor} could not straighten; something in {actor.their} trunk was badly wrong."
+}
+phrase "part-condition-changed" when="condition=crippled part-tag=head" {
+    text "{actor} could no longer see straight."
+    text "{actor}'s head hung; blood was running into {actor.their} eyes."
+}
+phrase "part-condition-changed" when="condition=gone" {
+    text "{actor}'s {part} was ruined past any use."
+}
+
+phrase "part-severed" {
+    text "{victim}'s {part} was gone."
+    text "{victim}'s {part} lay on the ground between them."
+}
+
+phrase "item-dropped" {
+    text "{actor}'s {item} fell."
+    text "{actor} lost hold of {actor.their} {item}."
+    text "The {item} dropped from {actor}'s grip."
+}
+phrase "item-recovered" {
+    text "{actor} snatched the {item} back up."
+    text "{actor} got the {item} into {actor.their} {part}."
+    text "{actor} came up again with the {item} in the other hand."
+}
+
+phrase "downed" {
+    text "{actor} went down."
+    text "{actor} fell and lay still, breathing."
+    text "{actor}'s legs went, and {actor.they} did not get up."
+}
+phrase "died" {
+    text "{actor} died."
+    text "{actor} was dead before {actor.they} finished falling."
+    text "{actor} did not get up again."
+}
+// Already down: finished where they lay, or simply never woke.
+phrase "died" when="desperate=true" {
+    text "{by} made an end of {actor}."
+    text "{by} did not leave {actor} alive."
+    text "{actor} never woke."
+    text "{actor} died where {actor.they} lay."
+}
+phrase "died" when="person=false" {
+    text "{actor} died."
+    text "{actor} collapsed and was still."
+    text "{actor} kicked once and lay dead."
+}
+phrase "stabilized" {
+    text "{by} reached {actor} in time and stopped the worst of it."
+    text "{by} knelt by {actor} and held the life in."
+}
+
+phrase "action-interrupted" {
+    text "{actor}'s {ability} never landed."
+    text "{actor} lost the {ability} {actor.they} had begun."
+}
+phrase "action-started" {
+    text "{actor} began a {ability}."
+}
+phrase "action-resolved" {
+    text "{actor} finished the {ability}."
+}
+phrase "action-intent-observed" {
+    text "{observer} saw {cue}."
+}
+phrase "reacted" {
+    text "{actor} answered {target} at once."
+}
+phrase "intent-rejected" {
+    text "{actor} hesitated."
+}
+phrase "trigger-capped" {
+    text "{actor} could follow it no further."
+}
+phrase "guard-resolved" {
+    text "{defender} guarded against {attacker}."
+}
+phrase "guard-resolved" when="held=false" {
+    text "{defender}'s guard did not hold against {attacker}."
+}

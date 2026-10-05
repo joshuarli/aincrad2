@@ -1,0 +1,184 @@
+// Body plans: parts, what each contributes, and where gear is carried.
+
+slot "main-hand"
+slot "off-hand"
+slot "head"
+slot "torso"
+slot "arms"
+slot "legs"
+slot "natural"
+
+body-plan "humanoid" engage=3 {
+    part "torso" weight=34 integrity=110 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "torso"
+        slot "natural"
+    }
+    part "head" parent="torso" weight=8 integrity=50 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        capacity "casting" 1000
+        slot "head"
+    }
+    part "left-arm" parent="torso" weight=9 integrity=45 tags="limb arm" severable=#true vital-share=500 side="left" {
+        slot "arms"
+    }
+    part "left-hand" parent="left-arm" weight=4 integrity=25 tags="limb arm hand" severable=#true vital-share=300 side="left" {
+        capacity "grip" 1000
+        slot "off-hand"
+    }
+    part "right-arm" parent="torso" weight=9 integrity=45 tags="limb arm" severable=#true vital-share=500 side="right"
+    part "right-hand" parent="right-arm" weight=4 integrity=25 tags="limb arm hand" severable=#true vital-share=300 side="right" {
+        capacity "grip" 1000
+        slot "main-hand"
+    }
+    part "left-leg" parent="torso" weight=14 integrity=60 tags="limb leg" severable=#true vital-share=600 side="left" {
+        capacity "mobility" 1000
+        capacity "balance" 1000
+        slot "legs"
+    }
+    part "right-leg" parent="torso" weight=14 integrity=60 tags="limb leg" severable=#true vital-share=600 side="right" {
+        capacity "mobility" 1000
+        capacity "balance" 1000
+    }
+    threshold "wounded" share=300
+    threshold "crippled" share=600
+}
+
+// Wounds are chosen by channel, by how deep one blow went into the part (permille of
+// its integrity) and by what kind of part it is. Light wounds mend with rest; the rest
+// need treatment or long time.
+
+wound "bruise" {
+    channels "blunt"
+    depth 80 299
+    severity 1
+    shock 2
+    heal-days 2
+    weight 10
+}
+wound "cut" {
+    channels "slash" "pierce"
+    depth 80 299
+    severity 1
+    bleed 1
+    shock 2
+    heal-days 3
+    treat "bleed"
+    weight 10
+}
+wound "deep-cut" {
+    channels "slash"
+    depth 300 5000
+    severity 2
+    bleed 3
+    penalty 200
+    shock 8
+    heal-days 8
+    treat "bleed"
+    weight 10
+}
+wound "puncture" {
+    channels "pierce"
+    depth 300 5000
+    severity 2
+    bleed 2
+    penalty 150
+    shock 6
+    heal-days 8
+    treat "bleed"
+    weight 10
+}
+wound "deep-bruise" {
+    channels "blunt"
+    depth 300 449
+    part-tags "limb"
+    severity 1
+    penalty 100
+    shock 6
+    heal-days 5
+    weight 10
+}
+wound "fracture" {
+    channels "blunt"
+    depth 450 599
+    part-tags "limb"
+    severity 2
+    penalty 500
+    shock 14
+    heal-days 21
+    needs-treatment
+    treat "fracture"
+    cripples
+    weight 10
+}
+// A blade heavy enough to break bone as well as cut.
+wound "hewn-bone" {
+    channels "slash"
+    depth 700 5000
+    part-tags "limb"
+    severity 3
+    bleed 3
+    penalty 500
+    shock 16
+    heal-days 28
+    needs-treatment
+    treat "bleed" "fracture"
+    cripples
+    weight 4
+}
+wound "crush" {
+    channels "blunt"
+    depth 600 5000
+    severity 3
+    bleed 1
+    penalty 500
+    shock 18
+    heal-days 28
+    needs-treatment
+    treat "fracture"
+    cripples
+    weight 10
+}
+wound "cracked-ribs" {
+    channels "blunt"
+    depth 300 599
+    part-tags "torso"
+    severity 2
+    penalty 150
+    shock 10
+    heal-days 14
+    weight 10
+}
+wound "concussion" {
+    channels "blunt"
+    depth 300 599
+    part-tags "head"
+    severity 2
+    penalty 250
+    shock 20
+    heal-days 6
+    weight 10
+}
+wound "tendon-damage" {
+    channels "slash" "pierce"
+    depth 450 5000
+    part-tags "limb"
+    severity 3
+    bleed 1
+    penalty 600
+    shock 10
+    heal-days 30
+    needs-treatment
+    treat "bleed"
+    weight 2
+}
+wound "nerve-damage" {
+    channels "slash" "pierce"
+    depth 600 5000
+    part-tags "limb"
+    severity 3
+    penalty 700
+    shock 12
+    permanent
+    weight 1
+}

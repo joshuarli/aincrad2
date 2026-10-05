@@ -29,7 +29,29 @@ impl Battle<'_> {
     /// body, gear and statuses. Called whenever any of those change.
     pub(crate) fn refresh(&mut self, actor: usize) {
         let pack = self.pack;
-        self.recompute_capacities(actor);
+        let before = std::mem::take(&mut self.st.actors[actor].capacities);
+        let mut after = before.clone();
+        self.recompute_capacities(actor, &mut after);
+        let fighter = &mut self.st.actors[actor];
+        // Most wounds leave capacities where they were; stats only move when something they read did.
+        let unchanged = after == before && !fighter.mods_dirty;
+        fighter.capacities = after;
+        fighter.dirty = false;
+        if unchanged { return; }
+        fighter.mods_dirty = false;
+        let body = &pack.bodies[fighter.body.index()];
+        fighter.hands = match pack.core.grip {
+            None => u8::MAX,
+            Some(grip) => body.parts.iter().enumerate().filter(|(part, def)| def.capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0) && effective(pack, body, &fighter.parts, *part) < Condition::Crippled).count() as u8,
+        };
+        fighter.covered = 0;
+        for (part, def) in body.parts.iter().enumerate() {
+            let covered = fighter.parts[part].condition != Condition::Gone && fighter.gear.iter().filter(|gear| !gear.lost && gear.integrity > 0).any(|gear| match &pack.equipment[gear.def.index()].kind {
+                EquipKind::Armor(armor) => armor.covers.iter().any(|(tag, coverage)| *coverage > 0 && def.tags.contains(tag)),
+                EquipKind::Weapon(_) => false,
+            });
+            if covered { fighter.covered |= 1 << part; }
+        }
         let modifiers = self.modifiers(actor);
         let mut values = std::mem::take(&mut self.st.actors[actor].stats);
         for &stat in &pack.stat_order {
@@ -37,7 +59,6 @@ impl Battle<'_> {
         }
         let fighter = &mut self.st.actors[actor];
         fighter.stats = values;
-        fighter.dirty = false;
         for gauge in 0..pack.gauges.len() {
             if !fighter.gauges[gauge].present || pack.gauges[gauge].max_stat.is_none() { continue; }
             let max = pack.gauges[gauge].max_base + pack.gauges[gauge].max_stat.map_or(0, |stat| fighter.stats[stat.index()]);
@@ -51,14 +72,14 @@ impl Battle<'_> {
         (def.max_base + def.max_stat.map_or(0, |stat| self.st.actors[actor].stats[stat.index()])).max(0)
     }
 
-    fn recompute_capacities(&mut self, actor: usize) {
+    fn recompute_capacities(&self, actor: usize, out: &mut [i32]) {
         let pack = self.pack;
-        let fighter = &mut self.st.actors[actor];
+        let fighter = &self.st.actors[actor];
         let body = &pack.bodies[fighter.body.index()];
-        fighter.capacities.iter_mut().for_each(|value| *value = 0);
+        out.iter_mut().for_each(|value| *value = 0);
         for (part, def) in body.parts.iter().enumerate() {
             if def.capacities.is_empty() { continue; }
-            let keep = match fighter.parts[part].condition {
+            let keep = match effective(pack, body, &fighter.parts, part) {
                 Condition::Sound => 1000,
                 Condition::Wounded => pack.rules.capacity_wounded,
                 Condition::Crippled => pack.rules.capacity_crippled,
@@ -67,7 +88,7 @@ impl Battle<'_> {
             // Wounds on the part take their share of what the condition left.
             let penalty: i32 = fighter.wounds.iter().filter(|wound| wound.part.index() == part).map(|wound| pack.wounds[wound.wound.index()].penalty).sum();
             let keep = pm(keep, (1000 - penalty).max(0));
-            for &(capacity, amount) in &def.capacities { fighter.capacities[capacity.index()] += pm(amount, keep); }
+            for &(capacity, amount) in &def.capacities { out[capacity.index()] += pm(amount, keep); }
         }
     }
 
@@ -156,23 +177,10 @@ impl Battle<'_> {
     pub(crate) fn stat(&self, actor: usize, stat: Option<StatId>) -> i32 { stat.map_or(0, |stat| self.st.actors[actor].stats[stat.index()]) }
 
     /// Whether any working armor covers the part at all.
-    pub(crate) fn armored(&self, actor: usize, part: usize) -> bool {
-        let pack = self.pack;
-        let fighter = &self.st.actors[actor];
-        let tags = &pack.bodies[fighter.body.index()].parts[part].tags;
-        fighter.gear.iter().filter(|gear| !gear.lost && gear.integrity > 0).any(|gear| match &pack.equipment[gear.def.index()].kind {
-            EquipKind::Armor(armor) => armor.covers.iter().any(|(tag, coverage)| *coverage > 0 && tags.contains(tag)),
-            EquipKind::Weapon(_) => false,
-        })
-    }
+    pub(crate) fn armored(&self, actor: usize, part: usize) -> bool { self.st.actors[actor].covered & (1 << part) != 0 }
 
     /// Parts that can still close around a grip.
-    pub(crate) fn usable_hands(&self, actor: usize) -> u8 {
-        let Some(grip) = self.pack.core.grip else { return u8::MAX; };
-        let fighter = &self.st.actors[actor];
-        let body = &self.pack.bodies[fighter.body.index()];
-        body.parts.iter().enumerate().filter(|(part, def)| def.capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0) && fighter.parts[*part].condition < Condition::Crippled).count() as u8
-    }
+    pub(crate) fn usable_hands(&self, actor: usize) -> u8 { self.st.actors[actor].hands }
 
     /// Proficiency with the family of the carried weapon, permille; 0 unarmed.
     pub(crate) fn wielded_proficiency(&self, actor: usize) -> i32 {
@@ -195,6 +203,21 @@ impl Battle<'_> {
     pub(crate) fn helpless(&self, actor: usize) -> bool {
         self.st.actors[actor].life == LifeState::Downed || self.has_flag(actor, |def| def.helpless)
     }
+}
+
+/// The condition a part works at: its own, or worse because of what it hangs from.
+/// A sound hand on a broken arm grips nothing; a hand is not disabled by a hurt torso.
+/// Anything hanging from a part that is gone is gone.
+pub(crate) fn effective(pack: &BattlePack, body: &BodyPlanDef, parts: &[crate::state::PartState], part: usize) -> Condition {
+    let mut worst = parts[part].condition;
+    let mut at = body.parts[part].parent;
+    while let Some(parent) = at {
+        let above = parts[parent.index()].condition;
+        let limb = pack.core.tag_limb.is_some_and(|limb| body.parts[parent.index()].tags.contains(&limb));
+        if above == Condition::Gone || (above == Condition::Crippled && limb) { worst = worst.max(above); }
+        at = body.parts[parent.index()].parent;
+    }
+    worst
 }
 
 /// Reads quantities from truth. `who` is the subject; `actor` is whoever is acting.

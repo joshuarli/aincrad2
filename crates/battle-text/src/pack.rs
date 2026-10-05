@@ -1,0 +1,250 @@
+//! The compiled narration pack: phrasebook, verb tables, display terms and weights.
+//! No prose lives anywhere else; the engine never sees any of this.
+
+use a2_battle::ids::*;
+use a2_battle::pack::{GuardKind, LoadError, frame, unframe};
+use a2_battle::record::{Condition, Degree, EVENT_KINDS};
+use serde::{Deserialize, Serialize};
+
+pub const NARRATION_FORMAT: u32 = 1;
+pub const NARRATION_MAGIC: [u8; 4] = *b"A2BN";
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct NarrationPack {
+    pub name: String,
+    pub sources: Vec<(String, [u8; 32])>,
+    /// Fingerprint of the battle pack the ids in here belong to.
+    pub battle: [u8; 32],
+    /// Beats at or above this significance (0..=1000) make the summary.
+    pub beat_threshold: i32,
+    /// Beats at or above this significance get their own sentence in the full tier.
+    pub line_threshold: i32,
+    /// Most sentences a summary may run to.
+    pub summary_limit: u16,
+    /// Base significance of each event kind, indexed like `EventKind::index`.
+    pub weights: Vec<i32>,
+    pub keys: Vec<String>,
+    pub phrases: Vec<Phrase>,
+    pub verbs: Vec<VerbTable>,
+    pub terms: Vec<Term>,
+}
+
+/// Index into `NarrationPack::keys`: an event kind key or a `present` key.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub struct KeyId(pub u16);
+
+/// What a template can require of the moment it describes. All must hold; the template
+/// with the most conditions wins.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Cond {
+    Channel(ChannelId),
+    Family(FamilyId),
+    AbilityTag(TagId),
+    Ability(AbilityId),
+    PartTag(TagId),
+    Degree(Degree),
+    /// Wound severity of the moment: 0 none, 1 light, 2 serious, 3 grave.
+    Severity(u8),
+    Wound(WoundId),
+    Status(StatusId),
+    Condition(Condition),
+    Guard(GuardKind),
+    /// The guard held (or failed).
+    Held(bool),
+    /// Armor took the whole blow.
+    Stopped(bool),
+    /// The blow dropped or killed its target.
+    Finisher(bool),
+    /// The part was severed.
+    Severed(bool),
+    /// The viewpoint knows the technique by name.
+    Knows(bool),
+    /// The subject is a named person rather than a creature.
+    Person(bool),
+    /// The moment is told from inside the fight.
+    Participant(bool),
+    /// How many times the moment repeated, at least.
+    CountAtLeast(u16),
+    /// The battle was fought between exactly two combatants.
+    Duel(bool),
+    Species(SpeciesId),
+    /// The target was already hurt badly (health band 1 of the pack's bands or below).
+    Desperate(bool),
+    /// The blow killed rather than dropped.
+    Killed(bool),
+    /// Something was dropped in the same moment.
+    Dropped(bool),
+    Ending(Ending),
+}
+
+/// How a battle ended for those who did not win it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Ending {
+    Killed,
+    Routed,
+    Yielded,
+    Spared,
+    Stalemate,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Phrase {
+    pub key: KeyId,
+    pub when: Vec<Cond>,
+    pub texts: Vec<Template>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Template {
+    pub pieces: Vec<Piece>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Piece {
+    Text(String),
+    Hole(Hole),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Role {
+    Actor,
+    Target,
+    Other,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Form {
+    Name,
+    They,
+    Them,
+    Their,
+    Theirs,
+    Themself,
+    /// Possessive of the name: "Ren's", "the wolf's".
+    Possessive,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Hole {
+    Person(Role, Form),
+    Part,
+    /// The acting combatant's weapon.
+    Weapon,
+    /// The piece of equipment the moment is about (dropped, recovered, damaged).
+    Item,
+    Armor,
+    Ability,
+    Status,
+    Wound,
+    Verb,
+    Cue,
+    Count,
+    /// Everyone in the fight, by side.
+    Parties,
+    Winners,
+    Losers,
+    Gauge,
+    Fact,
+}
+
+/// Verbs for one way of striking, by how much the blow did.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct VerbTable {
+    pub name: String,
+    pub families: Vec<FamilyId>,
+    pub channels: Vec<ChannelId>,
+    pub abilities: Vec<AbilityId>,
+    /// Tier 0 graze, 1 light, 2 solid, 3 grave.
+    pub tiers: [Vec<String>; 4],
+    pub finishers: Vec<String>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum TermKind {
+    Part,
+    Equipment,
+    Ability,
+    Species,
+    Status,
+    Wound,
+    Channel,
+    Cue,
+    Family,
+    Gauge,
+    Fact,
+    Item,
+}
+
+/// How something in the rules pack is called in prose. Anything without a term is
+/// called by its key with the hyphens read as spaces.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Term {
+    pub kind: TermKind,
+    pub id: u16,
+    pub text: String,
+    /// The proper name, used only by a viewpoint that knows it.
+    pub known: Option<String>,
+    /// Plural form; the text with an `s` when absent.
+    pub plural: Option<String>,
+}
+
+impl NarrationPack {
+    pub fn to_bytes(&self) -> Vec<u8> { frame(NARRATION_MAGIC, NARRATION_FORMAT, self) }
+    pub fn from_bytes(bytes: &[u8]) -> Result<NarrationPack, LoadError> { unframe(NARRATION_MAGIC, NARRATION_FORMAT, bytes) }
+    pub fn fingerprint(&self) -> [u8; 32] { *blake3::hash(&self.to_bytes()).as_bytes() }
+    pub fn key(&self, name: &str) -> Option<KeyId> { self.keys.iter().position(|key| key == name).map(|index| KeyId(index as u16)) }
+    pub fn weight(&self, kind: usize) -> i32 { self.weights.get(kind).copied().unwrap_or(0) }
+    pub fn term(&self, kind: TermKind, id: u16) -> Option<&Term> { self.terms.iter().find(|term| term.kind == kind && term.id == id) }
+}
+
+/// Which roles a phrase for an event kind may mention, and under what names.
+/// `actor` is whoever the event is about; the aliases read better in templates.
+pub fn roles(key: &str) -> &'static [(&'static str, Role)] {
+    const A: Role = Role::Actor;
+    const T: Role = Role::Target;
+    const O: Role = Role::Other;
+    match key {
+        "attack-resolved" | "exchange-run" | "damage-applied" | "wound-created" | "part-severed" => &[("attacker", A), ("actor", A), ("victim", T), ("target", T)],
+        "guard-resolved" => &[("defender", A), ("actor", A), ("attacker", T), ("target", T)],
+        "action-started" | "action-resolved" | "reacted" | "speech-act" | "engaged" | "disengaged" | "mercy-shown" => &[("actor", A), ("target", T)],
+        "action-intent-observed" => &[("observer", A), ("actor", A), ("source", T), ("target", T)],
+        "action-interrupted" | "status-applied" | "downed" | "died" | "stabilized" | "treated" | "summoned" | "tempo-granted" | "surrender-refused" | "caught" | "part-condition-changed" => &[("actor", A), ("victim", A), ("by", T), ("target", T)],
+        "intercepted" => &[("protector", A), ("actor", A), ("protected", T), ("target", T), ("attacker", O), ("other", O)],
+        _ => &[("actor", A)],
+    }
+}
+
+/// Number of event kinds a pack must weigh and give a fallback template for.
+pub const KINDS: usize = EVENT_KINDS;
+
+/// Holes every phrase for a key can rely on, whatever the moment. An unconditional
+/// (fallback) template may use only these, so narration can never leave a hole unfilled.
+pub fn guaranteed(key: &str, hole: Hole) -> bool {
+    let person = |role: Role| match (key, role) {
+        ("battle-started" | "battle-ended" | "side-resolved" | "objective-met" | "zone-changed" | "script-event", _) => false,
+        // Harm can come from nobody in particular (a bleed, a fall): only the one harmed is certain.
+        ("damage-applied" | "wound-created" | "part-severed", role) => role == Role::Target,
+        (_, Role::Actor) => true,
+        ("attack-resolved" | "exchange-run" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
+        ("intercepted", Role::Other) => true,
+        _ => false,
+    };
+    match hole {
+        Hole::Person(role, _) => person(role),
+        Hole::Verb => matches!(key, "attack-resolved"),
+        Hole::Count => matches!(key, "exchange-run"),
+        Hole::Parties => true,
+        // A stalemate has no winners, so not even the ending can count on them.
+        Hole::Winners | Hole::Losers => false,
+        Hole::Part => matches!(key, "part-condition-changed" | "part-severed" | "wound-created" | "item-recovered"),
+        Hole::Item => matches!(key, "item-dropped" | "item-recovered"),
+        Hole::Armor => matches!(key, "armor-damaged"),
+        Hole::Ability => matches!(key, "action-started" | "action-resolved" | "action-interrupted" | "speech-act" | "reacted" | "intent-rejected"),
+        Hole::Status => matches!(key, "status-applied" | "status-expired"),
+        Hole::Wound => matches!(key, "wound-created"),
+        Hole::Cue => matches!(key, "action-intent-observed"),
+        Hole::Gauge => matches!(key, "gauge-changed"),
+        Hole::Fact => matches!(key, "fact-learned"),
+        Hole::Weapon => false,
+    }
+}

@@ -26,6 +26,14 @@ enum Cmd {
         #[arg(short, long)]
         out: PathBuf,
     },
+    /// Compile a battle narration directory against a compiled battle pack.
+    BuildBattleText {
+        dir: PathBuf,
+        #[arg(long)]
+        battle_pack: PathBuf,
+        #[arg(short, long)]
+        out: PathBuf,
+    },
     /// Compile scenario files against a compiled battle pack.
     BuildScenarios {
         dir: PathBuf,
@@ -69,6 +77,12 @@ fn main() -> Result<()> {
         Cmd::BuildBattle { dir, out } => {
             let pack = a2_cardinal::battle::compile_battle(&dir)?;
             write(&out, pack.to_bytes(), pack.fingerprint())
+        }
+        Cmd::BuildBattleText { dir, battle_pack, out } => {
+            let bytes = std::fs::read(&battle_pack).into_diagnostic()?;
+            let pack = a2_battle::BattlePack::from_bytes(&bytes).map_err(|error| miette::miette!("{}: {error}", battle_pack.display()))?;
+            let text = a2_cardinal::battle::text::compile_text(&dir, &pack)?;
+            write(&out, text.to_bytes(), text.fingerprint())
         }
         Cmd::BuildScenarios { dir, battle_pack, out } => {
             let bytes = std::fs::read(&battle_pack).into_diagnostic()?;

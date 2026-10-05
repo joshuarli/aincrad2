@@ -1,0 +1,77 @@
+// Openings, departures and how it ended.
+
+phrase "battle-started" {
+    text "It was {parties}."
+}
+phrase "battle-started" when="duel=true" {
+    text "{parties} faced each other."
+    text "{parties} squared off."
+}
+
+phrase "fled" {
+    text "{actor} broke away and ran."
+    text "{actor} turned and ran."
+    text "{actor} got clear and did not look back."
+}
+phrase "left" {
+    text "{actor} was out of the fight."
+}
+phrase "caught" {
+    text "{actor} tried to run, and {by} was on {actor.them} before {actor.they} had gone three steps."
+    text "{by} cut off {actor}'s escape."
+}
+phrase "routed" {
+    text "{actor}'s nerve broke."
+    text "{actor} wanted only to be away."
+}
+phrase "surrendered" {
+    text "{actor} threw down what {actor.they} held and yielded."
+    text "{actor} gave up the fight."
+}
+phrase "surrender-refused" {
+    text "{actor} tried to yield, and {by} would not have it."
+    text "{actor} raised empty hands; {by} kept coming."
+}
+phrase "mercy-shown" {
+    text "{actor} stood over {target} and let {target.them} live."
+    text "{actor} could have finished {target}, and did not."
+}
+phrase "intercepted" {
+    text "{protector} stepped in front of {protected} and took what {attacker} had meant for {protected.them}."
+    text "{protector} put {protector.themself} between {attacker} and {protected}."
+}
+phrase "speech-act" {
+    text "{actor} called out."
+}
+phrase "objective-met" {
+    text "It was decided."
+}
+phrase "side-resolved" {
+    text "The fight was settled."
+}
+
+phrase "battle-ended" {
+    text "The fight between {parties} was over."
+}
+phrase "battle-ended" when="ending=killed" {
+    text "{winners} left {losers} dead."
+    text "{losers} did not survive {winners}."
+}
+phrase "battle-ended" when="ending=killed duel=true" {
+    text "{winners} killed {losers}."
+    text "{losers} died fighting {winners}."
+    text "{winners} walked away; {losers} did not."
+}
+phrase "battle-ended" when="ending=routed" {
+    text "{losers} ran from {winners}."
+    text "{winners} held the ground; {losers} fled."
+}
+phrase "battle-ended" when="ending=yielded" {
+    text "{losers} yielded to {winners}."
+}
+phrase "battle-ended" when="ending=spared" {
+    text "{winners} beat {losers} and let it end there."
+}
+phrase "battle-ended" when="ending=stalemate" {
+    text "Neither side could finish it; {parties} parted with nothing settled."
+}

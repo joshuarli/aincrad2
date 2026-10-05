@@ -149,6 +149,8 @@ pub struct Core {
     pub downed: Option<StatusId>,
     pub shaken: Option<StatusId>,
     pub broken: Option<StatusId>,
+    /// Held while a dropped weapon lies within reach of a hand that could wield it.
+    pub disarmed: Option<StatusId>,
     pub grip: Option<CapacityId>,
     pub mobility: Option<CapacityId>,
     /// The fact kind that records how well a technique's telegraph is known.
@@ -415,6 +417,8 @@ pub struct AbilityDef {
     pub active: u32,
     pub recovery: u32,
     pub requires: Predicate,
+    /// What must hold of the primary target for it to be a legal one.
+    pub target_requires: Predicate,
     pub target: TargetKind,
     pub shape: Selector,
     /// Farthest band distance to the primary target; `None` takes the weapon's reach.
@@ -554,6 +558,8 @@ pub enum Effect {
     Protect { status: StatusId, ticks: u32 },
     /// Grants the target an immediate decision.
     Tempo,
+    /// The actor takes a dropped weapon back up in whatever hand can still hold it.
+    Rearm,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

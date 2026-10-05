@@ -72,8 +72,10 @@ probe: ## Fast three-seed population diagnostic; full acceptance checks remain r
 content: battle-content ## Compile content/$(PACK) and the battle packs into target/content/
 	cargo run --quiet --release -p a2-cardinal -- build content/$(PACK) -o target/content/$(PACK).pack
 
-battle-content: ## Compile content/battle and the battle scenarios into target/content/
+battle-content: ## Compile content/battle, content/battle-text and the battle scenarios into target/content/
 	cargo run --quiet --release -p a2-cardinal -- build-battle content/battle -o target/content/battle.pack
+	cargo run --quiet --release -p a2-cardinal -- build-battle-text content/battle-text \
+		--battle-pack target/content/battle.pack -o target/content/battle-text.pack
 	cargo run --quiet --release -p a2-cardinal -- build-scenarios tests/battle/scenarios \
 		--battle-pack target/content/battle.pack -o target/content/scenarios.pack
 

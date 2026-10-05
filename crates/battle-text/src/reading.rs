@@ -1,0 +1,330 @@
+//! Reading a battle: the Log reduced into beats. A beat is the unit of narration: one
+//! action's resolution with everything it caused, cast into roles and weighed.
+
+use a2_battle::ids::*;
+use a2_battle::pack::{BattlePack, EquipKind, GuardKind, Leave};
+use a2_battle::record::{Condition, Degree, Event, EventKind, Log, Trace};
+use a2_battle::setup::{Setup, SideResult, Subject};
+use a2_battle::{Battle, Recorder};
+
+use crate::dossier::Dossier;
+use crate::pack::{Ending, NarrationPack};
+
+/// Everything the narrator is given. It never sees the world, only this.
+#[derive(Clone, Copy)]
+pub struct Source<'a> {
+    pub pack: &'a BattlePack,
+    pub text: &'a NarrationPack,
+    pub setup: &'a Setup,
+    pub dossier: &'a Dossier,
+    pub log: &'a Log,
+    pub trace: Option<&'a Trace>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Viewpoint {
+    /// The chronicler: knows every name and saw everything.
+    Omniscient,
+    /// One of the combatants: names only the techniques they know.
+    Participant(ActorId),
+}
+
+/// What can be said of a beat, for template conditions and holes.
+#[derive(Clone, Debug, Default)]
+pub struct Features {
+    pub actor: Option<ActorId>,
+    pub target: Option<ActorId>,
+    pub other: Option<ActorId>,
+    pub ability: Option<AbilityId>,
+    pub channel: Option<ChannelId>,
+    /// The acting combatant's weapon at that moment.
+    pub weapon: Option<EquipmentId>,
+    pub weapon_provenance: u32,
+    pub family: Option<FamilyId>,
+    /// The part the beat is about, and whose body it belongs to.
+    pub part: Option<PartId>,
+    pub part_of: Option<ActorId>,
+    /// The struck part was holding its owner's weapon of this family.
+    pub part_holds: Option<FamilyId>,
+    pub degree: Option<Degree>,
+    pub severity: u8,
+    pub wound: Option<WoundId>,
+    pub status: Option<StatusId>,
+    pub condition: Option<Condition>,
+    pub guard: Option<GuardKind>,
+    pub held: Option<bool>,
+    /// Armor or a guard took the whole blow.
+    pub stopped: bool,
+    pub finisher: bool,
+    pub killed: bool,
+    pub severed: bool,
+    pub dropped: bool,
+    pub item: Option<EquipmentId>,
+    pub item_provenance: u32,
+    pub armor: Option<EquipmentId>,
+    pub cue: Option<CueId>,
+    pub gauge: Option<GaugeId>,
+    pub fact: Option<FactKey>,
+    pub count: u16,
+    pub desperate: bool,
+    pub ending: Option<Ending>,
+    pub side: Option<SideId>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Beat {
+    pub id: u32,
+    /// Index of the event that opened the beat.
+    pub root: usize,
+    /// Index of the event the beat is named for.
+    pub lead: usize,
+    pub key: &'static str,
+    pub features: Features,
+    /// Every event the beat accounts for, ascending.
+    pub evidence: Vec<EventId>,
+    pub span: (u32, u32),
+    /// 0..=1000.
+    pub significance: i32,
+    /// Events inside the beat heavy enough to deserve a sentence of their own.
+    pub followups: Vec<usize>,
+    /// The storylet that recognized it, when it is an interpretation rather than a moment.
+    pub storylet: Option<u16>,
+}
+
+/// What the narrator tracks about each combatant while reading.
+#[derive(Clone, Debug)]
+struct Holding {
+    actor: ActorId,
+    weapon: Option<(EquipmentId, u32, Option<PartId>)>,
+    natural: Option<EquipmentId>,
+    vitality: i32,
+    vitality_max: i32,
+}
+
+pub struct Reading<'a> {
+    pub source: Source<'a>,
+    pub beats: Vec<Beat>,
+    /// For each event (by position in the log), the beat that accounts for it.
+    pub owner: Vec<Option<u32>>,
+    pub duel: bool,
+    pub hits: u32,
+}
+
+impl<'a> Source<'a> {
+    pub fn index_of(&self, id: EventId) -> Option<usize> { self.log.events.binary_search_by_key(&id, |event| event.id).ok() }
+    pub fn species(&self, actor: ActorId) -> Option<SpeciesId> { self.setup.combatants.iter().find(|combatant| combatant.id == actor).map(|combatant| combatant.species) }
+    pub fn body(&self, actor: ActorId) -> Option<&'a a2_battle::pack::BodyPlanDef> { self.setup.combatants.iter().find(|combatant| combatant.id == actor).map(|combatant| &self.pack.bodies[combatant.body.index()]) }
+    pub fn side(&self, actor: ActorId) -> Option<SideId> { self.setup.combatants.iter().find(|combatant| combatant.id == actor).map(|combatant| combatant.side) }
+
+    /// Whether `viewpoint` knows the ability by name by `event`.
+    pub fn knows(&self, viewpoint: Viewpoint, ability: AbilityId, upto: usize) -> bool {
+        let Viewpoint::Participant(viewer) = viewpoint else { return true; };
+        // Techniques with no telegraph have no signature to learn: everyone can name them.
+        if self.pack.abilities[ability.index()].telegraph.is_empty() { return true; }
+        let Some(signature) = self.pack.core.signature else { return true; };
+        let subject = Subject::Ability(ability);
+        let briefed = self.setup.combatants.iter().find(|combatant| combatant.id == viewer).is_some_and(|combatant| {
+            combatant.knowledge.iter().any(|fact| fact.key == signature && fact.subject == subject && fact.confidence >= self.pack.rules.known_confidence)
+        });
+        briefed || self.log.events[..upto.min(self.log.events.len())].iter().any(|event| matches!(event.kind, EventKind::FactLearned { actor, fact, subject: learned } if actor == viewer && fact == signature && learned == subject))
+    }
+}
+
+fn weapon_family(pack: &BattlePack, equipment: EquipmentId) -> Option<FamilyId> {
+    match &pack.equipment[equipment.index()].kind { EquipKind::Weapon(weapon) => Some(weapon.family), EquipKind::Armor(_) => None }
+}
+
+/// Event kinds that open a beat of their own rather than joining the beat that caused them.
+fn opens(kind: &EventKind) -> bool {
+    matches!(kind, EventKind::BattleStarted | EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::AttackResolved { .. } | EventKind::ScriptEvent { .. }
+        | EventKind::BattleEnded { .. } | EventKind::SideResolved { .. } | EventKind::ObjectiveMet { .. })
+}
+
+impl<'a> Reading<'a> {
+    pub fn new(source: Source<'a>) -> Reading<'a> {
+        let pack = source.pack;
+        let events = &source.log.events;
+        // The engine's own opening state supplies what the log cannot: gauge maxima.
+        let opening = Battle::new(pack, source.setup, Recorder::Off);
+        let mut holdings: Vec<Holding> = opening.state().actors.iter().map(|fighter| {
+            let weapon = fighter.gear.iter().find(|gear| !gear.lost && !pack.equipment[gear.def.index()].natural && weapon_family(pack, gear.def).is_some()).map(|gear| (gear.def, gear.provenance, gear.part));
+            let natural = fighter.gear.iter().find(|gear| pack.equipment[gear.def.index()].natural && weapon_family(pack, gear.def).is_some()).map(|gear| gear.def);
+            let vitality = fighter.gauges[pack.core.vitality.index()];
+            Holding { actor: fighter.id, weapon, natural, vitality: vitality.cur, vitality_max: vitality.max.max(1) }
+        }).collect();
+        let root = events.first().map(|event| event.id);
+        let mut owner: Vec<Option<u32>> = vec![None; events.len()];
+        let mut beats: Vec<Beat> = Vec::new();
+        let mut hits = 0;
+        for (index, event) in events.iter().enumerate() {
+            let parent = event.cause.filter(|cause| Some(*cause) != root).and_then(|cause| source.index_of(cause)).and_then(|at| owner[at]);
+            let beat = match parent {
+                Some(beat) if !opens(&event.kind) => beat,
+                _ => {
+                    beats.push(Beat { id: beats.len() as u32, root: index, lead: index, key: event.kind.key(), features: Features::default(), evidence: Vec::new(), span: (event.tick, event.tick), significance: 0, followups: Vec::new(), storylet: None });
+                    beats.len() as u32 - 1
+                }
+            };
+            owner[index] = Some(beat);
+            let beat = &mut beats[beat as usize];
+            beat.evidence.push(event.id);
+            beat.span.1 = event.tick;
+            let features = &mut beat.features;
+            let hold = |actor: ActorId| holdings.iter().position(|holding| holding.actor == actor);
+            match event.kind {
+                EventKind::AttackResolved { attacker, target, ability, location, degree, .. } => {
+                    if degree >= Degree::Graze { hits += 1; }
+                    features.actor = Some(attacker);
+                    features.target = Some(target);
+                    features.ability = Some(ability);
+                    features.degree = Some(degree);
+                    features.part = location;
+                    features.part_of = Some(target);
+                    if let Some(at) = hold(attacker) {
+                        let wielded = holdings[at].weapon.map(|(equipment, provenance, _)| (equipment, provenance)).or(holdings[at].natural.map(|equipment| (equipment, 0)));
+                        if let Some((equipment, provenance)) = wielded {
+                            features.weapon = Some(equipment);
+                            features.weapon_provenance = provenance;
+                            features.family = weapon_family(pack, equipment);
+                            if let EquipKind::Weapon(weapon) = &pack.equipment[equipment.index()].kind { features.channel = Some(weapon.channel); }
+                        }
+                    }
+                    if let (Some(part), Some(at)) = (location, hold(target)) && let Some((equipment, _, Some(mount))) = holdings[at].weapon && mount == part { features.part_holds = weapon_family(pack, equipment); }
+                    if let Some(at) = hold(target) { features.desperate = holdings[at].vitality * i32::from(pack.rules.health_bands.max(1)) <= holdings[at].vitality_max; }
+                    // A blow that never reaches the body was stopped; later events correct this.
+                    features.stopped = degree != Degree::Miss;
+                }
+                EventKind::GuardResolved { defender, attacker, kind, held, .. } => {
+                    features.guard = Some(kind);
+                    features.held = Some(held);
+                    if features.actor.is_none() { features.actor = Some(defender); features.target = Some(attacker); }
+                }
+                EventKind::ArmorDamaged { equipment, .. } => features.armor = Some(equipment),
+                EventKind::DamageApplied { target, by, part, channel, amount, vitality } => {
+                    if amount > 0 || vitality > 0 { features.stopped = false; }
+                    features.channel = Some(channel);
+                    if features.target.is_none() { features.actor = by; features.target = Some(target); features.part = part; features.part_of = Some(target); }
+                    if let Some(at) = hold(target) { holdings[at].vitality = (holdings[at].vitality - vitality).max(0); }
+                }
+                EventKind::WoundCreated { target, part, kind, severity } => {
+                    if severity >= features.severity { features.severity = severity; features.wound = Some(kind); }
+                    if features.target.is_none() { features.target = Some(target); features.part = Some(part); features.part_of = Some(target); }
+                }
+                EventKind::PartConditionChanged { actor, part, to, .. } => {
+                    if features.condition.is_none_or(|known| to > known) { features.condition = Some(to); }
+                    if features.actor.is_none() { features.actor = Some(actor); features.part = Some(part); features.part_of = Some(actor); }
+                }
+                EventKind::PartSevered { actor, part, by } => {
+                    if features.actor.is_none() { features.actor = by; }
+                    features.severed = true;
+                    if features.target.is_none() { features.target = Some(actor); features.part = Some(part); features.part_of = Some(actor); }
+                }
+                EventKind::ItemDropped { actor, equipment, .. } => {
+                    features.item = Some(equipment);
+                    features.dropped = true;
+                    if let Some(at) = hold(actor) && let Some((held, provenance, _)) = holdings[at].weapon && held == equipment { features.item_provenance = provenance; holdings[at].weapon = None; }
+                    if features.actor.is_none() { features.actor = Some(actor); }
+                }
+                EventKind::ItemRecovered { actor, equipment, part } => {
+                    features.item = Some(equipment);
+                    features.part = Some(part);
+                    features.part_of = Some(actor);
+                    if let Some(at) = hold(actor) {
+                        let provenance = source.setup.combatants.iter().find(|combatant| combatant.id == actor).and_then(|combatant| combatant.equipment.iter().find(|equipped| equipped.equipment == equipment)).map_or(0, |equipped| equipped.provenance);
+                        holdings[at].weapon = Some((equipment, provenance, Some(part)));
+                        features.item_provenance = provenance;
+                    }
+                    features.actor = Some(actor);
+                }
+                EventKind::StatusApplied { actor, status, by, .. } => {
+                    if features.status.is_none() { features.status = Some(status); }
+                    if features.actor.is_none() { features.actor = Some(actor); features.target = by; }
+                }
+                EventKind::StatusExpired { actor, status } => { if features.actor.is_none() { features.actor = Some(actor); features.status = Some(status); } }
+                EventKind::GaugeChanged { actor, gauge, from, to } => {
+                    features.gauge = Some(gauge);
+                    if gauge == pack.core.vitality && let Some(at) = hold(actor) { holdings[at].vitality = (holdings[at].vitality + to - from).max(0); }
+                    if features.actor.is_none() { features.actor = Some(actor); }
+                }
+                EventKind::Downed { actor, by } => { features.finisher = true; if features.actor.is_none() { features.actor = Some(actor); features.target = by; } }
+                EventKind::Died { actor, by } => {
+                    features.finisher = true;
+                    features.killed = true;
+                    // Someone already down who dies was finished or faded, not struck dead on their feet.
+                    if features.actor.is_none() { features.actor = Some(actor); features.target = by; features.desperate = hold(actor).is_some_and(|at| holdings[at].vitality == 0); }
+                }
+                EventKind::ActionStarted { actor, ability, target, .. } => { features.actor = Some(actor); features.target = target; features.ability = Some(ability); }
+                EventKind::ActionIntentObserved { cue, .. } => { if features.cue.is_none() { features.cue = Some(cue); } }
+                EventKind::ActionResolved { actor, ability } => { features.actor = Some(actor); features.ability = Some(ability); }
+                EventKind::ActionInterrupted { actor, ability, by, .. } => { if features.actor.is_none() { features.actor = Some(actor); features.target = by; features.ability = Some(ability); } }
+                EventKind::Intercepted { protector, protected, attacker } => { features.other = Some(attacker); if features.actor.is_none() { features.actor = Some(protector); features.target = Some(protected); } }
+                EventKind::Fled { actor } | EventKind::Routed { actor } | EventKind::Surrendered { actor } | EventKind::Left { actor, how: Leave::Flee | Leave::Surrender }
+                | EventKind::TriggerCapped { actor } | EventKind::MoraleStateChanged { actor, .. } | EventKind::Moved { actor, .. } | EventKind::IntentRejected { actor, .. } => { if features.actor.is_none() { features.actor = Some(actor); } }
+                EventKind::Stabilized { actor, by } | EventKind::Treated { actor, by, .. } | EventKind::TempoGranted { actor, by } | EventKind::SurrenderRefused { actor, by } | EventKind::Caught { actor, by } => {
+                    if features.actor.is_none() || matches!(event.kind, EventKind::Caught { .. } | EventKind::SurrenderRefused { .. }) { features.actor = Some(actor); features.target = Some(by); }
+                }
+                EventKind::SpeechAct { actor, ability, target } => { features.actor = Some(actor); features.target = target; features.ability = Some(ability); }
+                EventKind::Reacted { actor, ability, against } => { if features.actor.is_none() { features.actor = Some(actor); features.target = Some(against); features.ability = Some(ability); } }
+                EventKind::Engaged { actor, with } => { if features.actor.is_none() { features.actor = Some(actor); features.target = Some(with); } }
+                EventKind::Disengaged { actor, from } => { if features.actor.is_none() { features.actor = Some(actor); features.target = Some(from); } }
+                EventKind::Summoned { actor, by } => { if features.actor.is_none() { features.actor = Some(actor); features.target = by; } }
+                EventKind::FactLearned { actor, fact, subject } => {
+                    features.fact = Some(fact);
+                    if let Subject::Ability(ability) = subject { features.ability = Some(ability); }
+                    if features.actor.is_none() { features.actor = Some(actor); }
+                }
+                EventKind::MercyShown { actor, to } => { features.actor = Some(actor); features.target = Some(to); }
+                EventKind::ScriptEvent { actor, .. } => features.actor = actor,
+                EventKind::SideResolved { side, result } => {
+                    features.side = Some(side);
+                    features.ending = Some(match result { SideResult::Fled => Ending::Routed, SideResult::Surrendered => Ending::Yielded, SideResult::Stalemate => Ending::Stalemate, SideResult::Won | SideResult::Lost => Ending::Killed });
+                }
+                EventKind::ObjectiveMet { side } => features.side = Some(side),
+                EventKind::ItemUsed { actor, .. } => { if features.actor.is_none() { features.actor = Some(actor); } }
+                EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::ZoneChanged { .. } => {}
+            }
+        }
+        let mut reading = Reading { source, beats, owner, duel: source.setup.combatants.len() == 2, hits };
+        reading.weigh();
+        reading
+    }
+
+    /// Names each beat for its heaviest event and weighs it.
+    fn weigh(&mut self) {
+        let source = self.source;
+        let events = &source.log.events;
+        for beat in &mut self.beats {
+            let positions: Vec<usize> = beat.evidence.iter().filter_map(|id| source.index_of(*id)).collect();
+            let weight = |index: usize| -> i32 {
+                let event: &Event = &events[index];
+                let base = source.text.weight(event.kind.index());
+                match event.kind {
+                    // A wound weighs by how grave it is; a ladder step by how far down it went.
+                    EventKind::WoundCreated { severity, .. } => base * i32::from(severity.clamp(1, 3)) / 2,
+                    EventKind::PartConditionChanged { to, .. } => match to { Condition::Wounded => base / 3, Condition::Crippled => base, Condition::Gone => base * 5 / 4, Condition::Sound => 0 },
+                    EventKind::AttackResolved { degree: Degree::Miss, .. } => base / 2,
+                    _ => base,
+                }
+            };
+            let lead_is_action = matches!(events[beat.lead].kind, EventKind::ActionResolved { .. });
+            // A plain action is named for what it did (fled, recovered a weapon, raised a guard).
+            if lead_is_action && let Some(&best) = positions.iter().skip(1).max_by_key(|&&index| (weight(index), std::cmp::Reverse(index))) && weight(best) > weight(beat.lead) {
+                beat.lead = best;
+                beat.key = events[best].kind.key();
+            }
+            let heaviest = positions.iter().map(|&index| weight(index)).max().unwrap_or(0);
+            let rest: i32 = positions.iter().map(|&index| weight(index)).sum::<i32>() - heaviest;
+            beat.significance = (heaviest + rest / 8).clamp(0, 1000);
+            let line = source.text.line_threshold;
+            let redundant = |kind: &EventKind| matches!(kind, EventKind::StatusApplied { status, .. } if Some(*status) == source.pack.core.downed || Some(*status) == source.pack.core.disarmed);
+            beat.followups = positions.iter().copied().filter(|&index| index != beat.lead && weight(index) >= line && followup(&events[index].kind) && !redundant(&events[index].kind)).collect();
+        }
+    }
+}
+
+/// Consequences that read as their own sentence after the blow that caused them.
+fn followup(kind: &EventKind) -> bool {
+    matches!(kind, EventKind::PartSevered { .. } | EventKind::ItemDropped { .. } | EventKind::Downed { .. } | EventKind::Died { .. } | EventKind::ActionInterrupted { .. }
+        | EventKind::StatusApplied { .. } | EventKind::PartConditionChanged { to: Condition::Crippled, .. } | EventKind::Fled { .. } | EventKind::Surrendered { .. }
+        | EventKind::Caught { .. } | EventKind::SurrenderRefused { .. } | EventKind::Stabilized { .. } | EventKind::Intercepted { .. } | EventKind::Routed { .. } | EventKind::MercyShown { .. })
+}

@@ -1,0 +1,197 @@
+// Global rule numbers and the names the engine itself gives meaning to.
+
+rules {
+    upkeep-ticks 10
+    // Ordinary action rates stay within 0.7x-1.4x; haste and slow may briefly leave it.
+    rate-band 700 1400
+    recovery-floor 2
+    opening-ticks 10
+
+    // The margin ladder. Scores sit near 100, so these are a few percent each.
+    margin-spread 30
+    graze-band 20
+    crit-margin 75
+    graze-damage 400
+    crit-coverage 500
+    open-crit-shift 30
+    precise-depth 1300
+
+    // Committed to an action, a fighter keeps only part of their evasion.
+    evasion-startup 700
+    evasion-recovery 500
+
+    aim-focus 6000
+    aim-penalty 25
+
+    capacity-wounded 800
+    capacity-crippled 300
+
+    // One tick of extra recovery per two points of stamina an action could not pay.
+    debt-ticks 500
+    health-bands 4
+    poise-reset 600
+
+    read-thresholds 60 100 140
+    known-confidence 128
+    signature-gain 40
+    signature-read 60
+    flee-edge 40
+
+    cohesion-loss 150
+    morale-ally-fell 250
+    morale-leader-fell 250
+    morale-ally-fled 120
+    morale-hurt 400
+    momentum-gain 12
+    momentum-loss 8
+    rage-hurt 600
+    rage-ally-fell 25
+}
+
+core {
+    vitality "vitality"
+    blood "blood"
+    stamina "stamina"
+    shock "shock"
+    poise "poise"
+    rate "rate"
+    accuracy "accuracy"
+    evasion "evasion"
+    guard "guard"
+    power "power"
+    perception "perception"
+    resolve "resolve"
+    wait "wait"
+    flee "flee"
+    surrender "surrender"
+    staggered "staggered"
+    downed "downed"
+    disarmed "disarmed"
+    tag-vital "vital"
+    tag-limb "limb"
+    tag-head "head"
+    grip "grip"
+    mobility "mobility"
+    signature "signature"
+}
+
+attribute "might"
+attribute "agility"
+attribute "endurance"
+attribute "perception"
+attribute "will"
+
+capacity "grip"
+capacity "mobility"
+capacity "vision"
+capacity "balance"
+capacity "breath"
+capacity "casting"
+
+// Agility 10 is the ordinary rate; each point is a tenth of it.
+stat "rate" {
+    add attribute="agility" permille=100000
+    clamp 400 2000
+    stage step=150 cap=3
+}
+stat "accuracy" {
+    base 60
+    add attribute="agility" permille=2000
+    add attribute="perception" permille=2000
+    scale-by "vision"
+    clamp 0 400
+    stage step=120 cap=4
+}
+stat "evasion" {
+    base 40
+    add attribute="agility" permille=3000
+    add attribute="perception" permille=1000
+    scale-by "mobility" "balance"
+    clamp 0 400
+    stage step=250 cap=4
+}
+// 100 delivers a blocking piece's full value.
+stat "guard" {
+    base 60
+    add attribute="might" permille=2000
+    add attribute="agility" permille=2000
+    clamp 0 300
+    stage step=150 cap=4
+}
+// Permille of a weapon's power the wielder delivers.
+stat "power" {
+    base 700
+    add attribute="might" permille=30000
+    clamp 300 2000
+    stage step=150 cap=4
+}
+stat "perception" {
+    add attribute="perception" permille=10000
+    scale-by "vision"
+    clamp 0 400
+}
+stat "resolve" {
+    add attribute="will" permille=10000
+    clamp 0 400
+}
+stat "toughness" {
+    add attribute="endurance" permille=10000
+}
+stat "wind" {
+    base 40
+    add attribute="endurance" permille=6000
+}
+stat "footing" {
+    base 20
+    add attribute="might" permille=2000
+    add attribute="endurance" permille=2000
+}
+
+// Edged weapons sever; they wear armor little and carry little through it.
+channel "slash" ablation=200 transfer=100 poise=500 sever-at=1000 shock=400
+// Points find gaps and pass through mail; they push nobody around.
+channel "pierce" ablation=100 transfer=0 poise=300 sever-at=1500 shock=300
+// Blunt force wrecks armor, bruises through it and takes footing; it ruins rather than severs.
+channel "blunt" ablation=600 transfer=500 poise=1200 sever-at=1800 shock=600
+
+gauge "vitality" {
+    max stat="toughness"
+    persistent
+}
+gauge "blood" {
+    max base=200
+    threshold below=500 status="faint"
+}
+gauge "stamina" {
+    max stat="wind"
+    regen 3
+    threshold below=150 status="winded"
+}
+gauge "shock" {
+    max base=100
+    start 0
+    regen 2 rest=0
+    visibility "hidden"
+    threshold at-least=600 status="reeling"
+    threshold at-least=1000 status="collapsed"
+}
+gauge "poise" {
+    max stat="footing"
+    regen 4
+    visibility "hidden"
+}
+
+fact "signature" salience=20
+
+cue "weapon-raised"
+cue "cut-committed"
+cue "point-leveled"
+cue "thrust-committed"
+cue "hammer-hefted"
+cue "smash-committed"
+cue "measuring-stance"
+cue "fist-cocked"
+cue "turning-to-run"
+cue "hands-raised"
+cue "reaching-down"
+cue "kneeling-down"

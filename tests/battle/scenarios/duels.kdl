@@ -1,0 +1,78 @@
+// Duels: anatomy, armor, channels and speed, each isolated by what it varies.
+
+scenario "duel-mirror" determinism=#true {
+    seeds 1 2000
+    swap-sides #true
+    side "left" objective="kill" {
+        combatant "a" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+    side "right" objective="kill" {
+        combatant "b" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+    metric "win-rate"
+}
+
+// The defender adds one covered piece per step; the same seeds run every step.
+scenario "duel-armor-ladder" determinism=#true {
+    seeds 1 2000
+    swap-sides #true
+    vary "defender-pieces" 0 1 2 3 4
+    side "attacker" objective="kill" {
+        combatant "a" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+    side "defender" objective="kill" {
+        combatant "d" species="human" doctrine="swing" {
+            equip weapon="longsword"
+            equip-ladder "defender-pieces" "mail-shirt" "mail-coif" "mail-sleeves" "mail-chausses"
+        }
+    }
+    metric "vitality-lost-per-hit" per="vary"
+    metric "defender-win-rate" per="vary"
+}
+
+// Every weapon family against every armor material.
+scenario "duel-channel-matrix" determinism=#true {
+    seeds 1 2000
+    swap-sides #true
+    kit "padded" "padded-cap" "padded-jack" "padded-sleeves" "padded-leggings"
+    kit "mail" "mail-coif" "mail-shirt" "mail-sleeves" "mail-chausses"
+    kit "plate" "plate-helm" "plate-cuirass" "plate-vambraces" "plate-greaves"
+    matrix "attacker.weapon" "longsword" "spear" "warhammer"
+    matrix "defender.armor" "none" "padded" "mail" "plate"
+    side "attacker" objective="kill" {
+        combatant "a" species="human" doctrine="swing"
+    }
+    side "defender" objective="kill" {
+        combatant "d" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+    metric "sever-per-limb-hit" per="matrix"
+    metric "fracture-per-limb-hit" per="matrix"
+}
+
+// Agility 10 is rate 1.0; the varied fighter runs from the bottom to the top of the band.
+scenario "duel-speed" determinism=#true {
+    seeds 1 2000
+    swap-sides #true
+    vary "agility" 7 8 10 12 14
+    side "varied" objective="kill" {
+        combatant "a" species="human" doctrine="swing" {
+            equip weapon="longsword"
+            bind attribute="agility"
+        }
+    }
+    side "steady" objective="kill" {
+        combatant "b" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+    metric "win-rate" per="vary"
+    metric "actions-per-1000-ticks" per="vary"
+}

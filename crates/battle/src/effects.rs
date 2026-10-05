@@ -157,6 +157,15 @@ impl Battle<'_> {
                 self.st.actors[ctx.actor].protecting = Some((target as u16, self.st.now + *ticks));
                 self.apply_status(ctx.actor, crate::statuses::Applying { ticks: *ticks, ..crate::statuses::Applying::new(*status, Some(ctx.actor)) }, ctx.cause);
             }
+            Effect::Rearm => {
+                let Some((gear, hand)) = self.recoverable(ctx.actor) else { return; };
+                let fighter = &mut self.st.actors[ctx.actor];
+                fighter.gear[gear].lost = false;
+                fighter.gear[gear].part = Some(PartId(hand as u8));
+                fighter.mods_dirty = true;
+                let (id, equipment) = (fighter.id, fighter.gear[gear].def);
+                self.emit(EventKind::ItemRecovered { actor: id, equipment, part: PartId(hand as u8) }, Some(ctx.cause));
+            }
             Effect::Tempo => {
                 if self.st.actors[target].life != LifeState::Active { return; }
                 let (id, by) = (self.st.actors[target].id, self.st.actors[ctx.actor].id);
@@ -213,7 +222,7 @@ impl Battle<'_> {
         crate::knowledge::remember(self.pack, &mut self.st.actors[actor], fact);
         if before < self.pack.rules.known_confidence && fact.confidence >= self.pack.rules.known_confidence {
             let id = self.st.actors[actor].id;
-            self.emit(EventKind::FactLearned { actor: id, fact: fact.key }, Some(cause));
+            self.emit(EventKind::FactLearned { actor: id, fact: fact.key, subject: fact.subject }, Some(cause));
         }
     }
 }

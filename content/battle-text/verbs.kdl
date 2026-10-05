@@ -1,0 +1,40 @@
+// Verbs for a landed blow, by weapon and by how much it did. Every verb takes what was
+// struck as its object: "slashed Kaito's arm", "cut deep into the wolf's flank".
+// Tier 0 is a graze, 1 a light blow, 2 a serious one, 3 a grave one.
+
+verbs "edge" family="sword" channel="slash" {
+    tier 0 "nicked" "grazed" "scored"
+    tier 1 "slashed" "cut" "sliced" "caught"
+    tier 2 "gashed" "cut deep into" "laid open" "bit into"
+    tier 3 "carved through" "hewed into" "split"
+    finisher "cut down" "felled" "finished"
+}
+verbs "point" family="spear" channel="pierce" {
+    tier 0 "pricked" "grazed" "scratched"
+    tier 1 "jabbed" "stabbed" "pierced" "struck"
+    tier 2 "ran into" "drove into" "punched through"
+    tier 3 "ran through" "transfixed" "spitted"
+    finisher "ran through" "brought down" "finished"
+}
+verbs "weight" family="hammer" channel="blunt" {
+    tier 0 "clipped" "glanced off" "brushed"
+    tier 1 "struck" "thumped" "battered" "hammered"
+    tier 2 "smashed" "cracked" "pounded" "drove into"
+    tier 3 "crushed" "shattered" "broke"
+    finisher "struck down" "beat down" "finished"
+}
+verbs "fist" family="unarmed" {
+    tier 0 "cuffed" "clipped" "brushed"
+    tier 1 "punched" "struck" "hit" "jabbed"
+    tier 2 "hammered" "drove a fist into" "pounded"
+    tier 3 "battered" "smashed"
+    finisher "beat down" "knocked down" "dropped"
+}
+// Whatever fits nothing above.
+verbs "plain" {
+    tier 0 "grazed" "clipped"
+    tier 1 "struck" "hit" "caught"
+    tier 2 "hurt" "struck hard at"
+    tier 3 "tore into" "broke"
+    finisher "brought down" "finished"
+}

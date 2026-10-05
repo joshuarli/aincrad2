@@ -1,0 +1,88 @@
+//! Sweep-based acceptance relations: what must be true of the distributions a scenario
+//! produces. Each reads counters by name from a full seed sweep.
+
+use crate::bounds;
+use crate::check::SuiteResult;
+use crate::lab::Lab;
+use crate::sweep::{self, CellStats, Sweep};
+
+pub(crate) fn sweep_of(lab: &Lab, scenario: &str) -> Result<Sweep, String> {
+    let scenario = lab.scenario(scenario).map_err(|error| error.to_string())?;
+    let result = sweep::run(lab, scenario, None);
+    for run in &result.runs {
+        if (run.timeouts * 1000) as i64 > i64::from(scenario.timeouts_below) * run.fights as i64 {
+            return Err(format!("{} [{}]: {} of {} fights hit a structural limit", scenario.name, run.cell, run.timeouts, run.fights));
+        }
+    }
+    Ok(result)
+}
+
+fn percent(permille: i64) -> String { format!("{}.{}%", permille / 10, permille % 10) }
+
+/// Identical builds, sides swapped by seed parity: neither side is favored.
+pub fn mirror_fairness(lab: &Lab, _: bool) -> SuiteResult {
+    let sweep = sweep_of(lab, "duel-mirror")?;
+    let run = &sweep.runs[0];
+    for side in ["left", "right"] {
+        let rate = run.win_rate(side);
+        if !(bounds::MIRROR_WIN.0..=bounds::MIRROR_WIN.1).contains(&rate) { return Err(format!("{side} wins {} of mirror duels; wanted {}..{}", percent(rate), percent(bounds::MIRROR_WIN.0), percent(bounds::MIRROR_WIN.1))); }
+    }
+    Ok(format!("left {} / right {} over {} duels", percent(run.win_rate("left")), percent(run.win_rate("right")), run.fights))
+}
+
+/// Each further covered piece lowers the vitality a landed hit takes, and never costs
+/// the wearer the fight (beyond noise).
+pub fn armor_monotonicity(lab: &Lab, _: bool) -> SuiteResult {
+    let sweep = sweep_of(lab, "duel-armor-ladder")?;
+    // Mean vitality lost per attacker hit, in thousandths so the comparison is exact in integers.
+    let per_hit = |run: &CellStats| run.ratio("vitality-dealt.attacker", "hits.attacker");
+    for pair in sweep.runs.windows(2) {
+        if per_hit(&pair[1]) >= per_hit(&pair[0]) { return Err(format!("vitality lost per hit does not fall from [{}] ({}) to [{}] ({})", pair[0].cell, per_hit(&pair[0]), pair[1].cell, per_hit(&pair[1]))); }
+        if pair[1].win_rate("defender") < pair[0].win_rate("defender") - bounds::ARMOR_STEP_TOLERANCE {
+            return Err(format!("defender win rate drops from {} at [{}] to {} at [{}]", percent(pair[0].win_rate("defender")), pair[0].cell, percent(pair[1].win_rate("defender")), pair[1].cell));
+        }
+    }
+    let steps: Vec<String> = sweep.runs.iter().map(|run| format!("{}:{}", per_hit(run), percent(run.win_rate("defender")))).collect();
+    Ok(format!("milli-vitality per hit : defender wins by piece count = {}", steps.join("  ")))
+}
+
+/// Edged weapons sever, blunt ones break; blunt wrecks plate, points pass through mail.
+pub fn channel_identity(lab: &Lab, _: bool) -> SuiteResult {
+    let sweep = sweep_of(lab, "duel-channel-matrix")?;
+    let cell = |weapon: &str, armor: &str| sweep.cell(&format!("attacker={weapon} defender={armor}"));
+    let (edged, blunt) = (cell("longsword", "none"), cell("warhammer", "none"));
+    for (name, run) in [("edged", edged), ("blunt", blunt)] {
+        if run.get("limb-hits.attacker") < bounds::CHANNEL_MIN_LIMB_HITS { return Err(format!("{name} vs unarmored landed only {} limb hits", run.get("limb-hits.attacker"))); }
+        if run.get("severs-on.defender") == 0 || run.get("limb-fractures-on.defender") == 0 { return Err(format!("{name} vs unarmored never severed or never fractured, so its rate cannot be compared")); }
+    }
+    // Rates per limb hit, compared by cross-multiplication to stay in integers.
+    let rate_at_least = |numerator: &str, a: &CellStats, b: &CellStats, factor: i64| a.get(numerator) * b.get("limb-hits.attacker") >= factor * b.get(numerator) * a.get("limb-hits.attacker");
+    if !rate_at_least("severs-on.defender", edged, blunt, bounds::SEVER_EDGED_OVER_BLUNT) { return Err(format!("edged severs {} of {} limb hits, blunt {} of {}", edged.get("severs-on.defender"), edged.get("limb-hits.attacker"), blunt.get("severs-on.defender"), blunt.get("limb-hits.attacker"))); }
+    if !rate_at_least("limb-fractures-on.defender", blunt, edged, bounds::FRACTURE_BLUNT_OVER_EDGED) { return Err(format!("blunt fractures {} of {} limb hits, edged {} of {}", blunt.get("limb-fractures-on.defender"), blunt.get("limb-hits.attacker"), edged.get("limb-fractures-on.defender"), edged.get("limb-hits.attacker"))); }
+    let ablation = |run: &CellStats| run.ratio("ablation-on.defender", "hits.attacker");
+    if ablation(cell("warhammer", "plate")) <= ablation(cell("longsword", "plate")) { return Err(format!("against plate, blunt ablates {} per hit and edged {}", ablation(cell("warhammer", "plate")), ablation(cell("longsword", "plate")))); }
+    let through = |run: &CellStats| run.ratio("delivered.attacker", "hits.attacker");
+    if through(cell("spear", "mail")) <= through(cell("longsword", "mail")) { return Err(format!("against mail, pierce delivers {} per hit and edged {}", through(cell("spear", "mail")), through(cell("longsword", "mail")))); }
+    Ok(format!("sever/limb-hit edged {}:{} blunt {}:{}; fracture blunt {} edged {}; plate ablation blunt {} > edged {}; mail penetration pierce {} > edged {}",
+        edged.get("severs-on.defender"), edged.get("limb-hits.attacker"), blunt.get("severs-on.defender"), blunt.get("limb-hits.attacker"),
+        blunt.get("limb-fractures-on.defender"), edged.get("limb-fractures-on.defender"), ablation(cell("warhammer", "plate")), ablation(cell("longsword", "plate")), through(cell("spear", "mail")), through(cell("longsword", "mail"))))
+}
+
+/// Faster fighters win more, and act in proportion to their rate.
+pub fn speed(lab: &Lab, _: bool) -> SuiteResult {
+    let sweep = sweep_of(lab, "duel-speed")?;
+    for pair in sweep.runs.windows(2) {
+        if pair[1].win_rate("varied") <= pair[0].win_rate("varied") { return Err(format!("win rate does not rise from [{}] ({}) to [{}] ({})", pair[0].cell, percent(pair[0].win_rate("varied")), pair[1].cell, percent(pair[1].win_rate("varied")))); }
+    }
+    // Actions per tick relative to the steady fighter in the same fights, so fight length cancels.
+    let pace = |run: &CellStats| run.ratio("actions.varied", "actions.steady");
+    let mut notes = Vec::new();
+    for run in &sweep.runs {
+        let agility = i64::from(run.vary.expect("the speed ladder varies agility"));
+        let expected = agility * 100;
+        let error = (pace(run) - expected).abs() * 1000 / expected;
+        notes.push(format!("{agility}:{}", pace(run)));
+        if error > bounds::SPEED_SCALING_TOLERANCE { return Err(format!("at agility {agility} the fighter acts {}‰ as often as an ordinary one; expected {expected}‰ within {}‰", pace(run), bounds::SPEED_SCALING_TOLERANCE)); }
+    }
+    Ok(format!("wins rise with rate; relative action pace by agility {}", notes.join(" ")))
+}

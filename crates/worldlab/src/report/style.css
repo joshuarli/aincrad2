@@ -564,6 +564,20 @@ body[data-inspecting] #scrim { opacity: 1; pointer-events: auto; }
 .calc ol { padding-left: 1.2em; margin-bottom: var(--space-3); }
 .calc .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .calc .surprise { margin-top: var(--space-2); color: var(--warn); }
+.calc li { margin-bottom: var(--space-2); }
+.calc .stage { display: inline-block; min-width: 5.5em; font: 600 var(--text-xs) / 1.5 var(--font-sans); color: var(--text-muted); }
+
+/* Narrated battle sheet: a headline, tiers behind a switch, rounds of steps. */
+.battle-sheet { display: grid; gap: var(--space-4); }
+.battle-sheet .headline { font: 600 var(--text-lg) / 1.3 var(--font-serif); }
+.battle-sheet .tier p { font-size: var(--text-prose); line-height: 1.6; }
+.battle-sheet .tier[hidden] { display: none; }
+.battle-sheet .tier:not([hidden]) { display: grid; gap: var(--space-5); }
+.tiers { display: flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-pill); background: var(--sunken); width: fit-content; }
+.tiers button { padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); font: 600 var(--text-xs) / 1.6 var(--font-sans); cursor: pointer; }
+.tiers button[aria-selected="true"] { background: var(--surface); color: var(--text); }
+.beat[data-kind="maim"] .line { color: var(--bad); }
+.beat[data-kind="frame"] .line { font-family: var(--font-serif); font-style: italic; }
 
 /* ── Colophon ────────────────────────────────────────────────────────────── */
 .colophon { margin-block: var(--space-8) var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--line); font: var(--text-xs) / 1.6 var(--font-sans); color: var(--text-muted); }

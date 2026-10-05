@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use a2_battle::scenario::{Cell, Instance, Scenario, ScenarioPack};
 use a2_battle::{BattlePack, Doctrine, Outcome, Recorder};
+use a2_battle_text::{Dossier, NarrationPack, PersonCard, Pronouns};
 use miette::{Result, miette};
 
 /// Where the authored sources live. Every command accepts overrides.
@@ -23,13 +24,15 @@ pub struct Sources {
 pub struct Lab {
     pub pack: BattlePack,
     pub scenarios: ScenarioPack,
+    pub text: NarrationPack,
 }
 
 impl Lab {
     pub fn load(sources: &Sources) -> Result<Lab> {
         let pack = a2_cardinal::battle::compile_battle(&sources.content)?;
         let scenarios = a2_cardinal::battle::compile_scenarios(&sources.scenarios, &pack)?;
-        Ok(Lab { pack, scenarios })
+        let text = a2_cardinal::battle::text::compile_text(&sources.text, &pack)?;
+        Ok(Lab { pack, scenarios, text })
     }
 
     pub fn scenario(&self, name: &str) -> Result<&Scenario> {
@@ -49,3 +52,22 @@ pub fn recorder(name: &str) -> Result<Recorder> {
 
 /// The workspace root, for commands that read or write project files.
 pub fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).expect("workspace root").to_path_buf() }
+
+/// Names for people in fights that have no world behind them.
+const NAMES: [&str; 24] = ["Ren", "Kaito", "Mei", "Sora", "Haru", "Aki", "Yuna", "Riku", "Nao", "Tomo", "Hina", "Daichi", "Emi", "Kenta", "Mio", "Shun", "Rin", "Yuto", "Saki", "Jun", "Kana", "Itsuki", "Noa", "Takumi"];
+
+impl Lab {
+    /// A stand-in dossier: people (species tagged `person`) get names by id, creatures
+    /// are called by their kind. Pronouns stay the default.
+    pub fn dossier(&self, instance: &Instance) -> Dossier {
+        let person = self.pack.tag("person");
+        Dossier {
+            people: instance.setup.combatants.iter().map(|combatant| {
+                let named = person.is_some_and(|tag| self.pack.species[combatant.species.index()].tags.contains(&tag));
+                PersonCard { actor: combatant.id, name: if named { NAMES[usize::from(combatant.id.0) % NAMES.len()].to_owned() } else { String::new() }, pronouns: if named { Pronouns::They } else { Pronouns::It }, traits: Vec::new(), history: Vec::new() }
+            }).collect(),
+            relations: Vec::new(),
+            items: Vec::new(),
+        }
+    }
+}

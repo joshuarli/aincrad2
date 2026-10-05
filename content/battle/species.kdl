@@ -1,0 +1,15 @@
+species "human" body="humanoid" doctrine="swing" downed=#true tags="humanoid person" {
+    attribute "might" 10
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "perception" 10
+    attribute "will" 10
+    gauges "blood" "stamina" "shock" "poise"
+    natural "fists"
+    ability "guard"
+    ability "dodge"
+    ability "flee"
+    ability "surrender"
+    ability "recover-weapon"
+    ability "stabilize"
+}

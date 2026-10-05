@@ -95,7 +95,7 @@ impl Battle<'_> {
                 stacks.clamp(1, cap)
             }
         };
-        if !def.modifiers.is_empty() { fighter.dirty = true; }
+        if !def.modifiers.is_empty() { fighter.mods_dirty = true; }
         let id = fighter.id;
         if until != 0 { self.schedule(until, OccPhase::Expire, self.source(actor, 0), What::Expire { actor: actor as u16, uid }); }
         let by_id = by.map(|by| self.st.actors[by].id);
@@ -109,7 +109,7 @@ impl Battle<'_> {
             }
         }
         if def.no_act || def.open { self.interrupt(actor, by, true, event); }
-        if self.st.actors[actor].dirty { self.refresh(actor); }
+        if self.st.actors[actor].mods_dirty { self.refresh(actor); }
         self.fire_status(actor, status, TriggerKind::Applied, by, event, 0);
         true
     }
@@ -132,7 +132,7 @@ impl Battle<'_> {
             let morale = if has(pack.core.broken) { MoraleState::Broken } else if has(pack.core.shaken) { MoraleState::Shaken } else { MoraleState::Steady };
             if morale != fighter.morale { self.st.actors[actor].morale = morale; self.emit(EventKind::MoraleStateChanged { actor: id, state: morale }, Some(event)); }
         }
-        if !def.modifiers.is_empty() { self.refresh(actor); }
+        if !def.modifiers.is_empty() { self.st.actors[actor].mods_dirty = true; self.refresh(actor); }
         self.fire_effects(actor, state.by.map(usize::from), def.triggers.iter().filter(|(kind, _)| *kind == TriggerKind::Expired).map(|(_, effects)| effects.as_slice()), event, 0);
     }
 

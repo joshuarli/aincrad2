@@ -86,7 +86,7 @@ pub enum EventKind {
     Reacted { actor: ActorId, ability: AbilityId, against: ActorId },
     IntentRejected { actor: ActorId, ability: AbilityId },
     Summoned { actor: ActorId, by: Option<ActorId> },
-    FactLearned { actor: ActorId, fact: FactKey },
+    FactLearned { actor: ActorId, fact: FactKey, subject: crate::setup::Subject },
     Left { actor: ActorId, how: Leave },
     SideResolved { side: SideId, result: SideResult },
     ZoneChanged { zone: ZoneId, state: u8, present: bool },
@@ -95,10 +95,11 @@ pub enum EventKind {
     SurrenderRefused { actor: ActorId, by: ActorId },
     /// A fleeing combatant was run down before it could break away.
     Caught { actor: ActorId, by: ActorId },
+    ItemRecovered { actor: ActorId, equipment: EquipmentId, part: PartId },
 }
 
 /// Number of `EventKind` variants, for tables keyed by kind.
-pub const EVENT_KINDS: usize = 45;
+pub const EVENT_KINDS: usize = 46;
 
 impl EventKind {
     /// Dense index of the variant, in declaration order.
@@ -115,7 +116,7 @@ impl EventKind {
             BattleEnded { .. } => 29, Engaged { .. } => 30, Disengaged { .. } => 31, ItemUsed { .. } => 32, Treated { .. } => 33,
             Reacted { .. } => 34, IntentRejected { .. } => 35, Summoned { .. } => 36, FactLearned { .. } => 37, Left { .. } => 38,
             SideResolved { .. } => 39, ZoneChanged { .. } => 40, TempoGranted { .. } => 41, MercyShown { .. } => 42,
-            SurrenderRefused { .. } => 43, Caught { .. } => 44,
+            SurrenderRefused { .. } => 43, Caught { .. } => 44, ItemRecovered { .. } => 45,
         }
     }
 
@@ -130,7 +131,7 @@ pub const EVENT_KEYS: [&str; EVENT_KINDS] = [
     "morale-state-changed", "moved", "intercepted", "speech-act", "downed", "stabilized", "died", "fled", "routed",
     "surrendered", "objective-met", "script-event", "trigger-capped", "battle-ended", "engaged", "disengaged",
     "item-used", "treated", "reacted", "intent-rejected", "summoned", "fact-learned", "left", "side-resolved",
-    "zone-changed", "tempo-granted", "mercy-shown", "surrender-refused", "caught",
+    "zone-changed", "tempo-granted", "mercy-shown", "surrender-refused", "caught", "item-recovered",
 ];
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

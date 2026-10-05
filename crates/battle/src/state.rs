@@ -1,7 +1,8 @@
 //! Runtime state of a battle. Everything here is plain serializable data so a battle can
 //! be snapshotted mid-fight and resumed to the identical result.
 
-use std::collections::BTreeSet;
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
 
 use serde::{Deserialize, Serialize};
 
@@ -85,18 +86,23 @@ pub enum Phase {
     Recovery,
 }
 
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+/// Most gauges one action can draw on.
+pub const MAX_COSTS: usize = 3;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Action {
     pub ability: AbilityId,
     pub via: Option<u8>,
     pub item: Option<ItemRef>,
-    /// Indices of the targeted combatants; the first is the primary target.
-    pub targets: Vec<u16>,
+    /// Index of the primary target; area shapes spread from it when the action resolves.
+    pub target: Option<u16>,
     pub aim: Option<PartTag>,
     pub started: u32,
     pub resolve_at: u32,
     pub event: EventId,
-    pub paid: Vec<(GaugeId, i32)>,
+    /// What was actually paid, for refunds: the first `costs` entries are meaningful.
+    pub paid: [(GaugeId, i32); MAX_COSTS],
+    pub costs: u8,
     /// Stamina the action could not pay, owed as recovery time.
     pub debt: i32,
     /// The actor's draw counter when the action began: keys its random streams.
@@ -133,7 +139,16 @@ pub struct Fighter {
     pub attributes: Vec<i32>,
     /// Effective stat values, valid unless `dirty`.
     pub stats: Vec<i32>,
+    /// Body or wounds changed: capacities, and whatever reads them, must be recomputed.
     pub dirty: bool,
+    /// Statuses, stance or gear changed: every stat must be recomputed.
+    pub mods_dirty: bool,
+    /// Hands that can still close around a grip.
+    pub hands: u8,
+    /// One bit per part that working armor covers.
+    pub covered: u64,
+    /// A vital part is gone: death follows at the next state-based check.
+    pub vital_lost: bool,
     /// Raw capacity sums over working parts.
     pub capacities: Vec<i32>,
     pub parts: Vec<PartState>,
@@ -239,7 +254,7 @@ pub struct ZoneState {
     pub states: Vec<u8>,
 }
 
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct State {
     pub seed: u64,
     pub now: u32,
@@ -248,7 +263,7 @@ pub struct State {
     pub zones: Vec<ZoneState>,
     pub sides: Vec<Side>,
     pub actors: Vec<Fighter>,
-    pub queue: BTreeSet<Occ>,
+    pub queue: BinaryHeap<Reverse<Occ>>,
     pub seq: u32,
     pub next_event: u32,
     pub next_uid: u32,
@@ -256,6 +271,10 @@ pub struct State {
     pub pending: Option<(u16, u8)>,
     pub over: bool,
     pub stalled: bool,
+    /// Someone's standing changed since the ending was last weighed.
+    pub recount: bool,
+    /// Some side's objective can be met by time passing or a part breaking, not only by who is left standing.
+    pub timed_objectives: bool,
     pub script: Vec<(ScriptStep, bool)>,
     pub social: Vec<SocialEvent>,
     pub recorder: Recorder,
@@ -281,12 +300,12 @@ mod tests {
         for _ in 0..200 {
             let mut order = wanted.clone();
             for index in (1..order.len()).rev() { order.swap(index, rng.range(0, index as u32 + 1) as usize); }
-            let mut queue = BTreeSet::new();
+            let mut queue = BinaryHeap::new();
             // The sequence number records insertion order; it must never outrank the source id.
             for (seq, (tick, phase, source)) in order.into_iter().enumerate() {
-                queue.insert(Occ { tick, phase, source, seq: seq as u32, what: What::Upkeep { actor: 0 } });
+                queue.push(Reverse(Occ { tick, phase, source, seq: seq as u32, what: What::Upkeep { actor: 0 } }));
             }
-            let popped: Vec<(u32, OccPhase, u32)> = std::iter::from_fn(|| queue.pop_first()).map(|occ| (occ.tick, occ.phase, occ.source)).collect();
+            let popped: Vec<(u32, OccPhase, u32)> = std::iter::from_fn(|| queue.pop()).map(|Reverse(occ)| (occ.tick, occ.phase, occ.source)).collect();
             assert_eq!(popped, wanted);
             match &reference { Some(first) => assert_eq!(first, &popped), None => reference = Some(popped) }
         }
@@ -294,9 +313,9 @@ mod tests {
 
     #[test]
     fn occurrences_from_one_source_on_one_tick_keep_their_causal_order() {
-        let mut queue = BTreeSet::new();
-        for seq in [2u32, 0, 1] { queue.insert(Occ { tick: 4, phase: OccPhase::Resolve, source: 7, seq, what: What::Script(seq as u16) }); }
-        let popped: Vec<u32> = std::iter::from_fn(|| queue.pop_first()).map(|occ| occ.seq).collect();
+        let mut queue = BinaryHeap::new();
+        for seq in [2u32, 0, 1] { queue.push(Reverse(Occ { tick: 4, phase: OccPhase::Resolve, source: 7, seq, what: What::Script(seq as u16) })); }
+        let popped: Vec<u32> = std::iter::from_fn(|| queue.pop()).map(|Reverse(occ)| occ.seq).collect();
         assert_eq!(popped, [0, 1, 2]);
     }
 }

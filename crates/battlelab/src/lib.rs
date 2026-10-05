@@ -6,7 +6,12 @@ pub mod bounds;
 pub mod check;
 pub mod diff;
 pub mod fuzz;
+pub mod invariants;
 pub mod lab;
+pub mod prose;
+pub mod relations;
+pub mod sweep;
+pub mod tell;
 
 #[cfg(test)]
 mod tests;

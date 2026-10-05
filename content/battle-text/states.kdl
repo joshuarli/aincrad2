@@ -1,0 +1,83 @@
+// Statuses, told as what was seen, not as a label. The fallback names the state only
+// because something must always be sayable.
+
+phrase "status-applied" {
+    text "{actor} was {status} now."
+}
+phrase "status-applied" when="status=guarding" {
+    text "{actor} brought {actor.their} guard up."
+    text "{actor} set {actor.themself} behind {actor.their} guard."
+    text "{actor} covered up."
+}
+phrase "status-applied" when="status=dodging" {
+    text "{actor} slipped aside."
+    text "{actor} gave ground on a slant."
+    text "{actor} moved off the line."
+}
+phrase "status-applied" when="status=staggered" {
+    text "{actor} reeled, footing gone."
+    text "{actor} was knocked off balance."
+    text "{actor} staggered and fought to stay upright."
+}
+phrase "status-applied" when="status=faint" {
+    text "{actor} was going grey; there was a great deal of blood on the ground."
+    text "{actor} was slowing, and it was the bleeding."
+    text "The blood {actor} had lost was beginning to tell."
+}
+phrase "status-applied" when="status=winded" {
+    text "{actor}'s breath was coming hard."
+    text "{actor} had little wind left."
+}
+phrase "status-applied" when="status=reeling" {
+    text "Pain was telling on {actor}."
+    text "{actor} was fighting through the pain, and it showed."
+}
+phrase "status-applied" when="status=collapsed" {
+    text "{actor}'s legs gave out under the pain."
+    text "The pain put {actor} on the ground."
+}
+phrase "status-applied" when="status=disarmed" {
+    text "{actor} was empty-handed, with the weapon lying in reach."
+}
+phrase "status-applied" when="status=downed" {
+    text "{actor} lay where {actor.they} had fallen."
+}
+phrase "status-expired" {
+    text "{actor} was no longer {status}."
+}
+phrase "gauge-changed" {
+    text "{actor}'s {gauge} changed."
+}
+phrase "morale-state-changed" {
+    text "{actor}'s nerve shifted."
+}
+phrase "moved" {
+    text "{actor} moved."
+}
+phrase "engaged" {
+    text "{actor} closed with {target}."
+}
+phrase "disengaged" {
+    text "{actor} broke away from {target}."
+}
+phrase "item-used" {
+    text "{actor} used something from {actor.their} pack."
+}
+phrase "treated" {
+    text "{by} tended {actor}."
+}
+phrase "fact-learned" {
+    text "{actor} had learned {fact}."
+}
+phrase "summoned" {
+    text "{actor} joined the fight."
+}
+phrase "tempo-granted" {
+    text "{actor} saw the chance {by} had made."
+}
+phrase "zone-changed" {
+    text "The ground itself changed."
+}
+phrase "script-event" {
+    text "Something outside the fight took a hand."
+}

@@ -1,0 +1,15 @@
+// Doctrines: ordered gambit rules, then a utility fallback over the legal choices.
+
+doctrine "swing" {
+    rule do="recover-weapon" target="self" when="has-tag(disarmed)"
+    rule do="tag:basic"
+}
+doctrine "idle" {
+    rule do="wait"
+}
+// Trades blows while strong; covers up when hurt and something is coming.
+doctrine "guard-when-low" {
+    rule do="recover-weapon" target="self" when="has-tag(disarmed)"
+    rule do="guard" target="self" when="and(cmp(gauge-share(vitality), lt, const(450)), cmp(threat-eta, le, const(14)))"
+    rule do="tag:basic"
+}

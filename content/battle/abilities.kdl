@@ -1,0 +1,132 @@
+// Techniques. Every action is startup (telegraphed, interruptible), a resolving
+// moment, and recovery (the punish window). Weapons differ in those lengths.
+
+ability "slash" tags="melee basic edged" {
+    intent "damage" "single"
+    phases startup=10 resolve=2 recovery=18
+    cost stamina=6
+    overdraw
+    selector "enemy"
+    effect "damage" scale=1000
+    telegraph at=0 cue="weapon-raised" specificity=1
+    telegraph at=6 cue="cut-committed" specificity=2
+    interrupt by="stagger"
+}
+// A called shot: slower to line up and easier to see coming, but it lands where it is aimed.
+ability "aimed-cut" tags="melee aimed edged" {
+    intent "damage" "single"
+    phases startup=16 resolve=2 recovery=20
+    cost stamina=8
+    selector "enemy"
+    effect "damage" scale=1000
+    telegraph at=0 cue="measuring-stance" specificity=1
+    telegraph at=8 cue="cut-committed" specificity=2
+    interrupt by="stagger"
+    aimable
+}
+ability "thrust" tags="melee basic pointed" {
+    intent "damage" "single"
+    phases startup=9 resolve=2 recovery=15
+    cost stamina=6
+    overdraw
+    selector "enemy"
+    effect "damage" scale=1000
+    telegraph at=0 cue="point-leveled" specificity=1
+    telegraph at=5 cue="thrust-committed" specificity=2
+    interrupt by="stagger"
+}
+ability "aimed-thrust" tags="melee aimed pointed" {
+    intent "damage" "single"
+    phases startup=15 resolve=2 recovery=19
+    cost stamina=8
+    selector "enemy"
+    effect "damage" scale=1000
+    telegraph at=0 cue="measuring-stance" specificity=1
+    telegraph at=8 cue="thrust-committed" specificity=2
+    interrupt by="stagger"
+    aimable
+}
+ability "smash" tags="melee basic heavy" {
+    intent "damage" "single"
+    phases startup=12 resolve=3 recovery=20
+    cost stamina=8
+    overdraw
+    selector "enemy"
+    effect "damage" scale=1000
+    telegraph at=0 cue="hammer-hefted" specificity=1
+    telegraph at=7 cue="smash-committed" specificity=2
+    interrupt by="stagger"
+}
+ability "aimed-smash" tags="melee aimed heavy" {
+    intent "damage" "single"
+    phases startup=19 resolve=3 recovery=24
+    cost stamina=10
+    selector "enemy"
+    effect "damage" scale=1000
+    telegraph at=0 cue="measuring-stance" specificity=1
+    telegraph at=10 cue="smash-committed" specificity=2
+    interrupt by="stagger"
+    aimable
+}
+ability "punch" tags="melee basic unarmed" {
+    intent "damage" "single"
+    phases startup=6 resolve=2 recovery=12
+    cost stamina=3
+    overdraw
+    selector "enemy" range="engaged"
+    effect "damage" scale=1000
+    telegraph at=0 cue="fist-cocked" specificity=1
+    interrupt by="stagger"
+}
+
+// Holding a guard: blows that land while it is up are soaked by whatever is in hand.
+ability "guard" tags="defensive" {
+    intent "defense"
+    phases startup=2 active=24 recovery=4
+    cost stamina=3
+    overdraw
+    effect "apply-status" "guarding" ticks=24 who="actor"
+}
+// A short window of near-total avoidance, then a moment off balance.
+ability "dodge" tags="defensive" {
+    intent "defense"
+    phases startup=1 active=10 recovery=8
+    cost stamina=5
+    effect "apply-status" "dodging" ticks=10 who="actor"
+}
+ability "wait" {
+    intent "idle"
+    phases startup=0 active=8 recovery=0
+}
+ability "flee" tags="movement" {
+    intent "escape"
+    phases startup=6 recovery=10
+    effect "flee"
+    telegraph at=0 cue="turning-to-run" specificity=1
+    interrupt by="stagger"
+}
+ability "surrender" tags="speech" {
+    intent "escape"
+    phases startup=4 recovery=6
+    effect "surrender"
+    telegraph at=0 cue="hands-raised" specificity=1
+}
+// Stooping for a dropped weapon: a long moment with nothing between the fighter and a blow.
+ability "recover-weapon" tags="recovery" {
+    intent "support"
+    phases startup=12 recovery=6
+    requires "has-tag(disarmed)"
+    effect "rearm"
+    telegraph at=0 cue="reaching-down" specificity=1
+    interrupt by="stagger damage"
+}
+// Kneeling over a fallen ally to stop the worst of it: long, exposed, and it only halts the decline.
+ability "stabilize" tags="treatment" {
+    intent "treat"
+    phases startup=18 recovery=8
+    selector "ally" range="engaged"
+    target-requires "has-tag(incapacitated)"
+    effect "stabilize"
+    telegraph at=0 cue="kneeling-down" specificity=1
+    interrupt by="stagger damage"
+}

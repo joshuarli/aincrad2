@@ -149,7 +149,8 @@ impl<'p> Doctrine<'p> {
                     coming + i64::from(1000 - vitality) / 2
                 }
                 IntentKind::Heal => { let who = target.map_or(vitality, |ally| 1000 * i32::from(ally.health) / i32::from(pack.rules.health_bands.max(1))); i64::from((1000 - who) * 2) }
-                IntentKind::Treat => if target.is_some_and(|ally| ally.life == Some(LifeState::Downed)) { 2500 } else if target.is_some_and(|ally| !ally.injuries.is_empty()) { 600 } else { 0 },
+                // Whether treatment fits the patient is the ability's own target requirement; here it is only urgency.
+                IntentKind::Treat => if target.is_some_and(|ally| ally.life == Some(LifeState::Downed)) { 2500 } else { 600 },
                 IntentKind::Mobility => if view.legal.iter().any(|other| pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) { 100 } else { 1200 },
                 IntentKind::Escape => if view.me.morale == MoraleState::Broken { 4000 } else { i64::from(1000 - vitality) / 4 },
                 IntentKind::Support => if view.allies.iter().any(|ally| ally.life == Some(LifeState::Active)) { 700 } else { 0 },

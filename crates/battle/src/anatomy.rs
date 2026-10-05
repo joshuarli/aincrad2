@@ -33,10 +33,14 @@ impl Battle<'_> {
             // The wound is chosen by how deep this one blow went into the part.
             let depth = share(delivered, def.integrity);
             let depth = if degree == Degree::Precise { pm(depth, rules.precise_depth) } else { depth };
-            let candidates: Vec<usize> = (0..pack.wounds.len()).filter(|&wound| {
-                let wound = &pack.wounds[wound];
-                (wound.channels.is_empty() || wound.channels.contains(&channel)) && (wound.depth_min..=wound.depth_max).contains(&depth) && wound.part_tags.iter().all(|tag| def.tags.contains(tag))
-            }).collect();
+            // Eligible wound kinds, in id order. More kinds than this fit one blow only in a pack
+            // that should be split by channel; the excess is ignored.
+            let mut buffer = [0usize; 12];
+            let mut found = 0;
+            for (index, wound) in pack.wounds.iter().enumerate() {
+                if found < buffer.len() && (wound.channels.is_empty() || wound.channels.contains(&channel)) && (wound.depth_min..=wound.depth_max).contains(&depth) && wound.part_tags.iter().all(|tag| def.tags.contains(tag)) { buffer[found] = index; found += 1; }
+            }
+            let candidates = &buffer[..found];
             let mut cripples = false;
             if !candidates.is_empty() {
                 // Equally valid variants are chosen by a named stream, and only when several remain.
@@ -50,7 +54,8 @@ impl Battle<'_> {
                 cripples = wound.cripples;
                 shock += wound.shock;
                 self.st.actors[target].wounds.push(crate::state::WoundState { part: PartId(part as u8), wound: WoundId(chosen as u8), severity: wound.severity, treated: false, old: false });
-                self.st.actors[target].dirty = true;
+                // Only a wound that impairs the part changes what the body can do.
+                if wound.penalty != 0 { self.st.actors[target].dirty = true; }
                 let wound_event = self.emit(EventKind::WoundCreated { target: target_id, part: PartId(part as u8), kind: WoundId(chosen as u8), severity: wound.severity }, Some(event));
                 self.detail(wound_event, Detail::Wound { depth, candidates: candidates.len() as u16, roll });
                 self.st.actors[target].moments[Moment::Wounded as usize] = self.st.now + 1;
@@ -74,6 +79,9 @@ impl Battle<'_> {
             fighter.last_attacker = Some(by as u16);
             if let Err(at) = fighter.attackers.binary_search(&(by as u16)) { fighter.attackers.insert(at, by as u16); }
         }
+        // What the damage did to the body takes effect now, as its consequence: collapse
+        // and death belong to the blow, not to whatever happens next on the timeline.
+        self.settle(event);
         lost
     }
 
@@ -86,30 +94,32 @@ impl Battle<'_> {
         let id = self.st.actors[actor].id;
         let before: Vec<i32> = if self.tracing() { self.st.actors[actor].capacities.clone() } else { Vec::new() };
         self.st.actors[actor].parts[part].condition = to;
-        self.st.actors[actor].dirty = true;
+        if to == Condition::Gone && pack.core.tag_vital.is_some_and(|vital| body.parts[part].tags.contains(&vital)) { self.st.actors[actor].vital_lost = true; }
+        // A lost part takes its armor and whatever it held; stats that read gear follow.
+        self.st.actors[actor].mods_dirty = true;
         let event = self.emit(EventKind::PartConditionChanged { actor: id, part: PartId(part as u8), from, to }, Some(cause));
-        let mut dropped = vec![part];
+        // Everything that hangs from the part shares its fate: gone with it, or useless below a break.
+        let mut below = vec![part];
+        for (child, def) in body.parts.iter().enumerate().skip(part + 1) {
+            if def.parent.is_some_and(|parent| below.contains(&parent.index())) { below.push(child); }
+        }
         if to == Condition::Gone {
             if body.parts[part].severable {
                 let by_id = by.map(|by| self.st.actors[by].id);
                 self.emit(EventKind::PartSevered { actor: id, part: PartId(part as u8), by: by_id }, Some(event));
             }
-            // Everything that hung from the part goes with it. Parents precede children in a plan.
-            for child in part + 1..body.parts.len() {
-                if body.parts[child].parent.is_some_and(|parent| self.st.actors[actor].parts[parent.index()].condition == Condition::Gone) {
-                    self.st.actors[actor].parts[child].condition = Condition::Gone;
-                    dropped.push(child);
-                }
-            }
+            for &child in &below[1..] { self.st.actors[actor].parts[child].condition = Condition::Gone; }
         }
-        // A hand that cannot close drops what it held; gear leaves with a part that is gone.
+        // A hand that cannot close drops what it held; worn gear leaves only with a part that is gone.
         for index in 0..self.st.actors[actor].gear.len() {
             let gear = self.st.actors[actor].gear[index];
             let def = &pack.equipment[gear.def.index()];
             let Some(mount) = gear.part else { continue; };
-            if gear.lost || !dropped.contains(&mount.index()) { continue; }
+            if gear.lost || !below.contains(&mount.index()) { continue; }
             let held_weapon = matches!(def.kind, EquipKind::Weapon(_)) && !def.natural;
-            if to == Condition::Gone || held_weapon {
+            let fighter = &self.st.actors[actor];
+            let cannot_grip = crate::stats::effective(pack, body, &fighter.parts, mount.index()) >= Condition::Crippled;
+            if fighter.parts[mount.index()].condition == Condition::Gone || (held_weapon && cannot_grip) {
                 self.st.actors[actor].gear[index].lost = true;
                 if !def.natural { self.emit(EventKind::ItemDropped { actor: id, equipment: gear.def, slot: gear.slot }, Some(event)); }
             }
@@ -133,8 +143,7 @@ impl Battle<'_> {
             for actor in 0..self.st.actors.len() {
                 let fighter = &self.st.actors[actor];
                 if !matches!(fighter.life, LifeState::Active | LifeState::Downed) { continue; }
-                let body = &pack.bodies[fighter.body.index()];
-                let vital_gone = pack.core.tag_vital.is_some_and(|vital| body.parts.iter().zip(&fighter.parts).any(|(def, state)| state.condition == Condition::Gone && def.tags.contains(&vital)));
+                let vital_gone = fighter.vital_lost;
                 let bled_out = pack.core.blood.is_some_and(|blood| fighter.gauges[blood.index()].present && fighter.gauges[blood.index()].cur == 0);
                 let faded = fighter.life == LifeState::Downed && !fighter.stable && pack.rules.downed_upkeeps > 0 && fighter.downed_for >= pack.rules.downed_upkeeps;
                 if vital_gone || bled_out || faded {
@@ -143,16 +152,49 @@ impl Battle<'_> {
                 } else if fighter.life == LifeState::Active && fighter.gauges[pack.core.vitality.index()].cur == 0 {
                     if pack.species[fighter.species.index()].downed { self.down(actor, cause); } else { self.die(actor, cause); }
                     changed = true;
-                } else if fighter.dirty {
-                    self.refresh(actor);
+                } else {
+                    if fighter.dirty || fighter.mods_dirty { self.refresh(actor); }
+                    changed |= self.mark_disarmed(actor, cause);
                 }
             }
             if !changed { break; }
         }
     }
 
+    /// The dropped weapon `actor` could take back up, and the hand it would go in.
+    pub(crate) fn recoverable(&self, actor: usize) -> Option<(usize, usize)> {
+        let pack = self.pack;
+        let fighter = &self.st.actors[actor];
+        let body = &pack.bodies[fighter.body.index()];
+        let grip = pack.core.grip?;
+        let hands = self.usable_hands(actor);
+        let gear = fighter.gear.iter().position(|gear| gear.lost && match &pack.equipment[gear.def.index()].kind {
+            EquipKind::Weapon(weapon) => !pack.equipment[gear.def.index()].natural && gear.integrity > 0 && weapon.hands <= hands,
+            EquipKind::Armor(_) => false,
+        })?;
+        let holding = |part: usize| fighter.gear.iter().any(|gear| !gear.lost && gear.part == Some(PartId(part as u8)) && matches!(pack.equipment[gear.def.index()].kind, EquipKind::Weapon(_)) && !pack.equipment[gear.def.index()].natural);
+        let hand = (0..body.parts.len()).find(|&part| body.parts[part].capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0) && crate::stats::effective(pack, body, &fighter.parts, part) < Condition::Crippled && !holding(part))?;
+        Some((gear, hand))
+    }
+
+    /// Keeps the disarmed status in step with whether there is a weapon to take back up.
+    fn mark_disarmed(&mut self, actor: usize, cause: EventId) -> bool {
+        let Some(status) = self.pack.core.disarmed else { return false; };
+        // Nothing dropped is the common case and needs no search for a free hand.
+        let dropped = self.st.actors[actor].gear.iter().any(|gear| gear.lost);
+        let held = self.st.actors[actor].statuses.iter().position(|state| state.status == status);
+        if !dropped && held.is_none() { return false; }
+        let wanted = dropped && self.st.actors[actor].life == LifeState::Active && self.recoverable(actor).is_some();
+        match (wanted, held) {
+            (true, None) => { self.apply_status(actor, crate::statuses::Applying { held: true, ..crate::statuses::Applying::new(status, None) }, cause); true }
+            (false, Some(index)) => { self.remove_status(actor, index, cause); true }
+            _ => false,
+        }
+    }
+
     /// Takes a combatant off the timeline and out of every engagement.
     fn remove_from_fight(&mut self, actor: usize) {
+        self.st.recount = true;
         for clock in &mut self.st.actors[actor].clocks { clock.generation += 1; clock.action = None; clock.phase = crate::state::Phase::Idle; }
         if self.st.pending.is_some_and(|(pending, _)| usize::from(pending) == actor) { self.st.pending = None; }
         let id = self.st.actors[actor].id;

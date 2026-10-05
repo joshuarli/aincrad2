@@ -43,7 +43,7 @@ mod tests {
     fn fighter(capacity: u16) -> Fighter {
         // Only memory is exercised here, so everything about the body is left empty.
         Fighter {
-            id: ActorId(0), side: 0, species: SpeciesId(0), body: BodyPlanId(0), life: crate::setup::LifeState::Active, leader: false, attributes: vec![], stats: vec![], dirty: false,
+            id: ActorId(0), side: 0, species: SpeciesId(0), body: BodyPlanId(0), life: crate::setup::LifeState::Active, leader: false, attributes: vec![], stats: vec![], dirty: false, mods_dirty: false, hands: 0, covered: 0, vital_lost: false,
             capacities: vec![], parts: vec![], wounds: vec![], gauges: vec![], statuses: vec![], gear: vec![], abilities: vec![], items: vec![], clocks: vec![], band: 0, slot: 0,
             engaged: vec![], stance: None, doctrine: DoctrineId(0), retreat_below: 0, potion_below: 0, nodes: vec![], proficiency: vec![], family_uses: vec![], facts: vec![],
             fact_capacity: capacity, intents: vec![], patterns: vec![], moments: [0; crate::expr::MOMENTS], counter: 0, dealt: 0, kills: 0, assists: 0, rescues: 0, last_hit: false,

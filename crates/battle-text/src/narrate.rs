@@ -1,0 +1,483 @@
+//! Realization and composition: beats become sentences at a chosen tier and viewpoint.
+//!
+//! Phrase choice is specificity-ranked (the template that requires the most of the
+//! moment wins) and rotates among equals from a keyed stream of its own, so narrating
+//! a fight can never shift the fight, and narrating it twice gives the same words.
+
+use std::collections::BTreeMap;
+
+use a2_battle::ids::*;
+use a2_battle::pack::EquipKind;
+use a2_battle::record::{Condition, Degree, EventKind};
+use a2_battle::setup::SideResult;
+
+use crate::dossier::Pronouns;
+use crate::pack::*;
+use crate::reading::{Beat, Features, Reading, Viewpoint};
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Tier {
+    Headline,
+    Summary,
+    Full,
+}
+
+#[derive(Clone, Debug)]
+pub struct Sentence {
+    pub text: String,
+    pub beat: u32,
+    pub evidence: Vec<EventId>,
+    /// The phrase and variant that produced it.
+    pub phrase: u32,
+    pub variant: u16,
+    pub key: KeyId,
+    pub storylet: Option<u16>,
+    /// The verb the sentence used, when it had one.
+    pub verb: Option<String>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Narration {
+    pub tier: Tier,
+    pub sentences: Vec<Sentence>,
+}
+
+impl Narration {
+    pub fn text(&self) -> String { self.sentences.iter().map(|sentence| sentence.text.as_str()).collect::<Vec<_>>().join(" ") }
+    pub fn covers(&self, event: EventId) -> bool { self.sentences.iter().any(|sentence| sentence.evidence.contains(&event)) }
+}
+
+/// Narration draws from its own key space, never the engine's.
+const TEXT_STREAM: u64 = 0x7E87_0000;
+
+/// A sentence may be said at most this many times in one narration.
+const REPEAT_LIMIT: u8 = 2;
+
+pub struct Narrator<'r, 'a> {
+    reading: &'r Reading<'a>,
+    viewpoint: Viewpoint,
+    seed: u64,
+    recent: Vec<(u32, u16)>,
+    recent_verbs: Vec<String>,
+    said: BTreeMap<String, u8>,
+    counter: u32,
+}
+
+const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+fn plain(key: &str) -> String { key.replace('-', " ") }
+
+fn capitalize(text: &mut String) {
+    if let Some((at, first)) = text.char_indices().find(|(_, c)| c.is_alphabetic()) && first.is_lowercase() {
+        let upper: String = first.to_uppercase().collect();
+        text.replace_range(at..at + first.len_utf8(), &upper);
+    }
+}
+
+impl<'r, 'a> Narrator<'r, 'a> {
+    pub fn new(reading: &'r Reading<'a>, viewpoint: Viewpoint) -> Narrator<'r, 'a> {
+        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), said: BTreeMap::new(), counter: 0 }
+    }
+
+    fn term(&self, kind: TermKind, id: u16, fallback: &str) -> String {
+        self.reading.source.text.term(kind, id).map_or_else(|| plain(fallback), |term| term.text.clone())
+    }
+
+    fn species_term(&self, species: SpeciesId, plural: bool) -> String {
+        let source = self.reading.source;
+        let name = &source.pack.species[species.index()].name;
+        match source.text.term(TermKind::Species, species.0) {
+            Some(term) if plural => term.plural.clone().unwrap_or_else(|| format!("{}s", term.text)),
+            Some(term) => term.text.clone(),
+            None if plural => format!("{}s", plain(name)),
+            None => plain(name),
+        }
+    }
+
+    /// Whether the combatant has a proper name in the dossier.
+    fn named(&self, actor: ActorId) -> bool { self.reading.source.dossier.person(actor).is_some_and(|card| !card.name.is_empty()) }
+
+    fn pronouns(&self, actor: ActorId) -> Pronouns {
+        match self.reading.source.dossier.person(actor) { Some(card) => card.pronouns, None => Pronouns::It }
+    }
+
+    /// A name, or "the <kind>"; several unnamed of one kind are told apart by order.
+    fn name(&self, actor: ActorId) -> String {
+        let source = self.reading.source;
+        if let Some(card) = source.dossier.person(actor) && !card.name.is_empty() { return card.name.clone(); }
+        let Some(species) = source.species(actor) else { return "someone".to_owned(); };
+        let alike: Vec<ActorId> = source.setup.combatants.iter().filter(|combatant| combatant.species == species && !self.named(combatant.id)).map(|combatant| combatant.id).collect();
+        let term = self.species_term(species, false);
+        if alike.len() <= 1 { return format!("the {term}"); }
+        const ORDINALS: [&str; 8] = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
+        let mut ordered = alike;
+        ordered.sort();
+        let place = ordered.iter().position(|id| *id == actor).unwrap_or(0);
+        match ORDINALS.get(place) { Some(ordinal) => format!("the {ordinal} {term}"), None => format!("another {term}") }
+    }
+
+    fn list(&self, actors: &[ActorId]) -> String {
+        let source = self.reading.source;
+        // Named people one by one; the unnamed counted by kind.
+        let mut parts: Vec<String> = actors.iter().filter(|actor| self.named(**actor)).map(|actor| self.name(*actor)).collect();
+        let mut kinds: Vec<(SpeciesId, usize)> = Vec::new();
+        for actor in actors.iter().filter(|actor| !self.named(**actor)) {
+            let Some(species) = source.species(*actor) else { continue; };
+            match kinds.iter_mut().find(|(known, _)| *known == species) { Some(entry) => entry.1 += 1, None => kinds.push((species, 1)) }
+        }
+        for (species, count) in kinds {
+            parts.push(if count == 1 { format!("the {}", self.species_term(species, false)) } else { format!("{} {}", NUMBERS.get(count).map_or_else(|| count.to_string(), |word| (*word).to_owned()), self.species_term(species, true)) });
+        }
+        match parts.len() {
+            0 => "no one".to_owned(),
+            1 => parts.remove(0),
+            _ => { let last = parts.pop().expect("at least two"); format!("{} and {last}", parts.join(", ")) }
+        }
+    }
+
+    fn side_members(&self, side: SideId) -> Vec<ActorId> {
+        self.reading.source.setup.combatants.iter().filter(|combatant| combatant.side == side).map(|combatant| combatant.id).collect()
+    }
+
+    fn results(&self) -> Vec<(SideId, SideResult)> {
+        self.reading.source.log.events.iter().filter_map(|event| match event.kind { EventKind::SideResolved { side, result } => Some((side, result)), _ => None }).collect()
+    }
+
+    fn item_name(&self, equipment: EquipmentId, provenance: u32) -> String {
+        let source = self.reading.source;
+        if let Some(card) = source.dossier.item(provenance) && let Some(name) = &card.name { return name.clone(); }
+        self.term(TermKind::Equipment, equipment.0, &source.pack.equipment[equipment.index()].name)
+    }
+
+    fn holds(&self, cond: &Cond, features: &Features, lead: usize) -> bool {
+        let source = self.reading.source;
+        let pack = source.pack;
+        match *cond {
+            Cond::Channel(channel) => features.channel == Some(channel),
+            Cond::Family(family) => features.family == Some(family),
+            Cond::AbilityTag(tag) => features.ability.is_some_and(|ability| pack.abilities[ability.index()].tags.contains(&tag)),
+            Cond::Ability(ability) => features.ability == Some(ability),
+            Cond::PartTag(tag) => match (features.part, features.part_of.and_then(|owner| source.body(owner))) { (Some(part), Some(body)) => body.parts[part.index()].tags.contains(&tag), _ => false },
+            Cond::Degree(degree) => features.degree == Some(degree),
+            Cond::Severity(severity) => features.severity == severity,
+            Cond::Wound(wound) => features.wound == Some(wound),
+            Cond::Status(status) => features.status == Some(status),
+            Cond::Condition(condition) => features.condition == Some(condition),
+            Cond::Guard(kind) => features.guard == Some(kind),
+            Cond::Held(held) => features.held == Some(held),
+            Cond::Stopped(stopped) => features.stopped == stopped && features.degree.is_some_and(|degree| degree != Degree::Miss),
+            Cond::Finisher(finisher) => features.finisher == finisher,
+            Cond::Severed(severed) => features.severed == severed,
+            Cond::Knows(knows) => features.ability.is_some_and(|ability| source.knows(self.viewpoint, ability, lead)) == knows,
+            Cond::Person(person) => features.actor.is_some_and(|actor| self.named(actor)) == person,
+            Cond::Participant(inside) => matches!(self.viewpoint, Viewpoint::Participant(_)) == inside,
+            Cond::CountAtLeast(count) => features.count >= count,
+            Cond::Duel(duel) => self.reading.duel == duel,
+            Cond::Species(species) => features.actor.and_then(|actor| source.species(actor)) == Some(species),
+            Cond::Desperate(desperate) => features.desperate == desperate,
+            Cond::Killed(killed) => features.killed == killed,
+            Cond::Dropped(dropped) => features.dropped == dropped,
+            Cond::Ending(ending) => features.ending == Some(ending),
+        }
+    }
+
+    /// Fills one hole, or says the moment has nothing for it.
+    fn fill(&mut self, hole: Hole, features: &Features, lead: usize, verb: &mut Option<String>) -> Option<String> {
+        let source = self.reading.source;
+        let pack = source.pack;
+        Some(match hole {
+            Hole::Person(role, form) => {
+                let actor = match role { Role::Actor => features.actor, Role::Target => features.target, Role::Other => features.other }?;
+                let pronouns = self.pronouns(actor);
+                match form {
+                    Form::Name => self.name(actor),
+                    Form::Possessive => format!("{}'s", self.name(actor)),
+                    Form::They => pronouns.they().to_owned(),
+                    Form::Them => pronouns.them().to_owned(),
+                    Form::Their => pronouns.their().to_owned(),
+                    Form::Theirs => pronouns.theirs().to_owned(),
+                    Form::Themself => pronouns.themself().to_owned(),
+                }
+            }
+            Hole::Part => {
+                let (part, owner) = (features.part?, features.part_of?);
+                // A hand is named for what it does: the hand holding the sword is the sword hand.
+                if let Some(family) = features.part_holds { format!("{} hand", self.term(TermKind::Family, u16::from(family.0), &pack.families[family.index()].name)) } else {
+                    let body = source.body(owner)?;
+                    let def = &body.parts[part.index()];
+                    source.text.term(TermKind::Part, def.name_tag.0).map_or_else(|| plain(&def.name), |term| term.text.clone())
+                }
+            }
+            Hole::Weapon => self.item_name(features.weapon?, features.weapon_provenance),
+            Hole::Item => self.item_name(features.item?, features.item_provenance),
+            Hole::Armor => { let armor = features.armor?; self.term(TermKind::Equipment, armor.0, &pack.equipment[armor.index()].name) }
+            Hole::Ability => {
+                let ability = features.ability?;
+                let name = &pack.abilities[ability.index()].name;
+                match source.text.term(TermKind::Ability, ability.0) {
+                    // The proper name of a technique belongs to those who know it.
+                    Some(term) => match (&term.known, source.knows(self.viewpoint, ability, lead)) { (Some(known), true) => known.clone(), _ => term.text.clone() },
+                    None => plain(name),
+                }
+            }
+            Hole::Status => { let status = features.status?; self.term(TermKind::Status, status.0, &pack.statuses[status.index()].name) }
+            Hole::Wound => { let wound = features.wound?; self.term(TermKind::Wound, u16::from(wound.0), &pack.wounds[wound.index()].name) }
+            Hole::Cue => { let cue = features.cue?; self.term(TermKind::Cue, cue.0, &pack.cues[cue.index()].name) }
+            Hole::Gauge => { let gauge = features.gauge?; self.term(TermKind::Gauge, u16::from(gauge.0), &pack.gauges[gauge.index()].name) }
+            Hole::Fact => { let fact = features.fact?; self.term(TermKind::Fact, fact.0, &pack.facts[fact.index()].name) }
+            Hole::Count => NUMBERS.get(usize::from(features.count)).map_or_else(|| features.count.to_string(), |word| (*word).to_owned()),
+            Hole::Parties => {
+                let mut sides: Vec<SideId> = source.setup.sides.iter().map(|side| side.id).collect();
+                sides.sort();
+                let lists: Vec<String> = sides.iter().map(|side| self.list(&self.side_members(*side))).collect();
+                if self.reading.duel { lists.join(" and ") } else { lists.join(" against ") }
+            }
+            Hole::Winners | Hole::Losers => {
+                let winners = hole == Hole::Winners;
+                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).collect();
+                if members.is_empty() { return None; }
+                self.list(&members)
+            }
+            Hole::Verb => {
+                let chosen = self.verb(features)?;
+                *verb = Some(chosen.clone());
+                chosen
+            }
+        })
+    }
+
+    /// The verb for a blow: by technique, then weapon family, then channel; by how much it did.
+    fn verb(&mut self, features: &Features) -> Option<String> {
+        let text = self.reading.source.text;
+        let table = text.verbs.iter().find(|table| features.ability.is_some_and(|ability| table.abilities.contains(&ability)))
+            .or_else(|| text.verbs.iter().find(|table| features.family.is_some_and(|family| table.families.contains(&family))))
+            .or_else(|| text.verbs.iter().find(|table| features.channel.is_some_and(|channel| table.channels.contains(&channel))))
+            .or_else(|| text.verbs.iter().find(|table| table.families.is_empty() && table.channels.is_empty() && table.abilities.is_empty()))?;
+        let tier = if features.degree == Some(Degree::Graze) { 0 } else { usize::from(features.severity.clamp(1, 3)) };
+        let options: &[String] = if features.finisher && !table.finishers.is_empty() { &table.finishers } else {
+            // An empty tier borrows from the nearest one below it.
+            (0..=tier).rev().map(|tier| table.tiers[tier].as_slice()).find(|verbs| !verbs.is_empty()).or_else(|| table.tiers.iter().map(Vec::as_slice).find(|verbs| !verbs.is_empty()))?
+        };
+        let start = self.draw(options.len());
+        let chosen = (0..options.len()).map(|step| &options[(start + step) % options.len()]).find(|verb| !self.recent_verbs.contains(verb)).unwrap_or(&options[start]).clone();
+        self.recent_verbs.push(chosen.clone());
+        if self.recent_verbs.len() > 5 { self.recent_verbs.remove(0); }
+        Some(chosen)
+    }
+
+    fn draw(&mut self, count: usize) -> usize {
+        self.counter += 1;
+        if count <= 1 { return 0; }
+        a2_base::rng::stream(self.seed, TEXT_STREAM, u64::from(self.counter), 0).range(0, count as u32) as usize
+    }
+
+    fn render(&mut self, template: &Template, features: &Features, lead: usize) -> Option<(String, Option<String>)> {
+        let mut out = String::new();
+        let mut verb = None;
+        let verbs_before = self.recent_verbs.len();
+        for piece in &template.pieces {
+            match piece {
+                Piece::Text(text) => out.push_str(text),
+                Piece::Hole(hole) => match self.fill(*hole, features, lead, &mut verb) {
+                    Some(text) => out.push_str(&text),
+                    None => { self.recent_verbs.truncate(verbs_before); return None; }
+                },
+            }
+        }
+        // Capitalize the start of every sentence the template holds.
+        let mut finished = String::with_capacity(out.len());
+        for (index, sentence) in out.split_inclusive(". ").enumerate() {
+            let mut sentence = sentence.to_owned();
+            if index > 0 || !sentence.is_empty() { capitalize(&mut sentence); }
+            finished.push_str(&sentence);
+        }
+        Some((finished, verb))
+    }
+
+    /// Chooses and renders a phrase for `key`. The most specific templates whose every
+    /// condition holds are tried first, rotating among equals and avoiding what was just
+    /// said; a template that cannot fill its holes, or would say a sentence a third
+    /// time, yields to the next.
+    pub fn realize(&mut self, key: &str, features: &Features, lead: usize, beat: u32, evidence: Vec<EventId>, storylet: Option<u16>) -> Option<(Sentence, Vec<Cond>)> {
+        let text = self.reading.source.text;
+        let key_id = text.key(key)?;
+        let mut matching: Vec<(usize, u32)> = text.phrases.iter().enumerate().filter(|(_, phrase)| phrase.key == key_id && phrase.when.iter().all(|cond| self.holds(cond, features, lead))).map(|(index, phrase)| (phrase.when.len(), index as u32)).collect();
+        matching.sort_by_key(|&(specificity, index)| (std::cmp::Reverse(specificity), index));
+        let mut fallback: Option<(Sentence, Vec<Cond>)> = None;
+        let mut at = 0;
+        while at < matching.len() {
+            let specificity = matching[at].0;
+            let group: Vec<(u32, u16)> = matching[at..].iter().take_while(|(level, _)| *level == specificity).flat_map(|&(_, phrase)| (0..text.phrases[phrase as usize].texts.len()).map(move |variant| (phrase, variant as u16))).collect();
+            at += matching[at..].iter().take_while(|(level, _)| *level == specificity).count();
+            if group.is_empty() { continue; }
+            let start = self.draw(group.len());
+            // Two passes: fresh templates first, then the recently used ones.
+            for pass in 0..2 {
+                for step in 0..group.len() {
+                    let (phrase, variant) = group[(start + step) % group.len()];
+                    if (pass == 0) == self.recent.contains(&(phrase, variant)) { continue; }
+                    let template = &text.phrases[phrase as usize].texts[usize::from(variant)];
+                    let Some((rendered, verb)) = self.render(template, features, lead) else { continue; };
+                    let sentence = Sentence { text: rendered, beat, evidence: evidence.clone(), phrase, variant, key: key_id, storylet, verb };
+                    let conds = text.phrases[phrase as usize].when.clone();
+                    if self.said.get(&sentence.text).copied().unwrap_or(0) >= REPEAT_LIMIT { if fallback.is_none() { fallback = Some((sentence, conds)); } continue; }
+                    return Some(self.accept(sentence, conds));
+                }
+            }
+        }
+        // Every fresh wording is used up: repeating one is better than silence.
+        fallback.map(|(sentence, conds)| self.accept(sentence, conds))
+    }
+
+    fn accept(&mut self, sentence: Sentence, conds: Vec<Cond>) -> (Sentence, Vec<Cond>) {
+        *self.said.entry(sentence.text.clone()).or_default() += 1;
+        self.recent.push((sentence.phrase, sentence.variant));
+        if self.recent.len() > 6 { self.recent.remove(0); }
+        (sentence, conds)
+    }
+
+    /// The features of one event inside a beat, for a sentence of its own.
+    fn focus(&self, beat: &Beat, index: usize) -> Features {
+        let event = &self.reading.source.log.events[index];
+        let mut features = beat.features.clone();
+        let blow = (beat.features.actor, beat.features.target);
+        match event.kind {
+            EventKind::Died { actor, by } | EventKind::Downed { actor, by } => { features.actor = Some(actor); features.target = by.or(if blow.1 == Some(actor) { blow.0 } else { None }); }
+            EventKind::PartSevered { actor, part, by } => { features.actor = by.or(blow.0); features.target = Some(actor); features.part = Some(part); features.part_of = Some(actor); }
+            EventKind::PartConditionChanged { actor, part, to, .. } => { features.actor = Some(actor); features.target = if blow.1 == Some(actor) { blow.0 } else { None }; features.part = Some(part); features.part_of = Some(actor); features.condition = Some(to); features.part_holds = if beat.features.part == Some(part) { beat.features.part_holds } else { None }; }
+            EventKind::ItemDropped { actor, .. } => { features.actor = Some(actor); features.target = if blow.1 == Some(actor) { blow.0 } else { None }; }
+            EventKind::StatusApplied { actor, status, by, .. } => { features.actor = Some(actor); features.target = by.filter(|by| *by != actor); features.status = Some(status); }
+            EventKind::ActionInterrupted { actor, ability, by, .. } => { features.actor = Some(actor); features.target = by; features.ability = Some(ability); }
+            EventKind::Fled { actor } | EventKind::Surrendered { actor } | EventKind::Routed { actor } => { features.actor = Some(actor); features.target = None; }
+            EventKind::Caught { actor, by } | EventKind::SurrenderRefused { actor, by } | EventKind::Stabilized { actor, by } => { features.actor = Some(actor); features.target = Some(by); }
+            EventKind::Intercepted { protector, protected, attacker } => { features.actor = Some(protector); features.target = Some(protected); features.other = Some(attacker); }
+            EventKind::MercyShown { actor, to } => { features.actor = Some(actor); features.target = Some(to); }
+            _ => {}
+        }
+        features
+    }
+
+    /// The sentences of one beat: its own, then one for each consequence the chosen
+    /// wording did not already tell.
+    fn beat_sentences(&mut self, beat: &Beat, floor: i32, out: &mut Vec<Sentence>) {
+        let source = self.reading.source;
+        // A beat named for a consequence is told about whoever that consequence befell.
+        let mut features = if beat.lead == beat.root { beat.features.clone() } else { self.focus(beat, beat.lead) };
+        if beat.key == "battle-ended" { features.ending = Some(self.ending()); }
+        let Some((sentence, told)) = self.realize(beat.key, &features, beat.lead, beat.id, beat.evidence.clone(), beat.storylet) else { return; };
+        out.push(sentence);
+        let told = |test: fn(&Cond) -> bool| told.iter().any(test);
+        for &index in &beat.followups {
+            let event = &source.log.events[index];
+            let covered = match event.kind {
+                EventKind::PartSevered { .. } => told(|cond| matches!(cond, Cond::Severed(true))),
+                EventKind::Died { .. } => told(|cond| matches!(cond, Cond::Killed(true))),
+                EventKind::Downed { .. } => told(|cond| matches!(cond, Cond::Finisher(true) | Cond::Killed(false))),
+                EventKind::ItemDropped { .. } => told(|cond| matches!(cond, Cond::Dropped(true))),
+                EventKind::StatusApplied { status, .. } => told(|cond| matches!(cond, Cond::Status(_))) && beat.features.status == Some(status),
+                // A part that came off has already been said to be past using.
+                EventKind::PartConditionChanged { .. } => told(|cond| matches!(cond, Cond::Condition(Condition::Crippled) | Cond::Severed(true))) || beat.features.severed,
+                _ => false,
+            };
+            if covered || source.text.weight(event.kind.index()) < floor { continue; }
+            let features = self.focus(beat, index);
+            if let Some((sentence, _)) = self.realize(event.kind.key(), &features, index, beat.id, vec![event.id], None) { out.push(sentence); }
+        }
+    }
+
+    fn ending(&self) -> Ending {
+        let source = self.reading.source;
+        let results = self.results();
+        if results.iter().all(|(_, result)| *result == SideResult::Stalemate) { return Ending::Stalemate; }
+        let losers: Vec<ActorId> = results.iter().filter(|(_, result)| *result != SideResult::Won).flat_map(|(side, _)| self.side_members(*side)).collect();
+        let died = |actor: &ActorId| source.log.events.iter().any(|event| matches!(event.kind, EventKind::Died { actor: dead, .. } if dead == *actor));
+        if losers.iter().any(died) { Ending::Killed }
+        else if results.iter().any(|(_, result)| *result == SideResult::Surrendered) { Ending::Yielded }
+        else if results.iter().any(|(_, result)| *result == SideResult::Fled) { Ending::Routed }
+        else { Ending::Spared }
+    }
+
+    /// Says a run of exchanges nobody needs blow by blow.
+    fn flush_run(&mut self, run: &mut Vec<u32>, out: &mut Vec<Sentence>) {
+        if run.is_empty() { return; }
+        let beats: Vec<&Beat> = run.iter().map(|id| &self.reading.beats[*id as usize]).collect();
+        let evidence: Vec<EventId> = beats.iter().flat_map(|beat| beat.evidence.iter().copied()).collect();
+        let mut features = beats[0].features.clone();
+        features.count = beats.len() as u16;
+        let (lead, id) = (beats[0].lead, beats[0].id);
+        if let Some((sentence, _)) = self.realize("exchange-run", &features, lead, id, evidence, None) { out.push(sentence); }
+        run.clear();
+    }
+
+    pub fn narrate(&mut self, tier: Tier) -> Narration {
+        let reading = self.reading;
+        let text = reading.source.text;
+        let mut sentences = Vec::new();
+        match tier {
+            Tier::Headline => {
+                if let Some(beat) = reading.beats.iter().find(|beat| beat.key == "battle-ended") { self.beat_sentences(beat, i32::MAX, &mut sentences); sentences.truncate(1); }
+            }
+            Tier::Full => {
+                let mut run: Vec<u32> = Vec::new();
+                for beat in &reading.beats {
+                    if beat.significance >= text.line_threshold {
+                        self.flush_run(&mut run, &mut sentences);
+                        self.beat_sentences(beat, text.line_threshold, &mut sentences);
+                    } else if beat.key == "attack-resolved" || beat.key == "guard-resolved" {
+                        // Misses and plain parries are told together when several pass in a row.
+                        run.push(beat.id);
+                    }
+                }
+                self.flush_run(&mut run, &mut sentences);
+            }
+            Tier::Summary => {
+                let full = Narrator::new(reading, self.viewpoint).narrate(Tier::Full).sentences.len();
+                // A summary is at most two fifths of the play-by-play, and never longer than its limit.
+                let budget = (full * 2 / 5).clamp(1, usize::from(text.summary_limit.max(1)));
+                let mut chosen: Vec<&Beat> = reading.beats.iter().filter(|beat| beat.significance >= text.beat_threshold).collect();
+                // Each chosen beat may bring follow-ups and a run before it, so leave room.
+                chosen.sort_by_key(|beat| (std::cmp::Reverse(beat.significance), beat.id));
+                let mut keep = chosen.len();
+                loop {
+                    let mut ids: Vec<u32> = chosen[..keep].iter().map(|beat| beat.id).collect();
+                    ids.sort();
+                    let mut trial = Narrator { recent: Vec::new(), recent_verbs: Vec::new(), said: BTreeMap::new(), counter: 0, ..*self };
+                    let attempt = trial.summary(&ids, keep == chosen.len() && keep * 2 < budget);
+                    if attempt.len() <= budget || keep <= 1 { sentences = attempt; break; }
+                    keep -= 1;
+                }
+            }
+        }
+        Narration { tier, sentences }
+    }
+
+    fn summary(&mut self, ids: &[u32], with_runs: bool) -> Vec<Sentence> {
+        let reading = self.reading;
+        let text = reading.source.text;
+        let mut sentences = Vec::new();
+        let mut run: Vec<u32> = Vec::new();
+        for beat in &reading.beats {
+            if ids.contains(&beat.id) {
+                if with_runs && run.len() >= 2 { self.flush_run(&mut run, &mut sentences); } else { run.clear(); }
+                self.beat_sentences(beat, text.beat_threshold, &mut sentences);
+            } else if beat.key == "attack-resolved" && beat.features.degree.is_some_and(|degree| degree != Degree::Miss) {
+                run.push(beat.id);
+            }
+        }
+        sentences
+    }
+}
+
+impl<'a> Clone for Narrator<'_, 'a> {
+    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), said: self.said.clone(), counter: self.counter } }
+}
+
+/// Narrates a battle at one tier from one viewpoint.
+pub fn narrate(reading: &Reading<'_>, tier: Tier, viewpoint: Viewpoint) -> Narration {
+    Narrator::new(reading, viewpoint).narrate(tier)
+}
+
+/// Equipment an actor's weapon family is read from, for callers building dossiers.
+pub fn weapon_family(pack: &a2_battle::BattlePack, equipment: EquipmentId) -> Option<FamilyId> {
+    match &pack.equipment[equipment.index()].kind { EquipKind::Weapon(weapon) => Some(weapon.family), EquipKind::Armor(_) => None }
+}

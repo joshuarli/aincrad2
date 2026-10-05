@@ -103,7 +103,8 @@ impl Battle<'_> {
             let guard = self.stat(target, pack.core.guard) + defend.bonus;
             let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy;
             let (held, absorbed) = match defend.kind {
-                GuardKind::Block => (true, delivered.min(pm(block, guard.max(0)))),
+                // A guard score of 100 delivers the blocking piece's full value.
+                GuardKind::Block => (true, delivered.min(pm(block, guard.max(0) * 10))),
                 GuardKind::Parry => { let held = guard + margin_slack(margin) >= attack; (held, if held { delivered } else { 0 }) }
             };
             let stamina = pm(absorbed, defend.stamina);
@@ -134,11 +135,17 @@ impl Battle<'_> {
         if let Some(part) = part {
             let penetration = (weapon.map_or(0, |weapon| weapon.penetration) + spec.penetration).clamp(0, 1000);
             let tags = &pack.bodies[self.st.actors[target].body.index()].parts[part].tags;
-            let mut pieces: Vec<(u8, usize)> = self.st.actors[target].gear.iter().enumerate().filter(|(_, gear)| !gear.lost && gear.integrity > 0)
-                .filter_map(|(index, gear)| match &pack.equipment[gear.def.index()].kind { EquipKind::Armor(armor) if armor.covers.iter().any(|(tag, _)| tags.contains(tag)) => Some((armor.layer, index)), _ => None }).collect();
+            // At most this many layers can sit over one spot; further pieces are ignored.
+            let mut pieces = [(0u8, 0usize); 6];
+            let mut count = 0;
+            for (index, gear) in self.st.actors[target].gear.iter().enumerate() {
+                if gear.lost || gear.integrity <= 0 || count == pieces.len() { continue; }
+                if let EquipKind::Armor(armor) = &pack.equipment[gear.def.index()].kind && armor.covers.iter().any(|(tag, _)| tags.contains(tag)) { pieces[count] = (armor.layer, index); count += 1; }
+            }
+            let pieces = &mut pieces[..count];
             pieces.sort_by_key(|&(layer, index)| (std::cmp::Reverse(layer), index));
             let mut rolls = stream(self.st.seed, RngTag::Coverage, u64::from(attacker_id.0), u64::from(ctx.counter));
-            for (_, index) in pieces {
+            for &mut (_, index) in pieces {
                 if delivered <= 0 { break; }
                 let gear = self.st.actors[target].gear[index];
                 let def = &pack.equipment[gear.def.index()];
@@ -162,8 +169,8 @@ impl Battle<'_> {
                     record = Detail::Armor { equipment: gear.def, coverage, roll, covered, protection, absorbed, through: delivered, ablated };
                     if ablated > 0 {
                         let broken = self.st.actors[target].gear[index].integrity == 0;
-                        let armor_event = self.emit(EventKind::ArmorDamaged { actor: target_id, piece: gear.slot, equipment: gear.def, amount: ablated, broken }, Some(event));
-                        self.detail(armor_event, record.clone());
+                        if broken { self.st.actors[target].mods_dirty = true; }
+                        self.emit(EventKind::ArmorDamaged { actor: target_id, piece: gear.slot, equipment: gear.def, amount: ablated, broken }, Some(event));
                     }
                 }
                 self.detail(event, record);
@@ -182,6 +189,7 @@ impl Battle<'_> {
         }
 
         // Stage: the body.
+        let already_down = self.st.actors[target].life == LifeState::Downed;
         let reached = self.wound(target, part, delivered, transfer, channel, degree, Some(attacker), event, ctx, force);
         // Stage: poise, momentum, and what the blow interrupts.
         self.shake(target, pm(force, channel_def.poise), Some(attacker), event);
@@ -196,7 +204,7 @@ impl Battle<'_> {
                 }
             }
             self.interrupt(target, Some(attacker), false, event);
-            if self.st.actors[target].life == LifeState::Downed && !spec.unavoidable && degree >= Degree::Hit {
+            if already_down && self.st.actors[target].life == LifeState::Downed && !spec.unavoidable && degree >= Degree::Hit {
                 // A blow landed on someone who cannot defend themself finishes them.
                 self.die(target, event);
             }

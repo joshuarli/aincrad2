@@ -53,6 +53,7 @@ impl Battle<'_> {
         let via = me.abilities.iter().find(|known| known.ability == ability).and_then(|known| known.via);
         let reach = self.reach(actor, ability, via);
         if me.band.abs_diff(other.band) > reach { return false; }
+        if !matches!(def.target_requires, crate::expr::Predicate::True) && !crate::expr::holds(&def.target_requires, &crate::stats::TruthLens { battle: self, who: target, actor }) { return false; }
         match def.target {
             TargetKind::Enemy => {
                 let confused = me.statuses.iter().any(|status| pack.statuses[status.status.index()].bias.contains(&Bias::Confuse));
@@ -80,8 +81,10 @@ impl Battle<'_> {
         if !def.overdraw && def.costs.iter().any(|&(gauge, amount)| fighter.gauges[gauge.index()].cur < amount) { return Some(LegalityReason::Unaffordable); }
         if let Some(gear) = known.via {
             let gear = &fighter.gear[usize::from(gear)];
-            if gear.lost || gear.part.is_some_and(|part| fighter.parts[part.index()].condition >= Condition::Crippled) { return Some(LegalityReason::NoWeapon); }
             let equipment = &pack.equipment[gear.def.index()];
+            // A carried weapon needs a hand that can close; a natural one works until its part is gone.
+            let broken = if equipment.natural { Condition::Gone } else { Condition::Crippled };
+            if gear.lost || gear.part.is_some_and(|part| crate::stats::effective(pack, &pack.bodies[fighter.body.index()], &fighter.parts, part.index()) >= broken) { return Some(LegalityReason::NoWeapon); }
             if let EquipKind::Weapon(weapon) = &equipment.kind {
                 if !equipment.natural && self.usable_hands(actor) < weapon.hands.max(def.hands) { return Some(LegalityReason::NoGrip); }
                 if def.proficiency > 0 && self.proficiency(actor, weapon.family) < def.proficiency { return Some(LegalityReason::Unskilled); }

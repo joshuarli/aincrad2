@@ -9,3 +9,25 @@ pub const DETERMINISM_SEEDS: u64 = 5;
 pub const EQUIVALENCE_FIGHTS: (u64, u64) = (500, 2000);
 /// Permutations of combatant order that must not change a result.
 pub const ORDER_PERMUTATIONS: u64 = 200;
+
+// ── duels ────────────────────────────────────────────────────────────────────────
+
+/// Each side of a mirror duel wins this share of decided fights, permille.
+pub const MIRROR_WIN: (i64, i64) = (440, 560);
+/// Fights allowed to end at a structural limit, permille, unless a scenario says otherwise.
+pub const TIMEOUTS: i64 = 10;
+/// A further armor piece may not cost the defender more than this many permille of win
+/// rate: the 2,000-seed noise on a difference of two win rates is about 22 one sigma.
+pub const ARMOR_STEP_TOLERANCE: i64 = 60;
+/// Landed limb hits each channel cell needs before its rates mean anything.
+pub const CHANNEL_MIN_LIMB_HITS: i64 = 200;
+/// Edged weapons sever at least this many times as often as blunt ones, per limb hit.
+pub const SEVER_EDGED_OVER_BLUNT: i64 = 3;
+/// Blunt weapons fracture at least this many times as often as edged ones, per limb hit.
+pub const FRACTURE_BLUNT_OVER_EDGED: i64 = 2;
+/// Actions per tick track the action rate within this many permille.
+pub const SPEED_SCALING_TOLERANCE: i64 = 50;
+/// Random fights the anatomy invariants are audited over (default tier, full tier).
+pub const INVARIANT_FIGHTS: (u64, u64) = (600, 5000);
+/// `Recorder::Off` costs at most this share of `Recorder::Full` per fight, permille.
+pub const OFF_COST_OF_FULL: u64 = 500;

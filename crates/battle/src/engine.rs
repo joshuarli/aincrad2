@@ -2,7 +2,8 @@
 //! the outcome. `advance` runs until a combatant must choose; `submit` validates the
 //! choice against truth and commits it. Simulated fights and the human use the same path.
 
-use std::collections::BTreeSet;
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
 
 use crate::decide::{ActionIntent, ChoiceRequest, Deciders, Reject, LegalityReason, Step, TargetSpec};
 use crate::expr::Moment;
@@ -24,6 +25,9 @@ pub struct Battle<'p> {
     pub(crate) st: State,
     /// Reused between decisions so routine fights do not allocate a view each time.
     scratch: CombatView,
+    /// Perceptions retired from the last view, kept for their buffers.
+    pub(crate) spare: Vec<crate::perception::Perceived>,
+    pub(crate) targets: Vec<usize>,
 }
 
 /// What an effect list is being applied on behalf of.
@@ -51,12 +55,13 @@ impl<'p> Battle<'p> {
         let st = State {
             seed: setup.seed, now: 0, limits: setup.limits, bands: setup.arena.bands.max(1),
             zones: setup.arena.zones.iter().map(|zone| ZoneState { def: zone.clone(), states: zone.states.clone() }).collect(),
-            sides, actors: Vec::with_capacity(combatants.len()), queue: BTreeSet::new(), seq: 0, next_event: 0, next_uid: 0,
-            pending: None, over: false, stalled: false,
+            sides, actors: Vec::with_capacity(combatants.len()), queue: BinaryHeap::new(), seq: 0, next_event: 0, next_uid: 0,
+            pending: None, over: false, stalled: false, recount: true,
+            timed_objectives: setup.sides.iter().any(|side| matches!(side.objective, Objective::Survive(_) | Objective::BreakPart(..) | Objective::Escape | Objective::Protect(_))),
             script: setup.script.iter().map(|step| (step.clone(), false)).collect(),
             social: Vec::new(), recorder, log: Log::default(), trace: Trace::default(), root: EventId(0),
         };
-        let mut battle = Battle { pack, st, scratch: CombatView::default() };
+        let mut battle = Battle { pack, st, scratch: CombatView::default(), spare: Vec::new(), targets: Vec::new() };
         battle.st.root = battle.emit(EventKind::BattleStarted, None);
         for combatant in combatants { battle.enter(combatant); }
         for index in 0..battle.st.script.len() {
@@ -135,7 +140,7 @@ impl<'p> Battle<'p> {
         let index = self.st.actors.len();
         self.st.actors.push(Fighter {
             id: setup.id, side, species: setup.species, body: setup.body, life: LifeState::Active, leader: setup.leader,
-            attributes, stats: vec![0; pack.stats.len()], dirty: true, capacities: vec![0; pack.capacities.len()],
+            attributes, stats: vec![0; pack.stats.len()], dirty: true, mods_dirty: true, hands: 0, covered: 0, vital_lost: false, capacities: vec![0; pack.capacities.len()],
             parts, wounds, gauges, statuses: Vec::new(), gear, abilities,
             items: setup.consumables.iter().map(|&(item, count)| (item, count, 0)).collect(), clocks,
             band: setup.placement.band.min(self.st.bands - 1), slot: setup.placement.slot, engaged: Vec::new(), stance: None,
@@ -148,8 +153,10 @@ impl<'p> Battle<'p> {
             morale: MoraleState::Steady, downed_for: 0, stable: false, immune_until: 0, protecting: None, last_attacker: None,
             attackers: Vec::new(), reactions_this_tick: (0, 0), joined: self.st.now,
         });
+        self.st.actors[index].vital_lost = pack.core.tag_vital.is_some_and(|vital| body.parts.iter().zip(&self.st.actors[index].parts).any(|(def, state)| state.condition == Condition::Gone && def.tags.contains(&vital)));
         for fact in &setup.knowledge { crate::knowledge::remember(pack, &mut self.st.actors[index], *fact); }
         self.st.actors[index].moments[Moment::BattleStart as usize] = self.st.now + 1;
+        self.st.recount = true;
         self.refresh(index);
         for gauge in 0..pack.gauges.len() {
             if !self.st.actors[index].gauges[gauge].present { continue; }
@@ -201,7 +208,7 @@ impl<'p> Battle<'p> {
     pub(crate) fn schedule(&mut self, tick: u32, phase: OccPhase, source: u32, what: What) {
         let seq = self.st.seq;
         self.st.seq += 1;
-        self.st.queue.insert(Occ { tick, phase, source, seq, what });
+        self.st.queue.push(Reverse(Occ { tick, phase, source, seq, what }));
     }
 
     /// The effective action rate, never below the smallest rate the pack allows.
@@ -219,7 +226,7 @@ impl<'p> Battle<'p> {
     /// Runs occurrences until a choice is needed or the battle is over.
     fn pump(&mut self) {
         while !self.st.over && self.st.pending.is_none() {
-            let Some(occ) = self.st.queue.pop_first() else { self.finish_battle(true); break; };
+            let Some(Reverse(occ)) = self.st.queue.pop() else { self.finish_battle(true); break; };
             if occ.tick > self.st.limits.max_ticks || self.st.next_event >= self.st.limits.max_events { self.finish_battle(true); break; }
             debug_assert!(occ.tick >= self.st.now, "time never regresses");
             self.st.now = occ.tick;
@@ -243,7 +250,9 @@ impl<'p> Battle<'p> {
         if self.st.over { return Step::Done(Box::new(self.outcome())); }
         let (actor, clock) = self.st.pending.expect("a running battle awaits a choice");
         let mut view = std::mem::take(&mut self.scratch);
-        self.build_view(usize::from(actor), clock, &mut view);
+        let mut spare = std::mem::take(&mut self.spare);
+        self.build_view(usize::from(actor), clock, &mut view, &mut spare);
+        self.spare = spare;
         let request = ChoiceRequest { actor: self.st.actors[usize::from(actor)].id, view: view.clone(), deadline_tick: self.st.now };
         self.scratch = view;
         Step::Need(request)
@@ -253,31 +262,32 @@ impl<'p> Battle<'p> {
         if self.st.over { return Err(Reject::BattleEnded); }
         let Some((pending, clock)) = self.st.pending else { return Err(Reject::NotYourTurn); };
         if self.st.actors[usize::from(pending)].id != actor { return Err(Reject::NotYourTurn); }
-        let chosen = self.validate(usize::from(pending), clock, &intent)?;
+        let mut offered = Vec::new();
+        self.legal(usize::from(pending), clock, &mut offered);
+        let chosen = self.validate(usize::from(pending), clock, &intent, &offered)?;
         self.st.pending = None;
         self.begin(usize::from(pending), clock, &intent, chosen);
         Ok(())
     }
 
     /// Checks an intent against truth and resolves its primary target. An intent is legal
-    /// exactly when it is one of the choices the view offered.
-    fn validate(&self, actor: usize, clock: u8, intent: &ActionIntent) -> Result<Option<usize>, Reject> {
+    /// exactly when it is one of the choices `offered` for this decision; when it is not,
+    /// the reason says which rule stands in the way.
+    fn validate(&self, actor: usize, clock: u8, intent: &ActionIntent, offered: &[LegalIntent]) -> Result<Option<usize>, Reject> {
         let illegal = |reason| Err(Reject::IllegalIntent(reason));
-        if !self.st.actors[actor].abilities.iter().any(|known| known.ability == intent.ability) { return illegal(LegalityReason::UnknownAbility); }
         let def = &self.pack.abilities[intent.ability.index()];
-        if let Some(reason) = self.unusable(actor, clock, intent.ability) { return illegal(reason); }
         let target = match (&intent.targets, def.target) {
-            (TargetSpec::SelfOnly, TargetKind::Own) | (TargetSpec::Zone(_), TargetKind::Zone) => None,
-            (TargetSpec::Actors(ids), TargetKind::Enemy | TargetKind::Ally) => {
-                let Some(target) = ids.first().and_then(|id| self.index_of(*id)) else { return illegal(LegalityReason::BadTarget); };
-                if !self.targetable(actor, intent.ability, target) { return illegal(LegalityReason::BadTarget); }
-                Some(target)
-            }
-            _ => return illegal(LegalityReason::BadTarget),
+            (TargetSpec::SelfOnly, TargetKind::Own) | (TargetSpec::Zone(_), TargetKind::Zone) => Some(None),
+            (TargetSpec::Actors(ids), TargetKind::Enemy | TargetKind::Ally) => ids.first().and_then(|id| self.index_of(*id)).map(Some),
+            _ => None,
         };
-        let mut offered = Vec::new();
-        self.legal(actor, clock, &mut offered);
-        if !offered.contains(&LegalIntent { ability: intent.ability, target: target.map(|target| self.st.actors[target].id) }) { return illegal(LegalityReason::Compelled); }
+        let listed = target.is_some_and(|target| offered.contains(&LegalIntent { ability: intent.ability, target: target.map(|target| self.st.actors[target].id) }));
+        if !listed {
+            if !self.st.actors[actor].abilities.iter().any(|known| known.ability == intent.ability) { return illegal(LegalityReason::UnknownAbility); }
+            if let Some(reason) = self.unusable(actor, clock, intent.ability) { return illegal(reason); }
+            return match target { Some(Some(target)) if self.targetable(actor, intent.ability, target) => illegal(LegalityReason::Compelled), Some(None) => illegal(LegalityReason::Compelled), _ => illegal(LegalityReason::BadTarget) };
+        }
+        let target = target.expect("a listed intent has a resolved target");
         if let Some(aim) = intent.aim {
             let Some(target) = target else { return illegal(LegalityReason::BadAim); };
             let body = &self.pack.bodies[self.st.actors[target].body.index()];
@@ -293,15 +303,23 @@ impl<'p> Battle<'p> {
             if self.st.over { return self.outcome(); }
             let (actor, clock) = self.st.pending.expect("a running battle awaits a choice");
             let mut view = std::mem::take(&mut self.scratch);
-            self.build_view(usize::from(actor), clock, &mut view);
+            let mut spare = std::mem::take(&mut self.spare);
+            self.build_view(usize::from(actor), clock, &mut view, &mut spare);
+            self.spare = spare;
             let id = self.st.actors[usize::from(actor)].id;
             let intent = deciders.decider(id).choose(&view);
+            // The view's legal list is exactly what was offered, so it is not derived twice.
+            let chosen = self.validate(usize::from(actor), clock, &intent, &view.legal);
             self.scratch = view;
-            if self.submit(id, intent.clone()).is_err() {
-                // A decider that asks for something impossible loses the moment, visibly.
-                self.emit(EventKind::IntentRejected { actor: id, ability: intent.ability }, None);
-                let wait = ActionIntent { ability: self.pack.core.wait, targets: TargetSpec::SelfOnly, aim: None, stance: None };
-                self.submit(id, wait).expect("waiting is always legal");
+            self.st.pending = None;
+            match chosen {
+                Ok(target) => self.begin(usize::from(actor), clock, &intent, target),
+                Err(_) => {
+                    // A decider that asks for something impossible loses the moment, visibly.
+                    self.emit(EventKind::IntentRejected { actor: id, ability: intent.ability }, None);
+                    let wait = ActionIntent { ability: self.pack.core.wait, targets: TargetSpec::SelfOnly, aim: None, stance: None };
+                    self.begin(usize::from(actor), clock, &wait, None);
+                }
             }
         }
     }
@@ -309,7 +327,7 @@ impl<'p> Battle<'p> {
     pub fn snapshot(&self) -> Vec<u8> { postcard::to_allocvec(&self.st).expect("battle state serializes") }
 
     pub fn restore(pack: &'p BattlePack, bytes: &[u8]) -> Battle<'p> {
-        Battle { pack, st: postcard::from_bytes(bytes).expect("a snapshot taken from this engine version"), scratch: CombatView::default() }
+        Battle { pack, st: postcard::from_bytes(bytes).expect("a snapshot taken from this engine version"), scratch: CombatView::default(), spare: Vec::new(), targets: Vec::new() }
     }
 
     // ── occurrences ──────────────────────────────────────────────────────────────
@@ -318,7 +336,7 @@ impl<'p> Battle<'p> {
         let fighter = &self.st.actors[actor];
         if fighter.clocks[usize::from(clock)].generation != generation || fighter.life != LifeState::Active { return; }
         // A clock anchored on a lost part never acts again.
-        if fighter.clocks[usize::from(clock)].part.is_some_and(|part| fighter.parts[part.index()].condition >= Condition::Crippled) { return; }
+        if fighter.clocks[usize::from(clock)].part.is_some_and(|part| crate::stats::effective(self.pack, &self.pack.bodies[fighter.body.index()], &fighter.parts, part.index()) >= Condition::Crippled) { return; }
         if let Some(until) = self.blocked_until(actor) {
             self.st.actors[actor].clocks[usize::from(clock)].ready_at = until;
             self.schedule(until, OccPhase::Ready, self.source(actor, clock), What::Ready { actor: actor as u16, clock, generation });
@@ -349,29 +367,29 @@ impl<'p> Battle<'p> {
         fighter.abilities[slot].ready_at = now + def.cooldown;
         fighter.abilities[slot].uses = fighter.abilities[slot].uses.saturating_add(1);
         if let Some(item) = item { let held = fighter.items.iter_mut().find(|held| held.0 == item).expect("carried item"); held.2 += 1; }
-        if let Some(stance) = intent.stance.or(def.stance) && fighter.stance != Some(stance) { fighter.stance = Some(stance); fighter.dirty = true; }
-        let mut paid = Vec::new();
+        if let Some(stance) = intent.stance.or(def.stance) && fighter.stance != Some(stance) { fighter.stance = Some(stance); fighter.mods_dirty = true; }
+        let mut paid = [(GaugeId(0), 0); MAX_COSTS];
         let mut debt = 0;
-        for &(gauge, amount) in &def.costs {
+        for (slot, &(gauge, amount)) in paid.iter_mut().zip(&def.costs) {
             let state = &mut fighter.gauges[gauge.index()];
             let take = amount.min(state.cur.max(0));
             state.cur -= take;
             debt += amount - take;
-            paid.push((gauge, take));
+            *slot = (gauge, take);
         }
         let id = fighter.id;
         let target_id = target.map(|target| self.st.actors[target].id);
         let event = self.emit(EventKind::ActionStarted { actor: id, ability: intent.ability, target: target_id, aim: intent.aim }, None);
         if let Some(item) = item { self.emit(EventKind::ItemUsed { actor: id, item }, Some(event)); }
         for &(gauge, _) in &def.costs { self.gauge_thresholds(actor, gauge, event); }
-        if self.st.actors[actor].dirty { self.refresh(actor); }
+        if self.st.actors[actor].mods_dirty { self.refresh(actor); }
         let rate = self.rate(actor);
         let startup = scaled(def.startup, rate);
         if self.tracing() { self.detail(event, Detail::Timing { base: def.startup, rate: rate as i32, debt: 0, ticks: startup }); }
         let generation = self.st.actors[actor].clocks[usize::from(clock)].generation;
         let state = &mut self.st.actors[actor].clocks[usize::from(clock)];
         state.phase = Phase::Startup;
-        state.action = Some(Action { ability: intent.ability, via, item, targets: target.map(|target| target as u16).into_iter().collect(), aim: intent.aim, started: now, resolve_at: now + startup, event, paid, debt, counter });
+        state.action = Some(Action { ability: intent.ability, via, item, target: target.map(|target| target as u16), aim: intent.aim, started: now, resolve_at: now + startup, event, paid, costs: def.costs.len().min(MAX_COSTS) as u8, debt, counter });
         let source = self.source(actor, clock);
         for (index, telegraph) in def.telegraph.iter().enumerate() {
             let at = now + scaled(telegraph.at, rate).min(startup);
@@ -392,24 +410,26 @@ impl<'p> Battle<'p> {
         let pack = self.pack;
         let fighter = &self.st.actors[actor];
         if fighter.clocks[usize::from(clock)].generation != generation { return; }
-        let Some(action) = fighter.clocks[usize::from(clock)].action.clone() else { return; };
+        let Some(action) = fighter.clocks[usize::from(clock)].action else { return; };
         let def = &pack.abilities[action.ability.index()];
         let id = fighter.id;
         self.forget_intents(id);
         let event = self.emit(EventKind::ActionResolved { actor: id, ability: action.ability }, Some(action.event));
         let ctx = Ctx { actor, ability: Some(action.ability), via: action.via, aim: action.aim, cause: event, depth: 0, counter: action.counter };
-        let mut targets = Vec::new();
-        self.expand_targets(actor, action.ability, action.via, action.targets.first().map(|target| usize::from(*target)), &mut targets);
+        let mut targets = std::mem::take(&mut self.targets);
+        targets.clear();
+        self.expand_targets(actor, action.ability, action.via, action.target.map(usize::from), &mut targets);
         if def.target == TargetKind::Enemy && let Some(&first) = targets.first() && self.distance(actor, first) == 0 { self.engage(actor, first, event); }
         if pack.abilities[action.ability.index()].intents.contains(&IntentKind::Speech) {
             let target = targets.first().map(|&target| self.st.actors[target].id);
             self.emit(EventKind::SpeechAct { actor: id, ability: action.ability, target }, Some(event));
         }
-        for (nth, target) in targets.into_iter().enumerate() {
+        for (nth, &target) in targets.iter().enumerate() {
             // Each target gets its own draws: the counter's low bits number the strikes of one action.
             let ctx = Ctx { counter: (action.counter << 6) | (nth as u32 & 63), ..ctx };
             self.apply_effects(&def.effects, ctx, target);
         }
+        self.targets = targets;
         self.settle(event);
         if let Some(gear) = action.via && let EquipKind::Weapon(weapon) = &pack.equipment[self.st.actors[actor].gear[usize::from(gear)].def.index()].kind {
             let uses = &mut self.st.actors[actor].family_uses;
@@ -428,7 +448,7 @@ impl<'p> Battle<'p> {
     /// Enters recovery: the punish window before the next decision.
     fn recover(&mut self, actor: usize, clock: u8) {
         let pack = self.pack;
-        let Some(action) = self.st.actors[actor].clocks[usize::from(clock)].action.clone() else { return; };
+        let Some(action) = self.st.actors[actor].clocks[usize::from(clock)].action else { return; };
         let def = &pack.abilities[action.ability.index()];
         let rate = self.rate(actor);
         // Stamina that could not be paid is paid in time.
@@ -463,10 +483,10 @@ impl<'p> Battle<'p> {
             if state.phase != Phase::Startup || action.resolve_at <= self.st.now { continue; }
             let def = &pack.abilities[action.ability.index()];
             if !(stagger && def.interrupt.by_stagger || !stagger && def.interrupt.by_damage) { continue; }
-            let action = action.clone();
+            let action = *action;
             if def.interrupt.refund {
                 let fighter = &mut self.st.actors[actor];
-                for &(gauge, amount) in &action.paid { let state = &mut fighter.gauges[gauge.index()]; state.cur = (state.cur + amount).min(state.max); }
+                for &(gauge, amount) in &action.paid[..usize::from(action.costs)] { let state = &mut fighter.gauges[gauge.index()]; state.cur = (state.cur + amount).min(state.max); }
                 if let Some(item) = action.item { let held = fighter.items.iter_mut().find(|held| held.0 == item).expect("carried item"); held.2 -= 1; }
                 let known = fighter.abilities.iter_mut().find(|known| known.ability == action.ability).expect("known ability");
                 known.uses -= 1;
@@ -575,27 +595,33 @@ impl<'p> Battle<'p> {
 
     /// Ends the battle once at most one side can still act, or an objective is met.
     pub(crate) fn check_end(&mut self) {
-        if self.st.over { return; }
+        // Most occurrences change nobody's standing; the ending is only weighed when one did.
+        if self.st.over || !(self.st.recount || self.st.timed_objectives) { return; }
+        self.st.recount = false;
         let sides = self.st.sides.len();
+        assert!(sides <= 64, "a battle has at most 64 sides");
         let mut winner = None;
         for side in 0..sides {
             let met = match self.st.sides[side].objective {
+                Objective::Kill | Objective::Incapacitate | Objective::Rout | Objective::Capture | Objective::Stall | Objective::Seize(_) | Objective::Protect(_) => continue,
                 Objective::Survive(ticks) => self.st.now >= ticks && self.side_active(side),
                 Objective::BreakPart(actor, part) => self.index_of(actor).is_some_and(|actor| self.st.actors[actor].parts[part.index()].condition == Condition::Gone),
                 Objective::Escape => self.st.actors.iter().filter(|actor| usize::from(actor.side) == side).all(|actor| actor.life != LifeState::Active)
                     && self.st.actors.iter().any(|actor| usize::from(actor.side) == side && actor.life == LifeState::Fled),
-                _ => false,
             };
             if met && winner.is_none() { winner = Some(side); }
         }
-        let standing: Vec<usize> = (0..sides).filter(|&side| self.side_active(side)).collect();
+        // Which sides can still act: a bit per side, so the common case allocates nothing.
+        let mut standing = 0u64;
+        for actor in &self.st.actors { if actor.life == LifeState::Active { standing |= 1 << actor.side; } }
         // A protected combatant's death ends the fight for their protectors.
         let failed = (0..sides).find(|&side| matches!(self.st.sides[side].objective, Objective::Protect(actor) if self.index_of(actor).is_none_or(|actor| self.st.actors[actor].life == LifeState::Dead)));
-        if winner.is_none() && standing.len() > 1 && failed.is_none() { return; }
+        if winner.is_none() && standing.count_ones() > 1 && failed.is_none() { return; }
         if let Some(side) = winner { let id = self.st.sides[side].id; self.emit(EventKind::ObjectiveMet { side: id }, None); }
-        let winner = winner.or(match (standing.as_slice(), failed) {
-            (&[only], None) => Some(only),
-            (&[first, second], Some(lost)) => Some(if first == lost { second } else { first }),
+        let first = standing.trailing_zeros() as usize;
+        let winner = winner.or(match (standing.count_ones(), failed) {
+            (1, None) => Some(first),
+            (2, Some(lost)) => Some(if first == lost { (standing & !(1 << first)).trailing_zeros() as usize } else { first }),
             _ => None,
         });
         self.conclude(winner);
