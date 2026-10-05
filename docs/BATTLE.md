@@ -1108,7 +1108,8 @@ skeleton; the start-state record and the old-responsibility table.
   determinism` builds both packs with the Cardinal CLI into `target/content/`, then runs
   every scenario flagged `determinism` for seeds 1,2,3,42,1337 natively twice and under
   wasip1, printing `battle <name> seed <n> <digest> (native = wasip1)`. The world-seed
-  lines and `make determinism` behave exactly as before.
+  lines and `make determinism` behave exactly as before. The Makefile `content` target
+  also builds the battle packs, and every new target is added to `.PHONY` and `make help`.
 - [ ] M0.9 `battlelab`: `run`, `check`, `trace-diff`, `bench` (the only place a clock is
   used), with `check` split into fast suites (default) and `--full`.
 - [ ] M0.10 `docs/battle/*` created; `RESPONSIBILITIES.md` seeded from §II.4a; DECISIONS
