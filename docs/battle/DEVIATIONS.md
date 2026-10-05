@@ -301,7 +301,7 @@ Undo: Raise what defense returns in `content/rules/battle/` (the `dodging` statu
 ### 2026-10-05 The first floor's people still all carry swords  [PARTIAL]
 What: M8.5 asks for every monster distinct in anatomy or doctrine, every armor piece distinct, and at least three distinguishable weapon identities. The first two are done and held by `no_two_monsters_and_no_two_armors_of_a_built_floor_are_one_thing_twice`. The third is true of the battle pack (sixteen practised weapon types, measured against each other by `battlelab tournament`) and not of the world: every weapon a person can buy or win on the first floor is a sword.
 Why: Which weapon a person carries has to come from the person (an aptitude, a preference they keep when they buy), and the world has no such thing yet. Adding other weapons to the smith's shelf alone would have everyone buy whichever is cheapest. The character sheet planned in `docs/ENRICHMENT.md` (milestone E1) gives each person a weapon type, and gives the world's weapons their types.
-Evidence: `content/floors/1/items.kdl` (three swords); `docs/ENRICHMENT.md` §4.3.
+Evidence: `content/floors/1/items.kdl` (three swords); `docs/ENRICHMENT.md` §7.3.
 Undo: Not applicable; closed by the enrichment campaign's sheet milestone.
 
 ### 2026-10-05 Kobolds with mauls had never used their slow swing  [ASSUMPTION]

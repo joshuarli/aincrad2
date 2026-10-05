@@ -1,82 +1,92 @@
 # World enrichment
 
 Status: **plan, nothing built.** This document opens a campaign that makes the people
-of the first floor into individuals with bodies, tastes and habits, and gives them a
-life outside fighting: catching, cooking, eating, drinking, resting, playing. It also
-puts a recognisable cast among them.
+of the first floor into individuals with bodies, tastes, habits and an address, and
+gives them a life outside fighting: catching, cooking, eating, drinking, making,
+resting, keeping house. It also puts a recognisable cast among them.
 
-> **Scope change.** Food, drink, cooking, leisure, a point-bought character sheet and a
-> canon cast become part of the MVP. That supersedes "Hunger, cooking" in the
-> out-of-scope list of [mvp/README.md](mvp/README.md), the "More professions" item of
-> Phase 2 in [ROADMAP.md](ROADMAP.md), and the wording "no metabolism" in principle 2
-> of [VISION.md](VISION.md). Those are edited when the first milestone lands, not
-> before. Housing, marriage, tailoring, auctions, crime and guilds stay where they are.
+> **Scope change.** Food, drink, leisure, housing, a rebuilt materials and crafting
+> system, a point-bought character sheet and a canon cast become part of the MVP.
+> That supersedes "Hunger, cooking, tailoring, housing" in the out-of-scope list of
+> [mvp/README.md](mvp/README.md), the "More professions" and "rented rooms" items of
+> Phase 2 in [ROADMAP.md](ROADMAP.md), the materials and smithing sections of
+> [mvp/floor1.md](mvp/floor1.md), and the wording "no metabolism" in principle 2 of
+> [VISION.md](VISION.md). Those are edited when the first milestone lands, not before.
+> Marriage, auctions, crime and guilds stay where they are.
 
-The campaign has three subcampaigns that share two primitives:
+Six subcampaigns, on a handful of shared primitives:
 
 | | Subcampaign | What it adds |
 |---|---|---|
-| **A** | The good life | stress that matters in both directions; meals, drink, coffee; fishing, cooking, brewing; pastimes; habits and dependence |
-| **B** | Who a person is | a character sheet bought from a point budget: temperament, gifts and flaws in levels I to V, a background, and lifestyle traits earned by living |
-| **C** | The cast | authored canon characters (Kirito, Asuna, Klein, Argo, Diavel and others) with fixed sheets and fixed ties, and unscripted lives |
+| **A** | Nerve and leisure | stress that matters in both directions; pastimes; weather and a calendar; habits |
+| **B** | The larder | fishing, ingredients, cooking, drink and coffee, dependence |
+| **C** | Making | bulk materials as fuel, rare ones as keys; recipes as knowledge found in books; chests; four crafts that need each other |
+| **D** | A door that locks | lodging from a bunk to a deed; storage, kitchens, baths, workshops; households; furnishing; estates |
+| **E** | Who a person is | a character sheet bought from a point budget: background, temperament, gifts and flaws in levels I to V, lifestyle traits earned by living |
+| **F** | The cast | authored canon characters with fixed sheets and fixed ties, and unscripted lives |
 
 ## 1. Why this is not decoration
 
 Principle 2 says every system earns its place and that we do not simulate bathroom
-schedules. It still holds. What changes is the judgement that food and leisure are
-decoration. In a death game where people are trapped for years, what they do between
-fights is most of who they are, and canon agrees: the bath Asuna would pay anything
-for, the black bread with cream, Kirito asleep in the grass, Nishida's lake.
+schedules. It still holds. What changes is the judgement that food, a home and a
+craft are decoration. In a death game where people are trapped for years, what they do
+between fights is most of who they are, and canon agrees: the bath Asuna would pay
+anything for, black bread with cream, Kirito asleep in the grass, Lisbeth's
+waterwheel, Agil's shop, Nishida's lake, the cabin on the twenty-second floor. Canon's
+deepest question is not whether the game can be cleared. It is whether, two years in,
+people still want it to be.
 
-The test each piece below has to pass is the one the roadmap already sets for a new
-profession: **it must create demand for at least two things that already exist.** And
-the line we still do not cross: nothing here is a meter that kills. Nobody starves.
-There is no spoilage, no nutrition table, no thirst. A person who eats badly and never
-rests is worse at everything and unhappier, and that is the whole of the punishment.
+Three rules keep the campaign honest:
 
-What the campaign is for, in the terms of the north star: a biography that today reads
-"hunted, was hurt, rested, hunted" should be able to read
+1. **Two existing demands.** Every piece must create demand for at least two things
+   that already exist (the roadmap's own rule for a new profession). Anything that ends
+   the campaign without two measured downstream effects is deleted, not kept for colour.
+2. **No meter that kills.** Nobody starves, freezes or dies of drink. There is no
+   spoilage, no nutrition table, no thirst, no rot. A person who eats badly, sleeps in
+   a ditch and never rests is worse at everything and unhappier. That is all of it.
+3. **Content, not code.** A dish, a vice, a trait, a pastime, a recipe, a book, a room
+   is a KDL entry on top of the primitives in §2. If adding one needs a new code path,
+   the primitive is wrong.
+
+What it is for, in the terms of the north star. A biography that today reads "hunted,
+was hurt, rested, hunted" should be able to read:
 
 ```
-a kendo-club second-year, quick and stubborn · lost a friend to the nepents on day 4 ·
-drank at the Tolbana tavern nine nights running · promised, drunk, to join a raid, and
-went · came back with a bad knee · took to fishing the millrace with the old man who
-sold her bait · her trout fed the second raid the night before it left · never touched
-ale again
+a kendo-club second-year, quick and stubborn, afraid of anything with too many legs ·
+lost a friend to the nepents on day 4 · drank at the Tolbana tavern nine nights running
+· promised, drunk, to join a raid, and went · came back with a bad knee · took a bunk,
+then the loft over the dairy with two others · found "On the Curing of Hides" in a
+chest nobody else had reached and would not sell it · her vests were on half the second
+raid · took to fishing the millrace with the old man who sold her bait · never touched
+ale again · left the loft and everything in it to Kaede
 ```
 
-## 2. The two primitives
+## 2. The primitives
 
-Everything in A and B is content on top of these. If they are right, a new dish, vice,
-trait or pastime is a KDL entry and never a code path.
+Everything in A to D is content on top of these.
 
 ### 2.1 Person stats and modifiers
 
-Today a rule that wants to know how fast someone tires or how hard a death hits them
-reads a tuning constant. Instead, each such number becomes a **person stat**: a closed
-set, defined in Rust, of the quantities the world's resolvers and the agents'
-considerations read about a person.
+Today a rule that wants to know how fast someone tires reads a tuning constant.
+Instead each such number becomes a **person stat**: a closed set, defined in Rust, of
+the quantities the world's resolvers and the agents' considerations read about a
+person.
 
-A first list, to be cut down to what something actually reads:
-
-| Group | Stats |
+| Group | Stats (to be cut to what something actually reads) |
 |---|---|
-| Body | `fatigue-rate`, `rest-rate`, `mending-rate`, `hp-recovery`, `alcohol-tolerance` |
-| Nerve | `stress-gain`, `stress-fade`, `shaken-at`, `leisure-need` |
+| Body | `fatigue-rate`, `rest-rate`, `mending-rate`, `hp-recovery`, `alcohol-tolerance`, `carry` |
+| Nerve | `stress-gain`, `stress-gain(cause)`, `stress-fade`, `shaken-at`, `leisure-need` |
 | Learning | `xp-gain`, `proficiency-gain(skill)`, `family-gain(weapon type)`, `belief-capacity` |
-| Craft | `quality(skill)` (a shift in the grade of what a skill produces), `yield(skill)` |
+| Craft | `reach(skill)` (how good a thing this person can make), `yield(skill)`, `speed(skill)` |
 | Dealing | `haggle`, `warmth-gain`, `persuasion` |
-| Taste | `enjoys(pastime)`, `enjoys(food group)`, `habit-gain(substance)` |
-| Fight | the battle attributes (`might`, `agility`, `endurance`, `perception`, `will`) and named build nodes, passed through the bridge |
+| Taste | `enjoys(pastime)`, `enjoys(food group)`, `habit-gain(substance)`, `comfort-need` |
+| Fight | battle attributes (`might`, `agility`, `endurance`, `perception`, `will`) and named build nodes, passed through the bridge |
 
 A **modifier** changes one stat by a flat amount or a permille scale, exactly as a
-battle status modifies a battle stat today. A person's value for a stat is the base
-from tuning, then every modifier that applies, in a fixed order (flat, then scale,
-ties by source id). Modifiers come from three sources only: **traits** (§4),
-**conditions** (§2.2), and later, titles or gear if we want them.
-
-This is the piece that makes B cheap. "Hardy II" is not a branch in the mending code;
-it is `modifier stat="mending-rate" kind="scale" amount=150 per-level=#true`.
+battle status modifies a battle stat today. A person's value is the base from tuning,
+then every modifier that applies, in a fixed order (flat, then scale, ties by source
+id). Modifiers come from four sources only: **traits** (§7), **conditions** (§2.2),
+**home** (§6) and, later, titles.
 
 ### 2.2 Conditions
 
@@ -90,41 +100,136 @@ condition "well-fed" slot="meal" {
     grades 5                       // the grade of the dish is the intensity
     modifier stat="fatigue-rate" kind="scale" amount=-40 per-grade=#true
     modifier stat="mending-rate" kind="scale" amount=30 per-grade=#true
-    enters-fight-as "well-fed"     // a battle status of the same name, checked by check-bridge
+    enters-fight-as "well-fed"     // a battle status of the same name; check-bridge enforces it
     then "peckish"                 // what it becomes when it runs out
 }
 ```
 
-- **Slots.** A condition may name a slot (`meal`, `drink`, `stimulant`, `mood`). A new
-  condition in an occupied slot replaces the old one. This is what makes a daily
-  routine a small puzzle with a right answer per person: one meal, one drink, one
-  stimulant.
-- **Chains.** `then` names what follows: drunk becomes hungover, well-fed becomes
-  peckish, grieving becomes nothing.
-- **Into a fight.** A condition may name the battle status it enters a fight as. The
-  bridge applies it at the start; the fight never writes a world condition back except
-  through the stress it already carries out.
-- **Cost.** Expiry is one scheduler event per condition, never a poll. A person holds
-  at most eight; about 64 bytes.
-- **Told.** Every condition has a `describe` line. The report's explainers, the text
-  client and MCP all read that one line.
+- **Slots** (`meal`, `drink`, `stimulant`, `mood`, `sleep`): a new condition in an
+  occupied slot replaces the old one. This is what makes a daily routine a small
+  puzzle with a right answer per person.
+- **Chains** (`then`): drunk becomes hungover, well-fed becomes peckish.
+- **Into a fight**: a condition may name the battle status it enters a fight as. The
+  bridge applies it at the start. A fight writes nothing back but the stress it
+  already carries out.
+- **Cost**: expiry is one scheduler event per condition, never a poll. At most eight
+  per person, about 64 bytes.
+- **Told**: every condition has a `describe` line; the report's explainers, the text
+  client and MCP read that one line.
 
-Conditions planned (each one content, listed in the sections that use them): fed and
-unfed states, tipsy, drunk, hungover, alert, jittery, craving, grieving, worn down, in
-good spirits, clean and rested, food-poisoned.
+### 2.3 Recipes
 
-### 2.3 Three smaller additions the primitives need
+A **recipe** is the one way anything is made: a sword, a stew, a cask of ale, an iron
+hand, a bed, a +4. Today an upgrade, a made part and (in this plan's first draft) a
+dish were each their own mechanism. They become one.
 
-- **Grade.** A stackable thing gets a quality grade from 0 to 5 (shown as stars). A
-  stack is keyed by kind and grade. Rarity says what a thing *is* (a rainbow trout is
-  uncommon); grade says how good *this one* is (a fine one, a poor one).
+```kdl
+recipe "kobold-iron-spear" craft="smithing" station="forge" tier="uncommon" {
+    makes "Kobold-Iron Spear"
+    difficulty 300                 // proficiency at which a maker gets all of it
+    minutes 180
+    fuel "metal" 18                // bulk: any metal, by worth (§2.5)
+    part "haft" 1                  // something another craft makes
+    in-book "Kobold Ironwork"      // how it is learned (§5.3)
+}
+
+recipe "amber-set-rapier" craft="smithing" station="forge" tier="rare" {
+    makes "Amber-Set Rapier"
+    difficulty 520
+    minutes 240
+    fuel "metal" 22
+    fuel "hide" 2
+    key "Hollow Amber" 1           // rare and above: this thing and no other (§2.5)
+    in-book "The Hollow Notebook"
+}
+```
+
+A recipe has: a craft (skill), a station, a time, a difficulty, inputs (fuel, keys,
+parts, optionally an item being worked on), an output and a tier. One verb,
+`make(recipe)`, runs any of them. `upgrade` and `craft-prosthetic` become recipes
+under it and their verbs go (decision 8).
+
+**What comes out** is graded (§2.4):
+
+```
+grade = min( what the inputs allow,   // a key's or ingredient's own grade, plus the recipe's bonus
+             the maker's reach )      // 1 + (proficiency − difficulty) / 150, clamped 1..5,
+                                      //   shifted by reach(skill), the station and the home
+```
+
+The worst outcome of an honest attempt is grade 1: crude, edible, usable. It is never
+nothing, except for tempering a weapon, where failure keeps its present meaning.
+
+### 2.4 Grade
+
+Every made or caught thing has a **grade** from 1 to 5. Rarity says what a thing *is*
+(a rainbow trout is uncommon; an amber-set rapier is rare). Grade says how good *this
+one* is.
+
+| Grade | Gear | Food and drink | Fish and game |
+|---|---|---|---|
+| 1 | crude | poor | scrawny |
+| 2 | plain | plain | fair |
+| 3 | fine | good | good |
+| 4 | superior | excellent | prime |
+| 5 | masterwork | superb | trophy |
+
+On gear, grade is the quality it enters a fight at and sets how far it can be
+tempered (maximum plus is the item's base plus its grade). A maker's mark already
+rides on every unique item; with grade it means something: a masterwork is the work of
+one of perhaps two people in the world, and everyone knows which two.
+
+### 2.5 Fuel and keys
+
+Materials split in two, by rarity.
+
+**Bulk** (poor, common, uncommon) is **fuel**: a number. There are five **stocks**:
+`hide`, `metal`, `wood`, `fibre`, `bone`. A drop says which stock it feeds and how
+much it is worth. A boar hide is hide 1. A wolf pelt is hide 2 and its fangs bone 1. A
+kobold's iron is metal 4. A second-floor ox hide is hide 3. A person's holdings of
+bulk are five integers, and so is a smith's stockpile, a recipe's bill, and a price:
+"metal is nine col a unit in Tolbana this week".
+
+- The name survives where it is told ("took two boar hides") and nowhere else.
+- Nothing from an early floor ever becomes worthless; it becomes inefficient.
+- The 24-kind carry limit stops being spent on sacks of near-identical trash.
+- Price knowledge shrinks to five facts a town, and a merchant's whole trade is
+  legible: five stocks, a few towns, who is short of what.
+
+**Keys** (rare and above) are **things**: named, counted, and asked for by name. Each
+has one or two ways into the world and no substitute. Floor 1's:
+
+| Key | From | How |
+|---|---|---|
+| Hollow Amber | the Hidden Hollow | rare find while exploring it |
+| Nepent Ovule | a Flowering Nepent | only if its bloom was not destroyed in the fight |
+| Alpha Fang | the Hill Wolves | from the pack's largest, only if its head was not ruined |
+| Queen's Sting | Thornback Wasps | rare; only if the abdomen was left whole |
+| Sentinel's Plate | a Kobold Sentinel | only if the plate was not broken off it |
+| Burrower's Claw | a Warren Burrower | only from a forelimb that was severed, not smashed |
+| The Lord's Tail-Spike | Illfang | only if his tail was broken before he fell |
+| The Old King's Scale | the Old King of the Mere | from landing him (§4.1) |
+
+Most of those conditions are **harvest conditions**: a drop that depends on what the
+fight did to the body. The battle engine already knows which parts were broken,
+severed or left alone, and a party can already be ordered to go for a part. So hunting
+for a key is a decision about *how* to fight, with a cost: sparing the bloom means
+leaving the easiest target alone. This is the cheapest and best thing in the plan, and
+it is only possible because fights are real.
+
+### 2.6 Three small ones
+
 - **Habit.** One number per substance or pastime a person can come to depend on
-  (alcohol, caffeine, dice): it rises with use, falls by the day, and at authored
-  thresholds turns into tolerance and then dependence (§3.5). At most four per person.
-- **Batch.** A thing that takes days to become itself (a cask of ale, a smoked ham): it
-  belongs to someone, sits somewhere, and is ready at a known time. One scheduler event.
+  (alcohol, caffeine, dice). It rises with use, falls by the day, and at authored
+  thresholds becomes tolerance and then dependence (§4.4). At most four per person.
+- **Batch.** A thing that takes days to become itself: a cask of ale, a cured hide, a
+  smoked ham. It belongs to someone, sits somewhere, and is ready at a known time.
+- **Weather.** One draw per floor per day (clear, overcast, rain, fog, and on a few
+  days of the year, snow), from its own stream. Rain fills the taverns and the fish
+  bite; fog makes the fields more dangerous and the hills beautiful; a clear morning
+  eases a little stress for everyone who is outdoors. One roll, a dozen readers.
 
-## 3. Subcampaign A: the good life
+## 3. Subcampaign A: nerve and leisure
 
 ### 3.1 Stress, in both directions
 
@@ -140,23 +245,25 @@ nothing but a bed lowers it.
 | saw someone die in the same fight | +25 |
 | came out of a fight below a tenth of their life | +20 |
 | was betrayed, or broke their own word | +15 |
-| a debt of theirs came due unpaid | +10 |
-| slept rough, or ate nothing proper all day | +5 a day |
+| a debt of theirs came due unpaid; evicted | +10 |
+| slept rough; ate nothing proper all day | +5 a day each |
 | in want of something they depend on | +8 a day in place of the fade |
+| a fear met (§7.3): insects, the dark of the labyrinth, blood | by the fear's level, in the fight |
+| a month gone by | *homesick* for a few days, for those who long for outside (§7.3) |
 
 **What it does**, beyond the shaken retreat that exists:
 
 | Level | State | Effect |
 |---|---|---|
-| under 20, with a meal and a pastime in the last day | *in good spirits* | learns a little faster, warms to people faster, work comes out a grade better at the margin |
+| under 20, fed, rested and pleased in the last day | *in good spirits* | learns a little faster, warms to people faster, work comes out a grade better at the margin |
 | 60 and over | *shaken* (exists) | breaks off fights early |
-| 80 and over | *worn down* | sleeps badly (rest restores less), work a grade worse, weighs safety over ambition |
+| 80 and over | *worn down* | sleeps badly, work a grade worse, weighs safety over ambition |
 | 100 | *broken* | will not leave town for some days; told in the chronicle; friends can see it |
 
 We do not model self-harm. A broken person withdraws; that is all.
 
-**What lowers it** is the rest of this subcampaign. The daily fade stays, so a person
-left alone does recover. Leisure is faster, and it is the only way to *good spirits*.
+**What lowers it** is most of this document. The daily fade stays, so a person left
+alone does recover. Leisure is faster, and it is the only road to *good spirits*.
 
 ### 3.2 Pastimes
 
@@ -164,69 +271,89 @@ A **pastime** is a content-defined way of spending an hour or an evening.
 
 ```kdl
 pastime "bathe" {
-    describe "A long hot bath. Few inns have one, and those that do charge for it."
-    at "bathhouse"                  // a location feature
-    fee 40
+    describe "A long hot bath. Few places have one, and those that do charge for it."
+    needs "bath"                    // a feature of a place or a home
+    fee 40                          // nothing in one's own
     eases-per-hour 14
     leaves "clean-and-rested"
-    enjoys "calm" 300               // which tastes like it more
-    alone-or-together "either"
+    enjoys "calm" 300
+    company "either"
 }
 ```
 
-What a pastime is worth to a given person on a given day is
-`eases-per-hour × enjoys(pastime) × freshness × company`:
+What an hour of it is worth to a given person on a given day is
+`eases-per-hour × enjoys(pastime) × freshness × company × comfort`:
 
-- `enjoys` comes from the person's traits (§4): the timid like baths and fishing, the
-  bold like sparring and dice, the sociable like anything in company.
+- `enjoys` comes from the person's traits (§7): the timid like baths and fishing, the
+  bold sparring and dice, the gregarious anything in company.
 - **Freshness** falls each time the same pastime is repeated within a few days and
-  recovers with time. Nobody fishes seven days running unless they love it. A favourite
-  still emerges, and becomes a lifestyle trait (§4.4).
+  recovers with time. Nobody fishes seven days running unless they love it. A
+  favourite still emerges, and becomes a lifestyle trait (§7.4).
 - **Company** multiplies it when someone warm is there. An outing is a proposal like
-  any other ("fishing at the mere, tomorrow morning"), so it is a commitment that can
-  be kept or broken, and it warms the tie when kept.
-
-Pastimes for Floor 1:
+  any other ("the mere, tomorrow at first light"), so it is a commitment that can be
+  kept or broken, and it warms the tie when kept.
+- **Comfort** is where it happens: a good tavern, a furnished home (§6.4).
 
 | Pastime | Where | Costs | Also gives | Who likes it |
 |---|---|---|---|---|
-| **Fishing** (§3.3) | any water | bait, time | fish, Fishing skill | calm, patient, curious |
-| **A proper meal out** | tavern, inn | the meal | the fed condition | everyone; gourmands most |
-| **Drinking** (§3.5) | tavern session | the drinks | talk, loosened tongues | sociable, bold, grieving |
-| **A bath** | bathhouse (Tolbana has one; a farmhouse room near Horunka rents one) | fee | *clean and rested* | calm; a few people a great deal |
-| **A nap in the grass** | a safe field in daylight | time | fatigue back | loners, the easy-going |
-| **Sparring** | any safe place, a willing partner | time, a little durability | a little weapon-family practice; a real first-strike duel in the battle engine, told like any fight | bold, ambitious, competitive |
-| **Dice** | tavern session | stakes | money moves between players; a habit (§3.5) | bold, greedy |
-| **A view** | a scenic place, found by exploring | travel | a place worth telling friends about (a fact) | curious |
-| **Eating together** | anywhere with food | the food | the same dish for everyone present, and warmth all round | sociable, loyal |
+| **Fishing** (§4.1) | any water | bait, time | fish, Fishing skill | calm, patient, curious |
+| **A meal out** | tavern, inn | the meal | the fed condition; the house specialty | everyone; gourmands most |
+| **An evening's drinking** (§4.4) | tavern session | the drinks | talk, loosened tongues | gregarious, bold, grieving |
+| **A bath** | a bathhouse; a home that has one | fee | *clean and rested* | calm; a few people a great deal |
+| **A nap in the grass** | a safe field, daylight, no rain | time | fatigue back | loners, the easy-going |
+| **Sparring** | any safe place, a willing partner | time, a little durability | a little weapon practice; a real first-strike duel in the battle engine, told like any fight | bold, driven |
+| **Dice** | tavern session | stakes | col changes hands; a habit | bold, grasping |
+| **A walk to a view** | a scenic place, found by exploring | travel | a place worth telling friends about (a fact) | curious |
+| **Reading** | anywhere quiet, a book in hand | time | whatever the book holds (§5.3), slowly, without a teacher | settled, curious |
+| **Eating together** | anywhere with food | the food | one dish for everyone present, and warmth all round | gregarious, steadfast |
+| **An evening in** | one's own home | nothing | the home's comfort; with guests, hosting (§6.5) | settled, solitary |
+| **Tending a plot** | a home with a garden | time | a few herbs a week | settled, calm |
 
-Existing verbs carry most of this: `hang-out` is already the tavern, `use` already
-consumes, `propose` already makes an outing. New verbs: `relax(pastime)`,
-`fish`, `cook`, `brew`, `spar` (a proposal kind), `share-meal`.
+Existing verbs carry much of this: `hang-out` is already the tavern, `use` already
+consumes, `propose` already makes an outing. New: `relax(pastime)`, and the proposal
+kinds `outing` and `spar`.
 
-### 3.3 Fishing
+### 3.3 The day, the week, the year
 
-- **Waters.** A location may have a water with a catch table. Each entry is a fish, its
-  weight in the draw, the proficiency below which it never bites, and optionally an
-  hour range and a bait. A water holds a stock that the day refills, like a hunting
-  ground's spawn pool, so a crowded bank yields less and nobody can farm a pond.
-- **The verb.** `fish(hours)`: each hour draws catches from the table (`Fishing`
-  stream). Proficiency moves the draw toward the rare end, raises the grade of what is
-  caught, and lowers the share of empty hours. A rod (three tiers, bought) shifts
-  grade; bait (bought, or from what hunters bring in) opens table entries.
-- **The skill.** Fishing is a skill like the other three. Anyone may fish without it
-  slotted, as someone with no proficiency who cannot improve and cannot catch what
-  needs any. That rule is general (§3.6).
-- **It is rest.** An hour fishing eases stress as a pastime, costs almost no fatigue,
-  and is safe. It is the first way a timid person can earn without risking their life.
+- **Hours.** Things have their hours: trout rise at dusk, the baker's bread is fresh
+  till noon, the bathhouse shuts at ten, tavern sessions are when they are now. Each
+  is a field on content that already exists.
+- **Market day.** Once a week Tolbana's square fills: the grocer's stock is wider and
+  a grade better, and stallholders (§6.6) sell to more people at once.
+- **Feast days.** The calendar starts on the day canon does. A few dates are marked in
+  content (midwinter, the turn of the year). On a feast day the taverns lay on
+  something they never otherwise serve, eating together is worth half again, and
+  anyone alone that night feels it. Nothing is scripted to happen. People who have
+  friends get a good night, and the chronicle can say who spent it where.
+- **Birthdays.** A sheet has one. Friends who know the date (it is a fact, told like
+  any other) may do something about it. Being remembered is worth a great deal.
+  Being forgotten by someone who knew costs a little, and is noticed.
+
+## 4. Subcampaign B: the larder
+
+### 4.1 Fishing
+
+- **Waters.** A location may have a water with a catch table: fish, weight in the
+  draw, the proficiency below which it never bites, and optionally hours, weather and
+  bait. A water holds a stock that the day refills, like a hunting ground's spawn
+  pool, so a crowded bank yields less and nobody can farm a pond.
+- **The verb.** `fish(hours)`: each hour draws from the table (`Fishing` stream).
+  Proficiency moves the draw toward the rare end, raises the grade of what is caught,
+  and lowers the share of empty hours. A rod (carpenter's work, graded) shifts grade;
+  bait opens table entries.
+- **It is rest.** An hour fishing is a pastime: it eases stress, costs almost no
+  fatigue and is safe. It is the first way a timid person can earn without risking
+  their life.
 - **Knowledge.** A hidden pool is a place found by exploring, with a better table. It
-  is a fact, so it can be kept, told, sold, or written in a guide. A catch table is
-  learned by fishing it; "rainbow trout rise at the millrace at dusk" is a fact too.
+  is a fact: kept, told, sold, or written in a guide. So is "rainbow trout rise at the
+  millrace at dusk in the rain".
 - **The one that got away.** Each large water has one named fish at the top of its
-  table, far beyond a beginner. Landing it is a chronicle event with real weight, and
-  several anglers wanting it is a rivalry nobody wrote.
+  table, far beyond a beginner, and hooking it is not landing it: a contest of the
+  angler's proficiency and rod against the fish, over several draws, any of which can
+  lose it. Landing it is a chronicle event with real weight, its scale is a key
+  (§2.5), and several anglers wanting it is a rivalry nobody wrote.
 
-Floor 1 vocabulary (simple, freshwater, nothing exotic):
+Floor 1 vocabulary (freshwater, nothing exotic):
 
 | Rarity | Fish |
 |---|---|
@@ -236,53 +363,51 @@ Floor 1 vocabulary (simple, freshwater, nothing exotic):
 | rare | golden koi, moonscale salmon, glass pike |
 | epic, one per water | the Old King of the Mere; the Millrace Widow |
 
-### 3.4 Food and cooking
+### 4.2 Eating
 
-**Eating.** A meal gives a fed condition in the `meal` slot for about ten hours, at the
-grade of the dish. Beside the grade's general benefit, a dish has one **savour** from
-its main ingredient: fish sharpens (perception), red meat strengthens (stamina in a
-fight), greens and broth mend, sweet things lift the mood (a little stress eased at
-once). Eating the same dish again within a few meals gives its savour at half
-strength, so a varied table is worth more than a rich one.
+A meal gives a fed condition in the `meal` slot for about ten hours, at the grade of
+the dish. Beside the grade's general benefit a dish has one **savour** from its main
+ingredient: fish sharpens (perception), red meat strengthens (stamina in a fight),
+greens and broth mend, sweet things lift the mood at once. The same dish again within
+a few meals gives its savour at half strength, so a varied table is worth more than a
+rich one.
 
-A person whose fed condition has run out is *peckish*: no penalty beyond the lost
-benefit. A full day without a proper meal is *hungry*: stress does not fade and
-fatigue comes faster. That is the floor. It never gets worse.
+A person whose fed condition has run out is *peckish*: nothing lost but the benefit. A
+full day without a proper meal is *hungry*: stress does not fade and fatigue comes
+faster. That is the floor. It never gets worse.
 
-**What there is to eat**, from least to most:
+Every sheet names a **comfort food** (§7.1). Eating it, well made, eases homesickness
+as nothing else does. Canon is full of people crying over something that tasted nearly
+right.
 
 | Tier | What | Where from |
 |---|---|---|
-| 0 | raw ingredients | edible, ends hunger, no benefit, some risk (raw river fish, an unknown mushroom) |
-| 1 | plain fare: black bread, porridge, small beer | any inn, a few col; the money sink that makes eating better worth paying for |
-| 2 to 3 | tavern cooking | system taverns, fixed menu, fair price |
-| 2 to 5 | what a player cooked | only as good as the cook and what went in |
+| raw | ingredients as they are | ends hunger, no benefit, some risk (river fish, an unknown mushroom) |
+| 1 | plain fare: black bread, porridge, small beer | any inn, a few col; the money sink that makes better worth paying for |
+| 2 to 3 | tavern cooking | system taverns; each has a **house specialty** found nowhere else (Horunka's cider and hunter's stew, Tolbana's black ale and mutton pie) |
+| 1 to 5 | what a player cooked | only as good as the cook and what went in |
 
-**Ingredients** come from four places, each one giving an existing activity a second
-market: fish from anglers; meat from hunters (boar loin, wolf haunch, hare, as new
-drops beside hides); herbs, mushrooms, cress and wild honey found while exploring
+**Ingredients** come from four places, each giving an existing activity a second
+market: fish from anglers; meat from hunters (boar loin, wolf haunch, hare, beside
+what feeds the stocks); herbs, mushrooms, cress and wild honey found while exploring
 (Searching finds more and better); staples (flour, salt, butter, eggs, cream, rice)
-from the grocer for col.
+from the grocer for col. Ingredients are graded things, not fuel: a prime loin is not
+a scrawny one.
 
-**Cooking.** `cook(recipe)` at a kitchen (inns rent theirs by the hour; a campfire
-serves for the simplest recipes) turns ingredients into servings.
+### 4.3 Cooking
 
-```
-grade = min( ingredient grade + recipe bonus,          // what the food could be
-             cook's reach )                            // what this cook can get out of it
-cook's reach = 1 + (Cooking proficiency − recipe difficulty) / 150, clamped 1..5
-```
+Cooking is the recipe primitive (§2.3) at a kitchen: an inn's by the hour, a campfire
+for the simplest dishes, or one's own (§6).
 
-- **Cooked is always better than raw.** The worst outcome of any recipe is grade 1.
-- **A great ingredient needs a great cook.** A grade-5 golden koi in a novice's hands
-  becomes a grade-1 "overdone koi": the fish is spent and the cook learns something.
-  So whoever lands a rare fish goes looking for the best cook they have heard of, and
-  the existing commission (entrust, pay, return) is exactly that errand.
-- **Recipes are knowledge.** A recipe is a fact: learned from an NPC, found by trying
-  combinations, told to a friend, sold, or written in a guide, which makes a cookbook.
-  A secret recipe is as real as a secret hunting ground. (Canon has Asuna working out
-  soy sauce from what the game had; here that is a recipe someone discovers first.)
-- **Reputation.** "Ate at Kaede's: four stars" is a fact people hold and repeat. Being
+- **Cooked is always better than raw.** The worst a recipe gives is grade 1.
+- **A great ingredient needs a great cook.** A trophy koi in a novice's hands becomes
+  an overdone koi: the fish is spent and the cook has learned something. So whoever
+  lands a rare fish goes looking for the best cook they have heard of, and the
+  existing commission (entrust, pay, return) is exactly that errand.
+- **Recipes are knowledge** like every recipe (§5.3): from a book, a teacher, or
+  working it out. Canon has Asuna deriving soy sauce from what the game had; here that
+  is a recipe someone in each world discovers first, or nobody does.
+- **Reputation.** "Ate at Kaede's: excellent" is a fact people hold and repeat. Being
   known as the cook is emergent, as being known as the smith is.
 - **A pot feeds a party.** A recipe makes several servings. Eating together before a
   raid gives everyone the same condition and warms every tie in the room.
@@ -290,118 +415,356 @@ cook's reach = 1 + (Cooking proficiency − recipe difficulty) / 150, clamped 1.
 Floor 1 dishes, to set the tone: black bread; black bread with cream (the cream is a
 quest reward, as in canon); boar skewers; hunter's stew; grilled rainbow trout with
 herb butter; sardines on toast; eel over rice; fisherman's chowder; mushroom soup;
-honey cakes; salt-baked koi; the Old King, served whole.
+honey cakes; salt-baked koi; the Old King, served whole, enough for twelve.
 
-### 3.5 Drink, coffee, and what they cost
+### 4.4 Drink, coffee, and what they cost
 
 **Stimulants** (`stimulant` slot): coffee, strong tea. *Alert* for some hours: tires
-later, notices more (Searching, and perception in a fight). A second cup while alert
-gives *jittery* instead (worse aim). A caffeine habit forms easily and costs little: a
-morning without it is a dull headache and a slow start. This is the routine buff
-everybody ends up paying for, which is the point.
+later, notices more. A second cup while alert gives *jittery* instead. A caffeine
+habit forms easily and costs little: a morning without it is a dull head and a slow
+start. This is the routine buff everybody ends up paying for, which is the point.
 
 **Drink** (`drink` slot): small beer, barley ale, cider, honey mead, table wine, plum
 wine, a clear spirit. Each has a strength and a grade.
 
 | State | Reached by | Good | Bad |
 |---|---|---|---|
-| *tipsy* | a drink or two against `alcohol-tolerance` | stress eases now; warms to company faster; a little bolder | slightly worse aim and reading in a fight |
-| *drunk* | past tolerance in one evening | a great deal of stress eased; forgets grief for a night | talks: may tell a fact they were keeping; agrees to things: proposals are judged loosely; cannot do skilled work; dangerous in a fight |
-| *hungover* | the morning after drunk | nothing | tired, dull, stress will not fade till noon |
+| *tipsy* | a drink or two against `alcohol-tolerance` | stress eases now; warms to company; a little bolder | slightly worse aim and reading in a fight |
+| *drunk* | past tolerance in one evening | a great deal of stress eased; grief forgotten for a night | talks: may tell a fact they were keeping. Agrees: proposals are judged loosely. Cannot do skilled work. Dangerous in a fight |
+| *hungover* | the morning after | nothing | tired, dull, stress will not fade till noon |
 
 The two behaviours under *drunk* are where the stories are. A kept secret leaks at a
 tavern table. A raid sign-up or a loan made at midnight is a real commitment in the
 morning, to be kept sober or broken.
 
-**Dependence.** Each drink raises the alcohol habit; each day lowers it.
+**Dependence.** Each drink raises the alcohol habit; each dry day lowers it.
 
-1. **Tolerance**: past a first threshold it takes more to get the same ease, so the
-   habit costs more col.
+1. **Tolerance**: past a first threshold it takes more for the same ease, so the habit
+   costs more col.
 2. **Dependence**: past a second, a day without is *craving*: stress rises instead of
-   fading and hands shake (aim, craft grade).
+   fading and hands shake (aim, craft).
 3. **Getting out**: enough dry days in a row and it lifts. A warm friend who sees it
-   may ask them to stop, which is a proposal, and a promise.
+   may ask them to stop: a proposal, and a promise.
 
-How fast the habit builds is a person stat, so it differs by person (§4): some people
-can drink every night and some cannot touch it. Gambling uses the same habit primitive
-with different numbers.
+How fast a habit builds is a person stat, so it differs by person (§7): some can drink
+every night and some cannot touch it. Dice use the same primitive.
 
-**Brewing** is the third new skill. `brew(recipe)` at a brewhouse starts a **batch**:
-ingredients in, a fee paid, bottles out in some days, graded by the brewer's
-proficiency and what went in. Wine and mead gain a grade if left longer, up to a cap,
-so a patient merchant can lay stock down. One skill covers ale, wine, mead and
-spirits as recipe families; a brewer and a winemaker are the same hands with
-different knowledge.
+**Making it** is the craft of **Mixing** (canon's name): ale, cider, wine, mead and
+spirits as batches (§2.6) that take days and gain a grade if left, up to a cap, so a
+patient merchant can lay stock down; and **draughts**, the healing kind, which today
+only a vendor sells. A brewer and an apothecary are the same hands with different
+books. That gives the craft a product fighters need and a reason for hunters to bring
+herbs home.
 
-**Age.** Sheets carry an age (§4). People under twenty do not drink: they carry
+**Age.** Sheets carry an age. People under twenty do not drink: they carry
 *abstainer* from the start. This matches canon's cast, most of whom are children.
 
-### 3.6 Skills, slots and careers
+## 5. Subcampaign C: making
 
-Six skills now compete for slots: Combat, Smithing, Searching, Fishing, Cooking,
-Brewing.
+Today there are five materials, one table of upgrades, and nothing is ever *made*:
+every weapon and coat in the world came from a shop, a quest or a boss. A smith is
+someone who improves other people's shop swords. This subcampaign makes makers.
 
-- **Untrained use.** Any skill may be used without a slot, at zero proficiency that
-  never grows. Anyone can fish for minnows or burn a skewer. Mastery costs a slot.
-- **Slots.** With two slots and six skills a frontliner can never also be a cook, and
-  canon's Asuna is both. Recommendation: adopt canon's curve, a third slot at level 6,
-  as content. People who never fight stay at two, so a townie's choice stays hard.
-  (Decision 3 below.)
-- **Careers** gain three: **Angler**, **Cook**, **Brewer**. Townie stops being the
-  career of doing nothing. Merchant gains food and drink to trade.
-- **Agents.** A new goal, *live well*, competes with the others, weighted by stress,
-  spare col, taste, and how long since anything pleasant. Preparing for a hunt or a
-  raid includes eating first when the person can afford it. How much of an income goes
-  on the table is the person's living standard: a function of wealth, greed and taste.
+### 5.1 The crafts
 
-### 3.7 The economy this makes
+| Craft | Works | Makes | Needs from others |
+|---|---|---|---|
+| **Smithing** | metal, bone | blades, heads, metal armor, fittings, hooks, made parts; tempering and mending | hafts, grips |
+| **Tailoring** | hide, fibre | leather and cloth armor, cloaks, packs, grips and straps, bedding, curtains | fittings |
+| **Carpentry** | wood | hafts, staves, rods, casks, furniture, chests | fittings, cloth |
+| **Cooking** | ingredients | meals | pots (smith), a kitchen |
+| **Mixing** | ingredients, herbs | drink, draughts | casks (carpenter), a cellar |
 
-| New demand | Met by | Existing activity it pays |
+Two are new skills (Tailoring, Carpentry); one replaces a draft name (Mixing). With
+Fishing, Searching and Combat that is eight skills for two or three slots, which is
+the point: nobody is self-sufficient.
+
+**Parts.** A few things one craft makes only for another: *haft*, *grip*, *fittings*,
+*cask*, *pot*. A spear is a smith's head on a carpenter's haft. A coat of plates is a
+tailor's coat with a smith's plates. Five parts, no more. They are what makes a smith
+need a carpenter, and a standing order between two makers is the most ordinary
+commitment in a town.
+
+### 5.2 What recipes ask for
+
+By tier, a rule content must follow and Cardinal checks:
+
+| Tier of the thing made | Asks for |
+|---|---|
+| common, uncommon | fuel only (and parts) |
+| rare | fuel, and one key |
+| epic | fuel, and two keys, one of them from a boss or a named creature |
+| tempering to +1..+3 | metal, rising |
+| tempering to +4 and beyond | metal, and for each step one key of the floor the weapon is from |
+
+So the common run of gear is a matter of col and time, anyone's hunting feeds it, and
+everything worth wanting leads back to a particular creature, a particular place, and
+a decision about how to fight (§2.5).
+
+### 5.3 Books
+
+A recipe is **known or not**. Nobody starts knowing any but the plainest. There are
+four ways to learn one:
+
+1. **A book.** A book holds a handful of related recipes. Reading it with the craft
+   slotted and enough proficiency to follow it teaches them; without, it is only a
+   thing to sell. Books are unique items with provenance like any other. They can be
+   sold, lent (and not returned), copied on blank pages by anyone patient (`copy-guide`
+   exists), inherited, lost in the labyrinth with whoever carried them, and found
+   again.
+2. **A teacher.** Someone who knows a recipe can teach it to someone who could follow
+   it: an hour together, a proposal like any other, usually paid. A master and an
+   apprentice is a relationship the world can now have.
+3. **Taking one apart.** A maker with a made thing in hand can destroy it for a chance
+   to learn how it was made, by proficiency against difficulty. It is how a recipe
+   survives its book.
+4. **Working it out.** A maker far above a recipe's difficulty, holding its key, may
+   find it by trying. Slow, costly, and how every world gets its first of something
+   nobody was taught.
+
+Where books come from is what makes them matter:
+
+| Source | Example on Floor 1 | Copies in a world |
 |---|---|---|
-| meals worth eating | cooks | hunters (meat), anglers, scouts (forage), grocers (sink) |
-| fish | anglers | scouts (hidden pools as knowledge), vendors (rods, bait) |
-| drink | brewers, taverns | cooks' suppliers; merchants (aged stock) |
-| a place to cook, brew, bathe | system facilities | a steady col sink that scales with wealth |
-| a good cook for a rare thing | commissions | the commitment and reputation systems, unchanged |
+| a shop | *The Apprentice's Hammer*; *Needle and Awl*; *The Joiner's Rule*; *A Forester's Table*; *Small Beer and Better* | any number; the plain recipes of each craft |
+| a quest | *On the Curing of Hides* (Horunka's tanner) | one per person who does it |
+| **a chest** | *Kobold Ironwork* (the labyrinth); *The Hollow Notebook* (the Hidden Hollow); *Lake and Pan* (a fisher's hut nobody has found); *The Cellarman's Hand* (under Tolbana's old mill) | one to three, by seed |
+| a boss | *The Lord's Armory* (Illfang's room, after) | one |
 
-Target, to be tuned by batch and not asserted here: a working adventurer spends
-between a sixth and a quarter of a day's income on food, drink and leisure; a careful
-one half that; nobody is priced out of plain fare.
+Each floor's books teach recipes that ask for **that floor's keys**. A book of the
+third floor is useless without what the third floor's creatures carry, and the other
+way about. A floor is therefore a set of things to be found: its keys, its books, and
+the people who end up holding them.
 
-## 4. Subcampaign B: who a person is
+**Chests** are the new piece. A dungeon, labyrinth or hidden place may hold chests,
+found by exploring (Searching finds more), each opened once in a world. A chest's
+table is authored per floor: a book, a key, a made weapon nobody sells, col. Where an
+unopened chest is, is a fact. A sold fact about a chest someone else has since emptied
+is the knowledge system's stale belief in its purest form.
 
-### 4.1 The sheet
+Books of plain facts are the same object. *The Angler's Almanac* holds no recipe: it
+holds where and when each fish of the floor rises. The guide system already is this.
+A recipe book is a guide whose facts are recipes and whose author is the game.
+
+**Beta testers** know some recipes from the start, and a few of those are *retired*:
+the game changed. A retired recipe fails, spends what went into it, and teaches the
+maker that it is dead. It is the boss's talwar again, in a forge.
+
+### 5.4 Floor 1, as made
+
+| Thing | Tier | Recipe from | Asks for |
+|---|---|---|---|
+| iron sword, mace, spearhead, hand-axe, rapier | common | *The Apprentice's Hammer* | metal |
+| kobold-iron weapons, one per type | uncommon | *Kobold Ironwork* | metal, a part |
+| Amber-Set Rapier; Hollow Charm | rare | *The Hollow Notebook* | Hollow Amber |
+| Fang-Edged Falchion | rare | *Kobold Ironwork* | Alpha Fang |
+| Stinger (a war pick) | rare | *Kobold Ironwork* | Queen's Sting |
+| boar-hide vest, wolf-pelt cloak | common | *Needle and Awl* | hide |
+| Sentinel Coat (a coat of plates) | rare | *On the Curing of Hides* | Sentinel's Plate, fittings |
+| Burrower Gauntlets | rare | *On the Curing of Hides* | Burrower's Claw |
+| ash haft, cask, plain bed, table, chest | common | *The Joiner's Rule* | wood |
+| a trout rod, a pike rod | uncommon, rare | *The Joiner's Rule*; *Lake and Pan* | wood; the Old King's Scale for the best |
+| herbal draught; strong draught | common, uncommon | *Small Beer and Better* | herbs |
+| Kingscale Mail; the Lord's Edge | epic | *The Lord's Armory* | the Old King's Scale, the Lord's Tail-Spike |
+
+The Anneal Blade stays a quest reward and the Coat of Midnight the boss's last-attack
+bonus. What changes is that the second-best things in the world are made by people,
+and say whose hands made them.
+
+### 5.5 What this does to people
+
+- A hunter's sack is fuel for whoever pays, and a key is a windfall worth a journey.
+  **Orders** ("an Alpha Fang, 400 col, by market day") are a proposal kind; a key
+  hunter is a career that falls out of them.
+- A smith's worth is three things: proficiency, the books read, and standing orders
+  with a carpenter and a tailor. The death of the one person who had read *Kobold
+  Ironwork* is an event for the whole front.
+- The world's first masterwork, the first of each rare recipe, and a book changing
+  hands are chronicle events.
+- The system NPC smith keeps its place as the price ceiling for plain work. It knows
+  no rare recipe.
+
+## 6. Subcampaign D: a door that locks
+
+Housing was out of scope in the first draft of this plan. It is in, because three
+other things here need somewhere to stand: a kitchen, a cellar, a workshop and a bath
+are *places*; a crafter's stock has to be kept somewhere; and nothing roots a person
+in a town, among particular neighbours, like an address. Where people live decides who
+they meet, and who people meet is the simulation.
+
+### 6.1 The ladder
+
+| Rung | What it is | Paid | Gives |
+|---|---|---|---|
+| **Rough** | a field, a doorway | nothing | poor rest, *slept rough*; outside a town, danger |
+| **A bunk** | the common room of an inn | by the night | plain rest; nowhere to keep anything |
+| **An inn room** | a door, a bed | by the night | good rest; privacy; a bath where the inn has one |
+| **A let room** | a named room in someone's house | by the week | a chest; whatever the room has; an address |
+| **A lease** | a named house or shop, several rooms | by the week, shared | stations can be fitted; co-tenants; a shopfront if it has one |
+| **A deed** | a named property, bought | once, a great deal | the same, for good; rooms to let to others |
+
+A person may hold one home. Rent is taken at each week's turn. A missed week is a
+week's grace, told to the tenant and to nobody else; a second is eviction, with what
+was in the room held against the debt. That is one recurring obligation and two
+chronicle events, on machinery that exists.
+
+### 6.2 Named places, and few of them
+
+Rooms, houses and shops are **authored, named, and scarce**. A town has perhaps eight
+let rooms, three leases and one deed, each different. The difference is the game.
+
+```kdl
+dwelling "The Dairy Loft" at="Tolbana" rung="let-room" {
+    describe "A loft over a dairy farmer's kitchen at the edge of town. The only private bath in Tolbana, and fresh milk on the stair every morning."
+    rent-weekly 420
+    beds 2
+    comfort 3
+    feature "bath"
+    feature "larder"
+    furnish-slots 4
+}
+```
+
+Floor 1, to set the tone:
+
+| Place | Where | Rung | Why anyone wants it |
+|---|---|---|---|
+| The Dairy Loft | Tolbana's edge | let room, 2 beds | the bath (canon's farmhouse room) |
+| Over the Whetstone | Tolbana | let room | above the system smith; a workbench; noise |
+| The Bell Room | Tolbana, the inn's top floor | let room | the view; raid meetings happen under it |
+| The Tanner's Back Room | Horunka | let room | cheap, smells, a curing rack (a station) |
+| The Gatehouse Garret | Town of Beginnings | let room | cheapest door that locks; cold |
+| The Church Dormitory | Town of Beginnings | let room, 6 beds, nearly free | company; for those with nothing (canon's Sasha kept children here) |
+| Miller's Rest | by the millrace | lease, 4 beds | a kitchen, a cellar, the trout at the door |
+| The Chandler's Shop | Tolbana square | lease, 3 beds | a shopfront on market square (§6.6) |
+| The Old Forge | Tolbana | lease, 2 beds | a forge of one's own |
+| Hollow Farm | between Horunka and the forest | **deed** | a house, a garden, a barn, quiet; nobody will afford it for weeks |
+
+Who holds the Dairy Loft is a fact everyone in Tolbana soon knows. A place being
+taken is the ordinary state of things, and waiting for one to fall vacant (or for its
+tenant not to come back from the labyrinth) is a thing people will be found doing.
+
+### 6.3 What a home is for
+
+| It gives | Through | Existing things it feeds |
+|---|---|---|
+| **Rest** | bed and comfort set the `sleep` condition: *slept well*, *slept badly* | fatigue, mending, stress |
+| **Storage** | a chest beyond what a person can carry; room for stock, a larder, a cellar | crafters' fuel, cooks' ingredients, batches, books |
+| **Stations** | kitchen, forge, bench, loom, still, curing rack, bath, garden: a feature of the place or fitted to a lease | every craft, at no hourly fee and at the home's grade |
+| **A place to be** | *an evening in*; hosting (§6.5) | stress, relationships |
+| **An address** | where a person can be found, where they come back to, who their neighbours are | meetings, messages, the tavern they become a regular of |
+| **Something to lose** | rent, eviction, an estate | commitments, debt, inheritance |
+
+Rent replaces the inn as the steady sink, and it scales with what a person can afford
+in a way a flat inn price never did.
+
+### 6.4 Furnishing
+
+A home has **comfort**: its own, plus what is put in it. Furnishings are made things
+with grades (a carpenter's bed, a tailor's bedding and curtains, a smith's lamp and
+stove), a home has a few slots for them, and comfort is the sum, capped by the rung.
+Comfort feeds rest, *an evening in*, and what a guest thinks of the evening.
+
+This is the demand that keeps a carpenter and a tailor fed between wars, and it is the
+first thing in the world that people buy because it is *nice*.
+
+One slot is special: **the mantel**. A person may display one thing on it: the Coat of
+Midnight, a trophy fish, a dead friend's sword. Every guest sees it (a fact, with the
+item's provenance). Renown that can be visited.
+
+### 6.5 Households
+
+People who share a home are a **household**: the tenants of one dwelling.
+
+- **The kitty.** Each tenant's share of the rent is a weekly obligation to the
+  household. A share unpaid is a broken commitment the others remember.
+- **The store.** The home's chest is common. Taking from it is recorded, so "emptied
+  the store and left" is recognisable as what it is without a theft system.
+- **Living together.** Co-tenants warm to each other week by week, and grate on each
+  other by temperament and habit: a night owl over an early riser, a drinker over an
+  abstainer, the tactless over anyone. Households form, split and are thrown out, and
+  each of those has reasons.
+- **Hosting.** A tenant may host: a meal, an evening, a feast day. Guests get the
+  home's comfort and the host's table; ties warm more than a tavern warms them. A
+  household that hosts becomes somewhere people are *from*.
+
+Friend groups that logged in together (Klein's six, Sachi's club) will take a lease
+together if they live long enough to afford one. A household is a party that persists
+when nobody is fighting: a shared address, a shared purse, a shared store. It is the
+thing guilds will be made from on the third floor, and it will exist first.
+
+### 6.6 Shops, and letting rooms
+
+- **A shopfront** (a feature of a few leases) sells what its tenant stocks while they
+  are elsewhere, at prices they set, to whoever comes: a stall with a roof. It is the
+  roadmap's "player stalls", arriving with the building it belongs in. On market day
+  it sells to more people.
+- **Letting rooms.** Whoever holds a deed, or a lease with beds to spare, may let them
+  (a proposal: tenancy at a weekly rent). A landlord is a career nobody declared: the
+  frontliner who bought Hollow Farm and now lives off four tenants and never goes back.
+
+### 6.7 Estates
+
+When someone with a home dies:
+
+1. If they named an **heir** (an instant act, a friend's name, changeable), what was
+   theirs in the home is the heir's, and so is the room if the heir takes on the rent.
+2. Otherwise it stays with the household.
+3. With neither, the landlord clears it at the end of the paid week and the town holds
+   an **estate sale**: the dead tenant's things at the general vendor, marked down,
+   for a week. Things with provenance come back into the world with a new line in
+   theirs.
+
+"Left the loft and everything in it to Kaede" costs one field and one act. It may be
+the best sentence a biography ends on.
+
+## 7. Subcampaign E: who a person is
+
+### 7.1 The sheet
 
 Today a person is six numbers drawn from triangles. They become a **character sheet**:
 
 | Part | What it is | Bought with points | Changes in play |
 |---|---|---|---|
-| **Background** | who they were outside: age, and one of a short list of lives | yes | never |
-| **Temperament** | the six existing axes, each now a pair of named ends in levels | yes, where an end is an advantage | drifts on shocks, as now, at most two levels |
+| **Background** | who they were outside: an age, a birthday, one of a short list of lives, a comfort food | yes | never |
+| **Temperament** | the six existing axes (and perhaps a seventh, §7.3), each a pair of named ends in levels | where an end is an advantage | drifts on shocks, as now, at most two levels |
 | **Gifts and flaws** | innate advantages and their opposites, in levels I to V | gifts cost, flaws refund | never |
 | **Lifestyle** | what living has made of them | no | earned and lost |
 
-Every trait, of any kind, is content: a name per level, a `describe` line, a cost, and
-modifiers on person stats. Decision code keeps reading `trait(boldness)` as a permille;
-a level is just where on that scale the person stands and what they are called.
+Every trait of any kind is content: a name per level, a `describe` line, a cost, and
+modifiers on person stats. Decision code keeps reading `trait(boldness)` as a
+permille; a level is where on that scale the person stands and what they are called.
 
-### 4.2 Points
+### 7.2 Points
 
 - Everyone is built from the same **budget** (a tuning number; 20 to start). The
   generator draws a background, then buys traits by weighted draw until the budget is
-  spent, from a `Character` RNG stream keyed by seed and player.
+  spent, from a `Character` stream keyed by seed and player.
 - **Levels cost more as they rise**: I to V cost 1, 3, 6, 10, 15 times the trait's
   weight. Brave V is rare because it is expensive, and nobody is good at everything.
 - **Flaws refund** at the same scale, up to a cap (a third of the budget), so a sheet
   can be lopsided but not absurd.
-- **Costs are checked against the simulation.** A new `worldlab trait-value` runs a
-  batch and reports, per trait level, what it did to survival, level, wealth and
-  standing against people without it. A trait priced as an advantage that measures as
-  a liability is flagged. Prices are authored, then corrected from evidence.
+- **Opposites exclude.** Nobody is both Hardy and Sickly.
+- **Costs are checked against the simulation.** `worldlab trait-value` runs a batch and
+  reports, per trait level, what it did to survival, level, wealth and standing against
+  people without it. A trait priced as an advantage that measures as a liability is
+  flagged. Prices are authored, then corrected from evidence.
 
-### 4.3 The traits
+Two sheets the generator might deal, to show the grain:
 
-**Temperament** (the six axes; levels I to V toward either end, none at the middle):
+```
+Haruto Sato, 17 · high-schooler, track team · birthday day 41 · comfort: curry rice
+  Brave II · Gregarious I · Quick III · Tireless II · Spearman I
+  Slow Study I (refund) · afraid of deep water I (refund)
+
+Noriko Ishikawa, 44 · nurse · birthday day 212 · comfort: miso soup
+  Steadfast III · Content II · Composed III · Steady II · Fine Palate II · Long Memory I
+  Frail II (refund) · Light-headed I (refund)
+```
+
+### 7.3 The traits
+
+**Temperament** (levels I to V toward either end, none at the middle):
 
 | Axis | Low end | High end |
 |---|---|---|
@@ -411,9 +774,17 @@ a level is just where on that scale the person stands and what they are called.
 | sociability | Solitary | Gregarious |
 | loyalty | Fickle | Steadfast |
 | greed | Open-handed | Grasping |
+| *longing* (proposed) | At Home Here | Longing |
 
 Neither end is simply better (the brave level fastest and die most), so most ends cost
 little or nothing; `trait-value` decides.
+
+**Longing** is proposed as a seventh axis because it is canon's own subject. Someone
+who longs for outside is driven toward the boss, is homesick, and is never quite
+settled. Someone at home here keeps house, takes a craft, and may quietly stop wanting
+the game to end. It drifts: a home, a household and a trade pull it down; a death
+pulls it up. Whether a world's front thins as its towns grow comfortable is then
+something the simulation says, not something we wrote. (Decision 10.)
 
 **Gifts** (cost) and **flaws** (refund), each I to V unless marked:
 
@@ -421,25 +792,34 @@ little or nothing; `trait-value` decides.
 |---|---|---|
 | Body | Strong, Quick, Hardy (mends and rests faster), Keen-eyed, Tireless, Hard-headed (holds drink) | Frail, Clumsy, Short-sighted, Sickly, Light-headed |
 | Nerve | Steady (less stress taken), Composed (shaken later), Resilient (fades faster) | Nervous, Brittle, Brooding |
+| Fears | none | afraid of insects, of the dark below ground, of deep water, of blood, of heights: stress in the presence of the thing, by level |
 | Mind | Quick Study, Long Memory (holds more beliefs), Sharp (reads a tell sooner) | Slow Study, Forgetful |
 | People | Silver-tongued, Likeable, Shrewd (prices) | Tactless, Gullible |
-| Hands | an **aptitude** per weapon type (Swordsman, Fencer, Spearman, Axeman…) and per craft (Smith's Hands, Angler's Patience, Fine Palate, Brewer's Nose): faster learning, a head start | Two Left Hands (per craft) |
+| Hands | an **aptitude** per weapon type (Swordsman, Fencer, Spearman, Axeman…) and per craft (Smith's Hands, Sure Stitch, Joiner's Eye, Fine Palate, Mixer's Nose, Angler's Patience): faster learning, a head start, a little reach | Two Left Hands (per craft) |
 | Technique | a **knack** for one fighting technique (Riposte, Parry, Feint, a charge…): a battle build node | none |
 | Appetite | Temperate (habits build slowly) | Prone (habits build fast), Glutton, Sweet Tooth |
+| Keeping | Frugal (needs little comfort) | Particular (needs a great deal) |
 
-Aptitude is what gives a person a weapon. Each weapon in the world gains its type;
-people start with the practice weapon of their best aptitude, buy within it, and
-change type only when something clearly better comes to hand. This is also what gives
-the first floor more than one weapon identity in the world, which the battle plan's
-breadth pass asks for and which is deliberately left to this campaign.
+**Fears** do more than any other flaw for the price. Someone afraid of insects is a
+different person in the wasp fields: the battle engine already tags species, so the
+stress arrives in the fight. Someone who cannot bear the dark below ground will never
+be a frontliner, however brave, and will find another way to matter. A career nobody
+chose for them.
+
+**Aptitude** is what gives a person a weapon. Each weapon in the world gains its type;
+people start with the practice weapon of their best aptitude, buy and commission
+within it, and change type only when something clearly better comes to hand. This is
+also what gives the first floor more than one weapon identity in the world, which the
+battle plan's breadth pass asks for and deliberately leaves to this campaign.
 
 **Backgrounds** (a short list, each a small bundle with a cost): middle-schooler,
 high-schooler, university student, office worker, shopkeeper, tradesman, cook, nurse,
-athlete, kendo club, programmer, hardcore gamer, retired. A background sets age range,
-one or two starting traits, and how the biography's first line reads. Beta tester
-stays what it is now, a matter of knowledge, and is separate from the sheet.
+athlete, kendo club, programmer, hardcore gamer, retired. A background sets an age
+range, one or two starting traits, the odds of each comfort food, and how the
+biography's first line reads. Beta tester stays what it is now, a matter of knowledge,
+and is separate from the sheet.
 
-### 4.4 Lifestyle traits
+### 7.4 Lifestyle traits
 
 A lifestyle trait is **recognised from what a person has actually done**, by the same
 kind of rule that recognises a storylet, and it feeds back into what they enjoy.
@@ -449,46 +829,48 @@ kind of rule that recognises a storylet, and it feeds back into what they enjoy.
 | Angler I to V | hours fished | enjoys fishing more; freshness falls slower |
 | Gourmand | eating well, often | needs better food for the same lift; pays for it |
 | Drinker / Abstainer | evenings drunk / a long dry spell, or age | taste for or against the tavern cup |
-| Early Riser / Night Owl | when they keep choosing to be awake | small edge in their hours |
-| Homebody / Wanderer | nights in one town / places seen | where they like to be |
-| Sparring Partner | duels fought for sport | enjoys it; a little family practice |
-| Gambler | evenings at dice | enjoys it; the habit builds faster |
+| Early Riser / Night Owl | when they keep choosing to be awake | a small edge in their hours; friction under one roof |
+| Homebody / Wanderer | weeks at one address / places seen | where they like to be |
+| House-proud | furnishing a home | enjoys an evening in; hosts more |
 | Regular (of a place) | evenings at the same tavern | warms faster to others who are |
+| Sparring Partner | duels fought for sport | enjoys it; a little weapon practice |
+| Gambler | evenings at dice | enjoys it; the habit builds faster |
+| Bookish | hours reading | learns from books below the proficiency they ask |
 | Scarred, Survivor, Oathkeeper, Oathbreaker | what happened to them | how they weigh risk and promises |
 
 They fade with neglect. Gaining or losing one is a chronicle event and a line in a
 biography: "took to fishing after the second raid".
 
-### 4.5 Where the sheet reaches
+**Epithets** are the other face of the same thing: what *other people* call someone.
+When enough people hold the same fact about a person (the best cook in Tolbana, landed
+the Old King, never broke a promise, took the last blow), an observe storylet gives
+them the name. It is never assigned and it can be wrong.
+
+### 7.5 Where the sheet reaches
 
 - **Fights.** Body gifts become battle attributes; a knack becomes a build node;
-  aptitude feeds weapon-family proficiency; temperament already sets retreat. People
-  stop being the same body with a different level.
+  aptitude feeds weapon-family proficiency; fears arrive as stress; temperament
+  already sets retreat. People stop being the same body with a different level.
 - **Fighting style.** A person's doctrine is chosen from their sheet (a fencer with a
   knack for the riposte fights as a duelist) in place of one doctrine for everybody.
-  The doctrine tournament already shows plain aggression beats the defensive styles;
-  that has to be fixed in content before styles are handed out, or the cautious are
-  simply handicapped. It is the first task of milestone E1.
+  The doctrine tournament already shows plain aggression beats the defensive styles.
+  That has to be fixed in content before styles are handed out, or the cautious are
+  simply handicapped. It is the first task of the sheet's milestone.
 - **External controllers.** An authored sheet within budget is how the cast is made
-  (§5) and how a human or an MCP agent makes a character. One mechanism, one validator,
+  (§8) and how a human or an MCP agent makes a character. One mechanism, one validator,
   no check on who is asking.
 - **The report.** A character sheet per person, every trait and condition with its
   explainer.
 
-## 5. Subcampaign C: the cast
+## 8. Subcampaign F: the cast
 
-### 5.1 What is fixed and what is not
+### 8.1 What is fixed and what is not
 
 A cast member is an ordinary simulated player whose **sheet and starting ties are
 authored** in `content/cast/`. Fixed across every seed: name, age, background, traits,
-aptitude and starting weapon, whether they were a beta tester, who their friends were
-on day one, and a budget multiple. **Nothing else.** No one is protected, no one is
-steered. Kirito can die on day three; in some worlds he will. A cast member with twice
-the points is exceptional, and exceptional people in this world still depend on what
-they know and who shows up.
-
-That is the whole design, and it is why it is cheap: the cast is content for the
-mechanism B builds.
+aptitude and starting weapon, comfort food, whether they were a beta tester, who their
+friends were on day one, and a budget multiple. **Nothing else.** No one is protected,
+no one is steered. Kirito can die on day three; in some worlds he will.
 
 - **Budget.** The two leads get twice the points, as asked. Everyone else in the cast
   is built from the ordinary budget; what makes them themselves is where it is spent.
@@ -496,135 +878,194 @@ mechanism B builds.
   The name generator avoids their names. `cast` can be switched off by overlay, and
   every emergence gate has to pass both ways.
 - **Seeing them.** `worldlab cast --seeds 1..40` prints what became of each across
-  worlds: survived, level, career, who they ended up beside, how they died. It is the
-  most readable diagnostic we will have, and the most fun.
+  worlds: survived, level, career, home, who they ended up beside, how they died. It
+  is the most readable diagnostic we will have, and the most fun.
 
-### 5.2 The roster
+### 8.2 The roster
 
 The roster named in the request was not at `../laputa` (decision 1). What follows is
 adapted from canon and from the eleven names in the older `../aincrad` project, cut to
-who matters on the first floor.
-
-**Core cast, for the hundred-person world:**
+who matters on the first floor. Ages where canon gives none are guesses, marked for
+review in the cast files.
 
 | Who | Budget | Sheet, in canon's terms | Starts |
 |---|---|---|---|
-| **Kirito** (Kazuto Kirigaya, 14) | ×2 | Swordsman V, Quick V, Sharp IV, Brave IV, Driven III, Curious III, Solitary III; kendo club; hardcore gamer | beta tester; one-handed sword; no friends in the game but one he meets on day one |
-| **Asuna** (Asuna Yuuki, 15) | ×2 | Fencer V, knack: Riposte, Quick IV, Driven V, Fine Palate IV, Quick Study IV, Steadfast III; never played a game | rapier; no game knowledge at all; begins *broken* and shut in an inn, as in canon |
-| **Klein** (Ryotaro Tsuboi, 24) | ×1 | Gregarious IV, Steadfast V, Likeable III, aptitude for the curved sword; office worker; Hard-headed II | curved sword; five friends who logged in with him, already warm |
-| **Agil** (Andrew Mills, 27) | ×1 | Strong IV, Axeman III, Shrewd III, Open-handed III, Steady III; shopkeeper | two-handed axe; inclined to trade |
-| **Argo** (the Rat, 16) | ×1 | Quick IV, Curious V, Shrewd IV, Grasping II, Long Memory IV, Silver-tongued III | beta tester; claws; Searching; sells what she knows, including who asked |
+| **Kirito** (Kazuto Kirigaya, 14) | ×2 | Swordsman V, Quick V, Sharp IV, Brave IV, Driven III, Curious III, Solitary III, Longing II; kendo club, hardcore gamer; naps in any patch of sun | beta tester; one-handed sword; no friends in the game but one he meets on day one |
+| **Asuna** (Asuna Yuuki, 15) | ×2 | Fencer V, knack: Riposte, Quick IV, Driven V, Longing V, Fine Palate IV, Sure Stitch II, Quick Study IV, Particular III; never played a game; would pay anything for a bath | rapier; no game knowledge at all; begins *broken*, shut in an inn, as in canon |
+| **Klein** (Ryotaro Tsuboi, 24) | ×1 | Gregarious IV, Steadfast V, Likeable III, aptitude for the curved sword, Hard-headed II; office worker | curved sword; five friends who logged in with him, already warm; they will want one roof |
+| **Agil** (Andrew Mills, 27) | ×1 | Strong IV, Axeman III, Shrewd III, Open-handed III, Steady III, At Home Here II; shopkeeper | two-handed axe; wants a shopfront |
+| **Argo** (the Rat, 16) | ×1 | Quick IV, Curious V, Shrewd IV, Grasping II, Long Memory IV, Silver-tongued III | beta tester; claws; Searching; sells what she knows, including who asked, and writes it down |
 | **Diavel** (22) | ×1 | Brave III, Driven IV, Silver-tongued IV, Likeable III, Swordsman III | beta tester who tells no one; sword and shield; calls raids |
 | **Kibaou** (24) | ×1 | Brave III, Tactless III, Driven III, Steadfast II | sword; starts cold toward anyone known to be a beta tester |
 | **Lind** (20) | ×1 | Driven III, Steadfast IV toward whoever leads him | curved sword; warm to Diavel |
 | **Coper** (16) | ×1 | Grasping IV, Fickle IV, Swordsman II, Timid II | beta tester; knows the Anneal Blade quest and wants it first |
-| **Lisbeth** (Rika Shinozaki, 15) | ×1 | Smith's Hands V, Gregarious III, Strong II | mace; Smithing |
+| **Lisbeth** (Rika Shinozaki, 15) | ×1 | Smith's Hands V, Gregarious III, Strong II, House-proud to come | mace; Smithing; wants a forge of her own |
 | **Silica** (Keiko Ayano, 12) | ×1 | Quick III, Likeable IV, Timid II, Nervous I | dagger; the youngest person in the world |
-| **Sachi** (16) | ×1 | Timid V, Nervous III, Steadfast IV, Spearman I | spear; four club friends who logged in with her (Keita, Tetsuo, Sasamaru, Ducker), carried as plain names with ties |
-| **Nishida** (58) | ×1 | Angler's Patience V, Composed IV, Settled IV, Content IV | will never see the front; the best angler alive on day one |
+| **Sachi** (16) | ×1 | Timid V, Nervous III, Steadfast IV, Spearman I, afraid of the dark below ground III | spear; four club friends who logged in with her (Keita, Tetsuo, Sasamaru, Ducker), carried as plain names with ties |
+| **Nishida** (58) | ×1 | Angler's Patience V, Composed IV, Settled IV, Content IV, At Home Here III | will never see the front; the best angler alive on day one |
+| **Sasha** (24) | ×1 | Steadfast V, Open-handed IV, Timid III, Likeable III; teacher | holds the Church Dormitory and takes in whoever has nothing |
 
-Ages and levels where canon gives none are my guesses and are marked for review in
-the cast files. Thirteen sheets and nine tied friends. An **extended roster**, authored but enabled
-only in larger worlds: Mito, Nezha and the Legend Braves, Sasha, Thinker and Yulier,
+Fourteen sheets and nine tied friends. An **extended roster**, authored but enabled
+only in larger worlds: Mito, Nezha and the Legend Braves, Thinker and Yulier,
 Kuradeel, Godfree, Schmitt, Yolko, Caynz, Griselda, Grimlock, Rosalia.
 
 Left out on purpose: Heathcliff (he is the game's maker with the game's protection,
 which no player rule can express honestly; decision 5), and the murder guild (crime is
 out of the MVP).
 
-### 5.3 What makes it canon without a script
+### 8.3 What makes it canon without a script
 
 The sheets do the work, and existing systems do the rest. Diavel is a beta tester with
 stale knowledge of the boss who is good at getting people to follow him; the boss's
 second weapon is already something the beta got wrong. Kibaou resents beta testers and
 Diavel has not said he is one. Argo's guides are the guide system. Coper wants the
-quest reward that already exists. Asuna starts broken and is Driven V. None of that
-needs an event. Whether it produces the story people know is for forty seeds to say,
-and the differences are the entertainment.
+quest reward that already exists. Asuna starts broken, is Driven V and Longing V, and
+there is exactly one private bath in Tolbana. Lisbeth wants the Old Forge and Agil the
+Chandler's Shop, and neither can afford it yet. None of that needs an event. Whether
+it produces the story people know is for forty seeds to say, and the differences are
+the entertainment.
 
 Observe storylets recognise the echoes when they happen ("a solo beta tester took the
 last blow and the blame"), and never cause them.
 
-## 6. Content, cards, and where it lives
+## 9. A day, when it is all there
+
+To check that the pieces are one world and not six features. Tolbana, day 23, rain.
+
+> The rain started before light, so the millrace is lined with people who would
+> otherwise be in the hills, and the trout are rising for all of them. Nishida has been
+> there since four and has the only rod that will hold a char.
+>
+> In the Old Forge, Mio has had *Kobold Ironwork* for six days and has not sold it,
+> lent it, or let anyone copy it. She has an order for a Fang-Edged Falchion, payment
+> on delivery, and no Alpha Fang. The party she sent for one came back last night with
+> two wolf pelts and a ruined skull: nobody told the new man to leave the head alone.
+> She pays them for the pelts.
+>
+> Above the dairy, three people share two beds and a bath. One of them has not paid
+> her share this week and the other two have noticed the store is short of metal.
+> Tonight is the eve of a raid. Kaede is cooking for it: the Miller's Rest kitchen,
+> eleven guests, a stew that needs prime loin she does not have and a plain one she
+> does. It will come out good and not excellent, and eleven people will go into the
+> labyrinth tomorrow fed, warm with each other, and one grade short.
+>
+> In the tavern under the Bell Room a man who lost his friend on day 19 is on his
+> fourth ale. By ten he will have told the table where the second chest is. By
+> midnight he will have signed for the raid.
+
+Every sentence of that is a mechanism in this document and a line some biography
+could carry. None of it is an event.
+
+## 10. Content, cards, and where it lives
 
 ```
 content/
-  rules/world/      conditions.kdl  traits.kdl (grown)  backgrounds.kdl  pastimes.kdl  habits.kdl
-  larder/           fish.kdl  meat.kdl  forage.kdl  staples.kdl  recipes.kdl  drinks.kdl
+  rules/world/      conditions.kdl  traits.kdl (grown)  backgrounds.kdl  pastimes.kdl
+                    habits.kdl  stocks.kdl  calendar.kdl  furnishings.kdl
+  larder/           fish.kdl  meat.kdl  forage.kdl  staples.kdl  dishes.kdl  drinks.kdl
+  arsenal/<type>    gains the plain recipes of its type, beside the weapon they make
   cast/             kirito.kdl  asuna.kdl  …   (one file per person or group of friends)
-  floors/<n>/       waters.kdl     (catch tables)   larder.kdl  (what this floor adds)
+  floors/<n>/       waters.kdl     catch tables
+                    larder.kdl     the game, forage and dishes this floor adds
+                    library.kdl    its books, and the recipes in them
+                    dwellings.kdl  its rooms, houses and shops
+                    world.kdl      gains chests; bestiary entries gain stocks, keys
+                                   and harvest conditions on their drops
 ```
 
-The larder is to food what the arsenal is to weapons: what belongs to no floor. A
-floor adds its own waters, fish, game and dishes.
+A recipe is written beside the thing it makes; a book lists recipes by name. The
+larder is to food what the arsenal is to weapons: what belongs to no floor.
 
 **Cards.** The ten-floor pack came in as content cards, and the same route serves
-here. New card kinds: `fish`, `ingredient`, `recipe`, `drink`, `water`, `pastime`,
-`trait`, `background`, `cast-member`. `a2-cardinal pack-prompt` grows a section for
-them, so a second request ("the larder and waters of floors 1 to 10; each floor's
-table follows its climate") can go out the way the first did.
+here. New card kinds: `fish`, `ingredient`, `dish`, `drink`, `water`, `material`
+(a stock and a worth, or a key and its harvest condition), `recipe`, `book`, `chest`,
+`dwelling`, `furnishing`, `pastime`, `trait`, `background`, `cast-member`.
+`a2-cardinal pack-prompt` grows a section for them, so a second request can go out the
+way the first did: *for each of floors 1 to 10, its keys and what carries them, its
+books and where they lie, its waters and tables, its dishes, its rooms to let; each
+following the floor's climate*.
 
-## 7. Contracts this changes
+The existing pack's 87 material cards already say what each drop is "used for" in a
+sentence. Under this plan that sentence becomes a stock and a worth, or a key and the
+recipes that ask for it, and the checker can refuse a rare material nothing asks for.
 
-Listed so that none of it is a surprise later.
+## 11. Contracts this changes
 
 | Where | Change |
 |---|---|
-| World pack | conditions, pastimes, habits, traits with levels and costs, backgrounds, cast, waters, recipes; item kinds `ingredient`, `food`, `drink`, `tool`; a weapon type on weapons. `PACK_FORMAT` bump. |
-| Per-person state | sheet (about 40 B), conditions (≤ 64 B), habits (≤ 16 B), last few meals and pastimes (≤ 24 B), age (1 B); stacks keyed by kind and grade. Each needs its line in the memory budget table. `SAVE_FORMAT` bump. |
-| World state | water stocks; batches. |
-| Battle setup | statuses a fighter enters with; attribute overrides and build nodes from the sheet; per-person doctrine. `check-bridge` learns `mirrors-condition`. |
-| Protocol | `SelfStatus` gains sheet, conditions, habits; new verbs and proposal kinds; `PROTOCOL_VERSION` bump and `make codegen`. |
-| RNG | new tags `Character`, `Fishing`, `Cooking`, `Brewing`, appended. |
-| Verbs | `fish`, `cook`, `brew`, `relax`, `share-meal`, proposal kinds `outing`, `spar`; each with content definition, resolver, tests, chronicle template and MCP schema entry. |
-| Docs | VISION principle 2, mvp/README scope, ROADMAP phase 2, floor1.md, agents.md, architecture.md budget table, DECISIONS. |
+| World pack | conditions, pastimes, habits, calendar, traits with levels and costs, backgrounds, cast, waters, recipes, books, chests, stocks, dwellings, furnishings; item kinds `ingredient`, `food`, `drink`, `tool`, `part`, `book`, `furnishing`; a weapon type on weapons; stock and worth, or key and harvest condition, on drops. `PACK_FORMAT` bump. |
+| Per-person state | sheet (about 40 B), conditions (≤ 64 B), habits (≤ 16 B), stocks (20 B), known recipes (a bitset, ≤ 32 B), last meals and pastimes (≤ 24 B), home and heir (6 B), age and birthday (3 B); stacks keyed by kind and grade. Each gets its line in the memory budget table. `SAVE_FORMAT` bump. |
+| World state | water stocks; batches; opened chests; dwellings (tenants, paid-through, furnishings, store); weather. |
+| Battle setup and outcome | statuses a fighter enters with; attribute overrides and build nodes from the sheet; per-person doctrine. `check-bridge` learns `mirrors-condition`. The outcome already carries part conditions; drops read them. |
+| Protocol | `SelfStatus` gains sheet, conditions, habits, stocks, home; new verbs and proposal kinds; `PROTOCOL_VERSION` bump and `make codegen`. |
+| RNG | new tags `Character`, `Fishing`, `Making`, `Chest`, `Weather`, appended. |
+| Verbs | new: `make`, `fish`, `relax`, `share-meal`, `rent`, `move-out`, `furnish`, `store`, `name-heir`, `teach`; proposal kinds `outing`, `spar`, `order`, `tenancy`, `lesson`. Gone: `upgrade`, `craft-prosthetic` (recipes under `make`). Each new one with content definition, resolver, tests, chronicle template and MCP schema entry. |
+| Economy | bulk materials stop being items; price facts for them become per stock. Rent joins the sinks; the flat inn price becomes the bunk's. |
+| Docs | VISION principle 2, mvp/README scope, ROADMAP phase 2, floor1.md §§7–8, agents.md, architecture.md budget table, DECISIONS. |
 
 Invariants that do not move: integers only; ordered iteration; decisions see only the
 view; one verb, one definition; no rule asks whether a player is human, or is cast.
 
-## 8. Plan
+## 12. Plan
 
 Each milestone ends with tests green, a forty-seed `worldlab batch` compared against
-the one before it, and the boss still cleared in at least 34 of 40 worlds. The order
-puts the primitives first, then the sheet (which everything else reads), then the
-cast (cheap once the sheet exists, and the best way to see whether sheets work), then
-the table, the water, the cup, and leisure.
+the one before it, and the boss still cleared in at least 34 of 40 worlds. Primitives
+first; then the sheet, which everything reads; then the cast, which is cheap once the
+sheet exists and the best way to see whether sheets work; then making, because the
+table and the cup are recipes; then the larder; then a roof to put it all under; then
+leisure, which needs every place the others built.
 
 | # | Milestone | Builds | Done when |
 |---|---|---|---|
-| **E0** | **Primitives** | person stats and modifiers; conditions with slots, chains and expiry events; grade on stacks; conditions entering fights; explainer text on everything | with no new content, a forty-seed batch is unchanged in every metric; a test condition changes fatigue, shows in the view and enters a fight as its status |
-| **E1** | **The sheet** | doctrine balance first (no style wins seven fights in ten against most others); then backgrounds, levelled temperament, gifts and flaws, the point generator, aptitude and weapon types in the world, sheet into fights, per-person doctrine, `trait-value`, sheet in the report | every sheet sums to its budget; at least four weapon types are each carried by a tenth of the living; no trait level measures against its price; clear rate holds |
+| **E0** | **Primitives** | person stats and modifiers; conditions with slots, chains and expiry; grade; habit; batch; conditions entering fights; explainer text on everything | with no new content a forty-seed batch is unchanged in every metric; a test condition changes fatigue, shows in the view and enters a fight as its status |
+| **E1** | **The sheet** | doctrine balance first (no style wins seven in ten against most others); backgrounds, levelled temperament, gifts, flaws and fears, the point generator, aptitude and weapon types in the world, sheet into fights, per-person doctrine, `trait-value`, the sheet in the report | every sheet sums to its budget; at least four weapon types are each carried by a tenth of the living; no trait level measures against its price; clear rate holds |
 | **E2** | **The cast** | `content/cast`, authored sheets and ties, the overlay switch, `worldlab cast` | cast sheets validate at their budgets; gates pass with the cast on and off; across forty seeds no cast member has one fate in more than three worlds in four |
-| **E3** | **The table** | ingredients and drops, fed conditions, plain fare, the grocer, Cooking and recipes, grades, kitchen fees, cooking commissions, recipes as facts, shared meals, the Cook career, *live well* | most people eat a proper meal on most days; a known cook exists in at least 14 of 20 worlds; food is between a tenth and a quarter of spending; deaths per world do not rise |
-| **E4** | **The water** | waters, catch tables, stock, `fish`, rods and bait, hidden pools as facts, the Angler career, the named fish | fish reach cooks through trade in at least 14 of 20 worlds; a hidden pool changes hands as knowledge in some; no water is fished out for more than a day in three |
-| **E5** | **The cup** | drinks and stimulants, tipsy to hungover, loose tongues and rash promises, habits and dependence, Brewing and batches, the Brewer career | between 3 and 12 in a hundred become dependent and at least one in most worlds gets out; a secret leaked drunk and a promise made drunk each appear in at least 10 of 20 worlds |
-| **E6** | **Leisure and nerve** | the stress table and its upper states, pastimes, freshness and company, outings and sparring, lifestyle traits | nine people in ten have a pastime they return to; time shaken falls for people who have one against those who do not; lifestyle traits appear in most biographies |
-| **E7** | **Telling and tuning** | chronicle kinds with templates and weights, biography chapters, observe storylets (drowning grief, the cook everyone waits for, the angler's secret, the feast before the raid, the drunk promise kept), the codex entries, card kinds and the larder prompt, the economy pass, docs | the hundred-biography review grades lives more distinct than before the campaign; the qualitative gate's "shaped by material conditions" rises; all hard gates pass |
+| **E3** | **Making** | stocks and keys; harvest conditions read from fights; the recipe primitive and `make`, with tempering and made parts moved under it; grade on gear; books, reading, teaching, taking apart; chests; Tailoring and Carpentry; parts; orders | every rare thing on the floor is made in at least 10 of 20 worlds and by few hands; a book changes hands in most; a key is hunted to order in most; plain gear is cheaper from a player than from a shop; no world is locked out of a recipe for good |
+| **E4** | **The table** | ingredients, fed conditions, plain fare, the grocer, house specialties, Cooking, comfort food, cooking to commission, shared meals, the Cook career, the *live well* goal | most people eat a proper meal on most days; a known cook exists in at least 14 of 20 worlds; food is between a tenth and a quarter of spending; deaths per world do not rise |
+| **E5** | **The water** | waters, catch tables, stock, `fish`, rods and bait, hidden pools as facts, the Angler career, the named fish | fish reach cooks through trade in at least 14 of 20 worlds; a hidden pool changes hands as knowledge in some; the Old King is landed in a few worlds and not in most |
+| **E6** | **The cup** | stimulants, drink, tipsy to hungover, loose tongues and rash promises, habits and dependence, Mixing, batches, draughts | between 3 and 12 in a hundred become dependent and someone in most worlds gets out; a secret leaked drunk and a promise made drunk each appear in at least 10 of 20 worlds; half the draughts drunk were made by a player |
+| **E7** | **A door that locks** | the ladder, named dwellings, rent and eviction, storage, stations, furnishing and comfort, households, hosting, shopfronts, heirs and estate sales | by day 30 most of the living have an address and a tenth share one; every named place on the floor is held in most worlds; an eviction, an inheritance and an estate sale each appear in at least 10 of 20 |
+| **E8** | **Leisure and nerve** | the stress table and its upper states, pastimes, freshness and company, weather, the calendar, outings and sparring, lifestyle traits, the longing axis if taken | nine people in ten have a pastime they return to; time shaken falls for people who have one against those who do not; lifestyle traits appear in most biographies; the front is no slower than before the campaign |
+| **E9** | **Telling and tuning** | chronicle kinds with templates and weights; biography chapters (a home, a craft, a habit, a household); observe storylets (drowning grief, the cook everyone waits for, the angler's secret, the feast before the raid, the drunk promise kept, the book nobody would sell, the empty chest, the room that fell vacant); epithets; codex entries; card kinds and the second pack prompt; the economy pass; docs | the hundred-biography review grades lives more distinct than before the campaign; "shaped by material conditions" rises; all hard gates pass |
 
 What can go wrong, and what watches for it:
 
-- **People fish while the boss waits.** The clear day is compared every milestone. If
-  leisure only delays the front it is priced wrong; the intent is that rested, fed
-  people fight *better*, so the front should move no slower.
-- **A best diet everyone converges on.** Savour variety, taste, and price are there to
-  prevent it; the batch reports how many distinct routines are in use.
-- **Decoration.** Any piece that ends the campaign without two measured downstream
-  effects is removed, not kept for colour.
-- **Decision cost.** One more goal and a handful of considerations per review. The
-  optimization pass now under way sets the budget this has to stay inside.
+- **People fish while the boss waits.** The clear day is compared at every milestone.
+  The intent is that rested, fed, housed people fight *better*, so the front should
+  move no slower. If comfort only delays it, comfort is priced wrong.
+- **One best routine.** Savour variety, taste, price and scarce rooms are there to
+  prevent it; the batch reports how many distinct routines and homes are in use.
+- **A world locked out.** The only reader of a book dies with it. Taking apart and
+  working out exist for this; the batch counts recipes no living person knows.
+- **Stocks flatten the world.** If nobody can tell floors apart by what they carry,
+  the keys are not doing their job. The batch reports which keys moved and why.
+- **Decision cost.** Two or three more goals and a few dozen considerations. The
+  optimization pass now under way sets the budget this must stay inside.
+- **Size.** This is larger than the battle campaign's content side. E0 to E3 stand on
+  their own as a release; the rest can follow in any order after E3.
 
-## 9. Decisions wanted
+## 13. Decisions wanted
+
+Each has a recommendation; none blocks writing more plan.
 
 1. **The roster.** `../laputa` does not exist here, and `../laputa-systems` is empty.
    The only roster found is eleven names in `../aincrad/content/config.ini`. Section
-   5.2 is built from canon and those names. Point me at the full one and I will adapt it.
-2. **Hunger.** Planned as soft: a day without a meal is unpleasant and never fatal.
-   The alternative is no penalty at all, which makes cheap food pointless.
-3. **A third skill slot at level 6**, as in canon. Recommended; without it nobody can
-   both fight and cook.
-4. **Cast size.** Thirteen sheets plus nine tied friends in a world of a hundred is
-   about a fifth of everyone. Recommended as written; a core of six is the cautious
-   choice.
+   8.2 is built from canon and those names. Point me at the full one and I will adapt it.
+2. **Hunger.** Soft, as written: a day without a meal is unpleasant and never fatal.
+3. **A third skill slot at level 6**, as in canon. Recommended: with eight skills,
+   two slots makes everyone a specialist and nobody a person.
+4. **Cast size.** Fourteen sheets plus nine tied friends is about a fifth of a world
+   of a hundred. Recommended as written; a core of six is the cautious choice.
 5. **Heathcliff.** Left out, because what makes him Heathcliff is an exception to the
    rules. He could come in as simply a very good shield-bearer with a ×2 sheet.
-6. **Under-twenties do not drink.** Recommended, since most of the cast are children.
+6. **Under-twenties do not drink.** Recommended.
+7. **Bulk as pure numbers.** Recommended as written: a boar hide is "hide 1" the
+   moment it is picked up. The alternative keeps every common drop as a named item
+   that merely *counts as* fuel: more vocabulary in a pack, far more bookkeeping.
+8. **One verb, `make`.** Recommended: tempering and made parts become recipes and
+   their verbs go. It is the larger change and the cleaner world.
+9. **Two new crafts** (Tailoring, Carpentry) **and Mixing** in place of Brewing.
+   Recommended. Without Carpentry there is nobody to furnish a home or haft a spear.
+10. **Longing**, a seventh axis. Recommended, with the front's pace watched closely.
+11. **Player landlords** (letting rooms in a deed). Recommended in, last.
+12. **Weather.** Recommended in: one roll a day, and a dozen things read it.

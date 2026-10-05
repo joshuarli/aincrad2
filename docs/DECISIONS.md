@@ -722,18 +722,20 @@ closed, checked format turns a pack's mistakes into a list that can be handed ba
 **Revisit when.** Cards and the tree's own files drift far enough apart that an import
 loses what an author meant.
 
-### D50 — The MVP grows a life outside fighting, a character sheet and a cast
+### D50 — The MVP grows a life outside fighting, makers, homes, a character sheet and a cast
 
-**Decision.** Food, drink, cooking, fishing, brewing, pastimes, habits, a point-bought
-character sheet and an authored canon cast join the MVP as the world-enrichment
-campaign ([ENRICHMENT.md](ENRICHMENT.md)). It is a plan; nothing is built. The scope
-lines it supersedes in VISION, the MVP README and the roadmap are edited when its
-first milestone lands.
+**Decision.** Food and drink, fishing, pastimes, habits, housing, a rebuilt materials
+and crafting system, a point-bought character sheet and an authored canon cast join
+the MVP as the world-enrichment campaign ([ENRICHMENT.md](ENRICHMENT.md)). It is a
+plan; nothing is built. The scope lines it supersedes in VISION, the MVP README, the
+roadmap and floor1.md are edited when its first milestone lands.
 
-**Why.** People who differ only by six numbers and do nothing between fights but mend
-cannot have the lives the north star asks for. Two primitives carry all of it: person
-stats changed by modifiers, and timed conditions that carry them, so that a dish, a
-vice, a trait or a pastime is content.
+**Why.** People who differ only by six numbers, own nothing anyone made, live nowhere
+and do nothing between fights but mend cannot have the lives the north star asks for.
+A few primitives carry all of it: person stats changed by modifiers, timed conditions
+that carry them, one recipe mechanism for everything made, bulk materials as fuel and
+rare ones as keys whose drops depend on how the fight was fought, and named, scarce
+places to live.
 
 **Cost.** Principle 2's examples change. Nothing added may be a meter that kills, and
 every piece must create demand for two things that already exist or be removed.
