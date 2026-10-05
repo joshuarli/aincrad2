@@ -1,0 +1,109 @@
+#![allow(clippy::print_stdout)]
+
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use a2_battlelab::lab::{Lab, Sources, recorder, root};
+use a2_battlelab::{bench, check, diff};
+use clap::{Parser, Subcommand};
+use miette::{IntoDiagnostic, Result, miette};
+
+#[derive(Parser)]
+#[command(name = "battlelab", about = "Workbench for the battle engine")]
+struct Cli {
+    #[command(flatten)]
+    sources: Sources,
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    /// Run one fight and print its events.
+    Run {
+        scenario: String,
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        #[arg(long, default_value = "log")]
+        recorder: String,
+        /// Which cell of a vary/matrix scenario to run.
+        #[arg(long, default_value_t = 0)]
+        cell: usize,
+        /// Save the recorded outcome for `trace-diff`.
+        #[arg(short, long)]
+        out: Option<PathBuf>,
+    },
+    /// Report the first event at which two saved runs diverge.
+    TraceDiff { a: PathBuf, b: PathBuf },
+    /// Time fights under each recorder.
+    Bench {
+        scenario: String,
+        #[arg(long, default_value_t = 2000)]
+        fights: u64,
+        /// Append the result to docs/battle/BENCH.md.
+        #[arg(long)]
+        write: bool,
+    },
+    /// Run the health suites; nonzero exit on any failure.
+    Check {
+        /// Include the heavy sweeps.
+        #[arg(long)]
+        full: bool,
+        /// Check the project records instead of the engine.
+        #[arg(long)]
+        docs: bool,
+        /// Run a single suite by name.
+        #[arg(long)]
+        only: Option<String>,
+    },
+}
+
+fn main() -> Result<ExitCode> {
+    let cli = Cli::parse();
+    match cli.cmd {
+        Cmd::Run { scenario, seed, recorder: mode, cell, out } => {
+            let lab = Lab::load(&cli.sources)?;
+            let scenario = lab.scenario(&scenario)?;
+            let cells = scenario.cells();
+            let cell = cells.get(cell).ok_or_else(|| miette!("{} has {} cells", scenario.name, cells.len()))?;
+            let (instance, outcome) = lab.fight(scenario, seed, cell, recorder(&mode)?);
+            for event in &outcome.log.events {
+                println!("{:>5} #{:<4} {} {:?}", event.tick, event.id.0, event.cause.map_or("     ".to_owned(), |cause| format!("<{:<4}", cause.0)), event.kind);
+            }
+            for (name, id) in &instance.actors { println!("actor {name} = {}", id.0); }
+            for (side, result) in &outcome.results { println!("side {} {:?}", instance.sides.iter().find(|(_, id)| id == side).map_or("?", |(name, _)| name), result); }
+            println!("duration {} ticks, state {}", outcome.duration, a2_battle::hex(&outcome.state_digest));
+            if let Some(out) = out { std::fs::write(&out, postcard_bytes(&outcome)).into_diagnostic()?; }
+        }
+        Cmd::TraceDiff { a, b } => {
+            let load = |path: &PathBuf| -> Result<a2_battle::Outcome> { serde_json::from_slice(&std::fs::read(path).into_diagnostic()?).into_diagnostic() };
+            println!("{}", diff::report(&load(&a)?.log, &load(&b)?.log));
+        }
+        Cmd::Bench { scenario, fights, write } => {
+            let lab = Lab::load(&cli.sources)?;
+            let scenario = lab.scenario(&scenario)?;
+            let table = bench::table(&scenario.name, fights, &bench::measure(&lab, scenario, fights));
+            print!("{table}");
+            if write {
+                let path = root().join("docs/battle/BENCH.md");
+                let mut text = std::fs::read_to_string(&path).unwrap_or_else(|_| "# Battle benchmarks\n\nPer-fight cost under each recorder, from `battlelab bench <scenario> --write`\n(release build). Absolute times are machine-specific; the ratios are what gates read.\n".to_owned());
+                text.push_str(&format!("\n{table}"));
+                std::fs::write(&path, text).into_diagnostic()?;
+            }
+        }
+        Cmd::Check { full, docs, only } => {
+            if docs {
+                return Ok(match check::docs() {
+                    Ok(notes) => { for note in notes { println!("ok    {note}"); } ExitCode::SUCCESS }
+                    Err(failure) => { println!("FAIL  {failure}"); ExitCode::FAILURE }
+                });
+            }
+            let lab = match Lab::load(&cli.sources) { Ok(lab) => { println!("ok    {:<24} both packs compile and lint clean", "content"); lab } Err(error) => { println!("FAIL  {:<24} {error:?}", "content"); return Ok(ExitCode::FAILURE); } };
+            if !check::run(&lab, full, only.as_deref()) { return Ok(ExitCode::FAILURE); }
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+/// Saved runs are JSON so they can be read without the binary that wrote them.
+fn postcard_bytes(outcome: &a2_battle::Outcome) -> Vec<u8> { serde_json::to_vec(outcome).expect("an outcome serializes") }

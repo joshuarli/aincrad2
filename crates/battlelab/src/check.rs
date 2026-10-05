@@ -1,0 +1,213 @@
+//! `battlelab check`: one command that says whether the battle system is healthy.
+//! Suites are plain functions over the loaded packs; milestones add theirs to a tier.
+
+use a2_battle::{Battle, Doctrine, Recorder, Step, resolve};
+use rayon::prelude::*;
+
+use crate::bounds;
+use crate::fuzz;
+use crate::lab::{Lab, root};
+
+pub type SuiteResult = Result<String, String>;
+
+pub struct Suite {
+    pub name: &'static str,
+    /// Heavy suites run only under `--full`.
+    pub full_only: bool,
+    pub run: fn(&Lab, bool) -> SuiteResult,
+}
+
+pub fn suites() -> Vec<Suite> {
+    vec![
+        Suite { name: "dependencies", full_only: false, run: dependencies },
+        Suite { name: "determinism", full_only: false, run: determinism },
+        Suite { name: "recorder-equivalence", full_only: false, run: recorder_equivalence },
+        Suite { name: "order-independence", full_only: false, run: order_independence },
+        Suite { name: "snapshot-resume", full_only: false, run: snapshot_resume },
+        Suite { name: "limits", full_only: false, run: limits },
+    ]
+}
+
+/// Runs the suites of the chosen tier, printing one line each. Returns whether all passed.
+#[allow(clippy::print_stdout)]
+pub fn run(lab: &Lab, full: bool, only: Option<&str>) -> bool {
+    let mut ok = true;
+    for suite in suites() {
+        if (suite.full_only && !full) || only.is_some_and(|only| only != suite.name) { continue; }
+        match (suite.run)(lab, full) {
+            Ok(summary) => println!("ok    {:<24} {summary}", suite.name),
+            Err(failure) => { ok = false; println!("FAIL  {:<24} {failure}", suite.name); }
+        }
+    }
+    ok
+}
+
+/// The engine must stay independent of the world: it may never link the simulation,
+/// the world content types or the compiler.
+fn dependencies(_: &Lab, _: bool) -> SuiteResult {
+    let output = std::process::Command::new(env!("CARGO")).args(["metadata", "--format-version", "1", "--offline"]).current_dir(root()).output().map_err(|error| error.to_string())?;
+    if !output.status.success() { return Err(String::from_utf8_lossy(&output.stderr).into_owned()); }
+    let metadata: serde_json::Value = serde_json::from_slice(&output.stdout).map_err(|error| error.to_string())?;
+    let nodes = metadata["resolve"]["nodes"].as_array().ok_or("cargo metadata has no resolve graph")?;
+    let name_of = |id: &str| metadata["packages"].as_array().and_then(|packages| packages.iter().find(|package| package["id"] == id)).and_then(|package| package["name"].as_str()).unwrap_or("").to_owned();
+    let deps_of = |name: &str| -> Vec<String> {
+        nodes.iter().find(|node| name_of(node["id"].as_str().unwrap_or("")) == name).and_then(|node| node["dependencies"].as_array()).map(|deps| deps.iter().filter_map(|dep| dep.as_str()).map(name_of).collect()).unwrap_or_default()
+    };
+    for (krate, allowed) in [("a2-battle", &["a2-base", "serde", "postcard", "blake3"][..]), ("a2-battle-text", &["a2-base", "a2-battle", "serde", "postcard", "blake3"][..])] {
+        let mut seen = vec![krate.to_owned()];
+        let mut stack = deps_of(krate);
+        if stack.iter().any(|dep| !allowed.contains(&dep.as_str())) { return Err(format!("{krate} depends directly on {:?}; allowed: {allowed:?}", stack)); }
+        while let Some(next) = stack.pop() {
+            if seen.contains(&next) { continue; }
+            if ["a2-sim", "a2-content", "a2-cardinal", "kdl"].contains(&next.as_str()) { return Err(format!("{krate} reaches {next}")); }
+            stack.extend(deps_of(&next));
+            seen.push(next);
+        }
+    }
+    Ok("a2-battle and a2-battle-text reach neither the simulation nor the compiler".into())
+}
+
+/// Every scenario, every cell, a handful of seeds: two native runs must agree exactly.
+fn determinism(lab: &Lab, _: bool) -> SuiteResult {
+    let mut fights = 0;
+    for scenario in &lab.scenarios.scenarios {
+        for cell in scenario.cells() {
+            for seed in scenario.seeds.0..=scenario.seeds.1.min(scenario.seeds.0 + bounds::DETERMINISM_SEEDS - 1) {
+                let (_, first) = lab.fight(scenario, seed, &cell, Recorder::Log);
+                let (_, second) = lab.fight(scenario, seed, &cell, Recorder::Log);
+                if first.state_digest != second.state_digest || first.log_digest != second.log_digest {
+                    return Err(format!("{} [{}] seed {seed}: two runs differ", scenario.name, scenario.cell_label(&cell)));
+                }
+                fights += 1;
+            }
+        }
+    }
+    Ok(format!("{fights} fights reproduced"))
+}
+
+/// Recording never changes outcomes: the final state is identical under every recorder,
+/// and the Log is identical whether or not a Trace is kept beside it.
+fn recorder_equivalence(lab: &Lab, full: bool) -> SuiteResult {
+    let count = if full { bounds::EQUIVALENCE_FIGHTS.1 } else { bounds::EQUIVALENCE_FIGHTS.0 };
+    let failure = (0..count).into_par_iter().find_map_first(|seed| {
+        let setup = fuzz::random_setup(&lab.pack, seed);
+        let run = |recorder| resolve(&lab.pack, &setup, &mut Doctrine::new(&lab.pack), recorder);
+        let (off, log, traced) = (run(Recorder::Off), run(Recorder::Log), run(Recorder::Full));
+        if off.state_digest != log.state_digest || log.state_digest != traced.state_digest { return Some(format!("fuzz seed {seed}: state differs between recorders")); }
+        if log.log_digest != traced.log_digest || off.log_digest.is_some() || !off.log.events.is_empty() || log.trace.is_some() { return Some(format!("fuzz seed {seed}: log differs between recorders")); }
+        None
+    });
+    failure.map_or_else(|| Ok(format!("{count} random battles agree under off, log and full")), Err)
+}
+
+/// Permuting the order combatants and sides are listed in, with ids fixed, changes nothing.
+fn order_independence(lab: &Lab, _: bool) -> SuiteResult {
+    let failure = (0..bounds::ORDER_PERMUTATIONS).into_par_iter().find_map_first(|seed| {
+        let setup = fuzz::random_setup(&lab.pack, seed % 40);
+        let shuffled = fuzz::shuffled(&setup, seed);
+        let run = |setup| resolve(&lab.pack, setup, &mut Doctrine::new(&lab.pack), Recorder::Log);
+        let (first, second) = (run(&setup), run(&shuffled));
+        (first.state_digest != second.state_digest || first.log_digest != second.log_digest).then(|| format!("fuzz seed {} permutation {seed}: listing order changed the result", seed % 40))
+    });
+    failure.map_or_else(|| Ok(format!("{} permutations agree", bounds::ORDER_PERMUTATIONS)), Err)
+}
+
+/// A battle snapshotted at every decision and resumed from the bytes ends exactly as
+/// the uninterrupted one does.
+fn snapshot_resume(lab: &Lab, full: bool) -> SuiteResult {
+    let count: u64 = if full { 500 } else { 60 };
+    let failure = (0..count).into_par_iter().find_map_first(|seed| {
+        let setup = fuzz::random_setup(&lab.pack, seed);
+        let straight = resolve(&lab.pack, &setup, &mut Doctrine::new(&lab.pack), Recorder::Log);
+        let mut battle = Battle::new(&lab.pack, &setup, Recorder::Log);
+        let mut doctrine = Doctrine::new(&lab.pack);
+        let resumed = loop {
+            match battle.advance() {
+                Step::Done(outcome) => break outcome,
+                Step::Need(request) => {
+                    battle = Battle::restore(&lab.pack, &battle.snapshot());
+                    let intent = a2_battle::Decider::choose(&mut doctrine, &request.view);
+                    if battle.submit(request.actor, intent).is_err() { return Some(format!("fuzz seed {seed}: the doctrine's own choice was rejected after a resume")); }
+                }
+            }
+        };
+        (resumed.state_digest != straight.state_digest || resumed.log_digest != straight.log_digest).then(|| format!("fuzz seed {seed}: resuming from snapshots changed the result"))
+    });
+    failure.map_or_else(|| Ok(format!("{count} battles survive a snapshot at every decision")), Err)
+}
+
+/// Structural limits end stuck fights as stalemates, and scenarios stay under their timeout allowance.
+fn limits(lab: &Lab, full: bool) -> SuiteResult {
+    let seeds: u64 = if full { 2000 } else { 100 };
+    let mut worst = (0u64, 0u64, String::new());
+    for scenario in &lab.scenarios.scenarios {
+        for cell in scenario.cells() {
+            let range: Vec<u64> = (scenario.seeds.0..=scenario.seeds.1.min(scenario.seeds.0 + seeds - 1)).collect();
+            let stalled = range.par_iter().filter(|&&seed| lab.fight(scenario, seed, &cell, Recorder::Off).1.stalled).count() as u64;
+            let total = range.len() as u64;
+            // A fixture whose whole point is the limit may allow every seed to hit it.
+            if stalled * 1000 > u64::from(scenario.timeouts_below) * total { return Err(format!("{} [{}]: {stalled}/{total} fights hit a structural limit (allowed {}‰)", scenario.name, scenario.cell_label(&cell), scenario.timeouts_below)); }
+            if scenario.timeouts_below < 1000 && stalled * worst.1.max(1) > worst.0 * total { worst = (stalled, total, scenario.name.clone()); }
+        }
+    }
+    Ok(if worst.0 == 0 { "no unexpected stalemates".to_owned() } else { format!("worst: {} with {}/{} stalemates", worst.2, worst.0, worst.1) })
+}
+
+/// Mechanical checks that the project's records describe the project.
+pub fn docs() -> Result<Vec<String>, String> {
+    let root = root();
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).map_err(|error| format!("{path}: {error}"));
+    let mut notes = Vec::new();
+
+    let (agents, structure) = (read("AGENTS.md")?, read("docs/STRUCTURE.md")?);
+    let mut crates = Vec::new();
+    for entry in std::fs::read_dir(root.join("crates")).map_err(|error| error.to_string())? {
+        let entry = entry.map_err(|error| error.to_string())?;
+        if entry.path().join("Cargo.toml").exists() { crates.push(format!("crates/{}", entry.file_name().to_string_lossy())); }
+    }
+    crates.sort();
+    for krate in &crates {
+        // A layout block names a crate by path (`crates/battle`) or as a tree entry (`── battle/`).
+        // What follows must end the name, so `battle` is not satisfied by `battlelab` or `battle-text`.
+        let name = krate.trim_start_matches("crates/");
+        let ends = |text: &str, at: usize| text[at..].chars().next().is_none_or(|next| next.is_whitespace() || next == '/' || next == '`');
+        let listed = |text: &str| text.match_indices(krate.as_str()).any(|(at, _)| ends(text, at + krate.len()))
+            || text.match_indices(&format!("── {name}/")).next().is_some();
+        if !listed(&agents) { return Err(format!("{krate} is missing from the AGENTS.md layout block")); }
+        if !listed(&structure) { return Err(format!("{krate} is missing from the docs/STRUCTURE.md layout block")); }
+    }
+    notes.push(format!("{} crates appear in both layout blocks", crates.len()));
+
+    let progress = read("docs/battle/PROGRESS.md")?;
+    let mut complete = false;
+    let mut section = String::new();
+    for line in progress.lines() {
+        if let Some(heading) = line.strip_prefix("## ") { complete = heading.contains("COMPLETE"); section = heading.to_owned(); }
+        else if complete && line.trim_start().starts_with("- [ ]") { return Err(format!("PROGRESS.md: `{section}` is marked complete but has an unticked task: {}", line.trim())); }
+    }
+    notes.push("PROGRESS.md has no unticked task under a completed milestone".to_owned());
+
+    let deviations = read("docs/battle/DEVIATIONS.md")?;
+    let entries: Vec<&str> = deviations.split("\n### ").skip(1).collect();
+    for entry in &entries {
+        let title = entry.lines().next().unwrap_or("");
+        if !["[ASSUMPTION]", "[BOUND-CHANGE]", "[PARTIAL]", "[FOLLOW-UP]"].iter().any(|tag| title.ends_with(tag)) { return Err(format!("DEVIATIONS.md: `{title}` has no valid tag")); }
+        for field in ["What:", "Why:", "Evidence:", "Undo:"] {
+            if !entry.lines().any(|line| line.starts_with(field)) { return Err(format!("DEVIATIONS.md: `{title}` is missing `{field}`")); }
+        }
+    }
+    notes.push(format!("{} deviation entries are well formed", entries.len()));
+
+    let migration = read("docs/battle/TEST-MIGRATION.md")?;
+    let mut tests = 0;
+    for line in migration.lines().filter(|line| line.starts_with("| `")) {
+        let cells: Vec<&str> = line.split('|').map(str::trim).collect();
+        let (Some(test), Some(file)) = (cells.get(3), cells.get(4)) else { return Err(format!("TEST-MIGRATION.md: malformed row: {line}")); };
+        let (test, file) = (test.trim_matches('`'), file.trim_matches('`'));
+        let source = read(file)?;
+        if !source.contains(&format!("fn {test}(")) { return Err(format!("TEST-MIGRATION.md: {file} has no test `{test}`")); }
+        tests += 1;
+    }
+    notes.push(format!("{tests} migrated tests exist"));
+    Ok(notes)
+}

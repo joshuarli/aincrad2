@@ -1,0 +1,260 @@
+//! The hit pipeline: one fixed sequence every damaging effect goes through. Each stage
+//! is recorded so a log can say why a blow failed or what it cost.
+
+use crate::engine::{Battle, Ctx};
+use crate::expr::Moment;
+use crate::ids::*;
+use crate::num::{RngTag, pm, stream};
+use crate::pack::*;
+use crate::record::{Condition, Degree, Detail, EventKind};
+use crate::setup::{LifeState, SocialEvent, SocialKind};
+use crate::state::Phase;
+
+/// What a strike did, for effects that follow from it.
+pub(crate) struct Struck {
+    pub degree: Degree,
+    /// Damage that reached the body.
+    pub delivered: i32,
+    pub target: usize,
+    pub event: EventId,
+}
+
+impl Battle<'_> {
+    /// Share of its evasion a combatant keeps given what it is committed to, permille.
+    fn posture(&self, actor: usize) -> i32 {
+        let rules = &self.pack.rules;
+        self.st.actors[actor].clocks.iter().map(|clock| match clock.phase {
+            Phase::Startup => rules.evasion_startup,
+            Phase::Recovery => rules.evasion_recovery,
+            Phase::Idle | Phase::Active => 1000,
+        }).min().unwrap_or(1000)
+    }
+
+    /// Resolves one damaging effect from `ctx.actor` against `target`.
+    pub(crate) fn strike(&mut self, spec: &DamageSpec, ctx: Ctx, target: usize) -> Struck {
+        let pack = self.pack;
+        let rules = &pack.rules;
+        let attacker = ctx.actor;
+        let mut target = target;
+        let attacker_id = self.st.actors[attacker].id;
+
+        // Interception: a protector with the timing, reach and footing steps into the blow.
+        if !spec.unavoidable && let Some(protector) = self.interceptor(attacker, target) {
+            let (protector_id, protected_id) = (self.st.actors[protector].id, self.st.actors[target].id);
+            self.emit(EventKind::Intercepted { protector: protector_id, protected: protected_id, attacker: attacker_id }, Some(ctx.cause));
+            target = protector;
+        }
+        let target_id = self.st.actors[target].id;
+        let weapon = ctx.via.and_then(|gear| match &pack.equipment[self.st.actors[attacker].gear[usize::from(gear)].def.index()].kind { EquipKind::Weapon(weapon) => Some(weapon), EquipKind::Armor(_) => None });
+        let channel = spec.channel.or(weapon.map(|weapon| weapon.channel)).unwrap_or(ChannelId(0));
+        let channel_def = &pack.channels[channel.index()];
+        let base = match spec.power { Power::Weapon => weapon.map_or(0, |weapon| weapon.power), Power::Fixed(power) => power };
+        let power_stat = pack.core.power.map_or(1000, |stat| self.st.actors[attacker].stats[stat.index()]);
+        let mut power = pm(pm(base, spec.scale), if spec.unavoidable { 1000 } else { power_stat }).max(0);
+
+        // Stage: the margin ladder.
+        let helpless = self.helpless(target);
+        let mut degree = Degree::Hit;
+        let mut margin = 0;
+        let event;
+        let mut part = None;
+        if spec.unavoidable {
+            event = ctx.cause;
+        } else {
+            let open = self.has_flag(target, |def| def.open);
+            let aim = if ctx.aim.is_some() { rules.aim_penalty } else { 0 };
+            let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy - aim;
+            let posture = if helpless { 0 } else { self.posture(target) };
+            let defense = pm(self.stat(target, pack.core.evasion), posture);
+            // Two draws make the perturbation triangular: small, bounded, and it only
+            // matters when the scores are already close.
+            let mut draws = stream(self.st.seed, RngTag::MarginPerturbation, u64::from(attacker_id.0), u64::from(ctx.counter));
+            let spread = u32::try_from(rules.margin_spread.max(0)).expect("spread is not negative") + 1;
+            let perturbation = draws.range(0, spread) as i32 - draws.range(0, spread) as i32;
+            margin = attack - defense + perturbation;
+            let precise_at = rules.crit_margin - if open || helpless { rules.open_crit_shift } else { 0 };
+            degree = if margin >= precise_at { Degree::Precise } else if margin >= 0 || helpless { Degree::Hit } else if margin >= -rules.graze_band { Degree::Graze } else { Degree::Miss };
+            let located = if degree == Degree::Miss { None } else { self.locate(attacker, target, ctx) };
+            part = located.map(|(part, _, _)| part);
+            event = self.emit(EventKind::AttackResolved { attacker: attacker_id, target: target_id, ability: ctx.ability.unwrap_or(pack.core.wait), location: part.map(|part| PartId(part as u8)), margin, degree }, Some(ctx.cause));
+            if let Some((part, roll, total)) = located { self.detail(event, Detail::Location { roll, total, part: PartId(part as u8), aimed: ctx.aim }); }
+            if self.tracing() {
+                if let Some(accuracy) = pack.core.accuracy { let parts = self.explain_stat(attacker, accuracy); let value = self.st.actors[attacker].stats[accuracy.index()]; self.detail(event, Detail::Stat { actor: attacker_id, stat: accuracy, value, parts }); }
+                if let Some(evasion) = pack.core.evasion { let parts = self.explain_stat(target, evasion); let value = self.st.actors[target].stats[evasion.index()]; self.detail(event, Detail::Stat { actor: target_id, stat: evasion, value, parts }); }
+                self.detail(event, Detail::Margin { attack, defense, posture, aim, perturbation, stream: (RngTag::MarginPerturbation as u8, attacker_id.0, ctx.counter), margin, graze_band: rules.graze_band, precise_at, helpless });
+            }
+            let now = self.st.now + 1;
+            if degree == Degree::Miss {
+                self.st.actors[attacker].moments[Moment::Missed as usize] = now;
+                if let Some(momentum) = pack.core.momentum { self.change_gauge(attacker, momentum, -rules.momentum_loss, event, false); }
+                return Struck { degree, delivered: 0, target, event };
+            }
+            if degree == Degree::Graze { power = pm(power, rules.graze_damage); }
+            if self.st.actors[target].side == self.st.actors[attacker].side && target != attacker {
+                self.st.social.push(SocialEvent { kind: SocialKind::FriendlyFire, subject: attacker_id, object: Some(target_id), cause: event });
+            }
+        }
+        let force = power;
+        let mut delivered = power;
+
+        // Stage: guard. A held block soaks force for stamina; a parry is all or nothing.
+        if !spec.unavoidable && !helpless && let Some((status, defend)) = self.guard_of(target) {
+            let block = self.st.actors[target].gear.iter().filter(|gear| !gear.lost).filter_map(|gear| match &pack.equipment[gear.def.index()].kind { EquipKind::Weapon(weapon) => Some(weapon.block), EquipKind::Armor(_) => None }).max().unwrap_or(0);
+            let guard = self.stat(target, pack.core.guard) + defend.bonus;
+            let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy;
+            let (held, absorbed) = match defend.kind {
+                GuardKind::Block => (true, delivered.min(pm(block, guard.max(0)))),
+                GuardKind::Parry => { let held = guard + margin_slack(margin) >= attack; (held, if held { delivered } else { 0 }) }
+            };
+            let stamina = pm(absorbed, defend.stamina);
+            let poise = if held { pm(absorbed, channel_def.poise) / 2 } else { 0 };
+            delivered -= absorbed;
+            let guard_event = self.emit(EventKind::GuardResolved { defender: target_id, attacker: attacker_id, kind: defend.kind, held, absorbed }, Some(event));
+            self.detail(guard_event, Detail::Guard { kind: defend.kind, guard, attack, absorbed, stamina, poise });
+            if held {
+                self.st.actors[target].moments[Moment::Guarded as usize] = self.st.now + 1;
+                if let Some(gauge) = pack.core.stamina { self.change_gauge(target, gauge, -stamina, guard_event, false); }
+                if let Some(momentum) = pack.core.momentum { self.change_gauge(target, momentum, rules.momentum_gain, guard_event, false); }
+                if defend.kind == GuardKind::Parry {
+                    // A parried attacker is left off balance.
+                    self.shake(attacker, pm(force, channel_def.poise), Some(target), guard_event);
+                    self.fire(TriggerKind::Parried, target, Some(attacker), None, guard_event, ctx.depth);
+                } else {
+                    self.shake(target, poise, Some(attacker), guard_event);
+                    // Blocking with nothing left in the arms drops the guard.
+                    if pack.core.stamina.is_some_and(|gauge| self.st.actors[target].gauges[gauge.index()].present && self.st.actors[target].gauges[gauge.index()].cur == 0)
+                        && let Some(index) = self.st.actors[target].statuses.iter().position(|state| state.status == status) { self.remove_status(target, index, guard_event); }
+                }
+            }
+            if delivered <= 0 { return Struck { degree, delivered: 0, target, event }; }
+        }
+
+        // Stage: armor, piece by piece from the outside in.
+        let mut transfer = 0;
+        if let Some(part) = part {
+            let penetration = (weapon.map_or(0, |weapon| weapon.penetration) + spec.penetration).clamp(0, 1000);
+            let tags = &pack.bodies[self.st.actors[target].body.index()].parts[part].tags;
+            let mut pieces: Vec<(u8, usize)> = self.st.actors[target].gear.iter().enumerate().filter(|(_, gear)| !gear.lost && gear.integrity > 0)
+                .filter_map(|(index, gear)| match &pack.equipment[gear.def.index()].kind { EquipKind::Armor(armor) if armor.covers.iter().any(|(tag, _)| tags.contains(tag)) => Some((armor.layer, index)), _ => None }).collect();
+            pieces.sort_by_key(|&(layer, index)| (std::cmp::Reverse(layer), index));
+            let mut rolls = stream(self.st.seed, RngTag::Coverage, u64::from(attacker_id.0), u64::from(ctx.counter));
+            for (_, index) in pieces {
+                if delivered <= 0 { break; }
+                let gear = self.st.actors[target].gear[index];
+                let def = &pack.equipment[gear.def.index()];
+                let EquipKind::Armor(armor) = &def.kind else { continue; };
+                let coverage = armor.covers.iter().filter(|(tag, _)| tags.contains(tag)).map(|(_, coverage)| *coverage).max().unwrap_or(0);
+                // A precise blow looks for the gaps.
+                let coverage = if degree == Degree::Precise { pm(coverage, rules.crit_coverage) } else { coverage };
+                let roll = rolls.range(0, 1000);
+                let covered = (roll as i32) < coverage;
+                let mut record = Detail::Armor { equipment: gear.def, coverage, roll, covered, protection: 0, absorbed: 0, through: delivered, ablated: 0 };
+                if covered {
+                    let rating = armor.protection.iter().find(|(protected, _)| *protected == channel).map_or(0, |(_, rating)| *rating);
+                    // Worn armor protects less: half its rating is in its condition.
+                    let condition = 500 + crate::num::share(gear.integrity, def.integrity) / 2;
+                    let protection = pm(pm(rating, 1000 - penetration), condition);
+                    let absorbed = delivered.min(protection);
+                    let ablated = pm(absorbed, channel_def.ablation).min(gear.integrity);
+                    delivered -= absorbed;
+                    transfer += pm(absorbed, channel_def.transfer);
+                    self.st.actors[target].gear[index].integrity -= ablated;
+                    record = Detail::Armor { equipment: gear.def, coverage, roll, covered, protection, absorbed, through: delivered, ablated };
+                    if ablated > 0 {
+                        let broken = self.st.actors[target].gear[index].integrity == 0;
+                        let armor_event = self.emit(EventKind::ArmorDamaged { actor: target_id, piece: gear.slot, equipment: gear.def, amount: ablated, broken }, Some(event));
+                        self.detail(armor_event, record.clone());
+                    }
+                }
+                self.detail(event, record);
+            }
+        }
+
+        // Stage: barrier, a transient pool in front of the body.
+        if let Some(barrier) = pack.core.barrier && self.st.actors[target].gauges[barrier.index()].present {
+            let absorbed = -self.change_gauge(target, barrier, -(delivered + transfer), event, false);
+            if absorbed > 0 {
+                let from_transfer = absorbed.min(transfer);
+                transfer -= from_transfer;
+                delivered -= absorbed - from_transfer;
+                self.detail(event, Detail::Barrier { absorbed });
+            }
+        }
+
+        // Stage: the body.
+        let reached = self.wound(target, part, delivered, transfer, channel, degree, Some(attacker), event, ctx, force);
+        // Stage: poise, momentum, and what the blow interrupts.
+        self.shake(target, pm(force, channel_def.poise), Some(attacker), event);
+        if reached > 0 {
+            if spec.unavoidable { /* periodic harm carries no momentum */ } else {
+                let now = self.st.now + 1;
+                self.st.actors[attacker].moments[Moment::HitDealt as usize] = now;
+                self.st.actors[target].moments[Moment::HitTaken as usize] = now;
+                if let Some(momentum) = pack.core.momentum {
+                    self.change_gauge(attacker, momentum, rules.momentum_gain, event, false);
+                    self.change_gauge(target, momentum, -rules.momentum_loss, event, false);
+                }
+            }
+            self.interrupt(target, Some(attacker), false, event);
+            if self.st.actors[target].life == LifeState::Downed && !spec.unavoidable && degree >= Degree::Hit {
+                // A blow landed on someone who cannot defend themself finishes them.
+                self.die(target, event);
+            }
+        }
+        if !spec.unavoidable && ctx.depth < crate::engine::TRIGGER_DEPTH {
+            self.fire(TriggerKind::HitTaken, target, Some(attacker), None, event, ctx.depth);
+            self.fire(TriggerKind::HitDealt, attacker, Some(target), None, event, ctx.depth);
+        }
+        Struck { degree, delivered: reached, target, event }
+    }
+
+    /// The guard layer a combatant is holding, if any: the earliest-applied wins.
+    fn guard_of(&self, actor: usize) -> Option<(StatusId, Defend)> {
+        self.st.actors[actor].statuses.iter().find_map(|status| self.pack.statuses[status.status.index()].defend.map(|defend| (status.status, defend)))
+    }
+
+    /// Who steps in front of a blow aimed at `target`, if anyone can.
+    fn interceptor(&self, attacker: usize, target: usize) -> Option<usize> {
+        let side = self.st.actors[target].side;
+        (0..self.st.actors.len()).find(|&index| {
+            let other = &self.st.actors[index];
+            index != target && index != attacker && other.side == side
+                && other.protecting.is_some_and(|(ward, until)| usize::from(ward) == target && until > self.st.now)
+                && other.band == self.st.actors[target].band && self.can_react(index)
+        })
+    }
+
+    /// Hit location: a weighted draw over the parts still attached. A called shot
+    /// multiplies the weight of the aimed parts; it never changes what a hit there does.
+    fn locate(&self, attacker: usize, target: usize, ctx: Ctx) -> Option<(usize, u32, u32)> {
+        let pack = self.pack;
+        let body = &pack.bodies[self.st.actors[target].body.index()];
+        let weight = |part: usize| -> u32 {
+            if self.st.actors[target].parts[part].condition == Condition::Gone { return 0; }
+            let base = u32::from(body.parts[part].weight);
+            match ctx.aim { Some(aim) if body.parts[part].tags.contains(&aim) => base * u32::try_from(pack.rules.aim_focus.max(0)).expect("focus is not negative") / 1000, _ => base }
+        };
+        let total: u32 = (0..body.parts.len()).map(weight).sum();
+        if total == 0 { return None; }
+        let attacker_id = self.st.actors[attacker].id;
+        let roll = stream(self.st.seed, RngTag::Aim, u64::from(attacker_id.0), u64::from(ctx.counter)).range(0, total);
+        let mut cumulative = 0;
+        let part = (0..body.parts.len()).find(|&part| { cumulative += weight(part); roll < cumulative }).expect("the roll is below the total weight");
+        Some((part, roll, total))
+    }
+
+    /// Drains poise. Emptied poise staggers: an opening, and an interruption.
+    pub(crate) fn shake(&mut self, actor: usize, amount: i32, by: Option<usize>, cause: EventId) {
+        let pack = self.pack;
+        let Some(poise) = pack.core.poise else { return; };
+        if amount <= 0 || !self.st.actors[actor].gauges[poise.index()].present || self.st.actors[actor].life != LifeState::Active { return; }
+        self.change_gauge(actor, poise, -amount, cause, false);
+        if self.st.actors[actor].gauges[poise.index()].cur == 0 && let Some(staggered) = pack.core.staggered
+            && !self.st.actors[actor].statuses.iter().any(|status| status.status == staggered) {
+            self.apply_status(actor, crate::statuses::Applying::new(staggered, by), cause);
+        }
+    }
+}
+
+/// How much a parry forgives: a margin that was already a miss or graze is easier to turn.
+fn margin_slack(margin: i32) -> i32 { if margin < 0 { -margin } else { 0 } }

@@ -1,0 +1,272 @@
+//! Stats and modifiers: one stack, `base → flat → stage/percent → clamp`, with every
+//! contribution nameable for the trace. Also the truth lens the rules read through.
+
+use crate::engine::Battle;
+use crate::expr::{FAR, Lens, Moment, Quantity, Selector};
+use crate::ids::*;
+use crate::num::{pm, share};
+use crate::pack::*;
+use crate::record::{Condition, StatPart};
+use crate::setup::LifeState;
+
+/// A modifier and where it came from.
+#[derive(Clone, Copy)]
+struct Sourced {
+    modifier: Modifier,
+    amount: i32,
+    from: From,
+}
+
+#[derive(Clone, Copy)]
+enum From {
+    Status(StatusId),
+    Equipment(EquipmentId),
+    Stance(StanceId),
+}
+
+impl Battle<'_> {
+    /// Recomputes a combatant's capacities, stats and gauge maxima from its current
+    /// body, gear and statuses. Called whenever any of those change.
+    pub(crate) fn refresh(&mut self, actor: usize) {
+        let pack = self.pack;
+        self.recompute_capacities(actor);
+        let modifiers = self.modifiers(actor);
+        let mut values = std::mem::take(&mut self.st.actors[actor].stats);
+        for &stat in &pack.stat_order {
+            values[stat.index()] = self.compute_stat(actor, stat, &modifiers, &values, None);
+        }
+        let fighter = &mut self.st.actors[actor];
+        fighter.stats = values;
+        fighter.dirty = false;
+        for gauge in 0..pack.gauges.len() {
+            if !fighter.gauges[gauge].present || pack.gauges[gauge].max_stat.is_none() { continue; }
+            let max = pack.gauges[gauge].max_base + pack.gauges[gauge].max_stat.map_or(0, |stat| fighter.stats[stat.index()]);
+            let state = &mut fighter.gauges[gauge];
+            if state.max != 0 && state.max != max.max(0) { state.max = max.max(0); state.cur = state.cur.min(state.max); }
+        }
+    }
+
+    pub(crate) fn gauge_max(&self, actor: usize, gauge: GaugeId) -> i32 {
+        let def = &self.pack.gauges[gauge.index()];
+        (def.max_base + def.max_stat.map_or(0, |stat| self.st.actors[actor].stats[stat.index()])).max(0)
+    }
+
+    fn recompute_capacities(&mut self, actor: usize) {
+        let pack = self.pack;
+        let fighter = &mut self.st.actors[actor];
+        let body = &pack.bodies[fighter.body.index()];
+        fighter.capacities.iter_mut().for_each(|value| *value = 0);
+        for (part, def) in body.parts.iter().enumerate() {
+            if def.capacities.is_empty() { continue; }
+            let keep = match fighter.parts[part].condition {
+                Condition::Sound => 1000,
+                Condition::Wounded => pack.rules.capacity_wounded,
+                Condition::Crippled => pack.rules.capacity_crippled,
+                Condition::Gone => 0,
+            };
+            // Wounds on the part take their share of what the condition left.
+            let penalty: i32 = fighter.wounds.iter().filter(|wound| wound.part.index() == part).map(|wound| pack.wounds[wound.wound.index()].penalty).sum();
+            let keep = pm(keep, (1000 - penalty).max(0));
+            for &(capacity, amount) in &def.capacities { fighter.capacities[capacity.index()] += pm(amount, keep); }
+        }
+    }
+
+    fn modifiers(&self, actor: usize) -> Vec<Sourced> {
+        let pack = self.pack;
+        let fighter = &self.st.actors[actor];
+        let mut out = Vec::new();
+        for status in &fighter.statuses {
+            for modifier in &pack.statuses[status.status.index()].modifiers {
+                let amount = if modifier.per_stack { modifier.amount * i32::from(status.stacks) } else { modifier.amount };
+                out.push(Sourced { modifier: *modifier, amount, from: From::Status(status.status) });
+            }
+        }
+        for gear in fighter.gear.iter().filter(|gear| !gear.lost) {
+            let def = &pack.equipment[gear.def.index()];
+            for modifier in &def.modifiers { out.push(Sourced { modifier: *modifier, amount: modifier.amount, from: From::Equipment(gear.def) }); }
+            if def.encumbrance != 0 {
+                let modifier = Modifier { stat: pack.core.rate, kind: ModKind::Flat, amount: -def.encumbrance, category: 0, per_stack: false };
+                out.push(Sourced { modifier, amount: -def.encumbrance, from: From::Equipment(gear.def) });
+            }
+        }
+        if let Some(stance) = fighter.stance {
+            for modifier in &pack.stances[stance.index()].modifiers { out.push(Sourced { modifier: *modifier, amount: modifier.amount, from: From::Stance(stance) }); }
+        }
+        // Within a stacking category only the strongest contribution of each kind counts;
+        // the earliest wins a tie so the result does not depend on later additions.
+        let mut kept: Vec<Sourced> = Vec::with_capacity(out.len());
+        for candidate in out {
+            if candidate.modifier.category == 0 { kept.push(candidate); continue; }
+            let same = |other: &Sourced| other.modifier.category == candidate.modifier.category && other.modifier.kind == candidate.modifier.kind && other.modifier.stat == candidate.modifier.stat;
+            match kept.iter_mut().find(|other| same(other)) {
+                Some(existing) => if candidate.amount.abs() > existing.amount.abs() { *existing = candidate; },
+                None => kept.push(candidate),
+            }
+        }
+        kept
+    }
+
+    fn compute_stat(&self, actor: usize, stat: StatId, modifiers: &[Sourced], values: &[i32], mut sink: Option<&mut Vec<StatPart>>) -> i32 {
+        let pack = self.pack;
+        let fighter = &self.st.actors[actor];
+        let def = &pack.stats[stat.index()];
+        let mut note = |part: StatPart| if let Some(sink) = sink.as_deref_mut() { sink.push(part); };
+        let mut value = def.base;
+        note(StatPart::Base(def.base));
+        for term in &def.terms {
+            let add = match term.source {
+                StatSource::Attribute(attribute) => { let add = pm(fighter.attributes[attribute.index()], term.permille); note(StatPart::Attribute(attribute, add)); add }
+                StatSource::Stat(other) => { let add = pm(values[other.index()], term.permille); note(StatPart::Stat(other, add)); add }
+            };
+            value += add;
+        }
+        let part_of = |from: From, amount: i32| match from {
+            From::Status(status) => StatPart::Status(status, amount),
+            From::Equipment(equipment) => StatPart::Equipment(equipment, amount),
+            From::Stance(stance) => StatPart::Stance(stance, amount),
+        };
+        let mine = || modifiers.iter().filter(move |sourced| sourced.modifier.stat == stat);
+        for sourced in mine().filter(|sourced| sourced.modifier.kind == ModKind::Flat) { value += sourced.amount; note(part_of(sourced.from, sourced.amount)); }
+        // The ordinary rate band applies before haste and slow, which may briefly leave it.
+        if stat == pack.core.rate { value = value.clamp(pack.rules.rate_min, pack.rules.rate_max); }
+        let body = &pack.bodies[fighter.body.index()];
+        for &capacity in &def.scale_by {
+            let portion = share(fighter.capacities[capacity.index()], body.capacity_full[capacity.index()]).min(1000);
+            value = pm(value, portion);
+            note(StatPart::Capacity(capacity, portion));
+        }
+        let stages: i32 = mine().filter(|sourced| sourced.modifier.kind == ModKind::Stage).map(|sourced| sourced.amount).sum();
+        let stages = stages.clamp(-i32::from(def.stage_cap), i32::from(def.stage_cap));
+        if stages != 0 { value = pm(value, (1000 + stages * def.stage_step).max(0)); note(StatPart::Stages(stages, def.stage_step)); }
+        let permille: i32 = mine().filter(|sourced| sourced.modifier.kind == ModKind::Permille).map(|sourced| { note(part_of(sourced.from, sourced.amount)); sourced.amount }).sum();
+        if permille != 0 { value = pm(value, (1000 + permille).max(0)); }
+        let clamped = value.clamp(def.min, def.max);
+        if clamped != value { note(StatPart::Clamp(clamped)); }
+        clamped
+    }
+
+    /// The contributions behind a stat's current value, for the trace.
+    pub(crate) fn explain_stat(&self, actor: usize, stat: StatId) -> Vec<StatPart> {
+        let mut parts = Vec::new();
+        let modifiers = self.modifiers(actor);
+        self.compute_stat(actor, stat, &modifiers, &self.st.actors[actor].stats, Some(&mut parts));
+        parts
+    }
+
+    pub(crate) fn stat(&self, actor: usize, stat: Option<StatId>) -> i32 { stat.map_or(0, |stat| self.st.actors[actor].stats[stat.index()]) }
+
+    /// Whether any working armor covers the part at all.
+    pub(crate) fn armored(&self, actor: usize, part: usize) -> bool {
+        let pack = self.pack;
+        let fighter = &self.st.actors[actor];
+        let tags = &pack.bodies[fighter.body.index()].parts[part].tags;
+        fighter.gear.iter().filter(|gear| !gear.lost && gear.integrity > 0).any(|gear| match &pack.equipment[gear.def.index()].kind {
+            EquipKind::Armor(armor) => armor.covers.iter().any(|(tag, coverage)| *coverage > 0 && tags.contains(tag)),
+            EquipKind::Weapon(_) => false,
+        })
+    }
+
+    /// Parts that can still close around a grip.
+    pub(crate) fn usable_hands(&self, actor: usize) -> u8 {
+        let Some(grip) = self.pack.core.grip else { return u8::MAX; };
+        let fighter = &self.st.actors[actor];
+        let body = &self.pack.bodies[fighter.body.index()];
+        body.parts.iter().enumerate().filter(|(part, def)| def.capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0) && fighter.parts[*part].condition < Condition::Crippled).count() as u8
+    }
+
+    /// Proficiency with the family of the carried weapon, permille; 0 unarmed.
+    pub(crate) fn wielded_proficiency(&self, actor: usize) -> i32 {
+        let fighter = &self.st.actors[actor];
+        fighter.gear.iter().filter(|gear| !gear.lost).find_map(|gear| {
+            let def = &self.pack.equipment[gear.def.index()];
+            match &def.kind { EquipKind::Weapon(weapon) if !def.natural => Some(self.proficiency(actor, weapon.family)), _ => None }
+        }).unwrap_or(0)
+    }
+
+    pub(crate) fn proficiency(&self, actor: usize, family: FamilyId) -> i32 {
+        self.st.actors[actor].proficiency.iter().find(|(known, _)| *known == family).map_or(0, |(_, value)| *value)
+    }
+
+    pub(crate) fn has_flag(&self, actor: usize, test: fn(&StatusDef) -> bool) -> bool {
+        self.st.actors[actor].statuses.iter().any(|status| test(&self.pack.statuses[status.status.index()]))
+    }
+
+    /// Cannot avoid, guard or react: under a helpless status, or down.
+    pub(crate) fn helpless(&self, actor: usize) -> bool {
+        self.st.actors[actor].life == LifeState::Downed || self.has_flag(actor, |def| def.helpless)
+    }
+}
+
+/// Reads quantities from truth. `who` is the subject; `actor` is whoever is acting.
+pub struct TruthLens<'a, 'p> {
+    pub battle: &'a Battle<'p>,
+    pub who: usize,
+    pub actor: usize,
+}
+
+impl Lens for TruthLens<'_, '_> {
+    fn stat(&self, stat: StatId) -> i32 { self.battle.st.actors[self.who].stats[stat.index()] }
+    fn gauge(&self, gauge: GaugeId) -> (i32, i32) { let state = self.battle.st.actors[self.who].gauges[gauge.index()]; (state.cur, state.max) }
+    fn status_stacks(&self, status: StatusId) -> i32 {
+        self.battle.st.actors[self.who].statuses.iter().find(|state| state.status == status).map_or(0, |state| i32::from(state.stacks))
+    }
+    fn part_condition(&self, tag: TagId) -> i32 {
+        let fighter = &self.battle.st.actors[self.who];
+        let body = &self.battle.pack.bodies[fighter.body.index()];
+        body.parts.iter().zip(&fighter.parts).filter(|(def, _)| def.tags.contains(&tag)).map(|(_, state)| state.condition as i32).max().unwrap_or(0)
+    }
+    fn part_integrity_share(&self, tag: TagId) -> i32 {
+        let fighter = &self.battle.st.actors[self.who];
+        let body = &self.battle.pack.bodies[fighter.body.index()];
+        body.parts.iter().zip(&fighter.parts).filter(|(def, _)| def.tags.contains(&tag))
+            .map(|(def, state)| if state.condition == Condition::Gone { 0 } else { share((def.integrity - state.damage).max(0), def.integrity) }).min().unwrap_or(0)
+    }
+    fn capacity(&self, capacity: CapacityId) -> i32 {
+        let fighter = &self.battle.st.actors[self.who];
+        share(fighter.capacities[capacity.index()], self.battle.pack.bodies[fighter.body.index()].capacity_full[capacity.index()])
+    }
+    fn count(&self, selector: &Selector) -> i32 {
+        let side = self.battle.st.actors[self.who].side;
+        let active = |same: bool| self.battle.st.actors.iter().enumerate().filter(|(index, other)| *index != self.who && (other.side == side) == same && other.life == LifeState::Active).count() as i32;
+        match selector {
+            Selector::Own => 1,
+            Selector::Ally | Selector::Allies => active(true),
+            Selector::Enemy | Selector::Enemies => active(false),
+            Selector::Nearest => self.battle.st.actors[self.who].engaged.len() as i32,
+            _ => 0,
+        }
+    }
+    fn ticks_since(&self, moment: Moment) -> i32 {
+        let at = self.battle.st.actors[self.who].moments[moment as usize];
+        if at == 0 { FAR } else { i32::try_from(self.battle.st.now + 1 - at).expect("tick distance fits") }
+    }
+    fn known_confidence(&self, fact: FactKey) -> i32 {
+        self.battle.st.actors[self.who].facts.iter().filter(|known| known.key == fact).map(|known| i32::from(known.confidence)).max().unwrap_or(0)
+    }
+    fn threat_eta(&self) -> i32 {
+        self.battle.st.actors[self.who].intents.iter().filter(|intent| intent.at_me).filter_map(|intent| intent.eta)
+            .map(|eta| i32::try_from(eta.saturating_sub(self.battle.st.now)).expect("eta fits")).min().unwrap_or(FAR)
+    }
+    fn proficiency(&self) -> i32 { self.battle.wielded_proficiency(self.who) }
+    fn has_tag(&self, tag: TagId) -> bool {
+        let pack = self.battle.pack;
+        let fighter = &self.battle.st.actors[self.who];
+        pack.species[fighter.species.index()].tags.contains(&tag)
+            || fighter.statuses.iter().any(|status| pack.statuses[status.status.index()].tags.contains(&tag))
+            || fighter.gear.iter().any(|gear| !gear.lost && pack.equipment[gear.def.index()].tags.contains(&tag))
+    }
+    fn exposed(&self, tag: Option<TagId>) -> bool {
+        let fighter = &self.battle.st.actors[self.who];
+        let body = &self.battle.pack.bodies[fighter.body.index()];
+        (0..body.parts.len()).any(|part| fighter.parts[part].condition != Condition::Gone && tag.is_none_or(|tag| body.parts[part].tags.contains(&tag)) && !self.battle.armored(self.who, part))
+    }
+    fn in_range(&self, bands: u8) -> bool {
+        let me = &self.battle.st.actors[self.who];
+        self.battle.st.actors.iter().any(|other| other.side != me.side && other.life == LifeState::Active && other.band.abs_diff(me.band) <= bands)
+    }
+    fn ability_ready(&self, ability: AbilityId) -> bool { self.battle.unusable(self.who, 0, ability).is_none() }
+    fn known_threshold(&self) -> i32 { i32::from(self.battle.pack.rules.known_confidence) }
+    fn of_actor(&self, quantity: &Quantity) -> i32 {
+        crate::expr::quantity(quantity, &TruthLens { battle: self.battle, who: self.actor, actor: self.actor })
+    }
+}

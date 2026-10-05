@@ -379,3 +379,44 @@ least 20 seeds and `worldlab compare`.
 *Revisit:* if accidental behavior drift in supposedly behavior-preserving
 refactors becomes a real problem. A possible replacement is comparing the
 hashes of two git refs directly rather than storing them.
+
+### D29 — Rich battle is part of the MVP
+
+`docs/BATTLE.md` replaces the abstract combat resolver with a deterministic,
+event-driven battle engine: anatomy, per-part armor, phased actions, a
+perception-limited decision layer, and narration built on storylets. This
+supersedes the "abstract combat" framing of D2 and D18 and the Phase 3 "tactical
+combat for the human" item in the roadmap. `docs/mvp/floor1.md` §5 and the roadmap
+text are rewritten when the world first runs on the new engine, not before; until
+then they describe the code as it is.
+*Revisit:* if the engine's per-fight cost or authoring burden threatens the MVP.
+
+### D30 — Three battle crates, independent of the world
+
+`a2-battle` (engine, wasm-ok), `a2-battle-text` (narration, wasm-ok) and
+`a2-battlelab` (native CLI). The first two depend only on `a2-base` and the existing
+workspace dependencies `serde`, `postcard` and `blake3`, and never on `a2-sim`,
+`a2-content` or `a2-cardinal`; `battlelab check` enforces this from `cargo metadata`.
+The engine is developed, balanced and verified without the world simulation. Battle
+packs and scenario packs are their own formats (`BATTLE_PACK_FORMAT`,
+`SCENARIO_FORMAT`) with their own `ids.lock` inside the pack directory.
+No external dependency is added.
+
+### D31 — `ceil_div` in `a2-base`
+
+`a2_base::fixed` rounds toward negative infinity everywhere. Durations are the one
+place that needs a ceiling: a positive amount of work must never take zero time.
+`ceil_div(a, b)` is added for non-negative `a` and positive `b`, and the battle
+engine builds its single duration rule on it: `scaled(ticks, rate) =
+ceil_div(ticks × 1000, rate)`. Nothing in the world simulation uses it.
+
+### D32 — Battle expression vocabulary: three additions
+
+Battle content composes a closed set of quantities, predicates and selectors
+(BATTLE.md Appendix E). Three quantities are added to that set because doctrines
+and conditional effects cannot be written without them: `threat-eta` (ticks until
+the earliest hostile action the subject has seen coming lands), `of-actor(q)` (reads
+the acting combatant inside an effect whose subject is the target) and
+`proficiency` (with the weapon family in hand). Adding to the vocabulary remains an
+engine change that needs an entry here.
+

@@ -106,6 +106,14 @@ pub fn mul_div(a: i64, b: i64, c: i64) -> i64 {
     i64::try_from(p.div_euclid(i128::from(c))).expect("mul_div result overflows i64")
 }
 
+/// `ceil(a / b)` for a non-negative `a` and a positive `b`. Durations use this so
+/// a positive amount of work never rounds down to zero time.
+#[inline]
+pub fn ceil_div(a: i64, b: i64) -> i64 {
+    assert!(a >= 0 && b > 0, "ceil_div needs a non-negative dividend and a positive divisor");
+    a.div_euclid(b) + i64::from(a.rem_euclid(b) != 0)
+}
+
 /// `floor(x * p / 1000)`.
 #[inline]
 pub fn mul_pm(x: i32, p: Permille) -> i32 {
@@ -178,6 +186,15 @@ mod tests {
         assert_eq!(mul_div(7, 1, 2), 3);
         assert_eq!(mul_div(-7, 1, 2), -4);
         assert_eq!(mul_div(i64::MAX, 2, 2), i64::MAX);
+    }
+
+    #[test]
+    fn ceil_div_rounds_up_and_keeps_exact_quotients() {
+        assert_eq!(ceil_div(0, 7), 0);
+        assert_eq!(ceil_div(1, 7), 1);
+        assert_eq!(ceil_div(14, 7), 2);
+        assert_eq!(ceil_div(15, 7), 3);
+        assert_eq!(ceil_div(i64::MAX, 1), i64::MAX);
     }
 
     #[test]

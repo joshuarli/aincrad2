@@ -11,7 +11,7 @@ SEED ?= 1
 PACK ?= floor1
 
 .PHONY: help setup wasm-tools check lint lint-floats typecheck test codegen \
-        contracts-check content wasm-check wasm wasip1 determinism run probe mvp web ci clean
+        contracts-check content battle-content battle-check wasm-check wasm wasip1 determinism run probe mvp web ci clean
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -69,12 +69,22 @@ probe: ## Fast three-seed population diagnostic; full acceptance checks remain r
 		exit $$status
 
 # ── builds ────────────────────────────────────────────────────────────────────
-content: ## Compile content/$(PACK) into target/content/$(PACK).pack
+content: battle-content ## Compile content/$(PACK) and the battle packs into target/content/
 	cargo run --quiet --release -p a2-cardinal -- build content/$(PACK) -o target/content/$(PACK).pack
+
+battle-content: ## Compile content/battle and the battle scenarios into target/content/
+	cargo run --quiet --release -p a2-cardinal -- build-battle content/battle -o target/content/battle.pack
+	cargo run --quiet --release -p a2-cardinal -- build-scenarios tests/battle/scenarios \
+		--battle-pack target/content/battle.pack -o target/content/scenarios.pack
+
+battle-check: ## battlelab check: the battle system's health suites (FULL=1 adds the heavy sweeps)
+	cargo run --quiet --release -p a2-battlelab -- check $(if $(FULL),--full,)
+	cargo run --quiet --release -p a2-battlelab -- check --docs
 
 wasm-check: ## The wasm-ok crates must build for the browser target
 	cargo build --target wasm32-unknown-unknown \
-		-p a2-base -p a2-content -p a2-protocol -p a2-sim -p a2-analysis -p a2-wasm
+		-p a2-base -p a2-content -p a2-protocol -p a2-sim -p a2-analysis -p a2-wasm \
+		-p a2-battle -p a2-battle-text
 
 wasm: wasm-tools ## Build the browser module into web/packages/engine/pkg
 	cargo build -p a2-wasm --target wasm32-unknown-unknown --profile release-wasm
@@ -85,7 +95,7 @@ wasip1: ## Build the headless runner for wasm32-wasip1
 	cargo build --release -p a2-runner --target wasm32-wasip1
 
 # ── determinism ───────────────────────────────────────────────────────────────
-determinism: ## Determinism seeds: native ×2 (+ wasip1 if available) must produce identical hashes
+determinism: ## Determinism seeds and battle scenarios: native ×2 (+ wasip1 if available) must produce identical hashes
 	cargo xtask determinism $(if $(REQUIRE_WASM),--require-wasm,)
 
 # ── running ───────────────────────────────────────────────────────────────────

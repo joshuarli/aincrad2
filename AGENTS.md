@@ -8,7 +8,7 @@ of them in the same change and say which.
 
 1. **Determinism.** `code version + content fingerprint + seed + input log`
    must reproduce a run bit-for-bit on native and on `wasm32`. CI checks this.
-   - No `f32`/`f64` anywhere in `crates/{base,content,protocol,sim,analysis}`
+   - No `f32`/`f64` anywhere in `crates/{base,content,protocol,sim,analysis,battle,battle-text}`
      (`#![deny(clippy::float_arithmetic)]` plus `make lint-floats`, which bans
      the tokens outright). Use `Permille`, `Score`, and the integer helpers in
      `a2_base::fixed`.
@@ -109,6 +109,9 @@ crates/content    a2-content: compiled pack types, load, fingerprint    (wasm-ok
 crates/protocol   a2-protocol: the cross-language contract              (wasm-ok)
 crates/sim        a2-sim: world, scheduler, agents, verbs, storylets    (wasm-ok)
 crates/analysis   a2-analysis: chronicle queries, bios, metrics         (wasm-ok)
+crates/battle     a2-battle: battle engine, pack types, doctrine AI      (wasm-ok)
+crates/battle-text a2-battle-text: battle narration, beats, prose       (wasm-ok)
+crates/battlelab  battlelab CLI: scenarios, sweeps, checks, bench       (native)
 crates/cardinal   a2-cardinal: KDL → pack compiler, ids.lock            (native)
 crates/worldlab   worldlab CLI                                          (native)
 crates/mcp        MCP server over the controller protocol               (native)
@@ -117,6 +120,8 @@ crates/wasm       wasm-bindgen entry points for the browser             (wasm32)
 xtask/            codegen, determinism
 web/packages/     @aincrad2/protocol (generated), @aincrad2/engine, …
 content/floor1    Floor 1 content pack (KDL)
+content/battle    battle rules pack (KDL, own ids.lock)
+tests/battle      battle scenarios (KDL)
 docs/             design
 experiments/      content overlays + batch configs for A/B runs
 ```

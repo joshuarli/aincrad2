@@ -1,22 +1,22 @@
 //! Cardinal compiles authored KDL into validated, direct-indexed content tables.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
+#[cfg(test)]
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use a2_content::*;
-use kdl::{KdlDocument, KdlNode};
-use miette::{IntoDiagnostic, Result, WrapErr, miette};
+use kdl::KdlNode;
+#[cfg(test)]
+use kdl::KdlDocument;
+use miette::{Result, miette};
+#[cfg(test)]
+use miette::{IntoDiagnostic, WrapErr};
 
+pub mod battle;
+mod source;
 mod tables;
 
-#[derive(Clone)]
-struct SourceNode { node:KdlNode, path:String, line:usize }
-impl SourceNode {
-    fn error(&self, message:impl std::fmt::Display)->miette::Report {
-        miette!("{}:{}: {}",self.path,self.line,message)
-    }
-    fn category(&self)->&str { self.node.name().value() }
-    fn name(&self)->Result<&str> { string(&self.node,0).filter(|name|!name.is_empty()).ok_or_else(||self.error("expected a nonempty entity name")) }
-}
+use source::*;
 
 const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","strike","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name"];
 
@@ -39,12 +39,7 @@ enum IdPolicy {
 fn compile_legacy(dir:&Path)->Result<Content> {compile_using_ids(dir,&[],IdPolicy::LegacyAppendOnly)}
 
 fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Content> {
-    let mut files=Vec::new();
-    for entry in std::fs::read_dir(dir).into_diagnostic().wrap_err_with(||format!("reading {}",dir.display()))? {
-        let path=entry.into_diagnostic()?.path();
-        if path.extension().is_some_and(|extension|extension=="kdl") { files.push(path); }
-    }
-    files.sort();
+    let files=source_files(dir)?;
     let mut nodes=Vec::new();
     let mut sources=Vec::new();
     for path in &files { read_source(path,dir,false,&mut nodes,&mut sources)?; }
@@ -58,7 +53,7 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
     }
     expand_names(&mut nodes)?;
     let (ids,lock)=match policy {
-        IdPolicy::Dense=>assign_dense_ids(&nodes)?,
+        IdPolicy::Dense=>assign_dense_ids(&nodes,CATEGORIES)?,
         #[cfg(test)]
         IdPolicy::LegacyAppendOnly=>assign_legacy_ids(&nodes,&lock_path)?,
     };
@@ -66,23 +61,16 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
     pack.meta.sources=sources;
     tables::compile(&nodes,&ids,&mut pack)?;
     tables::validate(&nodes,&pack)?;
-    let previous=if lock_path.exists() {std::fs::read_to_string(&lock_path).into_diagnostic()?} else {String::new()};
-    if previous!=lock {
-        static NEXT_LOCK:std::sync::atomic::AtomicU32=std::sync::atomic::AtomicU32::new(0);
-        let temporary=lock_path.with_extension(format!("lock.{}.{}.tmp",std::process::id(),NEXT_LOCK.fetch_add(1,std::sync::atomic::Ordering::Relaxed)));
-        std::fs::write(&temporary,lock).into_diagnostic().wrap_err_with(||format!("writing {}",temporary.display()))?;
-        std::fs::rename(&temporary,&lock_path).into_diagnostic().wrap_err_with(||format!("replacing {}",lock_path.display()))?;
-    }
+    write_lock(&lock_path,&lock)?;
     Ok(pack)
 }
 
 fn read_source(path:&Path,dir:&Path,overlay:bool,nodes:&mut Vec<SourceNode>,sources:&mut Vec<SourceFile>)->Result<()> {
-    let text=std::fs::read_to_string(path).into_diagnostic()?.replace("\r\n","\n");
-    let doc:KdlDocument=text.parse().map_err(|error:kdl::KdlError|miette::Report::new(error).with_source_code(text.clone())).wrap_err_with(||format!("parsing {}",path.display()))?;
+    let parsed=parse_source(path)?;
     let rel=if overlay { format!("overlay/{}",path.file_name().unwrap_or_default().to_string_lossy()) } else {path.strip_prefix(dir).unwrap_or(path).to_string_lossy().replace('\\',"/")};
-    sources.push(SourceFile {path:rel,blake3:*blake3::hash(text.as_bytes()).as_bytes()});
-    for node in doc.nodes() {
-        let source=SourceNode {node:node.clone(),path:path.display().to_string(),line:text[..node.span().offset()].bytes().filter(|byte|*byte==b'\n').count()+1};
+    sources.push(SourceFile {path:rel,blake3:parsed.blake3});
+    for source in parsed.nodes {
+        let node=&source.node;
         if source.category()=="patch" {
             if !overlay { return Err(source.error("patch is allowed only in an overlay")); }
             let category=string(node,0).ok_or_else(||source.error("patch requires a category"))?;
@@ -110,22 +98,6 @@ fn read_source(path:&Path,dir:&Path,overlay:bool,nodes:&mut Vec<SourceNode>,sour
         }
     }
     Ok(())
-}
-
-struct Ids { values:BTreeMap<(String,String),u16>, retired:BTreeSet<(String,String)> }
-// Dense IDs make every table directly indexable after authored content is deleted.
-fn assign_dense_ids(nodes:&[SourceNode])->Result<(Ids,String)> {
-    let mut ids=Ids {values:BTreeMap::new(),retired:BTreeSet::new()};
-    let mut next=BTreeMap::<String,u16>::new();
-    let mut lock=String::from("// generated by cardinal; dense IDs follow source order\n");
-    for source in nodes.iter().filter(|source|CATEGORIES.contains(&source.category())) {
-        let key=(source.category().to_owned(),source.name()?.to_owned());
-        let cursor=next.entry(key.0.clone()).or_default();let id=*cursor;
-        *cursor=cursor.checked_add(1).ok_or_else(||source.error("content ID capacity exhausted"))?;
-        if ids.values.insert(key.clone(),id).is_some() {return Err(source.error("duplicate entity"));}
-        lock.push_str(&format!("{} {:?} {}\n",key.0,key.1,id));
-    }
-    Ok((ids,lock))
 }
 
 // Keep the legacy contract executable while normal compilation permits deletion.
@@ -206,13 +178,6 @@ fn name_pool(source:&SourceNode,field_name:&str)->Result<Vec<String>> {
     }
     Ok(names)
 }
-
-fn string(node:&KdlNode,index:usize)->Option<&str> {node.get(index).and_then(|value|value.as_string())}
-fn integer(node:&KdlNode,index:usize)->Option<i128> {node.get(index).and_then(|value|value.as_integer())}
-fn children(node:&KdlNode)->&[KdlNode] {node.children().map_or(&[],|doc|doc.nodes())}
-fn field<'a>(node:&'a KdlNode,name:&str)->Option<&'a KdlNode> {children(node).iter().find(|child|child.name().value()==name)}
-fn text(node:&KdlNode,name:&str)->Option<String> {field(node,name).and_then(|child|string(child,0)).map(str::to_owned)}
-fn number(node:&KdlNode,name:&str)->Option<i128> {field(node,name).and_then(|child|integer(child,0))}
 
 #[cfg(test)]
 mod tests {
@@ -354,6 +319,14 @@ mod tests {
         for entry in std::fs::read_dir(&fixture.dir).unwrap() {let path=entry.unwrap().path();let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
         assert_eq!(first,compile(&fixture.dir).unwrap());
         for (index,location) in first.locations.iter().enumerate(){assert_eq!(location.id.index(),index);}
+    }
+    #[test]
+    fn the_shared_source_module_reproduces_the_committed_world_lock_and_a_stable_fingerprint() {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap().to_path_buf();
+        let committed=std::fs::read(root.join("content/ids.lock")).unwrap();
+        let first=compile(&root.join("content/floor1")).unwrap();
+        assert_eq!(std::fs::read(root.join("content/ids.lock")).unwrap(),committed,"compiling floor1 must not change content/ids.lock");
+        assert_eq!(first.fingerprint(),compile(&root.join("content/floor1")).unwrap().fingerprint());
     }
     #[test]
     fn boss_scouting_waits_for_preparation_in_the_authored_pack() {

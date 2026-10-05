@@ -1,0 +1,277 @@
+//! Everything that enters a battle (`Setup`) and everything that leaves it (`Outcome`).
+//! The engine never sees the world: the bridge builds one and consumes the other.
+
+use serde::{Deserialize, Serialize};
+
+use crate::expr::Predicate;
+use crate::ids::*;
+use crate::pack::Effect;
+use crate::record::{Log, Trace};
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Setup {
+    pub seed: u64,
+    pub limits: Limits,
+    pub arena: Arena,
+    pub sides: Vec<SideSetup>,
+    pub combatants: Vec<CombatantSetup>,
+    /// Authored interventions by the game layer, recorded in the log as their own causes.
+    pub script: Vec<ScriptStep>,
+}
+
+/// Structural bounds that end a stuck fight as a recorded stalemate. Never tuning knobs.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Limits {
+    pub max_events: u32,
+    pub max_ticks: u32,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Arena {
+    pub zones: Vec<ZoneDef>,
+    /// Length of the line of range bands combatants stand on.
+    pub bands: u8,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ZoneDef {
+    pub id: ZoneId,
+    /// Bands the zone spans, inclusive.
+    pub from: u8,
+    pub to: u8,
+    pub features: Vec<TagId>,
+    /// Environment states (indices into the pack's zone tags) present at the start.
+    pub states: Vec<u8>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct SideSetup {
+    pub id: SideId,
+    pub objective: Objective,
+    pub orders: Vec<Order>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Objective {
+    Kill,
+    Incapacitate,
+    Rout,
+    Escape,
+    Protect(ActorId),
+    Capture,
+    Seize(ZoneId),
+    BreakPart(ActorId, PartId),
+    Survive(u32),
+    Stall,
+}
+
+/// A leader's intent. Orders shift what allies prefer; they never choose for them.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Order {
+    FocusTarget(ActorId),
+    FocusPart(PartTag),
+    /// Retreat once this share of the side is out of the fight, permille.
+    RetreatAt(i32),
+    HoldRear,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct CombatantSetup {
+    pub id: ActorId,
+    pub side: SideId,
+    pub species: SpeciesId,
+    pub body: BodyPlanId,
+    /// Overrides of the species' attribute values.
+    pub attributes: Vec<(AttributeId, i32)>,
+    pub build: Build,
+    pub equipment: Vec<Equipped>,
+    pub consumables: Vec<(ItemRef, u16)>,
+    pub injuries: Vec<Injury>,
+    /// Gauge values to start at instead of the authored starting share.
+    pub start_gauges: Vec<(GaugeId, i32)>,
+    pub knowledge: Vec<KnowledgeFact>,
+    pub doctrine: DoctrineId,
+    pub placement: Placement,
+    /// The side's leader: their fall and their rallying weigh on everyone.
+    pub leader: bool,
+    /// Doctrine thresholds carried by the individual rather than the doctrine, permille; 0 defers.
+    pub retreat_below: i32,
+    pub potion_below: i32,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Build {
+    pub nodes: Vec<SpecNodeId>,
+    pub abilities: Vec<AbilityId>,
+    /// Proficiency per weapon family, permille.
+    pub proficiency: Vec<(FamilyId, i32)>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Equipped {
+    pub slot: EquipSlot,
+    pub equipment: EquipmentId,
+    pub integrity: i32,
+    /// Opaque key the dossier resolves to maker, material and history.
+    pub provenance: u32,
+}
+
+/// A structural injury. `wound` is `None` for a part that is gone.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub struct Injury {
+    pub part: PartId,
+    pub wound: Option<WoundId>,
+    pub severity: u8,
+    pub permanent: bool,
+    /// Bleeding stopped or bone set; the function penalty remains until it mends.
+    pub treated: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Placement {
+    pub band: u8,
+    /// Formation slot: 0 front, 1 support, 2 rear.
+    pub slot: u8,
+    pub zone: Option<ZoneId>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum Subject {
+    None,
+    Species(SpeciesId),
+    Actor(ActorId),
+    Ability(AbilityId),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum Provenance {
+    Observed,
+    Trained,
+    Briefed,
+    Rumor,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct KnowledgeFact {
+    pub key: FactKey,
+    pub subject: Subject,
+    pub value: i32,
+    pub confidence: u8,
+    pub provenance: Provenance,
+    pub last_confirmed: u32,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ScriptStep {
+    pub when: ScriptWhen,
+    pub action: ScriptAction,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ScriptWhen {
+    At(u32),
+    /// The first upkeep of `actor` at which the predicate holds of them.
+    Once(ActorId, Predicate),
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ScriptAction {
+    /// The game layer takes a combatant out of the fight.
+    Remove(ActorId),
+    /// A new combatant enters.
+    Spawn(Box<CombatantSetup>),
+    /// A game-layer effect on a combatant (a hazard, an enrage).
+    Effect(ActorId, Effect),
+    /// Replaces the combatant's doctrine (a boss phase).
+    Doctrine(ActorId, DoctrineId),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Recorder {
+    /// No Log, no Trace.
+    Off,
+    Log,
+    /// Log and Trace.
+    Full,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum LifeState {
+    Active,
+    /// Unconscious or bled out; alive while the rescue window lasts.
+    Downed,
+    Dead,
+    Fled,
+    Surrendered,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum SideResult {
+    Won,
+    Lost,
+    Fled,
+    Surrendered,
+    Stalemate,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Carryover {
+    pub actor: ActorId,
+    pub vitality: i32,
+    pub blood: i32,
+    pub gauges: Vec<(GaugeId, i32)>,
+    pub injuries: Vec<Injury>,
+    pub integrity: Vec<(EquipSlot, i32)>,
+    pub consumed: Vec<(ItemRef, u16)>,
+    pub proficiency: Vec<(FamilyId, i32)>,
+    pub alive: bool,
+    pub status: LifeState,
+    pub statuses: Vec<StatusId>,
+    pub kills: u16,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum SocialKind {
+    AllyRescued,
+    AllyAbandoned,
+    FriendlyFire,
+    MercyShown,
+    Surrendered,
+}
+
+/// A rule-level fact about how combatants treated each other. `subject` did it to `object`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct SocialEvent {
+    pub kind: SocialKind,
+    pub subject: ActorId,
+    pub object: Option<ActorId>,
+    pub cause: EventId,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Contribution {
+    pub actor: ActorId,
+    /// Share of all damage this combatant's side dealt, permille.
+    pub damage_share: u16,
+    pub assists: u16,
+    pub rescues: u16,
+    pub last_hit: bool,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Outcome {
+    pub results: Vec<(SideId, SideResult)>,
+    pub duration: u32,
+    pub carryover: Vec<Carryover>,
+    pub social: Vec<SocialEvent>,
+    pub contribution: Vec<Contribution>,
+    pub learned: Vec<(ActorId, KnowledgeFact)>,
+    pub log: Log,
+    pub trace: Option<Trace>,
+    /// blake3 of the canonical final state; identical under every recorder.
+    pub state_digest: [u8; 32],
+    /// blake3 of the canonical Log; `None` under `Recorder::Off`.
+    pub log_digest: Option<[u8; 32]>,
+    /// The fight hit a structural limit instead of reaching a result.
+    pub stalled: bool,
+}

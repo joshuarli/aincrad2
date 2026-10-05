@@ -1,0 +1,223 @@
+//! The decision interface and the doctrine AI. A decider sees a `CombatView` and
+//! returns an `ActionIntent`; the engine validates and resolves it. Doctrine is
+//! content: ordered gambit rules, then a utility score over the legal choices.
+
+use serde::{Deserialize, Serialize};
+
+use crate::expr::{FAR, Selector, holds, quantity};
+use crate::ids::*;
+use crate::pack::*;
+use crate::perception::{CombatView, LegalIntent, ViewLens};
+use crate::record::MoraleState;
+use crate::setup::{LifeState, Order, Outcome};
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ActionIntent {
+    pub ability: AbilityId,
+    pub targets: TargetSpec,
+    pub aim: Option<PartTag>,
+    pub stance: Option<StanceId>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum TargetSpec {
+    Actors(Vec<ActorId>),
+    Zone(ZoneId),
+    SelfOnly,
+}
+
+// The request is returned by value because the caller owns it across the pause; a fight
+// produces one `Done` and many `Need`s, so boxing the common variant would cost more.
+#[allow(clippy::large_enum_variant)]
+pub enum Step {
+    Need(ChoiceRequest),
+    Done(Box<Outcome>),
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ChoiceRequest {
+    pub actor: ActorId,
+    pub view: CombatView,
+    pub deadline_tick: u32,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Reject {
+    NotYourTurn,
+    IllegalIntent(LegalityReason),
+    BattleEnded,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum LegalityReason {
+    UnknownAbility,
+    WrongClock,
+    Cooldown,
+    Spent,
+    Unaffordable,
+    NoWeapon,
+    NoGrip,
+    Unskilled,
+    Sealed,
+    Requirement,
+    BadTarget,
+    BadAim,
+    /// Fear, a taunt or a broken nerve rules the choice out for now.
+    Compelled,
+}
+
+pub trait Decider {
+    fn choose(&mut self, view: &CombatView) -> ActionIntent;
+}
+
+pub trait Deciders {
+    fn decider(&mut self, actor: ActorId) -> &mut dyn Decider;
+}
+
+/// The doctrine AI. It holds no state: everything it weighs is in the view, so the
+/// same view always yields the same choice and a snapshot needs nothing from it.
+pub struct Doctrine<'p> {
+    pub pack: &'p BattlePack,
+    /// Why the last choice came out as it did: the rule that fired (or none) and the score.
+    pub last: (Option<u16>, i32, u16),
+}
+
+impl<'p> Doctrine<'p> {
+    pub fn new(pack: &'p BattlePack) -> Doctrine<'p> { Doctrine { pack, last: (None, 0, 0) } }
+
+    fn intent(&self, legal: LegalIntent, aim: Option<PartTag>) -> ActionIntent {
+        let targets = match legal.target { Some(target) => TargetSpec::Actors(vec![target]), None => match self.pack.abilities[legal.ability.index()].target { TargetKind::Zone => TargetSpec::Zone(ZoneId(0)), _ => TargetSpec::SelfOnly } };
+        ActionIntent { ability: legal.ability, targets, aim, stance: None }
+    }
+
+    /// Picks which of an ability's legal targets a selector means.
+    fn pick(&self, view: &CombatView, selector: &Selector, options: &[LegalIntent]) -> Option<(LegalIntent, Option<PartTag>)> {
+        let seen = |legal: &LegalIntent| legal.target.and_then(|id| view.other(id));
+        // Someone still fighting always comes before someone already down; ties end in ascending id.
+        let standing = |legal: &LegalIntent| seen(legal).is_some_and(|other| other.life == Some(LifeState::Active));
+        let default = || options.iter().copied().min_by_key(|legal| (!standing(legal), legal.target));
+        match selector {
+            Selector::Own => options.iter().copied().find(|legal| legal.target.is_none() || legal.target == Some(view.me.id)).map(|legal| (legal, None)),
+            Selector::Lowest(q) | Selector::Highest(q) => {
+                let value = |legal: &LegalIntent| seen(legal).map_or(0, |other| quantity(q, &ViewLens { view, other: Some(other), rules: &self.pack.rules, pack: self.pack }));
+                let lowest = matches!(selector, Selector::Lowest(_));
+                options.iter().copied().min_by_key(|legal| (!standing(legal), if lowest { value(legal) } else { -value(legal) }, legal.target)).map(|legal| (legal, None))
+            }
+            Selector::Nearest => options.iter().copied().min_by_key(|legal| (!standing(legal), seen(legal).map_or(u8::MAX, |other| other.distance), legal.target)).map(|legal| (legal, None)),
+            Selector::Part(tag) => {
+                // The first exposed part that answers to the tag; the shot is called at exactly that part.
+                let shows = |legal: &LegalIntent| seen(legal).and_then(|other| {
+                    let parts = &self.pack.bodies[self.pack.species[other.species.index()].body.index()].parts;
+                    other.exposed.iter().find(|part| tag.is_none_or(|tag| parts[part.index()].tags.contains(&tag))).map(|part| parts[part.index()].name_tag)
+                });
+                options.iter().copied().filter(|legal| shows(legal).is_some()).min_by_key(|legal| (!standing(legal), legal.target)).map(|legal| (legal, shows(&legal)))
+            }
+            _ => default().map(|legal| (legal, None)),
+        }
+    }
+
+    /// How much one legal choice is worth to this doctrine right now.
+    fn utility(&self, view: &CombatView, doctrine: &DoctrineDef, legal: LegalIntent) -> i32 {
+        let pack = self.pack;
+        let def = &pack.abilities[legal.ability.index()];
+        let weight = |kind: IntentKind| doctrine.utility.iter().find(|(intent, _)| *intent == kind).map_or(0, |(_, weight)| *weight);
+        let vitality = view.gauge_share(pack.core.vitality);
+        let lens = ViewLens { view, other: None, rules: &pack.rules, pack };
+        let threat = crate::expr::Lens::threat_eta(&lens);
+        let target = legal.target.and_then(|id| view.other(id));
+        let mut score = 0i64;
+        for &kind in &def.intents {
+            let situation: i64 = match kind {
+                IntentKind::Damage => {
+                    let Some(target) = target else { continue; };
+                    if target.life != Some(LifeState::Active) { 50 } else {
+                        let bands = i64::from(pack.rules.health_bands.max(1));
+                        // Weakened, open and already-pressed enemies are worth more.
+                        let mut value = 1000 + 300 * (bands - i64::from(target.health)) / bands;
+                        if target.open || target.helpless { value += 400; }
+                        if doctrine.focus { value += 150 * i64::from(target.pressed_by.min(3)); }
+                        if target.engaged_with_me { value += 100; }
+                        if view.me.orders.contains(&Order::FocusTarget(target.id)) { value += 500; }
+                        if target.guarding { value -= 200; }
+                        value
+                    }
+                }
+                IntentKind::Control => if target.is_some_and(|target| target.life == Some(LifeState::Active) && !target.helpless) { 900 } else { 0 },
+                IntentKind::Defense => {
+                    // Guarding is worth it when something is seen coming, more so when hurt.
+                    let coming = if threat < FAR { 1400 } else { 250 };
+                    coming + i64::from(1000 - vitality) / 2
+                }
+                IntentKind::Heal => { let who = target.map_or(vitality, |ally| 1000 * i32::from(ally.health) / i32::from(pack.rules.health_bands.max(1))); i64::from((1000 - who) * 2) }
+                IntentKind::Treat => if target.is_some_and(|ally| ally.life == Some(LifeState::Downed)) { 2500 } else if target.is_some_and(|ally| !ally.injuries.is_empty()) { 600 } else { 0 },
+                IntentKind::Mobility => if view.legal.iter().any(|other| pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) { 100 } else { 1200 },
+                IntentKind::Escape => if view.me.morale == MoraleState::Broken { 4000 } else { i64::from(1000 - vitality) / 4 },
+                IntentKind::Support => if view.allies.iter().any(|ally| ally.life == Some(LifeState::Active)) { 700 } else { 0 },
+                IntentKind::Speech => if view.allies.iter().any(|ally| ally.morale != MoraleState::Steady) { 1100 } else { 200 },
+                IntentKind::Idle => 100,
+            };
+            score += situation * i64::from(weight(kind)) / 1000;
+        }
+        // Bold fighters discount what protects them; cautious ones what exposes them.
+        if def.intents.contains(&IntentKind::Defense) || def.intents.contains(&IntentKind::Escape) { score = score * i64::from(1500 - doctrine.boldness.clamp(0, 1000)) / 1000; }
+        // An action that would empty the tank is worth less than one that would not.
+        for &(gauge, amount) in &def.costs {
+            let (current, _) = view.me.gauges.get(gauge.index()).copied().unwrap_or((0, 0));
+            if amount > 0 && current < amount * 2 { score = score * 3 / 4; }
+        }
+        i32::try_from(score.clamp(i64::from(i32::MIN), i64::from(i32::MAX))).expect("clamped")
+    }
+}
+
+impl Decider for Doctrine<'_> {
+    fn choose(&mut self, view: &CombatView) -> ActionIntent {
+        let pack = self.pack;
+        let doctrine = &pack.doctrines[view.me.doctrine.index()];
+        let vitality = view.gauge_share(pack.core.vitality);
+        let with_intent = |kind: IntentKind, own: bool| view.legal.iter().copied().find(|legal| {
+            let def = &pack.abilities[legal.ability.index()];
+            def.intents.contains(&kind) && (!own || legal.target.is_none() || legal.target == Some(view.me.id))
+        });
+        self.last = (None, 0, view.legal.len() as u16);
+        // The two thresholds every combatant carries: drink when hurt, leave when losing.
+        if view.me.potion_below > 0 && vitality < view.me.potion_below && let Some(legal) = with_intent(IntentKind::Heal, true) { return self.intent(legal, None); }
+        if view.me.retreat_below > 0 && vitality < view.me.retreat_below {
+            if doctrine.yields && let Some(surrender) = pack.core.surrender && let Some(legal) = view.legal.iter().copied().find(|legal| legal.ability == surrender) { return self.intent(legal, None); }
+            if let Some(legal) = with_intent(IntentKind::Escape, true) { return self.intent(legal, None); }
+        }
+        let lens = ViewLens { view, other: None, rules: &pack.rules, pack };
+        let mut options: Vec<LegalIntent> = Vec::new();
+        for (index, rule) in doctrine.rules.iter().enumerate() {
+            if !holds(&rule.when, &lens) { continue; }
+            options.clear();
+            match rule.ability {
+                AbilityRef::Id(ability) => options.extend(view.legal.iter().copied().filter(|legal| legal.ability == ability)),
+                AbilityRef::Tag(tag) => {
+                    // The first legal ability carrying the tag, in ascending id order.
+                    if let Some(first) = view.legal.iter().find(|legal| pack.abilities[legal.ability.index()].tags.contains(&tag)) {
+                        options.extend(view.legal.iter().copied().filter(|legal| legal.ability == first.ability));
+                    }
+                }
+            }
+            if let Some((legal, aim)) = self.pick(view, &rule.target, &options) {
+                self.last.0 = Some(index as u16);
+                let aimable = pack.abilities[legal.ability.index()].aimable;
+                return self.intent(legal, if aimable { aim.or(rule.aim) } else { None });
+            }
+        }
+        // Utility fallback: the best-scoring legal choice; the earliest wins a tie, and
+        // the legal list is already in ascending (ability, target) order.
+        let mut best: Option<(i32, LegalIntent)> = None;
+        for &legal in &view.legal {
+            let score = self.utility(view, doctrine, legal);
+            if best.is_none_or(|(top, _)| score > top) { best = Some((score, legal)); }
+        }
+        let (score, legal) = best.expect("waiting is always legal");
+        self.last.1 = score;
+        self.intent(legal, None)
+    }
+}
+
+impl Deciders for Doctrine<'_> {
+    fn decider(&mut self, _actor: ActorId) -> &mut dyn Decider { self }
+}

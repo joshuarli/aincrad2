@@ -1,0 +1,771 @@
+//! The compiled battle pack: every authored rule table the engine reads.
+//!
+//! Cardinal produces this from KDL; the engine only ever indexes it by id. Names are
+//! kept as keys for tools and narration and are never read by the rules.
+
+use serde::{Deserialize, Serialize};
+
+use crate::expr::{Predicate, Quantity, Selector};
+use crate::ids::*;
+
+/// Version of the battle pack binary layout. Bump on any layout change.
+pub const BATTLE_PACK_FORMAT: u32 = 1;
+pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct BattlePack {
+    pub name: String,
+    /// `(relative path, blake3)` of every source file, so a fingerprint names its inputs.
+    pub sources: Vec<(String, [u8; 32])>,
+    pub rules: Rules,
+    pub core: Core,
+    pub tags: Vec<String>,
+    pub attributes: Vec<String>,
+    pub capacities: Vec<String>,
+    pub stats: Vec<StatDef>,
+    /// Stats in dependency order: every stat appears after the stats it reads.
+    pub stat_order: Vec<StatId>,
+    pub channels: Vec<ChannelDef>,
+    pub gauges: Vec<GaugeDef>,
+    pub bodies: Vec<BodyPlanDef>,
+    pub wounds: Vec<WoundDef>,
+    pub slots: Vec<String>,
+    pub families: Vec<FamilyDef>,
+    pub equipment: Vec<EquipmentDef>,
+    pub items: Vec<ItemDef>,
+    pub abilities: Vec<AbilityDef>,
+    pub statuses: Vec<StatusDef>,
+    pub stances: Vec<StanceDef>,
+    pub cues: Vec<CueDef>,
+    pub facts: Vec<FactDef>,
+    pub doctrines: Vec<DoctrineDef>,
+    pub species: Vec<SpeciesDef>,
+    pub spec_nodes: Vec<SpecNodeDef>,
+    pub zone_tags: Vec<ZoneTagDef>,
+    pub reactions: Vec<EnvReactionDef>,
+}
+
+/// Global rule numbers. They are authored, not constants, so a pack can retune the
+/// margin ladder or the rate band without an engine change.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Rules {
+    /// Ticks between a combatant's upkeep occurrences (regeneration, bleeding, periodic effects).
+    pub upkeep_ticks: u32,
+    /// Ordinary action-rate band, permille.
+    pub rate_min: i32,
+    pub rate_max: i32,
+    /// Shortest recovery any action can have after scaling, ticks.
+    pub recovery_floor: u32,
+    /// Largest absolute margin perturbation.
+    pub margin_spread: i32,
+    /// A margin in `-graze_band..0` grazes instead of missing.
+    pub graze_band: i32,
+    /// A margin at or above this is a precise hit.
+    pub crit_margin: i32,
+    /// Share of power a graze delivers, permille.
+    pub graze_damage: i32,
+    /// Multiplier on armor coverage against a precise hit, permille.
+    pub crit_coverage: i32,
+    /// How far an opening (staggered, helpless) lowers the precise-hit threshold.
+    pub open_crit_shift: i32,
+    /// Share of evasion kept while committed to startup / recovery, permille.
+    pub evasion_startup: i32,
+    pub evasion_recovery: i32,
+    /// Called shot: weight multiplier for the aimed parts (permille) and accuracy cost.
+    pub aim_focus: i32,
+    pub aim_penalty: i32,
+    /// Share of a part's capacity contribution kept at each condition, permille.
+    pub capacity_wounded: i32,
+    pub capacity_crippled: i32,
+    /// Extra recovery ticks per point of stamina an action could not pay, permille.
+    pub debt_ticks: i32,
+    /// How many coarse bands other combatants' gauges are perceived in.
+    pub health_bands: u8,
+    /// Vitality share lost to pain per point of part damage that reached the body, by default.
+    pub shock_per_damage: i32,
+    /// Poise restored when a stagger ends, permille of maximum.
+    pub poise_reset: i32,
+    /// Upkeeps a downed combatant survives untreated when nothing else kills them first.
+    pub downed_upkeeps: u16,
+    /// Perception needed per telegraph specificity level.
+    pub read_thresholds: Vec<i32>,
+    /// Margin a fleeing combatant starts with against each pursuer.
+    pub flee_edge: i32,
+    /// Confidence (0..=255) at which a recalled fact is treated as known.
+    pub known_confidence: u8,
+    /// Side cohesion lost per ally that dies, flees or surrenders, permille.
+    pub cohesion_loss: i32,
+    /// Base ticks before a combatant's first decision, scaled by its rate.
+    pub opening_ticks: u32,
+    /// Morale lost when an ally falls, when the leader falls, and when an ally flees.
+    pub morale_ally_fell: i32,
+    pub morale_leader_fell: i32,
+    pub morale_ally_fled: i32,
+    /// Morale lost per point of vitality share lost to one blow, permille.
+    pub morale_hurt: i32,
+    /// Momentum gained by landing a blow or guarding one, and lost by missing or being hit.
+    pub momentum_gain: i32,
+    pub momentum_loss: i32,
+    /// Rage gained per point of vitality lost (permille) and when an ally falls.
+    pub rage_hurt: i32,
+    pub rage_ally_fell: i32,
+    /// Depth multiplier for a precise hit when choosing the wound, permille.
+    pub precise_depth: i32,
+    /// Confidence gained each time a telegraph is watched through to its result.
+    pub signature_gain: u8,
+    /// Perception a fully known signature is worth when reading that technique.
+    pub signature_read: i32,
+}
+
+/// Ids of the pack entries the engine itself gives meaning to. Optional ones switch a
+/// subsystem off when absent, so a tiny pack needs only vitality and a rate.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Core {
+    pub vitality: GaugeId,
+    pub blood: Option<GaugeId>,
+    pub stamina: Option<GaugeId>,
+    pub shock: Option<GaugeId>,
+    pub poise: Option<GaugeId>,
+    pub morale: Option<GaugeId>,
+    pub momentum: Option<GaugeId>,
+    pub barrier: Option<GaugeId>,
+    pub control: Option<GaugeId>,
+    pub rage: Option<GaugeId>,
+    pub rate: StatId,
+    pub accuracy: Option<StatId>,
+    pub evasion: Option<StatId>,
+    pub guard: Option<StatId>,
+    pub power: Option<StatId>,
+    pub perception: Option<StatId>,
+    pub resolve: Option<StatId>,
+    pub leadership: Option<StatId>,
+    pub wait: AbilityId,
+    pub flee: Option<AbilityId>,
+    pub surrender: Option<AbilityId>,
+    pub tag_vital: Option<TagId>,
+    pub tag_limb: Option<TagId>,
+    pub tag_head: Option<TagId>,
+    pub staggered: Option<StatusId>,
+    pub downed: Option<StatusId>,
+    pub shaken: Option<StatusId>,
+    pub broken: Option<StatusId>,
+    pub grip: Option<CapacityId>,
+    pub mobility: Option<CapacityId>,
+    /// The fact kind that records how well a technique's telegraph is known.
+    pub signature: Option<FactKey>,
+}
+
+/// A derived stat: `clamp((base + Σ source × permille) × Π capacity share)`.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct StatDef {
+    pub name: String,
+    pub base: i32,
+    pub terms: Vec<StatTerm>,
+    /// Capacities whose share of the body's full value scales the stat.
+    pub scale_by: Vec<CapacityId>,
+    pub min: i32,
+    pub max: i32,
+    /// Size of one categorical stage, permille of the pre-stage value.
+    pub stage_step: i32,
+    /// Stages are clamped to `-stage_cap..=stage_cap`.
+    pub stage_cap: i8,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct StatTerm {
+    pub source: StatSource,
+    pub permille: i32,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum StatSource {
+    Attribute(AttributeId),
+    Stat(StatId),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ModKind {
+    Flat,
+    /// Categorical step; stages from every source sum and are then clamped.
+    Stage,
+    Permille,
+}
+
+/// One contribution to a stat. Modifiers that share a nonzero `category` do not stack:
+/// only the largest magnitude applies.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Modifier {
+    pub stat: StatId,
+    pub kind: ModKind,
+    pub amount: i32,
+    pub category: u16,
+    pub per_stack: bool,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct ChannelDef {
+    pub name: String,
+    /// Share of armor-absorbed damage that wears the armor, permille.
+    pub ablation: i32,
+    /// Share of armor-absorbed damage that still reaches vitality as blunt trauma, permille.
+    pub transfer: i32,
+    /// Poise damage per point of delivered force, permille.
+    pub poise: i32,
+    /// Accumulated part damage, permille of part integrity, at which this channel takes a
+    /// severable part off (or ruins a part that cannot be severed).
+    pub sever_at: i32,
+    /// Pain per point of damage that reached the body, permille.
+    pub shock: i32,
+    pub elemental: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum Visibility {
+    /// Others perceive the gauge in coarse bands.
+    #[default]
+    Banded,
+    /// Others never perceive it.
+    Hidden,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct GaugeDef {
+    pub name: String,
+    /// Maximum: `max_base + max_stat`.
+    pub max_base: i32,
+    pub max_stat: Option<StatId>,
+    /// Starting share of maximum, permille.
+    pub start: i32,
+    /// Change per upkeep (negative decays), and the share it drifts toward.
+    pub regen: i32,
+    pub regen_stat: Option<StatId>,
+    pub rest: i32,
+    pub visibility: Visibility,
+    /// Carried out of the fight in `Carryover.gauges`.
+    pub persistent: bool,
+    pub thresholds: Vec<GaugeThreshold>,
+}
+
+/// While the gauge's share is on the stated side of `share`, the combatant has `status`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct GaugeThreshold {
+    pub share: i32,
+    pub below: bool,
+    pub status: StatusId,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct BodyPlanDef {
+    pub name: String,
+    pub parts: Vec<PartDef>,
+    /// Accumulated damage shares (permille of integrity) for each rung of the ladder.
+    pub wounded_at: i32,
+    pub crippled_at: i32,
+    /// Full value of each capacity on an uninjured body.
+    pub capacity_full: Vec<i32>,
+    /// How many enemies this body can hold in engagement at once.
+    pub engage: u8,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum BodySide {
+    #[default]
+    Center,
+    Left,
+    Right,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct PartDef {
+    pub name: String,
+    /// The tag that names exactly this part, for called shots.
+    pub name_tag: TagId,
+    pub parent: Option<PartId>,
+    pub weight: u16,
+    pub integrity: i32,
+    pub tags: Vec<TagId>,
+    pub severable: bool,
+    /// Share of damage to this part that vitality also loses, permille.
+    pub vital_share: i32,
+    pub capacities: Vec<(CapacityId, i32)>,
+    /// Equipment slots mounted on this part.
+    pub slots: Vec<EquipSlot>,
+    pub side: BodySide,
+    /// An independent action clock anchored on this part, if any.
+    pub source: Option<u8>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct WoundDef {
+    pub name: String,
+    pub channels: Vec<ChannelId>,
+    /// Depth band: the blow's damage to the part as permille of part integrity.
+    pub depth_min: i32,
+    pub depth_max: i32,
+    /// The part must carry every one of these tags.
+    pub part_tags: Vec<TagId>,
+    pub severity: u8,
+    /// Blood lost per upkeep.
+    pub bleed: i32,
+    /// Share of the part's capacity contribution removed, permille.
+    pub penalty: i32,
+    pub shock: i32,
+    pub permanent: bool,
+    /// Days of rest before it mends; treatment is required when `needs_treatment`.
+    pub heal_days: u16,
+    pub needs_treatment: bool,
+    /// Treatment classes that close or set it.
+    pub treat_tags: Vec<TagId>,
+    pub weight: u16,
+    /// Counts as a fracture for crippling: the part cannot be better than crippled.
+    pub cripples: bool,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct FamilyDef {
+    pub name: String,
+    pub abilities: Vec<AbilityId>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum EquipKind {
+    Weapon(WeaponDef),
+    Armor(ArmorDef),
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct WeaponDef {
+    pub family: FamilyId,
+    pub power: i32,
+    pub channel: ChannelId,
+    /// Share of armor protection this weapon ignores, permille.
+    pub penetration: i32,
+    /// Farthest band distance it strikes at.
+    pub reach: u8,
+    pub hands: u8,
+    /// Damage a block with this piece absorbs, and the stage it adds to guard.
+    pub block: i32,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct ArmorDef {
+    /// Parts carrying any of these tags are covered, each at the stated permille.
+    pub covers: Vec<(TagId, i32)>,
+    pub protection: Vec<(ChannelId, i32)>,
+    /// Outer layers are struck first.
+    pub layer: u8,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct EquipmentDef {
+    pub name: String,
+    pub slot: EquipSlot,
+    pub kind: EquipKind,
+    pub integrity: i32,
+    /// Slows the wearer: subtracted from the action rate, permille.
+    pub encumbrance: i32,
+    pub abilities: Vec<AbilityId>,
+    pub modifiers: Vec<Modifier>,
+    pub tags: Vec<TagId>,
+    /// Part of the body rather than something carried; never dropped, lost with its part.
+    pub natural: bool,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct ItemDef {
+    pub name: String,
+    pub ability: AbilityId,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum TargetKind {
+    #[default]
+    Enemy,
+    Ally,
+    Own,
+    Zone,
+}
+
+/// What an ability is for, in terms the decision layer can score without knowing the
+/// ability. Every ability carries at least one.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum IntentKind {
+    Damage,
+    Control,
+    Defense,
+    Heal,
+    Treat,
+    Mobility,
+    Escape,
+    Support,
+    Speech,
+    Idle,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct AbilityDef {
+    pub name: String,
+    pub tags: Vec<TagId>,
+    pub intents: Vec<IntentKind>,
+    pub costs: Vec<(GaugeId, i32)>,
+    /// A cost the actor cannot pay becomes recovery debt instead of forbidding the action.
+    pub overdraw: bool,
+    pub startup: u32,
+    /// Ticks the action stays active after resolving (a guard held, a channel).
+    pub active: u32,
+    pub recovery: u32,
+    pub requires: Predicate,
+    pub target: TargetKind,
+    pub shape: Selector,
+    /// Farthest band distance to the primary target; `None` takes the weapon's reach.
+    pub reach: Option<u8>,
+    pub effects: Vec<Effect>,
+    pub telegraph: Vec<Telegraph>,
+    pub interrupt: Interrupt,
+    pub cooldown: u32,
+    /// Uses per battle; 0 is unlimited.
+    pub charges: u8,
+    /// Hands the wielded weapon must occupy; 0 places no demand on grip.
+    pub hands: u8,
+    /// Minimum proficiency in the granting weapon family, permille.
+    pub proficiency: i32,
+    pub reaction: Option<Reaction>,
+    /// May be aimed at a part.
+    pub aimable: bool,
+    pub stance: Option<StanceId>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Telegraph {
+    /// Ticks after the action starts, before rate scaling.
+    pub at: u32,
+    pub cue: CueId,
+    pub specificity: u8,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Interrupt {
+    /// A stagger during startup cancels the action.
+    pub by_stagger: bool,
+    /// Any damage that reaches the body during startup cancels it.
+    pub by_damage: bool,
+    pub refund: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum TriggerKind {
+    /// The owner is about to be struck.
+    Attacked,
+    /// An ally the owner protects is about to be struck.
+    AllyAttacked,
+    /// An engaged enemy leaves the owner's reach.
+    LeavesReach,
+    /// An enemy within reach begins an action carrying the reaction's tag.
+    ActionBegun,
+    HitTaken,
+    HitDealt,
+    PartLost,
+    Kill,
+    AllyDown,
+    Applied,
+    Expired,
+    /// The owner parried a blow.
+    Parried,
+}
+
+/// A reaction is an ability that fires on a trigger instead of on its owner's clock.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Reaction {
+    pub on: TriggerKind,
+    /// Only actions carrying this tag set it off, when present.
+    pub tag: Option<TagId>,
+    /// Ticks added to the reactor's next ready time.
+    pub delay: u32,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Who {
+    /// The combatant the effect is being applied to.
+    Target,
+    /// The combatant whose action or trigger produced the effect.
+    Actor,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Power {
+    /// The power of the weapon the ability was used with.
+    Weapon,
+    Fixed(i32),
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct DamageSpec {
+    pub power: Power,
+    /// Share of the power delivered, permille.
+    pub scale: i32,
+    /// `None` takes the weapon's channel.
+    pub channel: Option<ChannelId>,
+    pub accuracy: i32,
+    pub penetration: i32,
+    /// Skips the margin ladder and every avoidance and guard layer (a burn, a poison tick).
+    pub unavoidable: bool,
+    pub on_hit: Vec<Effect>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum MoveDir {
+    Toward,
+    Away,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Leave {
+    Flee,
+    Surrender,
+}
+
+/// The closed effect vocabulary. Abilities, statuses, items and scripts are all lists of these.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Effect {
+    Damage(DamageSpec),
+    /// Restores (positive) or drains (negative) a gauge; `share` reads the amount as permille of maximum.
+    Gauge { gauge: GaugeId, amount: Quantity, share: bool, who: Who },
+    /// Closes wounds and removes statuses that answer to the treatment class. Never restores a gauge.
+    Treat { class: TagId, who: Who },
+    ApplyStatus { status: StatusId, ticks: u32, stacks: u8, who: Who },
+    RemoveStatus { tag: TagId, who: Who },
+    Wound { wound: WoundId, part: TagId },
+    Sever { part: TagId },
+    /// Moves the subject's next ready time: positive delays, negative advances.
+    ShiftTime { ticks: i32, who: Who },
+    Move { dir: MoveDir, bands: u8 },
+    Push { bands: u8 },
+    Pull { bands: u8 },
+    Summon { species: SpeciesId, count: u8 },
+    Reveal { fact: FactKey, value: i32 },
+    Trigger { ability: AbilityId },
+    If { when: Predicate, then: Vec<Effect>, otherwise: Vec<Effect> },
+    Repeat { times: u8, effects: Vec<Effect> },
+    /// The actor leaves the fight; engaged enemies get their reactions first.
+    Leave(Leave),
+    /// Halts a downed subject's decline without restoring fighting condition.
+    Stabilize,
+    /// The actor steps in front of blows aimed at the target while the status lasts.
+    Protect { status: StatusId, ticks: u32 },
+    /// Grants the target an immediate decision.
+    Tempo,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum Stacking {
+    /// Reapplying resets the duration.
+    #[default]
+    Refresh,
+    /// Reapplying adds stacks up to the cap and resets the duration.
+    Add,
+    /// Reapplying keeps whichever instance ends later.
+    Replace,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum GuardKind {
+    Block,
+    Parry,
+}
+
+/// A guard layer a status provides while it lasts.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Defend {
+    pub kind: GuardKind,
+    /// Added to the guard score.
+    pub bonus: i32,
+    /// Stamina the guard costs per point of blocked force, permille.
+    pub stamina: i32,
+}
+
+/// How a status bends decisions rather than rules.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Bias {
+    /// Only abilities with this intent may be chosen while any is legal.
+    Compel(IntentKind),
+    /// Abilities with this intent may not be chosen while anything else is legal.
+    Forbid(IntentKind),
+    /// Hostile abilities must target whoever applied the status while they can be reached.
+    Fixate,
+    /// Targets are chosen from both sides.
+    Confuse,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct StatusDef {
+    pub name: String,
+    pub tags: Vec<TagId>,
+    pub stacking: Stacking,
+    pub max_stacks: u8,
+    /// Default duration; 0 lasts until removed.
+    pub duration: u32,
+    pub modifiers: Vec<Modifier>,
+    /// Cannot avoid, guard or react.
+    pub helpless: bool,
+    /// Cannot begin actions; a queued decision is pushed past the status.
+    pub no_act: bool,
+    pub no_move: bool,
+    /// Abilities carrying any of these tags cannot be begun.
+    pub seals: Vec<TagId>,
+    pub defend: Option<Defend>,
+    /// Effects applied to the bearer every `interval` ticks.
+    pub interval: u32,
+    pub periodic: Vec<Effect>,
+    pub triggers: Vec<(TriggerKind, Vec<Effect>)>,
+    /// A control effect: resisted by control protection and followed by immunity.
+    pub control: bool,
+    /// Ticks after it ends during which statuses sharing a control tag cannot be applied.
+    pub immunity: u32,
+    pub bias: Vec<Bias>,
+    /// Treatment classes that remove it.
+    pub treat_tags: Vec<TagId>,
+    /// An opening: lowers the precise-hit threshold against the bearer.
+    pub open: bool,
+    /// Carried out of the fight in the bearer's carryover.
+    pub lasting: bool,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct StanceDef {
+    pub name: String,
+    pub modifiers: Vec<Modifier>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct CueDef {
+    pub name: String,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct FactDef {
+    pub name: String,
+    /// How much an observation of the fact matters when memory is full.
+    pub salience: u16,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum AbilityRef {
+    Id(AbilityId),
+    /// The first legal ability carrying the tag, in ascending id order.
+    Tag(TagId),
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Rule {
+    pub when: Predicate,
+    pub ability: AbilityRef,
+    pub target: Selector,
+    pub aim: Option<PartTag>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct DoctrineDef {
+    pub name: String,
+    pub rules: Vec<Rule>,
+    /// Weight per intent kind for the utility fallback, permille.
+    pub utility: Vec<(IntentKind, i32)>,
+    /// Flee below this share of vitality, permille; 0 never retreats.
+    pub retreat_below: i32,
+    /// Drink below this share of vitality, permille.
+    pub potion_below: i32,
+    /// How much the actor discounts danger to itself, permille (1000 ignores it).
+    pub boldness: i32,
+    /// Accepts an enemy's surrender instead of pressing the attack.
+    pub mercy: bool,
+    /// Offers surrender instead of fleeing when escape looks impossible.
+    pub yields: bool,
+    /// Prefers the target its allies are already attacking.
+    pub focus: bool,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct SpeciesDef {
+    pub name: String,
+    pub body: BodyPlanId,
+    pub attributes: Vec<i32>,
+    pub gauges: Vec<GaugeId>,
+    pub equipment: Vec<EquipmentId>,
+    pub abilities: Vec<AbilityId>,
+    pub doctrine: DoctrineId,
+    pub tags: Vec<TagId>,
+    /// Falls unconscious at zero vitality instead of dying.
+    pub downed: bool,
+    /// Names of the body's independent action clocks; one unnamed clock when empty.
+    pub sources: Vec<String>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct SpecNodeDef {
+    pub name: String,
+    pub abilities: Vec<AbilityId>,
+    pub modifiers: Vec<Modifier>,
+    pub requires_family: Option<FamilyId>,
+}
+
+/// An environment state a zone can carry (wet, oil, burning, smoke).
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct ZoneTagDef {
+    pub name: String,
+    /// Applied to anyone who acts while standing in the zone.
+    pub status: Option<StatusId>,
+}
+
+/// One row of the environment reaction table: a channel meeting a zone state.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct EnvReactionDef {
+    pub state: u8,
+    pub channel: ChannelId,
+    pub becomes: Option<u8>,
+    pub effects: Vec<Effect>,
+}
+
+#[derive(Debug)]
+pub enum LoadError {
+    Magic,
+    Format { found: u32, expected: u32 },
+    Decode(postcard::Error),
+}
+
+impl core::fmt::Display for LoadError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            LoadError::Magic => write!(f, "not the expected pack kind (bad magic)"),
+            LoadError::Format { found, expected } => write!(f, "pack format {found}, expected {expected}"),
+            LoadError::Decode(e) => write!(f, "pack decode error: {e}"),
+        }
+    }
+}
+
+impl std::error::Error for LoadError {}
+
+/// Frames a serialized value with a magic and a little-endian format number, checked
+/// before decoding so a layout change is a clear error instead of garbage.
+pub fn frame<T: Serialize>(magic: [u8; 4], format: u32, value: &T) -> Vec<u8> {
+    let mut bytes = Vec::from(magic);
+    bytes.extend_from_slice(&format.to_le_bytes());
+    bytes.extend(postcard::to_allocvec(value).expect("pack types serialize"));
+    bytes
+}
+
+pub fn unframe<'a, T: Deserialize<'a>>(magic: [u8; 4], format: u32, bytes: &'a [u8]) -> Result<T, LoadError> {
+    if bytes.len() < 8 || bytes[..4] != magic { return Err(LoadError::Magic); }
+    let found = u32::from_le_bytes(bytes[4..8].try_into().expect("four bytes"));
+    if found != format { return Err(LoadError::Format { found, expected: format }); }
+    postcard::from_bytes(&bytes[8..]).map_err(LoadError::Decode)
+}
+
+impl BattlePack {
+    pub fn to_bytes(&self) -> Vec<u8> { frame(BATTLE_PACK_MAGIC, BATTLE_PACK_FORMAT, self) }
+    pub fn from_bytes(bytes: &[u8]) -> Result<BattlePack, LoadError> { unframe(BATTLE_PACK_MAGIC, BATTLE_PACK_FORMAT, bytes) }
+    /// Identifies the rules a battle was fought under.
+    pub fn fingerprint(&self) -> [u8; 32] { *blake3::hash(&self.to_bytes()).as_bytes() }
+
+    pub fn tag(&self, name: &str) -> Option<TagId> {
+        self.tags.iter().position(|tag| tag == name).map(|index| TagId(index as u16))
+    }
+}

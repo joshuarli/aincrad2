@@ -1,0 +1,1015 @@
+//! The battle compile targets: `content/battle` → [`BattlePack`], and scenario files →
+//! [`ScenarioPack`]. Both reuse the shared source reading, dense ids and lock handling;
+//! their locks live inside their own directories so they never collide with a world lock.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use a2_battle::expr::{Moment, Op, Predicate, Quantity, Selector};
+use a2_battle::ids::*;
+use a2_battle::pack::*;
+use a2_battle::scenario::*;
+use a2_battle::setup::{Build, Injury, KnowledgeFact, Limits, Objective, Order, Placement, Provenance, Subject, ZoneDef};
+use kdl::KdlNode;
+use miette::{Result, miette};
+
+use crate::source::*;
+
+pub mod lint;
+pub mod text;
+
+const CATEGORIES: &[&str] = &["attribute", "capacity", "stat", "channel", "gauge", "body-plan", "wound", "slot", "family", "equipment", "item", "ability", "status", "stance", "cue", "fact", "doctrine", "species", "spec", "zone-state"];
+const SINGLETONS: &[&str] = &["rules", "core", "reaction"];
+
+/// A node being read, with the top-level declaration it belongs to for error locations.
+#[derive(Clone, Copy)]
+pub(crate) struct At<'a> {
+    pub source: &'a SourceNode,
+    pub node: &'a KdlNode,
+}
+
+impl<'a> At<'a> {
+    pub fn top(source: &'a SourceNode) -> At<'a> { At { source, node: &source.node } }
+    pub fn error(&self, message: impl std::fmt::Display) -> miette::Report {
+        let inner = if std::ptr::eq(self.node, &self.source.node) { String::new() } else { format!(" (in `{}`)", self.node.name().value()) };
+        self.source.error(format!("{message}{inner}"))
+    }
+    pub fn kids(&self) -> impl Iterator<Item = At<'a>> + 'a { let source = self.source; children(self.node).iter().map(move |node| At { source, node }) }
+    pub fn named(&self, name: &'a str) -> impl Iterator<Item = At<'a>> + 'a { self.kids().filter(move |kid| kid.node.name().value() == name) }
+    pub fn kid(&self, name: &'a str) -> Result<Option<At<'a>>> {
+        let mut found = self.named(name);
+        let first = found.next();
+        if found.next().is_some() { return Err(self.error(format!("duplicate field {name}"))); }
+        Ok(first)
+    }
+    pub fn arg_str(&self, index: usize) -> Result<&'a str> { string(self.node, index).ok_or_else(|| self.error(format!("expected a string as argument {}", index + 1))) }
+    pub fn arg_int<T: TryFrom<i128>>(&self, index: usize) -> Result<T> {
+        T::try_from(integer(self.node, index).ok_or_else(|| self.error(format!("expected an integer as argument {}", index + 1)))?).map_err(|_| self.error("integer argument out of range"))
+    }
+    pub fn args_str(&self) -> Result<Vec<&'a str>> {
+        self.node.entries().iter().filter(|entry| entry.name().is_none()).map(|entry| entry.value().as_string().ok_or_else(|| self.error("expected string arguments"))).collect()
+    }
+    pub fn args_int<T: TryFrom<i128>>(&self) -> Result<Vec<T>> {
+        self.node.entries().iter().filter(|entry| entry.name().is_none()).map(|entry| entry.value().as_integer().and_then(|value| T::try_from(value).ok()).ok_or_else(|| self.error("expected integer arguments in range"))).collect()
+    }
+    pub fn prop_str(&self, name: &str) -> Option<&'a str> { self.node.get(name).and_then(|value| value.as_string()) }
+    pub fn need_str(&self, name: &str) -> Result<&'a str> { self.prop_str(name).ok_or_else(|| self.error(format!("missing string property {name}"))) }
+    pub fn prop_int<T: TryFrom<i128>>(&self, name: &str) -> Result<Option<T>> {
+        match self.node.get(name) {
+            None => Ok(None),
+            Some(value) => value.as_integer().and_then(|value| T::try_from(value).ok()).map(Some).ok_or_else(|| self.error(format!("property {name} must be an integer in range"))),
+        }
+    }
+    pub fn int_or<T: TryFrom<i128>>(&self, name: &str, default: T) -> Result<T> { Ok(self.prop_int(name)?.unwrap_or(default)) }
+    pub fn need_int<T: TryFrom<i128>>(&self, name: &str) -> Result<T> { self.prop_int(name)?.ok_or_else(|| self.error(format!("missing integer property {name}"))) }
+    pub fn prop_bool(&self, name: &str) -> Result<bool> {
+        match self.node.get(name) { None => Ok(false), Some(value) => value.as_bool().ok_or_else(|| self.error(format!("property {name} must be #true or #false"))) }
+    }
+    /// A child holding one integer (`duration 60`), or the default.
+    pub fn field_int<T: TryFrom<i128>>(&self, name: &'a str, default: T) -> Result<T> { match self.kid(name)? { Some(kid) => kid.arg_int(0), None => Ok(default) } }
+    pub fn need_field_int<T: TryFrom<i128>>(&self, name: &'a str) -> Result<T> { self.kid(name)?.ok_or_else(|| self.error(format!("missing field {name}")))?.arg_int(0) }
+    /// A flag child: present with no argument, or with an explicit boolean.
+    pub fn flag(&self, name: &'a str) -> Result<bool> {
+        match self.kid(name)? { None => Ok(false), Some(kid) => match kid.node.get(0) { None => Ok(true), Some(value) => value.as_bool().ok_or_else(|| kid.error("expected #true or #false")) } }
+    }
+    pub fn allow(&self, properties: &[&str], kids: &[&str]) -> Result<()> { check_fields(self.source, self.node, kids, properties) }
+}
+
+/// Function-call syntax shared by quantities, predicates and selectors: `name(arg, ...)`.
+#[derive(Debug)]
+pub(crate) struct Call {
+    pub name: String,
+    pub args: Vec<Call>,
+}
+
+pub(crate) fn parse_call(at: At<'_>, text: &str) -> Result<Call> {
+    fn call(at: At<'_>, bytes: &[u8], pos: &mut usize) -> Result<Call> {
+        while bytes.get(*pos).is_some_and(|byte| byte.is_ascii_whitespace()) { *pos += 1; }
+        let start = *pos;
+        while bytes.get(*pos).is_some_and(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b':' | b'.')) { *pos += 1; }
+        if start == *pos { return Err(at.error("expected a name or number in expression")); }
+        let name = String::from_utf8_lossy(&bytes[start..*pos]).into_owned();
+        let mut args = Vec::new();
+        while bytes.get(*pos).is_some_and(|byte| byte.is_ascii_whitespace()) { *pos += 1; }
+        if bytes.get(*pos) == Some(&b'(') {
+            *pos += 1;
+            loop {
+                while bytes.get(*pos).is_some_and(|byte| byte.is_ascii_whitespace()) { *pos += 1; }
+                if bytes.get(*pos) == Some(&b')') { *pos += 1; break; }
+                args.push(call(at, bytes, pos)?);
+                while bytes.get(*pos).is_some_and(|byte| byte.is_ascii_whitespace()) { *pos += 1; }
+                match bytes.get(*pos) { Some(b',') => *pos += 1, Some(b')') => { *pos += 1; break; } _ => return Err(at.error("expected `,` or `)` in expression")) }
+            }
+        }
+        Ok(Call { name, args })
+    }
+    let mut pos = 0;
+    let parsed = call(at, text.as_bytes(), &mut pos)?;
+    if text[pos..].trim().is_empty() { Ok(parsed) } else { Err(at.error(format!("unexpected text after expression: {}", &text[pos..]))) }
+}
+
+/// Name resolution for one pack being compiled.
+pub(crate) struct Names {
+    pub ids: Ids,
+    pub tags: Vec<String>,
+}
+
+impl Names {
+    pub fn get(&self, at: At<'_>, category: &str, name: &str) -> Result<u16> {
+        self.ids.values.get(&(category.to_owned(), name.to_owned())).copied().ok_or_else(|| at.error(format!("unknown {category} {name}")))
+    }
+    pub fn tag(&mut self, name: &str) -> TagId {
+        let index = self.tags.iter().position(|tag| tag == name).unwrap_or_else(|| { self.tags.push(name.to_owned()); self.tags.len() - 1 });
+        TagId(index as u16)
+    }
+    pub fn tag_list(&mut self, text: Option<&str>) -> Vec<TagId> {
+        let mut tags: Vec<TagId> = text.unwrap_or("").split_whitespace().map(|tag| self.tag(tag)).collect();
+        tags.sort();
+        tags.dedup();
+        tags
+    }
+    fn gauge(&self, at: At<'_>, name: &str) -> Result<GaugeId> { Ok(GaugeId(self.get(at, "gauge", name)? as u8)) }
+    fn stat(&self, at: At<'_>, name: &str) -> Result<StatId> { Ok(StatId(self.get(at, "stat", name)? as u8)) }
+    fn status(&self, at: At<'_>, name: &str) -> Result<StatusId> { Ok(StatusId(self.get(at, "status", name)?)) }
+    fn ability(&self, at: At<'_>, name: &str) -> Result<AbilityId> { Ok(AbilityId(self.get(at, "ability", name)?)) }
+    fn channel(&self, at: At<'_>, name: &str) -> Result<ChannelId> { Ok(ChannelId(self.get(at, "channel", name)? as u8)) }
+
+    pub fn quantity(&mut self, at: At<'_>, call: &Call) -> Result<Quantity> {
+        let arg = |index: usize| call.args.get(index).map(|arg| arg.name.as_str()).ok_or_else(|| at.error(format!("{} needs an argument", call.name)));
+        Ok(match call.name.as_str() {
+            "const" => Quantity::Const(arg(0)?.parse().map_err(|_| at.error("const needs an integer"))?),
+            "stat" => Quantity::Stat(self.stat(at, arg(0)?)?),
+            "gauge" => Quantity::Gauge(self.gauge(at, arg(0)?)?),
+            "gauge-share" => Quantity::GaugeShare(self.gauge(at, arg(0)?)?),
+            "status-stacks" => Quantity::StatusStacks(self.status(at, arg(0)?)?),
+            "part-condition" => Quantity::PartCondition(self.tag(arg(0)?)),
+            "part-integrity-share" => Quantity::PartIntegrityShare(self.tag(arg(0)?)),
+            "capacity" => Quantity::Capacity(CapacityId(self.get(at, "capacity", arg(0)?)? as u8)),
+            "count" => Quantity::Count(Box::new(self.selector(at, call.args.first().ok_or_else(|| at.error("count needs a selector"))?)?)),
+            "ticks-since" => Quantity::TicksSince(match arg(0)? {
+                "hit-taken" => Moment::HitTaken, "hit-dealt" => Moment::HitDealt, "missed" => Moment::Missed, "guarded" => Moment::Guarded,
+                "acted" => Moment::Acted, "wounded" => Moment::Wounded, "ally-fell" => Moment::AllyFell, "battle-start" => Moment::BattleStart,
+                other => return Err(at.error(format!("unknown moment {other}"))),
+            }),
+            "known-confidence" => Quantity::KnownConfidence(FactKey(self.get(at, "fact", arg(0)?)?)),
+            "threat-eta" => Quantity::ThreatEta,
+            "proficiency" => Quantity::Proficiency,
+            "of-actor" => Quantity::OfActor(Box::new(self.quantity(at, call.args.first().ok_or_else(|| at.error("of-actor needs a quantity"))?)?)),
+            other => match other.parse::<i32>() { Ok(value) if call.args.is_empty() => Quantity::Const(value), _ => return Err(at.error(format!("unknown quantity {other}"))) },
+        })
+    }
+
+    pub fn predicate(&mut self, at: At<'_>, call: &Call) -> Result<Predicate> {
+        let arg = |index: usize| call.args.get(index).map(|arg| arg.name.as_str()).ok_or_else(|| at.error(format!("{} needs an argument", call.name)));
+        Ok(match call.name.as_str() {
+            "true" | "always" => Predicate::True,
+            "cmp" => {
+                if call.args.len() != 3 { return Err(at.error("cmp needs (quantity, op, quantity)")); }
+                let op = match call.args[1].name.as_str() { "lt" => Op::Lt, "le" => Op::Le, "eq" => Op::Eq, "ge" => Op::Ge, "gt" => Op::Gt, other => return Err(at.error(format!("unknown comparison {other}"))) };
+                Predicate::Cmp(self.quantity(at, &call.args[0])?, op, self.quantity(at, &call.args[2])?)
+            }
+            "has-tag" => Predicate::HasTag(self.tag(arg(0)?)),
+            "not" => Predicate::Not(Box::new(self.predicate(at, call.args.first().ok_or_else(|| at.error("not needs a predicate"))?)?)),
+            "and" => Predicate::And(call.args.iter().map(|inner| self.predicate(at, inner)).collect::<Result<_>>()?),
+            "or" => Predicate::Or(call.args.iter().map(|inner| self.predicate(at, inner)).collect::<Result<_>>()?),
+            "known" => Predicate::Known(FactKey(self.get(at, "fact", arg(0)?)?)),
+            "exposed" => Predicate::Exposed(match arg(0)? { "any" => None, tag => Some(self.tag(tag)) }),
+            "in-range" => Predicate::InRange(band(at, arg(0)?)?),
+            "ability-ready" => Predicate::AbilityReady(self.ability(at, arg(0)?)?),
+            other => return Err(at.error(format!("unknown predicate {other}"))),
+        })
+    }
+
+    pub fn selector(&mut self, at: At<'_>, call: &Call) -> Result<Selector> {
+        let arg = |index: usize| call.args.get(index).map(|arg| arg.name.as_str()).ok_or_else(|| at.error(format!("{} needs an argument", call.name)));
+        let number = |index: usize| -> Result<u8> { arg(index)?.parse().map_err(|_| at.error(format!("{} needs a small integer", call.name))) };
+        Ok(match call.name.as_str() {
+            "self" => Selector::Own,
+            "ally" => Selector::Ally,
+            "enemy" => Selector::Enemy,
+            "allies" => Selector::Allies,
+            "enemies" => Selector::Enemies,
+            "lowest" => Selector::Lowest(self.quantity(at, call.args.first().ok_or_else(|| at.error("lowest needs a quantity"))?)?),
+            "highest" => Selector::Highest(self.quantity(at, call.args.first().ok_or_else(|| at.error("highest needs a quantity"))?)?),
+            "nearest" => Selector::Nearest,
+            "part" => Selector::Part(match arg(0)? { "exposed" | "any" => None, tag => Some(self.tag(tag)) }),
+            "row" => Selector::Row(match arg(0)? { "front" => 0, "support" => 1, "rear" => 2, _ => number(0)? }),
+            "lane" => Selector::Lane(number(0)?),
+            "cone" => Selector::Cone(number(0)?),
+            "line" => Selector::Line,
+            "chain" => Selector::Chain(number(0)?),
+            "zone" => Selector::Zone(ZoneId(number(0)?)),
+            other => return Err(at.error(format!("unknown selector {other}"))),
+        })
+    }
+
+    fn pred(&mut self, at: At<'_>, text: Option<&str>) -> Result<Predicate> {
+        match text { None => Ok(Predicate::True), Some(text) => { let call = parse_call(at, text)?; self.predicate(at, &call) } }
+    }
+
+    fn modifier(&mut self, at: At<'_>) -> Result<Modifier> {
+        at.allow(&["stat", "kind", "amount", "category", "per-stack"], &[])?;
+        let kind = match at.prop_str("kind").unwrap_or("flat") { "flat" => ModKind::Flat, "stage" => ModKind::Stage, "permille" => ModKind::Permille, other => return Err(at.error(format!("unknown modifier kind {other}"))) };
+        // Categories share the tag table; 0 means "stacks with everything", so offset by one.
+        let category = at.prop_str("category").map_or(0, |category| self.tag(&format!("category:{category}")).0 + 1);
+        Ok(Modifier { stat: self.stat(at, at.need_str("stat")?)?, kind, amount: at.need_int("amount")?, category, per_stack: at.prop_bool("per-stack")? })
+    }
+
+    fn effects(&mut self, at: At<'_>) -> Result<Vec<Effect>> { at.named("effect").map(|effect| self.effect(effect)).collect() }
+
+    fn effect(&mut self, at: At<'_>) -> Result<Effect> {
+        let who = |at: At<'_>| -> Result<Who> { Ok(match at.prop_str("who").unwrap_or("target") { "target" => Who::Target, "actor" | "self" => Who::Actor, other => return Err(at.error(format!("unknown who {other}"))) }) };
+        let kind = at.arg_str(0)?;
+        Ok(match kind {
+            "damage" => {
+                at.allow(&["channel", "scale", "power", "accuracy", "penetration", "unavoidable"], &["on-hit"])?;
+                let on_hit = match at.kid("on-hit")? { Some(block) => { block.allow(&[], &["effect"])?; self.effects(block)? } None => Vec::new() };
+                Effect::Damage(DamageSpec {
+                    power: match at.prop_int::<i32>("power")? { Some(power) => Power::Fixed(power), None => Power::Weapon },
+                    scale: at.int_or("scale", 1000)?,
+                    channel: at.prop_str("channel").map(|channel| self.channel(at, channel)).transpose()?,
+                    accuracy: at.int_or("accuracy", 0)?, penetration: at.int_or("penetration", 0)?, unavoidable: at.prop_bool("unavoidable")?, on_hit,
+                })
+            }
+            "heal" | "restore" | "drain" => {
+                at.allow(&["gauge", "amount", "share", "quantity", "who"], &[])?;
+                let gauge = match (kind, at.prop_str("gauge")) { (_, Some(gauge)) => self.gauge(at, gauge)?, ("heal", None) => self.gauge(at, "vitality")?, _ => return Err(at.error("missing gauge")) };
+                let sign = if kind == "drain" { -1 } else { 1 };
+                let (amount, share) = match (at.prop_int::<i32>("amount")?, at.prop_int::<i32>("share")?, at.prop_str("quantity")) {
+                    (Some(amount), None, None) => (Quantity::Const(sign * amount), false),
+                    (None, Some(share), None) => (Quantity::Const(sign * share), true),
+                    (None, None, Some(text)) if sign == 1 => { let call = parse_call(at, text)?; (self.quantity(at, &call)?, false) }
+                    _ => return Err(at.error("give exactly one of amount, share or quantity")),
+                };
+                Effect::Gauge { gauge, amount, share, who: who(at)? }
+            }
+            "treat" => { at.allow(&["class", "who"], &[])?; Effect::Treat { class: self.tag(&format!("treat:{}", at.need_str("class")?)), who: who(at)? } }
+            "apply-status" => { at.allow(&["ticks", "stacks", "who"], &[])?; Effect::ApplyStatus { status: self.status(at, at.arg_str(1)?)?, ticks: at.int_or("ticks", 0)?, stacks: at.int_or("stacks", 1)?, who: who(at)? } }
+            "remove-status" => { at.allow(&["tag", "who"], &[])?; Effect::RemoveStatus { tag: self.tag(at.need_str("tag")?), who: who(at)? } }
+            "wound" => { at.allow(&["wound", "part"], &[])?; Effect::Wound { wound: WoundId(self.get(at, "wound", at.need_str("wound")?)? as u8), part: self.tag(at.need_str("part")?) } }
+            "sever" => { at.allow(&["part"], &[])?; Effect::Sever { part: self.tag(at.need_str("part")?) } }
+            "shift-time" => { at.allow(&["ticks", "who"], &[])?; Effect::ShiftTime { ticks: at.need_int("ticks")?, who: who(at)? } }
+            "move" => { at.allow(&["dir", "bands"], &[])?; Effect::Move { dir: match at.need_str("dir")? { "toward" => MoveDir::Toward, "away" => MoveDir::Away, other => return Err(at.error(format!("unknown direction {other}"))) }, bands: at.int_or("bands", 1)? } }
+            "push" => { at.allow(&["bands"], &[])?; Effect::Push { bands: at.int_or("bands", 1)? } }
+            "pull" => { at.allow(&["bands"], &[])?; Effect::Pull { bands: at.int_or("bands", 1)? } }
+            "summon" => { at.allow(&["species", "count"], &[])?; Effect::Summon { species: SpeciesId(self.get(at, "species", at.need_str("species")?)?), count: at.int_or("count", 1)? } }
+            "reveal" => { at.allow(&["fact", "value"], &[])?; Effect::Reveal { fact: FactKey(self.get(at, "fact", at.need_str("fact")?)?), value: at.int_or("value", 1)? } }
+            "trigger" => { at.allow(&["ability"], &[])?; Effect::Trigger { ability: self.ability(at, at.need_str("ability")?)? } }
+            "if" => {
+                at.allow(&["when"], &["then", "else"])?;
+                let block = |names: &mut Names, name: &'static str| -> Result<Vec<Effect>> { match at.kid(name)? { Some(block) => { block.allow(&[], &["effect"])?; names.effects(block) } None => Ok(Vec::new()) } };
+                Effect::If { when: self.pred(at, Some(at.need_str("when")?))?, then: block(self, "then")?, otherwise: block(self, "else")? }
+            }
+            "repeat" => { at.allow(&["times"], &["effect"])?; Effect::Repeat { times: at.need_int("times")?, effects: self.effects(at)? } }
+            "flee" => { at.allow(&[], &[])?; Effect::Leave(Leave::Flee) }
+            "surrender" => { at.allow(&[], &[])?; Effect::Leave(Leave::Surrender) }
+            "stabilize" => { at.allow(&[], &[])?; Effect::Stabilize }
+            "protect" => { at.allow(&["status", "ticks"], &[])?; Effect::Protect { status: self.status(at, at.need_str("status")?)?, ticks: at.need_int("ticks")? } }
+            "tempo" => { at.allow(&[], &[])?; Effect::Tempo }
+            other => return Err(at.error(format!("unknown effect {other}"))),
+        })
+    }
+}
+
+fn band(at: At<'_>, name: &str) -> Result<u8> {
+    Ok(match name { "engaged" => 0, "close" => 1, "far" => 2, other => other.parse().map_err(|_| at.error(format!("unknown range band {other}")))? })
+}
+
+fn intent_kind(at: At<'_>, name: &str) -> Result<Option<IntentKind>> {
+    Ok(Some(match name {
+        "damage" => IntentKind::Damage, "control" => IntentKind::Control, "defense" | "safety" => IntentKind::Defense, "heal" => IntentKind::Heal,
+        "treat" => IntentKind::Treat, "mobility" => IntentKind::Mobility, "escape" => IntentKind::Escape, "support" => IntentKind::Support,
+        "speech" => IntentKind::Speech, "idle" => IntentKind::Idle,
+        // Shape words describe the selector and carry no weight of their own.
+        "single" | "area" | "self" => return Ok(None),
+        other => return Err(at.error(format!("unknown intent {other}"))),
+    }))
+}
+
+fn trigger_kind(at: At<'_>, name: &str) -> Result<TriggerKind> {
+    Ok(match name {
+        "attacked" => TriggerKind::Attacked, "ally-attacked" => TriggerKind::AllyAttacked, "leaves-reach" => TriggerKind::LeavesReach,
+        "action-begun" => TriggerKind::ActionBegun, "hit-taken" => TriggerKind::HitTaken, "hit-dealt" => TriggerKind::HitDealt,
+        "part-lost" => TriggerKind::PartLost, "kill" => TriggerKind::Kill, "ally-down" => TriggerKind::AllyDown, "applied" => TriggerKind::Applied,
+        "expired" => TriggerKind::Expired, "parried" => TriggerKind::Parried,
+        other => return Err(at.error(format!("unknown trigger {other}"))),
+    })
+}
+
+/// `(relative path, blake3)` of each source file of a pack.
+pub(crate) type SourceHashes = Vec<(String, [u8; 32])>;
+
+/// Reads every source file of a pack directory into located top-level nodes.
+pub(crate) fn read_pack(dir: &Path, categories: &[&str], singletons: &[&str]) -> Result<(Vec<SourceNode>, SourceHashes)> {
+    let mut nodes: Vec<SourceNode> = Vec::new();
+    let mut sources = Vec::new();
+    for path in source_files(dir)? {
+        let parsed = parse_source(&path)?;
+        sources.push((path.strip_prefix(dir).unwrap_or(&path).to_string_lossy().replace('\\', "/"), parsed.blake3));
+        for source in parsed.nodes {
+            if !categories.contains(&source.category()) && !singletons.contains(&source.category()) { return Err(source.error(format!("unknown category {}", source.category()))); }
+            if categories.contains(&source.category()) && nodes.iter().any(|existing| existing.category() == source.category() && existing.name().ok() == source.name().ok()) { return Err(source.error("duplicate entity")); }
+            nodes.push(source);
+        }
+    }
+    Ok((nodes, sources))
+}
+
+/// Compiles a battle rules pack, writing `<dir>/ids.lock` only after validation succeeds.
+pub fn compile_battle(dir: &Path) -> Result<BattlePack> {
+    let (pack, lock) = compile_battle_unlocked(dir)?;
+    write_lock(&dir.join("ids.lock"), &lock)?;
+    Ok(pack)
+}
+
+/// Compiles and lints without touching the lock, for fixtures that are meant to fail.
+pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> {
+    let (nodes, sources) = read_pack(dir, CATEGORIES, SINGLETONS)?;
+    let (ids, mut lock) = assign_dense_ids(&nodes, CATEGORIES)?;
+    let mut names = Names { ids, tags: Vec::new() };
+    let mut pack = BattlePack { name: dir.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(), sources, ..BattlePack::default() };
+    let of = |category: &'static str| nodes.iter().filter(move |source| source.category() == category);
+    let one = |category: &str| -> Result<&SourceNode> {
+        let mut found = nodes.iter().filter(|source| source.category() == category);
+        let first = found.next().ok_or_else(|| miette!("{}: exactly one `{category}` block is required", dir.display()))?;
+        if let Some(second) = found.next() { return Err(second.error(format!("duplicate {category} block"))); }
+        Ok(first)
+    };
+
+    pack.attributes = of("attribute").map(|source| source.name().map(str::to_owned)).collect::<Result<_>>()?;
+    pack.capacities = of("capacity").map(|source| source.name().map(str::to_owned)).collect::<Result<_>>()?;
+    pack.slots = of("slot").map(|source| source.name().map(str::to_owned)).collect::<Result<_>>()?;
+    for category in ["attribute", "capacity", "slot", "cue"] { for source in of(category) { At::top(source).allow(&[], &[])?; } }
+    pack.cues = of("cue").map(|source| Ok(CueDef { name: source.name()?.to_owned() })).collect::<Result<_>>()?;
+    for source in of("fact") { let at = At::top(source); at.allow(&["salience"], &[])?; pack.facts.push(FactDef { name: source.name()?.to_owned(), salience: at.int_or("salience", 10)? }); }
+
+    for source in of("stat") {
+        let at = At::top(source);
+        at.allow(&[], &["base", "add", "scale-by", "clamp", "stage"])?;
+        let mut def = StatDef { name: source.name()?.to_owned(), base: at.field_int("base", 0)?, min: i32::MIN / 4, max: i32::MAX / 4, ..StatDef::default() };
+        for term in at.named("add") {
+            term.allow(&["attribute", "stat", "permille"], &[])?;
+            let source = match (term.prop_str("attribute"), term.prop_str("stat")) {
+                (Some(attribute), None) => StatSource::Attribute(AttributeId(names.get(term, "attribute", attribute)? as u8)),
+                (None, Some(stat)) => StatSource::Stat(names.stat(term, stat)?),
+                _ => return Err(term.error("add needs exactly one of attribute or stat")),
+            };
+            def.terms.push(StatTerm { source, permille: term.int_or("permille", 1000)? });
+        }
+        if let Some(scale) = at.kid("scale-by")? { for capacity in scale.args_str()? { def.scale_by.push(CapacityId(names.get(scale, "capacity", capacity)? as u8)); } }
+        if let Some(clamp) = at.kid("clamp")? { def.min = clamp.arg_int(0)?; def.max = clamp.arg_int(1)?; if def.min > def.max { return Err(clamp.error("clamp minimum exceeds maximum")); } }
+        if let Some(stage) = at.kid("stage")? { stage.allow(&["step", "cap"], &[])?; def.stage_step = stage.need_int("step")?; def.stage_cap = stage.need_int("cap")?; }
+        pack.stats.push(def);
+    }
+    pack.stat_order = stat_order(&pack.stats, &nodes)?;
+
+    for source in of("channel") {
+        let at = At::top(source);
+        at.allow(&["ablation", "transfer", "poise", "sever-at", "shock", "elemental"], &[])?;
+        pack.channels.push(ChannelDef { name: source.name()?.to_owned(), ablation: at.int_or("ablation", 0)?, transfer: at.int_or("transfer", 0)?, poise: at.int_or("poise", 0)?, sever_at: at.int_or("sever-at", 1000)?, shock: at.int_or("shock", 0)?, elemental: at.prop_bool("elemental")? });
+    }
+
+    for source in of("gauge") {
+        let at = At::top(source);
+        at.allow(&[], &["max", "start", "regen", "visibility", "persistent", "threshold"])?;
+        let mut def = GaugeDef { name: source.name()?.to_owned(), start: at.field_int("start", 1000)?, persistent: at.flag("persistent")?, rest: 1000, ..GaugeDef::default() };
+        if let Some(max) = at.kid("max")? { max.allow(&["base", "stat"], &[])?; def.max_base = max.int_or("base", 0)?; def.max_stat = max.prop_str("stat").map(|stat| names.stat(max, stat)).transpose()?; }
+        if let Some(regen) = at.kid("regen")? { regen.allow(&["rest", "stat"], &[])?; def.regen = regen.arg_int(0)?; def.rest = regen.int_or("rest", 1000)?; def.regen_stat = regen.prop_str("stat").map(|stat| names.stat(regen, stat)).transpose()?; }
+        if let Some(visibility) = at.kid("visibility")? { def.visibility = match visibility.arg_str(0)? { "banded" => Visibility::Banded, "hidden" => Visibility::Hidden, other => return Err(visibility.error(format!("unknown visibility {other}"))) }; }
+        for threshold in at.named("threshold") {
+            threshold.allow(&["below", "at-least", "status"], &[])?;
+            let (share, below) = match (threshold.prop_int::<i32>("below")?, threshold.prop_int::<i32>("at-least")?) { (Some(share), None) => (share, true), (None, Some(share)) => (share, false), _ => return Err(threshold.error("threshold needs exactly one of below or at-least")) };
+            def.thresholds.push(GaugeThreshold { share, below, status: names.status(threshold, threshold.need_str("status")?)? });
+        }
+        pack.gauges.push(def);
+    }
+
+    for source in of("body-plan") {
+        let at = At::top(source);
+        at.allow(&["engage"], &["part", "threshold"])?;
+        let mut def = BodyPlanDef { name: source.name()?.to_owned(), engage: at.int_or("engage", 3)?, wounded_at: 300, crippled_at: 600, capacity_full: vec![0; pack.capacities.len()], ..BodyPlanDef::default() };
+        let part_names: Vec<&str> = at.named("part").map(|part| part.arg_str(0)).collect::<Result<_>>()?;
+        for part in at.named("part") {
+            part.allow(&["parent", "weight", "integrity", "tags", "severable", "vital-share", "side", "source"], &["capacity", "slot"])?;
+            let name = part.arg_str(0)?;
+            let parent = match part.prop_str("parent").unwrap_or("") {
+                "" => None,
+                parent => {
+                    let index = part_names.iter().position(|known| *known == parent).ok_or_else(|| part.error(format!("unknown parent part {parent}")))?;
+                    // Parents precede children so losing a part can sweep forward over what hung from it.
+                    if index >= def.parts.len() { return Err(part.error("a part must be declared after its parent")); }
+                    Some(PartId(index as u8))
+                }
+            };
+            let mut tags = names.tag_list(part.prop_str("tags"));
+            // Every part answers to its own name, so a called shot can name it exactly.
+            let own = names.tag(name);
+            if !tags.contains(&own) { tags.push(own); tags.sort(); }
+            let mut capacities = Vec::new();
+            for capacity in part.named("capacity") {
+                let id = CapacityId(names.get(capacity, "capacity", capacity.arg_str(0)?)? as u8);
+                let amount: i32 = capacity.arg_int(1)?;
+                def.capacity_full[id.index()] += amount;
+                capacities.push((id, amount));
+            }
+            let slots = part.named("slot").map(|slot| Ok(EquipSlot(names.get(slot, "slot", slot.arg_str(0)?)? as u8))).collect::<Result<_>>()?;
+            def.parts.push(PartDef {
+                name: name.to_owned(), name_tag: own, parent, weight: part.need_int("weight")?, integrity: part.need_int("integrity")?, tags,
+                severable: part.prop_bool("severable")?, vital_share: part.int_or("vital-share", 1000)?, capacities, slots,
+                side: match part.prop_str("side").unwrap_or("center") { "center" => BodySide::Center, "left" => BodySide::Left, "right" => BodySide::Right, other => return Err(part.error(format!("unknown side {other}"))) },
+                source: part.prop_int("source")?,
+            });
+            if def.parts.last().is_some_and(|part| part.integrity <= 0) { return Err(part.error("part integrity must be positive")); }
+        }
+        if def.parts.is_empty() || def.parts.len() > 64 { return Err(at.error("a body plan needs 1..=64 parts")); }
+        for threshold in at.named("threshold") {
+            threshold.allow(&["share"], &[])?;
+            match threshold.arg_str(0)? { "wounded" => def.wounded_at = threshold.need_int("share")?, "crippled" => def.crippled_at = threshold.need_int("share")?, other => return Err(threshold.error(format!("unknown body threshold {other}; severing is authored per channel"))) }
+        }
+        pack.bodies.push(def);
+    }
+
+    for source in of("wound") {
+        let at = At::top(source);
+        at.allow(&[], &["channels", "depth", "part-tags", "severity", "bleed", "penalty", "shock", "permanent", "heal-days", "needs-treatment", "treat", "weight", "cripples"])?;
+        let depth = at.kid("depth")?.ok_or_else(|| at.error("missing field depth"))?;
+        let mut def = WoundDef {
+            name: source.name()?.to_owned(), depth_min: depth.arg_int(0)?, depth_max: depth.arg_int(1)?, severity: at.field_int("severity", 1)?, bleed: at.field_int("bleed", 0)?,
+            penalty: at.field_int("penalty", 0)?, shock: at.field_int("shock", 0)?, permanent: at.flag("permanent")?, heal_days: at.field_int("heal-days", 0)?,
+            needs_treatment: at.flag("needs-treatment")?, weight: at.field_int("weight", 1)?, cripples: at.flag("cripples")?, ..WoundDef::default()
+        };
+        if let Some(channels) = at.kid("channels")? { for channel in channels.args_str()? { def.channels.push(names.channel(channels, channel)?); } }
+        if let Some(tags) = at.kid("part-tags")? { for tag in tags.args_str()? { def.part_tags.push(names.tag(tag)); } }
+        if let Some(treat) = at.kid("treat")? { for class in treat.args_str()? { def.treat_tags.push(names.tag(&format!("treat:{class}"))); } }
+        pack.wounds.push(def);
+    }
+
+    for source in of("family") {
+        let at = At::top(source);
+        at.allow(&[], &["ability"])?;
+        pack.families.push(FamilyDef { name: source.name()?.to_owned(), abilities: at.named("ability").map(|ability| names.ability(ability, ability.arg_str(0)?)).collect::<Result<_>>()? });
+    }
+
+    for source in of("equipment") {
+        let at = At::top(source);
+        at.allow(&["slot", "integrity", "encumbrance", "natural", "tags", "mirrors-item"], &["weapon", "armor", "grants", "modifier"])?;
+        let kind = match (at.kid("weapon")?, at.kid("armor")?) {
+            (Some(weapon), None) => {
+                weapon.allow(&["family", "power", "channel", "penetration", "reach", "hands", "block"], &[])?;
+                EquipKind::Weapon(WeaponDef {
+                    family: FamilyId(names.get(weapon, "family", weapon.need_str("family")?)? as u8), power: weapon.need_int("power")?, channel: names.channel(weapon, weapon.need_str("channel")?)?,
+                    penetration: weapon.int_or("penetration", 0)?, reach: weapon.int_or("reach", 0)?, hands: weapon.int_or("hands", 1)?, block: weapon.int_or("block", 0)?,
+                })
+            }
+            (None, Some(armor)) => {
+                armor.allow(&["layer"], &["covers", "protection"])?;
+                let mut def = ArmorDef { layer: armor.int_or("layer", 1)?, ..ArmorDef::default() };
+                for covers in armor.named("covers") { let coverage: i32 = covers.arg_int(1)?; if !(0..=1000).contains(&coverage) { return Err(covers.error("coverage is permille")); } def.covers.push((names.tag(covers.arg_str(0)?), coverage)); }
+                for protection in armor.named("protection") { def.protection.push((names.channel(protection, protection.arg_str(0)?)?, protection.arg_int(1)?)); }
+                EquipKind::Armor(def)
+            }
+            _ => return Err(at.error("equipment is exactly one of weapon or armor")),
+        };
+        let mut abilities = Vec::new();
+        for grants in at.named("grants") { for ability in grants.args_str()? { abilities.push(names.ability(grants, ability)?); } }
+        pack.equipment.push(EquipmentDef {
+            name: source.name()?.to_owned(), slot: EquipSlot(names.get(at, "slot", at.need_str("slot")?)? as u8), kind, integrity: at.int_or("integrity", 100)?,
+            encumbrance: at.int_or("encumbrance", 0)?, abilities, modifiers: at.named("modifier").map(|modifier| names.modifier(modifier)).collect::<Result<_>>()?,
+            tags: names.tag_list(at.prop_str("tags")), natural: at.prop_bool("natural")?,
+        });
+    }
+
+    for source in of("item") {
+        let at = At::top(source);
+        at.allow(&["ability", "mirrors-item"], &[])?;
+        pack.items.push(ItemDef { name: source.name()?.to_owned(), ability: names.ability(at, at.need_str("ability")?)? });
+    }
+
+    for source in of("stance") {
+        let at = At::top(source);
+        at.allow(&[], &["modifier"])?;
+        pack.stances.push(StanceDef { name: source.name()?.to_owned(), modifiers: at.named("modifier").map(|modifier| names.modifier(modifier)).collect::<Result<_>>()? });
+    }
+
+    for source in of("ability") {
+        let at = At::top(source);
+        at.allow(&["tags"], &["intent", "phases", "cost", "overdraw", "selector", "effect", "telegraph", "interrupt", "cooldown", "charges", "hands", "proficiency", "aimable", "requires", "reaction", "stance"])?;
+        let mut def = AbilityDef { name: source.name()?.to_owned(), tags: names.tag_list(at.prop_str("tags")), ..AbilityDef::default() };
+        if let Some(intent) = at.kid("intent")? { for word in intent.args_str()? { if let Some(kind) = intent_kind(intent, word)? && !def.intents.contains(&kind) { def.intents.push(kind); } } }
+        if let Some(phases) = at.kid("phases")? {
+            phases.allow(&["startup", "resolve", "recovery", "active"], &[])?;
+            // `resolve` is the length of the striking motion itself and is part of the startup an observer sees.
+            def.startup = phases.int_or::<u32>("startup", 0)? + phases.int_or::<u32>("resolve", 0)?;
+            def.active = phases.int_or("active", 0)?;
+            def.recovery = phases.int_or("recovery", 0)?;
+        }
+        for cost in at.named("cost") {
+            for entry in cost.node.entries() {
+                let name = entry.name().ok_or_else(|| cost.error("cost takes gauge=amount properties"))?.value();
+                let amount = entry.value().as_integer().and_then(|value| i32::try_from(value).ok()).filter(|value| *value >= 0).ok_or_else(|| cost.error("cost amounts are non-negative integers"))?;
+                def.costs.push((names.gauge(cost, name)?, amount));
+            }
+        }
+        def.overdraw = at.flag("overdraw")?;
+        if let Some(selector) = at.kid("selector")? {
+            selector.allow(&["range", "shape"], &[])?;
+            let call = parse_call(selector, selector.arg_str(0)?)?;
+            let chosen = names.selector(selector, &call)?;
+            def.target = match chosen { Selector::Own => TargetKind::Own, Selector::Ally | Selector::Allies => TargetKind::Ally, Selector::Zone(_) => TargetKind::Zone, _ => TargetKind::Enemy };
+            // Area shapes spread from a primary target; `allies`/`enemies` need none.
+            def.shape = match selector.prop_str("shape") { Some(shape) => { let call = parse_call(selector, shape)?; names.selector(selector, &call)? } None => chosen };
+            if matches!(def.shape, Selector::Allies | Selector::Enemies) { def.target = TargetKind::Own; }
+            def.reach = match selector.prop_str("range") { None | Some("weapon") => None, Some(range) => Some(band(selector, range)?) };
+        } else { def.target = TargetKind::Own; def.shape = Selector::Own; }
+        def.effects = names.effects(at)?;
+        for telegraph in at.named("telegraph") {
+            telegraph.allow(&["at", "cue", "specificity"], &[])?;
+            def.telegraph.push(Telegraph { at: telegraph.int_or("at", 0)?, cue: CueId(names.get(telegraph, "cue", telegraph.need_str("cue")?)?), specificity: telegraph.int_or("specificity", 1)? });
+        }
+        if def.telegraph.len() > 8 { return Err(at.error("an ability has at most 8 telegraph cues")); }
+        if let Some(interrupt) = at.kid("interrupt")? {
+            interrupt.allow(&["refund", "by"], &[])?;
+            let by = interrupt.prop_str("by").unwrap_or("stagger");
+            def.interrupt = Interrupt { by_stagger: by.split_whitespace().any(|word| word == "stagger"), by_damage: by.split_whitespace().any(|word| word == "damage"), refund: interrupt.prop_bool("refund")? };
+        }
+        def.cooldown = at.field_int("cooldown", 0)?;
+        def.charges = at.field_int("charges", 0)?;
+        def.hands = at.field_int("hands", 0)?;
+        def.proficiency = at.field_int("proficiency", 0)?;
+        def.aimable = at.flag("aimable")?;
+        def.requires = names.pred(at, at.kid("requires")?.map(|requires| requires.arg_str(0)).transpose()?)?;
+        if let Some(reaction) = at.kid("reaction")? {
+            reaction.allow(&["on", "delay", "tag"], &[])?;
+            def.reaction = Some(Reaction { on: trigger_kind(reaction, reaction.need_str("on")?)?, tag: reaction.prop_str("tag").map(|tag| names.tag(tag)), delay: reaction.int_or("delay", 0)? });
+        }
+        def.stance = at.kid("stance")?.map(|stance| Ok::<_, miette::Report>(StanceId(names.get(stance, "stance", stance.arg_str(0)?)? as u8))).transpose()?;
+        pack.abilities.push(def);
+    }
+
+    for source in of("status") {
+        let at = At::top(source);
+        at.allow(&["tags"], &["stacking", "duration", "modifier", "helpless", "no-act", "no-move", "seals", "defend", "every", "on", "control", "bias", "treat", "open", "lasting"])?;
+        let mut def = StatusDef { name: source.name()?.to_owned(), tags: names.tag_list(at.prop_str("tags")), max_stacks: 1, duration: at.field_int("duration", 0)?, helpless: at.flag("helpless")?, no_act: at.flag("no-act")?, no_move: at.flag("no-move")?, open: at.flag("open")?, lasting: at.flag("lasting")?, ..StatusDef::default() };
+        if let Some(stacking) = at.kid("stacking")? {
+            stacking.allow(&["max"], &[])?;
+            def.stacking = match stacking.arg_str(0)? { "refresh" => Stacking::Refresh, "add" => Stacking::Add, "replace" => Stacking::Replace, other => return Err(stacking.error(format!("unknown stacking rule {other}"))) };
+            def.max_stacks = stacking.int_or("max", 1)?;
+        }
+        def.modifiers = at.named("modifier").map(|modifier| names.modifier(modifier)).collect::<Result<_>>()?;
+        if let Some(seals) = at.kid("seals")? { def.seals = seals.args_str()?.into_iter().map(|tag| names.tag(tag)).collect(); }
+        if let Some(defend) = at.kid("defend")? {
+            defend.allow(&["bonus", "stamina"], &[])?;
+            def.defend = Some(Defend { kind: match defend.arg_str(0)? { "block" => GuardKind::Block, "parry" => GuardKind::Parry, other => return Err(defend.error(format!("unknown guard {other}"))) }, bonus: defend.int_or("bonus", 0)?, stamina: defend.int_or("stamina", 0)? });
+        }
+        if let Some(every) = at.kid("every")? { every.allow(&[], &["effect"])?; def.interval = every.arg_int(0)?; if def.interval == 0 { return Err(every.error("a periodic interval must be positive")); } def.periodic = names.effects(every)?; }
+        for on in at.named("on") { on.allow(&[], &["effect"])?; def.triggers.push((trigger_kind(on, on.arg_str(0)?)?, names.effects(on)?)); }
+        if let Some(control) = at.kid("control")? { control.allow(&["immunity"], &[])?; def.control = true; def.immunity = control.int_or("immunity", 0)?; }
+        for bias in at.named("bias") {
+            def.bias.push(match bias.arg_str(0)? {
+                "compel" => Bias::Compel(intent_kind(bias, bias.arg_str(1)?)?.ok_or_else(|| bias.error("compel needs an intent kind"))?),
+                "forbid" => Bias::Forbid(intent_kind(bias, bias.arg_str(1)?)?.ok_or_else(|| bias.error("forbid needs an intent kind"))?),
+                "fixate" => Bias::Fixate,
+                "confuse" => Bias::Confuse,
+                other => return Err(bias.error(format!("unknown bias {other}"))),
+            });
+        }
+        if let Some(treat) = at.kid("treat")? { def.treat_tags = treat.args_str()?.into_iter().map(|class| names.tag(&format!("treat:{class}"))).collect(); }
+        pack.statuses.push(def);
+    }
+
+    for source in of("doctrine") {
+        let at = At::top(source);
+        at.allow(&[], &["rule", "utility", "retreat-below", "potion-below", "boldness", "mercy", "yields", "focus"])?;
+        let mut def = DoctrineDef { name: source.name()?.to_owned(), retreat_below: at.field_int("retreat-below", 0)?, potion_below: at.field_int("potion-below", 0)?, boldness: at.field_int("boldness", 500)?, mercy: at.flag("mercy")?, yields: at.flag("yields")?, focus: at.flag("focus")?, ..DoctrineDef::default() };
+        for rule in at.named("rule") {
+            rule.allow(&["do", "when", "target", "aim"], &[])?;
+            let action = rule.need_str("do")?;
+            let ability = match action.strip_prefix("tag:") { Some(tag) => AbilityRef::Tag(names.tag(tag)), None => AbilityRef::Id(names.ability(rule, action)?) };
+            let target = match rule.prop_str("target") { Some(target) => { let call = parse_call(rule, target)?; names.selector(rule, &call)? } None => Selector::Enemy };
+            def.rules.push(Rule { when: names.pred(rule, rule.prop_str("when"))?, ability, target, aim: rule.prop_str("aim").map(|aim| names.tag(aim)) });
+        }
+        if let Some(utility) = at.kid("utility")? {
+            for entry in utility.node.entries() {
+                let name = entry.name().ok_or_else(|| utility.error("utility takes intent=weight properties"))?.value();
+                let weight = entry.value().as_integer().and_then(|value| i32::try_from(value).ok()).ok_or_else(|| utility.error("utility weights are integers"))?;
+                def.utility.push((intent_kind(utility, name)?.ok_or_else(|| utility.error(format!("{name} is not an intent kind")))?, weight));
+            }
+        }
+        pack.doctrines.push(def);
+    }
+
+    for source in of("species") {
+        let at = At::top(source);
+        at.allow(&["body", "doctrine", "downed", "tags", "mirrors-monster"], &["attribute", "gauges", "natural", "ability", "source"])?;
+        let mut def = SpeciesDef {
+            name: source.name()?.to_owned(), body: BodyPlanId(names.get(at, "body-plan", at.need_str("body")?)?), attributes: vec![0; pack.attributes.len()],
+            doctrine: DoctrineId(names.get(at, "doctrine", at.need_str("doctrine")?)?), tags: names.tag_list(at.prop_str("tags")), downed: at.prop_bool("downed")?, ..SpeciesDef::default()
+        };
+        for attribute in at.named("attribute") { def.attributes[usize::from(names.get(attribute, "attribute", attribute.arg_str(0)?)?)] = attribute.arg_int(1)?; }
+        if let Some(gauges) = at.kid("gauges")? { for gauge in gauges.args_str()? { def.gauges.push(names.gauge(gauges, gauge)?); } }
+        for natural in at.named("natural") { def.equipment.push(EquipmentId(names.get(natural, "equipment", natural.arg_str(0)?)?)); }
+        for ability in at.named("ability") { def.abilities.push(names.ability(ability, ability.arg_str(0)?)?); }
+        for clock in at.named("source") { def.sources.push(clock.arg_str(0)?.to_owned()); }
+        pack.species.push(def);
+    }
+
+    for source in of("spec") {
+        let at = At::top(source);
+        at.allow(&["family"], &["ability", "modifier"])?;
+        pack.spec_nodes.push(SpecNodeDef {
+            name: source.name()?.to_owned(), abilities: at.named("ability").map(|ability| names.ability(ability, ability.arg_str(0)?)).collect::<Result<_>>()?,
+            modifiers: at.named("modifier").map(|modifier| names.modifier(modifier)).collect::<Result<_>>()?,
+            requires_family: at.prop_str("family").map(|family| Ok::<_, miette::Report>(FamilyId(names.get(at, "family", family)? as u8))).transpose()?,
+        });
+    }
+
+    for source in of("zone-state") {
+        let at = At::top(source);
+        at.allow(&["status"], &[])?;
+        pack.zone_tags.push(ZoneTagDef { name: source.name()?.to_owned(), status: at.prop_str("status").map(|status| names.status(at, status)).transpose()? });
+    }
+    for source in nodes.iter().filter(|source| source.category() == "reaction") {
+        let at = At::top(source);
+        at.allow(&["state", "channel", "becomes"], &["effect"])?;
+        let state = |name: &str| names.ids.values.get(&("zone-state".to_owned(), name.to_owned())).map(|id| *id as u8).ok_or_else(|| at.error(format!("unknown zone-state {name}")));
+        let (from, becomes) = (state(at.need_str("state")?)?, at.prop_str("becomes").map(state).transpose()?);
+        pack.reactions.push(EnvReactionDef { state: from, channel: names.channel(at, at.need_str("channel")?)?, becomes, effects: names.effects(at)? });
+    }
+
+    pack.rules = rules(At::top(one("rules")?))?;
+    pack.core = core(At::top(one("core")?), &mut names)?;
+    pack.tags = names.tags;
+    for (index, tag) in pack.tags.iter().enumerate() { lock.push_str(&format!("tag {tag:?} {index}\n")); }
+    lint::check(&pack, &nodes)?;
+    Ok((pack, lock))
+}
+
+/// Dependency order of derived stats; a cycle is a compile error naming a stat on it.
+fn stat_order(stats: &[StatDef], nodes: &[SourceNode]) -> Result<Vec<StatId>> {
+    let mut order = Vec::with_capacity(stats.len());
+    let mut state = vec![0u8; stats.len()];
+    fn visit(index: usize, stats: &[StatDef], state: &mut [u8], order: &mut Vec<StatId>) -> std::result::Result<(), usize> {
+        match state[index] { 2 => return Ok(()), 1 => return Err(index), _ => {} }
+        state[index] = 1;
+        for term in &stats[index].terms { if let StatSource::Stat(other) = term.source { visit(other.index(), stats, state, order)?; } }
+        state[index] = 2;
+        order.push(StatId(index as u8));
+        Ok(())
+    }
+    for index in 0..stats.len() {
+        if let Err(on_cycle) = visit(index, stats, &mut state, &mut order) {
+            let source = nodes.iter().filter(|source| source.category() == "stat").nth(on_cycle).expect("stat node");
+            return Err(source.error(format!("derived stat {} depends on itself through other stats", stats[on_cycle].name)));
+        }
+    }
+    Ok(order)
+}
+
+fn rules(at: At<'_>) -> Result<Rules> {
+    at.allow(&[], &["upkeep-ticks", "rate-band", "recovery-floor", "margin-spread", "graze-band", "crit-margin", "graze-damage", "crit-coverage", "open-crit-shift", "evasion-startup", "evasion-recovery",
+        "aim-focus", "aim-penalty", "capacity-wounded", "capacity-crippled", "debt-ticks", "health-bands", "poise-reset", "downed-upkeeps", "read-thresholds", "flee-edge", "known-confidence",
+        "cohesion-loss", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "precise-depth",
+        "signature-gain", "signature-read"])?;
+    let band = at.kid("rate-band")?.ok_or_else(|| at.error("missing field rate-band"))?;
+    let rules = Rules {
+        upkeep_ticks: at.need_field_int("upkeep-ticks")?, rate_min: band.arg_int(0)?, rate_max: band.arg_int(1)?, recovery_floor: at.need_field_int("recovery-floor")?,
+        margin_spread: at.need_field_int("margin-spread")?, graze_band: at.need_field_int("graze-band")?, crit_margin: at.need_field_int("crit-margin")?, graze_damage: at.need_field_int("graze-damage")?,
+        crit_coverage: at.field_int("crit-coverage", 1000)?, open_crit_shift: at.field_int("open-crit-shift", 0)?, evasion_startup: at.field_int("evasion-startup", 1000)?, evasion_recovery: at.field_int("evasion-recovery", 1000)?,
+        aim_focus: at.field_int("aim-focus", 1000)?, aim_penalty: at.field_int("aim-penalty", 0)?, capacity_wounded: at.field_int("capacity-wounded", 1000)?, capacity_crippled: at.field_int("capacity-crippled", 1000)?,
+        debt_ticks: at.field_int("debt-ticks", 0)?, health_bands: at.field_int("health-bands", 4)?, shock_per_damage: 0, poise_reset: at.field_int("poise-reset", 1000)?, downed_upkeeps: at.field_int("downed-upkeeps", 0)?,
+        read_thresholds: match at.kid("read-thresholds")? { Some(thresholds) => thresholds.args_int()?, None => Vec::new() },
+        flee_edge: at.field_int("flee-edge", 0)?, known_confidence: at.field_int("known-confidence", 128)?, cohesion_loss: at.field_int("cohesion-loss", 0)?, opening_ticks: at.field_int("opening-ticks", 0)?,
+        morale_ally_fell: at.field_int("morale-ally-fell", 0)?, morale_leader_fell: at.field_int("morale-leader-fell", 0)?, morale_ally_fled: at.field_int("morale-ally-fled", 0)?, morale_hurt: at.field_int("morale-hurt", 0)?,
+        momentum_gain: at.field_int("momentum-gain", 0)?, momentum_loss: at.field_int("momentum-loss", 0)?, rage_hurt: at.field_int("rage-hurt", 0)?, rage_ally_fell: at.field_int("rage-ally-fell", 0)?,
+        precise_depth: at.field_int("precise-depth", 1000)?, signature_gain: at.field_int("signature-gain", 0)?, signature_read: at.field_int("signature-read", 0)?,
+    };
+    if rules.upkeep_ticks == 0 { return Err(at.error("upkeep-ticks must be positive")); }
+    if rules.rate_min <= 0 || rules.rate_min > rules.rate_max { return Err(at.error("rate-band needs 0 < min <= max")); }
+    if rules.recovery_floor == 0 { return Err(at.error("recovery-floor must be positive so time always advances")); }
+    if rules.health_bands == 0 { return Err(at.error("health-bands must be positive")); }
+    Ok(rules)
+}
+
+fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
+    const GAUGES: &[&str] = &["vitality", "blood", "stamina", "shock", "poise", "morale", "momentum", "barrier", "control", "rage"];
+    const STATS: &[&str] = &["rate", "accuracy", "evasion", "guard", "power", "perception", "resolve", "leadership"];
+    const ABILITIES: &[&str] = &["wait", "flee", "surrender"];
+    const STATUSES: &[&str] = &["staggered", "downed", "shaken", "broken"];
+    const TAGS: &[&str] = &["tag-vital", "tag-limb", "tag-head"];
+    const CAPACITIES: &[&str] = &["grip", "mobility"];
+    let all: Vec<&str> = [GAUGES, STATS, ABILITIES, STATUSES, TAGS, CAPACITIES, &["signature"]].concat();
+    at.allow(&[], &all)?;
+    let bound = |name: &'static str| -> Result<Option<(At<'_>, &str)>> { match at.kid(name)? { Some(kid) => Ok(Some((kid, kid.arg_str(0)?))), None => Ok(None) } };
+    let gauge = |name: &'static str| -> Result<Option<GaugeId>> { bound(name)?.map(|(kid, value)| names.gauge(kid, value)).transpose() };
+    let stat = |name: &'static str| -> Result<Option<StatId>> { bound(name)?.map(|(kid, value)| names.stat(kid, value)).transpose() };
+    let ability = |name: &'static str| -> Result<Option<AbilityId>> { bound(name)?.map(|(kid, value)| names.ability(kid, value)).transpose() };
+    let status = |name: &'static str| -> Result<Option<StatusId>> { bound(name)?.map(|(kid, value)| names.status(kid, value)).transpose() };
+    let capacity = |name: &'static str| -> Result<Option<CapacityId>> { bound(name)?.map(|(kid, value)| Ok(CapacityId(names.get(kid, "capacity", value)? as u8))).transpose() };
+    let need = |name: &str| at.error(format!("core must bind {name}"));
+    let mut core = Core {
+        vitality: gauge("vitality")?.ok_or_else(|| need("vitality"))?, blood: gauge("blood")?, stamina: gauge("stamina")?, shock: gauge("shock")?, poise: gauge("poise")?, morale: gauge("morale")?,
+        momentum: gauge("momentum")?, barrier: gauge("barrier")?, control: gauge("control")?, rage: gauge("rage")?,
+        rate: stat("rate")?.ok_or_else(|| need("rate"))?, accuracy: stat("accuracy")?, evasion: stat("evasion")?, guard: stat("guard")?, power: stat("power")?, perception: stat("perception")?,
+        resolve: stat("resolve")?, leadership: stat("leadership")?,
+        wait: ability("wait")?.ok_or_else(|| need("wait"))?, flee: ability("flee")?, surrender: ability("surrender")?,
+        staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?,
+        grip: capacity("grip")?, mobility: capacity("mobility")?,
+        signature: bound("signature")?.map(|(kid, value)| Ok::<_, miette::Report>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
+        ..Core::default()
+    };
+    let tag = |names: &mut Names, name: &'static str| -> Result<Option<TagId>> { Ok(bound(name)?.map(|(_, value)| names.tag(value))) };
+    core.tag_vital = tag(names, "tag-vital")?;
+    core.tag_limb = tag(names, "tag-limb")?;
+    core.tag_head = tag(names, "tag-head")?;
+    Ok(core)
+}
+
+// ── scenarios ─────────────────────────────────────────────────────────────────────
+
+/// Looks names up in a compiled pack, for sources that reference it from outside.
+pub(crate) struct PackNames<'p> {
+    pub pack: &'p BattlePack,
+}
+
+impl PackNames<'_> {
+    fn find<T>(&self, at: At<'_>, what: &str, name: &str, list: &[T], key: impl Fn(&T) -> &str) -> Result<u16> {
+        list.iter().position(|item| key(item) == name).map(|index| index as u16).ok_or_else(|| at.error(format!("unknown {what} {name}")))
+    }
+    pub fn species(&self, at: At<'_>, name: &str) -> Result<SpeciesId> { Ok(SpeciesId(self.find(at, "species", name, &self.pack.species, |def| &def.name)?)) }
+    pub fn doctrine(&self, at: At<'_>, name: &str) -> Result<DoctrineId> { Ok(DoctrineId(self.find(at, "doctrine", name, &self.pack.doctrines, |def| &def.name)?)) }
+    pub fn equipment(&self, at: At<'_>, name: &str) -> Result<EquipmentId> { Ok(EquipmentId(self.find(at, "equipment", name, &self.pack.equipment, |def| &def.name)?)) }
+    pub fn item(&self, at: At<'_>, name: &str) -> Result<ItemRef> { Ok(ItemRef(self.find(at, "item", name, &self.pack.items, |def| &def.name)?)) }
+    pub fn attribute(&self, at: At<'_>, name: &str) -> Result<AttributeId> { Ok(AttributeId(self.find(at, "attribute", name, &self.pack.attributes, |name| name)? as u8)) }
+    pub fn gauge(&self, at: At<'_>, name: &str) -> Result<GaugeId> { Ok(GaugeId(self.find(at, "gauge", name, &self.pack.gauges, |def| &def.name)? as u8)) }
+    pub fn fact(&self, at: At<'_>, name: &str) -> Result<FactKey> { Ok(FactKey(self.find(at, "fact", name, &self.pack.facts, |def| &def.name)?)) }
+    pub fn ability(&self, at: At<'_>, name: &str) -> Result<AbilityId> { Ok(AbilityId(self.find(at, "ability", name, &self.pack.abilities, |def| &def.name)?)) }
+    pub fn wound(&self, at: At<'_>, name: &str) -> Result<WoundId> { Ok(WoundId(self.find(at, "wound", name, &self.pack.wounds, |def| &def.name)? as u8)) }
+    pub fn family(&self, at: At<'_>, name: &str) -> Result<FamilyId> { Ok(FamilyId(self.find(at, "family", name, &self.pack.families, |def| &def.name)? as u8)) }
+    pub fn tag(&self, at: At<'_>, name: &str) -> Result<TagId> { self.pack.tag(name).ok_or_else(|| at.error(format!("unknown tag {name}"))) }
+
+    /// `knows "fact" about="species:wolf" value=1 confidence=200 from="briefed"`.
+    fn knowledge(&self, at: At<'_>) -> Result<KnowledgeFact> {
+        at.allow(&["about", "value", "confidence", "from"], &[])?;
+        let subject = match at.prop_str("about") {
+            None => Subject::None,
+            Some(about) => match about.split_once(':') {
+                Some(("species", name)) => Subject::Species(self.species(at, name)?),
+                Some(("ability", name)) => Subject::Ability(self.ability(at, name)?),
+                _ => return Err(at.error("about is species:<name> or ability:<name>")),
+            },
+        };
+        let value = match at.node.get("value") {
+            None => 1,
+            Some(value) => match (value.as_integer(), value.as_string()) {
+                (Some(value), _) => i32::try_from(value).map_err(|_| at.error("value out of range"))?,
+                // A named value is a tag (a channel, a part) so content can say what a weakness is.
+                (_, Some(name)) => i32::from(self.tag(at, name)?.0),
+                _ => return Err(at.error("value is an integer or a tag name")),
+            },
+        };
+        let provenance = match at.prop_str("from").unwrap_or("briefed") { "observed" => Provenance::Observed, "trained" => Provenance::Trained, "briefed" => Provenance::Briefed, "rumor" => Provenance::Rumor, other => return Err(at.error(format!("unknown provenance {other}"))) };
+        Ok(KnowledgeFact { key: self.fact(at, at.arg_str(0)?)?, subject, value, confidence: at.int_or("confidence", 255)?, provenance, last_confirmed: 0 })
+    }
+}
+
+fn objective(at: At<'_>, text: &str, names: &PackNames<'_>, body_of: &dyn Fn(&str) -> Option<BodyPlanId>) -> Result<ScenarioObjective> {
+    let call = parse_call(at, text)?;
+    let arg = |index: usize| call.args.get(index).map(|arg| arg.name.as_str()).ok_or_else(|| at.error(format!("objective {} needs an argument", call.name)));
+    Ok(match call.name.as_str() {
+        "kill" => ScenarioObjective::Plain(Objective::Kill),
+        "incapacitate" => ScenarioObjective::Plain(Objective::Incapacitate),
+        "rout" => ScenarioObjective::Plain(Objective::Rout),
+        "escape" => ScenarioObjective::Plain(Objective::Escape),
+        "capture" => ScenarioObjective::Plain(Objective::Capture),
+        "stall" => ScenarioObjective::Plain(Objective::Stall),
+        "survive" => ScenarioObjective::Plain(Objective::Survive(arg(0)?.parse().map_err(|_| at.error("survive needs a tick count"))?)),
+        "seize" => ScenarioObjective::Plain(Objective::Seize(ZoneId(arg(0)?.parse().map_err(|_| at.error("seize needs a zone id"))?))),
+        "protect" => ScenarioObjective::Protect(arg(0)?.to_owned()),
+        "break-part" => {
+            let (who, part) = (arg(0)?, arg(1)?);
+            let body = body_of(who).ok_or_else(|| at.error(format!("unknown combatant {who}")))?;
+            let index = names.pack.bodies[body.index()].parts.iter().position(|def| def.name == part).ok_or_else(|| at.error(format!("unknown part {part}")))?;
+            ScenarioObjective::BreakPart(who.to_owned(), PartId(index as u8))
+        }
+        other => return Err(at.error(format!("unknown objective {other}"))),
+    })
+}
+
+/// Compiles every scenario file in `dir` against an already compiled battle pack.
+pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> {
+    let (nodes, _) = read_pack(dir, &["scenario"], &[])?;
+    let names = PackNames { pack };
+    let mut scenarios = Vec::new();
+    for source in &nodes {
+        let at = At::top(source);
+        at.allow(&["determinism"], &["seeds", "swap-sides", "vary", "matrix", "kit", "limits", "arena", "zone", "side", "script", "expect", "metric"])?;
+        let seeds = match at.kid("seeds")? { Some(seeds) => (seeds.arg_int(0)?, seeds.arg_int(1)?), None => (1, 2000) };
+        if seeds.0 > seeds.1 { return Err(at.error("seed range is empty")); }
+        let vary = match at.kid("vary")? { Some(vary) => { let values: Vec<i32> = vary.node.entries().iter().skip(1).map(|entry| entry.value().as_integer().and_then(|value| i32::try_from(value).ok()).ok_or_else(|| vary.error("vary values are integers"))).collect::<Result<_>>()?; if values.is_empty() { return Err(vary.error("vary needs at least one value")); } Some(Vary { name: vary.arg_str(0)?.to_owned(), values }) } None => None };
+        let limits = match at.kid("limits")? { Some(limits) => { limits.allow(&["ticks", "events"], &[])?; Limits { max_ticks: limits.int_or("ticks", 6000)?, max_events: limits.int_or("events", 20_000)? } } None => Limits { max_ticks: 6000, max_events: 20_000 } };
+        let bands = match at.kid("arena")? { Some(arena) => { arena.allow(&["bands"], &[])?; arena.need_int("bands")? } None => 1 };
+        let mut zones = Vec::new();
+        for zone in at.named("zone") {
+            zone.allow(&["from", "to", "features", "states"], &[])?;
+            let states = zone.prop_str("states").unwrap_or("").split_whitespace().map(|state| pack.zone_tags.iter().position(|def| def.name == state).map(|index| index as u8).ok_or_else(|| zone.error(format!("unknown zone-state {state}")))).collect::<Result<_>>()?;
+            let features = zone.prop_str("features").unwrap_or("").split_whitespace().map(|feature| names.tag(zone, feature)).collect::<Result<_>>()?;
+            zones.push(ZoneDef { id: ZoneId(zones.len() as u8), from: zone.int_or("from", 0)?, to: zone.int_or("to", 0)?, features, states });
+        }
+        let mut kits: BTreeMap<&str, Vec<EquipmentId>> = BTreeMap::new();
+        for kit in at.named("kit") {
+            let pieces = kit.node.entries().iter().skip(1).map(|entry| names.equipment(kit, entry.value().as_string().ok_or_else(|| kit.error("kit pieces are equipment names"))?)).collect::<Result<_>>()?;
+            if kits.insert(kit.arg_str(0)?, pieces).is_some() { return Err(kit.error("duplicate kit")); }
+        }
+        let mut sides = Vec::new();
+        let mut species_of: Vec<(String, SpeciesId)> = Vec::new();
+        for side in at.named("side") {
+            side.allow(&["objective"], &["combatant", "order"])?;
+            let mut combatants = Vec::new();
+            for combatant in side.named("combatant") {
+                combatant.allow(&["species", "doctrine", "leader", "band", "slot", "count", "retreat-below", "potion-below"], &["equip", "equip-ladder", "attribute", "carry", "knows", "injury", "gauge", "bind", "proficiency", "ability"])?;
+                let species = names.species(combatant, combatant.need_str("species")?)?;
+                let body = &pack.bodies[pack.species[species.index()].body.index()];
+                let mut def = ScenarioCombatant {
+                    name: combatant.arg_str(0)?.to_owned(), species,
+                    doctrine: match combatant.prop_str("doctrine") { Some(doctrine) => names.doctrine(combatant, doctrine)?, None => pack.species[species.index()].doctrine },
+                    attributes: Vec::new(), equipment: Vec::new(), consumables: Vec::new(), knowledge: Vec::new(), injuries: Vec::new(), start_gauges: Vec::new(), build: Build::default(),
+                    placement: Placement { band: combatant.int_or("band", 0)?, slot: combatant.int_or("slot", 0)?, zone: None }, leader: combatant.prop_bool("leader")?,
+                    retreat_below: combatant.int_or("retreat-below", 0)?, potion_below: combatant.int_or("potion-below", 0)?, count: combatant.int_or("count", 1)?, bindings: Vec::new(),
+                };
+                if def.placement.band >= bands { return Err(combatant.error("band lies outside the arena")); }
+                for equip in combatant.named("equip") {
+                    // Any property names a piece; the property name only says what it is for the reader.
+                    for entry in equip.node.entries() { def.equipment.push(names.equipment(equip, entry.value().as_string().ok_or_else(|| equip.error("equip takes equipment names"))?)?); }
+                }
+                for ladder in combatant.named("equip-ladder") {
+                    if vary.as_ref().is_none_or(|vary| vary.name != ladder.arg_str(0).unwrap_or("")) { return Err(ladder.error("equip-ladder names the scenario's vary")); }
+                    let pieces = ladder.node.entries().iter().skip(1).map(|entry| names.equipment(ladder, entry.value().as_string().ok_or_else(|| ladder.error("ladder pieces are equipment names"))?)).collect::<Result<_>>()?;
+                    def.bindings.push(Binding::Ladder(pieces));
+                }
+                for attribute in combatant.named("attribute") { def.attributes.push((names.attribute(attribute, attribute.arg_str(0)?)?, attribute.arg_int(1)?)); }
+                for carry in combatant.named("carry") { def.consumables.push((names.item(carry, carry.arg_str(0)?)?, carry.int_or("count", 1)?)); }
+                for knows in combatant.named("knows") { def.knowledge.push(names.knowledge(knows)?); }
+                for gauge in combatant.named("gauge") { def.start_gauges.push((names.gauge(gauge, gauge.arg_str(0)?)?, gauge.arg_int(1)?)); }
+                for proficiency in combatant.named("proficiency") { def.build.proficiency.push((names.family(proficiency, proficiency.arg_str(0)?)?, proficiency.arg_int(1)?)); }
+                for ability in combatant.named("ability") { def.build.abilities.push(names.ability(ability, ability.arg_str(0)?)?); }
+                for injury in combatant.named("injury") {
+                    injury.allow(&["part", "wound", "treated"], &[])?;
+                    let part = body.parts.iter().position(|def| def.name == injury.need_str("part").unwrap_or("")).ok_or_else(|| injury.error("unknown part"))?;
+                    let wound = injury.prop_str("wound").map(|wound| names.wound(injury, wound)).transpose()?;
+                    def.injuries.push(Injury { part: PartId(part as u8), wound, severity: wound.map_or(3, |wound| pack.wounds[wound.index()].severity), permanent: wound.is_none_or(|wound| pack.wounds[wound.index()].permanent), treated: injury.prop_bool("treated")? });
+                }
+                for bind in combatant.named("bind") {
+                    bind.allow(&["attribute", "gauge", "count", "present", "confidence", "about"], &[])?;
+                    if vary.is_none() { return Err(bind.error("bind needs the scenario to declare a vary")); }
+                    def.bindings.push(if let Some(attribute) = bind.prop_str("attribute") { Binding::Attribute(names.attribute(bind, attribute)?) }
+                        else if let Some(gauge) = bind.prop_str("gauge") { Binding::Gauge(names.gauge(bind, gauge)?) }
+                        else if bind.prop_bool("count")? { Binding::Count }
+                        else if bind.prop_bool("present")? { Binding::Present }
+                        else if let Some(fact) = bind.prop_str("confidence") {
+                            let subject = match bind.prop_str("about").and_then(|about| about.split_once(':')) { Some(("ability", name)) => Subject::Ability(names.ability(bind, name)?), Some(("species", name)) => Subject::Species(names.species(bind, name)?), _ => Subject::None };
+                            Binding::Confidence(KnowledgeFact { key: names.fact(bind, fact)?, subject, value: 1, confidence: 0, provenance: Provenance::Trained, last_confirmed: 0 })
+                        } else { return Err(bind.error("bind needs attribute, gauge, count, present or confidence")); });
+                }
+                species_of.push((def.name.clone(), species));
+                combatants.push(def);
+            }
+            if combatants.is_empty() { return Err(side.error("a side needs at least one combatant")); }
+            let mut orders = Vec::new();
+            for order in side.named("order") {
+                orders.push(match order.arg_str(0)? {
+                    "focus-part" => Order::FocusPart(names.tag(order, order.arg_str(1)?)?),
+                    "retreat-at" => Order::RetreatAt(order.arg_int(1)?),
+                    "hold-rear" => Order::HoldRear,
+                    other => return Err(order.error(format!("unknown order {other}"))),
+                });
+            }
+            sides.push((side, ScenarioSide { name: side.arg_str(0)?.to_owned(), objective: ScenarioObjective::Plain(Objective::Kill), orders, combatants }));
+        }
+        if sides.len() < 2 && !at.named("side").any(|_| false) && sides.is_empty() { return Err(at.error("a scenario needs at least one side")); }
+        let body_of = |name: &str| species_of.iter().find(|(known, _)| known == name).map(|(_, species)| pack.species[species.index()].body);
+        let mut built = Vec::new();
+        for (side, mut def) in sides {
+            def.objective = objective(side, side.prop_str("objective").unwrap_or("kill"), &names, &body_of)?;
+            built.push(def);
+        }
+        let mut names_seen: Vec<&str> = Vec::new();
+        for name in built.iter().flat_map(|side| side.combatants.iter().map(|combatant| combatant.name.as_str())) { if names_seen.contains(&name) { return Err(at.error(format!("duplicate combatant name {name}"))); } names_seen.push(name); }
+        let mut matrices = Vec::new();
+        for matrix in at.named("matrix") {
+            let key = matrix.arg_str(0)?;
+            let (target, field) = key.split_once('.').ok_or_else(|| matrix.error("matrix key is <side-or-combatant>.<field>"))?;
+            if !built.iter().any(|side| side.name == target || side.combatants.iter().any(|combatant| combatant.name == target)) { return Err(matrix.error(format!("unknown side or combatant {target}"))); }
+            let mut options = Vec::new();
+            for entry in matrix.node.entries().iter().skip(1) {
+                let option = entry.value().as_string().ok_or_else(|| matrix.error("matrix options are names"))?;
+                let value = match (field, option) {
+                    (_, "none") => MatrixOption::Nothing,
+                    ("weapon" | "equip", name) => MatrixOption::Equip(vec![names.equipment(matrix, name)?]),
+                    ("armor" | "kit", name) => MatrixOption::Equip(kits.get(name).cloned().ok_or_else(|| matrix.error(format!("unknown kit {name}")))?),
+                    ("doctrine", name) => MatrixOption::Doctrine(names.doctrine(matrix, name)?),
+                    _ => return Err(matrix.error(format!("unknown matrix field {field}"))),
+                };
+                options.push((option.to_owned(), value));
+            }
+            if options.is_empty() { return Err(matrix.error("a matrix needs options")); }
+            matrices.push(Matrix { target: target.to_owned(), options });
+        }
+        let mut script = Vec::new();
+        for step in at.named("script") {
+            step.allow(&["at", "remove"], &[])?;
+            let who = step.need_str("remove")?;
+            if !names_seen.contains(&who) { return Err(step.error(format!("unknown combatant {who}"))); }
+            script.push(ScenarioScript { at: step.need_int("at")?, action: ScenarioAction::Remove(who.to_owned()) });
+        }
+        let timeouts_below = match at.kid("expect")? { Some(expect) => { expect.allow(&["timeouts-below"], &[])?; expect.int_or("timeouts-below", 10)? } None => 10 };
+        let metrics = at.named("metric").map(|metric| { metric.allow(&["per"], &[])?; Ok(metric.arg_str(0)?.to_owned()) }).collect::<Result<_>>()?;
+        scenarios.push(Scenario {
+            name: source.name()?.to_owned(), determinism: at.prop_bool("determinism")?, seeds, swap_sides: at.flag("swap-sides")?, vary, matrices, limits, bands, zones,
+            sides: built, script, timeouts_below, metrics,
+        });
+    }
+    scenarios.sort_by(|a, b| a.name.cmp(&b.name));
+    Ok(ScenarioPack { battle: pack.fingerprint(), scenarios })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).expect("workspace root").to_path_buf() }
+
+    /// A scratch copy of the shipped battle pack that a test may break.
+    struct Fixture { dir: PathBuf }
+    impl Fixture {
+        fn new(name: &str) -> Fixture {
+            let dir = std::env::temp_dir().join(format!("a2-battle-{name}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            for path in source_files(&root().join("content/battle")).unwrap() { std::fs::copy(&path, dir.join(path.file_name().unwrap())).unwrap(); }
+            Fixture { dir }
+        }
+        fn append(&self, text: &str) { std::fs::write(self.dir.join("zz-extra.kdl"), text).unwrap(); }
+        fn error(&self) -> String { format!("{:?}", compile_battle_unlocked(&self.dir).expect_err("the fixture must be rejected")) }
+    }
+    impl Drop for Fixture { fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.dir); } }
+
+    #[test]
+    fn the_shipped_battle_pack_compiles_roundtrips_and_matches_its_committed_lock() {
+        let dir = root().join("content/battle");
+        let (pack, lock) = compile_battle_unlocked(&dir).unwrap();
+        assert_eq!(BattlePack::from_bytes(&pack.to_bytes()).unwrap(), pack);
+        assert_eq!(lock, std::fs::read_to_string(dir.join("ids.lock")).unwrap().replace("\r\n", "\n"), "content/battle/ids.lock is stale: rebuild the pack and commit it");
+        assert_eq!(pack.stat_order.len(), pack.stats.len());
+        let scenarios = compile_scenarios(&root().join("tests/battle/scenarios"), &pack).unwrap();
+        assert_eq!(ScenarioPack::from_bytes(&scenarios.to_bytes()).unwrap(), scenarios);
+        assert_eq!(scenarios.battle, pack.fingerprint());
+    }
+
+    #[test]
+    fn the_battle_lock_lives_inside_its_pack_and_never_touches_the_world_lock() {
+        let fixture = Fixture::new("lock");
+        let world_lock = std::fs::read(root().join("content/ids.lock")).unwrap();
+        compile_battle(&fixture.dir).unwrap();
+        assert!(fixture.dir.join("ids.lock").exists());
+        assert!(!fixture.dir.parent().unwrap().join("ids.lock").exists() || fixture.dir.parent().unwrap() != root().join("content"));
+        assert_eq!(std::fs::read(root().join("content/ids.lock")).unwrap(), world_lock);
+    }
+
+    #[test]
+    fn a_derived_stat_cycle_is_rejected_with_its_source_line() {
+        let fixture = Fixture::new("stat-cycle");
+        fixture.append("stat \"alpha\" {\n    add stat=\"beta\"\n}\nstat \"beta\" {\n    add stat=\"alpha\"\n}\n");
+        let error = fixture.error();
+        assert!(error.contains("depends on itself") && error.contains("zz-extra.kdl:"), "{error}");
+    }
+
+    #[test]
+    fn unknown_references_fields_and_expressions_name_their_source() {
+        for (extra, expected) in [
+            ("ability \"bad\" {\n    intent \"damage\"\n    effect \"damage\" channel=\"plasma\"\n}\n", "unknown channel plasma"),
+            ("ability \"bad\" {\n    intent \"damage\"\n    frobnicate 1\n}\n", "unknown field frobnicate"),
+            ("doctrine \"bad\" {\n    rule do=\"wait\" when=\"cmp(gauge-share(vitality), near, const(1))\"\n}\n", "unknown comparison near"),
+            ("doctrine \"bad\" {\n    rule do=\"wait\" when=\"sometimes(1)\"\n}\n", "unknown predicate sometimes"),
+            ("ability \"bad\" {\n    phases startup=1\n}\n", "declares no intent"),
+            ("species \"bad\" body=\"humanoid\" doctrine=\"missing\"\n", "unknown doctrine missing"),
+        ] {
+            let fixture = Fixture::new("reference");
+            fixture.append(extra);
+            let error = fixture.error();
+            assert!(error.contains(expected) && error.contains("zz-extra.kdl:"), "wanted `{expected}` in {error}");
+        }
+    }
+
+    #[test]
+    fn expressions_parse_into_the_closed_vocabulary() {
+        let fixture = Fixture::new("expr");
+        fixture.append("doctrine \"probe\" {\n    rule do=\"wait\" when=\"and(cmp(gauge-share(vitality), lt, const(400)), not(in-range(engaged)), or(exposed(any), has-tag(basic)))\" target=\"lowest(gauge-share(vitality))\"\n}\n");
+        let (pack, _) = compile_battle_unlocked(&fixture.dir).unwrap();
+        let doctrine = pack.doctrines.iter().find(|doctrine| doctrine.name == "probe").unwrap();
+        let Predicate::And(parts) = &doctrine.rules[0].when else { panic!("an and") };
+        assert!(matches!(parts[0], Predicate::Cmp(Quantity::GaugeShare(_), Op::Lt, Quantity::Const(400))));
+        assert!(matches!(&parts[1], Predicate::Not(inner) if matches!(**inner, Predicate::InRange(0))));
+        assert!(matches!(doctrine.rules[0].target, Selector::Lowest(Quantity::GaugeShare(_))));
+    }
+}

@@ -1,0 +1,25 @@
+[package]
+name = "a2-battlelab"
+description = "battlelab: scenarios, sweeps, explain, narrate, checks and benchmarks for the battle engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "battlelab"
+path = "src/main.rs"
+
+[dependencies]
+a2-base.workspace = true
+a2-battle.workspace = true
+a2-battle-text.workspace = true
+a2-cardinal.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+miette.workspace = true
+rayon.workspace = true
+
+[lints]
+workspace = true

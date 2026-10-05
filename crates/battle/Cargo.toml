@@ -1,0 +1,16 @@
+[package]
+name = "a2-battle"
+description = "Deterministic, event-driven battle engine: pack types, rules, decision interface, doctrine AI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+a2-base.workspace = true
+serde.workspace = true
+postcard.workspace = true
+blake3.workspace = true
+
+[lints]
+workspace = true

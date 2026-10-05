@@ -25,10 +25,47 @@ dependencies = [
 ]
 
 [[package]]
+name = "a2-battle"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "blake3",
+ "postcard",
+ "serde",
+]
+
+[[package]]
+name = "a2-battle-text"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "a2-battle",
+ "blake3",
+ "postcard",
+ "serde",
+]
+
+[[package]]
+name = "a2-battlelab"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "a2-battle",
+ "a2-battle-text",
+ "a2-cardinal",
+ "clap",
+ "miette",
+ "rayon",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "a2-cardinal"
 version = "0.0.0"
 dependencies = [
  "a2-base",
+ "a2-battle",
  "a2-content",
  "a2-sim",
  "blake3",
@@ -79,8 +116,10 @@ name = "a2-runner"
 version = "0.0.0"
 dependencies = [
  "a2-base",
+ "a2-battle",
  "a2-content",
  "a2-sim",
+ "blake3",
 ]
 
 [[package]]

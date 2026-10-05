@@ -1,0 +1,76 @@
+// Kernel fixtures: determinism and ordering of the bare timeline.
+
+scenario "kernel-solo-dummy" determinism=#true {
+    seeds 1 200
+    side "attacker" objective="kill" {
+        combatant "a" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+    side "dummy" objective="kill" {
+        combatant "d" species="human" doctrine="idle"
+    }
+}
+
+scenario "kernel-mirror-pair" determinism=#true {
+    seeds 1 200
+    swap-sides #true
+    side "left" objective="kill" {
+        combatant "a" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+    side "right" objective="kill" {
+        combatant "b" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+}
+
+scenario "kernel-speed-pair" determinism=#true {
+    seeds 1 200
+    side "quick" objective="kill" {
+        combatant "a" species="human" doctrine="swing" {
+            attribute "agility" 14
+            equip weapon="longsword"
+        }
+    }
+    side "steady" objective="kill" {
+        combatant "b" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+}
+
+// Three sides ready on the same tick: resolution order must come from ids alone.
+scenario "kernel-three-way" determinism=#true {
+    seeds 1 200
+    side "one" objective="kill" {
+        combatant "a" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+    side "two" objective="kill" {
+        combatant "b" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+    side "three" objective="kill" {
+        combatant "c" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+}
+
+// Nobody acts: the structural limit ends it as a recorded stalemate.
+scenario "kernel-stalemate" determinism=#true {
+    seeds 1 20
+    limits ticks=400 events=2000
+    expect timeouts-below=1000
+    side "left" objective="kill" {
+        combatant "a" species="human" doctrine="idle"
+    }
+    side "right" objective="kill" {
+        combatant "b" species="human" doctrine="idle"
+    }
+}

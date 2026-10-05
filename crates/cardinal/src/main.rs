@@ -20,6 +20,32 @@ enum Cmd {
         #[arg(long)]
         overlay: Vec<PathBuf>,
     },
+    /// Compile a battle rules directory into a battle pack.
+    BuildBattle {
+        dir: PathBuf,
+        #[arg(short, long)]
+        out: PathBuf,
+    },
+    /// Compile scenario files against a compiled battle pack.
+    BuildScenarios {
+        dir: PathBuf,
+        #[arg(long)]
+        battle_pack: PathBuf,
+        #[arg(short, long)]
+        out: PathBuf,
+    },
+}
+
+fn write(out: &std::path::Path, bytes: Vec<u8>, fingerprint: [u8; 32]) -> Result<()> {
+    if let Some(parent) = out.parent() {
+        std::fs::create_dir_all(parent).into_diagnostic()?;
+    }
+    std::fs::write(out, bytes).into_diagnostic()?;
+    #[allow(clippy::print_stdout)]
+    {
+        println!("{} {}", a2_battle::hex(&fingerprint), out.display());
+    }
+    Ok(())
 }
 
 fn main() -> Result<()> {
@@ -39,6 +65,18 @@ fn main() -> Result<()> {
                 );
             }
             Ok(())
+        }
+        Cmd::BuildBattle { dir, out } => {
+            let pack = a2_cardinal::battle::compile_battle(&dir)?;
+            write(&out, pack.to_bytes(), pack.fingerprint())
+        }
+        Cmd::BuildScenarios { dir, battle_pack, out } => {
+            let bytes = std::fs::read(&battle_pack).into_diagnostic()?;
+            let pack = a2_battle::BattlePack::from_bytes(&bytes).map_err(|error| miette::miette!("{}: {error}", battle_pack.display()))?;
+            let scenarios = a2_cardinal::battle::compile_scenarios(&dir, &pack)?;
+            let bytes = scenarios.to_bytes();
+            let fingerprint = *blake3::hash(&bytes).as_bytes();
+            write(&out, bytes, fingerprint)
         }
     }
 }

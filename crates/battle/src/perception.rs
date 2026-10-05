@@ -1,0 +1,398 @@
+//! What a combatant can tell about a fight. Decisions consume a [`CombatView`] and
+//! nothing else: no hidden gauges, no unobserved cooldowns, no doctrine of others, no
+//! random state. Two battles that differ only in what cannot be observed produce
+//! byte-identical views.
+
+use serde::{Deserialize, Serialize};
+
+use crate::engine::Battle;
+use crate::expr::{FAR, Lens, MOMENTS, Moment, Quantity, Selector};
+use crate::ids::*;
+use crate::num::share;
+use crate::pack::EquipKind;
+use crate::record::{Condition, MoraleState};
+use crate::setup::{KnowledgeFact, LifeState, Order, Subject};
+use crate::state::Phase;
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct CombatView {
+    pub now: u32,
+    pub me: SelfState,
+    pub allies: Vec<PerceivedAlly>,
+    pub enemies: Vec<PerceivedEnemy>,
+    pub intents: Vec<ObservedIntent>,
+    pub environment: Vec<ZoneTag>,
+    pub facts: Vec<KnowledgeFact>,
+    pub legal: Vec<LegalIntent>,
+}
+
+/// The decider's own exact state.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct SelfState {
+    pub id: ActorId,
+    pub side: SideId,
+    pub species: SpeciesId,
+    /// Which of the body's action clocks is deciding.
+    pub clock: u8,
+    pub doctrine: DoctrineId,
+    pub retreat_below: i32,
+    pub potion_below: i32,
+    /// `(current, maximum)` by gauge id; `(0, 0)` for gauges this body lacks.
+    pub gauges: Vec<(i32, i32)>,
+    pub stats: Vec<i32>,
+    /// Permille of the body's full capacity, by capacity id.
+    pub capacities: Vec<i32>,
+    pub parts: Vec<Condition>,
+    pub statuses: Vec<(StatusId, u8)>,
+    pub tags: Vec<TagId>,
+    pub band: u8,
+    pub slot: u8,
+    pub engaged: Vec<ActorId>,
+    pub stance: Option<StanceId>,
+    pub orders: Vec<Order>,
+    pub items: Vec<(ItemRef, u16)>,
+    pub morale: MoraleState,
+    pub leader: bool,
+    /// Ticks since each remembered moment; `FAR` when it never happened.
+    pub since: [i32; MOMENTS],
+    /// Proficiency with the weapon family in hand, permille.
+    pub proficiency: i32,
+}
+
+/// Another combatant at the viewer's precision.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Perceived {
+    pub id: ActorId,
+    pub side: SideId,
+    pub species: SpeciesId,
+    pub life: Option<LifeState>,
+    /// Vitality in coarse bands: 0 is nearly gone, the pack's band count is unhurt.
+    pub health: u8,
+    pub posture: Phase,
+    pub band: u8,
+    pub slot: u8,
+    pub distance: u8,
+    pub engaged_with_me: bool,
+    /// How many of the viewer's allies are locked with it.
+    pub pressed_by: u8,
+    /// Parts visibly not sound.
+    pub injuries: Vec<(PartId, Condition)>,
+    /// Parts with no working armor over them.
+    pub exposed: Vec<PartId>,
+    pub weapon: Option<EquipmentId>,
+    pub armor: Vec<EquipmentId>,
+    pub guarding: bool,
+    pub open: bool,
+    pub helpless: bool,
+    pub morale: MoraleState,
+    pub leader: bool,
+}
+pub type PerceivedAlly = Perceived;
+pub type PerceivedEnemy = Perceived;
+
+/// A telegraph as one observer read it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ObservedIntent {
+    pub source: ActorId,
+    pub cue: CueId,
+    pub specificity: u8,
+    /// Known only when the reading named the technique.
+    pub ability: Option<AbilityId>,
+    pub at_me: bool,
+    /// Tick the action lands, when the reading was good enough to time it.
+    pub eta: Option<u32>,
+    pub seen: u32,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ZoneTag {
+    pub zone: ZoneId,
+    pub from: u8,
+    pub to: u8,
+    pub feature: Option<TagId>,
+    pub state: Option<u8>,
+}
+
+/// One thing the decider may do now: an ability and a primary target.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub struct LegalIntent {
+    pub ability: AbilityId,
+    pub target: Option<ActorId>,
+}
+
+/// Structural cap on the choices offered to one decision.
+pub const LEGAL_CAP: usize = 48;
+
+impl CombatView {
+    pub fn gauge_share(&self, gauge: GaugeId) -> i32 {
+        self.me.gauges.get(gauge.index()).map_or(0, |&(cur, max)| share(cur, max))
+    }
+    pub fn enemy(&self, id: ActorId) -> Option<&Perceived> { self.enemies.iter().find(|enemy| enemy.id == id) }
+    pub fn other(&self, id: ActorId) -> Option<&Perceived> { self.enemy(id).or_else(|| self.allies.iter().find(|ally| ally.id == id)) }
+    pub fn confidence(&self, key: FactKey, subject: Option<Subject>) -> u8 {
+        self.facts.iter().filter(|fact| fact.key == key && subject.is_none_or(|subject| fact.subject == subject)).map(|fact| fact.confidence).max().unwrap_or(0)
+    }
+}
+
+impl Battle<'_> {
+    /// Projects truth into what combatant `a` can tell, deciding for `clock`.
+    pub(crate) fn build_view(&self, a: usize, clock: u8, view: &mut CombatView) {
+        let pack = self.pack;
+        let me = &self.st.actors[a];
+        view.now = self.st.now;
+        let own = &mut view.me;
+        own.id = me.id;
+        own.side = self.st.sides[usize::from(me.side)].id;
+        own.species = me.species;
+        own.clock = clock;
+        own.doctrine = me.doctrine;
+        own.retreat_below = me.retreat_below;
+        own.potion_below = me.potion_below;
+        own.gauges.clear();
+        own.gauges.extend(me.gauges.iter().map(|gauge| if gauge.present { (gauge.cur, gauge.max) } else { (0, 0) }));
+        own.stats.clear();
+        own.stats.extend_from_slice(&me.stats);
+        own.capacities.clear();
+        let body = &pack.bodies[me.body.index()];
+        own.capacities.extend(me.capacities.iter().zip(&body.capacity_full).map(|(&value, &full)| share(value, full)));
+        own.parts.clear();
+        own.parts.extend(me.parts.iter().map(|part| part.condition));
+        own.statuses.clear();
+        own.statuses.extend(me.statuses.iter().map(|status| (status.status, status.stacks)));
+        own.tags.clear();
+        own.tags.extend_from_slice(&pack.species[me.species.index()].tags);
+        for status in &me.statuses { own.tags.extend_from_slice(&pack.statuses[status.status.index()].tags); }
+        for gear in me.gear.iter().filter(|gear| !gear.lost) { own.tags.extend_from_slice(&pack.equipment[gear.def.index()].tags); }
+        own.tags.sort_unstable();
+        own.tags.dedup();
+        own.band = me.band;
+        own.slot = me.slot;
+        own.engaged.clear();
+        own.engaged.extend(me.engaged.iter().map(|&other| self.st.actors[usize::from(other)].id));
+        own.stance = me.stance;
+        own.orders.clear();
+        own.orders.extend_from_slice(&self.st.sides[usize::from(me.side)].orders);
+        own.items.clear();
+        own.items.extend(me.items.iter().map(|&(item, carried, used)| (item, carried - used)));
+        own.morale = me.morale;
+        own.leader = me.leader;
+        for (slot, &moment) in own.since.iter_mut().zip(&me.moments) {
+            *slot = if moment == 0 { FAR } else { i32::try_from(self.st.now + 1 - moment).expect("tick distance fits") };
+        }
+        own.proficiency = self.wielded_proficiency(a);
+
+        view.allies.clear();
+        view.enemies.clear();
+        for (index, other) in self.st.actors.iter().enumerate() {
+            if index == a || matches!(other.life, LifeState::Fled) { continue; }
+            let perceived = self.perceive(a, index);
+            if other.side == me.side { view.allies.push(perceived); } else { view.enemies.push(perceived); }
+        }
+        view.intents.clear();
+        view.intents.extend_from_slice(&me.intents);
+        view.environment.clear();
+        for zone in &self.st.zones {
+            for &feature in &zone.def.features { view.environment.push(ZoneTag { zone: zone.def.id, from: zone.def.from, to: zone.def.to, feature: Some(feature), state: None }); }
+            for &state in &zone.states { view.environment.push(ZoneTag { zone: zone.def.id, from: zone.def.from, to: zone.def.to, feature: None, state: Some(state) }); }
+        }
+        view.facts.clear();
+        view.facts.extend_from_slice(&me.facts);
+        view.legal.clear();
+        self.legal(a, clock, &mut view.legal);
+    }
+
+    /// What `viewer` can see of `index`: bands, posture, visible gear and injuries.
+    fn perceive(&self, viewer: usize, index: usize) -> Perceived {
+        let pack = self.pack;
+        let (me, other) = (&self.st.actors[viewer], &self.st.actors[index]);
+        let bands = i32::from(pack.rules.health_bands.max(1));
+        let vitality = other.gauges[pack.core.vitality.index()];
+        // The band is the ceiling of the share, so a living combatant never reads as band 0
+        // and exact vitality inside a band is invisible.
+        let health = if vitality.max <= 0 || vitality.cur <= 0 { 0 } else {
+            u8::try_from((i64::from(vitality.cur) * i64::from(bands) + i64::from(vitality.max) - 1) / i64::from(vitality.max)).expect("band fits")
+        };
+        let mut injuries = Vec::new();
+        let mut exposed = Vec::new();
+        for (part, state) in other.parts.iter().enumerate() {
+            let id = PartId(part as u8);
+            if state.condition != Condition::Sound { injuries.push((id, state.condition)); }
+            if state.condition != Condition::Gone && !self.armored(index, part) { exposed.push(id); }
+        }
+        let mut weapon = None;
+        let mut armor = Vec::new();
+        for gear in other.gear.iter().filter(|gear| !gear.lost) {
+            let def = &pack.equipment[gear.def.index()];
+            match def.kind {
+                EquipKind::Weapon(_) if !def.natural && weapon.is_none() => weapon = Some(gear.def),
+                EquipKind::Armor(_) if gear.integrity > 0 => armor.push(gear.def),
+                _ => {}
+            }
+        }
+        let flag = |test: fn(&crate::pack::StatusDef) -> bool| other.statuses.iter().any(|status| test(&pack.statuses[status.status.index()]));
+        let engaged_with_me = me.engaged.binary_search(&(index as u16)).is_ok();
+        let pressed_by = other.engaged.iter().filter(|&&engager| self.st.actors[usize::from(engager)].side == me.side && usize::from(engager) != viewer).count();
+        Perceived {
+            id: other.id, side: self.st.sides[usize::from(other.side)].id, species: other.species,
+            life: Some(other.life), health,
+            posture: other.clocks.first().map_or(Phase::Idle, |clock| clock.phase),
+            band: other.band, slot: other.slot, distance: me.band.abs_diff(other.band),
+            engaged_with_me, pressed_by: u8::try_from(pressed_by).unwrap_or(u8::MAX),
+            injuries, exposed, weapon, armor,
+            guarding: flag(|def| def.defend.is_some()), open: flag(|def| def.open), helpless: flag(|def| def.helpless) || other.life == LifeState::Downed,
+            morale: other.morale, leader: other.leader,
+        }
+    }
+}
+
+/// Reads quantities from what a view shows. `who` selects the decider or one of the others.
+pub struct ViewLens<'a> {
+    pub view: &'a CombatView,
+    pub other: Option<&'a Perceived>,
+    pub rules: &'a crate::pack::Rules,
+    pub pack: &'a crate::pack::BattlePack,
+}
+
+impl Lens for ViewLens<'_> {
+    fn stat(&self, stat: StatId) -> i32 {
+        if self.other.is_some() { 0 } else { self.view.me.stats.get(stat.index()).copied().unwrap_or(0) }
+    }
+    fn gauge(&self, gauge: GaugeId) -> (i32, i32) {
+        match self.other {
+            None => self.view.me.gauges.get(gauge.index()).copied().unwrap_or((0, 0)),
+            // Only vitality is perceptible in others, and only as a band.
+            Some(other) if gauge == self.pack.core.vitality => (i32::from(other.health), i32::from(self.rules.health_bands.max(1))),
+            Some(_) => (0, 0),
+        }
+    }
+    fn status_stacks(&self, status: StatusId) -> i32 {
+        if self.other.is_some() { return 0; }
+        self.view.me.statuses.iter().find(|(id, _)| *id == status).map_or(0, |(_, stacks)| i32::from(*stacks))
+    }
+    fn part_condition(&self, tag: TagId) -> i32 {
+        let body = match self.other { None => self.pack.species[self.view.me.species.index()].body, Some(other) => self.pack.species[other.species.index()].body };
+        let parts = &self.pack.bodies[body.index()].parts;
+        let tagged = |part: usize| parts.get(part).is_some_and(|def| def.tags.contains(&tag));
+        match self.other {
+            None => self.view.me.parts.iter().enumerate().filter(|(part, _)| tagged(*part)).map(|(_, condition)| *condition as i32).max().unwrap_or(0),
+            Some(other) => other.injuries.iter().filter(|(part, _)| tagged(part.index())).map(|(_, condition)| *condition as i32).max().unwrap_or(0),
+        }
+    }
+    fn part_integrity_share(&self, tag: TagId) -> i32 {
+        // Integrity is not perceptible beyond the condition ladder; read it from the rung.
+        match self.part_condition(tag) { 0 => 1000, 1 => 600, 2 => 250, _ => 0 }
+    }
+    fn capacity(&self, capacity: CapacityId) -> i32 {
+        if self.other.is_some() { 1000 } else { self.view.me.capacities.get(capacity.index()).copied().unwrap_or(0) }
+    }
+    fn count(&self, selector: &Selector) -> i32 {
+        let active = |list: &[Perceived]| list.iter().filter(|other| other.life == Some(LifeState::Active)).count() as i32;
+        match selector {
+            Selector::Own => 1,
+            Selector::Ally | Selector::Allies => active(&self.view.allies),
+            Selector::Enemy | Selector::Enemies => active(&self.view.enemies),
+            Selector::Nearest => self.view.me.engaged.len() as i32,
+            _ => 0,
+        }
+    }
+    fn ticks_since(&self, moment: Moment) -> i32 { if self.other.is_some() { FAR } else { self.view.me.since[moment as usize] } }
+    fn known_confidence(&self, fact: FactKey) -> i32 {
+        let subject = self.other.map(|other| Subject::Species(other.species));
+        i32::from(self.view.confidence(fact, subject))
+    }
+    fn threat_eta(&self) -> i32 {
+        self.view.intents.iter().filter(|intent| intent.at_me).filter_map(|intent| intent.eta)
+            .map(|eta| i32::try_from(eta.saturating_sub(self.view.now)).expect("eta fits")).min().unwrap_or(FAR)
+    }
+    fn proficiency(&self) -> i32 { if self.other.is_some() { 0 } else { self.view.me.proficiency } }
+    fn has_tag(&self, tag: TagId) -> bool {
+        match self.other { None => self.view.me.tags.binary_search(&tag).is_ok(), Some(other) => self.pack.species[other.species.index()].tags.contains(&tag) }
+    }
+    fn exposed(&self, tag: Option<TagId>) -> bool {
+        let shows = |other: &Perceived| {
+            let parts = &self.pack.bodies[self.pack.species[other.species.index()].body.index()].parts;
+            other.exposed.iter().any(|part| tag.is_none_or(|tag| parts[part.index()].tags.contains(&tag)))
+        };
+        match self.other { Some(other) => shows(other), None => self.view.enemies.iter().filter(|enemy| enemy.life == Some(LifeState::Active)).any(shows) }
+    }
+    fn in_range(&self, bands: u8) -> bool {
+        self.view.enemies.iter().any(|enemy| enemy.life == Some(LifeState::Active) && enemy.distance <= bands)
+    }
+    fn ability_ready(&self, ability: AbilityId) -> bool { self.view.legal.iter().any(|legal| legal.ability == ability) }
+    fn known_threshold(&self) -> i32 { i32::from(self.rules.known_confidence) }
+    fn of_actor(&self, quantity: &Quantity) -> i32 {
+        crate::expr::quantity(quantity, &ViewLens { view: self.view, other: None, rules: self.rules, pack: self.pack })
+    }
+}
+
+impl Battle<'_> {
+    /// How specifically `observer` can read a telegraph of `ability`: its perception,
+    /// sharpened by how well it knows that technique's signature.
+    fn reading(&self, observer: usize, ability: AbilityId) -> u8 {
+        let pack = self.pack;
+        let known = pack.core.signature.map_or(0, |key| i32::from(crate::knowledge::confidence(&self.st.actors[observer], key, Subject::Ability(ability))));
+        let perception = self.stat(observer, pack.core.perception) + pack.rules.signature_read * known / 255;
+        pack.rules.read_thresholds.iter().take_while(|threshold| perception >= **threshold).count() as u8
+    }
+
+    /// A telegraph cue becomes visible: every enemy able to watch records what it
+    /// could make of it. This is a different event from the action's start.
+    pub(crate) fn observe_cue(&mut self, actor: usize, clock: u8, index: usize) {
+        let pack = self.pack;
+        let Some(action) = self.st.actors[actor].clocks[usize::from(clock)].action.clone() else { return; };
+        let telegraph = pack.abilities[action.ability.index()].telegraph[index];
+        let (source, side) = (self.st.actors[actor].id, self.st.actors[actor].side);
+        for observer in 0..self.st.actors.len() {
+            if self.st.actors[observer].side == side || self.st.actors[observer].life != LifeState::Active || self.helpless(observer) { continue; }
+            let specificity = telegraph.specificity.min(self.reading(observer, action.ability));
+            if specificity == 0 { continue; }
+            let intent = ObservedIntent {
+                source, cue: telegraph.cue, specificity,
+                ability: (specificity >= 3).then_some(action.ability),
+                at_me: action.targets.first().is_some_and(|target| usize::from(*target) == observer),
+                eta: (specificity >= 2).then_some(action.resolve_at),
+                seen: self.st.now,
+            };
+            let fighter = &mut self.st.actors[observer];
+            // One reading per source: a later, sharper cue replaces the vaguer one.
+            match fighter.intents.iter_mut().find(|known| known.source == source) {
+                Some(known) => { if intent.specificity >= known.specificity { *known = intent; } }
+                None => fighter.intents.push(intent),
+            }
+            let observer_id = fighter.id;
+            self.emit(crate::record::EventKind::ActionIntentObserved { observer: observer_id, source, cue: telegraph.cue, specificity, ability: intent.ability, eta: intent.eta }, Some(action.event));
+        }
+    }
+
+    /// An action resolved or was cancelled: nobody is watching it come any more. Those
+    /// who watched it through know its signature a little better.
+    pub(crate) fn forget_intents(&mut self, source: ActorId) {
+        let pack = self.pack;
+        let ability = self.index_of(source).and_then(|actor| self.st.actors[actor].clocks.iter().find_map(|clock| clock.action.as_ref().map(|action| action.ability)));
+        for observer in 0..self.st.actors.len() {
+            let fighter = &mut self.st.actors[observer];
+            let Some(at) = fighter.intents.iter().position(|intent| intent.source == source) else { continue; };
+            fighter.intents.remove(at);
+            if let (Some(key), Some(ability)) = (pack.core.signature, ability) && pack.rules.signature_gain > 0 {
+                let subject = Subject::Ability(ability);
+                let confidence = crate::knowledge::confidence(fighter, key, subject).saturating_add(pack.rules.signature_gain);
+                let fact = KnowledgeFact { key, subject, value: 1, confidence, provenance: crate::setup::Provenance::Observed, last_confirmed: self.st.now.max(1) };
+                let cause = self.st.root;
+                self.learn(observer, fact, cause);
+            }
+        }
+    }
+
+    /// Enemies with a reaction subscribed to actions beginning get to answer this one.
+    pub(crate) fn react_to_action(&mut self, actor: usize, _target: usize, ability: AbilityId, cause: EventId) {
+        let pack = self.pack;
+        let side = self.st.actors[actor].side;
+        let tags = pack.abilities[ability.index()].tags.as_slice();
+        for other in 0..self.st.actors.len() {
+            if self.st.actors[other].side == side || self.st.actors[other].life != LifeState::Active { continue; }
+            // Only what the reactor has actually read can set it off.
+            if !self.st.actors[other].intents.iter().any(|intent| intent.source == self.st.actors[actor].id) { continue; }
+            self.fire(crate::pack::TriggerKind::ActionBegun, other, Some(actor), Some(tags), cause, 0);
+        }
+    }
+}

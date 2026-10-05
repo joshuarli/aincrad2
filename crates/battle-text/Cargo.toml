@@ -1,0 +1,17 @@
+[package]
+name = "a2-battle-text"
+description = "Battle narration: phrasebook, battle storylets, beat composer, prose and sheet fragments"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+a2-base.workspace = true
+a2-battle.workspace = true
+serde.workspace = true
+postcard.workspace = true
+blake3.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,258 @@
+//! Scenarios: authored fixtures that turn a seed into a `Setup`. Cardinal compiles
+//! them from KDL; tools and the determinism runner load the compiled pack.
+//!
+//! A scenario may be a family of related fights: a `vary` ladder and any number of
+//! `matrix` axes span a set of cells, and every cell is run with the same seeds so
+//! differences between cells are not noise (common random numbers).
+
+use serde::{Deserialize, Serialize};
+
+use crate::ids::*;
+use crate::pack::{BattlePack, LoadError, frame, unframe};
+use crate::setup::*;
+
+pub const SCENARIO_FORMAT: u32 = 1;
+pub const SCENARIO_MAGIC: [u8; 4] = *b"A2BS";
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct ScenarioPack {
+    /// Fingerprint of the battle pack the ids in here belong to.
+    pub battle: [u8; 32],
+    pub scenarios: Vec<Scenario>,
+}
+
+impl ScenarioPack {
+    pub fn to_bytes(&self) -> Vec<u8> { frame(SCENARIO_MAGIC, SCENARIO_FORMAT, self) }
+    pub fn from_bytes(bytes: &[u8]) -> Result<ScenarioPack, LoadError> { unframe(SCENARIO_MAGIC, SCENARIO_FORMAT, bytes) }
+    pub fn get(&self, name: &str) -> Option<&Scenario> { self.scenarios.iter().find(|scenario| scenario.name == name) }
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Scenario {
+    pub name: String,
+    /// Included in the cross-target determinism run.
+    pub determinism: bool,
+    /// Inclusive seed range sweeps use.
+    pub seeds: (u64, u64),
+    /// Combatant ids are handed out in reverse side order on odd seeds, so whatever
+    /// advantage a lower id carries is shared evenly.
+    pub swap_sides: bool,
+    pub vary: Option<Vary>,
+    pub matrices: Vec<Matrix>,
+    pub limits: Limits,
+    pub bands: u8,
+    pub zones: Vec<ZoneDef>,
+    pub sides: Vec<ScenarioSide>,
+    pub script: Vec<ScenarioScript>,
+    /// Permille of seeds allowed to end at a structural limit.
+    pub timeouts_below: u16,
+    pub metrics: Vec<String>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Vary {
+    pub name: String,
+    pub values: Vec<i32>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Matrix {
+    /// Name of the side or combatant the axis applies to.
+    pub target: String,
+    pub options: Vec<(String, MatrixOption)>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum MatrixOption {
+    /// Replaces whatever is carried in the equipment's slot.
+    Equip(Vec<EquipmentId>),
+    Doctrine(DoctrineId),
+    Knowledge(Vec<KnowledgeFact>),
+    Nothing,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ScenarioSide {
+    pub name: String,
+    pub objective: ScenarioObjective,
+    pub orders: Vec<Order>,
+    pub combatants: Vec<ScenarioCombatant>,
+}
+
+/// An objective whose combatant references are still names.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ScenarioObjective {
+    Plain(Objective),
+    Protect(String),
+    BreakPart(String, PartId),
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ScenarioCombatant {
+    pub name: String,
+    pub species: SpeciesId,
+    pub doctrine: DoctrineId,
+    pub attributes: Vec<(AttributeId, i32)>,
+    pub equipment: Vec<EquipmentId>,
+    pub consumables: Vec<(ItemRef, u16)>,
+    pub knowledge: Vec<KnowledgeFact>,
+    pub injuries: Vec<Injury>,
+    pub start_gauges: Vec<(GaugeId, i32)>,
+    pub build: Build,
+    pub placement: Placement,
+    pub leader: bool,
+    pub retreat_below: i32,
+    pub potion_below: i32,
+    /// How many copies of this combatant take the field.
+    pub count: u8,
+    pub bindings: Vec<Binding>,
+}
+
+/// How the scenario's `vary` value changes a combatant.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Binding {
+    /// Wears the first `value` pieces of the list.
+    Ladder(Vec<EquipmentId>),
+    Attribute(AttributeId),
+    /// Fields `value` copies.
+    Count,
+    /// Takes the field only when the value is nonzero.
+    Present,
+    /// Starts the gauge at `value`.
+    Gauge(GaugeId),
+    /// Knows the fact with `value` as its confidence.
+    Confidence(KnowledgeFact),
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ScenarioScript {
+    pub at: u32,
+    pub action: ScenarioAction,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ScenarioAction {
+    Remove(String),
+}
+
+/// One point in a scenario's family: an index into `vary` and one option per matrix.
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Default, Serialize, Deserialize)]
+pub struct Cell {
+    pub vary: Option<usize>,
+    pub matrix: Vec<usize>,
+}
+
+/// A scenario turned into a fight, with the names its combatants and sides were given.
+pub struct Instance {
+    pub setup: Setup,
+    pub actors: Vec<(String, ActorId)>,
+    pub sides: Vec<(String, SideId)>,
+}
+
+impl Scenario {
+    /// Every cell, the vary ladder outermost, in authored order.
+    pub fn cells(&self) -> Vec<Cell> {
+        let varies: Vec<Option<usize>> = match &self.vary { Some(vary) => (0..vary.values.len()).map(Some).collect(), None => vec![None] };
+        let mut cells = Vec::new();
+        for vary in varies {
+            let mut choice = vec![0usize; self.matrices.len()];
+            loop {
+                cells.push(Cell { vary, matrix: choice.clone() });
+                let mut axis = self.matrices.len();
+                loop {
+                    if axis == 0 { break; }
+                    axis -= 1;
+                    choice[axis] += 1;
+                    if choice[axis] < self.matrices[axis].options.len() { break; }
+                    choice[axis] = 0;
+                    if axis == 0 { axis = usize::MAX; break; }
+                }
+                if self.matrices.is_empty() || axis == usize::MAX { break; }
+            }
+        }
+        cells
+    }
+
+    pub fn cell_label(&self, cell: &Cell) -> String {
+        let mut parts = Vec::new();
+        if let (Some(vary), Some(index)) = (&self.vary, cell.vary) { parts.push(format!("{}={}", vary.name, vary.values[index])); }
+        for (matrix, &choice) in self.matrices.iter().zip(&cell.matrix) { parts.push(format!("{}={}", matrix.target, matrix.options[choice].0)); }
+        parts.join(" ")
+    }
+
+    /// Builds the fight for one seed and cell.
+    pub fn instantiate(&self, pack: &BattlePack, seed: u64, cell: &Cell) -> Instance {
+        let value = match (&self.vary, cell.vary) { (Some(vary), Some(index)) => Some(vary.values[index]), _ => None };
+        let swapped = self.swap_sides && seed % 2 == 1;
+        let order: Vec<usize> = if swapped { (0..self.sides.len()).rev().collect() } else { (0..self.sides.len()).collect() };
+        let mut combatants = Vec::new();
+        let mut actors = Vec::new();
+        let mut next = 0u16;
+        for side_index in order {
+            let side = &self.sides[side_index];
+            for template in &side.combatants {
+                let mut combatant = template.clone();
+                for (matrix, &choice) in self.matrices.iter().zip(&cell.matrix) {
+                    if matrix.target != side.name && matrix.target != template.name { continue; }
+                    match &matrix.options[choice].1 {
+                        MatrixOption::Equip(pieces) => {
+                            for &piece in pieces {
+                                let slot = pack.equipment[piece.index()].slot;
+                                combatant.equipment.retain(|worn| pack.equipment[worn.index()].slot != slot);
+                                combatant.equipment.push(piece);
+                            }
+                        }
+                        MatrixOption::Doctrine(doctrine) => combatant.doctrine = *doctrine,
+                        MatrixOption::Knowledge(facts) => combatant.knowledge.extend_from_slice(facts),
+                        MatrixOption::Nothing => {}
+                    }
+                }
+                let mut count = combatant.count.max(1);
+                if let Some(value) = value {
+                    for binding in &template.bindings {
+                        match binding {
+                            Binding::Ladder(pieces) => combatant.equipment.extend(pieces.iter().take(usize::try_from(value.max(0)).expect("ladder step fits"))),
+                            Binding::Attribute(attribute) => { combatant.attributes.retain(|(id, _)| id != attribute); combatant.attributes.push((*attribute, value)); }
+                            Binding::Count => count = u8::try_from(value.clamp(0, 255)).expect("clamped"),
+                            Binding::Present => if value == 0 { count = 0; },
+                            Binding::Gauge(gauge) => combatant.start_gauges.push((*gauge, value)),
+                            Binding::Confidence(fact) => if value > 0 { combatant.knowledge.push(KnowledgeFact { confidence: u8::try_from(value.clamp(0, 255)).expect("clamped"), ..*fact }); },
+                        }
+                    }
+                }
+                for copy in 0..count {
+                    let id = ActorId(next);
+                    next += 1;
+                    actors.push((if count > 1 { format!("{}-{}", template.name, copy + 1) } else { template.name.clone() }, id));
+                    combatants.push(CombatantSetup {
+                        id, side: SideId(side_index as u8), species: combatant.species, body: pack.species[combatant.species.index()].body,
+                        attributes: combatant.attributes.clone(), build: combatant.build.clone(),
+                        equipment: combatant.equipment.iter().map(|&equipment| Equipped { slot: pack.equipment[equipment.index()].slot, equipment, integrity: pack.equipment[equipment.index()].integrity, provenance: 0 }).collect(),
+                        consumables: combatant.consumables.clone(), injuries: combatant.injuries.clone(), start_gauges: combatant.start_gauges.clone(),
+                        knowledge: combatant.knowledge.clone(), doctrine: combatant.doctrine, placement: combatant.placement, leader: combatant.leader,
+                        retreat_below: combatant.retreat_below, potion_below: combatant.potion_below,
+                    });
+                }
+            }
+        }
+        let id_of = |name: &str| actors.iter().find(|(known, _)| known == name).map(|(_, id)| *id);
+        let sides = self.sides.iter().enumerate().map(|(index, side)| SideSetup {
+            id: SideId(index as u8),
+            objective: match &side.objective {
+                ScenarioObjective::Plain(objective) => *objective,
+                // A ward or quarry the cell left out leaves nothing to protect or break.
+                ScenarioObjective::Protect(name) => id_of(name).map_or(Objective::Kill, Objective::Protect),
+                ScenarioObjective::BreakPart(name, part) => id_of(name).map_or(Objective::Kill, |id| Objective::BreakPart(id, *part)),
+            },
+            orders: side.orders.clone(),
+        }).collect();
+        let script = self.script.iter().filter_map(|step| match &step.action {
+            ScenarioAction::Remove(name) => id_of(name).map(|id| ScriptStep { when: ScriptWhen::At(step.at), action: ScriptAction::Remove(id) }),
+        }).collect();
+        Instance {
+            setup: Setup { seed, limits: self.limits, arena: Arena { zones: self.zones.clone(), bands: self.bands }, sides, combatants, script },
+            actors,
+            sides: self.sides.iter().enumerate().map(|(index, side)| (side.name.clone(), SideId(index as u8))).collect(),
+        }
+    }
+}

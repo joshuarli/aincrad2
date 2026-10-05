@@ -16,6 +16,8 @@ a2-protocol = { path = "crates/protocol" }
 a2-sim = { path = "crates/sim" }
 a2-analysis = { path = "crates/analysis" }
 a2-cardinal = { path = "crates/cardinal" }
+a2-battle = { path = "crates/battle" }
+a2-battle-text = { path = "crates/battle-text" }
 
 # simulation-side dependencies (wasm-ok, no_std-capable where possible).
 # Adding anything here for base/content/protocol/sim needs a DECISIONS.md entry.

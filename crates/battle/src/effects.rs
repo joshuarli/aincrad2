@@ -1,0 +1,219 @@
+//! Applying the closed effect vocabulary. Every ability, item, status tick, trigger
+//! and script goes through `apply_effect`; nothing changes a combatant any other way.
+
+use crate::engine::{Battle, Ctx, TRIGGER_DEPTH};
+use crate::expr::{holds, quantity};
+use crate::ids::*;
+use crate::num::{RngTag, pm, stream};
+use crate::pack::*;
+use crate::record::{Condition, Degree, EventKind};
+use crate::setup::{KnowledgeFact, LifeState, Provenance, SocialEvent, SocialKind, Subject};
+use crate::stats::TruthLens;
+
+impl Battle<'_> {
+    pub(crate) fn apply_effects(&mut self, effects: &[Effect], ctx: Ctx, target: usize) {
+        for effect in effects { self.apply_effect(effect, ctx, target); }
+    }
+
+    pub(crate) fn apply_effect(&mut self, effect: &Effect, ctx: Ctx, target: usize) {
+        let pack = self.pack;
+        let pick = |who: &Who| match who { Who::Target => target, Who::Actor => ctx.actor };
+        let present = |battle: &Self, index: usize| matches!(battle.st.actors[index].life, LifeState::Active | LifeState::Downed);
+        match effect {
+            Effect::Damage(spec) => {
+                if !present(self, target) { return; }
+                let struck = self.strike(spec, ctx, target);
+                if struck.degree >= Degree::Hit && struck.delivered > 0 && !spec.on_hit.is_empty() {
+                    let ctx = Ctx { cause: struck.event, ..ctx };
+                    self.apply_effects(&spec.on_hit, ctx, struck.target);
+                }
+            }
+            Effect::Gauge { gauge, amount, share, who } => {
+                let subject = pick(who);
+                if !present(self, subject) { return; }
+                let value = quantity(amount, &TruthLens { battle: self, who: subject, actor: ctx.actor });
+                let value = if *share { pm(self.st.actors[subject].gauges[gauge.index()].max, value) } else { value };
+                // Restoring vitality never raises the fallen: that takes stabilization.
+                if *gauge == pack.core.vitality && value > 0 && self.st.actors[subject].life != LifeState::Active { return; }
+                self.change_gauge(subject, *gauge, value, ctx.cause, true);
+            }
+            Effect::Treat { class, who } => {
+                let subject = pick(who);
+                if !present(self, subject) { return; }
+                let (by, id) = (self.st.actors[ctx.actor].id, self.st.actors[subject].id);
+                for index in 0..self.st.actors[subject].wounds.len() {
+                    let wound = self.st.actors[subject].wounds[index];
+                    if wound.treated || !pack.wounds[wound.wound.index()].treat_tags.contains(class) { continue; }
+                    self.st.actors[subject].wounds[index].treated = true;
+                    self.emit(EventKind::Treated { actor: id, by, part: Some(wound.part), wound: Some(wound.wound) }, Some(ctx.cause));
+                }
+                while let Some(index) = self.st.actors[subject].statuses.iter().position(|status| !status.held && pack.statuses[status.status.index()].treat_tags.contains(class)) {
+                    self.remove_status(subject, index, ctx.cause);
+                }
+            }
+            Effect::ApplyStatus { status, ticks, stacks, who } => {
+                let subject = pick(who);
+                self.apply_status(subject, crate::statuses::Applying { status: *status, ticks: *ticks, stacks: (*stacks).max(1), by: Some(ctx.actor), held: false }, ctx.cause);
+            }
+            Effect::RemoveStatus { tag, who } => {
+                let subject = pick(who);
+                while let Some(index) = self.st.actors[subject].statuses.iter().position(|status| !status.held && pack.statuses[status.status.index()].tags.contains(tag)) {
+                    self.remove_status(subject, index, ctx.cause);
+                }
+            }
+            Effect::Wound { wound, part } => {
+                if !present(self, target) { return; }
+                let body = &pack.bodies[self.st.actors[target].body.index()];
+                let Some(part) = (0..body.parts.len()).find(|&index| body.parts[index].tags.contains(part) && self.st.actors[target].parts[index].condition != Condition::Gone) else { return; };
+                let def = &pack.wounds[wound.index()];
+                self.st.actors[target].wounds.push(crate::state::WoundState { part: PartId(part as u8), wound: *wound, severity: def.severity, treated: false, old: false });
+                self.st.actors[target].dirty = true;
+                let id = self.st.actors[target].id;
+                let event = self.emit(EventKind::WoundCreated { target: id, part: PartId(part as u8), kind: *wound, severity: def.severity }, Some(ctx.cause));
+                if def.cripples { self.set_condition(target, part, Condition::Crippled, Some(ctx.actor), event, ctx.depth); }
+            }
+            Effect::Sever { part } => {
+                if !present(self, target) { return; }
+                let body = &pack.bodies[self.st.actors[target].body.index()];
+                if let Some(part) = (0..body.parts.len()).find(|&index| body.parts[index].tags.contains(part) && self.st.actors[target].parts[index].condition != Condition::Gone) {
+                    self.set_condition(target, part, Condition::Gone, Some(ctx.actor), ctx.cause, ctx.depth);
+                }
+            }
+            Effect::ShiftTime { ticks, who } => { let subject = pick(who); if self.st.actors[subject].life == LifeState::Active { self.shift_time(subject, *ticks); } }
+            Effect::Move { dir, bands } => {
+                // The mover is the actor; `target` is who it moves toward or away from.
+                let from = self.st.actors[ctx.actor].band;
+                let step = match dir {
+                    MoveDir::Toward => (i16::from(self.st.actors[target].band) - i16::from(from)).signum(),
+                    MoveDir::Away => if target == ctx.actor { self.away(ctx.actor) } else { let toward = (i16::from(self.st.actors[target].band) - i16::from(from)).signum(); if toward == 0 { self.away(ctx.actor) } else { -toward } },
+                };
+                let limit = if *dir == MoveDir::Toward { i16::from(from.abs_diff(self.st.actors[target].band)) } else { i16::from(*bands) };
+                let to = (i16::from(from) + step * i16::from(*bands).min(limit)).clamp(0, i16::from(self.st.bands) - 1) as u8;
+                self.relocate(ctx.actor, to, false, ctx.cause, ctx.depth);
+            }
+            Effect::Push { bands } | Effect::Pull { bands } => {
+                if !present(self, target) || target == ctx.actor { return; }
+                let (from, origin) = (self.st.actors[target].band, self.st.actors[ctx.actor].band);
+                let outward: i16 = if from > origin { 1 } else if from < origin { -1 } else { -self.away(ctx.actor) };
+                let step = if matches!(effect, Effect::Push { .. }) { outward } else { -outward };
+                let mut to = from;
+                for _ in 0..*bands {
+                    let next = i16::from(to) + step;
+                    // Forced movement stops at the edge of the field and never drags past the puller.
+                    if next < 0 || next >= i16::from(self.st.bands) || (matches!(effect, Effect::Pull { .. }) && to == origin) { break; }
+                    to = next as u8;
+                }
+                self.relocate(target, to, true, ctx.cause, ctx.depth);
+            }
+            Effect::Summon { species, count } => {
+                let def = &pack.species[species.index()];
+                let (side, placement) = { let me = &self.st.actors[ctx.actor]; (self.st.sides[usize::from(me.side)].id, crate::setup::Placement { band: me.band, slot: me.slot, zone: None }) };
+                let by = self.st.actors[ctx.actor].id;
+                for _ in 0..*count {
+                    let id = ActorId(self.st.actors.last().map_or(0, |last| last.id.0) + 1);
+                    let setup = crate::setup::CombatantSetup {
+                        id, side, species: *species, body: def.body, attributes: Vec::new(), build: Default::default(), equipment: Vec::new(), consumables: Vec::new(),
+                        injuries: Vec::new(), start_gauges: Vec::new(), knowledge: Vec::new(), doctrine: def.doctrine, placement, leader: false, retreat_below: 0, potion_below: 0,
+                    };
+                    self.enter(&setup);
+                    self.emit(EventKind::Summoned { actor: id, by: Some(by) }, Some(ctx.cause));
+                }
+            }
+            Effect::Reveal { fact, value } => {
+                // The target learns something true about the actor's kind, having been shown it.
+                if !present(self, target) { return; }
+                let subject = Subject::Species(self.st.actors[ctx.actor].species);
+                self.learn(target, KnowledgeFact { key: *fact, subject, value: *value, confidence: u8::MAX, provenance: Provenance::Observed, last_confirmed: self.st.now.max(1) }, ctx.cause);
+            }
+            Effect::Trigger { ability } => {
+                if ctx.depth >= TRIGGER_DEPTH { let id = self.st.actors[ctx.actor].id; self.emit(EventKind::TriggerCapped { actor: id }, Some(ctx.cause)); return; }
+                let next = Ctx { ability: Some(*ability), depth: ctx.depth + 1, counter: self.bump(ctx.actor), ..ctx };
+                self.apply_effects(&pack.abilities[ability.index()].effects, next, target);
+            }
+            Effect::If { when, then, otherwise } => {
+                let branch = if holds(when, &TruthLens { battle: self, who: target, actor: ctx.actor }) { then } else { otherwise };
+                self.apply_effects(branch, ctx, target);
+            }
+            Effect::Repeat { times, effects } => {
+                for round in 0..*times {
+                    // Each repetition is its own blow with its own draws.
+                    let ctx = Ctx { counter: ctx.counter ^ ((u32::from(round) + 1) << 24), ..ctx };
+                    self.apply_effects(effects, ctx, target);
+                }
+            }
+            Effect::Leave(how) => self.leave(ctx, *how),
+            Effect::Stabilize => {
+                if self.st.actors[target].life != LifeState::Downed || self.st.actors[target].stable { return; }
+                self.st.actors[target].stable = true;
+                let (id, by) = (self.st.actors[target].id, self.st.actors[ctx.actor].id);
+                let event = self.emit(EventKind::Stabilized { actor: id, by }, Some(ctx.cause));
+                if target != ctx.actor {
+                    self.st.actors[ctx.actor].rescues += 1;
+                    self.st.social.push(SocialEvent { kind: SocialKind::AllyRescued, subject: by, object: Some(id), cause: event });
+                }
+            }
+            Effect::Protect { status, ticks } => {
+                if target == ctx.actor || !present(self, target) { return; }
+                self.st.actors[ctx.actor].protecting = Some((target as u16, self.st.now + *ticks));
+                self.apply_status(ctx.actor, crate::statuses::Applying { ticks: *ticks, ..crate::statuses::Applying::new(*status, Some(ctx.actor)) }, ctx.cause);
+            }
+            Effect::Tempo => {
+                if self.st.actors[target].life != LifeState::Active { return; }
+                let (id, by) = (self.st.actors[target].id, self.st.actors[ctx.actor].id);
+                self.emit(EventKind::TempoGranted { actor: id, by }, Some(ctx.cause));
+                // A credit is an early decision: recovery already under way is cut short.
+                self.shift_time(target, -i32::MAX);
+            }
+        }
+    }
+
+    /// Flight and surrender. Flight gives every engaged enemy its reaction and a chance
+    /// to run the fugitive down, so breaking away is harder the more enemies hold on.
+    fn leave(&mut self, ctx: Ctx, how: Leave) {
+        let pack = self.pack;
+        let actor = ctx.actor;
+        if self.st.actors[actor].life != LifeState::Active { return; }
+        let id = self.st.actors[actor].id;
+        match how {
+            Leave::Surrender => {
+                // Yielding only works if everyone still fighting on the other side takes prisoners.
+                let side = self.st.actors[actor].side;
+                let refuser = self.st.actors.iter().find(|other| other.side != side && other.life == LifeState::Active && !pack.doctrines[other.doctrine.index()].mercy).map(|other| other.id);
+                match refuser {
+                    Some(by) => { self.emit(EventKind::SurrenderRefused { actor: id, by }, Some(ctx.cause)); }
+                    None => self.depart(actor, Leave::Surrender, ctx.cause),
+                }
+            }
+            Leave::Flee => {
+                let tags = pack.species[self.st.actors[actor].species.index()].tags.as_slice();
+                let mut draws = stream(self.st.seed, RngTag::MarginPerturbation, u64::from(id.0), u64::from(ctx.counter));
+                let spread = u32::try_from(pack.rules.margin_spread.max(0)).expect("spread is not negative") + 1;
+                for engager in self.st.actors[actor].engaged.clone() {
+                    let engager = usize::from(engager);
+                    self.fire(TriggerKind::LeavesReach, engager, Some(actor), Some(tags), ctx.cause, ctx.depth);
+                    if self.st.actors[actor].life != LifeState::Active || self.helpless(actor) { return; }
+                    let pursues = self.st.actors[engager].life == LifeState::Active && !self.helpless(engager) && !self.has_flag(engager, |def| def.no_act || def.no_move);
+                    if !pursues { continue; }
+                    let perturbation = draws.range(0, spread) as i32 - draws.range(0, spread) as i32;
+                    let margin = self.rate(actor) as i32 - self.rate(engager) as i32 + pack.rules.flee_edge + perturbation;
+                    if margin < 0 {
+                        let by = self.st.actors[engager].id;
+                        self.emit(EventKind::Caught { actor: id, by }, Some(ctx.cause));
+                        return;
+                    }
+                }
+                self.depart(actor, Leave::Flee, ctx.cause);
+            }
+        }
+    }
+
+    /// Records something a combatant found out during the fight.
+    pub(crate) fn learn(&mut self, actor: usize, fact: KnowledgeFact, cause: EventId) {
+        let before = crate::knowledge::confidence(&self.st.actors[actor], fact.key, fact.subject);
+        crate::knowledge::remember(self.pack, &mut self.st.actors[actor], fact);
+        if before < self.pack.rules.known_confidence && fact.confidence >= self.pack.rules.known_confidence {
+            let id = self.st.actors[actor].id;
+            self.emit(EventKind::FactLearned { actor: id, fact: fact.key }, Some(cause));
+        }
+    }
+}
