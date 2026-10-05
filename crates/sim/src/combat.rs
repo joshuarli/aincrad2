@@ -351,6 +351,93 @@ mod tests {
     }
 
     #[test]
+    fn routine_encounters_leave_no_battle_records() {
+        let mut world=fixture(1);
+        assert!(world.combat(&[PlayerId(0)],LocationId(0),MonsterId(0),1,EpisodeId(0),0));
+        assert!(world.battles.is_empty());
+    }
+
+    #[test]
+    fn fatal_encounter_preserves_ordered_hits_and_death_receipt() {
+        let mut world=fixture(1);world.players[0].body.hp=10;
+        world.players[0].proficiency.insert(SkillId(1),Permille::ZERO);
+        assert!(!world.combat(&[PlayerId(0)],LocationId(0),MonsterId(0),1,EpisodeId(0),0));
+        let battle=&world.battles[0];
+        assert_eq!(battle.participants[0].hp,10);
+        assert_eq!(battle.participants[0].attack,40);
+        assert_eq!(battle.result,BattleResult::Defeated);
+        let BattleStep::Hit(hit)=&battle.steps[0] else {panic!("ambush is the first hit");};
+        assert_eq!(hit.attacker,BattleCombatant::Monster(0));assert_eq!(hit.target,BattleCombatant::Player(PlayerId(0)));
+        assert!(hit.surprise);assert_eq!((hit.attack,hit.defense,hit.variance,hit.damage),(15,0,1000,15));
+        assert_eq!((hit.hp_before,hit.hp_after),(10,0));
+        let Life::Dead {event,..}=world.players[0].life else {panic!("lethal encounter");};
+        assert!(battle.events.contains(&event));assert_eq!(world.battle_for_event(event),Some(battle));
+        assert!(matches!(battle.steps[1],BattleStep::Death {player:PlayerId(0),event:e} if e==event));
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn raid_encounters_preserve_healing_and_exact_player_damage() {
+        let mut world=boss_fixture();world.content.monsters[0].hp=120;
+        world.players[0].body.hp=100;world.players[0].policy.potion_below=Permille::ONE;
+        world.players[1].body.hp=100;world.players[1].policy.potion_below=Permille::ONE;
+        assert!(world.combat(&[PlayerId(0),PlayerId(1)],LocationId(0),MonsterId(0),1,EpisodeId(0),0));
+        let battle=&world.battles[0];assert_eq!(battle.raid,Some(RaidId(0)));assert_eq!(battle.result,BattleResult::Won);
+        let hits:Vec<_>=battle.steps.iter().filter_map(|step|if let BattleStep::Hit(hit)=step {Some(hit)}else{None}).collect();
+        assert_eq!((hits[0].attacker,hits[0].hp_before,hits[0].hp_after),(BattleCombatant::Player(PlayerId(0)),120,80));
+        assert_eq!((hits[1].attacker,hits[1].hp_before,hits[1].hp_after),(BattleCombatant::Player(PlayerId(1)),80,40));
+        assert!(battle.steps.iter().any(|step|matches!(step,BattleStep::Potion {healed:115,hp_before:85,hp_after:200,..})));
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn raid_retreat_links_its_receipt_to_the_encounter() {
+        let mut world=boss_fixture();world.players[0].body.hp=100;
+        world.players[0].policy.retreat_below=Permille::ONE;
+        assert!(world.encounters(PlayerId(0),LocationId(0),60,4,EpisodeId(0)).retreated);
+        let battle=&world.battles[0];assert_eq!(battle.result,BattleResult::Retreated);
+        let event=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="retreated").unwrap();
+        assert!(battle.events.contains(&event.id));world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn every_boss_attempt_preserves_phase_preparation_and_outcome() {
+        let mut world=boss_fixture();world.raids[0].prepared[2].1=99;
+        world.fight_boss(PlayerId(0),EpisodeId(0));
+        let battle=&world.battles[0];assert_eq!(battle.result,BattleResult::Won);
+        let phases:Vec<_>=battle.steps.iter().filter_map(|step|if let BattleStep::Phase {phase,surprise,prepared_pattern,..}=step {Some((*phase,*surprise,*prepared_pattern))}else{None}).collect();
+        assert_eq!(phases,vec![(1,false,Some(0)),(2,false,Some(1)),(3,true,Some(99))]);
+        for name in ["boss-attempt","boss-surprise","boss-cleared"] {
+            let event=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name==name).unwrap();
+            assert!(battle.events.contains(&event.id));
+        }
+        world.validate_invariants().unwrap();
+        let mut failed=boss_fixture();failed.content.bosses[0].phases[0].hp=10000;
+        failed.fight_boss(PlayerId(0),EpisodeId(0));assert_eq!(failed.battles[0].result,BattleResult::Retreated);
+    }
+
+    #[test]
+    fn retained_battles_survive_restore_and_repeat_exactly() {
+        let mut world=boss_fixture();world.content_fp=world.content.fingerprint();
+        let before=world.snapshot();let content=world.content.clone();
+        world.fight_boss(PlayerId(0),EpisodeId(0));
+        let restored=World::restore(&content,&world.snapshot()).unwrap();assert_eq!(restored.battles,world.battles);assert_eq!(restored.hash(),world.hash());
+        let mut repeated=World::restore(&content,&before).unwrap();repeated.fight_boss(PlayerId(0),EpisodeId(0));
+        assert_eq!(repeated.hash(),world.hash());
+        let mut invalid=world.clone();invalid.battles[0].events.push(EventId(u32::MAX));
+        assert!(World::restore(&content,&invalid.snapshot()).unwrap_err().contains("battle"));
+    }
+
+    #[test]
+    fn xp_progression_changes_body_without_chronicle_emission() {
+        let mut world=fixture(1);world.content.tuning.hp_per_level=20;
+        world.players[0].body.hp_max=220;world.players[0].body.hp=100;
+        let events=world.chronicle.clone();world.gain_xp(PlayerId(0),2500);
+        assert_eq!((world.players[0].body.level,world.players[0].body.xp,world.players[0].body.hp,world.players[0].body.hp_max),(3,500,140,260));
+        assert_eq!(world.chronicle,events);
+    }
+
+    #[test]
     fn authored_group_danger_changes_encounter_xp_rewards() {
         let mut w=fixture(1);w.content.tuning.encounter_group_danger_after=2;w.content.tuning.encounter_group_danger_cap=0;
         assert_eq!(w.danger_share(&[PlayerId(0)],MonsterId(0),4),200);
