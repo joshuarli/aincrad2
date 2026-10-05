@@ -664,8 +664,10 @@ impl World {
         let leader=if present.contains(&c.created_by){c.created_by}else{self.respected_leader(&present)};
         let raid_id=RaidId(u32::try_from(self.raids.len()).expect("raids fit"));
         let mut prepared=Vec::new();
-        let patterns:Vec<Belief>=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(|b|self.content.facts[b.key.kind.index()].name=="boss-pattern"&&b.key.a==u32::from(boss.0)).cloned()).collect();
-        for listener in &present {for belief in &patterns {let sender=present.iter().find(|p|self.players[p.index()].beliefs.iter().any(|b|b==belief)).copied().expect("pattern source");if sender!=*listener{self.tell_fact(sender,*listener,belief.clone());}}}
+        // Sharing can reinforce or contest a donor's held belief. Preserve each
+        // original sender with its frozen claim before modifying any listener.
+        let patterns:Vec<(PlayerId,Belief)>=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(|b|self.content.facts[b.key.kind.index()].name=="boss-pattern"&&b.key.a==u32::from(boss.0)).map(move |belief|(*p,belief.clone()))).collect();
+        for listener in &present {for (sender,belief) in &patterns {if sender!=listener{self.tell_fact(*sender,*listener,belief.clone());}}}
         for phase in 0..self.content.bosses[boss.index()].phases.len() {
             let best=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(move |b|b.key.a==u32::from(boss.0)&&b.key.b==phase as u32+1).map(move |b|(*p,b))).filter(|(_,b)|self.content.facts[b.key.kind.index()].name=="boss-pattern").max_by_key(|(p,b)|(b.confidence,std::cmp::Reverse(*p)));
             if let Some((_,belief))=best {prepared.push((phase as u16+1,belief.value,belief.confidence));}
@@ -929,6 +931,27 @@ mod tests {
         for p in [PlayerId(1),PlayerId(2)] {w.propose(p,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
         w.players[2].body.location=LocationId(1);w.time=SimTime(10);w.open_commitment(CommitmentId(0));assert!(w.raids.is_empty());w.time=SimTime(40);w.open_commitment(CommitmentId(0));
         assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.players[2].raid,None);assert_eq!(w.commitments[0].obligations[2].status,OStatus::Broken(BreakReason::NoShow));assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+    }
+    #[test]
+    fn raid_pattern_sharing_keeps_original_senders_when_donors_learn_conflicting_claims() {
+        let mut w=fixture();let kind=FactKindId(w.content.facts.len() as u16);
+        w.content.facts.push(FactKindDef {id:kind,name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:true,floor:1,cap:256});
+        for raw in 0..2 {w.content.patterns.push(PatternDef {id:PatternId(raw),name:format!("Pattern {raw}")});}
+        w.content.bosses[0].phases.push(BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(0),hp:10,attack:1,targets:1});
+        let key=FactKey {kind,a:0,b:1};
+        let original=Belief {key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
+        let conflicting=Belief {key,value:1,confidence:Permille::new(800),source:Source::Innate,..original.clone()};
+        w.learn(PlayerId(0),original.clone());w.learn(PlayerId(1),conflicting.clone());
+        w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
+        for player in [PlayerId(1),PlayerId(2)] {w.propose(player,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
+        w.time=SimTime(40);let mut repeated=w.clone();
+        w.open_commitment(CommitmentId(0));repeated.open_commitment(CommitmentId(0));
+        assert_eq!(w.hash(),repeated.hash());assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1),PlayerId(2)]);
+        let held=|player:usize|w.players[player].beliefs.iter().find(|belief|belief.key==key).unwrap();
+        assert!(held(0).contested);assert_ne!(held(0),&original);assert_ne!(held(1),&conflicting);
+        assert_eq!(held(2).value,0);assert_eq!(held(2).source,Source::Told(PlayerId(0)));assert!(held(2).contested);
+        assert_eq!(w.raids[0].prepared,vec![(1,0,Permille::ONE)]);
+        w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
     }
     #[test]
     fn raid_attendance_resolves_before_deadline_when_meeting_window_equals_grace() {
