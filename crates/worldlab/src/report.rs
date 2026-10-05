@@ -138,7 +138,11 @@ fn battle_pill(saved:&SavedRun,battle:&BattleRecord)->String {
         };
         write!(card,"<span class=\"battle-step\" role=\"listitem\"><span class=\"step-number\">{}.</span> {}</span>",index+1,escape(&text)).expect("string write");
     }
-    write!(card,"</span><span class=\"h\">Result</span><span class=\"r\">{}</span></span></span>",result).expect("string write");card
+    write!(card,"</span><span class=\"h\">Result</span><span class=\"r\">{}</span>",result).expect("string write");
+    if battle.result==BattleResult::Won&&saved.world.chronicle.iter().any(|event|battle.events.contains(&event.id)&&kind(saved,event)=="retreated") {
+        card.push_str("<span class=\"r\">Hunting ended with a retreat after this victory.</span>");
+    }
+    card.push_str("</span></span>");card
 }
 fn player_pill(saved:&SavedRun,id:PlayerId,standings:&Standings,biographies:&BiographyIndex,battles:&BattleIndex)->String {
     let Some(player)=saved.world.players.get(id.index()) else{return escape("a player");};
@@ -549,6 +553,21 @@ mod tests {
         assert!(html.contains(".bio .p-battle > .battle-card{position:static"));
         assert!(html.contains(".pill:focus-within > .card"));
         assert!(!card.contains("surprise bonus"));
+    }
+    #[test]
+    fn a_linked_hunting_retreat_preserves_the_battle_victory() {
+        let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
+        let retreat=event(&mut saved,"retreated",vec![PlayerId(0),PlayerId(1)],100);
+        saved.world.players[0].life=a2_sim::state::Life::Dead {at:SimTime(100),event:death};
+        let mut battle=recorded_battle(&saved,vec![death]);battle.result=BattleResult::Won;
+        let mut survivor=battle.participants[0].clone();survivor.player=PlayerId(1);battle.participants.push(survivor);
+        let note="Hunting ended with a retreat after this victory.";
+        assert!(!battle_pill(&saved,&battle).contains(note),"an unrelated retreat cannot explain this battle");
+        battle.events.push(retreat);let card=battle_pill(&saved,&battle);
+        assert!(card.contains("Result</span><span class=\"r\">Victory</span>"));
+        assert!(card.contains(note));
+        assert!(!card.contains(&format!("{} retreated",history::player_name(&saved.world,&saved.content,PlayerId(0)))));
+        battle.result=BattleResult::Defeated;assert!(!battle_pill(&saved,&battle).contains(note));
     }
     #[test]
     fn battle_links_use_explicit_event_ids_and_deduplicate_each_fight() {
