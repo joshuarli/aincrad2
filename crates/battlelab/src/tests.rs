@@ -162,6 +162,36 @@ fn the_battle_sheet_has_one_article_tier_switches_and_strikes_that_expand_in_pla
 }
 
 #[test]
+fn a_blows_outcome_continues_its_sentence_or_follows_it_and_the_damage_it_tells_is_what_reached_vitality() {
+    use a2_battle::EventKind;
+    use a2_battle_text::reading::{Reading, Viewpoint};
+    let lab = lab();
+    let (mut clauses, mut states, mut tallies) = (0, 0, 0);
+    for name in ["party-3v3-wolves", "party-vs-kobolds", "duel-mirror", "boss-floor1"] {
+        for seed in 1..=4 {
+            let told = crate::tell::Told::new(&lab, lab.scenario(name).unwrap(), seed, 0).unwrap();
+            let sheet = a2_battle_text::sheet::sheet(&Reading::new(told.source(&lab)), Viewpoint::Omniscient, &a2_battle_text::Plain);
+            let label = format!("{name} seed {seed}");
+            // A clause is inside its sentence: before the full stop, after a for and before a damage.
+            for clause in sheet.split("<span class=\"outcome clause\" data-damage=\"").skip(1) {
+                let (damage, rest) = clause.split_once("\">").unwrap();
+                let (said, after) = rest.split_once("</span>").unwrap();
+                assert!(said.starts_with(" for ") && said.contains(" damage") && after.starts_with('.') && damage.parse::<i32>().unwrap() > 0, "{label}: `{said}` then `{after}`");
+                clauses += 1;
+                states += usize::from(said.contains(", leaving "));
+            }
+            tallies += sheet.matches("<span class=\"outcome\" data-damage=").count();
+            // What the blow by blow tells never exceeds what the log recorded as taken from vitality.
+            let told_damage: i32 = sheet.split("data-damage=\"").skip(1).map(|rest| rest.split('"').next().unwrap().parse::<i32>().unwrap()).sum();
+            let recorded: i32 = told.outcome.log.events.iter().map(|event| match event.kind { EventKind::DamageApplied { vitality, .. } => vitality.max(0), _ => 0 }).sum();
+            assert!(told_damage <= recorded, "{label}: told {told_damage} of {recorded}");
+        }
+    }
+    assert!(clauses > 20 && tallies > 20, "blows are told in their sentence ({clauses}) and after it ({tallies})");
+    assert!(states > 0, "a status a blow left its target in is told in its sentence");
+}
+
+#[test]
 fn pronouns_come_from_the_dossier_and_default_to_they() {
     use a2_battle_text::narrate::{Tier, narrate};
     use a2_battle_text::reading::{Reading, Source, Viewpoint};
@@ -533,7 +563,7 @@ fn terms_of_the_rules_are_mentions_and_the_plain_resolver_gives_the_text_as_it_a
     };
     let mut in_prose = std::collections::BTreeSet::new();
     let mut in_calculation = std::collections::BTreeSet::new();
-    let mut pinned = 0;
+    let (mut pinned, mut outcomes) = (0, 0);
     for name in ["duel-mirror", "duel-armor-ladder", "duel-conditioning", "party-3v3-wolves", "boss-floor1"] {
         let told = crate::tell::Told::new(&lab, lab.scenario(name).unwrap(), 7, 0).unwrap();
         let source = told.source(&lab);
@@ -587,11 +617,29 @@ fn terms_of_the_rules_are_mentions_and_the_plain_resolver_gives_the_text_as_it_a
         let wrapped = sheet(&reading, Viewpoint::Omniscient, &|_: Mention, label: &str| format!("\u{1}{}\u{2}", escape(label)));
         assert!(wrapped.contains('\u{1}'));
         assert_eq!(wrapped.replace(['\u{1}', '\u{2}'], ""), plain, "{name}");
+        // What the sheet adds to the blow by blow is what each blow did, as clauses and tallies. Without them every
+        // sentence is the narrator's, word for word.
+        let bare = without_outcomes(&plain);
+        for sentence in &narrate(&reading, Tier::Full, Viewpoint::Omniscient).sentences { assert!(bare.contains(&escape(&sentence.text)), "{name}: the sheet changed the sentence `{}`", sentence.text); }
+        outcomes += plain.matches("data-damage=").count();
     }
+    assert!(outcomes > 0, "the fights deal damage the sheet tells");
     assert!(pinned > 500, "the fights exercise the calculation's wording: {pinned} lines");
     // Between them these fights name every family of term the engine's own vocabulary has a word for.
     for wanted in ["entity", "part", "ability", "status"] { assert!(in_prose.contains(wanted), "no {wanted} is named in any telling: {in_prose:?}"); }
     for wanted in ["entity", "part", "ability", "status", "wound", "gauge", "stat", "channel", "attribute", "capacity", "concept"] { assert!(in_calculation.contains(wanted), "no {wanted} is named in any calculation: {in_calculation:?}"); }
+}
+
+/// A sheet with what each blow did taken out: the spans of damage and statuses, with the space a tally follows its sentence by.
+fn without_outcomes(sheet: &str) -> String {
+    let mut out = String::new();
+    let mut rest = sheet;
+    while let Some(start) = rest.find("<span class=\"outcome") {
+        out.push_str(rest[..start].strip_suffix(' ').unwrap_or(&rest[..start]));
+        rest = &rest[start + rest[start..].find("</span>").expect("an outcome closes") + "</span>".len()..];
+    }
+    out.push_str(rest);
+    out
 }
 
 #[test]

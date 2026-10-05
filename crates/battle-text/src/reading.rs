@@ -391,15 +391,7 @@ impl<'a> Reading<'a> {
     fn weigh(&mut self) {
         let source = self.source;
         let events = &source.log.events;
-        // A status laid again on someone still under it changes nothing a reader would see;
-        // and one that works on its bearer a little at a time (a venom, a fire) is news the
-        // first time it takes hold, not each time it is renewed after lapsing.
-        let mut carrying: Vec<(ActorId, a2_battle::StatusId)> = Vec::new();
-        let renewed: Vec<bool> = events.iter().map(|event| match event.kind {
-            EventKind::StatusApplied { actor, status, .. } => { let known = carrying.contains(&(actor, status)); if !known { carrying.push((actor, status)); } known }
-            EventKind::StatusExpired { actor, status } => { if source.pack.statuses[status.index()].periodic.is_empty() { carrying.retain(|entry| *entry != (actor, status)); } false }
-            _ => false,
-        }).collect();
+        let renewed = renewals(source);
         for beat in &mut self.beats {
             let positions: Vec<usize> = beat.evidence.iter().filter_map(|id| source.index_of(*id)).collect();
             let weight = |index: usize| -> i32 {
@@ -433,6 +425,19 @@ impl<'a> Reading<'a> {
             beat.followups = positions.iter().copied().filter(|&index| index != beat.lead && weight(index) >= line && followup(&events[index].kind) && !redundant(&events[index].kind)).collect();
         }
     }
+}
+
+/// For each event of the log, whether it lays a status again on someone still under it.
+/// That changes nothing a reader would see; and one that works on its bearer a little at
+/// a time (a venom, a fire) is news the first time it takes hold, not each time it is
+/// renewed after lapsing.
+pub(crate) fn renewals(source: Source<'_>) -> Vec<bool> {
+    let mut carrying: Vec<(ActorId, a2_battle::StatusId)> = Vec::new();
+    source.log.events.iter().map(|event| match event.kind {
+        EventKind::StatusApplied { actor, status, .. } => { let known = carrying.contains(&(actor, status)); if !known { carrying.push((actor, status)); } known }
+        EventKind::StatusExpired { actor, status } => { if source.pack.statuses[status.index()].periodic.is_empty() { carrying.retain(|entry| *entry != (actor, status)); } false }
+        _ => false,
+    }).collect()
 }
 
 /// Records that a part has come to at least `condition`.

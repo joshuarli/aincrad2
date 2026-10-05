@@ -6,7 +6,7 @@
 //! one another. Things of this world (a player, a place, a kept fight) and terms of the
 //! rules (a status, a gauge, a word of the report's own) are entries alike, so the page's
 //! script needs to know nothing of either.
-use std::cell::RefCell;
+use std::cell::{Cell,OnceCell,RefCell};
 use std::collections::{BTreeMap,BTreeSet,VecDeque};
 use std::fmt::{Display,Write};
 use std::ops::Range;
@@ -15,7 +15,7 @@ use a2_analysis::told::{Entity,Mentioned,Rule};
 use a2_base::ids::{BossId,EventId,FightId,ItemId,ItemKindId,LocationId,MonsterId,PlayerId};
 use a2_sim::bridge::FightRecord;
 use a2_sim::state::Life;
-use super::codex::{Term,Word};
+use super::codex::{class_name,place_name,NamedTerms,Term,Word};
 use super::{escape,gear_name,grouped,proper_name,rarity_name,Standings};
 use crate::storage::SavedRun;
 
@@ -112,10 +112,14 @@ impl Prose {
 pub(super) struct Ctx<'a> {
     pub(super) saved:&'a SavedRun,pub(super) standings:Standings,
     pub(super) biographies:BiographyIndex,battles:BattleIndex,library:RefCell<Library>,
+    /// The terms prose may name without saying so, built the first time it is needed.
+    pub(super) names:OnceCell<NamedTerms>,
+    /// The entry being written, which prose in it does not link back to.
+    pub(super) writing:Cell<Option<Ref>>,
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {saved,standings,biographies,battles:BattleIndex::new(saved),library:RefCell::default()}
+        Self {saved,standings,biographies,battles:BattleIndex::new(saved),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None)}
     }
 
     /// The inline link for something, under its own name; its entry joins the library the
@@ -167,15 +171,17 @@ impl<'a> Ctx<'a> {
     }
     /// Something under its own name, as prose.
     pub(super) fn the(&self,target:impl Into<Ref>)->Prose {let target=target.into();Prose::default().name(target,self.label(target))}
-    /// Explanation text as markup: its mentions are links and the rest is escaped.
+    /// Explanation text as markup: its mentions are links, and so is any other word in it that
+    /// names a status, wound, technique, weapon family, gauge or stat, so a passage that says
+    /// "staggered" in its own words still lets the reader ask what that is.
     pub(super) fn prose(&self,prose:&Prose)->String {
         let mut out=String::new();let mut at=0;
         for (range,target) in &prose.marks {
-            out.push_str(&escape(&prose.text[at..range.start]));
+            out.push_str(&self.naming(&prose.text[at..range.start]));
             out.push_str(&self.mention_as(*target,&prose.text[range.clone()]));
             at=range.end;
         }
-        out.push_str(&escape(&prose.text[at..]));out
+        out.push_str(&self.naming(&prose.text[at..]));out
     }
     /// Prose that knows which of its words name entities: those words are links, and the
     /// rest is escaped text.
@@ -201,6 +207,7 @@ impl<'a> Ctx<'a> {
         loop {
             let next=self.library.borrow_mut().queued.pop_front();
             let Some(target)=next else {break;};
+            self.writing.set(Some(target));
             let entry=self.entry(target);let key=target.key();
             let html=format!("<template data-sheet=\"{key}\" data-eyebrow=\"{}\" data-title=\"{}\" data-kind=\"{}\" data-tip=\"{}\"{}>{}</template>",escape(&entry.eyebrow),escape(&entry.title),entry.kind,escape(&entry.tip),entry.attrs,entry.body);
             self.library.borrow_mut().sheets.insert(key,html);
@@ -216,12 +223,12 @@ impl<'a> Ctx<'a> {
                 let place=&saved.content.locations[id.index()];
                 let visitors=saved.world.players.iter().filter(|p|p.visited.contains(&id)).count();
                 let ground=if place.safe {Word::SafeHaven} else {Word::DangerousGround};
-                let mut facts=Facts::default().add("Kind",self.mention(Term::Place(place.kind))).add("Ground",self.mention(ground)).add(self.mention_as(Word::LevelBand,"Level band"),level_band(place))
+                let mut facts=Facts::default().add("Ground",self.mention(ground)).add(self.mention_as(Word::LevelBand,"Level band"),level_band(place))
                     .add("Visited by",format!("{} of {} players",visitors,saved.world.players.len()));
                 let creatures=self.creatures_at(place);
                 if !creatures.is_empty() {facts=facts.add("Creatures",creatures.into_iter().map(|monster|self.mention(Ref::Monster(monster))).collect::<Vec<_>>().join(" · "));}
-                Entry {kind,eyebrow:proper_name(&self.term_label(Term::Place(place.kind))),title:self.label(target),
-                    tip:format!("{} · {} · {}",proper_name(&self.term_label(Term::Place(place.kind))),self.term_label(Term::Word(ground)),level_band(place)),body:facts.html(""),attrs:String::new()}
+                Entry {kind,eyebrow:proper_name(&place_name(place.kind)),title:self.label(target),
+                    tip:format!("{} · {}",self.term_label(Term::Word(ground)),level_band(place)),body:facts.html(""),attrs:String::new()}
             },
             Ref::Boss(id)=>self.boss_sheet(id),
             Ref::Monster(id)=>self.monster_sheet(id),
@@ -244,7 +251,7 @@ impl<'a> Ctx<'a> {
     fn boss_sheet(&self,id:BossId)->Entry {
         let saved=self.saved;let boss=&saved.content.bosses[id.index()];
         let mirrored=saved.world.links.bosses.get(id.index()).copied().flatten().and_then(|index|saved.battle.bridge.as_ref()?.bosses.get(usize::from(index)));
-        let mut facts=Facts::default().add("Lair",self.mention(Ref::Location(boss.location))).add(self.mention_as(Word::Phase,"Phases"),boss.phases.len()).add(self.mention_as(Word::AdvisedPower,"Advised power"),boss.recommended_power)
+        let mut facts=Facts::default().add("Lair",self.mention(Ref::Location(boss.location))).add(self.mention_as(Word::AdvisedPower,"Advised power"),boss.recommended_power)
             .add("Guard",self.mention(Ref::Monster(boss.sentinel))).add(self.mention_as(Word::LastBlow,"Reward"),self.mention(Ref::Kind(boss.reward)));
         if let Some(mirrored)=mirrored {facts=facts.add("In a fight",self.mention(Rule::Species(mirrored.species)));}
         let mut body=facts.html("");
@@ -259,7 +266,7 @@ impl<'a> Ctx<'a> {
             write!(body,"<li>{}.</li>",self.prose(&said)).expect("string write");
         }
         body.push_str("</ol>");
-        Entry {kind:"boss",eyebrow:"Floor boss".into(),title:self.label(Ref::Boss(id)),tip:format!("Floor boss · {} phases · advised power {}",boss.phases.len(),boss.recommended_power),body,attrs:String::new()}
+        Entry {kind:"boss",eyebrow:"Floor boss".into(),title:self.label(Ref::Boss(id)),tip:format!("{} phases · advised power {}",boss.phases.len(),boss.recommended_power),body,attrs:String::new()}
     }
     /// A kind of creature: what it is, where it is met and what it may leave behind.
     fn monster_sheet(&self,id:MonsterId)->Entry {
@@ -271,10 +278,10 @@ impl<'a> Ctx<'a> {
             .add(self.mention_as(Word::Attack,"Attack"),monster.attack).add(self.mention_as(Word::Defense,"Defense"),monster.defense)
             .add(self.mention_as(Word::Col,"Col"),format!("{}–{}",monster.col_min,monster.col_max));
         if let Some(species)=saved.world.links.monsters.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Species(species)));}
-        let facts=facts.add("Met in",if haunts.is_empty() {"Nowhere on the encounter tables".to_owned()} else {haunts.join(" · ")})
-            .add("Summoned by",if guarded.is_empty() {"No one".to_owned()} else {guarded.join(" · ")})
-            .add(self.mention_as(Word::Drops,"Drops"),if drops.is_empty() {"Nothing".to_owned()} else {drops.join("<br>")});
-        Entry {kind:"monster",eyebrow:format!("Creature · level {}",monster.level),title:self.label(Ref::Monster(id)),tip:format!("Creature · level {} · {} HP",monster.level,monster.hp),body:facts.html("wide"),attrs:String::new()}
+        if !haunts.is_empty() {facts=facts.add("Met in",haunts.join(" · "));}
+        if !guarded.is_empty() {facts=facts.add("Summoned by",guarded.join(" · "));}
+        if !drops.is_empty() {facts=facts.add(self.mention_as(Word::Drops,"Drops"),drops.join("<br>"));}
+        Entry {kind:"monster",eyebrow:"Creature".into(),title:self.label(Ref::Monster(id)),tip:format!("Level {} · {} HP",monster.level,monster.hp),body:facts.html("wide"),attrs:String::new()}
     }
     pub(super) fn fight(&self,id:FightId)->&'a FightRecord {
         self.saved.world.fights.iter().find(|fight|fight.id==id).expect("a mentioned fight is kept")
@@ -295,15 +302,15 @@ impl<'a> Ctx<'a> {
         let standing=self.standings.players[id.index()];
         let known=player.relations.iter().filter(|edge|edge.familiarity.get()>0).count();
         let col=|amount:u32|format!("{amount} {}",self.mention(Word::Col));
-        let mut facts=Facts::default().add(self.mention_as(Word::Rank,"Server rank"),format!("#{}",standing.rank)).add(self.mention_as(Word::Xp,"Total XP"),grouped(standing.xp)).add(self.mention_as(Word::Level,"Level"),player.body.level);
+        let mut facts=Facts::default().add(self.mention_as(Word::Rank,"Server rank"),format!("#{}",standing.rank)).add(self.mention_as(Word::Xp,"Total XP"),grouped(standing.xp));
         facts=match player.life {
             Life::Alive=>facts.add("Wallet",col(player.wallet)).add("Location",self.mention(Ref::Location(player.body.location))).add("Knows",format!("{known} players")),
-            Life::Dead {at,..}=>facts.add("Held",col(player.wallet)).add("Died",format!("Day {}",at.day())).add("Knew",format!("{known} players")),
+            Life::Dead {..}=>facts.add("Held",col(player.wallet)).add("Knew",format!("{known} players")),
         };
         // What takes a line to say gets a row of its own under the short facts.
         let mut held_facts=Facts::default();
         let skills:Vec<String>=player.slots.iter().flatten().map(|skill|format!("{} {}‰",self.mention(Term::Skill(*skill)),player.proficiency.get(skill).map_or(0,|held|held.get()))).collect();
-        held_facts=held_facts.add(self.mention_as(Word::SkillSlot,"Skills"),if skills.is_empty() {"none slotted".to_owned()} else {skills.join(" · ")});
+        if !skills.is_empty() {held_facts=held_facts.add(self.mention_as(Word::SkillSlot,"Skills"),skills.join(" · "));}
         if let Some(bridge)=&saved.battle.bridge {
             let body=saved.battle.species[bridge.player_species.index()].body;
             let hurts:Vec<String>=player.injuries.iter().map(|injury|{
@@ -318,37 +325,37 @@ impl<'a> Ctx<'a> {
             held_facts=held_facts.add(self.mention_as(Word::Belief,"Beliefs"),held.into_iter().map(|(kind,count)|format!("{} ×{count}",self.mention(Term::Fact(kind)))).collect::<Vec<_>>().join(" · "));
         }
         let life_line=self.life_line(player);
-        let mut body=format!("<p class=\"lede\">{}</p>{}{}<h3>Life story</h3>",self.prose(&life_line),facts.html(""),held_facts.html("wide"));
+        let mut body=format!("<p class=\"lede\">{}</p>{}{}",self.prose(&life_line),facts.html(""),held_facts.html("wide"));
         let life=self.biographies.lines(id);
-        if life.is_empty() {
-            body.push_str("<p class=\"empty\">No major turning points recorded.</p>");
-        } else {
-            body.push_str("<ol class=\"story\">");
+        if !life.is_empty() {
+            body.push_str("<h3>Life story</h3><ol class=\"story\">");
             for line in life {
                 let days=if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())};
                 write!(body,"<li><span class=\"day\">{days}</span>{}{}</li>",self.told(&line.text,&line.mentions),self.fights(&line.evidence,&mut BTreeSet::new())).expect("string write");
             }
             body.push_str("</ol>");
         }
-        let slot=|name:&str,item:Option<ItemId>|format!("<li><span class=\"slot\">{name}</span><span>{}</span></li>",item.map(|item|self.mention(Ref::Gear(item))).unwrap_or_else(||"none".into()));
-        write!(body,"<h3>Equipment</h3><ul class=\"gearlist\">{}{}",slot("Weapon",player.weapon),slot("Armor",player.armor)).expect("string write");
-        for item in player.unique_items.iter().filter(|item|Some(**item)!=player.weapon&&Some(**item)!=player.armor) {
-            write!(body,"<li><span class=\"slot\">Carried</span><span>{}</span></li>",self.mention(Ref::Gear(*item))).expect("string write");
+        // Only what is wielded or worn: a weapon, armor and any made part. Whatever else a
+        // player owns is not equipment until it is put on.
+        let worn:Vec<(&str,ItemId)>=player.weapon.map(|item|("Weapon",item)).into_iter().chain(player.armor.map(|item|("Armor",item)))
+            .chain(player.injuries.iter().filter_map(|injury|injury.prosthetic).map(|item|("Made part",item))).collect();
+        if !worn.is_empty() {
+            body.push_str("<h3>Equipment</h3><ul class=\"gearlist\">");
+            for (slot,item) in worn {write!(body,"<li><span class=\"slot\">{slot}</span><span>{}</span></li>",self.mention(Ref::Gear(item))).expect("string write");}
+            body.push_str("</ul>");
         }
-        body.push_str("</ul><h3>Pack</h3>");
-        if player.inventory.is_empty() {
-            body.push_str("<p class=\"empty\">Empty.</p>");
-        } else {
-            body.push_str("<ul class=\"gearlist\">");
+        if !player.inventory.is_empty() {
+            body.push_str("<h3>Pack</h3><ul class=\"gearlist\">");
             for (item,quantity) in &player.inventory {write!(body,"<li><span>{}</span><span class=\"slot\">×{quantity}</span></li>",self.mention(Ref::Kind(*item))).expect("string write");}
             body.push_str("</ul>");
         }
-        Entry {kind:"player",eyebrow:format!("Player · rank #{}",standing.rank),title:self.label(Ref::Player(id)),tip:format!("#{} · {}",standing.rank,life_line.text),body,attrs:rank_attrs(standing.rank)}
+        Entry {kind:"player",eyebrow:"Player".into(),title:self.label(Ref::Player(id)),tip:format!("#{} · {}",standing.rank,life_line.text),body,attrs:rank_attrs(standing.rank)}
     }
 
     fn item_sheet(&self,id:ItemKindId,instance:Option<ItemId>)->Entry {
         let saved=self.saved;let item=&saved.content.items[id.index()];let links=&saved.world.links;
-        let mut facts=Facts::default().add("Class",self.mention(Term::Class(item.kind))).add("Rarity",self.mention(Term::Rarity(item.rarity)));
+        // The kind line already says the rarity and the class.
+        let mut facts=Facts::default();
         facts=match item.kind {
             a2_content::ItemKind::Weapon=>facts.add(self.mention_as(Word::Attack,"Attack"),item.attack).add(self.mention_as(Word::Upgrade,"Per plus"),format!("+{}",item.per_plus)).add(self.mention_as(Word::Upgrade,"Max plus"),format!("+{}",item.max_plus)),
             a2_content::ItemKind::Armor=>facts.add(self.mention_as(Word::Defense,"Defense"),item.defense),
@@ -357,18 +364,18 @@ impl<'a> Ctx<'a> {
         };
         if let Some(instance) = instance {
             let held=&saved.world.items[instance.index()];
-            facts=facts.add(self.mention_as(Word::Upgrade,"Upgrade"),format!("+{}",held.plus)).add(self.mention_as(Word::Durability,"Durability"),format!("{} / {}",held.durability,item.durability));
+            facts=facts.add(self.mention_as(Word::Durability,"Durability"),format!("{} / {}",held.durability,item.durability));
         }
         // What the piece is once a fight begins: the rules know it by another definition.
         if let Some(equipment)=links.equipment.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Equipment(equipment)));}
         if let Some(draught)=links.consumables.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Term::Consumable(draught)));}
         if let Some(made)=links.prosthetics.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Prosthetic(made)));}
         let col=self.mention(Word::Col);
-        facts=facts.add(self.mention_as(Word::Vendor,"Vendor"),if item.buy_price>0 {format!("Buys at {} · sells at {} {col}",item.buy_price,item.sell_price)} else {"Not sold by vendors".into()});
-        let class=format!("{} {}",proper_name(rarity_name(item.rarity)),self.term_label(Term::Class(item.kind)));
+        if item.buy_price>0 {facts=facts.add(self.mention_as(Word::Vendor,"Vendor"),format!("Buys at {} · sells at {} {col}",item.buy_price,item.sell_price));}
+        let class=format!("{} {}",proper_name(rarity_name(item.rarity)),class_name(item.kind));
         let tip=match instance {
-            Some(instance)=>format!("{class} · durability {} / {}",saved.world.items[instance.index()].durability,item.durability),
-            None=>class.clone(),
+            Some(instance)=>format!("Durability {} / {}",saved.world.items[instance.index()].durability,item.durability),
+            None=>String::new(),
         };
         Entry {kind:"item",eyebrow:class,title:instance.map(|instance|gear_name(saved,instance)).unwrap_or_else(||proper_name(&item.name)),tip,body:facts.html("wide"),attrs:format!(" data-rarity=\"{}\"",rarity_name(item.rarity))}
     }

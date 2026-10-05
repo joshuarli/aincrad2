@@ -42,6 +42,7 @@
     --duration-2: 260ms;
 
     --column: 42rem;
+    --toc-width: 13.5rem;
     --modal-width: 38rem;
     --modal-narrow: 27rem;
     /* How far each stacked dialog sits down and right of the one beneath it. */
@@ -198,7 +199,6 @@ button { font: inherit; color: inherit; }
 
 /* ── Masthead ────────────────────────────────────────────────────────────── */
 .masthead { padding-block: var(--space-8) var(--space-6); }
-.masthead > .label { color: var(--accent); }
 h1 {
     margin: var(--space-4) 0 var(--space-4);
     font-size: var(--text-display);
@@ -217,27 +217,51 @@ h1 {
 .vital { padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); box-shadow: var(--shadow-1); }
 .vital dd { margin-top: var(--space-1); font: 600 var(--text-lg) / 1.2 var(--font-sans); font-variant-numeric: tabular-nums; }
 
-/* ── Contents bar ────────────────────────────────────────────────────────── */
+/* ── Contents ────────────────────────────────────────────────────────────── */
+/* A slim column of section names beside the story, fixed while the page scrolls; on a narrow
+   window it becomes a bar along the top. */
+#page { display: grid; grid-template-columns: var(--toc-width) minmax(0, 1fr); }
 .toc {
     position: sticky;
     top: 0;
-    z-index: 10;
-    border-block: 1px solid var(--line);
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(12px);
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    height: 100vh;
+    padding: var(--space-6) var(--space-3);
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+    scrollbar-width: thin;
 }
-.toc .column { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; padding-block: var(--space-2); mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-6)), transparent); }
 .toc a {
-    flex: none;
     padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-pill);
-    font: 500 var(--text-sm) / 1.5 var(--font-sans);
+    border-radius: var(--radius-1);
+    font: 500 var(--text-sm) / 1.4 var(--font-sans);
     color: var(--text-muted);
     text-decoration: none;
     transition: background var(--duration-1), color var(--duration-1);
 }
 .toc a:hover { color: var(--text); background: var(--sunken); }
-.toc a[aria-current="true"] { color: var(--text); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.toc a[aria-current="true"] { color: var(--text); background: var(--sunken); box-shadow: inset 2px 0 0 var(--accent); }
+@media (max-width: 900px) {
+    #page { display: block; }
+    .toc {
+        z-index: 10;
+        flex-direction: row;
+        gap: var(--space-1);
+        height: auto;
+        padding: var(--space-2) var(--space-3);
+        overflow: auto hidden;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        background: color-mix(in srgb, var(--bg) 90%, transparent);
+        backdrop-filter: blur(12px);
+        scrollbar-width: none;
+    }
+    .toc a { flex: none; white-space: nowrap; }
+    .toc a[aria-current="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
+}
 
 /* ── Story ───────────────────────────────────────────────────────────────── */
 main > section { margin-block: var(--space-7); scroll-margin-top: var(--space-8); }
@@ -421,13 +445,14 @@ main > section > p + p { margin-top: var(--space-4); }
 [data-kind="creature"], [data-term^="kind-"], [data-term^="doctrine-"] { --term: var(--k-creature); }
 [data-kind="lore"], [data-term^="lore-"], [data-term^="fact-"], [data-term^="skill-"], [data-term^="career-"], [data-term^="trait-"], [data-term^="pattern-"] { --term: var(--k-lore); }
 /* The report's own words and the engine's notions keep the colour of the text around them. */
-[data-term^="rule-"], [data-term^="word-"], [data-term^="place-"], [data-term^="class-"], [data-term^="rarity-"] { color: inherit; }
+[data-term^="rule-"], [data-term^="word-"] { color: inherit; }
 /* In a label the dotted rule is enough: the label keeps its own colour and weight. */
 :is(dt, th, h3, h4, .tag, .stage, .hpn) [data-term] { color: inherit; }
 
 /* ── Tooltip ─────────────────────────────────────────────────────────────── */
-/* One shared tooltip. It never takes the pointer, so it cannot be in the way. */
-#tip {
+/* Tooltips stack one over another; each takes the pointer, so it can be read and its terms
+   used. The ring in its corner is the time it holds on without the pointer. */
+.tip {
     position: fixed;
     inset: 0 auto auto 0;
     z-index: 80;
@@ -442,11 +467,15 @@ main > section > p + p { margin-top: var(--space-4); }
     background: var(--tip-bg);
     color: var(--tip-text);
     font: var(--text-xs) / 1.5 var(--font-sans);
-    pointer-events: none;
     box-shadow: var(--shadow-2);
 }
-#tip[hidden] { display: none; }
+.tip a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
+.tip a:hover { background: color-mix(in srgb, currentColor 16%, transparent); text-decoration-color: currentColor; }
+.tip-timer { position: absolute; top: -9px; left: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--tip-bg); box-shadow: var(--shadow-1); }
+.tip-timer circle { fill: none; stroke: var(--term, var(--tip-text)); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; transform: rotate(-90deg); transform-origin: center; animation: tip-grace var(--grace) linear forwards; }
+@keyframes tip-grace { to { stroke-dashoffset: 1; opacity: 0; } }
 .tip-kind { font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .68; }
+.tip-kind:empty { display: none; }
 .tip-title { font: 600 var(--text-sm) / 1.3 var(--font-sans); }
 .tip-text:empty { display: none; }
 
@@ -586,7 +615,6 @@ main > section > p + p { margin-top: var(--space-4); }
 /* Battle summary: how everyone came out, one row each, above the telling. */
 .tally { display: grid; gap: var(--space-4); }
 .tally .facts.totals { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
-.tally .facts.seen { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
 .tally-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-2); }
 .tally-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .tally-table th, .tally-table td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: middle; white-space: nowrap; }
@@ -594,6 +622,10 @@ main > section > p + p { margin-top: var(--space-4); }
 .tally-table tbody tr + tr > * { border-top: 1px solid var(--line); }
 .tally-table tbody th { font-weight: 600; }
 .tally-table .num { text-align: right; }
+/* Who did what to whom: lists of several lines per cell, so these may wrap. */
+.tally-table.doings th, .tally-table.doings td { vertical-align: top; white-space: normal; }
+.tally-table.doings td { min-width: 11rem; }
+.tally-table.doings .meta { display: inline; margin-left: .3em; }
 .tally-table .bar { width: 22%; min-width: 6rem; padding-right: 0; }
 .tally-table .meta { display: block; font: 400 var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
 .tally-table th .meta:not(:first-child) { display: inline; margin-left: var(--space-1); }
@@ -670,6 +702,10 @@ main > section > p + p { margin-top: var(--space-4); }
 /* What a sentence tells of in other words, named beside it: quieter than the outcome of the blow. */
 .tag.about { background: color-mix(in srgb, var(--text-muted) 10%, transparent); color: var(--text-muted); font-weight: 500; }
 .tag.about [data-term] { color: color-mix(in srgb, var(--term) 58%, var(--text)); }
+/* What a blow did, after the sentence that tells it, or carried on inside it. */
+.outcome { margin-left: var(--space-2); color: var(--text-muted); font: 500 var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
+.outcome.clause, .outcome.between { margin: 0; color: inherit; font: inherit; }
+.beat[data-kind="between"] .line { color: var(--text-muted); }
 .beat[data-kind="heal"] .dmg { --tone: var(--good); }
 .beat[data-kind="fall"] .line { color: var(--bad); font-weight: 600; }
 .calc { margin: 0 var(--space-2) var(--space-3); padding: var(--space-3); border-radius: var(--radius-2); background: var(--sunken); font-size: var(--text-xs); }
@@ -691,13 +727,10 @@ main > section > p + p { margin-top: var(--space-4); }
 .beat[data-kind="maim"] .line { color: var(--bad); }
 .beat[data-kind="frame"] .line { font-family: var(--font-serif); font-style: italic; }
 
-/* ── Colophon ────────────────────────────────────────────────────────────── */
-.colophon { margin-block: var(--space-8) var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--line); font: var(--text-xs) / 1.6 var(--font-sans); color: var(--text-muted); }
-
 /* ── Small screens ───────────────────────────────────────────────────────── */
 @media (max-width: 600px) {
     body { font-size: 1.0625rem; }
-    .masthead { padding-block: var(--space-7) var(--space-5); }
+    .masthead { padding-block: var(--space-6) var(--space-5); }
     main > section { margin-block: var(--space-6); }
     .modal-layer { padding: var(--space-2); }
     .modal-body, .modal[data-size="wide"] .modal-body { padding: var(--space-4); }
@@ -711,14 +744,16 @@ main > section > p + p { margin-top: var(--space-4); }
 /* ── Preferences and print ───────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    .tip-timer { display: none; }
     *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
 }
 @media print {
     :root { color-scheme: light; --bg: #fff; --text: #111; }
-    #modals, #tip, .toc, .fights { display: none !important; }
+    #modals, #tips, .toc, .fights { display: none !important; }
     html[data-modal] { overflow: visible; }
     body { font-size: 11pt; }
     .ref, [data-term] { text-decoration: none; color: inherit; }
     .masthead { padding-block: 0 var(--space-5); }
     main > section { break-inside: avoid; }
+    #page { display: block; }
 }
