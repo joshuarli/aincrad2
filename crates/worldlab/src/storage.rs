@@ -7,7 +7,7 @@ use a2_sim::World;
 use miette::{IntoDiagnostic, Result, miette};
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 5;
+pub const RUN_FORMAT: u32 = 6;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {

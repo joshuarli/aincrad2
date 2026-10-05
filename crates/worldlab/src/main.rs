@@ -455,7 +455,7 @@ fn play(player:&str,options:&RunOptions)->Result<()> {
         if last_observation!=Some(marker){print_json(&world.observe(waiting))?;last_observation=Some(marker);}
         println!("Enter a command (help lists verbs), a Turn JSON object, or quit.");
         let Some(line)=lines.next() else {break;};let line=line.into_diagnostic()?;
-        match client::parse(&line,&world.observe(waiting),&content) {
+        match client::parse(&line,&world.observe(waiting),&world) {
             Ok(client::Command::Quit)=>break,
             Ok(client::Command::Help)=>{println!("look | status | mind | beliefs [kind] | relationships | messages | commitments | journal [days]");for verb in &content.verbs {println!("{}: {}",verb.name,verb.describe);}println!("Instant acts queue until the next action. JSON Turn input also supports every verb.");}
             Ok(client::Command::Inspect(value))=>print_json(&value)?,

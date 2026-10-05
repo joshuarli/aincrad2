@@ -327,8 +327,8 @@ mod tests {
         let scout=pack.methods.iter().find(|method|method.name=="scout-boss-room").unwrap().id;
         let train=pack.methods.iter().find(|method|method.name=="train-for-boss").unwrap().id;
         let mut view=world.observe(player);
-        for value in &mut view.mind.traits {value.value=if matches!(value.kind.name.as_str(),"boldness"|"ambition"){Permille::ONE}else{Permille::ZERO};}
-        view.mind=a2_sim::agent::review(&view,&pack);assert_eq!(view.mind.career.as_ref().unwrap().name,"frontliner");
+        for value in &mut view.mind.traits {value.value=if matches!(pack.traits[value.kind.id.index()].name.as_str(),"boldness"|"ambition"){Permille::ONE}else{Permille::ZERO};}
+        view.mind=a2_sim::agent::review(&view,&pack);assert_eq!(pack.careers[view.mind.career.as_ref().unwrap().id.index()].name,"frontliner");
         let trace=a2_sim::agent::trace(&view,&pack);
         assert!(!trace.methods.iter().find(|method|method.id==scout.0).unwrap().allowed,"boss scouting must not eclipse its level prerequisite");
         assert!(trace.methods.iter().find(|method|method.id==train.0).unwrap().allowed,"a known rewarding training source must remain available");
@@ -351,7 +351,7 @@ mod tests {
         let armor=pack.methods.iter().find(|method|method.name=="buy-armor-for-boss").expect("authored armor preparation is reachable from boss preparation").id;
         let train=pack.methods.iter().find(|method|method.name=="train-for-boss").unwrap().id;
         let mut view=world.observe(player);view.here.players.clear();view.opportunities.clear();
-        for value in &mut view.mind.traits {value.value=if matches!(value.kind.name.as_str(),"boldness"|"ambition"){Permille::ONE}else{Permille::ZERO};}
+        for value in &mut view.mind.traits {value.value=if matches!(pack.traits[value.kind.id.index()].name.as_str(),"boldness"|"ambition"){Permille::ONE}else{Permille::ZERO};}
         view.mind=a2_sim::agent::review(&view,&pack);
         assert_eq!(view.mind.intention.as_ref().unwrap().method.id,armor);
         let mut poor=view.clone();poor.me.col=0;poor.mind.intention=None;
@@ -379,9 +379,9 @@ mod tests {
         assert_eq!(world.advance_until_external(),Some(player));world.queue.clear();
         let mut view=world.observe(player);view.here.players.clear();view.opportunities.clear();view.mind=a2_sim::agent::review(&view,&pack);
         let acquire=pack.goals.iter().find(|goal|goal.name=="acquire-item").unwrap();let mut goal=view.mind.goals[0].clone();
-        goal.kind.id=acquire.id;goal.kind.name=acquire.name.clone();goal.target=i32::from(quest.reward.0);goal.failures=0;goal.abandonment.clear();
+        goal.kind.id=acquire.id;goal.target=i32::from(quest.reward.0);goal.failures=0;goal.abandonment.clear();
         view.mind.goals=vec![goal];view.mind.intention=None;view.mind.last_review_day=Some(view.time.day);view.mind=a2_sim::agent::review(&view,&pack);
-        assert_eq!(view.mind.intention.as_ref().unwrap().method.name,"quest-reward");world.players[player.index()].mind=view.mind.clone();
+        assert_eq!(pack.methods[view.mind.intention.as_ref().unwrap().method.id.index()].name,"quest-reward");world.players[player.index()].mind=view.mind.clone();
         let report=world.submit_external(player,a2_sim::agent::decide(&view,&pack));assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
         assert!(world.players[player.index()].quests.contains(&quest.id));
         let source=quest.teaches.iter().find(|fact|pack.facts[fact.kind.index()].name=="zone-material").unwrap();

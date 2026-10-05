@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=8;
+pub const SAVE_FORMAT:u32=9;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
 fn empty_content()->Content { Content::empty("snapshot") }
@@ -76,7 +76,7 @@ impl World {
             }
             let hp=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level);
             let name=names[raw as usize];
-            let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:a2_protocol::NamedTrait{id:*id,name:self.content.traits[id.index()].name.clone()},value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:Vec::new(),intention:None,recent_shock:None};
+            let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:a2_protocol::NamedTrait{id:*id },value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:Vec::new(),intention:None,recent_shock:None};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,is_beta,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
                 policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX});
             let weapon=self.create_item(population.weapon,id); self.players[id.index()].weapon=Some(weapon);

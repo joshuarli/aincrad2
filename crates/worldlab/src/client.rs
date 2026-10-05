@@ -19,17 +19,19 @@ fn item_kind(content:&Content,value:&str)->Result<ItemKindId> {
     content.items.iter().find(|entry|entry.name==value).map(|entry|entry.id)
         .or_else(||value.parse::<u16>().ok().map(ItemKindId)).ok_or_else(||miette!("unknown item kind {value}"))
 }
-fn player(view:&Observation,value:&str)->Result<PlayerId> {
+// A view says who is here and who is known, not what they are called: the world is
+// asked for the names of exactly those people, so a name resolves only to someone in view.
+fn player(view:&Observation,world:&a2_sim::World,value:&str)->Result<PlayerId> {
     if let Ok(raw)=value.parse::<u32>(){return Ok(PlayerId(raw));}
     let mut ids=std::collections::BTreeSet::new();
     if view.me.name==value{ids.insert(view.me.id);}
-    for entry in &view.here.players{if entry.player.name==value{ids.insert(entry.player.id);}}
-    for entry in &view.relationships{if entry.player.name==value{ids.insert(entry.player.id);}}
+    for id in view.here.players.iter().map(|entry|entry.player.id).chain(view.relationships.iter().map(|entry|entry.player.id)){if world.player_name(id)==value{ids.insert(id);}}
     match ids.into_iter().collect::<Vec<_>>().as_slice(){[id]=>Ok(*id),_=>Err(miette!("player name is unknown or ambiguous; use an ID"))}
 }
 
 /// Draft acts wait for the next action; inspections never advance simulation time.
-pub fn parse(line:&str,view:&Observation,content:&Content)->Result<Command> {
+pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> {
+    let content=&world.content;
     let line=line.trim();
     if line.starts_with('{'){return Ok(Command::Turn(serde_json::from_str(line).into_diagnostic()?));}
     let words:Vec<_>=line.split_whitespace().collect();
@@ -95,9 +97,9 @@ pub fn parse(line:&str,view:&Observation,content:&Content)->Result<Command> {
         }
         "withdraw"=>Command::Act(Act::Withdraw{commitment:CommitmentId(number(arg(1,"commitment ID")?,"commitment ID")?)}),
         "leave-party"=>Command::Act(Act::LeaveParty),
-        "propose"=>Command::Act(Act::Propose{to:player(view,arg(1,"recipient")?)?,proposal:serde_json::from_str(json_tail(2)?).into_diagnostic()?,via:None}),
+        "propose"=>Command::Act(Act::Propose{to:player(view,world,arg(1,"recipient")?)?,proposal:serde_json::from_str(json_tail(2)?).into_diagnostic()?,via:None}),
         "tell"=>{
-            let to=player(view,arg(1,"recipient")?)?;let kind_name=arg(2,"fact kind")?;
+            let to=player(view,world,arg(1,"recipient")?)?;let kind_name=arg(2,"fact kind")?;
             let kind=content.facts.iter().find(|kind|kind.name==kind_name).ok_or_else(||miette!("unknown fact kind {kind_name}"))?;
             let a=arg(3,"fact argument")?;let a=if kind.args.first()==Some(&a2_content::FactType::Location){u32::from(location(content,a)?.0)}else{number(a,"fact argument")?};
             let b=words.get(4).map(|value|number(value,"second fact argument")).transpose()?.unwrap_or(0);
@@ -122,12 +124,12 @@ mod tests {
     fn text_commands_map_to_protocol_without_advancing_the_world() {
         let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         let world=a2_sim::World::new(&content,&a2_battle::BattlePack::default(),1);let before=world.hash();let view=world.observe(PlayerId(0));
-        assert!(matches!(parse("hunt 3h",&view,&content).unwrap(),Command::Action(Action::Hunt{hours:3})));
-        assert!(matches!(parse("reply 912 accept",&view,&content).unwrap(),Command::Act(Act::Reply{message:MessageId(912),accept:true})));
-        assert!(matches!(parse("look",&view,&content).unwrap(),Command::Inspect(_)));
+        assert!(matches!(parse("hunt 3h",&view,&world).unwrap(),Command::Action(Action::Hunt{hours:3})));
+        assert!(matches!(parse("reply 912 accept",&view,&world).unwrap(),Command::Act(Act::Reply{message:MessageId(912),accept:true})));
+        assert!(matches!(parse("look",&view,&world).unwrap(),Command::Inspect(_)));
         let start=&content.locations[content.population.start.index()];
         let tell=format!("tell 1 location-exists {}",start.id.0);
-        let Command::Act(Act::Tell{to,facts,..})=parse(&tell,&view,&content).unwrap() else{panic!("tell must produce an act");};
+        let Command::Act(Act::Tell{to,facts,..})=parse(&tell,&view,&world).unwrap() else{panic!("tell must produce an act");};
         assert_eq!(to,PlayerId(1));assert_eq!(facts[0].fact.a,u32::from(start.id.0));assert_eq!(facts[0].value,None);
         assert_eq!(world.hash(),before);
     }

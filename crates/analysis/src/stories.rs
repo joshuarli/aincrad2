@@ -69,7 +69,7 @@ pub fn detect(world: &World, content: &Content) -> Vec<Detection> {
         }
     }
     for (player, (customers, evidence)) in upgraded {
-        if customers.len() >= 5 && world.players[player.index()].mind.career.as_ref().is_some_and(|career| career.name == "smith") {
+        if customers.len() >= 5 && world.players[player.index()].mind.career.as_ref().is_some_and(|career| world.content.careers[career.id.index()].name == "smith") {
             matches.push(Detection { pattern:"specialist-smith".into(), actors:vec![player], evidence });
         }
     }

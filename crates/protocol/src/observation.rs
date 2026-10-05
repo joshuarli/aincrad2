@@ -15,7 +15,7 @@ macro_rules! contract {
 
 macro_rules! named {
     ($($name:ident($id:ty)),* $(,)?) => {$(contract! {
-        pub struct $name { pub id: $id, pub name: String }
+        pub struct $name { pub id: $id }
     })*};
 }
 
@@ -202,7 +202,6 @@ contract! {
 
     pub struct BeliefStatus {
         pub fact: FactRef,
-        pub text: String,
         pub value: i32,
         pub confidence: Permille,
         pub source: BeliefSource,

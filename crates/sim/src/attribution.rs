@@ -101,7 +101,7 @@ mod tests {
         let harms:Vec<_>=restored.chronicle.iter().filter(|event|restored.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm").collect();
         assert_eq!(harms.len(),1);assert_eq!(harms[0].value,5);
         assert!(matches!(harms[0].reasons[0].reference,ReasonRef::Event(_)));
-        assert!(restored.journal(PlayerId(0)).iter().all(|event|!matches!(event.kind.name.as_str(),"wrong-belief-use"|"misinformation-harm"|"misinformation-attribution-unknown")));
+        assert!(restored.journal(PlayerId(0)).iter().all(|event|!matches!(restored.content.chronicle_kinds[event.kind.id.index()].name.as_str(),"wrong-belief-use"|"misinformation-harm"|"misinformation-attribution-unknown")));
         restored.validate_invariants().unwrap();
     }
     #[test]

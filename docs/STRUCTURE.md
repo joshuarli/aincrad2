@@ -132,7 +132,7 @@ module inside `sim`.
 
 Current versions: `PACK_FORMAT = 8`, `BATTLE_PACK_FORMAT = 6`,
 `NARRATION_FORMAT = 6` (the battle narration pack, `crates/battle-text`),
-`SCENARIO_FORMAT = 2`, `SAVE_FORMAT = 8`, and worldlab's `RUN_FORMAT = 5` for a
+`SCENARIO_FORMAT = 2`, `SAVE_FORMAT = 9`, and worldlab's `RUN_FORMAT = 6` for a
 run directory. Any other value is rejected before decoding; packs are rebuilt
 from KDL, and runs and snapshots are not migrated. The last content-pack change
 removed the tuning keys only the old boss loop read and added

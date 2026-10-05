@@ -137,8 +137,8 @@ fn now(view: &Observation) -> SimTime {
         .checked_sub(T0_MINUTE_OF_DAY).expect("clock precedes simulation start"))
 }
 
-fn trait_value(view: &Observation, name: &str) -> i32 {
-    view.mind.traits.iter().find(|t| t.kind.name == name)
+fn trait_value(view: &Observation, content: &Content, name: &str) -> i32 {
+    view.mind.traits.iter().find(|t| content.traits[t.kind.id.index()].name == name)
         .map_or(0, |t| i32::from(t.value.get()))
 }
 
@@ -343,7 +343,7 @@ fn risk(view: &Deliberation, content: &Content, location: LocationId) -> i32 {
             baseline.checked_add(uncertainty).expect("subjective danger overflow")
         });
         let tolerance = content.curves.iter().find(|curve| curve.name == "risk-levels-by-boldness")
-            .expect("risk tolerance curve exists").curve.eval(trait_value(view, "boldness"));
+            .expect("risk tolerance curve exists").curve.eval(trait_value(view, content, "boldness"));
         (estimate - i32::from(view.me.level) - tolerance).checked_mul(1000).expect("risk score overflow")
     })
 }
@@ -643,7 +643,7 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: &str, argument
         },
         "believed-frontier-danger-minus-risk-tolerance" => frontier(view, content).map_or(1000, |l| risk(view, content, l)) ,
         "believed-zone-danger-minus-risk-tolerance" => hunting_zone(view, content, false).and_then(|l| zone_danger(view, content, l))
-            .map_or(1000, |d| (d - i32::from(view.me.level)) * 100 - trait_value(view, "boldness")),
+            .map_or(1000, |d| (d - i32::from(view.me.level)) * 100 - trait_value(view, content, "boldness")),
         "knows-location" => {
             let Some(ConsiderationArgument::Location(id)) = argument else { panic!("location input requires a location argument"); };
             i32::from(knows_location(view, content, *id))
@@ -906,7 +906,7 @@ fn bundle_value_for(view: &Observation, content: &Content, bundle: &Bundle, inco
             let confidence = view.beliefs.iter().find(|belief| belief.fact == *fact).map_or(Permille::ZERO, |belief| belief.confidence);
             // Information is retained by the seller; its personal cost is secrecy.
             let fraction = if incoming { Permille::new(1000 - i32::from(confidence.get())) }
-                else { Permille::new(trait_value(view, "greed")) };
+                else { Permille::new(trait_value(view, content, "greed")) };
             i64::from(mul_pm(price, fraction))
         },
     }).sum()
@@ -1017,8 +1017,8 @@ fn proposal_value(view: &Observation, content: &Content, proposal: &Proposal) ->
         },
         Proposal::Commission { payment, .. } | Proposal::Escort { payment, .. } => score_input(bundle_value(view, content, payment)),
         Proposal::Pay { amount, .. } => score_input(i64::from(*amount)),
-        Proposal::Friend | Proposal::PartyInvite | Proposal::Meet { .. } => trait_value(view, "sociability"),
-        Proposal::RaidSignup { .. } => trait_value(view, "ambition"),
+        Proposal::Friend | Proposal::PartyInvite | Proposal::Meet { .. } => trait_value(view, content, "sociability"),
+        Proposal::RaidSignup { .. } => trait_value(view, content, "ambition"),
     }
 }
 
@@ -1033,7 +1033,7 @@ fn proposal_score(view: &Deliberation, content: &Content, message: &InboxMessage
         }
     }
     if matches!(proposal, Proposal::Exchange { .. } | Proposal::Commission { .. } | Proposal::Escort { .. }) {
-        let greed = view.mind.traits.iter().find(|trait_| trait_.kind.name == "greed");
+        let greed = view.mind.traits.iter().find(|trait_| content.traits[trait_.kind.id.index()].name == "greed");
         let motivation = content.curves.iter().find(|curve| curve.name == "proposal-commercial-by-greed").expect("commercial motivation curve exists")
             .curve.eval(greed.map_or(0, |trait_| i32::from(trait_.value.get())));
         if let Some(greed) = greed { terms.push(Reason { reference: ReasonRef::Trait(greed.kind.clone()), weight: motivation }); }
@@ -1043,7 +1043,7 @@ fn proposal_score(view: &Deliberation, content: &Content, message: &InboxMessage
         Proposal::PartyInvite if view.me.party.is_some() || view.me.raid.is_some() => i32::from(content.tuning.proposal_threshold) + 1000,
         Proposal::Friend if edge.is_some_and(|edge| edge.friend) => i32::from(content.tuning.proposal_threshold) + 1000,
         Proposal::Commission { .. } if skill_id(content, Some("smithing")).is_none_or(|skill| !view.me.skills.iter().any(|slotted| slotted.skill.id == skill)) => 1000,
-        Proposal::RaidSignup { .. } => 1000 - trait_value(view, "boldness"),
+        Proposal::RaidSignup { .. } => 1000 - trait_value(view, content, "boldness"),
         Proposal::Escort { to, .. } => zone_danger(view, content, *to).map_or(0, |d| (d - i32::from(view.me.level)).max(0) * 100),
         _ => 0,
     };
@@ -1134,7 +1134,7 @@ fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatus, step: &S
             assert!(depth == 0, "subgoal depth exceeds one");
             if content.is_retired(id) { return None; }
             let def = &content.goals[id.index()];
-            let sub = GoalStatus { kind: NamedGoal { id, name: def.name.clone() }, origin: goal.origin.clone(), abandonment: Vec::new(), target: target(view, content, id), priority: goal.priority, progress: Permille::ZERO, failures: 0, created: now(view) };
+            let sub = GoalStatus { kind: NamedGoal { id }, origin: goal.origin.clone(), abandonment: Vec::new(), target: target(view, content, id), priority: goal.priority, progress: Permille::ZERO, failures: 0, created: now(view) };
             let mut candidates: Vec<_> = def.methods.iter().filter_map(|id| {
                 let method = &content.methods[id.index()];
                 let (utility, allowed, _) = scores(view, content, &method.considerations, sub.priority);
@@ -1393,7 +1393,7 @@ fn bind_method(view: &Deliberation, content: &Content, goal: &GoalStatus, method
     }
     if !executable { return None; }
     Some(definition.steps.iter().enumerate().map(|(step, _)| BoundStep::Pending {
-        method: NamedMethod { id: method, name: definition.name.clone() },
+        method: NamedMethod { id: method },
         goal: goal.kind.clone(), target: goal.target,
         step: u8::try_from(step).expect("bounded method"),
     }).collect())
@@ -1552,7 +1552,7 @@ fn obligation_score(view: &Deliberation, content: &Content, c: &CommitmentStatus
     let partner = if c.proposer.id == view.me.id { &c.recipient } else { &c.proposer };
     let relationship = view.relationships.iter().find(|r| r.player.id == partner.id).map_or(0, |r| i32::from(r.trust) + i32::from(r.affinity));
     let keep = i32::from(content.tuning.obligation_base)
-        + mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, "loyalty")))
+        + mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, content, "loyalty")))
         + i32::try_from(mul_div(i64::from(relationship), i64::from(content.tuning.obligation_relationship_weight), 1000)).expect("relationship score fits");
     let travel = c.location.as_ref().and_then(|l| route(view, content, l.id)).map(|(_, minutes)| minutes);
     let horizon = view.mind.intention.as_ref().and_then(|i| i.steps.get(usize::from(i.step))).map_or(0, |step| match step {
@@ -1749,7 +1749,7 @@ pub(crate) fn review_in(observation: &mut Observation, content: &Content) -> (Mi
             let method = &content.methods[usize::from(best.id)];
             let steps = bind_method(&reviewed, content, goal, method.id, 0).expect("candidate was bindable");
             let assumptions = assumptions(&reviewed, content, &steps);
-            Some(IntentionStatus { goal: goal_slot, method: NamedMethod { id: method.id, name: method.name.clone() }, step: 0, steps, last_step_at: at, assumptions, utility: best.utility,
+            Some(IntentionStatus { goal: goal_slot, method: NamedMethod { id: method.id }, step: 0, steps, last_step_at: at, assumptions, utility: best.utility,
                 started: at, protected_until: at.plus_minutes(u32::from(method.min_minutes)), failures: 0, reasons: top_reasons(best.terms.clone()) })
         })
     };
@@ -1806,7 +1806,7 @@ fn reviewed_goals(view: &Deliberation<'_>, content: &Content) -> Goals {
                     mind.candidate_reviews = mind.candidate_reviews.saturating_add(1);
                 } else {
                     let def = &content.careers[usize::from(best.id)];
-                    mind.candidate_career = Some(NamedCareer { id: def.id, name: def.name.clone() });
+                    mind.candidate_career = Some(NamedCareer { id: def.id });
                     mind.candidate_reviews = 1;
                 }
                 mind.candidate_reviews >= required
@@ -1816,7 +1816,7 @@ fn reviewed_goals(view: &Deliberation<'_>, content: &Content) -> Goals {
         if should_switch {
             cause = if mind.career.is_none() { ReviewCause::Initial } else { ReviewCause::CareerChanged };
             let def = &content.careers[usize::from(best.id)];
-            mind.career = Some(NamedCareer { id: def.id, name: def.name.clone() });
+            mind.career = Some(NamedCareer { id: def.id });
             mind.career_since = now(view);
             mind.candidate_career = None;
             mind.candidate_reviews = 0;
@@ -1911,7 +1911,7 @@ fn reviewed_goals(view: &Deliberation<'_>, content: &Content) -> Goals {
             if mind.goals.len() == 3 { break; }
             let def = &content.goals[id.index()];
             if def.complete == "knowledge-sales-at-least" && view.me.knowledge_sales_this_week >= u32::from(content.tuning.knowledge_sales_week_target) { continue; }
-            mind.goals.push(GoalStatus { kind: NamedGoal { id, name: def.name.clone() }, origin: if def.name == "keep-company" { friend(view).and_then(|id| view.relationships.iter().find(|r| r.player.id == id)).map_or_else(|| GoalOrigin::Career(mind.career.clone().expect("career chosen")), |r| GoalOrigin::Relationship(r.player.clone())) } else { GoalOrigin::Career(mind.career.clone().expect("career chosen")) }, abandonment: Vec::new(), target: target(view, content, id), priority: i32::from(priority), progress: Permille::ZERO, failures: 0, created: now(view) });
+            mind.goals.push(GoalStatus { kind: NamedGoal { id }, origin: if def.name == "keep-company" { friend(view).and_then(|id| view.relationships.iter().find(|r| r.player.id == id)).map_or_else(|| GoalOrigin::Career(mind.career.clone().expect("career chosen")), |r| GoalOrigin::Relationship(r.player.clone())) } else { GoalOrigin::Career(mind.career.clone().expect("career chosen")) }, abandonment: Vec::new(), target: target(view, content, id), priority: i32::from(priority), progress: Permille::ZERO, failures: 0, created: now(view) });
             transitions.push(GoalTransition::Adopted(mind.goals.last().expect("goal just adopted").clone()));
         }
     }
@@ -2087,7 +2087,7 @@ fn leaves_group(view: &Deliberation, content: &Content) -> bool {
             _ => planned == *action,
         };
         let relationship = view.relationships.iter().find(|edge| edge.player.id == leader.id).map_or(0, |edge| i32::from(edge.affinity) + i32::from(edge.trust));
-        let staying = mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, "loyalty")))
+        let staying = mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, content, "loyalty")))
             + i32::try_from(mul_div(i64::from(relationship), i64::from(content.tuning.obligation_relationship_weight), 1000)).expect("group relationship score fits")
             + i32::from(content.tuning.method_margin) + raid_goal_progress_value(view, content, action);
         if !compatible && alternative > staying { return true; }
@@ -2105,7 +2105,7 @@ fn leaves_group(view: &Deliberation, content: &Content) -> bool {
 
 fn policy(view: &Observation, content: &Content) -> Policy {
     let eval = |name: &str, argument: &str| content.curves.iter().find(|c| c.name == name)
-        .unwrap_or_else(|| panic!("missing policy curve {name}")).curve.eval(trait_value(view, argument));
+        .unwrap_or_else(|| panic!("missing policy curve {name}")).curve.eval(trait_value(view, content, argument));
     let potion = eval("policy-potion-by-boldness", "boldness");
     let retreat = eval("policy-retreat-by-boldness", "boldness");
     let talk = eval("policy-talk-by-sociability", "sociability");
@@ -2616,7 +2616,7 @@ mod tests {
     #[test]
     fn reply_evidence_preserves_the_matching_proposals_memory_reasons() {
         let content=pack();let mut actor=view();actor.mind=review(&actor,&content);
-        let sender=NamedPlayer {id:PlayerId(1),name:"counterparty".into()};
+        let sender=NamedPlayer {id:PlayerId(1) };
         actor.relationships.push(RelationshipStatus {player:sender.clone(),trust:0,affinity:0,respect:0,familiarity:Permille::ONE,friend:false,
             memories:vec![MemoryStatus {kind:"broken-promise".into(),event:EventId(3),time:SimTime::ZERO,weight:70,text:"broken promise".into()}]});
         actor.inbox.push(InboxMessage {id:MessageId(9),from:sender,time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::Friend),via:None});
@@ -2641,7 +2641,9 @@ mod tests {
         for (id, name) in ["combat", "smithing", "searching"].into_iter().enumerate() {
             content.skills.push(SkillDef { id: SkillId(id as u16), name: name.into() });
         }
-        content.traits.push(TraitDef { id: TraitId(0), name: "boldness".into() });
+        for (id, name) in ["boldness", "sociability", "curiosity", "greed"].into_iter().enumerate() {
+            content.traits.push(TraitDef { id: TraitId(id as u16), name: name.into() });
+        }
         content.curves.push(CurveDef { id: CurveId(0), name: "rising".into(), curve: Curve::new(&[(0, 0), (1000, 1000)]).unwrap() });
         content.curves.push(CurveDef { id: CurveId(1), name: "falling".into(), curve: Curve::new(&[(0, 1000), (1000, 0)]).unwrap() });
         for (name, points) in [
@@ -2676,18 +2678,18 @@ mod tests {
     }
 
     fn view() -> Observation {
-        let location = NamedLocation { id: LocationId(0), name: "place-0".into() };
+        let location = NamedLocation { id: LocationId(0) };
         Observation { protocol: PROTOCOL_VERSION, run_end: None, time: Clock { day: 0, minute_of_day: T0_MINUTE_OF_DAY },
             me: SelfStatus { id: PlayerId(0), name: "player".into(), alive: true, level: 3, xp: 0, xp_next: 100, hp: 100, hp_max: 100, fatigue: 0, col: 100, location: location.clone(), knowledge_sales_this_week: 0, quests: Vec::new(), explored_locations: Vec::new(), visited_locations: vec![location.clone()], weapon: None, armor: None, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX, raid: None,
-                skills: vec![SkillStatus { slot: 0, skill: NamedSkill { id: SkillId(0), name: "combat".into() }, proficiency: Permille::new(800) }], inventory: vec![], party: None,
+                skills: vec![SkillStatus { slot: 0, skill: NamedSkill { id: SkillId(0) }, proficiency: Permille::new(800) }], inventory: vec![], party: None,
                 policy: Policy { potion_below: Permille::new(300), retreat_below: Permille::new(200), tavern_talk: 1, share: ShareMode::Open, fights: FightMode::Habit } },
-            mind: MindStatus { traits: vec![TraitStatus { kind: NamedTrait { id: TraitId(0), name: "boldness".into() }, value: Permille::new(600) }, TraitStatus { kind: NamedTrait { id: TraitId(1), name: "sociability".into() }, value: Permille::new(500) }], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: vec![], intention: None },
-            here: LocalPerception { location, inn: Some(InnQuote { fee: 0, minutes: 360 }), players: vec![], vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![RouteStatus { to: NamedLocation { id: LocationId(1), name: "place-1".into() }, minutes: 20 }, RouteStatus { to: NamedLocation { id: LocationId(2), name: "place-2".into() }, minutes: 30 }] },
+            mind: MindStatus { traits: vec![TraitStatus { kind: NamedTrait { id: TraitId(0) }, value: Permille::new(600) }, TraitStatus { kind: NamedTrait { id: TraitId(1) }, value: Permille::new(500) }], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: vec![], intention: None },
+            here: LocalPerception { location, inn: Some(InnQuote { fee: 0, minutes: 360 }), players: vec![], vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![RouteStatus { to: NamedLocation { id: LocationId(1) }, minutes: 20 }, RouteStatus { to: NamedLocation { id: LocationId(2) }, minutes: 30 }] },
             last_outcome: None, beliefs: vec![zone_belief(1, 4), zone_belief(2, 8)], relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None }
     }
 
     fn zone_belief(location: u32, value: i32) -> BeliefStatus {
-        BeliefStatus { fact: FactRef { kind: FactKindId(1), a: location, b: 0 }, text: "zone danger".into(), value, confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }
+        BeliefStatus { fact: FactRef { kind: FactKindId(1), a: location, b: 0 }, value, confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }
     }
 
     /// The search one question at a time, as it was before a deliberation kept its answers:
@@ -2735,9 +2737,9 @@ mod tests {
             let mut rng = a2_base::rng::stream(seed, 7, 0, 0);
             let mut view = view();
             let here = rng.range(0, places);
-            view.me.location = NamedLocation { id: LocationId(here as u16), name: String::new() };
+            view.me.location = NamedLocation { id: LocationId(here as u16) };
             // Few distinct durations, so equally short ways are common; a perceived way may take no time.
-            view.here.routes = (0..rng.range(0, 4)).map(|_| RouteStatus { to: NamedLocation { id: LocationId(rng.range(0, places + 1) as u16), name: String::new() }, minutes: rng.range(0, 3) as u16 }).collect();
+            view.here.routes = (0..rng.range(0, 4)).map(|_| RouteStatus { to: NamedLocation { id: LocationId(rng.range(0, places + 1) as u16) }, minutes: rng.range(0, 3) as u16 }).collect();
             view.beliefs.clear();
             for _ in 0..rng.range(0, 14) {
                 // Some ways are disbelieved, some are not ways at all, some lead outside the pack.
@@ -2810,7 +2812,7 @@ mod tests {
         actor.time.day = 1;
         actor.mind.traits[0].value = Permille::new(450);
         assert_eq!(review(&actor, &content).career.as_ref().unwrap().id, CareerId(0));
-        actor.relationships.push(RelationshipStatus { player: NamedPlayer { id: PlayerId(1), name: "lost companion".into() }, trust: 0, affinity: 40, respect: 0, familiarity: Permille::new(60), friend: false,
+        actor.relationships.push(RelationshipStatus { player: NamedPlayer { id: PlayerId(1) }, trust: 0, affinity: 40, respect: 0, familiarity: Permille::new(60), friend: false,
             memories: vec![MemoryStatus { kind: "party-member-died".into(), event: EventId(7), time: now(&actor), weight: 40, text: "companion died during shared combat".into() }] });
         assert_eq!(input(&Deliberation::new(&actor, &content), &content, "days-since-witnessed-death", None), 0);
         let (changed, cause) = review_with_cause(&actor, &content);
@@ -2846,7 +2848,7 @@ mod tests {
     fn proposal_refusal_cites_memory_of_broken_commitment() {
         let content = pack();
         let mut actor = view();
-        let other = NamedPlayer { id: PlayerId(1), name: "other".into() };
+        let other = NamedPlayer { id: PlayerId(1) };
         actor.inbox.push(InboxMessage { id: MessageId(0), from: other.clone(), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None });
         assert!(trace(&actor, &content).proposals[0].accept);
         actor.relationships.push(RelationshipStatus { player: other.clone(), familiarity: Permille::ZERO, affinity: 0, trust: 0, respect: 0, friend: true, memories: vec![MemoryStatus { kind: "commitment-broken".into(), event: EventId(7), time: SimTime::ZERO, weight: 800, text: "failed to attend".into() }] });
@@ -2860,7 +2862,7 @@ mod tests {
     fn slot_selection_preserves_the_most_trained_skill() {
         let mut actor = view();
         assert_eq!(skill_slot(&actor, SkillId(1)), Some(1));
-        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(2), name: "searching".into() }, proficiency: Permille::new(50) });
+        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(2) }, proficiency: Permille::new(50) });
         assert_eq!(skill_slot(&actor, SkillId(1)), Some(1));
         assert_eq!(skill_slot(&actor, SkillId(0)), None);
     }
@@ -2872,9 +2874,9 @@ mod tests {
         actor.mind = review(&actor, &content);
         let started = actor.mind.intention.as_ref().unwrap().started;
         actor.time.minute_of_day += 20;
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0) }, minutes: 20 }];
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.intention.as_ref().unwrap().started, started);
@@ -2911,7 +2913,7 @@ mod tests {
         content.methods.push(alternative);
         content.goals[0].methods.push(MethodId(1));
         let mut actor = view();
-        actor.mind.traits.push(TraitStatus { kind: NamedTrait { id: TraitId(2), name: "curiosity".into() }, value: Permille::ZERO });
+        actor.mind.traits.push(TraitStatus { kind: NamedTrait { id: TraitId(2) }, value: Permille::ZERO });
         let (mind, initial) = review_with_cause(&actor, &content);
         actor.mind = mind;
         assert_eq!(initial, ReviewCause::Initial);
@@ -2954,11 +2956,11 @@ mod tests {
         content.locations[2].safe = true;
         content.locations[2].kind = LocationKind::Town;
         let mut actor = view();
-        actor.me.visited_locations.push(NamedLocation { id: LocationId(1), name: "place-1".into() });
-        actor.me.explored_locations.push(NamedLocation { id: LocationId(1), name: "place-1".into() });
+        actor.me.visited_locations.push(NamedLocation { id: LocationId(1) });
+        actor.me.explored_locations.push(NamedLocation { id: LocationId(1) });
         assert_eq!(frontier(&Deliberation::new(&actor, &content), &content), Some(LocationId(2)));
         assert_eq!(input(&Deliberation::new(&actor, &content), &content, "believed-frontier-danger-minus-risk-tolerance", None), -1000);
-        actor.me.location = NamedLocation { id: LocationId(2), name: "place-2".into() };
+        actor.me.location = NamedLocation { id: LocationId(2) };
         let step = StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None };
         content.verbs.push(VerbDef { id: VerbId(2), name: "explore".into(), kind: VerbKind::Action, resolver: "explore".into(), describe: "Explore".into(), min_minutes: 60, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
         actor.mind = review(&actor, &content);
@@ -2969,9 +2971,9 @@ mod tests {
     fn follower_leaves_an_advertised_hunt_that_exceeds_its_own_risk_tolerance() {
         let content = pack();
         let mut actor = view();
-        actor.me.location = NamedLocation { id: LocationId(2), name: "place-2".into() };
+        actor.me.location = NamedLocation { id: LocationId(2) };
         actor.beliefs[1].value = 10;
-        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(1), name: "leader".into() }, members: vec![], next_action: Some(Action::Hunt { hours: 1 }) });
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(1) }, members: vec![], next_action: Some(Action::Hunt { hours: 1 }) });
         assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty));
         actor.me.party.as_mut().unwrap().suspended = true;
         assert!(!decide(&actor, &content).acts.contains(&Act::LeaveParty));
@@ -2986,7 +2988,7 @@ mod tests {
         content.tuning.fatigue_penalty_at = 700;
         content.methods[0].steps.remove(0);
         let mut actor = view();
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
         actor.me.fatigue = 100;
         actor.mind = review(&actor, &content);
@@ -3004,9 +3006,9 @@ mod tests {
         content.methods[0].steps.remove(0);
         content.methods[0].steps[0].until = Some("level-at-least".into());
         let mut actor = view();
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0) }, minutes: 20 }];
         actor.mind = review(&actor, &content);
         actor.me.fatigue = 700;
         let intention = actor.mind.intention.clone();
@@ -3014,17 +3016,17 @@ mod tests {
         assert_eq!(actor.mind.intention, intention);
         assert!(!health_emergency(&actor, &content));
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
-        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(1), name: "leader".into() }, members: vec![], next_action: Some(Action::Travel { to: LocationId(0) }) });
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(1) }, members: vec![], next_action: Some(Action::Travel { to: LocationId(0) }) });
         let following = decide(&actor, &content);
         assert!(!following.acts.contains(&Act::LeaveParty));
         assert!(matches!(following.action, Action::Wait { .. }));
         actor.me.party = None;
-        actor.me.location = NamedLocation { id: LocationId(0), name: "place-0".into() };
+        actor.me.location = NamedLocation { id: LocationId(0) };
         actor.here.location = actor.me.location.clone();
         assert_eq!(decide(&actor, &content).action, Action::Rest { hours: 6 });
         assert_eq!(actor.mind.intention, intention);
         content.tuning.hunt_fatigue = 0;
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
         assert!(matches!(decide(&actor, &content).action, Action::Hunt { .. }));
     }
@@ -3048,9 +3050,9 @@ mod tests {
         actor.mind = review(&actor, &content);
         let started = actor.mind.intention.as_ref().unwrap().started;
         actor.time.minute_of_day += 20;
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0) }, minutes: 20 }];
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         actor.time.minute_of_day += 60;
@@ -3060,15 +3062,15 @@ mod tests {
         assert_eq!(decide(&actor, &content).action, Action::Hunt { hours: 1 });
         actor.time.minute_of_day += 60;
         actor.me.fatigue = 699;
-        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "hide".into() }, qty: 3, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0) }, qty: 3, plus: 0, durability: 0 });
         actor.mind = review(&actor, &content);
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
         actor.time.minute_of_day += 20;
-        actor.me.location = NamedLocation { id: LocationId(0), name: "place-0".into() };
+        actor.me.location = NamedLocation { id: LocationId(0) };
         actor.here.location = actor.me.location.clone();
         actor.here.inn.as_mut().unwrap().fee = 10;
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(1), name: "place-1".into() }, minutes: 20 }];
-        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "buyer".into() }, stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind.clone(), unit_price: 5 }], services: vec![] });
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(1) }, minutes: 20 }];
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0) }, stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind.clone(), unit_price: 5 }], services: vec![] });
         actor.last_outcome.as_mut().unwrap().action = Action::Travel { to: LocationId(0) };
         actor.mind = review(&actor, &content);
         let sale = decide(&actor, &content);
@@ -3092,9 +3094,9 @@ mod tests {
         actor.mind = review(&actor, &content);
         let adopted = actor.mind.intention.as_ref().unwrap().started;
         actor.time.minute_of_day += 20;
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0) }, minutes: 20 }];
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         actor.time.minute_of_day += 60;
@@ -3121,13 +3123,13 @@ mod tests {
         content.verbs.push(VerbDef { id: VerbId(2), name: "turn-in".into(), kind: VerbKind::Act, resolver: "turn-in".into(), describe: "TurnIn".into(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
         content.methods[0].steps.push(StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None });
         let mut actor = view();
-        actor.me.quests.push(QuestStatus { quest: NamedQuest { id: QuestId(0), name: "collect".into() }, description: "Collect".into(), location: actor.me.location.clone(), needs: ItemRequirement { kind: NamedItemKind { id: ItemKindId(0), name: "material".into() }, qty: 2 }, reward: NamedItemKind { id: ItemKindId(1), name: "reward".into() }, accepted: true, completed: false });
+        actor.me.quests.push(QuestStatus { quest: NamedQuest { id: QuestId(0) }, description: "Collect".into(), location: actor.me.location.clone(), needs: ItemRequirement { kind: NamedItemKind { id: ItemKindId(0) }, qty: 2 }, reward: NamedItemKind { id: ItemKindId(1) }, accepted: true, completed: false });
         actor.mind = review(&actor, &content);
         let started = actor.mind.intention.as_ref().unwrap().started;
         actor.time.minute_of_day += 20;
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0) }, minutes: 20 }];
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         actor.time.minute_of_day += 60;
@@ -3173,8 +3175,8 @@ mod tests {
         actor.failures.clear();
         assert!(!matches!(decide(&actor, &pack()).action, Action::Treat { .. }));
         // Someone leading others does not spend the company's time on their own arm.
-        let me = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
-        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, next_action: None, leader: me.clone(), members: vec![me.clone(), NamedPlayer { id: PlayerId(5), name: "follower".into() }] });
+        let me = NamedPlayer { id: actor.me.id };
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, next_action: None, leader: me.clone(), members: vec![me.clone(), NamedPlayer { id: PlayerId(5) }] });
         assert_eq!(tend_body(&actor, &content), None);
         actor.me.party.as_mut().unwrap().members.truncate(1);
         assert_eq!(tend_body(&actor, &content), Some(Action::Treat { patient: actor.me.id }), "a party of one is nobody's company");
@@ -3184,8 +3186,8 @@ mod tests {
     fn a_smith_fits_a_part_for_themself_first_and_then_for_whoever_in_front_of_them_lacks_one() {
         let content = infirmary();
         let mut actor = view();
-        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1), name: "smithing".into() }, proficiency: Permille::new(500) });
-        let other = |id: u32, missing: Vec<u8>| PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("p{id}") }, level: 3, weapon: None, party: None, raid: None, missing_parts: missing };
+        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1) }, proficiency: Permille::new(500) });
+        let other = |id: u32, missing: Vec<u8>| PerceivedPlayer { player: NamedPlayer { id: PlayerId(id) }, level: 3, weapon: None, party: None, raid: None, missing_parts: missing };
         actor.here.players = vec![other(4, vec![5]), other(2, vec![7, 8]), other(3, vec![])];
         assert_eq!(decide(&actor, &content).action, Action::CraftProsthetic { patient: PlayerId(2), part: 7 }, "the lowest id among those missing something, and their first missing part");
         actor.me.injuries = vec![hurt(6, None, false, false)];
@@ -3218,11 +3220,11 @@ mod tests {
         let mut content = infirmary();
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "coat".into(), kind: ItemKind::Armor, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 10, per_plus: 0, max_plus: 0, durability: 80, heal: 0, buy_price: 100, sell_price: 25 });
         let mut actor = view();
-        actor.me.armor = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0), name: "coat".into() }, plus: 0, durability: 0 });
+        actor.me.armor = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0) }, plus: 0, durability: 0 });
         let mut acts = Vec::new();
         assert_eq!(maintain_weapon(&Deliberation::new(&actor, &content), &content, &mut acts), None, "no smith here and no skill: it waits");
         assert!(acts.is_empty());
-        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1), name: "smithing".into() }, proficiency: Permille::new(500) });
+        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1) }, proficiency: Permille::new(500) });
         assert_eq!(maintain_weapon(&Deliberation::new(&actor, &content), &content, &mut acts), Some(Action::Repair { item: ItemId(0) }));
         actor.me.armor.as_mut().unwrap().durability = 1;
         assert_eq!(maintain_weapon(&Deliberation::new(&actor, &content), &content, &mut acts), None, "armor with anything left in it is left alone");
@@ -3233,8 +3235,8 @@ mod tests {
         let mut content = pack();
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "weapon".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 10, defense: 0, per_plus: 1, max_plus: 3, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
         let mut actor = view();
-        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0), name: "weapon".into() }, plus: 0, durability: 0 });
-        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1), name: "smithing".into() }, proficiency: Permille::new(500) });
+        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0) }, plus: 0, durability: 0 });
+        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1) }, proficiency: Permille::new(500) });
         actor.mind = review(&actor, &content);
         let planned = actor.mind.intention.clone();
         assert_eq!(decide(&actor, &content).action, Action::Repair { item: ItemId(0) });
@@ -3248,12 +3250,12 @@ mod tests {
         content.facts[1].price = 200;
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "guide".into(), kind: ItemKind::Guide, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0 });
         let mut actor = view();
-        let seller = NamedPlayer { id: PlayerId(1), name: "seller".into() };
+        let seller = NamedPlayer { id: PlayerId(1) };
         let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Item { item: ItemId(7) }] }, want: Bundle { goods: vec![Good::Col { amount: 40 }] }, at: actor.me.location.id, window: window(&actor, &content) };
         actor.inbox.push(InboxMessage { id: MessageId(0), from: seller.clone(), time: SimTime::ZERO, content: MessageContent::Proposal(proposal.clone()), via: None });
         let fact = FactRef { kind: FactKindId(1), a: 9, b: 0 };
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: seller, recipient: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, proposal, state: CommitmentState::Proposed, obligations: vec![], window: None, location: None,
-            offered_items: vec![OfferedItem { item: ItemId(7), kind: NamedItemKind { id: ItemKindId(0), name: "guide".into() }, plus: 0, durability: 0, facts: vec![fact], author: None }] });
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: seller, recipient: NamedPlayer { id: actor.me.id }, proposal, state: CommitmentState::Proposed, obligations: vec![], window: None, location: None,
+            offered_items: vec![OfferedItem { item: ItemId(7), kind: NamedItemKind { id: ItemKindId(0) }, plus: 0, durability: 0, facts: vec![fact], author: None }] });
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: true }));
         actor.beliefs.push(zone_belief(9, 5));
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
@@ -3284,7 +3286,7 @@ mod tests {
         assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(1));
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
         actor.time.minute_of_day += 20;
-        actor.me.location = NamedLocation { id: LocationId(1), name: content.locations[1].name.clone() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
@@ -3301,7 +3303,7 @@ mod tests {
         assert_eq!(input(&Deliberation::new(&actor, &content), &content, "upgrade-material-source-unavailable", None), 0);
         assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(0));
         assert_eq!(decide(&actor, &content).action, Action::Hunt { hours: 1 });
-        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "material-0".into() }, qty: 1, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0) }, qty: 1, plus: 0, durability: 0 });
         assert_eq!(input(&Deliberation::new(&actor, &content), &content, "upgrade-material-source-unavailable", None), 0);
         assert_eq!(location_selector(&Deliberation::new(&actor, &content), &content, "upgrade-material-zone"), None);
     }
@@ -3316,7 +3318,7 @@ mod tests {
         let mut source = zone_belief(2, 100);
         source.fact.kind = FactKindId(3);
         actor.beliefs.push(source);
-        actor.me.quests.push(QuestStatus { quest: NamedQuest { id: QuestId(0), name: "collect".into() }, description: "Collect".into(), location: actor.me.location.clone(), needs: ItemRequirement { kind: NamedItemKind { id: ItemKindId(0), name: "material".into() }, qty: 2 }, reward: NamedItemKind { id: ItemKindId(1), name: "reward".into() }, accepted: true, completed: false });
+        actor.me.quests.push(QuestStatus { quest: NamedQuest { id: QuestId(0) }, description: "Collect".into(), location: actor.me.location.clone(), needs: ItemRequirement { kind: NamedItemKind { id: ItemKindId(0) }, qty: 2 }, reward: NamedItemKind { id: ItemKindId(1) }, accepted: true, completed: false });
         actor.mind = review(&actor, &content);
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(2) });
     }
@@ -3331,8 +3333,8 @@ mod tests {
         actor.beliefs.push(quote);
         actor.mind = review(&actor, &content);
         let intention = actor.mind.intention.clone();
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        actor.me.location = NamedLocation { id: LocationId(1) };
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0) }, minutes: 20 }];
         assert_eq!(review_with_cause(&actor, &content).1, ReviewCause::Emergency);
         assert_eq!(review(&actor, &content).intention, intention);
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
@@ -3351,9 +3353,9 @@ mod tests {
         actor.mind = review(&actor, &content);
         let adopted = actor.mind.intention.as_ref().unwrap().started;
         actor.time.minute_of_day += 20;
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0) }, minutes: 20 }];
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         actor.time.minute_of_day += 60;
@@ -3371,10 +3373,10 @@ mod tests {
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "material".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
         content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 2)], base_success: Permille::ONE });
         let mut actor = view();
-        actor.mind.traits.push(TraitStatus { kind: NamedTrait { id: TraitId(2), name: "greed".into() }, value: Permille::new(500) });
-        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "material".into() }, qty: 4, plus: 0, durability: 0 });
+        actor.mind.traits.push(TraitStatus { kind: NamedTrait { id: TraitId(3) }, value: Permille::new(500) });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0) }, qty: 4, plus: 0, durability: 0 });
         let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: 10 }] }, want: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 2 }] }, at: actor.me.location.id, window: window(&actor, &content) };
-        actor.inbox.push(InboxMessage { id: MessageId(0), from: NamedPlayer { id: PlayerId(1), name: "buyer".into() }, time: SimTime::ZERO, content: MessageContent::Proposal(proposal), via: None });
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: NamedPlayer { id: PlayerId(1) }, time: SimTime::ZERO, content: MessageContent::Proposal(proposal), via: None });
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: true }));
         actor.me.inventory[0].qty = 2;
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
@@ -3404,7 +3406,7 @@ mod tests {
         let content = pack();
         let mut actor = view();
         actor.mind = review(&actor, &content);
-        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(1), name: "leader".into() }, members: vec![], next_action: Some(Action::Travel { to: LocationId(1) }) });
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(1) }, members: vec![], next_action: Some(Action::Travel { to: LocationId(1) }) });
         let turn = decide(&actor, &content);
         assert!(!turn.acts.contains(&Act::LeaveParty));
         assert!(matches!(turn.action, Action::Wait { .. }));
@@ -3422,9 +3424,9 @@ mod tests {
             let mut actor = view();
             actor.mind = review(&actor, &content);
             actor.me.fatigue = 640;
-            let leader = NamedPlayer { id: PlayerId(1), name: "leader".into() };
+            let leader = NamedPlayer { id: PlayerId(1) };
             if in_raid {
-                actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0), name: "boss".into() }, leader, members: vec![], next_action: Some(Action::Travel { to: LocationId(1) }) });
+                actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0) }, leader, members: vec![], next_action: Some(Action::Travel { to: LocationId(1) }) });
             } else {
                 actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader, members: vec![], next_action: Some(Action::Travel { to: LocationId(1) }) });
             }
@@ -3465,18 +3467,18 @@ mod tests {
             let mut actor = view();
             actor.mind = review(&actor, &content);
             actor.mind.intention.as_mut().unwrap().steps = vec![BoundStep::Action(Action::Wait { minutes: 300 })];
-            let leader = NamedPlayer { id: PlayerId(1), name: "leader".into() };
+            let leader = NamedPlayer { id: PlayerId(1) };
             if in_raid {
-                actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0), name: "boss".into() }, leader, members: vec![], next_action: Some(Action::Wait { minutes: 120 }) });
+                actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0) }, leader, members: vec![], next_action: Some(Action::Wait { minutes: 120 }) });
             } else {
                 actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader, members: vec![], next_action: Some(Action::Wait { minutes: 120 }) });
             }
             assert!(!decide(&actor, &content).acts.contains(&Act::LeaveParty));
 
             let meeting = Window { start: now(&actor).plus_minutes(20), end: now(&actor).plus_minutes(80) };
-            let participant = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
-            actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: participant.clone(), recipient: NamedPlayer { id: PlayerId(2), name: "partner".into() }, proposal: Proposal::Meet { at: LocationId(1), window: meeting.clone() }, state: CommitmentState::Accepted,
-                obligations: vec![ObligationStatus { player: participant, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(meeting), location: Some(NamedLocation { id: LocationId(1), name: "place-1".into() }) });
+            let participant = NamedPlayer { id: actor.me.id };
+            actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: participant.clone(), recipient: NamedPlayer { id: PlayerId(2) }, proposal: Proposal::Meet { at: LocationId(1), window: meeting.clone() }, state: CommitmentState::Accepted,
+                obligations: vec![ObligationStatus { player: participant, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(meeting), location: Some(NamedLocation { id: LocationId(1) }) });
             let attending = decide(&actor, &content);
             assert!(attending.acts.contains(&Act::LeaveParty));
             assert_eq!(attending.action, Action::Travel { to: LocationId(1) });
@@ -3500,18 +3502,16 @@ mod tests {
         content.goals[0].complete = "ongoing".into();
         content.goals.push(GoalDef { id: GoalKindId(1), name: "clear-boss".into(), complete: "boss-defeated".into(), abandon_after_failures: 3, abandon_if: vec![], methods: vec![] });
         content.methods[0].name = "npc-upgrade".into();
-        actor.mind.goals[0].kind.name = content.goals[0].name.clone();
-        actor.mind.intention.as_mut().unwrap().method.name = content.methods[0].name.clone();
         actor.me.level = 12;
         actor.mind.intention.as_mut().unwrap().steps = vec![BoundStep::Action(Action::Travel { to: LocationId(1) })];
         actor.mind.intention.as_mut().unwrap().utility = 800;
         let mut clear_goal = actor.mind.goals[0].clone();
-        clear_goal.kind = NamedGoal { id: GoalKindId(1), name: "clear-boss".into() };
+        clear_goal.kind = NamedGoal { id: GoalKindId(1) };
         clear_goal.priority = 1000;
         actor.mind.goals.push(clear_goal);
-        actor.here.routes.push(RouteStatus { to: NamedLocation { id: LocationId(3), name: "detour".into() }, minutes: 20 });
+        actor.here.routes.push(RouteStatus { to: NamedLocation { id: LocationId(3) }, minutes: 20 });
         actor.beliefs.push(zone_belief(3, 4));
-        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0), name: "boss".into() }, leader: NamedPlayer { id: PlayerId(1), name: "leader".into() }, members: vec![], next_action: Some(Action::Travel { to: LocationId(2) }) });
+        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0) }, leader: NamedPlayer { id: PlayerId(1) }, members: vec![], next_action: Some(Action::Travel { to: LocationId(2) }) });
         let following = decide(&actor, &content);
         assert!(!following.acts.contains(&Act::LeaveParty));
         assert!(matches!(following.action, Action::Wait { .. }));
@@ -3526,7 +3526,7 @@ mod tests {
         bound.tuning.obligation_base = 1000;
         assert!(!decide(&stronger, &bound).acts.contains(&Act::LeaveParty));
         let mut along = actor.clone();
-        along.mind.goals.retain(|goal| goal.kind.name != "clear-boss");
+        along.mind.goals.retain(|goal| content.goals[goal.kind.id.index()].name != "clear-boss");
         assert!(decide(&along, &content).acts.contains(&Act::LeaveParty));
         assert!(!decide(&along, &bound).acts.contains(&Act::LeaveParty));
         along.me.raid.as_mut().unwrap().next_action = Some(Action::Wait { minutes: 120 });
@@ -3559,7 +3559,7 @@ mod tests {
         assert!(decide(&injured, &content).acts.contains(&Act::LeaveParty));
 
         let mut at_boss = actor.clone();
-        at_boss.me.location = NamedLocation { id: LocationId(2), name: "boss-room".into() };
+        at_boss.me.location = NamedLocation { id: LocationId(2) };
         at_boss.here.location = at_boss.me.location.clone();
         at_boss.here.routes = vec![RouteStatus { to: actor.here.routes[0].to.clone(), minutes: 20 }];
         at_boss.me.raid.as_mut().unwrap().next_action = Some(Action::FightBoss);
@@ -3570,8 +3570,8 @@ mod tests {
 
         content.tuning.obligation_base = 2000;
         let meeting = Window { start: now(&actor).plus_minutes(10), end: now(&actor).plus_minutes(90) };
-        let participant = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: participant.clone(), recipient: NamedPlayer { id: PlayerId(2), name: "partner".into() }, proposal: Proposal::Meet { at: LocationId(1), window: meeting.clone() }, state: CommitmentState::Accepted,
+        let participant = NamedPlayer { id: actor.me.id };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: participant.clone(), recipient: NamedPlayer { id: PlayerId(2) }, proposal: Proposal::Meet { at: LocationId(1), window: meeting.clone() }, state: CommitmentState::Accepted,
             obligations: vec![ObligationStatus { player: participant, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(meeting), location: Some(actor.here.routes[0].to.clone()) });
         let attending = decide(&actor, &content);
         assert!(attending.acts.contains(&Act::LeaveParty));
@@ -3584,7 +3584,7 @@ mod tests {
         let mut actor = view();
         actor.me.hp = 1;
         for id in 0..32 {
-            actor.inbox.push(InboxMessage { id: MessageId(id), from: NamedPlayer { id: PlayerId(id + 1), name: format!("sender-{id}") }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Friend), via: None });
+            actor.inbox.push(InboxMessage { id: MessageId(id), from: NamedPlayer { id: PlayerId(id + 1) }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Friend), via: None });
         }
         let turn = decide(&actor, &content);
         assert!(turn.acts.len() <= MAX_ACTS_PER_TURN);
@@ -3642,9 +3642,9 @@ mod tests {
         content.verbs[1].name = "propose".into();
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("friend-to-accompany".into()), argument: Some("party-invite".into()), until: None }];
         let mut actor = view();
-        let friend = NamedPlayer { id: PlayerId(1), name: "friend".into() };
+        let friend = NamedPlayer { id: PlayerId(1) };
         actor.relationships.push(RelationshipStatus { player: friend.clone(), trust: 100, affinity: 100, respect: 0, familiarity: Permille::ZERO, friend: true, memories: vec![] });
-        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, members: vec![friend], next_action: None });
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: actor.me.id }, members: vec![friend], next_action: None });
         actor.mind = review(&actor, &content);
         assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::PartyInvite, .. })));
         assert!(actor.mind.intention.is_none());
@@ -3665,7 +3665,7 @@ mod tests {
     fn essential_purchase_precedes_replies_when_the_inbox_is_full() {
         let content = pack();
         let mut actor = view();
-        for id in 0..32 { actor.inbox.push(InboxMessage { id: MessageId(id), from: NamedPlayer { id: PlayerId(id + 1), name: "sender".into() }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Friend), via: None }); }
+        for id in 0..32 { actor.inbox.push(InboxMessage { id: MessageId(id), from: NamedPlayer { id: PlayerId(id + 1) }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Friend), via: None }); }
         let purchase = Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 };
         let turn = finish_turn(&Deliberation::new(&actor, &content), &content, vec![purchase.clone()], Action::Wait { minutes: 1 });
         assert_eq!(turn.acts[0], purchase);
@@ -3677,7 +3677,7 @@ mod tests {
         let content = pack();
         let mut actor = view();
         actor.mind = review(&actor, &content);
-        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(1), name: "leader".into() }, members: vec![], next_action: Some(Action::Wait { minutes: 360 }) });
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(1) }, members: vec![], next_action: Some(Action::Wait { minutes: 360 }) });
         let turn = decide(&actor, &content);
         assert!(turn.acts.contains(&Act::LeaveParty));
         assert_eq!(turn.action, Action::Travel { to: LocationId(1) });
@@ -3691,14 +3691,14 @@ mod tests {
         content.verbs[1].name = "tell".into();
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("service-customers".into()), argument: Some("own-occupation".into()), until: None }];
         let mut actor = view();
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "customer".into() }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1) }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         let mut opinion = zone_belief(0, 1);
         opinion.fact.kind = FactKindId(3);
         actor.beliefs.push(opinion);
         actor.mind = review(&actor, &content);
         let turn = decide(&actor, &content);
         assert!(turn.acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(1), facts, .. } if facts.len() == 1 && facts[0].fact.kind == FactKindId(3) && facts[0].fact.a == actor.me.id.0 && facts[0].value.is_none())));
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(2), name: "unfamiliar customer".into() }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(2) }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player.clone(), trust: 0, affinity: 0, respect: 0, familiarity: Permille::new(100), friend: false, memories: vec![] });
         actor.mind.intention = None;
         actor.mind = review(&actor, &content);
@@ -3707,7 +3707,7 @@ mod tests {
         actor.mind.intention = None;
         actor.mind = review(&actor, &content);
         assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(1), .. })));
-        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, members: vec![actor.here.players[0].player.clone()], next_action: None });
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: actor.me.id }, members: vec![actor.here.players[0].player.clone()], next_action: None });
         actor.mind.intention = None;
         actor.mind = review(&actor, &content);
         assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(2), .. })));
@@ -3719,7 +3719,7 @@ mod tests {
         content.goals[0].complete = "ongoing".into();
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
         let mut actor = view();
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
         actor.mind = review(&actor, &content);
         let initial = actor.mind.intention.clone().unwrap();
@@ -3765,7 +3765,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("fact-buyers".into()), argument: Some("exchange".into()), until: None }];
         let mut actor = view();
         actor.me.col = 0;
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "supplier".into() }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1) }, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         actor.me.col = 100;
@@ -3786,7 +3786,7 @@ mod tests {
         actor.me.col = 50;
         actor.me.fatigue = 1000;
         actor.here.inn.as_mut().unwrap().fee = 10;
-        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "supplier".into() }, stock: vec![VendorStock { kind: NamedItemKind { id: ItemKindId(0), name: "potion".into() }, buy_price: 50, sell_price: 0 }], buyback: vec![], services: vec![] });
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0) }, stock: vec![VendorStock { kind: NamedItemKind { id: ItemKindId(0) }, buy_price: 50, sell_price: 0 }], buyback: vec![], services: vec![] });
         let recovery = decide(&actor, &content);
         assert_eq!(recovery.action, Action::Rest { hours: 6 });
         assert!(!recovery.acts.iter().any(|act| matches!(act, Act::Buy { .. })));
@@ -3805,9 +3805,9 @@ mod tests {
         let mut actor = view();
         actor.me.col = 0;
         actor.me.fatigue = 1000;
-        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "ore".into() }, qty: 4, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0) }, qty: 4, plus: 0, durability: 0 });
         actor.here.inn = Some(InnQuote { fee: 10, minutes: 360 });
-        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "buyer".into() }, stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind.clone(), unit_price: 5 }], services: vec![] });
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0) }, stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind.clone(), unit_price: 5 }], services: vec![] });
         let turn = decide(&actor, &content);
         assert!(turn.acts.contains(&Act::Sell { vendor: VendorId(0), item: ItemKindId(0), qty: 2 }));
         assert!(matches!(turn.action, Action::Rest { .. }));
@@ -3820,8 +3820,8 @@ mod tests {
     fn an_agent_already_in_a_party_declines_another_invitation() {
         let content = pack();
         let mut actor = view();
-        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, members: vec![], next_action: None });
-        actor.inbox.push(InboxMessage { id: MessageId(0), from: NamedPlayer { id: PlayerId(1), name: "other-leader".into() }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None });
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: actor.me.id }, members: vec![], next_action: None });
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: NamedPlayer { id: PlayerId(1) }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None });
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
     }
 
@@ -3832,7 +3832,7 @@ mod tests {
         actor.mind = review(&actor, &content);
         let started = actor.mind.intention.as_ref().unwrap().started;
         actor.time.minute_of_day += 20;
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.failures.push(Failure::PartyFull);
@@ -3869,8 +3869,8 @@ mod tests {
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
         let mut actor = view();
-        for (id, quantity) in [(0, 4), (1, 1)] { actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(id), name: format!("item-{id}") }, qty: quantity, plus: 0, durability: 0 }); }
-        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "buyer".into() }, stock: vec![VendorStock { kind: actor.me.inventory[1].kind.clone(), buy_price: 50, sell_price: 25 }], buyback: actor.me.inventory.iter().map(|entry| BuybackQuote { kind: entry.kind.clone(), unit_price: 25 }).collect(), services: vec![] });
+        for (id, quantity) in [(0, 4), (1, 1)] { actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(id) }, qty: quantity, plus: 0, durability: 0 }); }
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0) }, stock: vec![VendorStock { kind: actor.me.inventory[1].kind.clone(), buy_price: 50, sell_price: 25 }], buyback: actor.me.inventory.iter().map(|entry| BuybackQuote { kind: entry.kind.clone(), unit_price: 25 }).collect(), services: vec![] });
         actor.mind = review(&actor, &content);
         assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Sell { .. } | Act::Buy { .. })));
         actor.me.inventory[1].qty = 3;
@@ -3895,11 +3895,11 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
         content.storylets.push(StoryletDef { id: StoryletId(0), name: "offer-surplus".into(), kind: StoryletKind::Offer, anchor: "here".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::SellMaterials), window_minutes: 360, quantity: 5, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "offer-surplus".into() });
         let mut actor = view();
-        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "hide".into() }, qty: 5, plus: 0, durability: 0 });
-        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "buyer".into() }, stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind.clone(), unit_price: 4 }], services: vec![] });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0) }, qty: 5, plus: 0, durability: 0 });
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0) }, stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind.clone(), unit_price: 4 }], services: vec![] });
         let sale = Act::Sell { vendor: VendorId(0), item: ItemKindId(0), qty: 5 };
         let trade = Act::Propose { to: PlayerId(1), proposal: Proposal::Exchange { give: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 5 }] }, want: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location.id, window: window(&actor, &content) }, via: Some(StoryletId(0)) };
-        actor.opportunities.push(Opportunity { storylet: NamedStorylet { id: StoryletId(0), name: "offer-surplus".into() }, description: "sell surplus".into(), cast: vec![], act: trade.clone() });
+        actor.opportunities.push(Opportunity { storylet: NamedStorylet { id: StoryletId(0) }, description: "sell surplus".into(), cast: vec![], act: trade.clone() });
         actor.mind = review(&actor, &content);
         let turn = decide(&actor, &content);
         assert!(turn.acts.contains(&sale));
@@ -3918,8 +3918,8 @@ mod tests {
         content.verbs[1].name = "sell".into();
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
         let mut actor = view();
-        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "ore".into() }, qty: 4, plus: 0, durability: 0 });
-        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "buyer".into() }, stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind.clone(), unit_price: 5 }], services: vec![] });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0) }, qty: 4, plus: 0, durability: 0 });
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0) }, stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind.clone(), unit_price: 5 }], services: vec![] });
         actor.mind = review(&actor, &content);
         assert!(decide(&actor, &content).acts.contains(&Act::Sell { vendor: VendorId(0), item: ItemKindId(0), qty: 2 }));
     }
@@ -3930,7 +3930,7 @@ mod tests {
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
         content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 4)], base_success: Permille::ONE });
         let mut actor = view();
-        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "ore".into() }, qty: 4, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0) }, qty: 4, plus: 0, durability: 0 });
         let commission = Act::Propose { to: PlayerId(1), proposal: Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location.id, window: window(&actor, &content) }, via: None };
         let offer = Act::Propose { to: PlayerId(1), proposal: Proposal::Exchange { give: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, want: Bundle { goods: vec![Good::Col { amount: 16 }] }, at: actor.me.location.id, window: window(&actor, &content) }, via: Some(StoryletId(0)) };
         assert!(!offer_respects_resources(&Deliberation::new(&actor, &content), &content, &offer, &[commission]));
@@ -3943,10 +3943,10 @@ mod tests {
         content.tuning.proposal_threshold = 400;
         let mut actor = view();
         actor.mind = review(&actor, &content);
-        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0), name: "weapon".into() }, plus: 0, durability: 100 });
+        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0) }, plus: 0, durability: 100 });
         actor.me.inventory.push(InventoryEntry { item: Some(ItemId(0)), kind: actor.me.weapon.as_ref().unwrap().kind.clone(), qty: 1, plus: 0, durability: 100 });
-        actor.mind.traits.push(TraitStatus { kind: NamedTrait { id: TraitId(2), name: "greed".into() }, value: Permille::new(500) });
-        actor.inbox.push(InboxMessage { id: MessageId(0), from: NamedPlayer { id: PlayerId(1), name: "buyer".into() }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: 100 }] }, want: Bundle { goods: vec![Good::Item { item: ItemId(0) }] }, at: actor.me.location.id, window: window(&actor, &content) }), via: None });
+        actor.mind.traits.push(TraitStatus { kind: NamedTrait { id: TraitId(3) }, value: Permille::new(500) });
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: NamedPlayer { id: PlayerId(1) }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: 100 }] }, want: Bundle { goods: vec![Good::Item { item: ItemId(0) }] }, at: actor.me.location.id, window: window(&actor, &content) }), via: None });
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
     }
 
@@ -3958,26 +3958,26 @@ mod tests {
         content.items.push(ItemKindDef { id: ItemKindId(1), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
         content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 4)], base_success: Permille::ONE });
         let mut actor = view();
-        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1), name: "smithing".into() }, proficiency: Permille::ONE });
-        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: NamedItemKind { id: ItemKindId(1), name: "blade".into() }, qty: 1, plus: 0, durability: 100 });
-        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "ore".into() }, qty: 4, plus: 0, durability: 0 });
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1) }, proficiency: Permille::ONE });
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: NamedItemKind { id: ItemKindId(1) }, qty: 1, plus: 0, durability: 100 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0) }, qty: 4, plus: 0, durability: 0 });
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
-        let smith = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: PlayerId(1), name: "client".into() }, recipient: smith.clone(), proposal: Proposal::Commission { item: ItemId(3), plus: 1, materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![] }, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Active,
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0) }, minutes: 20 }];
+        let smith = NamedPlayer { id: actor.me.id };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: PlayerId(1) }, recipient: smith.clone(), proposal: Proposal::Commission { item: ItemId(3), plus: 1, materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![] }, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: smith.clone(), duty: ObligationDuty::Upgrade { item: ItemId(3), plus: 1 }, state: ObligationState::Pending }, ObligationStatus { player: smith, duty: ObligationDuty::Return { item: ItemId(3) }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         actor.mind = review(&actor, &content);
         let mut before_handover = actor.clone();
         before_handover.me.inventory.remove(0);
-        before_handover.me.location = NamedLocation { id: LocationId(0), name: "place-0".into() };
+        before_handover.me.location = NamedLocation { id: LocationId(0) };
         before_handover.here.location = before_handover.me.location.clone();
-        before_handover.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(1), name: "place-1".into() }, minutes: 20 }];
+        before_handover.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(1) }, minutes: 20 }];
         assert_eq!(decide(&before_handover, &content).action, Action::Travel { to: LocationId(1) });
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
-        actor.me.location = NamedLocation { id: LocationId(0), name: "place-0".into() };
+        actor.me.location = NamedLocation { id: LocationId(0) };
         actor.here.location = actor.me.location.clone();
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(1), name: "place-1".into() }, minutes: 20 }];
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(1) }, minutes: 20 }];
         assert_eq!(decide(&actor, &content).action, Action::Upgrade { item: ItemId(3), plus: 1, commission: Some(CommitmentId(0)) });
         actor.commitments[0].obligations[0].state = ObligationState::Kept;
         actor.me.inventory[0].plus = 1;
@@ -3996,11 +3996,11 @@ mod tests {
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
         content.upgrades.push(UpgradeDef { plus: 1, needs: vec![], base_success: Permille::ONE });
         let mut actor = view();
-        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1), name: "smithing".into() }, proficiency: Permille::ONE });
-        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: NamedItemKind { id: ItemKindId(0), name: "blade".into() }, qty: 1, plus: 0, durability: 100 });
-        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(2), name: "leader".into() }, members: vec![], next_action: Some(Action::HangOut { slot: 0 }) });
-        let smith = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: PlayerId(1), name: "client".into() }, recipient: smith.clone(), proposal: Proposal::Commission { item: ItemId(3), plus: 1, materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![] }, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Active,
+        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1) }, proficiency: Permille::ONE });
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: NamedItemKind { id: ItemKindId(0) }, qty: 1, plus: 0, durability: 100 });
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(2) }, members: vec![], next_action: Some(Action::HangOut { slot: 0 }) });
+        let smith = NamedPlayer { id: actor.me.id };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: PlayerId(1) }, recipient: smith.clone(), proposal: Proposal::Commission { item: ItemId(3), plus: 1, materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![] }, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Upgrade { item: ItemId(3), plus: 1 }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         actor.mind = review(&actor, &content);
         let working = decide(&actor, &content);
@@ -4017,8 +4017,8 @@ mod tests {
         let mut content = pack();
         content.upgrades.push(UpgradeDef { plus: 2, needs: vec![(ItemKindId(0), 2)], base_success: Permille::ONE });
         let mut actor = view();
-        let client = NamedPlayer { id: PlayerId(1), name: "client".into() };
-        let smith = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+        let client = NamedPlayer { id: PlayerId(1) };
+        let smith = NamedPlayer { id: actor.me.id };
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: client, recipient: smith.clone(), proposal: Proposal::Commission { item: ItemId(0), plus: 2, materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 2 }] }, payment: Bundle { goods: vec![] }, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Upgrade { item: ItemId(0), plus: 2 }, state: ObligationState::Pending }], offered_items: vec![], window: None, location: Some(actor.me.location.clone()) });
         assert_eq!(reserved_material(&actor, &content, ItemKindId(0)), 2);
@@ -4028,7 +4028,7 @@ mod tests {
     fn accepting_one_party_invitation_defers_travel_and_declines_the_other() {
         let content = pack();
         let mut actor = view();
-        for id in 0..2 { actor.inbox.push(InboxMessage { id: MessageId(id), from: NamedPlayer { id: PlayerId(id + 1), name: "leader".into() }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None }); }
+        for id in 0..2 { actor.inbox.push(InboxMessage { id: MessageId(id), from: NamedPlayer { id: PlayerId(id + 1) }, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None }); }
         let turn = finish_turn(&Deliberation::new(&actor, &content), &content, vec![], Action::Travel { to: LocationId(1) });
         assert_eq!(turn.acts.iter().filter(|act| matches!(act, Act::Reply { accept: true, .. })).count(), 1);
         assert!(matches!(turn.action, Action::Wait { .. }));
@@ -4037,7 +4037,7 @@ mod tests {
     #[test]
     fn a_locally_visible_party_member_is_not_an_available_invitation_target() {
         let mut actor = view();
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "grouped".into() }, level: 1, weapon: None, party: Some(PartyId(1)), raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1) }, level: 1, weapon: None, party: Some(PartyId(1)), raid: None, missing_parts: Vec::new() });
         assert!(!party_invite_available(&actor, PlayerId(1)));
     }
 
@@ -4048,12 +4048,12 @@ mod tests {
         content.verbs[1].name = "propose".into();
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("friend-to-accompany".into()), argument: Some("meet".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
         let mut actor = view();
-        let partner = NamedPlayer { id: PlayerId(1), name: "partner".into() };
+        let partner = NamedPlayer { id: PlayerId(1) };
         actor.relationships.push(RelationshipStatus { player: partner.clone(), trust: 100, affinity: 100, respect: 0, familiarity: Permille::ONE, friend: true, memories: vec![] });
         actor.mind = review(&actor, &content);
         let initial = actor.mind.intention.as_ref().unwrap().started;
         let Act::Propose { proposal, .. } = &decide(&actor, &content).acts.iter().find(|act| matches!(act, Act::Propose { .. })).unwrap().clone() else { unreachable!() };
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: partner, proposal: proposal.clone(), state: CommitmentState::Proposed, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: NamedPlayer { id: actor.me.id }, recipient: partner, proposal: proposal.clone(), state: CommitmentState::Proposed, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.intention.as_ref().unwrap().started, initial);
         assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { .. })));
@@ -4067,11 +4067,11 @@ mod tests {
         content.verbs[1].name = "propose".into();
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
         let mut actor = view();
-        let partner = NamedPlayer { id: PlayerId(1), name: "partner".into() };
+        let partner = NamedPlayer { id: PlayerId(1) };
         actor.here.players.push(PerceivedPlayer { player: partner.clone(), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         let deadline = window(&actor, &content);
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: partner, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(deadline.clone()), location: Some(actor.me.location.clone()) });
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: NamedPlayer { id: actor.me.id }, recipient: partner, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(deadline.clone()), location: Some(actor.me.location.clone()) });
         let (mind, cause) = review_with_cause(&actor, &content);
         assert_eq!(cause, ReviewCause::Failure);
         assert_eq!(mind.goals[0].failures, 1);
@@ -4096,7 +4096,7 @@ mod tests {
         intention.steps = vec![BoundStep::Attend { commitment: CommitmentId(7) }, BoundStep::Action(Action::Wait { minutes: 60 }), BoundStep::Attend { commitment: CommitmentId(7) }];
         intention.step = 1;
         for id in 0..8 {
-            actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: NamedPlayer { id: PlayerId(id + 100), name: format!("partner-{id}") }, proposal: Proposal::Friend,
+            actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: NamedPlayer { id: actor.me.id }, recipient: NamedPlayer { id: PlayerId(id + 100) }, proposal: Proposal::Friend,
                 state: match id % 3 { 0 => CommitmentState::Proposed, 1 => CommitmentState::Accepted, _ => CommitmentState::Active }, obligations: vec![], offered_items: vec![], window: None, location: Some(actor.me.location.clone()) });
         }
         for terminal in [CommitmentState::Kept, CommitmentState::Broken, CommitmentState::Withdrawn, CommitmentState::Refused, CommitmentState::Expired] {
@@ -4123,11 +4123,11 @@ mod tests {
         content.methods[0].steps.insert(0, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None });
         content.methods[0].steps.insert(1, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None });
         let mut actor = view();
-        let partner = NamedPlayer { id: PlayerId(1), name: "partner".into() };
+        let partner = NamedPlayer { id: PlayerId(1) };
         actor.here.players.push(PerceivedPlayer { player: partner.clone(), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         for (id, proposal, state) in [(0, Proposal::Friend, CommitmentState::Kept), (1, Proposal::PartyInvite, CommitmentState::Proposed)] {
-            actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: partner.clone(), proposal, state, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
+            actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: NamedPlayer { id: actor.me.id }, recipient: partner.clone(), proposal, state, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         }
         actor.time.minute_of_day += 60;
         actor.last_outcome = Some(ActionOutcome { action: Action::Wait { minutes: 60 }, minutes: 60, encounters_won: 0, xp: 0, damage_taken: 0, potions_used: 0, col: 0, loot: vec![], learned: vec![], events: vec![] });
@@ -4151,7 +4151,7 @@ mod tests {
         content.goals[0].methods.push(MethodId(1));
         let mut actor = view();
         actor.me.col = 150;
-        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "supplier".into() }, stock: vec![VendorStock { kind: NamedItemKind { id: ItemKindId(0), name: "coat".into() }, buy_price: 150, sell_price: 0 }, VendorStock { kind: NamedItemKind { id: ItemKindId(1), name: "better coat".into() }, buy_price: 700, sell_price: 0 }], buyback: vec![], services: vec![] });
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0) }, stock: vec![VendorStock { kind: NamedItemKind { id: ItemKindId(0) }, buy_price: 150, sell_price: 0 }, VendorStock { kind: NamedItemKind { id: ItemKindId(1) }, buy_price: 700, sell_price: 0 }], buyback: vec![], services: vec![] });
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(1));
         assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
@@ -4161,15 +4161,15 @@ mod tests {
         assert_eq!(recovery.action, Action::Rest { hours: 6 });
         assert!(!recovery.acts.iter().any(|act| matches!(act, Act::Buy { .. })));
         actor.me.fatigue = 0;
-        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: NamedItemKind { id: ItemKindId(0), name: "coat".into() }, qty: 1, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: NamedItemKind { id: ItemKindId(0) }, qty: 1, plus: 0, durability: 0 });
         actor.me.col = 0;
         actor.mind = review(&actor, &content);
         assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
         assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(0));
         actor.me.inventory.clear();
         actor.me.col = 150;
-        let customer = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: customer.clone(), recipient: NamedPlayer { id: PlayerId(1), name: "smith".into() }, proposal: Proposal::Pay { amount: 20, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Accepted,
+        let customer = NamedPlayer { id: actor.me.id };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: customer.clone(), recipient: NamedPlayer { id: PlayerId(1) }, proposal: Proposal::Pay { amount: 20, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Accepted,
             obligations: vec![ObligationStatus { player: customer, duty: ObligationDuty::Give { goods: Bundle { goods: vec![Good::Col { amount: 20 }] } }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.intention.as_ref().unwrap().method.id, MethodId(0));
@@ -4206,9 +4206,9 @@ mod tests {
             content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("blade-{id}"), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack, defense: 0, per_plus, max_plus: 8, durability: 120, heal: 0, buy_price: 0, sell_price: 0 });
         }
         let mut actor = view();
-        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0), name: "starting blade".into() }, plus: 0, durability: 100 });
+        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0) }, plus: 0, durability: 100 });
         for item in [4, 3] {
-            actor.me.inventory.push(InventoryEntry { item: Some(ItemId(item)), kind: NamedItemKind { id: ItemKindId(1), name: "quest blade".into() }, qty: 1, plus: 0, durability: 120 });
+            actor.me.inventory.push(InventoryEntry { item: Some(ItemId(item)), kind: NamedItemKind { id: ItemKindId(1) }, qty: 1, plus: 0, durability: 120 });
         }
         assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
         actor.me.weapon.as_mut().unwrap().plus = 4;
@@ -4224,10 +4224,10 @@ mod tests {
             content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 20, defense, per_plus: 1, max_plus: 1, durability: 0, heal: 0, buy_price: 0, sell_price: 0 });
         }
         let mut actor = view();
-        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1), name: "smithing".into() }, proficiency: Permille::ONE });
-        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0), name: "blade".into() }, plus: 0, durability: 0 });
+        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1) }, proficiency: Permille::ONE });
+        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0) }, plus: 0, durability: 0 });
         for (item, kind, plus) in [(5, 1, 1), (4, 2, 0), (3, 2, 0)] {
-            actor.me.inventory.push(InventoryEntry { item: Some(ItemId(item)), kind: NamedItemKind { id: ItemKindId(kind), name: "coat".into() }, qty: 1, plus, durability: 0 });
+            actor.me.inventory.push(InventoryEntry { item: Some(ItemId(item)), kind: NamedItemKind { id: ItemKindId(kind) }, qty: 1, plus, durability: 0 });
         }
         let turn = decide(&actor, &content);
         assert!(turn.acts.contains(&Act::Equip { item: ItemId(3) }));
@@ -4242,11 +4242,11 @@ mod tests {
         content.items.push(ItemKindDef { id: ItemKindId(1), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 100, buy_price: 20, sell_price: 5 });
         let mut actor = view();
         actor.me.col = 100;
-        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "supplier".into() }, stock: vec![VendorStock { kind: NamedItemKind { id: ItemKindId(0), name: "blade".into() }, buy_price: 100, sell_price: 25 }], buyback: vec![], services: vec![] });
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0) }, stock: vec![VendorStock { kind: NamedItemKind { id: ItemKindId(0) }, buy_price: 100, sell_price: 25 }], buyback: vec![], services: vec![] });
         let purchase = decide(&actor, &content);
         assert!(purchase.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
         assert!(matches!(purchase.action, Action::Wait { .. }));
-        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: NamedItemKind { id: ItemKindId(0), name: "blade".into() }, qty: 1, plus: 0, durability: 100 });
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: NamedItemKind { id: ItemKindId(0) }, qty: 1, plus: 0, durability: 100 });
         actor.me.col = 0;
         assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
     }
@@ -4261,10 +4261,10 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("fact-buyers".into()), argument: Some("exchange".into()), until: None }];
         let mut actor = view();
         actor.beliefs.clear();
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "stranger".into() }, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1) }, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
-        let supplier = NamedPlayer { id: PlayerId(2), name: "supplier".into() };
+        let supplier = NamedPlayer { id: PlayerId(2) };
         actor.here.players.push(PerceivedPlayer { player: supplier.clone(), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         let mut stale = zone_belief(1, 4);
         stale.confidence = Permille::new(100);
@@ -4339,10 +4339,10 @@ mod tests {
     fn an_evicted_refusal_pauses_contact_until_the_authored_episode_horizon() {
         let content = pack();
         let mut actor = view();
-        let partner = NamedPlayer { id: PlayerId(1), name: "partner".into() };
+        let partner = NamedPlayer { id: PlayerId(1) };
         let response = now(&actor);
         actor.relationships.push(RelationshipStatus { player: partner.clone(), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![MemoryStatus { kind: "refused-my-proposal".into(), event: EventId(0), time: response, weight: 10, text: "declined".into() }] });
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: partner, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id }, recipient: partner, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         assert!(can_propose(&actor, &content, PlayerId(1), &Proposal::Friend));
         actor.commitments.clear();
         assert!(!can_propose(&actor, &content, PlayerId(1), &Proposal::Friend));
@@ -4358,9 +4358,9 @@ mod tests {
         content.verbs[1].name = "propose".into();
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
         let mut actor = view();
-        for id in 1..3 { actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: "partner".into() }, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() }); }
+        for id in 1..3 { actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id) }, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() }); }
         actor.mind = review(&actor, &content);
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: actor.here.players[0].player.clone(), proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id }, recipient: actor.here.players[0].player.clone(), proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         actor.mind = review(&actor, &content);
         let turn = decide(&actor, &content);
         assert!(turn.acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(2), proposal: Proposal::PartyInvite, .. })));
@@ -4371,7 +4371,7 @@ mod tests {
     fn souring_from_refusals_changes_party_partner_until_own_relationship_recovers() {
         let mut content=pack();content.goals[0].complete="ongoing".into();content.verbs[1].name="propose".into();
         content.methods[0].steps=vec![StepDef {operator:StepOperator::Verb(VerbId(1)),selector:Some("party-candidates".into()),argument:Some("party-invite".into()),until:None},StepDef {operator:StepOperator::Attend,selector:None,argument:None,until:None}];
-        let mut actor=view();for id in 1..3 {actor.here.players.push(PerceivedPlayer {player:NamedPlayer {id:PlayerId(id),name:format!("partner-{id}")},level:3,weapon:None,party:None,raid:None, missing_parts: Vec::new() });}
+        let mut actor=view();for id in 1..3 {actor.here.players.push(PerceivedPlayer {player:NamedPlayer {id:PlayerId(id) },level:3,weapon:None,party:None,raid:None, missing_parts: Vec::new() });}
         let response=now(&actor);actor.time.minute_of_day+=u32::from(content.tuning.max_episode_minutes);
         actor.relationships.push(RelationshipStatus {player:actor.here.players[0].player.clone(),trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:response,weight:10,text:"declined".into()}]});
         actor.mind=review(&actor,&content);let turn=decide(&actor,&content);
@@ -4404,7 +4404,7 @@ mod tests {
         content.locations[2].kind = a2_content::LocationKind::Town;
         let mut actor = view();
         actor.here.routes.retain(|route| route.to.id == LocationId(1));
-        actor.me.explored_locations.push(NamedLocation { id: LocationId(1), name: "place-1".into() });
+        actor.me.explored_locations.push(NamedLocation { id: LocationId(1) });
         actor.beliefs.retain(|belief| belief.fact.a != 2);
         let mut remembered = zone_belief(1, 60);
         remembered.fact = FactRef { kind: FactKindId(2), a: 1, b: 2 };
@@ -4417,11 +4417,11 @@ mod tests {
     fn a_follower_keeps_its_party_for_the_advertised_safe_recovery_route() {
         let content = pack();
         let mut actor = view();
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0) }, minutes: 20 }];
         actor.me.fatigue = 900;
-        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(1), name: "leader".into() }, members: vec![], next_action: Some(Action::Travel { to: LocationId(0) }) });
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: NamedPlayer { id: PlayerId(1) }, members: vec![], next_action: Some(Action::Travel { to: LocationId(0) }) });
         assert!(!decide(&actor, &content).acts.contains(&Act::LeaveParty));
         actor.me.party.as_mut().unwrap().next_action = Some(Action::Hunt { hours: 1 });
         assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty));
@@ -4434,9 +4434,9 @@ mod tests {
         content.methods[0].steps[1].until = Some("level-at-least".into());
         let mut actor = view();
         actor.mind = review(&actor, &content);
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(2), name: "place-2".into() }, minutes: 30 }];
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(2) }, minutes: 30 }];
         actor.beliefs = vec![zone_belief(1, 1), zone_belief(2, 5)];
         actor.me.level = 4;
         actor.mind.goals[0].target = 8;
@@ -4455,7 +4455,7 @@ mod tests {
         content.verbs[1].name = "propose".into();
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("friend-to-accompany".into()), argument: Some("party-invite".into()), until: None }];
         let mut actor = view();
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "stranger".into() }, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1) }, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         content.methods[0].steps[0].selector = Some("party-candidates".into());
@@ -4468,12 +4468,12 @@ mod tests {
         let mut content = pack();
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
         let mut actor = view();
-        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0), name: "ore".into() }, qty: 12, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: NamedItemKind { id: ItemKindId(0) }, qty: 12, plus: 0, durability: 0 });
         let proposal = Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location.id, window: window(&actor, &content) };
         let planned = Act::Propose { to: PlayerId(1), proposal: proposal.clone(), via: None };
         let duplicate = Act::Propose { to: PlayerId(2), proposal: proposal.clone(), via: Some(StoryletId(0)) };
         assert!(!offer_respects_resources(&Deliberation::new(&actor, &content), &content, &duplicate, &[planned]));
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: NamedPlayer { id: PlayerId(1), name: "smith".into() }, proposal: proposal.clone(), state: CommitmentState::Proposed, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id }, recipient: NamedPlayer { id: PlayerId(1) }, proposal: proposal.clone(), state: CommitmentState::Proposed, obligations: vec![], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         assert!(!can_propose(&actor, &content, PlayerId(2), &proposal));
     }
 
@@ -4533,9 +4533,9 @@ mod tests {
         content.verbs[1].name = "buy".into();
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: Some("page".into()), until: None }];
         let mut actor = view();
-        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "supplier".into() }, stock: vec![VendorStock { kind: NamedItemKind { id: ItemKindId(0), name: "page".into() }, buy_price: 100, sell_price: 0 }], buyback: vec![], services: vec![] });
-        let customer = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: customer.clone(), recipient: NamedPlayer { id: PlayerId(1), name: "seller".into() }, proposal: Proposal::Pay { amount: 20, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Accepted,
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0) }, stock: vec![VendorStock { kind: NamedItemKind { id: ItemKindId(0) }, buy_price: 100, sell_price: 0 }], buyback: vec![], services: vec![] });
+        let customer = NamedPlayer { id: actor.me.id };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: customer.clone(), recipient: NamedPlayer { id: PlayerId(1) }, proposal: Proposal::Pay { amount: 20, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Accepted,
             obligations: vec![ObligationStatus { player: customer, duty: ObligationDuty::Give { goods: Bundle { goods: vec![Good::Col { amount: 20 }] } }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         actor.mind = review(&actor, &content);
         assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Buy { .. })));
@@ -4547,7 +4547,7 @@ mod tests {
         assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
         actor.commitments[0].obligations[0].state = ObligationState::Pending;
         actor.here.vendors[0].stock[0].buy_price = 70;
-        actor.here.vendors[0].stock.push(VendorStock { kind: NamedItemKind { id: ItemKindId(1), name: "potion".into() }, buy_price: 20, sell_price: 0 });
+        actor.here.vendors[0].stock.push(VendorStock { kind: NamedItemKind { id: ItemKindId(1) }, buy_price: 20, sell_price: 0 });
         let limited = decide(&actor, &content);
         assert!(limited.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(1), qty: 1 }));
         assert!(!limited.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
@@ -4569,9 +4569,9 @@ mod tests {
         content.items.push(ItemKindDef { id: ItemKindId(1), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 100, buy_price: 20, sell_price: 5 });
         let mut actor = view();
         actor.me.col = 100;
-        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0), name: "supplier".into() }, stock: vec![VendorStock { kind: NamedItemKind { id: ItemKindId(0), name: "blade".into() }, buy_price: 100, sell_price: 25 }], buyback: vec![], services: vec![] });
-        let customer = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
-        let smith = NamedPlayer { id: PlayerId(1), name: "smith".into() };
+        actor.here.vendors.push(VendorStatus { vendor: NamedVendor { id: VendorId(0) }, stock: vec![VendorStock { kind: NamedItemKind { id: ItemKindId(0) }, buy_price: 100, sell_price: 25 }], buyback: vec![], services: vec![] });
+        let customer = NamedPlayer { id: actor.me.id };
+        let smith = NamedPlayer { id: PlayerId(1) };
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: customer.clone(), recipient: smith.clone(), proposal: Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Return { item: ItemId(0) }, state: ObligationState::Pending }, ObligationStatus { player: customer, duty: ObligationDuty::Give { goods: Bundle { goods: vec![Good::Col { amount: 20 }] } }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         let waiting = decide(&actor, &content);
@@ -4593,17 +4593,17 @@ mod tests {
         let mut actor = view();
         actor.me.col = 0;
         actor.mind = review(&actor, &content);
-        let smith = NamedPlayer { id: PlayerId(1), name: "smith".into() };
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: smith.clone(), proposal: Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![] }, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Active,
+        let smith = NamedPlayer { id: PlayerId(1) };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id }, recipient: smith.clone(), proposal: Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![] }, at: actor.me.location.id, window: window(&actor, &content) }, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Return { item: ItemId(0) }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&actor, &content)), location: Some(actor.me.location.clone()) });
         assert!(matches!(decide(&actor, &content).action, Action::Wait { minutes: 360 }));
-        actor.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        actor.me.location = NamedLocation { id: LocationId(1) };
         actor.here.location = actor.me.location.clone();
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0) }, minutes: 20 }];
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
-        actor.me.location = NamedLocation { id: LocationId(0), name: "place-0".into() };
+        actor.me.location = NamedLocation { id: LocationId(0) };
         actor.here.location = actor.me.location.clone();
-        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(1), name: "place-1".into() }, minutes: 20 }];
+        actor.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(1) }, minutes: 20 }];
         assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 360 });
         actor.commitments[0].state = CommitmentState::Broken;
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
@@ -4622,15 +4622,15 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("own-raid-boss-room".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None }];
         let mut actor = view();
         actor.me.level = 8;
-        let leader = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
-        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0), name: "boss".into() }, leader: leader.clone(), members: (0..6).map(|id| NamedPlayer { id: PlayerId(id), name: format!("member-{id}") }).collect(), next_action: None });
+        let leader = NamedPlayer { id: actor.me.id };
+        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0) }, leader: leader.clone(), members: (0..6).map(|id| NamedPlayer { id: PlayerId(id) }).collect(), next_action: None });
         actor.mind = review(&actor, &content);
         let started = actor.mind.intention.as_ref().unwrap().started;
         let travel = decide(&actor, &content);
         assert_eq!(travel.action, Action::Travel { to: LocationId(2) });
         assert!(!travel.acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::RaidSignup { .. }, .. } | Act::AnnounceRaid { .. })));
         actor.time.minute_of_day += 30;
-        actor.me.location = NamedLocation { id: LocationId(2), name: "boss-room".into() };
+        actor.me.location = NamedLocation { id: LocationId(2) };
         actor.here.location = actor.me.location.clone();
         actor.last_outcome = Some(ActionOutcome { action: travel.action, minutes: 30, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
@@ -4675,7 +4675,7 @@ mod tests {
         actor.me.hp = 1;
         assert_ne!(decide(&actor, &content).action, Action::FightBoss);
         actor.me.hp = actor.me.hp_max;
-        actor.me.location = NamedLocation { id: LocationId(0), name: "town".into() };
+        actor.me.location = NamedLocation { id: LocationId(0) };
         actor.here.location = actor.me.location.clone();
         actor.here.routes.clear();
         actor.beliefs.clear();
@@ -4694,7 +4694,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("own-raid-boss-room".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None }];
         let mut actor = view();
         actor.me.level = 8;
-        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0), name: "boss".into() }, leader: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, members: vec![], next_action: None });
+        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0) }, leader: NamedPlayer { id: actor.me.id }, members: vec![], next_action: None });
         actor.mind = review(&actor, &content);
         actor.mind.intention = None;
         actor.here.routes.retain(|route| route.to.id == LocationId(1));
@@ -4712,7 +4712,7 @@ mod tests {
         actor.mind = review(&actor, &content);
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
 
-        actor.me.location = NamedLocation { id: LocationId(2), name: "boss-room".into() };
+        actor.me.location = NamedLocation { id: LocationId(2) };
         actor.here.location = actor.me.location.clone();
         actor.here.routes.clear();
         actor.beliefs.clear();
@@ -4726,9 +4726,9 @@ mod tests {
         later.mind.intention = None;
         later.me.raid = actor.me.raid.clone();
         content.methods[0].steps[0].selector = Some("nearest-safe-town".into());
-        later.me.location = NamedLocation { id: LocationId(1), name: "place-1".into() };
+        later.me.location = NamedLocation { id: LocationId(1) };
         later.here.location = later.me.location.clone();
-        later.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0), name: "place-0".into() }, minutes: 20 }];
+        later.here.routes = vec![RouteStatus { to: NamedLocation { id: LocationId(0) }, minutes: 20 }];
         content.methods[0].steps.insert(1, StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("own-raid-boss-room".into()), argument: None, until: None });
         later.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 2, b: 0 }, ..zone_belief(2, 1) });
         assert!(trace(&later, &content).methods[0].allowed);
@@ -4754,7 +4754,7 @@ mod tests {
         content.goals[0].methods.push(MethodId(1));
         let mut actor = view();
         actor.me.level = 8;
-        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1), name: "organizer".into() }, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(1) }, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         for (kind, value) in [(3, 120), (4, 1)] {
             actor.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(kind), a: 0, b: 0 }, value, ..zone_belief(0, 0) });
         }
@@ -4796,7 +4796,7 @@ mod tests {
         for organizing in [true, false] {
             let (content, mut actor) = raid_planning_fixture();
             actor.mind = review(&actor, &content);
-            let participant = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+            let participant = NamedPlayer { id: actor.me.id };
             let organizer = if organizing { participant.clone() } else { actor.here.players[0].player.clone() };
             actor.commitments.push(CommitmentStatus { id: CommitmentId(7), proposer: organizer.clone(), recipient: organizer, proposal: Proposal::RaidSignup { boss: BossId(0) }, state: CommitmentState::Kept,
                 obligations: vec![ObligationStatus { player: participant, duty: ObligationDuty::Attend, state: ObligationState::Kept }], offered_items: vec![], window: Some(Window { start: SimTime(60), end: SimTime(120) }), location: Some(actor.me.location.clone()) });
@@ -4820,7 +4820,7 @@ mod tests {
             // Absentees can make the aggregate commitment Broken despite enough
             // actual attendees forming a raid. Own membership proves the purpose.
             actor.commitments[0].state = CommitmentState::Broken;
-            actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0), name: "boss".into() }, leader: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, members: (0..6).map(|id| NamedPlayer { id: PlayerId(id), name: format!("member-{id}") }).collect(), next_action: None });
+            actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: BossId(0) }, leader: NamedPlayer { id: actor.me.id }, members: (0..6).map(|id| NamedPlayer { id: PlayerId(id) }).collect(), next_action: None });
             let (formed, cause) = review_with_cause(&actor, &content);
             assert_ne!(cause, ReviewCause::Failure);
             assert_eq!(formed.goals[0].failures, 0);
@@ -4857,7 +4857,7 @@ mod tests {
         let (content, mut actor) = raid_planning_fixture();
         actor.mind = review(&actor, &content);
         let organizer = actor.here.players[0].player.clone();
-        let participant = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+        let participant = NamedPlayer { id: actor.me.id };
         let deadline = Window { start: SimTime(120), end: SimTime(360) };
         actor.commitments.push(CommitmentStatus { id: CommitmentId(4), proposer: organizer.clone(), recipient: organizer.clone(), proposal: Proposal::RaidSignup { boss: BossId(0) }, state: CommitmentState::Accepted,
             obligations: vec![ObligationStatus { player: organizer.clone(), duty: ObligationDuty::Attend, state: ObligationState::Pending }, ObligationStatus { player: participant.clone(), duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(deadline.clone()), location: Some(actor.me.location.clone()) });
@@ -4892,12 +4892,12 @@ mod tests {
         actor.mind = review(&actor, &content);
         let BoundStep::Act(Act::AnnounceRaid { boss, at, window }) = &actor.mind.intention.as_ref().unwrap().steps[0] else { panic!("organizer announces before attending"); };
         let (boss, at, announced_window) = (*boss, *at, window.clone());
-        let organizer = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: NamedPlayer { id: PlayerId(1), name: "party-leader".into() }, recipient: organizer.clone(), proposal: Proposal::PartyInvite, state: CommitmentState::Active,
+        let organizer = NamedPlayer { id: actor.me.id };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: NamedPlayer { id: PlayerId(1) }, recipient: organizer.clone(), proposal: Proposal::PartyInvite, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: organizer.clone(), duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(Window { start: SimTime::ZERO, end: SimTime(180) }), location: Some(actor.me.location.clone()) });
         let without_announcement = actor.clone();
         actor.commitments.push(CommitmentStatus { id: CommitmentId(7), proposer: organizer.clone(), recipient: organizer.clone(), proposal: Proposal::RaidSignup { boss }, state: CommitmentState::Active,
-            obligations: vec![ObligationStatus { player: organizer.clone(), duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(announced_window.clone()), location: Some(NamedLocation { id: at, name: actor.me.location.name.clone() }) });
+            obligations: vec![ObligationStatus { player: organizer.clone(), duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(announced_window.clone()), location: Some(NamedLocation { id: at }) });
         actor.time.minute_of_day += 120;
         actor.last_outcome = Some(ActionOutcome { action: Action::Wait { minutes: 120 }, minutes: 120, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
@@ -4912,7 +4912,7 @@ mod tests {
         actor.time.minute_of_day += 480;
         actor.commitments[1].state = CommitmentState::Kept;
         actor.commitments[1].obligations[0].state = ObligationState::Kept;
-        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: boss, name: "boss".into() }, leader: organizer, members: (0..6).map(|id| NamedPlayer { id: PlayerId(id), name: format!("member-{id}") }).collect(), next_action: None });
+        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: NamedBoss { id: boss }, leader: organizer, members: (0..6).map(|id| NamedPlayer { id: PlayerId(id) }).collect(), next_action: None });
         actor.mind = review(&actor, &content);
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(2) });
 
@@ -4944,7 +4944,7 @@ mod tests {
         actor.here.players.clear();
         content.storylets.push(StoryletDef { id: StoryletId(0), name: "announce-meeting".into(), kind: StoryletKind::Offer, anchor: "here".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::AnnounceRaid), window_minutes: 60, quantity: 0, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "announce-meeting".into() });
         let offer = Act::AnnounceRaid { boss: BossId(0), at: actor.me.location.id, window: Window { start: now(&actor).plus_minutes(720), end: now(&actor).plus_minutes(780) } };
-        actor.opportunities.push(Opportunity { storylet: NamedStorylet { id: StoryletId(0), name: "announce-meeting".into() }, description: "announce meeting".into(), cast: vec![], act: offer.clone() });
+        actor.opportunities.push(Opportunity { storylet: NamedStorylet { id: StoryletId(0) }, description: "announce meeting".into(), cast: vec![], act: offer.clone() });
         actor.mind = review(&actor, &content);
         let turn = decide(&actor, &content);
         assert_eq!(turn.acts.iter().filter(|act| matches!(act, Act::AnnounceRaid { .. })).count(), 1);
@@ -4959,7 +4959,7 @@ mod tests {
         assert!(!offer_respects_resources(&Deliberation::new(&actor, &content), &content, &other_meeting, std::slice::from_ref(&selected)));
 
         for id in 0..8 {
-            actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: NamedPlayer { id: PlayerId(id + 100), name: format!("partner-{id}") }, proposal: Proposal::Friend, state: CommitmentState::Accepted, obligations: vec![], offered_items: vec![], window: None, location: Some(actor.me.location.clone()) });
+            actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: NamedPlayer { id: actor.me.id }, recipient: NamedPlayer { id: PlayerId(id + 100) }, proposal: Proposal::Friend, state: CommitmentState::Accepted, obligations: vec![], offered_items: vec![], window: None, location: Some(actor.me.location.clone()) });
         }
         assert!(!can_announce_raid(&Deliberation::new(&actor, &content), &content, BossId(0)));
         actor.mind.intention = None;
@@ -4986,7 +4986,7 @@ mod tests {
         actor.mind.intention.as_mut().unwrap().steps = vec![BoundStep::Action(Action::Wait { minutes: 60 })];
         content.verbs.push(VerbDef { id: VerbId(2), name: "tell".into(), kind: VerbKind::Act, resolver: "tell".into(), describe: "Tell".into(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(2)), selector: Some("service-customers".into()), argument: Some("raid-meeting".into()), until: None }];
-        let organizer = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+        let organizer = NamedPlayer { id: actor.me.id };
         let deadline = Window { start: SimTime(60), end: SimTime(360) };
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: organizer.clone(), recipient: organizer.clone(), proposal: Proposal::RaidSignup { boss: BossId(0) }, state: CommitmentState::Accepted,
             obligations: vec![ObligationStatus { player: organizer, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(deadline), location: Some(actor.me.location.clone()) });
@@ -4995,7 +4995,7 @@ mod tests {
             actor.beliefs.push(BeliefStatus { fact, value, ..zone_belief(0, 0) });
         }
         for id in (1..=8).rev() {
-            actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("peer-{id}") }, level: if id <= 6 { 8 } else { 1 }, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+            actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id) }, level: if id <= 6 { 8 } else { 1 }, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         }
         actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player.clone(), affinity: 100, trust: 100, respect: 0, familiarity: Permille::ONE, friend: true, memories: vec![] });
         let turn = decide(&actor, &content);
@@ -5020,7 +5020,7 @@ mod tests {
         let repeated = finish_decision(&Deliberation::new(&actor, &content), &content, vec![one_tell], Action::Wait { minutes: 60 }, false, true).0;
         assert_eq!(repeated.acts.len(), 7);
         for id in 10..50 {
-            actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("peer-{id}") }, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+            actor.here.players.push(PerceivedPlayer { player: NamedPlayer { id: PlayerId(id) }, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         }
         actor.inbox.push(InboxMessage { id: MessageId(0), from: actor.here.players[0].player.clone(), time: now(&actor), content: MessageContent::Proposal(Proposal::Friend), via: None });
         let bounded = finish_decision(&Deliberation::new(&actor, &content), &content, vec![], Action::Wait { minutes: 60 }, false, true).0;
@@ -5046,7 +5046,7 @@ mod tests {
         let content = pack();
         let mut actor = view();
         let end = now(&actor).plus_minutes(300);
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id, name: actor.me.name.clone() }, recipient: NamedPlayer { id: PlayerId(1), name: "partner".into() }, proposal: Proposal::Meet { at: actor.me.location.id, window: Window { start: now(&actor), end } }, state: CommitmentState::Active,
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: NamedPlayer { id: actor.me.id }, recipient: NamedPlayer { id: PlayerId(1) }, proposal: Proposal::Meet { at: actor.me.location.id, window: Window { start: now(&actor), end } }, state: CommitmentState::Active,
             obligations: vec![], offered_items: vec![], window: Some(Window { start: now(&actor), end }), location: Some(actor.me.location.clone()) });
         actor.time.minute_of_day += 20;
         assert_eq!(attend(&Deliberation::new(&actor, &content), &content, CommitmentId(0)), Some(Action::Wait { minutes: 280 }));

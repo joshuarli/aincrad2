@@ -24,7 +24,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     for day in 0..=world.time.day() {values.insert(format!("deaths.day.{day}"),0);}
     for player in &world.players {
         if let Some(career) = &player.mind.career {
-            *values.entry(format!("career.{}", career.name)).or_default() += 1;
+            *values.entry(format!("career.{}", world.content.careers[career.id.index()].name)).or_default() += 1;
         }
     }
     for event in &world.chronicle {
