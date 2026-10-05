@@ -176,7 +176,7 @@ impl World {
         self.daily_review(player);
         if matches!(self.players[player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player,seq:self.seq,attempt:0});return;}
         for _ in 0..3 {
-            let mut view=self.observe_state(player);let old_career=view.mind.career.clone();let old_intention=view.mind.intention.as_ref().map(|i|(i.method.id,i.started));
+            let mut view=self.observe_state(player);let observed=self.players[player.index()].beliefs.clone();let old_career=view.mind.career.clone();let old_intention=view.mind.intention.as_ref().map(|i|(i.method.id,i.started));
             let (mind,cause,goal_transitions)=crate::agent::review_with_transitions(&view,&self.content);crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&view,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.players[player.index()].mind=mind;
@@ -190,7 +190,15 @@ impl World {
                 let event=self.record(kind,vec![player],self.players[player.index()].body.location,None,None,i32::from(goal.kind.id.0));self.chronicle[event.index()].reasons=reasons;
             }
             if old_intention!=self.players[player.index()].mind.intention.as_ref().map(|i|(i.method.id,i.started)){self.record("intention-change",vec![player],self.players[player.index()].body.location,None,None,self.players[player.index()].mind.intention.as_ref().map_or(-1,|i|i32::from(i.method.id.0)));}
-            view.mind=self.players[player.index()].mind.clone();view.beliefs=self.players[player.index()].beliefs.iter().map(|belief|self.belief_status(belief)).collect();view.opportunities=self.offer_opportunities(&view);let trace=(self.trace_player==Some(player)).then(||crate::agent::trace(&view,&self.content));let (turn,uses)=crate::agent::decide_with_evidence(&view,&self.content);let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
+            view.mind=self.players[player.index()].mind.clone();
+            // The review may have changed what is believed (a new occupation, a refreshed one).
+            // Only beliefs that differ from the ones the view was built from are described
+            // again; when the set itself changed, all of them are.
+            let beliefs=&self.players[player.index()].beliefs;
+            if beliefs.len()==observed.len()&&beliefs.iter().zip(&observed).all(|(held,seen)|held.key==seen.key) {
+                for (index,belief) in beliefs.iter().enumerate() {if *belief!=observed[index] {view.beliefs[index]=self.belief_status(belief);}}
+            } else {view.beliefs=beliefs.iter().map(|belief|self.belief_status(belief)).collect();}
+            view.opportunities=self.offer_opportunities(&view);let trace=(self.trace_player==Some(player)).then(||crate::agent::trace(&view,&self.content));let (turn,uses)=crate::agent::decide_with_evidence(&view,&self.content);let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
             if report.action_failure.is_none(){self.capture_decision_evidence(player,first_episode,&turn.action,uses);}
             if let Some(trace)=trace {self.traces.push(DecisionRecord {time:self.time,player,trace,turn,report:report.clone()});}
             if report.action_failure.is_none(){return;}
