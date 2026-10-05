@@ -1900,6 +1900,12 @@ fn action_minutes(view: &Observation, content: &Content, action: &Action) -> u32
     }
 }
 
+/// Leading others right now: whatever this one does next, a company does with them.
+fn leads_company(view: &Observation) -> bool {
+    view.me.raid.as_ref().is_some_and(|raid| raid.leader.id == view.me.id && raid.members.len() > 1)
+        || view.me.party.as_ref().is_some_and(|party| !party.suspended && party.leader.id == view.me.id && party.members.len() > 1)
+}
+
 fn group_follower(view: &Observation) -> bool {
     view.me.raid.as_ref().is_some_and(|raid| raid.leader.id != view.me.id)
         || view.me.party.as_ref().is_some_and(|party| !party.suspended && party.leader.id != view.me.id)
@@ -2043,7 +2049,8 @@ fn bed_rest_wanted(view: &Observation, content: &Content, hours: u8) -> bool {
 /// wants setting is set at the first safe place, and a smith makes a part for whoever
 /// in front of them is missing one, themself first.
 fn tend_body(view: &Observation, content: &Content) -> Option<Action> {
-    if !content.locations[view.me.location.id.index()].safe || !view.failures.is_empty() { return None; }
+    // A leader's episode is the company's: their own body waits until they are not holding others to it.
+    if !content.locations[view.me.location.id.index()].safe || !view.failures.is_empty() || leads_company(view) { return None; }
     if content.verbs.iter().any(|verb| verb.name == "treat") && view.me.injuries.iter().any(|injury| injury.needs_treatment && !injury.treated && !injury.permanent) {
         return Some(Action::Treat { patient: view.me.id });
     }
@@ -2060,7 +2067,8 @@ fn tend_body(view: &Observation, content: &Content) -> Option<Action> {
 /// A blade worn to nothing comes first; armor worn to nothing after it.
 fn maintain_weapon(view: &Observation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
     let worn_out = |piece: &&EquipmentStatus| piece.durability == 0 && content.items[piece.kind.id.index()].durability > 0;
-    let weapon = view.me.weapon.as_ref().filter(|weapon| weapon.durability == 0).or_else(|| view.me.armor.as_ref().filter(worn_out))?;
+    // A leader keeps a company standing about for a blade they cannot fight without, not for a coat.
+    let weapon = view.me.weapon.as_ref().filter(|weapon| weapon.durability == 0).or_else(|| view.me.armor.as_ref().filter(worn_out).filter(|_| !leads_company(view)))?;
     if acts.iter().any(|act| matches!(act, Act::Equip { item } if view.me.inventory.iter().any(|entry| entry.item == Some(*item) && content.items[entry.kind.id.index()].kind == ItemKind::Weapon))) { return None; }
     let own_smithing = skill_id(content, Some("smithing")).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill.id == skill));
     if content.locations[view.me.location.id.index()].safe {
@@ -2070,6 +2078,9 @@ fn maintain_weapon(view: &Observation, content: &Content, acts: &mut Vec<Act>) -
             return None;
         }
     }
+    // A broken blade is worth a journey; worn-out armor is mended when the road next passes a
+    // smith, and never turns a company around.
+    if view.me.weapon.as_ref().is_none_or(|held| held.item != weapon.item) { return None; }
     let destination = if own_smithing { safe_town(view, content, false) }
         else if uncommitted_col(view) >= u32::from(content.tuning.npc_repair_fee) { npc_smith_location(view, content) } else { None };
     destination.filter(|location| *location != view.me.location.id).and_then(|location| route(view, content, location)).map(|(to, _)| Action::Travel { to })
@@ -2942,6 +2953,90 @@ mod tests {
         let turn = decide(&actor, &content);
         assert!(turn.acts.contains(&Act::TurnIn { quest: QuestId(0) }));
         assert!(matches!(turn.action, Action::Wait { .. }));
+    }
+
+    /// The test content with the verbs that see to a body, each of the length the floor gives it.
+    fn infirmary() -> Content {
+        let mut content = pack();
+        for (name, min, max) in [("treat", 45, 45), ("rest-to-heal", 240, 360), ("craft-prosthetic", 120, 120)] {
+            content.verbs.push(VerbDef { id: VerbId(u16::try_from(content.verbs.len()).unwrap()), name: name.into(), kind: VerbKind::Action, resolver: name.into(), describe: String::new(), min_minutes: min, max_minutes: max, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
+        }
+        content
+    }
+    fn hurt(part: u8, wound: Option<&str>, needs_treatment: bool, treated: bool) -> InjuryStatus {
+        InjuryStatus { part, part_name: "left-arm".into(), wound: wound.map(str::to_owned), severity: if wound.is_some() { 2 } else { 3 }, permanent: wound.is_none(), needs_treatment, treated, prosthetic: None, mends: wound.map(|_| SimTime(9000)) }
+    }
+
+    #[test]
+    fn a_wound_that_wants_setting_is_set_at_the_first_safe_place_and_nowhere_else() {
+        let content = infirmary();
+        let mut actor = view();
+        actor.me.injuries = vec![hurt(2, Some("fracture"), true, false)];
+        assert_eq!(decide(&actor, &content).action, Action::Treat { patient: actor.me.id });
+        // Once set there is nothing to do about it but wait; a bruise never wanted setting.
+        actor.me.injuries = vec![hurt(2, Some("fracture"), true, true), hurt(1, Some("bruise"), false, false)];
+        assert!(!matches!(decide(&actor, &content).action, Action::Treat { .. }));
+        // A refusal is not asked for again in the same breath.
+        actor.me.injuries = vec![hurt(2, Some("fracture"), true, false)];
+        actor.failures = vec![Failure::InvalidParams];
+        assert!(!matches!(decide(&actor, &content).action, Action::Treat { .. }));
+        // A world without the verb has nobody choosing it.
+        actor.failures.clear();
+        assert!(!matches!(decide(&actor, &pack()).action, Action::Treat { .. }));
+        // Someone leading others does not spend the company's time on their own arm.
+        let me = NamedPlayer { id: actor.me.id, name: actor.me.name.clone() };
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, next_action: None, leader: me.clone(), members: vec![me.clone(), NamedPlayer { id: PlayerId(5), name: "follower".into() }] });
+        assert_eq!(tend_body(&actor, &content), None);
+        actor.me.party.as_mut().unwrap().members.truncate(1);
+        assert_eq!(tend_body(&actor, &content), Some(Action::Treat { patient: actor.me.id }), "a party of one is nobody's company");
+    }
+
+    #[test]
+    fn a_smith_fits_a_part_for_themself_first_and_then_for_whoever_in_front_of_them_lacks_one() {
+        let content = infirmary();
+        let mut actor = view();
+        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1), name: "smithing".into() }, proficiency: Permille::new(500) });
+        let other = |id: u32, missing: Vec<u8>| PerceivedPlayer { player: NamedPlayer { id: PlayerId(id), name: format!("p{id}") }, level: 3, weapon: None, party: None, raid: None, missing_parts: missing };
+        actor.here.players = vec![other(4, vec![5]), other(2, vec![7, 8]), other(3, vec![])];
+        assert_eq!(decide(&actor, &content).action, Action::CraftProsthetic { patient: PlayerId(2), part: 7 }, "the lowest id among those missing something, and their first missing part");
+        actor.me.injuries = vec![hurt(6, None, false, false)];
+        assert_eq!(decide(&actor, &content).action, Action::CraftProsthetic { patient: actor.me.id, part: 6 });
+        // A part already worn is not made twice, and nobody without the trade makes one.
+        actor.me.injuries[0].prosthetic = Some(ItemId(9));
+        assert_eq!(decide(&actor, &content).action, Action::CraftProsthetic { patient: PlayerId(2), part: 7 });
+        actor.me.skills.clear();
+        assert!(!matches!(decide(&actor, &content).action, Action::CraftProsthetic { .. }));
+    }
+
+    #[test]
+    fn a_rest_is_taken_in_bed_when_something_is_mending_or_nerve_is_shaken() {
+        let content = infirmary();
+        let mut actor = view();
+        assert!(!bed_rest_wanted(&actor, &content, 6), "someone whole and steady just sleeps");
+        actor.me.injuries = vec![hurt(1, Some("deep-cut"), false, false)];
+        assert!(bed_rest_wanted(&actor, &content, 6));
+        assert!(!bed_rest_wanted(&actor, &content, 3), "three hours is too short to count as bed rest");
+        // Lying still does nothing for a bone nobody has set, or for what will never mend.
+        actor.me.injuries = vec![hurt(2, Some("fracture"), true, false), hurt(6, None, false, false)];
+        assert!(!bed_rest_wanted(&actor, &content, 6));
+        actor.me.stress = 60; actor.me.stress_shaken = 60;
+        assert!(bed_rest_wanted(&actor, &content, 6));
+        assert!(!bed_rest_wanted(&actor, &pack(), 6), "a world without the verb has nobody choosing it");
+    }
+
+    #[test]
+    fn worn_out_armor_is_mended_where_a_smith_is_and_never_sends_anyone_travelling() {
+        let mut content = infirmary();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "coat".into(), kind: ItemKind::Armor, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 10, per_plus: 0, max_plus: 0, durability: 80, heal: 0, buy_price: 100, sell_price: 25 });
+        let mut actor = view();
+        actor.me.armor = Some(EquipmentStatus { item: ItemId(0), kind: NamedItemKind { id: ItemKindId(0), name: "coat".into() }, plus: 0, durability: 0 });
+        let mut acts = Vec::new();
+        assert_eq!(maintain_weapon(&actor, &content, &mut acts), None, "no smith here and no skill: it waits");
+        assert!(acts.is_empty());
+        actor.me.skills.push(SkillStatus { slot: 1, skill: NamedSkill { id: SkillId(1), name: "smithing".into() }, proficiency: Permille::new(500) });
+        assert_eq!(maintain_weapon(&actor, &content, &mut acts), Some(Action::Repair { item: ItemId(0) }));
+        actor.me.armor.as_mut().unwrap().durability = 1;
+        assert_eq!(maintain_weapon(&actor, &content, &mut acts), None, "armor with anything left in it is left alone");
     }
 
     #[test]

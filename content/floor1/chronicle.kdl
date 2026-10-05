@@ -411,3 +411,7 @@ chronicle "prosthetic-lost" {
     significance 500
     template "{p0}'s made part was knocked from them in a fight at {loc}, and is gone."
 }
+chronicle "loot-claim" {
+    significance 400
+    template "{p0} did most of the killing at {loc}, and watched what fell go to {p1}."
+}

@@ -645,3 +645,49 @@ fn coverage_reports_what_spoke_what_stayed_silent_and_what_never_fired() {
     assert!(report.lines().any(|line| line.contains("friendly-fire") && line.ends_with("never fired")), "{report}");
     assert!(report.contains("storylet \"first-blood\" ×"), "{report}");
 }
+
+#[test]
+fn a_telling_recalls_only_what_the_dossier_holds_and_says_whose_work_a_mended_blade_was() {
+    use a2_battle_text::{Citation, History, ItemCard, Relation};
+    let lab = lab();
+    let mut fight = setup(&lab, &[(0, 0), (1, 0), (2, 1)]);
+    // Each of the party's blades is a thing of its own, known by a key.
+    for (index, combatant) in fight.combatants.iter_mut().enumerate() { for equipped in &mut combatant.equipment { equipped.provenance = index as u32 + 1; } }
+    let mut script = Script::new();
+    script.wound(10, 2, 0, 5);
+    let log = script.end(30, &[0, 1]);
+    let told = |dossier: &Dossier| {
+        let reading = Reading::new(Source { pack: &lab.pack, text: &lab.text, setup: &fight, dossier, log: &log, trace: None });
+        let summary = narrate(&reading, Tier::Summary, Viewpoint::Omniscient);
+        for sentence in &summary.sentences { if let Some(citation) = sentence.cites { assert!(dossier.bears_out(&fight, citation), "`{}` cites {citation:?}, which is not in the dossier", sentence.text); } }
+        summary.sentences.into_iter().filter(|sentence| sentence.cites.is_some()).map(|sentence| (sentence.cites.unwrap(), sentence.text)).collect::<Vec<_>>()
+    };
+    // Nothing known of anyone: nothing is recalled.
+    let bare = dossier(&fight);
+    assert!(told(&bare).is_empty());
+    // A blade someone mended: the telling says whose work it was, by name.
+    let mut mended = bare.clone();
+    mended.items.push(ItemCard { provenance: 1, name: None, maker: None, material: None, repairs: vec!["Lisbeth".to_owned()] });
+    let recalled = told(&mended);
+    assert_eq!(recalled.len(), 1, "one thing from before is enough: {recalled:?}");
+    assert_eq!(recalled[0].0, Citation::Mender(1));
+    assert!(recalled[0].1.contains("Lisbeth"), "{}", recalled[0].1);
+    // Its maker is named before its mender, and a friend who was there before either.
+    mended.items[0].maker = Some("Agil".to_owned());
+    let recalled = told(&mended);
+    assert_eq!(recalled[0].0, Citation::Maker(1));
+    assert!(recalled[0].1.contains("Agil") && !recalled[0].1.contains("Lisbeth"), "{}", recalled[0].1);
+    mended.relations.push((ActorId(0), ActorId(1), Relation::Friend));
+    let recalled = told(&mended);
+    assert_eq!(recalled[0].0, Citation::Relation(ActorId(0), ActorId(1), Relation::Friend));
+    assert!(recalled[0].1.contains("P0") && recalled[0].1.contains("P1"), "{}", recalled[0].1);
+    // An old loss, and an earlier fight come through, are recalled when nothing nearer is known.
+    let mut scarred = bare.clone();
+    scarred.people[0].history = vec![History::Survivor];
+    assert_eq!(told(&scarred)[0].0, Citation::History(ActorId(0), History::Survivor));
+    scarred.people[0].history = vec![History::Scarred, History::Survivor];
+    assert_eq!(told(&scarred)[0].0, Citation::History(ActorId(0), History::Scarred));
+    // A citation the dossier does not hold is not borne out, whatever a sentence might claim.
+    assert!(!bare.bears_out(&fight, Citation::Maker(1)) && !bare.bears_out(&fight, Citation::Relation(ActorId(0), ActorId(1), Relation::Friend)));
+    assert!(!bare.bears_out(&fight, Citation::CarriedWound(ActorId(0), ARM)));
+}

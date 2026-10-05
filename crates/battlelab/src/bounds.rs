@@ -79,6 +79,10 @@ pub const FEINT_CATCHES: u64 = 300;
 
 // ── narration ────────────────────────────────────────────────────────────────────
 
+/// Summaries of the fights a world keeps recall something known from before the fight
+/// (a companion, a maker, an old wound) in at least this share of them, permille.
+pub const CALLBACK_SHARE: u64 = 300;
+
 /// The narration-quality corpus: this many seeded fights, from seed 1, of the first cell of each scenario.
 pub const QUALITY_SEEDS: u64 = 50;
 pub const QUALITY_SCENARIOS: [&str; 4] = ["duel-mirror", "party-3v3-wolves", "party-vs-kobolds", "party-leader-death"];

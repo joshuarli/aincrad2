@@ -162,6 +162,13 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     values.insert("encounters.flights".into(),i64::from(world.combat_metrics.flights));
     values.insert("encounters.rescues".into(),i64::from(world.combat_metrics.rescues));
     values.insert("players_carrying_permanent_injury".into(),world.players.iter().filter(|player|player.injuries.iter().any(|injury|injury.permanent)).count() as i64);
+    // The craft loop the body feeds: pieces whose last mending was a player smith's or a shop's, and parts made and still worn.
+    values.insert("items.mended_by_smith".into(),world.items.iter().filter(|item|item.mended.is_some_and(|mend|mend.by.is_some())).count() as i64);
+    values.insert("items.mended_by_shop".into(),world.items.iter().filter(|item|item.mended.is_some_and(|mend|mend.by.is_none())).count() as i64);
+    values.insert("players_wearing_made_part".into(),world.players.iter().filter(|player|player.injuries.iter().any(|injury|injury.prosthetic.is_some())).count() as i64);
+    values.insert("players_missing_part".into(),world.players.iter().filter(|player|player.injuries.iter().any(|injury|injury.bare_loss())).count() as i64);
+    // What the living could do at the end: the sum of their levels, a plain measure of the population's strength.
+    values.insert("living_level_sum".into(),world.players.iter().filter(|player|player.is_alive()).map(|player|i64::from(player.body.level)).sum());
     let misinformation=&world.misinformation_metrics;
     values.insert("misinformation_caused_harms".into(),i64::from(misinformation.attributed_harms));
     values.insert("misinformation_injured_episodes".into(),i64::from(misinformation.injured_episodes));

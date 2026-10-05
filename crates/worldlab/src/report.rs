@@ -245,7 +245,7 @@ fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64],detections
     let world=&saved.world;
     // A completed snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
-    let ctx=Ctx::new(saved,Standings::new(saved),BiographyIndex::with_detections(&saved.world,&saved.content,scores,detections));
+    let ctx=Ctx::new(saved,Standings::new(saved),BiographyIndex::with_fights(&saved.world,&saved.content,scores,detections,&a2_analysis::fights::promoted(&saved.world,&saved.content,&saved.text)));
     let survivors=world.players.iter().filter(|player|player.is_alive()).count();
     let mut out=String::from("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><title>A world history</title><style>");
     out.push_str(STYLE);

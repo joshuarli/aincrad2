@@ -97,3 +97,22 @@ template "biography-hidden-knowledge" {
 template "biography-ending-clear" {
     text "Survived until the floor was cleared."
 }
+
+template "biography-part-maker" {
+    text "Made {other} a part to wear where one had been lost, in {location}."
+}
+template "biography-part-fitted" {
+    text "Was fitted by {other} with a made part, in {location}, and fought with it after."
+}
+template "biography-part-own" {
+    text "Made a part for the one lost, in {location}, and wore it."
+}
+template "biography-part-lost" {
+    text "Had the made part knocked away in a fight in {location}."
+}
+template "biography-treated" {
+    text "Had wounds set and dressed by {other} in {location}."
+}
+template "biography-loot-claim" {
+    text "Did most of the killing in {location} and watched the prize go to {other}."
+}

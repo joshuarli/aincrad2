@@ -15,7 +15,7 @@ use crate::source::{SourceNode, write_lock};
 const CATEGORIES: &[&str] = &["verbs", "storylet"];
 const SINGLETONS: &[&str] = &["settings", "weight", "term", "phrase"];
 /// Phrase keys that are not event kinds: moments the composer itself recognizes.
-const COMPOSED_KEYS: &[&str] = &["exchange-run", "toll", "meanwhile", "held"];
+const COMPOSED_KEYS: &[&str] = &["exchange-run", "toll", "meanwhile", "held", "recall-saved-by", "recall-friend", "recall-maker", "recall-mender", "recall-scarred", "recall-wound", "recall-survivor"];
 
 fn truth(at: At<'_>, value: &str) -> Result<bool> {
     match value { "true" | "yes" => Ok(true), "false" | "no" => Ok(false), other => Err(at.error(format!("expected true or false, found {other}"))) }
@@ -68,7 +68,7 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
 }
 
 /// Names a template can never use for a person, because they are holes of their own.
-const HOLES: &[&str] = &["part", "weapon", "item", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact"];
+const HOLES: &[&str] = &["part", "weapon", "item", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact", "maker", "mender"];
 
 /// Compiles one template. `people` are the person holes the key offers: an event kind's
 /// role table, or the roles of the storylets a `present` key realizes.
@@ -90,7 +90,7 @@ fn template(at: At<'_>, key: &str, people: &[(&str, Role)], text: &str) -> Resul
                 if form.is_some() { return Err(at.error(format!("`{{{inner}}}`: only people take a form, and `{name}` is not a role of {key}"))); }
                 match name {
                     "part" => Hole::Part, "weapon" => Hole::Weapon, "item" => Hole::Item, "armor" => Hole::Armor, "ability" => Hole::Ability, "status" => Hole::Status, "wound" => Hole::Wound,
-                    "verb" => Hole::Verb, "cue" => Hole::Cue, "count" => Hole::Count, "parties" => Hole::Parties, "winners" => Hole::Winners, "losers" => Hole::Losers, "gauge" => Hole::Gauge, "fact" => Hole::Fact,
+                    "verb" => Hole::Verb, "cue" => Hole::Cue, "count" => Hole::Count, "parties" => Hole::Parties, "winners" => Hole::Winners, "losers" => Hole::Losers, "gauge" => Hole::Gauge, "fact" => Hole::Fact, "maker" => Hole::Maker, "mender" => Hole::Mender,
                     other => return Err(at.error(format!("unknown hole {{{other}}} for {key}; roles here: {}", people.iter().map(|(alias, _)| *alias).collect::<Vec<_>>().join(", ")))),
                 }
             }
@@ -264,17 +264,19 @@ pub fn compile_text(dir: &Path, pack: &BattlePack) -> Result<NarrationPack> {
 pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(NarrationPack, String)> {
     let (nodes, sources) = read_pack(dir, CATEGORIES, SINGLETONS)?;
     let names = PackNames { pack };
-    let mut text = NarrationPack { name: dir.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(), sources, battle: pack.fingerprint(), beat_threshold: 400, line_threshold: 100, summary_limit: 12, weights: vec![-1; KINDS], ..NarrationPack::default() };
+    let mut text = NarrationPack { name: dir.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(), sources, battle: pack.fingerprint(), beat_threshold: 400, line_threshold: 100, summary_limit: 12, promote_threshold: 600, weights: vec![-1; KINDS], ..NarrationPack::default() };
     let of = |category: &'static str| nodes.iter().filter(move |source| source.category() == category);
     let located = |category: &str| -> miette::Report { nodes.iter().find(|source| source.category() == category).map_or_else(|| miette!("{}: narration pack", dir.display()), |source| source.error("in this pack")) };
 
     let mut settings = of("settings");
     if let Some(source) = settings.next() {
         let at = At::top(source);
-        at.allow(&["beat-threshold", "line-threshold", "summary-limit"], &[])?;
+        at.allow(&["beat-threshold", "line-threshold", "summary-limit", "promote-threshold"], &[])?;
         text.beat_threshold = at.int_or("beat-threshold", 400)?;
         text.line_threshold = at.int_or("line-threshold", 100)?;
         text.summary_limit = at.int_or("summary-limit", 12)?;
+        text.promote_threshold = at.int_or("promote-threshold", 600)?;
+        if !(0..=1000).contains(&text.promote_threshold) { return Err(at.error("promote-threshold is on the 0..=1000 significance scale")); }
         if !(0..=1000).contains(&text.beat_threshold) || !(0..=1000).contains(&text.line_threshold) { return Err(at.error("thresholds are on the 0..=1000 significance scale")); }
     }
     if let Some(second) = settings.next() { return Err(second.error("duplicate settings")); }

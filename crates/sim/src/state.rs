@@ -114,7 +114,9 @@ pub struct Relationship { pub to:PlayerId, pub familiarity:Permille, pub trust:a
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum ItemOwner { Player(PlayerId), Location(LocationId), Destroyed }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct ItemInstance { pub id:ItemId, pub kind:ItemKindId, pub owner:ItemOwner, pub plus:u8, pub durability:u16, pub created:SimTime, pub maker:Option<PlayerId>, pub owners:Vec<PlayerId>, pub upgrades:Vec<(SimTime,PlayerId,u8,bool)>, pub kills:u32, pub facts:Vec<Belief>, pub author:Option<PlayerId>, pub mended:Option<Mend> }
+pub struct ItemInstance { pub id:ItemId, pub kind:ItemKindId, pub owner:ItemOwner, pub plus:u8, pub durability:u16, pub created:SimTime, pub maker:Option<PlayerId>, pub owners:Vec<PlayerId>, pub upgrades:Vec<(SimTime,PlayerId,u8,bool)>, pub kills:u32, pub facts:Vec<Belief>, pub author:Option<PlayerId>, pub mended:Option<Mend>,
+    /// For something that fell in a fight: who did most to win it, and from what.
+    pub won:Option<(PlayerId,MonsterId)> }
 /// The last mending of a piece and how many it has had: who did it (`None` for a shop) and
 /// how whole it left the piece, permille of full durability.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]

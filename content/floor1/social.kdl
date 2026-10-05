@@ -273,3 +273,14 @@ rel-rule "made-my-limb" {
 
 memory "made-my-limb" {
 }
+// Watching a prize go, by turn, to someone who did less to win it.
+rel-rule "loot-envy" {
+    trust -20
+    affinity -60
+    respect -10
+    familiarity 10
+    memory #true
+}
+
+memory "loot-envy" {
+}

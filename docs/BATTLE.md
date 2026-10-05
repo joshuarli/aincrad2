@@ -642,7 +642,9 @@ and envy rules. Loot and XP remain world-side.
   15–30**. Too frequent and adventuring stops or injury becomes banal; too rare and
   anatomy is decoration.
 - **Prosthetics and the craft economy** close the loop: a severed arm leads to a smith
-  and a changed fighting style (a new biography line).
+  and a changed fighting style (a new biography line). A made part stands for the lost
+  part and everything below it, gives back only the capacities it was built for, has no
+  flesh to wound, and can be knocked off; `Injury.prosthetic` carries it in and out.
 - **Equipment wear drives the economy.** Armor and weapons carry per-piece integrity;
   repair quality depends on maker skill and materials; crafted items carry maker,
   material and repair provenance into the dossier ("the spear that pierced the boss was
@@ -1914,6 +1916,16 @@ Storylet vocabulary beyond the example, all closed and checked by Cardinal:
 - `supersedes "<storylet>"`: where both read the same anchor about the same people,
   only the superseding storylet is told. Both must anchor on the same event kind.
 
+Recall. Just before the ending, a telling may say one thing known of the fight's
+principal from before it. The phrase keys are fixed and tried in this order:
+`recall-saved-by`, `recall-friend` (holes `{actor}`, `{savior}` / `{friend}`),
+`recall-maker`, `recall-mender` (holes `{weapon}`, `{maker}` / `{mender}`),
+`recall-scarred`, `recall-wound` (hole `{part}`), `recall-survivor`. A sentence made
+this way carries a `Citation`, and `Dossier::bears_out` checks it against the dossier
+and the setup: a telling cannot recall what it was not given. `settings
+promote-threshold=` is the storylet weight from which a shape found in a kept fight is
+offered as a line in the life of everyone cast in it.
+
 ### C.7 Scenarios (names binding; files in `tests/battle/scenarios/`)
 
 | Scenario | Created in | Purpose |
@@ -1923,6 +1935,7 @@ Storylet vocabulary beyond the example, all closed and checked by Cardinal:
 | `duel-doctrine-matrix` | M2 | Doctrine relations |
 | `party-guarded-rear`, `party-3v3-wolves`, `party-vs-kobolds`, `party-leader-death` | M3 | Party behavior |
 | `duel-caster-vs-veteran`, `party-wrong-briefing`, `duel-conditioning`, `duel-feint` | M5 | Recognition, misinformation, pattern memory, feints |
+| `party-voices` | M6 | Speech acts chosen by doctrine |
 | `boss-floor1` | M7 | The Floor 1 boss |
 
 A scenario declares sides, combatant templates (species, equipment, doctrine, knowledge),
@@ -2048,6 +2061,11 @@ doctrine "cautious" {
     utility damage=600 safety=900
     retreat-below 450      // permille of vitality
     potion-below 350
+}
+prosthetic "iron-hand" mirrors-item="Iron Hand" {
+    part-tags "hand"                      // the lost part must carry every tag
+    capacity "grip" 600                   // permille of what the natural part and all below it gave
+    integrity 1500                        // permille of the natural part's
 }
 body-plan "humanoid" {
     part "torso" parent="" weight=40 integrity=100 tags="vital"

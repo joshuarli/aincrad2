@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::storylet::Storylet;
 
-pub const NARRATION_FORMAT: u32 = 4;
+pub const NARRATION_FORMAT: u32 = 5;
 pub const NARRATION_MAGIC: [u8; 4] = *b"A2BN";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -24,6 +24,8 @@ pub struct NarrationPack {
     pub line_threshold: i32,
     /// Most sentences a summary may run to.
     pub summary_limit: u16,
+    /// Story shapes at or above this weight are worth a line in the life of whoever was in them.
+    pub promote_threshold: i32,
     /// Base significance of each event kind, indexed like `EventKind::index`.
     pub weights: Vec<i32>,
     pub keys: Vec<String>,
@@ -162,6 +164,10 @@ pub enum Hole {
     Losers,
     Gauge,
     Fact,
+    /// Who made the acting combatant's weapon, when the dossier knows.
+    Maker,
+    /// Who last mended it.
+    Mender,
 }
 
 /// Verbs for one way of striking, by how much the blow did.
@@ -227,6 +233,7 @@ pub fn roles(key: &str) -> &'static [(&'static str, Role)] {
         "action-intent-observed" => &[("observer", A), ("actor", A), ("source", T), ("target", T)],
         "action-interrupted" | "status-applied" | "downed" | "died" | "stabilized" | "treated" | "summoned" | "tempo-granted" | "surrender-refused" | "caught" | "part-condition-changed" => &[("actor", A), ("victim", A), ("by", T), ("target", T)],
         "meanwhile" => &[("victim", T), ("target", T)],
+        "recall-friend" | "recall-saved-by" => &[("actor", A), ("friend", T), ("savior", T), ("target", T)],
         "intercepted" => &[("protector", A), ("actor", A), ("protected", T), ("target", T), ("attacker", O), ("other", O)],
         _ => &[("actor", A)],
     }
@@ -245,6 +252,7 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         (_, Role::Actor) => true,
         ("attack-resolved" | "exchange-run" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
         ("intercepted", Role::Other) => true,
+        ("recall-friend" | "recall-saved-by", Role::Target) => true,
         _ => false,
     };
     match hole {
@@ -254,7 +262,10 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         Hole::Parties => true,
         // A stalemate has no winners, so not even the ending can count on them.
         Hole::Winners | Hole::Losers => false,
-        Hole::Part => matches!(key, "part-condition-changed" | "part-severed" | "wound-created" | "item-recovered" | "entered-hurt"),
+        Hole::Part => matches!(key, "part-condition-changed" | "part-severed" | "wound-created" | "item-recovered" | "entered-hurt" | "recall-wound"),
+        Hole::Weapon => matches!(key, "recall-maker" | "recall-mender"),
+        Hole::Maker => key == "recall-maker",
+        Hole::Mender => key == "recall-mender",
         Hole::Item => matches!(key, "item-dropped" | "item-recovered" | "weapon-worn"),
         Hole::Armor => matches!(key, "armor-damaged"),
         Hole::Ability => matches!(key, "action-started" | "action-resolved" | "action-interrupted" | "speech-act" | "reacted" | "intent-rejected"),
@@ -263,6 +274,5 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         Hole::Cue => matches!(key, "action-intent-observed"),
         Hole::Gauge => matches!(key, "gauge-changed"),
         Hole::Fact => matches!(key, "fact-learned"),
-        Hole::Weapon => false,
     }
 }

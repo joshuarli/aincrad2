@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 3;
+pub const BATTLE_PACK_FORMAT: u32 = 4;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -88,6 +88,9 @@ pub struct BridgeDef {
     pub repair_base: i32,
     pub repair_skill: i32,
     pub repair_npc: i32,
+    /// Share of a side's damage, permille, at which a combatant has a claim on what the
+    /// fight wins: the drop still goes by turn, but they see it go.
+    pub loot_claim: i32,
     /// Most injuries one person keeps a record of.
     pub injury_limit: u16,
     /// Most fights a run keeps the full record of.

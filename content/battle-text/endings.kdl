@@ -152,3 +152,43 @@ phrase "meanwhile" when="count-at-least=2" {
     text "Between those moments {count} more blows went home, and {victim} bore most of them."
     text "{victim} took the most of the {count} other blows that told."
 }
+
+// ── what was known from before ───────────────────────────────────────────────────
+// One sentence, just before the ending, about the person the fight was most about, drawn
+// from what the world knew of them going in. Only what the dossier holds can be said.
+
+phrase "recall-saved-by" {
+    text "{savior} had pulled {actor} out of a fight once before, and was there for this one too."
+    text "{actor} already owed {savior} a life going into it."
+    text "It was not the first time {savior} had stood over {actor} in a bad place."
+}
+phrase "recall-friend" {
+    text "{actor} had gone into it beside {friend}, whom {actor.they} counted a friend."
+    text "{friend} was there, and {actor} had called {friend} a friend before any of this."
+    text "{actor} and {friend} had been friends before the fight; that was who was watching."
+}
+phrase "recall-maker" {
+    text "The {weapon} in {actor}'s hand was {maker}'s work."
+    text "{actor} carried a {weapon} that {maker} had made what it was."
+    text "{maker} had worked the {weapon} {actor} took into it."
+}
+phrase "recall-mender" {
+    text "The {weapon} {actor} carried had been through {mender}'s hands and come back mended."
+    text "{mender} had mended the {weapon} that {actor} took into it."
+    text "{actor}'s {weapon} was a mended one: {mender}'s work, the last time it gave out."
+}
+phrase "recall-scarred" {
+    text "{actor} had not gone into it whole, and had not been whole for a long while."
+    text "An earlier fight had already taken something from {actor} that was never coming back."
+    text "{actor} carried an old loss into it, one that no rest would mend."
+}
+phrase "recall-wound" {
+    text "{actor} had gone into it with {actor.their} {part} still not right from an earlier fight."
+    text "{actor}'s {part} had not mended from the last time when this began."
+    text "The {part} {actor} took into it was already hurt."
+}
+phrase "recall-survivor" {
+    text "{actor} had come through worse than this once, and been marked by it."
+    text "It was not the first fight of {actor}'s that would be remembered."
+    text "{actor} had been in a fight like this before and walked out of that one."
+}

@@ -86,6 +86,22 @@ its hands by use. A wound that mends does so by the day; one that needed setting
 and never got it takes twice as long; a lost finger, a ruined knee or a lost eye
 stays. Every injury is brought into every later fight.
 
+Three verbs see to a body, the same for every controller:
+
+| Verb | Where | Time | What it does |
+|---|---|---|---|
+| `treat(patient)` | safe place, patient present (or oneself) | 45 min | Sets and dresses every wound on the patient that needs it. From then each mends in its authored days instead of twice that. The patient remembers who did it. |
+| `rest-to-heal(hours)` | an inn | 4–6 h | Everything `rest` restores. Each hour also counts as three more hours of mending for wounds that are mending (not for a bone nobody has set) and eases stress by 5. |
+| `craft-prosthetic(patient, part)` | safe place, Smithing, patient present (or oneself) | 2 h | Makes and fits a part where one was lost: an Iron Hand, a Braced Arm, a Peg Leg. The patient pays 200 col or what they have of it. The part is theirs, remembers its maker, gives back part of what the limb did (an iron hand closes on a hilt at three fifths of a hand's grip), and stays until a blow knocks it off. |
+
+Stress (0–100) fades by 10 a day. At 60 or more, nerve is shaken: the person breaks
+off a fight at one and a half times their chosen retreat threshold.
+
+Agents treat themselves at the first safe place, take a rest in bed when something
+is mending or nerve is shaken, and a smith fits a part for whoever in front of them
+lacks one, themself first. No Floor 1 monster severs a limb in practice, so made
+parts wait for the boss's blade.
+
 ## 5. Combat
 
 Combat happens inside `hunt`, `explore`, `travel` (field edges) and `fight-boss`
@@ -326,9 +342,22 @@ death or departure of the top player smith measurable.
 
 ### Repair
 
-`repair(weapon)`, 20 min. Player smiths repair cheaply (and gain a little
-proficiency); vendors and the NPC smith repair expensively. Durability loss
-gives smiths steady repeat demand.
+`repair(item)`, 20 min, for weapons and armor. Player smiths repair cheaply (and
+gain a little proficiency); vendors and the NPC smith repair expensively.
+Durability loss gives smiths steady repeat demand.
+
+Armor wears as weapons do: it loses durability by the share of its integrity fights
+take from it, protects in full until it has none left, and then not at all until
+mended. A mending leaves a piece as whole as the smith is practiced: 70% of full
+durability from a beginner rising to all of it from a master, 85% from a shop, and
+never less than it had. The piece remembers whose work its last mending was, and
+tellings of fights it is carried into can say so. A broken blade is worth a
+journey to a smith; worn-out armor is mended when the road next passes one.
+
+Something of its own that falls in a party's fight (a blade, a coat) goes by turn,
+as before, and remembers who did most to win it and from what. When that is not who
+took it, the one with the claim (three fifths of the party's damage or more)
+remembers that too.
 
 ### Commissions
 

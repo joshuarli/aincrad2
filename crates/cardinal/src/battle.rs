@@ -719,7 +719,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
     let mut bridges = nodes.iter().filter(|source| source.category() == "bridge");
     if let Some(source) = bridges.next() {
         let at = At::top(source);
-        at.allow(&[], &["player", "attribute", "proficiency", "use-gain", "searching", "flee-share", "fatigue-stamina", "wear", "stress-fade", "untreated-heal", "convalesce", "stress-shaken", "repair", "injury-limit", "retained-fights", "retain"])?;
+        at.allow(&[], &["player", "attribute", "proficiency", "use-gain", "searching", "flee-share", "fatigue-stamina", "wear", "stress-fade", "untreated-heal", "convalesce", "stress-shaken", "repair", "loot-claim", "injury-limit", "retained-fights", "retain"])?;
         let player = at.kid("player")?.ok_or_else(|| at.error("missing field player"))?;
         player.allow(&["species", "doctrine"], &[])?;
         let searching = match at.kid("searching")? {
@@ -742,6 +742,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
             convalesce: convalesce.need_int("mending")?, convalesce_stress: convalesce.need_int("stress")?,
             stress_shaken: shaken.arg_int(0)?, shaken_retreat: shaken.need_int("retreat")?,
             repair_base: quality("base")?, repair_skill: quality("skill")?, repair_npc: quality("npc")?,
+            loot_claim: at.need_field_int("loot-claim")?,
             injury_limit: at.need_field_int("injury-limit")?, retained_fights: at.need_field_int("retained-fights")?,
             retain: RetainWeights { death: retain.int_or("death", 0)?, maimed: retain.int_or("maimed", 0)?, raid: retain.int_or("raid", 0)?, social: retain.int_or("social", 0)? },
         };

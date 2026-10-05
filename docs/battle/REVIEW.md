@@ -189,3 +189,39 @@ listed. Nothing here waits for feedback.
   `conditioning-and-feint.txt` (narrated fights), `storylet-coverage.txt`, `check.txt`,
   `batch-1-20.txt`. Regenerate the narrated ones with `battlelab narrate <scenario>
   --seed <n> --cell <n>`.
+
+## M6. Persistence and consequences
+
+- A body now has an afterlife between fights. A broken bone that nobody sets takes
+  twice its days; set, its days run from the setting. A rest taken in bed brings
+  mending forward and settles the nerves. Nerve that has not settled makes a person
+  break off sooner. Armor wears by what fights take from it and protects until it has
+  nothing left; a mending leaves a piece as whole as the smith is practiced, and the
+  piece remembers whose work it was. All of it is three verbs every controller shares
+  (`treat`, `rest-to-heal`, `craft-prosthetic`) and numbers in the bridge block.
+- A made part is real in the engine: it stands for the lost limb and what hung from
+  it, gives back only what it was built for (an iron hand closes at three fifths of a
+  hand's grip), has no flesh to wound and can be knocked off. It is real in the world
+  too, as an item with a maker. Floor 1 almost never takes a limb (two in forty
+  worlds, neither fitted before the run ended), so worlds do not show one yet.
+- Speech acts are ordinary abilities chosen by doctrine: rally, taunt, warning,
+  call-out, order. On Floor 1 only the warning is in use; the others changed the
+  balance or had nothing to act on and wait in the test layer.
+- Tellings recall the past and can be checked. Before the ending, a telling may say
+  one thing the world knew of the fight's principal: who was beside them, whose work
+  was in their hand, what they carried in. Each such sentence carries what it cites,
+  and a batch fails if any citation is not in the dossier. 87% of kept-fight summaries
+  recall something; most often a wound not yet mended.
+- Story shapes found in kept fights enter the lives of the people in them, in the
+  narrator's own sentence, where fights are read. Nothing is written back into the
+  simulation: narration content never changes the world hash.
+- Loot still goes by turn, but a blade or coat that falls remembers who did most to
+  win it, and when that is not who took it, they remember that too.
+- The open problem is not in the battle system. About one seeded world in sixty has an
+  organizer calling a raid for a year that nobody joins. It happens at the same rate
+  with every new behavior switched off, but it now sits in the 1..20 acceptance set
+  (seed 7), and a world that runs 365 days fails the batch's memory and speed gates by
+  itself. Two things this milestone did add to it were found and removed (armor
+  repairs redirecting a company; a leader tending themself mid-company). The milestone
+  is marked PARTIAL for that reason alone.
+- Artifacts in `runs/battle-review/m6/`: `batch-1-40.txt`, `stall-rates.txt`.

@@ -35,7 +35,9 @@ impl BiographyIndex {
     pub fn new(world:&World,content:&Content,scores:&[i64])->Self {
         Self::with_detections(world,content,scores,&stories::detect(world,content))
     }
-    pub fn with_detections(world:&World,content:&Content,scores:&[i64],detections:&[Detection])->Self {
+    pub fn with_detections(world:&World,content:&Content,scores:&[i64],detections:&[Detection])->Self {Self::with_fights(world,content,scores,detections,&[])}
+    /// As `with_detections`, with the story shapes found in kept fights offered as lines too.
+    pub fn with_fights(world:&World,content:&Content,scores:&[i64],detections:&[Detection],promoted:&[crate::fights::Promoted])->Self {
         assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
         let mut events=vec![Vec::new();world.players.len()];
         let mut by_id=BTreeMap::new();let mut commitments=BTreeMap::<_,Vec<_>>::new();
@@ -46,7 +48,7 @@ impl BiographyIndex {
             if let Some(commitment)=event.commitment {commitments.entry(commitment).or_default().push(event);}
         }
         let templates:BTreeMap<_,_>=content.templates.iter().map(|template|(template.name.as_str(),template.text.as_str())).collect();
-        let context=Context {world,content,templates,by_id,commitments};
+        let context=Context {world,content,templates,by_id,commitments,promoted};
         let players=events.iter().enumerate().map(|(index,events)|context.life(PlayerId(u32::try_from(index).expect("player ID fits")),events,detections)).collect();
         Self {players}
     }
@@ -61,6 +63,7 @@ struct Candidate {line:BiographyLine,emphasis:Emphasis,theme:Theme,score:i64,man
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a str>,
     by_id:BTreeMap<EventId,&'a ChronicleEvent>,commitments:BTreeMap<a2_base::ids::CommitmentId,Vec<&'a ChronicleEvent>>,
+    promoted:&'a [crate::fights::Promoted],
 }
 impl Context<'_> {
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
@@ -145,6 +148,14 @@ impl Context<'_> {
             "saved" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-rescued",&[("{other}",self.name(event.actors[1]))]),Emphasis::Consequence,Theme::Survival)),
             "saved" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-rescue",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Relationships)),
             "lasting-injury" if personal=>Some((self.point(event,"biography-lasting-injury",&[("{injury}",crate::fights::injury_text(self.world,event.value))]),Emphasis::Consequence,Theme::Survival)),
+            // The smith is recorded before the one fitted; someone who made their own stands alone.
+            "prosthetic-made" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-part-maker",&[("{other}",self.name(event.actors[1]))]),Emphasis::Consequence,Theme::Equipment)),
+            "prosthetic-made" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-part-fitted",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Survival)),
+            "prosthetic-made" if personal=>Some((self.point(event,"biography-part-own",&[]),Emphasis::Consequence,Theme::Survival)),
+            "prosthetic-lost" if personal=>Some((self.point(event,"biography-part-lost",&[]),Emphasis::Consequence,Theme::Survival)),
+            // The healer is recorded before the patient.
+            "treated" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-treated",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Relationships)),
+            "loot-claim" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-loot-claim",&[("{other}",self.name(event.actors[1]))]),Emphasis::Consequence,Theme::Relationships)),
             // The one left behind is recorded before the one who left.
             "abandoned" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-abandoned",&[("{other}",self.name(event.actors[1]))]),Emphasis::Consequence,Theme::Relationships)),
             "abandoned" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-abandoner",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Relationships)),
@@ -177,6 +188,10 @@ impl Context<'_> {
             let companions=detection.actors.iter().filter(|id|**id!=player).map(|id|self.name(*id)).collect::<Vec<_>>().join(" and ");
             let text=self.template(template,&[("{companions}",companions)]);
             candidates.push(Candidate {line:BiographyLine {from:if sustained{first.time}else{last.time},to:last.time,text,evidence:detection.evidence.clone()},emphasis:Emphasis::Recognition,theme:Theme::Recognition,score:i64::from(definition.weight),mandatory:false});
+        }
+        // What a kept fight was read as is part of the life of whoever was in it, in the narrator's own words.
+        for told in self.promoted.iter().filter(|told|told.player==player) {
+            candidates.push(Candidate {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),evidence:told.evidence.clone()},emphasis:Emphasis::Consequence,theme:Theme::Survival,score:i64::from(told.weight),mandatory:false});
         }
         if self.world.players[player.index()].is_alive()&&matches!(self.world.ended,Some(EndReason::FloorCleared {..}))
             &&!events.iter().any(|(event,_)|matches!(self.kind(event),"boss-clear"|"boss-cleared")) {

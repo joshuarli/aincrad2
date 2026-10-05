@@ -307,6 +307,9 @@ fn batch(seed_text:&str,options:&RunOptions)->Result<()> {
         if elapsed>0{measured.values.insert("decisions_per_second".into(),a2_base::fixed::mul_div(measured.values["decision_count"],1_000_000,i64::try_from(elapsed).into_diagnostic()?));}
         if measured.values["decision_count"]>0{measured.values.insert("ns_per_decision".into(),a2_base::fixed::mul_div(i64::try_from(elapsed).into_diagnostic()?,1000,measured.values["decision_count"]));}
         measured.values.insert("peak_allocation_bound_bytes".into(),i64::try_from(peak).into_diagnostic()?);
+        // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
+        let recalled=a2_analysis::fights::recollection(&world,&world.content,&battle.text).map_err(|error|miette::miette!("seed {seed}: {error}"))?;
+        measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
         let mut patterns:Vec<_>=stories::detect(&world,&world.content).into_iter().map(|d|d.pattern).collect();patterns.sort();patterns.dedup();
         let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
         let message=format!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);

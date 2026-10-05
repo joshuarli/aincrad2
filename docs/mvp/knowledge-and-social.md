@@ -342,6 +342,14 @@ Daily decay: familiarity −2 without contact; trust drifts toward 0 at a rate
 proportional to `(1000 − loyalty)`; affinity drifts slowly. Memories persist
 until evicted by more significant ones.
 
+Fights and their aftermath feed the same table. A rescue (`saved`), an abandonment,
+a blow that landed on a companion (`friendly-fire`) and a spared enemy come from the
+battle engine's social events; `treated-me` and `made-my-limb` from the verbs that
+see to a body; `loot-envy` when someone who did most of the killing watches the prize
+go by turn to another. Each moves trust, and trust is what the holder's `reputation`
+belief about the other person records, so what people do to each other in a fight
+reaches what is said of them.
+
 ### Friend lists and messages
 
 - Friending is a proposal (both must accept), allowed above a familiarity

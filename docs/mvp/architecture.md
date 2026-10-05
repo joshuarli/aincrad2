@@ -405,7 +405,7 @@ The code identity is embedded at compilation from sorted workspace Rust sources,
 manifests, the lockfile and toolchain configuration. Executables retain their
 actual build identity when working-tree sources later change.
 
-Snapshot format 4 includes retained significant battle records, their chronicle
+Snapshot format 6 adds made parts on injuries and the mending and winning of items. Snapshot format 4 includes retained significant battle records, their chronicle
 event links, per-episode belief-use attribution and the global injury counters. Restoring an older format fails explicitly; archived runs
 require the executable that wrote their snapshots.
 
@@ -429,11 +429,11 @@ collection backing includes spare capacity and nested owned allocations.
 | Relationships | Content-bounded (64 target); relationship vector plus each edge's separately allocated memory ring (≤ 4 memories) |
 | Commitments and inbox | ≤ 8 combined active refs and terminal attendance results referenced by the current intention, ≤ 32 inbox refs; full terminal history remains world-owned |
 | Quest, exploration and failures | Active/completed quest refs, actual visited locations, completed explorations, separately rewarded discoveries, failures and last action outcome, including nested owned names and reasons |
-| Injuries, stress and build | `Vec<Wounding>` (20 B each, at most the battle pack's `injury-limit`, 12 shipped: ≤ 240 B plus the 24 B handle), `stress: u16`, and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). About 100 B inline and at most ~350 B with backing |
+| Injuries, stress and build | `Vec<Wounding>` (28 B each with the made part worn, at most the battle pack's `injury-limit`, 12 shipped: ≤ 336 B plus the 24 B handle), `stress: u16`, and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). About 100 B inline and at most ~450 B with backing. A piece of gear remembers its last mending and what it was won from: 24 B more per item instance (144 B), no heap |
 | Passive cognition metrics | Decision/switch/intention counters; duration-frequency ordered map, daily persistence vector (12 B per day entry before capacity), current-day intention vector; all resident backing counted |
 
 On the pinned native target, the current inline sizes are `Player` 1,280 B,
-`MindStatus` 272 B and `World` 2,928 B (which holds the battle pack's inline part). Mind and its inline shock are already
+`MindStatus` 272 B and `World` 3,064 B (which holds the battle pack's inline part). Mind and its inline shock are already
 included in `Player`; these sizes must not be added twice. The weekly drift map
 uses the conservative tree bound (422 B × `N(entries)` on that target),
 which is an allocation estimate rather than a measurement of actual nodes.

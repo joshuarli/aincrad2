@@ -15,7 +15,7 @@ pub mod reading;
 pub mod sheet;
 pub mod storylet;
 
-pub use dossier::{Dossier, ItemCard, PersonCard, Pronouns};
+pub use dossier::{Citation, Dossier, History, ItemCard, PersonCard, Pronouns, Relation};
 pub use narrate::{Narration, Narrator, Sentence, Tier, narrate};
 pub use pack::NarrationPack;
 pub use reading::{Beat, Features, Reading, Source, Viewpoint};

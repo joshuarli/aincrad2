@@ -201,7 +201,10 @@ impl World {
                 let gain=u16::try_from(mul_div(i64::from(self.content.tuning.combat_skill_gain),i64::from(share),1000)).expect("skill gain fits");self.grow_skill(member,"combat",gain);
                 for &other in &winners {if other!=member {self.relation_effect(member,other,"party-hunt",event,None);}}
             }
-            for _ in 0..slain {for drop in &definition.drops {if rng.roll(drop.chance) {for _ in 0..drop.quantity {self.combat_drop(&winners,location,drop.item);}}}}
+            // Whoever did most of the work has a claim on what falls, whoever's turn it is to take it.
+            let claim=u16::try_from(self.bridge().loot_claim.clamp(0,1000)).expect("clamped");
+            let claimant=outcome.contribution.iter().take(party.len()).filter(|share|share.damage_share>=claim).max_by_key(|share|(share.damage_share,std::cmp::Reverse(share.actor))).map(|share|party[usize::from(share.actor.0)]).filter(|id|winners.contains(id));
+            for _ in 0..slain {for drop in &definition.drops {if rng.roll(drop.chance) {for _ in 0..drop.quantity {self.combat_drop(&winners,location,drop.item,claimant.map(|by|(by,monster)));}}}}
         }
         // What people did to each other, as the engine's rules saw it.
         let who=|actor:ActorId|party.get(usize::from(actor.0)).copied();
@@ -258,11 +261,22 @@ impl World {
         Some(members[(start+offset)%members.len()])
     }
 
-    fn combat_drop(&mut self,members:&[PlayerId],location:LocationId,kind:ItemKindId) {
+    /// Hands one drop to whoever's turn it is. A thing of its own (a blade, a coat) keeps
+    /// where it came from: `won` is who did most to win it and from what. When the turn
+    /// falls to someone else, the one with the claim sees it go, and remembers.
+    fn combat_drop(&mut self,members:&[PlayerId],location:LocationId,kind:ItemKindId,won:Option<(PlayerId,MonsterId)>) {
         let unique=matches!(self.content.items[kind.index()].kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide);
         let owner=self.loot_owner(members,|player|if unique {player.unique_items.len()<16}else{player.inventory.get(&kind).is_some_and(|qty|*qty<u16::MAX)||(!player.inventory.contains_key(&kind)&&player.inventory.len()<24)});
-        if let Some(owner)=owner {if unique {self.create_item(kind,owner);}else {*self.players[owner.index()].inventory.entry(kind).or_default()+=1;}}
-        else if unique {let item=self.create_item(kind,members[0]);self.transfer_item(item,ItemOwner::Location(location));}
+        if let Some(owner)=owner {
+            if unique {
+                let item=self.create_item(kind,owner);self.items[item.index()].won=won;
+                if let Some((claimant,_))=won&&claimant!=owner {
+                    let event=self.record("loot-claim",vec![claimant,owner],location,Some(item),None,0);
+                    self.relation_effect(claimant,owner,"loot-envy",event,None);
+                }
+            }else {*self.players[owner.index()].inventory.entry(kind).or_default()+=1;}
+        }
+        else if unique {let item=self.create_item(kind,members[0]);self.items[item.index()].won=won;self.transfer_item(item,ItemOwner::Location(location));}
     }
 
     /// Death: the receipt and its reasons, what the dead carried passing to `heirs` (or
@@ -325,8 +339,8 @@ pub(crate) mod tests {
         content.items.push(ItemKindDef {id:ItemKindId(2),name:"Anneal Blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Rare,attack:32,defense:0,per_plus:5,max_plus:8,durability:120,heal:0,buy_price:0,sell_price:0});
         content.items.push(ItemKindDef {id:ItemKindId(3),name:"Coat of Midnight".into(),kind:ItemKind::Armor,rarity:a2_content::ItemRarity::Epic,attack:0,defense:20,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0});
         content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
-        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","lasting-injury","flight","abandoned","friendly-fire","mercy","surrender"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
-        for name in ["party-hunt","hunted-together","party-member-died","boss-clear","last-attack-envy","saved","abandoned","friendly-fire","spared"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:10,familiarity:1,memory:false});}
+        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","lasting-injury","flight","abandoned","friendly-fire","mercy","surrender","loot-claim"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
+        for name in ["party-hunt","hunted-together","party-member-died","boss-clear","last-attack-envy","saved","abandoned","friendly-fire","spared","loot-envy"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:10,familiarity:1,memory:false});}
         content
     }
 
@@ -738,6 +752,30 @@ pub(crate) mod tests {
         assert_eq!(world.players[1].body.xp,0);
         assert_eq!(world.players[1].proficiency[&SkillId(0)],Permille::ZERO);
         world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn whoever_did_the_killing_has_a_claim_on_what_falls_even_when_the_turn_is_anothers() {
+        let mut world=fixture(2);veteran(&mut world,PlayerId(0));
+        // A boar that drops a blade: a thing of its own, which remembers where it came from.
+        world.content.monsters[BOAR.index()].drops=vec![DropDef {item:ItemKindId(2),chance:Permille::ONE,quantity:1}];
+        let members=[PlayerId(0),PlayerId(1)];
+        let partied=|cursor:u32|{let mut world=world.clone();world.parties.push(Party {id:PartyId(0),leader:PlayerId(0),members:members.to_vec(),pending_members:vec![],suspended:false,active:true,hunts:0,loot_cursor:cursor});for player in &mut world.players {player.party=Some(PartyId(0));}world};
+        let claim=world.bridge().loot_claim;
+        let clean=|world:&World,fought:&Fought|fought.won&&world.players.iter().all(|player|player.is_alive())&&events(world,"flight").is_empty();
+        // The novice's turn: the veteran, who did the killing, sees the blade go.
+        let (other,_)=episode_where(&partied(1),&members,BOAR,1,|world,fought|clean(world,fought)&&!events(world,"loot-claim").is_empty());
+        let event=events(&other,"loot-claim")[0];
+        let blade=&other.items[event.item.unwrap().index()];
+        assert_eq!((event.actors.clone(),blade.owner.clone(),blade.won),(vec![PlayerId(0),PlayerId(1)],ItemOwner::Player(PlayerId(1)),Some((PlayerId(0),BOAR))));
+        assert!(other.players[0].relations.iter().any(|edge|edge.to==PlayerId(1)),"the one with the claim remembers who took it");
+        assert!(claim>500,"a claim is doing most of the work");
+        // The veteran's own turn: the blade is theirs by turn and by right, and nobody minds.
+        let (own,_)=episode_where(&partied(0),&members,BOAR,1,|world,fought|clean(world,fought)&&world.items.iter().any(|item|item.won.is_some()));
+        assert!(events(&own,"loot-claim").is_empty());
+        let blade=own.items.iter().find(|item|item.won.is_some()).unwrap();
+        assert_eq!((blade.owner.clone(),blade.won),(ItemOwner::Player(PlayerId(0)),Some((PlayerId(0),BOAR))));
+        own.validate_invariants().unwrap();other.validate_invariants().unwrap();
     }
 
     #[test]

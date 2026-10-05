@@ -141,3 +141,69 @@ Why: Without `supersedes` a recognized tell was told twice. A wrong briefing tha
 Evidence: Fixtures in `crates/battlelab/src/storylet_tests.rs`; `battlelab coverage` on `duel-caster-vs-veteran`, `party-wrong-briefing`, `duel-conditioning` and `duel-feint` shows each firing in real fights.
 Undo: Drop `wrong-briefing` and keep only the disaster if the plain one proves noisy in world fights.
 
+
+### 2026-10-05 Speech acts are abilities; the narration pack still compiles no `offer` storylets  [ASSUMPTION]
+What: The plan asks for offer-kind storylets as `speech` abilities. Rally, taunt, warning, call-out and order are abilities with the speech intent plus phrases keyed on `speech-act`; the surrender plea is the existing `surrender`. The narration compiler still rejects `kind="offer"`.
+Why: The spec's own table says an offer storylet is "an ability tagged speech, chosen by doctrine like any action". A second authoring form for the same thing would be a second definition of one verb.
+Evidence: `crates/battlelab/src/speech_tests.rs` (seven tests); `battlelab narrate party-voices --seed 3`.
+Undo: Teach `compile_text` an `offer` kind that expands to an ability and its phrases.
+
+### 2026-10-05 Only warnings are used on Floor 1; call-outs, orders and taunts wait  [FOLLOW-UP]
+What: The `adventurer` doctrine shouts a warning when it can time a blow coming at a companion. No shipped doctrine calls out, orders or taunts; test-layer doctrines and the `party-voices` scenario exercise them.
+Why: In three-adventurer fights a call-out left win, death and flight rates unchanged but moved vitality lost by +19% against hill wolves and −15% against wasps and kobolds, and a listener who then watches the technique once is nearly as sure as a veteran, which would spread `monster-technique` through the world far faster than fighting does. Orders only weigh in the utility fallback, and every shipped party doctrine picks its attacks by rule.
+Evidence: Party sweeps (400 seeds per level): hill wolves 42.3 → 50.4 vitality lost at level 7 with call-out, kobold troopers 26.9 → 23.9; warning only: within ±5%, wolves identical.
+Undo: Add the `call-out` rule to `adventurer` and recalibrate with a world batch; give leaders an `order` rule once a party doctrine weighs orders in its attack rules.
+
+### 2026-10-05 A surrender is a speech act by tag, not by intent  [ASSUMPTION]
+What: `surrender` keeps the `speech` tag and the `escape` intent, so it emits `Surrendered` or `SurrenderRefused` but no `SpeechAct`.
+Why: It already does what a plea should and is told by its own events; giving it the speech intent would change how doctrines with a speech weight score it.
+Evidence: `no_word_wounds_or_mends_in_the_pack_or_in_any_fight` covers it as a speech-tagged ability.
+Undo: Add `"speech"` to its intents and a `speech-act` phrase for it.
+
+### 2026-10-05 Nothing on Floor 1 severs a limb, so made parts are exercised by tests, not by worlds  [FOLLOW-UP]
+What: Prosthetics are complete in the engine, the bridge, the verb and the agents, with tests at each level, but in forty seeded worlds two players lost a part and neither was made one before the run ended. A6.3's "prosthetic or repair" is met by repairs.
+Why: Floor 1 monsters bite, gore and thrust; severing needs an edged blow through a whole limb's integrity, which only the kobolds' blades could do and in practice do not. The permanent injuries the floor does deal (a lost finger, a ruined knee, a lost eye) are wounds on a part, not the loss of one. Making monsters sever more to exercise the feature would move the injury calibration the bridge milestone settled.
+Evidence: seeds 1..40: `players_missing_part` 2, `events.prosthetic-made` 0 (`runs/battle-review/m6/batch-1-40.txt`); `a_smith_makes_a_hand_for_whoever_lost_one_and_it_goes_into_the_next_fight_until_it_is_knocked_off`, `a_made_hand_closes_on_a_hilt_again_but_not_as_a_hand_does_and_can_be_knocked_off`.
+Undo: The boss's blade and its sentinels' poleaxes are the natural source; check the count again when the boss fights in the engine.
+
+### 2026-10-05 Treatment needs no skill, and a healing profile is three authored facts  [ASSUMPTION]
+What: Anyone can `treat` anyone beside them, themself included. A wound's healing profile is its `heal-days`, `needs-treatment` and `permanent`; no new profile type was added. `rest-to-heal` speeds mending for wounds that are mending and does nothing for an unset bone.
+Why: The plan asks for healing by rest, treatment and time with structural injuries slow and severing permanent; the three facts already say that. A healer's trade is a career, a skill slot and a market, which nothing on Floor 1 asks for.
+Evidence: `a_bruise_mends_in_its_days_an_unset_bone_takes_twice_its_days_and_what_is_lost_stays_lost`, `treating_a_broken_bone_starts_its_authored_days_from_the_setting`, `bed_rest_brings_mending_forward_and_settles_the_nerves_but_does_not_knit_an_unset_bone`.
+Undo: Add a skill requirement to `treatable` and a proficiency term to the days treatment leaves.
+
+### 2026-10-05 A mending's quality comes from the smith's practice, not from materials  [ASSUMPTION]
+What: Repair restores a piece to 70% of full durability plus 30% by Smithing proficiency (85% from a shop), never less than it had. No materials are consumed. The piece keeps its last mender and a count, not a full repair history.
+Why: The plan says "by maker skill and materials". Upgrades already consume materials; a second material sink on a 20-minute repair would need its own supply calibration. One mender and a count is what narration cites and what fits the per-item budget.
+Evidence: `armor_wears_in_fights_and_a_mending_is_as_whole_as_the_smith_is_practiced`; `a_telling_recalls_only_what_the_dossier_holds_and_says_whose_work_a_mended_blade_was`.
+Undo: Add a `needs` list to the repair verb and a history vector to `ItemInstance`.
+
+### 2026-10-05 Shaken nerve is the stress outcome  [ASSUMPTION]
+What: Carried stress has one threshold. At or above it a person breaks off fights at 1.5 times their chosen retreat threshold, and agents take their rests in bed until it eases.
+Why: The plan asks for "deterministic threshold outcomes" without naming them. Retreating sooner is deterministic, visible in fights and reversible by rest; refusing to fight at all risked idling the frontier.
+Evidence: `shaken_nerve_breaks_off_a_fight_sooner_and_eases_with_days`.
+Undo: Add a second threshold in the bridge block and its consequence in `retreat_share`.
+
+### 2026-10-05 Loot goes by turn; the claim is remembered, not enforced  [ASSUMPTION]
+What: Division is still rotation, the only party doctrine. A thing of its own that falls in a fight records who did most to win it and from what; when the turn gives it to someone else, a `loot-claim` event and a `loot-envy` relation effect follow. Stackable drops carry no claim.
+Why: The plan asks that drops keep claims and provenance and that conflict after a fight can happen. A second division rule needs parties to choose one, which is social-layer work; the claim and the grudge are the part a fight decides.
+Evidence: `whoever_did_the_killing_has_a_claim_on_what_falls_even_when_the_turn_is_anothers`.
+Undo: Add a `LootRule` to `Party` and have `loot_owner` honor it.
+
+### 2026-10-05 Story shapes are promoted where fights are read, not into the simulation's chronicle  [ASSUMPTION]
+What: Beats above `promote-threshold` become biography lines in the analysis layer and the report, from kept fights only. The simulation's chronicle is not written to.
+Why: Storylets are narration content. Writing what they recognize into world state would make the world hash depend on the phrasebook. Fights that were not kept have no log to read.
+Evidence: `kept_fights_from_real_runs_are_narrated_within_the_quality_bounds` (15 shapes promoted from 54 kept fights of two eight-day worlds, each the narrator's sentence about someone in the cast).
+Undo: None intended; to promote from every fight, keep a log for every fight and pay its cost.
+
+### 2026-10-05 Most recalls are of a wound carried in  [ASSUMPTION]
+What: A6.6 asks that at least 30% of significant-fight summaries cite a history callback. They do in 87%, and most of those citations are `recall-wound`: the principal went in with something not yet mended. Makers, menders, friends and rescuers are cited where the dossier has them, which is less often.
+Why: Most people in kept fights are hurt before they start, and most kept fights are fought alone. The order of recall puts people before things and things before wounds, so the rarer facts are told when they exist.
+Evidence: seeds 1..20: 837 of 957 summaries cite (874‰); every citation checked against its dossier by `fights::recollection`, which fails the batch on one that is not borne out.
+Undo: Lower the share by telling `recall-wound` only for serious wounds.
+
+### 2026-10-05 About one world in sixty does not clear the floor, with or without this milestone  [PARTIAL]
+What: 59 of 60 seeded worlds clear within 150 days as shipped, and 59 of 60 with armor wear, shaken nerve, the upkeep verbs and partial repairs each switched off, a different seed stalling each time. At the default cap seeds 1..40 clear 39 of 40 (seed 7 does not). The bridge milestone's 40 of 40 and the knowledge milestone's 20 of 20 are what a rate near one in sixty looks like in small samples. A6.4's "clear rate does not worsen" is read against that rate, not against a count of zero.
+Why: A world that does not clear has one organizer calling a raid every day for a year that nobody joins. Which seed that happens to changes with any edit to content; it is a property of how raids gather, not of a battle rule. Two things this milestone added did raise the rate and were removed: worn-out armor turning a company around for a smith (57 of 60), and a leader spending the company's episode on their own wounds (58 of 60).
+Evidence: `runs/battle-review/m6/stall-rates.txt`. A stalled run fails the batch's memory and speed gates by itself (seed 7: 186 KB per player and 21.8 s over 365 days, against 43 KB and under 3 s for worlds that clear).
+Undo: Raid recruitment (who hears a call and why they do not come) is the place to look; nothing in `crates/battle` or the bridge decides it.

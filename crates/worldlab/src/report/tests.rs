@@ -389,6 +389,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
     let (pack,text)=battle();
     let (mut weighty,mut kept,mut fights,mut told_deaths)=(0u64,0u64,0usize,0usize);
+    let (mut recalled,mut recallable,mut lines)=(0u64,0u64,0usize);
     let mut kinds=BTreeSet::new();let mut missed=std::collections::BTreeMap::new();
     for seed in [1,2] {
         let mut world=World::new(&content,pack,seed);world.run_until(SimTime(8*1440));
@@ -397,6 +398,18 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
         let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0};
         let saved=SavedRun {root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![]};
         let ctx=context(&saved);
+        // What the tellings recall from before each fight is in the dossier, or this fails naming the sentence.
+        let recollection=a2_analysis::fights::recollection(&saved.world,&saved.content,text).unwrap();
+        recalled+=u64::from(recollection.citing);recallable+=u64::from(recollection.kept);
+        // Shapes promoted into lives are the narrator's finished sentences about people who were there.
+        let promoted=a2_analysis::fights::promoted(&saved.world,&saved.content,text);
+        for line in &promoted {
+            let fight=saved.world.fights.iter().find(|fight|fight.id==line.fight).expect("promoted from a kept fight");
+            assert!(fight.players.contains(&line.player)&&line.time==fight.time&&line.evidence==fight.events&&line.weight>=text.promote_threshold,"seed {seed}: {line:?}");
+            assert!(!line.text.trim().is_empty()&&!line.text.contains('{'),"seed {seed}: {}",line.text);
+        }
+        assert_eq!(promoted,a2_analysis::fights::promoted(&saved.world,&saved.content,text),"promotion reads and changes nothing");
+        lines+=promoted.len();
         for fight in &saved.world.fights {
             let outcome=a2_analysis::fights::replay(pack,fight);
             assert_eq!(outcome.state_digest,fight.digest,"seed {seed} fight {}: the record resolves to the fight that was fought",fight.id.0);
@@ -432,4 +445,6 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     let share=kept*1000/weighty.max(1);
     assert!(share>=bounds::SUMMARY_COVERAGE,"summaries of {fights} kept fights cover {share}‰ of weighty events; uncovered by beat kind: {missed:?}");
     assert!(kinds.len()>=bounds::BEAT_KINDS,"only {} beat kinds across {fights} kept fights",kinds.len());
+    assert!(recalled*1000>=recallable*bounds::CALLBACK_SHARE,"only {recalled} of {recallable} summaries recall anything from before the fight");
+    assert!(lines>0,"no story shape in {fights} kept fights weighed enough to enter a life");
 }

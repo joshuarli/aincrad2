@@ -34,6 +34,8 @@ pub struct Sentence {
     pub storylet: Option<u16>,
     /// The verb the sentence used, when it had one.
     pub verb: Option<String>,
+    /// What the sentence drew from the dossier, when it recalls something from before the fight.
+    pub cites: Option<crate::dossier::Citation>,
 }
 
 #[derive(Clone, Debug)]
@@ -240,6 +242,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
             Hole::Cue => { let cue = features.cue?; self.term(TermKind::Cue, cue.0, &pack.cues[cue.index()].name) }
             Hole::Gauge => { let gauge = features.gauge?; self.term(TermKind::Gauge, u16::from(gauge.0), &pack.gauges[gauge.index()].name) }
             Hole::Fact => { let fact = features.fact?; self.term(TermKind::Fact, fact.0, &pack.facts[fact.index()].name) }
+            Hole::Maker => source.dossier.item(features.weapon_provenance)?.maker.clone()?,
+            Hole::Mender => source.dossier.item(features.weapon_provenance)?.repairs.last()?.clone(),
             Hole::Count => NUMBERS.get(usize::from(features.count)).map_or_else(|| features.count.to_string(), |word| (*word).to_owned()),
             Hole::Parties => {
                 let mut sides: Vec<SideId> = source.setup.sides.iter().map(|side| side.id).collect();
@@ -342,7 +346,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     let template = &text.phrases[phrase as usize].texts[usize::from(variant)];
                     let finishing = text.phrases[phrase as usize].when.contains(&Cond::Finisher(true));
                     let Some((rendered, verb)) = self.render(template, features, lead, finishing) else { continue; };
-                    let sentence = Sentence { text: rendered, beat, evidence: evidence.clone(), phrase, variant, key: key_id, storylet, verb };
+                    let sentence = Sentence { text: rendered, beat, evidence: evidence.clone(), phrase, variant, key: key_id, storylet, verb, cites: None };
                     let conds = text.phrases[phrase as usize].when.clone();
                     if self.said.get(&sentence.text).copied().unwrap_or(0) >= REPEAT_LIMIT { if fallback.is_none() { fallback = Some((sentence, conds)); } continue; }
                     return Some(self.accept(sentence, conds));
@@ -467,6 +471,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 for beat in reading.order.iter().map(|id| &reading.beats[*id as usize]) {
                     if beat.significance >= text.line_threshold {
                         self.flush_run(&mut run, &mut sentences);
+                        if beat.key == "battle-ended" { self.recall(beat, false, &mut sentences); }
                         self.beat_sentences(beat, text.line_threshold, &mut sentences);
                     } else if beat.key == "attack-resolved" || beat.key == "guard-resolved" {
                         // Misses and plain parries are told together when several pass in a row.
@@ -543,6 +548,60 @@ impl<'r, 'a> Narrator<'r, 'a> {
         if let Some((sentence, _)) = self.realize("held", &features, ending.lead, Saying { beat: ending.id, evidence, storylet: None, essential: true }) { out.push(sentence); }
     }
 
+    /// The person a fight is most about: a named combatant who died in it, else one who lost
+    /// or ruined a part, else one who went down, else the first named. Ties go to the lowest id.
+    fn principal(&self) -> Option<ActorId> {
+        let source = self.reading.source;
+        let named = |actor: ActorId| source.dossier.person(actor).is_some_and(|card| !card.name.is_empty());
+        let mut ranked: Vec<(u8, ActorId)> = source.setup.combatants.iter().filter(|combatant| named(combatant.id)).map(|combatant| (3, combatant.id)).collect();
+        for event in &source.log.events {
+            let (rank, actor) = match event.kind {
+                EventKind::Died { actor, .. } => (0, actor),
+                EventKind::PartSevered { actor, .. } | EventKind::PartConditionChanged { actor, to: a2_battle::Condition::Crippled | a2_battle::Condition::Gone, .. } => (1, actor),
+                EventKind::Downed { actor, .. } => (2, actor),
+                _ => continue,
+            };
+            if let Some(entry) = ranked.iter_mut().find(|(_, known)| *known == actor) { entry.0 = entry.0.min(rank); }
+        }
+        ranked.into_iter().min().map(|(_, actor)| actor)
+    }
+
+    /// One sentence, before the ending, of what was known of the fight's principal from
+    /// before it: who stood beside them, whose work was in their hand, what they carried
+    /// in. The first that applies is told; each names what it cites, so a narration can be
+    /// checked against the dossier. `wounds` is off where the telling has already said what
+    /// each combatant carried in.
+    fn recall(&mut self, ending: &Beat, wounds: bool, out: &mut Vec<Sentence>) {
+        use crate::dossier::{Citation, History, Relation};
+        let source = self.reading.source;
+        let Some(who) = self.principal() else { return; };
+        let Some(entered) = source.setup.combatants.iter().find(|combatant| combatant.id == who) else { return; };
+        let about = Features { actor: Some(who), ..Features::default() };
+        let beside = |how: Relation| source.dossier.relations.iter().filter(|(from, to, kind)| *from == who && *kind == how && source.dossier.person(*to).is_some_and(|card| !card.name.is_empty())).map(|(_, to, _)| *to).min();
+        let piece = |wanted: fn(&crate::dossier::ItemCard) -> bool| entered.equipment.iter().find(|equipped| weapon_family(source.pack, equipped.equipment).is_some() && source.dossier.item(equipped.provenance).is_some_and(wanted)).map(|equipped| (equipped.equipment, equipped.provenance));
+        let known = |what: History| source.dossier.person(who).is_some_and(|card| card.history.contains(&what));
+        let mut tries: Vec<(&str, Features, Citation)> = Vec::new();
+        if let Some(other) = beside(Relation::SavedBy) { tries.push(("recall-saved-by", Features { target: Some(other), ..about.clone() }, Citation::Relation(who, other, Relation::SavedBy))); }
+        if let Some(other) = beside(Relation::Friend) { tries.push(("recall-friend", Features { target: Some(other), ..about.clone() }, Citation::Relation(who, other, Relation::Friend))); }
+        if let Some((weapon, provenance)) = piece(|card| card.maker.is_some()) { tries.push(("recall-maker", Features { weapon: Some(weapon), weapon_provenance: provenance, ..about.clone() }, Citation::Maker(provenance))); }
+        if let Some((weapon, provenance)) = piece(|card| !card.repairs.is_empty()) { tries.push(("recall-mender", Features { weapon: Some(weapon), weapon_provenance: provenance, ..about.clone() }, Citation::Mender(provenance))); }
+        if wounds && known(History::Scarred) { tries.push(("recall-scarred", about.clone(), Citation::History(who, History::Scarred))); }
+        // The gravest of what was carried in; ties go to the lowest part.
+        if wounds && let Some(injury) = entered.injuries.iter().filter(|injury| injury.wound.is_some()).max_by_key(|injury| (injury.severity, std::cmp::Reverse(injury.part))) {
+            tries.push(("recall-wound", Features { part: Some(injury.part), part_of: Some(who), wound: injury.wound, ..about.clone() }, Citation::CarriedWound(who, injury.part)));
+        }
+        if known(History::Survivor) { tries.push(("recall-survivor", about.clone(), Citation::History(who, History::Survivor))); }
+        // Its own stretch of the ending beat's key space, clear of the counts told there.
+        (self.beat, self.counter) = (ending.id, 1 << 20);
+        for (key, features, citation) in tries {
+            if let Some((mut sentence, _)) = self.realize(key, &features, ending.lead, Saying { beat: ending.id, evidence: Vec::new(), storylet: None, essential: false }) {
+                sentence.cites = Some(citation);
+                out.push(sentence);
+                return;
+            }
+        }
+    }
+
     /// Tells the chosen beats in order. Beats in `tolled` are not told one by one: a single
     /// sentence counts them, placed just before the ending. Blows among `passed` (weighty
     /// beats there was no room for) are likewise counted in one sentence, so a summary
@@ -561,7 +620,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     (self.beat, self.counter) = (beat.id, 1 << 17);
                     if let Some((sentence, _)) = self.realize("toll", &features, beat.lead, Saying { beat: beat.id, evidence, storylet: None, essential: true }) { sentences.push(sentence); }
                 }
-                if beat.key == "battle-ended" { self.meanwhile(beat, passed, &mut sentences); self.held(beat, passed, &mut sentences); }
+                if beat.key == "battle-ended" { self.meanwhile(beat, passed, &mut sentences); self.held(beat, passed, &mut sentences); self.recall(beat, true, &mut sentences); }
                 // Inside a summary only the gravest consequences of a beat get their own sentence.
                 self.beat_sentences(beat, text.beat_threshold, &mut sentences);
             } else if beat.key == "attack-resolved" && beat.features.degree.is_some_and(|degree| degree != Degree::Miss) {

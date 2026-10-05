@@ -93,6 +93,7 @@ chronicle "treated" 78
 chronicle "convalesced" 79
 chronicle "prosthetic-made" 80
 chronicle "prosthetic-lost" 81
+chronicle "loot-claim" 82
 consideration "bold" 0
 consideration "ambitious" 1
 consideration "curious" 2
@@ -288,6 +289,8 @@ rel-rule "treated-me" 18
 memory "treated-me" 23
 rel-rule "made-my-limb" 19
 memory "made-my-limb" 24
+rel-rule "loot-envy" 20
+memory "loot-envy" 25
 storylet "invite-hunting-party" 0
 storylet "share-useful-discovery" 1
 storylet "broker-offers-fact" 2

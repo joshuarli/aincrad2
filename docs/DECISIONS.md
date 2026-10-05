@@ -566,3 +566,37 @@ listener's own later watching is what makes it theirs.
 sure as a veteran, so in the world it would spread what fights teach much faster than
 fighting does. No shipped doctrine uses it until that is wanted and calibrated.
 
+### D43 — The body between fights is the world's, and three verbs see to it
+
+What a fight leaves on a person is world state (`Wounding`), and what is done about it
+is done with verbs every controller shares: `treat` (set what will not mend rightly
+untended; its authored days then run from the setting), `rest-to-heal` (a rest that
+also brings mending forward and settles the nerves) and `craft-prosthetic` (a smith
+makes and fits a part for whoever is missing one, for what the patient can pay up to
+the fee). A wound's healing profile is three authored facts: its days, whether it
+needs treatment, and whether it is permanent. The numbers that tie world time to
+battle wounds (how much longer untended, how much an hour abed is worth, when nerve
+is shaken) live in the battle pack's `bridge` block with the rest of the mapping.
+
+Treatment needs no skill and may be one's own. A healer's trade would be a second
+smithing: a career, a skill slot and a market; nothing on Floor 1 asks for it yet,
+and the verb's shape does not change when it comes.
+
+A made part is an item with a maker, owned by its wearer, mirrored by a battle
+`prosthetic` definition exactly as weapons and armor are mirrored by equipment.
+
+*Revisit:* when a floor's monsters sever limbs often enough for a market in parts,
+give them materials and a commission like upgrades have.
+
+### D44 — What a fight meant is read, never written back
+
+Story shapes found in kept fights become biography lines, and tellings recall what
+the world knew of the people in a fight. Both happen where fights are read (the
+analysis layer and the report), from the kept `Setup`, the chronicle as of the
+fight's time, and the narration pack. Nothing is written into the simulation's
+chronicle. Storylets and phrases are narration content; if recognizing one changed
+world state, a copy edit would change the world hash.
+
+A recalled fact is a `Citation`, and a telling is checked against its dossier by its
+citations alone, so "never says what it was not given" is a property with a test and
+not a habit of the phrasebook.
