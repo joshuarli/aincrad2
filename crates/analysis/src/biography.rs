@@ -271,6 +271,24 @@ mod tests {
     }
 
     #[test]
+    fn rescue_receipts_cast_the_saved_member_before_the_rescuer() {
+        let (mut content,mut world)=fixture();
+        world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
+        content.names[0]="Shun Ito".into();content.names[1]="Riku Sasaki".into();
+        world.chronicle=vec![recorded(&content,0,3*1440,"saved",&[0,1],0)];world.time=SimTime(4*1440);
+        let biography=index(&world,&content);
+        let saved=biography.lines(PlayerId(0));let rescuer=biography.lines(PlayerId(1));
+        assert_eq!(saved.len(),1);assert_eq!(rescuer.len(),1);
+        assert!(saved[0].text.contains("Was saved by Riku Sasaki"));assert!(!saved[0].text.contains("Shun Ito"));
+        assert!(rescuer[0].text.contains("Saved Shun Ito"));assert!(!rescuer[0].text.contains("Riku Sasaki"));
+        for line in [&saved[0],&rescuer[0]] {
+            assert_eq!(line.evidence,vec![EventId(0)]);
+            assert_eq!((line.from,line.to),(SimTime(3*1440),SimTime(3*1440)));
+        }
+        assert_eq!(world.chronicle[0].actors,vec![PlayerId(0),PlayerId(1)]);
+    }
+
+    #[test]
     fn routine_activity_has_no_biography_but_remains_queryable() {
         let (content,mut world)=fixture();
         for id in 0..80 {world.chronicle.push(recorded(&content,id,id,"conversation",&[0,1],0));}
