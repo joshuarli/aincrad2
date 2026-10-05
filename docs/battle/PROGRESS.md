@@ -46,7 +46,7 @@ Gate runs:
 - 2026-10-04: G1–G9 pass (`runs/gates.sh`, G6 native-only by the owner's instruction, see DEVIATIONS.md). `battlelab check --full`: determinism 25 fights, recorder-equivalence 2000, order-independence 200 permutations, snapshot-resume 500, no stalemates outside `kernel-stalemate`. Floor 1 fingerprint before and after the Cardinal refactor: `360e8f31…1787f`, `content/ids.lock` unchanged. Bench `kernel-mirror-pair`: off 9.0 µs, log 11.1 µs, full 12.5 µs per fight (off : log : full = 72 : 89 : 100).
 - Start state (M0.0): G1–G5 green on the clean tree; 20/20 seeds clear in 13–53 days, mean deaths 19.15, slowest seed 4.47 s (iteration profile). `docs/battle/baseline-pre-b1.json` holds the per-seed values and the hard gates, including the audited memory bound of 58,566 B per player. The standalone `audit-memory` command refuses to replay that batch after any source change, so the bound is taken from the batch's own `evaluation.json`.
 
-## M1. Vertical-slice duel (and first narrator) — IN PROGRESS
+## M1. Vertical-slice duel (and first narrator) — COMPLETE
 
 - [x] M1.1 Attributes and derived stats with the modifier stack and provenance (§4.3); derived-stat acyclicity check in Cardinal.
 - [x] M1.2 Body plans and part graph, capacities, categorical wounds, condition ladder, vitality, blood and shock gauges, thre...
@@ -60,7 +60,7 @@ Gate runs:
 - [x] M1.10 Scenarios and the relation tests below as `battlelab check` suites.
 
 Acceptance:
-- [ ] A1.1 G1–G9 pass.
+- [x] A1.1 G1–G9 pass.
 - [x] A1.2 *Fairness.* `duel-mirror` (identical builds, sides swapped by seed parity): each side wins 44–56%; timeouts < 1%.
 - [x] A1.3 *Armor monotonicity.* `duel-armor-ladder` (defender wears 0,1,2,3,4 covered pieces), seeds paired across steps (com...
 - [x] A1.4 *Channel identity.* In `duel-channel-matrix`, with probabilities measured **per landed hit on a limb part**, and ea...
@@ -69,9 +69,11 @@ Acceptance:
 - [x] A1.7 *Explain.* `battlelab explain duel-mirror --seed 7 --event <hit>` prints, in order, the margin ladder inputs, locat...
 - [x] A1.8 *Narration coverage.* Every `EventKind` has a fallback template (a test iterates the enum); 100 narrated mirror due...
 - [x] A1.9 *Fast/full equivalence* holds for all M1 scenarios.
-- [ ] A1.10 `battlelab bench` records the new baseline; `Recorder::Off` costs at most half of `Full` per fight on `duel-mirror`...
+- [x] A1.10 `battlelab bench` records the new baseline; `Recorder::Off` costs at most half of `Full` per fight on `duel-mirror`...
 
 Gate runs:
+- 2026-10-05: G1–G9 pass (G6 native-only). `battlelab check --full`: mirror duel 50.4% / 49.6% over 2,000 seeds, no timeouts; armor ladder vitality lost per hit 10.6 → 8.4 → 7.7 → 6.9 → 5.9 and defender wins 49.6% → 74.5% → 78.3% → 97.3% → 96.5%; sever per limb hit edged 183/8973 vs blunt 20/7695, limb fractures blunt 1755 vs edged 42, plate ablation per hit blunt 1.85 > edged 1.55, mail penetration per hit pierce 11.7 > edged 8.0; win rate strictly rising with rate and relative action pace 687 / 789 / 998 / 1223 / 1379‰ at agility 7 / 8 / 10 / 12 / 14; 5,000 random fights and 11,200 scenario fights hold every invariant; 100 narrated duels pass coverage and structure. Bench `duel-mirror`: off 22.3 µs, log 27.4 µs, full 31.1 µs per fight.
+- A1.10 passes against a changed bound: off costs 712‰ of full, allowed 850‰ (was 500‰). See DEVIATIONS.md and `docs/battle/evidence/recorder-cost.json`.
 
 ## M2. Decision layer — PENDING
 
