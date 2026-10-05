@@ -1,29 +1,28 @@
 # Repository structure and contracts
 
-aincrad2 is one monorepo containing Rust (the simulation and its tools), WASM
-(the simulation in the browser) and TypeScript (the client). This document fixes
-how those pieces are laid out, how they depend on each other, and — most
-importantly — the **contracts** between them, so that the project can grow into
-a serious engine without the seams drifting.
+aincrad2 is one monorepo of Rust: the simulation and its native tools. This
+document fixes how the pieces are laid out, how they depend on each other, and —
+most importantly — the **contracts** between them, so that the project can grow
+into a serious engine without the seams drifting.
+
+During prototyping the project is native tools only. The browser build (WASM and
+the `web/` packages), the MCP server, the TypeScript toolchain and the generated
+TypeScript and JSON Schema contracts were removed and return with the observer
+(see DECISIONS D53).
 
 ## 1. Principles
 
-1. **Contracts flow one way: Rust → everything else.** Every type that crosses a
-   language or process boundary is defined once in Rust (`a2-protocol`) and
-   *generated* for TypeScript and JSON Schema. Nobody hand-writes a mirror type.
-2. **Generated files are committed, and CI proves they are fresh.** Reviewers see
-   contract changes as diffs; TypeScript developers don't need cargo to
-   typecheck; `make contracts-check` fails if anyone forgets to regenerate.
-3. **Every boundary is versioned.** Protocol, projection layout, content pack
-   format and save format each have a version constant, checked at load or
-   connect time with a clear error.
-4. **Crates are boundaries, not folders.** A crate exists when it separates a
-   dependency set, a target (native vs wasm), or a contract. Otherwise it is a
-   module.
-5. **The simulation is the center and depends on nothing presentational.** No
-   crate the simulation depends on may know about rendering, the browser, MCP,
-   or tooling.
-6. **One command per intent.** `make <thing>` for humans; the logic behind it is
+1. **Rust defines every cross-boundary type.** Every type that crosses a process
+   or crate boundary is defined once in Rust (`a2-protocol` for controllers).
+   Nobody hand-writes a mirror type.
+2. **Every boundary is versioned.** Protocol, content pack format and save format
+   each have a version constant, checked at load or connect time with a clear
+   error.
+3. **Crates are boundaries, not folders.** A crate exists when it separates a
+   dependency set or a contract. Otherwise it is a module.
+4. **The simulation is the center and depends on nothing presentational.** No
+   crate the simulation depends on may know about rendering or tooling.
+5. **One command per intent.** `make <thing>` for humans; the logic behind it is
    in `cargo xtask`, which is Rust and portable.
 
 ## 2. Layout
@@ -32,64 +31,44 @@ a serious engine without the seams drifting.
 aincrad2/
 ├── Cargo.toml              workspace: members, [workspace.dependencies], [workspace.lints]
 ├── Cargo.lock              committed
-├── rust-toolchain.toml     pinned Rust + wasm32-unknown-unknown
+├── rust-toolchain.toml     pinned Rust
 ├── clippy.toml             determinism guards (no HashMap/HashSet/Instant/SystemTime/thread::spawn)
 ├── .gitattributes          LF everywhere (content fingerprints must not depend on checkout)
 ├── .cargo/config.toml      `cargo xtask` alias
 ├── Makefile                developer porcelain (`make help`)
-├── package.json            pnpm workspace root (pinned packageManager), oxlint, typescript, vitest
-├── pnpm-workspace.yaml     web/packages/*, web/apps/*
-├── pnpm-lock.yaml          committed (sole npm dependency + lockfile authority)
-├── deno.json               TS task layer: lint/typecheck/test/check (delegates to pnpm binaries)
-├── .oxlintrc.json          type-aware lint for TS (generated dirs excluded)
-├── tsconfig.base.json      strict settings every TS package extends
-├── .nvmrc                  Node major
 │
 ├── crates/
-│   ├── base/        a2-base       IDs, fixed-point, time, keyed RNG            wasm-ok
-│   ├── content/     a2-content    compiled pack types, load, fingerprint       wasm-ok
-│   ├── protocol/    a2-protocol   THE contract: Turn/Act/Action, Observation,  wasm-ok
-│   │                              Failure, projection layout; codegen feature
-│   ├── sim/         a2-sim        world, scheduler, agents, verbs, storylets   wasm-ok
-│   ├── analysis/    a2-analysis   chronicle queries, biographies, metrics,     wasm-ok
+│   ├── base/        a2-base       IDs, fixed-point, time, keyed RNG
+│   ├── content/     a2-content    compiled pack types, load, fingerprint
+│   ├── protocol/    a2-protocol   THE controller contract: Turn/Act/Action,
+│   │                              Observation, Failure (plain Rust types)
+│   ├── sim/         a2-sim        world, scheduler, agents, verbs, storylets
+│   ├── analysis/    a2-analysis   chronicle queries, biographies, metrics,
 │   │                              observational storylets (read-only)
-│   ├── battle/      a2-battle     battle engine: pack types, rules, decision   wasm-ok
+│   ├── battle/      a2-battle     battle engine: pack types, rules, decision
 │   │                              interface, doctrine AI (never sees World)
-│   ├── battle-text/ a2-battle-text battle narration: phrasebook, storylets,    wasm-ok
+│   ├── battle-text/ a2-battle-text battle narration: phrasebook, storylets,
 │   │                              beats, prose and sheet fragments
-│   ├── battlelab/   a2-battlelab  CLI `battlelab`: scenarios, sweeps, checks   native
-│   ├── cardinal/    a2-cardinal   KDL → pack compiler (lib + bin); world,      native
+│   ├── battlelab/   a2-battlelab  CLI `battlelab`: scenarios, sweeps, checks
+│   ├── cardinal/    a2-cardinal   KDL → pack compiler (lib + bin); world,
 │   │                              battle, battle-text and scenario targets
-│   ├── worldlab/    a2-worldlab   CLI `worldlab`                               native
-│   ├── mcp/         a2-mcp        MCP server `a2-mcp`                          native
-│   └── wasm/        a2-wasm       wasm-bindgen entry points for the browser    wasm32
-├── xtask/                         codegen, determinism, (later) release
+│   └── worldlab/    a2-worldlab   CLI `worldlab`
+├── xtask/                         determinism, float ban
 │
-├── web/
-│   ├── packages/
-│   │   ├── protocol/  @aincrad2/protocol  generated types + schemas + tiny helpers
-│   │   ├── engine/    @aincrad2/engine    worker host, message protocol, projection views
-│   │   ├── render/    @aincrad2/render    WebGPU renderer                      (Phase 1)
-│   │   └── ui/        @aincrad2/ui        inspector & game UI components        (Phase 1)
-│   └── apps/
-│       ├── observer/  the living-floor viewer                                   (Phase 1)
-│       └── game/      the JRPG client                                           (Phase 3)
-│
-├── content/
-│   ├── ids.lock                   dense content IDs (generated by Cardinal, committed)
-│   ├── floor1/*.kdl               the Floor 1 pack
-│   ├── battle/*.kdl               battle rules pack (+ its own ids.lock)
-│   └── battle-text/*.kdl          battle narration pack (+ its own ids.lock)
+├── content/                       one KDL tree for the world, battle and narration packs
+│   ├── ids.lock                   dense world content IDs (generated by Cardinal, committed)
+│   ├── battle.ids.lock, text.ids.lock   the battle and narration packs' own locks
+│   ├── pack.kdl                   the packs' name and the floors they are built from
+│   ├── rules/                     what belongs to no floor and no weapon
+│   ├── arsenal/                   one file per weapon type
+│   └── floors/<n>/                everything of a floor
 ├── experiments/                   content overlays + batch configs for A/B runs
 ├── tests/
 │   ├── battle/content/*.kdl       test layer over the battle rules pack (spells, fixtures)
 │   ├── battle/scenarios/*.kdl     battle scenarios: the shared fixture set
-│   └── conformance/               cross-language fixtures (§7, from M8)
+│   └── conformance/               protocol fixtures the protocol tests round-trip (§5)
 └── docs/
 ```
-
-Packages and apps marked with a phase don't exist yet; their slots are reserved
-so nothing else claims those names.
 
 ## 3. Rust crates
 
@@ -102,9 +81,9 @@ so nothing else claims those names.
                    ↖    ↑    ↗
                       a2-sim  ←──────────── a2-cardinal (tests, and one `hex` call in the binary;
                    ↗    ↑    ↖      ↖                   registry names come from a2-content)
-         a2-analysis          a2-mcp  a2-wasm
+         a2-analysis
                ↑
-          a2-worldlab (also → a2-cardinal)          xtask → a2-protocol[codegen]
+          a2-worldlab (also → a2-cardinal)
 
                      a2-base
                         ↑
@@ -123,21 +102,19 @@ if the engine's sources ever name a kind of controller.
 
 | Rule | Why |
 |---|---|
-| `base`, `content`, `protocol`, `sim`, `analysis` must build for `wasm32-unknown-unknown` (CI builds them) | the browser runs the same simulation and the same analysis |
 | `base`, `content`, `protocol`, `sim`, `analysis` contain no floats (`clippy::float_arithmetic` + `make lint-floats` token ban); workspace clippy bans hash-ordered collections and the wall clock; overflow checks on in every profile | determinism (AGENTS.md invariant 1) |
-| `sim` may depend only on `base`, `content`, `protocol`, `serde`, `postcard`, `blake3`, `smallvec`; additions need a `DECISIONS.md` entry | every dependency is a determinism and wasm-size risk |
+| `sim` may depend only on `base`, `content`, `protocol`, `battle`, `serde`, `postcard`, `blake3`, `rayon`; additions need a `DECISIONS.md` entry | every dependency is a determinism risk |
 | Nothing below `sim` in the graph depends on `sim` | the contract and foundation crates stay light and stable |
 | The names content may reference (`a2_content::registry`) live in `content`, not `sim` | Cardinal validates a pack without simulation code; `sim` implements the same list. Cardinal's library uses `sim` only in tests; its binary's last use is one `hex` call |
-| `protocol` depends only on `base` (+ generator deps behind features: `schema` for JSON Schema, `typescript` for TS types, `codegen` for both). A tool enables only what it serves: `a2-mcp` takes `schema`, `xtask` takes `codegen` | the contract must be importable by anything, including future out-of-process tools; the TypeScript derives cost three times the rest of the crate to compile |
+| `protocol` depends only on `base` and `serde` | the contract must be importable by anything, including future out-of-process tools |
 | All internal crates are named `a2-*`, `publish = false`, and inherit `[workspace.package]` and `[workspace.lints]` | one place to change editions, lints, MSRV |
 | Every dependency version lives in `[workspace.dependencies]` | no version skew between crates |
-| `unsafe_code = "forbid"` everywhere except `a2-wasm`, whose bindgen glue needs it | |
+| `unsafe_code = "forbid"` everywhere | |
 
 ### When to add a crate
 
-Only when it creates one of: a different target set (native-only vs wasm-ok), a
-different dependency set worth isolating (e.g. MCP SDK, a renderer), or a
-contract other code should depend on without the implementation. Expected future
+Only when it creates one of: a different dependency set worth isolating (e.g. a
+renderer), or a contract other code should depend on without the implementation. Expected future
 crates, in order of likelihood: `a2-storylet-compiler` (if storylet syntax
 outgrows KDL, see [STORYLETS.md](STORYLETS.md)), `a2-audio` (Phase 4 audio DSL),
 `a2-render` (only if the renderer moves to Rust/wgpu). Everything else is a
@@ -147,17 +124,15 @@ module inside `sim`.
 
 | Contract | Defined in | Consumed by | Format | Version constant |
 |---|---|---|---|---|
-| **Controller protocol** (`Turn`, `Act`, `Action`, `TurnReport`, `Observation`, `Failure`, `Proposal`…) | `crates/protocol/src/{turn,observation}.rs` | sim (directly), MCP, text client, browser | JSON (serde), generated TS + JSON Schema | `PROTOCOL_VERSION` |
-| **Projection** (renderer rows) | `crates/protocol/src/projection.rs` | browser renderer | flat `u32` rows in WASM memory; generated TS constants | `PROJECTION_VERSION` |
-| **Content pack** | `crates/content` (+ Cardinal) | sim, wasm | postcard; fingerprint = blake3 | `PACK_FORMAT` |
-| **Battle pack** and **scenario pack** | `crates/battle` (+ Cardinal) | battle engine, runner, battlelab | postcard behind a magic and format header; fingerprint = blake3 | `BATTLE_PACK_FORMAT`, `SCENARIO_FORMAT` |
+| **Controller protocol** (`Turn`, `Act`, `Action`, `TurnReport`, `Observation`, `Failure`, `Proposal`…) | `crates/protocol/src/{turn,observation}.rs` | sim (directly), heuristic agents, text client | JSON and postcard (serde) | `PROTOCOL_VERSION` |
+| **Content pack** | `crates/content` (+ Cardinal) | sim | postcard; fingerprint = blake3 | `PACK_FORMAT` |
+| **Battle pack** and **scenario pack** | `crates/battle` (+ Cardinal) | battle engine, battlelab | postcard behind a magic and format header; fingerprint = blake3 | `BATTLE_PACK_FORMAT`, `SCENARIO_FORMAT` |
 | **Content identity** | `content/ids.lock` | Cardinal | KDL, dense source-order IDs | content fingerprint |
-| **Runs and saves** (snapshots, chronicle, input log, meta) | `crates/sim` | worldlab, browser saves | postcard + `meta.json` | `SAVE_FORMAT` + code version |
-| **Worker messages** | `web/packages/engine/src/messages.ts` | TS only (main ↔ worker) | structured clone; payloads are protocol types | follows `PROTOCOL_VERSION` |
+| **Runs and saves** (snapshots, chronicle, input log, meta) | `crates/sim` | worldlab | postcard + `meta.json` | `SAVE_FORMAT` + code version |
 
 Current versions: `PACK_FORMAT = 8`, `BATTLE_PACK_FORMAT = 6`,
 `NARRATION_FORMAT = 6` (the battle narration pack, `crates/battle-text`),
-`SCENARIO_FORMAT = 2`, `SAVE_FORMAT = 8`, and worldlab's `RUN_FORMAT = 5` for a
+`SCENARIO_FORMAT = 2`, `SAVE_FORMAT = 9`, and worldlab's `RUN_FORMAT = 6` for a
 run directory. Any other value is rejected before decoding; packs are rebuilt
 from KDL, and runs and snapshots are not migrated. The last content-pack change
 removed the tuning keys only the old boss loop read and added
@@ -180,138 +155,57 @@ Runtime entity slots remain stable within a run to preserve history links.
 
 - Enums are **externally tagged** (serde's default): `{"hunt":{"hours":3}}`;
   unit variants are bare strings (`"explore"`). This one convention works for
-  JSON, postcard and TypeScript unions. (Internally tagged enums are banned —
-  postcard can't decode them.)
+  JSON and postcard. (Internally tagged enums are banned — postcard can't decode
+  them.)
 - Enum variants are kebab-case; field names are snake_case.
-- No 64-bit integers in the contract. Codegen maps them to TypeScript `never`,
-  so one slipping in is a compile error, not silent precision loss. Seeds cross
-  as strings.
-- IDs are branded in TypeScript (`PlayerId = number & { __brand: "PlayerId" }`):
-  mixing up a player and a location is a type error.
+- No 64-bit integers in the contract, so JSON numbers stay exact in any
+  consumer. Seeds cross as strings.
 - Fixed-point values cross as integers in their unit (`Permille` 0..=1000). The
   client converts for display; it never does simulation math.
 
-### Generated outputs
+### Built outputs
 
 ```
-crates/protocol ──xtask codegen──► web/packages/protocol/src/generated/*.ts   (ts-rs, IDs branded, index.ts)
-                               ├─► web/packages/protocol/src/generated/projection.ts (layout constants)
-                               └─► web/packages/protocol/schemas/*.schema.json      (schemars; MCP tool inputs)
-crates/wasm ──make wasm──────────► web/packages/engine/pkg/ (wasm-bindgen JS + .d.ts; not committed)
 content/<pack> ──make content────► target/content/<pack>.pack (not committed; fingerprinted)
 ```
 
-## 5. The WASM boundary
-
-```
- main thread                                   Web Worker
- ───────────                                   ──────────
- UI, input, WebGPU renderer     ToEngine ─────► engine host (TS) ──► a2-wasm ──► a2-sim (the only World)
-        ▲                       ◄──── FromEngine        │
-        └─ PlayerRows(frame.players) ◄── transferred copy of projection rows each frame
-```
-
-- **The simulation runs in a Web Worker**, single-threaded. The main thread
-  never owns or mutates the world; it sends commands and turns, and receives
-  frames, observations and reports.
-- **Low-frequency traffic** (turns, observations, inspector queries) crosses the
-  Rust/JS boundary as JSON strings of protocol types. It's a few messages per
-  second; clarity beats cleverness.
-- **High-frequency traffic** (the projection) never goes through serde: the sim
-  writes `u32` rows into a buffer in WASM memory and exposes
-  `projection_ptr/len`. The worker makes a typed-array view (re-created if WASM
-  memory grows), copies the rows into a transferable buffer, and posts it. The
-  renderer uploads it to a GPU buffer as-is. No `SharedArrayBuffer`, so no
-  cross-origin-isolation requirement for hosting.
-- **Content** is a `.pack` built by `make content`, fetched by the client and
-  passed to the worker at `init`. Fingerprint mismatches with a save are errors.
-- **Version handshake**: on `ready`, the client calls `assertContract` with the
-  WASM module's protocol and projection versions.
-
-## 6. TypeScript
-
-| Package | Role | Depends on |
-|---|---|---|
-| `@aincrad2/protocol` | generated types, schemas, ID constructors, version check. Zero runtime deps | — |
-| `@aincrad2/engine` | worker host, message protocol, `PlayerRows` projection views, WASM loader | protocol |
-| `@aincrad2/render` (P1) | WebGPU renderer: instanced sprites, map, overlays. Framework-free | protocol, engine |
-| `@aincrad2/ui` (P1) | inspector, chronicle feed, turn builder, later JRPG menus | protocol, engine |
-| `apps/observer` (P1) | Vite app composing the above | all |
-| `apps/game` (P3) | the JRPG client | all |
-
-Conventions:
-
-- **TypeScript 7**, `strict` plus `exactOptionalPropertyTypes`,
-  `noUncheckedIndexedAccess`, `noUncheckedSideEffectImports`,
-  `erasableSyntaxOnly`, `verbatimModuleSyntax`; `moduleResolution: bundler`.
-  Packages export their TypeScript source (`exports: ./src/index.ts`); apps
-  bundle with Vite. No build step for internal packages.
-- **Deno** is the TS task layer (`deno task lint|typecheck|test|check`,
-  defined in `deno.json`); **pnpm** installs and locks every npm binary, so
-  there is no `deno.lock`. **Oxlint + oxlint-tsgolint** for type-aware lint
-  (generated directories excluded). **Vitest** for tests. **pnpm** workspaces
-  with `workspace:*` links. No formatter is configured anywhere: neither Rust
-  (`rustfmt.toml` deleted, no `cargo fmt` targets) nor TypeScript.
-- **No per-entity UI components.** The renderer draws all players from
-  projection buffers; the DOM shows one inspector at a time.
-- **UI framework**: deliberately undecided until Phase 1 (lean: a
-  fine-grained-reactivity library such as Solid, or Preact with signals). The
-  renderer must not depend on it.
-
-## 7. Testing across languages
+## 5. Testing
 
 | Layer | Where | Run by |
 |---|---|---|
 | Rust unit and property tests | each crate | `make test` |
-| Wire-format tests (exact JSON for sample turns) | `crates/protocol` | `make test` |
-| Contract freshness | xtask | `make contracts-check` |
+| Wire-format tests (exact JSON for sample turns; round-trip of the shared fixtures) | `crates/protocol`, `tests/conformance/*.json` | `make test` |
 | Determinism (two separate native runs per case; no stored hashes) | xtask | `make determinism` |
-| TS unit tests (projection decoding, message handling) | `web/packages/*` | `make test` |
-| Battle through the protocol | `crates/sim` (an episode suspended inside a fight, replay from the turn log), `crates/mcp` (a fight played to its end through `act`) | `make test` |
-| **Conformance fixtures** | `tests/conformance/*.json` | Rust and TS tests both load the same JSON (sample turns, observations, projection frames) and assert they parse and round-trip | `make test` (from M8) |
+| Battle through the protocol | `crates/sim` (an episode suspended inside a fight, replay from the turn log) | `make test` |
 
-## 8. Makefile
+## 6. Makefile
 
 `make help` lists everything. The important ones:
 
 | Target | Does |
 |---|---|
-| `setup` | toolchain, the browser wasm target, `wasm-bindgen-cli` (pinned), `pnpm install` |
-| `check` | `lint` (clippy, float ban, `oxlint --type-aware`) + `typecheck` + `contracts-check` |
-| `test` | cargo tests + vitest (via `deno task test`) |
-| `codegen` | regenerate contracts |
+| `setup` | install the pinned Rust toolchain |
+| `check` | `lint`: clippy (deny warnings) and the float ban |
+| `test` | cargo tests |
 | `content` | compile the world, battle and narration packs from `content/` |
-| `wasm-check` | the wasm-ok crates build for `wasm32-unknown-unknown` |
-| `wasm` | build the browser module into `web/packages/engine/pkg` |
 | `determinism` | determinism seeds and battle scenarios: two separate runs must hash equal |
 | `run` | `worldlab run SEED=…` |
-| `ci` | everything CI runs, locally. CI itself calls only `make` targets (`check`, `test`, `determinism`, `wasm-check`, `wasm`), so the two cannot drift |
+| `ci` | `check`, `test` and `determinism`, locally. CI itself calls only `make` targets, so the two cannot drift |
 
-## 9. Toolchain pins
+## 7. Toolchain pins
 
 | Tool | Pinned in | Note |
 |---|---|---|
-| Rust 1.97 + `wasm32-unknown-unknown` | `rust-toolchain.toml` | `rustup` installs on first use |
-| `wasm-bindgen` | `Cargo.toml` (`=0.2.129`) **and** `Makefile` (`WASM_BINDGEN_VERSION`) | crate and CLI must match exactly; CI installs the CLI via `make wasm-tools`, so there is no third copy |
-| Node 22 | `.nvmrc` | executes the pnpm-installed binaries; not the task interface |
-| pnpm | `package.json` `packageManager` | via corepack; sole npm dependency + lockfile authority |
-| Deno 2 | CI action, `make setup` note | TS task layer (`deno.json`); owns no dependencies |
-| TypeScript 7, Oxlint, Vitest 5 | `package.json` + `pnpm-lock.yaml` | |
+| Rust 1.97 (nightly channel) | `rust-toolchain.toml` | `rustup` installs on first use |
 
-## 10. Checklists
+## 8. Checklists
 
-**New protocol type or field.** Edit `crates/protocol` → `make codegen` →
-update TS consumers until `make typecheck` passes → bump `PROTOCOL_VERSION` if
-old clients would misread it → commit the generated files with the change.
+**New protocol type or field.** Edit `crates/protocol` → update the consumers
+(sim, agents, text client) → bump `PROTOCOL_VERSION` if old clients would misread
+it.
 
-**New projection field.** Append to `PlayerField` and `PLAYER_FIELDS` (never
-reorder) → bump `PROJECTION_VERSION` → `make codegen` → teach the renderer.
-
-**New verb.** Content definition + `Action`/`Act` variant (`make codegen`) +
-resolver + resolver tests + chronicle templates + MCP schema test (AGENTS.md).
+**New verb.** Content definition + `Action`/`Act` variant + resolver + resolver
+tests + chronicle templates (AGENTS.md).
 
 **New crate.** Justify it against §3 "When to add a crate"; inherit workspace
-package/lints; add it to the CI wasm build if it is meant to be wasm-ok.
-
-**New TS package.** `web/packages/<name>` with `package.json` exporting
-`./src/index.ts`, a `tsconfig.json` extending the base, a `typecheck` script.
+package/lints.

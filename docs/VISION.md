@@ -53,11 +53,12 @@ added only when they create consequences for those.
    cannot see the world; it receives a subjective view.
 4. **The verb is the unit of the world.** Each verb (travel, hunt, upgrade,
    propose, upgrade, fight the boss…) is defined once and used by simulated
-   agents, the human UI, external AI agents over MCP, the resolver, and the
-   chronicle. If an LLM can't live a plausible life through the verb list, the
+   agents, the human UI, external AI agents (an MCP server is the intended
+   route; it was removed during prototyping and is not built now), the resolver,
+   and the chronicle. If an LLM can't live a plausible life through the verb list, the
    verb list is wrong.
 5. **Determinism is foundational.** `code version + content fingerprint + seed +
-   input log` reproduces the run exactly, on native and WASM. This makes design
+   input log` reproduces the run exactly; native runs agree with each other. This makes design
    experimental (A/B over many seeds) and makes storage cheap (see 6).
 6. **Determinism is the compression algorithm.** Don't log every micro-decision;
    regenerate it. Keep a compact chronicle of significant events with reason
@@ -100,11 +101,11 @@ added only when they create consequences for those.
                                                        ▼
                                deterministic Rust simulation (sim)
                                 │              │               │
-                     native tools          WASM build      controller protocol
-                 (worldlab, batch,       (browser game)    (heuristic / human /
-                   traces, tests)              │             MCP agents)
+                     native tools     WASM build (not built    controller protocol
+                 (worldlab, batch,    yet: browser game)   (heuristic / human;
+                   traces, tests)              │            MCP agents not built yet)
                                                ▼
-                                         WebGPU client
+                                   WebGPU client (not built yet)
 ```
 
 ## What "working" means

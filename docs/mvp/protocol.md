@@ -1,4 +1,4 @@
-# Controllers, lockstep, and MCP
+# Controllers and lockstep
 
 Every player is driven by a **controller**. There are two kinds in world
 state, and they share one interface:
@@ -6,11 +6,11 @@ state, and they share one interface:
 ```rust
 pub enum Controller {          // part of World state (hashed)
     Heuristic,                 // agent::decide — deterministic cognition (agents.md)
-    External(SlotId),          // a human (text client, later the browser) or an AI agent over MCP
+    External(SlotId),          // a human at the text client, or scripted inputs
 }
 
 pub enum SlotBackend {         // lives in World::external, which is NOT serialized or hashed
-    Live(Box<dyn ExternalSource>),   // MCP session, text client, browser UI
+    Live(Box<dyn ExternalSource>),   // text client
     Replay(InputLogReader),          // reads Turns back from inputs.log
 }
 ```
@@ -110,10 +110,9 @@ the week and reveals no other player's sales.
 
 Version 2 includes bounded beliefs and relationships in each observation so the
 heuristic and external controller receive the same subjective decision state.
-The MCP tools also filter these records on demand. The player's chronicle is
-fetched on demand rather than pushed every turn (see the MCP tools below).
-The example above illustrates the local-perception portion; the generated
-observation schema is the complete wire contract.
+The player's chronicle is not pushed every turn. The example above illustrates
+the local-perception portion; the `a2_protocol::Observation` type is the complete
+wire contract.
 
 `run_end` is the public terminal notification: `"floor-cleared"`, `"all-dead"`,
 `"stalled"`, or `null` while the run continues. A player's death is separately
@@ -242,24 +241,7 @@ themself it has to stop and ask. The design, in four statements:
 The input log is unchanged: battle moves are turns, logged with the time and
 sequence of the episode's end, and replay matches them like any others.
 
-## 5. The MCP server (`a2-mcp`)
-
-Runs a world in-process and exposes one external player slot per stdio session.
-
-```
-a2-mcp --content content --seed 42 --external 17 --run runs/mcp-42
-```
-
-The stdio server supports the MCP `2025-11-25` initialization lifecycle,
-with one JSON-RPC message per line and diagnostics on stderr. Clients send
-`protocolVersion`, `capabilities` and `clientInfo` when initializing.
-Tool input schemas are generated from Rust and committed alongside the
-observation schema. Enum variants without parameters use JSON strings;
-variants with parameters use objects with one variant-name key. Malformed messages and unknown methods produce JSON-RPC
-errors; malformed tool arguments are rejected before turn submission.
-Typed turns that fail simulation validation retain failure feedback in the
-next observation. See the
-[MCP lifecycle specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle).
+## 5. What the observation shows
 
 Visible local players disclose only their current party and raid IDs alongside
 public equipment and level. These memberships reveal no distant players,
@@ -280,43 +262,12 @@ summarize only unique items explicitly offered in their proposal: item kind,
 condition and public author metadata. Offered guides list fact keys, never
 unread fact values.
 
-Each MCP session binds to one slot. Tools:
-
-| Tool | Returns |
-|---|---|
-| `status` | the current observation (§2) |
-| `beliefs(kind?, about?, min_confidence?)` | own beliefs: key, value, confidence, source, age |
-| `relationships(player?)` | own edges: dimensions and memories |
-| `commitments` | own commitments and their states |
-| `journal(days?)` | own chronicle entries — the player's biography so far |
-| `verbs` | every verb with description, duration/fatigue bounds and parameter schema |
-| `act(turn)` | applies the turn; **blocks** while the world advances to this player's next decision point; returns the new observation (§2), including any failures |
-
-`act` doing "apply and advance" in one call keeps tool use simple for LLMs: one
-call is one decision. Everything an MCP agent can learn about the world it
-learns the way any player does — by being there, by being told, by reading.
-There is no tool that reveals truth. The server writes the compiled pack,
-initial and final snapshots, a framed input log including rejected turns,
-chronicle, propagation and story matches, and compiled-code/content fingerprints into
-`--run`. The directory must be new; missing parent directories are created.
-`worldlab verify <directory>` checks the saved replay.
-
-### Things this server is for
-
-These model-driven trials are optional research. MVP verification uses
-deterministic scripted external turns and exact input-log replay; it does not
-require a paid model or an MCP life trial.
-
-1. **API validation.** If a capable model cannot play a coherent life with
-   these tools, the verb set or the observation is wrong. Transcripts show which
-   information or verbs it kept looking for.
-2. **Comparison.** Insert 1–5 LLM players into a 100-player seed and compare
-   outcomes and biographies against heuristic players with similar traits
-   (blind lineup in [worldlab.md](worldlab.md#8-evaluation)).
-3. **Benchmark mode (later).** Runebench-style tasks scored from the final
-   world: survive the clear; be on the clearing raid; finish with the most col;
-   own a +5 weapon; become a known smith (≥ N players believe you are one).
-   Scores reported as a percentile against heuristic players.
+Everything an external player can learn about the world it learns the way any
+player does: by being there, by being told, by reading. There is no way to ask
+for truth. These model-driven trials are optional research; MVP verification
+uses deterministic scripted external turns and exact input-log replay.
+An MCP server that served AI agents was removed ([D53](../DECISIONS.md)); the
+protocol above is unchanged and an adapter can be rebuilt on it.
 
 ## 6. The text client (`worldlab play`)
 
@@ -336,7 +287,7 @@ accepts commands that map one-to-one to acts and actions:
 ```
 
 Its existence in the MVP proves the "no protagonist exceptions" rule before any
-UI exists. In Phase 1 the browser client replaces it with the same protocol.
+UI exists. A later client, such as the Phase 1 browser observer, would speak the same protocol.
 
 Run the local external replay verification with a binary built from the source
 being verified and the corresponding content directory:

@@ -13,10 +13,9 @@ whether the lives it produces are worth reading.
    coherent, rather than Brownian motion?
 2. **Is the core API right?** Can an external controller act using only the
    shared verbs and its own beliefs, and replay its input log exactly? Verify
-   this locally with scripted inputs; paid LLM or MCP trials are optional.
+   this locally with scripted inputs; paid LLM trials are optional.
 3. **Is it cheap?** Does a full run fit comfortably in the native budget, with
-   identical world hashes every time it is repeated, from sources the browser
-   build also compiles?
+   identical world hashes every time it is repeated?
 
 Everything after the MVP (WebGPU, more floors, guilds, the JRPG layer) builds on
 those answers. A "no" to (1) means the next work is deeper cognition, not more
@@ -38,7 +37,7 @@ their single authored definitions and explains paired-seed experiments.
 | External controllers | Lockstep only |
 | Numbers | Integers / fixed-point only; ordered mutation, native parallel calculations |
 | Content | KDL compiled by Cardinal; logic as named Rust functions |
-| Targets | Native (tools, tests, determinism) + `wasm32-unknown-unknown` (must build for the browser) |
+| Targets | Native only (tools, tests, determinism); the browser build was removed during prototyping ([D53](../DECISIONS.md)) |
 
 ## In scope
 
@@ -67,8 +66,8 @@ their single authored definitions and explains paired-seed experiments.
   → [../STORYLETS.md](../STORYLETS.md)
 - **Content pipeline**: Cardinal compiler, `ids.lock`, ~two dozen verbs, fingerprint,
   overlays for experiments. → [content-cardinal.md](content-cardinal.md)
-- **Controllers**: one protocol for heuristic agents, a text client for humans,
-  and an MCP server for AI agents; input log; replay. → [protocol.md](protocol.md)
+- **Controllers**: one protocol for heuristic agents and a text client for humans;
+  input log; replay. → [protocol.md](protocol.md)
 - **Performance**: bounded native workers for independent seed runs and
   verification, with frozen-input calculations permitted inside a simulation
   when measurements justify them. Preserve ordered event application and
@@ -79,7 +78,7 @@ their single authored definitions and explains paired-seed experiments.
 
 ## Explicitly out of scope
 
-- Any renderer, WebGPU or otherwise. (WASM builds; nothing draws.)
+- Any renderer, WebGPU or otherwise. (Nothing draws.)
 - Floors beyond 1.
 - Guilds (canon unlocks them on Floor 3) and any formal organization beyond
   parties and raid groups.
@@ -98,8 +97,7 @@ their single authored definitions and explains paired-seed experiments.
 - LLM-generated dialogue. LLMs only appear as external players.
 - Scaling work beyond keeping per-agent budgets honest.
 - Parallel causal mutation or concurrent scheduler event application.
-  Native independent calculations and independent simulation runs may use threads;
-  WASM keeps a serial calculation with identical results.
+  Native independent calculations and independent simulation runs may use threads.
 
 ## Success criteria
 
@@ -146,9 +144,9 @@ them, and grade each: distinct / coherent / shaped by relationships / shaped by
 knowledge / shaped by material conditions / persistent across time. Failing
 this gate means the next milestone is more cognition work, not Phase 1.
 
-The existing MCP server remains in scope. Paid LLM play trials and a blind
-lineup mixing LLM-played lives with simulated lives are optional experiments,
-not MVP verification requirements.
+The MCP server that once served AI agents was removed ([D53](../DECISIONS.md)).
+Paid LLM play trials and a blind lineup mixing LLM-played lives with simulated
+lives are optional experiments, not MVP verification requirements.
 
 ## Milestones
 
@@ -166,7 +164,7 @@ without it.
 | **M5** | **Social.** Relationships, memory rings, friend lists, messages, commitments, parties, reputation facts, trait drift, lies, offer storylets | 6–8 | Broken-commitment → refusal chain appears with reason codes; recurring parties appear |
 | **M6** | **Economy.** Material trade, smithing skill and upgrades, repair, merchants, information sales, deferred payment | 8–9 | Shared trading and crafting paths settle correctly; specialist density and removing the top smith are diagnostic experiments |
 | **M7** | **Boss and ending.** Labyrinth discovery, raid meetings, raid commitments, boss resolver with patterns, last-attack bonus, end condition | 9–10 | Normal simulation clears at least 14 of 20 seeds by the cap; 30–60 days remains the target, and stale-belief deaths are diagnostic |
-| **M8** | **External controllers.** Protocol, text client, MCP server, input log, replay | 10–11 | A scripted external-controller run replays from its input log to the same hash without paid services |
+| **M8** | **External controllers.** Protocol, text client, input log, replay | 10–11 | A scripted external-controller run replays from its input log to the same hash without paid services |
 | **M9** | **Evaluation.** Tier 3 traces, `why --deep`, `batch`/`compare`, observe storylets as detectors, the 100-biography review | 11–12 | All hard gates pass; emergence checklist evaluated; go/no-go recorded in `DECISIONS.md` |
 
 The controller protocol's types (`AgentView`, `Turn`, `Act`) are designed in M3

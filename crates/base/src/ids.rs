@@ -7,10 +7,9 @@
 //!   and never reused.
 
 /// Declares a transparent, ordered newtype ID. Local to this crate on purpose:
-/// all IDs live here so every crate shares them, and the macro's `codegen`
-/// feature gate only means something inside `a2-base`.
+/// all IDs live here so every crate shares them.
 ///
-/// IDs serialize as their bare integer (JSON `17`, TypeScript branded `number`).
+/// IDs serialize as their bare integer (JSON `17`).
 macro_rules! define_id {
     ($(#[$meta:meta])* $name:ident($repr:ty)) => {
         $(#[$meta])*
@@ -18,8 +17,6 @@ macro_rules! define_id {
             Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug,
             serde::Serialize, serde::Deserialize,
         )]
-        #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
-        #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
         #[serde(transparent)]
         #[repr(transparent)]
         pub struct $name(pub $repr);

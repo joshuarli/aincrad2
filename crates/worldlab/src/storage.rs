@@ -4,10 +4,10 @@ use std::path::{Path, PathBuf};
 use a2_base::SimTime;
 use a2_content::Content;
 use a2_sim::World;
-use miette::{IntoDiagnostic, Result, miette};
+use crate::Result;
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 5;
+pub const RUN_FORMAT: u32 = 6;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
@@ -37,19 +37,19 @@ pub struct SavedRun {
 }
 
 pub fn encode<T: Serialize>(value: &T) -> Result<Vec<u8>> {
-    postcard::to_allocvec(value).into_diagnostic()
+    postcard::to_allocvec(value).map_err(Into::into)
 }
 
 pub fn write_binary<T: Serialize>(path: &Path, value: &T) -> Result<()> {
-    fs::write(path, encode(value)?).into_diagnostic()
+    fs::write(path, encode(value)?).map_err(Into::into)
 }
 
 pub fn write_snapshot(path: &Path, world: &World) -> Result<()> {
-    fs::write(path, world.snapshot()).into_diagnostic()
+    fs::write(path, world.snapshot()).map_err(Into::into)
 }
 
 pub fn read_binary<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<T> {
-    postcard::from_bytes(&fs::read(path).into_diagnostic()?).into_diagnostic()
+    postcard::from_bytes(&fs::read(path)?).map_err(Into::into)
 }
 
 /// Each input is length-prefixed so an interrupted or corrupt log fails at its frame.
@@ -57,24 +57,24 @@ pub fn write_inputs(path: &Path, inputs: &[Input]) -> Result<()> {
     let mut bytes = Vec::new();
     for input in inputs {
         let frame = encode(input)?;
-        let length = u32::try_from(frame.len()).into_diagnostic()?;
+        let length = u32::try_from(frame.len())?;
         bytes.extend_from_slice(&length.to_le_bytes());
         bytes.extend_from_slice(&frame);
     }
-    fs::write(path, bytes).into_diagnostic()
+    fs::write(path, bytes).map_err(Into::into)
 }
 
 pub fn read_inputs(path: &Path) -> Result<Vec<Input>> {
-    let bytes = fs::read(path).into_diagnostic()?;
+    let bytes = fs::read(path)?;
     let mut remaining = bytes.as_slice();
     let mut inputs = Vec::new();
     while !remaining.is_empty() {
         let (header, rest) = remaining.split_at_checked(4)
-            .ok_or_else(|| miette!("truncated input frame header in {}", path.display()))?;
+            .ok_or_else(|| format!("truncated input frame header in {}", path.display()))?;
         let length = u32::from_le_bytes(header.try_into().expect("four-byte frame header"));
         let (frame, tail) = rest.split_at_checked(length as usize)
-            .ok_or_else(|| miette!("truncated input frame body in {}", path.display()))?;
-        inputs.push(postcard::from_bytes(frame).into_diagnostic()?);
+            .ok_or_else(|| format!("truncated input frame body in {}", path.display()))?;
+        inputs.push(postcard::from_bytes(frame)?);
         remaining = tail;
     }
     Ok(inputs)
@@ -82,13 +82,13 @@ pub fn read_inputs(path: &Path) -> Result<Vec<Input>> {
 
 pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, text: &a2_battle_text::NarrationPack, world: &World) -> Result<()> {
     if let Some(parent) = root.parent().filter(|parent| !parent.as_os_str().is_empty()) {
-        fs::create_dir_all(parent).into_diagnostic()?;
+        fs::create_dir_all(parent)?;
     }
-    fs::create_dir(root).into_diagnostic()?;
-    fs::create_dir(root.join("snapshots")).into_diagnostic()?;
-    fs::write(root.join("content.pack"), content.to_bytes()).into_diagnostic()?;
-    fs::write(root.join("battle.pack"), battle.to_bytes()).into_diagnostic()?;
-    fs::write(root.join("battle-text.pack"), text.to_bytes()).into_diagnostic()?;
+    fs::create_dir(root)?;
+    fs::create_dir(root.join("snapshots"))?;
+    fs::write(root.join("content.pack"), content.to_bytes())?;
+    fs::write(root.join("battle.pack"), battle.to_bytes())?;
+    fs::write(root.join("battle-text.pack"), text.to_bytes())?;
     write_snapshot(&root.join("snapshots/d000.bin"), world)?;
     write_inputs(&root.join("inputs.log"), &[])
 }
@@ -96,51 +96,51 @@ pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, te
 pub fn finish(root: &Path, meta: &RunMeta, world: &World, inputs: &[Input]) -> Result<()> {
     write_snapshot(&root.join("snapshots/final.bin"), world)?;
     write_inputs(&root.join("inputs.log"), inputs)?;
-    fs::write(root.join("meta.json"), serde_json::to_vec_pretty(meta).into_diagnostic()?)
-        .into_diagnostic()
+    fs::write(root.join("meta.json"), serde_json::to_vec_pretty(meta)?)
+        .map_err(Into::into)
 }
 
 pub fn load(root: &Path) -> Result<SavedRun> {
-    let meta: RunMeta = serde_json::from_slice(&fs::read(root.join("meta.json")).into_diagnostic()?)
-        .into_diagnostic()?;
+    let meta: RunMeta = serde_json::from_slice(&fs::read(root.join("meta.json"))?)
+        ?;
     if meta.format != RUN_FORMAT {
-        return Err(miette!("run format {}, expected {}", meta.format, RUN_FORMAT));
+        return Err(format!("run format {}, expected {}", meta.format, RUN_FORMAT).into());
     }
-    let content = Content::from_bytes(&fs::read(root.join("content.pack")).into_diagnostic()?)
-        .map_err(|error| miette!("{error}"))?;
-    let battle = a2_battle::BattlePack::from_bytes(&fs::read(root.join("battle.pack")).into_diagnostic()?)
-        .map_err(|error| miette!("{error}"))?;
-    let text = a2_battle_text::NarrationPack::from_bytes(&fs::read(root.join("battle-text.pack")).into_diagnostic()?)
-        .map_err(|error| miette!("{error}"))?;
-    if text.battle != battle.fingerprint() { return Err(miette!("run narration pack was compiled against another battle pack")); }
-    let world = World::restore(&content, &battle, &fs::read(root.join("snapshots/final.bin")).into_diagnostic()?)
-        .map_err(|error| miette!("{error}"))?;
+    let content = Content::from_bytes(&fs::read(root.join("content.pack"))?)
+        .map_err(|error| error.to_string())?;
+    let battle = a2_battle::BattlePack::from_bytes(&fs::read(root.join("battle.pack"))?)
+        .map_err(|error| error.to_string())?;
+    let text = a2_battle_text::NarrationPack::from_bytes(&fs::read(root.join("battle-text.pack"))?)
+        .map_err(|error| error.to_string())?;
+    if text.battle != battle.fingerprint() { return Err("run narration pack was compiled against another battle pack".into()); }
+    let world = World::restore(&content, &battle, &fs::read(root.join("snapshots/final.bin"))?)
+        .map_err(|error| error.to_string())?;
     if a2_sim::world::hex(&content.fingerprint()) != meta.content_fingerprint
         || world.content_fp != content.fingerprint() {
-        return Err(miette!("run content fingerprint does not match stored pack"));
+        return Err("run content fingerprint does not match stored pack".into());
     }
     if a2_sim::world::hex(&battle.fingerprint()) != meta.battle_fingerprint || world.battle_fp != battle.fingerprint() {
-        return Err(miette!("run battle pack fingerprint does not match stored pack"));
+        return Err("run battle pack fingerprint does not match stored pack".into());
     }
     if world.players.len() != meta.players as usize || world.seed != meta.seed || a2_sim::world::hex(&world.hash()) != meta.final_hash {
-        return Err(miette!("stored final snapshot does not match run metadata"));
+        return Err("stored final snapshot does not match run metadata".into());
     }
     let inputs = read_inputs(&root.join("inputs.log"))?;
-    if inputs != world.input_log { return Err(miette!("input log differs from final snapshot")); }
+    if inputs != world.input_log { return Err("input log differs from final snapshot".into()); }
     Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, world, inputs })
 }
 
 /// The first stored day boundary at or after `time` that lies before the end of the run.
 /// `None` means the next recorded state is the run's final one.
 pub fn following_snapshot(run: &SavedRun, time: SimTime) -> Result<Option<World>> {
-    let mut paths: Vec<PathBuf> = fs::read_dir(run.root.join("snapshots")).into_diagnostic()?
-        .map(|entry| entry.map(|entry| entry.path())).collect::<std::io::Result<_>>().into_diagnostic()?;
+    let mut paths: Vec<PathBuf> = fs::read_dir(run.root.join("snapshots"))?
+        .map(|entry| entry.map(|entry| entry.path())).collect::<std::io::Result<_>>()?;
     paths.sort();
     let mut following = None;
     for path in paths {
         if path.extension().is_some_and(|extension| extension == "bin") {
-            let snapshot = World::restore(&run.content, &run.battle, &fs::read(&path).into_diagnostic()?)
-                .map_err(|error| miette!("{error}"))?;
+            let snapshot = World::restore(&run.content, &run.battle, &fs::read(&path)?)
+                .map_err(|error| error.to_string())?;
             if snapshot.time >= time && snapshot.time < run.world.time && following.as_ref().is_none_or(|old: &World| snapshot.time < old.time) {
                 following = Some(snapshot);
             }
@@ -150,20 +150,20 @@ pub fn following_snapshot(run: &SavedRun, time: SimTime) -> Result<Option<World>
 }
 
 pub fn nearest_snapshot(run: &SavedRun, time: SimTime) -> Result<World> {
-    let mut paths: Vec<PathBuf> = fs::read_dir(run.root.join("snapshots")).into_diagnostic()?
-        .map(|entry| entry.map(|entry| entry.path())).collect::<std::io::Result<_>>().into_diagnostic()?;
+    let mut paths: Vec<PathBuf> = fs::read_dir(run.root.join("snapshots"))?
+        .map(|entry| entry.map(|entry| entry.path())).collect::<std::io::Result<_>>()?;
     paths.sort();
     let mut nearest = None;
     for path in paths {
         if path.extension().is_some_and(|extension| extension == "bin") {
-            let snapshot = World::restore(&run.content, &run.battle, &fs::read(&path).into_diagnostic()?)
-                .map_err(|error| miette!("{error}"))?;
+            let snapshot = World::restore(&run.content, &run.battle, &fs::read(&path)?)
+                .map_err(|error| error.to_string())?;
             if snapshot.time <= time && nearest.as_ref().is_none_or(|old: &World| old.time < snapshot.time) {
                 nearest = Some(snapshot);
             }
         }
     }
-    nearest.ok_or_else(|| miette!("no snapshot precedes minute {}", time.0))
+    nearest.ok_or_else(|| format!("no snapshot precedes minute {}", time.0).into())
 }
 
 #[cfg(test)]
@@ -212,7 +212,7 @@ pub fn code_identity() -> Result<String> {
         let path = std::env::current_exe().map_err(|error| format!("cannot locate the running executable: {error}"))?;
         let bytes = fs::read(&path).map_err(|error| format!("cannot read {}: {error}", path.display()))?;
         Ok(a2_sim::world::hex(blake3::hash(&bytes).as_bytes()))
-    }).clone().map_err(|error| miette!("{error}"))
+    }).clone().map_err(Into::into)
 }
 
 #[cfg(test)]

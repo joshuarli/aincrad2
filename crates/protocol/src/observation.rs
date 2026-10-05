@@ -9,15 +9,13 @@ use crate::turn::{Act, Action, FactRef, Failure, Policy, Proposal, Window};
 macro_rules! contract {
     ($($item:item)*) => {$(
         #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-        #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
-        #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
         $item
     )*};
 }
 
 macro_rules! named {
     ($($name:ident($id:ty)),* $(,)?) => {$(contract! {
-        pub struct $name { pub id: $id, pub name: String }
+        pub struct $name { pub id: $id }
     })*};
 }
 
@@ -204,7 +202,6 @@ contract! {
 
     pub struct BeliefStatus {
         pub fact: FactRef,
-        pub text: String,
         pub value: i32,
         pub confidence: Permille,
         pub source: BeliefSource,
@@ -449,7 +446,6 @@ contract! {
         pub allies: Vec<BattleOther>,
         pub enemies: Vec<BattleOther>,
         pub intents: Vec<BattleIntent>,
-        #[cfg_attr(feature = "schema", schemars(length(max = 48)))]
         pub options: Vec<BattleOption>,
     }
 
@@ -470,5 +466,13 @@ contract! {
         pub failures: Vec<Failure>,
         /// Present while a fight waits on this player's choice.
         pub battle: Option<BattleRequest>,
+    }
+}
+
+/// A mind with nothing in it: what a player holds for the moment its own mind is out
+/// with the view a decision is being made from.
+impl Default for MindStatus {
+    fn default() -> Self {
+        MindStatus { traits: Vec::new(), career: None, career_since: SimTime(0), candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: Vec::new(), intention: None }
     }
 }

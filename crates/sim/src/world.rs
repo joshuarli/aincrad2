@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=8;
+pub const SAVE_FORMAT:u32=9;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
 fn empty_content()->Content { Content::empty("snapshot") }
@@ -76,7 +76,7 @@ impl World {
             }
             let hp=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level);
             let name=names[raw as usize];
-            let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:a2_protocol::NamedTrait{id:*id,name:self.content.traits[id.index()].name.clone()},value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:Vec::new(),intention:None,recent_shock:None};
+            let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:a2_protocol::NamedTrait{id:*id },value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:Vec::new(),intention:None,recent_shock:None};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,is_beta,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
                 policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX});
             let weapon=self.create_item(population.weapon,id); self.players[id.index()].weapon=Some(weapon);
@@ -176,8 +176,8 @@ impl World {
         self.daily_review(player);
         if matches!(self.players[player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player,seq:self.seq,attempt:0});return;}
         for _ in 0..3 {
-            let mut view=self.observe_state(player);let observed=self.players[player.index()].beliefs.clone();let old_career=view.mind.career.clone();let old_intention=view.mind.intention.as_ref().map(|i|(i.method.id,i.started));
-            let (mind,cause,goal_transitions)=crate::agent::review_with_transitions(&view,&self.content);crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&view,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
+            let held=std::mem::take(&mut self.players[player.index()].mind);let mut view=self.observe_minding(player,held);let observed=self.players[player.index()].beliefs.clone();let old_career=view.mind.career.clone();let old_intention=view.mind.intention.as_ref().map(|i|(i.method.id,i.started));
+            let (mind,cause,goal_transitions)=crate::agent::review_in(&mut view,&self.content);crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&view,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.players[player.index()].mind=mind;
             if let Some(career)=self.players[player.index()].mind.career.as_ref().map(|career|career.id) && let Some(kind)=self.content.facts.iter().find(|kind|kind.name=="player-occupation").map(|kind|kind.id) {
@@ -190,7 +190,9 @@ impl World {
                 let event=self.record(kind,vec![player],self.players[player.index()].body.location,None,None,i32::from(goal.kind.id.0));self.chronicle[event.index()].reasons=reasons;
             }
             if old_intention!=self.players[player.index()].mind.intention.as_ref().map(|i|(i.method.id,i.started)){self.record("intention-change",vec![player],self.players[player.index()].body.location,None,None,self.players[player.index()].mind.intention.as_ref().map_or(-1,|i|i32::from(i.method.id.0)));}
-            view.mind=self.players[player.index()].mind.clone();
+            // The view decides with the reviewed mind and the player gets it back before the
+            // turn is applied; until then the player holds what the view was built around.
+            std::mem::swap(&mut view.mind,&mut self.players[player.index()].mind);
             // The review may have changed what is believed (a new occupation, a refreshed one).
             // Only beliefs that differ from the ones the view was built from are described
             // again; when the set itself changed, all of them are.
@@ -198,7 +200,7 @@ impl World {
             if beliefs.len()==observed.len()&&beliefs.iter().zip(&observed).all(|(held,seen)|held.key==seen.key) {
                 for (index,belief) in beliefs.iter().enumerate() {if *belief!=observed[index] {view.beliefs[index]=self.belief_status(belief);}}
             } else {view.beliefs=beliefs.iter().map(|belief|self.belief_status(belief)).collect();}
-            view.opportunities=self.offer_opportunities(&view);let trace=(self.trace_player==Some(player)).then(||crate::agent::trace(&view,&self.content));let (turn,uses)=crate::agent::decide_with_evidence(&view,&self.content);let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
+            view.opportunities=self.offer_opportunities(&view);let trace=(self.trace_player==Some(player)).then(||crate::agent::trace(&view,&self.content));let (turn,uses)=crate::agent::decide_with_evidence(&view,&self.content);std::mem::swap(&mut view.mind,&mut self.players[player.index()].mind);let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
             if report.action_failure.is_none(){self.capture_decision_evidence(player,first_episode,&turn.action,uses);}
             if let Some(trace)=trace {self.traces.push(DecisionRecord {time:self.time,player,trace,turn,report:report.clone()});}
             if report.action_failure.is_none(){return;}

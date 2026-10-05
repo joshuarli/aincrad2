@@ -157,8 +157,7 @@ literal may need a focused code change rather than an invented override.
 
 Developer settings are separate: [Makefile](../Makefile) selects commands,
 probe/run inputs and tool versions; [Cargo.toml](../Cargo.toml) defines build
-profiles and dependencies; [rust-toolchain.toml](../rust-toolchain.toml),
-[package.json](../package.json), [deno.json](../deno.json) and the TypeScript/lint
-configs pin development tooling. These do not rebalance simulated lives.
+profiles and dependencies; [rust-toolchain.toml](../rust-toolchain.toml) and the lint configs pin development
+tooling. These do not rebalance simulated lives.
 Overflow checks, integer-only simulation, deterministic ordering and shared
 controller rules remain invariants throughout tuning.

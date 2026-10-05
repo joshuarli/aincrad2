@@ -42,7 +42,7 @@ Results retain their input order and existing stable tie breaks. Causal mutation
 and scheduler events retain their serial total order, so a later decision still
 sees all earlier effects. Independent seed runs may also run concurrently.
 WASM uses the serial calculation, avoiding browser thread requirements while
-producing the same world hashes.
+producing the same world hashes. (The WASM sentence is superseded by D53.)
 
 ### D6 — Permadeath for every player; the human is just a controller
 There is no distinction between the human and a simulated player beyond who
@@ -57,7 +57,8 @@ When an externally controlled player (human or MCP agent) reaches a decision
 point, the simulation blocks until it answers. Their actions are recorded in the
 input log, so runs with external players replay exactly.
 *Revisit:* a real-time ratio may be layered on for the browser game, but the
-simulation itself stays lockstep.
+simulation itself stays lockstep. (MCP agents and the browser game are superseded
+by D53.)
 
 ### D8 — Content is KDL compiled by Cardinal; no custom syntax in the MVP
 Content (places, monsters, items, verbs, goals, methods, considerations, fact
@@ -70,7 +71,8 @@ express.
 
 ### D9 — WebGPU comes after the MVP
 The MVP builds for WASM and checks native/WASM hash equality in CI, but has no
-renderer. The WebGPU observer is the first post-MVP phase.
+renderer. The WebGPU observer is the first post-MVP phase. (The WASM build and the
+CI check are superseded by D53.)
 *Revisit:* no.
 
 ### D10 — Four storage tiers
@@ -94,7 +96,8 @@ example, the human avatar's location), never on a camera or inspector.
 
 ### D13 — LLMs are inputs, never the heuristic agents' brains
 Simulated players run deterministic heuristic cognition. LLM agents may play as
-external players over MCP; their actions are inputs. Dialogue realization by LLM
+external players over MCP (superseded by D53: the MCP server is removed); their
+actions are inputs. Dialogue realization by LLM
 may come later and must be non-authoritative.
 
 ### D15 — Guilds and PK are out of the MVP
@@ -118,6 +121,9 @@ dependencies, no formatter is configured. `make` is porcelain over
 `cargo xtask`. Spec: `docs/STRUCTURE.md`.
 *Revisit:* the UI framework is chosen at the start of Phase 1; the renderer
 language (TS + raw WebGPU vs Rust `wgpu`) likewise.
+(Superseded by D53: the pnpm workspace, the generated TypeScript and JSON Schema,
+the browser worker and the TypeScript toolchain are removed; the wire rules and
+the version constants remain.)
 
 ### D17 — Storylets are how authored content meets simulated history
 Three kinds, declared explicitly: **offer** (social acts evaluated from a
@@ -216,7 +222,7 @@ full seed set with valid snapshots.
 
 ### D23 — Scripted external replay verifies the controller boundary
 The user removed model-driven external life trials from MVP verification.
-MCP remains implemented, and deterministic scripted external turns must replay
+MCP remains implemented (superseded by D53), and deterministic scripted external turns must replay
 from their input log to the same hash. Paid model trials and the LLM blind
 lineup are optional research; neither blocks the MVP. This supersedes the
 original external-play and blind-lineup requirements without claiming that any
@@ -394,7 +400,7 @@ then they describe the code as it is.
 
 ### D30 — Three battle crates, independent of the world
 
-`a2-battle` (engine, wasm-ok), `a2-battle-text` (narration, wasm-ok) and
+`a2-battle` (engine), `a2-battle-text` (narration) and
 `a2-battlelab` (native CLI). The first two depend only on `a2-base` and the existing
 workspace dependencies `serde`, `postcard` and `blake3`, and never on `a2-sim`,
 `a2-content` or `a2-cardinal`; `battlelab check` enforces this from `cargo metadata`.
@@ -776,7 +782,8 @@ determinism` takes no flags: it builds `worldlab` and `battlelab` in release, ru
 `worldlab run --seed N` and `battlelab digests --seed N` twice each in separate
 processes for seeds 1, 2, 3, 42 and 1337, and requires identical output. The browser
 target (`wasm32-unknown-unknown` with `wasm-bindgen`) stays: `make wasm-check` and
-`make wasm` still gate that the simulation, analysis and battle crates compile for it.
+`make wasm` still gate that the simulation, analysis and battle crates compile for it
+(superseded by D53: the browser target is removed too).
 
 **Why.** The WASI runner existed to compare hashes across targets. It was the only
 reason for a second executable, a second toolchain target, a tool outside the
@@ -791,3 +798,62 @@ process, which puts Cardinal inside what must repeat.
 
 **Revisit when.** The browser client runs worlds: add a headless-browser comparison of
 `run_hash` against `worldlab run` then.
+
+### D53 — Native tools only: the browser build, the MCP server and generated contracts are removed
+
+**Decision.** For now the project is native Rust tools. Removed: the browser build
+(`crates/wasm`, the `wasm32-unknown-unknown` target, `wasm-bindgen`, the `release-wasm`
+profile), everything under `web/`, the MCP server (`crates/mcp`), the TypeScript
+toolchain (pnpm, Deno, Oxlint, Vitest and their configuration), and contract generation
+(`ts-rs`, the generated TypeScript and JSON Schemas, `cargo xtask codegen`, the
+`typescript`, `schema` and `codegen` features of `a2-protocol` and `a2-base`, the
+projection layout and the MCP tool inputs in `a2-protocol`). `a2-protocol` stays as plain
+Rust types: the boundary between the simulation and its controllers, the heuristic
+agents and the text client. `schemars` stays only in `a2-cardinal`, which prints the
+JSON Schema of the content-card format. The target-gated `rayon` dependencies are
+plain dependencies now. `serde`, `serde_json` and `postcard` stay. The report's
+embedded script (`crates/worldlab/src/report/app.js`) stays and is no longer linted.
+
+**Why.** Nothing consumed them during prototyping, and each was a build, a toolchain and
+a set of gates to keep green: the browser target compiled eight crates on every check,
+the contracts had to be regenerated and committed after every protocol edit, and the
+TypeScript half of `make check` guarded packages that held no application.
+
+**Cost.** There is no cross-language contract, so nothing keeps a second implementation
+of the protocol honest. There is no external AI controller: external players are the
+text client and scripted inputs. Nothing checks that the simulation compiles for the
+browser, so a dependency or a platform-width assumption that breaks it will not be
+noticed until the browser returns. The determinism rules (no floats, fixed-width
+integers, ordered containers, keyed streams) are enforced by lints and stay; determinism
+is two native runs agreeing.
+
+**Revisit when.** The observer (the first phase after the MVP) is started: bring back the
+browser build, the generated contracts and a native-versus-browser hash comparison
+together, and decide then whether the MCP server comes with them.
+
+### D54 — Three dependencies gone: clap, kdl and miette
+
+**Decision.** `clap` is replaced by `lexopt` and a hand-written usage text in each of
+`a2-cardinal`, `battlelab` and `worldlab`. The `kdl` crate is replaced by Cardinal's own
+reader (`crates/cardinal/src/kdl.rs`), and `miette` by one-line errors: a small
+`a2_cardinal::Error` in the library, `Box<dyn Error + Send + Sync>` in the tools. A
+content error is `path:line: message`; a syntax error is `path:line:column: message`.
+The three shipped packs compile byte-for-byte as they did before.
+
+**Why.** `miette` is a mandatory dependency of the `kdl` crate, so it could only leave
+the build together with it. Together with `clap` they put about sixty packages under
+every tool and every test build, for rendered source snippets and generated help nobody
+read: the errors people acted on were already one line of `path:line: message`, and
+tests had to undo `miette`'s line wrapping to look at them. `cargo tree -p a2-worldlab`
+lists 55 packages instead of 120.
+
+**Cost.** The reader accepts a subset of KDL: no slashdash, block comments, raw or
+multi-line strings, type annotations, floats, hex or underscored numbers, `#null` or
+line continuations, and only the escapes `\"`, `\\`, `\n` and `\t`. Anything else is a
+parse error that says so; content that wants more has to change the reader. Help text
+is maintained by hand, so a new flag must be added to the `HELP` text beside its parser.
+Errors no longer show the offending source line.
+
+**Revisit when.** Content needs a KDL feature outside the subset, or the number of
+commands makes hand-kept help drift: add the feature to the reader, or reconsider a
+parser library then.

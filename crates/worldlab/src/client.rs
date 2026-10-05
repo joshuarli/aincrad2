@@ -1,59 +1,61 @@
 use a2_base::ids::*;
 use a2_content::Content;
 use a2_protocol::*;
-use miette::{IntoDiagnostic,Result,miette};
+use crate::Result;
 
 pub enum Command { Inspect(serde_json::Value), Act(Act), Action(Action), Turn(Turn), Journal(Option<u32>), Help, Quit }
 
 fn required<'a>(words:&[&'a str],index:usize,meaning:&str)->Result<&'a str> {
-    words.get(index).copied().ok_or_else(||miette!("missing {meaning}"))
+    words.get(index).copied().ok_or_else(||format!("missing {meaning}").into())
 }
 fn number<T:std::str::FromStr>(value:&str,meaning:&str)->Result<T> {
-    value.parse().map_err(|_|miette!("invalid {meaning}: {value}"))
+    value.parse().map_err(|_|format!("invalid {meaning}: {value}").into())
 }
 fn location(content:&Content,value:&str)->Result<LocationId> {
     content.locations.iter().find(|entry|entry.name==value).map(|entry|entry.id)
-        .or_else(||value.parse::<u16>().ok().map(LocationId)).ok_or_else(||miette!("unknown location {value}"))
+        .or_else(||value.parse::<u16>().ok().map(LocationId)).ok_or_else(||format!("unknown location {value}").into())
 }
 fn item_kind(content:&Content,value:&str)->Result<ItemKindId> {
     content.items.iter().find(|entry|entry.name==value).map(|entry|entry.id)
-        .or_else(||value.parse::<u16>().ok().map(ItemKindId)).ok_or_else(||miette!("unknown item kind {value}"))
+        .or_else(||value.parse::<u16>().ok().map(ItemKindId)).ok_or_else(||format!("unknown item kind {value}").into())
 }
-fn player(view:&Observation,value:&str)->Result<PlayerId> {
+// A view says who is here and who is known, not what they are called: the world is
+// asked for the names of exactly those people, so a name resolves only to someone in view.
+fn player(view:&Observation,world:&a2_sim::World,value:&str)->Result<PlayerId> {
     if let Ok(raw)=value.parse::<u32>(){return Ok(PlayerId(raw));}
     let mut ids=std::collections::BTreeSet::new();
     if view.me.name==value{ids.insert(view.me.id);}
-    for entry in &view.here.players{if entry.player.name==value{ids.insert(entry.player.id);}}
-    for entry in &view.relationships{if entry.player.name==value{ids.insert(entry.player.id);}}
-    match ids.into_iter().collect::<Vec<_>>().as_slice(){[id]=>Ok(*id),_=>Err(miette!("player name is unknown or ambiguous; use an ID"))}
+    for id in view.here.players.iter().map(|entry|entry.player.id).chain(view.relationships.iter().map(|entry|entry.player.id)){if world.player_name(id)==value{ids.insert(id);}}
+    match ids.into_iter().collect::<Vec<_>>().as_slice(){[id]=>Ok(*id),_=>Err("player name is unknown or ambiguous; use an ID".into())}
 }
 
 /// Draft acts wait for the next action; inspections never advance simulation time.
-pub fn parse(line:&str,view:&Observation,content:&Content)->Result<Command> {
+pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> {
+    let content=&world.content;
     let line=line.trim();
-    if line.starts_with('{'){return Ok(Command::Turn(serde_json::from_str(line).into_diagnostic()?));}
+    if line.starts_with('{'){return Ok(Command::Turn(serde_json::from_str(line)?));}
     let words:Vec<_>=line.split_whitespace().collect();
     let command=required(&words,0,"command")?;
     let arg=|index,meaning|required(&words,index,meaning);
     let json_tail=|skip:usize| -> Result<&str> {
         let mut tail=line;
-        for _ in 0..skip{tail=tail.trim_start().split_once(char::is_whitespace).map(|(_,tail)|tail).ok_or_else(||miette!("missing JSON argument"))?;}
+        for _ in 0..skip{tail=tail.trim_start().split_once(char::is_whitespace).map(|(_,tail)|tail).ok_or("missing JSON argument")?;}
         Ok(tail.trim_start())
     };
     Ok(match command {
         "quit"=>Command::Quit,
         "help"=>Command::Help,
-        "look"=>Command::Inspect(serde_json::to_value(view).into_diagnostic()?),
-        "status"=>Command::Inspect(serde_json::to_value(&view.me).into_diagnostic()?),
+        "look"=>Command::Inspect(serde_json::to_value(view)?),
+        "status"=>Command::Inspect(serde_json::to_value(&view.me)?),
         "journal"=>Command::Journal(words.get(1).map(|days|number(days,"journal days")).transpose()?),
-        "mind"=>Command::Inspect(serde_json::to_value(&view.mind).into_diagnostic()?),
+        "mind"=>Command::Inspect(serde_json::to_value(&view.mind)?),
         "beliefs"=>{
-            let kind=words.get(1).map(|name|content.facts.iter().find(|kind|kind.name==*name).map(|kind|kind.id).ok_or_else(||miette!("unknown fact kind {name}"))).transpose()?;
-            Command::Inspect(serde_json::to_value(view.beliefs.iter().filter(|belief|kind.is_none_or(|kind|belief.fact.kind==kind)).collect::<Vec<_>>()).into_diagnostic()?)
+            let kind=words.get(1).map(|name|content.facts.iter().find(|kind|kind.name==*name).map(|kind|kind.id).ok_or_else(||format!("unknown fact kind {name}"))).transpose()?;
+            Command::Inspect(serde_json::to_value(view.beliefs.iter().filter(|belief|kind.is_none_or(|kind|belief.fact.kind==kind)).collect::<Vec<_>>())?)
         }
-        "relationships"=>Command::Inspect(serde_json::to_value(&view.relationships).into_diagnostic()?),
-        "messages"=>Command::Inspect(serde_json::to_value(&view.inbox).into_diagnostic()?),
-        "commitments"=>Command::Inspect(serde_json::to_value(&view.commitments).into_diagnostic()?),
+        "relationships"=>Command::Inspect(serde_json::to_value(&view.relationships)?),
+        "messages"=>Command::Inspect(serde_json::to_value(&view.inbox)?),
+        "commitments"=>Command::Inspect(serde_json::to_value(&view.commitments)?),
         "travel"=>Command::Action(Action::Travel{to:location(content,arg(1,"destination")?)?}),
         "hunt"=>Command::Action(Action::Hunt{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
         "rest"=>Command::Action(Action::Rest{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
@@ -68,7 +70,7 @@ pub fn parse(line:&str,view:&Observation,content:&Content)->Result<Command> {
         "craft-prosthetic"=>Command::Action(Action::CraftProsthetic{patient:PlayerId(number(arg(1,"player ID")?,"player ID")?),part:number(arg(2,"part")?,"part")?}),
         // In a fight: the number of one of the options shown, and where to aim if it can be aimed.
         "battle-move"|"move"=>Command::Action(Action::BattleMove{option:number(arg(1,"option")?,"option")?,aim:words.get(2).map(|aim|(*aim).to_owned())}),
-        "write-guide"=>Command::Action(Action::WriteGuide{facts:serde_json::from_str(json_tail(1)?).into_diagnostic()?}),
+        "write-guide"=>Command::Action(Action::WriteGuide{facts:serde_json::from_str(json_tail(1)?)?}),
         "copy-guide"=>Command::Action(Action::CopyGuide{item:ItemId(number(arg(1,"item ID")?,"item ID")?)}),
         "buy"|"sell"=>{
             let vendor=VendorId(number(arg(1,"vendor ID")?,"vendor ID")?);let item=item_kind(content,arg(2,"item kind")?)?;let qty=number(arg(3,"quantity")?,"quantity")?;
@@ -80,25 +82,25 @@ pub fn parse(line:&str,view:&Observation,content:&Content)->Result<Command> {
             Command::Act(if command=="equip"{Act::Equip{item}}else{Act::Read{item}})
         }
         "take-quest"|"turn-in"=>{
-            let value=arg(1,"quest")?;let quest=content.quests.iter().find(|quest|quest.name==value).map(|quest|quest.id).or_else(||value.parse::<u16>().ok().map(QuestId)).ok_or_else(||miette!("unknown quest {value}"))?;
+            let value=arg(1,"quest")?;let quest=content.quests.iter().find(|quest|quest.name==value).map(|quest|quest.id).or_else(||value.parse::<u16>().ok().map(QuestId)).ok_or_else(||format!("unknown quest {value}"))?;
             Command::Act(if command=="take-quest"{Act::TakeQuest{quest}}else{Act::TurnIn{quest}})
         }
         "set-skill-slot"=>{
             let slot=number(arg(1,"slot")?,"slot")?;let value=arg(2,"skill")?;
-            let skill=content.skills.iter().find(|skill|skill.name==value).map(|skill|skill.id).or_else(||value.parse::<u16>().ok().map(SkillId)).ok_or_else(||miette!("unknown skill {value}"))?;
+            let skill=content.skills.iter().find(|skill|skill.name==value).map(|skill|skill.id).or_else(||value.parse::<u16>().ok().map(SkillId)).ok_or_else(||format!("unknown skill {value}"))?;
             Command::Act(Act::SetSkillSlot{slot,skill})
         }
-        "set-policy"=>Command::Act(Act::SetPolicy{policy:serde_json::from_str(json_tail(1)?).into_diagnostic()?}),
+        "set-policy"=>Command::Act(Act::SetPolicy{policy:serde_json::from_str(json_tail(1)?)?}),
         "reply"=>{
-            let accept=match arg(2,"accept or refuse")?{"accept"=>true,"refuse"=>false,_=>return Err(miette!("reply must accept or refuse"))};
+            let accept=match arg(2,"accept or refuse")?{"accept"=>true,"refuse"=>false,_=>return Err("reply must accept or refuse".into())};
             Command::Act(Act::Reply{message:MessageId(number(arg(1,"message ID")?,"message ID")?),accept})
         }
         "withdraw"=>Command::Act(Act::Withdraw{commitment:CommitmentId(number(arg(1,"commitment ID")?,"commitment ID")?)}),
         "leave-party"=>Command::Act(Act::LeaveParty),
-        "propose"=>Command::Act(Act::Propose{to:player(view,arg(1,"recipient")?)?,proposal:serde_json::from_str(json_tail(2)?).into_diagnostic()?,via:None}),
+        "propose"=>Command::Act(Act::Propose{to:player(view,world,arg(1,"recipient")?)?,proposal:serde_json::from_str(json_tail(2)?)?,via:None}),
         "tell"=>{
-            let to=player(view,arg(1,"recipient")?)?;let kind_name=arg(2,"fact kind")?;
-            let kind=content.facts.iter().find(|kind|kind.name==kind_name).ok_or_else(||miette!("unknown fact kind {kind_name}"))?;
+            let to=player(view,world,arg(1,"recipient")?)?;let kind_name=arg(2,"fact kind")?;
+            let kind=content.facts.iter().find(|kind|kind.name==kind_name).ok_or_else(||format!("unknown fact kind {kind_name}"))?;
             let a=arg(3,"fact argument")?;let a=if kind.args.first()==Some(&a2_content::FactType::Location){u32::from(location(content,a)?.0)}else{number(a,"fact argument")?};
             let b=words.get(4).map(|value|number(value,"second fact argument")).transpose()?.unwrap_or(0);
             let value=words.get(5).map(|value|number(value,"asserted value")).transpose()?;
@@ -106,11 +108,11 @@ pub fn parse(line:&str,view:&Observation,content:&Content)->Result<Command> {
         }
         "npc-service"=>{
             let vendor=VendorId(number(arg(1,"vendor ID")?,"vendor ID")?);let item=ItemId(number(arg(3,"item ID")?,"item ID")?);
-            let service=match arg(2,"service")?{"repair"=>NpcService::Repair,"upgrade"=>NpcService::Upgrade{plus:number(arg(4,"plus")?,"plus")?},_=>return Err(miette!("service must repair or upgrade"))};
+            let service=match arg(2,"service")?{"repair"=>NpcService::Repair,"upgrade"=>NpcService::Upgrade{plus:number(arg(4,"plus")?,"plus")?},_=>return Err("service must repair or upgrade".into())};
             Command::Act(Act::NpcService{vendor,service,item})
         }
         "announce-raid"=>Command::Act(Act::AnnounceRaid{boss:BossId(number(arg(1,"boss ID")?,"boss ID")?),at:location(content,arg(2,"meeting location")?)?,window:Window{start:crate::parse_time(arg(3,"window start")?)?,end:crate::parse_time(arg(4,"window end")?)?}}),
-        _=>return Err(miette!("unknown command {command}; use help or a complete Turn JSON object")),
+        _=>return Err(format!("unknown command {command}; use help or a complete Turn JSON object").into()),
     })
 }
 
@@ -122,12 +124,12 @@ mod tests {
     fn text_commands_map_to_protocol_without_advancing_the_world() {
         let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         let world=a2_sim::World::new(&content,&a2_battle::BattlePack::default(),1);let before=world.hash();let view=world.observe(PlayerId(0));
-        assert!(matches!(parse("hunt 3h",&view,&content).unwrap(),Command::Action(Action::Hunt{hours:3})));
-        assert!(matches!(parse("reply 912 accept",&view,&content).unwrap(),Command::Act(Act::Reply{message:MessageId(912),accept:true})));
-        assert!(matches!(parse("look",&view,&content).unwrap(),Command::Inspect(_)));
+        assert!(matches!(parse("hunt 3h",&view,&world).unwrap(),Command::Action(Action::Hunt{hours:3})));
+        assert!(matches!(parse("reply 912 accept",&view,&world).unwrap(),Command::Act(Act::Reply{message:MessageId(912),accept:true})));
+        assert!(matches!(parse("look",&view,&world).unwrap(),Command::Inspect(_)));
         let start=&content.locations[content.population.start.index()];
         let tell=format!("tell 1 location-exists {}",start.id.0);
-        let Command::Act(Act::Tell{to,facts,..})=parse(&tell,&view,&content).unwrap() else{panic!("tell must produce an act");};
+        let Command::Act(Act::Tell{to,facts,..})=parse(&tell,&view,&world).unwrap() else{panic!("tell must produce an act");};
         assert_eq!(to,PlayerId(1));assert_eq!(facts[0].fact.a,u32::from(start.id.0));assert_eq!(facts[0].value,None);
         assert_eq!(world.hash(),before);
     }

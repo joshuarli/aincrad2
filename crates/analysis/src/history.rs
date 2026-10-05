@@ -37,7 +37,7 @@ pub fn render(world: &World, content: &Content, event: &ChronicleEvent) -> Strin
     for index in 0..3 {
         text = text.replace(&format!("{{p{index}}}"), actors.get(index).copied().unwrap_or("system"));
     }
-    text = text.replace("{reasons}", &event.reasons.iter().map(reason_text).collect::<Vec<_>>().join(", "));
+    text = text.replace("{reasons}", &event.reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", "));
     if text.contains("{injury}") { text = text.replace("{injury}", &crate::fights::injury_text(world, event.value)); }
     text = text.replace("{value}", &event.value.to_string());
     if text.contains("{goal}") {
@@ -47,15 +47,15 @@ pub fn render(world: &World, content: &Content, event: &ChronicleEvent) -> Strin
     format!("d{} #{:<6} {} [{}]", event.time.day(), event.id.0, text, definition.name)
 }
 
-pub fn reason_text(reason: &a2_protocol::Reason) -> String {
+pub fn reason_text(world: &World, reason: &a2_protocol::Reason) -> String {
     use a2_protocol::ReasonRef;
     let reference = match &reason.reference {
         ReasonRef::Consideration { name, .. } => name.clone(),
         ReasonRef::Belief(fact) => format!("belief {}({},{})",fact.kind.0,fact.a,fact.b),
-        ReasonRef::Memory { about, slot } => format!("memory of {} (slot {})",about.name,slot),
+        ReasonRef::Memory { about, slot } => format!("memory of {} (slot {})",world.player_name(about.id),slot),
         ReasonRef::Commitment(id) => format!("commitment {}",id.0),
         ReasonRef::Event(id) => format!("event {}",id.0),
-        ReasonRef::Trait(kind) => kind.name.clone(),
+        ReasonRef::Trait(kind) => world.content.traits[kind.id.index()].name.clone(),
     };
     format!("{reference} {:+}",reason.weight)
 }
@@ -213,7 +213,7 @@ mod tests {
         let mut small=event(0,1,0,None);small.value=1;
         let mut large=event(1,2,0,None);large.value=10;large.actors.push(PlayerId(0));
         let mut refusal=event(2,3,0,None);refusal.kind=ChronicleKindId(1);refusal.value=1000000;
-        refusal.reasons.push(Reason {reference:ReasonRef::Memory {about:a2_protocol::NamedPlayer {id:PlayerId(1),name:"other".into()},slot:0},weight:-1});
+        refusal.reasons.push(Reason {reference:ReasonRef::Memory {about:a2_protocol::NamedPlayer {id:PlayerId(1) },slot:0},weight:-1});
         let mut positive=refusal.clone();positive.id=EventId(3);positive.reasons[0].weight=1;
         world.chronicle=vec![small,large,refusal,positive];
         assert_eq!(significance_scores(&world,&content),vec![28,63,44,23]);

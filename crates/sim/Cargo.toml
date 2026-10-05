@@ -17,8 +17,6 @@ a2-battle.workspace = true
 serde.workspace = true
 postcard.workspace = true
 blake3.workspace = true
-
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 rayon.workspace = true
 
 # Tests resolve real fights, so they compile the shipped battle rules. Cardinal depends on

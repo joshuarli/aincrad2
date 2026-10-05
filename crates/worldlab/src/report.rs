@@ -137,7 +137,7 @@ pub fn render(saved:&SavedRun)->String {
     let visited:BTreeSet<_>=world.players.iter().flat_map(|p|&p.visited).copied().collect();
     let highest=world.players.iter().map(|p|p.body.level).max().unwrap_or(0);
     let mut careers=BTreeMap::new();
-    for player in &world.players {if let Some(career)=&player.mind.career {*careers.entry((readable(&career.name),career.id)).or_insert(0usize)+=1;}}
+    for player in &world.players {if let Some(career)=&player.mind.career {*careers.entry((readable(&world.content.careers[career.id.index()].name),career.id)).or_insert(0usize)+=1;}}
     let mut roles:Vec<_>=careers.into_iter().collect();roles.sort_by_key(|(role,count)|(std::cmp::Reverse(*count),role.clone()));
     let roles=roles.iter().take(3).map(|((role,id),count)|format!("{count} {}",ctok(*id,&format!("{role}{}",if *count==1 {""}else{"s"})))).collect::<Vec<_>>().join(", ");
     beginnings.add(format!("Across the run, players visited {} different places, and the highest {level} reached was {}. Their careers at the ending included {}.",visited.len(),highest,if roles.is_empty(){"no settled careers"}else{&roles},level=wtok(Word::Level,"level")),[]);
@@ -187,7 +187,7 @@ pub fn render(saved:&SavedRun)->String {
     if let Some(wealthiest)=world.players.iter().filter(|p|p.is_alive()).min_by_key(|p|(std::cmp::Reverse(p.wallet),p.id)) {
         let trades:Vec<_>=world.chronicle.iter().filter(|e|matches!(kind(saved,e),"buy"|"sell"|"fair-trade")&&e.actors.first()==Some(&wealthiest.id)).collect();
         if !trades.is_empty(){
-            let career=wealthiest.mind.career.as_ref().map(|c|ctok(c.id,&readable(&c.name))).unwrap_or_else(||"no settled profession".into());
+            let career=wealthiest.mind.career.as_ref().map(|c|ctok(c.id,&readable(&world.content.careers[c.id.index()].name))).unwrap_or_else(||"no settled profession".into());
             let partners:BTreeSet<_>=world.commitments.iter().filter(|c|c.created_by==wealthiest.id||c.recipient==wealthiest.id).filter(|c|matches!(c.proposal,a2_protocol::Proposal::Exchange{..})).map(|c|if c.created_by==wealthiest.id {c.recipient}else{c.created_by}).collect();
             work.add(format!("The largest surviving purse belonged to {}, with {} {col} at the ending. This player's final profession was {}, and the history includes {} purchases, sales and completed trades, alongside exchange proposals involving {} other players.",names(saved,&[wealthiest.id]),wealthiest.wallet,career,trades.len(),partners.len(),col=wtok(Word::Col,"col")),trades.iter().rev().take(2).map(|e|e.id));
         }

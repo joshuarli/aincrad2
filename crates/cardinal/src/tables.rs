@@ -4,7 +4,7 @@ use a2_content::registry as content_registry;
 
 struct Reader<'a> { source:&'a SourceNode, ids:&'a Ids }
 impl Reader<'_> {
-    fn node(&self)->&KdlNode {&self.source.node}
+    fn node(&self)->&Node {&self.source.node}
     fn n<T:TryFrom<i128>>(&self,name:&str)->Result<T> {
         T::try_from(number(self.node(),name).ok_or_else(||self.source.error(format!("missing integer {name}")))?).map_err(|_|self.source.error(format!("{name} is outside its valid range")))
     }
@@ -13,10 +13,10 @@ impl Reader<'_> {
     }
     fn s(&self,name:&str)->Result<String> {text(self.node(),name).ok_or_else(||self.source.error(format!("missing string {name}")))}
     fn b(&self,name:&str)->Result<bool> {
-        match field(self.node(),name) {None=>Ok(false),Some(child)=>child.get(0).and_then(|value|value.as_bool()).ok_or_else(||self.source.error(format!("{name} must be boolean")))}
+        match field(self.node(),name) {None=>Ok(false),Some(child)=>child.arg(0).and_then(|value|value.as_bool()).ok_or_else(||self.source.error(format!("{name} must be boolean")))}
     }
     fn id(&self,category:&str,name:&str)->Result<u16> {{ let key=(category.to_owned(),name.to_owned());
-        if self.ids.retired.contains(&key) && self.node().get("retired").and_then(|value|value.as_bool())!=Some(true) {return Err(self.source.error(format!("reference to retired {category} {name}")));}
+        if self.ids.retired.contains(&key) && self.node().prop("retired").and_then(|value|value.as_bool())!=Some(true) {return Err(self.source.error(format!("reference to retired {category} {name}")));}
         self.ids.values.get(&key).copied().ok_or_else(||self.source.error(format!("unknown {category} {name}"))) }}
     fn own(&self)->Result<u16> {self.ids.values.get(&(self.source.category().to_owned(),self.source.name()?.to_owned())).copied().ok_or_else(||self.source.error("unassigned entity"))}
     fn reference(&self,field:&str,category:&str)->Result<u16> {self.id(category,&self.s(field)?)}
@@ -27,34 +27,34 @@ impl Reader<'_> {
     }
     fn pm(&self,name:&str)->Result<a2_base::fixed::Permille> {let value:u16=self.n(name)?;if value>1000{return Err(self.source.error(format!("{name} must be 0..1000")));}Ok(a2_base::fixed::Permille::new(i32::from(value)))}
     fn considers(&self)->Result<Vec<WeightedConsideration>> {
-        children(self.node()).iter().filter(|node|node.name().value()=="consider").map(|node|Ok(WeightedConsideration {
+        children(self.node()).iter().filter(|node|node.name()=="consider").map(|node|Ok(WeightedConsideration {
             consideration:a2_base::ids::ConsiderationId(self.id("consideration",string(node,0).ok_or_else(||self.source.error("consider requires a name"))?)?),
-            gate:node.get("gate").and_then(|value|value.as_bool()).unwrap_or(false)
+            gate:node.prop("gate").and_then(|value|value.as_bool()).unwrap_or(false)
         })).collect()
     }
 }
 use a2_base::ids::*;
 use a2_base::fixed::{Curve,Permille};
 
-fn positional<T:TryFrom<i128>>(reader:&Reader<'_>,node:&KdlNode,index:usize)->Result<T> {
+fn positional<T:TryFrom<i128>>(reader:&Reader<'_>,node:&Node,index:usize)->Result<T> {
     T::try_from(integer(node,index).ok_or_else(||reader.source.error("missing integer argument"))?).map_err(|_|reader.source.error("integer argument out of range"))
 }
-fn property<T:TryFrom<i128>>(reader:&Reader<'_>,node:&KdlNode,name:&str)->Result<T> {
-    T::try_from(node.get(name).and_then(|value|value.as_integer()).ok_or_else(||reader.source.error(format!("missing integer property {name}")))?).map_err(|_|reader.source.error(format!("property {name} out of range")))
+fn property<T:TryFrom<i128>>(reader:&Reader<'_>,node:&Node,name:&str)->Result<T> {
+    T::try_from(node.prop(name).and_then(|value|value.as_integer()).ok_or_else(||reader.source.error(format!("missing integer property {name}")))?).map_err(|_|reader.source.error(format!("property {name} out of range")))
 }
-fn property_string<'a>(reader:&Reader<'_>,node:&'a KdlNode,name:&str)->Result<&'a str> {
-    node.get(name).and_then(|value|value.as_string()).ok_or_else(||reader.source.error(format!("missing string property {name}")))
+fn property_string<'a>(reader:&Reader<'_>,node:&'a Node,name:&str)->Result<&'a str> {
+    node.prop(name).and_then(|value|value.as_string()).ok_or_else(||reader.source.error(format!("missing string property {name}")))
 }
 fn typed(reader:&Reader<'_>,name:&str)->Result<FactType> {
     Ok(match name {"location"=>FactType::Location,"item"=>FactType::Item,"boss"=>FactType::Boss,"player"=>FactType::Player,"skill"=>FactType::Skill,"quest"=>FactType::Quest,"phase"=>FactType::Phase,"aspect"=>FactType::Aspect,"bool"=>FactType::Bool,"minutes"=>FactType::Minutes,"level"=>FactType::Level,"yield"=>FactType::Yield,"col"=>FactType::Col,"pattern"=>FactType::Pattern,"time"=>FactType::Time,"occupation"=>FactType::Occupation,"opinion"=>FactType::Opinion,"power"=>FactType::Power,"proficiency"=>FactType::Proficiency,"monster"=>FactType::Monster,_=>return Err(reader.source.error(format!("unknown fact type {name}")))})
 }
 fn registry(reader:&Reader<'_>,category:&str,name:String,refs:&mut Vec<String>)->Result<String> {
-    if reader.node().get("retired").and_then(|value|value.as_bool())==Some(true) {return Ok(name);}
+    if reader.node().prop("retired").and_then(|value|value.as_bool())==Some(true) {return Ok(name);}
     if !content_registry::contains(category,&name) {return Err(reader.source.error(format!("unknown {category} function {name}")));}
     refs.push(name.clone());Ok(name)
 }
 
-fn quest_fact(reader:&Reader<'_>,nodes:&[SourceNode],node:&KdlNode)->Result<QuestFactDef> {
+fn quest_fact(reader:&Reader<'_>,nodes:&[SourceNode],node:&Node)->Result<QuestFactDef> {
     let name=string(node,0).ok_or_else(||reader.source.error("teach requires a fact kind"))?;
     let kind=FactKindId(reader.id("fact",name)?);
     let definition=nodes.iter().find(|source|source.category()=="fact" && source.name().ok()==Some(name)).expect("resolved fact definition");
@@ -65,7 +65,7 @@ fn quest_fact(reader:&Reader<'_>,nodes:&[SourceNode],node:&KdlNode)->Result<Ques
         if kind.is_some(){r.n(key)}else{if field(node,key).is_some(){return Err(r.source.error("fact has no argument in this position"));}Ok(0)}
     };
     let mut seen=BTreeSet::new();
-    for child in children(node){if !matches!(child.name().value(),"a"|"b") || !seen.insert(child.name().value()) || child.entries().len()!=1 || child.children().is_some(){return Err(r.source.error("teach only accepts single a and b argument values"));}}
+    for child in children(node){if !matches!(child.name(),"a"|"b") || !seen.insert(child.name()) || child.entries().len()!=1 || child.children().is_some(){return Err(r.source.error("teach only accepts single a and b argument values"));}}
     Ok(QuestFactDef{kind,a:resolve("a",args.first())?,b:resolve("b",args.get(1))?})
 }
 
@@ -97,7 +97,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "chronicle"=>RetiredId::Chronicle(ChronicleKindId(id)),
             "storylet"=>RetiredId::Storylet(StoryletId(id)),
             "name"=>RetiredId::Name(NameId(id)),
-            _=>return Err(miette!("unknown retired category {category}")),
+            _=>return Err(Error::new(format!("unknown retired category {category}"))),
         });
     }
     pack.retired.sort();
@@ -107,28 +107,28 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "tuning"=>{
                 macro_rules! tune {($($field:ident),* $(,)?)=>{$(pack.tuning.$field=r.n(stringify!($field).replace('_',"-").as_str())?;)*};}
                 tune!(hp_base,hp_per_level,attack_per_level,defense_per_level,proficiency_attack_divisor,xp_per_level,discovery_xp,hunt_fatigue,explore_fatigue,travel_fatigue,fatigue_penalty_at,fatigue_attack_multiplier,rest_fatigue_per_hour,rest_full_hp_minutes,inn_stay_minutes,explore_minutes,upgrade_minutes,repair_minutes,write_guide_minutes,copy_guide_minutes,max_episode_minutes,potion_heal,npc_success_multiplier,npc_upgrade_fee,npc_repair_fee,prosthetic_fee,player_repair_fee,combat_skill_gain,searching_skill_gain,smithing_skill_gain,boss_reset_minutes,career_margin,method_margin,trait_drift_limit,confidence_tell,belief_limit,relationship_limit,gossip_facts,default_retreat_below,default_potion_below,raid_min_level,raid_min_size,career_reviews,assumption_confidence,emergency_hp,emergency_fatigue,offer_threshold,proposal_threshold,obligation_base,obligation_loyalty_weight,obligation_relationship_weight,offer_trait_threshold,raid_grace_minutes,raid_notice_minutes,hop_decay,relationship_familiarity_decay,relationship_trust_decay,relationship_affinity_decay,saved_hp_threshold,last_attack_envy_divisor,significance_rarity_bonus,significance_participant_weight,significance_reversal_bonus,narrow_survival_hp_threshold,wealth_loss_threshold,trait_drift_significance,knowledge_sales_week_target,player_upgrade_success_base,player_upgrade_skill_divisor,smithing_success_gain_multiplier,conflicting_evidence_divisor,misinformation_trust_divisor,encounter_group_danger_after,encounter_group_danger_cap);
-                for child in children(node) {match child.name().value(){"xp-danger"=>pack.tuning.xp_danger.push((positional(&r,child,0)?,positional(&r,child,1)?)),"party-xp"=>pack.tuning.party_xp=child.entries().iter().map(|entry|u16::try_from(entry.value().as_integer().ok_or_else(||source.error("party-xp requires integers"))?).map_err(|_|source.error("party-xp outside range"))).collect::<Result<_>>()?,_=>{}}}
+                for child in children(node) {match child.name(){"xp-danger"=>pack.tuning.xp_danger.push((positional(&r,child,0)?,positional(&r,child,1)?)),"party-xp"=>pack.tuning.party_xp=child.entries().iter().map(|entry|u16::try_from(entry.value().as_integer().ok_or_else(||source.error("party-xp requires integers"))?).map_err(|_|source.error("party-xp outside range"))).collect::<Result<_>>()?,_=>{}}}
             }
             "population"=>{
                 pack.population=PopulationDef {count:r.n("count")?,beta_count:r.n("beta-count")?,start:LocationId(r.reference("start","location")?),start_minute:r.n("start-minute")?,wallet:r.n("wallet")?,weapon:ItemKindId(r.reference("weapon","item")?),potion:ItemKindId(r.reference("potion","item")?),potion_count:r.n("potion-count")?,combat_skill:SkillId(r.reference("combat-skill","skill")?),friend_count:r.n("friend-count")?,friend_min:r.n("friend-min")?,friend_max:r.n("friend-max")?,trait_ranges:Vec::new(),beta_trait_ranges:Vec::new()};
-                for child in children(node) {if matches!(child.name().value(),"trait"|"beta-trait") {let tuple=(TraitId(r.id("trait",string(child,0).ok_or_else(||source.error("missing trait name"))?)?),positional(&r,child,1)?,positional(&r,child,2)?,positional(&r,child,3)?);if child.name().value()=="trait" {pack.population.trait_ranges.push(tuple)} else {pack.population.beta_trait_ranges.push(tuple)}}}
+                for child in children(node) {if matches!(child.name(),"trait"|"beta-trait") {let tuple=(TraitId(r.id("trait",string(child,0).ok_or_else(||source.error("missing trait name"))?)?),positional(&r,child,1)?,positional(&r,child,2)?,positional(&r,child,3)?);if child.name()=="trait" {pack.population.trait_ranges.push(tuple)} else {pack.population.beta_trait_ranges.push(tuple)}}}
             }
             "name"=>pack.names.push(name()?),
             "location"=>{
                 let kind=match r.s("kind")?.as_str(){"town"=>LocationKind::Town,"village"=>LocationKind::Village,"field"=>LocationKind::Field,"labyrinth"=>LocationKind::Labyrinth,"boss"=>LocationKind::Boss,_=>return Err(source.error("unknown location kind"))};
                 let table=text(node,"encounter-table").map(|name|r.id("encounter-table",&name).map(EncounterTableId)).transpose()?;
-                let sessions=children(node).iter().filter(|node|node.name().value()=="tavern-session").map(|node|Ok((positional(&r,node,0)?,positional(&r,node,1)?))).collect::<Result<_>>()?;
+                let sessions=children(node).iter().filter(|node|node.name()=="tavern-session").map(|node|Ok((positional(&r,node,0)?,positional(&r,node,1)?))).collect::<Result<_>>()?;
                 pack.locations.push(LocationDef{id:LocationId(r.own()?),name:name()?,kind,safe:r.b("safe")?,level_min:r.opt_n("level-min")?,level_max:r.opt_n("level-max")?,hidden:r.b("hidden")?,difficulty:r.opt_n("difficulty")?,inn_price:r.opt_n("inn-price")?,encounter_table:table,encounters_per_hour:r.opt_n("encounters-per-hour")?,spawn_pool:r.opt_n("spawn-pool")?,respawn_per_hour:r.opt_n("respawn-per-hour")?,tavern_sessions:sessions,monument:r.b("monument")?});
             }
             "edge"=>pack.edges.push(EdgeDef{id:EdgeId(r.own()?),from:LocationId(r.reference("from","location")?),to:LocationId(r.reference("to","location")?),minutes:r.n("minutes")?,hidden:r.b("hidden")?,encounter_rate:r.n("encounter-rate")?}),
             "monster"=>{
-                let drops=children(node).iter().filter(|node|node.name().value()=="drop").map(|node|{let chance:u16=property(&r,node,"chance")?;if chance>1000{return Err(source.error("drop chance outside 0..1000"));}Ok(DropDef{item:ItemKindId(r.id("item",string(node,0).ok_or_else(||source.error("drop needs item"))?)?),chance:Permille::new(i32::from(chance)),quantity:property(&r,node,"quantity")?})}).collect::<Result<_>>()?;
+                let drops=children(node).iter().filter(|node|node.name()=="drop").map(|node|{let chance:u16=property(&r,node,"chance")?;if chance>1000{return Err(source.error("drop chance outside 0..1000"));}Ok(DropDef{item:ItemKindId(r.id("item",string(node,0).ok_or_else(||source.error("drop needs item"))?)?),chance:Permille::new(i32::from(chance)),quantity:property(&r,node,"quantity")?})}).collect::<Result<_>>()?;
                 pack.monsters.push(MonsterDef{id:MonsterId(r.own()?),name:name()?,level:r.n("level")?,hp:r.n("hp")?,attack:r.n("attack")?,defense:r.n("defense")?,col_min:r.n("col-min")?,col_max:r.n("col-max")?,drops});
             }
-            "encounter-table"=>{let groups=children(node).iter().filter(|node|node.name().value()=="group").map(|node|Ok(EncounterGroupDef{monster:MonsterId(r.id("monster",string(node,0).ok_or_else(||source.error("group requires monster"))?)?),count:property(&r,node,"count")?,weight:property(&r,node,"weight")?})).collect::<Result<_>>()?;pack.encounter_tables.push(EncounterTableDef{id:EncounterTableId(r.own()?),name:name()?,groups});}
+            "encounter-table"=>{let groups=children(node).iter().filter(|node|node.name()=="group").map(|node|Ok(EncounterGroupDef{monster:MonsterId(r.id("monster",string(node,0).ok_or_else(||source.error("group requires monster"))?)?),count:property(&r,node,"count")?,weight:property(&r,node,"weight")?})).collect::<Result<_>>()?;pack.encounter_tables.push(EncounterTableDef{id:EncounterTableId(r.own()?),name:name()?,groups});}
             "pattern"=>pack.patterns.push(PatternDef{id:PatternId(r.own()?),name:name()?}),
             "boss"=>{
-                let phases=children(node).iter().filter(|node|node.name().value()=="phase").map(|node|{let below:u16=property(&r,node,"below-hp")?;if below>1000{return Err(source.error("phase threshold outside range"));}Ok(BossPhaseDef{below_hp:Permille::new(i32::from(below)),pattern:PatternId(r.id("pattern",property_string(&r,node,"pattern")?)?),hp:property(&r,node,"hp")?,attack:property(&r,node,"attack")?,targets:property(&r,node,"targets")?})}).collect::<Result<_>>()?;
+                let phases=children(node).iter().filter(|node|node.name()=="phase").map(|node|{let below:u16=property(&r,node,"below-hp")?;if below>1000{return Err(source.error("phase threshold outside range"));}Ok(BossPhaseDef{below_hp:Permille::new(i32::from(below)),pattern:PatternId(r.id("pattern",property_string(&r,node,"pattern")?)?),hp:property(&r,node,"hp")?,attack:property(&r,node,"attack")?,targets:property(&r,node,"targets")?})}).collect::<Result<_>>()?;
                 pack.bosses.push(BossDef{id:BossId(r.own()?),name:name()?,location:LocationId(r.reference("location","location")?),phases,sentinel:MonsterId(r.reference("sentinel","monster")?),reward:ItemKindId(r.reference("reward","item")?),recommended_power:r.n("recommended-power")?});
             }
             "item"=>{
@@ -136,9 +136,9 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 let rarity=match r.s("rarity")?.as_str(){"poor"=>ItemRarity::Poor,"common"=>ItemRarity::Common,"uncommon"=>ItemRarity::Uncommon,"rare"=>ItemRarity::Rare,"epic"=>ItemRarity::Epic,"legendary"=>ItemRarity::Legendary,_=>return Err(source.error("unknown item rarity"))};
                 pack.items.push(ItemKindDef{id:ItemKindId(r.own()?),name:name()?,kind,rarity,attack:r.opt_n("attack")?,defense:r.opt_n("defense")?,per_plus:r.opt_n("per-plus")?,max_plus:r.opt_n("max-plus")?,durability:r.opt_n("durability")?,heal:r.opt_n("heal")?,buy_price:r.n("buy-price")?,sell_price:r.n("sell-price")?});
             }
-            "upgrade"=>{let needs=children(node).iter().filter(|node|node.name().value()=="needs").map(|node|Ok((ItemKindId(r.id("item",string(node,0).ok_or_else(||source.error("needs requires item"))?)?),positional(&r,node,1)?))).collect::<Result<_>>()?;pack.upgrades.push(UpgradeDef{plus:positional(&r,node,0)?,needs,base_success:r.pm("base-success")?});}
-            "vendor"=>{let stock=children(node).iter().filter(|node|node.name().value()=="stock").map(|node|Ok(VendorStockDef{item:ItemKindId(r.id("item",string(node,0).ok_or_else(||source.error("stock requires item"))?)?),price:property(&r,node,"price")?})).collect::<Result<_>>()?;pack.vendors.push(VendorDef{id:VendorId(r.own()?),name:name()?,location:LocationId(r.reference("location","location")?),smith:r.b("smith")?,stock});}
-            "quest"=>pack.quests.push(QuestDef{id:QuestId(r.own()?),name:name()?,location:LocationId(r.reference("location","location")?),needs:ItemKindId(r.reference("needs","item")?),quantity:r.n("quantity")?,reward:ItemKindId(r.reference("reward","item")?),teaches:children(node).iter().filter(|child|child.name().value()=="teach").map(|child|quest_fact(&r,nodes,child)).collect::<Result<_>>()?}),
+            "upgrade"=>{let needs=children(node).iter().filter(|node|node.name()=="needs").map(|node|Ok((ItemKindId(r.id("item",string(node,0).ok_or_else(||source.error("needs requires item"))?)?),positional(&r,node,1)?))).collect::<Result<_>>()?;pack.upgrades.push(UpgradeDef{plus:positional(&r,node,0)?,needs,base_success:r.pm("base-success")?});}
+            "vendor"=>{let stock=children(node).iter().filter(|node|node.name()=="stock").map(|node|Ok(VendorStockDef{item:ItemKindId(r.id("item",string(node,0).ok_or_else(||source.error("stock requires item"))?)?),price:property(&r,node,"price")?})).collect::<Result<_>>()?;pack.vendors.push(VendorDef{id:VendorId(r.own()?),name:name()?,location:LocationId(r.reference("location","location")?),smith:r.b("smith")?,stock});}
+            "quest"=>pack.quests.push(QuestDef{id:QuestId(r.own()?),name:name()?,location:LocationId(r.reference("location","location")?),needs:ItemKindId(r.reference("needs","item")?),quantity:r.n("quantity")?,reward:ItemKindId(r.reference("reward","item")?),teaches:children(node).iter().filter(|child|child.name()=="teach").map(|child|quest_fact(&r,nodes,child)).collect::<Result<_>>()?}),
             "skill"=>pack.skills.push(SkillDef{id:SkillId(r.own()?),name:name()?}),
             "fact"=>{
                 let args=field(node,"args").map(|node|node.entries().iter().map(|entry|typed(&r,entry.value().as_string().ok_or_else(||source.error("fact args need types"))?)).collect::<Result<Vec<_>>>()).transpose()?.unwrap_or_default();
@@ -146,8 +146,8 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 pack.facts.push(FactKindDef{id:FactKindId(r.own()?),name:name()?,args,value:typed(&r,&r.s("value")?)?,secrecy:r.pm("secrecy")?,news:r.pm("news")?,decay_per_day:r.n("decay-per-day")?,price:r.n("price")?,lie_allowed:r.b("lie-allowed")?,truth,track:r.b("track")?,floor:r.n("floor")?,cap:r.n("cap")?});
             }
             "trait"=>pack.traits.push(TraitDef{id:TraitId(r.own()?),name:name()?}),
-            "drift"=>{let changes=children(node).iter().filter(|node|node.name().value()=="trait").map(|node|Ok((TraitId(r.id("trait",string(node,0).ok_or_else(||source.error("drift trait needs name"))?)?),positional(&r,node,1)?))).collect::<Result<_>>()?;pack.drift.push(DriftRuleDef{id:DriftRuleId(r.own()?),name:name()?,changes});}
-            "curve"=>{let points=children(node).iter().filter(|node|node.name().value()=="point").map(|node|Ok((positional(&r,node,0)?,positional(&r,node,1)?))).collect::<Result<Vec<_>>>()?;let curve=Curve::new(&points).ok_or_else(||source.error("curve needs 2..8 points with strictly ascending x"))?;pack.curves.push(CurveDef{id:CurveId(r.own()?),name:name()?,curve});}
+            "drift"=>{let changes=children(node).iter().filter(|node|node.name()=="trait").map(|node|Ok((TraitId(r.id("trait",string(node,0).ok_or_else(||source.error("drift trait needs name"))?)?),positional(&r,node,1)?))).collect::<Result<_>>()?;pack.drift.push(DriftRuleDef{id:DriftRuleId(r.own()?),name:name()?,changes});}
+            "curve"=>{let points=children(node).iter().filter(|node|node.name()=="point").map(|node|Ok((positional(&r,node,0)?,positional(&r,node,1)?))).collect::<Result<Vec<_>>>()?;let curve=Curve::new(&points).ok_or_else(||source.error("curve needs 2..8 points with strictly ascending x"))?;pack.curves.push(CurveDef{id:CurveId(r.own()?),name:name()?,curve});}
             "consideration"=>{let input=registry(&r,"input",r.s("input")?,&mut pack.registry_refs.inputs)?;
                 let authored_argument=text(node,"argument");
                 let argument=match input.as_str() {
@@ -158,13 +158,13 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                     _=>{if authored_argument.is_some(){return Err(source.error(format!("input {input} does not accept an argument")));}None}
                 };
                 pack.considerations.push(ConsiderationDef{id:ConsiderationId(r.own()?),name:name()?,input,argument,curve:CurveId(r.reference("curve","curve")?),weight:r.n("weight")?});}
-            "career"=>{let goals=children(node).iter().filter(|node|node.name().value()=="goal").map(|node|Ok((GoalKindId(r.id("goal",string(node,0).ok_or_else(||source.error("career goal requires name"))?)?),property(&r,node,"weight")?))).collect::<Result<_>>()?;pack.careers.push(CareerDef{id:CareerId(r.own()?),name:name()?,slot:text(node,"slot").map(|name|r.id("skill",&name).map(SkillId)).transpose()?,goals,considerations:r.considers()?});}
-            "goal"=>{let complete=registry(&r,"condition",r.s("complete")?,&mut pack.registry_refs.conditions)?;pack.goals.push(GoalDef{id:GoalKindId(r.own()?),name:name()?,complete,abandon_after_failures:r.n("abandon-after-failures")?,abandon_if:children(node).iter().filter(|node|node.name().value()=="abandon-if").map(|node|Ok(GoalAbandonDef{condition:registry(&r,"condition",string(node,0).ok_or_else(||source.error("abandon-if requires a condition"))?.to_owned(),&mut pack.registry_refs.conditions)?,days:property(&r,node,"days")?})).collect::<Result<_>>()?,methods:r.refs("methods","method")?.into_iter().map(MethodId).collect()});}
-            "method"=>{let mut steps=Vec::new();for step in children(node).iter().filter(|node|node.name().value()=="step") {let operator=string(step,0).ok_or_else(||source.error("step needs operator"))?;let kind=step.get("kind").and_then(|value|value.as_string());if kind!=Some("subgoal") && operator!="attend" && source.node.get("retired").and_then(|value|value.as_bool())!=Some(true) {
+            "career"=>{let goals=children(node).iter().filter(|node|node.name()=="goal").map(|node|Ok((GoalKindId(r.id("goal",string(node,0).ok_or_else(||source.error("career goal requires name"))?)?),property(&r,node,"weight")?))).collect::<Result<_>>()?;pack.careers.push(CareerDef{id:CareerId(r.own()?),name:name()?,slot:text(node,"slot").map(|name|r.id("skill",&name).map(SkillId)).transpose()?,goals,considerations:r.considers()?});}
+            "goal"=>{let complete=registry(&r,"condition",r.s("complete")?,&mut pack.registry_refs.conditions)?;pack.goals.push(GoalDef{id:GoalKindId(r.own()?),name:name()?,complete,abandon_after_failures:r.n("abandon-after-failures")?,abandon_if:children(node).iter().filter(|node|node.name()=="abandon-if").map(|node|Ok(GoalAbandonDef{condition:registry(&r,"condition",string(node,0).ok_or_else(||source.error("abandon-if requires a condition"))?.to_owned(),&mut pack.registry_refs.conditions)?,days:property(&r,node,"days")?})).collect::<Result<_>>()?,methods:r.refs("methods","method")?.into_iter().map(MethodId).collect()});}
+            "method"=>{let mut steps=Vec::new();for step in children(node).iter().filter(|node|node.name()=="step") {let operator=string(step,0).ok_or_else(||source.error("step needs operator"))?;let kind=step.prop("kind").and_then(|value|value.as_string());if kind!=Some("subgoal") && operator!="attend" && source.node.prop("retired").and_then(|value|value.as_bool())!=Some(true) {
                     if content_registry::METHOD_OPERATORS.binary_search(&operator).is_err(){return Err(source.error(format!("unsupported method operator {operator}")));}
-                    if let Some(argument)=step.get("argument").and_then(|value|value.as_string()) && !content_registry::valid_method_argument(operator,argument){return Err(source.error(format!("unsupported {operator} argument {argument}")));}
+                    if let Some(argument)=step.prop("argument").and_then(|value|value.as_string()) && !content_registry::valid_method_argument(operator,argument){return Err(source.error(format!("unsupported {operator} argument {argument}")));}
                 }
-                let operator=if kind==Some("subgoal"){StepOperator::Subgoal(GoalKindId(r.id("goal",operator)?))}else if operator=="attend"{StepOperator::Attend}else{StepOperator::Verb(VerbId(r.id("verb",operator)?))};let selector=step.get("selector").and_then(|value|value.as_string()).map(|name|registry(&r,"selector",name.to_owned(),&mut pack.registry_refs.selectors)).transpose()?;let argument=step.get("argument").and_then(|value|value.as_string()).map(str::to_owned);let until=step.get("until").and_then(|value|value.as_string()).map(|name|registry(&r,"condition",name.to_owned(),&mut pack.registry_refs.conditions)).transpose()?;if until.is_some() && !matches!(operator,StepOperator::Verb(id) if nodes.iter().find(|source|source.category()=="verb" && ids.values.get(&("verb".to_owned(),source.name().expect("assigned verb name").to_owned()))==Some(&id.0)).is_some_and(|source|text(&source.node,"kind").as_deref()==Some("action"))) {return Err(source.error("until can only repeat a time-consuming action"));}
+                let operator=if kind==Some("subgoal"){StepOperator::Subgoal(GoalKindId(r.id("goal",operator)?))}else if operator=="attend"{StepOperator::Attend}else{StepOperator::Verb(VerbId(r.id("verb",operator)?))};let selector=step.prop("selector").and_then(|value|value.as_string()).map(|name|registry(&r,"selector",name.to_owned(),&mut pack.registry_refs.selectors)).transpose()?;let argument=step.prop("argument").and_then(|value|value.as_string()).map(str::to_owned);let until=step.prop("until").and_then(|value|value.as_string()).map(|name|registry(&r,"condition",name.to_owned(),&mut pack.registry_refs.conditions)).transpose()?;if until.is_some() && !matches!(operator,StepOperator::Verb(id) if nodes.iter().find(|source|source.category()=="verb" && ids.values.get(&("verb".to_owned(),source.name().expect("assigned verb name").to_owned()))==Some(&id.0)).is_some_and(|source|text(&source.node,"kind").as_deref()==Some("action"))) {return Err(source.error("until can only repeat a time-consuming action"));}
                 steps.push(StepDef{operator,selector,argument,until});}pack.methods.push(MethodDef{id:MethodId(r.own()?),name:name()?,goal:GoalKindId(r.reference("for","goal")?),min_minutes:r.n("min-minutes")?,considerations:r.considers()?,steps});}
             "verb"=>{let kind=match r.s("kind")?.as_str(){"action"=>VerbKind::Action,"act"=>VerbKind::Act,_=>return Err(source.error("invalid verb kind"))};let resolver=registry(&r,"resolver",r.s("resolver")?,&mut pack.registry_refs.resolvers)?;pack.verbs.push(VerbDef{id:VerbId(r.own()?),name:name()?,kind,resolver,describe:r.s("describe")?,min_minutes:r.n("min-minutes")?,max_minutes:r.n("max-minutes")?,fatigue_per_hour:r.n("fatigue-per-hour")?,learns:r.refs("learns","fact")?.into_iter().map(FactKindId).collect(),chronicles:r.refs("chronicle","chronicle")?.into_iter().map(ChronicleKindId).collect()});}
             "rel-rule"=>pack.rel_rules.push(RelRuleDef{id:RelRuleId(r.own()?),name:name()?,trust:r.opt_n("trust")?,affinity:r.opt_n("affinity")?,respect:r.opt_n("respect")?,familiarity:r.opt_n("familiarity")?,memory:r.b("memory")?}),
@@ -174,8 +174,8 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "template"=>pack.templates.push(TemplateDef{name:name()?,text:r.s("text")?}),
             "storylet"=>{
                 let kind=match r.s("kind")?.as_str(){"offer"=>StoryletKind::Offer,"observe"=>StoryletKind::Observe,_=>return Err(source.error("storylet kind must be offer or observe"))};
-                let mut roles=Vec::new();for role in children(node).iter().filter(|node|node.name().value()=="role") {let selector=registry(&r,"selector",property_string(&r,role,"from")?.to_owned(),&mut pack.registry_refs.selectors)?;let requires=children(role).iter().filter(|node|node.name().value()=="require").map(|node|registry(&r,"predicate",string(node,0).ok_or_else(||source.error("require needs predicate"))?.to_owned(),&mut pack.registry_refs.predicates)).collect::<Result<_>>()?;roles.push(StoryletRoleDef{name:string(role,0).ok_or_else(||source.error("role requires name"))?.to_owned(),selector,requires});}
-                let requires=children(node).iter().filter(|node|node.name().value()=="require").map(|node|registry(&r,"predicate",string(node,0).ok_or_else(||source.error("require needs predicate"))?.to_owned(),&mut pack.registry_refs.predicates)).collect::<Result<_>>()?;
+                let mut roles=Vec::new();for role in children(node).iter().filter(|node|node.name()=="role") {let selector=registry(&r,"selector",property_string(&r,role,"from")?.to_owned(),&mut pack.registry_refs.selectors)?;let requires=children(role).iter().filter(|node|node.name()=="require").map(|node|registry(&r,"predicate",string(node,0).ok_or_else(||source.error("require needs predicate"))?.to_owned(),&mut pack.registry_refs.predicates)).collect::<Result<_>>()?;roles.push(StoryletRoleDef{name:string(role,0).ok_or_else(||source.error("role requires name"))?.to_owned(),selector,requires});}
+                let requires=children(node).iter().filter(|node|node.name()=="require").map(|node|registry(&r,"predicate",string(node,0).ok_or_else(||source.error("require needs predicate"))?.to_owned(),&mut pack.registry_refs.predicates)).collect::<Result<_>>()?;
                 pack.storylets.push(StoryletDef{id:StoryletId(r.own()?),name:name()?,kind,anchor:r.s("anchor")?,roles,requires,considerations:r.considers()?,verb:text(node,"verb").map(|name|r.id("verb",&name).map(VerbId)).transpose()?,offer:text(node,"offer").map(|value|match value.as_str(){"invite-party"=>Ok(OfferKind::InviteParty),"share-facts"=>Ok(OfferKind::ShareFacts),"sell-fact"=>Ok(OfferKind::SellFact),"sell-materials"=>Ok(OfferKind::SellMaterials),"ask-materials"=>Ok(OfferKind::AskMaterials),"meet"=>Ok(OfferKind::Meet),"ask-escort"=>Ok(OfferKind::AskEscort),"commission"=>Ok(OfferKind::Commission),"raid-signup"=>Ok(OfferKind::RaidSignup),"friend"=>Ok(OfferKind::Friend),"announce-raid"=>Ok(OfferKind::AnnounceRaid),_=>Err(source.error("unknown offer kind"))}).transpose()?,window_minutes:r.opt_n("window-minutes")?,quantity:r.opt_n("quantity")?,price_multiplier:r.opt_n("price-multiplier")?,base_price:r.opt_n("base-price")?,weight:r.n("weight")?,cooldown_minutes:r.n("cooldown-minutes")?,present:r.s("present")?});
             }
             "beta-fact"=>{
@@ -204,7 +204,7 @@ fn warning(source:&SourceNode,message:impl std::fmt::Display) {
 }
 
 pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
-    let fail=|message:&str|nodes.first().map_or_else(||miette!("content: {message}"),|source|source.error(message));
+    let fail=|message:&str|nodes.first().map_or_else(||Error::new(format!("content: {message}")),|source|source.error(message));
     if nodes.iter().filter(|source|source.category()=="tuning").count()!=1 {return Err(fail("exactly one tuning block is required"));}
     if nodes.iter().filter(|source|source.category()=="population").count()!=1 {return Err(fail("exactly one population block is required"));}
     for source in nodes {validate_fields(source)?;}
@@ -325,7 +325,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
         let source=nodes.iter().find(|source|source.category()=="curve" && source.name().ok()==Some(name))
             .or_else(||nodes.iter().find(|source|source.category()=="curve")).expect("validated policy curve source");
         if !pack.curves.iter().any(|curve|curve.name==name && !pack.is_retired(curve.id)){return Err(source.error(format!("missing active gossip curve {name}")));}
-        let points=children(&source.node).iter().filter(|point|point.name().value()=="point").map(|point|(integer(point,0).expect("validated curve input"),integer(point,1).expect("validated curve output"))).collect::<Vec<_>>();
+        let points=children(&source.node).iter().filter(|point|point.name()=="point").map(|point|(integer(point,0).expect("validated curve input"),integer(point,1).expect("validated curve output"))).collect::<Vec<_>>();
         if points.first()!=Some(&(0,0)) || points.iter().any(|(input,bonus)|*input<0 || *bonus<0) || points.windows(2).any(|pair|pair[0].1>pair[1].1) {
             return Err(source.error("gossip bonuses must start at zero and remain nonnegative and nondecreasing"));
         }
@@ -370,13 +370,13 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "beta-fact"=>&["a","b","value","confidence","stale"],_=>&[]
     };
     let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","beta-trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach"];
-    for entry in source.node.entries() {if let Some(property)=entry.name() && (property.value()!="retired" || entry.value().as_bool().is_none() || !CATEGORIES.contains(&source.category())) {return Err(source.error("entities only accept a boolean retired property"));}}
+    for entry in source.node.entries() {if let Some(property)=entry.name() && (property!="retired" || entry.value().as_bool().is_none() || !CATEGORIES.contains(&source.category())) {return Err(source.error("entities only accept a boolean retired property"));}}
     let positional_count=source.node.entries().iter().filter(|entry|entry.name().is_none()).count();
     let expected=if matches!(source.category(),"tuning"|"population") {0} else {1};
     if positional_count!=expected {return Err(source.error(format!("{} requires {expected} positional arguments",source.category())));}
     let mut seen=BTreeSet::new();
     for child in children(&source.node) {
-        let name=child.name().value();
+        let name=child.name();
         if !allowed.contains(&name){return Err(source.error(format!("unknown field {name}")));}
         if !repeated.contains(&name) && !seen.insert(name){return Err(source.error(format!("duplicate field {name}")));}
         let positional_count=child.entries().iter().filter(|entry|entry.name().is_none()).count();
@@ -391,17 +391,17 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         if let Some(required)=required && positional_count!=required {return Err(source.error(format!("{name} requires {required} positional argument(s)")));}
         let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory","stale"];
         let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","anchor","offer","present","verb","start","weapon","potion","combat-skill"];
-        if bool_fields.contains(&name) && (child.entries().len()!=1 || child.get(0).and_then(|value|value.as_bool()).is_none()) {return Err(source.error(format!("{name} requires one boolean")));}
+        if bool_fields.contains(&name) && (child.entries().len()!=1 || child.arg(0).and_then(|value|value.as_bool()).is_none()) {return Err(source.error(format!("{name} requires one boolean")));}
         if string_fields.contains(&name) && !(source.category()=="beta-fact" && name=="value") && (child.entries().len()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}
-        if name=="step" && child.get("kind").is_some_and(|value|value.as_string()!=Some("subgoal")) {return Err(source.error("step kind must be subgoal when present"));}
+        if name=="step" && child.prop("kind").is_some_and(|value|value.as_string()!=Some("subgoal")) {return Err(source.error("step kind must be subgoal when present"));}
         let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp","attack","targets"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],_=>&[]};
         for entry in child.entries() {if let Some(property)=entry.name(){
-            let property_name=property.value();
+            let property_name=property;
             let correct=if property_name=="gate" {entry.value().as_bool().is_some()}else if matches!(property_name,"selector"|"argument"|"kind"|"from"|"pattern"|"until"|"intro") {entry.value().as_string().is_some()}else{entry.value().as_integer().is_some()};
             if !correct{return Err(source.error(format!("invalid property type {property_name}")));}
-            if !properties.contains(&property.value()){return Err(source.error(format!("unknown property {} on {name}",property.value())));}}}
+            if !properties.contains(&property){return Err(source.error(format!("unknown property {} on {name}",property)));}}}
         if name=="teach" {continue;}
-        if name=="role" {for predicate in children(child){if predicate.name().value()!="require" || predicate.entries().len()!=1 || string(predicate,0).is_none() || predicate.children().is_some(){return Err(source.error("role only accepts one-string require children"));}}}else if child.children().is_some(){return Err(source.error(format!("unexpected nested block in {name}")));}
+        if name=="role" {for predicate in children(child){if predicate.name()!="require" || predicate.entries().len()!=1 || string(predicate,0).is_none() || predicate.children().is_some(){return Err(source.error("role only accepts one-string require children"));}}}else if child.children().is_some(){return Err(source.error(format!("unexpected nested block in {name}")));}
     }
     Ok(())
 }

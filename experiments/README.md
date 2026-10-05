@@ -55,7 +55,7 @@ fragmentation and temporary allocations; it can miss an intra-day peak. Speed ga
 release build. Repeated-run determinism requires `cargo xtask determinism`.
 Biography grades remain a required pending gate until a reader reviews them.
 Deterministic replay of local scripted external inputs also remains required.
-MCP play, paid model trials and the LLM blind lineup are optional experiments;
+Paid model trials and the LLM blind lineup are optional experiments;
 they do not block MVP acceptance.
 
 For the qualitative review, use `worldlab sample <run> --alive 5 --dead 5 --why`
@@ -111,9 +111,9 @@ have distinct content fingerprints. It preserves absent metrics and pending
 evidence instead of assigning zeroes. The helper reads artifact metadata; it
 does not itself replay snapshots or prove the binary matches mutable sources.
 Native determinism and replay results come from the saved evaluation; missing
-results remain pending. Cross-target determinism, local scripted external replay
-and biography review stay pending until separately verified. MCP and paid model
-play and the blind lineup are listed as optional, not pending requirements.
+results remain pending. Local scripted external replay
+and biography review stay pending until separately verified. Paid model play
+and the blind lineup are listed as optional, not pending requirements.
 Passing a sampled allocation bound cannot establish an unsampled peak.
 
 Check the report's threshold and provenance fixtures independently of Cargo:

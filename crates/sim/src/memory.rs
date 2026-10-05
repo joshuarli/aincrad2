@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::mem::{align_of, size_of};
 use a2_content::Content;
-use a2_protocol::{Action, ActionOutcome, Act, BeliefSource, BeliefStatus, BoundStep, Bundle, GoalOrigin, MindStatus, Proposal, Reason, ReasonRef, Turn};
+use a2_protocol::{Action, ActionOutcome, Act, BoundStep, Bundle, MindStatus, Proposal, Reason, ReasonRef, Turn};
 use crate::state::{Duty, Player};
 use crate::World;
 
@@ -213,21 +213,18 @@ fn cognition_backing(cognition: &crate::cognition_metrics::CognitionMetrics) -> 
 
 fn mind_backing(mind: &MindStatus) -> u64 {
     let MindStatus {
-        traits, career, career_since: _, candidate_career, candidate_reviews: _, last_review_day: _,
+        traits, career: _, career_since: _, candidate_career: _, candidate_reviews: _, last_review_day: _,
         recent_shock: _, goals, intention,
     } = mind;
-    table(traits, |status| string_backing(&status.kind.name))
-        + career.as_ref().map_or(0, |career| string_backing(&career.name))
-        + candidate_career.as_ref().map_or(0, |career| string_backing(&career.name))
+    vec_backing(traits)
         + table(goals, goal_backing)
         + intention.as_ref().map_or(0, |intention| {
-            string_backing(&intention.method.name)
-                + table(&intention.steps, |step| match step {
+            table(&intention.steps, |step| match step {
                     BoundStep::Action(action) => action_backing(action),
-                    BoundStep::Repeat {action,until,goal,target:_} => action_backing(action) + string_backing(until) + string_backing(&goal.name),
+                    BoundStep::Repeat {action,until,goal:_,target:_} => action_backing(action) + string_backing(until),
                     BoundStep::Act(act) => act_backing(act),
                     BoundStep::Attend {..} => 0,
-                    BoundStep::Pending {method,step:_,goal,target:_} => string_backing(&method.name) + string_backing(&goal.name),
+                    BoundStep::Pending {..} => 0,
                 })
                 + vec_backing(&intention.assumptions) + table(&intention.reasons, reason_backing)
         })
@@ -235,21 +232,15 @@ fn mind_backing(mind: &MindStatus) -> u64 {
 
 fn goal_backing(goal: &a2_protocol::GoalStatus) -> u64 {
     let a2_protocol::GoalStatus {
-        kind, origin, target: _, priority: _, progress: _, failures: _, abandonment, created: _,
+        kind: _, origin: _, target: _, priority: _, progress: _, failures: _, abandonment, created: _,
     } = goal;
-    string_backing(&kind.name) + vec_backing(abandonment) + match origin {
-        GoalOrigin::Career(career) => string_backing(&career.name),
-        GoalOrigin::Relationship(player) => string_backing(&player.name),
-        GoalOrigin::Event(_) | GoalOrigin::Commitment(_) => 0,
-    }
+    vec_backing(abandonment)
 }
 
 fn reason_backing(reason: &Reason) -> u64 {
     match &reason.reference {
         ReasonRef::Consideration {name,..} => string_backing(name),
-        ReasonRef::Memory {about,..} => string_backing(&about.name),
-        ReasonRef::Trait(kind) => string_backing(&kind.name),
-        ReasonRef::Belief(_) | ReasonRef::Commitment(_) | ReasonRef::Event(_) => 0,
+        ReasonRef::Memory {..} | ReasonRef::Trait(_) | ReasonRef::Belief(_) | ReasonRef::Commitment(_) | ReasonRef::Event(_) => 0,
     }
 }
 
@@ -289,18 +280,10 @@ fn proposal_backing(proposal: &Proposal) -> u64 {
     }
 }
 
-fn belief_status_backing(belief: &BeliefStatus) -> u64 {
-    string_backing(&belief.text) + match &belief.source {
-        BeliefSource::Told {source} => string_backing(&source.name),
-        BeliefSource::Guide {author,..} => string_backing(&author.name),
-        BeliefSource::Observed | BeliefSource::Beta | BeliefSource::Inferred => 0,
-    }
-}
-
 fn outcome_backing(outcome: &ActionOutcome) -> u64 {
     action_backing(&outcome.action)
-        + table(&outcome.loot, |entry| string_backing(&entry.kind.name))
-        + table(&outcome.learned, belief_status_backing) + table(&outcome.events, string_backing)
+        + vec_backing(&outcome.loot)
+        + vec_backing(&outcome.learned) + table(&outcome.events, string_backing)
 }
 
 // Exhaustive child destructures make added content fields a compile-time audit:
@@ -955,22 +938,9 @@ mod tests {
     }
 
     #[test]
-    fn goal_origins_include_owned_names() {
+    fn a_goal_counts_what_its_abandonment_record_holds() {
         let mut world = world();
-        world.players[0].mind.goals.push(GoalStatus {kind:NamedGoal {id:GoalKindId(0),name:"goal".into()},origin:GoalOrigin::Career(NamedCareer {id:CareerId(0),name:"career".into()}),target:0,priority:0,progress:Permille::ZERO,failures:0,abandonment:Vec::new(),created:SimTime::ZERO});
-        let before = state_allocation_bound(&world);
-        let GoalOrigin::Career(career) = &mut world.players[0].mind.goals[0].origin else {panic!("career origin")};
-        let capacity = career.name.capacity();
-        career.name.reserve_exact(capacity + 20);
-        let increase = career.name.capacity() - capacity;
-        assert_eq!(state_allocation_bound(&world) - before, u64::try_from(increase).unwrap());
-        world.players[0].mind.goals[0].origin = GoalOrigin::Relationship(NamedPlayer {id:PlayerId(1),name:String::with_capacity(40)});
-        let before = state_allocation_bound(&world);
-        let GoalOrigin::Relationship(player) = &mut world.players[0].mind.goals[0].origin else {panic!("relationship origin")};
-        let capacity = player.name.capacity();
-        player.name.reserve_exact(capacity + 20);
-        let increase = player.name.capacity() - capacity;
-        assert_eq!(state_allocation_bound(&world) - before, u64::try_from(increase).unwrap());
+        world.players[0].mind.goals.push(GoalStatus {kind:NamedGoal {id:GoalKindId(0) },origin:GoalOrigin::Career(NamedCareer {id:CareerId(0) }),target:0,priority:0,progress:Permille::ZERO,failures:0,abandonment:Vec::new(),created:SimTime::ZERO});
         let before = state_allocation_bound(&world);
         world.players[0].mind.goals[0].abandonment.reserve_exact(4);
         assert_eq!(state_allocation_bound(&world) - before,
@@ -981,9 +951,9 @@ mod tests {
     fn intention_steps_count_nested_acts_proposals_and_strings() {
         let mut world = world();
         let before = state_allocation_bound(&world);
-        world.players[0].mind.intention = Some(IntentionStatus {goal:0,method:NamedMethod {id:MethodId(0),name:"method".into()},step:0,steps:vec![BoundStep::Act(Act::Propose {to:PlayerId(1),proposal:Proposal::Exchange {give:Bundle {goods:Vec::with_capacity(8)},want:Bundle {goods:Vec::with_capacity(9)},at:LocationId(0),window:Window {start:SimTime::ZERO,end:SimTime(60)}},via:None}),BoundStep::Action(Action::WriteGuide {facts:Vec::with_capacity(10)})],last_step_at:SimTime::ZERO,assumptions:Vec::new(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"reason".into()},weight:1}]});
-        world.players[0].mind.intention.as_mut().unwrap().steps.push(BoundStep::Repeat {action:Action::WriteGuide {facts:Vec::with_capacity(12)},until:String::with_capacity(20),goal:NamedGoal {id:GoalKindId(0),name:"repeat goal".into()},target:0});
-        world.players[0].mind.intention.as_mut().unwrap().steps.push(BoundStep::Pending {method:NamedMethod {id:MethodId(0),name:"pending method".into()},step:0,goal:NamedGoal {id:GoalKindId(0),name:"pending goal".into()},target:0});
+        world.players[0].mind.intention = Some(IntentionStatus {goal:0,method:NamedMethod {id:MethodId(0) },step:0,steps:vec![BoundStep::Act(Act::Propose {to:PlayerId(1),proposal:Proposal::Exchange {give:Bundle {goods:Vec::with_capacity(8)},want:Bundle {goods:Vec::with_capacity(9)},at:LocationId(0),window:Window {start:SimTime::ZERO,end:SimTime(60)}},via:None}),BoundStep::Action(Action::WriteGuide {facts:Vec::with_capacity(10)})],last_step_at:SimTime::ZERO,assumptions:Vec::new(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"reason".into()},weight:1}]});
+        world.players[0].mind.intention.as_mut().unwrap().steps.push(BoundStep::Repeat {action:Action::WriteGuide {facts:Vec::with_capacity(12)},until:String::with_capacity(20),goal:NamedGoal {id:GoalKindId(0) },target:0});
+        world.players[0].mind.intention.as_mut().unwrap().steps.push(BoundStep::Pending {method:NamedMethod {id:MethodId(0) },step:0,goal:NamedGoal {id:GoalKindId(0) },target:0});
         let nested = state_allocation_bound(&world);
         assert!(nested > before);
         let intention = world.players[0].mind.intention.as_mut().unwrap();
@@ -993,25 +963,13 @@ mod tests {
         let increase = (give.goods.capacity() - capacity) * std::mem::size_of::<Good>();
         assert_eq!(state_allocation_bound(&world) - nested, u64::try_from(increase).unwrap());
         let nested = state_allocation_bound(&world);
-        let BoundStep::Repeat {action:Action::WriteGuide {facts},until,goal,target:_} = &mut world.players[0].mind.intention.as_mut().unwrap().steps[2] else {panic!("repeat step")};
+        let BoundStep::Repeat {action:Action::WriteGuide {facts},until,goal:_,target:_} = &mut world.players[0].mind.intention.as_mut().unwrap().steps[2] else {panic!("repeat step")};
         let capacity = facts.capacity();
         facts.reserve_exact(capacity + 10);
         let fact_bytes = (facts.capacity() - capacity) * std::mem::size_of::<FactRef>();
         let capacity = until.capacity();
         until.reserve_exact(capacity + 10);
         let condition_bytes = until.capacity() - capacity;
-        let capacity = goal.name.capacity();
-        goal.name.reserve_exact(capacity + 10);
-        let goal_bytes = goal.name.capacity() - capacity;
-        assert_eq!(state_allocation_bound(&world) - nested, u64::try_from(fact_bytes + condition_bytes + goal_bytes).unwrap());
-        let nested = state_allocation_bound(&world);
-        let BoundStep::Pending {method,step:_,goal,target:_} = &mut world.players[0].mind.intention.as_mut().unwrap().steps[3] else {panic!("pending step")};
-        let capacity = method.name.capacity();
-        method.name.reserve_exact(capacity + 10);
-        let method_bytes = method.name.capacity() - capacity;
-        let capacity = goal.name.capacity();
-        goal.name.reserve_exact(capacity + 10);
-        let goal_bytes = goal.name.capacity() - capacity;
-        assert_eq!(state_allocation_bound(&world) - nested, u64::try_from(method_bytes + goal_bytes).unwrap());
+        assert_eq!(state_allocation_bound(&world) - nested, u64::try_from(fact_bytes + condition_bytes).unwrap());
     }
 }

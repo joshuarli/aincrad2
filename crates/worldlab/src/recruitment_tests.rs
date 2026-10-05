@@ -14,10 +14,10 @@ fn the_authored_tavern_sales_plan_offers_a_paid_fact_after_its_social_episode() 
     let method = content.methods.iter().find(|method| method.name == "offer-facts-at-tavern").unwrap();
     let proposal_step = method.steps.iter().position(|step| matches!(step.operator, a2_content::StepOperator::Verb(id) if content.verbs[id.index()].name == "propose")).expect("the selling plan must offer a paid exchange");
     let goal = content.goals.iter().find(|goal| goal.name == "sell-knowledge").unwrap();
-    let named_goal = NamedGoal { id: goal.id, name: goal.name.clone() };
-    let named_method = NamedMethod { id: method.id, name: method.name.clone() };
+    let named_goal = NamedGoal { id: goal.id };
+    let named_method = NamedMethod { id: method.id };
     let career = content.careers.iter().find(|career| career.name == "broker").unwrap();
-    world.players[0].mind.career = Some(a2_protocol::NamedCareer { id: career.id, name: career.name.clone() });
+    world.players[0].mind.career = Some(a2_protocol::NamedCareer { id: career.id });
     world.players[0].mind.last_review_day = Some(world.time.day());
     world.players[0].mind.goals = vec![GoalStatus { kind: named_goal.clone(), origin: GoalOrigin::Career(world.players[0].mind.career.clone().unwrap()), target: 1, priority: 900, progress: Permille::ZERO, failures: 0, abandonment: vec![], created: world.time }];
     let sessions = &content.locations[world.players[0].body.location.index()].tavern_sessions;
@@ -81,7 +81,7 @@ fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs
     assert_eq!(announcement.action_failure, None);
     world.run_until(world.time.plus_minutes(1));
     let goal = content.goals.iter().find(|goal| goal.name == "clear-boss").unwrap();
-    let named_goal = NamedGoal { id: goal.id, name: goal.name.clone() };
+    let named_goal = NamedGoal { id: goal.id };
     // An announcement is an explicit invitation even when it came from an
     // opportunistic offer rather than the actor's current career plan.
     world.players[0].mind.intention = None;
@@ -112,10 +112,10 @@ fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs
     let join_method = content.methods.iter().find(|method| method.name == "join-raid").unwrap();
     let mut joined = world.observe(learner);
     let career = content.careers.iter().find(|career| career.name == "frontliner").unwrap();
-    joined.mind.career = Some(a2_protocol::NamedCareer { id: career.id, name: career.name.clone() });
+    joined.mind.career = Some(a2_protocol::NamedCareer { id: career.id });
     joined.mind.last_review_day = Some(joined.time.day);
     joined.mind.goals = vec![GoalStatus { kind: named_goal, origin: GoalOrigin::Event(a2_base::ids::EventId(0)), target: 1, priority: 1000, progress: Permille::ZERO, failures: 0, abandonment: vec![], created: world.time }];
-    joined.mind.intention = Some(IntentionStatus { goal: 0, method: NamedMethod { id: join_method.id, name: join_method.name.clone() }, step: 0,
+    joined.mind.intention = Some(IntentionStatus { goal: 0, method: NamedMethod { id: join_method.id }, step: 0,
         steps: vec![BoundStep::Act(Act::Propose { to: organizer, proposal: Proposal::RaidSignup { boss: boss.id }, via: None }), BoundStep::Attend { commitment: world.commitments[0].id }],
         last_step_at: world.time, assumptions: vec![], utility: 1000, started: world.time, protected_until: start, failures: 0, reasons: vec![] });
     joined.mind = a2_sim::agent::review(&joined, &content);

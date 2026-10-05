@@ -29,9 +29,9 @@ What is not as the plan describes, with what it costs. Each has its entry in
 - **Gear dropped in a fight is never lost**, even when its owner ran.
 - **Floors 2 to 10 are in the tree and not built**: they compile, fight and are
   narrated, and are neither calibrated nor properly written.
-- **Nothing compares a browser build's hashes with native ones.** The WASI target is
-  gone (owner's instruction); determinism is checked by two native processes, and the
-  browser build is compiled but not run.
+- **There is no browser build.** The WASI target is gone (owner's instruction) and the
+  browser build went with it (DECISIONS D53); determinism is checked by two native
+  processes.
 - Balance of person against person is relational, not tuned for feel: armor is very
   strong, a sword does almost nothing to mail, and a 20% rate advantage wins 85% of
   duels. All authored numbers in `content/rules/battle/`.

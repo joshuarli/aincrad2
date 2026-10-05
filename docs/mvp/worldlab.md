@@ -6,7 +6,7 @@ seeds. The game client comes much later; worldlab is how we find out whether
 there is anything worth putting in it.
 
 `make test` runs the complete Rust suite in the optimized `iteration-test`
-profile with debug assertions enabled, followed by the TypeScript tests.
+profile with debug assertions enabled.
 It inherits `iteration` settings and uses separate build artifacts, so switching
 between tests and `make mvp` does not invalidate their caches. Overflow
 checks remain enabled. `make check test` is the normal integration loop;
@@ -18,8 +18,7 @@ small candidate batches did not improve loaded-host timings with two workers.
 The native tools share a worker pool capped at four workers by default (or fewer
 on a smaller host). Set `RAYON_NUM_THREADS=1` for serial work on a busy host, or a positive
 higher count for larger batches. Nested independent work reuses that pool.
-WASM calculates serially; event application stays in its existing order on both
-targets.
+Event application stays in its existing order.
 
 `batch` compiles its content once, runs independent seeds concurrently, and
 checks replay and duplicate runs concurrently. Seed logs, metrics rows and

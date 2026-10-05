@@ -420,7 +420,7 @@ impl World {
         }
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let player=&mut self.players[id.index()];
-        player.mind.traits=player.traits.iter().map(|(&id,&value)|TraitStatus {kind:NamedTrait {id,name:self.content.traits[id.index()].name.clone()},value}).collect();
+        player.mind.traits=player.traits.iter().map(|(&id,&value)|TraitStatus {kind:NamedTrait {id },value}).collect();
         for (trait_id,total) in beats {
             let mut causes=Vec::new();
             if let Some(shock)=self.players[id.index()].mind.recent_shock.as_ref() && day.saturating_sub(shock.time.day())<7 {
@@ -432,7 +432,7 @@ impl World {
                 if self.content.drift.iter().any(|def|def.name==rule&&def.changes.iter().any(|&(kind,_)|kind==trait_id)){causes.push(memory.event);}
             }
             causes.sort();causes.dedup();causes.reverse();causes.truncate(2);
-            let event=self.record("trait-drift",vec![id],self.players[id.index()].body.location,None,None,total);self.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Trait(NamedTrait {id:trait_id,name:self.content.traits[trait_id.index()].name.clone()}),weight:total}];self.chronicle[event.index()].reasons.extend(causes.into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:total.abs()}));
+            let event=self.record("trait-drift",vec![id],self.players[id.index()].body.location,None,None,total);self.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Trait(NamedTrait {id:trait_id }),weight:total}];self.chronicle[event.index()].reasons.extend(causes.into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:total.abs()}));
         }
     }
 

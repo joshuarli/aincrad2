@@ -115,7 +115,7 @@ condition "well-fed" slot="meal" {
 - **Cost**: expiry is one scheduler event per condition, never a poll. At most eight
   per person, about 64 bytes.
 - **Told**: every condition has a `describe` line; the report's explainers, the text
-  client and MCP read that one line.
+  client read that one line.
 
 ### 2.3 Recipes
 
@@ -857,7 +857,7 @@ them the name. It is never assigned and it can be wrong.
   That has to be fixed in content before styles are handed out, or the cautious are
   simply handicapped. It is the first task of the sheet's milestone.
 - **External controllers.** An authored sheet within budget is how the cast is made
-  (§8) and how a human or an MCP agent makes a character. One mechanism, one validator,
+  (§8) and how a human makes a character. One mechanism, one validator,
   no check on who is asking.
 - **The report.** A character sheet per person, every trait and condition with its
   explainer.
@@ -928,7 +928,64 @@ the entertainment.
 Observe storylets recognise the echoes when they happen ("a solo beta tester took the
 last blow and the blame"), and never cause them.
 
-## 9. A day, when it is all there
+## 9. Words before numbers
+
+The report says things like "Smithing 183‰" and "confidence 640‰". A permille is how
+the simulation counts; it is not something a reader should have to decode. The rule
+for everything shown to a person (the report, the text client, a biography):
+
+> **A number is shown only where the reader could act on the number.** A price, a
+> count, a level, a day, a plus. Everything else is a word, and the number sits behind
+> it in the explainer for whoever wants it.
+
+One more primitive carries it: a **scale** is a named ladder from a range of a
+quantity to a word, in content, like everything else.
+
+```kdl
+scale "proficiency" {
+    describe "How practised someone is at a skill. Each rank opens harder recipes and techniques."
+    below 50   "Untrained"
+    rung  50   "I"   "Novice"
+    rung  250  "II"  "Journeyman"
+    rung  450  "III" "Adept"
+    rung  650  "IV"  "Expert"
+    rung  850  "V"   "Master"
+}
+```
+
+So a sheet reads **Smithing II (Journeyman)**, hovering it says "Journeyman: 250 to
+449 of 1000; this smith stands at 312. Kobold-iron work asks for 300.", and nothing
+in the report prints a bare ‰ again. Skill ranks use the same I to V as traits, which
+is deliberate: a person is a list of named things at levels, all read the same way.
+
+The scales the first floor needs:
+
+| Quantity | Reads as |
+|---|---|
+| skill proficiency; weapon-type practice | Untrained · I Novice · II Journeyman · III Adept · IV Expert · V Master |
+| a trait (§7) | its own level names, I to V |
+| how sure a belief is | a rumour · heard it said · fairly sure · sure · saw it myself |
+| how old a belief is | fresh · days old · stale |
+| each side of a tie (warmth, trust, respect, debt) | a stranger · an acquaintance · a friend · close · would die for; wary · trusts · swears by; and so on, one ladder each |
+| stress | calm · uneasy · shaken · worn down · broken |
+| health between fights | unhurt · scratched · hurt · badly hurt · barely standing |
+| fatigue | fresh · tired · worn out · spent |
+| a chance (an upgrade, a catch, a recipe) | a long shot · unlikely · even odds · likely · near certain |
+| grade (§2.4) | its own words |
+| comfort of a home (§6.4) | bare · plain · snug · fine · splendid |
+| a habit (§4.4) | a taste for it · a habit · needs it |
+| armor coverage and protection, in a sheet | patchy · partial · good · full; light · sturdy · heavy |
+
+Where a number stays: col, counts, levels, pluses, days and hours, vitality in a
+fight's summary table, and the calculation view under a blow, which exists for people
+who want the arithmetic and should keep every figure.
+
+Scales also give content a vocabulary to gate on. A recipe that "asks for a
+Journeyman" and a book that "a Novice cannot follow" are the same thresholds, said in
+the words the reader has already learned. The agents never see a scale; they read the
+permille as they do now.
+
+## 10. A day, when it is all there
 
 To check that the pieces are one world and not six features. Tolbana, day 23, rain.
 
@@ -956,12 +1013,12 @@ To check that the pieces are one world and not six features. Tolbana, day 23, ra
 Every sentence of that is a mechanism in this document and a line some biography
 could carry. None of it is an event.
 
-## 10. Content, cards, and where it lives
+## 11. Content, cards, and where it lives
 
 ```
 content/
   rules/world/      conditions.kdl  traits.kdl (grown)  backgrounds.kdl  pastimes.kdl
-                    habits.kdl  stocks.kdl  calendar.kdl  furnishings.kdl
+                    habits.kdl  stocks.kdl  calendar.kdl  furnishings.kdl  scales.kdl
   larder/           fish.kdl  meat.kdl  forage.kdl  staples.kdl  dishes.kdl  drinks.kdl
   arsenal/<type>    gains the plain recipes of its type, beside the weapon they make
   cast/             kirito.kdl  asuna.kdl  …   (one file per person or group of friends)
@@ -989,7 +1046,7 @@ The existing pack's 87 material cards already say what each drop is "used for" i
 sentence. Under this plan that sentence becomes a stock and a worth, or a key and the
 recipes that ask for it, and the checker can refuse a rare material nothing asks for.
 
-## 11. Contracts this changes
+## 12. Contracts this changes
 
 | Where | Change |
 |---|---|
@@ -997,16 +1054,16 @@ recipes that ask for it, and the checker can refuse a rare material nothing asks
 | Per-person state | sheet (about 40 B), conditions (≤ 64 B), habits (≤ 16 B), stocks (20 B), known recipes (a bitset, ≤ 32 B), last meals and pastimes (≤ 24 B), home and heir (6 B), age and birthday (3 B); stacks keyed by kind and grade. Each gets its line in the memory budget table. `SAVE_FORMAT` bump. |
 | World state | water stocks; batches; opened chests; dwellings (tenants, paid-through, furnishings, store); weather. |
 | Battle setup and outcome | statuses a fighter enters with; attribute overrides and build nodes from the sheet; per-person doctrine. `check-bridge` learns `mirrors-condition`. The outcome already carries part conditions; drops read them. |
-| Protocol | `SelfStatus` gains sheet, conditions, habits, stocks, home; new verbs and proposal kinds; `PROTOCOL_VERSION` bump and `make codegen`. |
+| Protocol | `SelfStatus` gains sheet, conditions, habits, stocks, home; new verbs and proposal kinds; `PROTOCOL_VERSION` bump. |
 | RNG | new tags `Character`, `Fishing`, `Making`, `Chest`, `Weather`, appended. |
-| Verbs | new: `make`, `fish`, `relax`, `share-meal`, `rent`, `move-out`, `furnish`, `store`, `name-heir`, `teach`; proposal kinds `outing`, `spar`, `order`, `tenancy`, `lesson`. Gone: `upgrade`, `craft-prosthetic` (recipes under `make`). Each new one with content definition, resolver, tests, chronicle template and MCP schema entry. |
+| Verbs | new: `make`, `fish`, `relax`, `share-meal`, `rent`, `move-out`, `furnish`, `store`, `name-heir`, `teach`; proposal kinds `outing`, `spar`, `order`, `tenancy`, `lesson`. Gone: `upgrade`, `craft-prosthetic` (recipes under `make`). Each new one with content definition, resolver, tests, chronicle template. |
 | Economy | bulk materials stop being items; price facts for them become per stock. Rent joins the sinks; the flat inn price becomes the bunk's. |
 | Docs | VISION principle 2, mvp/README scope, ROADMAP phase 2, floor1.md §§7–8, agents.md, architecture.md budget table, DECISIONS. |
 
 Invariants that do not move: integers only; ordered iteration; decisions see only the
 view; one verb, one definition; no rule asks whether a player is human, or is cast.
 
-## 12. Plan
+## 13. Plan
 
 Each milestone ends with tests green, a forty-seed `worldlab batch` compared against
 the one before it, and the boss still cleared in at least 34 of 40 worlds. Primitives
@@ -1017,7 +1074,7 @@ leisure, which needs every place the others built.
 
 | # | Milestone | Builds | Done when |
 |---|---|---|---|
-| **E0** | **Primitives** | person stats and modifiers; conditions with slots, chains and expiry; grade; habit; batch; conditions entering fights; explainer text on everything | with no new content a forty-seed batch is unchanged in every metric; a test condition changes fatigue, shows in the view and enters a fight as its status |
+| **E0** | **Primitives** | person stats and modifiers; conditions with slots, chains and expiry; grade; habit; batch; scales, and the report, the text client and biographies saying every permille through one; conditions entering fights; explainer text on everything | with no new content a forty-seed batch is unchanged in every metric; a test condition changes fatigue, shows in the view and enters a fight as its status; no `‰` appears anywhere in a generated report outside a calculation view |
 | **E1** | **The sheet** | doctrine balance first (no style wins seven in ten against most others); backgrounds, levelled temperament, gifts, flaws and fears, the point generator, aptitude and weapon types in the world, sheet into fights, per-person doctrine, `trait-value`, the sheet in the report | every sheet sums to its budget; at least four weapon types are each carried by a tenth of the living; no trait level measures against its price; clear rate holds |
 | **E2** | **The cast** | `content/cast`, authored sheets and ties, the overlay switch, `worldlab cast` | cast sheets validate at their budgets; gates pass with the cast on and off; across forty seeds no cast member has one fate in more than three worlds in four |
 | **E3** | **Making** | stocks and keys; harvest conditions read from fights; the recipe primitive and `make`, with tempering and made parts moved under it; grade on gear; books, reading, teaching, taking apart; chests; Tailoring and Carpentry; parts; orders | every rare thing on the floor is made in at least 10 of 20 worlds and by few hands; a book changes hands in most; a key is hunted to order in most; plain gear is cheaper from a player than from a shop; no world is locked out of a recipe for good |
@@ -1044,7 +1101,7 @@ What can go wrong, and what watches for it:
 - **Size.** This is larger than the battle campaign's content side. E0 to E3 stand on
   their own as a release; the rest can follow in any order after E3.
 
-## 13. Decisions wanted
+## 14. Decisions wanted
 
 Each has a recommendation; none blocks writing more plan.
 

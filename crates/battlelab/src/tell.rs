@@ -7,7 +7,7 @@ use a2_battle_text::explain;
 use a2_battle_text::narrate::{Narration, Tier, narrate};
 use a2_battle_text::reading::{Reading, Source, Viewpoint};
 use a2_battle_text::{Dossier, sheet};
-use miette::{Result, miette};
+use crate::lab::Result;
 
 use crate::lab::Lab;
 
@@ -21,7 +21,7 @@ pub struct Told {
 impl Told {
     pub fn new(lab: &Lab, scenario: &Scenario, seed: u64, cell: usize) -> Result<Told> {
         let cells = scenario.cells();
-        let cell = cells.get(cell).ok_or_else(|| miette!("{} has {} cells", scenario.name, cells.len()))?;
+        let cell = cells.get(cell).ok_or_else(|| format!("{} has {} cells", scenario.name, cells.len()))?;
         let (instance, outcome) = lab.fight(scenario, seed, cell, Recorder::Full);
         let dossier = lab.dossier(&instance);
         Ok(Told { instance, outcome, dossier })
@@ -35,12 +35,12 @@ impl Told {
     pub fn viewpoint(&self, name: &str) -> Result<Viewpoint> {
         if name == "omniscient" { return Ok(Viewpoint::Omniscient); }
         self.instance.actors.iter().find(|(known, _)| known == name).map(|(_, id)| Viewpoint::Participant(*id))
-            .ok_or_else(|| miette!("unknown viewpoint {name}; use omniscient or one of: {}", self.instance.actors.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>().join(", ")))
+            .ok_or_else(|| format!("unknown viewpoint {name}; use omniscient or one of: {}", self.instance.actors.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>().join(", ")).into())
     }
 }
 
 pub fn tier(name: &str) -> Result<Tier> {
-    match name { "headline" => Ok(Tier::Headline), "summary" => Ok(Tier::Summary), "full" => Ok(Tier::Full), other => Err(miette!("unknown tier {other}; use headline, summary or full")) }
+    match name { "headline" => Ok(Tier::Headline), "summary" => Ok(Tier::Summary), "full" => Ok(Tier::Full), other => Err(format!("unknown tier {other}; use headline, summary or full").into()) }
 }
 
 /// The narration as text; with `explain`, each sentence is followed by what produced it.
@@ -81,7 +81,7 @@ pub fn explained(lab: &Lab, reading: &Reading<'_>, narration: &Narration) -> Str
 
 pub fn explain_event(lab: &Lab, told: &Told, event: u32) -> Result<String> {
     let lines = explain::explain(told.source(lab), EventId(event));
-    if lines.is_empty() { return Err(miette!("no event #{event} in this fight; it has {} events", told.outcome.log.events.len())); }
+    if lines.is_empty() { return Err(format!("no event #{event} in this fight; it has {} events", told.outcome.log.events.len()).into()); }
     Ok(explain::text(&lines))
 }
 
