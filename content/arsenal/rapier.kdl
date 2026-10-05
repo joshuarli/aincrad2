@@ -122,7 +122,7 @@ battle {
 
     // The plain rapier: numbers derived from the timing of its basic attack.
     equipment "rapier" slot="main-hand" integrity=120 encumbrance=5 {
-        weapon family="rapier" power=10 channel="pierce" penetration=300 reach=0 hands=1 block=7
+        weapon family="rapier" power=12 channel="pierce" penetration=300 reach=0 hands=1 block=7
     }
 }
 

@@ -251,7 +251,7 @@ world {
 battle {    item "dust-draught" ability="drink-draught" mirrors-item="Dust Draught"
 
     equipment "karluin-pick" slot="main-hand" integrity=230 encumbrance=6 mirrors-item="Karluin Pick" {
-        weapon family="war-pick" power=23 channel="pierce" penetration=320 reach=0 hands=1 block=7
+        weapon family="war-pick" power=21 channel="pierce" penetration=320 reach=0 hands=1 block=7
     }
 
     equipment "grave-mace" slot="main-hand" integrity=236 encumbrance=6 mirrors-item="Grave Mace" {
@@ -270,12 +270,12 @@ battle {    item "dust-draught" ability="drink-draught" mirrors-item="Dust Draug
     }
 
     equipment "catacomb-greatsword" slot="main-hand" integrity=254 encumbrance=10 mirrors-item="Catacomb Greatsword" {
-        weapon family="greatsword" power=29 channel="slash" penetration=100 reach=1 hands=2 block=5
+        weapon family="greatsword" power=25 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }
 
     equipment "ash-halberd" slot="main-hand" integrity=260 encumbrance=9 mirrors-item="Ash Halberd" {
-        weapon family="halberd" power=28 channel="slash" penetration=140 reach=1 hands=2 block=5
+        weapon family="halberd" power=24 channel="slash" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
@@ -285,7 +285,7 @@ battle {    item "dust-draught" ability="drink-draught" mirrors-item="Dust Draug
     }
 
     equipment "vacant-edge" slot="main-hand" integrity=272 encumbrance=10 mirrors-item="Vacant Edge" {
-        weapon family="greatsword" power=31 channel="slash" penetration=100 reach=1 hands=2 block=5
+        weapon family="greatsword" power=27 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }
 

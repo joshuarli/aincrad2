@@ -174,12 +174,20 @@ fn main() -> Result<()> {
         }
         Cmd::ImportCards { dir, into, dry_run } => {
             if !dry_run { a2_cardinal::import::clear(&into).map_err(|error| miette::miette!("{error}"))?; }
-            let battle = a2_cardinal::battle::compile_battle(&into)?;
+            // What exists is read without touching the locks: they describe the tree with the
+            // pack in it, which is only true again once the import has been written.
+            let battle = a2_cardinal::battle::compile_battle_unlocked(&into)?.0;
             let inventory = a2_cardinal::cards::Inventory::of(&a2_cardinal::compile(&into)?, &battle);
             let parts = a2_cardinal::cards::read(&dir).map_err(|error| miette::miette!("{error}"))?;
             let engine = a2_cardinal::import::Engine::of(&battle);
             let imported = a2_cardinal::import::import(&parts, &inventory, &engine);
             let kept = if dry_run { Vec::new() } else { a2_cardinal::import::write(&into, &imported).map_err(|error| miette::miette!("{error}"))? };
+            if !dry_run {
+                // What was written has to build, and the locks have to say so.
+                let battle = a2_cardinal::battle::compile_battle(&into)?;
+                a2_cardinal::battle::text::compile_text(&into, &battle)?;
+                a2_cardinal::battle::check_bridge(&a2_cardinal::compile(&into)?, &battle)?;
+            }
             #[allow(clippy::print_stdout)]
             {
                 for note in &imported.notes { println!("note: {note}"); }

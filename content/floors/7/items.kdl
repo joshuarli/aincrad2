@@ -261,7 +261,7 @@ battle {    item "coast-draught" ability="drink-draught" mirrors-item="Coast Dra
     }
 
     equipment "volupta-rapier" slot="main-hand" integrity=286 encumbrance=3 mirrors-item="Volupta Rapier" {
-        weapon family="rapier" power=21 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        weapon family="rapier" power=23 channel="pierce" penetration=140 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=7
     }
 
@@ -271,7 +271,7 @@ battle {    item "coast-draught" ability="drink-draught" mirrors-item="Coast Dra
     }
 
     equipment "crocodile-pick" slot="main-hand" integrity=298 encumbrance=6 mirrors-item="Crocodile Pick" {
-        weapon family="war-pick" power=29 channel="pierce" penetration=320 reach=0 hands=1 block=7
+        weapon family="war-pick" power=27 channel="pierce" penetration=320 reach=0 hands=1 block=7
     }
 
     equipment "palmwood-staff" slot="main-hand" integrity=304 encumbrance=5 mirrors-item="Palmwood Staff" {
@@ -280,12 +280,12 @@ battle {    item "coast-draught" ability="drink-draught" mirrors-item="Coast Dra
     }
 
     equipment "estuary-halberd" slot="main-hand" integrity=310 encumbrance=9 mirrors-item="Estuary Halberd" {
-        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        weapon family="halberd" power=28 channel="slash" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
     equipment "igneous-greatblade" slot="main-hand" integrity=316 encumbrance=10 mirrors-item="Igneous Greatblade" {
-        weapon family="greatsword" power=35 channel="slash" penetration=100 reach=1 hands=2 block=5
+        weapon family="greatsword" power=31 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }
 

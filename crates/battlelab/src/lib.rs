@@ -16,6 +16,7 @@ pub mod prose;
 pub mod relations;
 pub mod sweep;
 pub mod tell;
+pub mod tournament;
 
 #[cfg(test)]
 mod storylet_tests;

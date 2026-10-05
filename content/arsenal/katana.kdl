@@ -122,7 +122,7 @@ battle {
 
     // The plain katana: numbers derived from the timing of its basic attack.
     equipment "katana" slot="main-hand" integrity=140 encumbrance=15 {
-        weapon family="katana" power=15 channel="slash" penetration=0 reach=0 hands=2 block=7
+        weapon family="katana" power=14 channel="slash" penetration=0 reach=0 hands=2 block=7
     }
 }
 

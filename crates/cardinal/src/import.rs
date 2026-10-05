@@ -176,9 +176,7 @@ impl Importer<'_> {
         if !natural {
             // A plain weapon of the kind, so the type can be held before any named piece exists.
             // Its numbers follow from how the basic attack is timed and are a place to start.
-            let basic = ordered[0];
-            let swing = u32::from(basic.startup) + u32::from(basic.recovery);
-            let power = (14 * swing + 14) / 28 + u32::from(kind.hands == 2) * 2;
+            let power = crate::import_floors::stock_power(kind, &ordered);
             let penetration = match first { Channel::Pierce => 300, Channel::Blunt => 100, Channel::Slash | Channel::Fire => 0 };
             let (reach, block) = match kind.reach { Reach::Short => (0, 4), Reach::Medium => (0, 7), Reach::Long => (1, 5) };
             let _ = write!(battle, "\n    // The plain {}: numbers derived from the timing of its basic attack.\n    equipment {:?} slot=\"main-hand\" integrity={} encumbrance={} {{\n        weapon family={:?} power={power} channel={:?} penetration={penetration} reach={reach} hands={} block={block}\n    }}\n",

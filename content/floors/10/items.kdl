@@ -251,7 +251,7 @@ world {
 battle {    item "eastern-draught" ability="drink-draught" mirrors-item="Eastern Draught"
 
     equipment "sazanka-rapier" slot="main-hand" integrity=340 encumbrance=3 mirrors-item="Sazanka Rapier" {
-        weapon family="rapier" power=27 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        weapon family="rapier" power=29 channel="pierce" penetration=140 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=7
     }
 
@@ -266,27 +266,27 @@ battle {    item "eastern-draught" ability="drink-draught" mirrors-item="Eastern
     }
 
     equipment "red-gate-halberd" slot="main-hand" integrity=358 encumbrance=9 mirrors-item="Red-Gate Halberd" {
-        weapon family="halberd" power=36 channel="slash" penetration=140 reach=1 hands=2 block=5
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
     equipment "hidden-forge-katana" slot="main-hand" integrity=364 encumbrance=5 mirrors-item="Hidden Forge Katana" {
-        weapon family="katana" power=34 channel="slash" penetration=90 reach=0 hands=2 block=7
+        weapon family="katana" power=33 channel="slash" penetration=90 reach=0 hands=2 block=7
         modifier stat="accuracy" kind="flat" amount=5
     }
 
     equipment "iron-mask-katana" slot="main-hand" integrity=370 encumbrance=5 mirrors-item="Iron-Mask Katana" {
-        weapon family="katana" power=34 channel="slash" penetration=90 reach=0 hands=2 block=7
+        weapon family="katana" power=33 channel="slash" penetration=90 reach=0 hands=2 block=7
         modifier stat="accuracy" kind="flat" amount=5
     }
 
     equipment "white-coil-nodachi" slot="main-hand" integrity=376 encumbrance=10 mirrors-item="White-Coil Nodachi" {
-        weapon family="greatsword" power=39 channel="slash" penetration=100 reach=1 hands=2 block=5
+        weapon family="greatsword" power=35 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }
 
     equipment "kagachi-katana" slot="main-hand" integrity=382 encumbrance=5 mirrors-item="Kagachi Katana" {
-        weapon family="katana" power=34 channel="slash" penetration=90 reach=0 hands=2 block=7
+        weapon family="katana" power=33 channel="slash" penetration=90 reach=0 hands=2 block=7
         modifier stat="accuracy" kind="flat" amount=5
     }
 

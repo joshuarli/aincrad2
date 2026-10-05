@@ -251,7 +251,7 @@ world {
 battle {    item "highland-draught" ability="drink-draught" mirrors-item="Highland Draught"
 
     equipment "mesa-fleuret" slot="main-hand" integrity=164 encumbrance=3 mirrors-item="Mesa Fleuret" {
-        weapon family="rapier" power=11 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        weapon family="rapier" power=13 channel="pierce" penetration=140 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=7
     }
 
@@ -270,12 +270,12 @@ battle {    item "highland-draught" ability="drink-draught" mirrors-item="Highla
     }
 
     equipment "ur-broadblade" slot="main-hand" integrity=188 encumbrance=10 mirrors-item="Ur Broadblade" {
-        weapon family="greatsword" power=23 channel="slash" penetration=100 reach=1 hands=2 block=5
+        weapon family="greatsword" power=19 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }
 
     equipment "taurus-pick" slot="main-hand" integrity=194 encumbrance=6 mirrors-item="Taurus Pick" {
-        weapon family="war-pick" power=19 channel="pierce" penetration=320 reach=0 hands=1 block=7
+        weapon family="war-pick" power=17 channel="pierce" penetration=320 reach=0 hands=1 block=7
     }
 
     equipment "gale-staff" slot="main-hand" integrity=200 encumbrance=5 mirrors-item="Gale Staff" {
@@ -284,7 +284,7 @@ battle {    item "highland-draught" ability="drink-draught" mirrors-item="Highla
     }
 
     equipment "kingbreaker-axe" slot="main-hand" integrity=206 encumbrance=12 mirrors-item="Kingbreaker Axe" {
-        weapon family="greataxe" power=27 channel="slash" penetration=100 reach=1 hands=2 block=5
+        weapon family="greataxe" power=21 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
     }
 

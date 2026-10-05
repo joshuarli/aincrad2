@@ -55,11 +55,14 @@ fn protection(out: &mut String, indent: &str, protection: &Protection) {
     }
 }
 
-/// A plain weapon's power for a weapon type: what `import` gives the stock piece.
-fn stock_power(kind: &WeaponTypeCard, moves: &[&MoveCard]) -> u32 {
+/// A plain weapon's power for a weapon type. A slower weapon hits harder, but not in
+/// proportion: armor and toughness take the same from every blow, so power that only
+/// kept pace with the swing would make the slow weapon best at everything. A sword's
+/// swing of 28 ticks gives its 14; a hand more on the haft adds one.
+pub(crate) fn stock_power(kind: &WeaponTypeCard, moves: &[&MoveCard]) -> u32 {
     let basic = moves.iter().find(|card| card.id == kind.basic_move);
     let swing = basic.map_or(28, |card| u32::from(card.startup) + u32::from(card.recovery));
-    (14 * swing + 14) / 28 + u32::from(kind.hands == 2) * 2
+    10 + swing / 7 + u32::from(kind.hands == 2)
 }
 
 struct Writer<'a, 'b> {

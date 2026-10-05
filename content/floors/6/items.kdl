@@ -251,7 +251,7 @@ world {
 battle {    item "quarry-draught" ability="drink-draught" mirrors-item="Quarry Draught"
 
     equipment "stachion-war-pick" slot="main-hand" integrity=252 encumbrance=6 mirrors-item="Stachion War Pick" {
-        weapon family="war-pick" power=25 channel="pierce" penetration=320 reach=0 hands=1 block=7
+        weapon family="war-pick" power=23 channel="pierce" penetration=320 reach=0 hands=1 block=7
     }
 
     equipment "quarry-maul" slot="main-hand" integrity=258 encumbrance=10 mirrors-item="Quarry Maul" {
@@ -275,17 +275,17 @@ battle {    item "quarry-draught" ability="drink-draught" mirrors-item="Quarry D
     }
 
     equipment "block-halberd" slot="main-hand" integrity=282 encumbrance=9 mirrors-item="Block Halberd" {
-        weapon family="halberd" power=30 channel="slash" penetration=140 reach=1 hands=2 block=5
+        weapon family="halberd" power=26 channel="slash" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
     equipment "golem-splitter" slot="main-hand" integrity=288 encumbrance=12 mirrors-item="Golem Splitter" {
-        weapon family="greataxe" power=33 channel="slash" penetration=100 reach=1 hands=2 block=5
+        weapon family="greataxe" power=27 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
     }
 
     equipment "right-angle-blade" slot="main-hand" integrity=294 encumbrance=10 mirrors-item="Right-Angle Blade" {
-        weapon family="greatsword" power=33 channel="slash" penetration=100 reach=1 hands=2 block=5
+        weapon family="greatsword" power=29 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }
 

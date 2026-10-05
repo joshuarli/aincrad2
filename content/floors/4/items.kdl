@@ -251,7 +251,7 @@ world {
 battle {    item "canal-draught" ability="drink-draught" mirrors-item="Canal Draught"
 
     equipment "rovia-rapier" slot="main-hand" integrity=208 encumbrance=3 mirrors-item="Rovia Rapier" {
-        weapon family="rapier" power=15 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        weapon family="rapier" power=17 channel="pierce" penetration=140 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=7
     }
 
@@ -275,16 +275,16 @@ battle {    item "canal-draught" ability="drink-draught" mirrors-item="Canal Dra
     }
 
     equipment "shell-pick" slot="main-hand" integrity=238 encumbrance=6 mirrors-item="Shell Pick" {
-        weapon family="war-pick" power=23 channel="pierce" penetration=320 reach=0 hands=1 block=7
+        weapon family="war-pick" power=21 channel="pierce" penetration=320 reach=0 hands=1 block=7
     }
 
     equipment "quay-halberd" slot="main-hand" integrity=244 encumbrance=9 mirrors-item="Quay Halberd" {
-        weapon family="halberd" power=26 channel="slash" penetration=140 reach=1 hands=2 block=5
+        weapon family="halberd" power=22 channel="slash" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
     equipment "hippocampus-glaive" slot="main-hand" integrity=250 encumbrance=9 mirrors-item="Hippocampus Glaive" {
-        weapon family="halberd" power=28 channel="slash" penetration=140 reach=1 hands=2 block=5
+        weapon family="halberd" power=24 channel="slash" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 

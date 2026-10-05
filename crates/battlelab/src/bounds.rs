@@ -40,6 +40,10 @@ pub const OFF_COST_OF_FULL: u64 = 850;
 pub const CAUTIOUS_FLEES_MORE: i64 = 100;
 /// No doctrine may win more than this share against every other doctrine, permille.
 pub const DOMINANT_WIN: i64 = 700;
+/// A weapon or doctrine is dominant if it wins that much against at least this share of the rest, permille.
+pub const DOMINANT_SPREAD: usize = 800;
+/// Seeds a tournament pairing is fought over (each from both sides).
+pub const TOURNAMENT_SEEDS: u32 = 150;
 /// Duels the stall check runs, and the stalemates allowed among them, permille.
 pub const STALL_DUELS: u64 = 10_000;
 pub const STALL_LIMIT: u64 = 1;

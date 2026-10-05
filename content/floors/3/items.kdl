@@ -251,7 +251,7 @@ world {
 battle {    item "mist-draught" ability="drink-draught" mirrors-item="Mist Draught"
 
     equipment "fog-needle" slot="main-hand" integrity=186 encumbrance=3 mirrors-item="Fog Needle" {
-        weapon family="rapier" power=13 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        weapon family="rapier" power=15 channel="pierce" penetration=140 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=7
     }
 
@@ -280,12 +280,12 @@ battle {    item "mist-draught" ability="drink-draught" mirrors-item="Mist Draug
     }
 
     equipment "sentinel-greatsword" slot="main-hand" integrity=222 encumbrance=10 mirrors-item="Sentinel Greatsword" {
-        weapon family="greatsword" power=25 channel="slash" penetration=100 reach=1 hands=2 block=5
+        weapon family="greatsword" power=21 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }
 
     equipment "nerius-cleaver" slot="main-hand" integrity=228 encumbrance=12 mirrors-item="Nerius Cleaver" {
-        weapon family="greataxe" power=29 channel="slash" penetration=100 reach=1 hands=2 block=5
+        weapon family="greataxe" power=23 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
     }
 

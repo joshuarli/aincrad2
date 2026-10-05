@@ -123,7 +123,7 @@ battle {
 
     // The plain two-handed axe: numbers derived from the timing of its basic attack.
     equipment "greataxe" slot="main-hand" integrity=140 encumbrance=15 {
-        weapon family="greataxe" power=22 channel="slash" penetration=0 reach=1 hands=2 block=5
+        weapon family="greataxe" power=16 channel="slash" penetration=0 reach=1 hands=2 block=5
     }
 }
 

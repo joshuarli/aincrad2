@@ -1,0 +1,252 @@
+//! Round-robin tournaments: every weapon against every weapon, every doctrine against
+//! every doctrine, the same duel fought from both sides over many seeds. What comes out
+//! is who beats whom and at what cost, and whether anything beats nearly everything.
+
+use std::fmt::Write as _;
+
+use a2_battle::pack::EquipKind;
+use a2_battle::{ActorId, Arena, CombatantSetup, DoctrineId, EquipmentId, Equipped, Limits, LifeState, Objective, Recorder, Setup, SideId, SideResult, SideSetup, SpeciesId};
+use rayon::prelude::*;
+
+use crate::bounds;
+use crate::lab::Lab;
+
+/// One side of a duel: a person with a weapon, perhaps a mail shirt, and a way of fighting.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Entrant {
+    pub name: String,
+    pub weapon: EquipmentId,
+    pub armor: Option<EquipmentId>,
+    pub doctrine: DoctrineId,
+}
+
+/// What a pairing came to over its fights, from the row entrant's side.
+#[derive(Clone, Copy, Default, Debug, serde::Serialize)]
+pub struct Pairing {
+    pub fights: u32,
+    pub wins: u32,
+    pub losses: u32,
+    /// Fights that ran to the limit or ended with nobody the winner.
+    pub unresolved: u32,
+    pub ticks: u64,
+    /// Times the row entrant died, was maimed for good, or broke off.
+    pub deaths: u32,
+    pub maimed: u32,
+    pub fled: u32,
+    /// Vitality the row entrant had left when it won, permille, summed over its wins.
+    pub left: u64,
+}
+
+impl Pairing {
+    pub fn win_rate(&self) -> u32 { (self.wins * 1000).checked_div(self.fights).unwrap_or(0) }
+}
+
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct Table {
+    pub title: String,
+    pub names: Vec<String>,
+    /// `cells[row][column]`: how the row entrant did against the column entrant.
+    pub cells: Vec<Vec<Pairing>>,
+    pub seeds: u32,
+}
+
+impl Table {
+    /// Entrants that win at least `DOMINANT_WIN` against at least `DOMINANT_SPREAD` of the others.
+    pub fn dominant(&self) -> Vec<(String, usize, usize)> {
+        self.names.iter().enumerate().filter_map(|(row, name)| {
+            let others = self.names.len() - 1;
+            let beaten = (0..self.names.len()).filter(|&column| column != row && i64::from(self.cells[row][column].win_rate()) >= bounds::DOMINANT_WIN).count();
+            (others > 0 && beaten * 1000 >= others * bounds::DOMINANT_SPREAD).then(|| (name.clone(), beaten, others))
+        }).collect()
+    }
+
+    /// Mean win rate of each entrant against all the others, permille, best first.
+    pub fn standing(&self) -> Vec<(String, u32)> {
+        let mut rows: Vec<(String, u32)> = self.names.iter().enumerate().map(|(row, name)| {
+            let (wins, fights) = (0..self.names.len()).filter(|&column| column != row).fold((0u32, 0u32), |(wins, fights), column| (wins + self.cells[row][column].wins, fights + self.cells[row][column].fights));
+            (name.clone(), (wins * 1000).checked_div(fights).unwrap_or(0))
+        }).collect();
+        rows.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        rows
+    }
+}
+
+fn by_name<T>(list: &[T], name: impl Fn(&T) -> &str, wanted: &str) -> Option<u16> { list.iter().position(|item| name(item) == wanted).map(|index| index as u16) }
+
+fn fighter(lab: &Lab, human: SpeciesId, entrant: &Entrant, id: u16) -> CombatantSetup {
+    let pack = &lab.pack;
+    let wear = |equipment: EquipmentId| Equipped { slot: pack.equipment[equipment.index()].slot, equipment, integrity: pack.equipment[equipment.index()].integrity, quality: 1000, provenance: 0 };
+    let mut build = a2_battle::Build::default();
+    // Practised enough with what they hold to have every technique of it: the question
+    // is what the weapon can do, not what a novice can.
+    if let EquipKind::Weapon(weapon) = &pack.equipment[entrant.weapon.index()].kind { build.proficiency.push((weapon.family, 1000)); }
+    CombatantSetup {
+        id: ActorId(id), side: SideId(id as u8), species: human, body: pack.species[human.index()].body, attributes: Vec::new(), build,
+        equipment: std::iter::once(entrant.weapon).chain(entrant.armor).map(wear).collect(), consumables: Vec::new(), injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(),
+        knowledge: Vec::new(), doctrine: entrant.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
+    }
+}
+
+/// One duel between two entrants; the first is side 0.
+fn duel(lab: &Lab, human: SpeciesId, first: &Entrant, second: &Entrant, seed: u64) -> Setup {
+    Setup { seed, limits: Limits { max_events: 40_000, max_ticks: 6000 }, arena: Arena { zones: Vec::new(), bands: 1 },
+        sides: vec![SideSetup { id: SideId(0), objective: Objective::Kill, orders: Vec::new() }, SideSetup { id: SideId(1), objective: Objective::Kill, orders: Vec::new() }],
+        combatants: vec![fighter(lab, human, first, 0), fighter(lab, human, second, 1)], script: Vec::new() }
+}
+
+/// Fights every pairing from both sides over `seeds` seeds.
+pub fn round_robin(lab: &Lab, title: &str, entrants: &[Entrant], seeds: u32) -> Result<Table, String> {
+    let human = SpeciesId(by_name(&lab.pack.species, |species| &species.name, "human").ok_or("the pack has no human species")?);
+    let pairs: Vec<(usize, usize)> = (0..entrants.len()).flat_map(|row| (row + 1..entrants.len()).map(move |column| (row, column))).collect();
+    let fought: Vec<((usize, usize), Pairing, Pairing)> = pairs.par_iter().map(|&(row, column)| {
+        let (mut ours, mut theirs) = (Pairing::default(), Pairing::default());
+        for seed in 0..u64::from(seeds) {
+            // Each seed is fought twice with the sides exchanged, so that who stands where is nobody's edge.
+            for swapped in [false, true] {
+                let (first, second) = if swapped { (&entrants[column], &entrants[row]) } else { (&entrants[row], &entrants[column]) };
+                let outcome = a2_battle::resolve(&lab.pack, &duel(lab, human, first, second, seed * 2 + u64::from(swapped) + 1), &mut a2_battle::Doctrine::new(&lab.pack), Recorder::Off);
+                let won = |side: u8| outcome.results.iter().any(|(id, result)| id.0 == side && *result == SideResult::Won);
+                for (pairing, side) in [(&mut ours, u8::from(swapped)), (&mut theirs, u8::from(!swapped))] {
+                    let carry = &outcome.carryover[usize::from(side)];
+                    pairing.fights += 1;
+                    pairing.ticks += u64::from(outcome.duration);
+                    pairing.wins += u32::from(won(side));
+                    pairing.losses += u32::from(won(1 - side));
+                    pairing.unresolved += u32::from(!won(0) && !won(1));
+                    pairing.deaths += u32::from(!carry.alive);
+                    pairing.maimed += u32::from(carry.alive && carry.injuries.iter().any(|injury| injury.permanent));
+                    pairing.fled += u32::from(carry.status == LifeState::Fled);
+                    if won(side) { pairing.left += (i64::from(carry.vitality.max(0)) * 1000 / i64::from(carry.vitality_max.max(1))) as u64; }
+                }
+            }
+        }
+        ((row, column), ours, theirs)
+    }).collect();
+    let mut cells = vec![vec![Pairing::default(); entrants.len()]; entrants.len()];
+    for ((row, column), ours, theirs) in fought { cells[row][column] = ours; cells[column][row] = theirs; }
+    Ok(Table { title: title.to_owned(), names: entrants.iter().map(|entrant| entrant.name.clone()).collect(), cells, seeds })
+}
+
+/// Every plain weapon a person can hold in the main hand, fought by one competent doctrine.
+pub fn weapons(lab: &Lab, armor: Option<&str>, doctrine: &str) -> Result<Vec<Entrant>, String> {
+    let pack = &lab.pack;
+    let doctrine = DoctrineId(by_name(&pack.doctrines, |doctrine| &doctrine.name, doctrine).ok_or_else(|| format!("the pack has no doctrine {doctrine}"))?);
+    let armor = armor.map(|name| by_name(&pack.equipment, |equipment| &equipment.name, name).map(EquipmentId).ok_or_else(|| format!("the pack has no armor {name}"))).transpose()?;
+    let main_hand = by_name(&pack.slots, |slot| slot.as_str(), "main-hand").ok_or("the pack has no main-hand slot")?;
+    Ok(pack.equipment.iter().enumerate().filter(|(_, equipment)| {
+        // The kind itself, not a named piece of it: nothing the world sells and nothing a creature grows.
+        matches!(equipment.kind, EquipKind::Weapon(_)) && !equipment.natural && equipment.mirrors.is_none() && u16::from(equipment.slot.0) == main_hand
+    }).filter(|(_, equipment)| match &equipment.kind {
+        // A weapon people practise: its type has at least one technique that asks for skill.
+        EquipKind::Weapon(weapon) => pack.families[weapon.family.index()].abilities.iter().any(|ability| pack.abilities[ability.index()].proficiency > 0),
+        EquipKind::Armor(_) => false,
+    }).map(|(index, equipment)| Entrant { name: equipment.name.clone(), weapon: EquipmentId(index as u16), armor, doctrine }).collect())
+}
+
+/// One weapon in the hands of every way of fighting a person might have.
+pub fn doctrines(lab: &Lab, weapon: &str, names: &[&str]) -> Result<Vec<Entrant>, String> {
+    let pack = &lab.pack;
+    let weapon = EquipmentId(by_name(&pack.equipment, |equipment| &equipment.name, weapon).ok_or_else(|| format!("the pack has no weapon {weapon}"))?);
+    names.iter().map(|name| Ok(Entrant { name: (*name).to_owned(), weapon, armor: None, doctrine: DoctrineId(by_name(&pack.doctrines, |doctrine| &doctrine.name, name).ok_or_else(|| format!("the pack has no doctrine {name}"))?) })).collect()
+}
+
+/// The tournaments run as a matter of course: plain weapons bare and in mail under one
+/// competent doctrine, and one sword under every way of fighting written for a person.
+pub fn standard(lab: &Lab, seeds: u32) -> Result<Vec<Table>, String> {
+    Ok(vec![
+        round_robin(lab, "Weapons, unarmored", &weapons(lab, None, "skilled")?, seeds)?,
+        round_robin(lab, "Weapons, in a mail shirt", &weapons(lab, Some("mail-shirt"), "skilled")?, seeds)?,
+        round_robin(lab, "Doctrines, longsword", &doctrines(lab, "longsword", &["swing", "bold", "cautious", "opportunist", "skilled", "honorable", "duelist", "adventurer"])?, seeds)?,
+    ])
+}
+
+/// The table as text: standings, then anything that beats nearly everything.
+pub fn report(table: &Table) -> String {
+    let mut out = format!("{} ({} entrants, {} fights a pairing)\n", table.title, table.names.len(), table.seeds * 2);
+    for (name, rate) in table.standing() { let _ = writeln!(out, "  {name:<18} wins {:>3}.{}% of its fights", rate / 10, rate % 10); }
+    let dominant = table.dominant();
+    if dominant.is_empty() { let _ = writeln!(out, "  nothing wins {}% against {}% of the field", bounds::DOMINANT_WIN / 10, bounds::DOMINANT_SPREAD / 10); }
+    for (name, beaten, others) in dominant { let _ = writeln!(out, "  DOMINANT {name}: wins {}% or more against {beaten} of {others}", bounds::DOMINANT_WIN / 10); }
+    out
+}
+
+fn escape(text: &str) -> String { text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;") }
+
+/// The tables as one standalone page: a win-rate matrix each, coloured by who had the better of it.
+pub fn dashboard(tables: &[Table], budget: &[String]) -> String {
+    let mut out = String::from("<!doctype html><meta charset=\"utf-8\"><title>Battle dashboard</title><style>body{font:14px/1.4 system-ui,sans-serif;margin:2rem;color:#1c1b19;background:#faf8f3}h1{font-size:1.4rem}h2{font-size:1.1rem;margin-top:2.2rem}table{border-collapse:collapse;margin:.6rem 0}th,td{padding:.25rem .45rem;text-align:right;font-variant-numeric:tabular-nums}th{font-weight:600;white-space:nowrap}th.side{text-align:left}td{min-width:2.6rem}td.self{background:#e9e5da;color:#9a958a}p.note{max-width:60rem;color:#4d4a43}.flag{color:#a3261b;font-weight:600}pre{background:#f0ede4;padding:.8rem;overflow:auto}</style><h1>Battle dashboard</h1><p class=\"note\">Each cell is how often the row beats the column, in percent, over duels fought from both sides. Green rows have the better of that pairing, red the worse. Hover a cell for how long the fights ran and what they cost the row.</p>");
+    for table in tables {
+        let _ = write!(out, "<h2>{}</h2><p class=\"note\">{} fights a pairing.", escape(&table.title), table.seeds * 2);
+        let dominant = table.dominant();
+        if dominant.is_empty() { let _ = write!(out, " Nothing wins {}% against {}% of the field.", bounds::DOMINANT_WIN / 10, bounds::DOMINANT_SPREAD / 10); }
+        for (name, beaten, others) in &dominant { let _ = write!(out, " <span class=\"flag\">{} wins {}% or more against {beaten} of {others}.</span>", escape(name), bounds::DOMINANT_WIN / 10); }
+        out.push_str("</p><table><tr><th></th>");
+        for name in &table.names { let _ = write!(out, "<th>{}</th>", escape(name)); }
+        out.push_str("<th>all</th></tr>");
+        let standing = table.standing();
+        for (row, name) in table.names.iter().enumerate() {
+            let _ = write!(out, "<tr><th class=\"side\">{}</th>", escape(name));
+            for column in 0..table.names.len() {
+                if row == column { out.push_str("<td class=\"self\">·</td>"); continue; }
+                let cell = &table.cells[row][column];
+                let rate = cell.win_rate();
+                // From red at no wins through paper at even to green at every win.
+                let (hue, strength) = if rate >= 500 { (140, rate - 500) } else { (8, 500 - rate) };
+                let fights = cell.fights.max(1);
+                let _ = write!(out, "<td style=\"background:hsl({hue} 55% {}%)\" title=\"{} ticks a fight; row dies {}%, maimed {}%, breaks off {}%, unresolved {}%; {}% of its vitality left when it wins\">{}</td>",
+                    96 - strength * 34 / 500, cell.ticks / u64::from(fights), cell.deaths * 100 / fights, cell.maimed * 100 / fights, cell.fled * 100 / fights, cell.unresolved * 100 / fights, (cell.left / u64::from(cell.wins.max(1))) / 10, rate / 10);
+            }
+            let overall = standing.iter().find(|(known, _)| known == name).map_or(0, |(_, rate)| *rate);
+            let _ = write!(out, "<th>{}</th></tr>", overall / 10);
+        }
+        out.push_str("</table>");
+    }
+    if !budget.is_empty() {
+        out.push_str("<h2>What each technique is worth</h2><p class=\"note\">Expected damage a tick at nominal power, and what else each technique does.</p><pre>");
+        for line in budget { out.push_str(&escape(line)); out.push('\n'); }
+        out.push_str("</pre>");
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tests::lab;
+
+    #[test]
+    fn the_field_is_the_weapons_people_practise_and_nothing_else() {
+        let lab = lab();
+        let names: Vec<String> = weapons(&lab, None, "skilled").unwrap().into_iter().map(|entrant| entrant.name).collect();
+        for held in ["longsword", "spear", "warhammer", "rapier", "greataxe", "katana"] { assert!(names.iter().any(|name| name == held), "{held} is in the field: {names:?}"); }
+        // Nothing a creature grows or carries, nothing the world sells by name, nothing worn at the belt.
+        for other in ["fists", "dire-wolf-fangs", "sentinel-poleaxe", "kobold-cleaver", "anneal-blade", "dagger", "lord-talwar"] { assert!(!names.iter().any(|name| name == other), "{other} is not in the field"); }
+    }
+
+    #[test]
+    fn a_weapon_against_itself_is_an_even_fight_and_every_fight_is_counted_once_a_side() {
+        let lab = lab();
+        let sword = weapons(&lab, None, "skilled").unwrap().into_iter().find(|entrant| entrant.name == "longsword").unwrap();
+        let table = round_robin(&lab, "mirror", &[sword.clone(), Entrant { name: "longsword again".into(), ..sword }], 100).unwrap();
+        let (ours, theirs) = (table.cells[0][1], table.cells[1][0]);
+        assert_eq!((ours.fights, theirs.fights), (200, 200));
+        assert_eq!((ours.wins, ours.losses, ours.unresolved), (theirs.losses, theirs.wins, theirs.unresolved), "one's win is the other's loss");
+        assert_eq!(ours.wins + ours.losses + ours.unresolved, ours.fights);
+        assert!((400..=600).contains(&ours.win_rate()), "the same weapon in the same hands wins {}‰ against itself", ours.win_rate());
+        assert!(table.dominant().is_empty());
+    }
+
+    #[test]
+    fn what_beats_nearly_everything_is_named_and_what_beats_only_some_is_not() {
+        let cell = |wins: u32| Pairing { fights: 100, wins, losses: 100 - wins, ..Pairing::default() };
+        let names: Vec<String> = ["tyrant", "bully", "a", "b", "c", "d"].iter().map(|name| (*name).to_owned()).collect();
+        // The tyrant wins 80 of 100 against everyone; the bully against three of the five others.
+        let rate = |row: usize, column: usize| match (row, column) { (0, _) => 80, (_, 0) => 20, (1, 2..=4) => 80, (2..=4, 1) => 20, _ => 50 };
+        let cells = (0..6).map(|row| (0..6).map(|column| if row == column { Pairing::default() } else { cell(rate(row, column)) }).collect()).collect();
+        let table = Table { title: "made up".into(), names, cells, seeds: 50 };
+        assert_eq!(table.dominant(), vec![("tyrant".to_owned(), 5, 5)]);
+        assert_eq!(table.standing()[0], ("tyrant".to_owned(), 800));
+        let page = dashboard(&[table], &["slash: 1.0 a tick".to_owned()]);
+        assert!(page.contains("tyrant wins 70% or more against 5 of 5") && page.contains("<td class=\"self\">") && page.contains("slash: 1.0 a tick"));
+    }
+}

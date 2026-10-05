@@ -98,6 +98,18 @@ enum Cmd {
         #[arg(long)]
         write: bool,
     },
+    /// Fight every weapon against every weapon and every doctrine against every doctrine; report who beats whom and whether anything beats nearly everything.
+    Tournament {
+        /// Seeds a pairing is fought over; each is fought from both sides.
+        #[arg(long, default_value_t = a2_battlelab::bounds::TOURNAMENT_SEEDS)]
+        seeds: u32,
+        /// Also write the tables and the technique budget as a standalone HTML page.
+        #[arg(long)]
+        dashboard: Option<PathBuf>,
+        /// Print the tables as JSON instead of standings.
+        #[arg(long)]
+        json: bool,
+    },
     /// Run the health suites; nonzero exit on any failure.
     Check {
         /// Include the heavy sweeps.
@@ -163,6 +175,18 @@ fn main() -> Result<ExitCode> {
         Cmd::TraceDiff { a, b } => {
             let load = |path: &PathBuf| -> Result<a2_battle::Outcome> { serde_json::from_slice(&std::fs::read(path).into_diagnostic()?).into_diagnostic() };
             println!("{}", diff::report(&load(&a)?.log, &load(&b)?.log));
+        }
+        Cmd::Tournament { seeds, dashboard, json } => {
+            let lab = Lab::load(&cli.sources)?;
+            let tables = a2_battlelab::tournament::standard(&lab, seeds).map_err(|error| miette::miette!("{error}"))?;
+            if json { println!("{}", serde_json::to_string_pretty(&tables).into_diagnostic()?); }
+            else { for table in &tables { print!("{}", a2_battlelab::tournament::report(table)); } }
+            if let Some(path) = dashboard {
+                if let Some(parent) = path.parent() { std::fs::create_dir_all(parent).into_diagnostic()?; }
+                std::fs::write(&path, a2_battlelab::tournament::dashboard(&tables, &a2_cardinal::battle::lint::budget_report(&lab.pack))).into_diagnostic()?;
+                println!("dashboard: {}", path.display());
+            }
+            if tables.iter().any(|table| !table.dominant().is_empty()) { std::process::exit(1); }
         }
         Cmd::Bench { scenario, fights, write } => {
             let lab = Lab::load(&cli.sources)?;

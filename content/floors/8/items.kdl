@@ -251,7 +251,7 @@ world {
 battle {    item "canopy-draught" ability="drink-draught" mirrors-item="Canopy Draught"
 
     equipment "frieven-fleuret" slot="main-hand" integrity=296 encumbrance=3 mirrors-item="Frieven Fleuret" {
-        weapon family="rapier" power=23 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        weapon family="rapier" power=25 channel="pierce" penetration=140 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=7
     }
 
@@ -266,7 +266,7 @@ battle {    item "canopy-draught" ability="drink-draught" mirrors-item="Canopy D
     }
 
     equipment "mantis-pick" slot="main-hand" integrity=314 encumbrance=6 mirrors-item="Mantis Pick" {
-        weapon family="war-pick" power=29 channel="pierce" penetration=320 reach=0 hands=1 block=7
+        weapon family="war-pick" power=27 channel="pierce" penetration=320 reach=0 hands=1 block=7
     }
 
     equipment "canopy-spear" slot="main-hand" integrity=320 encumbrance=5 mirrors-item="Canopy Spear" {
@@ -280,12 +280,12 @@ battle {    item "canopy-draught" ability="drink-draught" mirrors-item="Canopy D
     }
 
     equipment "crown-halberd" slot="main-hand" integrity=332 encumbrance=9 mirrors-item="Crown Halberd" {
-        weapon family="halberd" power=34 channel="slash" penetration=140 reach=1 hands=2 block=5
+        weapon family="halberd" power=30 channel="slash" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
     equipment "canopy-kings-axe" slot="main-hand" integrity=338 encumbrance=12 mirrors-item="Canopy King's Axe" {
-        weapon family="greataxe" power=39 channel="slash" penetration=100 reach=1 hands=2 block=5
+        weapon family="greataxe" power=33 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
     }
 

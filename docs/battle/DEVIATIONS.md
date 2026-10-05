@@ -291,3 +291,9 @@ What: M7.4 asks for raid doctrines with roles, orders as utility modifiers, focu
 Why: World raids are two or three people; a role system would have nobody to assign. The engine vocabulary is in place for when raids are larger.
 Evidence: `boss-floor1-tail` exercises a focus-part order end to end.
 Undo: Not applicable; follow-up when raids of six or more are common.
+
+### 2026-10-05 Plain aggression beats the defensive doctrines in a duel between people  [PARTIAL]
+What: `battlelab tournament` fights every practised weapon against every other and every person's doctrine against every other. Among thirteen plain weapons nothing wins 70% against 80% of the field, bare or in mail (best 70%, worst 37%; halberd and staff are weak). Among doctrines with a longsword, `skilled` (a skill when there is breath for it, otherwise the plain cut, never a guard) wins 70% or more against all seven others, including 75% against `duelist` and 81% against `adventurer`, the doctrine every player in a world fights by.
+Why: Not tuned. Dodging, watching, feinting and the riposte cost more tempo than they return when the other fighter simply keeps cutting, and what they return is set by numbers (the dodge's evasion, the riposte's weight, the read bonus) that every world fight depends on, the boss's calibration included. Changing them is a recalibration of the first floor, not a content tweak.
+Evidence: `runs/battle-review/m8/dashboard.html` (`make battle-dashboard`); `battlelab tournament` exits nonzero while anything is dominant.
+Undo: Raise what defense returns in `content/rules/battle/` (the `dodging` status, `riposte`, `read-evasion`) until `duelist` holds its own against `skilled`, then re-run `boss-clears`, the floor scenarios and a 40-seed world batch.

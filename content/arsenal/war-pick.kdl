@@ -123,7 +123,7 @@ battle {
 
     // The plain war pick: numbers derived from the timing of its basic attack.
     equipment "war-pick" slot="main-hand" integrity=120 encumbrance=5 {
-        weapon family="war-pick" power=16 channel="pierce" penetration=300 reach=0 hands=1 block=7
+        weapon family="war-pick" power=14 channel="pierce" penetration=300 reach=0 hands=1 block=7
     }
 }
 
