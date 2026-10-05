@@ -153,8 +153,9 @@ Ordered hits preserve attackers, targets, attack, defense, integer variance,
 surprise multipliers, damage and HP before and immediately after damage.
 Automatic potion healing is a separate step, followed by death receipts where
 applicable. Final results distinguish victory, defeat, an unresolved encounter
-and an episode retreat. Retreat after winning an encounter records the retreat
-result while the hits still show that all monsters were defeated.
+and retreat from an unresolved battle. Retreating from the hunting episode
+after defeating every monster preserves the encounter victory; the linked
+retreat receipt records why hunting stopped.
 
 Retained records link the chronicle events produced by the encounter, including
 deaths, saved survivors, boss attempts, surprises, clears and retreats. History

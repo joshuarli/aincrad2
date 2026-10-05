@@ -192,8 +192,10 @@ impl World {
                 outcome.retreated=true;
                 let event=self.record("retreated",members.clone(),location,None,None,i32::from(group.monster.0));
                 if self.battles.len()>battle_start {
-                    let living=!self.living_members(&members).is_empty();let battle=self.battles.last_mut().expect("retained encounter");
-                    battle.events.push(event);if living {battle.result=BattleResult::Retreated;}
+                    let battle=self.battles.last_mut().expect("retained encounter");
+                    battle.events.push(event);
+                    // An episode can stop after a victory; only unfinished battles retreat.
+                    if battle.result==BattleResult::Unresolved {battle.result=BattleResult::Retreated;}
                 }
                 break;
             }
