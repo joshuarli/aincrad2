@@ -556,10 +556,22 @@ mod tests {
     }
 
     #[test]
-    fn raid_retreat_links_its_receipt_to_the_encounter() {
+    fn victory_before_episode_retreat_keeps_its_result_and_receipt() {
         let mut world=boss_fixture();world.players[0].body.hp=100;
         world.players[0].policy.retreat_below=Permille::ONE;
         assert!(world.encounters(PlayerId(0),LocationId(0),60,4,EpisodeId(0)).retreated);
+        let battle=&world.battles[0];assert_eq!(battle.result,BattleResult::Won);
+        let event=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="retreated").unwrap();
+        assert!(battle.events.contains(&event.id));world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn retreat_from_an_unfinished_raid_encounter_records_retreat() {
+        let mut world=boss_fixture();world.players[0].body.hp=100;
+        world.players[0].policy.retreat_below=Permille::ONE;
+        world.content.monsters[0].hp=10000;world.content.monsters[0].attack=0;
+        let outcome=world.encounters(PlayerId(0),LocationId(0),60,4,EpisodeId(0));
+        assert!(outcome.retreated);assert_eq!(outcome.wins,0);
         let battle=&world.battles[0];assert_eq!(battle.result,BattleResult::Retreated);
         let event=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="retreated").unwrap();
         assert!(battle.events.contains(&event.id));world.validate_invariants().unwrap();
