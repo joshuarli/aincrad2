@@ -23,14 +23,18 @@ and return with the observer, below.
 
 ## The plan
 
-Three campaigns, in this order. Each has its own document, its own milestones and its
+Four campaigns, in this order. Each has its own document, its own milestones and its
 own exit. A campaign that fails its exit sends work *inward* (a better simulation),
 never *outward* (more content).
 
 ```
-performance ──► enrichment ──► ten floors ──► (the observer, society, the game)
-   PERF.md       ENRICHMENT.md    below
+performance ──► enrichment ──► the frontier ──► ten floors ──► (the observer, society, the game)
+   PERF.md       ENRICHMENT.md    FRONTIER.md      below
 ```
+
+Between the second and the third the owner reads the HTML history of an enriched
+first floor. That review is a stopping point: the third campaign begins after it and
+may be changed by it.
 
 ### 1. Performance
 
@@ -76,33 +80,65 @@ lives more distinct than before; nothing added is left without two measured effe
 on things that already existed. E0 to E3 (primitives, the sheet, the cast, making)
 stand as a release on their own.
 
-### 3. Ten floors
+### 3. The frontier: three floors, and the people who clear them together
 
-**Why third.** The floors exist as content: zones, creatures, bosses and gear for
-floors 2 to 10 are in the tree, compile, fight and are narrated. They are not built
-into the world, not calibrated, and mostly written from one template.
+**Why third.** Enrichment deepens one life at a time. What stays thin is what several
+people do together over weeks, and there is no time for it: floor 1 clears on day 18
+to 49 (median about 22) and the run ends there. Enrichment reports honestly where a
+gate could not be met for want of time; this campaign's first milestone is what lifts
+that limit.
 
-**What it takes** (to be planned in full when the second campaign ends):
+**What.** [FRONTIER.md](FRONTIER.md), milestones F0 to F7:
 
-- **The world goes on.** Clearing a floor opens the next for everyone, with a gate
-  between town hubs. The highest floor becomes a run parameter; a run ends when it is
-  cleared or everyone is dead. Travel, knowledge and prices span floors.
-- **Calibration, floor by floor.** Each floor's creatures and boss are tuned with
-  `battlelab sweep` against parties of that floor's levels, then judged by world
-  batch, as the first floor was. No floor is listed in `pack.kdl` before it passes.
-- **Real writing.** The first pack's creatures share their lore and tells. Each floor's
-  bestiary is rewritten so that no two creatures read alike, as the first floor's now do.
+- **Three floors, each longer** (F0). Floors 2 and 3 are in the tree as content and
+  are rewritten, calibrated with `battlelab sweep`, judged by world batch and only
+  then listed in `pack.kdl`; their enrichment content is imported with them. Clearing
+  a floor opens the next and a gate between town hubs; the highest floor becomes a
+  run parameter. Every floor, the first included, is made long enough to live on by
+  giving the world more to do before its boss can fall (a labyrinth with depth, a
+  field boss at its door, a boss that wants a prepared raid of real size), never by
+  padding or grind. Enrichment's gates that went unmet for want of time are measured
+  again here.
+- **Organisations**: companies from the first day, guilds by charter from the third
+  floor's quest; a purse, a store, a hall, policies and pooled knowledge. No group
+  mind: leaders decide with their own beliefs, and membership is a commitment.
+- **Builds**: weapon and support skills competing for slots, a technique loadout,
+  build nodes that work, five kinds of tempering.
+- **The raid as a campaign**: what a labyrinth holds, scouting that can be wrong, a
+  briefing, assigned tasks, blame; two small quest graphs.
+- **Relationship roles** recognised from history, and **local markets** whose prices
+  move.
+
+**Exit.** The plan's own: all hard gates pass, restated for a run five to eight
+times as long; a world clears the third floor in most seeds, in 120 to 200 days;
+guild histories pass a biography-style review; the hundred-biography review grades
+lives more shaped by relationships than at the end of enrichment. F0 stands as a
+release on its own.
+
+### 4. Ten floors
+
+**Why fourth.** Floors 4 to 10 exist as content: zones, creatures, bosses and gear
+are in the tree, compile, fight and are narrated. They are not built into the world,
+not calibrated, and mostly written from one template. The third campaign builds the
+machinery for a world of several floors and proves it on three.
+
+**What it takes** (to be planned in full when the third campaign ends):
+
+- **Calibration, floor by floor.** Each floor's creatures, field boss and boss are
+  tuned with `battlelab sweep` against parties of that floor's levels, then judged by
+  world batch, as the first three were. No floor is listed in `pack.kdl` before it
+  passes.
+- **Real writing.** Each floor's bestiary is rewritten so that no two creatures read
+  alike, and each floor gets its labyrinth, its rooms and its markets.
 - **Each floor's life.** The enrichment content for the floor (its keys, waters,
   dishes, books, chests, dwellings) is imported with it.
-- **Growth past level twelve.** What levels thirteen to forty-eight mean: skill slots,
-  techniques that open with proficiency, weapon tiers, what a tenth-floor smith can
-  make that a first-floor one cannot.
-- **More people, longer runs.** A hundred people thin out over ten floors, and ten
-  clears are most of a year. Population and run length are set from what the
-  performance campaign makes affordable; the history report has to stay readable at
-  ten times the events.
-- **Bosses that are not Illfang.** Nine more, each with phases, a wrong story about it
-  that people come to believe, and a part worth breaking.
+- **Growth past level twenty.** A fifth skill slot, weapon tiers, what a tenth-floor
+  smith can make that a third-floor one cannot.
+- **More people, longer runs.** People thin out over ten floors, and ten clears are
+  more than a year. Population and run length are set from what the third campaign
+  measured; the history report has to stay readable at several times the events.
+- **Bosses that are not Illfang.** Seven more, each with phases, a wrong story about
+  it that people come to believe, and a part worth breaking.
 
 **Exit.** Random biographies from the tenth floor read as well as random biographies
 from the first. A world reaches the tenth floor's boss in most seeds. Each floor is
@@ -162,27 +198,19 @@ Rust and generated as TS types.
 
 ### Society
 
-Extend depth into institutions and conflict.
+Extend depth into conflict and scale. Guilds and organisations were here; they are
+planned in [FRONTIER.md](FRONTIER.md).
 
 **Deliverables**
 
-- **Guilds as institutions.** Unlocked by a Floor 3 guild quest (canon). Guilds
-  are strategic agents in their own right: members, leader and officers,
-  treasury, shared inventory, **shared beliefs** (a guild knowledge pool with
-  access rules), policies (loot, recruitment, secrecy), goals, reputation,
-  alliances and rivalries. Guild-level commitments (contracts with smiths, raid
-  pacts). The core tension is modeled explicitly: personal goals vs guild goals,
-  friendships across guild lines, defection with knowledge.
-  Guilds are founded by players whose recurring parties and relationships make it
-  worth it — never assigned.
 - **Crime.** Player-killing and the orange cursor system, theft and fraud
   (including the upgrade-swap scam), bounties, safe-zone rules, harassment
   protection. Criminal careers become possible and costly. This is where the
   reputation system gets its sharpest test.
 - **1,000 players.** Hot/cold split of player state if profiling demands it;
   hierarchical fidelity *only if measured* and only keyed to simulation state.
-- **Event storylets (Cardinal events).** Field bosses, rare spawns, floor-clear
-  quests and seasonal events as authored interventions by the game layer, triggered
+- **Event storylets (Cardinal events).** Field bosses that appear on their own, rare
+  spawns, floor-clear quests and seasonal events as authored interventions by the game layer, triggered
   by world state — scarce opportunities that create competition and news
   ([STORYLETS.md §1](STORYLETS.md#event-storylets--cardinal-acts)).
 - **Relationship band crossings** in the chronicle, enabling `held-for`
@@ -190,8 +218,6 @@ Extend depth into institutions and conflict.
 
 **Gate**
 
-- Guild histories pass a biography-style review (founding causes, membership
-  turnover with reasons, at least one schism or merger in most seeds).
 - The emergence checklist still passes at 1,000 players across the ten floors
   (depth did not dilute), within the budget the performance campaign set.
 

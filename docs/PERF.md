@@ -1,6 +1,6 @@
 # The performance campaign
 
-The first of the three campaigns in [ROADMAP.md](ROADMAP.md). Its purpose is to leave
+The first of the campaigns in [ROADMAP.md](ROADMAP.md). Its purpose is to leave
 a simulation that does no accidental work, before the enrichment campaign puts more
 into every decision and ten floors multiply everything by ten.
 

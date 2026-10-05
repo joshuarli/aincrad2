@@ -864,3 +864,53 @@ uses an external profiler; stack capture is not part of the allocator callback.
 
 **Revisit when.** Runs perform independent internal work on child threads, or a
 phase profile demonstrates that optional allocation stack sampling is needed.
+
+### D59 — Organisations join the plan, and the built world grows to three longer floors
+
+**Decision.** Guilds and organisations above the party are in the plan, superseding
+D15. The built world grows from one floor to three, and every floor, the first
+included, is to last weeks: floor length is a goal in its own right. Builds (slotted
+weapon and support skills, a technique loadout, working build nodes, five kinds of
+tempering), the raid as a campaign (a labyrinth with depth, a field boss, scouting,
+a briefing, assigned tasks), relationship roles and local markets are planned with
+them as one campaign, [FRONTIER.md](FRONTIER.md), the third of the roadmap. It is not
+built.
+
+It comes after the whole enrichment campaign (E0 to E9, on the first floor as it
+stands) and after the owner has read the HTML history that campaign produces. That
+review is a stopping point between the two. The campaign's first milestone is the
+three longer floors; "ten floors" becomes the fourth campaign.
+
+The plan's fourteen open questions are settled as it recommended: companies form
+from the first day and a charter adds the hall, succession, officers and the emblem;
+two hundred people from the first milestone; the run ends when the third floor
+falls; `combat` goes in favour of weapon skills; four skill slots; no romance or
+marriage; the Legend Braves and Nezha join the cast with no scam; a field boss on
+every floor, the first included; the two quest graphs are `quest` entries; a raid's
+organiser states its loot rule. Its pacing windows, restated gates and labyrinth
+depth are starting points that its first milestone replaces with measurements.
+
+**Why.** Enrichment deepens one life at a time; nothing collective can live in a
+world that ends when two people of the eighth level beat the first boss on day 18 to
+49 (median about 22). Parties, raids, commitments, beliefs with provenance, guides,
+households and the battle engine's orders and spec nodes already carry most of what
+organisations, raids and builds need, so the campaign is five primitives (the group,
+the slot and loadout, the chart and briefing, the role, the town market) and
+content on them. Length comes from the world having more to do before a boss can
+fall (depth to map, a field boss at the door, made gear, checked intelligence, a
+raid of a size the floor has to work to field), never from padding or grind.
+
+**Cost.** A run is five to eight times as long, so the speed, memory, chronicle and
+day-cap gates are restated, and state that grows with run length must be bounded.
+Floors 2 and 3 are rewritten and recalibrated before they are listed. The single
+`combat` skill and the raid plan agreed by rule are removed. Enrichment's later
+milestones are judged on worlds of about three weeks: a gate that cannot be met for
+want of time is recorded as such and measured again in this campaign's first
+milestone. An organisation never decides anything (no group mind), and a role or a
+position is recognised from what happened, never assigned. Crime, player-killing,
+theft, marriage and a world-wide auction house stay out.
+
+**Revisit when.** The owner's review of the enriched first floor changes the order;
+the first milestone cannot make a floor longer without the front standing still
+(its front-advance and stalled-world measures fail twice); or a hundred people prove
+too few for two organisations and a raid on the third floor.

@@ -79,10 +79,11 @@ single authored definitions and explains paired-seed experiments.
 ## Explicitly out of scope
 
 - Any renderer, WebGPU or otherwise. Nothing draws.
-- Floors beyond 1 in the built world. The floors 2 to 10 content is the subject of
-  the third campaign in [ROADMAP.md](../ROADMAP.md).
+- Floors beyond 1 in the built world. Floors 2 and 3 are built by the campaign in
+  [FRONTIER.md](../FRONTIER.md), which follows enrichment; floors 4 to 10 wait for
+  the one after it ([ROADMAP.md](../ROADMAP.md)).
 - Guilds (canon unlocks them on Floor 3) and any formal organization beyond parties
-  and raid groups.
+  and raid groups. They are planned in [FRONTIER.md](../FRONTIER.md) and not built.
 - Player-killing, orange players, theft. Betrayal comes from broken commitments,
   unpaid debts and lies.
 - A drawn tactical interface. Every fight is resolved by the battle engine inside an
@@ -90,10 +91,10 @@ single authored definitions and explains paired-seed experiments.
   nothing draws it.
 - Tile maps or positions within a location.
 - Custom DSL syntax. Content is KDL data.
-- Food, drink, housing and crafts beyond smithing. The enrichment campaign
-  ([ROADMAP.md](../ROADMAP.md), [ENRICHMENT.md](../ENRICHMENT.md)) brings in food,
-  housing and five crafts; today there is no hunger, cooking, tailoring or rented
-  room. Marriage, mail attachments and auctions are not planned.
+- Marriage, mail attachments and auctions. Food, drink, housing, five crafts, a
+  character sheet and a cast are in scope as the enrichment campaign
+  ([ENRICHMENT.md](../ENRICHMENT.md), which says milestone by milestone what is
+  built); hunger is never fatal.
 - Generated dialogue and invented narrative events or motives. The offline world
   history and the biographies curate recorded events with authored templates and
   recognized storylet evidence.
