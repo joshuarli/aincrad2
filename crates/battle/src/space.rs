@@ -90,6 +90,8 @@ impl Battle<'_> {
         let known = fighter.abilities.iter().find(|known| known.ability == ability)?;
         let def = &pack.abilities[ability.index()];
         if known.clock.is_some_and(|only| only != clock) { return Some(LegalityReason::WrongClock); }
+        // A clock that belongs to a part acts only with what that part carries, or waits.
+        if known.clock.is_none() && fighter.clocks[usize::from(clock)].part.is_some() && ability != pack.core.wait { return Some(LegalityReason::WrongClock); }
         if known.ready_at > self.st.now { return Some(LegalityReason::Cooldown); }
         if def.charges > 0 && known.uses >= def.charges { return Some(LegalityReason::Spent); }
         if let Some(item) = known.item && fighter.items.iter().find(|held| held.0 == item).is_none_or(|held| held.2 >= held.1) { return Some(LegalityReason::Spent); }

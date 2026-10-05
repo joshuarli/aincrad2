@@ -356,7 +356,9 @@ storylet "pattern-exploited" kind="observe" {
     require "different-side" a="reader" b="habit"
     before ticks=30 kind="action-intent-observed" where="timed" on="habit" by="reader"
     before kind="action-started" by="habit" same-technique=#true count=3
-    weight 540
+    // Common wherever anything fights by habit, as beasts do: worth a line where the
+    // fight is told in full, not a place in its summary.
+    weight 380
     present "pattern-exploited"
 }
 phrase "pattern-exploited" {

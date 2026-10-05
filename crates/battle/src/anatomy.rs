@@ -204,10 +204,11 @@ impl Battle<'_> {
     /// Takes a combatant off the timeline and out of every engagement.
     fn remove_from_fight(&mut self, actor: usize) {
         self.st.recount = true;
+        let id = self.st.actors[actor].id;
+        // Whatever was being watched from any part of it is over, and counts as watched.
+        for clock in 0..self.st.actors[actor].clocks.len() { self.forget_intents(id, clock as u8); }
         for clock in &mut self.st.actors[actor].clocks { clock.generation += 1; clock.action = None; clock.phase = crate::state::Phase::Idle; }
         if self.st.pending.is_some_and(|(pending, _)| usize::from(pending) == actor) { self.st.pending = None; }
-        let id = self.st.actors[actor].id;
-        self.forget_intents(id);
         self.disengage_all(actor);
         self.st.actors[actor].protecting = None;
     }

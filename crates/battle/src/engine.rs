@@ -28,6 +28,11 @@ pub struct Battle<'p> {
     /// Perceptions retired from the last view, kept for their buffers.
     pub(crate) spare: Vec<crate::perception::Perceived>,
     pub(crate) targets: Vec<usize>,
+    /// How well each watcher had timed the action now resolving: `(watcher, whether their
+    /// timing was right)`, for the action whose resolution is the event `read_of`. Rebuilt
+    /// for every action, so nothing of it outlives the resolution it describes.
+    pub(crate) reads: Vec<(u16, bool)>,
+    pub(crate) read_of: Option<EventId>,
 }
 
 /// What an effect list is being applied on behalf of.
@@ -61,7 +66,7 @@ impl<'p> Battle<'p> {
             script: setup.script.iter().map(|step| (step.clone(), false)).collect(),
             social: Vec::new(), recorder, log: Log::default(), trace: Trace::default(), root: EventId(0),
         };
-        let mut battle = Battle { pack, st, scratch: CombatView::default(), spare: Vec::new(), targets: Vec::new() };
+        let mut battle = Battle { pack, st, scratch: CombatView::default(), spare: Vec::new(), targets: Vec::new(), reads: Vec::new(), read_of: None };
         battle.st.root = battle.emit(EventKind::BattleStarted, None);
         for combatant in combatants { battle.enter(combatant); }
         battle.orient();
@@ -116,8 +121,11 @@ impl<'p> Battle<'p> {
             if piece.part.is_some_and(|part| parts[part.index()].condition == Condition::Gone) { piece.lost = true; }
         }
         let mut abilities: Vec<Known> = Vec::new();
+        // What a part with a clock of its own carries is used on that clock and no other: a
+        // tail's lash is the tail's to throw, and goes when the tail does.
+        let bound = |via: Option<u8>| via.and_then(|index| gear[usize::from(index)].part).and_then(|part| body.parts[part.index()].source);
         let mut grant = |ability: AbilityId, via: Option<u8>, item: Option<ItemRef>| {
-            if !abilities.iter().any(|known| known.ability == ability) { abilities.push(Known { ability, via, item, clock: None, ready_at: 0, uses: 0 }); }
+            if !abilities.iter().any(|known| known.ability == ability) { abilities.push(Known { ability, via, item, clock: bound(via), ready_at: 0, uses: 0 }); }
         };
         // Carried weapons come before natural ones so a shared technique uses the better tool.
         let mut order: Vec<usize> = (0..gear.len()).collect();
@@ -374,7 +382,7 @@ impl<'p> Battle<'p> {
     pub fn snapshot(&self) -> Vec<u8> { postcard::to_allocvec(&self.st).expect("battle state serializes") }
 
     pub fn restore(pack: &'p BattlePack, bytes: &[u8]) -> Battle<'p> {
-        Battle { pack, st: postcard::from_bytes(bytes).expect("a snapshot taken from this engine version"), scratch: CombatView::default(), spare: Vec::new(), targets: Vec::new() }
+        Battle { pack, st: postcard::from_bytes(bytes).expect("a snapshot taken from this engine version"), scratch: CombatView::default(), spare: Vec::new(), targets: Vec::new(), reads: Vec::new(), read_of: None }
     }
 
     // ── occurrences ──────────────────────────────────────────────────────────────
@@ -460,8 +468,17 @@ impl<'p> Battle<'p> {
         let Some(action) = fighter.clocks[usize::from(clock)].action else { return; };
         let def = &pack.abilities[action.ability.index()];
         let id = fighter.id;
-        self.forget_intents(id);
+        // Before the watching ends: who had timed this, and who had timed something else.
+        // A timing read only as the blow arrives is no warning: it counts once it has been held a while.
+        let (now, slack, lead) = (self.st.now, pack.rules.read_slack, pack.rules.read_lead);
+        self.reads.clear();
+        for (watcher, other) in self.st.actors.iter().enumerate() {
+            let Some(intent) = other.intents.iter().find(|intent| intent.source == id && intent.clock == clock) else { continue; };
+            if let Some(eta) = intent.eta && now.saturating_sub(intent.timed) >= lead { self.reads.push((watcher as u16, eta.abs_diff(now) <= slack)); }
+        }
+        self.forget_intents(id, clock);
         let event = self.emit(EventKind::ActionResolved { actor: id, ability: action.ability }, Some(action.event));
+        self.read_of = Some(event);
         let ctx = Ctx { actor, ability: Some(action.ability), via: action.via, aim: action.aim, cause: event, depth: 0, counter: action.counter };
         let mut targets = std::mem::take(&mut self.targets);
         targets.clear();
@@ -544,7 +561,7 @@ impl<'p> Battle<'p> {
             let id = self.st.actors[actor].id;
             let by_id = by.map(|by| self.st.actors[by].id);
             self.emit(EventKind::ActionInterrupted { actor: id, ability: action.ability, by: by_id, refund: def.interrupt.refund }, Some(cause));
-            self.forget_intents(id);
+            self.forget_intents(id, clock as u8);
             // The interrupted actor still pays the recovery of the action it lost.
             let ticks = scaled(def.recovery, self.rate(actor)).max(pack.rules.recovery_floor.max(1));
             self.reset_clock(actor, clock as u8, self.st.now + ticks);
@@ -581,7 +598,8 @@ impl<'p> Battle<'p> {
                 let gauge = self.st.actors[actor].drifting[slot];
                 let def = &pack.gauges[gauge.index()];
                 let state = self.st.actors[actor].gauges[gauge.index()];
-                let step = def.regen + def.regen_stat.map_or(0, |stat| self.st.actors[actor].stats[stat.index()]);
+                // A body that holds more of a gauge also gets it back in proportion: the share that returns each moment is the same for a boar and a lord.
+                let step = crate::num::pm(def.regen + def.regen_stat.map_or(0, |stat| self.st.actors[actor].stats[stat.index()]), pack.species[self.st.actors[actor].species.index()].gauge_scale(gauge));
                 let rest = crate::num::pm(state.max, def.rest);
                 // A gauge drifts toward its resting share and never past it.
                 let delta = if state.cur < rest { step.abs().min(rest - state.cur) } else { -(step.abs().min(state.cur - rest)) };
@@ -785,6 +803,7 @@ impl<'p> Battle<'p> {
                 injuries,
                 integrity: actor.gear.iter().filter(|gear| !pack.equipment[gear.def.index()].natural).map(|gear| (gear.slot, gear.integrity)).collect(),
                 dropped: actor.gear.iter().filter(|gear| gear.lost && !pack.equipment[gear.def.index()].natural).map(|gear| gear.slot).collect(),
+                broken: actor.parts.iter().enumerate().filter(|(_, state)| state.condition >= Condition::Crippled).map(|(part, _)| PartId(part as u8)).collect(),
                 consumed: actor.items.iter().filter(|item| item.2 > 0).map(|item| (item.0, item.2)).collect(),
                 proficiency: actor.family_uses.iter().map(|&(family, uses)| (family, i32::from(uses))).collect(),
                 alive: actor.life != LifeState::Dead, status: actor.life,

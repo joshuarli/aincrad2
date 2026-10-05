@@ -109,7 +109,9 @@ pub(crate) fn check(pack: &BattlePack, nodes: &[SourceNode]) -> Result<()> {
     let engine_applied = |status: usize| engine_held(status) || [pack.core.staggered, pack.core.shaken, pack.core.broken].iter().any(|core| core.is_some_and(|core| core.index() == status));
     for (index, status) in pack.statuses.iter().enumerate() {
         let source = status_node(index);
-        if !applied[index] && !held_by_threshold(index) && !held_by_ground(index) && !engine_applied(index) { return Err(source.error("nothing ever applies this status: no effect, gauge threshold, ground state or core binding")); }
+        // A boss's phase puts its status on through the fight's script.
+        let scripted = pack.bridge.as_ref().is_some_and(|bridge| bridge.bosses.iter().any(|boss| boss.phases.iter().any(|phase| phase.status.is_some_and(|held| held.index() == index))));
+        if !applied[index] && !held_by_threshold(index) && !held_by_ground(index) && !engine_applied(index) && !scripted { return Err(source.error("nothing ever applies this status: no effect, gauge threshold, ground state or core binding")); }
         let ends = status.duration > 0 || (applied[index] && timed[index]) || held_by_threshold(index) || held_by_ground(index) || engine_held(index)
             || status.tags.iter().any(|tag| removable_tags.contains(tag)) || status.treat_tags.iter().any(|tag| treated.contains(tag));
         if !ends { return Err(source.error("this status can never be removed: it has no duration, nothing that holds it lets go, and no effect removes or treats it")); }

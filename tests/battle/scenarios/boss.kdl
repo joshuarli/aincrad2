@@ -1,0 +1,42 @@
+// The lord of the first floor against the company that usually comes for him.
+//
+// The reference company is three adventurers of the tenth level in the gear the floor
+// sells, each with three draughts. They have been told what he does in each phase:
+// rightly ("known"), with the old story that has a talwar where the long blade is
+// ("stale"), or nothing at all ("unbriefed"). The same three, and one alone, are the
+// two sizes: a lord who falls to one adventurer is no lord.
+
+scenario "boss-floor1" determinism=#true {
+    seeds 1 400
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:skull-splitter" confidence=230 from="briefed"
+        knows "signature" about="ability:tail-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:crushing-swing" confidence=230 from="briefed"
+        knows "signature" about="ability:tsumujiguruma" confidence=230 from="briefed"
+        knows "signature" about="ability:ukifune" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:skull-splitter" confidence=230 from="briefed"
+        knows "signature" about="ability:tail-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:crushing-swing" confidence=230 from="briefed"
+        knows "signature" about="ability:talwar-arc" confidence=230 from="briefed"
+        knows "signature" about="ability:talwar-drop" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 3 1
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=10 leader=#true {
+            equip weapon="anneal-blade" armor="kobold-hide-vest"
+            carry "herbal-draught" count=3
+            proficiency "sword" 700
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "illfang" species="illfang" boss="Illfang the Kobold Lord"
+    }
+    metric "win-rate" per="matrix"
+}

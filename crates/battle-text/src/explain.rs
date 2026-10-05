@@ -82,6 +82,7 @@ fn stat_parts(source: Source<'_>, parts: &[StatPart]) -> String {
 fn detail(source: Source<'_>, event: &Event, detail: &Detail) -> (&'static str, String) {
     let pack = source.pack;
     match detail {
+        Detail::Reading { watcher, shift } => ("reading", if *shift > 0 { format!("{} had the blow timed: evasion {shift:+}", name(source, *watcher)) } else { format!("{} had it timed for another moment: evasion {shift:+}", name(source, *watcher)) }),
         Detail::Stat { actor, stat, value, parts } => ("stat", format!("{}'s {} = {value} ({})", name(source, *actor), pack.stats[stat.index()].name, stat_parts(source, parts))),
         Detail::Margin { attack, defense, posture, aim, perturbation, stream, margin, graze_band, precise_at, helpless } => ("margin", format!(
             "attack {attack}{} − defense {defense}{} + perturbation {perturbation:+} [stream {}/actor {}/counter {}] = {margin}; miss below {}, graze below 0, precise from {precise_at}",

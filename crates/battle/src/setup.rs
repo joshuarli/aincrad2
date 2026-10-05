@@ -235,6 +235,8 @@ pub struct Carryover {
     pub integrity: Vec<(EquipSlot, i32)>,
     /// Pieces that ended the fight out of their owner's hands or off their body.
     pub dropped: Vec<EquipSlot>,
+    /// Parts that ended the fight crippled or gone, ascending.
+    pub broken: Vec<PartId>,
     pub consumed: Vec<(ItemRef, u16)>,
     pub proficiency: Vec<(FamilyId, i32)>,
     pub alive: bool,

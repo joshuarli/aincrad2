@@ -65,7 +65,12 @@ impl Battle<'_> {
             let aim = if ctx.aim.is_some() { rules.aim_penalty } else { 0 };
             let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy - aim;
             let posture = if helpless { 0 } else { self.posture(target) };
-            let defense = pm(self.stat(target, pack.core.evasion), posture);
+            // Having timed the blow is worth a step out of its way; having timed it for
+            // something else is being set for a blow that is not this one.
+            let timed = if self.read_of == Some(ctx.cause) { self.reads.iter().find(|(watcher, _)| usize::from(*watcher) == target).map(|(_, right)| *right) } else { None };
+            let read = match timed { Some(true) => rules.read_evasion, Some(false) => -rules.misread_evasion, None => 0 };
+            let defense = pm((self.stat(target, pack.core.evasion) + read).max(0), posture);
+            if read != 0 { self.detail(ctx.cause, Detail::Reading { watcher: target_id, shift: read }); }
             // Two draws make the perturbation triangular: small, bounded, and it only
             // matters when the scores are already close.
             let mut draws = stream(self.st.seed, RngTag::MarginPerturbation, u64::from(attacker_id.0), u64::from(ctx.counter));

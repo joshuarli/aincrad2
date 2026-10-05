@@ -43,6 +43,13 @@ rules {
     // Watching one opponent do the same thing again and again teaches when it is coming:
     // by the third time a watcher of ordinary sharpness can time it. A habit seen three
     // times is one to expect.
+    // Someone who has a blow timed to within two ticks is half out of its way already;
+    // someone who has it timed for another moment is set for a blow that is not this one.
+    // Only a blow slow enough to have been timed for a dozen ticks gives that warning.
+    read-evasion 80
+    misread-evasion 160
+    read-slack 2
+    read-lead 12
     pattern-read 12
     pattern-cap 5
     pattern-habit 3

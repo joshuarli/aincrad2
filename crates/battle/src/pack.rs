@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 4;
+pub const BATTLE_PACK_FORMAT: u32 = 5;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -98,6 +98,72 @@ pub struct BridgeDef {
     /// What makes a fight worth keeping: its weight is the sum over what happened in it.
     /// A fight weighing nothing is not kept.
     pub retain: RetainWeights,
+    /// The world's bosses, as fights.
+    pub bosses: Vec<BossBridge>,
+}
+
+/// A world boss as a fight: the species it is, how it fights from each of the world's
+/// phase thresholds on, what each of the world's named patterns is knowledge of, and
+/// what breaking a part of it yields.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct BossBridge {
+    /// The world boss this stands for.
+    pub mirrors: String,
+    pub species: SpeciesId,
+    /// What arrives when a phase calls for company.
+    pub sentinel: Option<SpeciesId>,
+    /// One per world phase, in order.
+    pub phases: Vec<BossPhase>,
+    /// World pattern name to the tag its techniques carry: believing a phase follows a
+    /// pattern is knowing the look of the techniques with that tag.
+    pub patterns: Vec<(String, TagId)>,
+    /// `(part tag, world item)`: breaking a part with the tag yields the item.
+    pub drops: Vec<(TagId, String)>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct BossPhase {
+    /// The phase begins when the boss's vitality falls below this share, permille. The
+    /// first phase is the one the fight opens in.
+    pub below: i32,
+    pub doctrine: DoctrineId,
+    /// How many of the world boss's sentinels arrive when the phase begins.
+    pub adds: u16,
+    /// A lasting status the phase puts on the boss (an enrage).
+    pub status: Option<StatusId>,
+}
+
+impl SpeciesDef {
+    pub fn gauge_scale(&self, gauge: GaugeId) -> i32 { self.scales.iter().find(|(known, _)| *known == gauge).map_or(1000, |(_, scale)| *scale) }
+}
+
+impl BossBridge {
+    /// The game layer's part in the fight. At each later phase's threshold the boss takes
+    /// up that phase's way of fighting, its lasting status takes hold, and its company
+    /// arrives on the boss's side with ids from `next` on. Everything here acts through
+    /// the script, so the log records it as authored and not as anyone's doing.
+    pub fn script(&self, pack: &BattlePack, boss: ActorId, side: SideId, next: u16) -> Vec<crate::setup::ScriptStep> {
+        use crate::expr::{Op, Predicate, Quantity};
+        use crate::setup::{CombatantSetup, Equipped, ScriptAction, ScriptStep, ScriptWhen};
+        let mut steps = Vec::new();
+        let mut arriving = next;
+        for phase in self.phases.iter().skip(1) {
+            let when = || ScriptWhen::Once(boss, Predicate::Cmp(Quantity::GaugeShare(pack.core.vitality), Op::Lt, Quantity::Const(phase.below)));
+            steps.push(ScriptStep { when: when(), action: ScriptAction::Doctrine(boss, phase.doctrine) });
+            if let Some(status) = phase.status { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::ApplyStatus { status, ticks: 0, stacks: 1, who: Who::Target }) }); }
+            let Some(sentinel) = self.sentinel else { continue; };
+            let species = &pack.species[sentinel.index()];
+            for _ in 0..phase.adds {
+                let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped { slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
+                steps.push(ScriptStep { when: when(), action: ScriptAction::Spawn(Box::new(CombatantSetup {
+                    id: ActorId(arriving), side, species: sentinel, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), injuries: Vec::new(),
+                    start_shares: Vec::new(), start_gauges: Vec::new(), knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
+                })) });
+                arriving += 1;
+            }
+        }
+        steps
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -129,6 +195,14 @@ pub struct Rules {
     pub worn_power: i32,
     /// Perception gained, when reading a cue, per time this same opponent was watched doing
     /// the same thing before, and the most times that count.
+    /// Evasion a watcher gains against a blow they had timed to within `read_slack` ticks,
+    /// and loses against one they had timed for some other moment.
+    pub read_evasion: i32,
+    pub misread_evasion: i32,
+    pub read_slack: u32,
+    /// Ticks a timing must have been held before the blow lands for either to apply: a
+    /// quick cut read as it arrives is not a warning.
+    pub read_lead: u32,
     pub pattern_read: i32,
     pub pattern_cap: i32,
     /// Times a habit must have been watched before it is expected.
@@ -854,6 +928,10 @@ pub struct SpeciesDef {
     pub bulk: i32,
     /// Names of the body's independent action clocks; one unnamed clock when empty.
     pub sources: Vec<String>,
+    /// How much more of a gauge this kind of body holds than its stats alone give, permille.
+    /// A body many times a person's size takes that many times as much to bleed out, to
+    /// stun and to stagger: that, and nothing categorical, is what makes it hard to stop.
+    pub scales: Vec<(GaugeId, i32)>,
     /// The world monster this species stands for.
     pub mirrors: Option<String>,
     /// Carried gear a member of the species brings when whoever builds the fight says nothing else.

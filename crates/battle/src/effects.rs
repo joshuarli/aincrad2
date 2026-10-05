@@ -256,10 +256,10 @@ impl Battle<'_> {
             let Some(source) = self.index_of(told.source) else { continue; };
             // Nobody is warned about their own side, or of a blow that has already landed.
             if self.st.actors[source].side == self.st.actors[listener].side { continue; }
-            let Some(action) = self.st.actors[source].clocks.iter().find_map(|clock| clock.action) else { continue; };
+            let Some(action) = self.st.actors[source].clocks.get(usize::from(told.clock)).and_then(|clock| clock.action) else { continue; };
             let reading = ObservedIntent { at_me: action.target.is_some_and(|target| usize::from(target) == listener), seen: now, ..told };
             let fighter = &mut self.st.actors[listener];
-            match fighter.intents.iter_mut().find(|known| known.source == told.source) {
+            match fighter.intents.iter_mut().find(|known| known.source == told.source && known.clock == told.clock) {
                 Some(known) if known.specificity >= reading.specificity => continue,
                 Some(known) => *known = ObservedIntent { seen: known.seen, ..reading },
                 None => fighter.intents.push(reading),

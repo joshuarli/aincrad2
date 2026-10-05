@@ -70,7 +70,7 @@ impl Battle<'_> {
         fighter.stats = values;
         for gauge in 0..pack.gauges.len() {
             if !fighter.gauges[gauge].present || pack.gauges[gauge].max_stat.is_none() { continue; }
-            let max = pack.gauges[gauge].max_base + pack.gauges[gauge].max_stat.map_or(0, |stat| fighter.stats[stat.index()]);
+            let max = pm(pack.gauges[gauge].max_base + pack.gauges[gauge].max_stat.map_or(0, |stat| fighter.stats[stat.index()]), pack.species[fighter.species.index()].gauge_scale(GaugeId(gauge as u8)));
             let state = &mut fighter.gauges[gauge];
             if state.max != 0 && state.max != max.max(0) { state.max = max.max(0); state.cur = state.cur.min(state.max); }
         }
@@ -78,7 +78,8 @@ impl Battle<'_> {
 
     pub(crate) fn gauge_max(&self, actor: usize, gauge: GaugeId) -> i32 {
         let def = &self.pack.gauges[gauge.index()];
-        (def.max_base + def.max_stat.map_or(0, |stat| self.st.actors[actor].stats[stat.index()])).max(0)
+        let scale = self.pack.species[self.st.actors[actor].species.index()].gauge_scale(gauge);
+        pm(def.max_base + def.max_stat.map_or(0, |stat| self.st.actors[actor].stats[stat.index()]), scale).max(0)
     }
 
     fn recompute_capacities(&self, actor: usize, out: &mut [i32]) {

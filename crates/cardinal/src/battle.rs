@@ -679,7 +679,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
 
     for source in of("species") {
         let at = At::top(source);
-        at.allow(&["body", "doctrine", "downed", "tags", "bulk", "mirrors-monster"], &["attribute", "gauges", "natural", "carries", "ability", "source"])?;
+        at.allow(&["body", "doctrine", "downed", "tags", "bulk", "mirrors-monster"], &["attribute", "gauges", "natural", "carries", "ability", "source", "scale"])?;
         let mut def = SpeciesDef {
             name: source.name()?.to_owned(), body: BodyPlanId(names.get(at, "body-plan", at.need_str("body")?)?), attributes: vec![0; pack.attributes.len()],
             doctrine: DoctrineId(names.get(at, "doctrine", at.need_str("doctrine")?)?), tags: names.tag_list(at.prop_str("tags")), downed: at.prop_bool("downed")?, bulk: at.int_or("bulk", 1000)?, mirrors: at.prop_str("mirrors-monster").map(str::to_owned), ..SpeciesDef::default()
@@ -690,6 +690,11 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
         for carried in at.named("carries") { def.loadout.push(EquipmentId(names.get(carried, "equipment", carried.arg_str(0)?)?)); }
         for ability in at.named("ability") { def.abilities.push(names.ability(ability, ability.arg_str(0)?)?); }
         for clock in at.named("source") { def.sources.push(clock.arg_str(0)?.to_owned()); }
+        for scale in at.named("scale") {
+            let amount: i32 = scale.arg_int(1)?;
+            if amount <= 0 { return Err(scale.error("a gauge is scaled by a positive permille")); }
+            def.scales.push((names.gauge(scale, scale.arg_str(0)?)?, amount));
+        }
         pack.species.push(def);
     }
 
@@ -719,7 +724,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
     let mut bridges = nodes.iter().filter(|source| source.category() == "bridge");
     if let Some(source) = bridges.next() {
         let at = At::top(source);
-        at.allow(&[], &["player", "attribute", "proficiency", "use-gain", "searching", "flee-share", "fatigue-stamina", "wear", "stress-fade", "untreated-heal", "convalesce", "stress-shaken", "repair", "loot-claim", "injury-limit", "retained-fights", "retain"])?;
+        at.allow(&[], &["player", "attribute", "proficiency", "use-gain", "searching", "flee-share", "fatigue-stamina", "wear", "stress-fade", "untreated-heal", "convalesce", "stress-shaken", "repair", "loot-claim", "injury-limit", "retained-fights", "retain", "boss"])?;
         let player = at.kid("player")?.ok_or_else(|| at.error("missing field player"))?;
         player.allow(&["species", "doctrine"], &[])?;
         let searching = match at.kid("searching")? {
@@ -745,7 +750,29 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
             loot_claim: at.need_field_int("loot-claim")?,
             injury_limit: at.need_field_int("injury-limit")?, retained_fights: at.need_field_int("retained-fights")?,
             retain: RetainWeights { death: retain.int_or("death", 0)?, maimed: retain.int_or("maimed", 0)?, raid: retain.int_or("raid", 0)?, social: retain.int_or("social", 0)? },
+            bosses: Vec::new(),
         };
+        for boss in at.named("boss") {
+            boss.allow(&["mirrors-boss", "species", "sentinel"], &["phase", "pattern", "drop"])?;
+            let mut mapped = BossBridge { mirrors: boss.need_str("mirrors-boss")?.to_owned(), species: SpeciesId(names.get(boss, "species", boss.need_str("species")?)?),
+                sentinel: boss.prop_str("sentinel").map(|species| names.get(boss, "species", species).map(SpeciesId)).transpose()?, ..BossBridge::default() };
+            for phase in boss.named("phase") {
+                phase.allow(&["below", "doctrine", "adds", "status"], &[])?;
+                let below: i32 = phase.need_int("below")?;
+                if !(1..=1000).contains(&below) || mapped.phases.last().is_some_and(|earlier| earlier.below <= below) { return Err(phase.error("phases begin at falling shares of vitality, the first at 1000")); }
+                if mapped.phases.is_empty() && below != 1000 { return Err(phase.error("the first phase is the one the fight opens in: below=1000")); }
+                let adds: u16 = phase.int_or("adds", 0)?;
+                if adds > 0 && mapped.sentinel.is_none() { return Err(phase.error("a phase that brings company needs the boss to name its `sentinel`")); }
+                mapped.phases.push(BossPhase {
+                    below, doctrine: DoctrineId(names.get(phase, "doctrine", phase.need_str("doctrine")?)?), adds,
+                    status: phase.prop_str("status").map(|status| names.get(phase, "status", status).map(StatusId)).transpose()?,
+                });
+            }
+            if mapped.phases.is_empty() { return Err(boss.error("a boss fights in at least one phase")); }
+            for pattern in boss.named("pattern") { pattern.allow(&["tag"], &[])?; mapped.patterns.push((pattern.arg_str(0)?.to_owned(), names.tag(pattern.need_str("tag")?))); }
+            for drop in boss.named("drop") { drop.allow(&["part", "item"], &[])?; mapped.drops.push((names.tag(drop.need_str("part")?), drop.need_str("item")?.to_owned())); }
+            def.bosses.push(mapped);
+        }
         for attribute in at.named("attribute") {
             attribute.allow(&["base", "per-level"], &[])?;
             def.attributes.push((AttributeId(names.get(attribute, "attribute", attribute.arg_str(0)?)? as u8), attribute.need_int("base")?, attribute.int_or("per-level", 0)?));
@@ -786,11 +813,12 @@ fn rules(at: At<'_>) -> Result<Rules> {
     at.allow(&[], &["upkeep-ticks", "rate-band", "recovery-floor", "margin-spread", "graze-band", "crit-margin", "graze-damage", "crit-coverage", "open-crit-shift", "evasion-startup", "evasion-recovery",
         "aim-focus", "aim-penalty", "capacity-wounded", "capacity-crippled", "debt-ticks", "health-bands", "poise-reset", "downed-upkeeps", "read-thresholds", "flee-edge", "known-confidence",
         "cohesion-loss", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "stress-hurt", "stress-ally-fell", "precise-depth",
-        "signature-gain", "signature-read", "unread-eta", "collision-poise", "threat-step", "threshold-slack", "weapon-wear", "worn-power", "pattern-read", "pattern-cap", "pattern-habit", "resist-share", "resist-gain", "tempo-credits"])?;
+        "signature-gain", "signature-read", "unread-eta", "collision-poise", "threat-step", "threshold-slack", "weapon-wear", "worn-power", "pattern-read", "pattern-cap", "pattern-habit", "read-evasion", "misread-evasion", "read-slack", "read-lead", "resist-share", "resist-gain", "tempo-credits"])?;
     let band = at.kid("rate-band")?.ok_or_else(|| at.error("missing field rate-band"))?;
     let rules = Rules {
         upkeep_ticks: at.need_field_int("upkeep-ticks")?, rate_min: band.arg_int(0)?, rate_max: band.arg_int(1)?, recovery_floor: at.need_field_int("recovery-floor")?,
         weapon_wear: at.field_int("weapon-wear", 0)?, worn_power: at.field_int("worn-power", 1000)?,
+        read_evasion: at.field_int("read-evasion", 0)?, misread_evasion: at.field_int("misread-evasion", 0)?, read_slack: at.field_int("read-slack", 0)?, read_lead: at.field_int("read-lead", 0)?,
         pattern_read: at.field_int("pattern-read", 0)?, pattern_cap: at.field_int("pattern-cap", 0)?, pattern_habit: at.field_int("pattern-habit", 3)?,
         resist_share: at.field_int("resist-share", 1000)?, resist_gain: at.field_int("resist-gain", 0)?, tempo_credits: at.kid("tempo-credits")?.is_some_and(|flag| flag.node.entries().first().and_then(|entry| entry.value().as_bool()).unwrap_or(true)),
         margin_spread: at.need_field_int("margin-spread")?, graze_band: at.need_field_int("graze-band")?, crit_margin: at.need_field_int("crit-margin")?, graze_damage: at.need_field_int("graze-damage")?,
@@ -954,7 +982,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
             side.allow(&["objective"], &["combatant", "order"])?;
             let mut combatants = Vec::new();
             for combatant in side.named("combatant") {
-                combatant.allow(&["species", "doctrine", "leader", "band", "slot", "count", "retreat-below", "potion-below", "level"], &["equip", "equip-ladder", "attribute", "carry", "knows", "injury", "gauge", "bind", "proficiency", "ability"])?;
+                combatant.allow(&["species", "doctrine", "leader", "band", "slot", "count", "retreat-below", "potion-below", "level", "boss"], &["equip", "equip-ladder", "attribute", "carry", "knows", "injury", "gauge", "bind", "proficiency", "ability"])?;
                 let species = names.species(combatant, combatant.need_str("species")?)?;
                 let body = &pack.bodies[pack.species[species.index()].body.index()];
                 let mut def = ScenarioCombatant {
@@ -964,6 +992,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
                     placement: Placement { band: combatant.int_or("band", 0)?, slot: combatant.int_or("slot", 0)?, zone: None }, leader: combatant.prop_bool("leader")?,
                     retreat_below: combatant.int_or("retreat-below", 0)?, potion_below: combatant.int_or("potion-below", 0)?, count: combatant.int_or("count", 1)?, bindings: Vec::new(),
                     level: combatant.prop_int("level")?,
+                    boss: combatant.prop_str("boss").map(|name| pack.bridge.as_ref().and_then(|bridge| bridge.bosses.iter().position(|boss| boss.mirrors == name)).map(|index| index as u16).ok_or_else(|| combatant.error(format!("the bridge maps no boss called {name}")))).transpose()?,
                 };
                 if def.level.is_some() && pack.bridge.is_none() { return Err(combatant.error("level needs the battle pack to declare a bridge block")); }
                 if def.placement.band >= bands { return Err(combatant.error("band lies outside the arena")); }

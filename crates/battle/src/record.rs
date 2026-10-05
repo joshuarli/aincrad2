@@ -173,6 +173,8 @@ pub enum Detail {
     /// A stat value and what made it.
     Stat { actor: ActorId, stat: StatId, value: i32, parts: Vec<StatPart> },
     /// The margin ladder: scores, the named perturbation and the bands it fell between.
+    /// What having timed the blow (or mistimed it) did to the watcher's evasion.
+    Reading { watcher: ActorId, shift: i32 },
     Margin { attack: i32, defense: i32, posture: i32, aim: i32, perturbation: i32, stream: (u8, u16, u32), margin: i32, graze_band: i32, precise_at: i32, helpless: bool },
     /// Hit location: the weighted draw over parts.
     Location { roll: u32, total: u32, part: PartId, aimed: Option<PartTag> },

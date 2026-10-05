@@ -461,6 +461,9 @@ doctrine "adventurer" {
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="dodge" target="self" when="and(cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(300)))"
+    // A blow that can be timed and is nearly here is waited for, not swung into: there is
+    // no finishing a cut before it lands. Only someone who can read it knows to wait.
+    rule do="watch" target="self" when="and(cmp(threat-read, ge, const(2)), cmp(threat-eta, le, const(18)), cmp(gauge-share(stamina), ge, const(300)))"
     // With company: a shout when a blow one can time is coming at someone else, if there is a moment for it.
     rule do="warning" target="self" when="and(cmp(watched-read, ge, const(2)), cmp(threat-eta, gt, const(10)))"
     rule do="advance" target="nearest" when="not(in-range(engaged))"
@@ -662,4 +665,16 @@ bridge {
     retained-fights 64
     // Deaths first, then the maimed; raids and what people did to each other after.
     retain death=1000 maimed=400 raid=200 social=100
+    // The lord of the floor. The thresholds are the world's own phases; what he does in
+    // each is said here. The world's "Talwar" is a pattern nobody will ever see him use.
+    boss mirrors-boss="Illfang the Kobold Lord" species="illfang" sentinel="ruin-kobold-sentinel" {
+        phase below=1000 doctrine="lord-axe"
+        phase below=500 doctrine="lord-guarded" adds=1
+        phase below=250 doctrine="lord-nodachi" status="lord-enraged"
+        pattern "Axe and Buckler" tag="lord-axe"
+        pattern "Sentinels" tag="lord-guard"
+        pattern "Nodachi" tag="nodachi"
+        pattern "Talwar" tag="talwar"
+        drop part="tail" item="Lord's Tail Spine"
+    }
 }

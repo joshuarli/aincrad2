@@ -98,6 +98,9 @@ pub type PerceivedEnemy = Perceived;
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct ObservedIntent {
     pub source: ActorId,
+    /// Which of the source's action clocks the blow is on: a body that acts in two places
+    /// at once is read in two places at once.
+    pub clock: u8,
     pub cue: CueId,
     pub specificity: u8,
     /// Known only when the reading named the technique.
@@ -105,6 +108,8 @@ pub struct ObservedIntent {
     pub at_me: bool,
     /// Tick the action lands, when the reading was good enough to time it.
     pub eta: Option<u32>,
+    /// Tick from which the watcher has believed that landing time.
+    pub timed: u32,
     pub seen: u32,
 }
 
@@ -391,6 +396,22 @@ impl Battle<'_> {
             .is_some_and(|pattern| u32::from(pattern.seen) >= self.pack.rules.pattern_habit && self.pack.abilities[pattern.ability.index()].tags.contains(&tag))
     }
 
+    /// Another technique the observer is sure of the look of that shows this same cue at a
+    /// point from which they could time it: `(technique, how specifically they read it,
+    /// ticks it would then have left)`. The lowest id among several.
+    fn lookalike(&self, observer: usize, source: ActorId, shown: AbilityId, cue: CueId) -> Option<(AbilityId, u8, u32)> {
+        let pack = self.pack;
+        let signature = pack.core.signature?;
+        self.st.actors[observer].facts.iter().filter(|fact| fact.key == signature && fact.confidence >= pack.rules.known_confidence)
+            .filter_map(|fact| match fact.subject { Subject::Ability(other) if other != shown => Some(other), _ => None })
+            .filter_map(|other| {
+                let def = &pack.abilities[other.index()];
+                let tell = def.telegraph.iter().find(|tell| tell.cue == cue)?;
+                let read = tell.specificity.min(self.reading_of(observer, source, other));
+                (read >= 2).then(|| (other, read, def.startup.saturating_sub(tell.at)))
+            }).min_by_key(|(other, _, _)| *other)
+    }
+
     /// A telegraph cue becomes visible: every enemy able to watch records what it
     /// could make of it. This is a different event from the action's start.
     pub(crate) fn observe_cue(&mut self, actor: usize, clock: u8, index: usize) {
@@ -398,22 +419,39 @@ impl Battle<'_> {
         let Some(action) = self.st.actors[actor].clocks[usize::from(clock)].action else { return; };
         let telegraph = pack.abilities[action.ability.index()].telegraph[index];
         let (source, side) = (self.st.actors[actor].id, self.st.actors[actor].side);
+        // A blow is coming at everyone it would land on as things stand, not only at whoever it was begun against.
+        let mut swept = Vec::new();
+        self.expand_targets(actor, action.ability, action.via, action.target.map(usize::from), &mut swept);
         for observer in 0..self.st.actors.len() {
             if self.st.actors[observer].side == side || self.st.actors[observer].life != LifeState::Active || self.helpless(observer) { continue; }
-            let specificity = telegraph.specificity.min(self.reading_of(observer, source, action.ability));
+            let mut specificity = telegraph.specificity.min(self.reading_of(observer, source, action.ability));
+            let (mut taken_for, mut lands) = (action.ability, action.resolve_at);
+            // A tell that cannot be timed for what it is, but is known from something else, is
+            // taken for that: named and timed as the thing the watcher is sure of. Being
+            // sure of the wrong technique is worse than knowing none.
+            let mut mistaken = false;
+            if specificity < 2 && let Some((other, read, remaining)) = self.lookalike(observer, source, action.ability, telegraph.cue) {
+                (specificity, taken_for, lands, mistaken) = (read, other, self.st.now + remaining, true);
+            }
             if specificity == 0 { continue; }
             let intent = ObservedIntent {
-                source, cue: telegraph.cue, specificity,
-                ability: (specificity >= 3).then_some(action.ability),
-                at_me: action.target.is_some_and(|target| usize::from(target) == observer),
-                eta: (specificity >= 2).then_some(action.resolve_at),
+                source, clock, cue: telegraph.cue, specificity,
+                ability: (specificity >= 3).then_some(taken_for),
+                at_me: swept.contains(&observer) || action.target.is_some_and(|target| usize::from(target) == observer),
+                eta: (specificity >= 2).then_some(lands),
+                timed: self.st.now,
                 seen: self.st.now,
             };
             let fighter = &mut self.st.actors[observer];
             // One reading per source: a later, sharper cue replaces the vaguer one.
-            match fighter.intents.iter_mut().find(|known| known.source == source) {
+            match fighter.intents.iter_mut().find(|known| known.source == source && known.clock == clock) {
                 // A sharper reading replaces the vaguer one, but the blow was first seen when it was first seen.
-                Some(known) => { if intent.specificity >= known.specificity { *known = ObservedIntent { seen: known.seen, ..intent }; } }
+                // The timing has been believed since it was first read as it is read now. A
+                // watcher already set for a moment is not moved off it by more of the same mistake.
+                Some(known) => { if intent.specificity >= known.specificity {
+                    let settled = mistaken && known.eta.is_some();
+                    *known = ObservedIntent { seen: known.seen, eta: if settled { known.eta } else { intent.eta }, timed: if settled || known.eta == intent.eta { known.timed } else { intent.timed }, ..intent };
+                } }
                 None => fighter.intents.push(intent),
             }
             let observer_id = fighter.id;
@@ -423,12 +461,12 @@ impl Battle<'_> {
 
     /// An action resolved or was cancelled: nobody is watching it come any more. Those
     /// who watched it through know its signature a little better.
-    pub(crate) fn forget_intents(&mut self, source: ActorId) {
+    pub(crate) fn forget_intents(&mut self, source: ActorId, clock: u8) {
         let pack = self.pack;
-        let ability = self.index_of(source).and_then(|actor| self.st.actors[actor].clocks.iter().find_map(|clock| clock.action.as_ref().map(|action| action.ability)));
+        let ability = self.index_of(source).and_then(|actor| self.st.actors[actor].clocks.get(usize::from(clock)).and_then(|clock| clock.action.as_ref().map(|action| action.ability)));
         for observer in 0..self.st.actors.len() {
             let fighter = &mut self.st.actors[observer];
-            let Some(at) = fighter.intents.iter().position(|intent| intent.source == source) else { continue; };
+            let Some(at) = fighter.intents.iter().position(|intent| intent.source == source && intent.clock == clock) else { continue; };
             fighter.intents.remove(at);
             // What this opponent was just watched doing joins the short list of its habits.
             if let Some(ability) = ability {

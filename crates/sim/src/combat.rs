@@ -679,8 +679,8 @@ pub(crate) mod tests {
 
     #[test]
     fn breaking_off_a_fight_is_a_flight_and_ends_the_episode_without_a_win() {
-        // Hurt enough coming in that the first blows of a pair of boars are reason to leave.
-        let mut base=fixture(1);base.content.encounter_tables[0].groups[0].count=2;base.players[0].body.hp=70;base.players[0].policy.retreat_below=Permille::new(300);
+        // Hurt enough coming in that a pair of boars is reason to leave at once, and with no draught to change that.
+        let mut base=fixture(1);base.content.encounter_tables[0].groups[0].count=2;base.players[0].body.hp=70;base.players[0].policy.retreat_below=Permille::new(300);base.players[0].inventory.clear();
         let (world,outcome)=(0..400).find_map(|episode|{let mut trial=base.clone();let outcome=trial.encounters(PlayerId(0),LocationId(0),60,4,EpisodeId(episode));(trial.players[0].is_alive()&&outcome.retreated&&outcome.wins==0).then_some((trial,outcome))}).expect("a hurt novice gets away from two boars in some seeded encounter");
         assert_eq!(outcome.wins,0);
         assert_eq!(events(&world,"flight")[0].actors,vec![PlayerId(0)]);
@@ -1070,7 +1070,9 @@ pub(crate) mod tests {
         let belief=world.players[0].beliefs.iter().find(|belief|belief.key.kind==kind).unwrap().clone();
         assert_eq!((belief.key.a,belief.value,belief.source.clone(),belief.hops),(u32::from(BOAR.0),1,Source::Observed,0));
         let gain=world.battle.rules.signature_gain;
-        let watched=(1..=6u8).find(|times|confidence_permille(times*gain)==i32::from(belief.confidence.get())).unwrap_or_else(||panic!("the belief is as sure as the watching made the fighter: {} with gain {gain}",belief.confidence.get()));
+        // Each watching adds the same, until the fighter is as sure as anyone can be.
+        let sure=|times:u8|u8::try_from((u16::from(times)*u16::from(gain)).min(255)).unwrap();
+        let watched=(1..=7u8).find(|times|confidence_permille(sure(*times))==i32::from(belief.confidence.get())).unwrap_or_else(||panic!("the belief is as sure as the watching made the fighter: {} with gain {gain}",belief.confidence.get()));
         // Into the next fight with that kind it goes back as what it was: seen, and that sure.
         let signature=world.battle.core.signature.unwrap();
         let entered=world.combatant(PlayerId(0),ActorId(0),false,&[BOAR]);
@@ -1078,7 +1080,7 @@ pub(crate) mod tests {
         for &ability in &techniques {
             let fact=entered.knowledge.iter().find(|fact|fact.subject==Subject::Ability(ability)).expect("each technique of the kind is briefed");
             assert_eq!((fact.key,fact.value,fact.provenance),(signature,1,Provenance::Observed));
-            assert!(fact.confidence.abs_diff(watched*gain)<=1,"confidence survives the round trip: {} for {}",fact.confidence,watched*gain);
+            assert!(fact.confidence.abs_diff(sure(watched))<=1,"confidence survives the round trip: {} for {}",fact.confidence,sure(watched));
             assert_eq!(*fact,KnowledgeFact {key:signature,subject:Subject::Ability(ability),value:1,confidence:confidence_byte(i32::from(belief.confidence.get())),provenance:Provenance::Observed,last_confirmed:0});
         }
         assert!(world.combatant(PlayerId(0),ActorId(0),false,&[HILL_WOLF]).knowledge.is_empty(),"knowing boars says nothing of wolves");
@@ -1087,8 +1089,10 @@ pub(crate) mod tests {
         assert_eq!(told(&mut world,1),Provenance::Briefed);assert_eq!(told(&mut world,3),Provenance::Rumor);
         // Watching it again makes the fighter surer, never less sure.
         world.players[0].beliefs.iter_mut().find(|belief|belief.key.kind==kind).unwrap().source=Source::Observed;
-        let (again,_)=(500..900).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[PlayerId(0)],LocationId(0),BOAR,2,EpisodeId(episode),0);let now=trial.players[0].beliefs.iter().find(|belief|belief.key.kind==kind).unwrap().confidence;(fought.won&&now>belief.confidence).then_some((trial,episode))}).expect("a second watching in some seeded encounter");
-        assert!(again.players[0].beliefs.iter().filter(|held|held.key.kind==kind).count()==1);
+        let (again,_)=(500..900).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[PlayerId(0)],LocationId(0),BOAR,2,EpisodeId(episode),0);fought.won.then_some((trial,episode))}).expect("a second fight won in some seeded encounter");
+        let held:Vec<_>=again.players[0].beliefs.iter().filter(|held|held.key.kind==kind).collect();
+        assert_eq!(held.len(),1,"still one thing known about the kind");
+        assert!(held[0].confidence>=belief.confidence&&(held[0].confidence>belief.confidence||belief.confidence==Permille::ONE),"surer, or already as sure as can be");
     }
 
     #[test]

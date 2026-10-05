@@ -11,7 +11,7 @@ use crate::ids::*;
 use crate::pack::{BattlePack, LoadError, frame, unframe};
 use crate::setup::*;
 
-pub const SCENARIO_FORMAT: u32 = 1;
+pub const SCENARIO_FORMAT: u32 = 2;
 pub const SCENARIO_MAGIC: [u8; 4] = *b"A2BS";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -107,6 +107,9 @@ pub struct ScenarioCombatant {
     pub count: u8,
     /// A world level: attributes follow the pack's bridge mapping for a player of that level.
     pub level: Option<u8>,
+    /// The boss of the pack's bridge this combatant fights as: its phases, company and
+    /// lasting statuses are scripted into the fight exactly as the world's bridge would.
+    pub boss: Option<u16>,
     pub bindings: Vec<Binding>,
 }
 
@@ -194,6 +197,7 @@ impl Scenario {
         let mut combatants = Vec::new();
         let mut actors = Vec::new();
         let mut next = 0u16;
+        let mut bosses: Vec<(String, u16, SideId)> = Vec::new();
         for side_index in order {
             let side = &self.sides[side_index];
             for template in &side.combatants {
@@ -236,6 +240,7 @@ impl Scenario {
                 }
                 // Nothing said about gear: the species comes as it usually does.
                 if combatant.equipment.is_empty() { combatant.equipment.extend_from_slice(&pack.species[combatant.species.index()].loadout); }
+                if let Some(boss) = template.boss { bosses.push((template.name.clone(), boss, SideId(side_index as u8))); }
                 for copy in 0..count {
                     let id = ActorId(next);
                     next += 1;
@@ -262,9 +267,16 @@ impl Scenario {
             },
             orders: side.orders.clone(),
         }).collect();
-        let script = self.script.iter().filter(|step| !step.bound || value.is_some_and(|value| value != 0)).filter_map(|step| match &step.action {
+        let mut script: Vec<ScriptStep> = self.script.iter().filter(|step| !step.bound || value.is_some_and(|value| value != 0)).filter_map(|step| match &step.action {
             ScenarioAction::Remove(name) => id_of(name).map(|id| ScriptStep { when: ScriptWhen::At(step.at), action: ScriptAction::Remove(id) }),
         }).collect();
+        // A boss brings its own script: what arrives with its phases takes the ids after everyone named.
+        for (name, boss, side) in &bosses {
+            let (Some(id), Some(mapping)) = (id_of(name), pack.bridge.as_ref().and_then(|bridge| bridge.bosses.get(usize::from(*boss)))) else { continue; };
+            let steps = mapping.script(pack, id, *side, next);
+            next += steps.iter().filter(|step| matches!(step.action, ScriptAction::Spawn(_))).count() as u16;
+            script.extend(steps);
+        }
         Instance {
             setup: Setup { seed, limits: self.limits, arena: Arena { zones: self.zones.clone(), bands: self.bands }, sides, combatants, script },
             actors,
