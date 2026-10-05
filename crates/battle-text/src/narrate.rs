@@ -212,43 +212,46 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 if members.is_empty() { return None; }
                 self.list(&members)
             }
-            other => self.fill_words(other, features, lead, finishing, verb)?.into(),
+            other => self.fill_words(other, features, lead, finishing, verb)?,
         })
     }
 
-    /// Fills a hole that names no one: a part, a technique, a number, a verb.
-    fn fill_words(&mut self, hole: Hole, features: &Features, lead: usize, finishing: bool, verb: &mut Option<String>) -> Option<String> {
+    /// Fills a hole that names no one: a part, a technique, a number, a verb. A word for
+    /// something the rules define (a part, a technique, a status, a wound) is a mention of it.
+    fn fill_words(&mut self, hole: Hole, features: &Features, lead: usize, finishing: bool, verb: &mut Option<String>) -> Option<Marked> {
         let source = self.reading.source;
         let pack = source.pack;
         Some(match hole {
             Hole::Part => {
                 let (part, owner) = (features.part?, features.part_of?);
+                let body = source.entrant(owner)?.body;
                 // A hand is named for what it does: the hand holding the sword is the sword hand.
-                if let Some(family) = features.part_holds { format!("{} hand", self.term(TermKind::Family, u16::from(family.0), &pack.families[family.index()].name)) } else {
-                    let body = source.body(owner)?;
-                    let def = &body.parts[part.index()];
+                let name = if let Some(family) = features.part_holds { format!("{} hand", self.term(TermKind::Family, u16::from(family.0), &pack.families[family.index()].name)) } else {
+                    let def = &pack.bodies[body.index()].parts[part.index()];
                     source.text.term(TermKind::Part, def.name_tag.0).map_or_else(|| plain(&def.name), |term| term.text.clone())
-                }
+                };
+                Marked::mention(&name, Mention::Part { body, part })
             }
             Hole::Ability => {
                 let ability = features.ability?;
                 let name = &pack.abilities[ability.index()].name;
-                match source.text.term(TermKind::Ability, ability.0) {
+                let name = match source.text.term(TermKind::Ability, ability.0) {
                     // The proper name of a technique belongs to those who know it.
                     Some(term) => match (&term.known, source.knows(self.viewpoint, ability, lead)) { (Some(known), true) => known.clone(), _ => term.text.clone() },
                     None => plain(name),
-                }
+                };
+                Marked::mention(&name, Mention::Ability(ability))
             }
-            Hole::Status => { let status = features.status?; self.term(TermKind::Status, status.0, &pack.statuses[status.index()].name) }
-            Hole::Wound => { let wound = features.wound?; self.term(TermKind::Wound, u16::from(wound.0), &pack.wounds[wound.index()].name) }
-            Hole::Cue => { let cue = features.cue?; self.term(TermKind::Cue, cue.0, &pack.cues[cue.index()].name) }
-            Hole::Gauge => { let gauge = features.gauge?; self.term(TermKind::Gauge, u16::from(gauge.0), &pack.gauges[gauge.index()].name) }
-            Hole::Fact => { let fact = features.fact?; self.term(TermKind::Fact, fact.0, &pack.facts[fact.index()].name) }
-            Hole::Count => NUMBERS.get(usize::from(features.count)).map_or_else(|| features.count.to_string(), |word| (*word).to_owned()),
+            Hole::Status => { let status = features.status?; Marked::mention(&self.term(TermKind::Status, status.0, &pack.statuses[status.index()].name), Mention::Status(status)) }
+            Hole::Wound => { let wound = features.wound?; Marked::mention(&self.term(TermKind::Wound, u16::from(wound.0), &pack.wounds[wound.index()].name), Mention::Wound(wound)) }
+            Hole::Cue => { let cue = features.cue?; Marked::mention(&self.term(TermKind::Cue, cue.0, &pack.cues[cue.index()].name), Mention::Cue(cue)) }
+            Hole::Gauge => { let gauge = features.gauge?; Marked::mention(&self.term(TermKind::Gauge, u16::from(gauge.0), &pack.gauges[gauge.index()].name), Mention::Gauge(gauge)) }
+            Hole::Fact => { let fact = features.fact?; Marked::mention(&self.term(TermKind::Fact, fact.0, &pack.facts[fact.index()].name), Mention::Fact(fact)) }
+            Hole::Count => NUMBERS.get(usize::from(features.count)).map_or_else(|| features.count.to_string(), |word| (*word).to_owned()).into(),
             Hole::Verb => {
                 let chosen = self.verb(features, finishing)?;
                 *verb = Some(chosen.clone());
-                chosen
+                chosen.into()
             }
             Hole::Person(..) | Hole::Weapon | Hole::Item | Hole::Armor | Hole::Maker | Hole::Mender | Hole::Parties | Hole::Winners | Hole::Losers => unreachable!("holes that name someone are filled by `fill`"),
         })

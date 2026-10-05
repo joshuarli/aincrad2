@@ -1,0 +1,811 @@
+//! The codex: what every term of the game means, said from the packs the run was played
+//! under. It is the one place that knows how to name and explain a status, a wound, a
+//! gauge, a technique, a kind of place or a word of the report's own, so every mention
+//! of a term anywhere on the page reads the same and opens the same explanation.
+//!
+//! An explanation is derived from the compiled content, never written per entry, so a
+//! pack with more of anything is explained without a change here. Only what no pack
+//! defines is worded by hand, and all of it lives in three tables at the end of this
+//! file: the engine's own notions, the roles the engine gives named gauges and stats,
+//! and the report's own vocabulary.
+use a2_analysis::told::Rule;
+use a2_base::ids::{CareerId,FactKindId,PatternId,SkillId,TraitId};
+use a2_battle::expr::{Op,Predicate,Quantity};
+use a2_battle::pack::{AbilityDef,Bias,Effect,EquipKind,GuardKind,Leave,ModKind,Modifier,MoveDir,Power,Stacking,StatSource,Visibility,Who};
+use a2_battle::{AbilityId,BattlePack,BodyPlanId,DoctrineId,GaugeId,ItemRef,PartId,StatId,StatusId,TagId};
+use a2_battle_text::Concept;
+use a2_battle_text::pack::TermKind;
+use a2_content::{ItemKind,ItemRarity,LocationKind};
+use super::sheets::{Ctx,Entry,Facts,Prose,Ref};
+use super::{proper_name,rarity_name,readable};
+
+/// A term of the game: something a pack defines, or a word for a notion no pack defines.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub(super) enum Term {
+    /// A term of the fight rules, as a fight's telling names it.
+    Rule(Rule),
+    /// Something carried into a fight to be used up.
+    Consumable(ItemRef),
+    Doctrine(DoctrineId),
+    Body(BodyPlanId),
+    Skill(SkillId),
+    /// A kind of fact a player can hold a belief about.
+    Fact(FactKindId),
+    Career(CareerId),
+    /// A dimension of a player's character.
+    Trait(TraitId),
+    /// A named way a boss fights through one of its phases.
+    Pattern(PatternId),
+    Place(LocationKind),
+    Class(ItemKind),
+    Rarity(ItemRarity),
+    Word(Word),
+}
+
+/// The report's own vocabulary and the world's bookkeeping words: what a reader meets on
+/// the page that no pack entry is named for.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub(super) enum Word {
+    Level,Xp,Rank,Col,Health,Attack,Defense,BetaTester,SkillSlot,Proficiency,Belief,
+    Durability,Upgrade,Vendor,Drops,SafeHaven,DangerousGround,LevelBand,Phase,AdvisedPower,
+    KeptFight,Weight,Tiers,LastBlow,DamageDealt,DamageTaken,Outcome,Kills,Side,
+    Draughts,DrinkBelow,LeaveBelow,OldWounds,Commission,FloorBoss,Party,
+}
+impl Word {
+    pub(super) const ALL:[Word;36]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::BetaTester,Word::SkillSlot,Word::Proficiency,Word::Belief,
+        Word::Durability,Word::Upgrade,Word::Vendor,Word::Drops,Word::SafeHaven,Word::DangerousGround,Word::LevelBand,Word::Phase,Word::AdvisedPower,
+        Word::KeptFight,Word::Weight,Word::Tiers,Word::LastBlow,Word::DamageDealt,Word::DamageTaken,Word::Outcome,Word::Kills,Word::Side,
+        Word::Draughts,Word::DrinkBelow,Word::LeaveBelow,Word::OldWounds,Word::Commission,Word::FloorBoss,Word::Party];
+}
+
+/// `HitTaken` as "hit taken": the engine's closed vocabularies are named in code.
+fn spaced(name:impl std::fmt::Debug)->String {
+    let name=format!("{name:?}");let mut out=String::new();
+    for (index,letter) in name.chars().enumerate() {
+        if letter.is_uppercase()&&index>0 {out.push(' ');}
+        out.extend(letter.to_lowercase());
+    }
+    out
+}
+fn count(n:impl Into<i64>,one:&str)->String {let n=n.into();format!("{n} {one}{}",if n==1 {""} else {"s"})}
+fn ticks(n:u32)->String {count(n,"tick")}
+
+impl Term {
+    /// The term's name in the library and in the page's address. Every key holds a hyphen,
+    /// which no entity's key does, and begins with the word the stylesheet tints its
+    /// mentions by.
+    pub(super) fn key(self)->String {
+        match self {
+            Term::Rule(rule)=>match rule {
+                Rule::Status(id)=>format!("status-{}",id.0),Rule::Wound(id)=>format!("wound-{}",id.0),Rule::Part {body,part}=>format!("part-{}-{}",body.0,part.0),
+                Rule::Ability(id)=>format!("move-{}",id.0),Rule::Gauge(id)=>format!("gauge-{}",id.0),Rule::Stat(id)=>format!("stat-{}",id.0),
+                Rule::Channel(id)=>format!("channel-{}",id.0),Rule::Family(id)=>format!("family-{}",id.0),Rule::Cue(id)=>format!("cue-{}",id.0),
+                Rule::Attribute(id)=>format!("attribute-{}",id.0),Rule::Capacity(id)=>format!("capacity-{}",id.0),Rule::Stance(id)=>format!("stance-{}",id.0),
+                Rule::Prosthetic(id)=>format!("made-{}",id.0),Rule::Fact(id)=>format!("lore-{}",id.0),Rule::Equipment(id)=>format!("arm-{}",id.0),
+                Rule::Species(id)=>format!("kind-{}",id.0),Rule::Concept(concept)=>format!("rule-{}",spaced(concept).replace(' ',"-")),
+            },
+            Term::Consumable(id)=>format!("draught-{}",id.0),Term::Doctrine(id)=>format!("doctrine-{}",id.0),Term::Body(id)=>format!("body-{}",id.0),
+            Term::Skill(id)=>format!("skill-{}",id.0),Term::Fact(id)=>format!("fact-{}",id.0),Term::Career(id)=>format!("career-{}",id.0),Term::Trait(id)=>format!("trait-{}",id.0),Term::Pattern(id)=>format!("pattern-{}",id.0),
+            Term::Place(kind)=>format!("place-{}",spaced(kind)),Term::Class(kind)=>format!("class-{}",spaced(kind)),Term::Rarity(rarity)=>format!("rarity-{}",spaced(rarity)),
+            Term::Word(word)=>format!("word-{}",spaced(word).replace(' ',"-")),
+        }
+    }
+    /// The family of terms it belongs to, which is what a mention of it is styled by.
+    pub(super) fn kind(self)->&'static str {
+        match self {
+            Term::Rule(rule)=>match rule {
+                Rule::Status(_)=>"status",Rule::Wound(_)=>"wound",Rule::Part {..}|Rule::Prosthetic(_)=>"part",Rule::Gauge(_)=>"gauge",
+                Rule::Stat(_)|Rule::Attribute(_)|Rule::Capacity(_)|Rule::Stance(_)=>"stat",Rule::Channel(_)=>"channel",Rule::Ability(_)|Rule::Cue(_)=>"technique",
+                Rule::Family(_)|Rule::Equipment(_)=>"gear",Rule::Species(_)=>"creature",Rule::Fact(_)=>"lore",Rule::Concept(_)=>"rule",
+            },
+            Term::Consumable(_)=>"gear",Term::Doctrine(_)=>"creature",Term::Body(_)=>"part",
+            Term::Skill(_)|Term::Fact(_)|Term::Career(_)|Term::Trait(_)|Term::Pattern(_)=>"lore",
+            Term::Place(_)|Term::Class(_)|Term::Rarity(_)|Term::Word(_)=>"word",
+        }
+    }
+}
+
+/// What a term is: the kind of thing it is, its name, an explanation short enough for a
+/// tooltip, and the rows of its sheet.
+struct Explained {eyebrow:String,title:String,summary:Prose,facts:Vec<(&'static str,Prose)>}
+impl Explained {
+    fn new(eyebrow:impl Into<String>,title:impl Into<String>,summary:Prose)->Self {Self {eyebrow:eyebrow.into(),title:title.into(),summary,facts:Vec::new()}}
+    /// A row of the sheet; one with nothing to say is left out.
+    fn fact(mut self,label:&'static str,value:Prose)->Self {if !value.is_empty() {self.facts.push((label,value));}self}
+}
+
+/// The effects reachable from a list, through whatever they nest.
+fn each_effect<'e>(effects:&'e [Effect],visit:&mut dyn FnMut(&'e Effect)) {
+    for effect in effects {
+        visit(effect);
+        match effect {
+            Effect::Damage(spec)=>each_effect(&spec.on_hit,visit),
+            Effect::If {then,otherwise,..}=>{each_effect(then,visit);each_effect(otherwise,visit);},
+            Effect::Repeat {effects,..}=>each_effect(effects,visit),
+            _=>{},
+        }
+    }
+}
+fn any_effect(effects:&[Effect],test:impl Fn(&Effect)->bool)->bool {let mut found=false;each_effect(effects,&mut |effect|found|=test(effect));found}
+
+impl<'a> Ctx<'a> {
+    fn pack(&self)->&'a BattlePack {&self.saved.battle}
+    /// The term's name as a word in a sentence: its key in the pack said as words, since
+    /// that is the name the rules know it by. A technique with a proper name goes by it.
+    pub(super) fn term_label(&self,term:Term)->String {
+        let (pack,content)=(self.pack(),&self.saved.content);
+        match term {
+            Term::Rule(rule)=>match rule {
+                Rule::Status(id)=>readable(&pack.statuses[id.index()].name),Rule::Wound(id)=>readable(&pack.wounds[id.index()].name),
+                Rule::Part {body,part}=>readable(&pack.bodies[body.index()].parts[part.index()].name),
+                Rule::Ability(id)=>self.saved.text.term(TermKind::Ability,id.0).and_then(|term|term.known.clone()).unwrap_or_else(||readable(&pack.abilities[id.index()].name)),
+                Rule::Gauge(id)=>readable(&pack.gauges[id.index()].name),Rule::Stat(id)=>readable(&pack.stats[id.index()].name),
+                Rule::Channel(id)=>readable(&pack.channels[id.index()].name),Rule::Family(id)=>readable(&pack.families[id.index()].name),
+                Rule::Cue(id)=>readable(&pack.cues[id.index()].name),Rule::Attribute(id)=>readable(&pack.attributes[id.index()]),
+                Rule::Capacity(id)=>readable(&pack.capacities[id.index()]),Rule::Stance(id)=>readable(&pack.stances[id.index()].name),
+                Rule::Prosthetic(id)=>readable(&pack.prosthetics[id.index()].name),Rule::Fact(id)=>readable(&pack.facts[id.index()].name),
+                Rule::Equipment(id)=>readable(&pack.equipment[id.index()].name),Rule::Species(id)=>readable(&pack.species[id.index()].name),
+                Rule::Concept(concept)=>concept_name(concept).to_owned(),
+            },
+            Term::Consumable(id)=>readable(&pack.items[id.index()].name),Term::Doctrine(id)=>readable(&pack.doctrines[id.index()].name),Term::Body(id)=>readable(&pack.bodies[id.index()].name),
+            Term::Skill(id)=>readable(&content.skills[id.index()].name),Term::Fact(id)=>readable(&content.facts[id.index()].name),Term::Career(id)=>readable(&content.careers[id.index()].name),
+            Term::Pattern(id)=>readable(&content.patterns[id.index()].name),Term::Trait(id)=>readable(&content.traits[id.index()].name),
+            Term::Place(kind)=>match kind {LocationKind::Boss=>"boss arena".into(),other=>spaced(other)},
+            Term::Class(kind)=>match kind {ItemKind::Page=>"blank page".into(),ItemKind::Prosthetic=>"made part".into(),other=>spaced(other)},
+            Term::Rarity(rarity)=>rarity_name(rarity).to_owned(),
+            Term::Word(word)=>word_name(word).to_owned(),
+        }
+    }
+    /// What the fight's telling calls something, when its words differ from the rules' name.
+    fn told_as(&self,kind:TermKind,id:u16,name:&str)->Prose {
+        match self.saved.text.term(kind,id) {Some(term) if term.text!=readable(name)=>Prose::new(format!("“{}”",term.text)),_=>Prose::default()}
+    }
+    pub(super) fn term_entry(&self,term:Term)->Entry {
+        let told=self.explain(term);
+        let mut facts=Facts::default();
+        for (label,value) in &told.facts {facts=facts.add(label,self.prose(value));}
+        let body=format!("<p class=\"lede\">{}</p>{}",self.prose(&told.summary),if told.facts.is_empty() {String::new()} else {facts.html("wide")});
+        Entry {kind:term.kind(),eyebrow:told.eyebrow,title:told.title,tip:told.summary.text,body,attrs:" data-size=\"narrow\"".into()}
+    }
+
+    fn rule(&self,rule:Rule)->Prose {self.the(rule)}
+    fn list(&self,terms:impl IntoIterator<Item=Term>)->Prose {
+        // A list long enough to bury its sheet is cut, and says how much it left out.
+        const SHOWN:usize=14;
+        let terms:Vec<Term>=terms.into_iter().collect();let more=terms.len().saturating_sub(SHOWN);
+        let listed=Prose::join(terms.into_iter().take(SHOWN).map(|term|self.the(term))," · ");
+        if more>0 {listed.say(format!(" · and {more} more"))} else {listed}
+    }
+    /// A tag as a word. A namespaced tag (`treat:bleed`) is called by what follows the namespace.
+    fn tag(&self,tag:TagId)->String {let name=&self.pack().tags[tag.index()];readable(name.rsplit(':').next().unwrap_or(name))}
+    fn tags(&self,tags:&[TagId])->String {tags.iter().map(|tag|self.tag(*tag)).collect::<Vec<_>>().join(", ")}
+    fn modifier(&self,modifier:&Modifier)->Prose {
+        let amount=match modifier.kind {ModKind::Flat=>format!(" {:+}",modifier.amount),ModKind::Stage=>format!(" {:+} stage{}",modifier.amount,if modifier.amount.abs()==1 {""} else {"s"}),ModKind::Permille=>format!(" {:+}‰",modifier.amount)};
+        self.rule(Rule::Stat(modifier.stat)).say(amount).say(if modifier.per_stack {" per stack"} else {""})
+    }
+    fn modifiers(&self,modifiers:&[Modifier])->Prose {Prose::join(modifiers.iter().map(|modifier|self.modifier(modifier)),", ")}
+    fn quantity(&self,quantity:&Quantity)->Prose {
+        match quantity {
+            Quantity::Const(value)=>Prose::new(value.to_string()),
+            Quantity::Stat(stat)=>self.rule(Rule::Stat(*stat)),
+            Quantity::Gauge(gauge)=>self.rule(Rule::Gauge(*gauge)),
+            Quantity::GaugeShare(gauge)=>self.rule(Rule::Gauge(*gauge)).say(" (‰ of its maximum)"),
+            Quantity::StatusStacks(status)=>Prose::new("stacks of ").then(self.rule(Rule::Status(*status))),
+            Quantity::PartCondition(tag)=>Prose::new(format!("the worst condition of a {} part",self.tag(*tag))),
+            Quantity::PartIntegrityShare(tag)=>Prose::new(format!("the least integrity left in a {} part (‰)",self.tag(*tag))),
+            Quantity::Capacity(capacity)=>self.rule(Rule::Capacity(*capacity)).say(" (‰ of full)"),
+            Quantity::Count(_)=>Prose::new("a count of combatants"),
+            Quantity::TicksSince(moment)=>Prose::new(format!("ticks since {}",spaced(moment))),
+            Quantity::KnownConfidence(fact)=>Prose::new("confidence in ").then(self.rule(Rule::Fact(*fact))),
+            Quantity::ThreatEta=>Prose::new("ticks until the next blow seen coming lands"),
+            Quantity::OfActor(inner)=>Prose::new("the user's ").then(self.quantity(inner)),
+            Quantity::Proficiency=>self.the(Word::Proficiency).say(" with the weapon in hand"),
+            Quantity::RetreatThreshold=>Prose::new("its own retreat threshold"),
+            Quantity::PotionThreshold=>Prose::new("its own drinking threshold"),
+            Quantity::Threat=>Prose::new("harm taken from them"),
+            Quantity::Distance=>Prose::new("distance in bands"),
+            Quantity::ThreatRead=>Prose::new("how well the blow coming was read (0–3)"),
+            Quantity::WatchedRead=>Prose::new("how well a blow at someone else was read (0–3)"),
+        }
+    }
+    fn predicate(&self,predicate:&Predicate)->Prose {
+        let within=|bands:&u8|format!("within {}",count(*bands,"band"));
+        match predicate {
+            Predicate::True=>Prose::default(),
+            Predicate::Cmp(left,op,right)=>self.quantity(left).say(match op {Op::Lt=>" below ",Op::Le=>" at most ",Op::Eq=>" exactly ",Op::Ge=>" at least ",Op::Gt=>" above "}).then(self.quantity(right)),
+            Predicate::HasTag(tag)=>Prose::new(format!("is {}",self.tag(*tag))),
+            Predicate::Not(inner)=>Prose::new("not (").then(self.predicate(inner)).say(")"),
+            Predicate::And(all)=>Prose::join(all.iter().map(|each|self.predicate(each))," and "),
+            Predicate::Or(any)=>Prose::new("(").then(Prose::join(any.iter().map(|each|self.predicate(each))," or ")).say(")"),
+            Predicate::Known(fact)=>Prose::new("knows ").then(self.rule(Rule::Fact(*fact))),
+            Predicate::Exposed(tag)=>Prose::new(format!("an unarmored {}part shows",tag.map_or(String::new(),|tag|format!("{} ",self.tag(tag))))),
+            Predicate::InRange(bands)=>Prose::new(format!("an enemy stands {}",within(bands))),
+            Predicate::AbilityReady(ability)=>self.rule(Rule::Ability(*ability)).say(" is ready"),
+            Predicate::Opening(bands)=>Prose::new(format!("an enemy {} is open",within(bands))),
+            Predicate::Believes(fact,value)=>Prose::new("believes ").then(self.rule(Rule::Fact(*fact))).say(format!(" is {value}")),
+            Predicate::Expects(tag)=>Prose::new(format!("expects a {} move",self.tag(*tag))),
+            Predicate::Leads=>Prose::new("leads its side"),
+        }
+    }
+    fn effect(&self,effect:&Effect)->Prose {
+        let pack=self.pack();
+        let on=|who:&Who|if *who==Who::Actor {" on the user"} else {""};
+        let bands=|bands:&u8|count(*bands,"band");
+        match effect {
+            Effect::Damage(spec)=>{
+                let mut said=Prose::new(match spec.power {Power::Weapon=>format!("strikes for {}‰ of the weapon's power",spec.scale),Power::Fixed(power)=>format!("strikes with {}‰ of {power} force",spec.scale)});
+                if let Some(channel)=spec.channel {said=said.say(" as ").then(self.rule(Rule::Channel(channel))).say(" damage");}
+                if spec.accuracy!=0 {said=said.say(format!(", accuracy {:+}",spec.accuracy));}
+                if spec.penetration!=0 {said=said.say(format!(", past {}‰ of armor",spec.penetration));}
+                if spec.unavoidable {said=said.say(", unavoidably");}
+                if !spec.on_hit.is_empty() {said=said.say("; on a hit ").then(self.effects(&spec.on_hit));}
+                said
+            },
+            Effect::Gauge {gauge,amount,share,who}=>{
+                let verb=match amount {Quantity::Const(value) if *value<0=>"drains ",Quantity::Const(_)=>"restores ",_=>"changes by "};
+                let amount=match amount {Quantity::Const(value)=>Prose::new(value.abs().to_string()),other=>self.quantity(other)};
+                Prose::new(verb).then(amount).say(if *share {"‰ of maximum "} else {" "}).then(self.rule(Rule::Gauge(*gauge))).say(on(who))
+            },
+            Effect::Treat {class,who}=>Prose::new(format!("treats what answers to {}{}",self.tag(*class),on(who))),
+            Effect::ApplyStatus {status,ticks:lasting,stacks,who}=>Prose::new("applies ").then(self.rule(Rule::Status(*status)))
+                .say(if *stacks>1 {format!(" ×{stacks}")} else {String::new()}).say(if *lasting>0 {format!(" for {}",ticks(*lasting))} else {String::new()}).say(on(who)),
+            Effect::RemoveStatus {tag,who}=>Prose::new(format!("removes {} statuses{}",self.tag(*tag),on(who))),
+            Effect::Wound {wound,part}=>Prose::new("leaves ").then(self.rule(Rule::Wound(*wound))).say(format!(" on a {} part",self.tag(*part))),
+            Effect::Sever {part}=>Prose::new(format!("severs a {} part",self.tag(*part))),
+            Effect::ShiftTime {ticks:shift,who}=>Prose::new(format!("{} the next action by {}{}",if *shift>0 {"delays"} else {"hastens"},ticks(shift.unsigned_abs()),on(who))),
+            Effect::Move {dir,bands:far,careful}=>Prose::new(format!("moves {} {}{}",bands(far),if *dir==MoveDir::Toward {"closer"} else {"away"},if *careful {", carefully"} else {""})),
+            Effect::Push {bands:far}=>Prose::new(format!("pushes the target {}",bands(far))),
+            Effect::Pull {bands:far}=>Prose::new(format!("pulls the target {}",bands(far))),
+            Effect::Summon {species,count:many}=>Prose::new(format!("summons {many} ")).then(self.rule(Rule::Species(*species))),
+            Effect::Reveal {fact,..}=>Prose::new("reveals ").then(self.rule(Rule::Fact(*fact))),
+            Effect::Trigger {ability}=>Prose::new("sets off ").then(self.rule(Rule::Ability(*ability))),
+            Effect::If {when,then,otherwise}=>{
+                let said=Prose::new("if ").then(self.predicate(when)).say(": ").then(self.effects(then));
+                if otherwise.is_empty() {said} else {said.say("; otherwise ").then(self.effects(otherwise))}
+            },
+            Effect::Repeat {times,effects}=>Prose::new(format!("{times} times: ")).then(self.effects(effects)),
+            Effect::Leave(how)=>Prose::new(match how {Leave::Flee=>"the user leaves the fight in flight",Leave::Surrender=>"the user yields"}),
+            Effect::Stabilize=>Prose::new("halts a downed combatant's decline"),
+            Effect::Protect {status,ticks:lasting}=>Prose::new("the user steps in front of blows at the target, ").then(self.rule(Rule::Status(*status))).say(format!(" for {}",ticks(*lasting))),
+            Effect::Tempo=>Prose::new("grants the target an immediate decision"),
+            Effect::Rearm=>Prose::new("takes a dropped weapon back up"),
+            Effect::Rouse {vitality}=>Prose::new(format!("brings a stabilized combatant back up with {vitality} ")).then(self.rule(Rule::Gauge(pack.core.vitality))),
+            Effect::Zone {state,present}=>Prose::new(format!("{} {} where the target stands",if *present {"leaves"} else {"clears"},pack.zone_tags.get(usize::from(*state)).map_or_else(||"a ground state".to_owned(),|zone|readable(&zone.name)))),
+            Effect::Swap=>Prose::new("stows the weapon in hand and draws another"),
+            Effect::Warn=>Prose::new("passes on the user's reading of every blow in flight"),
+            Effect::Tell {share}=>Prose::new(format!("tells the target what the user is sure of, held at {share}‰ of the user's confidence")),
+            Effect::Order {part}=>Prose::new(format!("orders the side onto the target{}",part.map_or(String::new(),|part|format!("'s {}",self.tag(part))))),
+        }
+    }
+    fn effects(&self,effects:&[Effect])->Prose {Prose::join(effects.iter().map(|effect|self.effect(effect)),"; ")}
+
+    /// Everything in the pack that can put a status on someone, as terms, and the gauges
+    /// and phases that hold it.
+    fn causes(&self,status:StatusId)->Prose {
+        let pack=self.pack();
+        let applies=|effects:&[Effect]|any_effect(effects,|effect|matches!(effect,Effect::ApplyStatus {status:applied,..}|Effect::Protect {status:applied,..} if *applied==status));
+        let mut causes:Vec<Prose>=Vec::new();
+        let abilities:Vec<Term>=pack.abilities.iter().enumerate().filter(|(_,ability)|applies(&ability.effects)).map(|(index,_)|Term::Rule(Rule::Ability(AbilityId(index as u16)))).collect();
+        if !abilities.is_empty() {causes.push(self.list(abilities));}
+        for (index,gauge) in pack.gauges.iter().enumerate() {
+            for threshold in gauge.thresholds.iter().filter(|threshold|threshold.status==status) {
+                causes.push(self.rule(Rule::Gauge(GaugeId(index as u8))).say(format!(" {} {}‰",if threshold.below {"below"} else {"at or above"},threshold.share)));
+            }
+        }
+        for (index,other) in pack.statuses.iter().enumerate() {
+            if applies(&other.periodic)||other.triggers.iter().any(|(_,effects)|applies(effects)) {causes.push(Prose::new("bearing ").then(self.rule(Rule::Status(StatusId(index as u16)))));}
+        }
+        for zone in pack.zone_tags.iter().filter(|zone|zone.status==Some(status)) {causes.push(Prose::new(format!("acting on {} ground",readable(&zone.name))));}
+        for boss in pack.bridge.iter().flat_map(|bridge|&bridge.bosses) {
+            for phase in boss.phases.iter().filter(|phase|phase.status==Some(status)) {causes.push(self.rule(Rule::Species(boss.species)).say(format!(" below {}‰ of its strength",phase.below)));}
+        }
+        if let Some(role)=status_role(pack,status) {causes.push(Prose::new(role));}
+        Prose::join(causes," · ")
+    }
+    /// The techniques and actions that carry a tag, as terms.
+    fn tagged(&self,tag:TagId)->Vec<Term> {
+        self.pack().abilities.iter().enumerate().filter(|(_,ability)|ability.tags.contains(&tag)).map(|(index,_)|Term::Rule(Rule::Ability(AbilityId(index as u16)))).collect()
+    }
+    /// What grants an ability: the weapon families, pieces, kinds of creature and draughts it comes with.
+    fn granted_by(&self,id:AbilityId)->Prose {
+        let pack=self.pack();
+        let mut from:Vec<Term>=pack.families.iter().enumerate().filter(|(_,family)|family.abilities.contains(&id)).map(|(index,_)|Term::Rule(Rule::Family(a2_battle::FamilyId(index as u8)))).collect();
+        from.extend(pack.equipment.iter().enumerate().filter(|(_,piece)|piece.abilities.contains(&id)).map(|(index,_)|Term::Rule(Rule::Equipment(a2_battle::EquipmentId(index as u16)))));
+        from.extend(pack.species.iter().enumerate().filter(|(_,species)|species.abilities.contains(&id)).map(|(index,_)|Term::Rule(Rule::Species(a2_battle::SpeciesId(index as u16)))));
+        from.extend(pack.items.iter().enumerate().filter(|(_,item)|item.ability==id).map(|(index,_)|Term::Consumable(ItemRef(index as u16))));
+        self.list(from)
+    }
+    fn ability_timing(&self,ability:&AbilityDef)->String {
+        let mut timing=format!("{} to begin",ticks(ability.startup));
+        if ability.active>0 {timing.push_str(&format!(", {} active",ticks(ability.active)));}
+        timing.push_str(&format!(", {} to recover",ticks(ability.recovery)));
+        if ability.cooldown>0 {timing.push_str(&format!(", then {} before it can be used again",ticks(ability.cooldown)));}
+        timing
+    }
+
+    fn explain(&self,term:Term)->Explained {
+        let (pack,content,saved)=(self.pack(),&self.saved.content,self.saved);
+        let title=proper_name(&self.term_label(term));
+        match term {
+            Term::Rule(Rule::Status(id))=>{
+                let def=&pack.statuses[id.index()];
+                let lasts=if def.duration>0 {ticks(def.duration)} else {"until something ends it".to_owned()};
+                let stacking=match def.stacking {Stacking::Refresh=>"gaining it again starts its time over".to_owned(),Stacking::Add=>format!("gaining it again adds a stack, up to {}",def.max_stacks.max(1)),Stacking::Replace=>"gaining it again keeps whichever would end later".to_owned()};
+                let mut changes:Vec<Prose>=Vec::new();
+                if !def.modifiers.is_empty() {changes.push(self.modifiers(&def.modifiers));}
+                if def.helpless {changes.push(Prose::new("cannot avoid, guard or react"));}
+                if def.no_act {changes.push(Prose::new("cannot begin actions"));}
+                if def.no_move {changes.push(Prose::new("cannot move"));}
+                if def.open {changes.push(Prose::new(format!("is open: precise hits come {} easier",pack.rules.open_crit_shift)));}
+                if !def.seals.is_empty() {changes.push(Prose::new(format!("cannot begin {} actions",self.tags(&def.seals))));}
+                if let Some(guard)=def.defend {changes.push(Prose::new("meets blows with a ").name(Rule::Concept(if guard.kind==GuardKind::Block {Concept::Block} else {Concept::Parry}),spaced(guard.kind)).say(format!(" at guard {:+}",guard.bonus)));}
+                for bias in &def.bias {changes.push(Prose::new(match bias {Bias::Compel(intent)=>format!("must choose {} actions",spaced(intent)),Bias::Forbid(intent)=>format!("may not choose {} actions",spaced(intent)),Bias::Fixate=>"must go for whoever caused it".to_owned(),Bias::Confuse=>"picks targets from both sides".to_owned()}));}
+                let periodic=if def.periodic.is_empty() {Prose::default()} else {Prose::new(format!("Every {}: ",ticks(def.interval))).then(self.effects(&def.periodic))};
+                let mut summary=Prose::new(format!("Lasts {lasts}; {stacking}."));
+                if !changes.is_empty() {summary=summary.say(" While it lasts: ").then(Prose::join(changes.clone(),"; ")).say(".");}
+                if !periodic.is_empty() {summary=summary.say(" ").then(periodic.clone()).say(".");}
+                let causes=self.causes(id);
+                let mut ends:Vec<Prose>=Vec::new();
+                if def.duration>0 {ends.push(Prose::new(format!("its {} running out",ticks(def.duration))));}
+                if !def.treat_tags.is_empty() {ends.push(Prose::new(format!("treatment of {}",self.tags(&def.treat_tags))));}
+                let removers:Vec<Term>=pack.abilities.iter().enumerate().filter(|(_,ability)|any_effect(&ability.effects,|effect|matches!(effect,Effect::RemoveStatus {tag,..} if def.tags.contains(tag))||matches!(effect,Effect::Treat {class,..} if def.treat_tags.contains(class))))
+                    .map(|(index,_)|Term::Rule(Rule::Ability(AbilityId(index as u16)))).collect();
+                if !removers.is_empty() {ends.push(self.list(removers));}
+                if pack.gauges.iter().any(|gauge|gauge.thresholds.iter().any(|threshold|threshold.status==id)) {ends.push(Prose::new(format!("the gauge coming back {}‰ past its line",pack.rules.threshold_slack)));}
+                Explained::new("Status effect",title,summary).fact("Told as",self.told_as(TermKind::Status,id.0,&def.name)).fact("Lasts",Prose::new(format!("{lasts}; {stacking}")))
+                    .fact("While it lasts",Prose::join(changes,"; ")).fact("Over time",periodic)
+                    .fact("On a trigger",Prose::join(def.triggers.iter().map(|(on,effects)|Prose::new(format!("when {}: ",spaced(on))).then(self.effects(effects))),"; "))
+                    .fact("Caused by",causes).fact("Ended by",Prose::join(ends," · "))
+                    .fact("Afterwards",Prose::new(if def.immunity>0 {format!("{} of immunity to control of its kind",ticks(def.immunity))} else {String::new()}))
+                    .fact("After the fight",Prose::new(if def.lasting {"Carried out of the fight by whoever bears it"} else {""}))
+                    .fact("Tags",Prose::new(self.tags(&def.tags)))
+            },
+            Term::Rule(Rule::Wound(id))=>{
+                let def=&pack.wounds[id.index()];
+                let channels=self.list(def.channels.iter().map(|channel|Term::Rule(Rule::Channel(*channel))));
+                let bleeding=if def.bleed==0 {String::new()} else if def.clots==0 {format!("Bleeds {} blood each upkeep until treated",def.bleed)} else {format!("Bleeds {} blood each upkeep for {}",def.bleed,count(def.clots,"upkeep"))};
+                let healing=if def.permanent {"Never mends".to_owned()} else {format!("Mends in {}{}",count(def.heal_days,"day"),if def.needs_treatment {format!(", once treated; left untreated it takes {}‰ as long",pack.bridge.as_ref().map_or(1000,|bridge|bridge.untreated_heal))} else {String::new()})};
+                let mut summary=Prose::new(format!("A severity {} wound left by a blow that goes {}–{}‰ deep into ",def.severity,def.depth_min,def.depth_max))
+                    .say(if def.part_tags.is_empty() {"a part".to_owned()} else {format!("a {} part",self.tags(&def.part_tags))});
+                if !def.channels.is_empty() {summary=summary.say(" with ").then(Prose::join(def.channels.iter().map(|channel|self.rule(Rule::Channel(*channel)))," or ")).say(" damage");}
+                let lost=if def.penalty>0 {format!("Takes {}‰ of what the part gives",def.penalty)} else {String::new()};
+                let costs:Vec<&str>=[lost.as_str(),bleeding.as_str()].into_iter().filter(|cost|!cost.is_empty()).collect();
+                summary=summary.say(if costs.is_empty() {".".to_owned()} else {format!(". {}.",costs.join("; "))}).say(format!(" {healing}."));
+                Explained::new("Wound",title,summary).fact("Told as",self.told_as(TermKind::Wound,u16::from(id.0),&def.name))
+                    .fact("Severity",Prose::new(def.severity.to_string()).say(" of 3")).fact("Left by",channels)
+                    .fact("Depth",Prose::new(format!("{}–{}‰ of the part's ",def.depth_min,def.depth_max)).name(Rule::Concept(Concept::Integrity),"integrity")).fact("Parts",Prose::new(self.tags(&def.part_tags)))
+                    .fact("Bleeding",Prose::new(bleeding)).fact("Function lost",Prose::new(if def.penalty>0||def.cripples {format!("{}‰ of what the part gives{}",def.penalty,if def.cripples {"; the part can be no better than crippled"} else {""})} else {String::new()}))
+                    .fact("Pain",match pack.core.shock {Some(shock) if def.shock!=0=>Prose::new(format!("{:+} ",def.shock)).then(self.rule(Rule::Gauge(shock))),_=>Prose::default()})
+                    .fact("Healing",Prose::new(healing)).fact("Treated by",Prose::new(self.tags(&def.treat_tags)))
+            },
+            Term::Rule(Rule::Part {body,part})=>{
+                let (plan,def)=(&pack.bodies[body.index()],&pack.bodies[body.index()].parts[part.index()]);
+                let weight:u32=plan.parts.iter().map(|other|u32::from(other.weight)).sum();
+                let struck=u32::from(def.weight)*1000/weight.max(1);
+                let mut summary=Prose::new(format!("Part of a {} body with {} ",readable(&plan.name),def.integrity)).name(Rule::Concept(Concept::Integrity),"integrity")
+                    .say(format!(": {struck}‰ of the blows that land on the body find it, and {}‰ of the damage done to it also comes off ",def.vital_share)).then(self.rule(Rule::Gauge(pack.core.vitality)))
+                    .say(format!(". It is wounded once {}‰ of its integrity is gone and crippled at {}‰.",plan.wounded_at,plan.crippled_at));
+                if def.severable {summary=summary.say(" It can be severed.");}
+                Explained::new(format!("Body part · {}",readable(&plan.name)),title,summary).fact("Told as",self.told_as(TermKind::Part,def.name_tag.0,&def.name))
+                    .fact("Body",self.the(Term::Body(body))).fact("Attached to",def.parent.map_or_else(Prose::default,|parent|self.rule(Rule::Part {body,part:parent})))
+                    .fact("Gives",Prose::join(def.capacities.iter().map(|(capacity,amount)|self.rule(Rule::Capacity(*capacity)).say(format!(" {amount}")))," · "))
+                    .fact("Holds",Prose::new(def.slots.iter().map(|slot|readable(&pack.slots[slot.index()])).collect::<Vec<_>>().join(", ")))
+                    .fact("Tags",Prose::new(self.tags(&def.tags)))
+            },
+            Term::Rule(Rule::Ability(id))=>{
+                let def=&pack.abilities[id.index()];let named=saved.text.term(TermKind::Ability,id.0);
+                let technique=pack.families.iter().any(|family|family.abilities.contains(&id));
+                let intents=def.intents.iter().map(spaced).collect::<Vec<_>>().join(" and ");
+                let costs=Prose::join(def.costs.iter().map(|(gauge,amount)|Prose::new(format!("{amount} ")).then(self.rule(Rule::Gauge(*gauge))))," and ");
+                let mut summary=Prose::new(format!("{} {} that takes {}.",if technique {"A weapon technique for"} else {"An action for"},if intents.is_empty() {"no purpose of its own".to_owned()} else {intents},self.ability_timing(def)));
+                if !costs.is_empty() {summary=summary.say(" Costs ").then(costs.clone()).say(if def.overdraw {", or recovery time for what cannot be paid." } else {"."});}
+                if !def.effects.is_empty() {summary=summary.say(" It ").then(self.effects(&def.effects)).say(".");}
+                let tells=Prose::join(def.telegraph.iter().map(|tell|Prose::new(format!("at tick {}: ",tell.at)).then(self.rule(Rule::Cue(tell.cue))).say(" (").name(Rule::Concept(Concept::Specificity),"specificity").say(format!(" {})",tell.specificity)))," · ");
+                let mut needs:Vec<Prose>=Vec::new();
+                if def.hands>0 {needs.push(Prose::new(count(def.hands,"hand")));}
+                if def.proficiency>0 {needs.push(Prose::new(format!("{}‰ ",def.proficiency)).then(self.the(Word::Proficiency)));}
+                if def.requires!=Predicate::True {needs.push(self.predicate(&def.requires));}
+                if def.target_requires!=Predicate::True {needs.push(Prose::new("of the target: ").then(self.predicate(&def.target_requires)));}
+                let mut stopped:Vec<&str>=Vec::new();
+                if def.interrupt.by_stagger {stopped.push("a stagger while it begins");}
+                if def.interrupt.by_damage {stopped.push("any damage while it begins");}
+                Explained::new(if technique {"Technique"} else {"Action"},title,summary)
+                    .fact("Told as",match named {Some(named) if named.known.is_some()=>Prose::new(format!("“{}” by those who do not know it by name",named.text)),Some(named)=>Prose::new(format!("“{}”",named.text)),None=>Prose::default()})
+                    .fact("Timing",Prose::new(self.ability_timing(def))).fact("Cost",costs)
+                    .fact("Reach",Prose::new(match def.reach {Some(reach)=>format!("{}, at {} target",count(reach,"band"),article(&spaced(def.target))),None=>format!("the weapon's, at {} target",article(&spaced(def.target)))}))
+                    .fact("Needs",Prose::join(needs,"; ")).fact("Effect",self.effects(&def.effects)).fact("Tells",tells)
+                    .fact("Stopped by",Prose::new(if stopped.is_empty() {String::new()} else {format!("{}{}",stopped.join(" or "),if def.interrupt.refund {"; its cost comes back"} else {""})}))
+                    .fact("Fires when",def.reaction.map_or_else(Prose::default,|reaction|Prose::new(format!("{}{}",spaced(reaction.on),reaction.tag.map_or(String::new(),|tag|format!(" by a {} action",self.tag(tag)))))))
+                    .fact("Uses",Prose::new(if def.charges>0 {format!("{} a fight",def.charges)} else {String::new()}))
+                    .fact("Comes with",self.granted_by(id)).fact("Tags",Prose::new(self.tags(&def.tags)))
+            },
+            Term::Rule(Rule::Gauge(id))=>{
+                let def=&pack.gauges[id.index()];
+                let mut maximum=Prose::new(if def.max_base!=0||def.max_stat.is_none() {def.max_base.to_string()} else {String::new()});
+                if let Some(stat)=def.max_stat {let joiner=if maximum.is_empty() {""} else {" + "};maximum=maximum.say(joiner).then(self.rule(Rule::Stat(stat)));}
+                let mut drift=Prose::default();
+                if def.regen!=0||def.regen_stat.is_some() {
+                    drift=Prose::new(format!("{} each upkeep",def.regen.abs()));
+                    if let Some(stat)=def.regen_stat {drift=drift.say(" + ").then(self.rule(Rule::Stat(stat)));}
+                    drift=drift.say(format!(", toward {}‰ of its maximum; an upkeep comes every {}",def.rest,ticks(pack.rules.upkeep_ticks)));
+                }
+                let lines=Prose::join(def.thresholds.iter().map(|threshold|Prose::new(format!("{} {}‰: ",if threshold.below {"below"} else {"at or above"},threshold.share)).then(self.rule(Rule::Status(threshold.status))))," · ");
+                let mut summary=Prose::new(gauge_role(pack,id).unwrap_or("A measure every combatant carries through a fight."))
+                    .say(" Its maximum is ").then(maximum.clone()).say(match def.start {1000=>" and it starts full.".to_owned(),0=>" and it starts empty.".to_owned(),share=>format!(" and it starts at {share}‰ of that.")});
+                if !drift.is_empty() {summary=summary.say(" It drifts by ").then(drift.clone()).say(".");}
+                let spent:Vec<Term>=pack.abilities.iter().enumerate().filter(|(_,ability)|ability.costs.iter().any(|(gauge,_)|*gauge==id)).map(|(index,_)|Term::Rule(Rule::Ability(AbilityId(index as u16)))).collect();
+                Explained::new("Gauge",title,summary).fact("Told as",self.told_as(TermKind::Gauge,u16::from(id.0),&def.name))
+                    .fact("Maximum",maximum).fact("Starts at",Prose::new(format!("{}‰ of its maximum",def.start))).fact("Drifts",drift).fact("Lines",lines)
+                    .fact("Seen by others",Prose::new(match def.visibility {Visibility::Banded=>format!("in {} coarse bands",pack.rules.health_bands),Visibility::Hidden=>"never".to_owned()}))
+                    .fact("After the fight",Prose::new(if def.persistent {"Leaves the fight with whoever carries it"} else {""})).fact("Spent by",self.list(spent))
+            },
+            Term::Rule(Rule::Stat(id))=>{
+                let def=&pack.stats[id.index()];
+                let terms=Prose::join(def.terms.iter().map(|term|match term.source {StatSource::Attribute(attribute)=>self.rule(Rule::Attribute(attribute)),StatSource::Stat(stat)=>self.rule(Rule::Stat(stat))}.say(format!(" × {}‰",term.permille)))," + ");
+                let mut formula=if def.base!=0||terms.is_empty() {Prose::new(def.base.to_string())} else {Prose::default()};
+                if !terms.is_empty() {let joiner=if formula.is_empty() {""} else {" + "};formula=formula.say(joiner).then(terms);}
+                if !def.scale_by.is_empty() {formula=formula.say(", scaled by ").then(self.list(def.scale_by.iter().map(|capacity|Term::Rule(Rule::Capacity(*capacity)))));}
+                formula=formula.say(format!(", kept within {} to {}",def.min,def.max));
+                let mut changed:Vec<Term>=pack.statuses.iter().enumerate().filter(|(_,status)|status.modifiers.iter().any(|modifier|modifier.stat==id)).map(|(index,_)|Term::Rule(Rule::Status(StatusId(index as u16)))).collect();
+                changed.extend(pack.equipment.iter().enumerate().filter(|(_,piece)|piece.modifiers.iter().any(|modifier|modifier.stat==id)).map(|(index,_)|Term::Rule(Rule::Equipment(a2_battle::EquipmentId(index as u16)))));
+                changed.extend(pack.stances.iter().enumerate().filter(|(_,stance)|stance.modifiers.iter().any(|modifier|modifier.stat==id)).map(|(index,_)|Term::Rule(Rule::Stance(a2_battle::StanceId(index as u8)))));
+                let mut feeds:Vec<Term>=pack.stats.iter().enumerate().filter(|(_,stat)|stat.terms.iter().any(|term|term.source==StatSource::Stat(id))).map(|(index,_)|Term::Rule(Rule::Stat(StatId(index as u8)))).collect();
+                feeds.extend(pack.gauges.iter().enumerate().filter(|(_,gauge)|gauge.max_stat==Some(id)||gauge.regen_stat==Some(id)).map(|(index,_)|Term::Rule(Rule::Gauge(GaugeId(index as u8)))));
+                let summary=Prose::new(stat_role(pack,id).unwrap_or("A number worked out for each combatant from what they are and what they carry.")).say(" It is ").then(formula.clone()).say(".");
+                Explained::new("Stat",title,summary).fact("Worked out as",formula)
+                    .fact("Stages",if def.stage_cap>0 {Prose::new("each ").name(Rule::Concept(Concept::Stage),"stage").say(format!(" moves it {}‰, up to {} either way",def.stage_step,def.stage_cap))} else {Prose::default()})
+                    .fact("Changed by",self.list(changed)).fact("Feeds",self.list(feeds))
+            },
+            Term::Rule(Rule::Channel(id))=>{
+                let def=&pack.channels[id.index()];
+                let summary=Prose::new(format!("A way damage is delivered. Of what armor absorbs of it, {}‰ wears the armor and {}‰ still reaches the body as blunt trauma; {}‰ of the force that lands comes off footing, and it takes a part off once {}‰ of the part's integrity is gone.{}",
+                    def.ablation,def.transfer,def.poise,def.sever_at,if def.elemental {" It is elemental."} else {""}));
+                let wounds=pack.wounds.iter().enumerate().filter(|(_,wound)|wound.channels.contains(&id)).map(|(index,_)|Term::Rule(Rule::Wound(a2_battle::WoundId(index as u8))));
+                let weapons=pack.equipment.iter().enumerate().filter(|(_,piece)|matches!(&piece.kind,EquipKind::Weapon(weapon) if weapon.channel==id)).map(|(index,_)|Term::Rule(Rule::Equipment(a2_battle::EquipmentId(index as u16))));
+                Explained::new("Damage channel",title,summary).fact("Told as",self.told_as(TermKind::Channel,u16::from(id.0),&def.name))
+                    .fact("Pain",match pack.core.shock {Some(shock)=>Prose::new(format!("{}‰ of the damage that reaches the body, as ",def.shock)).then(self.rule(Rule::Gauge(shock))),None=>Prose::default()})
+                    .fact("Wounds",self.list(wounds)).fact("Dealt by",self.list(weapons))
+            },
+            Term::Rule(Rule::Family(id))=>{
+                let def=&pack.families[id.index()];
+                let weapons:Vec<Term>=pack.equipment.iter().enumerate().filter(|(_,piece)|matches!(&piece.kind,EquipKind::Weapon(weapon) if weapon.family==id)).map(|(index,_)|Term::Rule(Rule::Equipment(a2_battle::EquipmentId(index as u16)))).collect();
+                let learning=pack.bridge.as_ref().map_or(String::new(),|bridge|format!(" Each action resolved with one teaches {}‰ of what is still to learn of the family.",bridge.use_gain));
+                let summary=Prose::new(format!("A family of weapons that share their techniques: {} and {}. Skill with one is ",count(def.abilities.len() as i64,"technique"),count(weapons.len() as i64,"weapon")))
+                    .then(self.the(Word::Proficiency)).say(format!(" with them all.{learning}"));
+                Explained::new("Weapon family",title,summary).fact("Told as",self.told_as(TermKind::Family,u16::from(id.0),&def.name))
+                    .fact("Techniques",self.list(def.abilities.iter().map(|ability|Term::Rule(Rule::Ability(*ability))))).fact("Weapons",self.list(weapons))
+            },
+            Term::Rule(Rule::Cue(id))=>{
+                let shown:Vec<Prose>=pack.abilities.iter().enumerate().flat_map(|(index,ability)|ability.telegraph.iter().filter(|tell|tell.cue==id).map(move |tell|(index,tell)))
+                    .map(|(index,tell)|self.rule(Rule::Ability(AbilityId(index as u16))).say(format!(" at tick {} (specificity {})",tell.at,tell.specificity))).collect();
+                let thresholds=pack.rules.read_thresholds.iter().map(i32::to_string).collect::<Vec<_>>().join(", ");
+                let summary=Prose::new(format!("What a watcher sees as a technique begins: {} show it. How much it gives away is its ",count(shown.len() as i64,"technique"))).name(Rule::Concept(Concept::Specificity),"specificity")
+                    .say(format!(", and reading each level takes perception of {thresholds}."));
+                Explained::new("Tell",title,summary).fact("Told as",self.told_as(TermKind::Cue,id.0,&pack.cues[id.index()].name)).fact("Shown by",Prose::join(shown," · "))
+            },
+            Term::Rule(Rule::Attribute(id))=>{
+                let feeds=pack.stats.iter().enumerate().filter(|(_,stat)|stat.terms.iter().any(|term|term.source==StatSource::Attribute(id))).map(|(index,_)|Term::Rule(Rule::Stat(StatId(index as u8))));
+                let grows=pack.bridge.as_ref().and_then(|bridge|bridge.attributes.iter().find(|(attribute,_,_)|*attribute==id)).map_or(String::new(),|(_,base,per_level)|format!(" A player's is {base}, and {per_level}‰ more for each level past the first."));
+                let summary=Prose::new(format!("A raw measure of a combatant, set by its kind, that stats are worked out from.{grows}"));
+                Explained::new("Attribute",title,summary).fact("Feeds",self.list(feeds))
+            },
+            Term::Rule(Rule::Capacity(id))=>{
+                let scales=pack.stats.iter().enumerate().filter(|(_,stat)|stat.scale_by.contains(&id)).map(|(index,_)|Term::Rule(Rule::Stat(StatId(index as u8))));
+                let role=if pack.core.grip==Some(id) {" The engine reads it as grip: what holds a weapon."} else if pack.core.mobility==Some(id) {" The engine reads it as mobility: what moves a body."} else {""};
+                let summary=Prose::new(format!("What a body's parts give together. A wounded part gives {}‰ of its share and a crippled one {}‰; what is lost scales the stats that rest on it.{role}",pack.rules.capacity_wounded,pack.rules.capacity_crippled));
+                Explained::new("Capacity",title,summary).fact("Scales",self.list(scales))
+            },
+            Term::Rule(Rule::Stance(id))=>{
+                let def=&pack.stances[id.index()];
+                Explained::new("Stance",title,Prose::new("A way of standing an action is taken in. While held: ").then(self.modifiers(&def.modifiers)).say("."))
+            },
+            Term::Rule(Rule::Prosthetic(id))=>{
+                let def=&pack.prosthetics[id.index()];
+                let gives=Prose::join(def.capacities.iter().map(|(capacity,share)|Prose::new(format!("{share}‰ of the ")).then(self.rule(Rule::Capacity(*capacity))))," and ");
+                let summary=Prose::new(format!("A made part worn where a lost {} part was. It gives back ",self.tags(&def.part_tags))).then(gives).say(format!(" the natural part gave, and is knocked off after taking {}‰ of that part's integrity.",def.integrity));
+                Explained::new("Made part",title,summary)
+            },
+            Term::Rule(Rule::Fact(id))=>{
+                let def=&pack.facts[id.index()];
+                let role=if pack.core.signature==Some(id) {" The engine reads it as knowing the look of a technique: its tells can then be read for what they are."} else if pack.core.resists==Some(id) {" The engine reads it as knowing that a kind of creature shrugs off a channel."} else {""};
+                let mut summary=Prose::new(format!("Something a combatant can know about an opponent, learned by watching or brought in as a briefing; it is acted on once held with confidence {} of 255.{role}",pack.rules.known_confidence));
+                if let Some(other)=def.contradicts {summary=summary.say(" Seeing it firsthand discards ").then(self.rule(Rule::Fact(other))).say(" held on someone's word.");}
+                Explained::new("Battle knowledge",title,summary).fact("Told as",self.told_as(TermKind::Fact,id.0,&def.name)).fact("Kept when memory is full",Prose::new(format!("salience {}",def.salience)))
+            },
+            Term::Rule(Rule::Equipment(id))=>{
+                let def=&pack.equipment[id.index()];
+                let (eyebrow,mut summary)=match &def.kind {
+                    EquipKind::Weapon(weapon)=>(if def.natural {"Natural weapon"} else {"Weapon in a fight"},Prose::new(if def.natural {"Part of the body that bears it, in the "} else {"A weapon of the "}).then(self.rule(Rule::Family(weapon.family)))
+                        .say(format!(" family: power {} as ",weapon.power)).then(self.rule(Rule::Channel(weapon.channel)))
+                        .say(format!(" damage at reach {}, held in {}, past {}‰ of armor, and stopping {} when it blocks.",weapon.reach,count(weapon.hands,"hand"),weapon.penetration,weapon.block))),
+                    EquipKind::Armor(armor)=>("Armor in a fight",Prose::new("Armor over ").say(armor.covers.iter().map(|(tag,share)|format!("{} parts ({share}‰)",self.tag(*tag))).collect::<Vec<_>>().join(", ")).say(", stopping ")
+                        .then(Prose::join(armor.protection.iter().map(|(channel,amount)|Prose::new(format!("{amount} ")).then(self.rule(Rule::Channel(*channel))))," · ")).say(".")),
+                };
+                summary=summary.say(format!(" It has {} ",def.integrity)).name(Rule::Concept(Concept::Integrity),"integrity").say(if def.encumbrance!=0 {format!(" and slows its bearer by {}‰.",def.encumbrance)} else {".".to_owned()});
+                let world=saved.world.links.equipment.iter().position(|mirrored|*mirrored==Some(id)).map_or_else(Prose::default,|kind|self.the(Ref::Kind(a2_base::ids::ItemKindId(kind as u16))));
+                Explained::new(eyebrow,title,summary).fact("Told as",self.told_as(TermKind::Equipment,id.0,&def.name)).fact("In the world",world)
+                    .fact("Techniques",self.list(def.abilities.iter().map(|ability|Term::Rule(Rule::Ability(*ability))))).fact("While carried",self.modifiers(&def.modifiers)).fact("Tags",Prose::new(self.tags(&def.tags)))
+            },
+            Term::Rule(Rule::Species(id))=>{
+                let def=&pack.species[id.index()];
+                let mut summary=Prose::new("A kind of combatant with a ").then(self.the(Term::Body(def.body))).say(" body that fights by the ").then(self.the(Term::Doctrine(def.doctrine)))
+                    .say(format!(" doctrine. Its parts are {}‰ as sturdy as the body plan's, and at zero ",def.bulk)).then(self.rule(Rule::Gauge(pack.core.vitality))).say(if def.downed {" it falls unconscious instead of dying."} else {" it dies."});
+                if !def.scales.is_empty() {summary=summary.say(" It holds ").then(Prose::join(def.scales.iter().map(|(gauge,scale)|Prose::new(format!("{scale}‰ of the usual ")).then(self.rule(Rule::Gauge(*gauge)))),", ")).say(".");}
+                let world=saved.world.links.monsters.iter().position(|mirrored|*mirrored==Some(id)).map_or_else(Prose::default,|monster|self.the(Ref::Monster(a2_base::ids::MonsterId(monster as u16))));
+                Explained::new("Kind of combatant",title,summary).fact("Told as",self.told_as(TermKind::Species,id.0,&def.name)).fact("In the world",world)
+                    .fact("Attributes",Prose::join(def.attributes.iter().enumerate().map(|(index,value)|self.rule(Rule::Attribute(a2_battle::AttributeId(index as u8))).say(format!(" {value}")))," · "))
+                    .fact("Gauges",self.list(def.gauges.iter().map(|gauge|Term::Rule(Rule::Gauge(*gauge)))))
+                    .fact("Natural weapons",self.list(def.equipment.iter().map(|piece|Term::Rule(Rule::Equipment(*piece))))).fact("Carries",self.list(def.loadout.iter().map(|piece|Term::Rule(Rule::Equipment(*piece)))))
+                    .fact("Techniques",self.list(def.abilities.iter().map(|ability|Term::Rule(Rule::Ability(*ability))))).fact("Tags",Prose::new(self.tags(&def.tags)))
+            },
+            Term::Rule(Rule::Concept(concept))=>Explained::new("Rule of the fight",title,self.concept(concept)),
+            Term::Consumable(id)=>{
+                let def=&pack.items[id.index()];let used=&pack.abilities[def.ability.index()];
+                let summary=Prose::new("Something carried into a fight and used up: using it is ").then(self.rule(Rule::Ability(def.ability))).say(format!(", which takes {}",self.ability_timing(used)))
+                    .say(if used.effects.is_empty() {".".to_owned()} else {" and ".to_owned()}).then(if used.effects.is_empty() {Prose::default()} else {self.effects(&used.effects).say(".")});
+                let world=saved.world.links.consumables.iter().position(|mirrored|*mirrored==Some(id)).map_or_else(Prose::default,|kind|self.the(Ref::Kind(a2_base::ids::ItemKindId(kind as u16))));
+                Explained::new("Carried into a fight",title,summary).fact("Told as",self.told_as(TermKind::Item,id.0,&def.name)).fact("In the world",world)
+            },
+            Term::Doctrine(id)=>{
+                let def=&pack.doctrines[id.index()];
+                let weights=def.utility.iter().map(|(intent,weight)|format!("{} {weight}‰",spaced(intent))).collect::<Vec<_>>().join(", ");
+                let mut summary=Prose::new(format!("A way of fighting: {} tried in order, then whatever weighs most{}. Leaves below {}‰ ",count(def.rules.len() as i64,"rule"),if weights.is_empty() {String::new()} else {format!(" ({weights})")},def.retreat_below))
+                    .then(self.rule(Rule::Gauge(pack.core.vitality))).say(format!(" and drinks below {}‰, where the combatant brings no thresholds of its own (0‰ is never); it discounts danger to itself by {}‰.",def.potion_below,def.boldness));
+                if def.mercy {summary=summary.say(" It accepts a surrender.");}
+                if def.focus {summary=summary.say(" It joins the target its allies are on.");}
+                let mut users:Vec<Term>=pack.species.iter().enumerate().filter(|(_,species)|species.doctrine==id).map(|(index,_)|Term::Rule(Rule::Species(a2_battle::SpeciesId(index as u16)))).collect();
+                users.extend(pack.bridge.iter().flat_map(|bridge|&bridge.bosses).filter(|boss|boss.phases.iter().any(|phase|phase.doctrine==id)).map(|boss|Term::Rule(Rule::Species(boss.species))));
+                let mut users_listed:Vec<Term>=Vec::new();
+                for user in users {if !users_listed.contains(&user) {users_listed.push(user);}}
+                Explained::new("Doctrine",title,summary).fact("Fought by",self.list(users_listed))
+                    .fact("First rules",Prose::join(def.rules.iter().take(6).map(|rule|{
+                        let when=self.predicate(&rule.when);
+                        let does=match rule.ability {a2_battle::pack::AbilityRef::Id(ability)=>self.rule(Rule::Ability(ability)),a2_battle::pack::AbilityRef::Tag(tag)=>Prose::new(format!("the first {} action that can be taken",self.tag(tag)))};
+                        if when.is_empty() {does} else {Prose::new("when ").then(when).say(": ").then(does)}
+                    })," · "))
+            },
+            Term::Body(id)=>{
+                let def=&pack.bodies[id.index()];
+                let summary=Prose::new(format!("A body plan of {}. A part is wounded once {}‰ of its integrity is gone and crippled at {}‰; the body holds {} {} in engagement at once.",count(def.parts.len() as i64,"part"),def.wounded_at,def.crippled_at,def.engage,if def.engage==1 {"enemy"} else {"enemies"}));
+                Explained::new("Body plan",title,summary).fact("Parts",self.list((0..def.parts.len()).map(|part|Term::Rule(Rule::Part {body:id,part:PartId(part as u8)}))))
+            },
+            Term::Skill(id)=>{
+                let careers=content.careers.iter().filter(|career|career.slot==Some(id)).map(|career|Term::Career(career.id));
+                let holders=saved.world.players.iter().filter(|player|player.slots.contains(&Some(id))).count();
+                let summary=Prose::new("A skill a player holds in one of two ").then(self.the(Word::SkillSlot)).say("s. ").name(Word::Proficiency,"Proficiency")
+                    .say(format!(" with it grows with use toward 1000‰ and is lost when the skill leaves its slot. {holders} of {} players ended the run with it slotted.",saved.world.players.len()));
+                Explained::new("Skill",title,summary).fact("Slotted by",self.list(careers))
+            },
+            Term::Fact(id)=>{
+                let def=&content.facts[id.index()];
+                let about=def.args.iter().map(spaced).collect::<Vec<_>>().join(" and ");
+                let summary=Prose::new("A kind of fact a player can hold a ").then(self.the(Word::Belief)).say(format!(" in: it gives {} for {}. Confidence in it {}; it is kept back from telling at secrecy {}‰ and spreads as news at {}‰{}.",
+                    article(&spaced(def.value)),if about.is_empty() {"the world at large".to_owned()} else {article(&about)},if def.decay_per_day>0 {format!("fades by {}‰ a day",def.decay_per_day)} else {"does not fade".to_owned()},
+                    def.secrecy.get(),def.news.get(),if def.price>0 {format!("; it sells for about {} col",def.price)} else {String::new()}));
+                let holders=saved.world.players.iter().filter(|player|player.beliefs.iter().any(|belief|belief.key.kind==id)).count();
+                Explained::new("Kind of fact",title,summary).fact("Held by",Prose::new(format!("{holders} of {} players at the end of the run",saved.world.players.len())))
+                    .fact("Lies",Prose::new(if def.lie_allowed {"May be told falsely"} else {"Cannot be told falsely"}))
+            },
+            Term::Career(id)=>{
+                let def=&content.careers[id.index()];
+                let holders=saved.world.players.iter().filter(|player|player.mind.career.as_ref().is_some_and(|held|held.id==id)).count();
+                let goals=def.goals.iter().map(|(goal,weight)|format!("{} {weight}",readable(&content.goals[goal.index()].name))).collect::<Vec<_>>().join(", ");
+                let mut summary=Prose::new(format!("A career: a player's own chosen way of getting by, which weights the goals they take up{}.",if goals.is_empty() {String::new()} else {format!(" ({goals})")}));
+                if let Some(skill)=def.slot {summary=summary.say(" It wants ").then(self.the(Term::Skill(skill))).say(" slotted.");}
+                summary=summary.say(format!(" {holders} of {} players ended the run in it; a change of career takes a better one by {} on {} reviews running.",saved.world.players.len(),content.tuning.career_margin,content.tuning.career_reviews));
+                Explained::new("Career",title,summary)
+            },
+            Term::Trait(id)=>{
+                let moved=content.drift.iter().flat_map(|rule|rule.changes.iter().filter(|(changed,_)|*changed==id).map(move |(_,amount)|format!("{} {amount:+}",readable(&rule.name)))).collect::<Vec<_>>().join(" · ");
+                let summary=Prose::new(format!("A dimension of a player's character, in ‰. It is set when the player arrives and drifts with what happens to them, never more than {} from where it began; a week's drift past {} is a turn worth telling in a life.",content.tuning.trait_drift_limit,content.tuning.trait_drift_significance));
+                Explained::new("Trait",title,summary).fact("Moved by",Prose::new(moved))
+            },
+            Term::Pattern(id)=>{
+                let phases:Vec<Prose>=content.bosses.iter().flat_map(|boss|boss.phases.iter().enumerate().filter(|(_,phase)|phase.pattern==id).map(move |(index,phase)|(boss,index,phase)))
+                    .map(|(boss,index,phase)|self.the(Ref::Boss(boss.id)).say(if index==0 {" from the start".to_owned()} else {format!(" below {}‰ of its strength",phase.below_hp.get())})).collect();
+                let name=&content.patterns[id.index()].name;
+                let looks=pack.bridge.iter().flat_map(|bridge|&bridge.bosses).flat_map(|boss|&boss.patterns).find(|(pattern,_)|pattern==name).map(|(_,tag)|self.tagged(*tag)).unwrap_or_default();
+                let summary=Prose::new("A named way a ").then(self.the(Word::FloorBoss)).say(" fights through one of its ").name(Word::Phase,"phases")
+                    .say(format!(". Believing a phase follows it is knowing the look of {} before they are thrown.",count(looks.len() as i64,"technique")));
+                Explained::new("Boss pattern",title,summary).fact("Fought as",Prose::join(phases," · ")).fact("Techniques",self.list(looks))
+            },
+            Term::Place(kind)=>{
+                let places=content.locations.iter().filter(|place|place.kind==kind).map(|place|self.the(Ref::Location(place.id)));
+                Explained::new("Kind of place",title,Prose::new(place_meaning(kind))).fact("On this floor",Prose::join(places," · "))
+            },
+            Term::Class(kind)=>{
+                let held=content.items.iter().filter(|item|item.kind==kind).count();
+                Explained::new("Class of item",title,Prose::new(class_meaning(kind)).say(format!(" This pack has {held}.")))
+            },
+            Term::Rarity(rarity)=>{
+                let held=content.items.iter().filter(|item|item.rarity==rarity).count();
+                Explained::new("Rarity",title,Prose::new(format!("How uncommon an item is, from poor to legendary; it colours the item's name wherever it appears. {} in this pack {} {}.",count(held as i64,"item"),if held==1 {"is"} else {"are"},rarity_name(rarity))))
+            },
+            Term::Word(word)=>Explained::new("In this history",title,self.word(word)),
+        }
+    }
+
+    /// The engine's own notions, with the numbers this pack gives them.
+    fn concept(&self,concept:Concept)->Prose {
+        let pack=self.pack();let rules=&pack.rules;
+        let margin=||Prose::default().name(Rule::Concept(Concept::Margin),"margin");
+        let gauge=|gauge:Option<GaugeId>,word:&str|match gauge {Some(gauge)=>Prose::default().name(Rule::Gauge(gauge),word),None=>Prose::new(word)};
+        match concept {
+            Concept::Miss=>Prose::new("A blow whose ").then(margin()).say(format!(" fell below −{}: it does nothing.",rules.graze_band)),
+            Concept::Graze=>Prose::new("A blow whose ").then(margin()).say(format!(" fell within {} below zero: it lands with {}‰ of its power.",rules.graze_band,rules.graze_damage)),
+            Concept::Hit=>Prose::new("A blow whose ").then(margin()).say(format!(" was zero or more and below {}: it lands in full.",rules.crit_margin)),
+            Concept::Precise=>Prose::new("A blow whose ").then(margin()).say(format!(" reached {} (an opening lowers that by {}): armor covers {}‰ as much against it and it wounds {}‰ as deep.",rules.crit_margin,rules.open_crit_shift,rules.crit_coverage,rules.precise_depth)),
+            Concept::Block=>Prose::new("A guard that puts a weapon or shield in the way: it absorbs what the piece can stop, at a cost in ").then(gauge(pack.core.stamina,"stamina")).say(" and ").then(gauge(pack.core.poise,"poise")).say(" for the force it took."),
+            Concept::Parry=>Prose::new("A guard that turns a blow aside: when it holds, the blow is spent and whoever parried may answer; when it fails, the blow lands as if unguarded."),
+            Concept::Sound=>Prose::new("A part that gives everything it has to give."),
+            Concept::Wounded=>Prose::new(format!("A part that has lost enough of its integrity to give only {}‰ of what it gave.",rules.capacity_wounded)),
+            Concept::Crippled=>Prose::new(format!("A part past use: it gives {}‰ of what it gave, and what it held is dropped.",rules.capacity_crippled)),
+            Concept::Gone=>Prose::new("A part severed or ruined beyond any use; everything that hung below it went with it."),
+            Concept::Severed=>Prose::new("A part taken off by a blow whose channel reached its severing share of the part's integrity. The loss never mends."),
+            Concept::Death=>Prose::new("A combatant out of the fight for good. Someone downed and left untreated dies after ").say(count(rules.downed_upkeeps,"upkeep")).say("."),
+            Concept::Timing=>Prose::new("How long an action took: its authored ticks scaled by the actor's rate, plus recovery owed for stamina it could not pay."),
+            Concept::Choice=>Prose::new("Why the combatant did this: the rule of its doctrine that fired, or the weight of the best choice among the candidates."),
+            Concept::Stat=>Prose::new("One of the numbers behind the blow, and everything that went into it."),
+            Concept::Reading=>Prose::new(format!("What having seen the blow coming did: evasion {:+} for a watcher who had it timed to within {}, {:+} for one who had it timed for another moment.",rules.read_evasion,ticks(rules.read_slack),rules.misread_evasion)),
+            Concept::Margin=>Prose::new(format!("Attack less defense, moved by a perturbation of at most ±{}. Below −{} it misses, below 0 it grazes, and from {} it is precise.",rules.margin_spread,rules.graze_band,rules.crit_margin)),
+            Concept::Location=>Prose::new("Where the blow landed: a draw over the body's parts by their weight, tilted toward a part that was aimed at."),
+            Concept::Guard=>Prose::new("What a guard did to the blow before it reached armor or body."),
+            Concept::Armor=>Prose::new("What each piece of armor over the spot stopped, outer layers first, and what that cost the piece."),
+            Concept::Barrier=>Prose::new("What a barrier soaked up before the blow reached the body."),
+            Concept::Damage=>Prose::new("The force that reached the body: what it did to the part and what came off ").then(gauge(Some(pack.core.vitality),"vitality")).say("."),
+            Concept::Wound=>Prose::new("Which wound the blow left: chosen by how deep it went into the part, among the kinds its channel and the part allow."),
+            Concept::Threshold=>Prose::new("A part crossing from one condition to the next."),
+            Concept::Capacity=>Prose::new("What the body can still do after the blow."),
+            Concept::Tick=>Prose::new(format!("The fight's unit of time. Every action is so many ticks; a combatant's upkeep comes every {}.",rules.upkeep_ticks)),
+            Concept::Integrity=>Prose::new("How much a part or a piece of equipment takes before it gives way. Wounds are measured in shares of it."),
+            Concept::Severity=>Prose::new("How grave a wound is, from 1 (light) to 3 (grave)."),
+            Concept::Depth=>Prose::new(format!("How far one blow went into a part, in ‰ of the part's integrity; a precise hit counts {}‰ as deep. Depth chooses the wound.",rules.precise_depth)),
+            Concept::Specificity=>Prose::new("How much a tell gives away: 1 that something is coming, 2 when, 3 what."),
+            Concept::Perturbation=>Prose::new(format!("The part of a blow no one controls: a draw of at most ±{} from a stream named by the fight's seed, the actor and a counter, so the same fight always draws the same.",rules.margin_spread)),
+            Concept::Posture=>Prose::new(format!("How much of its evasion a combatant keeps: all of it when free, {}‰ while beginning an action and {}‰ while recovering from one.",rules.evasion_startup,rules.evasion_recovery)),
+            Concept::CalledShot=>Prose::new(format!("A blow aimed at a part: the aimed parts weigh {}‰ in where it lands, at a cost of {} accuracy.",rules.aim_focus,rules.aim_penalty)),
+            Concept::Helpless=>Prose::new("Unable to avoid, guard or react: blows are met with no defense at all."),
+            Concept::Coverage=>Prose::new(format!("The share of a spot a piece of armor covers; a roll under it finds armor, and a precise hit faces {}‰ of it.",rules.crit_coverage)),
+            Concept::Protection=>Prose::new("How much of a channel's force a piece of armor stops when it covers the spot."),
+            Concept::Stage=>Prose::new("A categorical step on a stat: stages from every source add up, are capped, and each moves the stat by its authored share."),
+            Concept::Exchange=>Prose::new("A stretch of the fight between two pauses: the telling starts a new one when more than a few ticks pass with nothing to tell."),
+        }
+    }
+
+    /// The report's own vocabulary, with the numbers this run was played under.
+    fn word(&self,word:Word)->Prose {
+        let (saved,tuning,pack)=(self.saved,&self.saved.content.tuning,self.pack());
+        let bridge=pack.bridge.as_ref();
+        match word {
+            Word::Level=>Prose::new(format!("How far a player or creature has come. A player gains one for every {} ",tuning.xp_per_level)).then(self.the(Word::Xp)).say(format!(", and each brings {} more maximum health.",tuning.hp_per_level)),
+            Word::Xp=>Prose::new(format!("Experience, earned by winning encounters and by discoveries ({} each). Every {} makes a level; the standings count all of it.",tuning.discovery_xp,tuning.xp_per_level)),
+            Word::Rank=>Prose::new("A player's place among everyone in the run, living and dead, by total experience; ties go to the lower player id."),
+            Word::Col=>Prose::new(format!("The world's money. Everyone starts with {}; creatures carry it, vendors trade in it, and players pay one another with it.",saved.content.population.wallet)),
+            Word::Health=>Prose::new(format!("Hit points as the world keeps them: {} and {} per level for a player, a fixed number for each kind of creature. A fight is fought in vitality instead, and the share lost there is the share of health lost here.",tuning.hp_base,tuning.hp_per_level)),
+            Word::Attack=>Prose::new("The world's measure of how hard something strikes. A weapon's attack, with its upgrades, sets how well made its counterpart is in a fight."),
+            Word::Defense=>Prose::new("The world's measure of how much something shrugs off. In a fight a piece of armor is known by its coverage and protection instead."),
+            Word::BetaTester=>Prose::new(format!("One of the {} players who knew an earlier version of this world. They arrive with beliefs about it, some of them stale.",saved.content.population.beta_count)),
+            Word::SkillSlot=>Prose::new("One of the two places a player holds a skill. A skill taken out of its slot loses all its proficiency, so a late change of trade is dear."),
+            Word::Proficiency=>Prose::new("Practice, in ‰ of mastery. A skill's grows with use; in a fight a point of the world's combat skill is worth ").say(bridge.map_or(0,|bridge|bridge.proficiency).to_string()).say("‰ with the weapon in hand, on top of what that family of weapons has taught by use."),
+            Word::Belief=>Prose::new(format!("What a player holds true, with a confidence and a source: seen, told or read. A player keeps at most {} and acts on beliefs, never on the truth.",tuning.belief_limit)),
+            Word::Durability=>Prose::new(format!("How much use a piece has left. A fight wears it by {}‰ of the integrity it lost there, and mending restores it.",bridge.map_or(0,|bridge|bridge.wear))),
+            Word::Upgrade=>Prose::new(format!("Work on a weapon that raises its plus, each plus adding to its attack. A try takes {} minutes and materials, and can fail.",tuning.upgrade_minutes)),
+            Word::Vendor=>Prose::new("A shop that sells from a fixed stock and buys anything at its lower price."),
+            Word::Drops=>Prose::new("What a creature may leave behind, each with its chance in ‰ for every one killed."),
+            Word::SafeHaven=>Prose::new("A place where nothing attacks and players can rest, trade and meet."),
+            Word::DangerousGround=>Prose::new("A place where creatures are met; how often and which is set by its encounter table."),
+            Word::LevelBand=>Prose::new("The levels a place is meant for. Hunting there far above it earns little experience; far below it is how people die."),
+            Word::Phase=>Prose::new("A stretch of a boss fight. Each begins when the boss's strength falls below a share of its full and can change how it fights, call in its guard or enrage it."),
+            Word::AdvisedPower=>Prose::new("The combined strength the world's lore advises bringing against a boss. It is advice players may hold as a belief, not a rule."),
+            Word::KeptFight=>Prose::new(format!("A fight the run kept the full record of, so it can be resolved again and told blow by blow. At most {} are kept, the weightiest; a fight weighing nothing is not kept.",bridge.map_or(0,|bridge|bridge.retained_fights))),
+            Word::Weight=>match bridge {
+                Some(bridge)=>Prose::new(format!("What makes a fight worth keeping: {} for each death, {} for each injury that will never mend, {} when a raid fought it, and {} for each rescue, abandonment, blow on an ally, mercy or surrender.",bridge.retain.death,bridge.retain.maimed,bridge.retain.raid,bridge.retain.social)),
+                None=>Prose::new("What makes a fight worth keeping."),
+            },
+            Word::Tiers=>Prose::new(format!("A fight is told three ways from one record. The headline is one sentence; the summary keeps beats weighing {} or more, in at most {} sentences; the blow by blow gives every beat weighing {} or more a sentence of its own.",saved.text.beat_threshold,saved.text.summary_limit,saved.text.line_threshold)),
+            Word::LastBlow=>Prose::new("The blow that felled the last to fall. Whoever lands it on a ").then(self.the(Word::FloorBoss)).say(" takes the boss's reward, and the rest of the raid remember who did."),
+            Word::DamageDealt=>Prose::new("The ").then(self.rule(Rule::Gauge(pack.core.vitality))).say(" a combatant's blows took from others. A blow that asked for more than its target had left counts for what was left."),
+            Word::DamageTaken=>Prose::new("The ").then(self.rule(Rule::Gauge(pack.core.vitality))).say(" blows took from a combatant, whoever struck them."),
+            Word::Outcome=>Prose::new("How a combatant left the fight: alive, down (unconscious and alive only if tended), dead, fled or yielded."),
+            Word::Kills=>Prose::new("How many fell to this combatant's blow."),
+            Word::Side=>Prose::new("Who fought together. The party is the players; everything they met is on the other side, with whatever its fight called in."),
+            Word::Draughts=>Prose::new(format!("Healing draughts carried into the fight. In the world one restores {} health.",tuning.potion_heal)),
+            Word::DrinkBelow=>Prose::new("The share of full strength below which this fighter means to drink a draught: their own policy."),
+            Word::LeaveBelow=>Prose::new(format!("The share of full strength below which this fighter means to break off: {}‰ of their own retreat policy, and sooner once stress has shaken them.",bridge.map_or(1000,|bridge|bridge.flee_share))),
+            Word::OldWounds=>Prose::new(format!("Injuries carried in from earlier fights. A person keeps a record of at most {}.",bridge.map_or(0,|bridge|bridge.injury_limit))),
+            Word::Commission=>Prose::new("An agreement between two players for work on a piece of equipment: the customer hands over the piece and materials, the smith attempts the upgrade, returns it and is paid."),
+            Word::FloorBoss=>Prose::new(format!("The enemy whose defeat clears the floor and ends the run. Players at level {} or above gather a raid of at least {} to try it.",tuning.raid_min_level,tuning.raid_min_size)),
+            Word::Party=>Prose::new("Players who travel and fight together and share what a fight earns."),
+        }
+    }
+}
+
+fn article(noun:&str)->String {format!("{} {noun}",if noun.starts_with(['a','e','i','o','u']) {"an"} else {"a"})}
+
+// ── What no pack defines ─────────────────────────────────────────────────────
+// The three tables below are the only hand-written explanations in the report.
+
+/// The word for one of the engine's notions, as a sheet's title and in a sentence.
+fn concept_name(concept:Concept)->&'static str {
+    match concept {
+        Concept::Miss=>"miss",Concept::Graze=>"graze",Concept::Hit=>"hit",Concept::Precise=>"precise hit",Concept::Block=>"block",Concept::Parry=>"parry",
+        Concept::Sound=>"sound",Concept::Wounded=>"wounded",Concept::Crippled=>"crippled",Concept::Gone=>"gone",Concept::Severed=>"severed",Concept::Death=>"death",
+        Concept::Timing=>"timing",Concept::Choice=>"choice",Concept::Stat=>"stat",Concept::Reading=>"reading",Concept::Margin=>"margin",Concept::Location=>"hit location",
+        Concept::Guard=>"guard",Concept::Armor=>"armor",Concept::Barrier=>"barrier",Concept::Damage=>"damage",Concept::Wound=>"wound choice",Concept::Threshold=>"threshold",
+        Concept::Capacity=>"capacity",Concept::Tick=>"tick",Concept::Integrity=>"integrity",Concept::Severity=>"severity",Concept::Depth=>"depth",Concept::Specificity=>"specificity",
+        Concept::Perturbation=>"perturbation",Concept::Posture=>"posture",Concept::CalledShot=>"called shot",Concept::Helpless=>"helpless",Concept::Coverage=>"coverage",
+        Concept::Protection=>"protection",Concept::Stage=>"stage",Concept::Exchange=>"exchange",
+    }
+}
+fn word_name(word:Word)->&'static str {
+    match word {
+        Word::Level=>"level",Word::Xp=>"XP",Word::Rank=>"server rank",Word::Col=>"col",Word::Health=>"health",Word::Attack=>"attack",Word::Defense=>"defense",
+        Word::BetaTester=>"beta tester",Word::SkillSlot=>"skill slot",Word::Proficiency=>"proficiency",Word::Belief=>"belief",Word::Durability=>"durability",Word::Upgrade=>"upgrade",
+        Word::Vendor=>"vendor",Word::Drops=>"drops",Word::SafeHaven=>"safe haven",Word::DangerousGround=>"dangerous ground",Word::LevelBand=>"level band",Word::Phase=>"phase",
+        Word::AdvisedPower=>"advised power",Word::KeptFight=>"kept fight",Word::Weight=>"weight",Word::Tiers=>"three tiers",Word::LastBlow=>"last blow",
+        Word::DamageDealt=>"damage dealt",Word::DamageTaken=>"damage taken",Word::Outcome=>"outcome",Word::Kills=>"kills",Word::Side=>"side",Word::Draughts=>"draughts",
+        Word::DrinkBelow=>"drinking threshold",Word::LeaveBelow=>"retreat threshold",Word::OldWounds=>"old wounds",Word::Commission=>"commission",Word::FloorBoss=>"floor boss",Word::Party=>"party",
+    }
+}
+/// What the engine itself does with a gauge it knows by role, whatever the pack calls it.
+fn gauge_role(pack:&BattlePack,gauge:GaugeId)->Option<&'static str> {
+    let core=&pack.core;let is=|role:Option<GaugeId>|role==Some(gauge);
+    Some(if core.vitality==gauge {"How much fight a body has left. Blows take it; at zero the combatant dies or goes down."}
+    else if is(core.blood) {"Blood in the body. Wounds drain it each upkeep until they clot or are treated, and running low brings faintness."}
+    else if is(core.stamina) {"Wind. Actions and guards spend it; an action it cannot pay for costs recovery time instead."}
+    else if is(core.shock) {"Pain. Damage and wounds raise it and it fades with time; enough of it sets a fighter reeling, then on the ground."}
+    else if is(core.poise) {"Footing. Blows and blocked blows knock it down; when it breaks the fighter is staggered and open."}
+    else if is(core.morale) {"Nerve. Being hurt and seeing allies fall or flee lower it; a fighter with none left breaks and runs."}
+    else if is(core.momentum) {"The run of a fight. Landing and guarding blows raise it, missing and being hit lower it, and it fades when nothing happens."}
+    else if is(core.barrier) {"A shield that soaks up damage before it reaches the body."}
+    else if is(core.control) {"Resistance to being controlled: each control effect spends it, and effects it cannot cover are shrugged off."}
+    else if is(core.rage) {"Fury. Being hurt and seeing allies fall raise it; at the top it takes over."}
+    else if is(core.stress) {"What a fight costs the mind. It does nothing inside the fight and leaves with the fighter, who breaks off sooner while it lasts."}
+    else {return None})
+}
+/// What the engine itself does with a stat it knows by role.
+fn stat_role(pack:&BattlePack,stat:StatId)->Option<&'static str> {
+    let core=&pack.core;let is=|role:Option<StatId>|role==Some(stat);
+    Some(if core.rate==stat {"How fast a combatant acts: every action's ticks are scaled by it."}
+    else if is(core.accuracy) {"The attack side of a blow's margin."}
+    else if is(core.evasion) {"The defense side of a blow's margin, for a combatant free to move."}
+    else if is(core.guard) {"How well a block or parry meets a blow."}
+    else if is(core.power) {"Force added to every blow."}
+    else if is(core.perception) {"How much of an opponent's tells a combatant reads."}
+    else if is(core.resolve) {"How well a combatant's nerve holds."}
+    else if is(core.leadership) {"How much a leader's presence and words carry."}
+    else if is(core.fleet) {"How hard a combatant is to run from or to run down."}
+    else if is(core.frame) {"How sturdily built a combatant is against its kind: it scales the integrity of every part."}
+    else {return None})
+}
+/// What the engine itself does to put a status it knows by role on someone.
+fn status_role(pack:&BattlePack,status:StatusId)->Option<&'static str> {
+    let core=&pack.core;let is=|role:Option<StatusId>|role==Some(status);
+    Some(if is(core.staggered) {"poise breaking"}
+    else if is(core.downed) {"vitality reaching zero in a kind that goes down instead of dying"}
+    else if is(core.shaken) {"nerve wavering"}
+    else if is(core.broken) {"nerve giving out"}
+    else if is(core.disarmed) {"a dropped weapon lying within reach"}
+    else if is(core.stabilized) {"a downed combatant's decline being halted"}
+    else {return None})
+}
+fn place_meaning(kind:LocationKind)->&'static str {
+    match kind {
+        LocationKind::Town=>"A large safe settlement: inns, vendors, smiths and taverns, where players rest, trade and meet.",
+        LocationKind::Village=>"A small safe settlement on the way out, with an inn and a few vendors.",
+        LocationKind::Field=>"Open hunting ground. Creatures are met here by its encounter table.",
+        LocationKind::Labyrinth=>"The deep ground that leads to the floor boss, with the floor's most dangerous creatures.",
+        LocationKind::Boss=>"The room where the floor boss waits. Entering it with a raid begins the attempt.",
+    }
+}
+fn class_meaning(kind:ItemKind)->&'static str {
+    match kind {
+        ItemKind::Material=>"Something creatures drop that upgrades and quests consume; it stacks in a pack.",
+        ItemKind::Weapon=>"A piece wielded in one's hands. Each is its own item with durability and upgrades, and fights as a weapon of its family.",
+        ItemKind::Armor=>"A piece worn. Each is its own item with durability, and in a fight covers parts of the body.",
+        ItemKind::Consumable=>"Something used up: a draught drunk in a fight or between them.",
+        ItemKind::Page=>"A blank page, which a guide is written on.",
+        ItemKind::Guide=>"Written knowledge: the facts its author held, readable by whoever owns it.",
+        ItemKind::Prosthetic=>"A made part, worn where a lost one was, that gives back some of what the part gave.",
+    }
+}

@@ -55,6 +55,7 @@ fn sheet(ctx:&Ctx,target:Ref)->String {
 }
 fn fight_sheet(saved:&SavedRun)->String {sheet(&context(saved),Ref::Fight(FightId(0)))}
 /// What a fragment says once its links are taken away, so a passage can be read as prose.
+/// A link is an entity's or a term's alike.
 fn unlinked(html:&str)->String {
     let mut out=String::new();let mut rest=html;
     while let Some(start)=rest.find("<a ") {
@@ -74,6 +75,25 @@ fn panels(sheet:&str)->(String,String,String) {
 }
 fn sheet_in<'a>(html:&'a str,key:&str)->&'a str {
     html.split(&format!("data-sheet=\"{key}\"")).nth(1).expect("the sheet is in the library").split("</template>").next().unwrap()
+}
+/// What hovering over a mention of an entry says: the tooltip text its template carries.
+fn tip_of<'a>(library:&'a str,key:&str)->&'a str {
+    sheet_in(library,key).split("data-tip=\"").nth(1).expect("an entry carries its tooltip").split('"').next().unwrap()
+}
+/// An attempt on the floor boss by three of the eleventh level that they win: far enough
+/// to have seen everything he does, his guard's arrival included.
+fn won_boss_fight(saved:&mut SavedRun)->a2_battle::Outcome {
+    use a2_base::ids::{EpisodeId,MonsterId};
+    let attempt=event(saved,"boss-attempt",vec![PlayerId(0),PlayerId(1),PlayerId(2)],100);
+    let players=vec![PlayerId(0),PlayerId(1),PlayerId(2)];
+    for player in &players {let body=&mut saved.world.players[player.index()].body;body.level=11;}
+    let (setup,outcome)=(0..200).find_map(|episode|{
+        let setup=saved.world.boss_setup(&players,BossId(0),EpisodeId(episode),0);
+        let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
+        (!outcome.carryover[3].alive).then_some((setup,outcome))
+    }).expect("three of the eleventh level beat him in some attempt");
+    saved.world.fights.push(FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new()});
+    outcome
 }
 
 #[test]
@@ -95,7 +115,7 @@ fn a_fatal_fight_sheet_is_told_from_the_record_and_escapes_every_name() {
     assert!(sheet.contains(&format!("faced <a class=\"ref\" href=\"#{0}\" data-ref=\"{0}\"",monster.key())),"the creature faced is a link");
     assert!(sheet.contains("&lt;fighter &amp; friend&gt;"));assert!(!html.contains("<fighter & friend>"));
     assert!(unlinked(&sheet).contains("&lt;old &amp; Blade&gt; (100 of 100)"),"what was carried is named as the world names it: {sheet}");
-    assert!(sheet.contains("333‰ strength")&&sheet.contains("1000‰ strength"),"each fighter enters at the strength they had");
+    assert!(unlinked(&sheet).contains("333‰ strength")&&unlinked(&sheet).contains("1000‰ strength"),"each fighter enters at the strength they had");
     // The telling is the narrator's, from the fight resolved again.
     let told=sheet.split("data-battle-sheet").nth(1).expect("the narrated fragment is embedded");
     assert!(told.contains("&lt;fighter &amp; friend&gt;"),"the narrator is given the world's names, escaped");
@@ -112,9 +132,9 @@ fn a_fight_sheet_switches_tiers_and_keeps_each_calculation_inside_its_blow() {
     let full=sheet.split("data-tier-panel=\"full\"").nth(1).unwrap();
     assert!(full.matches("<details class=\"hit\"").count()>=2,"blows expand in place");
     assert_eq!(full.matches("<details class=\"hit\"").count(),full.matches("<div class=\"calc\">").count(),"every expandable blow carries its own calculation and nothing else does");
-    assert!(full.contains("<section class=\"round\"><h4>Exchange 1</h4>"));
+    assert!(unlinked(full).contains("<section class=\"round\"><h4>Exchange 1</h4>"));
     assert!(!sheet.contains("recorded event #"));
-    // The report's script switches tiers inside a sheet shown in the inspector.
+    // The report's script switches tiers inside a sheet shown in a dialog.
     assert!(include_str!("app.js").contains("[data-battle-sheet] [data-tier]"));
 }
 #[test]
@@ -164,17 +184,7 @@ fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
 }
 #[test]
 fn a_boss_fight_sheet_tells_the_turns_the_fight_took() {
-    use a2_base::ids::{EpisodeId,MonsterId};
-    let mut saved=fixture();let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0),PlayerId(1),PlayerId(2)],100);
-    let players=vec![PlayerId(0),PlayerId(1),PlayerId(2)];
-    for player in &players {let body=&mut saved.world.players[player.index()].body;body.level=11;}
-    // The first seeded attempt these three win: far enough to have seen everything he does.
-    let (setup,outcome)=(0..200).find_map(|episode|{
-        let setup=saved.world.boss_setup(&players,BossId(0),EpisodeId(episode),0);
-        let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
-        (!outcome.carryover[3].alive).then_some((setup,outcome))
-    }).expect("three of the eleventh level beat him in some attempt");
-    saved.world.fights.push(FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new()});
+    let mut saved=fixture();won_boss_fight(&mut saved);
     let linked=fight_sheet(&saved);let sheet=unlinked(&linked);
     let told=|any:&[&str]|any.iter().any(|words|sheet.contains(words));
     assert!(sheet.contains("the Kobold Lord")&&!sheet.contains("the illfang"),"the telling calls him what people call him");
@@ -214,7 +224,7 @@ fn chapter_fight_chips_deduplicate_across_paragraphs_without_receipt_ids() {
 fn routine_hunts_have_no_battle_details_and_levels_need_no_chronicle_events() {
     let mut saved=fixture();event(&mut saved,"hunt",vec![PlayerId(0)],100);saved.world.players[0].body.level=8;
     let html=render(&saved);
-    assert!(!html.contains("class=\"chip\""));assert!(html.contains("highest level reached was 8"));
+    assert!(!html.contains("class=\"chip\""));assert!(unlinked(&html).contains("highest level reached was 8"));
     assert!(!html.contains("first level gain"));assert!(!html.contains("latest on day"));
 }
 #[test]
@@ -258,19 +268,48 @@ fn history_is_offline_escaped_repeatable_and_honest_about_stalling() {
     assert!(!html.contains(&saved.meta.final_hash));
 }
 #[test]
-fn entities_render_as_links_with_detail_sheets_in_one_inspector() {
+fn entities_render_as_links_whose_sheets_and_tooltips_live_once_in_the_library() {
     let mut saved=fixture();
     event(&mut saved,"death",vec![PlayerId(0)],100);
     let html=render(&saved);
     assert!(html.contains("class=\"ref\" href=\"#p0\" data-ref=\"p0\" data-kind=\"player\""),"players are links that open their life");
     assert!(html.contains("data-kind=\"location\""),"locations are links");
-    assert!(html.contains("data-tip=\""),"mentions carry a one-line preview");
-    assert_eq!(html.matches("<aside").count(),1,"all detail opens in one inspector");
+    // A mention names its entry and nothing more: the preview is the entry's, written once.
+    let story=html.split("<template").next().unwrap();
+    assert!(!story.contains("data-tip="),"no mention repeats its tooltip");
+    assert_eq!(html.matches("data-sheet=\"p0\"").count(),1,"one entry however often the player is named");
+    assert!(tip_of(&html,"p0").starts_with("#"),"a player's tooltip gives their rank and life in a line: {}",tip_of(&html,"p0"));
     let player=sheet_in(&html,"p0");
     assert!(player.contains("Life story")&&player.contains("Equipment")&&player.contains("Pack"),"the sheet carries the biography the MVP thesis is judged by");
     let name=&saved.content.names[saved.world.players[0].name.index()];
     assert!(html.contains(&format!("data-title=\"{}\"",escape(name))),"sheet titles carry the escaped name");
     assert!(!html.contains("class=\"pill"),"hover cards are gone");
+}
+#[test]
+fn no_sidebar_remains_and_sheets_open_as_stacked_dialogs_that_escape_dismisses_one_at_a_time() {
+    let mut saved=fixture();event(&mut saved,"death",vec![PlayerId(0)],100);
+    let html=render(&saved);
+    for gone in ["<aside","id=\"inspector\"","id=\"scrim\"","class=\"panes\"","pane-back"] {assert!(!html.contains(gone),"the sidebar's {gone} is gone");}
+    assert_eq!(html.matches("<div id=\"modals\"></div>").count(),1,"dialogs are built into one container");
+    assert_eq!(html.matches("<div id=\"tip\" role=\"tooltip\" hidden></div>").count(),1,"one shared tooltip");
+    assert!(html.contains("<body><div id=\"page\">"),"the story is one element a dialog can make inert");
+    let script=include_str!("app.js");
+    // Dialogs stack: opening pushes one over the last, which goes inert with the page behind.
+    for stacking in ["const stack = [];","stack.push({ key, layer, opener: from ?? null });","if (below) below.layer.inert = true;","page.inert = true;","layer.style.setProperty('--depth'"] {assert!(script.contains(stacking),"missing {stacking}");}
+    // Escape, the close button and the dimmed surround each dismiss the topmost dialog only.
+    assert!(script.contains("if (event.key === 'Escape') {"));
+    assert!(script.contains("if (event.target.closest('.modal-close') || event.target.classList.contains('modal-layer')) closeTop();"));
+    let close=script.split("function closeTop() {").nth(1).unwrap().split("\n}\n").next().unwrap();
+    assert!(close.contains("const top = stack.pop();")&&close.matches("stack.pop()").count()==1&&close.contains("top.opener.focus("),"one dialog closes and focus goes back to what opened it: {close}");
+    for accessible in ["dialog.setAttribute('role', 'dialog');","dialog.setAttribute('aria-modal', 'true');","dialog.setAttribute('aria-labelledby', titleId);","target.setAttribute('aria-describedby', 'tip');"] {assert!(script.contains(accessible),"missing {accessible}");}
+    // An address that names an entry opens it, and the address follows the topmost dialog.
+    assert!(script.contains("decodeURIComponent(location.hash.slice(1))")&&script.contains("window.addEventListener('hashchange', openFromAddress);")&&script.contains("history.replaceState("));
+    let style=include_str!("style.css");
+    assert!(style.contains(".modal[data-size=\"wide\"] { width: 80vw; height: 88vh;"),"a fight takes most of the window");
+    assert!(style.contains("html[data-modal] { overflow: hidden; }"),"the page behind a dialog holds still");
+    let tip=style.split("#tip {").nth(1).unwrap().split('}').next().unwrap();
+    assert!(tip.contains("pointer-events: none;"),"the tooltip never takes the pointer");
+    assert!(style.contains("#modals, #tip, .toc, .fights { display: none !important; }"),"print leaves the dialogs out");
 }
 #[test]
 fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
@@ -292,8 +331,10 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     assert!(html.contains("<h2>The ten strongest</h2>"));
     assert!(html.contains("data-ref=\"p2\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
     let sheet=sheet_in(&html,"p2");
+    // The labels are terms now; what they say is unchanged.
+    let sheet=unlinked(sheet);
     assert!(sheet.contains("<dt>Server rank</dt><dd>#1</dd>")&&sheet.contains("<dt>Total XP</dt><dd>101</dd>"));
-    assert!(html.contains("Level 2 · Fallen"));
+    assert!(unlinked(&html).contains("Level 2 · Fallen"));
 }
 #[test]
 fn standings_list_ten_players_and_every_mention_shares_the_rank() {
@@ -323,7 +364,7 @@ fn equipment_links_keep_authored_rarity_instance_details_and_escaping() {
     let html=render(&saved);
     assert!(sheet_in(&html,"p0").contains("data-kind=\"item\" data-rarity=\"epic\""));
     assert!(html.contains("&lt;forged &amp; Blade&gt; +3"));
-    let gear=sheet_in(&html,&format!("g{}",weapon.0));
+    let gear=unlinked(sheet_in(&html,&format!("g{}",weapon.0)));
     assert!(gear.contains("<dt>Durability</dt><dd>17 /"));assert!(gear.contains("<dt>Upgrade</dt><dd>+3</dd>"));
     assert!(!html.contains("<forged & blade>"));
 }
@@ -469,16 +510,19 @@ fn a_kept_fights_every_entity_is_a_link_in_each_tier_and_in_the_calculation() {
     }
     let creature_sheet=sheet_in(&library,&Ref::Monster(monster).key());
     assert!(creature_sheet.contains("data-title=\"&lt;enemy &amp; Teeth&gt;\""),"the creature's sheet carries the world's name for it");
-    assert!(creature_sheet.contains("<dt>Level</dt>")&&creature_sheet.contains("<dt>Drops</dt>"));
+    assert!(unlinked(creature_sheet).contains("<dt>Level</dt>")&&unlinked(creature_sheet).contains("<dt>Drops</dt>"));
 }
 #[test]
-fn links_inside_a_sheet_open_through_the_same_inspector_as_links_in_the_story() {
+fn links_inside_a_sheet_open_through_the_same_handler_as_links_in_the_story() {
     let script=include_str!("app.js");
-    // One handler serves every [data-ref], inside a template's sheet or outside it, and a link
-    // inside the inspector slides a new pane over the current one.
-    assert!(script.contains("event.target.closest('[data-ref]')"));
-    assert!(script.contains("if (!inspector.contains(from))"));
-    assert!(script.contains("sheet.content.cloneNode(true)"));
+    // One handler serves every mention, of an entity or of a term, inside a dialog's sheet
+    // or outside it, and each opens the entry its key names from the one library.
+    assert!(script.contains("const MENTION = '[data-ref], [data-term]';"));
+    assert!(script.contains("const mention = event.target.closest(MENTION);"));
+    assert!(script.contains("if (openModal(keyOf(mention), mention)) event.preventDefault();"));
+    assert!(script.contains("entry.content.cloneNode(true)"));
+    // The tooltip is served the same way, from the entry and not from the mention.
+    assert!(script.contains("const target = event.target.closest(MENTION);")&&script.contains("tipLine('tip-text', entry.dataset.tip)"));
 }
 #[test]
 fn a_life_story_links_the_people_and_places_it_names() {
@@ -513,4 +557,221 @@ fn every_kept_fight_of_a_real_run_ends_the_same_under_every_recorder() {
         }
     }
     assert!(checked>=20,"only {checked} kept fights to check");
+}
+/// The text of one entry: its tooltip and its sheet with the links taken away.
+fn entry_text(library:&str,key:&str)->String {
+    assert_eq!(library.matches(&format!("data-sheet=\"{key}\"")).count(),1,"{key} is explained exactly once");
+    let tip=tip_of(library,key);
+    assert!(!tip.is_empty()&&!tip.contains('<'),"{key} has a plain tooltip: {tip}");
+    unlinked(sheet_in(library,key)).replace("&#39;","'")
+}
+#[test]
+fn a_fight_opens_as_a_wide_dialog_headed_by_a_summary_that_agrees_with_the_fight_resolved_again() {
+    use a2_battle::{EventKind,LifeState};
+    let mut saved=fixture();
+    saved.content.names[saved.world.players[0].name.index()]="<fighter & friend>".into();
+    won_boss_fight(&mut saved);
+    let fight=&saved.world.fights[0];
+    let outcome=a2_analysis::fights::replay(&saved.battle,fight);
+    assert_eq!(outcome.state_digest,fight.digest,"the summary is of the fight that was fought");
+    let ctx=context(&saved);ctx.mention(Ref::Fight(FightId(0)));
+    let library=ctx.library();
+    let head=library.split("data-sheet=\"e0\"").nth(1).unwrap().split('>').next().unwrap();
+    assert!(head.contains("data-size=\"wide\"")&&head.contains("data-kind=\"battle\""),"a fight is the large dialog: {head}");
+    let sheet=sheet_in(&library,"e0");
+    let body=sheet.split_once('>').unwrap().1;
+    assert!(body.starts_with("<section class=\"tally\" data-battle-summary>"),"the summary is the first thing in the sheet");
+    let summary=body.split("</section>").next().unwrap();
+    assert!(body.find("data-battle-sheet").unwrap()>summary.len(),"the telling comes after it");
+    assert!(summary.contains("&lt;fighter &amp; friend&gt;")&&!summary.contains("<fighter")&&!summary.contains("&amp;lt;")&&!summary.contains("&amp;amp;"),"a hostile name is escaped once in the summary");
+    // One row for everyone who was ever in it, the guard who arrived included.
+    let rows=super::fight::tally(&saved.battle,fight,&outcome);
+    assert_eq!(rows.len(),outcome.carryover.len());
+    assert!(rows.len()>fight.setup.combatants.len()&&rows.iter().any(|row|row.arrived.is_some()),"whoever the fight called in has a row");
+    assert_eq!(summary.matches("<tr data-actor=").count(),rows.len());
+    for (row,(carry,share)) in rows.iter().zip(outcome.carryover.iter().zip(&outcome.contribution)) {
+        assert_eq!((row.actor,row.start,row.end,row.max,row.state,row.kills),(carry.actor,carry.vitality_start,carry.vitality,carry.vitality_max,carry.status,carry.kills));
+        assert!(row.settled,"actor {}: the log accounts for the vitality they ended on",row.actor.0);
+        // The engine reports each combatant's share of their side's damage; the totals here give the same shares.
+        let side:i64=rows.iter().filter(|other|other.side==row.side).map(|other|other.dealt).sum();
+        assert_eq!(if side>0 {row.dealt*1000/side} else {0},i64::from(share.damage_share),"actor {}",row.actor.0);
+        let line=summary.split(&format!("<tr data-actor=\"{}\"",row.actor.0)).nth(1).unwrap().split("</tr>").next().unwrap();
+        assert!(line.contains(&format!("data-vitality=\"{} {} {}\">{} → {} / {}</td>",carry.vitality_start,carry.vitality,carry.vitality_max,carry.vitality_start,carry.vitality,carry.vitality_max)),"start, end and most vitality: {line}");
+        assert!(line.contains(&format!("data-dealt=\"{}\">{}",row.dealt,row.dealt))&&line.contains(&format!("data-taken=\"{}\">{}</td>",row.taken,row.taken)),"damage dealt and taken: {line}");
+        let state=match carry.status {LifeState::Active=>"alive",LifeState::Downed=>"down",LifeState::Dead=>"dead",LifeState::Fled=>"fled",LifeState::Surrendered=>"yielded"};
+        assert!(line.contains(&format!("data-outcome=\"{state}\"")));
+        assert!(line.contains("data-ref=\""),"every combatant is a link: {line}");
+        if let Some(player)=fight.player(row.actor) {assert!(line.contains(&format!("data-ref=\"p{}\"",player.0)));}
+        assert_eq!(line.contains(">last blow</a>"),row.last_blow);
+    }
+    assert!(rows.iter().map(|row|row.taken).sum::<i64>()>0&&rows.iter().map(|row|row.dealt).sum::<i64>()>0);
+    // Whose blow felled the last to fall.
+    let last=outcome.log.events.iter().rev().find_map(|event|match event.kind {EventKind::Died {by:Some(by),..}|EventKind::Downed {by:Some(by),..}=>Some(by),_=>None}).expect("someone fell to a blow");
+    assert_eq!(rows.iter().filter(|row|row.last_blow).map(|row|row.actor).collect::<Vec<_>>(),vec![last]);
+    // The fight as a whole: how long it ran and what each side came to.
+    let totals=unlinked(summary);
+    assert!(totals.contains(&format!("<dt>Length</dt><dd>{} ticks</dd>",outcome.duration)),"{totals}");
+    assert!(totals.contains("<dt>Party won</dt>")&&totals.contains("<dt>Enemies lost</dt>")&&totals.contains("<dt>Last blow</dt>"));
+    assert!(totals.contains("data-result=\"won\">Victory"));
+    // A creature the world knows has its world hit points beside its vitality; a player has the share of health the world recorded.
+    let guard=rows.iter().find(|row|row.arrived.is_some()).unwrap();
+    let hp=saved.content.monsters[saved.content.bosses[0].sentinel.index()].hp;
+    assert!(totals.split(&format!("<tr data-actor=\"{}\"",guard.actor.0)).nth(1).unwrap().split("</tr>").next().unwrap().contains(&format!(" of {hp}</td>")));
+    assert!(totals.split("<tr data-actor=\"0\"").nth(1).unwrap().split("</tr>").next().unwrap().contains("1000‰ → "),"a player's health is the share the world recorded");
+}
+#[test]
+fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_packs_numbers() {
+    use a2_analysis::told::Rule;
+    use a2_battle::EventKind;
+    use a2_battle::pack::ModKind;
+    let mut saved=fixture();
+    won_boss_fight(&mut saved);
+    let weapon=saved.world.players[0].weapon.unwrap();
+    let fight=&saved.world.fights[0];let pack=&saved.battle;
+    let outcome=a2_analysis::fights::replay(pack,fight);
+    let ctx=context(&saved);ctx.mention(Ref::Fight(FightId(0)));
+    let library=ctx.library();
+    let sheet=sheet_in(&library,"e0");
+    let (_,full,calculations)=panels(sheet);
+    let mentioned=|term:Term|{let key=Ref::Term(term).key();full.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\">")).then_some(key)};
+    // A status the fight put on someone and the telling names.
+    let (status,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::StatusApplied {status,..}=>mentioned(Term::Rule(Rule::Status(status))).map(|key|(status,key)),_=>None}).expect("the log names a status");
+    let (def,text)=(&pack.statuses[status.index()],entry_text(&library,&key));
+    if def.duration>0 {assert!(text.contains(&format!("Lasts {} tick",def.duration)),"how long {} lasts: {text}",def.name);}
+    for modifier in &def.modifiers {
+        let amount=match modifier.kind {ModKind::Flat=>format!(" {:+}",modifier.amount),ModKind::Stage=>format!(" {:+} stage",modifier.amount),ModKind::Permille=>format!(" {:+}‰",modifier.amount)};
+        assert!(text.contains(&format!("{}{amount}",pack.stats[modifier.stat.index()].name.replace('-'," "))),"what {} changes: {text}",def.name);
+    }
+    if !def.periodic.is_empty() {assert!(text.contains(&format!("Every {} tick",def.interval)),"{text}");}
+    assert!(text.contains("<dt>Caused by</dt>"),"what causes {}: {text}",def.name);
+    // Authored prose often tells a thing in other words; the step then names it beside the sentence.
+    assert!(full.contains("<span class=\"tag about\"><a data-term=\""),"what a step tells of without naming is named beside it");
+    // A wound a blow left.
+    let (wound,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::WoundCreated {kind,..}=>mentioned(Term::Rule(Rule::Wound(kind))).map(|key|(kind,key)),_=>None}).expect("the log names a wound");
+    let (def,text)=(&pack.wounds[wound.index()],entry_text(&library,&key));
+    assert!(text.contains(&format!("A severity {} wound",def.severity))&&text.contains(&format!("{}–{}‰ deep",def.depth_min,def.depth_max)),"{text}");
+    if !def.permanent {assert!(text.contains(&format!("Mends in {} day",def.heal_days)),"{text}");}
+    if def.bleed>0 {assert!(text.contains(&format!("leeds {} blood",def.bleed)),"{text}");}
+    // A technique someone struck with.
+    let (ability,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::AttackResolved {ability,..} if !pack.abilities[ability.index()].telegraph.is_empty()=>mentioned(Term::Rule(Rule::Ability(ability))).map(|key|(ability,key)),_=>None}).expect("the log names a technique with a tell");
+    let (def,text)=(&pack.abilities[ability.index()],entry_text(&library,&key));
+    assert!(text.contains(&format!("{} tick",def.startup))&&text.contains(&format!("{} tick",def.recovery)),"its timings: {text}");
+    for (gauge,cost) in &def.costs {assert!(text.contains(&format!("{cost} {}",pack.gauges[gauge.index()].name.replace('-'," "))),"what it costs: {text}");}
+    for tell in &def.telegraph {assert!(text.contains(&format!("at tick {}: {}",tell.at,pack.cues[tell.cue.index()].name.replace('-'," "))),"what it looks like: {text}");}
+    // A gauge: every blow that lands is told in vitality.
+    let key=mentioned(Term::Rule(Rule::Gauge(pack.core.vitality))).expect("the log names vitality");
+    assert!(calculations.contains(&format!("data-term=\"{key}\"")),"the calculation's own words are terms");
+    let (def,text)=(&pack.gauges[pack.core.vitality.index()],entry_text(&library,&key));
+    assert!(text.contains(&format!("in {} coarse bands",pack.rules.health_bands)),"{text}");
+    if let Some(stat)=def.max_stat {assert!(text.contains(&format!("Its maximum is {}",pack.stats[stat.index()].name.replace('-'," "))),"{text}");}
+    // A notion of the engine with this pack's numbers, from the calculation.
+    let key=mentioned(Term::Rule(Rule::Concept(a2_battle_text::Concept::Margin))).expect("a blow has a margin");
+    assert!(entry_text(&library,&key).contains(&format!("from {} it is precise",pack.rules.crit_margin)));
+    // An item and a creature the fight names are previewed from their one entry as well.
+    let (blade,guard)=(Ref::Gear(weapon).key(),Ref::Monster(saved.content.bosses[0].sentinel).key());
+    assert!(full.contains(&format!("data-ref=\"{guard}\"")),"the guard is named in the blow by blow");
+    assert!(!sheet.split_once('>').unwrap().1.contains("data-tip="),"no mention repeats its tooltip");
+    for (key,says) in [(&blade,"durability"),(&guard,"Creature · level")] {
+        assert!(sheet.contains(&format!("data-ref=\"{key}\"")),"{key} is named in the fight's sheet");
+        assert_eq!(library.matches(&format!("data-sheet=\"{key}\"")).count(),1);
+        assert!(tip_of(&library,key).contains(says),"{key}: {}",tip_of(&library,key));
+    }
+}
+#[test]
+fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
+    use a2_analysis::told::Rule;
+    use a2_battle::ids::*;
+    let saved=fixture();let (pack,content)=(&saved.battle,&saved.content);
+    let mut terms:Vec<Term>=Vec::new();
+    let rules=|count:usize,make:&dyn Fn(u16)->Rule,terms:&mut Vec<Term>|terms.extend((0..count).map(|index|Term::Rule(make(index as u16))));
+    rules(pack.statuses.len(),&|id|Rule::Status(StatusId(id)),&mut terms);rules(pack.wounds.len(),&|id|Rule::Wound(WoundId(id as u8)),&mut terms);
+    rules(pack.abilities.len(),&|id|Rule::Ability(AbilityId(id)),&mut terms);rules(pack.gauges.len(),&|id|Rule::Gauge(GaugeId(id as u8)),&mut terms);
+    rules(pack.stats.len(),&|id|Rule::Stat(StatId(id as u8)),&mut terms);rules(pack.channels.len(),&|id|Rule::Channel(ChannelId(id as u8)),&mut terms);
+    rules(pack.families.len(),&|id|Rule::Family(FamilyId(id as u8)),&mut terms);rules(pack.cues.len(),&|id|Rule::Cue(CueId(id)),&mut terms);
+    rules(pack.attributes.len(),&|id|Rule::Attribute(AttributeId(id as u8)),&mut terms);rules(pack.capacities.len(),&|id|Rule::Capacity(CapacityId(id as u8)),&mut terms);
+    rules(pack.stances.len(),&|id|Rule::Stance(StanceId(id as u8)),&mut terms);rules(pack.prosthetics.len(),&|id|Rule::Prosthetic(ProstheticId(id as u8)),&mut terms);
+    rules(pack.facts.len(),&|id|Rule::Fact(FactKey(id)),&mut terms);rules(pack.equipment.len(),&|id|Rule::Equipment(EquipmentId(id)),&mut terms);
+    rules(pack.species.len(),&|id|Rule::Species(SpeciesId(id)),&mut terms);
+    for (body,plan) in pack.bodies.iter().enumerate() {
+        terms.push(Term::Body(BodyPlanId(body as u16)));
+        terms.extend((0..plan.parts.len()).map(|part|Term::Rule(Rule::Part {body:BodyPlanId(body as u16),part:PartId(part as u8)})));
+    }
+    terms.extend(a2_battle_text::Concept::ALL.map(|concept|Term::Rule(Rule::Concept(concept))));
+    terms.extend((0..pack.items.len()).map(|id|Term::Consumable(ItemRef(id as u16))));terms.extend((0..pack.doctrines.len()).map(|id|Term::Doctrine(DoctrineId(id as u16))));
+    terms.extend(content.skills.iter().map(|skill|Term::Skill(skill.id)));terms.extend(content.facts.iter().map(|fact|Term::Fact(fact.id)));
+    terms.extend(content.careers.iter().map(|career|Term::Career(career.id)));terms.extend(content.patterns.iter().map(|pattern|Term::Pattern(pattern.id)));
+    terms.extend(content.traits.iter().map(|kind|Term::Trait(kind.id)));
+    use a2_content::{ItemKind,ItemRarity,LocationKind};
+    terms.extend([LocationKind::Town,LocationKind::Village,LocationKind::Field,LocationKind::Labyrinth,LocationKind::Boss].map(Term::Place));
+    terms.extend([ItemKind::Material,ItemKind::Weapon,ItemKind::Armor,ItemKind::Consumable,ItemKind::Page,ItemKind::Guide,ItemKind::Prosthetic].map(Term::Class));
+    terms.extend([ItemRarity::Poor,ItemRarity::Common,ItemRarity::Uncommon,ItemRarity::Rare,ItemRarity::Epic,ItemRarity::Legendary].map(Term::Rarity));
+    terms.extend(Word::ALL.map(Term::Word));
+    assert!(terms.len()>300,"the shipped packs define a great deal: {}",terms.len());
+    let ctx=context(&saved);
+    let keys:BTreeSet<String>=terms.iter().map(|term|Ref::Term(*term).key()).collect();
+    assert_eq!(keys.len(),terms.len(),"no two terms share a key");
+    for term in &terms {
+        let link=ctx.mention(*term);let key=Ref::Term(*term).key();
+        assert!(key.contains('-'),"{key}: a term's key cannot be an entity's");
+        assert!(link.starts_with(&format!("<a data-term=\"{key}\" href=\"#{key}\">"))&&!link.contains("><"),"{key} is mentioned under a name: {link}");
+    }
+    let library=ctx.library();
+    for key in &keys {
+        let text=entry_text(&library,key);
+        assert!(!text.contains('{')&&!text.contains("  ")&&!sheet_in(&library,key).contains("data-title=\"\""),"{key}: {text}");
+        assert!(tip_of(&library,key).len()>=20,"{key} says what it is: {}",tip_of(&library,key));
+    }
+    // What an entry's sheet links to is in the library too: nothing opens onto nothing.
+    for target in library.split("data-term=\"").skip(1).chain(library.split("data-ref=\"").skip(1)).map(|rest|rest.split('"').next().unwrap()) {
+        assert!(library.contains(&format!("data-sheet=\"{target}\"")),"{target} is linked and not in the library");
+    }
+    // The stylesheet tints a mention by the first word of its key: every family of key has its rule.
+    let style=include_str!("style.css");
+    for key in &keys {
+        let family=key.split('-').next().unwrap();
+        assert!(style.contains(&format!("[data-term^=\"{family}-\"]")),"no style for terms keyed {family}-");
+    }
+}
+#[test]
+fn terms_are_explained_in_chapters_standings_lives_and_entity_sheets_alike() {
+    let mut saved=fixture();
+    let death=event(&mut saved,"death",vec![PlayerId(0)],100);
+    saved.world.fights.push(kept_fight(&saved,vec![death]));
+    let html=render(&saved);
+    let story=html.split("<template").next().unwrap();
+    let term=|word:Word|{let key=Ref::Term(Term::Word(word)).key();format!("<a data-term=\"{key}\" href=\"#{key}\">")};
+    let board=story.split("<ol class=\"board\">").nth(1).unwrap().split("</ol>").next().unwrap();
+    assert!(board.contains(&format!("{}Level</a> 1",term(Word::Level)))&&board.contains(&format!("{}XP</a>",term(Word::Xp))),"standings: {board}");
+    let chapters=story.split("<section id=\"chapter-0\">").nth(1).unwrap();
+    assert!(chapters.contains(&format!("{}beta testers</a>",term(Word::BetaTester)))&&chapters.contains(&format!("{}floor boss</a>",term(Word::FloorBoss)))&&chapters.contains(&format!("{}level</a>",term(Word::Level))),"chapters name their terms");
+    // A life: what the player is, what they hold and what they carry are all terms or links.
+    let life=sheet_in(&html,"p0");
+    for named in ["data-term=\"skill-","data-term=\"fact-","data-term=\"word-col\"","data-term=\"word-rank\"","data-term=\"word-skill-slot\""] {assert!(life.contains(named),"a life names {named}");}
+    let weapon=saved.world.players[0].weapon.unwrap();
+    let blade=sheet_in(&html,&Ref::Gear(weapon).key());
+    for named in ["data-term=\"class-weapon\"","data-term=\"rarity-","data-term=\"arm-","data-term=\"word-durability\"","data-term=\"word-upgrade\""] {assert!(blade.contains(named),"an item names {named}");}
+    let creature=sheet_in(&html,&Ref::Monster(saved.world.fights[0].monster).key());
+    for named in ["data-term=\"kind-","data-term=\"word-level\"","data-term=\"word-health\"","data-term=\"word-drops\""] {assert!(creature.contains(named),"a creature names {named}");}
+    let place=sheet_in(&html,&Ref::Location(saved.content.population.start).key());
+    for named in ["data-term=\"place-town\"","data-term=\"word-safe-haven\"","data-term=\"word-level-band\""] {assert!(place.contains(named),"a place names {named}");}
+    // And each of those is explained exactly once in the page.
+    for key in ["word-level","word-col","class-weapon","place-town"] {assert_eq!(html.matches(&format!("data-sheet=\"{key}\"")).count(),1,"{key}");}
+}
+#[test]
+fn a_life_story_explains_the_wound_and_the_part_of_an_injury_it_tells() {
+    use a2_analysis::told::Rule;
+    let mut saved=fixture();
+    let pack=&saved.battle;let body=pack.species[pack.bridge.as_ref().unwrap().player_species.index()].body;
+    let wound=pack.wounds.iter().position(|wound|wound.permanent).expect("the pack has a wound that never mends");
+    let part=1u8;
+    let hurt=event(&mut saved,"lasting-injury",vec![PlayerId(0)],100);
+    // The chronicle stores an injury as its part with the wound above it, offset so zero means the part is gone.
+    saved.world.chronicle[hurt.index()].value=i32::from(part)|((i32::try_from(wound).unwrap()+1)<<8);
+    let ctx=context(&saved);ctx.mention(Ref::Player(PlayerId(0)));
+    let library=ctx.library();
+    let story=sheet_in(&library,"p0").split("<h3>Life story</h3>").nth(1).unwrap().split("<h3>").next().unwrap();
+    let (wound_key,part_key)=(Ref::Term(Term::Rule(Rule::Wound(a2_battle::WoundId(wound as u8)))).key(),Ref::Term(Term::Rule(Rule::Part {body,part:a2_battle::PartId(part)})).key());
+    assert!(story.contains(&format!("data-term=\"{wound_key}\""))&&story.contains(&format!("data-term=\"{part_key}\"")),"the injury's wound and part are terms in the life: {story}");
+    assert_eq!(unlinked(story).matches(&a2_analysis::fights::injury_text(&saved.world,saved.world.chronicle[hurt.index()].value)).count(),1,"and it reads as it always did: {story}");
+    assert!(entry_text(&library,&wound_key).contains("Never mends"));
 }

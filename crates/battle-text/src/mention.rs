@@ -2,6 +2,9 @@
 //! follow. The narrator says who or what a stretch refers to, in the fight's own terms;
 //! whoever renders the text decides what a mention becomes, so a page can make links
 //! without the narrator knowing anything about pages or about the world behind the fight.
+//! What can be mentioned is everyone and everything in the fight and every term of the
+//! rules the text uses, so a page can explain a status or a margin as readily as it
+//! links a person.
 
 use std::ops::Range;
 
@@ -21,6 +24,91 @@ pub enum Mention {
     Equipment { equipment: EquipmentId, provenance: u32 },
     /// A person outside the fight, such as the maker of a weapon, by the key the dossier gave.
     Outsider(u32),
+    /// A status a combatant can be under.
+    Status(StatusId),
+    /// A kind of wound.
+    Wound(WoundId),
+    /// A part of a body, within the body plan it belongs to.
+    Part { body: BodyPlanId, part: PartId },
+    /// A technique, or any other action a combatant can take.
+    Ability(AbilityId),
+    Gauge(GaugeId),
+    Stat(StatId),
+    /// A way damage is delivered.
+    Channel(ChannelId),
+    /// A family of weapons that share their techniques.
+    Family(FamilyId),
+    /// What a technique looks like to someone watching it begin.
+    Cue(CueId),
+    Attribute(AttributeId),
+    Capacity(CapacityId),
+    Stance(StanceId),
+    /// A made part worn where a lost one was.
+    Prosthetic(ProstheticId),
+    /// Something a combatant can know about an opponent.
+    Fact(FactKey),
+    /// A notion of the rules themselves.
+    Concept(Concept),
+}
+
+/// The engine's own notions, which no pack defines: text that uses one of its words (a
+/// graze, a margin, a crippled part) says here which notion the word stands for.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum Concept {
+    // How a blow came out.
+    Miss,
+    Graze,
+    Hit,
+    Precise,
+    // The two ways of guarding.
+    Block,
+    Parry,
+    // What a part has come to.
+    Sound,
+    Wounded,
+    Crippled,
+    Gone,
+    Severed,
+    Death,
+    // The stages of a blow's calculation.
+    Timing,
+    Choice,
+    Stat,
+    Reading,
+    Margin,
+    Location,
+    Guard,
+    Armor,
+    Barrier,
+    Damage,
+    Wound,
+    Threshold,
+    Capacity,
+    // Words the calculation uses.
+    Tick,
+    Integrity,
+    Severity,
+    Depth,
+    Specificity,
+    Perturbation,
+    Posture,
+    CalledShot,
+    Helpless,
+    Coverage,
+    Protection,
+    Stage,
+    /// A stretch of a fight between two pauses.
+    Exchange,
+}
+
+impl Concept {
+    pub const ALL: [Concept; 38] = [
+        Concept::Miss, Concept::Graze, Concept::Hit, Concept::Precise, Concept::Block, Concept::Parry, Concept::Sound, Concept::Wounded,
+        Concept::Crippled, Concept::Gone, Concept::Severed, Concept::Death, Concept::Timing, Concept::Choice, Concept::Stat, Concept::Reading,
+        Concept::Margin, Concept::Location, Concept::Guard, Concept::Armor, Concept::Barrier, Concept::Damage, Concept::Wound, Concept::Threshold,
+        Concept::Capacity, Concept::Tick, Concept::Integrity, Concept::Severity, Concept::Depth, Concept::Specificity, Concept::Perturbation,
+        Concept::Posture, Concept::CalledShot, Concept::Helpless, Concept::Coverage, Concept::Protection, Concept::Stage, Concept::Exchange,
+    ];
 }
 
 /// A mention within a piece of text: the bytes it covers, which are always whole characters.
@@ -35,6 +123,12 @@ pub trait Links {
     /// The markup for `label`, the unescaped text of the mention as the narrator wrote it.
     /// The markup is spliced into the page as it is, so it must escape everything it holds.
     fn link(&self, mention: Mention, label: &str) -> String;
+
+    /// Markup to set beside a sentence for something the sentence is about and has no
+    /// word for: authored prose tells a poisoning without saying "poisoned". There is no
+    /// label because the telling gave none, so whoever renders it supplies the name.
+    /// Nothing by default: text alone shows only what it says.
+    fn aside(&self, _mention: Mention) -> String { String::new() }
 }
 
 /// Mentions rendered as the plain escaped text they stand for.
@@ -73,6 +167,15 @@ impl Marked {
     /// `label` as the text of one mention.
     pub fn mention(label: &str, mention: Mention) -> Marked {
         Marked { text: label.to_owned(), spans: vec![Span { range: 0..label.len(), mention }] }
+    }
+
+    /// `label` as a word for one of the rules' own notions.
+    pub fn concept(label: &str, concept: Concept) -> Marked { Marked::mention(label, Mention::Concept(concept)) }
+
+    /// `label` as a mention when there is something for it to mention, else as plain text:
+    /// for words that name a pack entry only in packs that have one.
+    pub fn maybe(label: &str, mention: Option<Mention>) -> Marked {
+        match mention { Some(mention) => Marked::mention(label, mention), None => label.into() }
     }
 
     pub fn push(&mut self, part: impl Into<Marked>) {

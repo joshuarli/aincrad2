@@ -3,9 +3,37 @@
 
 use std::ops::Range;
 
-use a2_base::ids::{BossId, ItemId, ItemKindId, LocationId, MonsterId, PlayerId};
+use a2_base::ids::{BossId, CareerId, ItemId, ItemKindId, LocationId, MonsterId, PlayerId, TraitId};
+use a2_battle::ids::{AbilityId, AttributeId, BodyPlanId, CapacityId, ChannelId, CueId, EquipmentId, FactKey, FamilyId, GaugeId, PartId, ProstheticId, SpeciesId, StanceId, StatId, StatusId, WoundId};
+use a2_battle_text::Concept;
 
-/// Something in the world a reader can ask about.
+/// A term of the fight rules a telling can name: something the battle pack defines, or a
+/// notion of the engine itself. These exist in no world; a reader asks what they mean.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum Rule {
+    Status(StatusId),
+    Wound(WoundId),
+    Part { body: BodyPlanId, part: PartId },
+    Ability(AbilityId),
+    Gauge(GaugeId),
+    Stat(StatId),
+    Channel(ChannelId),
+    Family(FamilyId),
+    Cue(CueId),
+    Attribute(AttributeId),
+    Capacity(CapacityId),
+    Stance(StanceId),
+    Prosthetic(ProstheticId),
+    Fact(FactKey),
+    /// A kind of equipment as the fight rules define it: what a piece with no counterpart
+    /// in the world (a creature's jaws) is known by.
+    Equipment(EquipmentId),
+    /// A kind of combatant as the fight rules define it.
+    Species(SpeciesId),
+    Concept(Concept),
+}
+
+/// Something a reader can ask about: a thing in the world, or a term of the rules.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Entity {
     Player(PlayerId),
@@ -16,6 +44,11 @@ pub enum Entity {
     Kind(ItemKindId),
     /// One piece of equipment that existed in the world.
     Gear(ItemId),
+    /// A way of getting by that a player chose.
+    Career(CareerId),
+    /// A dimension of a player's character.
+    Trait(TraitId),
+    Rule(Rule),
 }
 
 /// A stretch of text, by byte range, that names an entity.

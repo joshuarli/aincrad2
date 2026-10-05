@@ -133,12 +133,12 @@ impl Context<'_> {
                 let counterpart=self.player(other);
                 let cause_text=self.template(source,&[("{other}",counterpart),("{location}",self.place(cause.location)),("{value}",cause.value.to_string().into())]);
                 let (template,values,theme)=if kind=="career-change" {
-                    let career=self.content.careers.get(usize::try_from(event.value).expect("career ID is nonnegative")).expect("career event references an authored career").name.replace('-'," ");
-                    ("biography-career-turn",vec![("{career}",career.into()),("{cause}",cause_text)],Theme::Career)
+                    let career=self.content.careers.get(usize::try_from(event.value).expect("career ID is nonnegative")).expect("career event references an authored career");
+                    ("biography-career-turn",vec![("{career}",Told::naming(&career.name.replace('-'," "),Entity::Career(career.id))),("{cause}",cause_text)],Theme::Career)
                 }else{
                     if event.value==0{return None;}
-                    let trait_=event.reasons.iter().find_map(|reason|match &reason.reference {ReasonRef::Trait(trait_)=>Some(trait_.name.replace('-'," ")),_=>None}).expect("trait change records its affected trait");
-                    ("biography-trait-turn",vec![("{trait}",trait_.into()),("{direction}",if event.value<0{"decreased"}else{"increased"}.into()),("{cause}",cause_text)],Theme::Personality)
+                    let trait_=event.reasons.iter().find_map(|reason|match &reason.reference {ReasonRef::Trait(trait_)=>Some(Told::naming(&trait_.name.replace('-'," "),Entity::Trait(trait_.id))),_=>None}).expect("trait change records its affected trait");
+                    ("biography-trait-turn",vec![("{trait}",trait_),("{direction}",if event.value<0{"decreased"}else{"increased"}.into()),("{cause}",cause_text)],Theme::Personality)
                 };
                 let mut line=self.point(event,template,&values);line.evidence.push(cause.id);Some((line,Emphasis::CausalConsequence,theme))
             }
@@ -159,7 +159,7 @@ impl Context<'_> {
             // Combat records the saved member before the rescuer.
             "saved" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-rescued",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Survival)),
             "saved" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-rescue",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),
-            "lasting-injury" if personal=>Some((self.point(event,"biography-lasting-injury",&[("{injury}",crate::fights::injury_text(self.world,event.value).into())]),Emphasis::Consequence,Theme::Survival)),
+            "lasting-injury" if personal=>Some((self.point(event,"biography-lasting-injury",&[("{injury}",crate::fights::injury_told(self.world,event.value))]),Emphasis::Consequence,Theme::Survival)),
             // The smith is recorded before the one fitted; someone who made their own stands alone.
             "prosthetic-made" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-part-maker",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Equipment)),
             "prosthetic-made" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-part-fitted",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Survival)),

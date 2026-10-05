@@ -4,7 +4,7 @@ use a2_battle::{BattlePack, Outcome, Recorder};
 use a2_battle_text::{Dossier, History, ItemCard, Outsider, PersonCard, Pronouns, Relation};
 use a2_base::ids::{BossId, ItemId, ItemKindId, MonsterId, PlayerId};
 use a2_battle_text::Mention;
-use crate::told::{Entity, Mentioned};
+use crate::told::{Entity, Mentioned, Rule, Told};
 use a2_content::Content;
 use a2_sim::World;
 use a2_sim::bridge::{FightRecord, injury_of_value};
@@ -76,23 +76,37 @@ fn outsider(world: &World, content: &Content, player: PlayerId) -> Outsider {
 /// An injury as the chronicle stores it, in words: "a broken bone in the left arm",
 /// "the loss of the right hand". Parts are named as a person's are, since only people
 /// carry injuries between fights.
-pub fn injury_text(world: &World, value: i32) -> String {
+pub fn injury_text(world: &World, value: i32) -> String { injury_told(world, value).text }
+
+/// The same words, knowing which of them name the wound and the part.
+pub fn injury_told(world: &World, value: i32) -> Told {
     let pack = &world.battle;
     let (part, wound) = injury_of_value(value);
     let Some(bridge) = &pack.bridge else { return "an injury".into() };
-    let body = &pack.bodies[pack.species[bridge.player_species.index()].body.index()];
-    let part = body.parts.get(usize::from(part)).map_or_else(|| "body".to_owned(), |part| part.name.replace('-', " "));
-    match wound.and_then(|wound| pack.wounds.get(usize::from(wound))) {
-        Some(wound) => format!("{} in the {part}", article(&wound.name.replace('-', " "))),
-        None => format!("the loss of the {part}"),
+    let plan = pack.species[bridge.player_species.index()].body;
+    let part = match pack.bodies[plan.index()].parts.get(usize::from(part)) {
+        Some(def) => Told::naming(&def.name.replace('-', " "), Entity::Rule(Rule::Part { body: plan, part: a2_battle::PartId(part) })),
+        None => "body".into(),
+    };
+    let mut told = Told::default();
+    match wound.filter(|wound| usize::from(*wound) < pack.wounds.len()) {
+        Some(wound) => {
+            let name = pack.wounds[usize::from(wound)].name.replace('-', " ");
+            told.push(article(&name));
+            told.push(Told::naming(&name, Entity::Rule(Rule::Wound(a2_battle::WoundId(wound)))));
+            told.push(" in the ");
+        }
+        None => told.push("the loss of the "),
     }
+    told.push(part);
+    told
 }
 
-/// "a fracture", "an ...", but "nerve damage" and "cracked ribs" as they are.
-fn article(noun: &str) -> String {
-    if noun.ends_with("damage") || noun.ends_with('s') { return noun.to_owned(); }
-    let an = noun.starts_with(['a', 'e', 'i', 'o', 'u']);
-    format!("{} {noun}", if an { "an" } else { "a" })
+/// The article a noun takes, with the space after it: "a " for a fracture, "an " for an
+/// abrasion, and none for "nerve damage" and "cracked ribs", which are said as they are.
+fn article(noun: &str) -> &'static str {
+    if noun.ends_with("damage") || noun.ends_with('s') { return ""; }
+    if noun.starts_with(['a', 'e', 'i', 'o', 'u']) { "an " } else { "a " }
 }
 
 /// How the kept fights of a run are remembered in the telling: how many there are, and
@@ -126,34 +140,54 @@ pub fn recollection(world: &World, content: &Content, text: &a2_battle_text::Nar
     Ok(found)
 }
 
-/// What in the world a narration's mention of a kept fight refers to, if anything. Players
-/// and the creatures they met are known by the fight; a carried piece by the world item the
-/// bridge keyed it with, else by the kind of item the equipment stands for. Things that
-/// exist only in the battle rules, such as a creature's natural weapons, have no
-/// counterpart in the world.
+/// What a narration's mention of a kept fight refers to. Players and the creatures they
+/// met are known by the fight; a carried piece by the world item the bridge keyed it
+/// with, else by the kind of item the equipment stands for. Whatever exists only in the
+/// battle rules (a creature's natural weapons, a status, a wound, a notion of the engine)
+/// is the rule it is. Only a combatant the fight does not hold refers to nothing.
 pub fn entity(world: &World, fight: &FightRecord, mention: Mention) -> Option<Entity> {
     let creature = |species: a2_battle::ids::SpeciesId| {
         if let Some(monster) = world.links.monsters.iter().position(|mirrored| *mirrored == Some(species)) {
-            return Some(Entity::Monster(MonsterId(u16::try_from(monster).expect("monsters fit"))));
+            return Entity::Monster(MonsterId(u16::try_from(monster).expect("monsters fit")));
         }
-        let mapped = world.battle.bridge.as_ref()?.bosses.iter().position(|boss| boss.species == species)?;
-        let boss = world.links.bosses.iter().position(|known| *known == Some(u16::try_from(mapped).expect("bosses fit")))?;
-        Some(Entity::Boss(BossId(u16::try_from(boss).expect("bosses fit"))))
+        let boss = world.battle.bridge.as_ref().and_then(|bridge| bridge.bosses.iter().position(|boss| boss.species == species))
+            .and_then(|mapped| world.links.bosses.iter().position(|known| *known == Some(u16::try_from(mapped).expect("bosses fit"))));
+        match boss { Some(boss) => Entity::Boss(BossId(u16::try_from(boss).expect("bosses fit"))), None => Entity::Rule(Rule::Species(species)) }
     };
-    match mention {
+    Some(match mention {
         Mention::Combatant(actor) => match fight.player(actor) {
-            Some(player) => Some(Entity::Player(player)),
-            None => creature(fight.setup.combatants.iter().find(|combatant| combatant.id == actor)?.species),
+            Some(player) => Entity::Player(player),
+            None => creature(entrants(fight).find(|combatant| combatant.id == actor)?.species),
         },
         Mention::Species(species) => creature(species),
         // The bridge keys a carried piece by its world item, offset so zero means none.
         Mention::Equipment { equipment, provenance } => match provenance.checked_sub(1).filter(|item| (*item as usize) < world.items.len()) {
-            Some(item) => Some(Entity::Gear(ItemId(item))),
-            None => world.links.equipment.iter().position(|mirrored| *mirrored == Some(equipment)).map(|kind| Entity::Kind(ItemKindId(u16::try_from(kind).expect("item kinds fit")))),
+            Some(item) => Entity::Gear(ItemId(item)),
+            None => world.links.equipment.iter().position(|mirrored| *mirrored == Some(equipment)).map_or(Entity::Rule(Rule::Equipment(equipment)), |kind| Entity::Kind(ItemKindId(u16::try_from(kind).expect("item kinds fit")))),
         },
         // The dossier keys whoever made or mended a piece by player id.
-        Mention::Outsider(key) => Some(Entity::Player(PlayerId(key))),
-    }
+        Mention::Outsider(key) => Entity::Player(PlayerId(key)),
+        Mention::Status(id) => Entity::Rule(Rule::Status(id)),
+        Mention::Wound(id) => Entity::Rule(Rule::Wound(id)),
+        Mention::Part { body, part } => Entity::Rule(Rule::Part { body, part }),
+        Mention::Ability(id) => Entity::Rule(Rule::Ability(id)),
+        Mention::Gauge(id) => Entity::Rule(Rule::Gauge(id)),
+        Mention::Stat(id) => Entity::Rule(Rule::Stat(id)),
+        Mention::Channel(id) => Entity::Rule(Rule::Channel(id)),
+        Mention::Family(id) => Entity::Rule(Rule::Family(id)),
+        Mention::Cue(id) => Entity::Rule(Rule::Cue(id)),
+        Mention::Attribute(id) => Entity::Rule(Rule::Attribute(id)),
+        Mention::Capacity(id) => Entity::Rule(Rule::Capacity(id)),
+        Mention::Stance(id) => Entity::Rule(Rule::Stance(id)),
+        Mention::Prosthetic(id) => Entity::Rule(Rule::Prosthetic(id)),
+        Mention::Fact(key) => Entity::Rule(Rule::Fact(key)),
+        Mention::Concept(concept) => Entity::Rule(Rule::Concept(concept)),
+    })
+}
+
+/// Everyone who is ever in a kept fight: those there at the start, then those its script brings in.
+pub fn entrants(fight: &FightRecord) -> impl Iterator<Item = &a2_battle::CombatantSetup> {
+    fight.setup.combatants.iter().chain(fight.setup.script.iter().filter_map(|step| match &step.action { a2_battle::ScriptAction::Spawn(combatant) => Some(&**combatant), _ => None }))
 }
 
 /// A story shape found in a kept fight, as a line in the life of someone who was in it.

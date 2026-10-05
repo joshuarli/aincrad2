@@ -358,48 +358,108 @@ worldlab history runs/my-world -o runs/my-world/history.html
 ```
 
 `mvp` invokes the simulation once, saves it, then renders that completed run.
-Repeated entity mentions reuse each completed detail card during rendering,
+Repeated mentions share one entry in the page's library,
 so each referenced player biography is generated once per report.
 The report lists the ten strongest players by cumulative XP, including fallen
 players, with ascending player ID breaking ties.
 
 Every entity in the prose (player, place, boss, creature, item, recorded fight) is a link,
-battle logs included.
-Hovering or focusing one shows a one-line preview (the top three players carry a
-medal, the rest of the top ten a ringed dot); clicking it opens a detail
-sheet in a single inspector. On wide screens the inspector docks beside the
-story so reading continues; on narrow ones it covers the page. Sheets link to
-one another (player → fight → place) and Back retraces the path; Escape or the
-close button dismisses the inspector and returns focus to the link that opened
-it. Following a link inside a sheet slides a new pane over it instead of repainting,
-so Back shows the previous sheet exactly as it was left. Each sheet is rendered once into an inert `<template>` library, however
-often it is mentioned, so file size grows with entities rather than mentions.
+battle logs included, and every term of the game is one too: a status, a wound, a body
+part, a gauge, a stat, a damage channel, a weapon family, a technique and its tells, a
+piece of equipment as a fight knows it, a kind of combatant, a doctrine, a skill, a kind
+of fact, a career, a boss pattern, a kind of place, a class or rarity of item, and the
+report's own words (level, col, kept fight, the three tiers, last blow, weight). An
+entity link is underlined in its kind's colour; a term has a dotted rule and a quiet
+tint by its family, so prose stays readable with many of them in it.
 
-A player sheet holds the life story as a dated timeline, key facts, equipment
-and pack. Significant battle beats in a life story or chapter show a fight chip
-(kind and result). The sheet of a kept encounter lists who went in (expand one
-for what they carried, how much strength they had left and what their policy
-was), then the fight as the battle narrator tells it from the record resolved
-again: a headline, a summary, and the blow-by-blow in exchanges, switched in
-place. A blow that wounded opens onto its own calculation (margin, guard, armor,
-wound) taken from the engine's trace, never recomputed. A boss attempt has the
-same sheet: its chip reads "Boss battle" (or "Raid battle" when a raid fought it),
-the boss is named rather than counted, and the telling carries the turns the fight
-took (the lord drawing back behind his guard, his sentinel arriving, the long blade
-drawn, the tail broken, whose blow ended it).
+Hovering or focusing any of them shows a small tooltip: what kind of thing it is, its
+name, and one to three sentences with its key numbers. The tooltip never takes the
+pointer, works on mentions inside an open sheet as it does in the story, and is
+announced through `aria-describedby`. Clicking opens the full sheet as a floating
+dialog. Dialogs stack: a link inside a sheet opens another on top, a step down and to
+the right, and the one beneath is left exactly as it was. Escape, the close button and
+a click on the dimmed surround each dismiss the topmost only, and focus returns to the
+link that opened it. A link to something already open returns to it instead of opening
+it twice. While a dialog is open the page behind is inert and does not scroll. The
+address names the topmost dialog, so `history.html#p0` or `#e12` opens that sheet
+directly.
 
-Inside a fight's telling every entity is a link as well: the headline, the summary,
-the blow by blow and each opened calculation. The narrator marks which words name a
-combatant, a kind of creature, a piece of equipment or the maker of one, and says
-nothing about pages; the report decides what a mention becomes. A fighter is a player
-link; a creature, the boss or its guard is a link to a creature sheet (level, where it
-is met, what it drops); a weapon or armor that went into the fight is a link to that
-very item through the key the bridge gave it, or to its kind when no piece is known.
-Only the name is the link: "the", an ordinal, a possessive and pronouns stay plain.
-Life stories link the players and places they name, and the lines taken from a fight
-link what the fight's telling does. What has no counterpart in the world, such as a
-creature's natural weapons, stays text. Titles and previews are attributes and cannot
-hold links.
+Each entry is rendered once into an inert `<template>` library with its tooltip text,
+however often it is mentioned, and a mention carries only its key, so file size grows
+with entities and terms rather than with mentions.
+
+### The codex
+
+`report/codex.rs` is the one place that names and explains a term. An explanation is
+derived from the compiled packs the run was saved with, never written per entry: a
+status says how long it lasts and how it stacks, what it changes, what it does over
+time, everything in the pack that causes it and everything that ends it; a technique
+gives its timings, cost, effect and what each of its tells looks like and when; a gauge
+its maximum, drift and the statuses its thresholds hold. A pack with more of anything
+is explained without a change to the report. Only what no pack defines is worded by
+hand, in three tables at the end of that file: the engine's own notions (margin, graze,
+precise hit, posture), the roles the engine gives the gauges and stats it knows by
+role, and the report's vocabulary. Those take their numbers from the pack's rules and
+the world's tuning.
+
+Explanation text is written once as prose that knows which of its words are terms, and
+read two ways: plain in a tooltip, linked in a sheet. Chapters, standings, lives,
+entity sheets and fight sheets all name terms through the same call, so a term reads
+and opens the same wherever it appears. World things and their fighting counterparts
+point at each other: a monster's sheet links the kind of combatant it fights as, an
+item's the weapon or armor it is in a fight, and back.
+
+### A player's sheet
+
+A player sheet holds the life story as a dated timeline, key facts, slotted skills,
+injuries carried, what kinds of fact they hold beliefs in, equipment and pack.
+Significant battle beats in a life story or chapter show a fight chip (kind and
+result).
+
+### A fight's sheet
+
+A kept encounter opens as a large dialog, four fifths of the window wide and scrolling
+inside. At its head is the battle summary: the result, where and when, how long it
+ran, the damage each side dealt, whose blow felled the last to fall and what made the
+run keep it; then one row for every combatant on every side, those the fight's script
+brought in mid-fight included, with vitality at the start and the end out of its most,
+the health the world knows them by, how they left (alive, down, dead, fled, yielded),
+damage dealt and taken, and kills; then every technique, wound and status the fight
+saw. Vitality and kills are the re-resolved outcome's own. Damage is added up from the
+log as the engine counts it, a blow counting for what its target had left; if a pack
+ever lets vitality change between blows unannounced, the summary says its totals do
+not add up rather than pretending they do. World health is a creature's authored hit
+points scaled by its share of vitality, and for a player the share of full health the
+world recorded on entering: a run does not keep what a player's full health was on the
+day of a fight.
+
+Below the summary: who went in (expand one for what they carried, how much strength
+they had left, their thresholds and old wounds), then the fight as the battle narrator
+tells it from the record resolved again: a headline, a summary, and the blow-by-blow
+in exchanges, switched in place. A blow that wounded opens onto its own calculation
+(margin, guard, armor, wound) taken from the engine's trace, never recomputed. A boss
+attempt has the same sheet: its chip reads "Boss battle" (or "Raid battle" when a raid
+fought it), the boss is named rather than counted, and the telling carries the turns
+the fight took (the lord drawing back behind his guard, his sentinel arriving, the long
+blade drawn, the tail broken, whose blow ended it).
+
+Inside a fight's telling every entity and every term is a link: the headline, the
+summary, the blow by blow and each opened calculation. The narrator marks which words
+name a combatant, a kind of creature, a piece of equipment, the maker of one, or a term
+of the rules (a status, wound, part, technique, gauge, stat, channel, tell, or one of
+the engine's own notions such as a graze), and says nothing about pages; the report
+decides what a mention becomes. A fighter is a player link; a creature, the boss or its
+guard is a link to a creature sheet; a weapon or armor that went into the fight is a
+link to that very item through the key the bridge gave it, or to its kind when no piece
+is known; what exists only in the battle rules, such as a creature's natural weapons,
+opens the codex's entry for it. Only the name is the link: "the", an ordinal, a
+possessive and pronouns stay plain. Authored prose often tells a thing without naming
+it ("the venom took hold"), so each step of the blow by blow also carries, as small
+tags beside it, the techniques, statuses and wounds in the events it accounts for that
+its words do not name. Rendering a telling with no resolver gives exactly the text it
+always gave. Life stories link the players and places they name, and the lines taken
+from a fight link what the fight's telling does. Titles and tooltips are attributes and
+cannot hold links.
 Repeated evidence for the same fight produces one chip per biography line and
 per chapter. Routine fights have no retained battle
 detail. XP and levels come from the final body state; the chronicle contains no
@@ -407,10 +467,13 @@ level-up events.
 
 Presentation lives in `crates/worldlab/src/report/`: `style.css` is the design
 system (scales, then light and dark color roles, then components; XP tiers,
-podium medals and item rarity are roles too), `app.js` is the one small embedded
-script, and `sheets.rs` renders mentions and sheets. The page follows the
-reader's color scheme and reduced-motion preference, reads as plain text without
-the script, and prints without the inspector. No external assets are used.
+podium medals, item rarity and families of term are roles too), `app.js` is the one
+small embedded script, `sheets.rs` renders mentions and the library, `codex.rs`
+explains terms and `fight.rs` builds a fight's sheet and summary. The script knows
+nothing of kinds: a mention names a key and the library holds one entry per key. The
+page follows the reader's color scheme and reduced-motion preference, reads as plain
+text without the script, and prints without dialogs or tooltips. No external assets
+are used.
 
 `history` only reads a saved run; it does not simulate or replay. Read-only
 presentation accepts a different current source fingerprint when the saved pack

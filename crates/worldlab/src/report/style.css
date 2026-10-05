@@ -3,8 +3,8 @@
  *
  * The system has three tiers; components only ever read from the last two.
  *   1. Scales      spacing, type, radius, elevation and motion (theme-independent).
- *   2. Roles       semantic colors (surface, text, line, accent, outcome, entity),
- *                  defined once for light and once for dark.
+ *   2. Roles       semantic colors (surface, text, line, accent, outcome, entity,
+ *                  family of term), defined once for light and once for dark.
  *   3. Components  built from roles and scales, never from raw values.
  * Data palettes (XP tiers, podium medals, item rarity) are roles too, so a
  * single edit restyles every place they appear.
@@ -42,7 +42,10 @@
     --duration-2: 260ms;
 
     --column: 42rem;
-    --inspector-width: clamp(26rem, 38vw, 35rem);
+    --modal-width: 38rem;
+    --modal-narrow: 27rem;
+    /* How far each stacked dialog sits down and right of the one beneath it. */
+    --modal-step: 14px;
 }
 
 /* ── 2. Roles ────────────────────────────────────────────────────────────── */
@@ -93,6 +96,19 @@
     --rarity-rare: #1d62c2;
     --rarity-epic: #8a3fc8;
     --rarity-legendary: #cc6600;
+
+    /* Families of terms: a mention of a rule is tinted by what kind of rule it is. */
+    --k-status: #7a4a9e;
+    --k-wound: #a5382c;
+    --k-part: #86592a;
+    --k-gauge: #1c7672;
+    --k-stat: #2b5fa3;
+    --k-channel: #ad5516;
+    --k-technique: #846600;
+    --k-gear: #50617a;
+    --k-creature: #96315c;
+    --k-lore: #3a7437;
+    --k-rule: #6a7068;
 }
 @media (prefers-color-scheme: dark) {
     :root {
@@ -140,19 +156,32 @@
         --rarity-rare: #5ea5f2;
         --rarity-epic: #c083f3;
         --rarity-legendary: #ff9c40;
+
+        --k-status: #c7a0e6;
+        --k-wound: #f09488;
+        --k-part: #d9ac7c;
+        --k-gauge: #6fd0ca;
+        --k-stat: #8db8ee;
+        --k-channel: #f0a36a;
+        --k-technique: #dcc05a;
+        --k-gear: #a9b8cf;
+        --k-creature: #ec93b8;
+        --k-lore: #8fcf8a;
+        --k-rule: #98a097;
     }
 }
 
 /* ── Base ────────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+/* The page behind an open dialog holds still. */
+html[data-modal] { overflow: hidden; }
 body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
     font: var(--text-prose) / 1.75 var(--font-serif);
     font-kerning: normal;
-    transition: padding-right var(--duration-2) var(--ease);
 }
 h1, h2, h3, h4, p, ol, ul, dl, dd { margin: 0; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-1); }
@@ -288,7 +317,7 @@ main > section > p + p { margin-top: var(--space-4); }
 }
 
 /* ── Mentions ────────────────────────────────────────────────────────────── */
-/* A mention is a link that opens its detail sheet; hover only previews it. */
+/* A mention is a link that opens its sheet in a dialog; hover only previews it. */
 .ref {
     --ref: var(--text);
     border-radius: var(--radius-1);
@@ -364,62 +393,118 @@ main > section > p + p { margin-top: var(--space-4); }
 [data-result="defeated"] { --result: var(--bad); }
 [data-result="retreated"] { --result: var(--warn); }
 
-/* ── Preview tip ─────────────────────────────────────────────────────────── */
+/* ── Terms ───────────────────────────────────────────────────────────────── */
+/* A term of the game, wherever it is named: quieter than a link to a person or
+   a place, with a dotted rule and a tint that says what family of term it is.
+   A mention carries only its key; the key's first word names the family. */
+[data-term] {
+    --term: var(--k-rule);
+    color: color-mix(in srgb, var(--term) 58%, var(--text));
+    border-radius: var(--radius-1);
+    text-decoration: underline dotted;
+    text-decoration-color: color-mix(in srgb, var(--term) 60%, transparent);
+    text-decoration-thickness: .09em;
+    text-underline-offset: .22em;
+    cursor: help;
+    transition: background var(--duration-1), text-decoration-color var(--duration-1);
+}
+[data-term]:hover, [data-term]:focus-visible { background: color-mix(in srgb, var(--term) 14%, transparent); text-decoration-color: var(--term); }
+/* The same tint marks a term's tooltip and its sheet, which know their family by name. */
+[data-kind="status"], [data-term^="status-"] { --term: var(--k-status); }
+[data-kind="wound"], [data-term^="wound-"] { --term: var(--k-wound); }
+[data-kind="part"], [data-term^="part-"], [data-term^="body-"], [data-term^="made-"] { --term: var(--k-part); }
+[data-kind="gauge"], [data-term^="gauge-"] { --term: var(--k-gauge); }
+[data-kind="stat"], [data-term^="stat-"], [data-term^="attribute-"], [data-term^="capacity-"], [data-term^="stance-"] { --term: var(--k-stat); }
+[data-kind="channel"], [data-term^="channel-"] { --term: var(--k-channel); }
+[data-kind="technique"], [data-term^="move-"], [data-term^="cue-"] { --term: var(--k-technique); }
+[data-kind="gear"], [data-term^="family-"], [data-term^="arm-"], [data-term^="draught-"] { --term: var(--k-gear); }
+[data-kind="creature"], [data-term^="kind-"], [data-term^="doctrine-"] { --term: var(--k-creature); }
+[data-kind="lore"], [data-term^="lore-"], [data-term^="fact-"], [data-term^="skill-"], [data-term^="career-"], [data-term^="trait-"], [data-term^="pattern-"] { --term: var(--k-lore); }
+/* The report's own words and the engine's notions keep the colour of the text around them. */
+[data-term^="rule-"], [data-term^="word-"], [data-term^="place-"], [data-term^="class-"], [data-term^="rarity-"] { color: inherit; }
+/* In a label the dotted rule is enough: the label keeps its own colour and weight. */
+:is(dt, th, h3, h4, .tag, .stage, .hpn) [data-term] { color: inherit; }
+
+/* ── Tooltip ─────────────────────────────────────────────────────────────── */
+/* One shared tooltip. It never takes the pointer, so it cannot be in the way. */
 #tip {
     position: fixed;
     inset: 0 auto auto 0;
-    z-index: 60;
-    max-width: 20rem;
-    padding: var(--space-1) var(--space-3);
+    z-index: 80;
+    display: grid;
+    gap: var(--space-1);
+    width: max-content;
+    max-width: min(23rem, calc(100vw - 1rem));
+    padding: var(--space-2) var(--space-3) var(--space-3);
+    /* A term's tooltip is capped in its family's colour; anything else has none. */
+    border-top: 3px solid var(--term, transparent);
     border-radius: var(--radius-2);
     background: var(--tip-bg);
     color: var(--tip-text);
-    font: 500 var(--text-xs) / 1.5 var(--font-sans);
+    font: var(--text-xs) / 1.5 var(--font-sans);
     pointer-events: none;
     box-shadow: var(--shadow-2);
 }
 #tip[hidden] { display: none; }
+.tip-kind { font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .68; }
+.tip-title { font: 600 var(--text-sm) / 1.3 var(--font-sans); }
+.tip-text:empty { display: none; }
 
-/* ── Inspector ───────────────────────────────────────────────────────────── */
-/* Wide screens dock the inspector beside the story; narrow ones overlay it. */
-#inspector {
+/* ── Dialogs ─────────────────────────────────────────────────────────────── */
+/* A sheet opens as a dialog over the page. Opening something from inside one
+   stacks another on top, a step down and to the right. */
+.modal-layer {
+    --depth: 0;
     position: fixed;
-    inset: 0 0 0 auto;
+    inset: 0;
     z-index: 40;
+    display: grid;
+    place-items: center;
+    padding: var(--space-4);
+    background: var(--scrim);
+    animation: layer-in var(--duration-1) ease-out;
+}
+/* The page is dimmed once; each further layer only shades the dialog under it. */
+.modal-layer + .modal-layer { background: color-mix(in srgb, var(--scrim) 40%, transparent); }
+.modal {
+    --offset: calc(var(--depth) * var(--modal-step));
+    position: relative;
     display: flex;
     flex-direction: column;
-    width: min(var(--inspector-width), 100vw);
-    border-left: 1px solid var(--line);
+    width: min(var(--modal-width), 100%);
+    max-height: min(86vh, 100%);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-3);
     background: var(--surface);
     box-shadow: var(--shadow-2);
     font: var(--text-md) / 1.6 var(--font-sans);
-    transform: translateX(105%);
-    visibility: hidden;
-    transition: transform var(--duration-2) var(--ease), visibility 0s var(--duration-2);
+    overflow: hidden;
+    translate: var(--offset) var(--offset);
+    animation: modal-in var(--duration-2) var(--ease);
 }
-#inspector[data-open] { transform: none; visibility: visible; transition: transform var(--duration-2) var(--ease); }
-#scrim { position: fixed; inset: 0; z-index: 30; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity var(--duration-2); }
-body[data-inspecting] #scrim { opacity: 1; pointer-events: auto; }
-@media (min-width: 1180px) {
-    #scrim { display: none; }
-    body[data-inspecting] { padding-right: var(--inspector-width); }
-    #inspector { box-shadow: none; }
-}
-.panes { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-.pane { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--surface); }
-.pane-head {
+.modal:focus { outline: none; }
+.modal[data-size="narrow"] { width: min(var(--modal-narrow), 100%); }
+/* A fight needs room: most of the window, scrolling inside. */
+.modal[data-size="wide"] { width: 80vw; height: 88vh; max-height: none; }
+@keyframes layer-in { from { opacity: 0; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+.modal-head {
+    flex: none;
     display: flex;
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
     border-bottom: 1px solid var(--line);
 }
-.pane-title { flex: 1; min-width: 0; }
-.pane-title h2 { margin: var(--space-1) 0 0; font: 600 var(--text-lg) / 1.25 var(--font-sans); letter-spacing: -.01em; overflow-wrap: anywhere; }
-.pane-title h2:focus { outline: none; }
+.modal-title { flex: 1; min-width: 0; }
+.modal-title h2 { margin: var(--space-1) 0 0; font: 600 var(--text-lg) / 1.25 var(--font-sans); letter-spacing: -.01em; overflow-wrap: anywhere; }
+/* A term's sheet wears its family's colour; a fight's, how it came out. */
+.modal[data-kind] .modal-title .label { color: color-mix(in srgb, var(--term, var(--text-muted)) 70%, var(--text-muted)); }
+.modal[data-kind="battle"] .modal-head { box-shadow: inset 0 -2px 0 var(--result, var(--line-strong)); }
+.modal[data-kind="item"] .modal-title h2 { color: var(--rarity, inherit); }
 /* Top-ten players read as such at a glance; the podium gets its metal. */
-.pane[data-rank] .pane-head { box-shadow: inset 0 -2px 0 var(--accent); }
-.pane[data-medal] .pane-head {
+.modal[data-rank] .modal-head { box-shadow: inset 0 -2px 0 var(--accent); }
+.modal[data-medal] .modal-head {
     background: linear-gradient(120deg, color-mix(in srgb, var(--medal) 24%, var(--surface)), var(--surface) 80%);
     box-shadow: inset 0 -2px 0 var(--medal);
 }
@@ -435,9 +520,9 @@ body[data-inspecting] #scrim { opacity: 1; pointer-events: auto; }
     font: 700 var(--text-lg) / 1 var(--font-serif);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--medal) 25%, transparent), 0 1px 3px rgba(0, 0, 0, .25);
 }
-.pane[data-medal] .pane-title .label { color: var(--medal); }
-.pane[data-medal] .pane-title h2 { font-family: var(--font-serif); font-weight: 500; font-size: var(--text-xl); }
-.pane[data-medal] .facts > div:first-child { border-color: var(--medal); background: color-mix(in srgb, var(--medal) 12%, var(--surface)); }
+.modal[data-medal] .modal-title .label { color: var(--medal); }
+.modal[data-medal] .modal-title h2 { font-family: var(--font-serif); font-weight: 500; font-size: var(--text-xl); }
+.modal[data-medal] .modal-body > .facts:first-of-type > div:first-child { border-color: var(--medal); background: color-mix(in srgb, var(--medal) 12%, var(--surface)); }
 .icon-button {
     flex: none;
     display: grid;
@@ -452,14 +537,17 @@ body[data-inspecting] #scrim { opacity: 1; pointer-events: auto; }
     transition: background var(--duration-1), color var(--duration-1);
 }
 .icon-button:hover { background: var(--sunken); color: var(--text); }
-.icon-button[hidden] { display: none; }
 .icon-button svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.pane-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5); }
-.pane-body > * + * { margin-top: var(--space-4); }
-.pane-body h3 { margin-top: var(--space-6); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
-.pane-body h3 + * { margin-top: var(--space-3); }
-.pane-body .lede { font-size: var(--text-md); }
-.pane-body .empty { color: var(--text-muted); }
+.modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5); }
+.modal-body > * + * { margin-top: var(--space-4); }
+.modal-body h3 { margin-top: var(--space-6); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.modal-body h3 + * { margin-top: var(--space-3); }
+.modal-body .lede { font-size: var(--text-md); }
+.modal-body .empty { color: var(--text-muted); }
+.modal-body .note { margin-bottom: 0; }
+.modal[data-size="wide"] .modal-body { padding: var(--space-5) var(--space-6); }
+.phases { padding-left: 1.4em; font-size: var(--text-sm); }
+.phases li + li { margin-top: var(--space-2); }
 
 .badge {
     display: inline-block;
@@ -494,6 +582,26 @@ body[data-inspecting] #scrim { opacity: 1; pointer-events: auto; }
 .gearlist li { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
 .gearlist .slot { color: var(--text-muted); }
 .gear { font-weight: 600; }
+
+/* Battle summary: how everyone came out, one row each, above the telling. */
+.tally { display: grid; gap: var(--space-4); }
+.tally .facts.totals { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.tally .facts.seen { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.tally-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-2); }
+.tally-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.tally-table th, .tally-table td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: middle; white-space: nowrap; }
+.tally-table thead th { border-bottom: 1px solid var(--line-strong); background: var(--sunken); font: 600 var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
+.tally-table tbody tr + tr > * { border-top: 1px solid var(--line); }
+.tally-table tbody th { font-weight: 600; }
+.tally-table .num { text-align: right; }
+.tally-table .bar { width: 22%; min-width: 6rem; padding-right: 0; }
+.tally-table .meta { display: block; font: 400 var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
+.tally-table th .meta:not(:first-child) { display: inline; margin-left: var(--space-1); }
+.tally-table tr[data-outcome="dead"] th, .tally-table tr[data-outcome="dead"] td { color: var(--text-muted); }
+.state { --tone: var(--text-muted); display: inline-block; padding: .05em .6em; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); font: 600 var(--text-xs) / 1.6 var(--font-sans); }
+.state[data-state="alive"] { --tone: var(--good); }
+.state[data-state="down"], .state[data-state="fled"], .state[data-state="yielded"] { --tone: var(--warn); }
+.state[data-state="dead"] { --tone: var(--bad); }
 
 /* Battle sheet. */
 .roster { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
@@ -559,6 +667,9 @@ body[data-inspecting] #scrim { opacity: 1; pointer-events: auto; }
 .dmg { --tone: var(--bad); font: 700 var(--text-md) / 1 var(--font-sans); color: var(--tone); font-variant-numeric: tabular-nums; text-align: right; }
 .hit[data-direction="dealt"] .dmg { --tone: var(--good); }
 .tag { margin-left: var(--space-2); padding: .05em .5em; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); font: 600 var(--text-xs) / 1.5 var(--font-sans); }
+/* What a sentence tells of in other words, named beside it: quieter than the outcome of the blow. */
+.tag.about { background: color-mix(in srgb, var(--text-muted) 10%, transparent); color: var(--text-muted); font-weight: 500; }
+.tag.about [data-term] { color: color-mix(in srgb, var(--term) 58%, var(--text)); }
 .beat[data-kind="heal"] .dmg { --tone: var(--good); }
 .beat[data-kind="fall"] .line { color: var(--bad); font-weight: 600; }
 .calc { margin: 0 var(--space-2) var(--space-3); padding: var(--space-3); border-radius: var(--radius-2); background: var(--sunken); font-size: var(--text-xs); }
@@ -570,7 +681,7 @@ body[data-inspecting] #scrim { opacity: 1; pointer-events: auto; }
 
 /* Narrated battle sheet: a headline, tiers behind a switch, rounds of steps. */
 .battle-sheet { display: grid; gap: var(--space-4); }
-.battle-sheet .headline { font: 600 var(--text-lg) / 1.3 var(--font-serif); }
+.battle-sheet .headline { margin-top: 0; font: 600 var(--text-lg) / 1.3 var(--font-serif); letter-spacing: 0; text-transform: none; color: var(--text); }
 .battle-sheet .tier p { font-size: var(--text-prose); line-height: 1.6; }
 .battle-sheet .tier[hidden] { display: none; }
 .battle-sheet .tier:not([hidden]) { display: grid; gap: var(--space-5); }
@@ -588,8 +699,13 @@ body[data-inspecting] #scrim { opacity: 1; pointer-events: auto; }
     body { font-size: 1.0625rem; }
     .masthead { padding-block: var(--space-7) var(--space-5); }
     main > section { margin-block: var(--space-6); }
-    #inspector { width: 100vw; }
-    .pane-body { padding: var(--space-4); }
+    .modal-layer { padding: var(--space-2); }
+    .modal-body, .modal[data-size="wide"] .modal-body { padding: var(--space-4); }
+}
+/* A window too narrow for a wide dialog gives it everything. */
+@media (max-width: 760px) {
+    :root { --modal-step: 6px; }
+    .modal[data-size="wide"] { width: 100%; height: 100%; }
 }
 
 /* ── Preferences and print ───────────────────────────────────────────────── */
@@ -599,9 +715,10 @@ body[data-inspecting] #scrim { opacity: 1; pointer-events: auto; }
 }
 @media print {
     :root { color-scheme: light; --bg: #fff; --text: #111; }
-    #inspector, #scrim, #tip, .toc, .fights { display: none !important; }
+    #modals, #tip, .toc, .fights { display: none !important; }
+    html[data-modal] { overflow: visible; }
     body { font-size: 11pt; }
-    .ref { text-decoration: none; color: inherit; }
+    .ref, [data-term] { text-decoration: none; color: inherit; }
     .masthead { padding-block: 0 var(--space-5); }
     main > section { break-inside: avoid; }
 }

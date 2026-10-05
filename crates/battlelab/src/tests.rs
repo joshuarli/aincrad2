@@ -509,6 +509,92 @@ fn mentions_say_who_a_stretch_names_and_plain_rendering_is_the_escaped_text() {
 }
 
 #[test]
+fn terms_of_the_rules_are_mentions_and_the_plain_resolver_gives_the_text_as_it_always_was() {
+    use a2_battle::EventKind;
+    use a2_battle_text::explain::{describe, explain};
+    use a2_battle_text::narrate::{Tier, narrate};
+    use a2_battle_text::reading::{Reading, Viewpoint};
+    use a2_battle_text::sheet::{escape, sheet};
+    use a2_battle_text::{Mention, Plain, Span};
+    let lab = lab();
+    let pack = &lab.pack;
+    let well_formed = |text: &str, spans: &[Span]| {
+        let mut end = 0;
+        for span in spans {
+            assert!(end <= span.range.start && span.range.start < span.range.end && text.is_char_boundary(span.range.start) && text.is_char_boundary(span.range.end), "`{text}` has a span out of order or off a character");
+            end = span.range.end;
+        }
+    };
+    let family = |mention: Mention| match mention {
+        Mention::Combatant(_) | Mention::Species(_) | Mention::Equipment { .. } | Mention::Outsider(_) => "entity",
+        Mention::Status(_) => "status", Mention::Wound(_) => "wound", Mention::Part { .. } => "part", Mention::Ability(_) => "ability", Mention::Gauge(_) => "gauge",
+        Mention::Stat(_) => "stat", Mention::Channel(_) => "channel", Mention::Family(_) => "family", Mention::Cue(_) => "cue", Mention::Attribute(_) => "attribute",
+        Mention::Capacity(_) => "capacity", Mention::Stance(_) => "stance", Mention::Prosthetic(_) => "prosthetic", Mention::Fact(_) => "fact", Mention::Concept(_) => "concept",
+    };
+    let mut in_prose = std::collections::BTreeSet::new();
+    let mut in_calculation = std::collections::BTreeSet::new();
+    let mut pinned = 0;
+    for name in ["duel-mirror", "duel-armor-ladder", "duel-conditioning", "party-3v3-wolves", "boss-floor1"] {
+        let told = crate::tell::Told::new(&lab, lab.scenario(name).unwrap(), 7, 0).unwrap();
+        let source = told.source(&lab);
+        let reading = Reading::new(source);
+        // Prose: marking a term changes no word of it, so the plain rendering is the text escaped.
+        for tier in [Tier::Headline, Tier::Summary, Tier::Full] {
+            let narration = narrate(&reading, tier, Viewpoint::Omniscient);
+            assert_eq!(narration.html(&Plain), escape(&narration.text()), "{name} {tier:?}");
+            for sentence in &narration.sentences {
+                well_formed(&sentence.text, &sentence.spans);
+                in_prose.extend(sentence.spans.iter().map(|span| family(span.mention)));
+            }
+        }
+        // The terse lines of the calculation view read exactly as they did before their terms
+        // were marked: what follows the subject of each is the engine's own wording.
+        let part = |owner: a2_battle::ActorId, part: a2_battle::PartId| pack.bodies[source.entrant(owner).unwrap().body.index()].parts[part.index()].name.clone();
+        for event in &told.outcome.log.events {
+            let (text, spans) = describe(source, event).into_parts();
+            well_formed(&text, &spans);
+            in_calculation.extend(spans.iter().map(|span| family(span.mention)));
+            let ending = match event.kind {
+                EventKind::AttackResolved { target, ability, location, margin, degree, .. } => Some(format!(" with {}: {} (margin {margin}){}", pack.abilities[ability.index()].name,
+                    match degree { a2_battle::Degree::Miss => "miss", a2_battle::Degree::Graze => "graze", a2_battle::Degree::Hit => "hit", a2_battle::Degree::Precise => "precise hit" }, location.map_or(String::new(), |struck| format!(" at {}", part(target, struck))))),
+                EventKind::DamageApplied { target, part: struck, channel, amount, vitality, .. } => Some(format!(" took {amount} {} damage{}, vitality −{vitality}", pack.channels[channel.index()].name, struck.map_or(String::new(), |struck| format!(" to {}", part(target, struck))))),
+                EventKind::WoundCreated { target, part: struck, kind, severity } => Some(format!(" wounded: {} on {} (severity {severity})", pack.wounds[kind.index()].name, part(target, struck))),
+                EventKind::PartConditionChanged { actor, part: changed, from, to } => Some(format!("'s {}: {from:?} → {to:?}", part(actor, changed)).to_lowercase()),
+                EventKind::GuardResolved { kind, held, absorbed, .. } => Some(format!(" {:?} {}: absorbed {absorbed}", kind, if held { "held" } else { "failed" }).to_lowercase()),
+                EventKind::StatusApplied { status, stacks, .. } => Some(format!(" gained {} ×{stacks}", pack.statuses[status.index()].name)),
+                EventKind::StatusExpired { status, .. } => Some(format!(" lost {}", pack.statuses[status.index()].name)),
+                EventKind::GaugeChanged { gauge, from, to, .. } => Some(format!("'s {}: {from} → {to}", pack.gauges[gauge.index()].name)),
+                EventKind::ActionResolved { ability, .. } => Some(format!("'s {} resolved", pack.abilities[ability.index()].name)),
+                EventKind::Downed { .. } => Some(" went down".to_owned()),
+                EventKind::Died { .. } => Some(" died".to_owned()),
+                _ => None,
+            };
+            if let Some(ending) = ending {
+                assert!(text.ends_with(&ending), "{name}: `{text}` no longer ends `{ending}`");
+                pinned += 1;
+            }
+        }
+        for strike in told.outcome.log.events.iter().filter(|event| matches!(event.kind, EventKind::AttackResolved { .. })).take(40) {
+            for line in explain(source, strike.id) {
+                well_formed(&line.text, &line.spans);
+                assert_eq!(line.html(&Plain), escape(&line.text));
+                in_calculation.extend(line.spans.iter().map(|span| family(span.mention)));
+                if line.stage == "margin" { assert!(line.text.starts_with("attack ") && line.text.contains(" − defense ") && line.text.contains(" + perturbation ") && line.text.contains("; miss below ") && line.text.contains(", graze below 0, precise from "), "{name}: `{}`", line.text); }
+            }
+        }
+        // The whole sheet: a resolver that only wraps what is mentioned differs from the plain one by its wrappers alone.
+        let plain = sheet(&reading, Viewpoint::Omniscient, &Plain);
+        let wrapped = sheet(&reading, Viewpoint::Omniscient, &|_: Mention, label: &str| format!("\u{1}{}\u{2}", escape(label)));
+        assert!(wrapped.contains('\u{1}'));
+        assert_eq!(wrapped.replace(['\u{1}', '\u{2}'], ""), plain, "{name}");
+    }
+    assert!(pinned > 500, "the fights exercise the calculation's wording: {pinned} lines");
+    // Between them these fights name every family of term the engine's own vocabulary has a word for.
+    for wanted in ["entity", "part", "ability", "status"] { assert!(in_prose.contains(wanted), "no {wanted} is named in any telling: {in_prose:?}"); }
+    for wanted in ["entity", "part", "ability", "status", "wound", "gauge", "stat", "channel", "attribute", "capacity", "concept"] { assert!(in_calculation.contains(wanted), "no {wanted} is named in any calculation: {in_calculation:?}"); }
+}
+
+#[test]
 fn a_possessive_stays_outside_the_name_it_follows_and_hostile_names_are_escaped_once() {
     use a2_battle_text::narrate::{Tier, narrate};
     use a2_battle_text::reading::{Reading, Source, Viewpoint};
