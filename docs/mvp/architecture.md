@@ -548,7 +548,7 @@ pack, the protocol and the simulation share them.
 Modules inside `a2-sim`:
 
 ```
-world        state        rng          registry
+world        state        rng          bridge
 agent        observation  storylet     cognition_metrics
 verbs        combat       social       memory
 ```

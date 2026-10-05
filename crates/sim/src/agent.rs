@@ -4,11 +4,11 @@ use a2_base::fixed::{mul_div, mul_pm};
 use a2_base::ids::*;
 use a2_base::time::{MINUTES_PER_DAY, MINUTES_PER_HOUR, T0_MINUTE_OF_DAY};
 use a2_base::{Permille, SimTime};
+use a2_content::registry::MAX_INTENTION_STEPS;
 use a2_content::{ConsiderationArgument, Content, ItemKind, StepDef, StepOperator, WeightedConsideration};
 use a2_protocol::*;
 use serde::{Deserialize, Serialize};
 
-pub const MAX_INTENTION_STEPS: usize = 8;
 pub const MAX_DECISION_BELIEF_USES: usize = 4;
 
 /// Only facts used by an executed decision branch are eligible causal evidence.
@@ -690,42 +690,6 @@ fn goal_progress(view: &Observation, content: &Content, goal: &GoalStatus) -> Pe
         unknown => panic!("unregistered goal progress {unknown}"),
     };
     Permille::new(value)
-}
-
-pub const INPUTS: &[&str] = &[
-    "affinity", "armor-defense-gain", "armor-upgrade-available", "believed-frontier-danger-minus-risk-tolerance", "believed-training-danger-minus-risk-tolerance", "believed-zone-danger", "believed-zone-danger-minus-risk-tolerance",
-    "boss-pattern-confidence", "can-slot", "days-in-career", "days-since-betrayal",
-    "days-since-witnessed-death", "fatigue", "formed-raid-member", "friends-in-occupation", "frontier-information-gain", "hp-fraction",
-    "known-reliability", "known-smith-count", "known-zone-information-gain", "knows-location", "knows-npc-smith", "level",
-    "minutes-until-next-obligation", "needs-new-training-zone", "needs-training-for-frontier", "obligation-value", "party-size", "proficiency", "raid-level-gap", "raid-level-ready",
-    "slot-switch-cost", "trait", "trust", "unsold-valuable-facts", "upgrade-material-deficit", "upgrade-material-source-unavailable", "wallet",
-    "weapon-durability", "weapon-plus", "weapon-upgrade-possible",
-];
-pub const SELECTORS: &[&str] = &[
-    "best-hunting-zone", "best-known-material-seller", "best-known-smith", "best-known-smith-location", "best-training-zone", "boss-room", "fact-buyers", "friend-to-accompany",
-    "frontier-target", "guide-content", "known-armor-vendor-location", "known-npc-smith-location", "known-page-vendor-location", "matching-target-item-seller", "nearest-safe-town", "own-raid-boss-room", "own-weapon", "party-candidates",
-    "pending-commission", "quest-for", "quest-material-zone", "raid-meeting", "safest-hunting-zone", "service-customers", "tavern",
-    "upgrade-material-zone", "upgrade-price-estimate", "upgraded-weapon-seller",
-];
-pub const CONDITIONS: &[&str] = &[
-    "boss-defeated", "fatigue-high", "friend-unavailable", "knowledge-sales-at-least", "known-locations-at-least", "level-at-least", "location-known", "no-profitable-trade", "no-safe-hunting-zone", "no-upgrade-path", "nothing-sellable", "ongoing", "owns-target-item", "proficiency-at-least", "quest-items-owned", "raid-level-ready", "smithing-unslotted", "source-exhausted",
-    "upgrade-materials-owned", "wallet-at-least", "weapon-plus-at-least",
-];
-
-pub const METHOD_OPERATORS: &[&str] = &[
-    "announce-raid", "attend", "buy", "copy-guide", "explore", "fight-boss", "hang-out",
-    "hunt", "leave-party", "npc-service", "propose", "repair", "rest", "sell", "take-quest",
-    "tell", "travel", "turn-in", "upgrade", "wait", "write-guide",
-];
-
-pub fn valid_method_argument(operator: &str, argument: &str) -> bool {
-    match operator {
-        "propose" => matches!(argument, "friend" | "party-invite" | "meet" | "raid-sign-up" | "commission" | "exchange" | "buy-upgraded-weapon" | "buy-materials" | "sell-materials" | "sell-guide" | "sell-fact" | "buy-target-item"),
-        "tell" => matches!(argument, "own-occupation" | "raid-meeting"),
-        "buy" => matches!(argument, "page" | "potion" | "material" | "weapon" | "armor"),
-        "npc-service" => matches!(argument, "upgrade" | "repair"),
-        _ => false,
-    }
 }
 
 fn condition(view: &Observation, content: &Content, goal: &GoalStatus, name: &str) -> bool {

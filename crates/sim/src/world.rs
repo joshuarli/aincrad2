@@ -308,7 +308,7 @@ impl World {
             if p.visited.windows(2).any(|ids|ids[0]>=ids[1])||p.explored_locations.windows(2).any(|ids|ids[0]>=ids[1])||p.rewarded_discoveries.windows(2).any(|ids|ids[0]>=ids[1])||p.visited.iter().chain(&p.explored_locations).chain(&p.rewarded_discoveries).any(|id|id.index()>=self.locations.len()) {return Err("personal location history violated".into());}
             if p.beliefs.windows(2).any(|pair|pair[0].key>=pair[1].key)||p.beliefs.iter().any(|b|b.key.kind.index()>=self.content.facts.len()) {return Err("belief ordering violated".into());}
             if p.relations.windows(2).any(|pair|pair[0].to>=pair[1].to)||p.relations.iter().any(|r|r.to.index()>=self.players.len()||r.memories.len()>4)||p.relations.iter().filter(|r|r.friend).count()>32 {return Err("relationship budget or ordering violated".into());}
-            if p.mind.goals.len()>3||p.mind.intention.as_ref().is_some_and(|i|i.steps.len()>crate::agent::MAX_INTENTION_STEPS||i.assumptions.len()>4||i.reasons.len()>3) {return Err("mind budget violated".into());}
+            if p.mind.goals.len()>3||p.mind.intention.as_ref().is_some_and(|i|i.steps.len()>a2_content::registry::MAX_INTENTION_STEPS||i.assumptions.len()>4||i.reasons.len()>3) {return Err("mind budget violated".into());}
             if p.slots[0].is_some()&&p.slots[0]==p.slots[1]||p.slots.iter().flatten().any(|id|id.index()>=self.content.skills.len()) {return Err("skill slots violated".into());}
             for item in [p.weapon,p.armor].into_iter().flatten() {if !self.items.get(item.index()).is_some_and(|i|i.owner==ItemOwner::Player(p.id)){return Err("equipped item ownership violated".into());}}
             if let Some(id)=p.party && p.is_alive()&&!self.parties.get(id.index()).is_some_and(|g|g.active&&g.members.contains(&p.id)){return Err("party membership violated".into());}
@@ -337,7 +337,7 @@ impl World {
 fn validate_content_functions(content:&Content)->Result<(),String> {
     let refs=&content.registry_refs;
     for (category,names) in [("input",&refs.inputs),("selector",&refs.selectors),("condition",&refs.conditions),("resolver",&refs.resolvers),("truth",&refs.truths),("predicate",&refs.predicates)] {
-        for name in names {if !crate::registry::contains(category,name){return Err(format!("content references unavailable {category} function {name}"));}}
+        for name in names {if !a2_content::registry::contains(category,name){return Err(format!("content references unavailable {category} function {name}"));}}
     }
     Ok(())
 }

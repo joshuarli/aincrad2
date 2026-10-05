@@ -1,6 +1,6 @@
 use super::*;
 use a2_content::{ItemKind, LocationKind, VerbKind};
-use a2_sim::registry as content_registry;
+use a2_content::registry as content_registry;
 
 struct Reader<'a> { source:&'a SourceNode, ids:&'a Ids }
 impl Reader<'_> {
@@ -161,8 +161,8 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "career"=>{let goals=children(node).iter().filter(|node|node.name().value()=="goal").map(|node|Ok((GoalKindId(r.id("goal",string(node,0).ok_or_else(||source.error("career goal requires name"))?)?),property(&r,node,"weight")?))).collect::<Result<_>>()?;pack.careers.push(CareerDef{id:CareerId(r.own()?),name:name()?,slot:text(node,"slot").map(|name|r.id("skill",&name).map(SkillId)).transpose()?,goals,considerations:r.considers()?});}
             "goal"=>{let complete=registry(&r,"condition",r.s("complete")?,&mut pack.registry_refs.conditions)?;pack.goals.push(GoalDef{id:GoalKindId(r.own()?),name:name()?,complete,abandon_after_failures:r.n("abandon-after-failures")?,abandon_if:children(node).iter().filter(|node|node.name().value()=="abandon-if").map(|node|Ok(GoalAbandonDef{condition:registry(&r,"condition",string(node,0).ok_or_else(||source.error("abandon-if requires a condition"))?.to_owned(),&mut pack.registry_refs.conditions)?,days:property(&r,node,"days")?})).collect::<Result<_>>()?,methods:r.refs("methods","method")?.into_iter().map(MethodId).collect()});}
             "method"=>{let mut steps=Vec::new();for step in children(node).iter().filter(|node|node.name().value()=="step") {let operator=string(step,0).ok_or_else(||source.error("step needs operator"))?;let kind=step.get("kind").and_then(|value|value.as_string());if kind!=Some("subgoal") && operator!="attend" && source.node.get("retired").and_then(|value|value.as_bool())!=Some(true) {
-                    if a2_sim::agent::METHOD_OPERATORS.binary_search(&operator).is_err(){return Err(source.error(format!("unsupported method operator {operator}")));}
-                    if let Some(argument)=step.get("argument").and_then(|value|value.as_string()) && !a2_sim::agent::valid_method_argument(operator,argument){return Err(source.error(format!("unsupported {operator} argument {argument}")));}
+                    if content_registry::METHOD_OPERATORS.binary_search(&operator).is_err(){return Err(source.error(format!("unsupported method operator {operator}")));}
+                    if let Some(argument)=step.get("argument").and_then(|value|value.as_string()) && !content_registry::valid_method_argument(operator,argument){return Err(source.error(format!("unsupported {operator} argument {argument}")));}
                 }
                 let operator=if kind==Some("subgoal"){StepOperator::Subgoal(GoalKindId(r.id("goal",operator)?))}else if operator=="attend"{StepOperator::Attend}else{StepOperator::Verb(VerbId(r.id("verb",operator)?))};let selector=step.get("selector").and_then(|value|value.as_string()).map(|name|registry(&r,"selector",name.to_owned(),&mut pack.registry_refs.selectors)).transpose()?;let argument=step.get("argument").and_then(|value|value.as_string()).map(str::to_owned);let until=step.get("until").and_then(|value|value.as_string()).map(|name|registry(&r,"condition",name.to_owned(),&mut pack.registry_refs.conditions)).transpose()?;if until.is_some() && !matches!(operator,StepOperator::Verb(id) if nodes.iter().find(|source|source.category()=="verb" && ids.values.get(&("verb".to_owned(),source.name().expect("assigned verb name").to_owned()))==Some(&id.0)).is_some_and(|source|text(&source.node,"kind").as_deref()==Some("action"))) {return Err(source.error("until can only repeat a time-consuming action"));}
                 steps.push(StepDef{operator,selector,argument,until});}pack.methods.push(MethodDef{id:MethodId(r.own()?),name:name()?,goal:GoalKindId(r.reference("for","goal")?),min_minutes:r.n("min-minutes")?,considerations:r.considers()?,steps});}
@@ -282,7 +282,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     for method in pack.methods.iter().filter(|def|!pack.is_retired(def.id)) {
         let source=nodes.iter().find(|source|source.category()=="method" && source.name().ok()==Some(method.name.as_str())).expect("compiled method source");
         if method.steps.is_empty(){return Err(source.error("methods need steps"));}
-        let limit=a2_sim::agent::MAX_INTENTION_STEPS;
+        let limit=content_registry::MAX_INTENTION_STEPS;
         if method.steps.len()>limit{return Err(source.error(format!("authored steps exceed {limit}")));}
         let mut expanded=0;
         for step in &method.steps {

@@ -1,6 +1,5 @@
 //! Authoritative, deterministic simulation with ordered causal mutation.
 #![deny(clippy::float_arithmetic)]
-pub mod registry;
 pub mod rng;
 pub mod state;
 pub mod memory;

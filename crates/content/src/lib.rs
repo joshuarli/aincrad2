@@ -8,6 +8,7 @@ pub const PACK_FORMAT: u32 = 8;
 
 mod definitions;
 pub use definitions::*;
+pub mod registry;
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SourceFile {

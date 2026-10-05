@@ -100,8 +100,8 @@ so nothing else claims those names.
                    ↗    ↑    ↖
           a2-content  a2-protocol
                    ↖    ↑    ↗
-                      a2-sim  ←──────────── a2-cardinal (validates registry names)
-                   ↗    ↑    ↖      ↖
+                      a2-sim  ←──────────── a2-cardinal (tests, and one `hex` call in the binary;
+                   ↗    ↑    ↖      ↖                   registry names come from a2-content)
          a2-analysis          a2-mcp  a2-wasm
                ↑
           a2-worldlab (also → a2-cardinal)          xtask → a2-protocol[codegen]
@@ -127,6 +127,7 @@ if the engine's sources ever name a kind of controller.
 | `base`, `content`, `protocol`, `sim`, `analysis` contain no floats (`clippy::float_arithmetic` + `make lint-floats` token ban); workspace clippy bans hash-ordered collections and the wall clock; overflow checks on in every profile | determinism (AGENTS.md invariant 1) |
 | `sim` may depend only on `base`, `content`, `protocol`, `serde`, `postcard`, `blake3`, `smallvec`; additions need a `DECISIONS.md` entry | every dependency is a determinism and wasm-size risk |
 | Nothing below `sim` in the graph depends on `sim` | the contract and foundation crates stay light and stable |
+| The names content may reference (`a2_content::registry`) live in `content`, not `sim` | Cardinal validates a pack without simulation code; `sim` implements the same list. Cardinal's library uses `sim` only in tests; its binary's last use is one `hex` call |
 | `protocol` depends only on `base` (+ codegen-only deps behind the `codegen` feature) | the contract must be importable by anything, including future out-of-process tools |
 | All internal crates are named `a2-*`, `publish = false`, and inherit `[workspace.package]` and `[workspace.lints]` | one place to change editions, lints, MSRV |
 | Every dependency version lives in `[workspace.dependencies]` | no version skew between crates |

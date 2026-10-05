@@ -13,6 +13,10 @@ path = "src/main.rs"
 [dependencies]
 a2-base.workspace = true
 a2-content.workspace = true
+# The library needs the simulation only in its tests. The binary still formats one
+# fingerprint with `a2_sim::world::hex`; once it uses `a2_battle::hex` for that, this
+# line moves to [dev-dependencies] and the simulation no longer has to finish
+# compiling before the compiler does.
 a2-sim.workspace = true
 a2-battle.workspace = true
 a2-battle-text.workspace = true
