@@ -297,3 +297,16 @@ What: `battlelab tournament` fights every practised weapon against every other a
 Why: Not tuned. Dodging, watching, feinting and the riposte cost more tempo than they return when the other fighter simply keeps cutting, and what they return is set by numbers (the dodge's evasion, the riposte's weight, the read bonus) that every world fight depends on, the boss's calibration included. Changing them is a recalibration of the first floor, not a content tweak.
 Evidence: `runs/battle-review/m8/dashboard.html` (`make battle-dashboard`); `battlelab tournament` exits nonzero while anything is dominant.
 Undo: Raise what defense returns in `content/rules/battle/` (the `dodging` status, `riposte`, `read-evasion`) until `duelist` holds its own against `skilled`, then re-run `boss-clears`, the floor scenarios and a 40-seed world batch.
+
+### 2026-10-05 The first floor's people still all carry swords  [PARTIAL]
+What: M8.5 asks for every monster distinct in anatomy or doctrine, every armor piece distinct, and at least three distinguishable weapon identities. The first two are done and held by `no_two_monsters_and_no_two_armors_of_a_built_floor_are_one_thing_twice`. The third is true of the battle pack (sixteen practised weapon types, measured against each other by `battlelab tournament`) and not of the world: every weapon a person can buy or win on the first floor is a sword.
+Why: Which weapon a person carries has to come from the person (an aptitude, a preference they keep when they buy), and the world has no such thing yet. Adding other weapons to the smith's shelf alone would have everyone buy whichever is cheapest. The character sheet planned in `docs/ENRICHMENT.md` (milestone E1) gives each person a weapon type, and gives the world's weapons their types.
+Evidence: `content/floors/1/items.kdl` (three swords); `docs/ENRICHMENT.md` §4.3.
+Undo: Not applicable; closed by the enrichment campaign's sheet milestone.
+
+### 2026-10-05 Kobolds with mauls had never used their slow swing  [ASSUMPTION]
+What: The hammer's four techniques were tagged `heavy`, the tag every monster doctrine uses for "the one slow blow worth fearing". A kobold trooper or sentinel carries a maul whose plain blow is the hammer's, so its doctrine's aimed `tag:heavy` rule always took that plain blow, unaimed, and never the wound-up swing. The hammer's techniques are now tagged `blunt`, as the mace's are, and the lint refuses a species whose doctrine aims a tag when an unaimable technique carrying it is held ahead of an aimable one.
+Why: Found while giving each kobold rank its own doctrine: changing the trooper's aim changed no fight at all.
+Evidence: The lint case "placed-shove" in `crates/cardinal/src/battle.rs`. Two sentinels against one level-7 hunter went from 73% won and 1% dead to 44% won and 36% dead; in forty worlds kobolds still kill almost nobody (hill wolves and wasps do nearly all of it) and 36 of 40 clear against 38 before, with the same deaths per world.
+Undo: Retag `content/arsenal/hammer.kdl` and drop the lint block; the sentinels go back to being harmless.
+

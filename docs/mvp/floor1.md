@@ -156,10 +156,12 @@ without exactly one counterpart). The fight's seed is drawn from the world seed,
 the episode and the encounter's place in it, so the same encounter is always the
 same fight.
 
-**The fight.** Monsters of this floor do not flee and go for whoever has hurt them
-most. Each kind has one slow, plain-to-see attack several times its ordinary force,
+**The fight.** Monsters of this floor do not flee, and most go for whoever has hurt
+them most; the wolves of the hills are a pack and all go for whoever is nearest to
+falling. Each kind has one slow, plain-to-see attack several times its ordinary force,
 aimed at an arm or a leg: it maims more often than it kills, and a keen eye steps
-out of it. Running from something is a contest of fleetness, which a level adds to:
+out of it. No two kinds are the same body fighting the same way: the kobold ranks
+differ in where that blow goes and how readily they cover up. Running from something is a contest of fleetness, which a level adds to:
 nobody outruns what is far above them, and wolves and wasps are fast.
 
 **Coming out.** The change in vitality becomes a change in hit points in the same

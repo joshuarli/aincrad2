@@ -172,8 +172,24 @@ battle {
         }
     }
 
-    // A kobold of the ruin: as the mob, but it knows what its weapon is for.
-    doctrine "ruin-kobold" {
+    // The kobolds of the ruin are a garrison, and each rank fights as its weapon and its
+    // place ask. All of them close, pick their weapon up when it is knocked away, and go
+    // for whoever has hurt them most; what differs is where the slow blow goes and how
+    // readily they cover up.
+
+    // The sentry keeps people off with the point: the long thrust goes for a leg.
+    doctrine "ruin-sentry" {
+        rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(vitality), lt, const(400)), cmp(gauge-share(stamina), ge, const(300)))"
+        rule do="tag:heavy" target="highest(threat)" aim="leg"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=400 idle=10
+        boldness 1000
+    }
+
+    // The guard holds a doorway and takes whatever limb is offered.
+    doctrine "ruin-guard" {
         rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(vitality), lt, const(400)), cmp(gauge-share(stamina), ge, const(300)))"
@@ -183,7 +199,40 @@ battle {
         boldness 1000
     }
 
-    species "ruin-kobold-sentry" body="humanoid" doctrine="ruin-kobold" bulk=800 tags="humanoid kobold" mirrors-monster="Ruin Kobold Sentry" {
+    // The trooper's mace is for the arm that holds a sword.
+    doctrine "ruin-trooper" {
+        rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(vitality), lt, const(400)), cmp(gauge-share(stamina), ge, const(300)))"
+        rule do="tag:heavy" target="highest(threat)" aim="arm"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=400 idle=10
+        boldness 1000
+    }
+
+    // The vanguard goes in first and never covers up.
+    doctrine "ruin-vanguard" {
+        rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="tag:heavy" target="highest(threat)" aim="limb"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 mobility=600 idle=10
+        boldness 1000
+    }
+
+    // The sentinel stands behind its plate: it covers up sooner than any of them, and
+    // lets the fight come to it.
+    doctrine "ruin-sentinel" {
+        rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(vitality), lt, const(550)), cmp(gauge-share(stamina), ge, const(350)))"
+        rule do="tag:heavy" target="highest(threat)" aim="limb"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=900 defense=600 mobility=300 idle=10
+        boldness 1000
+    }
+
+    species "ruin-kobold-sentry" body="humanoid" doctrine="ruin-sentry" bulk=800 tags="humanoid kobold" mirrors-monster="Ruin Kobold Sentry" {
         attribute "might" 8
         attribute "agility" 9
         attribute "endurance" 2
@@ -199,7 +248,7 @@ battle {
         ability "recover-weapon"
     }
 
-    species "ruin-kobold-guard" body="humanoid" doctrine="ruin-kobold" bulk=850 tags="humanoid kobold" mirrors-monster="Ruin Kobold Guard" {
+    species "ruin-kobold-guard" body="humanoid" doctrine="ruin-guard" bulk=850 tags="humanoid kobold" mirrors-monster="Ruin Kobold Guard" {
         attribute "might" 9
         attribute "agility" 9
         attribute "endurance" 3
@@ -215,7 +264,7 @@ battle {
         ability "recover-weapon"
     }
 
-    species "ruin-kobold-trooper" body="humanoid" doctrine="ruin-kobold" bulk=900 tags="humanoid kobold" mirrors-monster="Ruin Kobold Trooper" {
+    species "ruin-kobold-trooper" body="humanoid" doctrine="ruin-trooper" bulk=900 tags="humanoid kobold" mirrors-monster="Ruin Kobold Trooper" {
         attribute "might" 10
         attribute "agility" 9
         attribute "endurance" 3
@@ -231,7 +280,7 @@ battle {
         ability "recover-weapon"
     }
 
-    species "ruin-kobold-vanguard" body="humanoid" doctrine="ruin-kobold" bulk=950 tags="humanoid kobold" mirrors-monster="Ruin Kobold Vanguard" {
+    species "ruin-kobold-vanguard" body="humanoid" doctrine="ruin-vanguard" bulk=950 tags="humanoid kobold" mirrors-monster="Ruin Kobold Vanguard" {
         attribute "might" 11
         attribute "agility" 10
         attribute "endurance" 4
@@ -247,7 +296,7 @@ battle {
         ability "recover-weapon"
     }
 
-    species "ruin-kobold-sentinel" body="humanoid" doctrine="ruin-kobold" bulk=1100 tags="humanoid kobold" mirrors-monster="Ruin Kobold Sentinel" {
+    species "ruin-kobold-sentinel" body="humanoid" doctrine="ruin-sentinel" bulk=1100 tags="humanoid kobold" mirrors-monster="Ruin Kobold Sentinel" {
         attribute "might" 12
         attribute "agility" 10
         attribute "endurance" 8

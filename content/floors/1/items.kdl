@@ -207,10 +207,13 @@ battle {
         weapon family="sword" power=15 channel="slash" hands=1 block=8
     }
 
+    // A cloak is thin and hangs to the knee; a vest is thick and stops at the shoulder
+    // and the hip. Neither is the other with bigger numbers.
     equipment "traveling-cloak" slot="torso" integrity=60 mirrors-item="Novice's Traveling Cloak" {
         armor layer=1 {
             covers "torso" 800
             covers "arm" 500
+            covers "leg" 300
             protection "slash" 2
             protection "pierce" 1
             protection "blunt" 2

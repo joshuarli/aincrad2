@@ -51,7 +51,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=-49
     }
 
-    species "warren-burrower" body="tusker" doctrine="mob" bulk=1000 tags="beast" mirrors-monster="Warren Burrower" {
+    species "warren-burrower" body="burrower" doctrine="mob" bulk=1000 tags="beast" mirrors-monster="Warren Burrower" {
         attribute "might" 9
         attribute "agility" 11
         attribute "endurance" 4

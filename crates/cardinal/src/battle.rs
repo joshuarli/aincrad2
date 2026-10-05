@@ -1189,6 +1189,32 @@ mod tests {
         assert_eq!(scenarios.battle, layered.fingerprint());
     }
 
+    /// A floor that is built is one somebody has finished: no two of its monsters are the
+    /// same body fighting the same way with different numbers, and no two pieces of armor a
+    /// person can own cover the same places at the same depth.
+    #[test]
+    fn no_two_monsters_and_no_two_armors_of_a_built_floor_are_one_thing_twice() {
+        let (pack, _) = compile_battle_unlocked(&root().join("content")).unwrap();
+        let mut monsters = BTreeMap::new();
+        for species in &pack.species {
+            let Some(world) = &species.mirrors else { continue };
+            if let Some(other) = monsters.insert((species.body, species.doctrine), world.clone()) {
+                panic!("{world} and {other} share a body plan and a doctrine: give one of them its own");
+            }
+        }
+        assert!(monsters.len() >= 12, "the first floor's monsters are all here: {}", monsters.len());
+        let mut armors = BTreeMap::new();
+        for equipment in &pack.equipment {
+            let (Some(world), EquipKind::Armor(armor)) = (&equipment.mirrors, &equipment.kind) else { continue };
+            let mut covered: Vec<TagId> = armor.covers.iter().map(|(tag, _)| *tag).collect();
+            covered.sort();
+            if let Some(other) = armors.insert((armor.layer, covered), world.clone()) {
+                panic!("{world} and {other} cover the same places at the same depth: they differ only in numbers");
+            }
+        }
+        assert!(armors.len() >= 3, "the first floor's armor is all here: {}", armors.len());
+    }
+
     #[test]
     fn the_battle_lock_lives_inside_its_pack_and_never_touches_the_world_lock() {
         let fixture = Fixture::new("lock");
@@ -1251,6 +1277,8 @@ mod tests {
             // A boss that cannot be staggered because it has nothing to stagger, and one that shrugs control off.
             ("species \"unmoved\" body=\"humanoid\" doctrine=\"adventurer\" tags=\"boss\" {\n    gauges \"blood\" \"stamina\" \"shock\"\n    natural \"fists\"\n}\n", "a boss cannot be immune by lacking the poise gauge"),
             ("ability \"shrug\" tags=\"defensive\" {\n    intent \"defense\"\n    phases startup=2 active=2 recovery=2\n    effect \"remove-status\" tag=\"control\" who=\"actor\"\n}\nspecies \"unheld\" body=\"humanoid\" doctrine=\"adventurer\" tags=\"boss\" {\n    gauges \"blood\" \"stamina\" \"shock\" \"poise\"\n    natural \"fists\"\n    ability \"shrug\"\n}\n", "a boss cannot shake off control at will"),
+            // A rule that aims, and an unaimable technique always ahead of the one it was written for.
+            ("ability \"shove\" tags=\"melee swat\" {\n    intent \"damage\"\n    selector \"enemy\"\n    effect \"damage\" scale=1000\n}\nability \"placed-shove\" tags=\"melee swat\" {\n    intent \"damage\"\n    selector \"enemy\"\n    effect \"damage\" scale=1000\n    aimable\n}\nfamily \"swatting\" {\n    ability \"shove\"\n    ability \"placed-shove\"\n}\nequipment \"paddle\" slot=\"main-hand\" integrity=10 {\n    weapon family=\"swatting\" power=1 channel=\"blunt\" hands=1 block=1\n}\ndoctrine \"swatter\" {\n    rule do=\"tag:swat\" aim=\"limb\"\n}\nspecies \"swatting-kobold\" body=\"humanoid\" doctrine=\"swatter\" {\n    gauges \"blood\" \"stamina\" \"shock\" \"poise\"\n    natural \"fists\"\n    carries \"paddle\"\n}\n", "placed-shove,"),
         ] {
             let fixture = Fixture::new("lint");
             fixture.append(extra);

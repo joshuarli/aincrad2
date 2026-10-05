@@ -55,6 +55,18 @@ battle {
         modifier stat="accuracy" kind="flat" amount=-51
     }
 
+    // The wolves of the hills hunt as a pack: all of them on whoever is nearest to
+    // falling, and the big bite goes for a leg, so that what they have chosen cannot leave.
+    // The lone wolf of the fields only turns on what hurts it.
+    doctrine "hill-pack" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="tag:heavy" target="lowest(gauge-share(vitality))" aim="leg"
+        rule do="tag:basic" target="lowest(gauge-share(vitality))"
+        utility damage=1000 mobility=600 idle=10
+        boldness 1000
+        focus
+    }
+
     species "dire-wolf" body="quadruped" doctrine="mob" bulk=750 tags="beast" mirrors-monster="Dire Wolf" {
         attribute "might" 7
         attribute "agility" 11
@@ -67,7 +79,7 @@ battle {
         ability "advance"
     }
 
-    species "hill-wolf" body="quadruped" doctrine="mob" bulk=900 tags="beast" mirrors-monster="Hill Wolf" {
+    species "hill-wolf" body="quadruped" doctrine="hill-pack" bulk=900 tags="beast" mirrors-monster="Hill Wolf" {
         attribute "might" 9
         attribute "agility" 12
         attribute "endurance" 4

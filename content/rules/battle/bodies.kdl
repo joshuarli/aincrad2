@@ -358,6 +358,31 @@ body-plan "plant" engage=3 {
     threshold "crippled" share=600
 }
 
+// The same plant come into flower. The bloom sits above the maw where every high cut
+// finds it, and it is no part of what keeps the plant alive: a blow spent on it is
+// a blow the stalk did not take.
+body-plan "flowering-plant" engage=3 {
+    part "stalk" weight=38 integrity=90 tags="vital torso" vital-share=1000 {
+        slot "hide"
+        capacity "breath" 1000
+    }
+    part "bulb" parent="stalk" weight=14 integrity=45 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "bloom" parent="bulb" weight=12 integrity=25 tags="bloom" severable=#true vital-share=150
+    part "left-vine" parent="stalk" weight=14 integrity=30 tags="limb vine" severable=#true vital-share=300 side="left" {
+        slot "vines"
+    }
+    part "right-vine" parent="stalk" weight=14 integrity=30 tags="limb vine" severable=#true vital-share=300 side="right"
+    part "roots" parent="stalk" weight=20 integrity=70 tags="limb root" vital-share=500 {
+        capacity "mobility" 1000
+        capacity "balance" 1000
+    }
+    threshold "wounded" share=300
+    threshold "crippled" share=600
+}
+
 // Light, winged, and all of its danger at the back end.
 body-plan "insect" engage=2 {
     part "thorax" weight=30 integrity=60 tags="vital torso" vital-share=1000 {
@@ -383,7 +408,7 @@ body-plan "insect" engage=2 {
     threshold "crippled" share=600
 }
 
-// A boar on the ground: tusks in front, and digging claws for the ones that burrow.
+// A boar on the ground: everything it has is on its head.
 body-plan "tusker" engage=2 {
     part "body" weight=42 integrity=100 tags="vital torso" vital-share=1000 {
         slot "hide"
@@ -397,7 +422,6 @@ body-plan "tusker" engage=2 {
     part "left-foreleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="left" {
         capacity "mobility" 500
         capacity "balance" 500
-        slot "claws"
     }
     part "right-foreleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="right" {
         capacity "mobility" 500
@@ -409,6 +433,39 @@ body-plan "tusker" engage=2 {
     }
     part "right-hindleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="right" {
         capacity "mobility" 500
+        capacity "balance" 500
+    }
+    threshold "wounded" share=300
+    threshold "crippled" share=600
+}
+
+// Something that digs: a long low back, a small blunt head carried close to the ground,
+// and two forelimbs built for moving earth that are most of what a blow meets. It stands
+// on those forelimbs as much as it strikes with them, so one ruined costs it both.
+body-plan "burrower" engage=2 {
+    part "back" weight=38 integrity=110 tags="vital torso" vital-share=1000 {
+        slot "hide"
+        capacity "breath" 1000
+    }
+    part "snout" parent="back" weight=8 integrity=50 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-digger" parent="back" weight=17 integrity=50 tags="limb leg" severable=#true vital-share=500 side="left" {
+        capacity "mobility" 700
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "right-digger" parent="back" weight=17 integrity=50 tags="limb leg" severable=#true vital-share=500 side="right" {
+        capacity "mobility" 700
+        capacity "balance" 500
+    }
+    part "left-hindleg" parent="back" weight=9 integrity=35 tags="limb leg" severable=#true vital-share=400 side="left" {
+        capacity "mobility" 300
+        capacity "balance" 500
+    }
+    part "right-hindleg" parent="back" weight=9 integrity=35 tags="limb leg" severable=#true vital-share=400 side="right" {
+        capacity "mobility" 300
         capacity "balance" 500
     }
     threshold "wounded" share=300

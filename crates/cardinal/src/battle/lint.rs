@@ -169,6 +169,32 @@ pub(crate) fn check(pack: &BattlePack, nodes: &[SourceNode]) -> Result<()> {
             if !def.natural { return Err(source.error(format!("{} is not natural equipment", def.name))); }
             if !body.parts.iter().any(|part| part.slots.contains(&def.slot)) { return Err(source.error(format!("body plan {} has no part with the slot {} needs", body.name, def.name))); }
         }
+        // A doctrine rule that asks for "a technique tagged so" takes the first one its
+        // fighter holds: weapon in hand before the body's own before what anyone can do,
+        // ascending id within each. A rule that aims wants one that can be aimed, so an
+        // unaimable technique ahead of an aimable one under the same tag means the one
+        // the rule was written for is never chosen by it.
+        let mut order: Vec<(u8, AbilityId)> = Vec::new();
+        for (list, natural) in [(&species.loadout, false), (&species.equipment, true)] {
+            for &equipment in list {
+                let def = &pack.equipment[equipment.index()];
+                if def.natural != natural { continue; }
+                order.extend(def.abilities.iter().map(|&ability| (u8::from(natural), ability)));
+                if let EquipKind::Weapon(weapon) = &def.kind { order.extend(pack.families[weapon.family.index()].abilities.iter().map(|&ability| (u8::from(natural), ability))); }
+            }
+        }
+        order.extend(species.abilities.iter().map(|&ability| (2, ability)));
+        order.retain(|(_, ability)| { let def = &pack.abilities[ability.index()]; def.reaction.is_none() && def.proficiency == 0 });
+        order.sort();
+        for rule in &pack.doctrines[species.doctrine.index()].rules {
+            let (AbilityRef::Tag(tag), Some(_)) = (rule.ability, rule.aim) else { continue };
+            let mut tagged = order.iter().map(|(_, ability)| &pack.abilities[ability.index()]).filter(|ability| ability.tags.contains(&tag));
+            let Some(first) = tagged.next() else { continue };
+            if first.aimable { continue; }
+            if let Some(shadowed) = tagged.find(|ability| ability.aimable) {
+                return Err(source.error(format!("doctrine {} aims its {} technique, but {} comes first in this species' hands and cannot be aimed, so {}, which can, is never chosen by that rule", pack.doctrines[species.doctrine.index()].name, pack.tags[tag.index()], first.name, shadowed.name)));
+            }
+        }
         // A boss is harder to bring to a state, never beyond it: what holds a state on
         // everyone else must be able to hold it on a boss, and nothing of the boss's own
         // may simply take such a state off again.

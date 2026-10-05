@@ -11,7 +11,7 @@ battle {
         ability "concussive-blow"
     }
 
-    ability "smash" tags="melee basic heavy" {
+    ability "smash" tags="melee basic blunt" {
         intent "damage" "single"
         phases startup=12 resolve=3 recovery=20
         cost stamina=8
@@ -23,7 +23,7 @@ battle {
         interrupt by="stagger"
     }
 
-    ability "aimed-smash" tags="melee aimed heavy" {
+    ability "aimed-smash" tags="melee aimed blunt" {
         intent "damage" "single"
         phases startup=19 resolve=3 recovery=24
         cost stamina=10 focus=15
@@ -35,7 +35,7 @@ battle {
         aimable
     }
 
-    ability "parting-blow" tags="melee counter heavy" {
+    ability "parting-blow" tags="melee counter blunt" {
         intent "damage" "single"
         selector "enemy"
         cost stamina=4
@@ -44,7 +44,7 @@ battle {
     }
 
     // A hammer skill: the blow that rings a skull.
-    ability "concussive-blow" tags="melee skill heavy" {
+    ability "concussive-blow" tags="melee skill blunt" {
         intent "damage" "control" "single"
         phases startup=16 resolve=3 recovery=26
         cost stamina=16

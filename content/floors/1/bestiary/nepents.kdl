@@ -81,7 +81,7 @@ battle {
         ability "advance"
     }
 
-    species "flowering-nepent" body="plant" doctrine="mob" bulk=900 tags="plant" mirrors-monster="Flowering Nepent" {
+    species "flowering-nepent" body="flowering-plant" doctrine="mob" bulk=900 tags="plant" mirrors-monster="Flowering Nepent" {
         attribute "might" 8
         attribute "agility" 10
         attribute "endurance" 4
