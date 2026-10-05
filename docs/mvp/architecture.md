@@ -259,7 +259,7 @@ No floats in `sim` or `content` (`#![deny(clippy::float_arithmetic)]`).
 | `Signed` | `i16` | -1000..=1000. Relationship dimensions, trait drift |
 | `Score` | `i32` | Utility, ×1000 scale. Saturating adds |
 | `Col` | `u32` per wallet, `i64` for totals | Money |
-| `Power` | `u32` | Combat strength (see [floor1.md](floor1.md#5-combat-abstract)) |
+| `Power` | `u32` | What a fact says of how strong something is (a zone's danger, a boss's level); fights themselves are resolved by the battle engine ([floor1.md](floor1.md#5-combat)) |
 
 Helpers in `a2_base::fixed` (all floor-rounding, i64 intermediates):
 

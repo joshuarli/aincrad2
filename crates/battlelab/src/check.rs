@@ -1,5 +1,5 @@
 //! `battlelab check`: one command that says whether the battle system is healthy.
-//! Suites are plain functions over the loaded packs; milestones add theirs to a tier.
+//! Suites are plain functions over the loaded packs, each listed in the tier it runs in.
 
 use a2_battle::{Battle, Doctrine, Recorder, Step, resolve};
 use rayon::prelude::*;

@@ -54,9 +54,12 @@ their single authored definitions and explains paired-seed experiments.
   messages, commitments with a full lifecycle, parties, raid groups, decentralized
   reputation. Automatic tavern gossip and unsolicited fact sharing are deferred.
   → [knowledge-and-social.md](knowledge-and-social.md)
-- **World**: Floor 1 locations, abstract combat, leveling, three skills in two
+- **World**: Floor 1 locations, leveling, three skills in two
   slots, materials, weapon upgrades and durability, system vendors and quests,
   the labyrinth and the floor boss. → [floor1.md](floor1.md)
+- **Battle**: every encounter and every boss attempt is a real fight in the battle
+  engine (anatomy, armor, techniques with tells, doctrines, wounds that last),
+  narrated from its log. → [../BATTLE.md](../BATTLE.md), [../battle/AUTHORING.md](../battle/AUTHORING.md)
 - **Storylets**: offer storylets as the agents' social initiatives (asks,
   escorts, info sales, raid recruitment — player-to-player quests as real
   commitments) and observe storylets as worldlab's pattern detectors.
@@ -81,7 +84,9 @@ their single authored definitions and explains paired-seed experiments.
   parties and raid groups.
 - Player-killing, orange players, theft. Betrayal comes from broken commitments,
   unpaid debts and lies.
-- Tactical combat. Every fight is resolved abstractly inside an episode.
+- A drawn tactical interface. Every fight is resolved by the battle engine inside an
+  episode, and an external controller answers its decisions through `battle-move`;
+  nothing draws it.
 - Tile maps or positions within a location.
 - Custom DSL syntax. Content is KDL data.
 - Hunger, cooking, tailoring, housing, marriage, mail attachments, auctions.
