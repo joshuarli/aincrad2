@@ -1,6 +1,6 @@
 [package]
 name = "a2-analysis"
-description = "Read-side analysis over runs: chronicle queries, biographies, metrics, observational storylets (wasm-ok)"
+description = "Read-side analysis over runs: chronicle queries, biographies, metrics, observational storylets"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

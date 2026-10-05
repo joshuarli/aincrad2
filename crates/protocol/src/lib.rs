@@ -1,34 +1,20 @@
 //! # The aincrad2 contract
 //!
-//! The single source of truth for every type that crosses a boundary:
-//!
-//! - **controllers ↔ simulation**: [`Turn`], [`Act`], [`Action`], [`Failure`],
-//!   [`Observation`] — used identically by heuristic agents, the text client,
-//!   the MCP server and the browser;
-//! - **simulation → renderer**: the flat [`projection`] layout read by the
-//!   WebGPU client straight out of WASM memory.
-//!
-//! TypeScript types and JSON Schemas are generated from these definitions by
-//! `make codegen`. Never hand-edit the generated
-//! files; change the Rust and regenerate.
+//! The single source of truth for the types that cross the boundary between the
+//! simulation and its controllers: [`Turn`], [`Act`], [`Action`], [`Failure`],
+//! [`Observation`]. The heuristic agents and the text client use them identically.
 //!
 //! ## Wire rules
 //!
 //! - Enums are **externally tagged** (serde's default): `{"hunt":{"hours":3}}`,
-//!   unit variants as plain strings (`"explore"`). Works with JSON, postcard,
-//!   and TypeScript discriminated unions alike.
+//!   unit variants as plain strings (`"explore"`). Works with JSON and postcard alike.
 //! - Enum variants are kebab-case on the wire; field names stay snake_case.
-//! - No `u64`/`i64`/`usize` fields: JSON numbers must stay exact in JavaScript.
+//! - No `u64`/`i64`/`usize` fields: JSON numbers stay exact in any consumer.
 //! - Bump [`PROTOCOL_VERSION`] on any breaking change.
 #![deny(clippy::float_arithmetic)]
 
 pub mod observation;
-pub mod projection;
 pub mod turn;
-pub mod tools;
-
-#[cfg(any(feature = "typescript", feature = "schema"))]
-pub mod codegen;
 
 pub use observation::*;
 pub use turn::{
