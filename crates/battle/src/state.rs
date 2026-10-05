@@ -27,6 +27,8 @@ pub struct WoundState {
     pub treated: bool,
     /// Carried in from an earlier fight rather than taken in this one.
     pub old: bool,
+    /// Upkeeps this wound has bled for.
+    pub bled: u16,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -134,6 +136,8 @@ pub struct Fighter {
     pub side: u8,
     pub species: SpeciesId,
     pub body: BodyPlanId,
+    /// Part integrity relative to the body plan's, permille.
+    pub bulk: i32,
     pub life: LifeState,
     pub leader: bool,
     pub attributes: Vec<i32>,
@@ -197,6 +201,8 @@ pub struct Fighter {
     pub last_attacker: Option<u16>,
     /// Combatants that damaged this one, ascending, for assists.
     pub attackers: Vec<u16>,
+    /// Vitality each enemy has cost this combatant, by enemy index: who it has reason to fear.
+    pub threat: Vec<(u16, i32)>,
     pub reactions_this_tick: (u32, u8),
     pub joined: u32,
 }
@@ -208,6 +214,8 @@ pub struct Side {
     pub orders: Vec<Order>,
     /// Shared nerve of the side, permille.
     pub cohesion: i32,
+    /// Which end of the line the side started nearer: -1 the low bands, 1 the high, 0 neither.
+    pub home: i8,
     pub result: Option<SideResult>,
 }
 

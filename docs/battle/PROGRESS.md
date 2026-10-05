@@ -97,28 +97,29 @@ Acceptance:
 Gate runs:
 - 2026-10-05: G1–G9 pass (G6 native-only). Doctrine matrix over 2,000 seeds per cell: cautious flees in 38.6% of its fights and bold in none; bold dies in 58.3% and cautious in 18.9%; win rates against the other two are bold 59.9% / 16.1%, cautious 42.1% / 37.3%, opportunist 83.8% / 65.2%, so none wins more than 70% against every other. 0 of 10,008 duels stalled. The view-leak harness compared 1,557 decisions across 200 twin duels (hidden vitality inside one band, hidden gauges, another doctrine, an unshown cooldown) and found byte-identical views; a visible difference is reported as a leak (test).
 
-## M3. Party combat — PENDING
+## M3. Party combat — COMPLETE
 
-- [ ] M3.1 Range bands, formation slots, facing relations, bounded engagements, reach (§4.9); movement as timed actions.
-- [ ] M3.2 Selectors: single, row, lane, cone, line, chain, zone, self, ally; friendly fire; forced movement and collision.
-- [ ] M3.3 Reactions: guard, parry, intercept, opportunity attack, counter, with bounded depth and canonical trigger ordering...
-- [ ] M3.4 Morale gauge, side cohesion, thresholds, rout and rally, leader orders as utility modifiers (§4.8, §4.11).
-- [ ] M3.5 Downed rescue and stabilize/revive actions; threat as AI belief.
-- [ ] M3.6 Rule-level social events (`AllyRescued`, `AllyAbandoned`, `FriendlyFire`, `MercyShown`, `Surrendered`) emitted into...
-- [ ] M3.7 Doctrines for wolf pack, kobold squad; scenarios `party-3v3-wolves`, `party-vs-kobolds`.
-- [ ] M3.8 Narration: causal ordering and exchange compression (§5.5).
+- [x] M3.1 Range bands, formation slots, facing relations, bounded engagements, reach (§4.9); movement as timed actions.
+- [x] M3.2 Selectors: single, row, lane, cone, line, chain, zone, self, ally; friendly fire; forced movement and collision.
+- [x] M3.3 Reactions: guard, parry, intercept, opportunity attack, counter, with bounded depth and canonical trigger ordering...
+- [x] M3.4 Morale gauge, side cohesion, thresholds, rout and rally, leader orders as utility modifiers (§4.8, §4.11).
+- [x] M3.5 Downed rescue and stabilize/revive actions; threat as AI belief.
+- [x] M3.6 Rule-level social events (`AllyRescued`, `AllyAbandoned`, `FriendlyFire`, `MercyShown`, `Surrendered`) emitted into...
+- [x] M3.7 Doctrines for wolf pack, kobold squad; scenarios `party-3v3-wolves`, `party-vs-kobolds`.
+- [x] M3.8 Narration: causal ordering and exchange compression (§5.5).
 
 Acceptance:
-- [ ] A3.1 G1–G9 pass.
-- [ ] A3.2 *Interception.* In `party-guarded-rear`, enabling a front-line protector reduces mean damage to the rear member by...
-- [ ] A3.3 *Engagement.* Leaving melee without disengaging provokes an opportunity reaction in 100% of eligible cases (propert...
-- [ ] A3.4 *Area selectors.* A cone/line/chain test hits exactly the actors the topology defines, including allies in line (fr...
-- [ ] A3.5 *Morale cascade.* In `party-leader-death`, scripted removal of the leader at a fixed tick leads, deterministically...
-- [ ] A3.6 *Social events* are emitted exactly once per qualifying situation and carry causal parents (tests).
-- [ ] A3.7 `party-3v3-wolves` (level-appropriate) yields player-side win rate in 55–85%, death rate per player 3–20% per fight...
-- [ ] A3.8 Narration of a 3v3 summary-tier output is ≤ 12 sentences and contains every death, severing, rout and rescue event.
+- [x] A3.1 G1–G9 pass.
+- [x] A3.2 *Interception.* In `party-guarded-rear`, enabling a front-line protector reduces mean damage to the rear member by...
+- [x] A3.3 *Engagement.* Leaving melee without disengaging provokes an opportunity reaction in 100% of eligible cases (propert...
+- [x] A3.4 *Area selectors.* A cone/line/chain test hits exactly the actors the topology defines, including allies in line (fr...
+- [x] A3.5 *Morale cascade.* In `party-leader-death`, scripted removal of the leader at a fixed tick leads, deterministically...
+- [x] A3.6 *Social events* are emitted exactly once per qualifying situation and carry causal parents (tests).
+- [x] A3.7 `party-3v3-wolves` (level-appropriate) yields player-side win rate in 55–85%, death rate per player 3–20% per fight...
+- [x] A3.8 Narration of a 3v3 summary-tier output is ≤ 12 sentences and contains every death, severing, rout and rescue event.
 
 Gate runs:
+- 2026-10-05: G1–G9 pass (G6 native-only). Over 2,000 seeds: a front-liner cuts what reaches a rear-rank ally by 39% (91.5 → 55.7 vitality per fight); flight succeeds on 94.8% / 89.0% / 84.9% / 80.4% of attempts against 1 / 2 / 3 / 4 pursuers; after the leader is removed someone routs in 100% of fights and in 0% with the leader standing; the party beats a level-appropriate pack of three wolves in 77.6% of fights with 17.6% of members dying per fight and no timeouts. Tests: every watcher able to react to a departure does and nobody else (200 configurations, both ways); cone, line, chain and row land on exactly the expected combatants; friendly fire, rescue, abandonment and mercy are recorded once per situation with causes. 150 party fights: every summary is within 12 sentences and tells every death, severing, rout and rescue.
 
 ## M4. Skill vocabulary and battle storylets (first set) — PENDING
 

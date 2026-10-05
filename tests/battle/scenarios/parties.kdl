@@ -1,0 +1,119 @@
+// Party fights: bands, a front line, interception, morale and rout.
+// Humans hold the low end of the line; what they fight comes from the high end.
+
+// A lone rear-rank fighter, with or without someone standing in front of them.
+scenario "party-guarded-rear" determinism=#true {
+    seeds 1 2000
+    arena bands=4
+    vary "protector" 0 1
+    side "party" objective="kill" {
+        combatant "rear" species="human" doctrine="support" band=0 slot=2 {
+            equip weapon="spear"
+        }
+        combatant "front" species="human" doctrine="vanguard" band=1 slot=0 {
+            equip weapon="longsword" armor="mail-shirt"
+            bind present=#true
+        }
+    }
+    side "pack" objective="kill" {
+        combatant "wolf" species="dire-wolf" band=3 count=2
+    }
+    metric "vitality-lost@rear" per="vary"
+}
+
+scenario "party-3v3-wolves" determinism=#true {
+    seeds 1 2000
+    arena bands=4
+    side "party" objective="kill" {
+        combatant "lead" species="human" doctrine="captain" band=1 slot=0 leader=#true {
+            equip weapon="longsword" armor="mail-shirt" head="mail-coif"
+        }
+        combatant "second" species="human" doctrine="vanguard" band=1 slot=0 {
+            equip weapon="warhammer" armor="padded-jack"
+        }
+        combatant "third" species="human" doctrine="support" band=0 slot=1 {
+            equip weapon="spear" armor="padded-jack"
+        }
+    }
+    side "pack" objective="kill" {
+        combatant "wolf" species="dire-wolf" band=3 count=3
+    }
+    metric "win-rate"
+    metric "death-rate"
+}
+
+scenario "party-vs-kobolds" determinism=#true {
+    seeds 1 2000
+    arena bands=4
+    side "party" objective="kill" {
+        combatant "lead" species="human" doctrine="captain" band=1 slot=0 leader=#true {
+            equip weapon="longsword" armor="mail-shirt"
+        }
+        combatant "second" species="human" doctrine="vanguard" band=1 slot=0 {
+            equip weapon="longsword" armor="padded-jack"
+        }
+        combatant "third" species="human" doctrine="support" band=0 slot=1 {
+            equip weapon="spear"
+        }
+    }
+    side "squad" objective="kill" {
+        combatant "guard" species="kobold" band=2 slot=0 count=2 {
+            equip weapon="kobold-cleaver" armor="kobold-hide"
+        }
+        combatant "sentry" species="kobold" band=3 slot=1 {
+            equip weapon="spear" armor="kobold-hide"
+        }
+    }
+    metric "win-rate"
+}
+
+// A party of unsteady recruits held together by one steady leader, against a squad that
+// does not run. The game layer takes the leader out at a fixed tick, or does not.
+scenario "party-leader-death" determinism=#true {
+    seeds 1 2000
+    arena bands=4
+    vary "leader-falls" 1 0
+    side "party" objective="kill" {
+        combatant "lead" species="human" doctrine="captain" band=1 slot=0 leader=#true {
+            attribute "will" 14
+            equip weapon="longsword" armor="mail-shirt" head="mail-coif"
+        }
+        combatant "second" species="human" doctrine="vanguard" band=1 slot=0 {
+            attribute "will" 7
+            equip weapon="longsword" armor="padded-jack"
+        }
+        combatant "third" species="human" doctrine="vanguard" band=1 slot=0 {
+            attribute "will" 7
+            equip weapon="warhammer" armor="padded-jack"
+        }
+        combatant "fourth" species="human" doctrine="support" band=0 slot=1 {
+            attribute "will" 7
+            equip weapon="spear"
+        }
+    }
+    side "squad" objective="kill" {
+        combatant "guard" species="kobold" band=2 slot=0 count=3 {
+            equip weapon="kobold-cleaver" armor="kobold-hide"
+        }
+    }
+    script at=70 remove="lead" bind=#true
+    metric "rout-rate" per="vary"
+}
+
+// One fighter who wants out, against more and more who do not want to let them.
+scenario "flee-from-many" determinism=#true {
+    seeds 1 2000
+    vary "enemies" 1 2 3 4
+    side "runner" objective="escape" {
+        combatant "runner" species="human" doctrine="cautious" retreat-below=800 {
+            equip weapon="longsword"
+        }
+    }
+    side "pursuers" objective="kill" {
+        combatant "hunter" species="human" doctrine="bold" {
+            equip weapon="longsword"
+            bind count=#true
+        }
+    }
+    metric "fled-rate" per="vary"
+}

@@ -42,17 +42,53 @@ phrase "status-applied" when="status=disarmed" {
 phrase "status-applied" when="status=downed" {
     text "{actor} lay where {actor.they} had fallen."
 }
+phrase "status-applied" when="status=shaken" {
+    text "{actor} was wavering."
+    text "{actor}'s nerve was going."
+    text "Something had gone out of {actor}; the blows came less surely."
+    text "{actor} kept looking for a way out."
+}
+phrase "status-applied" when="status=broken" {
+    text "{actor} broke."
+    text "{actor} had no fight left, only the wish to be gone."
+    text "Whatever had held {actor} there let go."
+}
+phrase "status-applied" when="status=protecting" {
+    text "{actor} set {actor.themself} to shield a companion."
+    text "{actor} stepped in close to cover someone else."
+}
+phrase "status-applied" when="status=parrying" {
+    text "{actor} angled the blade to turn what was coming."
+    text "{actor} waited on the blow with the blade ready."
+}
+phrase "status-applied" when="status=stabilized" {
+    text "{actor} was breathing easier, though still down."
+}
 phrase "status-expired" {
     text "{actor} was no longer {status}."
 }
 phrase "gauge-changed" {
     text "{actor}'s {gauge} changed."
 }
+phrase "gauge-changed" when="ability=rouse" {
+    text "{actor} was hauled back onto unsteady feet."
+    text "{actor} got up again, grey and swaying."
+}
+phrase "gauge-changed" when="ability=rally" {
+    text "{actor} stood a little straighter for it."
+}
 phrase "morale-state-changed" {
     text "{actor}'s nerve shifted."
 }
 phrase "moved" {
     text "{actor} moved."
+    text "{actor} shifted ground."
+    text "{actor} changed position."
+}
+phrase "moved" when="person=false" {
+    text "{actor} padded closer."
+    text "{actor} came on."
+    text "{actor} circled in."
 }
 phrase "engaged" {
     text "{actor} closed with {target}."

@@ -138,6 +138,8 @@ impl<'p> Doctrine<'p> {
                         if doctrine.focus { value += 150 * i64::from(target.pressed_by.min(3)); }
                         if target.engaged_with_me { value += 100; }
                         if view.me.orders.contains(&Order::FocusTarget(target.id)) { value += 500; }
+                        // Whoever has hurt this fighter most is who it has most reason to stop.
+                        value += 100 * i64::from(target.threat.min(5));
                         if target.guarding { value -= 200; }
                         value
                     }
@@ -151,8 +153,15 @@ impl<'p> Doctrine<'p> {
                 IntentKind::Heal => { let who = target.map_or(vitality, |ally| 1000 * i32::from(ally.health) / i32::from(pack.rules.health_bands.max(1))); i64::from((1000 - who) * 2) }
                 // Whether treatment fits the patient is the ability's own target requirement; here it is only urgency.
                 IntentKind::Treat => if target.is_some_and(|ally| ally.life == Some(LifeState::Downed)) { 2500 } else { 600 },
-                IntentKind::Mobility => if view.legal.iter().any(|other| pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) { 100 } else { 1200 },
-                IntentKind::Escape => if view.me.morale == MoraleState::Broken { 4000 } else { i64::from(1000 - vitality) / 4 },
+                // Ordered to hold the rear, a rear-rank fighter does not go looking for the fight.
+                IntentKind::Mobility => if view.me.slot == 2 && view.me.orders.contains(&Order::HoldRear) { 0 }
+                    else if view.legal.iter().any(|other| pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) { 100 } else { 1200 },
+                IntentKind::Escape => {
+                    // An order to fall back once the side has lost enough weighs in; it does not decide.
+                    let out = view.allies.iter().filter(|ally| ally.life != Some(LifeState::Active)).count() as i64 * 1000 / (view.allies.len() as i64 + 1);
+                    let ordered = view.me.orders.iter().any(|order| matches!(order, Order::RetreatAt(share) if out >= i64::from(*share)));
+                    (if view.me.morale == MoraleState::Broken { 4000 } else { i64::from(1000 - vitality) / 4 }) + if ordered { 2500 } else { 0 }
+                }
                 IntentKind::Support => if view.allies.iter().any(|ally| ally.life == Some(LifeState::Active)) { 700 } else { 0 },
                 IntentKind::Speech => if view.allies.iter().any(|ally| ally.morale != MoraleState::Steady) { 1100 } else { 200 },
                 IntentKind::Idle => 100,
@@ -204,7 +213,11 @@ impl Decider for Doctrine<'_> {
         }
         let (score, legal) = best.expect("waiting is always legal");
         self.last.1 = score;
-        self.intent(legal, None)
+        // An order to go for a part is followed when the chosen technique can be aimed at one the target has.
+        let aim = view.me.orders.iter().find_map(|order| match order { Order::FocusPart(tag) => Some(*tag), _ => None }).filter(|tag| {
+            pack.abilities[legal.ability.index()].aimable && legal.target.and_then(|id| view.other(id)).is_some_and(|target| pack.bodies[pack.species[target.species.index()].body.index()].parts.iter().any(|part| part.tags.contains(tag)))
+        });
+        self.intent(legal, aim)
     }
 }
 

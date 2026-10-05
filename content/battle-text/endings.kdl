@@ -42,6 +42,12 @@ phrase "intercepted" {
 }
 phrase "speech-act" {
     text "{actor} called out."
+    text "{actor} shouted to the others."
+}
+phrase "speech-act" when="ability=rally" {
+    text "{actor} shouted for the others to hold."
+    text "{actor}'s voice carried over the fight: stand, hold, together."
+    text "\"With me!\" {actor} called, and meant it."
 }
 phrase "objective-met" {
     text "It was decided."
@@ -63,8 +69,9 @@ phrase "battle-ended" when="ending=killed duel=true" {
     text "{winners} walked away; {losers} did not."
 }
 phrase "battle-ended" when="ending=routed" {
-    text "{losers} ran from {winners}."
-    text "{winners} held the ground; {losers} fled."
+    text "{winners} held the ground; those of {losers} who could, ran."
+    text "{winners} broke {losers}."
+    text "It ended with {winners} standing and {losers} scattered."
 }
 phrase "battle-ended" when="ending=yielded" {
     text "{losers} yielded to {winners}."
@@ -74,4 +81,10 @@ phrase "battle-ended" when="ending=spared" {
 }
 phrase "battle-ended" when="ending=stalemate" {
     text "Neither side could finish it; {parties} parted with nothing settled."
+}
+
+// When too much happened to tell each loss on its own.
+phrase "toll" {
+    text "{count} more fell, fled or were maimed before it was over."
+    text "There were {count} other losses along the way."
 }

@@ -65,9 +65,22 @@ phrase "attack-resolved" when="channel=slash severity=serious part-tag=torso" {
 phrase "attack-resolved" when="channel=slash severity=serious part-tag=head" {
     text "{attacker}'s edge laid {victim}'s scalp open, and blood ran into {victim.their} eyes."
 }
-phrase "attack-resolved" when="channel=pierce severity=serious" {
+phrase "attack-resolved" when="family=spear severity=serious" {
     text "{attacker}'s point went deep into {victim}'s {part}."
     text "{attacker} drove the {weapon} into {victim}'s {part} and wrenched it free."
+}
+phrase "attack-resolved" when="family=bite severity=serious" {
+    text "{attacker} sank {attacker.their} teeth into {victim}'s {part} and shook."
+    text "{attacker}'s jaws closed on {victim}'s {part} and would not open."
+    text "{attacker} got hold of {victim}'s {part} and tore."
+}
+phrase "attack-resolved" when="family=bite severity=grave" {
+    text "{attacker}'s jaws ground through {victim}'s {part}; something in it came apart."
+    text "{attacker} worried at {victim}'s {part} until it was ruin."
+}
+phrase "attack-resolved" when="family=bite finisher=true killed=true" {
+    text "{attacker} pulled {victim} down, and {victim.they} did not get up."
+    text "{attacker} had {victim} by the {part}; it was over quickly."
 }
 phrase "attack-resolved" when="channel=blunt severity=serious part-tag=limb" {
     text "Something in {victim}'s {part} gave with a crack under {attacker}'s {weapon}."
@@ -125,7 +138,7 @@ phrase "attack-resolved" when="finisher=true killed=false" {
     text "{attacker}'s {weapon} found {victim}'s {part}, and {victim} folded."
 }
 phrase "attack-resolved" when="finisher=true killed=true desperate=true" {
-    text "{victim} had nothing left, and {attacker} {verb} {victim.them}."
+    text "{victim} had nothing left; {attacker} {verb} {victim}."
     text "{attacker} ended it: one more blow to the {part}, and {victim} was still."
 }
 

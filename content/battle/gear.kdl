@@ -6,17 +6,30 @@ family "sword" {
     ability "aimed-cut"
     ability "riposte"
     ability "slant"
+    ability "parry"
+    ability "counter-cut"
+    ability "parting-cut"
 }
 family "spear" {
     ability "thrust"
     ability "aimed-thrust"
+    ability "parting-thrust"
 }
 family "hammer" {
     ability "smash"
     ability "aimed-smash"
+    ability "parting-blow"
 }
 family "unarmed" {
     ability "punch"
+}
+family "bite" {
+    ability "bite"
+    ability "parting-snap"
+}
+family "cleaver" {
+    ability "slash"
+    ability "parting-cut"
 }
 
 equipment "longsword" slot="main-hand" integrity=120 encumbrance=0 {
@@ -131,5 +144,21 @@ equipment "plate-greaves" slot="legs" integrity=140 encumbrance=20 {
         protection "slash" 11
         protection "pierce" 8
         protection "blunt" 6
+    }
+}
+
+// Natural weapons are parts of a body: they go when the part goes.
+equipment "fangs" slot="jaws" natural=#true {
+    weapon family="bite" power=10 channel="pierce" penetration=100 hands=0
+}
+equipment "kobold-cleaver" slot="main-hand" integrity=70 encumbrance=0 {
+    weapon family="cleaver" power=11 channel="slash" penetration=0 reach=0 hands=1 block=5
+}
+equipment "kobold-hide" slot="torso" integrity=50 encumbrance=5 {
+    armor layer=1 {
+        covers "torso" 850
+        protection "slash" 3
+        protection "pierce" 2
+        protection "blunt" 3
     }
 }

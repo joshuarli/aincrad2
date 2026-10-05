@@ -318,7 +318,7 @@ impl<'a> Reading<'a> {
             let rest: i32 = positions.iter().map(|&index| weight(index)).sum::<i32>() - heaviest;
             beat.significance = (heaviest + rest / 8).clamp(0, 1000);
             let line = source.text.line_threshold;
-            let redundant = |kind: &EventKind| matches!(kind, EventKind::StatusApplied { status, .. } if Some(*status) == source.pack.core.downed || Some(*status) == source.pack.core.disarmed);
+            let redundant = |kind: &EventKind| matches!(kind, EventKind::StatusApplied { status, .. } if Some(*status) == source.pack.core.downed || Some(*status) == source.pack.core.disarmed || Some(*status) == source.pack.core.stabilized);
             beat.followups = positions.iter().copied().filter(|&index| index != beat.lead && weight(index) >= line && followup(&events[index].kind) && !redundant(&events[index].kind)).collect();
         }
     }

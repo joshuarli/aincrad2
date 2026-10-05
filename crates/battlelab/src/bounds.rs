@@ -45,3 +45,18 @@ pub const STALL_DUELS: u64 = 10_000;
 pub const STALL_LIMIT: u64 = 1;
 /// Viewer decisions a leak comparison must cover per twin fight, on average, before it means anything.
 pub const LEAK_MIN_VIEWS: usize = 4;
+
+// ── parties ──────────────────────────────────────────────────────────────────────
+
+/// A front-line protector cuts the damage a rear-rank ally takes by at least this, permille.
+pub const PROTECTOR_REDUCTION: i64 = 300;
+/// Seeds in which a member routs after the leader is removed, at least, permille.
+pub const LEADER_LOSS_ROUTS: i64 = 600;
+/// A living, rallying leader lowers that rout rate by at least this many permille.
+pub const LEADER_STEADIES: i64 = 250;
+/// Player-side win rate against a level-appropriate wolf pack, permille.
+pub const WOLVES_WIN: (i64, i64) = (550, 850);
+/// Deaths per player per fight against that pack, permille.
+pub const WOLVES_DEATHS: (i64, i64) = (30, 200);
+/// A summary of a party fight runs to at most this many sentences.
+pub const PARTY_SUMMARY_SENTENCES: usize = 12;

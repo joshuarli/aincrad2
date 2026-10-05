@@ -58,7 +58,8 @@ impl Sweep {
 }
 
 /// What one fight adds to its cell's counters.
-pub fn tally(lab: &Lab, scenario: &Scenario, sides: &[(String, SideId)], setup: &a2_battle::Setup, outcome: &Outcome) -> CellStats {
+pub fn tally(lab: &Lab, scenario: &Scenario, sides: &[(String, SideId)], actors: &[(String, ActorId)], setup: &a2_battle::Setup, outcome: &Outcome) -> CellStats {
+    let name_of = |actor: ActorId| actors.iter().find(|(_, id)| *id == actor).map_or("?", |(name, _)| name.as_str());
     let mut stats = CellStats { fights: 1, timeouts: u64::from(outcome.stalled), ticks: u64::from(outcome.duration), ..CellStats::default() };
     let side_name = |side: SideId| sides.iter().find(|(_, id)| *id == side).map_or("?", |(name, _)| name.as_str());
     let side_of = |actor: ActorId| setup.combatants.iter().find(|combatant| combatant.id == actor).map_or("?", |combatant| side_name(combatant.side));
@@ -77,12 +78,17 @@ pub fn tally(lab: &Lab, scenario: &Scenario, sides: &[(String, SideId)], setup: 
         let side = side_of(carry.actor);
         stats.add(format!("combatants.{side}"), 1);
         match carry.status {
-            LifeState::Dead => stats.add(format!("deaths.{side}"), 1),
+            LifeState::Dead => {
+                stats.add(format!("deaths.{side}"), 1);
+                // How they died, as far as the carryover can say: out of blood, or not.
+                if lab.pack.core.blood.is_some() && carry.blood == 0 { stats.add(format!("bled-out.{side}"), 1); }
+            }
             LifeState::Fled => stats.add(format!("fled.{side}"), 1),
             LifeState::Surrendered => stats.add(format!("surrendered.{side}"), 1),
             LifeState::Downed => stats.add(format!("downed.{side}"), 1),
             LifeState::Active => {}
         }
+        stats.add(format!("present@{}", name_of(carry.actor)), 1);
         stats.add(format!("permanent-injuries.{side}"), carry.injuries.iter().filter(|injury| injury.permanent).count() as i64);
         stats.add(format!("injuries.{side}"), carry.injuries.len() as i64);
     }
@@ -113,6 +119,8 @@ pub fn tally(lab: &Lab, scenario: &Scenario, sides: &[(String, SideId)], setup: 
                     if part.is_some() && amount > 0 { stats.add(format!("blows-through.{side}"), 1); }
                 }
                 stats.add(format!("vitality-lost.{}", side_of(target)), i64::from(vitality));
+                // Also by name, so a suite can ask what happened to one particular combatant.
+                stats.add(format!("vitality-lost@{}", name_of(target)), i64::from(vitality));
             }
             EventKind::ArmorDamaged { actor, amount, broken, .. } => {
                 stats.add(format!("ablation-on.{}", side_of(actor)), i64::from(amount));
@@ -137,6 +145,12 @@ pub fn tally(lab: &Lab, scenario: &Scenario, sides: &[(String, SideId)], setup: 
             _ => {}
         }
     }
+    // Fights in which at least one member of a side broke: a rout rate is per fight, not per fighter.
+    for (name, _) in sides {
+        if stats.get(&format!("routs.{name}")) > 0 { stats.add(format!("fights-with-rout.{name}"), 1); }
+        if stats.get(&format!("fled.{name}")) > 0 { stats.add(format!("fights-with-flight.{name}"), 1); }
+        stats.add(format!("flee-attempts.{name}"), stats.get(&format!("fled.{name}")) + stats.get(&format!("caught.{name}")));
+    }
     let _ = scenario;
     stats
 }
@@ -146,7 +160,7 @@ pub fn tally(lab: &Lab, scenario: &Scenario, sides: &[(String, SideId)], setup: 
 pub fn run_cell(lab: &Lab, scenario: &Scenario, cell: &Cell, seeds: (u64, u64)) -> CellStats {
     let mut total = (seeds.0..=seeds.1).into_par_iter().map(|seed| {
         let (instance, outcome) = lab.fight(scenario, seed, cell, Recorder::Log);
-        tally(lab, scenario, &instance.sides, &instance.setup, &outcome)
+        tally(lab, scenario, &instance.sides, &instance.actors, &instance.setup, &outcome)
     }).reduce(CellStats::default, |mut left, right| { left.merge(right); left });
     total.cell = scenario.cell_label(cell);
     total.vary = scenario.vary.as_ref().zip(cell.vary).map(|(vary, index)| vary.values[index]);

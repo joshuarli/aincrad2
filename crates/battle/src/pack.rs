@@ -117,6 +117,13 @@ pub struct Rules {
     pub signature_read: i32,
     /// Ticks from first sight a watcher assumes a blow needs when it could not time it.
     pub unread_eta: u32,
+    /// How far past a gauge threshold (permille of maximum) the gauge must return before a
+    /// status the threshold holds is lifted, so a gauge hovering at the line does not flicker.
+    pub threshold_slack: i32,
+    /// Poise lost by a combatant driven against the edge of the field.
+    pub collision_poise: i32,
+    /// Vitality one enemy must have cost a combatant to count as one step of threat.
+    pub threat_step: i32,
 }
 
 /// Ids of the pack entries the engine itself gives meaning to. Optional ones switch a
@@ -153,6 +160,8 @@ pub struct Core {
     pub broken: Option<StatusId>,
     /// Held while a dropped weapon lies within reach of a hand that could wield it.
     pub disarmed: Option<StatusId>,
+    /// Marks a downed combatant whose decline has been halted.
+    pub stabilized: Option<StatusId>,
     pub grip: Option<CapacityId>,
     pub mobility: Option<CapacityId>,
     /// The fact kind that records how well a technique's telegraph is known.
@@ -311,6 +320,8 @@ pub struct WoundDef {
     pub severity: u8,
     /// Blood lost per upkeep.
     pub bleed: i32,
+    /// Upkeeps after which the bleeding stops by itself; 0 bleeds until treated.
+    pub clots: u16,
     /// Share of the part's capacity contribution removed, permille.
     pub penalty: i32,
     pub shock: i32,
@@ -544,7 +555,8 @@ pub enum Effect {
     Sever { part: TagId },
     /// Moves the subject's next ready time: positive delays, negative advances.
     ShiftTime { ticks: i32, who: Who },
-    Move { dir: MoveDir, bands: u8 },
+    /// The actor moves. A careful move gives up speed to deny engaged enemies their reaction.
+    Move { dir: MoveDir, bands: u8, careful: bool },
     Push { bands: u8 },
     Pull { bands: u8 },
     Summon { species: SpeciesId, count: u8 },
@@ -562,6 +574,8 @@ pub enum Effect {
     Tempo,
     /// The actor takes a dropped weapon back up in whatever hand can still hold it.
     Rearm,
+    /// Brings a stabilized, downed subject back to their feet with this much vitality.
+    Rouse { vitality: i32 },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -704,6 +718,8 @@ pub struct SpeciesDef {
     pub tags: Vec<TagId>,
     /// Falls unconscious at zero vitality instead of dying.
     pub downed: bool,
+    /// How sturdy this kind's parts are next to the body plan's authored integrity, permille.
+    pub bulk: i32,
     /// Names of the body's independent action clocks; one unnamed clock when empty.
     pub sources: Vec<String>,
 }

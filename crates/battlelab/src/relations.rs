@@ -126,3 +126,42 @@ pub fn no_stalls(lab: &Lab, _: bool) -> SuiteResult {
     if total.0 * 1000 > bounds::STALL_LIMIT * total.1 { return Err(format!("{} of {} duels ended at a structural limit", total.0, total.1)); }
     Ok(format!("{} of {} duels ended at a structural limit", total.0, total.1))
 }
+
+/// Someone standing in front means less reaches whoever stands behind.
+pub fn interception(lab: &Lab, _: bool) -> SuiteResult {
+    let sweep = sweep_of(lab, "party-guarded-rear")?;
+    let (alone, guarded) = (sweep.cell("protector=0"), sweep.cell("protector=1"));
+    let per_fight = |run: &CellStats| run.get("vitality-lost@rear") * 1000 / run.fights as i64;
+    if per_fight(guarded) * 1000 > per_fight(alone) * (1000 - bounds::PROTECTOR_REDUCTION) { return Err(format!("the rear fighter loses {} milli-vitality per fight alone and {} behind a protector", per_fight(alone), per_fight(guarded))); }
+    Ok(format!("rear fighter loses {} milli-vitality per fight alone, {} behind a front-liner ({} less)", per_fight(alone), per_fight(guarded), percent(1000 - per_fight(guarded) * 1000 / per_fight(alone).max(1))))
+}
+
+/// Breaking away succeeds less often the more enemies have hold of the runner.
+pub fn flight_against_numbers(lab: &Lab, _: bool) -> SuiteResult {
+    let sweep = sweep_of(lab, "flee-from-many")?;
+    let success = |run: &CellStats| run.ratio("fled.runner", "flee-attempts.runner");
+    for pair in sweep.runs.windows(2) {
+        if success(&pair[1]) >= success(&pair[0]) { return Err(format!("flight succeeds {} of attempts at [{}] and {} at [{}]", percent(success(&pair[0])), pair[0].cell, percent(success(&pair[1])), pair[1].cell)); }
+    }
+    Ok(format!("attempts that got away, by pursuers: {}", sweep.runs.iter().map(|run| percent(success(run))).collect::<Vec<_>>().join(" > ")))
+}
+
+/// Losing the leader breaks someone; a leader who is still there keeps them together.
+pub fn morale_cascade(lab: &Lab, _: bool) -> SuiteResult {
+    let sweep = sweep_of(lab, "party-leader-death")?;
+    let rout = |cell: &str| { let run = sweep.cell(cell); run.get("fights-with-rout.party") * 1000 / run.fights as i64 };
+    let (fallen, present) = (rout("leader-falls=1"), rout("leader-falls=0"));
+    if fallen < bounds::LEADER_LOSS_ROUTS { return Err(format!("only {} of fights see a rout after the leader is removed", percent(fallen))); }
+    if fallen - present < bounds::LEADER_STEADIES { return Err(format!("a rout follows in {} of fights without the leader and {} with", percent(fallen), percent(present))); }
+    Ok(format!("someone routs in {} of fights after the leader falls, {} with the leader standing", percent(fallen), percent(present)))
+}
+
+/// A level-appropriate pack is a real fight that the party usually wins and usually survives.
+pub fn wolves(lab: &Lab, _: bool) -> SuiteResult {
+    let sweep = sweep_of(lab, "party-3v3-wolves")?;
+    let run = &sweep.runs[0];
+    let (wins, deaths) = (run.win_rate("party"), run.ratio("deaths.party", "combatants.party"));
+    if !(bounds::WOLVES_WIN.0..=bounds::WOLVES_WIN.1).contains(&wins) { return Err(format!("the party beats the pack in {} of fights; wanted {}..{}", percent(wins), percent(bounds::WOLVES_WIN.0), percent(bounds::WOLVES_WIN.1))); }
+    if !(bounds::WOLVES_DEATHS.0..=bounds::WOLVES_DEATHS.1).contains(&deaths) { return Err(format!("{} of party members die per fight; wanted {}..{}", percent(deaths), percent(bounds::WOLVES_DEATHS.0), percent(bounds::WOLVES_DEATHS.1))); }
+    Ok(format!("party wins {}, {} of members die per fight, {} timeouts", percent(wins), percent(deaths), run.timeouts))
+}

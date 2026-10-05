@@ -53,6 +53,15 @@ const TEXT_STREAM: u64 = 0x7E87_0000;
 /// A sentence may be said at most this many times in one narration.
 const REPEAT_LIMIT: u8 = 2;
 
+/// What a sentence is being said for: the beat, the events it accounts for, the storylet
+/// that recognized it (if any), and whether it may be repeated rather than lost.
+pub struct Saying {
+    pub beat: u32,
+    pub evidence: Vec<EventId>,
+    pub storylet: Option<u16>,
+    pub essential: bool,
+}
+
 pub struct Narrator<'r, 'a> {
     reading: &'r Reading<'a>,
     viewpoint: Viewpoint,
@@ -302,7 +311,11 @@ impl<'r, 'a> Narrator<'r, 'a> {
     /// condition holds are tried first, rotating among equals and avoiding what was just
     /// said; a template that cannot fill its holes, or would say a sentence a third
     /// time, yields to the next.
-    pub fn realize(&mut self, key: &str, features: &Features, lead: usize, beat: u32, evidence: Vec<EventId>, storylet: Option<u16>) -> Option<(Sentence, Vec<Cond>)> {
+    ///
+    /// When every wording has been used up, an `essential` sentence is repeated rather
+    /// than lost; anything else is left unsaid.
+    pub fn realize(&mut self, key: &str, features: &Features, lead: usize, saying: Saying) -> Option<(Sentence, Vec<Cond>)> {
+        let Saying { beat, evidence, storylet, essential } = saying;
         let text = self.reading.source.text;
         let key_id = text.key(key)?;
         let mut matching: Vec<(usize, u32)> = text.phrases.iter().enumerate().filter(|(_, phrase)| phrase.key == key_id && phrase.when.iter().all(|cond| self.holds(cond, features, lead))).map(|(index, phrase)| (phrase.when.len(), index as u32)).collect();
@@ -329,8 +342,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 }
             }
         }
-        // Every fresh wording is used up: repeating one is better than silence.
-        fallback.map(|(sentence, conds)| self.accept(sentence, conds))
+        // Every fresh wording is used up: what must be told is repeated, the rest goes unsaid.
+        fallback.filter(|_| essential).map(|(sentence, conds)| self.accept(sentence, conds))
     }
 
     fn accept(&mut self, sentence: Sentence, conds: Vec<Cond>) -> (Sentence, Vec<Cond>) {
@@ -369,7 +382,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
         // A beat named for a consequence is told about whoever that consequence befell.
         let mut features = if beat.lead == beat.root { beat.features.clone() } else { self.focus(beat, beat.lead) };
         if beat.key == "battle-ended" { features.ending = Some(self.ending()); }
-        let Some((sentence, told)) = self.realize(beat.key, &features, beat.lead, beat.id, beat.evidence.clone(), beat.storylet) else { return; };
+        let must = |kind: &EventKind| matches!(kind, EventKind::WoundCreated { .. } | EventKind::PartSevered { .. } | EventKind::Died { .. } | EventKind::Downed { .. } | EventKind::Routed { .. } | EventKind::Stabilized { .. } | EventKind::BattleEnded { .. } | EventKind::Fled { .. } | EventKind::Surrendered { .. });
+        let essential = beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| must(&event.kind));
+        let Some((sentence, told)) = self.realize(beat.key, &features, beat.lead, Saying { beat: beat.id, evidence: beat.evidence.clone(), storylet: beat.storylet, essential }) else { return; };
         out.push(sentence);
         let told = |test: fn(&Cond) -> bool| told.iter().any(test);
         for &index in &beat.followups {
@@ -384,9 +399,11 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 EventKind::PartConditionChanged { .. } => told(|cond| matches!(cond, Cond::Condition(Condition::Crippled) | Cond::Severed(true))) || beat.features.severed,
                 _ => false,
             };
-            if covered || source.text.weight(event.kind.index()) < floor { continue; }
+            // What became of a limb or a stance hardly matters of someone the same blow killed.
+            let moot = beat.features.killed && !matches!(event.kind, EventKind::Died { .. } | EventKind::PartSevered { .. });
+            if covered || moot || source.text.weight(event.kind.index()) < floor { continue; }
             let features = self.focus(beat, index);
-            if let Some((sentence, _)) = self.realize(event.kind.key(), &features, index, beat.id, vec![event.id], None) { out.push(sentence); }
+            if let Some((sentence, _)) = self.realize(event.kind.key(), &features, index, Saying { beat: beat.id, evidence: vec![event.id], storylet: None, essential: must(&event.kind) }) { out.push(sentence); }
         }
     }
 
@@ -396,9 +413,10 @@ impl<'r, 'a> Narrator<'r, 'a> {
         if results.iter().all(|(_, result)| *result == SideResult::Stalemate) { return Ending::Stalemate; }
         let losers: Vec<ActorId> = results.iter().filter(|(_, result)| *result != SideResult::Won).flat_map(|(side, _)| self.side_members(*side)).collect();
         let died = |actor: &ActorId| source.log.events.iter().any(|event| matches!(event.kind, EventKind::Died { actor: dead, .. } if dead == *actor));
-        if losers.iter().any(died) { Ending::Killed }
+        // "Killed" is said only of a side that died to the last; survivors who ran, ran.
+        if !losers.is_empty() && losers.iter().all(died) { Ending::Killed }
         else if results.iter().any(|(_, result)| *result == SideResult::Surrendered) { Ending::Yielded }
-        else if results.iter().any(|(_, result)| *result == SideResult::Fled) { Ending::Routed }
+        else if results.iter().any(|(_, result)| *result == SideResult::Fled) || losers.iter().any(died) { Ending::Routed }
         else { Ending::Spared }
     }
 
@@ -412,7 +430,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let (lead, id) = (beats[0].lead, beats[0].id);
         // Runs draw from their own half of the beat's key space.
         (self.beat, self.counter) = (id, 1 << 16);
-        if let Some((sentence, _)) = self.realize("exchange-run", &features, lead, id, evidence, None) { out.push(sentence); }
+        let essential = evidence.iter().filter_map(|id| self.reading.source.log.get(*id)).any(|event| matches!(event.kind, EventKind::WoundCreated { .. }));
+        if let Some((sentence, _)) = self.realize("exchange-run", &features, lead, Saying { beat: id, evidence, storylet: None, essential }) { out.push(sentence); }
         run.clear();
     }
 
@@ -441,24 +460,39 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let full = Narrator::new(reading, self.viewpoint).narrate(Tier::Full).sentences.len();
                 // A summary is at most two fifths of the play-by-play, and never longer than its limit.
                 let budget = (full * 2 / 5).clamp(1, usize::from(text.summary_limit.max(1)));
-                let mut chosen: Vec<&Beat> = reading.beats.iter().filter(|beat| beat.significance >= text.beat_threshold).collect();
-                // Each chosen beat may bring follow-ups and a run before it, so leave room.
-                chosen.sort_by_key(|beat| (std::cmp::Reverse(beat.significance), beat.id));
-                let mut keep = chosen.len();
+                // What no summary may leave out: every death, severing, rout and rescue.
+                let grave = |beat: &Beat| beat.evidence.iter().filter_map(|id| reading.source.log.get(*id)).any(|event| matches!(event.kind, EventKind::Died { .. } | EventKind::PartSevered { .. } | EventKind::Routed { .. } | EventKind::Stabilized { .. }));
+                let ending = reading.beats.iter().find(|beat| beat.key == "battle-ended").map(|beat| beat.id);
+                let mut mandatory: Vec<&Beat> = reading.beats.iter().filter(|beat| grave(beat) || Some(beat.id) == ending).collect();
+                let mut optional: Vec<&Beat> = reading.beats.iter().filter(|beat| beat.significance >= text.beat_threshold && !grave(beat) && Some(beat.id) != ending).collect();
+                optional.sort_by_key(|beat| (std::cmp::Reverse(beat.significance), beat.id));
+                mandatory.sort_by_key(|beat| (std::cmp::Reverse(beat.significance), beat.id));
+                let fresh = |narrator: &Self| Narrator { recent: Vec::new(), recent_verbs: Vec::new(), said: BTreeMap::new(), beat: 0, counter: 0, ..*narrator };
+                let mut keep = optional.len();
                 loop {
-                    let mut ids: Vec<u32> = chosen[..keep].iter().map(|beat| beat.id).collect();
+                    let mut ids: Vec<u32> = mandatory.iter().chain(&optional[..keep]).map(|beat| beat.id).collect();
                     ids.sort();
-                    let mut trial = Narrator { recent: Vec::new(), recent_verbs: Vec::new(), said: BTreeMap::new(), beat: 0, counter: 0, ..*self };
-                    let attempt = trial.summary(&ids, keep == chosen.len() && keep * 2 < budget);
-                    if attempt.len() <= budget || keep <= 1 { sentences = attempt; break; }
+                    let attempt = fresh(self).summary(&ids, &[], keep == optional.len() && ids.len() * 2 < budget);
+                    if attempt.len() <= budget || keep == 0 { sentences = attempt; break; }
                     keep -= 1;
+                }
+                // Too much happened to tell each grave thing on its own: the least of them are counted together.
+                let mut told = mandatory.len();
+                while sentences.len() > budget && told > 1 {
+                    told -= 1;
+                    let mut ids: Vec<u32> = mandatory[..told].iter().map(|beat| beat.id).collect();
+                    ids.sort();
+                    let rest: Vec<u32> = mandatory[told..].iter().map(|beat| beat.id).collect();
+                    sentences = fresh(self).summary(&ids, &rest, false);
                 }
             }
         }
         Narration { tier, sentences }
     }
 
-    fn summary(&mut self, ids: &[u32], with_runs: bool) -> Vec<Sentence> {
+    /// Tells the chosen beats in order. Beats in `tolled` are not told one by one: a single
+    /// sentence counts them, placed just before the ending.
+    fn summary(&mut self, ids: &[u32], tolled: &[u32], with_runs: bool) -> Vec<Sentence> {
         let reading = self.reading;
         let text = reading.source.text;
         let mut sentences = Vec::new();
@@ -466,6 +500,13 @@ impl<'r, 'a> Narrator<'r, 'a> {
         for beat in &reading.beats {
             if ids.contains(&beat.id) {
                 if with_runs && run.len() >= 2 { self.flush_run(&mut run, &mut sentences); } else { run.clear(); }
+                if beat.key == "battle-ended" && !tolled.is_empty() {
+                    let evidence: Vec<EventId> = reading.beats.iter().filter(|other| tolled.contains(&other.id)).flat_map(|other| other.evidence.iter().copied()).collect();
+                    let features = Features { count: tolled.len() as u16, ..Features::default() };
+                    (self.beat, self.counter) = (beat.id, 1 << 17);
+                    if let Some((sentence, _)) = self.realize("toll", &features, beat.lead, Saying { beat: beat.id, evidence, storylet: None, essential: true }) { sentences.push(sentence); }
+                }
+                // Inside a summary only the gravest consequences of a beat get their own sentence.
                 self.beat_sentences(beat, text.beat_threshold, &mut sentences);
             } else if beat.key == "attack-resolved" && beat.features.degree.is_some_and(|degree| degree != Degree::Miss) {
                 run.push(beat.id);

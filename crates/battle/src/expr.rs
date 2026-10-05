@@ -52,6 +52,11 @@ pub enum Quantity {
     RetreatThreshold,
     /// The vitality share below which this combatant means to drink, permille; 0 never.
     PotionThreshold,
+    /// How much the subject has hurt whoever is asking, in coarse steps. Only meaningful of
+    /// someone a mind perceives; truth reads it as 0.
+    Threat,
+    /// Band distance from whoever is asking to the subject.
+    Distance,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -121,6 +126,8 @@ pub trait Lens {
     fn proficiency(&self) -> i32;
     /// `(retreat, potion)` thresholds the subject carries.
     fn thresholds(&self) -> (i32, i32);
+    /// `(threat, distance)` of the subject as the one asking perceives it.
+    fn regard(&self) -> (i32, i32);
     fn has_tag(&self, tag: TagId) -> bool;
     fn exposed(&self, tag: Option<TagId>) -> bool;
     fn in_range(&self, bands: u8) -> bool;
@@ -152,6 +159,8 @@ pub fn quantity(q: &Quantity, lens: &dyn Lens) -> i32 {
         Quantity::Proficiency => lens.proficiency(),
         Quantity::RetreatThreshold => lens.thresholds().0,
         Quantity::PotionThreshold => lens.thresholds().1,
+        Quantity::Threat => lens.regard().0,
+        Quantity::Distance => lens.regard().1,
     }
 }
 

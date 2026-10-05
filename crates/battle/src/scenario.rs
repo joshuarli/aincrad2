@@ -128,6 +128,8 @@ pub enum Binding {
 pub struct ScenarioScript {
     pub at: u32,
     pub action: ScenarioAction,
+    /// Happens only in cells where the scenario's vary value is nonzero.
+    pub bound: bool,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -246,7 +248,7 @@ impl Scenario {
             },
             orders: side.orders.clone(),
         }).collect();
-        let script = self.script.iter().filter_map(|step| match &step.action {
+        let script = self.script.iter().filter(|step| !step.bound || value.is_some_and(|value| value != 0)).filter_map(|step| match &step.action {
             ScenarioAction::Remove(name) => id_of(name).map(|id| ScriptStep { when: ScriptWhen::At(step.at), action: ScriptAction::Remove(id) }),
         }).collect();
         Instance {

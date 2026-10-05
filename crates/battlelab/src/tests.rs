@@ -451,3 +451,255 @@ fn a_technique_is_named_only_for_a_viewpoint_that_knows_it() {
     // The chronicler knows every name.
     assert!(narrate(&reading, Tier::Full, Viewpoint::Omniscient).text().contains("Slant"));
 }
+
+fn intent(ability: a2_battle::AbilityId, target: Option<u16>) -> a2_battle::ActionIntent {
+    a2_battle::ActionIntent { ability, targets: target.map_or(a2_battle::TargetSpec::SelfOnly, |target| a2_battle::TargetSpec::Actors(vec![a2_battle::ActorId(target)])), aim: None, stance: None }
+}
+
+#[test]
+fn turning_away_from_an_enemy_in_reach_draws_a_reaction_from_everyone_able_to_give_one() {
+    use a2_battle::pack::TriggerKind;
+    use a2_battle::{Battle, EventKind, LifeState, Recorder, Step};
+    // A way to leave that resolves the moment it is chosen, so who can react is known exactly.
+    let (dir, lab) = extended("opportunity", "ability \"bolt\" tags=\"movement\" {\n    intent \"mobility\"\n    phases startup=0 recovery=8\n    effect \"move\" dir=\"away\" bands=1\n}\nability \"slip\" tags=\"movement\" {\n    intent \"mobility\"\n    phases startup=0 recovery=8\n    effect \"move\" dir=\"away\" bands=1 careful=#true\n}\n");
+    let (bolt, slip, slash, watch, guard, wait) = (ability(&lab, "bolt"), ability(&lab, "slip"), ability(&lab, "slash"), ability(&lab, "watch"), ability(&lab, "guard"), lab.pack.core.wait);
+    let (mut eligible_cases, mut ineligible_cases) = (0, 0);
+    for seed in 1..=200u64 {
+        let watchers = 1 + (seed % 3) as u16;
+        let mut runner = human(&lab, 0, 0);
+        runner.build.abilities = vec![bolt, slip];
+        let mut fighters = vec![runner];
+        for id in 1..=watchers { fighters.push(human(&lab, id, 1)); }
+        let mut fight = setup(fighters, seed);
+        fight.arena.bands = 3;
+        for combatant in &mut fight.combatants { combatant.placement.band = 1; }
+        let mut battle = Battle::new(&lab.pack, &fight, Recorder::Log);
+        let mut left = false;
+        // Right after locking on, every watcher is still recovering from its own blow. The runner
+        // waits a few moments for someone to be ready, and on some seeds leaves regardless.
+        let mut patience = seed % 7;
+        let outcome = loop {
+            let request = match battle.advance() { Step::Done(outcome) => break outcome, Step::Need(request) => request };
+            let who = request.actor.0;
+            let state = battle.state();
+            if who != 0 {
+                // Each watcher strikes once to lock on, then alternates between standing ready and being caught mid-motion.
+                let engaged = !state.actors[usize::from(who)].engaged.is_empty();
+                let striking = !engaged || (seed + u64::from(who) + u64::from(request.view.now)) % 3 == 0;
+                let choice = if striking { intent(slash, Some(0)) } else if seed % 2 == 0 { intent(watch, None) } else { intent(guard, None) };
+                if battle.submit(request.actor, choice).is_err() { battle.submit(request.actor, intent(wait, None)).unwrap(); }
+                continue;
+            }
+            let locked: Vec<u16> = state.actors[0].engaged.clone();
+            if left || locked.len() < usize::from(watchers) { battle.submit(request.actor, intent(wait, None)).unwrap(); continue; }
+            // Everyone has hold of the runner. Who could answer if it turned its back now?
+            let ready: Vec<u16> = locked.iter().copied().filter(|other| battle.would_react(a2_battle::ActorId(*other), TriggerKind::LeavesReach, a2_battle::ActorId(0))).collect();
+            if ready.is_empty() && patience > 0 { patience -= 1; battle.submit(request.actor, intent(wait, None)).unwrap(); continue; }
+            let careful = seed % 5 == 0;
+            let before = battle.log().events.len();
+            battle.submit(request.actor, intent(if careful { slip } else { bolt }, None)).unwrap();
+            left = true;
+            // The departure resolves on this tick: advance once more and read what it caused.
+            let next = battle.advance();
+            let reacted: Vec<u16> = battle.log().events[before..].iter().filter_map(|event| match event.kind { EventKind::Reacted { actor, against, .. } if against.0 == 0 => Some(actor.0), _ => None }).collect();
+            if careful { assert!(reacted.is_empty(), "seed {seed}: a careful withdrawal gave {reacted:?} an opening"); }
+            else {
+                // A blow that drops the runner ends the departure: later watchers never get their turn.
+                let felled = battle.log().events[before..].iter().any(|event| matches!(event.kind, EventKind::Downed { actor, .. } | EventKind::Died { actor, .. } if actor.0 == 0))
+                    || battle.log().events[before..].iter().any(|event| matches!(event.kind, EventKind::StatusApplied { actor, status, .. } if actor.0 == 0 && lab.pack.statuses[status.index()].helpless));
+                if felled { assert!(!reacted.is_empty() && reacted.iter().all(|who| ready.contains(who)), "seed {seed}"); }
+                else { assert_eq!(reacted, ready, "seed {seed}: everyone able to react must, and nobody else may"); }
+                if ready.is_empty() { ineligible_cases += 1; } else { eligible_cases += 1; }
+            }
+            if let Step::Done(outcome) = next { break outcome; }
+            if let Step::Need(request) = next {
+                let choice = if request.actor.0 == 0 { intent(wait, None) } else { intent(watch, None) };
+                if battle.submit(request.actor, choice).is_err() { battle.submit(request.actor, intent(wait, None)).unwrap(); }
+            }
+            if battle.state().actors[0].life != LifeState::Active { continue; }
+        };
+        let _ = outcome;
+    }
+    assert!(eligible_cases >= 40 && ineligible_cases >= 10, "the property was exercised both ways: {eligible_cases} with reactors, {ineligible_cases} without");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn area_shapes_land_on_exactly_who_the_line_of_bands_puts_in_them_friend_or_foe() {
+    use a2_battle::{Battle, EventKind, Recorder, SocialKind, Step};
+    let shapes = "ability \"spray\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"cone(1)\"\n    effect \"damage\" power=6 channel=\"blunt\" unavoidable=#true\n}\nability \"lance\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"line\"\n    effect \"damage\" power=6 channel=\"blunt\" unavoidable=#true\n}\nability \"arc\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"chain(2)\"\n    effect \"damage\" power=6 channel=\"blunt\" unavoidable=#true\n}\nability \"sweep\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"row(front)\"\n    effect \"damage\" power=6 channel=\"blunt\" unavoidable=#true\n}\n";
+    let (dir, lab) = extended("shapes", shapes);
+    // Bands 0..4. The caster (0) stands at band 0 with an ally (1) ahead at band 1.
+    // Enemies: 2 at band 2 (front rank), 3 at band 3 (front rank), 4 at band 3 (rear rank), 5 at band 4 (rear rank).
+    let place = |id: u16, side: u8, band: u8, slot: u8| { let mut fighter = human(&lab, id, side); fighter.placement = a2_battle::Placement { band, slot, zone: None }; fighter };
+    let hit_by = |name: &str, primary: u16| -> (Vec<u16>, usize) {
+        let mut caster = place(0, 0, 0, 2);
+        caster.build.abilities = vec![ability(&lab, name)];
+        let mut fight = setup(vec![caster, place(1, 0, 1, 0), place(2, 1, 2, 0), place(3, 1, 3, 0), place(4, 1, 3, 2), place(5, 1, 4, 2)], 1);
+        fight.arena.bands = 5;
+        let mut battle = Battle::new(&lab.pack, &fight, Recorder::Log);
+        loop {
+            let Step::Need(request) = battle.advance() else { panic!("the fight ended before the caster acted") };
+            if request.actor.0 != 0 { battle.submit(request.actor, intent(lab.pack.core.wait, None)).unwrap(); continue; }
+            battle.submit(request.actor, intent(ability(&lab, name), Some(primary))).unwrap();
+            let _ = battle.advance();
+            let mut struck: Vec<u16> = battle.log().events.iter().filter_map(|event| match event.kind { EventKind::DamageApplied { target, by: Some(by), .. } if by.0 == 0 => Some(target.0), _ => None }).collect();
+            struck.sort();
+            let friendly = battle.state().social.iter().filter(|event| event.kind == SocialKind::FriendlyFire).count();
+            return (struck, friendly);
+        }
+    };
+    // A cone opens one band past its target: bands 2 and 3, whoever stands there.
+    assert_eq!(hit_by("spray", 2).0, [2, 3, 4]);
+    // A line passes through everyone between the caster and the target, the ally included.
+    assert_eq!(hit_by("lance", 3).0, [1, 2, 3, 4]);
+    assert_eq!(hit_by("lance", 2).0, [1, 2]);
+    // A chain jumps to the nearest others on the target's side: from 5 at band 4 to the two at band 3.
+    assert_eq!(hit_by("arc", 5).0, [3, 4, 5]);
+    // A row is a formation rank on the target's side, wherever its members stand.
+    assert_eq!(hit_by("sweep", 3).0, [2, 3]);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn blows_that_land_on_a_friend_are_recorded_as_friendly_fire_once_each_with_their_cause() {
+    use a2_battle::{Battle, EventKind, Recorder, SocialKind, Step};
+    let (dir, lab) = extended("friendly", "ability \"lance\" tags=\"area\" {\n    intent \"damage\" \"area\"\n    phases startup=0 recovery=20\n    selector \"enemy\" range=\"9\" shape=\"line\"\n    effect \"damage\" power=6 channel=\"blunt\" accuracy=200\n}\n");
+    let place = |id: u16, side: u8, band: u8| { let mut fighter = human(&lab, id, side); fighter.placement = a2_battle::Placement { band, slot: 0, zone: None }; fighter };
+    let mut caster = place(0, 0, 0);
+    caster.build.abilities = vec![ability(&lab, "lance")];
+    let mut fight = setup(vec![caster, place(1, 0, 1), place(2, 1, 2)], 3);
+    fight.arena.bands = 3;
+    let mut battle = Battle::new(&lab.pack, &fight, Recorder::Log);
+    loop {
+        let Step::Need(request) = battle.advance() else { panic!("the fight ended early") };
+        if request.actor.0 != 0 { battle.submit(request.actor, intent(lab.pack.core.wait, None)).unwrap(); continue; }
+        battle.submit(request.actor, intent(ability(&lab, "lance"), Some(2))).unwrap();
+        let _ = battle.advance();
+        break;
+    }
+    let friendly: Vec<_> = battle.state().social.iter().filter(|event| event.kind == SocialKind::FriendlyFire).collect();
+    assert_eq!(friendly.len(), 1, "one friend was struck, once");
+    assert_eq!((friendly[0].subject.0, friendly[0].object.map(|object| object.0)), (0, Some(1)));
+    let cause = battle.log().get(friendly[0].cause).unwrap();
+    assert!(matches!(cause.kind, EventKind::AttackResolved { attacker, target, .. } if attacker.0 == 0 && target.0 == 1), "the social fact points at the blow that made it");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn rescue_abandonment_and_mercy_are_each_recorded_once_per_situation() {
+    use a2_battle::{EventKind, LifeState, SocialKind};
+    let lab = lab();
+    // Rescue: a party that holds the field reaches its fallen. Abandonment: a runner leaves someone down or dead behind.
+    let scenario = lab.scenario("party-3v3-wolves").unwrap();
+    let (mut rescues, mut abandonments) = (0, 0);
+    for seed in 1..=300 {
+        let (_, outcome) = lab.fight(scenario, seed, &scenario.cells()[0], a2_battle::Recorder::Log);
+        for carry in &outcome.carryover {
+            let rescued: Vec<_> = outcome.social.iter().filter(|event| event.kind == SocialKind::AllyRescued && event.object == Some(carry.actor)).collect();
+            let stabilized = outcome.log.events.iter().filter(|event| matches!(event.kind, EventKind::Stabilized { actor, by } if actor == carry.actor && by != actor)).count();
+            assert_eq!(rescued.len(), stabilized, "seed {seed}: one rescue per stabilization of {:?}", carry.actor);
+            for event in &rescued { assert!(matches!(outcome.log.get(event.cause).unwrap().kind, EventKind::Stabilized { actor, .. } if actor == carry.actor)); }
+            rescues += rescued.len();
+            let abandoned: Vec<_> = outcome.social.iter().filter(|event| event.kind == SocialKind::AllyAbandoned && event.subject == carry.actor).collect();
+            assert!(abandoned.len() <= 1, "seed {seed}: a fugitive abandons their side once, not once per casualty");
+            if !abandoned.is_empty() { assert_eq!(carry.status, LifeState::Fled); }
+            abandonments += abandoned.len();
+        }
+    }
+    assert!(rescues > 0 && abandonments > 0, "both situations arose: {rescues} rescues, {abandonments} abandonments");
+
+    // Mercy: a victor who takes prisoners leaves the fallen alive, and it is recorded once per person spared.
+    let mut merciful = human(&lab, 0, 0);
+    merciful.doctrine = doctrine(&lab, "honorable");
+    let mut spared = 0;
+    for seed in 1..=40 {
+        let outcome = a2_battle::resolve(&lab.pack, &setup(vec![merciful.clone(), human(&lab, 1, 1)], seed), &mut a2_battle::Doctrine::new(&lab.pack), a2_battle::Recorder::Log);
+        let loser = outcome.carryover.iter().find(|carry| carry.actor.0 == 1).unwrap();
+        let mercy: Vec<_> = outcome.social.iter().filter(|event| event.kind == SocialKind::MercyShown).collect();
+        if loser.status == LifeState::Downed {
+            assert_eq!(mercy.len(), 1, "seed {seed}");
+            assert!(loser.alive);
+            assert!(matches!(outcome.log.get(mercy[0].cause).unwrap().kind, EventKind::MercyShown { actor, to } if actor.0 == 0 && to.0 == 1));
+            spared += 1;
+        } else { assert!(mercy.is_empty(), "seed {seed}: mercy with nobody to spare"); }
+    }
+    assert!(spared > 0, "an honorable victor spared someone");
+}
+
+#[test]
+fn a_timed_parry_turns_the_blow_and_draws_the_answering_cut() {
+    use a2_battle::pack::GuardKind;
+    use a2_battle::{Battle, Decider, EventKind, Recorder, Step};
+    let lab = lab();
+    let (parry, counter) = (ability(&lab, "parry"), ability(&lab, "counter-cut"));
+    let mut turned = 0;
+    for seed in 1..=30 {
+        let mut battle = Battle::new(&lab.pack, &setup(vec![human(&lab, 0, 0), human(&lab, 1, 1)], seed), Recorder::Log);
+        let mut swinger = a2_battle::Doctrine::new(&lab.pack);
+        let outcome = loop {
+            match battle.advance() {
+                Step::Done(outcome) => break outcome,
+                Step::Need(request) => {
+                    // The defender does nothing but hold a parry ready, again and again.
+                    let choice = if request.actor.0 == 1 { Single { want: parry, wait: lab.pack.core.wait }.choose(&request.view) } else { swinger.choose(&request.view) };
+                    battle.submit(request.actor, choice).unwrap();
+                }
+            }
+        };
+        for (index, event) in outcome.log.events.iter().enumerate() {
+            let EventKind::GuardResolved { defender, kind: GuardKind::Parry, held: true, absorbed, .. } = event.kind else { continue; };
+            assert_eq!(defender.0, 1);
+            assert!(absorbed > 0, "a parry that holds takes the whole blow");
+            let blow = event.cause.unwrap();
+            assert!(!outcome.log.events.iter().any(|later| later.cause == Some(blow) && matches!(later.kind, EventKind::DamageApplied { target, .. } if target.0 == 1)), "seed {seed}: a turned blow reached the body");
+            // The answer follows as a reaction caused by the parry itself.
+            assert!(outcome.log.events[index..].iter().any(|later| later.cause == Some(event.id) && matches!(later.kind, EventKind::Reacted { actor, ability, against } if actor.0 == 1 && ability == counter && against.0 == 0)), "seed {seed}: no answering cut after a held parry");
+            turned += 1;
+        }
+    }
+    assert!(turned > 0, "a parry held at the right moment across thirty fights");
+}
+
+#[test]
+fn a_medic_stabilizes_once_and_can_get_the_fallen_back_up_when_nothing_is_near() {
+    use a2_battle::{Battle, Decider, EventKind, LifeState, Recorder, Step};
+    let lab = lab();
+    let (stabilize, rouse) = (ability(&lab, "stabilize"), ability(&lab, "rouse"));
+    let mut hurt = human(&lab, 0, 0);
+    hurt.start_gauges = vec![(lab.pack.core.vitality, 1)];
+    // The enemy strikes once and is then removed by the game layer, leaving the medic free to work.
+    let mut fight = setup(vec![hurt, human(&lab, 1, 0), human(&lab, 2, 1)], 2);
+    fight.script = vec![a2_battle::ScriptStep { when: a2_battle::ScriptWhen::At(40), action: a2_battle::ScriptAction::Remove(a2_battle::ActorId(2)) }];
+    fight.sides[1].objective = a2_battle::Objective::Stall;
+    // A third side keeps the fight open after the enemy is gone, far away and idle.
+    let mut bystander = human(&lab, 3, 2);
+    bystander.placement.band = 3;
+    fight.arena.bands = 4;
+    fight.sides.push(a2_battle::SideSetup { id: a2_battle::SideId(2), objective: a2_battle::Objective::Stall, orders: vec![] });
+    fight.combatants.push(bystander);
+    fight.limits.max_ticks = 400;
+    let mut battle = Battle::new(&lab.pack, &fight, Recorder::Log);
+    let mut enemy = a2_battle::Doctrine::new(&lab.pack);
+    let outcome = loop {
+        match battle.advance() {
+            Step::Done(outcome) => break outcome,
+            Step::Need(request) => {
+                let choice = match request.actor.0 {
+                    1 => {
+                        let wanted = if request.view.legal.iter().any(|legal| legal.ability == stabilize) { stabilize } else { rouse };
+                        Single { want: wanted, wait: lab.pack.core.wait }.choose(&request.view)
+                    }
+                    2 => enemy.choose(&request.view),
+                    _ => intent(lab.pack.core.wait, None),
+                };
+                battle.submit(request.actor, choice).unwrap();
+            }
+        }
+    };
+    let count = |test: fn(&EventKind) -> bool| outcome.log.events.iter().filter(|event| test(&event.kind)).count();
+    assert_eq!(count(|kind| matches!(kind, EventKind::Stabilized { actor, .. } if actor.0 == 0)), 1, "stabilizing is offered only until it has been done");
+    let roused = outcome.carryover.iter().find(|carry| carry.actor.0 == 0).unwrap();
+    assert_eq!(roused.status, LifeState::Active, "the fallen fighter was got back up");
+    assert_eq!(roused.vitality, 15, "they rise with what rousing gives and no more");
+}

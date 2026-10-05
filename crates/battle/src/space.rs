@@ -9,6 +9,17 @@ use crate::record::{Condition, EventKind};
 use crate::expr::Selector;
 use crate::setup::LifeState;
 
+/// How a combatant comes to change bands.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Travel {
+    /// On its own feet, turning its back on whoever it is locked with.
+    Free,
+    /// On its own feet, slowly enough to give nobody an opening.
+    Careful,
+    /// Shoved or dragged.
+    Forced,
+}
+
 impl Battle<'_> {
     pub(crate) fn distance(&self, a: usize, b: usize) -> u8 { self.st.actors[a].band.abs_diff(self.st.actors[b].band) }
 
@@ -150,40 +161,50 @@ impl Battle<'_> {
         }
     }
 
-    /// Moves a combatant along the line. Leaving a band where enemies hold it in melee
-    /// gives each of them their reaction first; a blow that drops the mover stops the move.
-    pub(crate) fn relocate(&mut self, actor: usize, to: u8, forced: bool, cause: EventId, depth: u8) -> bool {
+    /// Moves a combatant along the line. Leaving enemies it is locked with gives each of
+    /// them their reaction first unless the move is forced or careful, and a blow that
+    /// drops the mover stops the move. Advancing, a mover is stopped and engaged by the
+    /// first enemy front-liner with room to hold it: that is what a front line is.
+    pub(crate) fn relocate(&mut self, actor: usize, to: u8, how: Travel, cause: EventId, depth: u8) -> bool {
         let from = self.st.actors[actor].band;
         let to = to.min(self.st.bands - 1);
-        if from == to { return false; }
-        if !forced {
+        if from == to {
+            // Driven against the edge of the field: nowhere to go, and the footing pays.
+            if how == Travel::Forced { self.shake(actor, self.pack.rules.collision_poise, None, cause); }
+            return false;
+        }
+        if how == Travel::Free {
             for engager in self.st.actors[actor].engaged.clone() {
                 let tags = self.pack.species[self.st.actors[actor].species.index()].tags.as_slice();
                 self.fire(TriggerKind::LeavesReach, usize::from(engager), Some(actor), Some(tags), cause, depth);
                 if self.st.actors[actor].life != LifeState::Active || self.helpless(actor) { return false; }
             }
         }
-        // A front line holds: a mover cannot pass a band where an enemy still has room to stop it.
         let step: i16 = if to > from { 1 } else { -1 };
+        // Advancing means moving away from the end of the line the mover's side started at.
+        let advancing = how != Travel::Forced && i16::from(self.st.sides[usize::from(self.st.actors[actor].side)].home) == -step;
         let mut band = from;
-        while band != to {
+        let mut held = if advancing { self.holder(actor, from) } else { None };
+        while held.is_none() && band != to {
             band = (i16::from(band) + step) as u8;
-            if !forced && band != to && self.holder(actor, band).is_some() { break; }
+            if advancing { held = self.holder(actor, band); }
         }
-        self.disengage_all(actor);
-        self.st.actors[actor].band = band;
-        let id = self.st.actors[actor].id;
-        let event = self.emit(EventKind::Moved { actor: id, from, to: band, forced }, Some(cause));
-        if let Some(holder) = self.holder(actor, band) { self.engage(holder, actor, event); }
-        true
+        if band != from {
+            self.disengage_all(actor);
+            self.st.actors[actor].band = band;
+            let id = self.st.actors[actor].id;
+            let event = self.emit(EventKind::Moved { actor: id, from, to: band, forced: how == Travel::Forced }, Some(cause));
+            if let Some(holder) = held { self.engage(holder, actor, event); }
+        } else if let Some(holder) = held { self.engage(holder, actor, cause); }
+        band != from
     }
 
-    /// The lowest-id enemy in `band` that stands in front and has room to engage `mover`.
+    /// The lowest-id enemy in `band` that stands in front, is free to act and has room to engage `mover`.
     fn holder(&self, mover: usize, band: u8) -> Option<usize> {
         let side = self.st.actors[mover].side;
-        self.st.actors.iter().enumerate().find(|(_, other)| {
-            other.side != side && other.life == LifeState::Active && other.band == band && other.slot == 0
-                && other.engaged.len() < usize::from(self.pack.bodies[other.body.index()].engage.max(1))
+        self.st.actors.iter().enumerate().find(|(index, other)| {
+            other.side != side && other.life == LifeState::Active && other.band == band && other.slot == 0 && !self.helpless(*index)
+                && (other.engaged.binary_search(&(mover as u16)).is_ok() || other.engaged.len() < usize::from(self.pack.bodies[other.body.index()].engage.max(1)))
         }).map(|(index, _)| index)
     }
 

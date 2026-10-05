@@ -4,7 +4,7 @@ species "human" body="humanoid" doctrine="swing" downed=#true tags="humanoid per
     attribute "endurance" 10
     attribute "perception" 10
     attribute "will" 10
-    gauges "blood" "stamina" "shock" "poise"
+    gauges "blood" "stamina" "shock" "poise" "morale"
     natural "fists"
     ability "guard"
     ability "dodge"
@@ -13,4 +13,38 @@ species "human" body="humanoid" doctrine="swing" downed=#true tags="humanoid per
     ability "surrender"
     ability "recover-weapon"
     ability "stabilize"
+    ability "rouse"
+    ability "advance"
+    ability "withdraw"
+    ability "disengage"
+    ability "protect"
+    ability "rally"
+}
+
+// Fast, light, and never alone by choice.
+species "dire-wolf" body="quadruped" doctrine="wolf-pack" bulk=800 tags="beast" {
+    attribute "might" 10
+    attribute "agility" 12
+    attribute "endurance" 7
+    attribute "perception" 10
+    attribute "will" 6
+    gauges "blood" "stamina" "shock" "poise" "morale"
+    natural "fangs"
+    ability "advance"
+    ability "withdraw"
+}
+
+// Small, stubborn, and better in a line than alone.
+species "kobold" body="humanoid" doctrine="kobold-guard" bulk=750 tags="humanoid" {
+    attribute "might" 8
+    attribute "agility" 9
+    attribute "endurance" 7
+    attribute "perception" 9
+    attribute "will" 8
+    gauges "blood" "stamina" "shock" "poise" "morale"
+    natural "fists"
+    ability "guard"
+    ability "advance"
+    ability "withdraw"
+    ability "recover-weapon"
 }

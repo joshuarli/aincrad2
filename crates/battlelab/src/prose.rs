@@ -90,3 +90,29 @@ pub fn mirror_duels(lab: &Lab, _: bool) -> SuiteResult {
     }
     Ok(format!("100 duels narrated, {} full-tier sentences, structure and coverage hold", sentences))
 }
+
+/// Party fights told short: the summary stays within its limit and still tells every
+/// death, severing, rout and rescue.
+pub fn party_fights(lab: &Lab, _: bool) -> SuiteResult {
+    let mut told = 0;
+    for name in ["party-3v3-wolves", "party-vs-kobolds", "party-leader-death"] {
+        let scenario = lab.scenario(name).map_err(|error| error.to_string())?;
+        let cell = scenario.cells().remove(0);
+        for seed in 1..=50 {
+            let (instance, outcome) = lab.fight(scenario, seed, &cell, Recorder::Log);
+            let dossier = lab.dossier(&instance);
+            let source = Source { pack: &lab.pack, text: &lab.text, setup: &instance.setup, dossier: &dossier, log: &outcome.log, trace: None };
+            let reading = Reading::new(source);
+            let (full, summary) = (narrate(&reading, Tier::Full, Viewpoint::Omniscient), narrate(&reading, Tier::Summary, Viewpoint::Omniscient));
+            audit(source, &full, &summary, reading.hits).map_err(|error| format!("{name} seed {seed}: {error}"))?;
+            if summary.sentences.len() > crate::bounds::PARTY_SUMMARY_SENTENCES { return Err(format!("{name} seed {seed}: the summary runs to {} sentences", summary.sentences.len())); }
+            for event in &outcome.log.events {
+                if matches!(event.kind, EventKind::Died { .. } | EventKind::PartSevered { .. } | EventKind::Routed { .. } | EventKind::Stabilized { .. }) && !summary.covers(event.id) {
+                    return Err(format!("{name} seed {seed}: the summary leaves out event #{} ({})", event.id.0, event.kind.key()));
+                }
+            }
+            told += 1;
+        }
+    }
+    Ok(format!("{told} party fights: every summary is within {} sentences and tells every death, severing, rout and rescue", crate::bounds::PARTY_SUMMARY_SENTENCES))
+}

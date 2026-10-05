@@ -66,7 +66,7 @@ impl Battle<'_> {
                 let body = &pack.bodies[self.st.actors[target].body.index()];
                 let Some(part) = (0..body.parts.len()).find(|&index| body.parts[index].tags.contains(part) && self.st.actors[target].parts[index].condition != Condition::Gone) else { return; };
                 let def = &pack.wounds[wound.index()];
-                self.st.actors[target].wounds.push(crate::state::WoundState { part: PartId(part as u8), wound: *wound, severity: def.severity, treated: false, old: false });
+                self.st.actors[target].wounds.push(crate::state::WoundState { part: PartId(part as u8), wound: *wound, severity: def.severity, treated: false, old: false, bled: 0 });
                 self.st.actors[target].dirty = true;
                 let id = self.st.actors[target].id;
                 let event = self.emit(EventKind::WoundCreated { target: id, part: PartId(part as u8), kind: *wound, severity: def.severity }, Some(ctx.cause));
@@ -80,7 +80,7 @@ impl Battle<'_> {
                 }
             }
             Effect::ShiftTime { ticks, who } => { let subject = pick(who); if self.st.actors[subject].life == LifeState::Active { self.shift_time(subject, *ticks); } }
-            Effect::Move { dir, bands } => {
+            Effect::Move { dir, bands, careful } => {
                 // The mover is the actor; `target` is who it moves toward or away from.
                 let from = self.st.actors[ctx.actor].band;
                 let step = match dir {
@@ -89,7 +89,7 @@ impl Battle<'_> {
                 };
                 let limit = if *dir == MoveDir::Toward { i16::from(from.abs_diff(self.st.actors[target].band)) } else { i16::from(*bands) };
                 let to = (i16::from(from) + step * i16::from(*bands).min(limit)).clamp(0, i16::from(self.st.bands) - 1) as u8;
-                self.relocate(ctx.actor, to, false, ctx.cause, ctx.depth);
+                self.relocate(ctx.actor, to, if *careful { crate::space::Travel::Careful } else { crate::space::Travel::Free }, ctx.cause, ctx.depth);
             }
             Effect::Push { bands } | Effect::Pull { bands } => {
                 if !present(self, target) || target == ctx.actor { return; }
@@ -103,7 +103,7 @@ impl Battle<'_> {
                     if next < 0 || next >= i16::from(self.st.bands) || (matches!(effect, Effect::Pull { .. }) && to == origin) { break; }
                     to = next as u8;
                 }
-                self.relocate(target, to, true, ctx.cause, ctx.depth);
+                self.relocate(target, to, crate::space::Travel::Forced, ctx.cause, ctx.depth);
             }
             Effect::Summon { species, count } => {
                 let def = &pack.species[species.index()];
@@ -147,6 +147,7 @@ impl Battle<'_> {
                 self.st.actors[target].stable = true;
                 let (id, by) = (self.st.actors[target].id, self.st.actors[ctx.actor].id);
                 let event = self.emit(EventKind::Stabilized { actor: id, by }, Some(ctx.cause));
+                if let Some(status) = pack.core.stabilized { self.apply_status(target, crate::statuses::Applying { held: true, ..crate::statuses::Applying::new(status, Some(ctx.actor)) }, event); }
                 if target != ctx.actor {
                     self.st.actors[ctx.actor].rescues += 1;
                     self.st.social.push(SocialEvent { kind: SocialKind::AllyRescued, subject: by, object: Some(id), cause: event });
@@ -165,6 +166,25 @@ impl Battle<'_> {
                 fighter.mods_dirty = true;
                 let (id, equipment) = (fighter.id, fighter.gear[gear].def);
                 self.emit(EventKind::ItemRecovered { actor: id, equipment, part: PartId(hand as u8) }, Some(ctx.cause));
+            }
+            Effect::Rouse { vitality } => {
+                if self.st.actors[target].life != LifeState::Downed || !self.st.actors[target].stable { return; }
+                let fighter = &mut self.st.actors[target];
+                fighter.life = LifeState::Active;
+                fighter.downed_for = 0;
+                let gauge = &mut fighter.gauges[pack.core.vitality.index()];
+                let (from, to) = (gauge.cur, (*vitality).clamp(1, gauge.max.max(1)));
+                gauge.cur = to;
+                let id = fighter.id;
+                self.st.recount = true;
+                let event = self.emit(EventKind::GaugeChanged { actor: id, gauge: pack.core.vitality, from, to }, Some(ctx.cause));
+                for status in [pack.core.downed, pack.core.stabilized].into_iter().flatten() {
+                    if let Some(index) = self.st.actors[target].statuses.iter().position(|held| held.status == status) { self.remove_status(target, index, event); }
+                }
+                self.st.actors[target].stable = false;
+                // Back on the timeline: a moment to find their feet, then a decision.
+                let at = self.st.now + pack.rules.opening_ticks;
+                for clock in 0..self.st.actors[target].clocks.len() { self.reset_clock(target, clock as u8, at); }
             }
             Effect::Tempo => {
                 if self.st.actors[target].life != LifeState::Active { return; }

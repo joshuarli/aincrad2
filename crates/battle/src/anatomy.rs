@@ -29,9 +29,10 @@ impl Battle<'_> {
         let mut shock = pm(delivered.max(0), channel_def.shock);
         if let Some(part) = part && delivered > 0 {
             let def = &body.parts[part];
+            let integrity = pm(def.integrity, self.st.actors[target].bulk).max(1);
             self.st.actors[target].parts[part].damage += delivered;
             // The wound is chosen by how deep this one blow went into the part.
-            let depth = share(delivered, def.integrity);
+            let depth = share(delivered, integrity);
             let depth = if degree == Degree::Precise { pm(depth, rules.precise_depth) } else { depth };
             // Eligible wound kinds, in id order. More kinds than this fit one blow only in a pack
             // that should be split by channel; the excess is ignored.
@@ -53,14 +54,14 @@ impl Battle<'_> {
                 let wound = &pack.wounds[chosen];
                 cripples = wound.cripples;
                 shock += wound.shock;
-                self.st.actors[target].wounds.push(crate::state::WoundState { part: PartId(part as u8), wound: WoundId(chosen as u8), severity: wound.severity, treated: false, old: false });
+                self.st.actors[target].wounds.push(crate::state::WoundState { part: PartId(part as u8), wound: WoundId(chosen as u8), severity: wound.severity, treated: false, old: false, bled: 0 });
                 // Only a wound that impairs the part changes what the body can do.
                 if wound.penalty != 0 { self.st.actors[target].dirty = true; }
                 let wound_event = self.emit(EventKind::WoundCreated { target: target_id, part: PartId(part as u8), kind: WoundId(chosen as u8), severity: wound.severity }, Some(event));
                 self.detail(wound_event, Detail::Wound { depth, candidates: candidates.len() as u16, roll });
                 self.st.actors[target].moments[Moment::Wounded as usize] = self.st.now + 1;
             }
-            let portion = share(self.st.actors[target].parts[part].damage, def.integrity);
+            let portion = share(self.st.actors[target].parts[part].damage, integrity);
             let (to, threshold) = if portion >= channel_def.sever_at { (Condition::Gone, channel_def.sever_at) }
                 else if portion >= body.crippled_at || cripples { (Condition::Crippled, body.crippled_at) }
                 else if portion >= body.wounded_at { (Condition::Wounded, body.wounded_at) }
@@ -77,6 +78,7 @@ impl Battle<'_> {
             self.st.actors[by].dealt += lost;
             let fighter = &mut self.st.actors[target];
             fighter.last_attacker = Some(by as u16);
+            match fighter.threat.iter_mut().find(|(enemy, _)| usize::from(*enemy) == by) { Some(entry) => entry.1 += lost, None => fighter.threat.push((by as u16, lost)) }
             if let Err(at) = fighter.attackers.binary_search(&(by as u16)) { fighter.attackers.insert(at, by as u16); }
         }
         // What the damage did to the body takes effect now, as its consequence: collapse
@@ -215,7 +217,9 @@ impl Battle<'_> {
             if let Some(morale) = pack.core.morale {
                 // Leaders steady those who can see them, so their loss is felt on top of the death itself.
                 let steadied = self.st.actors.iter().enumerate().filter(|(index, other)| *index != ally && other.side == side && other.leader && other.life == LifeState::Active).map(|(index, _)| self.stat(index, pack.core.leadership)).max().unwrap_or(0);
-                let hit = pm(loss + if leader { pack.rules.morale_leader_fell } else { 0 }, (1000 - steadied).max(0));
+                // The thinner a side's cohesion has worn, the harder each further loss lands.
+                let cohesion = self.st.sides[usize::from(side)].cohesion;
+                let hit = pm(pm(loss + if leader { pack.rules.morale_leader_fell } else { 0 }, (1000 - steadied).max(0)), 2000 - cohesion);
                 self.change_gauge(ally, morale, -hit, cause, false);
             }
             if let Some(rage) = pack.core.rage { self.change_gauge(ally, rage, pack.rules.rage_ally_fell, cause, false); }

@@ -39,3 +39,19 @@ status "collapsed" tags="pain control" {
 }
 // A weapon lies dropped and a hand could still take it up.
 status "disarmed" tags="disarmed"
+// Nerve going: the hands are less sure.
+status "shaken" tags="morale" {
+    modifier stat="accuracy" kind="stage" amount=-1 category="morale"
+    modifier stat="guard" kind="stage" amount=-1 category="morale"
+}
+// Nerve gone: nothing matters but getting away. What is possible narrows; who decides does not change.
+status "broken" tags="morale" {
+    modifier stat="accuracy" kind="stage" amount=-2 category="morale"
+    bias "compel" "escape"
+}
+status "protecting" tags="stance"
+status "parrying" tags="stance" {
+    defend "parry" bonus=20
+}
+// Down, but no longer slipping away.
+status "stabilized" tags="stabilized"

@@ -156,6 +156,8 @@ impl Names {
             "proficiency" => Quantity::Proficiency,
             "retreat-threshold" => Quantity::RetreatThreshold,
             "potion-threshold" => Quantity::PotionThreshold,
+            "threat" => Quantity::Threat,
+            "distance" => Quantity::Distance,
             "of-actor" => Quantity::OfActor(Box::new(self.quantity(at, call.args.first().ok_or_else(|| at.error("of-actor needs a quantity"))?)?)),
             other => match other.parse::<i32>() { Ok(value) if call.args.is_empty() => Quantity::Const(value), _ => return Err(at.error(format!("unknown quantity {other}"))) },
         })
@@ -252,7 +254,8 @@ impl Names {
             "wound" => { at.allow(&["wound", "part"], &[])?; Effect::Wound { wound: WoundId(self.get(at, "wound", at.need_str("wound")?)? as u8), part: self.tag(at.need_str("part")?) } }
             "sever" => { at.allow(&["part"], &[])?; Effect::Sever { part: self.tag(at.need_str("part")?) } }
             "shift-time" => { at.allow(&["ticks", "who"], &[])?; Effect::ShiftTime { ticks: at.need_int("ticks")?, who: who(at)? } }
-            "move" => { at.allow(&["dir", "bands"], &[])?; Effect::Move { dir: match at.need_str("dir")? { "toward" => MoveDir::Toward, "away" => MoveDir::Away, other => return Err(at.error(format!("unknown direction {other}"))) }, bands: at.int_or("bands", 1)? } }
+            "move" => { at.allow(&["dir", "bands", "careful"], &[])?; Effect::Move { dir: match at.need_str("dir")? { "toward" => MoveDir::Toward, "away" => MoveDir::Away, other => return Err(at.error(format!("unknown direction {other}"))) }, bands: at.int_or("bands", 1)?, careful: at.prop_bool("careful")? } }
+            "rouse" => { at.allow(&["vitality"], &[])?; Effect::Rouse { vitality: at.need_int("vitality")? } }
             "push" => { at.allow(&["bands"], &[])?; Effect::Push { bands: at.int_or("bands", 1)? } }
             "pull" => { at.allow(&["bands"], &[])?; Effect::Pull { bands: at.int_or("bands", 1)? } }
             "summon" => { at.allow(&["species", "count"], &[])?; Effect::Summon { species: SpeciesId(self.get(at, "species", at.need_str("species")?)?), count: at.int_or("count", 1)? } }
@@ -435,10 +438,10 @@ pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> {
 
     for source in of("wound") {
         let at = At::top(source);
-        at.allow(&[], &["channels", "depth", "part-tags", "severity", "bleed", "penalty", "shock", "permanent", "heal-days", "needs-treatment", "treat", "weight", "cripples"])?;
+        at.allow(&[], &["channels", "depth", "part-tags", "severity", "bleed", "clots", "penalty", "shock", "permanent", "heal-days", "needs-treatment", "treat", "weight", "cripples"])?;
         let depth = at.kid("depth")?.ok_or_else(|| at.error("missing field depth"))?;
         let mut def = WoundDef {
-            name: source.name()?.to_owned(), depth_min: depth.arg_int(0)?, depth_max: depth.arg_int(1)?, severity: at.field_int("severity", 1)?, bleed: at.field_int("bleed", 0)?,
+            name: source.name()?.to_owned(), depth_min: depth.arg_int(0)?, depth_max: depth.arg_int(1)?, severity: at.field_int("severity", 1)?, bleed: at.field_int("bleed", 0)?, clots: at.field_int("clots", 0)?,
             penalty: at.field_int("penalty", 0)?, shock: at.field_int("shock", 0)?, permanent: at.flag("permanent")?, heal_days: at.field_int("heal-days", 0)?,
             needs_treatment: at.flag("needs-treatment")?, weight: at.field_int("weight", 1)?, cripples: at.flag("cripples")?, ..WoundDef::default()
         };
@@ -606,10 +609,10 @@ pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> {
 
     for source in of("species") {
         let at = At::top(source);
-        at.allow(&["body", "doctrine", "downed", "tags", "mirrors-monster"], &["attribute", "gauges", "natural", "ability", "source"])?;
+        at.allow(&["body", "doctrine", "downed", "tags", "bulk", "mirrors-monster"], &["attribute", "gauges", "natural", "ability", "source"])?;
         let mut def = SpeciesDef {
             name: source.name()?.to_owned(), body: BodyPlanId(names.get(at, "body-plan", at.need_str("body")?)?), attributes: vec![0; pack.attributes.len()],
-            doctrine: DoctrineId(names.get(at, "doctrine", at.need_str("doctrine")?)?), tags: names.tag_list(at.prop_str("tags")), downed: at.prop_bool("downed")?, ..SpeciesDef::default()
+            doctrine: DoctrineId(names.get(at, "doctrine", at.need_str("doctrine")?)?), tags: names.tag_list(at.prop_str("tags")), downed: at.prop_bool("downed")?, bulk: at.int_or("bulk", 1000)?, ..SpeciesDef::default()
         };
         for attribute in at.named("attribute") { def.attributes[usize::from(names.get(attribute, "attribute", attribute.arg_str(0)?)?)] = attribute.arg_int(1)?; }
         if let Some(gauges) = at.kid("gauges")? { for gauge in gauges.args_str()? { def.gauges.push(names.gauge(gauges, gauge)?); } }
@@ -675,7 +678,7 @@ fn rules(at: At<'_>) -> Result<Rules> {
     at.allow(&[], &["upkeep-ticks", "rate-band", "recovery-floor", "margin-spread", "graze-band", "crit-margin", "graze-damage", "crit-coverage", "open-crit-shift", "evasion-startup", "evasion-recovery",
         "aim-focus", "aim-penalty", "capacity-wounded", "capacity-crippled", "debt-ticks", "health-bands", "poise-reset", "downed-upkeeps", "read-thresholds", "flee-edge", "known-confidence",
         "cohesion-loss", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "precise-depth",
-        "signature-gain", "signature-read", "unread-eta"])?;
+        "signature-gain", "signature-read", "unread-eta", "collision-poise", "threat-step", "threshold-slack"])?;
     let band = at.kid("rate-band")?.ok_or_else(|| at.error("missing field rate-band"))?;
     let rules = Rules {
         upkeep_ticks: at.need_field_int("upkeep-ticks")?, rate_min: band.arg_int(0)?, rate_max: band.arg_int(1)?, recovery_floor: at.need_field_int("recovery-floor")?,
@@ -687,7 +690,7 @@ fn rules(at: At<'_>) -> Result<Rules> {
         flee_edge: at.field_int("flee-edge", 0)?, known_confidence: at.field_int("known-confidence", 128)?, cohesion_loss: at.field_int("cohesion-loss", 0)?, opening_ticks: at.field_int("opening-ticks", 0)?,
         morale_ally_fell: at.field_int("morale-ally-fell", 0)?, morale_leader_fell: at.field_int("morale-leader-fell", 0)?, morale_ally_fled: at.field_int("morale-ally-fled", 0)?, morale_hurt: at.field_int("morale-hurt", 0)?,
         momentum_gain: at.field_int("momentum-gain", 0)?, momentum_loss: at.field_int("momentum-loss", 0)?, rage_hurt: at.field_int("rage-hurt", 0)?, rage_ally_fell: at.field_int("rage-ally-fell", 0)?,
-        precise_depth: at.field_int("precise-depth", 1000)?, signature_gain: at.field_int("signature-gain", 0)?, signature_read: at.field_int("signature-read", 0)?, unread_eta: at.field_int("unread-eta", 0)?,
+        precise_depth: at.field_int("precise-depth", 1000)?, signature_gain: at.field_int("signature-gain", 0)?, signature_read: at.field_int("signature-read", 0)?, unread_eta: at.field_int("unread-eta", 0)?, collision_poise: at.field_int("collision-poise", 0)?, threat_step: at.field_int("threat-step", 10)?, threshold_slack: at.field_int("threshold-slack", 0)?,
     };
     if rules.upkeep_ticks == 0 { return Err(at.error("upkeep-ticks must be positive")); }
     if rules.rate_min <= 0 || rules.rate_min > rules.rate_max { return Err(at.error("rate-band needs 0 < min <= max")); }
@@ -700,7 +703,7 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
     const GAUGES: &[&str] = &["vitality", "blood", "stamina", "shock", "poise", "morale", "momentum", "barrier", "control", "rage"];
     const STATS: &[&str] = &["rate", "accuracy", "evasion", "guard", "power", "perception", "resolve", "leadership"];
     const ABILITIES: &[&str] = &["wait", "flee", "surrender"];
-    const STATUSES: &[&str] = &["staggered", "downed", "shaken", "broken", "disarmed"];
+    const STATUSES: &[&str] = &["staggered", "downed", "shaken", "broken", "disarmed", "stabilized"];
     const TAGS: &[&str] = &["tag-vital", "tag-limb", "tag-head"];
     const CAPACITIES: &[&str] = &["grip", "mobility"];
     let all: Vec<&str> = [GAUGES, STATS, ABILITIES, STATUSES, TAGS, CAPACITIES, &["signature"]].concat();
@@ -718,7 +721,7 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
         rate: stat("rate")?.ok_or_else(|| need("rate"))?, accuracy: stat("accuracy")?, evasion: stat("evasion")?, guard: stat("guard")?, power: stat("power")?, perception: stat("perception")?,
         resolve: stat("resolve")?, leadership: stat("leadership")?,
         wait: ability("wait")?.ok_or_else(|| need("wait"))?, flee: ability("flee")?, surrender: ability("surrender")?,
-        staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?, disarmed: status("disarmed")?,
+        staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?, disarmed: status("disarmed")?, stabilized: status("stabilized")?,
         grip: capacity("grip")?, mobility: capacity("mobility")?,
         signature: bound("signature")?.map(|(kid, value)| Ok::<_, miette::Report>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
         ..Core::default()
@@ -922,10 +925,11 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
         }
         let mut script = Vec::new();
         for step in at.named("script") {
-            step.allow(&["at", "remove"], &[])?;
+            step.allow(&["at", "remove", "bind"], &[])?;
+            if step.prop_bool("bind")? && vary.is_none() { return Err(step.error("a bound script step needs the scenario to declare a vary")); }
             let who = step.need_str("remove")?;
             if !names_seen.contains(&who) { return Err(step.error(format!("unknown combatant {who}"))); }
-            script.push(ScenarioScript { at: step.need_int("at")?, action: ScenarioAction::Remove(who.to_owned()) });
+            script.push(ScenarioScript { at: step.need_int("at")?, action: ScenarioAction::Remove(who.to_owned()), bound: step.prop_bool("bind")? });
         }
         let timeouts_below = match at.kid("expect")? { Some(expect) => { expect.allow(&["timeouts-below"], &[])?; expect.int_or("timeouts-below", 10)? } None => 10 };
         let metrics = at.named("metric").map(|metric| { metric.allow(&["per"], &[])?; Ok(metric.arg_str(0)?.to_owned()) }).collect::<Result<_>>()?;

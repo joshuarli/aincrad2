@@ -86,6 +86,8 @@ pub struct Perceived {
     pub helpless: bool,
     pub morale: MoraleState,
     pub leader: bool,
+    /// How much this combatant has hurt the viewer so far, in coarse steps.
+    pub threat: u8,
 }
 pub type PerceivedAlly = Perceived;
 pub type PerceivedEnemy = Perceived;
@@ -248,6 +250,8 @@ impl Battle<'_> {
         out.helpless = flag(|def| def.helpless) || other.life == LifeState::Downed;
         out.morale = other.morale;
         out.leader = other.leader;
+        let hurt = me.threat.iter().find(|(enemy, _)| usize::from(*enemy) == index).map_or(0, |(_, lost)| *lost);
+        out.threat = u8::try_from((hurt / pack.rules.threat_step.max(1)).min(255)).expect("clamped");
     }
 }
 
@@ -313,6 +317,7 @@ impl Lens for ViewLens<'_> {
     }
     fn proficiency(&self) -> i32 { if self.other.is_some() { 0 } else { self.view.me.proficiency } }
     fn thresholds(&self) -> (i32, i32) { if self.other.is_some() { (0, 0) } else { (self.view.me.retreat_below, self.view.me.potion_below) } }
+    fn regard(&self) -> (i32, i32) { self.other.map_or((0, 0), |other| (i32::from(other.threat), i32::from(other.distance))) }
     fn has_tag(&self, tag: TagId) -> bool {
         match self.other { None => self.view.me.tags.binary_search(&tag).is_ok(), Some(other) => self.pack.species[other.species.index()].tags.contains(&tag) }
     }

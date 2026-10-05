@@ -153,9 +153,122 @@ ability "recover-weapon" tags="recovery" {
 ability "stabilize" tags="treatment" {
     intent "treat"
     phases startup=18 recovery=8
-    selector "ally" range="engaged"
-    target-requires "has-tag(incapacitated)"
+    selector "ally" range="close"
+    target-requires "and(has-tag(incapacitated), not(has-tag(stabilized)))"
     effect "stabilize"
     telegraph at=0 cue="kneeling-down" specificity=1
+    interrupt by="stagger damage"
+}
+
+// Movement along the line. Each step takes time; turning away from an enemy in reach
+// gives them their reaction unless the withdrawal is slow and careful.
+ability "advance" tags="movement" {
+    intent "mobility"
+    phases startup=4 recovery=6
+    selector "enemy" range="9"
+    requires "not(in-range(engaged))"
+    effect "move" dir="toward" bands=1
+    telegraph at=0 cue="closing-in" specificity=1
+}
+ability "withdraw" tags="movement" {
+    intent "mobility"
+    phases startup=3 recovery=6
+    effect "move" dir="away" bands=1
+    telegraph at=0 cue="backing-off" specificity=1
+    interrupt by="stagger"
+}
+ability "disengage" tags="movement" {
+    intent "mobility"
+    phases startup=10 recovery=8
+    effect "move" dir="away" bands=1 careful=#true
+    telegraph at=0 cue="backing-off" specificity=1
+    interrupt by="stagger damage"
+}
+
+// Standing ready to step in front of blows meant for someone else.
+ability "protect" tags="defensive" {
+    intent "support"
+    phases startup=2 active=40 recovery=4
+    cost stamina=4
+    selector "ally" range="engaged"
+    effect "protect" status="protecting" ticks=42
+    telegraph at=0 cue="stepping-between" specificity=1
+}
+// A shout that steadies whoever can hear it.
+ability "rally" tags="speech" {
+    intent "speech" "support"
+    phases startup=3 recovery=6
+    selector "allies" range="close"
+    effect "restore" gauge="morale" amount=22
+    telegraph at=0 cue="drawing-breath" specificity=1
+    cooldown 90
+}
+// A timed deflection: it either turns the blow entirely or does nothing.
+ability "parry" tags="defensive" {
+    intent "defense"
+    phases startup=1 active=6 recovery=6
+    cost stamina=4
+    effect "apply-status" "parrying" ticks=6 who="actor"
+    telegraph at=0 cue="blade-angled" specificity=1
+}
+ability "counter-cut" tags="melee counter edged" {
+    intent "damage" "single"
+    selector "enemy"
+    cost stamina=4
+    effect "damage" scale=900
+    reaction on="parried" delay=6
+}
+
+// What a fighter with a free hand does to someone who turns their back in reach.
+ability "parting-cut" tags="melee counter edged" {
+    intent "damage" "single"
+    selector "enemy"
+    cost stamina=3
+    effect "damage" scale=800
+    reaction on="leaves-reach" delay=6
+}
+ability "parting-thrust" tags="melee counter pointed" {
+    intent "damage" "single"
+    selector "enemy"
+    cost stamina=3
+    effect "damage" scale=800
+    reaction on="leaves-reach" delay=6
+}
+ability "parting-blow" tags="melee counter heavy" {
+    intent "damage" "single"
+    selector "enemy"
+    cost stamina=4
+    effect "damage" scale=800
+    reaction on="leaves-reach" delay=8
+}
+
+// Beasts.
+ability "bite" tags="melee basic natural" {
+    intent "damage" "single"
+    phases startup=8 resolve=2 recovery=14
+    cost stamina=5
+    overdraw
+    selector "enemy"
+    effect "damage" scale=1000
+    telegraph at=0 cue="jaws-open" specificity=1
+    interrupt by="stagger"
+}
+ability "parting-snap" tags="melee counter natural" {
+    intent "damage" "single"
+    selector "enemy"
+    cost stamina=3
+    effect "damage" scale=800
+    reaction on="leaves-reach" delay=5
+}
+
+// Getting a stabilized companion back on their feet: they rise with very little left.
+ability "rouse" tags="treatment" {
+    intent "treat"
+    phases startup=14 recovery=8
+    cost stamina=6
+    selector "ally" range="close"
+    target-requires "has-tag(stabilized)"
+    effect "rouse" vitality=15
+    telegraph at=0 cue="hauling-up" specificity=1
     interrupt by="stagger damage"
 }

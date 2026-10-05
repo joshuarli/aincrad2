@@ -47,11 +47,12 @@ impl Battle<'_> {
         for threshold in &def.thresholds {
             let state = self.st.actors[actor].gauges[gauge.index()];
             let portion = crate::num::share(state.cur, state.max);
-            let wanted = if threshold.below { portion < threshold.share } else { portion >= threshold.share };
+            let slack = pack.rules.threshold_slack;
+            let (crossed, cleared) = if threshold.below { (portion < threshold.share, portion >= threshold.share + slack) } else { (portion >= threshold.share, portion < threshold.share - slack) };
             let held = self.st.actors[actor].statuses.iter().position(|status| status.status == threshold.status && status.held);
-            match (wanted, held) {
-                (true, None) => { self.apply_status(actor, Applying { held: true, ..Applying::new(threshold.status, None) }, cause); }
-                (false, Some(index)) => self.remove_status(actor, index, cause),
+            match held {
+                None if crossed => { self.apply_status(actor, Applying { held: true, ..Applying::new(threshold.status, None) }, cause); }
+                Some(index) if cleared => self.remove_status(actor, index, cause),
                 _ => {}
             }
         }

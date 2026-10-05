@@ -14,7 +14,7 @@ use crate::source::{SourceNode, write_lock};
 const CATEGORIES: &[&str] = &["verbs"];
 const SINGLETONS: &[&str] = &["settings", "weight", "term", "phrase"];
 /// Phrase keys that are not event kinds: moments the composer itself recognizes.
-const COMPOSED_KEYS: &[&str] = &["exchange-run"];
+const COMPOSED_KEYS: &[&str] = &["exchange-run", "toll"];
 
 fn truth(at: At<'_>, value: &str) -> Result<bool> {
     match value { "true" | "yes" => Ok(true), "false" | "no" => Ok(false), other => Err(at.error(format!("expected true or false, found {other}"))) }

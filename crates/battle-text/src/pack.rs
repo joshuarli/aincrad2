@@ -221,7 +221,7 @@ pub const KINDS: usize = EVENT_KINDS;
 /// (fallback) template may use only these, so narration can never leave a hole unfilled.
 pub fn guaranteed(key: &str, hole: Hole) -> bool {
     let person = |role: Role| match (key, role) {
-        ("battle-started" | "battle-ended" | "side-resolved" | "objective-met" | "zone-changed" | "script-event", _) => false,
+        ("battle-started" | "battle-ended" | "side-resolved" | "objective-met" | "zone-changed" | "script-event" | "toll", _) => false,
         // Harm can come from nobody in particular (a bleed, a fall): only the one harmed is certain.
         ("damage-applied" | "wound-created" | "part-severed", role) => role == Role::Target,
         (_, Role::Actor) => true,
@@ -232,7 +232,7 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
     match hole {
         Hole::Person(role, _) => person(role),
         Hole::Verb => matches!(key, "attack-resolved"),
-        Hole::Count => matches!(key, "exchange-run"),
+        Hole::Count => matches!(key, "exchange-run" | "toll"),
         Hole::Parties => true,
         // A stalemate has no winners, so not even the ending can count on them.
         Hole::Winners | Hole::Losers => false,

@@ -439,3 +439,16 @@ The doctrine AI has no built-in retreat or potion behavior: a doctrine flees, yi
 or drinks only where one of its ordered rules says so, so content decides whether a
 fighter surrenders before it runs, covers up before either, or never leaves.
 
+### D35 — Battle space: a front line that holds, and two more quantities
+
+Party combat settles how the line of range bands behaves. Each side has a home end
+(where it started relative to its enemies). A combatant advancing away from home is
+stopped and engaged by the first enemy front-liner with room to hold it, so the rear
+is protected exactly as long as someone stands in front with engagement capacity to
+spare; nothing passes a line until it is saturated or gone. Turning away from an
+enemy one is locked with gives that enemy its reaction unless the move is forced or
+deliberately careful. Two quantities join the vocabulary for doctrines: `threat`
+(how much a perceived combatant has hurt the one asking, in coarse steps) and
+`distance` (bands between them). Species also gain `bulk`, a permille scale on the
+body plan's part integrity, so one plan serves kinds of different sturdiness.
+

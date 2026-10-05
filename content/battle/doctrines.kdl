@@ -69,3 +69,53 @@ doctrine "honorable" {
     boldness 500
     mercy
 }
+
+// The pack: close in, all on the weakest, and break off when hurt.
+doctrine "wolf-pack" {
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:basic" target="lowest(gauge-share(vitality))"
+    utility damage=1000 escape=400 mobility=600 idle=10
+    retreat-below 250
+    boldness 600
+    focus
+}
+// Holds the line: closes, covers up when hurt and threatened, and goes for whoever hurt it.
+doctrine "kobold-guard" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(vitality), lt, const(500)), cmp(gauge-share(stamina), ge, const(200)))"
+    rule do="tag:basic" target="highest(threat)"
+    utility damage=900 defense=600 escape=300 mobility=500 idle=10
+    boldness 500
+}
+// The front of a party: stands where the enemy must come, and strikes what comes.
+doctrine "vanguard" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="tag:basic" target="highest(threat)" when="in-range(engaged)"
+    rule do="advance" target="nearest" when="not(in-range(close))"
+    rule do="watch" target="self"
+    utility damage=900 defense=500 escape=200 mobility=300 idle=10
+    boldness 700
+}
+// A leader at the front: as the vanguard, and steadies the others when someone falls.
+doctrine "captain" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="rally" target="self" when="cmp(ticks-since(ally-fell), le, const(60))"
+    rule do="tag:basic" target="highest(threat)" when="in-range(engaged)"
+    rule do="advance" target="nearest" when="not(in-range(close))"
+    rule do="watch" target="self"
+    utility damage=900 defense=500 escape=200 mobility=300 speech=800 idle=10
+    boldness 800
+}
+// Behind the line: tends the fallen, strikes past the front rank, and leaves if the line is gone.
+doctrine "support" {
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="stabilize" target="ally"
+    rule do="rouse" target="ally" when="not(in-range(close))"
+    rule do="tag:basic" target="lowest(gauge-share(vitality))"
+    rule do="watch" target="self"
+    utility damage=700 defense=600 escape=600 treat=1000 idle=10
+    retreat-below 350
+    boldness 300
+}

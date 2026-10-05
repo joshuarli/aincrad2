@@ -242,7 +242,7 @@ impl Lens for TruthLens<'_, '_> {
         let fighter = &self.battle.st.actors[self.who];
         let body = &self.battle.pack.bodies[fighter.body.index()];
         body.parts.iter().zip(&fighter.parts).filter(|(def, _)| def.tags.contains(&tag))
-            .map(|(def, state)| if state.condition == Condition::Gone { 0 } else { share((def.integrity - state.damage).max(0), def.integrity) }).min().unwrap_or(0)
+            .map(|(def, state)| { let whole = pm(def.integrity, fighter.bulk).max(1); if state.condition == Condition::Gone { 0 } else { share((whole - state.damage).max(0), whole) } }).min().unwrap_or(0)
     }
     fn capacity(&self, capacity: CapacityId) -> i32 {
         let fighter = &self.battle.st.actors[self.who];
@@ -273,6 +273,7 @@ impl Lens for TruthLens<'_, '_> {
     }
     fn proficiency(&self) -> i32 { self.battle.wielded_proficiency(self.who) }
     fn thresholds(&self) -> (i32, i32) { let fighter = &self.battle.st.actors[self.who]; (fighter.retreat_below, fighter.potion_below) }
+    fn regard(&self) -> (i32, i32) { (0, i32::from(self.battle.distance(self.actor, self.who))) }
     fn has_tag(&self, tag: TagId) -> bool {
         let pack = self.battle.pack;
         let fighter = &self.battle.st.actors[self.who];

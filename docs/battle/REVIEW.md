@@ -59,3 +59,20 @@ listed. Nothing here waits for feedback.
   dodge except that novices mistime it; feints arrive with knowledge warfare.
 - Artifacts in `runs/battle-review/m2/`: the doctrine matrix sweep and three narrated
   doctrine duels (bold vs cautious, bold vs opportunist, cautious vs opportunist).
+
+## M3. Party combat
+
+- Fights now have a line: bands, a front rank that stops whoever advances into it,
+  engagements, careful and careless withdrawal, opportunity reactions, parry and the
+  answering cut, protecting a companion, stabilizing and rousing the fallen.
+- Morale is a gauge. Wounds alone never break anyone; losing companions does, harder as
+  cohesion thins, and hardest when the leader falls. A leader who is alive steadies the
+  rest and can rally them. A broken fighter can only try to leave.
+- Wolves fight as a pack (all on the weakest, break off when hurt) and kobolds as a line.
+  A level-appropriate pack is a real fight: the party wins about 78% and loses 18% of
+  its members per fight, most of them run down after the party breaks.
+- Summaries of party fights stay within twelve sentences and still tell every death,
+  severing, rout and rescue (`runs/battle-review/m3/wolves-s2-summary.txt`).
+- Shallow wounds now clot; before that, winners routinely bled to death from scratches.
+- Artifacts in `runs/battle-review/m3/`: five sweeps, three narrated wolf fights and
+  a leader-death fight (text and HTML).

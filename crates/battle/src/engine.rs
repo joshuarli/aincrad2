@@ -45,7 +45,7 @@ pub(crate) struct Ctx {
 
 impl<'p> Battle<'p> {
     pub fn new(pack: &'p BattlePack, setup: &Setup, recorder: Recorder) -> Battle<'p> {
-        let mut sides: Vec<Side> = setup.sides.iter().map(|side| Side { id: side.id, objective: side.objective, orders: side.orders.clone(), cohesion: 1000, result: None }).collect();
+        let mut sides: Vec<Side> = setup.sides.iter().map(|side| Side { id: side.id, objective: side.objective, orders: side.orders.clone(), cohesion: 1000, home: 0, result: None }).collect();
         sides.sort_by_key(|side| side.id);
         assert!(sides.windows(2).all(|pair| pair[0].id != pair[1].id), "side ids must be unique");
         let mut combatants: Vec<&CombatantSetup> = setup.combatants.iter().collect();
@@ -64,6 +64,7 @@ impl<'p> Battle<'p> {
         let mut battle = Battle { pack, st, scratch: CombatView::default(), spare: Vec::new(), targets: Vec::new() };
         battle.st.root = battle.emit(EventKind::BattleStarted, None);
         for combatant in combatants { battle.enter(combatant); }
+        battle.orient();
         for index in 0..battle.st.script.len() {
             if let ScriptWhen::At(tick) = battle.st.script[index].0.when {
                 battle.schedule(tick, OccPhase::Script, 0, What::Script(index as u16));
@@ -88,7 +89,7 @@ impl<'p> Battle<'p> {
         for injury in &setup.injuries {
             match injury.wound {
                 None => parts[injury.part.index()].condition = Condition::Gone,
-                Some(wound) => wounds.push(WoundState { part: injury.part, wound, severity: injury.severity, treated: injury.treated, old: true }),
+                Some(wound) => wounds.push(WoundState { part: injury.part, wound, severity: injury.severity, treated: injury.treated, old: true, bled: 0 }),
             }
         }
         // A missing part takes everything below it.
@@ -139,7 +140,7 @@ impl<'p> Battle<'p> {
         let doctrine = &pack.doctrines[setup.doctrine.index()];
         let index = self.st.actors.len();
         self.st.actors.push(Fighter {
-            id: setup.id, side, species: setup.species, body: setup.body, life: LifeState::Active, leader: setup.leader,
+            id: setup.id, side, species: setup.species, body: setup.body, bulk: species.bulk.max(1), life: LifeState::Active, leader: setup.leader,
             attributes, stats: vec![0; pack.stats.len()], dirty: true, mods_dirty: true, hands: 0, covered: 0, vital_lost: false, capacities: vec![0; pack.capacities.len()],
             parts, wounds, gauges, statuses: Vec::new(), gear, abilities,
             items: setup.consumables.iter().map(|&(item, count)| (item, count, 0)).collect(), clocks,
@@ -151,7 +152,7 @@ impl<'p> Battle<'p> {
             facts: Vec::new(), fact_capacity: crate::knowledge::CAPACITY, intents: Vec::new(), patterns: Vec::new(),
             moments: [0; crate::expr::MOMENTS], counter: 0, dealt: 0, kills: 0, assists: 0, rescues: 0, last_hit: false,
             morale: MoraleState::Steady, downed_for: 0, stable: false, immune_until: 0, protecting: None, last_attacker: None,
-            attackers: Vec::new(), reactions_this_tick: (0, 0), joined: self.st.now,
+            attackers: Vec::new(), threat: Vec::new(), reactions_this_tick: (0, 0), joined: self.st.now,
         });
         self.st.actors[index].vital_lost = pack.core.tag_vital.is_some_and(|vital| body.parts.iter().zip(&self.st.actors[index].parts).any(|(def, state)| state.condition == Condition::Gone && def.tags.contains(&vital)));
         for fact in &setup.knowledge { crate::knowledge::remember(pack, &mut self.st.actors[index], *fact); }
@@ -181,6 +182,29 @@ impl<'p> Battle<'p> {
             self.schedule(at, OccPhase::Ready, self.source(index, clock as u8), What::Ready { actor: index as u16, clock: clock as u8, generation: 0 });
         }
         index
+    }
+
+    /// Works out which end of the line each side calls home, from where it started
+    /// relative to everyone else. A side in the middle of its enemies has no home.
+    fn orient(&mut self) {
+        for side in 0..self.st.sides.len() {
+            let mean = |own: bool| -> Option<i64> {
+                let bands: Vec<i64> = self.st.actors.iter().filter(|actor| (usize::from(actor.side) == side) == own).map(|actor| i64::from(actor.band)).collect();
+                if bands.is_empty() { None } else { Some(bands.iter().sum::<i64>() * 1000 / bands.len() as i64) }
+            };
+            self.st.sides[side].home = match (mean(true), mean(false)) { (Some(ours), Some(theirs)) if ours < theirs => -1, (Some(ours), Some(theirs)) if ours > theirs => 1, _ => 0 };
+        }
+    }
+
+    /// Whether `actor` would answer `trigger` set off by `against` right now: up, uncommitted
+    /// and holding a reaction it can afford and reach with. For audits; rules use `fire`.
+    pub fn would_react(&self, actor: ActorId, trigger: TriggerKind, against: ActorId) -> bool {
+        let (Some(owner), Some(other)) = (self.index_of(actor), self.index_of(against)) else { return false; };
+        self.can_react(owner) && self.st.actors[owner].abilities.iter().any(|known| {
+            let def = &self.pack.abilities[known.ability.index()];
+            def.reaction.is_some_and(|reaction| reaction.on == trigger && reaction.tag.is_none()) && self.unusable(owner, 0, known.ability).is_none()
+                && self.distance(owner, other) <= self.reach(owner, known.ability, known.via)
+        })
     }
 
     // ── recording ────────────────────────────────────────────────────────────────
@@ -519,7 +543,12 @@ impl<'p> Battle<'p> {
         let cause = self.st.root;
         // Untreated wounds bleed whether or not their bearer is still standing.
         if let Some(blood) = pack.core.blood && self.st.actors[actor].gauges[blood.index()].present && !self.st.actors[actor].stable {
-            let bleed: i32 = self.st.actors[actor].wounds.iter().filter(|wound| !wound.treated).map(|wound| pack.wounds[wound.wound.index()].bleed).sum();
+            let mut bleed = 0;
+            for wound in self.st.actors[actor].wounds.iter_mut().filter(|wound| !wound.treated) {
+                let def = &pack.wounds[wound.wound.index()];
+                // Shallow wounds close by themselves; deep ones run until someone closes them.
+                if def.bleed > 0 && (def.clots == 0 || wound.bled < def.clots) { bleed += def.bleed; wound.bled = wound.bled.saturating_add(1); }
+            }
             if bleed > 0 { self.change_gauge(actor, blood, -bleed, cause, false); }
         }
         if life == LifeState::Active {
@@ -642,6 +671,7 @@ impl<'p> Battle<'p> {
                         self.st.actors[actor].stable = true;
                         let (id, by_id) = (self.st.actors[actor].id, self.st.actors[by].id);
                         let event = self.emit(EventKind::Stabilized { actor: id, by: by_id }, None);
+                        if let Some(status) = pack.core.stabilized { self.apply_status(actor, crate::statuses::Applying { held: true, ..crate::statuses::Applying::new(status, Some(by)) }, event); }
                         self.st.actors[by].rescues += 1;
                         self.st.social.push(SocialEvent { kind: SocialKind::AllyRescued, subject: by_id, object: Some(id), cause: event });
                     }
