@@ -29,7 +29,7 @@ their single authored definitions and explains paired-seed experiments.
 
 | Parameter | Value |
 |---|---|
-| Players | 100 (10 beta testers) |
+| Players | 100 |
 | World | Floor 1 only, ~12 locations as a graph |
 | End condition | Floor boss defeated **or** all players dead; experiments also cap at 365 days ("stalled") |
 | Expected run length | 30–60 sim-days to first clear (tuning target) |
@@ -48,7 +48,7 @@ their single authored definitions and explains paired-seed experiments.
   → [agents.md](agents.md)
 - **Knowledge**: compiled fact schema, bounded beliefs with confidence and
   provenance, observation, explicit Tell, guidebooks, information sales,
-  lies, beta testers with stale knowledge, the Monument of Life.
+  lies, the Monument of Life.
   → [knowledge-and-social.md](knowledge-and-social.md)
 - **Social**: 4-dimension relationships with memory rings, friend lists and
   messages, commitments with a full lifecycle, parties, raid groups, decentralized
@@ -130,7 +130,6 @@ Retain these systems and their evidence detectors:
 
 - A smith who upgrades at least five other players' weapons.
 - An information or guide seller with at least five distinct customers.
-- Stale beta-tester beliefs causing a death in the boss room or labyrinth.
 - A career change caused by a witnessed death (reason codes show it).
 - Hidden-location knowledge spreading through three hops.
 
@@ -160,7 +159,7 @@ without it.
 | **M1** | **Cardinal + Floor 1 data.** KDL parsing, schema validation, `ids.lock`, fingerprint, overlays; locations, edges, monsters, items, verbs, vendors | 1–2 | `cardinal build content` produces a pack; a broken reference fails with a file:line error |
 | **M2** | **Bodies.** Spawning, travel, hunt, rest, vendors, leveling, durability, death, Monument of Life, chronicle v0, `worldlab run/summary/bio`. Placeholder policy | 2–3 | `worldlab batch` over 20 seeds shows death rate per encounter by (level − zone band) and won fights per level inside target bands |
 | **M3** | **Cognition.** Traits, careers, goals, methods, considerations, intentions, inertia, replanning, `AgentView`, reason codes, `decide → Turn` | 3–5 | Sampled agents hold the same intention for ≥ 70% of their waking hours across a day; career distribution shifts measurably with trait distributions; thrash metric under budget |
-| **M4** | **Knowledge.** Fact schema, beliefs, observation, truth/belief split in planning, explicit Tell, beta beliefs, guidebooks, tracked facts; automatic gossip deferred | 5–6 | Two agents with identical state but different beliefs choose different plans; explicit knowledge transfer and propagation can be inspected in worldlab |
+| **M4** | **Knowledge.** Fact schema, beliefs, observation, truth/belief split in planning, explicit Tell, guidebooks, tracked facts; automatic gossip deferred | 5–6 | Two agents with identical state but different beliefs choose different plans; explicit knowledge transfer and propagation can be inspected in worldlab |
 | **M5** | **Social.** Relationships, memory rings, friend lists, messages, commitments, parties, reputation facts, trait drift, lies, offer storylets | 6–8 | Broken-commitment → refusal chain appears with reason codes; recurring parties appear |
 | **M6** | **Economy.** Material trade, smithing skill and upgrades, repair, merchants, information sales, deferred payment | 8–9 | Shared trading and crafting paths settle correctly; specialist density and removing the top smith are diagnostic experiments |
 | **M7** | **Boss and ending.** Labyrinth discovery, raid meetings, raid commitments, boss resolver with patterns, last-attack bonus, end condition | 9–10 | Normal simulation clears at least 14 of 20 seeds by the cap; 30–60 days remains the target, and stale-belief deaths are diagnostic |

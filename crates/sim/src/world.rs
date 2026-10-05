@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=9;
+pub const SAVE_FORMAT:u32=10;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
 fn empty_content()->Content { Content::empty("snapshot") }
@@ -58,29 +58,24 @@ impl World {
     }
     fn spawn(&mut self) {
         let population=self.content.population.clone();
-        let mut beta:Vec<u32>=(0..u32::from(population.count)).collect();
         let mut rng=stream(self.seed,RngTag::Spawn,0,0);
-        for i in (1..beta.len()).rev() { let j=rng.range(0,u32::try_from(i+1).expect("population fits")) as usize; beta.swap(i,j); }
-        beta.truncate(usize::from(population.beta_count)); beta.sort();
         let mut names:Vec<NameId>=(0..self.content.names.len()).map(|i|NameId(u16::try_from(i).expect("name fits"))).filter(|id|!self.content.is_retired(*id)).collect();
         let mut name_rng=stream(self.seed,RngTag::Names,0,0);for i in (1..names.len()).rev(){let j=name_rng.range(0,u32::try_from(i+1).expect("names fit")) as usize;names.swap(i,j);}
         assert!(names.len()>=usize::from(population.count),"population requires distinct names");
         for raw in 0..u32::from(population.count) {
-            let id=PlayerId(raw); let is_beta=beta.binary_search(&raw).is_ok();
+            let id=PlayerId(raw);
             let mut traits=BTreeMap::new();
             let mut rng=stream(self.seed,RngTag::Traits,u64::from(raw),0);
-            for &normal in &population.trait_ranges {
-                let (kind,lo,mode,hi)=if is_beta {population.beta_trait_ranges.iter().find(|range|range.0==normal.0).copied().unwrap_or(normal)}else{normal};
+            for &(kind,lo,mode,hi) in &population.trait_ranges {
                 let value=if lo==hi {u32::from(lo)} else {sample_triangle(&mut rng,lo,mode,hi)};
                 traits.insert(kind,Permille::new(i32::try_from(value).expect("trait fits")));
             }
             let hp=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level);
             let name=names[raw as usize];
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:a2_protocol::NamedTrait{id:*id },value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:Vec::new(),intention:None,recent_shock:None};
-            self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,is_beta,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
+            self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
                 policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX});
             let weapon=self.create_item(population.weapon,id); self.players[id.index()].weapon=Some(weapon);
-            if is_beta {for fact in self.content.beta_pack.clone() {self.learn(id,Belief {key:FactKey {kind:fact.kind,a:fact.a,b:fact.b},value:fact.value,confidence:fact.confidence,source:Source::Innate,hops:0,learned:self.time,contested:false});}}
             self.observe_facts(id);self.schedule(self.time,EventKind::Wake {player:id,generation:0});
         }
         let mut grouped=0u16;

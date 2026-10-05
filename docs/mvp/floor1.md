@@ -11,8 +11,8 @@ none of these names. All numbers are **starting values** to be calibrated with
   givers, monsters, drops, the boss. These are the only true NPCs: fixed,
   rule-bound, mechanical. They anchor prices, create money sources and sinks,
   and pose the problems.
-- **The players**: 100 of them, 10 of whom played the beta. Every other role
-  (smith, broker, merchant, raid leader, coward, hero) is theirs to take.
+- **The players**: 100 of them. Every role (smith, broker, merchant, raid
+  leader, coward, hero) is theirs to take, and all of them start knowing the same.
 
 ## 2. Map
 
@@ -39,7 +39,7 @@ A graph of 12 locations. No positions within a location.
 | West Field | field | | 1–3 | Frenzy Boar, Dire Wolf; boar hide, wolf fang |
 | Horunka | village | ✓ | — | inn 30; potion vendor; tavern; quest giver (*Secret Medicine of the Forest*) |
 | Horunka Forest | field | | 3–6 | Little Nepent, rare Flowering Nepent (quest drop), Dire Wolf |
-| Hidden Hollow | field, hidden | | 4–7 | best XP/risk on the floor early on; *hollow amber*; known to betas, found by Searching |
+| Hidden Hollow | field, hidden | | 4–7 | best XP/risk on the floor early on; *hollow amber*; found by Searching |
 | East Hills | field | | 5–8 | Thornback Wasp, Hill Wolf; the road to Tolbana |
 | Tolbana | town | ✓ | — | inn 60; better vendor; **system NPC smith**; tavern; raid meetings happen here by habit, not rule |
 | Town Watch Beat → Kobold Warrens → Sunken Spider Den → Burrow Depths | labyrinth | | 6–8 … 9–11 | Ruin Kobold Sentry through Vanguard; *kobold iron*; each tier found by exploring the previous one |
@@ -310,7 +310,7 @@ Herbal Draught (50 col, +150 HP), Blank Page (20 col, for guides).
 
 *Secret Medicine of the Forest* (Horunka): bring a Nepent ovule, receive an
 Anneal Blade. The ovule drops only from Flowering Nepents, which are rare and
-spawn among ordinary Nepents. Betas know this; others learn it from the quest
+spawn among ordinary Nepents. Players learn it from the quest
 giver, explicit Tell, information sales or guides. It creates early competition, early parties, and an
 early wealth gap between those who know and those who don't.
 
@@ -408,11 +408,11 @@ lied about.
 
 **Illfang the Kobold Lord**, with Ruin Kobold Sentinels.
 
-| Phase | Begins when his vitality falls below | What he does | True pattern | Beta-pack belief |
-|---|---|---|---|---|
-| 1 | (the fight opens in it) | presses with the axe: a plain cleave, and the slow Skull Splitter aimed at a limb | Axe and Buckler | correct |
-| 2 | 50% | stops pressing, holds the middle of the room behind his guard (`lord-wary`), and one sentinel arrives for every three who came against him | Sentinels | correct |
-| 3 | 25% | throws the axe away and draws the long blade (`lord-enraged`: harder, faster, guard thrown away): Gengetsu, the whirling Tsumujiguruma, the lifting Ukifune | **Nodachi** | **Talwar** (stale) |
+| Phase | Begins when his vitality falls below | What he does | True pattern |
+|---|---|---|---|
+| 1 | (the fight opens in it) | presses with the axe: a plain cleave, and the slow Skull Splitter aimed at a limb | Axe and Buckler |
+| 2 | 50% | stops pressing, holds the middle of the room behind his guard (`lord-wary`), and one sentinel arrives for every three who came against him | Sentinels |
+| 3 | 25% | throws the axe away and draws the long blade (`lord-enraged`: harder, faster, guard thrown away): Gengetsu, the whirling Tsumujiguruma, the lifting Ukifune | **Nodachi** |
 
 The thresholds are the world's own (`below-hp` in
 [boss.kdl](../../content/floors/1/boss.kdl)); what he is and does in each phase is
@@ -495,8 +495,8 @@ cloaks they started in, one draught each
 ([boss.kdl scenarios](../../tests/battle/scenarios/boss.kdl), `battlelab check
 --only boss-clears`). Told the truth they clear him in 61% of fights; told the
 Talwar story, 19%; told nothing, 9%; one of them alone, never. In a 150-day world
-batch over seeds 1 to 20, 19 worlds clear, the median clear is on day 24, and a
-world makes about two attempts. Exact values remain defined once in
+batch over seeds 1 to 20, 19 worlds clear, the median clear is on day 21, and a
+world makes about one and a half attempts. Exact values remain defined once in
 [monsters.kdl](../../content/floors/1/bestiary/),
 [boss.kdl](../../content/floors/1/boss.kdl) and the battle pack.
 
@@ -505,12 +505,10 @@ world makes about two attempts. Exact values remain defined once in
 ### Spawn
 
 - 100 players, names drawn from content name tables (`Names` stream).
-- 10 beta testers chosen by the `Spawn` stream; traits skewed bold and ambitious;
-  each receives the beta belief pack.
 - ~20 players placed in pre-made friend groups of 2–5 (they logged in together):
   friends, familiarity 600, trust 400, affinity 400.
 - Everyone starts in the Town of Beginnings at day 0, 18:00: level 1, Recruit's
-  Practice Blade +0, no armor, 300 col, 2 Herbal Draughts.
+  Practice Blade +0, no armor, 300 col, 2 Herbal Draughts, and the same knowledge.
 
 ### Targets (median over 20 seeds unless noted)
 
@@ -525,7 +523,6 @@ world makes about two attempts. Exact values remain defined once in
 | Won fights for a frontliner to reach level 10 (mostly in parties, discovery XP included) | 40–70 |
 | Day a frontliner reaches level 10 | 15–30 |
 | Seeds with ≥ 1 failed attempt before the clear | ≥ 50% |
-| Seeds with ≥ 1 death attributable to stale beta beliefs | ≥ 70% |
 | Seeds that stall (no clear by day 365) | ≤ 10% |
 | Smith careers per seed | 1–6 |
 | Players who ever learn the hidden hollow | 20–70% (varies by seed — that's the point) |

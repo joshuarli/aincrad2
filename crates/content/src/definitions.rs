@@ -52,14 +52,13 @@ definition!(#[derive(Default)] TuningDef {
     narrow_survival_hp_threshold:u16, wealth_loss_threshold:u16, trait_drift_significance:u16, knowledge_sales_week_target:u16,
     player_upgrade_success_base:u16, player_upgrade_skill_divisor:u16, smithing_success_gain_multiplier:u16, conflicting_evidence_divisor:u16, misinformation_trust_divisor:u16, encounter_group_danger_after:u16, encounter_group_danger_cap:u16
 });
-definition!(PopulationDef { count:u16, beta_count:u16, start:LocationId, start_minute:u32,
+definition!(PopulationDef { count:u16, start:LocationId, start_minute:u32,
     wallet:u32, weapon:ItemKindId, potion:ItemKindId, potion_count:u16, combat_skill:SkillId,
-    friend_count:u16, friend_min:u16, friend_max:u16, trait_ranges:Vec<(TraitId,u16,u16,u16)>,
-    beta_trait_ranges:Vec<(TraitId,u16,u16,u16)> });
+    friend_count:u16, friend_min:u16, friend_max:u16, trait_ranges:Vec<(TraitId,u16,u16,u16)> });
 impl Default for PopulationDef {
-    fn default() -> Self { Self { count:0,beta_count:0,start:LocationId(0),start_minute:0,wallet:0,
+    fn default() -> Self { Self { count:0,start:LocationId(0),start_minute:0,wallet:0,
         weapon:ItemKindId(0),potion:ItemKindId(0),potion_count:0,combat_skill:SkillId(0),friend_count:0,
-        friend_min:0,friend_max:0,trait_ranges:Vec::new(),beta_trait_ranges:Vec::new() } }
+        friend_min:0,friend_max:0,trait_ranges:Vec::new() } }
 }
 definition!(LocationDef { id:LocationId, name:String, kind:LocationKind, safe:bool,
     level_min:u16, level_max:u16, hidden:bool, difficulty:u16, inn_price:u16,
@@ -109,7 +108,6 @@ definition!(StoryletDef { id:StoryletId, name:String, kind:StoryletKind, anchor:
     verb:Option<VerbId>, offer:Option<OfferKind>, window_minutes:u16, quantity:u16, price_multiplier:u16,
     base_price:u16, weight:u16, cooldown_minutes:u16, present:String });
 definition!(TemplateDef { name:String, text:String });
-definition!(BetaFactDef { kind:FactKindId, a:u32, b:u32, value:i32, confidence:Permille, stale:bool });
 definition!(#[derive(Default)] RegistryRefs { inputs:Vec<String>, selectors:Vec<String>, conditions:Vec<String>, predicates:Vec<String>, resolvers:Vec<String>, truths:Vec<String> });
 /// Legacy packs retain retired table slots; normal compilation leaves this list empty.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]

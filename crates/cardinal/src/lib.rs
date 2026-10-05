@@ -87,7 +87,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             let target_children=target.node.ensure_children();
             for change in changes {
                 let key=change.name();
-                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"beta-trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if");
+                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if");
                 let candidates:Vec<_>=target_children.iter().enumerate().filter(|(_,field)|field.name()==key && (!repeated || field.arg(0)==change.arg(0)) && (key!="group" || field.prop("count")==change.prop("count")) && (key!="step" || change.prop("selector").is_none() || field.prop("selector")==change.prop("selector"))).map(|(index,_)|index).collect();
                 if candidates.len()>1 {return Err(source.error(format!("ambiguous patch field {key}")));}
                 let matching=candidates.first().copied();
@@ -99,7 +99,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"upgrade"|"beta-fact"|"commitment"|"template") {return Err(source.error(format!("unknown category {}",source.category())));}
+            if !CATEGORIES.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"upgrade"|"commitment"|"template") {return Err(source.error(format!("unknown category {}",source.category())));}
             if (CATEGORIES.contains(&source.category()) || matches!(source.category(),"template"|"commitment")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }
@@ -296,8 +296,7 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),18);assert_eq!(first.verbs.len(),31);
-        assert!(first.beta_pack.iter().any(|fact|fact.stale));
+        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),17);assert_eq!(first.verbs.len(),31);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
         for path in source_files(&fixture.dir).unwrap() {let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
@@ -542,7 +541,6 @@ mod tests {
     #[test]
     fn calibration_warnings_do_not_prevent_experiments() {
         let fixture=Fixture::new();fixture.replace("wolves.kdl","level 3","level 20");assert!(compile(&fixture.dir).is_ok());
-        let fixture=Fixture::new();fixture.replace("beta-pack.kdl","stale #true","stale #false");assert!(compile(&fixture.dir).is_ok());
     }
     #[test]
     fn legacy_retirement_keeps_table_slots_and_rejects_live_references() {

@@ -32,7 +32,7 @@ it is a diagnostic candidate, not an adopted default.
 [`retained-preparation.kdl`](retained-preparation.kdl) halves the per-kind caps
 for routine player presence and location beliefs. It tests whether the existing
 bounded retention policy leaves room for older world preparation, with no
-special protection for beta testers or other controllers. It is a diagnostic
+special protection for any controller. It is a diagnostic
 candidate, not an adopted default.
 
 External replay preserves the controller driver’s stopping boundary, including

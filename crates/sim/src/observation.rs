@@ -45,7 +45,7 @@ impl World {
         }).collect()
     }
     fn equipment(&self,id:ItemId)->EquipmentStatus {let item=&self.items[id.index()];EquipmentStatus {item:id,kind:self.named_item(item.kind),plus:item.plus,durability:item.durability}}
-    pub(crate) fn belief_status(&self,b:&Belief)->BeliefStatus {let source=match b.source {Source::Observed=>BeliefSource::Observed,Source::Innate=>BeliefSource::Beta,Source::Told(p)=>BeliefSource::Told {source:self.named_player(p)},Source::Book(item)=>BeliefSource::Guide {author:self.named_player(self.items[item.index()].author.expect("guide author")),item}};BeliefStatus {fact:b.key.into(),value:b.value,confidence:b.confidence,source,learned:b.learned,last_confirmed:b.learned,hops:b.hops}}
+    pub(crate) fn belief_status(&self,b:&Belief)->BeliefStatus {let source=match b.source {Source::Observed=>BeliefSource::Observed,Source::Told(p)=>BeliefSource::Told {source:self.named_player(p)},Source::Book(item)=>BeliefSource::Guide {author:self.named_player(self.items[item.index()].author.expect("guide author")),item}};BeliefStatus {fact:b.key.into(),value:b.value,confidence:b.confidence,source,learned:b.learned,last_confirmed:b.learned,hops:b.hops}}
     pub fn observe(&self,id:PlayerId)->Observation {let mut view=self.observe_state(id);if view.me.alive&&view.run_end.is_none(){view.opportunities=self.offer_opportunities(&view);}view}
     pub(crate) fn observe_state(&self,id:PlayerId)->Observation {self.observe_minding(id,self.players[id.index()].mind.clone())}
     /// The view of `id` around a mind handed in. A decision takes the player's mind out for

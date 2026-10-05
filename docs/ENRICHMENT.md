@@ -546,10 +546,6 @@ Books of plain facts are the same object. *The Angler's Almanac* holds no recipe
 holds where and when each fish of the floor rises. The guide system already is this.
 A recipe book is a guide whose facts are recipes and whose author is the game.
 
-**Beta testers** know some recipes from the start, and a few of those are *retired*:
-the game changed. A retired recipe fails, spends what went into it, and teaches the
-maker that it is dead. It is the boss's talwar again, in a forge.
-
 ### 5.4 Floor 1, as made
 
 | Thing | Tier | Recipe from | Asks for |
@@ -816,8 +812,7 @@ battle plan's breadth pass asks for and deliberately leaves to this campaign.
 high-schooler, university student, office worker, shopkeeper, tradesman, cook, nurse,
 athlete, kendo club, programmer, hardcore gamer, retired. A background sets an age
 range, one or two starting traits, the odds of each comfort food, and how the
-biography's first line reads. Beta tester stays what it is now, a matter of knowledge,
-and is separate from the sheet.
+biography's first line reads.
 
 ### 7.4 Lifestyle traits
 
@@ -868,12 +863,14 @@ them the name. It is never assigned and it can be wrong.
 
 A cast member is an ordinary simulated player whose **sheet and starting ties are
 authored** in `content/cast/`. Fixed across every seed: name, age, background, traits,
-aptitude and starting weapon, comfort food, whether they were a beta tester, who their
+aptitude and starting weapon, comfort food, who their
 friends were on day one, and a budget multiple. **Nothing else.** No one is protected,
 no one is steered. Kirito can die on day three; in some worlds he will.
 
-- **Budget.** The two leads get twice the points, as asked. Everyone else in the cast
-  is built from the ordinary budget; what makes them themselves is where it is spent.
+- **Budget.** The two leads get twice the points, as asked. Every other cast member
+  gets one and a half times the ordinary budget, and that is their whole advantage:
+  nobody starts knowing anything, the cast included. What makes them themselves is
+  where it is spent.
 - **Population.** The cast takes the first player ids and counts toward the hundred.
   The name generator avoids their names. `cast` can be switched off by overlay, and
   every emergence gate has to pass both ways.
@@ -890,20 +887,20 @@ review in the cast files.
 
 | Who | Budget | Sheet, in canon's terms | Starts |
 |---|---|---|---|
-| **Kirito** (Kazuto Kirigaya, 14) | ×2 | Swordsman V, Quick V, Sharp IV, Brave IV, Driven III, Curious III, Solitary III, Longing II; kendo club, hardcore gamer; naps in any patch of sun | beta tester; one-handed sword; no friends in the game but one he meets on day one |
+| **Kirito** (Kazuto Kirigaya, 14) | ×2 | Swordsman V, Quick V, Sharp IV, Brave IV, Driven III, Curious III, Solitary III, Longing II; kendo club, hardcore gamer; naps in any patch of sun | one-handed sword; no friends in the game but one he meets on day one |
 | **Asuna** (Asuna Yuuki, 15) | ×2 | Fencer V, knack: Riposte, Quick IV, Driven V, Longing V, Fine Palate IV, Sure Stitch II, Quick Study IV, Particular III; never played a game; would pay anything for a bath | rapier; no game knowledge at all; begins *broken*, shut in an inn, as in canon |
-| **Klein** (Ryotaro Tsuboi, 24) | ×1 | Gregarious IV, Steadfast V, Likeable III, aptitude for the curved sword, Hard-headed II; office worker | curved sword; five friends who logged in with him, already warm; they will want one roof |
-| **Agil** (Andrew Mills, 27) | ×1 | Strong IV, Axeman III, Shrewd III, Open-handed III, Steady III, At Home Here II; shopkeeper | two-handed axe; wants a shopfront |
-| **Argo** (the Rat, 16) | ×1 | Quick IV, Curious V, Shrewd IV, Grasping II, Long Memory IV, Silver-tongued III | beta tester; claws; Searching; sells what she knows, including who asked, and writes it down |
-| **Diavel** (22) | ×1 | Brave III, Driven IV, Silver-tongued IV, Likeable III, Swordsman III | beta tester who tells no one; sword and shield; calls raids |
-| **Kibaou** (24) | ×1 | Brave III, Tactless III, Driven III, Steadfast II | sword; starts cold toward anyone known to be a beta tester |
-| **Lind** (20) | ×1 | Driven III, Steadfast IV toward whoever leads him | curved sword; warm to Diavel |
-| **Coper** (16) | ×1 | Grasping IV, Fickle IV, Swordsman II, Timid II | beta tester; knows the Anneal Blade quest and wants it first |
-| **Lisbeth** (Rika Shinozaki, 15) | ×1 | Smith's Hands V, Gregarious III, Strong II, House-proud to come | mace; Smithing; wants a forge of her own |
-| **Silica** (Keiko Ayano, 12) | ×1 | Quick III, Likeable IV, Timid II, Nervous I | dagger; the youngest person in the world |
-| **Sachi** (16) | ×1 | Timid V, Nervous III, Steadfast IV, Spearman I, afraid of the dark below ground III | spear; four club friends who logged in with her (Keita, Tetsuo, Sasamaru, Ducker), carried as plain names with ties |
-| **Nishida** (58) | ×1 | Angler's Patience V, Composed IV, Settled IV, Content IV, At Home Here III | will never see the front; the best angler alive on day one |
-| **Sasha** (24) | ×1 | Steadfast V, Open-handed IV, Timid III, Likeable III; teacher | holds the Church Dormitory and takes in whoever has nothing |
+| **Klein** (Ryotaro Tsuboi, 24) | ×1.5 | Gregarious IV, Steadfast V, Likeable III, aptitude for the curved sword, Hard-headed II; office worker | curved sword; five friends who logged in with him, already warm; they will want one roof |
+| **Agil** (Andrew Mills, 27) | ×1.5 | Strong IV, Axeman III, Shrewd III, Open-handed III, Steady III, At Home Here II; shopkeeper | two-handed axe; wants a shopfront |
+| **Argo** (the Rat, 16) | ×1.5 | Quick IV, Curious V, Shrewd IV, Grasping II, Long Memory IV, Silver-tongued III | claws; Searching; sells what she learns, including who asked, and writes it down |
+| **Diavel** (22) | ×1.5 | Brave III, Driven IV, Silver-tongued IV, Likeable III, Swordsman III | sword and shield; calls raids |
+| **Kibaou** (24) | ×1.5 | Brave III, Tactless III, Driven III, Steadfast II | sword |
+| **Lind** (20) | ×1.5 | Driven III, Steadfast IV toward whoever leads him | curved sword; warm to Diavel |
+| **Coper** (16) | ×1.5 | Grasping IV, Fickle IV, Swordsman II, Timid II | wants the Anneal Blade first |
+| **Lisbeth** (Rika Shinozaki, 15) | ×1.5 | Smith's Hands V, Gregarious III, Strong II, House-proud to come | mace; Smithing; wants a forge of her own |
+| **Silica** (Keiko Ayano, 12) | ×1.5 | Quick III, Likeable IV, Timid II, Nervous I | dagger; the youngest person in the world |
+| **Sachi** (16) | ×1.5 | Timid V, Nervous III, Steadfast IV, Spearman I, afraid of the dark below ground III | spear; four club friends who logged in with her (Keita, Tetsuo, Sasamaru, Ducker), carried as plain names with ties |
+| **Nishida** (58) | ×1.5 | Angler's Patience V, Composed IV, Settled IV, Content IV, At Home Here III | will never see the front; the best angler alive on day one |
+| **Sasha** (24) | ×1.5 | Steadfast V, Open-handed IV, Timid III, Likeable III; teacher | holds the Church Dormitory and takes in whoever has nothing |
 
 Fourteen sheets and nine tied friends. An **extended roster**, authored but enabled
 only in larger worlds: Mito, Nezha and the Legend Braves, Thinker and Yulier,
@@ -915,17 +912,17 @@ out of the MVP).
 
 ### 8.3 What makes it canon without a script
 
-The sheets do the work, and existing systems do the rest. Diavel is a beta tester with
-stale knowledge of the boss who is good at getting people to follow him; the boss's
-second weapon is already something the beta got wrong. Kibaou resents beta testers and
-Diavel has not said he is one. Argo's guides are the guide system. Coper wants the
-quest reward that already exists. Asuna starts broken, is Driven V and Longing V, and
+The sheets do the work, and existing systems do the rest. Diavel is good at getting
+people to follow him and calls raids. Kibaou is tactless and driven and takes against
+whoever seems to be holding something back. Argo writes down and sells what she
+learns, and her guides are the guide system. Coper is grasping and fickle and wants
+the quest reward that already exists. Asuna starts broken, is Driven V and Longing V, and
 there is exactly one private bath in Tolbana. Lisbeth wants the Old Forge and Agil the
 Chandler's Shop, and neither can afford it yet. None of that needs an event. Whether
 it produces the story people know is for forty seeds to say, and the differences are
 the entertainment.
 
-Observe storylets recognise the echoes when they happen ("a solo beta tester took the
+Observe storylets recognise the echoes when they happen ("a solo swordsman took the
 last blow and the blame"), and never cause them.
 
 ## 9. Words before numbers

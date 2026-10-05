@@ -214,9 +214,8 @@ fact "player-alive" 11
 fact "player-location" 12
 fact "player-occupation" 13
 fact "player-skill" 14
-fact "player-is-beta" 15
-fact "reputation" 16
-fact "monster-technique" 17
+fact "reputation" 15
+fact "monster-technique" 16
 goal "level-up" 0
 goal "upgrade-weapon" 1
 goal "acquire-item" 2
@@ -334,11 +333,10 @@ storylet "frontliner-organizes-raid" 10
 storylet "specialist-smith" 11
 storylet "information-broker" 12
 storylet "low-risk-town-stayers" 13
-storylet "stale-beta-belief-death" 14
-storylet "broken-commitment-refusal" 15
-storylet "recurring-party" 16
-storylet "death-caused-career-change" 17
-storylet "hidden-location-three-hops" 18
+storylet "broken-commitment-refusal" 14
+storylet "recurring-party" 15
+storylet "death-caused-career-change" 16
+storylet "hidden-location-three-hops" 17
 trait "boldness" 0
 trait "ambition" 1
 trait "curiosity" 2

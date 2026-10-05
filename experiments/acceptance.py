@@ -7,7 +7,7 @@ from pathlib import Path
 
 PATTERNS = (
     "specialist-smith", "information-broker", "low-risk-town-stayers",
-    "stale-beta-belief-death", "broken-commitment-refusal", "recurring-party",
+    "broken-commitment-refusal", "recurring-party",
     "death-caused-career-change",
 )
 OPTIONAL_PATTERNS = ("hidden-location-three-hops",)

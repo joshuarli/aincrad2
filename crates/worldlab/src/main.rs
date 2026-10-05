@@ -292,7 +292,7 @@ fn cap_time(days:u32)->Result<SimTime> {if days==0 {return Err("day cap must be 
 fn compile(options:&RunOptions)->Result<Content> {
     let mut content=a2_cardinal::compile_with_overlays(&options.content,&options.overlay)?;
     if let Some(players)=options.players { if players==0 {return Err("players must be positive".into());}
-        if usize::from(players)>content.names.len(){return Err(format!("population {players} exceeds {} generated unique names",content.names.len()).into());}content.population.count=players;content.population.beta_count=content.population.beta_count.min(players); }
+        if usize::from(players)>content.names.len(){return Err(format!("population {players} exceeds {} generated unique names",content.names.len()).into());}content.population.count=players; }
     Ok(content)
 }
 /// What fights are resolved under and told with.
@@ -670,7 +670,7 @@ mod tests {
         use a2_sim::state::{Party,PendingDecision};
         use a2_protocol::{Action,Turn};
         let mut content=a2_cardinal::compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        content.population.count=2;content.population.beta_count=0;
+        content.population.count=2;
         let location=content.locations.iter().find(|location|location.kind==a2_content::LocationKind::Field).unwrap().id;
         // Three at once: the one who went in all but dead falls, and the other leaves at the first scratch.
         let table=content.locations[location.index()].encounter_table.unwrap();
@@ -708,12 +708,12 @@ mod tests {
         assert_eq!(restored.players[0].relations.iter().find(|edge|edge.to==PlayerId(1)).unwrap().memories,edge.memories);
     }
     #[test]
-    fn beta_trait_overrides_preserve_the_full_trait_set_in_observations() {
+    fn observations_carry_every_trait_of_the_population() {
         let content=a2_cardinal::compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        let world=World::new(&content,&a2_battle::BattlePack::default(),1);let beta=world.players.iter().find(|player|player.is_beta).unwrap();
-        let actual:BTreeSet<_>=world.observe(beta.id).mind.traits.iter().map(|trait_|trait_.kind.id).collect();
+        let world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let actual:BTreeSet<_>=world.observe(PlayerId(0)).mind.traits.iter().map(|trait_|trait_.kind.id).collect();
         let expected:BTreeSet<_>=content.population.trait_ranges.iter().map(|(kind,_,_,_)|*kind).collect();
-        assert_eq!(actual,expected,"beta overrides must preserve every ordinary trait");
+        assert_eq!(actual,expected,"an observation holds every trait the pack defines");
     }
     #[test]
     fn concurrent_batch_preserves_requested_seed_order_and_serial_world_hashes() {
@@ -784,7 +784,7 @@ mod tests {
         for seed in 0..4 {
             let mut seed_content=content.clone();
             // A full population exercises overlapping invitations that sparse runs miss.
-            if seed==1 {seed_content.population.count=100;seed_content.population.beta_count=seed_content.population.beta_count.min(100);}
+            if seed==1 {seed_content.population.count=100;}
             let mut world=World::new(&seed_content,&battle_rules().pack,seed);
             let mut restored=World::restore(&seed_content,&battle_rules().pack,&world.snapshot()).unwrap();
             for day in 1..=3 {

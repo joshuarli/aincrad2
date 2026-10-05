@@ -1587,7 +1587,7 @@ attempts; the Floor 1 boss on the new engine; old boss path removed.
   retreat thresholds, failed-attempt knowledge carry-over.
 - [ ] M7.5 Floor 1 boss content (Illfang, sentinels, three phases, pattern telegraphs)
   reproducing the authored phase thresholds and pattern/briefing facts the world already
-  uses; stale beta pattern beliefs now bite through telegraphs and briefings.
+  uses; a stale pattern belief now bites through telegraphs and briefings.
 - [ ] M7.6 Bridge: replace `fight_boss`, raid encounters and the old boss tests;
   migrate intents; remove the old resolver and any dead code.
 - [ ] M7.7 Storylets and phrasebook for bosses (phase change, part broken, exposure,

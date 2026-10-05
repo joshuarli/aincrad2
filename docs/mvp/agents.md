@@ -51,7 +51,7 @@ Effective value = `clamp(base + drift)`.
 | **greed** | generous | grasping | pricing; secrecy of valuable facts; willingness to lie; willingness to break deals for profit |
 
 Traits are sampled at spawn from per-population distributions in content
-(triangular, integer math). Beta testers skew bold and ambitious.
+(triangular, integer math).
 
 ### Drift
 
@@ -151,8 +151,7 @@ not merely news of a friend dying. Career-change reasons retain the most recent
 actual shock event and two leading utility terms within the existing three-slot
 limit, weighted by the actual margin reduction.
 
-Day 0: every agent picks an initial career from traits alone, with beta testers
-also using their beliefs (they know where the good hunting is). Many will pick
+Day 0: every agent picks an initial career from traits alone. Many will pick
 Townie or Hunter; the first deaths and the first rumors move people around.
 
 Career changes are chronicle events with reasons; they are the main chapter

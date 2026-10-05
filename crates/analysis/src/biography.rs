@@ -239,7 +239,7 @@ mod tests {
 
     fn fixture()->(Content,World) {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        content.population.count=4;content.population.beta_count=0;
+        content.population.count=4;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
     }
     fn recorded(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],value:i32)->ChronicleEvent {
@@ -438,7 +438,7 @@ mod tests {
     #[test]
     fn a_maiming_and_an_abandonment_are_told_in_the_lives_of_those_they_happened_to() {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        content.population.count=4;content.population.beta_count=0;
+        content.population.count=4;
         let pack=a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap().0;
         let mut world=World::new(&content,&pack,1);world.chronicle.clear();
         let body=&pack.bodies[pack.species[pack.bridge.as_ref().unwrap().player_species.index()].body.index()];
