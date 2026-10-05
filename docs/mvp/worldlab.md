@@ -24,7 +24,7 @@ targets.
 `batch` compiles its content once, runs independent seeds concurrently, and
 checks replay and duplicate runs concurrently. Seed logs, metrics rows and
 verification errors retain the requested seed order. `cargo xtask determinism`
-runs independent golden-seed checks concurrently and prints the ordered result.
+runs independent determinism-seed checks concurrently and prints the ordered result.
 All seed jobs finish before the first error in requested seed order is returned.
 Completed run directories remain after failure; aggregate results are written
 only after every seed run succeeds.

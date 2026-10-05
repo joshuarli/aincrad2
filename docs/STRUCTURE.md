@@ -75,7 +75,6 @@ aincrad2/
 │   └── floor1/*.kdl               the Floor 1 pack
 ├── experiments/                   content overlays + batch configs for A/B runs
 ├── tests/
-│   ├── golden/hashes.txt          pinned world hashes of the golden seeds
 │   └── conformance/               cross-language fixtures (§7, from M8)
 └── docs/
 ```
@@ -132,7 +131,6 @@ module inside `sim`.
 | **Content identity** | `content/ids.lock` | Cardinal | KDL, dense source-order IDs | content fingerprint |
 | **Runs and saves** (snapshots, chronicle, input log, meta) | `crates/sim` | worldlab, browser saves | postcard + `meta.json` | `SAVE_FORMAT` + code version |
 | **Worker messages** | `web/packages/engine/src/messages.ts` | TS only (main ↔ worker) | structured clone; payloads are protocol types | follows `PROTOCOL_VERSION` |
-| **Determinism** | `tests/golden/hashes.txt` | CI | `seed hash` lines | blessed explicitly |
 
 The current content-pack boundary uses `PACK_FORMAT = 4`: every item kind now
 has a required `ItemRarity` enum (`Poor`, `Common`, `Uncommon`, `Rare`, `Epic`,
@@ -238,7 +236,7 @@ Conventions:
 | Rust unit and property tests | each crate | `make test` |
 | Wire-format tests (exact JSON for sample turns) | `crates/protocol` | `make test` |
 | Contract freshness | xtask | `make contracts-check` |
-| Determinism (native ×2, wasip1, golden hashes) | xtask + `tests/golden` | `make determinism` |
+| Determinism (native ×2, wasip1; no stored hashes) | xtask | `make determinism` |
 | TS unit tests (projection decoding, message handling) | `web/packages/*` | `make test` |
 | **Conformance fixtures** | `tests/conformance/*.json` | Rust and TS tests both load the same JSON (sample turns, observations, projection frames) and assert they parse and round-trip | `make test` (from M8) |
 
@@ -255,7 +253,7 @@ Conventions:
 | `content` | compile `content/$(PACK)` |
 | `wasm-check` | the wasm-ok crates build for `wasm32-unknown-unknown` |
 | `wasm` | build the browser module into `web/packages/engine/pkg` |
-| `determinism` / `bless` | golden-seed check / accept new hashes |
+| `determinism` | determinism-seed check: native ×2 and wasip1 hashes must match |
 | `run` | `worldlab run SEED=…` |
 | `ci` | everything CI runs, locally. CI itself calls only `make` targets (`check`, `test`, `determinism REQUIRE_WASM=1`, `wasm-check`, `wasm`), so the two cannot drift |
 

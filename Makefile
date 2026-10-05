@@ -11,7 +11,7 @@ SEED ?= 1
 PACK ?= floor1
 
 .PHONY: help setup wasm-tools check lint lint-floats typecheck test codegen \
-        contracts-check content wasm-check wasm wasip1 determinism bless run probe mvp web ci clean
+        contracts-check content wasm-check wasm wasip1 determinism run probe mvp web ci clean
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -85,11 +85,8 @@ wasip1: ## Build the headless runner for wasm32-wasip1
 	cargo build --release -p a2-runner --target wasm32-wasip1
 
 # ── determinism ───────────────────────────────────────────────────────────────
-determinism: ## Golden seeds: native ×2 (+ wasip1 if available) must match tests/golden/hashes.txt
+determinism: ## Determinism seeds: native ×2 (+ wasip1 if available) must produce identical hashes
 	cargo xtask determinism $(if $(REQUIRE_WASM),--require-wasm,)
-
-bless: ## Accept new golden hashes after an intentional behavior change (commit with a reason!)
-	cargo xtask determinism --bless
 
 # ── running ───────────────────────────────────────────────────────────────────
 run: ## worldlab run (SEED=n PACK=name)

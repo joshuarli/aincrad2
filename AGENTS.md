@@ -87,18 +87,19 @@ of them in the same change and say which.
 ## Commands
 
 `make help` lists everything. Before pushing: `make check test determinism`.
-After changing `crates/protocol`: `make codegen`. After an intentional change
-to simulation behavior: `make bless` and say why in the commit.
+After changing `crates/protocol`: `make codegen`. Determinism stores no pinned
+hashes, so intentional behavior changes need no acknowledgement step; judge
+them with `worldlab batch` and `worldlab compare` (see Testing).
 
 ## Testing
 
 - `cargo test` runs unit + property tests (money conservation, item ownership
   uniqueness, commitment lifecycle validity, no player in two places).
-- `cargo xtask determinism` runs the golden seeds twice natively and once under
-  `wasm32-wasip1` (wasmtime) and compares world hashes with
-  `tests/golden/hashes.txt`.
-- Behavior changes should be checked with `worldlab batch` over ≥20 seeds and
-  `worldlab compare`, not judged from one run.
+- `cargo xtask determinism` runs the determinism seeds twice natively and once
+  under `wasm32-wasip1` (wasmtime) and requires all world hashes to match each
+  other. No hash is stored, so a failure always means real nondeterminism.
+- Behavior changes are judged with `worldlab batch` over ≥20 seeds and
+  `worldlab compare`, not from one run and not from a pinned hash.
 
 ## Layout
 
@@ -116,7 +117,6 @@ crates/wasm       wasm-bindgen entry points for the browser             (wasm32)
 xtask/            codegen, determinism
 web/packages/     @aincrad2/protocol (generated), @aincrad2/engine, …
 content/floor1    Floor 1 content pack (KDL)
-tests/golden      pinned world hashes
 docs/             design
 experiments/      content overlays + batch configs for A/B runs
 ```

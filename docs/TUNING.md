@@ -104,8 +104,8 @@ success; the reduced emergence requirements and all hard checks still apply.
    `make check test determinism REQUIRE_WASM=1`, release performance/memory
    evaluation and the required emergence/biography checks. Scripted external
    input replay verifies the controller boundary; paid model trials are optional.
-   After an intentional simulation behavior change, run `make bless` and record
-   why the golden histories changed. Blessing acknowledges behavior; it does
+   Determinism checks compare runs with each other and store no hashes, so
+   intentional behavior changes need no acknowledgement step. Passing them does
    not establish that the new behavior is good or that acceptance passed.
 
 Pack fingerprints identify the exact compiled content and overlays. Keep the

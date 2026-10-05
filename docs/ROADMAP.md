@@ -236,7 +236,7 @@ recognizable individuals.
 
 ## Cross-cutting tracks (every phase)
 
-- **Determinism CI**: golden seeds, native vs WASM hash, replay of external runs.
+- **Determinism CI**: determinism seeds, native twice vs WASM hash, replay of external runs.
 - **Budgets**: per-agent memory, ns per decision, chronicle bytes per day,
   tracked in `experiments/bench.csv`.
 - **Evaluation**: every gate includes reading lives, not only numbers.

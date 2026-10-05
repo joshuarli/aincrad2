@@ -361,3 +361,21 @@ Raid formation now captures each shared boss-pattern belief with its original
 sender before sharing mutates the listeners' beliefs. This fixes a reproduced
 panic and corrects donor provenance, intentionally changing some world hashes.
 Golden hashes must be regenerated for this fix and the changed content pack.
+
+### D28 — Remove pinned golden hashes and `make bless`
+
+The committed `tests/golden/hashes.txt` and the `make bless` /
+`cargo xtask determinism --bless` ceremony are removed. The pinned file moved
+on every intended behavior change and on every content-pack fingerprint change
+(the world hash embeds the fingerprint), so its failure meant "something changed",
+not "something is nondeterministic".
+
+`cargo xtask determinism [--require-wasm]` now checks self-consistency only:
+for each determinism seed, native run 1 equals native run 2 and equals the
+`wasm32-wasip1` run under wasmtime when available or required. Hashes are
+printed for information and nothing is stored, so a failure always indicates a
+real determinism bug. Behavior drift is judged by `worldlab batch` over at
+least 20 seeds and `worldlab compare`.
+*Revisit:* if accidental behavior drift in supposedly behavior-preserving
+refactors becomes a real problem. A possible replacement is comparing the
+hashes of two git refs directly rather than storing them.

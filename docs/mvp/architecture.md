@@ -354,7 +354,7 @@ pub fn stream(seed: u64, tag: RngTag, a: u64, b: u64) -> Rng;
 
 Keyed streams mean a new draw in one system never shifts another system's
 results. A/B experiments therefore compare like with like (common random
-numbers), and code changes in one subsystem leave unrelated golden runs intact.
+numbers), and code changes in one subsystem leave unrelated runs intact.
 
 ## 9. Determinism checklist
 
@@ -374,10 +374,10 @@ numbers), and code changes in one subsystem leave unrelated golden runs intact.
 | Snapshot restore | queue is a `BTreeMap`, so restored state serializes identically |
 
 **World hash**: `blake3(postcard(World))` with skipped fields excluded.
-CI (`cargo xtask determinism`): run golden seeds twice natively and once as a
-`wasm32-wasip1` binary under wasmtime; all three hashes must match. Golden
-seeds also pin the hash in a file so unexpected behavioral drift fails CI and
-must be acknowledged by updating the file.
+CI (`cargo xtask determinism`): run the determinism seeds twice natively and
+once as a `wasm32-wasip1` binary under wasmtime; all three hashes must match.
+No hash is stored, so a failure always means real nondeterminism. Behavior
+drift is judged separately with multi-seed `worldlab batch` and `worldlab compare`.
 
 ## 10. Storage tiers
 

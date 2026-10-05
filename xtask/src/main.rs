@@ -5,10 +5,10 @@
 //!   stale.
 //! - `lint-floats`: no `f32`/`f64` tokens in the deterministic crates (clippy's
 //!   `float_arithmetic` only catches arithmetic, not types or casts).
-//! - `determinism [--require-wasm] [--bless]`: golden seeds run natively twice
-//!   (and as `wasm32-wasip1` under wasmtime when available) must print
-//!   identical hashes, equal to `tests/golden/hashes.txt`. `--bless` rewrites
-//!   that file after an intentional behavior change.
+//! - `determinism [--require-wasm]`: each determinism seed runs natively twice
+//!   (and as `wasm32-wasip1` under wasmtime when available) and must print
+//!   identical hashes. Hashes are printed for information only; nothing is
+//!   stored, so a failure always means real nondeterminism.
 #![allow(clippy::print_stdout)]
 
 use rayon::prelude::*;
@@ -23,17 +23,17 @@ mod simulation_build_profile;
 #[path = "../../crates/sim/src/native_parallel.rs"]
 mod native_parallel;
 
-const GOLDEN_SEEDS: &[u64] = &[1, 2, 3, 42, 1337];
+const DETERMINISM_SEEDS: &[u64] = &[1, 2, 3, 42, 1337];
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let flag = |f: &str| args.iter().any(|a| a == f);
     let result = match args.first().map(String::as_str) {
         Some("codegen") => codegen(flag("--check")),
-        Some("determinism") => determinism(flag("--require-wasm"), flag("--bless")),
+        Some("determinism") => determinism(flag("--require-wasm")),
         Some("lint-floats") => lint_floats(),
         _ => Err(
-            "usage: cargo xtask <codegen [--check] | lint-floats | determinism [--require-wasm] [--bless]>"
+            "usage: cargo xtask <codegen [--check] | lint-floats | determinism [--require-wasm]>"
                 .into(),
         ),
     };
@@ -228,9 +228,7 @@ fn has_float_token(code: &str) -> bool {
 
 // ── determinism ───────────────────────────────────────────────────────────────
 
-const GOLDEN_FILE: &str = "tests/golden/hashes.txt";
-
-fn determinism(require_wasm: bool, bless: bool) -> Result<(), String> {
+fn determinism(require_wasm: bool) -> Result<(), String> {
     let root = root();
     run(Command::new("cargo")
         .args(["build", "--release", "-p", "a2-runner", "-p", "a2-cardinal"])
@@ -268,7 +266,7 @@ fn determinism(require_wasm: bool, bless: bool) -> Result<(), String> {
         return Err("wasm32-wasip1 build or wasmtime unavailable".into());
     }
 
-    let results: Vec<Result<(u64, String), String>> = native_parallel::with_workers(|| GOLDEN_SEEDS.par_iter().map(|&seed| {
+    let results: Vec<Result<(u64, String), String>> = native_parallel::with_workers(|| DETERMINISM_SEEDS.par_iter().map(|&seed| {
         let s = seed.to_string();
         let a = output(Command::new(&native).env("RAYON_NUM_THREADS", "1").arg(&s).arg(&pack))?;
         let b = output(Command::new(&native).env("RAYON_NUM_THREADS", "1").arg(&s).arg(&pack))?;
@@ -284,26 +282,12 @@ fn determinism(require_wasm: bool, bless: bool) -> Result<(), String> {
         }
         Ok((seed, a))
     }).collect());
-    let mut lines = String::new();
     for result in results {
         let (seed, hash) = result?;
-        lines.push_str(&format!("{seed} {hash}\n"));
         println!("seed {seed:>5}  {hash}{}", if wasm_ok { "  (native = wasip1)" } else { "" });
     }
     if !wasm_ok {
         println!("note: wasm32-wasip1 comparison skipped (target or wasmtime missing)");
-    }
-
-    let golden = root.join(GOLDEN_FILE);
-    if bless {
-        fs::create_dir_all(golden.parent().expect("parent")).map_err(|e| e.to_string())?;
-        fs::write(&golden, &lines).map_err(|e| e.to_string())?;
-        println!("blessed {GOLDEN_FILE}");
-    } else if fs::read_to_string(&golden).map_err(|e| format!("{GOLDEN_FILE}: {e}"))? != lines {
-        return Err(format!(
-            "hashes differ from {GOLDEN_FILE}: behavior changed. If intended, run \
-             `make bless` and commit it with an explanation"
-        ));
     }
     Ok(())
 }
