@@ -26,12 +26,12 @@ They are outcomes of a simulated life.
 The world must make sense without the protagonist. The human is mechanically a
 participant, not the center.
 
-## Why the old prototype felt flat
+## Why reactive simulations feel flat
 
-The original Aincrad experiment had many systems (combat, guilds, trade,
-crafting, crime, bosses) and still produced lives that read like
-`worked, fought, traded, fought, rested`. Agents made locally sensible
-reactive choices, which at scale looks like Brownian motion: lots of activity,
+A simulation with many systems (combat, guilds, trade,
+crafting, crime, bosses) can still produce lives that read like
+`worked, fought, traded, fought, rested`. Agents making locally sensible
+reactive choices look like Brownian motion at scale: lots of activity,
 little biography.
 
 aincrad2 therefore starts with the **agent model**, not the feature list:
@@ -109,7 +109,7 @@ added only when they create consequences for those.
 
 ## What "working" means
 
-The north star is unchanged from the original brainstorm:
+The north star is:
 
 > A tiny deterministic world with a hundred simulated players produces histories
 > so coherent, varied and causally rich that reading random player biographies

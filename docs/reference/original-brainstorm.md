@@ -1,12 +1,10 @@
-# Execution / Review Prompt: Cleanroom Simulated-MMO JRPG
+# Execution / Review Prompt: Simulated-MMO JRPG
 
 You are reviewing and helping plan a new game/simulation project.
 
-The project is inspired by an existing experimental codebase, `joshuarli/aincrad`, but the intention is **not to incrementally refactor that project**. We are seriously considering a **cleanroom implementation from scratch**, using the old project as research, evidence, and a source of lessons.
-
 Your task is to critically review the complete plan below, identify weaknesses, propose better abstractions where appropriate, and help turn it into an executable engineering program.
 
-Do not assume any existing architectural decision is sacred merely because it existed in the previous implementation.
+Do not treat any architectural decision as sacred.
 
 The overriding goal is to build an unusually deep JRPG in which most apparent “NPCs” are actually autonomous simulated players participating in the same underlying game world as the human player.
 
@@ -123,9 +121,9 @@ The central philosophy is:
 
 ---
 
-# 2. Why the Previous Aincrad Prototype Is Being Reconsidered
+# 2. Why Reactive Simulations Feel Flat
 
-The existing Aincrad experiment contains several strong ideas that should be studied carefully:
+The architecture rests on several strong ideas:
 
 - deterministic simulation;
 - a single causal world state;
@@ -143,9 +141,9 @@ The existing Aincrad experiment contains several strong ideas that should be stu
 - population-scale regression tests;
 - clean separation between simulation and presentation.
 
-The current project already demonstrated that it is feasible to simulate roughly MMO-scale populations efficiently.
+Simulating roughly MMO-scale populations efficiently is feasible.
 
-However, the old simulation feels **flat**.
+However, purely reactive simulations feel **flat**.
 
 The likely problem is not simply insufficient numbers of mechanics.
 
@@ -178,19 +176,17 @@ This can generate a large amount of activity while producing very little biograp
 
 Ten thousand agents making locally sensible decisions can still produce something resembling Brownian motion.
 
-The cleanroom implementation should therefore begin by reconsidering the **agent cognition model itself**, not by porting subsystem after subsystem.
+The implementation should therefore begin by reconsidering the **agent cognition model itself**, not by accumulating subsystem after subsystem.
 
 ---
 
 # 3. Explicitly Rejected Direction: 100 Floors First
 
-The original project used the Sword Art Online-style 100-floor structure.
+A 100-floor structure creates an enormous content obligation.
 
-That created an enormous content obligation.
+It encourages breadth rather than depth.
 
-It encouraged breadth rather than depth.
-
-This new project should **not begin by attempting to simulate or author 100 floors**.
+This project should **not begin by attempting to simulate or author 100 floors**.
 
 The first simulation world should be deliberately small.
 
@@ -454,8 +450,6 @@ The system should support:
 # 7. Sequence 2 — Replace Reactive Agents With Persistent Agents
 
 This is the most important architectural sequence.
-
-Do not begin by recreating every old Aincrad mechanic.
 
 First build an agent model capable of persistent trajectories.
 
@@ -1175,11 +1169,9 @@ new relationships
 
 This is preferable to ten isolated features.
 
-Use the old Aincrad principle:
+Prefer:
 
 > Depth over breadth.
-
-But enforce it even more aggressively.
 
 ---
 
@@ -1366,9 +1358,7 @@ A rule should not be trusted merely because one run looks compelling.
 
 # 26. Sequence 17 — Preserve Determinism Aggressively
 
-The old Aincrad architecture treated determinism as foundational.
-
-Retain that philosophy.
+Treat determinism as foundational.
 
 Desired property:
 
@@ -1682,11 +1672,8 @@ The system may assign significance based on:
 - relationship strength;
 - prior history.
 
-This is conceptually an evolution of the old Aincrad `world-summary` / significance model.
-
-The old system already demonstrated a useful seed of this idea.
-
-The new version should make it much more powerful.
+The significance model should recognize narratively interesting patterns and
+make them much more powerful.
 
 ---
 
@@ -1767,9 +1754,7 @@ The underlying world must not depend on an opaque external model deciding what h
 
 The project should remain strongly systems/compiler oriented.
 
-One appealing aspect of the old Aincrad project was Cardinal: authored content compiled into validated direct-indexed runtime tables.
-
-The new project should likely preserve this philosophy but should not blindly preserve Cardinal's exact INI syntax.
+Authored content should compile into validated direct-indexed runtime tables (Cardinal).
 
 Explore purpose-built declarative languages / DSLs for:
 
@@ -2037,7 +2022,7 @@ short horizon:
 utility / tactical policy
 ```
 
-The cleanroom implementation should experiment before committing.
+Experiment before committing.
 
 ---
 
@@ -2056,7 +2041,7 @@ Do not model:
 
 unless they strongly connect to other systems.
 
-Retain the old principle:
+Retain the principle:
 
 > Every system must earn its place.
 
@@ -2387,11 +2372,9 @@ the architecture is working.
 
 ---
 
-# 46. Sequence 37 — Important Historical Reference: Old Aincrad
+# 46. Sequence 37 — Architecture Checklist
 
-The previous implementation should be mined for lessons.
-
-Relevant old concepts include:
+Retain these architectural properties:
 
 - deterministic single-writer simulation;
 - compact mechanical state;
@@ -2412,19 +2395,15 @@ Relevant old concepts include:
 - population-scale stability testing;
 - high-throughput simulation.
 
-Do not automatically port implementation code.
-
-Ask instead:
+For each property, ask:
 
 ```text
-What problem did this old mechanism solve?
+What problem does this mechanism solve?
 
-Does the new architecture still have that problem?
+Does the architecture still have that problem?
 
-Is the old solution still best?
+Is this solution the best?
 ```
-
-Use the old project as experimental evidence.
 
 ---
 
@@ -2492,7 +2471,7 @@ Prefer a data-oriented GPU representation where appropriate.
 
 Do not prematurely implement hierarchical simulation resolution unless measurements justify it.
 
-The existing Aincrad experiment suggests that surprisingly large populations may be cheap enough to simulate at reasonably high fidelity.
+Surprisingly large populations may be cheap enough to simulate at reasonably high fidelity.
 
 However, retain the option for:
 
@@ -3089,7 +3068,7 @@ Identify risks involving:
 - planning ties;
 - serialization.
 
-## K. Review cleanroom sequencing
+## K. Review implementation sequencing
 
 Identify any milestone that occurs too early or too late.
 

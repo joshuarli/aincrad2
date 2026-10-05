@@ -1,8 +1,8 @@
 # Agents: cognition
 
-This is the part of the design most likely to decide whether aincrad2 works. The
-old prototype failed here: agents reacted to their current state and nothing
-persisted. The model below is built around **things that persist**: a career,
+This is the part of the design most likely to decide whether aincrad2 works.
+Reactive agents fail here: reacting only to current state with nothing
+persisting produces flat lives. The model below is built around **things that persist**: a career,
 a few goals, a committed plan, obligations to other people, and memories of
 what they did.
 

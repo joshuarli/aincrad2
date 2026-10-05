@@ -231,8 +231,6 @@ recognizable individuals.
   clear, wealth, reputation.
 - **Distribution.** Static site (WASM + assets), offline-capable, saves in the
   browser with export.
-- **Reskin path.** Because all SAO names live in content, an original setting
-  can replace them for any public release.
 
 ---
 

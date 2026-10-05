@@ -5,10 +5,9 @@ it. Add new entries at the bottom; don't rewrite old ones, supersede them.
 
 ---
 
-### D1 — Cleanroom, not a refactor
-The old `aincrad` codebase is research material. Nothing is ported by default.
-For any old mechanism, ask: what problem did it solve, do we still have that
-problem, is the old solution still best?
+### D1 — Start from the agent model
+Mechanisms are adopted on their merits. For any proposed mechanism, ask: what
+problem does it solve, do we still have that problem, is this solution the best?
 *Revisit:* never; individual mechanisms may be re-adopted on their merits.
 
 ### D2 — The MVP is "Floor 1, headless"
@@ -96,9 +95,6 @@ Simulated players run deterministic heuristic cognition. LLM agents may play as
 external players over MCP; their actions are inputs. Dialogue realization by LLM
 may come later and must be non-authoritative.
 
-### D14 — SAO IP lives only in content
-Names, places and flavor are content-pack data. The engine contains no SAO names.
-
 ### D15 — Guilds and PK are out of the MVP
 In canon, guild creation unlocks on Floor 3, which is a convenient scope cut.
 Parties, repeated parties and raid groups give us organization-precursor data
@@ -155,7 +151,7 @@ content format is `PACK_FORMAT = 2`, and snapshots use `SAVE_FORMAT = 2` with an
 explicit magic/version header. Breaking boundary changes require version bumps
 and regenerated Rust-defined contracts. Snapshot restore rejects a different
 content fingerprint; replay additionally requires the matching code identity.
-This supersedes assumptions that the original kernel-only wire shapes remain
+This supersedes assumptions that the kernel-only wire shapes remain
 compatible with complete Floor 1 state.
 *Revisit:* at the next breaking type, pack or snapshot change.
 

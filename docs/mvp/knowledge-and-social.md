@@ -1,6 +1,6 @@
 # Knowledge and social systems
 
-Two systems that the old prototype lacked and that the thesis depends on:
+Two systems that the thesis depends on:
 **what people believe** (and how it spreads, decays and misleads), and **what
 people owe each other** (relationships, commitments, parties).
 
