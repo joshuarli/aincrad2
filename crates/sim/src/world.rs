@@ -177,7 +177,7 @@ impl World {
         if matches!(self.players[player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player,seq:self.seq,attempt:0});return;}
         for _ in 0..3 {
             let held=std::mem::take(&mut self.players[player.index()].mind);let mut view=self.observe_minding(player,held);let observed=self.players[player.index()].beliefs.clone();let old_career=view.mind.career.clone();let old_intention=view.mind.intention.as_ref().map(|i|(i.method.id,i.started));
-            let (mind,cause,goal_transitions)=crate::agent::review_with_transitions(&view,&self.content);crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&view,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
+            let (mind,cause,goal_transitions)=crate::agent::review_in(&mut view,&self.content);crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&view,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.players[player.index()].mind=mind;
             if let Some(career)=self.players[player.index()].mind.career.as_ref().map(|career|career.id) && let Some(kind)=self.content.facts.iter().find(|kind|kind.name=="player-occupation").map(|kind|kind.id) {

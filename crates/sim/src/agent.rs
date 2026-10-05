@@ -1722,11 +1722,74 @@ pub fn review_with_cause(view: &Observation, content: &Content) -> (MindStatus, 
 
 /// Lifecycle events are captured at mutation boundaries, including same-time re-adoption.
 pub fn review_with_transitions(view: &Observation, content: &Content) -> (MindStatus, ReviewCause, Vec<GoalTransition>) {
-    let view = &Deliberation::new(view, content);
+    review_in(&mut view.clone(), content)
+}
+
+/// Reviews the mind of whoever `observation` is of, and returns the reviewed mind.
+///
+/// Methods are chosen as the reviewed mind would choose them, which is the same
+/// observation around another mind. That mind is put into `observation` for as long as
+/// the choosing takes and the one it came with is put back, so a review never copies what
+/// someone sees in order to think about it. `observation` is the same before and after.
+pub(crate) fn review_in(observation: &mut Observation, content: &Content) -> (MindStatus, ReviewCause, Vec<GoalTransition>) {
+    let (mind, mut cause, transitions, cleaning_up, at) = match reviewed_goals(&Deliberation::new(observation, content), content) {
+        Goals::Reviewed { mind, cause, transitions, cleaning_up, at } => (mind, cause, transitions, cleaning_up, at),
+        Goals::Settled(mind, cause, transitions) => return (mind, cause, transitions),
+    };
+    let held = std::mem::replace(&mut observation.mind, mind);
+    let chosen = {
+        let reviewed = Deliberation::new(observation, content);
+        let candidates = method_candidates(&reviewed, content);
+        candidates.iter().find(|c| c.allowed).and_then(|best| {
+            let mind = &reviewed.mind;
+            let replace = mind.intention.as_ref().is_none_or(|i| !cleaning_up && at >= i.protected_until && best.utility > i.utility + i32::from(content.tuning.method_margin));
+            if !replace { return None; }
+            let goal_slot = best.goal.expect("method has goal");
+            let goal = &mind.goals[usize::from(goal_slot)];
+            let method = &content.methods[usize::from(best.id)];
+            let steps = bind_method(&reviewed, content, goal, method.id, 0).expect("candidate was bindable");
+            let assumptions = assumptions(&reviewed, content, &steps);
+            Some(IntentionStatus { goal: goal_slot, method: NamedMethod { id: method.id, name: method.name.clone() }, step: 0, steps, last_step_at: at, assumptions, utility: best.utility,
+                started: at, protected_until: at.plus_minutes(u32::from(method.min_minutes)), failures: 0, reasons: top_reasons(best.terms.clone()) })
+        })
+    };
+    if let Some(intention) = chosen {
+        if cause == ReviewCause::Retained { cause = if observation.mind.intention.is_some() { ReviewCause::Voluntary } else { ReviewCause::Initial }; }
+        observation.mind.intention = Some(intention);
+    }
+    if let Some(mut intention) = observation.mind.intention.take() {
+        let reviewed = Deliberation::new(observation, content);
+        materialize(&reviewed, content, &mut intention);
+        if intention.started == at {
+            let mut reasons = intention.reasons.clone();
+            reasons.extend(intention.assumptions.iter().filter_map(|a| {
+                let belief = reviewed.beliefs.iter().find(|b| b.fact == a.fact)?;
+                let reference = ReasonRef::Belief(a.fact.clone());
+                if intention.reasons.iter().any(|r| r.reference == reference) { return None; }
+                Some(Reason { reference, weight: i32::from(belief.confidence.get()) })
+            }));
+            intention.reasons = top_reasons(reasons);
+        }
+        observation.mind.intention = Some(intention);
+    }
+    (std::mem::replace(&mut observation.mind, held), cause, transitions)
+}
+
+/// What the first half of a review comes to.
+enum Goals {
+    /// Nothing further to weigh: this is the review's answer.
+    Settled(MindStatus, ReviewCause, Vec<GoalTransition>),
+    /// Career and goals are reviewed and a method is still to be chosen. `cleaning_up`
+    /// says an accepted quest is still being seen through; `at` is the time.
+    Reviewed { mind: MindStatus, cause: ReviewCause, transitions: Vec<GoalTransition>, cleaning_up: bool, at: SimTime },
+}
+
+/// The first half of a review: career and goals, judged with the mind as it stands.
+fn reviewed_goals(view: &Deliberation<'_>, content: &Content) -> Goals {
     let mut transitions = Vec::new();
     let mut mind = view.mind.clone();
     let mut cause = ReviewCause::Retained;
-    if !view.me.alive || content.careers.is_empty() { return (mind, cause, transitions); }
+    if !view.me.alive || content.careers.is_empty() { return Goals::Settled(mind, cause, transitions); }
     let daily = mind.last_review_day != Some(view.time.day);
     if daily {
         let candidates = career_candidates(view, content);
@@ -1770,7 +1833,7 @@ pub fn review_with_transitions(view: &Observation, content: &Content) -> (MindSt
             && mind.goals.get(usize::from(intention.goal)).is_some_and(|goal| condition(view, content, &step_goal(goal, kind, *target), until)) {
             intention.step = intention.step.checked_add(1).expect("bounded repeated step");
         }
-        return (mind, ReviewCause::Emergency, transitions);
+        return Goals::Settled(mind, ReviewCause::Emergency, transitions);
     }
     if let Some(mut intention) = mind.intention.take() {
         let method = &content.methods[intention.method.id.index()];
@@ -1853,41 +1916,7 @@ pub fn review_with_transitions(view: &Observation, content: &Content) -> (MindSt
         }
     }
     for goal in &mut mind.goals { goal.progress = goal_progress(view, content, goal); }
-    // Methods are chosen as the reviewed mind would choose them. That is another
-    // observation, so it is deliberated on its own and shares no answer with this one.
-    let mut current = view.observation.clone();
-    current.mind = mind.clone();
-    let reviewed = Deliberation::new(&current, content);
-    let candidates = method_candidates(&reviewed, content);
-    if let Some(best) = candidates.iter().find(|c| c.allowed) {
-        let replace = mind.intention.as_ref().is_none_or(|i| quest_cleanup.is_none() && now(view) >= i.protected_until && best.utility > i.utility + i32::from(content.tuning.method_margin));
-        if replace {
-            if cause == ReviewCause::Retained { cause = if mind.intention.is_some() { ReviewCause::Voluntary } else { ReviewCause::Initial }; }
-            let goal_slot = best.goal.expect("method has goal");
-            let goal = &mind.goals[usize::from(goal_slot)];
-            let method = &content.methods[usize::from(best.id)];
-            let steps = bind_method(&reviewed, content, goal, method.id, 0).expect("candidate was bindable");
-            let assumptions = assumptions(&reviewed, content, &steps);
-            mind.intention = Some(IntentionStatus { goal: goal_slot, method: NamedMethod { id: method.id, name: method.name.clone() }, step: 0, steps, last_step_at: now(view), assumptions, utility: best.utility,
-                started: now(view), protected_until: now(view).plus_minutes(u32::from(method.min_minutes)), failures: 0, reasons: top_reasons(best.terms.clone()) });
-        }
-    }
-    if let Some(mut intention) = mind.intention.take() {
-        current.mind = mind.clone();
-        materialize(&Deliberation::new(&current, content), content, &mut intention);
-        if intention.started == now(view) {
-            let mut reasons = intention.reasons.clone();
-            reasons.extend(intention.assumptions.iter().filter_map(|a| {
-                let belief = view.beliefs.iter().find(|b| b.fact == a.fact)?;
-                let reference = ReasonRef::Belief(a.fact.clone());
-                if intention.reasons.iter().any(|r| r.reference == reference) { return None; }
-                Some(Reason { reference, weight: i32::from(belief.confidence.get()) })
-            }));
-            intention.reasons = top_reasons(reasons);
-        }
-        mind.intention = Some(intention);
-    }
-    (mind, cause, transitions)
+    Goals::Reviewed { mind, cause, transitions, cleaning_up: quest_cleanup.is_some(), at: now(view) }
 }
 
 fn quest_ready(view: &Observation, quest: &QuestStatus) -> bool {
