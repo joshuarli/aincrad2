@@ -69,4 +69,3 @@ heuristic turns.
 | [docs/mvp/protocol.md](docs/mvp/protocol.md) | Controllers, lockstep, the text client |
 | [docs/mvp/worldlab.md](docs/mvp/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation |
 | [AGENTS.md](AGENTS.md) | Engineering invariants for anyone (human or AI) writing code here |
-| [docs/reference/original-brainstorm.md](docs/reference/original-brainstorm.md) | The long-form brainstorm, kept for reference |
