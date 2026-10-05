@@ -71,3 +71,8 @@ opt-level = 2
 codegen-units = 16
 lto = false
 incremental = true
+
+# Keep assertion-enabled test artifacts separate from iteration tool binaries.
+[profile.iteration-test]
+inherits = "iteration"
+debug-assertions = true

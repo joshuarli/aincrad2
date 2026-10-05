@@ -44,7 +44,7 @@ typecheck: ## TypeScript typecheck of every web package
 	deno task typecheck
 
 test: ## Rust unit/property tests + vitest
-	CARGO_PROFILE_ITERATION_DEBUG_ASSERTIONS=true cargo test --profile iteration --workspace --all-features
+	cargo test --profile iteration-test --workspace --all-features
 	deno task test
 
 # ── contracts ─────────────────────────────────────────────────────────────────
