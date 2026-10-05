@@ -359,6 +359,28 @@ mod tests {
     }
 
     #[test]
+    fn retreat_claims_require_the_named_actor_to_be_alive_at_that_event() {
+        let (content,mut world)=fixture();
+        let before=recorded(&content,0,10,"retreated",&[1,0],0);
+        let death=recorded(&content,1,10,"death",&[1],0);
+        let mut after=recorded(&content,2,10,"retreated",&[1,0],0);after.location=LocationId(1);
+        let earlier=recorded(&content,3,20,"boss-retreat",&[2,0],0);
+        let later_death=recorded(&content,4,30,"death",&[2],0);
+        world.chronicle=vec![before,death,after,earlier,later_death];
+        world.players[1].life=Life::Dead {at:SimTime(10),event:EventId(1)};
+        world.players[2].life=Life::Dead {at:SimTime(30),event:EventId(4)};world.time=SimTime(40);
+        let biography=index(&world,&content);
+        for player in [PlayerId(0),PlayerId(1)] {
+            let lines=biography.lines(player);
+            assert!(lines.iter().any(|line|line.evidence==vec![EventId(0)]));
+            assert!(!lines.iter().any(|line|line.evidence==vec![EventId(2)]));
+        }
+        assert!(biography.lines(PlayerId(0)).iter().any(|line|line.evidence==vec![EventId(3)]));
+        assert_eq!(history::query(&world,&content,&history::ChronicleFilter {kind:Some("retreated"),..Default::default()}).len(),2);
+        assert_eq!(world.chronicle.len(),5);
+    }
+
+    #[test]
     fn diagnostic_scores_are_excluded_even_when_requested_and_floor_clear_is_shared() {
         let (content,mut world)=fixture();
         let mut harm=recorded(&content,2,20,"misinformation-harm",&[0],5);
