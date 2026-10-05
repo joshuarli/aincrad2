@@ -405,8 +405,8 @@ The code identity is embedded at compilation from sorted workspace Rust sources,
 manifests, the lockfile and toolchain configuration. Executables retain their
 actual build identity when working-tree sources later change.
 
-Snapshot format 3 includes per-episode belief-use attribution and the global
-injury counters. Restoring an older format fails explicitly; archived runs
+Snapshot format 4 includes retained significant battle records, their chronicle
+event links, per-episode belief-use attribution and the global injury counters. Restoring an older format fails explicitly; archived runs
 require the executable that wrote their snapshots.
 
 ## 11. Memory budget (per player, MVP)
@@ -432,7 +432,7 @@ collection backing includes spare capacity and nested owned allocations.
 | Passive cognition metrics | Decision/switch/intention counters; duration-frequency ordered map, daily persistence vector (12 B per day entry before capacity), current-day intention vector; all resident backing counted |
 
 On the pinned native target, the current inline sizes are `Player` 1,184 B,
-`MindStatus` 272 B and `World` 1,768 B. Mind and its inline shock are already
+`MindStatus` 272 B and `World` 1,792 B. Mind and its inline shock are already
 included in `Player`; these sizes must not be added twice. The weekly drift map
 uses the conservative tree bound (422 B × `N(entries)` on that target),
 which is an allocation estimate rather than a measurement of actual nodes.
@@ -495,6 +495,19 @@ and `u32` counts. The memory bound counts their backing as
 `400 B × N(bands.len()) + 279 B × N(wins_by_level.len())` on that
 target. These are global resident allocations, not new per-player fields;
 controllers never read them. They remain in snapshots and world hashes.
+
+Significant battle diagnostics add one world-owned `Vec<BattleRecord>` handle
+(24 B on native 64-bit targets, 12 B on WASM), with no per-player field. Every
+boss attempt, encounter fought by an active raid, and encounter with a player
+death is retained. Successful routine encounters and nonfatal routine retreats
+are discarded at resolution. Each retained record owns initial participant
+snapshots, an ordered step vector and chronicle event IDs; equipment snapshots
+are inline and contain typed IDs and integer stats. The allocation bound counts
+record-vector capacity and all three nested vector capacities using target
+`size_of` values. These diagnostics are passive snapshot state, included in
+world hashes, and never controller inputs. A routine encounter's temporary
+record is released before returning; stack and resolver temporaries remain
+outside the resident allocation bound.
 
 Global `MisinformationMetrics` adds three inline `u32` counters (12 B):
 injured episodes, causally attributed harms and injured episodes with unknown

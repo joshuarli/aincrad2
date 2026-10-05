@@ -1,8 +1,8 @@
 //! Typed identifiers. Every persistent thing has one; nothing is identified by
 //! a string at runtime.
 //!
-//! - **Content IDs** (`u16`) are assigned by Cardinal and frozen in
-//!   `content/ids.lock` (append-only).
+//! - **Content IDs** (`u16`) are dense within a pack, assigned by Cardinal in
+//!   deterministic source order and valid only for that content fingerprint.
 //! - **Runtime IDs** (`u32`) are allocated from monotonic counters in the world
 //!   and never reused.
 
@@ -69,3 +69,4 @@ define_id!(CommitmentId(u32));
 define_id!(MessageId(u32));
 define_id!(EpisodeId(u32));
 define_id!(EventId(u32));
+define_id!(BattleId(u32));

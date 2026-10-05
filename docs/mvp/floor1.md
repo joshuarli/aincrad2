@@ -138,6 +138,30 @@ retreat rule: after an encounter, if any member is below the leader's
   party members round-robin (chronicled: "took X's sword after X died"); a solo
   death loses them.
 
+### Significant battle records
+
+Keep a resolved battle record for every boss attempt, every encounter fought
+by an active raid, and every encounter where a player dies, including a victory
+with casualties. Other encounters leave no retained battle record. Recording
+uses already-resolved values and consumes no randomness or controller inputs.
+
+The record preserves each participant's initial level, HP, fatigue, effective
+attack and defense, skill proficiency, equipment condition, potion supply and
+combat policy. Monster records include kind, count and authored combat stats.
+Boss records include reached phases, patterns and the preparation actually used.
+Ordered hits preserve attackers, targets, attack, defense, integer variance,
+surprise multipliers, damage and HP before and immediately after damage.
+Automatic potion healing is a separate step, followed by death receipts where
+applicable. Final results distinguish victory, defeat, an unresolved encounter
+and an episode retreat. Retreat after winning an encounter records the retreat
+result while the hits still show that all monsters were defeated.
+
+Retained records link the chronicle events produced by the encounter, including
+deaths, saved survivors, boss attempts, surprises, clears and retreats. History
+readers can use those links to explain a death from recorded facts. Routine
+level gains update XP, level and maximum/current HP without emitting a chronicle
+event.
+
 ### Progression without grind
 
 Every fight should be hard-fought and worth it. These rules apply to every

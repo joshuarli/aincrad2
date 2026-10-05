@@ -6,7 +6,7 @@ verb "travel" {
     max-minutes 360
     fatigue-per-hour 40
     learns 
-    chronicle "travel" "travel-arrived" "death" "level-up" "discovery" "saved" "retreated" "loot-after-death"
+    chronicle "travel" "travel-arrived" "death" "discovery" "saved" "retreated" "loot-after-death"
 }
 
 verb "rest" {
@@ -28,7 +28,7 @@ verb "hunt" {
     max-minutes 240
     fatigue-per-hour 200
     learns "zone-danger" "zone-material" "location-exists"
-    chronicle "hunt" "party-hunt" "death" "level-up" "saved" "retreated" "loot-after-death"
+    chronicle "hunt" "party-hunt" "death" "saved" "retreated" "loot-after-death"
 }
 
 verb "explore" {
@@ -39,7 +39,7 @@ verb "explore" {
     max-minutes 120
     fatigue-per-hour 120
     learns "zone-danger" "zone-material" "location-exists"
-    chronicle "explore" "discovery" "death" "level-up" "saved" "retreated"
+    chronicle "explore" "discovery" "death" "saved" "retreated"
 }
 
 verb "hang-out" {

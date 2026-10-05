@@ -29,6 +29,119 @@ impl World {
         u32::from(player.body.level)*u32::from(self.content.tuning.defense_per_level)+player.armor.map_or(0,|item|u32::from(self.content.items[self.items[item.index()].kind.index()].defense))
     }
 
+    pub(crate) fn validate_battles(&self)->Result<(),String> {
+        for (index,battle) in self.battles.iter().enumerate() {
+            if battle.id.index()!=index||battle.time>self.time||battle.location.index()>=self.locations.len()
+                ||battle.raid.is_some_and(|id|id.index()>=self.raids.len())||battle.participants.is_empty()
+                ||battle.participants.windows(2).any(|pair|pair[0].player>=pair[1].player)
+                ||battle.events.windows(2).any(|pair|pair[0]>=pair[1]) {
+                return Err("battle identity or ordering violated".into());
+            }
+            for participant in &battle.participants {
+                if participant.player.index()>=self.players.len()||participant.level==0||participant.hp==0||participant.hp>participant.hp_max
+                    ||[&participant.weapon,&participant.armor].into_iter().flatten().any(|item|!self.items.get(item.item.index()).is_some_and(|instance|instance.kind==item.kind)) {
+                    return Err("battle participant violated".into());
+                }
+            }
+            for &id in &battle.events {
+                if !self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time==battle.time&&event.location==battle.location&&event.actors.iter().any(|id|battle.participants.iter().any(|participant|participant.player==*id))) {
+                    return Err("battle event link violated".into());
+                }
+            }
+            let mut players:Vec<_>=battle.participants.iter().map(|participant|(participant.player,participant.hp)).collect();
+            let mut monsters=match battle.enemy {
+                BattleEnemy::Monster {kind,count,hp,..}=>{
+                    if kind.index()>=self.content.monsters.len()||count==0||battle.encounter_index.is_none(){return Err("battle monster violated".into());}
+                    vec![hp;usize::from(count)]
+                },
+                BattleEnemy::Boss {kind,..}=>{
+                    if kind.index()>=self.content.bosses.len()||battle.encounter_index.is_some(){return Err("battle boss violated".into());}
+                    Vec::new()
+                },
+            };
+            let mut boss_hp=None;let mut phase=None;let mut previous_exchange=0;let mut deaths=Vec::new();
+            for step in &battle.steps {
+                match step {
+                    BattleStep::Phase {phase:number,pattern,hp,attack,targets,surprise,prepared_pattern,prepared_confidence}=>{
+                        let BattleEnemy::Boss {kind,..}=battle.enemy else {return Err("battle phase has no boss".into());};
+                        let previous:u16=phase.unwrap_or(0);
+                        if previous.checked_add(1)!=Some(*number)||boss_hp.is_some_and(|hp|hp!=0) {return Err("battle phase order violated".into());}
+                        let Some(authored)=self.content.bosses[kind.index()].phases.get(usize::from(*number)-1) else {return Err("battle phase identity violated".into());};
+                        if pattern.index()>=self.content.patterns.len()||*pattern!=authored.pattern||*hp!=authored.hp||*attack!=u32::from(authored.attack)||*targets!=authored.targets
+                            ||*surprise!=(*prepared_pattern!=Some(i32::from(pattern.0)))||prepared_pattern.is_some()!=prepared_confidence.is_some() {return Err("battle phase metadata violated".into());}
+                        boss_hp=Some(*hp);phase=Some(*number);previous_exchange=0;
+                    },
+                    BattleStep::Hit(hit)=>{
+                        let opposing=matches!((hit.attacker,hit.target),(BattleCombatant::Player(_),BattleCombatant::Monster(_)|BattleCombatant::Boss)|(BattleCombatant::Monster(_)|BattleCombatant::Boss,BattleCombatant::Player(_)));
+                        if !opposing||hit.phase!=phase||hit.exchange<previous_exchange||hit.hp_before==0||hit.hp_after!=hit.hp_before.saturating_sub(hit.damage)
+                            ||!battle_hp_mut(hit.attacker,&mut players,&mut monsters,&mut boss_hp).is_some_and(|hp|*hp>0) {
+                            return Err("battle hit violated".into());
+                        }
+                        let Some(hp)=battle_hp_mut(hit.target,&mut players,&mut monsters,&mut boss_hp) else {return Err("battle target violated".into());};
+                        if *hp!=hit.hp_before {return Err("battle hit HP continuity violated".into());}*hp=hit.hp_after;previous_exchange=hit.exchange;
+                    },
+                    BattleStep::Potion {player,item,healed,hp_before,hp_after}=>{
+                        let Some(hp)=battle_hp_mut(BattleCombatant::Player(*player),&mut players,&mut monsters,&mut boss_hp) else {return Err("battle potion participant violated".into());};
+                        if item.index()>=self.content.items.len()||*hp==0||*hp!=*hp_before||hp_after.checked_sub(*hp_before)!=Some(*healed)||!battle.participants.iter().any(|participant|participant.player==*player&&*hp_after<=participant.hp_max) {return Err("battle healing violated".into());}*hp=*hp_after;
+                    },
+                    BattleStep::Death {player,event}=>{
+                        if !players.iter().any(|(id,hp)|id==player&&*hp==0)||deaths.contains(player)||!battle.events.contains(event)
+                            ||!self.players.get(player.index()).is_some_and(|player|matches!(player.life,Life::Dead {event:actual,..} if actual==*event)) {
+                            return Err("battle death receipt violated".into());
+                        }
+                        deaths.push(*player);
+                    },
+                }
+            }
+            if battle.raid.is_none()&&!matches!(battle.enemy,BattleEnemy::Boss {..})&&deaths.is_empty() {return Err("routine battle was retained".into());}
+            if players.iter().filter(|(_,hp)|*hp==0).count()!=deaths.len()||matches!(battle.result,BattleResult::Defeated)!=players.iter().all(|(_,hp)|*hp==0) {return Err("battle outcome violated".into());}
+            if battle.result==BattleResult::Won {
+                let cleared=match battle.enemy {BattleEnemy::Monster {..}=>monsters.iter().all(|hp|*hp==0),BattleEnemy::Boss {kind,..}=>boss_hp==Some(0)&&phase.map(usize::from)==Some(self.content.bosses[kind.index()].phases.len())};
+                if !cleared {return Err("battle victory violated".into());}
+            }
+        }
+        Ok(())
+    }
+
+    fn battle_equipment(&self,item:ItemId)->BattleEquipment {
+        let instance=&self.items[item.index()];let kind=&self.content.items[instance.kind.index()];
+        let attack=u32::from(kind.attack)+u32::from(kind.per_plus)*u32::from(instance.plus);
+        BattleEquipment {item,kind:instance.kind,plus:instance.plus,durability:instance.durability,
+            attack:if instance.durability==0 {scaled(attack,500)}else{attack},defense:u32::from(kind.defense)}
+    }
+
+    fn begin_battle(&self,members:&[PlayerId],location:LocationId,episode:EpisodeId,encounter_index:Option<u16>,enemy:BattleEnemy)->BattleRecord {
+        let participants=self.living_members(members).into_iter().map(|id| {
+            let player=&self.players[id.index()];
+            BattleParticipant {player:id,level:player.body.level,hp:player.body.hp,hp_max:player.body.hp_max,fatigue:player.body.fatigue,
+                attack:self.attack(id),defense:self.defense(id),combat_proficiency:self.skill(id,"combat"),searching_proficiency:self.skill(id,"searching"),
+                potion_count:player.inventory.get(&self.content.population.potion).copied().unwrap_or(0),potion_below:player.policy.potion_below,retreat_below:player.policy.retreat_below,
+                weapon:player.weapon.map(|item|self.battle_equipment(item)),armor:player.armor.map(|item|self.battle_equipment(item))}
+        }).collect();
+        let raid=members.first().and_then(|id|self.players[id.index()].raid).filter(|id|self.raids[id.index()].active);
+        BattleRecord {id:BattleId(u32::try_from(self.battles.len()).expect("battle count fits")),time:self.time,episode,encounter_index,location,raid,enemy,participants,steps:Vec::new(),events:Vec::new(),result:BattleResult::Unresolved}
+    }
+
+    fn retain_battle(&mut self,mut battle:BattleRecord,event_start:usize,result:BattleResult) {
+        if battle.raid.is_none()&&!matches!(battle.enemy,BattleEnemy::Boss {..})&&!battle.steps.iter().any(|step|matches!(step,BattleStep::Death {..})){return;}
+        battle.result=result;
+        battle.events=self.chronicle[event_start..].iter().filter(|event|event.location==battle.location&&event.actors.iter().any(|id|battle.participants.iter().any(|participant|participant.player==*id))).map(|event|event.id).collect();
+        self.battles.push(battle);
+    }
+
+    // Record the hit before automatic healing so the damage receipt remains literal.
+    fn battle_damage(&mut self,members:&[PlayerId],reasons:&[Reason],cause:i32,hit:BattleHit,battle:&mut BattleRecord) {
+        let BattleCombatant::Player(target)=hit.target else {panic!("incoming damage targets a player");};
+        let damaged_hp=hit.hp_after;let potions=self.players[target.index()].episode_potions;
+        let damage=hit.damage;battle.steps.push(BattleStep::Hit(hit));
+        self.damage_with_reasons(target,damage,battle.location,members,reasons,cause);
+        let player=&self.players[target.index()];
+        if player.episode_potions>potions {
+            battle.steps.push(BattleStep::Potion {player:target,item:self.content.population.potion,healed:player.body.hp-damaged_hp,hp_before:damaged_hp,hp_after:player.body.hp});
+        }
+        if let Life::Dead {event,..}=player.life {battle.steps.push(BattleStep::Death {player:target,event});}
+    }
+
     fn living_members(&self,members:&[PlayerId])->Vec<PlayerId> {
         let mut living:Vec<_>=members.iter().copied().filter(|id|self.players[id.index()].is_alive()).collect();living.sort();living.dedup();living
     }
@@ -73,10 +186,16 @@ impl World {
             let group=groups.iter().find(|group|{cumulative+=u32::from(group.weight);roll<cumulative}).expect("weighted group");
             self.locations[location.index()].pool-=1;
             let share=self.danger_share(&members,group.monster,group.count);
+            let battle_start=self.battles.len();
             if self.combat(&members,location,group.monster,group.count,episode,index){outcome.wins+=1;danger_total+=u32::from(share);}
             if self.retreat_below(&members,threshold)||!self.players[id.index()].is_alive() {
                 outcome.retreated=true;
-                self.record("retreated",members,location,None,None,i32::from(group.monster.0));break;
+                let event=self.record("retreated",members.clone(),location,None,None,i32::from(group.monster.0));
+                if self.battles.len()>battle_start {
+                    let living=!self.living_members(&members).is_empty();let battle=self.battles.last_mut().expect("retained encounter");
+                    battle.events.push(event);if living {battle.result=BattleResult::Retreated;}
+                }
+                break;
             }
         }
         if outcome.wins>0 {outcome.danger_share=u16::try_from(mul_div(i64::from(danger_total),1,i64::from(outcome.wins))).expect("danger share fits");}
@@ -85,6 +204,8 @@ impl World {
 
     fn combat(&mut self,members:&[PlayerId],location:LocationId,monster:MonsterId,count:u16,episode:EpisodeId,index:u16)->bool {
         let definition=self.content.monsters[monster.index()].clone();
+        let event_start=self.chronicle.len();
+        let mut battle=self.begin_battle(members,location,episode,Some(index),BattleEnemy::Monster {kind:monster,count,level:definition.level,hp:u32::from(definition.hp),attack:u32::from(definition.attack),defense:u32::from(definition.defense)});
         let participants:Vec<_>=self.living_members(members).into_iter().map(|id|(id,self.players[id.index()].body.level)).collect();
         let party_size=u16::try_from(participants.len()).expect("party fits population limit");
         for &(_,level) in &participants {
@@ -99,21 +220,22 @@ impl World {
         let mut rng=stream(self.seed,RngTag::Combat,u64::from(episode.0),u64::from(index));
         let searching=members.iter().filter(|&&id|self.has_skill(id,"searching")).map(|&id|self.skill(id,"searching")).max().unwrap_or(0);
         let zone_reasons:Vec<_>=self.content.facts.iter().find(|fact|fact.name=="zone-danger").into_iter().map(|fact|Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:fact.id,a:u32::from(location.0),b:0}),weight:0}).collect();
-        if !rng.roll(Permille::new(i32::from(searching))) {self.monster_exchange(members,location,&monsters,&mut rng,&zone_reasons,monster);}
-        for _ in 0..self.content.tuning.combat_exchanges {
+        if !rng.roll(Permille::new(i32::from(searching))) {self.monster_exchange(members,&monsters,&mut rng,&zone_reasons,&mut battle,(0,true));}
+        for exchange in 0..self.content.tuning.combat_exchanges {
             if self.living_members(members).is_empty(){break;}
             for member in self.living_members(members) {
-                let Some(target)=monsters.iter_mut().find(|hp|**hp>0) else {break;};
+                let Some((target_index,target))=monsters.iter_mut().enumerate().find(|(_,hp)|**hp>0) else {break;};
                 let variance=rng.range(u32::from(self.content.tuning.variance_min),u32::from(self.content.tuning.variance_max)+1);
                 let damage=scaled(self.attack(member).saturating_sub(u32::from(definition.defense)).max(1),u16::try_from(variance).expect("variance fits")).max(1);
-                *target=target.saturating_sub(damage);
+                let before=*target;*target=target.saturating_sub(damage);
+                battle.steps.push(BattleStep::Hit(BattleHit {exchange:exchange+1,phase:None,attacker:BattleCombatant::Player(member),target:BattleCombatant::Monster(u16::try_from(target_index).expect("monster index fits")),attack:self.attack(member),defense:u32::from(definition.defense),variance:u16::try_from(variance).expect("variance fits"),multiplier:1000,surprise:false,damage,hp_before:before,hp_after:*target}));
                 if *target==0 {
                     killer=Some(member);
                     if let Some(weapon)=self.players[member.index()].weapon {self.items[weapon.index()].kills=self.items[weapon.index()].kills.checked_add(1).expect("kill count fits");}
                 }
             }
             if monsters.iter().all(|hp|*hp==0){break;}
-            self.monster_exchange(members,location,&monsters,&mut rng,&zone_reasons,monster);
+            self.monster_exchange(members,&monsters,&mut rng,&zone_reasons,&mut battle,(exchange+1,false));
         }
         for item in weapons {self.items[item.index()].durability=self.items[item.index()].durability.saturating_sub(self.content.tuning.durability_per_encounter);}
         for &(member,level) in &participants {
@@ -123,8 +245,11 @@ impl World {
                 counts.deaths=counts.deaths.checked_add(1).expect("combat deaths fit");
             }
         }
-        if monsters.iter().any(|hp|*hp>0){return false;}
-        let survivors=self.living_members(members);if survivors.is_empty(){return false;}
+        let survivors=self.living_members(members);
+        if monsters.iter().any(|hp|*hp>0)||survivors.is_empty(){
+            let result=if survivors.is_empty(){BattleResult::Defeated}else{BattleResult::Unresolved};
+            self.retain_battle(battle,event_start,result);return false;
+        }
         for &(member,level) in &participants {
             if self.players[member.index()].is_alive() {
                 let wins=self.combat_metrics.wins_by_level.entry(level).or_default();
@@ -147,6 +272,7 @@ impl World {
             for &other in &survivors {if other!=member {self.relation_effect(member,other,"party-hunt",event,None);}}
         }
         for _ in 0..count {for drop in &definition.drops {if rng.roll(drop.chance) {for _ in 0..drop.quantity {self.combat_drop(&survivors,location,drop.item);}}}}
+        self.retain_battle(battle,event_start,BattleResult::Won);
         true
     }
 
@@ -162,14 +288,17 @@ impl World {
         }
     }
 
-    fn monster_exchange(&mut self,members:&[PlayerId],location:LocationId,monsters:&[u32],rng:&mut Pcg32,reasons:&[Reason],monster:MonsterId) {
-        for _ in monsters.iter().filter(|hp|**hp>0) {
+    fn monster_exchange(&mut self,members:&[PlayerId],monsters:&[u32],rng:&mut Pcg32,reasons:&[Reason],battle:&mut BattleRecord,exchange:(u16,bool)) {
+        let BattleEnemy::Monster {kind:monster,attack,..}=battle.enemy else {panic!("monster exchange has a monster");};
+        for (index,_) in monsters.iter().enumerate().filter(|(_,hp)|**hp>0) {
             let Some(target)=self.combat_target(members,rng) else {break;};
             let variance=rng.range(u32::from(self.content.tuning.variance_min),u32::from(self.content.tuning.variance_max)+1);
-            let damage=scaled(u32::from(self.content.monsters[monster.index()].attack).saturating_sub(self.defense(target)).max(1),u16::try_from(variance).expect("variance fits")).max(1);
+            let defense=self.defense(target);
+            let damage=scaled(attack.saturating_sub(defense).max(1),u16::try_from(variance).expect("variance fits")).max(1);
             let hp=self.players[target.index()].body.hp;
             self.record_combat_belief_harm(target,damage.min(hp),damage>=hp,None);
-            self.damage_with_reasons(target,damage,location,members,reasons,i32::from(monster.0));
+            let hit=BattleHit {exchange:exchange.0,phase:None,attacker:BattleCombatant::Monster(u16::try_from(index).expect("monster index fits")),target:BattleCombatant::Player(target),attack,defense,variance:u16::try_from(variance).expect("variance fits"),multiplier:1000,surprise:exchange.1,damage,hp_before:hp,hp_after:hp.saturating_sub(damage)};
+            self.battle_damage(members,reasons,i32::from(monster.0),hit,battle);
         }
     }
 
@@ -237,6 +366,8 @@ impl World {
         let location=self.players[id.index()].body.location;
         let boss=self.content.bosses.iter().filter(|boss|!self.content.is_retired(boss.id)).find(|boss|boss.location==location).expect("boss validated").clone();
         let members=self.living_members(&self.group_members(id));
+        let event_start=self.chronicle.len();
+        let mut battle=self.begin_battle(&members,location,episode,None,BattleEnemy::Boss {kind:boss.id,hp:boss.phases.iter().map(|phase|phase.hp).sum()});
         let weapons:Vec<_>=members.iter().filter_map(|id|self.players[id.index()].weapon).collect();
         let raid=self.players[id.index()].raid.filter(|raid|self.raids[raid.index()].active);
         let prepared=raid.map(|raid|self.raids[raid.index()].prepared.clone()).unwrap_or_else(|| {
@@ -253,13 +384,16 @@ impl World {
             self.bosses[boss.id.index()].phase=u16::try_from(phase_index).expect("phase fits");
             let preparation=prepared.iter().find(|(index,_,_)|usize::from(*index)==phase_index+1);
             let surprise=preparation.map(|(_,pattern,_)|*pattern)!=Some(i32::from(phase.pattern.0));
+            let phase_number=u16::try_from(phase_index+1).expect("phase fits");
+            battle.steps.push(BattleStep::Phase {phase:phase_number,pattern:phase.pattern,hp:phase.hp,attack:u32::from(phase.attack),targets:phase.targets,surprise,prepared_pattern:preparation.map(|(_,pattern,_)|*pattern),prepared_confidence:preparation.map(|(_,_,confidence)|*confidence)});
             let mut reasons=vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}];
             if let Some(kind)=fact {reasons.push(Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind,a:u32::from(boss.id.0),b:u32::try_from(phase_index+1).expect("phase fits")}),weight:preparation.map_or(0,|(_,_,confidence)|i32::from(confidence.get()))});}
             if surprise {let event=self.record("boss-surprise",members.clone(),location,None,None,i32::try_from(phase_index+1).expect("phase fits"));self.chronicle[event.index()].reasons.extend_from_slice(&reasons);reasons.push(Reason {reference:ReasonRef::Event(event),weight:1000});}
             let mut hp=phase.hp;
             for exchange in 0..self.content.tuning.combat_exchanges {
                 for member in self.living_members(&members) {
-                    let damage=self.attack(member).min(hp);hp-=damage;
+                    let attack=self.attack(member);let before=hp;let damage=attack.min(hp);hp-=damage;
+                    battle.steps.push(BattleStep::Hit(BattleHit {exchange:exchange+1,phase:Some(phase_number),attacker:BattleCombatant::Player(member),target:BattleCombatant::Boss,attack,defense:0,variance:1000,multiplier:1000,surprise:false,damage,hp_before:before,hp_after:hp}));
                     let dealt=contribution.entry(member).or_default();*dealt=dealt.checked_add(damage).expect("contribution fits");
                     if hp==0 {killer=Some(member);break;}
                 }
@@ -282,7 +416,8 @@ impl World {
                         let key=FactKey {kind,a:u32::from(boss.id.0),b:u32::try_from(phase_index+1).expect("phase fits")};
                         self.record_combat_belief_harm(target,extra,damage>=hp&&base<hp,Some((key,*pattern,id)));
                     }
-                    self.damage_with_reasons(target,damage,location,&members,&reasons,i32::from(boss.id.0));
+                    let hit=BattleHit {exchange:exchange+1,phase:Some(phase_number),attacker:BattleCombatant::Boss,target:BattleCombatant::Player(target),attack:u32::from(phase.attack),defense:self.defense(target),variance:u16::try_from(variance).expect("variance fits"),multiplier:if boosted {self.content.tuning.boss_surprise_multiplier}else{1000},surprise:boosted,damage,hp_before:hp,hp_after:hp.saturating_sub(damage)};
+                    self.battle_damage(&members,&reasons,i32::from(boss.id.0),hit,&mut battle);
                 }
                 let living=self.living_members(&members);
                 let losses=mul_div(i64::try_from(members.len()-living.len()).expect("raid fits"),1000,i64::try_from(members.len()).expect("raid fits"));
@@ -320,9 +455,15 @@ impl World {
             self.record("boss-retreat",members.clone(),location,None,None,i32::from(boss.id.0));
             self.schedule(SimTime(self.time.0.checked_add(u32::from(self.content.tuning.boss_reset_minutes)).expect("reset time fits")),EventKind::BossReset {boss:boss.id});
         }
+        let result=if cleared {BattleResult::Won}else if living.is_empty(){BattleResult::Defeated}else{BattleResult::Retreated};
+        self.retain_battle(battle,event_start,result);
         if let Some(raid)=raid {self.dissolve_raid(raid);}
         if cleared {self.finish(EndReason::FloorCleared {boss:boss.id});}
     }
+}
+
+fn battle_hp_mut<'a>(combatant:BattleCombatant,players:&'a mut [(PlayerId,u32)],monsters:&'a mut [u32],boss:&'a mut Option<u32>)->Option<&'a mut u32> {
+    match combatant {BattleCombatant::Player(id)=>players.iter_mut().find(|(player,_)|*player==id).map(|(_,hp)|hp),BattleCombatant::Monster(index)=>monsters.get_mut(usize::from(index)),BattleCombatant::Boss=>boss.as_mut()}
 }
 
 fn scaled(value:u32,multiplier:u16)->u32 {u32::try_from(mul_div(i64::from(value),i64::from(multiplier),1000)).expect("scaled combat value fits")}
@@ -343,7 +484,7 @@ mod tests {
         content.skills=vec![SkillDef {id:SkillId(0),name:"combat".into()},SkillDef {id:SkillId(1),name:"searching".into()}];
         content.monsters.push(MonsterDef {id:MonsterId(0),name:"monster".into(),level:1,hp:40,attack:15,defense:0,col_min:5,col_max:5,drops:vec![DropDef {item:ItemKindId(1),chance:Permille::ONE,quantity:1}]});
         content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
-        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","item-transferred","level-up","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
+        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
         for name in ["party-hunt","hunted-together","party-member-died","boss-clear","last-attack-envy","saved"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:10,familiarity:1,memory:false});}
         let mut world=World::new(&content,4);
         for player in &mut world.players {player.slots[1]=Some(SkillId(1));player.proficiency.insert(SkillId(1),Permille::ONE);}
@@ -373,6 +514,21 @@ mod tests {
         let Life::Dead {event,..}=world.players[0].life else {panic!("lethal encounter");};
         assert!(battle.events.contains(&event));assert_eq!(world.battle_for_event(event),Some(battle));
         assert!(matches!(battle.steps[1],BattleStep::Death {player:PlayerId(0),event:e} if e==event));
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_won_encounter_with_one_death_is_retained() {
+        let mut world=fixture(2);world.players[0].body.hp=1;
+        world.players[0].proficiency.insert(SkillId(1),Permille::ZERO);world.players[1].proficiency.insert(SkillId(1),Permille::ZERO);
+        world.content.monsters[0].hp=1;
+        let armor=ItemKindId(u16::try_from(world.content.items.len()).unwrap());
+        world.content.items.push(ItemKindDef {id:armor,name:"armor".into(),kind:ItemKind::Armor,rarity:ItemRarity::Common,attack:0,defense:100,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:0,sell_price:0});
+        let item=world.create_item(armor,PlayerId(1));world.players[1].armor=Some(item);
+        assert!(world.combat(&[PlayerId(0),PlayerId(1)],LocationId(0),MonsterId(0),10,EpisodeId(0),0));
+        assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());
+        let battle=&world.battles[0];assert_eq!(battle.result,BattleResult::Won);assert_eq!(battle.raid,None);
+        assert!(battle.steps.iter().any(|step|matches!(step,BattleStep::Death {player:PlayerId(0),..})));
         world.validate_invariants().unwrap();
     }
 
@@ -414,6 +570,16 @@ mod tests {
         world.validate_invariants().unwrap();
         let mut failed=boss_fixture();failed.content.bosses[0].phases[0].hp=10000;
         failed.fight_boss(PlayerId(0),EpisodeId(0));assert_eq!(failed.battles[0].result,BattleResult::Retreated);
+    }
+
+    #[test]
+    fn boss_attempts_without_raids_are_retained() {
+        let mut world=boss_fixture();world.raids[0].active=false;
+        for player in &mut world.players {player.raid=None;}
+        world.fight_boss(PlayerId(0),EpisodeId(0));
+        assert_eq!(world.battles.len(),1);assert_eq!(world.battles[0].raid,None);
+        assert!(matches!(world.battles[0].enemy,BattleEnemy::Boss {kind:BossId(0),..}));
+        world.validate_invariants().unwrap();
     }
 
     #[test]
@@ -491,6 +657,7 @@ mod tests {
         let mut world=fixture(2);
         world.content.verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
         world.content.facts.push(FactKindDef {id:FactKindId(0),name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("boss-pattern".into()),track:true,floor:0,cap:1000});
+        world.content.patterns=(0..3).map(|id|PatternDef {id:PatternId(id),name:format!("pattern-{id}")}).collect();
         world.content.bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(0),phases:(0..3).map(|phase|BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(phase),hp:100,attack:10,targets:2}).collect(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:80});
         world.bosses.push(BossState {hp:300,phase:0,engaged_by:Some(PlayerId(0)),attempts:1});
         world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:vec![(1,0,Permille::ONE),(2,1,Permille::ONE),(3,2,Permille::ONE)],loot_cursor:0});

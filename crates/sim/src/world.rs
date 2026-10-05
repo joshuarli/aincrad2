@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=3;
+pub const SAVE_FORMAT:u32=4;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
 fn empty_content()->Content { Content::empty("snapshot") }
@@ -21,7 +21,7 @@ pub struct World {
     pub commitments:Vec<Commitment>, pub messages:Vec<Message>,
     pub locations:Vec<LocationState>, pub bosses:Vec<BossState>,
     pub market:Vec<Vec<u32>>, pub queue:BTreeMap<(SimTime,u64),EventKind>,
-    pub chronicle:Vec<ChronicleEvent>, pub propagation:Vec<PropagationRecord>, pub stories:Vec<StoryMatch>,
+    pub chronicle:Vec<ChronicleEvent>, pub battles:Vec<BattleRecord>, pub propagation:Vec<PropagationRecord>, pub stories:Vec<StoryMatch>,
     pub storylet_cooldowns:BTreeMap<(StoryletId,[u32;4]),SimTime>,
     pub ended:Option<EndReason>, pub input_log:Vec<InputRecord>, pub pending:Option<PendingDecision>,
     pub decision_queue:Vec<PlayerId>, pub next_episode:u32,
@@ -39,7 +39,7 @@ impl World {
             players:Vec::new(),items:Vec::new(),parties:Vec::new(),raids:Vec::new(),commitments:Vec::new(),messages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0}).collect(),
-            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),propagation:Vec::new(),stories:Vec::new(),
+            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),battles:Vec::new(),propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),content:content.clone() };
         world.spawn();
@@ -82,6 +82,7 @@ impl World {
         if !self.players.is_empty() {self.schedule(SimTime(360),EventKind::DayStart);}
     }
     pub fn hash(&self)->[u8;32] { *blake3::hash(&self.snapshot()).as_bytes() }
+    pub fn battle_for_event(&self,event:EventId)->Option<&BattleRecord> {self.battles.iter().find(|battle|battle.events.binary_search(&event).is_ok())}
     pub fn snapshot(&self)->Vec<u8> {let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
     pub fn restore(content:&Content,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let mut world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}world.content=content.clone();world.validate_invariants()?;
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
@@ -272,6 +273,7 @@ impl World {
         if deaths>self.players.iter().filter(|player|!player.is_alive()).count() as u64 {return Err("combat death count exceeds tombstones".into());}
         let attempts:u64=self.combat_metrics.bands.values().map(|counts|u64::from(counts.attempts)).sum();let wins:u64=self.combat_metrics.wins_by_level.values().map(|&wins|u64::from(wins)).sum();
         if wins.checked_add(deaths).ok_or("combat counter sum overflow")?>attempts {return Err("combat terminal counts exceed attempts".into());}
+        self.validate_battles()?;
         Ok(())
     }
 

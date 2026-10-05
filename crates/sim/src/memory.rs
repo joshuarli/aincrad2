@@ -57,7 +57,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         commitments, messages, locations, bosses, market, queue, chronicle: _,
         propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
-        money_sinks: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content,
+        money_sinks: _, battles, combat_metrics, misinformation_metrics, trace_player: _, traces, content,
     } = world;
     bytes(1, size_of::<World>())
         + table(players, player_backing)
@@ -87,8 +87,14 @@ pub fn state_allocation_bound(world: &World) -> u64 {
                 + vec_backing(&trace.obligations) + turn_backing(&record.turn)
                 + vec_backing(&record.report.act_failures)
         })
+        + table(battles, battle_backing)
         + combat_metrics_backing(combat_metrics) + misinformation_metrics_backing(misinformation_metrics)
         + content_backing(content)
+}
+
+fn battle_backing(battle: &crate::state::BattleRecord) -> u64 {
+    let crate::state::BattleRecord {id: _, time: _, episode: _, encounter_index: _, location: _, raid: _, enemy: _, participants, steps, events, result: _} = battle;
+    vec_backing(participants) + vec_backing(steps) + vec_backing(events)
 }
 
 fn misinformation_metrics_backing(metrics: &crate::state::MisinformationMetrics) -> u64 {
@@ -810,6 +816,17 @@ mod tests {
         world.content.quests.last_mut().unwrap().teaches.reserve_exact(8);
         assert_eq!(state_allocation_bound(&world) - before,
             u64::try_from(world.content.quests.last().unwrap().teaches.capacity() * std::mem::size_of::<a2_content::QuestFactDef>()).unwrap());
+    }
+
+    #[test]
+    fn retained_battles_include_record_and_nested_backing() {
+        let mut world=world();let before=state_allocation_bound(&world);
+        world.battles.push(BattleRecord {id:BattleId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:Some(0),location:LocationId(0),raid:None,
+            enemy:BattleEnemy::Monster {kind:MonsterId(0),count:1,level:1,hp:10,attack:10,defense:0},
+            participants:Vec::with_capacity(8),steps:Vec::with_capacity(16),events:Vec::with_capacity(4),result:BattleResult::Defeated});
+        let battle=&world.battles[0];
+        let expected=world.battles.capacity()*size_of::<BattleRecord>()+battle.participants.capacity()*size_of::<BattleParticipant>()+battle.steps.capacity()*size_of::<BattleStep>()+battle.events.capacity()*size_of::<EventId>();
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
     }
 
     #[test]

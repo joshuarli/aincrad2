@@ -321,11 +321,6 @@ chronicle "item-transferred" {
     template "{p0} handed an item over at {loc} ({reasons})."
 }
 
-chronicle "level-up" {
-    significance 300
-    template "{p0} rose to level {value}."
-}
-
 chronicle "npc-upgrade" {
     magnitude-curve "chronicle-upgrade-magnitude"
     significance 400
