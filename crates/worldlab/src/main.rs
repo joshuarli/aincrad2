@@ -4,9 +4,11 @@
 mod client;
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::OsString;
 use std::fs;
 use std::io::{self, BufRead};
 use std::path::{Path, PathBuf};
+use std::process::ExitCode;
 // Timing is native harness metadata and never enters causal simulation state.
 #[allow(clippy::disallowed_types)]
 use std::time::Instant;
@@ -17,59 +19,208 @@ use a2_base::SimTime;
 use a2_content::Content;
 use a2_sim::World;
 use a2_worldlab::storage::{self, RunMeta, SavedRun};
-use clap::{Args, Parser, Subcommand};
+use lexopt::prelude::*;
 use miette::{IntoDiagnostic, Result, miette};
 use serde::{Deserialize, Serialize};
 use rayon::prelude::*;
 
-#[derive(Parser)]
-#[command(name="worldlab", about="Run, inspect, explain and compare simulations")]
-struct Cli { #[command(subcommand)] cmd: Cmd }
+const HELP:&str="Run, inspect, explain and compare simulations
 
-#[derive(Clone, Args)]
+Usage: worldlab <COMMAND>
+
+Commands:
+  run [RUN OPTIONS]
+  mvp [RUN OPTIONS]
+  history <RUN> [-o, --output <OUTPUT>]
+  verify <RUN>
+  summary <RUN>
+  bio <RUN> <PLAYER> [--why]
+  sample <RUN> [--alive <N>] [--dead <N>] [--why]
+  player <RUN> <PLAYER> [--at <TIME>]
+  chronicle <RUN> [--kind <KIND>] [--actor <ACTOR>] [--from <TIME>] [--to <TIME>]
+  item <RUN> <ITEM>
+  fact <RUN> <KIND> <A> [--b <B>]
+  rel <RUN> <A> <B>
+  stories <RUN> [--storylet <STORYLET>] [--actor <ACTOR>]
+  why <RUN> <EVENT> [--deep]
+  trace <RUN> --player <PLAYER> --from <TIME> --to <TIME>
+  batch [--seeds <SEEDS>] [RUN OPTIONS]
+  compare <A> <B>
+  bench [--players <PLAYERS>] [--content <CONTENT>]
+  play --as <PLAYER> [RUN OPTIONS]
+  help
+
+RUN OPTIONS (run, mvp, batch and play):
+  --seed <SEED>                  [default: 1]
+  --content <CONTENT>            [default: content]
+  --battle-content <DIR>         The battle rules directory fights are resolved under [default: content]
+  --battle-text <DIR>            The narration directory kept fights are told with [default: content]
+  --players <PLAYERS>
+  --overlay <OVERLAY>            May be given more than once
+  --day-cap <DAYS>               [default: 365]
+  -o, --output <OUTPUT>
+
+Other defaults:
+  batch --seeds 1..20 (a range A..B, or a comma list), sample --alive 5 --dead 5, fact --b 0,
+  bench --players 100,1000 --content content
+
+Options:
+  -h, --help  Print this help (also accepted after a command)
+";
+
+/// Every command name `parse` accepts, so an unknown one is reported before its options are read.
+const COMMANDS:&[&str]=&["run","mvp","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","compare","bench","play"];
+
+#[derive(Clone)]
 struct RunOptions {
-    #[arg(long, default_value_t=1)] seed:u64,
-    #[arg(long, default_value="content")] content:PathBuf,
+    seed:u64,
+    content:PathBuf,
     /// The battle rules directory fights are resolved under.
-    #[arg(long, default_value="content")] battle_content:PathBuf,
+    battle_content:PathBuf,
     /// The narration directory kept fights are told with.
-    #[arg(long, default_value="content")] battle_text:PathBuf,
-    #[arg(long)] players:Option<u16>,
-    #[arg(long)] overlay:Vec<PathBuf>,
-    #[arg(long, default_value_t=365)] day_cap:u32,
-    #[arg(short='o', long)] output:Option<PathBuf>,
+    battle_text:PathBuf,
+    players:Option<u16>,
+    overlay:Vec<PathBuf>,
+    day_cap:u32,
+    output:Option<PathBuf>,
 }
 
-#[derive(Subcommand)]
+impl Default for RunOptions {
+    fn default()->Self { RunOptions {seed:1,content:"content".into(),battle_content:"content".into(),battle_text:"content".into(),players:None,overlay:Vec::new(),day_cap:365,output:None} }
+}
+
 enum Cmd {
-    Run { #[command(flatten)] options:RunOptions },
-    Mvp { #[command(flatten)] options:RunOptions },
-    History { run:PathBuf, #[arg(short='o',long)] output:Option<PathBuf> },
+    Run { options:RunOptions },
+    Mvp { options:RunOptions },
+    History { run:PathBuf, output:Option<PathBuf> },
     #[cfg(feature="memory-audit")]
     AuditMemory { run:PathBuf },
     Verify { run:PathBuf },
     Summary { run:PathBuf },
-    Bio { run:PathBuf, player:String, #[arg(long)] why:bool },
-    Sample { run:PathBuf, #[arg(long,default_value_t=5)] alive:usize, #[arg(long,default_value_t=5)] dead:usize, #[arg(long)] why:bool },
-    Player { run:PathBuf, player:String, #[arg(long)] at:Option<String> },
-    Chronicle { run:PathBuf, #[arg(long)] kind:Option<String>, #[arg(long)] actor:Option<String>, #[arg(long)] from:Option<String>, #[arg(long)] to:Option<String> },
+    Bio { run:PathBuf, player:String, why:bool },
+    Sample { run:PathBuf, alive:usize, dead:usize, why:bool },
+    Player { run:PathBuf, player:String, at:Option<String> },
+    Chronicle { run:PathBuf, kind:Option<String>, actor:Option<String>, from:Option<String>, to:Option<String> },
     Item { run:PathBuf, item:u32 },
-    Fact { run:PathBuf, kind:String, a:String, #[arg(long,default_value_t=0)] b:u32 },
+    Fact { run:PathBuf, kind:String, a:String, b:u32 },
     Rel { run:PathBuf, a:String, b:String },
-    Stories { run:PathBuf, #[arg(long)] storylet:Option<String>, #[arg(long)] actor:Option<String> },
-    Why { run:PathBuf, event:u32, #[arg(long)] deep:bool },
-    Trace { run:PathBuf, #[arg(long)] player:String, #[arg(long)] from:String, #[arg(long)] to:String },
-    Batch { #[arg(long,default_value="1..20")] seeds:String, #[command(flatten)] options:RunOptions },
+    Stories { run:PathBuf, storylet:Option<String>, actor:Option<String> },
+    Why { run:PathBuf, event:u32, deep:bool },
+    Trace { run:PathBuf, player:String, from:String, to:String },
+    Batch { seeds:String, options:RunOptions },
     Compare { a:PathBuf, b:PathBuf },
-    Bench { #[arg(long,default_value="100,1000")] players:String, #[arg(long,default_value="content")] content:PathBuf },
-    Play { #[arg(long="as")] player:String, #[command(flatten)] options:RunOptions },
+    Bench { players:String, content:PathBuf },
+    Play { player:String, options:RunOptions },
+}
+
+enum Parsed { Help, Command(Cmd) }
+
+type ParseResult<T>=std::result::Result<T,Box<dyn std::error::Error>>;
+
+fn path(parser:&mut lexopt::Parser)->ParseResult<PathBuf> { Ok(parser.value()?.into()) }
+fn text(parser:&mut lexopt::Parser)->ParseResult<String> { Ok(parser.value()?.string()?) }
+/// `given` read as a `T`; the error names what it was for and what was given.
+fn number<T:std::str::FromStr>(given:&str,what:&str)->ParseResult<T> where T::Err:std::fmt::Display {
+    given.parse().map_err(|error|format!("invalid value '{given}' for {what}: {error}").into())
+}
+fn numeric<T:std::str::FromStr>(parser:&mut lexopt::Parser,flag:&str)->ParseResult<T> where T::Err:std::fmt::Display { number(&text(parser)?,flag) }
+/// An option the command needs that was never given.
+fn required<T>(value:Option<T>,flag:&str)->ParseResult<T> { value.ok_or_else(||format!("missing required option {flag}").into()) }
+/// Exactly the positional arguments a command names, in order: too few or too many is an error.
+fn positionals<const N:usize>(values:Vec<OsString>,names:[&str;N])->ParseResult<[String;N]> {
+    if values.len()>N {return Err(format!("unexpected argument '{}'",values[N].to_string_lossy()).into());}
+    let values=values.into_iter().map(|value|value.string()).collect::<Result<Vec<_>,_>>()?;
+    Ok(<[String;N]>::try_from(values).map_err(|values|format!("missing argument <{}>",names[values.len()]))?)
+}
+
+fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
+    let mut parser=lexopt::Parser::from_args(args);
+    let name=match parser.next()? {
+        Some(Short('h')|Long("help"))=>return Ok(Parsed::Help),
+        Some(Value(name))=>name.string()?,
+        Some(arg)=>return Err(arg.unexpected().into()),
+        None=>return Err("missing command; see --help".into()),
+    };
+    if name=="help" {return Ok(Parsed::Help);}
+    if !COMMANDS.contains(&name.as_str()) {return Err(format!("unknown command '{name}'; see --help").into());}
+    let mut values=Vec::new();
+    let mut options=RunOptions::default();
+    let (mut seeds,mut bench_players,mut bench_content)=(None::<String>,None::<String>,None::<PathBuf>);
+    let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
+    let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
+    let (mut why,mut deep)=(false,false);
+    while let Some(arg)=parser.next()? {
+        let runs=matches!(name.as_str(),"run"|"mvp"|"batch"|"play");
+        match arg {
+            Short('h')|Long("help")=>return Ok(Parsed::Help),
+            Value(value)=>values.push(value),
+            Long("seed") if runs=>options.seed=numeric(&mut parser,"--seed")?,
+            Long("content") if name=="bench"=>bench_content=Some(path(&mut parser)?),
+            Long("content") if runs=>options.content=path(&mut parser)?,
+            Long("battle-content") if runs=>options.battle_content=path(&mut parser)?,
+            Long("battle-text") if runs=>options.battle_text=path(&mut parser)?,
+            Long("players") if name=="bench"=>bench_players=Some(text(&mut parser)?),
+            Long("players") if runs=>options.players=Some(numeric(&mut parser,"--players")?),
+            Long("overlay") if runs=>options.overlay.push(path(&mut parser)?),
+            Long("day-cap") if runs=>options.day_cap=numeric(&mut parser,"--day-cap")?,
+            Short('o')|Long("output") if runs||name=="history"=>options.output=Some(path(&mut parser)?),
+            Long("seeds") if name=="batch"=>seeds=Some(text(&mut parser)?),
+            Long("why") if matches!(name.as_str(),"bio"|"sample")=>why=true,
+            Long("alive") if name=="sample"=>alive=Some(numeric(&mut parser,"--alive")?),
+            Long("dead") if name=="sample"=>dead=Some(numeric(&mut parser,"--dead")?),
+            Long("at") if name=="player"=>at=Some(text(&mut parser)?),
+            Long("kind") if name=="chronicle"=>kind=Some(text(&mut parser)?),
+            Long("actor") if matches!(name.as_str(),"chronicle"|"stories")=>actor=Some(text(&mut parser)?),
+            Long("from") if matches!(name.as_str(),"chronicle"|"trace")=>from=Some(text(&mut parser)?),
+            Long("to") if matches!(name.as_str(),"chronicle"|"trace")=>to=Some(text(&mut parser)?),
+            Long("b") if name=="fact"=>b=Some(numeric(&mut parser,"--b")?),
+            Long("storylet") if name=="stories"=>storylet=Some(text(&mut parser)?),
+            Long("deep") if name=="why"=>deep=true,
+            Long("player") if name=="trace"=>player=Some(text(&mut parser)?),
+            Long("as") if name=="play"=>player=Some(text(&mut parser)?),
+            arg=>return Err(arg.unexpected().into()),
+        }
+    }
+    let cmd=match name.as_str() {
+        "run"=>{positionals(values,[])?;Cmd::Run {options}}
+        "mvp"=>{positionals(values,[])?;Cmd::Mvp {options}}
+        "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output}}
+        #[cfg(feature="memory-audit")]
+        "audit-memory"=>{let [run]=positionals(values,["RUN"])?;Cmd::AuditMemory {run:run.into()}}
+        "verify"=>{let [run]=positionals(values,["RUN"])?;Cmd::Verify {run:run.into()}}
+        "summary"=>{let [run]=positionals(values,["RUN"])?;Cmd::Summary {run:run.into()}}
+        "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why}}
+        "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why}}
+        "player"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Player {run:run.into(),player,at}}
+        "chronicle"=>{let [run]=positionals(values,["RUN"])?;Cmd::Chronicle {run:run.into(),kind,actor,from,to}}
+        "item"=>{let [run,item]=positionals(values,["RUN","ITEM"])?;Cmd::Item {run:run.into(),item:number(&item,"<ITEM>")?}}
+        "fact"=>{let [run,kind,a]=positionals(values,["RUN","KIND","A"])?;Cmd::Fact {run:run.into(),kind,a,b:b.unwrap_or(0)}}
+        "rel"=>{let [run,a,b]=positionals(values,["RUN","A","B"])?;Cmd::Rel {run:run.into(),a,b}}
+        "stories"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stories {run:run.into(),storylet,actor}}
+        "why"=>{let [run,event]=positionals(values,["RUN","EVENT"])?;Cmd::Why {run:run.into(),event:number(&event,"<EVENT>")?,deep}}
+        "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
+        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..20".to_owned()),options}}
+        "compare"=>{let [a,b]=positionals(values,["A","B"])?;Cmd::Compare {a:a.into(),b:b.into()}}
+        "bench"=>{positionals(values,[])?;Cmd::Bench {players:bench_players.unwrap_or_else(||"100,1000".to_owned()),content:bench_content.unwrap_or_else(||"content".into())}}
+        "play"=>{positionals(values,[])?;Cmd::Play {player:required(player,"--as")?,options}}
+        other=>unreachable!("{other} is in COMMANDS but has no case"),
+    };
+    Ok(Parsed::Command(cmd))
 }
 
 #[derive(Clone, Serialize, Deserialize)]
 struct BatchRow { seed:u64, metrics:Metrics, patterns:Vec<String>, elapsed_micros:u64, final_hash:String, invariant_error:Option<String>, peak_state_bytes:u64 }
 
-fn main() -> Result<()> {
-    match Cli::parse().cmd {
+fn main() -> Result<ExitCode> {
+    match parse(std::env::args_os().skip(1)) {
+        Ok(Parsed::Help) => { print!("{HELP}"); Ok(ExitCode::SUCCESS) }
+        Ok(Parsed::Command(cmd)) => { execute(cmd)?; Ok(ExitCode::SUCCESS) }
+        Err(error) => { eprintln!("error: {error}"); Ok(ExitCode::from(2)) }
+    }
+}
+
+fn execute(cmd:Cmd)->Result<()> {
+    match cmd {
         Cmd::Run { options } => { let (world,_,_) = run(&options)?; println!("{}", a2_sim::world::hex(&world.hash())); }
         Cmd::Mvp { options } => { let path=run_mvp(&options)?;println!("{}",path.display()); }
         Cmd::History { run,output } => { let saved=storage::load(&run)?;let path=output.unwrap_or_else(||run.join("history.html"));write_history(&saved,&path)?;println!("{}",path.display()); }
@@ -650,4 +801,49 @@ mod tests {
     #[test]fn seed_ranges_are_inclusive_and_invalid_ranges_fail(){assert_eq!(seeds("1..3").unwrap(),vec![1,2,3]);assert!(seeds("3..1").is_err());}
     #[test]fn paired_bootstrap_preserves_constant_effect(){assert_eq!(bootstrap(&[5,5,5,5],1),(5,5));assert_eq!(bootstrap(&[-3,-3],2),(-3,-3));}
     #[test]fn day_queries_use_calendar_midnight(){assert_eq!(parse_time("d1").unwrap(),SimTime(360));assert_eq!(parse_time("d0").unwrap(),SimTime::ZERO);}
+    fn parsed(args:&[&str])->ParseResult<Parsed> { parse(args.iter().map(OsString::from)) }
+    fn command(args:&[&str])->Cmd { match parsed(args) {Ok(Parsed::Command(cmd))=>cmd,Ok(Parsed::Help)=>panic!("{args:?} asked for help"),Err(error)=>panic!("{args:?}: {error}")} }
+    fn error(args:&[&str])->String { match parsed(args) {Err(error)=>error.to_string(),Ok(_)=>panic!("{args:?} parsed")} }
+    #[test]
+    fn run_options_default_and_override_together() {
+        let Cmd::Run {options}=command(&["run"]) else {panic!("not run")};
+        assert_eq!((options.seed,options.day_cap,options.players,options.output,options.overlay.len()),(1,365,None,None,0));
+        assert_eq!((options.content,options.battle_content,options.battle_text),(PathBuf::from("content"),PathBuf::from("content"),PathBuf::from("content")));
+        let Cmd::Batch {seeds,options}=command(&["batch","--overlay","a.kdl","--overlay=b.kdl","--seeds","1..3","-o","out","--players","6","--day-cap","1"]) else {panic!("not batch")};
+        assert_eq!((seeds.as_str(),options.overlay,options.output,options.players,options.day_cap),("1..3",vec![PathBuf::from("a.kdl"),PathBuf::from("b.kdl")],Some(PathBuf::from("out")),Some(6),1));
+        let Cmd::Batch {seeds,..}=command(&["batch"]) else {panic!("not batch")};
+        assert_eq!(seeds,"1..20");
+    }
+    #[test]
+    fn subcommand_options_default_and_positionals_keep_their_order() {
+        let Cmd::Sample {alive,dead,why,..}=command(&["sample","runs/s1","--why"]) else {panic!("not sample")};
+        assert_eq!((alive,dead,why),(5,5,true));
+        let Cmd::Fact {kind,a,b,..}=command(&["fact","runs/s1","location-exists","Hidden Hollow"]) else {panic!("not fact")};
+        assert_eq!((kind.as_str(),a.as_str(),b),("location-exists","Hidden Hollow",0));
+        let Cmd::Trace {player,from,to,..}=command(&["trace","r","--player","17","--from","d6","--to","d7"]) else {panic!("not trace")};
+        assert_eq!((player.as_str(),from.as_str(),to.as_str()),("17","d6","d7"));
+        let Cmd::Bench {players,content}=command(&["bench"]) else {panic!("not bench")};
+        assert_eq!((players.as_str(),content),("100,1000",PathBuf::from("content")));
+    }
+    #[test]
+    fn play_takes_the_run_options_and_its_player() {
+        let Cmd::Play {player,options}=command(&["play","--as","17","--seed","42","--content","c"]) else {panic!("not play")};
+        assert_eq!((player.as_str(),options.seed,options.content),("17",42,PathBuf::from("c")));
+    }
+    #[test]
+    fn help_is_accepted_at_the_top_and_after_a_command() {
+        assert!(matches!(parsed(&["--help"]),Ok(Parsed::Help)));
+        assert!(matches!(parsed(&["batch","-h"]),Ok(Parsed::Help)));
+    }
+    #[test]
+    fn mistakes_name_the_offending_argument() {
+        assert!(error(&["frobnicate"]).contains("frobnicate"));
+        assert!(error(&["run","--bogus"]).contains("--bogus"));
+        assert!(error(&["summary","r","--seed","1"]).contains("--seed"));
+        assert!(error(&["run","--seed","abc"]).contains("'abc' for --seed"));
+        assert!(error(&["run","--day-cap"]).contains("--day-cap"));
+        assert!(error(&["play"]).contains("--as"));
+        assert!(error(&["item","r","x"]).contains("'x'"));
+        assert!(error(&["rel","r","a"]).contains("<B>"));
+    }
 }

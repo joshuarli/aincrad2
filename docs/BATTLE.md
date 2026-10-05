@@ -1008,7 +1008,7 @@ touch. Then pick the first unchecked task and continue.
   dropped: log old intent → new test in `docs/battle/TEST-MIGRATION.md`.
 - Never add a dependency that is not already in the workspace. `a2-battle` and
   `a2-battle-text` use only `std`, `serde`, `postcard` and `blake3`; native tool crates
-  (`a2-battlelab`, Cardinal) may also use the workspace's existing `clap`, `serde_json`,
+  (`a2-battlelab`, Cardinal) may also use the workspace's existing `lexopt`, `serde_json`,
   `kdl`, `miette` and `rayon`. (AGENTS.md: new dependencies need approval; none is
   available.)
 - Never run a formatter. Never `git push`. Never rewrite published history.

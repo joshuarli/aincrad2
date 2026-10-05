@@ -8,20 +8,20 @@ use a2_battle_text::{Dossier, NarrationPack, PersonCard, Pronouns};
 use miette::{Result, miette};
 
 /// Where the authored sources live. Every command accepts overrides.
-#[derive(Clone, Debug, clap::Args)]
+#[derive(Clone, Debug)]
 pub struct Sources {
     /// Battle rules directory.
-    #[arg(long, default_value = "content", global = true)]
     pub content: PathBuf,
     /// A further rules directory layered on the battle rules: what tests need and Floor 1 does not ship.
-    #[arg(long, default_value = "tests/battle/content", global = true)]
     pub layer: PathBuf,
     /// Scenario directory.
-    #[arg(long, default_value = "tests/battle/scenarios", global = true)]
     pub scenarios: PathBuf,
     /// Narration directory.
-    #[arg(long, default_value = "content", global = true)]
     pub text: PathBuf,
+}
+
+impl Default for Sources {
+    fn default() -> Sources { Sources { content: "content".into(), layer: "tests/battle/content".into(), scenarios: "tests/battle/scenarios".into(), text: "content".into() } }
 }
 
 pub struct Lab {
