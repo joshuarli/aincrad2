@@ -23,6 +23,8 @@ pub struct CombatView {
     pub intents: Vec<ObservedIntent>,
     pub environment: Vec<ZoneTag>,
     pub facts: Vec<KnowledgeFact>,
+    /// What the viewer has watched each opponent do, most-watched first.
+    pub patterns: Vec<crate::state::Pattern>,
     pub legal: Vec<LegalIntent>,
 }
 
@@ -201,6 +203,8 @@ impl Battle<'_> {
         }
         view.facts.clear();
         view.facts.extend_from_slice(&me.facts);
+        view.patterns.clear();
+        view.patterns.extend_from_slice(&me.patterns);
         view.legal.clear();
         self.legal(a, clock, &mut view.legal);
     }
@@ -315,6 +319,21 @@ impl Lens for ViewLens<'_> {
         self.view.intents.iter().filter(|intent| intent.at_me).map(|intent| intent.eta.unwrap_or(intent.seen + self.rules.unread_eta))
             .map(|eta| i32::try_from(eta.saturating_sub(self.view.now)).expect("eta fits")).min().unwrap_or(FAR)
     }
+    fn threat_read(&self) -> i32 { if self.other.is_some() { 0 } else { self.view.intents.iter().filter(|intent| intent.at_me).map(|intent| i32::from(intent.specificity)).max().unwrap_or(0) } }
+    fn believes(&self, fact: FactKey, value: i32) -> bool {
+        let sure = self.rules.known_confidence;
+        let held = |subject: Subject| self.view.facts.iter().any(|known| known.key == fact && known.value == value && known.confidence >= sure && (known.subject == subject || known.subject == Subject::None));
+        match self.other {
+            Some(other) => held(Subject::Species(other.species)),
+            None => self.view.enemies.iter().filter(|enemy| enemy.life == Some(LifeState::Active)).any(|enemy| held(Subject::Species(enemy.species))),
+        }
+    }
+    fn expects(&self, tag: TagId) -> bool {
+        // The habit that counts is the one watched most, in whoever is still there to repeat it.
+        let standing = |subject: Subject| self.view.enemies.iter().any(|enemy| enemy.life == Some(LifeState::Active) && Subject::Actor(enemy.id) == subject && self.other.is_none_or(|other| other.id == enemy.id));
+        self.view.patterns.iter().filter(|pattern| standing(pattern.source)).max_by_key(|pattern| (pattern.seen, pattern.last, std::cmp::Reverse(pattern.ability)))
+            .is_some_and(|pattern| u32::from(pattern.seen) >= self.rules.pattern_habit && self.pack.abilities[pattern.ability.index()].tags.contains(&tag))
+    }
     fn proficiency(&self) -> i32 { if self.other.is_some() { 0 } else { self.view.me.proficiency } }
     fn thresholds(&self) -> (i32, i32) { if self.other.is_some() { (0, 0) } else { (self.view.me.retreat_below, self.view.me.potion_below) } }
     fn regard(&self) -> (i32, i32) { self.other.map_or((0, 0), |other| (i32::from(other.threat), i32::from(other.distance))) }
@@ -351,6 +370,25 @@ impl Battle<'_> {
         pack.rules.read_thresholds.iter().take_while(|threshold| perception >= **threshold).count() as u8
     }
 
+    /// The same, when it is `source` doing it: whoever has watched this one opponent do
+    /// this very thing before reads it sooner each time, up to a point.
+    fn reading_of(&self, observer: usize, source: ActorId, ability: AbilityId) -> u8 {
+        let pack = self.pack;
+        let seen = self.st.actors[observer].patterns.iter().find(|pattern| pattern.source == Subject::Actor(source) && pattern.ability == ability).map_or(0, |pattern| i32::from(pattern.seen));
+        if seen == 0 || pack.rules.pattern_read == 0 { return self.reading(observer, ability); }
+        let known = pack.core.signature.map_or(0, |key| i32::from(crate::knowledge::confidence(&self.st.actors[observer], key, Subject::Ability(ability))));
+        let perception = self.stat(observer, pack.core.perception) + pack.rules.signature_read * known / 255 + pack.rules.pattern_read * seen.min(pack.rules.pattern_cap);
+        pack.rules.read_thresholds.iter().take_while(|threshold| perception >= **threshold).count() as u8
+    }
+
+    /// Whether `actor` has watched a standing opponent do something carrying `tag` often enough to expect it.
+    pub(crate) fn expects(&self, actor: usize, tag: TagId) -> bool {
+        let me = &self.st.actors[actor];
+        let standing = |subject: Subject| self.st.actors.iter().any(|other| other.side != me.side && other.life == LifeState::Active && Subject::Actor(other.id) == subject);
+        me.patterns.iter().filter(|pattern| standing(pattern.source)).max_by_key(|pattern| (pattern.seen, pattern.last, std::cmp::Reverse(pattern.ability)))
+            .is_some_and(|pattern| u32::from(pattern.seen) >= self.pack.rules.pattern_habit && self.pack.abilities[pattern.ability.index()].tags.contains(&tag))
+    }
+
     /// A telegraph cue becomes visible: every enemy able to watch records what it
     /// could make of it. This is a different event from the action's start.
     pub(crate) fn observe_cue(&mut self, actor: usize, clock: u8, index: usize) {
@@ -360,7 +398,7 @@ impl Battle<'_> {
         let (source, side) = (self.st.actors[actor].id, self.st.actors[actor].side);
         for observer in 0..self.st.actors.len() {
             if self.st.actors[observer].side == side || self.st.actors[observer].life != LifeState::Active || self.helpless(observer) { continue; }
-            let specificity = telegraph.specificity.min(self.reading(observer, action.ability));
+            let specificity = telegraph.specificity.min(self.reading_of(observer, source, action.ability));
             if specificity == 0 { continue; }
             let intent = ObservedIntent {
                 source, cue: telegraph.cue, specificity,
@@ -390,6 +428,20 @@ impl Battle<'_> {
             let fighter = &mut self.st.actors[observer];
             let Some(at) = fighter.intents.iter().position(|intent| intent.source == source) else { continue; };
             fighter.intents.remove(at);
+            // What this opponent was just watched doing joins the short list of its habits.
+            if let Some(ability) = ability {
+                let now = self.st.now;
+                match fighter.patterns.iter_mut().find(|pattern| pattern.source == Subject::Actor(source) && pattern.ability == ability) {
+                    Some(pattern) => { pattern.seen = pattern.seen.saturating_add(1); pattern.last = now; }
+                    None => {
+                        if fighter.patterns.len() >= crate::state::PATTERNS {
+                            let stalest = (0..fighter.patterns.len()).min_by_key(|&index| (fighter.patterns[index].seen, fighter.patterns[index].last, index)).expect("the list is full, so not empty");
+                            fighter.patterns.remove(stalest);
+                        }
+                        fighter.patterns.push(crate::state::Pattern { source: Subject::Actor(source), ability, seen: 1, last: now });
+                    }
+                }
+            }
             if let (Some(key), Some(ability)) = (pack.core.signature, ability) && pack.rules.signature_gain > 0 {
                 let subject = Subject::Ability(ability);
                 let confidence = crate::knowledge::confidence(fighter, key, subject).saturating_add(pack.rules.signature_gain);

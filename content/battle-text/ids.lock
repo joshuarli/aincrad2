@@ -76,8 +76,13 @@ key "rout-cascade" 58
 key "ironic-reversal" 59
 key "reversal-disarmed" 60
 key "near-miss-spoil" 61
-key "attack-resolved" 62
-key "exchange-run" 63
+key "tell-recognized" 62
+key "wrong-briefing" 63
+key "wrong-briefing-disaster" 64
+key "pattern-exploited" 65
+key "conditioned-counter" 66
+key "attack-resolved" 67
+key "exchange-run" 68
 storylet "first-blood" 0
 storylet "rescue-interposed" 1
 storylet "rescue-tended" 2
@@ -91,3 +96,8 @@ storylet "rout-cascade-after-flight" 9
 storylet "ironic-reversal" 10
 storylet "ironic-reversal-disarmed" 11
 storylet "near-miss-spoil" 12
+storylet "tell-recognized" 13
+storylet "wrong-briefing" 14
+storylet "wrong-briefing-disaster" 15
+storylet "pattern-exploited" 16
+storylet "conditioned-counter" 17

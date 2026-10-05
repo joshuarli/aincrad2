@@ -12,7 +12,7 @@ pub(crate) fn sources() -> Sources {
 pub(crate) fn lab() -> Lab { Lab::load(&sources()).expect("the shipped packs compile") }
 
 /// A scratch copy of the battle pack with one piece of text replaced.
-fn variant(name: &str, from: &str, to: &str) -> (PathBuf, Lab) {
+pub(crate) fn variant(name: &str, from: &str, to: &str) -> (PathBuf, Lab) {
     let dir = std::env::temp_dir().join(format!("a2-battlelab-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();

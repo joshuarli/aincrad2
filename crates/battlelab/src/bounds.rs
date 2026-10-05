@@ -61,6 +61,22 @@ pub const WOLVES_DEATHS: (i64, i64) = (30, 200);
 /// A summary of a party fight runs to at most this many sentences.
 pub const PARTY_SUMMARY_SENTENCES: usize = 12;
 
+// ── knowledge ────────────────────────────────────────────────────────────────────
+
+/// Someone who has watched a cast three times breaks its first use at least this often, permille.
+pub const VETERAN_INTERRUPTS: u64 = 600;
+/// Someone who has never watched it breaks its first use at most this often, permille.
+pub const NOVICE_INTERRUPTS: u64 = 100;
+/// A party briefed with the wrong weakness takes at least this long over its first kill, permille of a rightly briefed party's time.
+pub const WRONG_BRIEFING_SLOWER: u64 = 1250;
+/// Once it has seen the truth, the wrongly briefed party takes at most this long over the next kill, permille of the rightly briefed party's time.
+pub const CORRECTED_AS_QUICK: u64 = 1300;
+/// By its fifth use a repeated move is slipped at least this often, permille, and this many times as often as its first use.
+pub const HABIT_COUNTERED: u64 = 300;
+pub const HABIT_COUNTERED_TIMES: u64 = 2;
+/// Feints thrown at someone who has learned to answer the first sign of the skill leave them staggered at least this often, permille.
+pub const FEINT_CATCHES: u64 = 300;
+
 // ── narration ────────────────────────────────────────────────────────────────────
 
 /// The narration-quality corpus: this many seeded fights, from seed 1, of the first cell of each scenario.

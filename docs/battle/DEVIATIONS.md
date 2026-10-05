@@ -73,7 +73,7 @@ Undo: Give armor kinds durability in world content and map it the way weapons ar
 What: The bridge passes no knowledge into a fight. The plan lists "briefing from beliefs" among what the builder supplies.
 Why: The world's fact kinds say nothing about monsters (zone danger, routes, prices, the boss's patterns). The boss stays on the old resolver until the raid milestone, and battle knowledge is the knowledge milestone's subject.
 Evidence: `content/floor1/facts.kdl`.
-Undo: Map the world facts that milestone introduces to `KnowledgeFact`s in `World::combatant`.
+Undo: Done with the knowledge milestone: `monster-technique` beliefs enter `World::combatant` as signature facts and `Outcome.learned` comes back as belief (`what_a_fight_teaches_about_a_monster_becomes_belief_and_returns_as_a_briefing`).
 
 ### 2026-10-05 Run time is compared batch to batch  [ASSUMPTION]
 What: B1.A5 asks that the slowest seed take at most 1.5 times that seed's pre-bridge time. A seed's run time is mostly how many days it simulates, and with new fights the same seed clears on a different day (seed 13: day 53 before, day 14 now; seed 19 the other way). The comparison used is the slowest run of the batch against the slowest run of the baseline batch, and time per simulated day.
@@ -86,3 +86,58 @@ What: The plan lists "rescue" among the new chronicle kinds. A rescue is recorde
 Why: One concept, one name: the kind already means exactly this and histories already tell it.
 Evidence: `a_companion_reached_in_time_is_saved_and_remembers_who_reached_them`.
 Undo: Add a `rescue` kind and record it instead.
+
+### 2026-10-05 Recognition is measured on the first cast  [ASSUMPTION]
+What: A5.2 asks that a combatant who has watched a cast three times interrupt it at least 60% of the time against at most 10% for a novice. The suite measures the first cast of each fight (`first-cast-interrupted`), with the veteran's three watchings given as signature confidence 120 in the setup.
+Why: Watching is how the novice stops being one: by the fourth cast of the same fight the novice has seen it three times and reads it as the veteran does. Averaging over every cast would measure how long fights run, not what was known going in.
+Evidence: `battlelab check --only recognition`: first cast broken by the veteran in 100.0% of 1000 fights, by the novice in 0.0%.
+Undo: Count every cast in `knowing::recognition`; the bound would then need a fight-length cap to mean anything.
+
+### 2026-10-05 The wrong briefing is about a shell, and "weak to" is a fact of its own  [ASSUMPTION]
+What: The misinformation scenario briefs casters that a shelled creature is weak to piercing when its shell stops a point and fire goes through. Two battle facts carry it, `weak-to` and `resists` (a channel each), and `resists` declares that it contradicts `weak-to`. The party is told `weak-to`; it learns `resists` by watching its shards stop on the shell.
+Why: A wrong weakness has to cost something observable for the eyes to correct it. Elemental channels in the test pack pass through armor in part, so a resistance to fire could not be seen being shrugged off; a shell stopping a point can.
+Evidence: `battlelab check --only misinformation`: first kill in 81 ticks told true against 143 told false; `seeing_a_blow_shrugged_off_ends_the_briefing_that_said_it_would_go_through`.
+Undo: None needed. A fire-resistant creature becomes possible when a channel exists that natural armor stops entirely.
+
+### 2026-10-05 A corrected party is as quick as a rightly briefed one within 30%  [ASSUMPTION]
+What: A5.3 says the wrongly briefed party "recovers" on the second creature of the same battle without a number. The suite requires the second kill to be faster than the party's own first and within 1300‰ of a rightly briefed party's second (`CORRECTED_AS_QUICK`).
+Why: "Faster than its own first kill" alone would pass a party that was still half wrong. The 30% allows for the mana and vitality the first creature cost it.
+Evidence: second kill in 97 ticks told true, 114 told false (1175‰).
+Undo: Change `CORRECTED_AS_QUICK` in `crates/battlelab/src/bounds.rs` by the bound-change procedure.
+
+### 2026-10-05 Pattern memory raises the reading; "countered" is a miss or a graze  [ASSUMPTION]
+What: Each watcher keeps the last eight (opponent, technique) pairs it saw finished, with a count. A repeated technique is read `pattern-read` points better per watching, up to `pattern-cap` watchings, through the same thresholds perception and signature knowledge use. There is no counter-priority number. A5.5 counts a use as countered when it missed or only grazed.
+Why: The plan describes the effect (predictable, countered more) and leaves the mechanism open. Raising the reading makes the habit counterable by anything a doctrine already does with a timed blow (dodge, parry, interrupt) without a rule that only exists for conditioning. A dodge that turns a clean cut into a graze is the counter working.
+Evidence: `battlelab check --only conditioning`: slipped 0.0% → 47.0% → 43.9% → 42.7% → 39.7% by use; `a_habit_is_read_sooner_each_time_it_is_shown_and_never_before_it_is_one`.
+Undo: Add a doctrine-level counter priority if a boss needs to be learned faster than its reading improves.
+
+### 2026-10-05 Feints live in the test layer's doctrines; no Floor 1 creature feints  [ASSUMPTION]
+What: The `feint` ability ships in the rules pack and the shipped `duelist` doctrine uses it, but nothing on Floor 1 fights as a duelist. The behaviour is exercised by `duel-feint` with two test doctrines (`conditioner`, `anticipator`) and a new suite, `feinting`, with bound `FEINT_CATCHES` 300‰.
+Why: The plan asks for feints "for elite doctrines"; Floor 1's monsters are animals and kobold line troops, and the boss is still on the old resolver. A feint only works against someone who answers a skill's first sign early, which no shipped player doctrine does yet.
+Evidence: `battlelab check --only feinting`: 65.7% of 190 feints caught the watcher taught to expect the skill, 0 of 334 caught one who waits to time the blow.
+Undo: Give an elite Floor 1 creature the `duelist` doctrine and the adventurer doctrine an `expects` rule when the boss layer is built.
+
+### 2026-10-05 Nobody grants themself tempo  [ASSUMPTION]
+What: The `tempo` effect, behind the rules flag `tempo-credits`, refuses the actor itself as its target even when the selector (`ally`) includes them.
+Why: A credit that hands the caller their own next decision early is a free action. The plan describes credits as transferable follow-ups.
+Evidence: `a_tempo_credit_hands_an_ally_an_early_decision_only_where_the_rules_allow_it`.
+Undo: Remove the self check in `Effect::Tempo` and give the ability a selector that excludes the actor.
+
+### 2026-10-05 One world fact for what a fight teaches: the look of a monster kind's attacks  [ASSUMPTION]
+What: The bridge maps one world fact kind, `monster-technique` (about a monster kind, true or false), to the battle `signature` fact of each telegraphed ability that kind's species has. A fighter's surest reading across those abilities becomes the belief; the belief goes back in as the same confidence for each. Resistances learned in a fight (`resists`) are not exported.
+Why: The world's beliefs are keyed by at most two ids and have no monster-and-technique pair; one fact per kind fits the existing schema, gossip and pricing unchanged. No Floor 1 creature has natural armor that teaches a resistance, so there is nothing to export yet.
+Evidence: `what_a_fight_teaches_about_a_monster_becomes_belief_and_returns_as_a_briefing`.
+Undo: Add a second argument to the fact kind and a `monster-resists` kind when content needs them.
+
+### 2026-10-05 What a monster does is shop talk, not news  [ASSUMPTION]
+What: `monster-technique` has news value 100 and price 10, the lowest of any fact kind beside vendor prices. At 300 and 40 (the values of `location-exists`) two of twenty worlds never fought the boss: raids mustered with two or three people for a year.
+Why: Fighters relearn the fact in fights every day, so it is always fresh; freshness times news value is what decides which beliefs are kept and passed on, and word of raid meetings a few days old lost to it. Fight outcomes were unchanged (the Floor 1 sweeps match the bridge milestone's to the percent), and with the fact removed or at news 0 the same seeds clear.
+Evidence: `runs/battle-review/m5/batch-1-20.txt`: 20 of 20 clear, median clear day 20.0, mean deaths 15.15. The first batch at news 300: 18 of 20, seeds 11 and 16 stalled with 0 boss attempts and 172 and 799 raid announcements.
+Undo: Raise the news value once retention and topic ranking weigh a fact's kind against how often its holder relearns it.
+
+### 2026-10-05 Five knowledge storylets for four shapes; a sharper reading replaces a plainer one  [ASSUMPTION]
+What: M5.7's four shapes ship as five storylets (`wrong-briefing` and `wrong-briefing-disaster` are the same discovery on the winning and the losing side). `tell-recognized` supersedes `telegraph-punished` and the disaster supersedes the plain wrong briefing where both read the same moment about the same people. The storylet vocabulary gained `tagged`, `same-technique`, `knew`, `timed`, `overturning` and `supersedes`.
+Why: Without `supersedes` a recognized tell was told twice. A wrong briefing that did not lose the fight is still worth one sentence, but it is not a disaster.
+Evidence: Fixtures in `crates/battlelab/src/storylet_tests.rs`; `battlelab coverage` on `duel-caster-vs-veteran`, `party-wrong-briefing`, `duel-conditioning` and `duel-feint` shows each firing in real fights.
+Undo: Drop `wrong-briefing` and keep only the disaster if the plain one proves noisy in world fights.
+

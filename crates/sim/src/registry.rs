@@ -10,7 +10,7 @@ pub const RESOLVERS: &[&str] = &[
     "upgrade", "use", "wait", "withdraw", "write-guide",
 ];
 pub const TRUTHS: &[&str] = &[
-    "boss-pattern", "boss-strength", "location-exists", "market-price", "player-alive",
+    "boss-pattern", "boss-strength", "location-exists", "market-price", "monster-technique", "player-alive",
     "player-is-beta", "player-location", "player-skill", "quest-available", "raid-meeting",
     "raid-organizer", "route", "vendor-price", "zone-danger", "zone-material",
 ];

@@ -95,6 +95,8 @@ impl World {
         let def=self.content.facts.get(key.kind.index())?;
         let name=def.truth.as_deref()?;
         match name {
+            // Every kind of monster has a way of fighting that can be learned: there is something to know.
+            "monster-technique"=>Some(1),
             "location-exists"=>self.content.locations.get(usize::try_from(key.a).ok()?).map(|_|1),
             "route"=>self.content.edges.iter().find(|e|(u32::from(e.from.0)==key.a&&u32::from(e.to.0)==key.b)||(u32::from(e.to.0)==key.a&&u32::from(e.from.0)==key.b)).map(|e|i32::from(e.minutes)),
             "zone-danger"=> {
@@ -742,7 +744,7 @@ pub(crate) fn valid_fact(content:&a2_content::Content,fact:&a2_protocol::FactRef
     let Some(def)=content.facts.get(fact.kind.index()) else {return false;};
     let arguments=[fact.a,fact.b];
     if def.args.len()>2||arguments.iter().skip(def.args.len()).any(|a|*a!=0){return false;}
-    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,_=>false})
+    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Monster=>value<(content.monsters.len() as u32),_=>false})
 }
 
 #[cfg(test)]

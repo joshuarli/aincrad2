@@ -72,8 +72,9 @@ fact "location-exists" {
 | `player-skill` | player, skill | proficiency band | yes | "his upgrades usually work" |
 | `player-is-beta` | player | bool | yes | beta testers rarely volunteer this |
 | `reputation` | player, aspect | signed opinion | **none** | aspects: reliable, honest-info, fair-trader, strong-fighter |
+| `monster-technique` | monster | bool | yes | "I know how these fight": the look of that kind's telegraphed attacks. Learned by watching them in a fight; enters the next fight with that kind as a briefing |
 
-Seventeen kinds. Adding a kind is a content change plus, if it has truth, one
+Eighteen kinds. Adding a kind is a content change plus, if it has truth, one
 `truth` arm in Rust.
 
 ## 3. Beliefs
@@ -125,6 +126,9 @@ When a new belief arrives for a key the player already holds:
   or a lower tied source ID changes provenance and records that transition.
   A fully confident identical selected claim creates no duplicate propagation
   or history and does not renew its receipt time.
+- **Same value, read again in a fight** (`monster-technique`): the fighter went in
+  holding the belief, so what the fight left them sure of already contains it. The
+  surer of the two stands; they are not combined as independent evidence.
 - **Different value, existing is a fresh observation**: keep the observation,
   ignore the hearsay (but remember who said it: `contested` flag).
 - **Different value otherwise**: the higher-confidence one wins; the winner's

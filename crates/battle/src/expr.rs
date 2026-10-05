@@ -57,6 +57,9 @@ pub enum Quantity {
     Threat,
     /// Band distance from whoever is asking to the subject.
     Distance,
+    /// How specifically the subject has read the sharpest hostile action coming at it:
+    /// 0 nothing seen, 1 that something is coming, 2 when, 3 what.
+    ThreatRead,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -81,6 +84,12 @@ pub enum Predicate {
     AbilityReady(AbilityId),
     /// An enemy within this many bands is open, helpless, or recovering from its own action.
     Opening(u8),
+    /// The subject holds the fact with this value, surely enough to act on it. Asked of a
+    /// mind, the fact is about the kind of thing it is weighing or, weighing nobody, facing.
+    Believes(FactKey, i32),
+    /// The subject has watched an enemy still fighting do the same tagged thing often
+    /// enough to expect it again.
+    Expects(TagId),
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -134,6 +143,9 @@ pub trait Lens {
     fn ability_ready(&self, ability: AbilityId) -> bool;
     fn opening(&self, bands: u8) -> bool;
     fn known_threshold(&self) -> i32;
+    fn threat_read(&self) -> i32;
+    fn believes(&self, fact: FactKey, value: i32) -> bool;
+    fn expects(&self, tag: TagId) -> bool;
     /// Evaluates a quantity against the acting combatant.
     fn of_actor(&self, quantity: &Quantity) -> i32;
 }
@@ -161,6 +173,7 @@ pub fn quantity(q: &Quantity, lens: &dyn Lens) -> i32 {
         Quantity::PotionThreshold => lens.thresholds().1,
         Quantity::Threat => lens.regard().0,
         Quantity::Distance => lens.regard().1,
+        Quantity::ThreatRead => lens.threat_read(),
     }
 }
 
@@ -180,5 +193,7 @@ pub fn holds(p: &Predicate, lens: &dyn Lens) -> bool {
         Predicate::InRange(bands) => lens.in_range(*bands),
         Predicate::AbilityReady(ability) => lens.ability_ready(*ability),
         Predicate::Opening(bands) => lens.opening(*bands),
+        Predicate::Believes(fact, value) => lens.believes(*fact, *value),
+        Predicate::Expects(tag) => lens.expects(*tag),
     }
 }

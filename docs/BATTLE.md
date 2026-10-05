@@ -403,6 +403,15 @@ state, unseen enemies, true intentions or any RNG state.
 - **Briefings** enter `Setup` from the world's beliefs, possibly wrong. A wrong
   briefing produces a wrong action and costs tempo or a life. Discoveries leave in
   `Outcome.learned` for the world to turn into beliefs.
+- **The eyes overrule the word.** A fact definition may name one it `contradicts`
+  (nothing both resists and is weak to the same thing). A combatant who becomes sure
+  of one by observation drops the other if it was held on someone's word, and the
+  `FactLearned` event names what it `overturned`. Two values of one fact about one
+  subject exclude each other the same way.
+- **Feints** are ordinary abilities that show a skill's first cue and resolve before
+  the skill would: whoever has set a stance against the cue is caught set. They need
+  no rule of their own; what makes them work is an opponent who has learned to answer
+  early (`expects`).
 - Expert knowledge stays qualitative but precise ("very resistant", "about 20 ticks of
   recovery", "left knee unarmored"), never raw numbers.
 
@@ -1833,7 +1842,10 @@ amount}`, `DamageApplied{part,vitality}`, `WoundCreated{part,kind,severity}`,
 `GaugeChanged`, `MoraleStateChanged`, `Moved`, `Intercepted`, `SpeechAct`, `Downed`,
 `Stabilized`, `Died`, `Fled`, `Routed`, `Surrendered`, `ObjectiveMet`, `ScriptEvent`
 (authored cause), `TriggerCapped`, `BattleEnded`. Every event carries `id`, `tick`,
-`cause: Option<EventId>`. Discriminants are append-only.
+`cause: Option<EventId>`. Discriminants are append-only. Later kinds are listed in
+`a2_battle::record::EVENT_KEYS`; among them `FactLearned{actor,fact,subject,value,
+overturned}`, emitted when a combatant becomes sure of something, with the fact it
+replaced when that one had only been told.
 
 ### C.3 RNG tags (initial, append-only)
 
@@ -1887,6 +1899,21 @@ phrase "wound-created" when="channel=slash severity=deep part-tag=limb" {
 }
 ```
 
+Storylet vocabulary beyond the example, all closed and checked by Cardinal:
+
+- `where=` qualifiers on a pattern: `landed`, `missed` (a blow); `timed` (an intent
+  observation that told the watcher when it would land); `overturning` (a fact learned
+  that replaced one held on someone's word).
+- `tagged="<ability tag>"` on any pattern: the technique the event belongs to carries
+  the tag. An event's technique is the one it names or the one behind its nearest
+  cause, so a stagger belongs to the feint that caused it.
+- `same-technique=#true` on a temporal line: only events of the anchor's technique count
+  (`before kind="action-started" by="habit" same-technique=#true count=3`).
+- `require "knew" of="<role>"`: the role was sure of the look of the anchor's technique
+  by then, from a briefing or from earlier in the same fight.
+- `supersedes "<storylet>"`: where both read the same anchor about the same people,
+  only the superseding storylet is told. Both must anchor on the same event kind.
+
 ### C.7 Scenarios (names binding; files in `tests/battle/scenarios/`)
 
 | Scenario | Created in | Purpose |
@@ -1895,7 +1922,7 @@ phrase "wound-created" when="channel=slash severity=deep part-tag=limb" {
 | `duel-mirror`, `duel-armor-ladder`, `duel-channel-matrix`, `duel-speed` | M1 | Anatomy, armor, channels, speed |
 | `duel-doctrine-matrix` | M2 | Doctrine relations |
 | `party-guarded-rear`, `party-3v3-wolves`, `party-vs-kobolds`, `party-leader-death` | M3 | Party behavior |
-| `duel-caster-vs-veteran` | M5 | Knowledge |
+| `duel-caster-vs-veteran`, `party-wrong-briefing`, `duel-conditioning`, `duel-feint` | M5 | Recognition, misinformation, pattern memory, feints |
 | `boss-floor1` | M7 | The Floor 1 boss |
 
 A scenario declares sides, combatant templates (species, equipment, doctrine, knowledge),
@@ -1945,6 +1972,16 @@ scenario "duel-armor-ladder" determinism=#true {
 // matrices: every attacker family against every defender armor
 //   matrix "attacker.weapon" "longsword" "spear" "warhammer"
 //   matrix "defender.armor"  "none" "padded" "mail" "plate"
+
+// briefings: what a side goes in believing, right or wrong, as a matrix axis
+//   briefing "wrong" {
+//       knows "weak-to" about="species:shellback" value="pierce"
+//   }
+//   matrix "party.briefing" "right" "wrong"
+// a doctrine can be an axis the same way:
+//   matrix "watcher.doctrine" "anticipator" "reader"
+// and one combatant's confidence in a fact can follow a `vary`:
+//   bind confidence="signature" about="ability:firebolt"
 ```
 
 Sweep output (`--json`) is `{ scenario, seeds, runs: [{vary, matrix, side_wins, timeouts,
@@ -1965,6 +2002,15 @@ has one stated unit in its field name or doc.
 **Predicates:** `cmp(q, op, q)` with `op` in `lt le eq ge gt`, `has-tag(tag)`, `not(p)`,
 `and(p...)`, `or(p...)`, `known(fact)`, `exposed(part)`, `in-range(band)`,
 `ability-ready(id)`. Nothing else; adding one is an engine change with a DECISIONS entry.
+
+**Added since, each by a DECISIONS entry:** quantities `proficiency`, `threat-eta`,
+`threat-read` (how specifically the sharpest blow coming at the actor has been read:
+0 unseen, 1 something, 2 its timing, 3 its name), `retreat-threshold`,
+`potion-threshold`, `threat`, `distance`; predicates `opening(range)`,
+`believes(fact, value)` (sure, from the view's facts, that it holds of a standing
+enemy's kind; the value is a number, a channel or a tag) and `expects(tag)` (the habit
+watched most in a standing enemy has been seen `pattern-habit` times and carries the
+tag). A `fact` definition may carry `contradicts="<fact>"`.
 
 **Selectors:** `self`, `ally`, `enemy`, `allies`, `enemies`, `lowest(q)`, `highest(q)`,
 `nearest`, `part(tag)`, `row(slot)`, `lane(n)`, `cone(width)`, `line`, `chain(n)`,

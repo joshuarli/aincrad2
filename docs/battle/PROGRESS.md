@@ -183,25 +183,28 @@ Gate runs:
 - Death rate by level band, solo, new against old (seed 1 of the old batch): four under 37% / 50%, three under 20% / 22%, two under 2.6% / 4.3%, one under 1.3% / 1.7%, level 0.2% / 0.2%, one over 0.1% / 0.2%. Nearly every death is at East Hills (thornback wasps and hill wolves, always in pairs), as before.
 - Deviations logged for this milestone: a level as its own attribute, monsters that do not flee and have one heavy limb attack, the widened wound table, target spreading, fleetness, kept fights as setups, armor and dropped gear, no briefing yet, batch-level time comparison, rescue recorded as `saved`.
 
-## M5. Knowledge warfare — PENDING
+## M5. Knowledge warfare — COMPLETE
 
-- [ ] M5.1 Telegraph specificity levels and per-observer perception thresholds; `intent observed` events distinct from `action...
-- [ ] M5.2 Learnable signatures: observing an ability's cue raises confidence for the archetype fact; early specific recogniti...
-- [ ] M5.3 Briefings: `Setup` carries per-actor beliefs with confidence and provenance (possibly wrong); wrong beliefs choose...
-- [ ] M5.4 Pattern memory and conditioning (top 4–8 signatures); feints for elite doctrines.
-- [ ] M5.5 Optional tempo credits (transferable follow-ups) behind a content flag.
-- [ ] M5.6 Bridge: beliefs ↔ knowledge facts both ways (world beliefs feed briefings; learned facts become beliefs).
-- [ ] M5.7 Storylets: tell-recognized, wrong-briefing disaster, pattern-exploited, conditioned-counter.
+- [x] M5.1 Telegraph specificity levels and per-observer perception thresholds; `intent observed` events distinct from `action...
+- [x] M5.2 Learnable signatures: observing an ability's cue raises confidence for the archetype fact; early specific recogniti...
+- [x] M5.3 Briefings: `Setup` carries per-actor beliefs with confidence and provenance (possibly wrong); wrong beliefs choose...
+- [x] M5.4 Pattern memory and conditioning (top 4–8 signatures); feints for elite doctrines.
+- [x] M5.5 Optional tempo credits (transferable follow-ups) behind a content flag.
+- [x] M5.6 Bridge: beliefs ↔ knowledge facts both ways (world beliefs feed briefings; learned facts become beliefs).
+- [x] M5.7 Storylets: tell-recognized, wrong-briefing disaster, pattern-exploited, conditioned-counter.
 
 Acceptance:
-- [ ] A5.1 G1–G9 and B1 acceptance still pass, measured against `baseline-pre-b1.json` (the single reference) and not worse th...
-- [ ] A5.2 *Recognition.* In `duel-caster-vs-veteran`, a combatant who has observed the cast three times interrupts it ≥ 60% o...
-- [ ] A5.3 *Misinformation.* A party briefed with a wrong weakness uses the wrong ability and loses a measurable amount of tem...
-- [ ] A5.4 *Leak test* from A2.2 still passes with telegraphs, memory and conditioning.
-- [ ] A5.5 *Conditioning.* A doctrine that repeats one move is countered ≥ 2× more often by the 5th use than the 1st (scenario).
-- [ ] A5.6 `Outcome.learned` round-trips into world beliefs with the right confidence and provenance (bridge test).
+- [x] A5.1 G1–G9 and B1 acceptance still pass, measured against `baseline-pre-b1.json` (the single reference) and not worse th...
+- [x] A5.2 *Recognition.* In `duel-caster-vs-veteran`, a combatant who has observed the cast three times interrupts it ≥ 60% o...
+- [x] A5.3 *Misinformation.* A party briefed with a wrong weakness uses the wrong ability and loses a measurable amount of tem...
+- [x] A5.4 *Leak test* from A2.2 still passes with telegraphs, memory and conditioning.
+- [x] A5.5 *Conditioning.* A doctrine that repeats one move is countered ≥ 2× more often by the 5th use than the 1st (scenario).
+- [x] A5.6 `Outcome.learned` round-trips into world beliefs with the right confidence and provenance (bridge test).
 
 Gate runs:
+- 2026-10-05: G1–G9 pass (`runs/gates-m5.log`, G6 native-only). `battlelab check --full` runs 29 suites; the four about knowing: `recognition` (first cast broken by someone who has watched it three times in 100.0% of 1000 fights, by a novice in 0.0%; bounds ≥ 60% and ≤ 10%), `misinformation` (first kill in 81 ticks told true, 143 told false, 1.77× against a bound of 1.25×; second kill 97 and 114), `conditioning` (the same cut slipped 0.0% → 47.0% → 43.9% → 42.7% → 39.7% by use; bound 30% and 2× by the fifth), `feinting` (65.7% of feints catch a watcher taught to expect the skill, 0 of 334 catch one who waits). `view-leak` still passes with pattern memory in the view.
+- A5.1, `worldlab batch --seeds 1..20` (iteration profile, `runs/post-m5`, summary in `runs/battle-review/m5/batch-1-20.txt`): 20 of 20 clear; mean deaths 15.15 against 19.15 before the bridge (0.79×) and 14.60 after it; median clear day 20.0 against 17.5 (1.14×, bound 0.75–1.25×) and mean clear day 19.7 against 22.5; 1.80 permanent and 12.5 serious injuries per death over 303 deaths; every hard gate at its earlier status (chronicle 1,003 B per player-day, memory 42,567 B per player, slowest run 2.6 s).
+- Deviations logged for this milestone: recognition measured on the first cast, the shell fixture and the `weak-to`/`resists` pair, the 30% bound on a corrected party, pattern memory as a better reading, feints exercised in the test layer, no self-granted tempo, one world fact for a monster kind's techniques and its news value, five storylets for four shapes with `supersedes`.
 
 ## M6. Persistence and consequences — PENDING
 

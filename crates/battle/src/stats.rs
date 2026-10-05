@@ -288,6 +288,12 @@ impl Lens for TruthLens<'_, '_> {
         self.battle.st.actors[self.who].intents.iter().filter(|intent| intent.at_me).map(|intent| intent.eta.unwrap_or(intent.seen + unread))
             .map(|eta| i32::try_from(eta.saturating_sub(self.battle.st.now)).expect("eta fits")).min().unwrap_or(FAR)
     }
+    fn threat_read(&self) -> i32 { self.battle.st.actors[self.who].intents.iter().filter(|intent| intent.at_me).map(|intent| i32::from(intent.specificity)).max().unwrap_or(0) }
+    fn believes(&self, fact: FactKey, value: i32) -> bool {
+        let sure = self.battle.pack.rules.known_confidence;
+        self.battle.st.actors[self.who].facts.iter().any(|known| known.key == fact && known.value == value && known.confidence >= sure)
+    }
+    fn expects(&self, tag: TagId) -> bool { self.battle.expects(self.who, tag) }
     fn proficiency(&self) -> i32 { self.battle.wielded_proficiency(self.who) }
     fn thresholds(&self) -> (i32, i32) { let fighter = &self.battle.st.actors[self.who]; (fighter.retreat_below, fighter.potion_below) }
     fn regard(&self) -> (i32, i32) { (0, i32::from(self.battle.distance(self.actor, self.who))) }

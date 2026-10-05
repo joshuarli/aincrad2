@@ -133,6 +133,24 @@ impl World {
                 injuries.remove(least);
             }
         }
+        // What the living watched closely enough to know better next time becomes belief:
+        // seen with their own eyes, as sure as the fight left them.
+        if let (Some(kind),Some(signature))=(self.links.technique_fact,self.battle.core.signature) {
+            let key=FactKey {kind,a:u32::from(monster.0),b:0};
+            for (slot,&id) in party.iter().enumerate() {
+                if !outcome.carryover[slot].alive {continue;}
+                // Several techniques of one kind are one thing known about it: the surest reading stands.
+                let Some(surest)=outcome.learned.iter().filter(|(actor,fact)|usize::from(actor.0)==slot&&fact.key==signature&&matches!(fact.subject,a2_battle::Subject::Ability(ability) if self.links.techniques[monster.index()].contains(&ability))).map(|(_,fact)|fact.confidence).max() else {continue;};
+                let confidence=Permille::new(crate::bridge::confidence_permille(surest));
+                // The fighter went in with what they already held, so the fight's reading already
+                // contains it: it replaces the held confidence instead of compounding with it as
+                // independent evidence would.
+                match self.players[id.index()].beliefs.iter_mut().find(|belief|belief.key==key&&belief.value==1) {
+                    Some(held)=>if confidence>held.confidence {held.confidence=confidence;held.source=Source::Observed;held.hops=0;held.learned=self.time;},
+                    None=>self.learn(id,Belief {key,value:1,confidence,source:Source::Observed,hops:0,learned:self.time,contested:false}),
+                }
+            }
+        }
         for (slot,&(id,level)) in levels.iter().enumerate() {
             let carry=&outcome.carryover[slot];
             if carry.status==LifeState::Fled {
@@ -353,7 +371,7 @@ pub(crate) mod tests {
     fn searching_sharpens_perception_only_while_its_skill_is_equipped() {
         let mut world=fixture(1);
         let (attribute,points)=world.bridge().searching.expect("the shipped bridge maps searching");
-        let perception=|world:&World|world.combatant(PlayerId(0),ActorId(0),false).attributes.iter().find(|(known,_)|*known==attribute).map(|(_,value)|*value);
+        let perception=|world:&World|world.combatant(PlayerId(0),ActorId(0),false,&[]).attributes.iter().find(|(known,_)|*known==attribute).map(|(_,value)|*value);
         let plain=world.battle.species[world.bridge().player_species.index()].attributes[attribute.index()];
         assert_eq!(perception(&world),Some(plain+points));
         world.players[0].slots[1]=None;
@@ -369,7 +387,7 @@ pub(crate) mod tests {
         world.players[0].policy.retreat_below=Permille::new(360);world.players[0].policy.potion_below=Permille::new(450);
         world.players[0].proficiency.insert(SkillId(0),Permille::new(400));
         let pack=&world.battle;let bridge=world.bridge();
-        let entered=world.combatant(PlayerId(0),ActorId(3),true);
+        let entered=world.combatant(PlayerId(0),ActorId(3),true,&[]);
         assert_eq!((entered.id,entered.side,entered.species,entered.doctrine,entered.leader),(ActorId(3),crate::bridge::PARTY,bridge.player_species,bridge.player_doctrine,true));
         for &(attribute,base,per_level) in &bridge.attributes {if bridge.searching.is_none_or(|(sharpened,_)|sharpened!=attribute) {assert!(entered.attributes.contains(&(attribute,base+pm(3,per_level))));}}
         let (anneal,midnight)=(world.links.equipment[2].unwrap(),world.links.equipment[3].unwrap());
@@ -389,7 +407,7 @@ pub(crate) mod tests {
     fn the_same_policy_makes_the_same_combatant_whoever_controls_the_player() {
         let mut heuristic=fixture(1);heuristic.players[0].policy.potion_below=Permille::new(700);heuristic.players[0].policy.retreat_below=Permille::new(200);
         let mut external=heuristic.clone();external.players[0].controller=Controller::External(0);
-        assert_eq!(heuristic.combatant(PlayerId(0),ActorId(0),false),external.combatant(PlayerId(0),ActorId(0),false));
+        assert_eq!(heuristic.combatant(PlayerId(0),ActorId(0),false,&[]),external.combatant(PlayerId(0),ActorId(0),false,&[]));
         assert_eq!(heuristic.encounter_setup(&[PlayerId(0)],BOAR,2,EpisodeId(3),1),external.encounter_setup(&[PlayerId(0)],BOAR,2,EpisodeId(3),1));
     }
 
@@ -662,6 +680,43 @@ pub(crate) mod tests {
         let before=world.players[0].injuries.iter().filter(|carried|carried.permanent).count();
         let (after,_)=(900..1300).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[PlayerId(0)],LocationId(0),BOAR,1,EpisodeId(episode),0);(fought.won&&trial.players[0].injuries.len()==world.players[0].injuries.len()).then_some((trial,episode))}).expect("a clean win over a boar");
         assert_eq!(after.players[0].injuries.iter().filter(|carried|carried.permanent).count(),before);
+    }
+
+    #[test]
+    fn what_a_fight_teaches_about_a_monster_becomes_belief_and_returns_as_a_briefing() {
+        use crate::bridge::{confidence_byte,confidence_permille};
+        use a2_battle::{KnowledgeFact,Provenance,Subject};
+        let mut world=fixture(1);veteran(&mut world,PlayerId(0));
+        let kind=FactKindId(0);
+        world.content.facts.push(FactKindDef {id:kind,name:"monster-technique".into(),args:vec![FactType::Monster],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("monster-technique".into()),track:false,floor:0,cap:16});
+        world.links=crate::bridge::Links::new(&world.content,&world.battle);
+        let techniques=world.links.techniques[BOAR.index()].clone();
+        assert!(!techniques.is_empty(),"a boar has something worth learning to read");
+        assert!(world.combatant(PlayerId(0),ActorId(0),false,&[BOAR]).knowledge.is_empty(),"nothing is known before anything is seen");
+        // A fight in which the boar's charge was watched to the end.
+        let (mut world,_)=episode_where(&world,&[PlayerId(0)],BOAR,2,|world,fought|fought.won&&world.players[0].beliefs.iter().any(|belief|belief.key.kind==kind));
+        let belief=world.players[0].beliefs.iter().find(|belief|belief.key.kind==kind).unwrap().clone();
+        assert_eq!((belief.key.a,belief.value,belief.source.clone(),belief.hops),(u32::from(BOAR.0),1,Source::Observed,0));
+        let gain=world.battle.rules.signature_gain;
+        let watched=(1..=6u8).find(|times|confidence_permille(times*gain)==i32::from(belief.confidence.get())).unwrap_or_else(||panic!("the belief is as sure as the watching made the fighter: {} with gain {gain}",belief.confidence.get()));
+        // Into the next fight with that kind it goes back as what it was: seen, and that sure.
+        let signature=world.battle.core.signature.unwrap();
+        let entered=world.combatant(PlayerId(0),ActorId(0),false,&[BOAR]);
+        assert_eq!(entered.knowledge.len(),techniques.len());
+        for &ability in &techniques {
+            let fact=entered.knowledge.iter().find(|fact|fact.subject==Subject::Ability(ability)).expect("each technique of the kind is briefed");
+            assert_eq!((fact.key,fact.value,fact.provenance),(signature,1,Provenance::Observed));
+            assert!(fact.confidence.abs_diff(watched*gain)<=1,"confidence survives the round trip: {} for {}",fact.confidence,watched*gain);
+            assert_eq!(*fact,KnowledgeFact {key:signature,subject:Subject::Ability(ability),value:1,confidence:confidence_byte(i32::from(belief.confidence.get())),provenance:Provenance::Observed,last_confirmed:0});
+        }
+        assert!(world.combatant(PlayerId(0),ActorId(0),false,&[HILL_WOLF]).knowledge.is_empty(),"knowing boars says nothing of wolves");
+        // The same belief had from someone is a briefing; had at third hand, a rumor.
+        let told=|world:&mut World,hops:u8|{let held=world.players[0].beliefs.iter_mut().find(|belief|belief.key.kind==kind).unwrap();held.source=Source::Told(PlayerId(0));held.hops=hops;world.combatant(PlayerId(0),ActorId(0),false,&[BOAR]).knowledge[0].provenance};
+        assert_eq!(told(&mut world,1),Provenance::Briefed);assert_eq!(told(&mut world,3),Provenance::Rumor);
+        // Watching it again makes the fighter surer, never less sure.
+        world.players[0].beliefs.iter_mut().find(|belief|belief.key.kind==kind).unwrap().source=Source::Observed;
+        let (again,_)=(500..900).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[PlayerId(0)],LocationId(0),BOAR,2,EpisodeId(episode),0);let now=trial.players[0].beliefs.iter().find(|belief|belief.key.kind==kind).unwrap().confidence;(fought.won&&now>belief.confidence).then_some((trial,episode))}).expect("a second watching in some seeded encounter");
+        assert!(again.players[0].beliefs.iter().filter(|held|held.key.kind==kind).count()==1);
     }
 
     #[test]

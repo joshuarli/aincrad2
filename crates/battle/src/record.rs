@@ -86,7 +86,8 @@ pub enum EventKind {
     Reacted { actor: ActorId, ability: AbilityId, against: ActorId },
     IntentRejected { actor: ActorId, ability: AbilityId },
     Summoned { actor: ActorId, by: Option<ActorId> },
-    FactLearned { actor: ActorId, fact: FactKey, subject: crate::setup::Subject },
+    /// `overturned` is the fact held on someone's word that this one, seen firsthand, replaced.
+    FactLearned { actor: ActorId, fact: FactKey, subject: crate::setup::Subject, value: i32, overturned: Option<FactKey> },
     Left { actor: ActorId, how: Leave },
     SideResolved { side: SideId, result: SideResult },
     ZoneChanged { zone: ZoneId, state: u8, present: bool },

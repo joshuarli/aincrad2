@@ -12,7 +12,7 @@ cue "light-gathering"
 cue "word-spoken"
 
 // A bolt of fire: slow to shape, lost if the caster is struck while shaping it.
-ability "firebolt" tags="spell ranged" {
+ability "firebolt" tags="spell ranged fire" {
     intent "damage" "single"
     phases startup=22 resolve=2 recovery=14
     cost mana=12
@@ -172,6 +172,7 @@ species "mage" body="humanoid" doctrine="caster" bulk=1031 downed=#true tags="hu
     ability "hush"
     ability "call-wisp"
     ability "expose"
+    ability "ice-shard"
     ability "guard"
     ability "flee"
     ability "advance"
@@ -200,4 +201,168 @@ species "wisp" body="mote" doctrine="wisp" bulk=1316 tags="summoned" {
 }
 body-plan "mote" engage=1 {
     part "core" weight=10 integrity=20 tags="vital" vital-share=1000
+}
+
+// ── knowledge fixtures ───────────────────────────────────────────────────────────
+
+cue "ice-gathering"
+cue "arm-cocked-low"
+
+// The other bolt: the same shaping, but a point of ice that a shell turns and bare flesh does not.
+ability "ice-shard" tags="spell ranged shard" {
+    intent "damage" "single"
+    phases startup=22 resolve=2 recovery=14
+    cost mana=12
+    selector "enemy" range="9"
+    effect "damage" power=18 channel="pierce" accuracy=20
+    telegraph at=0 cue="hands-tracing" specificity=1
+    telegraph at=10 cue="ice-gathering" specificity=2
+    interrupt by="stagger damage" refund=#true
+}
+// Something small thrown hard: it does little, and it arrives before a spell does.
+ability "quick-throw" tags="ranged thrown" {
+    intent "damage" "single"
+    phases startup=4 resolve=1 recovery=10
+    cost stamina=4
+    selector "enemy" range="9"
+    effect "damage" power=5 channel="pierce" accuracy=20
+    telegraph at=0 cue="arm-cocked-low" specificity=1
+}
+
+slot "hide"
+// Low to the ground, under a shell that turns any point or edge. Fire goes through it.
+body-plan "lizard" engage=2 {
+    part "body" weight=44 integrity=100 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "hide"
+    }
+    part "head" parent="body" weight=12 integrity=45 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-foreleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "right-foreleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "left-hindleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "right-hindleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    threshold "wounded" share=300
+    threshold "crippled" share=600
+}
+equipment "shell" slot="hide" integrity=4000 natural=#true {
+    armor layer=1 {
+        covers "torso" 1000
+        covers "head" 1000
+        covers "limb" 1000
+        protection "slash" 60
+        protection "pierce" 60
+        protection "blunt" 4
+    }
+}
+species "shellback" body="lizard" doctrine="creep" bulk=1000 tags="beast" {
+    attribute "might" 9
+    attribute "agility" 6
+    attribute "endurance" 5
+    attribute "perception" 8
+    attribute "will" 8
+    gauges "blood" "stamina" "shock" "poise"
+    natural "shell"
+    natural "fangs"
+    ability "advance"
+}
+// Comes on slowly and bites what it reaches.
+doctrine "creep" {
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:basic" target="nearest"
+    utility damage=1000 mobility=400 idle=10
+    boldness 1000
+}
+// A caster who acts on what was said of the enemy, and changes when the eyes say otherwise.
+doctrine "briefed-caster" {
+    rule do="firebolt" target="nearest" when="and(believes(resists, pierce), cmp(gauge(mana), ge, const(12)))"
+    rule do="ice-shard" target="nearest" when="and(believes(resists, fire), cmp(gauge(mana), ge, const(12)))"
+    rule do="firebolt" target="nearest" when="and(believes(weak-to, fire), cmp(gauge(mana), ge, const(12)))"
+    rule do="ice-shard" target="nearest" when="and(believes(weak-to, pierce), cmp(gauge(mana), ge, const(12)))"
+    rule do="ice-shard" target="nearest" when="cmp(gauge(mana), ge, const(12))"
+    rule do="wait"
+    utility damage=900 idle=10
+    boldness 600
+}
+// Casts and casts again.
+doctrine "bombard" {
+    rule do="firebolt" when="cmp(gauge(mana), ge, const(12))"
+    rule do="wait"
+}
+// Stands off and watches; throws only when it can tell when the spell will land.
+doctrine "disruptor" {
+    rule do="quick-throw" when="cmp(threat-read, ge, const(2))"
+    rule do="watch" target="self"
+}
+species "skirmisher" body="humanoid" doctrine="disruptor" downed=#true tags="humanoid person" {
+    attribute "might" 10
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "perception" 10
+    attribute "will" 10
+    gauges "blood" "stamina" "shock" "poise" "morale"
+    natural "fists"
+    ability "quick-throw"
+    ability "watch"
+    ability "guard"
+    ability "dodge"
+}
+// Does one thing, the same way, every time.
+doctrine "one-trick" {
+    rule do="slant" when="cmp(gauge-share(stamina), ge, const(150))"
+    rule do="wait"
+}
+// Answers what it has learned to see coming, and only that.
+doctrine "reader" {
+    rule do="dodge" target="self" when="and(cmp(threat-read, ge, const(2)), cmp(threat-eta, le, const(6)))"
+    // One answer per opening: a second would still be under way when the next blow arrives.
+    rule do="riposte" when="and(opening(engaged), cmp(ticks-since(acted), gt, const(30)))"
+    rule do="watch" target="self"
+}
+// A word that hands a companion the moment: they act now, not when they would have.
+ability "call-opening" tags="speech" {
+    intent "speech"
+    phases startup=2 recovery=8
+    selector "ally" range="9"
+    effect "tempo"
+}
+species "caller" body="humanoid" doctrine="idle" downed=#true tags="humanoid person" {
+    attribute "might" 10
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "perception" 10
+    attribute "will" 10
+    gauges "blood" "stamina" "shock" "poise" "morale"
+    natural "fists"
+    ability "call-opening"
+}
+// Slips what it can time, and once the other has made a habit of a skill, sets a guard at
+// the first sign of one without waiting to be sure: sooner, and wrong when it is no skill.
+doctrine "anticipator" {
+    rule do="dodge" target="self" when="and(cmp(threat-read, ge, const(2)), cmp(threat-eta, le, const(6)))"
+    rule do="guard" target="self" when="and(expects(skill), cmp(threat-read, eq, const(1)), cmp(threat-eta, le, const(12)))"
+    rule do="riposte" when="and(opening(engaged), cmp(ticks-since(acted), gt, const(30)))"
+    rule do="watch" target="self"
+}
+// Teaches one skill by repeating it, then shows the start of it for nothing whenever the
+// last thing thrown did not land.
+doctrine "conditioner" {
+    rule do="slant" when="and(cmp(ticks-since(battle-start), lt, const(125)), cmp(gauge-share(stamina), ge, const(150)))"
+    rule do="feint" when="and(cmp(ticks-since(hit-dealt), gt, const(30)), cmp(gauge-share(stamina), ge, const(150)))"
+    rule do="slant" when="cmp(gauge-share(stamina), ge, const(150))"
+    rule do="wait"
 }

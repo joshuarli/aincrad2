@@ -12,6 +12,7 @@ family "sword" {
     ability "vertical"
     ability "horizontal"
     ability "sonic-leap"
+    ability "feint"
 }
 family "spear" {
     ability "thrust"

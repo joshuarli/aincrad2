@@ -210,7 +210,8 @@ impl Battle<'_> {
                 self.emit(EventKind::ItemRecovered { actor: id, equipment, part: hand }, Some(ctx.cause));
             }
             Effect::Tempo => {
-                if self.st.actors[target].life != LifeState::Active { return; }
+                // A credit is handed to someone else: nobody buys their own next moment with this one.
+                if !pack.rules.tempo_credits || target == ctx.actor || self.st.actors[target].life != LifeState::Active { return; }
                 let (id, by) = (self.st.actors[target].id, self.st.actors[ctx.actor].id);
                 self.emit(EventKind::TempoGranted { actor: id, by }, Some(ctx.cause));
                 // A credit is an early decision: recovery already under way is cut short.
@@ -263,11 +264,23 @@ impl Battle<'_> {
 
     /// Records something a combatant found out during the fight.
     pub(crate) fn learn(&mut self, actor: usize, fact: KnowledgeFact, cause: EventId) {
-        let before = crate::knowledge::confidence(&self.st.actors[actor], fact.key, fact.subject);
-        crate::knowledge::remember(self.pack, &mut self.st.actors[actor], fact);
-        if before < self.pack.rules.known_confidence && fact.confidence >= self.pack.rules.known_confidence {
-            let id = self.st.actors[actor].id;
-            self.emit(EventKind::FactLearned { actor: id, fact: fact.key, subject: fact.subject }, Some(cause));
+        let (pack, sure) = (self.pack, self.pack.rules.known_confidence);
+        let about = |known: &&KnowledgeFact| known.key == fact.key && known.subject == fact.subject;
+        let held = self.st.actors[actor].facts.iter().find(about).copied();
+        crate::knowledge::remember(pack, &mut self.st.actors[actor], fact);
+        // Memory may have kept what it had: only what is now actually held, and held surely, was learned.
+        if fact.confidence < sure || self.st.actors[actor].facts.iter().find(about) != Some(&fact) { return; }
+        if held.is_some_and(|held| held.value == fact.value && held.confidence >= sure) { return; }
+        let firsthand = fact.provenance == Provenance::Observed;
+        let mut overturned = held.filter(|held| firsthand && held.value != fact.value && held.provenance != Provenance::Observed).map(|held| held.key);
+        if firsthand {
+            // Being sure of one thing by sight discards what was only said and cannot also be true.
+            let opposed = |known: &KnowledgeFact| known.provenance != Provenance::Observed && known.subject == fact.subject && known.value == fact.value
+                && (pack.facts[known.key.index()].contradicts == Some(fact.key) || pack.facts[fact.key.index()].contradicts == Some(known.key));
+            let facts = &mut self.st.actors[actor].facts;
+            if let Some(key) = facts.iter().find(|known| opposed(known)).map(|known| known.key) { overturned = overturned.or(Some(key)); facts.retain(|known| !opposed(known)); }
         }
+        let id = self.st.actors[actor].id;
+        self.emit(EventKind::FactLearned { actor: id, fact: fact.key, subject: fact.subject, value: fact.value, overturned }, Some(cause));
     }
 }

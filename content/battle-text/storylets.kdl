@@ -287,3 +287,102 @@ phrase "near-miss-spoil" {
     text "That miss was the one {striker} could not afford: {spared} was all but finished, and lived to win."
     text "{spared} should have died there. {striker} struck wide, and {spared} walked off the field afterward."
 }
+
+// ── knowing ──────────────────────────────────────────────────────────────────────
+// What a fighter knew going in, what they had been told wrongly, and what the fight
+// itself taught whoever was watching.
+
+// Stopping a technique one had learned the look of, timed from its first signs. Reading
+// only that something was coming is the plainer shape above; this one is knowing which.
+storylet "tell-recognized" kind="observe" {
+    anchor on="action-interrupted"
+    role "reader" from="event-target"
+    role "caught" from="event-actor"
+    require "different-side" a="reader" b="caught"
+    require "knew" of="reader"
+    before ticks=40 kind="action-intent-observed" where="timed" on="caught" by="reader"
+    supersedes "telegraph-punished"
+    weight 560
+    present "tell-recognized"
+}
+phrase "tell-recognized" {
+    text "{reader} had seen this before, knew what {caught} was beginning, and ended it there."
+    text "{caught} had barely begun when {reader} knew exactly what was coming, and stopped it."
+    text "It was nothing new to {reader}, who had it named before {caught} was halfway into it and was already moving."
+}
+phrase "tell-recognized" when="knows=true" {
+    text "{reader} knew the {ability} from its first motion and was on {caught} before it could be loosed."
+    text "{reader} had seen the {ability} begun before and did not need to see this one finished."
+    text "The first sign of the {ability} was all {reader} needed. {caught} never completed it."
+}
+phrase "tell-recognized" when="person=false" {
+    text "{reader} knew what {caught} was gathering for, having seen its kind do it before, and struck first."
+    text "{caught} drew itself up the way its kind does before the {ability}. {reader} had been waiting for exactly that."
+}
+
+// Finding out mid-fight that what one was told is wrong, and the same thing when it
+// came too late to save the day.
+storylet "wrong-briefing" kind="observe" {
+    anchor on="fact-learned" where="overturning"
+    role "misled" from="event-actor"
+    weight 520
+    present "wrong-briefing"
+}
+storylet "wrong-briefing-disaster" kind="observe" {
+    anchor on="fact-learned" where="overturning"
+    role "misled" from="event-actor"
+    require "side-lost" of="misled"
+    supersedes "wrong-briefing"
+    weight 800
+    present "wrong-briefing-disaster"
+}
+phrase "wrong-briefing" {
+    text "{misled} had been told otherwise. What {misled.they} had just seen settled it: the telling was wrong."
+    text "That was not what {misled} had been led to expect, and {misled.they} did not need to see it twice more to stop trusting what {misled.they} had been told."
+    text "Whoever had told {misled} how to fight this had been wrong, and {misled} now knew it."
+    text "{misled} had come in on someone else's word, and {misled.their} own eyes now said different."
+}
+phrase "wrong-briefing-disaster" {
+    text "{misled} had been told wrong, and found it out too late for it to matter."
+    text "By the time {misled} understood that what {misled.they} had been told was false, the fight had already been spent on it."
+    text "{misled} had trusted what {misled.they} were told about this. It was wrong, and nothing learned afterward bought back what it cost."
+}
+
+// Doing the same thing once too often in front of someone who was counting.
+storylet "pattern-exploited" kind="observe" {
+    anchor on="attack-resolved" where="missed"
+    role "reader" from="event-target"
+    role "habit" from="event-actor"
+    require "different-side" a="reader" b="habit"
+    before ticks=30 kind="action-intent-observed" where="timed" on="habit" by="reader"
+    before kind="action-started" by="habit" same-technique=#true count=3
+    weight 540
+    present "pattern-exploited"
+}
+phrase "pattern-exploited" {
+    text "{habit} had done that once too often. {reader} had the timing of it by now and was not there."
+    text "It was the same thing again from {habit}, and by now {reader} could have counted it in."
+    text "{reader} had watched {habit} do exactly that several times over, and this time moved before it arrived."
+    text "{habit} had only the one answer, and {reader} had stopped being surprised by it."
+}
+phrase "pattern-exploited" when="knows=true" {
+    text "{habit} went to the {ability} again. {reader} had seen enough of them to be gone before it landed."
+    text "Another {ability} from {habit}, timed like all the others, and {reader} let it pass through empty air."
+}
+
+// Being taught to expect a technique and then shown the start of it for nothing.
+storylet "conditioned-counter" kind="observe" {
+    anchor on="status-applied" tagged="feint"
+    role "fooled" from="event-actor"
+    role "feinter" from="event-target"
+    require "different-side" a="fooled" b="feinter"
+    before kind="action-started" tagged="skill" by="feinter" on="fooled" count=2
+    weight 620
+    present "conditioned-counter"
+}
+phrase "conditioned-counter" {
+    text "{feinter} had taught {fooled} what to expect, and then did not do it. {fooled} was set for a blow that never came, and open to the one that did."
+    text "{fooled} had learned {feinter}'s opening by heart, which was what {feinter} had wanted: this time it was only an opening."
+    text "It began the way the others had. {fooled} answered it the way {fooled.they} had answered the others, and {feinter} had been counting on that."
+    text "{feinter} showed {fooled} the start of something {fooled.they} had already seen twice, and struck while {fooled} was busy answering it."
+}

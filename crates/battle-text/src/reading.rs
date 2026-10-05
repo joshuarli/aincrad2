@@ -139,7 +139,7 @@ impl<'a> Source<'a> {
         let briefed = self.setup.combatants.iter().find(|combatant| combatant.id == viewer).is_some_and(|combatant| {
             combatant.knowledge.iter().any(|fact| fact.key == signature && fact.subject == subject && fact.confidence >= self.pack.rules.known_confidence)
         });
-        briefed || self.log.events[..upto.min(self.log.events.len())].iter().any(|event| matches!(event.kind, EventKind::FactLearned { actor, fact, subject: learned } if actor == viewer && fact == signature && learned == subject))
+        briefed || self.log.events[..upto.min(self.log.events.len())].iter().any(|event| matches!(event.kind, EventKind::FactLearned { actor, fact, subject: learned, .. } if actor == viewer && fact == signature && learned == subject))
     }
 }
 
@@ -304,7 +304,7 @@ impl<'a> Reading<'a> {
                 EventKind::Engaged { actor, with } => { if features.actor.is_none() { features.actor = Some(actor); features.target = Some(with); } }
                 EventKind::Disengaged { actor, from } => { if features.actor.is_none() { features.actor = Some(actor); features.target = Some(from); } }
                 EventKind::Summoned { actor, by } => { if features.actor.is_none() { features.actor = Some(actor); features.target = by; } }
-                EventKind::FactLearned { actor, fact, subject } => {
+                EventKind::FactLearned { actor, fact, subject, .. } => {
                     features.fact = Some(fact);
                     if let Subject::Ability(ability) = subject { features.ability = Some(ability); }
                     if features.actor.is_none() { features.actor = Some(actor); }

@@ -141,6 +141,8 @@ impl Battle<'_> {
 
         // Stage: armor, piece by piece from the outside in.
         let mut transfer = 0;
+        // What arrived at the armor, and how much of it the body's own hide or shell stopped.
+        let (mut arrived, mut shrugged) = (0, 0);
         if let Some(part) = part {
             let penetration = (weapon.map_or(0, |weapon| weapon.penetration) + spec.penetration).clamp(0, 1000);
             let tags = &pack.bodies[self.st.actors[target].body.index()].parts[part].tags;
@@ -153,6 +155,7 @@ impl Battle<'_> {
             }
             let pieces = &mut pieces[..count];
             pieces.sort_by_key(|&(layer, index)| (std::cmp::Reverse(layer), index));
+            arrived = delivered;
             let mut rolls = stream(self.st.seed, RngTag::Coverage, u64::from(attacker_id.0), u64::from(ctx.counter));
             for &mut (_, index) in pieces {
                 if delivered <= 0 { break; }
@@ -171,6 +174,7 @@ impl Battle<'_> {
                     let condition = 500 + crate::num::share(gear.integrity, def.integrity) / 2;
                     let protection = pm(pm(pm(rating, gear.quality), 1000 - penetration), condition);
                     let absorbed = delivered.min(protection);
+                    if def.natural { shrugged += absorbed; }
                     let ablated = pm(absorbed, channel_def.ablation).min(gear.integrity);
                     delivered -= absorbed;
                     transfer += pm(absorbed, channel_def.transfer);
@@ -183,6 +187,18 @@ impl Battle<'_> {
                     }
                 }
                 self.detail(event, record);
+            }
+        }
+
+        // A blow a body's own hide or shell stopped teaches whoever watched it land.
+        if let (Some(_), Some(key)) = (part, pack.core.resists) && pack.rules.resist_gain > 0 && arrived > 0 && shrugged * 1000 >= arrived * pack.rules.resist_share {
+            let subject = crate::setup::Subject::Species(self.st.actors[target].species);
+            let side = self.st.actors[attacker].side;
+            for watcher in 0..self.st.actors.len() {
+                if self.st.actors[watcher].side != side || self.st.actors[watcher].life != LifeState::Active { continue; }
+                let known = self.st.actors[watcher].facts.iter().find(|fact| fact.key == key && fact.subject == subject && fact.value == i32::from(channel.0)).map_or(0, |fact| fact.confidence);
+                let fact = crate::setup::KnowledgeFact { key, subject, value: i32::from(channel.0), confidence: known.saturating_add(pack.rules.resist_gain), provenance: crate::setup::Provenance::Observed, last_confirmed: self.st.now.max(1) };
+                self.learn(watcher, fact, event);
             }
         }
 

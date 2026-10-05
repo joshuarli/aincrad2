@@ -5,13 +5,14 @@
 use a2_base::ids::*;
 use a2_base::SimTime;
 use a2_base::fixed::{ceil_div,mul_div};
-use a2_battle::ids::{EquipmentId,ItemRef,PartId,SpeciesId,WoundId};
+use a2_battle::ids::{AbilityId,EquipmentId,ItemRef,PartId,SpeciesId,WoundId};
 use a2_battle::num::pm;
 use a2_battle::pack::{BridgeDef,EquipKind};
-use a2_battle::{ActorId,Arena,BattlePack,Build,Carryover,CombatantSetup,Equipped,Injury,LifeState,Limits,Objective,Placement,Setup,SideId,SideSetup};
+use a2_battle::{ActorId,Arena,BattlePack,Build,Carryover,CombatantSetup,Equipped,Injury,KnowledgeFact,LifeState,Limits,Objective,Placement,Provenance,Setup,SideId,SideSetup,Subject};
 use a2_content::Content;
 use serde::{Deserialize,Serialize};
 use crate::World;
+use crate::state::Source;
 
 /// The people of the world always fight as the first side, what they met as the second.
 pub const PARTY:SideId=SideId(0);
@@ -27,6 +28,11 @@ pub struct Links {
     pub monsters:Vec<Option<SpeciesId>>,
     pub equipment:Vec<Option<EquipmentId>>,
     pub consumables:Vec<Option<ItemRef>>,
+    /// For each world monster, the techniques of its battle species that can be read in
+    /// time by someone who knows them: what "knowing how it fights" is knowledge of.
+    pub techniques:Vec<Vec<AbilityId>>,
+    /// The world fact that says a person knows how a kind of monster fights, if the world pack has it.
+    pub technique_fact:Option<FactKindId>,
 }
 
 impl Links {
@@ -38,10 +44,25 @@ impl Links {
             monsters:content.monsters.iter().map(|monster|species(&monster.name)).collect(),
             equipment:content.items.iter().map(|item|equipment(&item.name)).collect(),
             consumables:content.items.iter().map(|item|consumable(&item.name)).collect(),
+            techniques:content.monsters.iter().map(|monster|species(&monster.name).map_or_else(Vec::new,|id|techniques(battle,id))).collect(),
+            technique_fact:content.facts.iter().find(|fact|fact.name=="monster-technique").map(|fact|fact.id),
         }
     }
     pub fn monster(&self,id:MonsterId)->SpeciesId {self.monsters[id.index()].expect("every world monster has a battle counterpart")}
 }
+
+/// The abilities a member of `species` can use whose telegraph says when the blow will land.
+fn techniques(battle:&BattlePack,species:SpeciesId)->Vec<AbilityId> {
+    let def=&battle.species[species.index()];
+    let from_gear=def.equipment.iter().chain(&def.loadout).filter_map(|equipment|match &battle.equipment[equipment.index()].kind {EquipKind::Weapon(weapon)=>Some(weapon.family),EquipKind::Armor(_)=>None})
+        .flat_map(|family|battle.families[family.index()].abilities.iter().copied());
+    let mut out:Vec<AbilityId>=def.abilities.iter().copied().chain(from_gear).filter(|ability|battle.abilities[ability.index()].telegraph.iter().any(|cue|cue.specificity>=2)).collect();
+    out.sort();out.dedup();out
+}
+
+/// How a battle fact's confidence (0..=255) and a world belief's (permille) stand for each other.
+pub fn confidence_permille(confidence:u8)->i32 {i32::try_from(mul_div(i64::from(confidence),1000,255)).expect("a permille")}
+pub fn confidence_byte(permille:i32)->u8 {u8::try_from(mul_div(i64::from(permille.clamp(0,1000)),255,1000)).expect("a byte")}
 
 /// An injury a person carries between fights. `wound` is `None` for a part that is gone;
 /// `mends` is `None` for what never will.
@@ -96,7 +117,7 @@ impl World {
 
     /// One person as a combatant: who they are now, what they carry, and what earlier
     /// fights left on them.
-    pub fn combatant(&self,id:PlayerId,actor:ActorId,leader:bool)->CombatantSetup {
+    pub fn combatant(&self,id:PlayerId,actor:ActorId,leader:bool,foes:&[MonsterId])->CombatantSetup {
         let (pack,bridge,player)=(&self.battle,self.bridge(),&self.players[id.index()]);
         let species=&pack.species[bridge.player_species.index()];
         let level=i32::from(player.body.level);
@@ -120,6 +141,18 @@ impl World {
             let def=&pack.equipment[kind.index()];
             equipment.push(Equipped {slot:def.slot,equipment:kind,integrity:def.integrity,quality:1000,provenance:item.0+1});
         }
+        // The briefing: what this person believes about how each kind they are about to meet
+        // fights, as sure as they are of it and from wherever they have it.
+        let mut knowledge=Vec::new();
+        if let (Some(kind),Some(signature))=(self.links.technique_fact,pack.core.signature) {
+            for &foe in foes {
+                let Some(belief)=player.beliefs.iter().find(|belief|belief.key.kind==kind&&belief.key.a==u32::from(foe.0)&&belief.value==1) else {continue;};
+                let provenance=match belief.source {Source::Observed=>Provenance::Observed,Source::Innate=>Provenance::Trained,Source::Told(_)|Source::Book(_)=>if belief.hops<=1 {Provenance::Briefed}else{Provenance::Rumor}};
+                for &ability in &self.links.techniques[foe.index()] {
+                    knowledge.push(KnowledgeFact {key:signature,subject:Subject::Ability(ability),value:1,confidence:confidence_byte(i32::from(belief.confidence.get())),provenance,last_confirmed:0});
+                }
+            }
+        }
         let consumables=player.inventory.iter().filter_map(|(kind,count)|self.links.consumables[kind.index()].map(|item|(item,*count))).collect();
         let mut start_shares=vec![(pack.core.vitality,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max))).expect("share fits").max(1))];
         if let Some(stamina)=pack.core.stamina {start_shares.push((stamina,1000-pm(i32::from(player.body.fatigue).min(1000),bridge.fatigue_stamina)));}
@@ -127,7 +160,7 @@ impl World {
             build:Build {nodes:player.build.nodes.clone(),abilities:player.build.abilities.clone(),proficiency},equipment,consumables,
             injuries:player.injuries.iter().map(Wounding::injury).collect(),start_shares,
             start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.stress))).into_iter().collect(),
-            knowledge:Vec::new(),doctrine:bridge.player_doctrine,placement:Placement::default(),leader,
+            knowledge,doctrine:bridge.player_doctrine,placement:Placement::default(),leader,
             retreat_below:pm(i32::from(player.policy.retreat_below.get()),bridge.flee_share).max(1),potion_below:i32::from(player.policy.potion_below.get())}
     }
 
@@ -142,7 +175,7 @@ impl World {
     /// within reach of each other. The same episode and encounter always draw the same fight.
     pub fn encounter_setup(&self,party:&[PlayerId],monster:MonsterId,count:u16,episode:EpisodeId,index:u16)->Setup {
         let leader=party.first().and_then(|id|{let player=&self.players[id.index()];player.raid.filter(|raid|self.raids[raid.index()].active).map(|raid|self.raids[raid.index()].leader).or(player.party.filter(|group|self.parties[group.index()].active).map(|group|self.parties[group.index()].leader))});
-        let mut combatants:Vec<_>=party.iter().enumerate().map(|(slot,&id)|self.combatant(id,ActorId(u16::try_from(slot).expect("party fits")),party.len()>1&&leader==Some(id))).collect();
+        let mut combatants:Vec<_>=party.iter().enumerate().map(|(slot,&id)|self.combatant(id,ActorId(u16::try_from(slot).expect("party fits")),party.len()>1&&leader==Some(id),&[monster])).collect();
         for extra in 0..usize::from(count) {combatants.push(self.monster_combatant(monster,ActorId(u16::try_from(party.len()+extra).expect("encounter fits"))));}
         Setup {seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,
             arena:Arena {zones:Vec::new(),bands:1},

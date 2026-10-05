@@ -46,7 +46,7 @@ fn property_string<'a>(reader:&Reader<'_>,node:&'a KdlNode,name:&str)->Result<&'
     node.get(name).and_then(|value|value.as_string()).ok_or_else(||reader.source.error(format!("missing string property {name}")))
 }
 fn typed(reader:&Reader<'_>,name:&str)->Result<FactType> {
-    Ok(match name {"location"=>FactType::Location,"item"=>FactType::Item,"boss"=>FactType::Boss,"player"=>FactType::Player,"skill"=>FactType::Skill,"quest"=>FactType::Quest,"phase"=>FactType::Phase,"aspect"=>FactType::Aspect,"bool"=>FactType::Bool,"minutes"=>FactType::Minutes,"level"=>FactType::Level,"yield"=>FactType::Yield,"col"=>FactType::Col,"pattern"=>FactType::Pattern,"time"=>FactType::Time,"occupation"=>FactType::Occupation,"opinion"=>FactType::Opinion,"power"=>FactType::Power,"proficiency"=>FactType::Proficiency,_=>return Err(reader.source.error(format!("unknown fact type {name}")))})
+    Ok(match name {"location"=>FactType::Location,"item"=>FactType::Item,"boss"=>FactType::Boss,"player"=>FactType::Player,"skill"=>FactType::Skill,"quest"=>FactType::Quest,"phase"=>FactType::Phase,"aspect"=>FactType::Aspect,"bool"=>FactType::Bool,"minutes"=>FactType::Minutes,"level"=>FactType::Level,"yield"=>FactType::Yield,"col"=>FactType::Col,"pattern"=>FactType::Pattern,"time"=>FactType::Time,"occupation"=>FactType::Occupation,"opinion"=>FactType::Opinion,"power"=>FactType::Power,"proficiency"=>FactType::Proficiency,"monster"=>FactType::Monster,_=>return Err(reader.source.error(format!("unknown fact type {name}")))})
 }
 fn registry(reader:&Reader<'_>,category:&str,name:String,refs:&mut Vec<String>)->Result<String> {
     if reader.node().get("retired").and_then(|value|value.as_bool())==Some(true) {return Ok(name);}
@@ -301,7 +301,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     if pack.upgrades.windows(2).any(|pair|pair[0].plus>=pair[1].plus) || pack.upgrades.iter().any(|upgrade|upgrade.plus==0 || upgrade.needs.is_empty() || upgrade.needs.iter().any(|(_,quantity)|*quantity==0)) {return Err(fail("upgrades need distinct positive targets and materials"));}
     for verb in pack.verbs.iter().filter(|def|!pack.is_retired(def.id)) {if verb.describe.is_empty() || verb.resolver.is_empty() || verb.min_minutes>verb.max_minutes || (verb.kind==VerbKind::Action && verb.min_minutes==0) {return Err(fail("verb description, resolver or duration is invalid"));}}
     for fact in pack.facts.iter().filter(|def|!pack.is_retired(def.id)) {if fact.floor>1000 || fact.cap==0 || fact.cap>256{return Err(fail("fact floors require 0..1000 and caps require 1..256"));}
-        if fact.args.iter().any(|argument|!matches!(argument,FactType::Location|FactType::Item|FactType::Boss|FactType::Player|FactType::Skill|FactType::Quest|FactType::Phase|FactType::Aspect)){return Err(fail("fact arguments must be typed entity or schema keys"));}
+        if fact.args.iter().any(|argument|!matches!(argument,FactType::Location|FactType::Item|FactType::Boss|FactType::Player|FactType::Skill|FactType::Quest|FactType::Phase|FactType::Aspect|FactType::Monster)){return Err(fail("fact arguments must be typed entity or schema keys"));}
         if fact.args.len()>2 {return Err(fail("facts accept at most two arguments"));}}
     for belief in &pack.beta_pack {
         let fact=&pack.facts[belief.kind.index()];

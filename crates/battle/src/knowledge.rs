@@ -52,7 +52,7 @@ mod tests {
     }
 
     fn pack() -> BattlePack {
-        BattlePack { facts: vec![FactDef { name: "minor".into(), salience: 1 }, FactDef { name: "major".into(), salience: 50 }], ..BattlePack::default() }
+        BattlePack { facts: vec![FactDef { name: "minor".into(), salience: 1, contradicts: None }, FactDef { name: "major".into(), salience: 50, contradicts: None }], ..BattlePack::default() }
     }
 
     fn fact(key: u16, subject: u16, confidence: u8, provenance: Provenance, at: u32) -> KnowledgeFact {

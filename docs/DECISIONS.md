@@ -497,3 +497,45 @@ entry it mirrors. Cardinal's `check-bridge` requires exactly one counterpart for
 and the `bridge` block in the battle pack carries every number the mapping needs. The
 `strike` table, which held battle-log verbs in the world pack, is removed
 (`PACK_FORMAT` 6): the narration pack owns words.
+
+### D40 — Knowing is three predicates and one relation between facts
+
+Knowledge reaches decisions through the view only, so the battle vocabulary gains
+what a doctrine needs to act on it and nothing wider: the quantity `threat-read`
+(how specifically the blow coming has been read), and the predicates
+`believes(fact, value)` and `expects(tag)`. A briefing, a rumor and an observation
+are the same `KnowledgeFact`; `believes` does not ask where it came from, which is
+what lets a wrong briefing choose the wrong ability.
+
+Facts may declare that they `contradict` another. Becoming sure of one by sight
+discards the other when it was only told, and the `FactLearned` event records what
+was overturned. Without this a doctrine had to order its rules so that observation
+happened to win, and narration could not tell a discovery from a correction.
+
+Pattern memory is per watcher and per opponent: the last eight techniques watched,
+with counts. It raises the reading of a repeated technique through the same
+thresholds that perception and signature knowledge use, so a habit is countered by
+the ordinary pipeline and not by a counter-bonus. A feint is an ordinary ability
+whose first cue is a skill's; it needs no rule of its own.
+
+The world side is one fact kind, `monster-technique`, about a monster kind. A
+fighter's surest reading of that kind's techniques replaces the belief they went in
+with; it does not compound with it, because the fight started from that belief.
+
+*Revisit:* if facts about individual techniques are wanted in the world (teaching
+one skill's tell and not another's), the fact kind needs a second argument.
+
+### D41 — Storylets read techniques, and a sharper reading can replace a plainer one
+
+Four additions to the closed storylet vocabulary, each needed by a shape that could
+not otherwise be told apart from its neighbor: patterns can require a tag on the
+event's technique (`tagged=`), temporal lines can ask for the anchor's own technique
+(`same-technique`), a role can be required to have known the look of that technique
+(`knew`), and two qualifiers read what an event already records (`timed`,
+`overturning`). An event's technique is the one it names or the one behind its
+nearest cause.
+
+`supersedes` is authored, not inferred. Recognizing a tell is also punishing a
+telegraph; telling both is saying the same moment twice. A blanket rule (heaviest
+reading of an anchor wins) was tried and rejected: two readings of one death can
+both be worth telling, and only the author knows which pairs are the same story.

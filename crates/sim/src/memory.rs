@@ -93,7 +93,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         // The battle pack is carried beside the content pack and counted the same way; its
         // inline size is already part of the world's.
         + battle.memory_bytes().saturating_sub(bytes(1, size_of::<a2_battle::BattlePack>()))
-        + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables)
+        + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables) + table(&links.techniques, vec_backing)
 }
 
 fn battle_backing(battle: &crate::state::BattleRecord) -> u64 {

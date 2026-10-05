@@ -124,6 +124,10 @@ pub struct Clock {
     pub part: Option<PartId>,
 }
 
+/// Habits of opponents one combatant keeps track of at a time.
+pub const PATTERNS: usize = 8;
+
+/// One thing a combatant has watched one opponent do: how often, and when last.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Pattern {
     pub source: Subject,

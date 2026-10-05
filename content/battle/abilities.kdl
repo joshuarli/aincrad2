@@ -439,3 +439,21 @@ ability "drink-tonic" tags="item potion-tonic" {
     telegraph at=0 cue="bottle-raised" specificity=1
     interrupt by="stagger damage"
 }
+
+// Shows the start of a skill and cuts short instead. It does little by itself; whoever
+// has set themselves to answer the skill is caught set, and pays for it.
+ability "feint" tags="melee feint edged" {
+    intent "damage" "control" "single"
+    phases startup=8 resolve=1 recovery=12
+    cost stamina=8
+    selector "enemy"
+    effect "damage" scale=500 accuracy=30
+    effect "if" when="has-tag(stance)" {
+        then {
+            effect "apply-status" "staggered" ticks=12
+        }
+    }
+    telegraph at=0 cue="skill-stance" specificity=1
+    interrupt by="stagger"
+    proficiency 500
+}

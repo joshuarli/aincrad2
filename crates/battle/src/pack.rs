@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 1;
+pub const BATTLE_PACK_FORMAT: u32 = 2;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -110,6 +110,18 @@ pub struct Rules {
     pub weapon_wear: i32,
     /// Share of its power and block a weapon with no integrity left still delivers, permille.
     pub worn_power: i32,
+    /// Perception gained, when reading a cue, per time this same opponent was watched doing
+    /// the same thing before, and the most times that count.
+    pub pattern_read: i32,
+    pub pattern_cap: i32,
+    /// Times a habit must have been watched before it is expected.
+    pub pattern_habit: u32,
+    /// A blow counts as shrugged off when a body's own armor stopped at least this share of it, permille.
+    pub resist_share: i32,
+    /// Confidence that a kind of creature resists a channel, gained per blow seen shrugged off.
+    pub resist_gain: u8,
+    /// Whether an effect may hand a combatant an early decision.
+    pub tempo_credits: bool,
     /// Largest absolute margin perturbation.
     pub margin_spread: i32,
     /// A margin in `-graze_band..0` grazes instead of missing.
@@ -206,6 +218,8 @@ pub struct Core {
     pub perception: Option<StatId>,
     pub resolve: Option<StatId>,
     pub leadership: Option<StatId>,
+    /// "This kind of creature shrugs off this channel": learned by watching blows stopped by a body's own armor.
+    pub resists: Option<FactKey>,
     /// How hard a combatant is to run from or to run down, on the scale of `rate`. Flight
     /// compares it between the one leaving and each one that could follow; `rate` stands in
     /// when a pack names none.
@@ -743,6 +757,9 @@ pub struct FactDef {
     pub name: String,
     /// How much an observation of the fact matters when memory is full.
     pub salience: u16,
+    /// A fact that cannot be true of the same subject with the same value as this one.
+    /// Being sure of either from one's own eyes discards the other held on someone's word.
+    pub contradicts: Option<FactKey>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]

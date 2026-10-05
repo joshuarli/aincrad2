@@ -1,0 +1,79 @@
+// Knowing things: reading a cast in time, acting on a briefing that is wrong, and
+// being read after doing the same thing once too often.
+
+// A caster against someone who throws only when they can tell when the spell will land.
+// The fighter is the same in both cells but for how well they know the cast.
+scenario "duel-caster-vs-veteran" determinism=#true {
+    seeds 1 1000
+    arena bands=4
+    // Times the cast was watched before this fight: each watching is worth 40 of confidence.
+    vary "watched" 0 120
+    side "caster" objective="kill" {
+        combatant "mage" species="mage" doctrine="bombard" band=0
+    }
+    side "fighter" objective="kill" {
+        combatant "fighter" species="skirmisher" band=3 {
+            bind confidence="signature" about="ability:firebolt"
+        }
+    }
+    metric "first-cast-interrupted" per="vary"
+}
+
+// Two casters told what the creature is weak to, rightly or wrongly, and two of the
+// creature: the second arrives after the first, so what was learned can be used.
+scenario "party-wrong-briefing" determinism=#true {
+    seeds 1 500
+    arena bands=9
+    briefing "right" {
+        knows "weak-to" about="species:shellback" value="fire"
+    }
+    briefing "wrong" {
+        knows "weak-to" about="species:shellback" value="pierce"
+    }
+    matrix "party.briefing" "right" "wrong"
+    side "party" objective="kill" {
+        combatant "first" species="mage" doctrine="briefed-caster" band=0 slot=1
+        combatant "second" species="mage" doctrine="briefed-caster" band=0 slot=1
+    }
+    side "wild" objective="kill" {
+        combatant "near" species="shellback" band=4
+        combatant "far" species="shellback" band=8
+    }
+    metric "ticks-to-first-kill" per="matrix"
+}
+
+// One fighter who only ever does one thing, against one who only answers what they can time.
+scenario "duel-conditioning" determinism=#true {
+    seeds 1 1000
+    side "habit" objective="kill" {
+        combatant "one-trick" species="human" doctrine="one-trick" {
+            equip weapon="longsword"
+            proficiency "sword" 600
+        }
+    }
+    side "watcher" objective="kill" {
+        combatant "reader" species="human" doctrine="reader" {
+            equip weapon="longsword"
+        }
+    }
+    metric "countered-by-use"
+}
+
+// Someone who makes a habit of one skill and feints once it starts being slipped, against
+// someone who learns the habit and starts answering the first sign of it.
+scenario "duel-feint" determinism=#true {
+    seeds 1 500
+    // The second watcher never moves before it can time a blow, so has nothing to be taught.
+    matrix "quick-study.doctrine" "anticipator" "reader"
+    side "old-hand" objective="kill" {
+        combatant "conditioner" species="human" doctrine="conditioner" {
+            equip weapon="longsword"
+            proficiency "sword" 600
+        }
+    }
+    side "quick-study" objective="kill" {
+        combatant "anticipator" species="human" doctrine="anticipator" {
+            equip weapon="longsword"
+        }
+    }
+}

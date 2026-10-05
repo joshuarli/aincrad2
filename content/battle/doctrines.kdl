@@ -133,3 +133,18 @@ doctrine "support" {
     boldness 300
     potion-below 350
 }
+
+// Someone who has done this for a long time: opens with a skill, and when the other
+// has started slipping blows, shows them one that is not coming.
+doctrine "duelist" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="dodge" target="self" when="and(cmp(threat-read, ge, const(2)), cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(200)))"
+    rule do="feint" when="and(cmp(ticks-since(missed), le, const(40)), cmp(gauge-share(stamina), ge, const(300)))"
+    rule do="riposte" when="opening(engaged)"
+    rule do="tag:skill" when="cmp(gauge-share(stamina), ge, const(600))"
+    rule do="tag:basic"
+    utility damage=1000 defense=500 escape=200 idle=10
+    boldness 700
+    potion-below 350
+}

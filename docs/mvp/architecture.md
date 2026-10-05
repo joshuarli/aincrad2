@@ -425,7 +425,7 @@ collection backing includes spare capacity and nested owned allocations.
 | Traits and drift | Current/base traits, cumulative/pending drift ordered maps plus per-trait weekly drift buckets; all tree backing counted. Native weekly-map handle is 24 B; each `DriftWeek` is 16 B (14 B buckets, flag and padding). Inline review day is 4 B and wealth-loss latch is 1 B |
 | Skills and inventory | Two inline skill slots; proficiency and stack inventory ordered maps; unique item reference vector |
 | Mind | Trait projections, career and candidate career, goals, bound intention steps, assumptions and reasons; vector capacity and every owned name/condition string counted |
-| Beliefs | Content-bounded (128 current limit); vector capacity × actual belief size |
+| Beliefs | Content-bounded (128 current limit); vector capacity × actual belief size. `monster-technique` adds at most 16 beliefs per player (its cap) inside that limit, no new storage |
 | Relationships | Content-bounded (64 target); relationship vector plus each edge's separately allocated memory ring (≤ 4 memories) |
 | Commitments and inbox | ≤ 8 combined active refs and terminal attendance results referenced by the current intention, ≤ 32 inbox refs; full terminal history remains world-owned |
 | Quest, exploration and failures | Active/completed quest refs, actual visited locations, completed explorations, separately rewarded discoveries, failures and last action outcome, including nested owned names and reasons |

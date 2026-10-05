@@ -11,7 +11,7 @@
 
 use a2_battle::ids::*;
 use a2_battle::record::{Degree, EVENT_KINDS, Event, EventKind};
-use a2_battle::setup::SideResult;
+use a2_battle::setup::{SideResult, Subject};
 use a2_battle::{Battle, Recorder};
 use serde::{Deserialize, Serialize};
 
@@ -47,14 +47,20 @@ pub struct Storylet {
     pub weight: i32,
     /// The phrase key that realizes the beat. No prose lives in a storylet.
     pub present: KeyId,
+    /// Storylets, by index, whose reading of a moment this one replaces: where both find
+    /// the same anchor about the same people, only this one is told.
+    pub supersedes: Vec<u16>,
 }
 
-/// An event kind, optionally narrowed by a qualifier that kind supports.
+/// An event kind, optionally narrowed by a qualifier that kind supports and by a tag its
+/// technique must carry.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Pattern {
     /// `EventKind::index` of the kind.
     pub kind: u8,
     pub qualifier: Option<Qualifier>,
+    /// The technique the event belongs to, as [`technique`] finds it, carries this tag.
+    pub tagged: Option<TagId>,
 }
 
 /// What can be asked of a single event beyond its kind.
@@ -64,27 +70,41 @@ pub enum Qualifier {
     Landed,
     /// `attack-resolved`: the blow missed.
     Missed,
+    /// `action-intent-observed`: the watcher could tell when it would land.
+    Timed,
+    /// `fact-learned`: what was seen replaced something held on another's word.
+    Overturning,
 }
 
 impl Qualifier {
-    pub const NAMES: [(&'static str, Qualifier); 2] = [("landed", Qualifier::Landed), ("missed", Qualifier::Missed)];
+    pub const NAMES: [(&'static str, Qualifier); 4] = [("landed", Qualifier::Landed), ("missed", Qualifier::Missed), ("timed", Qualifier::Timed), ("overturning", Qualifier::Overturning)];
 
     /// The event kind key this qualifier narrows.
     pub fn kind(self) -> &'static str {
-        match self { Qualifier::Landed | Qualifier::Missed => "attack-resolved" }
+        match self {
+            Qualifier::Landed | Qualifier::Missed => "attack-resolved",
+            Qualifier::Timed => "action-intent-observed",
+            Qualifier::Overturning => "fact-learned",
+        }
     }
 
     fn holds(self, kind: &EventKind) -> bool {
         match (self, kind) {
             (Qualifier::Landed, EventKind::AttackResolved { degree, .. }) => *degree >= Degree::Graze,
             (Qualifier::Missed, EventKind::AttackResolved { degree, .. }) => *degree == Degree::Miss,
+            (Qualifier::Timed, EventKind::ActionIntentObserved { eta, .. }) => eta.is_some(),
+            (Qualifier::Overturning, EventKind::FactLearned { overturned, .. }) => overturned.is_some(),
             _ => false,
         }
     }
 }
 
 impl Pattern {
-    fn fits(&self, kind: &EventKind) -> bool { kind.index() == usize::from(self.kind) && self.qualifier.is_none_or(|qualifier| qualifier.holds(kind)) }
+    fn fits(&self, source: Source<'_>, position: usize) -> bool {
+        let kind = &source.log.events[position].kind;
+        kind.index() == usize::from(self.kind) && self.qualifier.is_none_or(|qualifier| qualifier.holds(kind))
+            && self.tagged.is_none_or(|tag| technique(source, position).is_some_and(|ability| source.pack.abilities[ability.index()].tags.contains(&tag)))
+    }
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -142,6 +162,9 @@ pub enum Require {
     /// At some point before the anchor the first role stood at least this many health
     /// bands below the second.
     Trailed(u8, u8, u8),
+    /// The role knew the look of the anchor's technique by then: came in sure of it, or
+    /// became sure of it earlier in this fight.
+    Knew(u8),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -168,6 +191,8 @@ pub struct Temporal {
     pub by: Option<u8>,
     /// How many fitting events are needed at least. Ignored by `Never`.
     pub count: u16,
+    /// Only events of the technique the anchor belongs to fit.
+    pub same_technique: bool,
 }
 
 impl Require {
@@ -177,7 +202,7 @@ impl Require {
             Require::FirstOfKind | Require::Degree(..) => None,
             Require::SameSide(a, b) | Require::DifferentSide(a, b) | Require::Distinct(a, b) | Require::Trailed(a, b, _) => Some(a.max(b)),
             Require::Desperate(role) | Require::LastStanding(role) | Require::Outnumbered(role) | Require::OutOfFight(role) | Require::SideWon(role) | Require::SideLost(role)
-            | Require::WasEndangered(role) | Require::Survived(role) | Require::Fell(role) => Some(role),
+            | Require::WasEndangered(role) | Require::Survived(role) | Require::Fell(role) | Require::Knew(role) => Some(role),
         }
     }
 }
@@ -196,6 +221,23 @@ pub fn anchor_slots(key: &str) -> [bool; 3] {
         key if roles(key).iter().any(|(_, role)| *role == Role::Target) => [true, true, false],
         _ => [true, false, false],
     }
+}
+
+/// The technique an event belongs to: the one it names, or the one behind the nearest
+/// cause that names one. A wound, a status or a stagger belongs to the blow that made it.
+pub fn technique(source: Source<'_>, position: usize) -> Option<AbilityId> {
+    let events = &source.log.events;
+    let mut at = Some(position);
+    for _ in 0..=CAUSE_DEPTH {
+        let event = &events[at?];
+        match event.kind {
+            EventKind::ActionStarted { ability, .. } | EventKind::ActionInterrupted { ability, .. } | EventKind::ActionResolved { ability, .. } | EventKind::AttackResolved { ability, .. }
+            | EventKind::SpeechAct { ability, .. } | EventKind::Reacted { ability, .. } => return Some(ability),
+            EventKind::ActionIntentObserved { ability: Some(ability), .. } => return Some(ability),
+            _ => at = event.cause.and_then(|cause| source.index_of(cause)),
+        }
+    }
+    None
 }
 
 /// Who an event involves. `actor`, `target` and `other` follow the phrase role table of
@@ -396,7 +438,7 @@ impl<'a> Matcher<'a> {
         let who = |role: u8| cast[usize::from(role)];
         let side = |role: u8| self.course(who(role)).map(|course| course.side);
         match *require {
-            Require::FirstOfKind => !self.by_kind[usize::from(storylet.anchor.kind)].iter().take_while(|position| **position < anchor).any(|position| storylet.anchor.fits(&self.event(*position).kind)),
+            Require::FirstOfKind => !self.by_kind[usize::from(storylet.anchor.kind)].iter().take_while(|position| **position < anchor).any(|position| storylet.anchor.fits(self.source, *position)),
             Require::SameSide(a, b) => side(a).is_some() && side(a) == side(b),
             Require::DifferentSide(a, b) => side(a).is_some() && side(b).is_some() && side(a) != side(b),
             Require::Distinct(a, b) => who(a) != who(b),
@@ -419,6 +461,14 @@ impl<'a> Matcher<'a> {
                 let trails = |position: usize| matches!((self.band(who(behind), position), self.band(who(ahead), position)), (Some(low), Some(high)) if high >= low + i32::from(bands));
                 moments(who(behind)).chain(moments(who(ahead))).any(trails)
             }
+            Require::Knew(role) => {
+                let (pack, setup) = (self.source.pack, self.source.setup);
+                let (Some(signature), Some(ability)) = (pack.core.signature, technique(self.source, anchor)) else { return false; };
+                let subject = Subject::Ability(ability);
+                setup.combatants.iter().any(|combatant| combatant.id == who(role) && combatant.knowledge.iter().any(|fact| fact.key == signature && fact.subject == subject && fact.confidence >= pack.rules.known_confidence))
+                    || self.by_kind[EventKind::FactLearned { actor: ActorId(0), fact: signature, subject, value: 0, overturned: None }.index()].iter().take_while(|position| **position < anchor)
+                        .any(|position| matches!(self.event(*position).kind, EventKind::FactLearned { actor, fact, subject: learned, .. } if actor == who(role) && fact == signature && learned == subject))
+            }
         }
     }
 
@@ -427,8 +477,10 @@ impl<'a> Matcher<'a> {
     fn temporal(&self, temporal: &Temporal, anchor: usize, cast: &[ActorId]) -> Option<Vec<usize>> {
         let positions = &self.by_kind[usize::from(temporal.pattern.kind)];
         let tick = self.event(anchor).tick;
+        let same = temporal.same_technique.then(|| technique(self.source, anchor));
         let fits = |position: usize| {
-            if position == anchor || !temporal.pattern.fits(&self.event(position).kind) { return false; }
+            if position == anchor || !temporal.pattern.fits(self.source, position) { return false; }
+            if same.is_some_and(|wanted| wanted.is_none() || technique(self.source, position) != wanted) { return false; }
             if temporal.on.is_none() && temporal.by.is_none() { return true; }
             let people = participants(self.source, position);
             temporal.on.is_none_or(|role| people.on == Some(cast[usize::from(role)])) && temporal.by.is_none_or(|role| people.by == Some(cast[usize::from(role)]))
@@ -480,7 +532,7 @@ impl<'a> Matcher<'a> {
         let mut found: Vec<Match> = Vec::new();
         for (id, storylet) in storylets.iter().enumerate() {
             for &anchor in &self.by_kind[usize::from(storylet.anchor.kind)] {
-                if !storylet.anchor.fits(&self.event(anchor).kind) { continue; }
+                if !storylet.anchor.fits(self.source, anchor) { continue; }
                 let (mut cast, mut evidence) = (Vec::with_capacity(storylet.roles.len()), vec![anchor]);
                 if !self.checks(storylet, anchor, &cast, None, &mut evidence) || !self.cast(storylet, anchor, &mut cast, &mut evidence) { continue; }
                 if found.iter().any(|known| usize::from(known.storylet) == id && known.cast == cast) { continue; }
@@ -491,6 +543,11 @@ impl<'a> Matcher<'a> {
                 found.push(Match { storylet: id as u16, anchor, cast, evidence: evidence.iter().map(|position| self.event(*position).id).collect(), span });
             }
         }
+        // A moment a sharper shape also claims, about the same people, is told as the sharper one only.
+        let people = |known: &Match| { let mut cast = known.cast.clone(); cast.sort_unstable(); cast };
+        let outdone: Vec<bool> = found.iter().map(|known| found.iter().any(|other| other.anchor == known.anchor && storylets[usize::from(other.storylet)].supersedes.contains(&known.storylet) && people(other) == people(known))).collect();
+        let mut keep = outdone.iter();
+        found.retain(|_| !*keep.next().expect("one verdict per match"));
         found.sort_by_key(|known| (known.anchor, known.storylet));
         found
     }

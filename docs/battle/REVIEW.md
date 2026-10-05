@@ -148,3 +148,44 @@ listed. Nothing here waits for feedback.
   in a pair, against levels three under to three over), `batch-1-20.txt`,
   `kept-fights-s1.txt` (the twelve kept fights of seed 1, told) and `history-s1.html`
   (the full report with fight sheets).
+
+## M5. Knowledge warfare
+
+- What a fighter knows now decides fights with the same body and the same throw. Someone
+  who has watched a cast three times breaks its first use every time; a novice never
+  does, and becomes that veteran by the fourth cast of the same fight. A party told a
+  shelled creature is weak to a point spends its first 3.7 shards on the shell, takes
+  1.77 times as long over the first kill, sees for itself, and is within 18% of a
+  rightly briefed party on the second. A cut repeated five times is slipped 40% of the
+  time by the fifth against never on the first.
+- The mechanism is one thing: how specifically a blow is read. Perception, knowing a
+  technique's look and having watched the same opponent do it before all add to the same
+  reading, against the same thresholds. A feint is an ordinary ability that shows a
+  skill's first sign and lands before the skill would; it catches whoever sets a guard
+  on that sign and nobody who waits to time the blow.
+- Facts can contradict (`resists` and `weak-to`). Becoming sure of one by sight discards
+  the other when it was only told, and the log says what was overturned. That is what
+  lets the narrator tell a correction from a discovery.
+- The world side: one fact kind, `monster-technique`. What a fight left someone sure of
+  becomes a belief, and the belief goes into their next fight with that kind as a
+  briefing (seen, told, or rumor by how they came by it). It can be told and sold like
+  any other fact.
+- A finding worth knowing about the world, not the battle: with that fact at an
+  ordinary news value two of twenty worlds stopped clearing the floor. People relearn
+  it daily, so it was always fresh, and freshness times news value decides what is
+  remembered and passed on; word of raid meetings lost. It ships as low-priority shop
+  talk. The sensitivity is in belief retention and topic ranking, which any future
+  frequently relearned fact will meet again.
+- Five storylets for the four shapes, each with fixtures and each seen firing in real
+  fights: `tell-recognized` (replaces the plainer `telegraph-punished` for the same
+  moment), `wrong-briefing` and `wrong-briefing-disaster`, `pattern-exploited`,
+  `conditioned-counter`.
+- Known gaps: nothing on Floor 1 feints, and no shipped player doctrine answers a
+  skill's first sign early, so conditioning is real in the engine and the test layer
+  and waits for the boss for its first use in the world. Resistances learned in a
+  fight do not leave it (no Floor 1 creature has a hide that teaches one). The briefing
+  a fighter gets is one confidence for all of a monster kind's techniques.
+- Artifacts in `runs/battle-review/m5/`: `recognition.txt`, `wrong-briefing.txt`,
+  `conditioning-and-feint.txt` (narrated fights), `storylet-coverage.txt`, `check.txt`,
+  `batch-1-20.txt`. Regenerate the narrated ones with `battlelab narrate <scenario>
+  --seed <n> --cell <n>`.

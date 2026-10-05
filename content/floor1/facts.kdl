@@ -236,3 +236,21 @@ fact "reputation" {
     track #false
 }
 
+// Knowing how a kind of monster fights: what it does just before the thing worth
+// fearing. Learned by watching it happen and carried into every later fight with that
+// kind, where it lets someone read the blow in time. It can be told like any fact, but
+// it is shop talk, not news: fighters relearn it daily, and at a higher news value it
+// crowded word of raid meetings out of what people remember and pass on.
+fact "monster-technique" {
+    args "monster"
+    value "bool"
+    truth "monster-technique"
+    secrecy 200
+    news 100
+    floor 50
+    cap 16
+    decay-per-day 0
+    price 10
+    lie-allowed #false
+    track #false
+}

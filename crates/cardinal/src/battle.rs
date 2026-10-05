@@ -153,6 +153,7 @@ impl Names {
             }),
             "known-confidence" => Quantity::KnownConfidence(FactKey(self.get(at, "fact", arg(0)?)?)),
             "threat-eta" => Quantity::ThreatEta,
+            "threat-read" => Quantity::ThreatRead,
             "proficiency" => Quantity::Proficiency,
             "retreat-threshold" => Quantity::RetreatThreshold,
             "potion-threshold" => Quantity::PotionThreshold,
@@ -177,6 +178,13 @@ impl Names {
             "and" => Predicate::And(call.args.iter().map(|inner| self.predicate(at, inner)).collect::<Result<_>>()?),
             "or" => Predicate::Or(call.args.iter().map(|inner| self.predicate(at, inner)).collect::<Result<_>>()?),
             "known" => Predicate::Known(FactKey(self.get(at, "fact", arg(0)?)?)),
+            // What is believed is a number, or a channel by name.
+            "believes" => {
+                let value = arg(1)?;
+                let value = match (value.parse::<i32>(), self.ids.values.get(&("channel".to_owned(), value.to_owned()))) { (Ok(number), _) => number, (_, Some(channel)) => *channel as i32, _ => i32::from(self.tag(value).0) };
+                Predicate::Believes(FactKey(self.get(at, "fact", arg(0)?)?), value)
+            }
+            "expects" => Predicate::Expects(self.tag(arg(0)?)),
             "exposed" => Predicate::Exposed(match arg(0)? { "any" => None, tag => Some(self.tag(tag)) }),
             "in-range" => Predicate::InRange(band(at, arg(0)?)?),
             "ability-ready" => Predicate::AbilityReady(self.ability(at, arg(0)?)?),
@@ -376,7 +384,14 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
     pack.slots = of("slot").map(|source| source.name().map(str::to_owned)).collect::<Result<_>>()?;
     for category in ["attribute", "capacity", "slot", "cue"] { for source in of(category) { At::top(source).allow(&[], &[])?; } }
     pack.cues = of("cue").map(|source| Ok(CueDef { name: source.name()?.to_owned() })).collect::<Result<_>>()?;
-    for source in of("fact") { let at = At::top(source); at.allow(&["salience"], &[])?; pack.facts.push(FactDef { name: source.name()?.to_owned(), salience: at.int_or("salience", 10)? }); }
+    for source in of("fact") { let at = At::top(source); at.allow(&["salience", "contradicts"], &[])?; pack.facts.push(FactDef { name: source.name()?.to_owned(), salience: at.int_or("salience", 10)?, contradicts: None }); }
+    for (index, source) in of("fact").enumerate() {
+        let at = At::top(source);
+        let Some(other) = at.prop_str("contradicts") else { continue; };
+        let found = pack.facts.iter().position(|def| def.name == other).ok_or_else(|| at.error(format!("unknown fact {other}")))?;
+        if found == index { return Err(at.error("a fact cannot contradict itself: two values of one fact about one subject already exclude each other")); }
+        pack.facts[index].contradicts = Some(FactKey(found as u16));
+    }
 
     for source in of("stat") {
         let at = At::top(source);
@@ -733,11 +748,13 @@ fn rules(at: At<'_>) -> Result<Rules> {
     at.allow(&[], &["upkeep-ticks", "rate-band", "recovery-floor", "margin-spread", "graze-band", "crit-margin", "graze-damage", "crit-coverage", "open-crit-shift", "evasion-startup", "evasion-recovery",
         "aim-focus", "aim-penalty", "capacity-wounded", "capacity-crippled", "debt-ticks", "health-bands", "poise-reset", "downed-upkeeps", "read-thresholds", "flee-edge", "known-confidence",
         "cohesion-loss", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "stress-hurt", "stress-ally-fell", "precise-depth",
-        "signature-gain", "signature-read", "unread-eta", "collision-poise", "threat-step", "threshold-slack", "weapon-wear", "worn-power"])?;
+        "signature-gain", "signature-read", "unread-eta", "collision-poise", "threat-step", "threshold-slack", "weapon-wear", "worn-power", "pattern-read", "pattern-cap", "pattern-habit", "resist-share", "resist-gain", "tempo-credits"])?;
     let band = at.kid("rate-band")?.ok_or_else(|| at.error("missing field rate-band"))?;
     let rules = Rules {
         upkeep_ticks: at.need_field_int("upkeep-ticks")?, rate_min: band.arg_int(0)?, rate_max: band.arg_int(1)?, recovery_floor: at.need_field_int("recovery-floor")?,
         weapon_wear: at.field_int("weapon-wear", 0)?, worn_power: at.field_int("worn-power", 1000)?,
+        pattern_read: at.field_int("pattern-read", 0)?, pattern_cap: at.field_int("pattern-cap", 0)?, pattern_habit: at.field_int("pattern-habit", 3)?,
+        resist_share: at.field_int("resist-share", 1000)?, resist_gain: at.field_int("resist-gain", 0)?, tempo_credits: at.kid("tempo-credits")?.is_some_and(|flag| flag.node.entries().first().and_then(|entry| entry.value().as_bool()).unwrap_or(true)),
         margin_spread: at.need_field_int("margin-spread")?, graze_band: at.need_field_int("graze-band")?, crit_margin: at.need_field_int("crit-margin")?, graze_damage: at.need_field_int("graze-damage")?,
         crit_coverage: at.field_int("crit-coverage", 1000)?, open_crit_shift: at.field_int("open-crit-shift", 0)?, evasion_startup: at.field_int("evasion-startup", 1000)?, evasion_recovery: at.field_int("evasion-recovery", 1000)?,
         aim_focus: at.field_int("aim-focus", 1000)?, aim_penalty: at.field_int("aim-penalty", 0)?, capacity_wounded: at.field_int("capacity-wounded", 1000)?, capacity_crippled: at.field_int("capacity-crippled", 1000)?,
@@ -762,7 +779,7 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
     const STATUSES: &[&str] = &["staggered", "downed", "shaken", "broken", "disarmed", "stabilized"];
     const TAGS: &[&str] = &["tag-vital", "tag-limb", "tag-head"];
     const CAPACITIES: &[&str] = &["grip", "mobility"];
-    let all: Vec<&str> = [GAUGES, STATS, ABILITIES, STATUSES, TAGS, CAPACITIES, &["signature"]].concat();
+    let all: Vec<&str> = [GAUGES, STATS, ABILITIES, STATUSES, TAGS, CAPACITIES, &["signature", "resists"]].concat();
     at.allow(&[], &all)?;
     let bound = |name: &'static str| -> Result<Option<(At<'_>, &str)>> { match at.kid(name)? { Some(kid) => Ok(Some((kid, kid.arg_str(0)?))), None => Ok(None) } };
     let gauge = |name: &'static str| -> Result<Option<GaugeId>> { bound(name)?.map(|(kid, value)| names.gauge(kid, value)).transpose() };
@@ -780,6 +797,7 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
         staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?, disarmed: status("disarmed")?, stabilized: status("stabilized")?,
         grip: capacity("grip")?, mobility: capacity("mobility")?,
         signature: bound("signature")?.map(|(kid, value)| Ok::<_, miette::Report>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
+        resists: bound("resists")?.map(|(kid, value)| Ok::<_, miette::Report>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
         ..Core::default()
     };
     let tag = |names: &mut Names, name: &'static str| -> Result<Option<TagId>> { Ok(bound(name)?.map(|(_, value)| names.tag(value))) };
@@ -827,8 +845,8 @@ impl PackNames<'_> {
             None => 1,
             Some(value) => match (value.as_integer(), value.as_string()) {
                 (Some(value), _) => i32::try_from(value).map_err(|_| at.error("value out of range"))?,
-                // A named value is a tag (a channel, a part) so content can say what a weakness is.
-                (_, Some(name)) => i32::from(self.tag(at, name)?.0),
+                // A named value is a channel, or failing that a tag, so content can say what a weakness is.
+                (_, Some(name)) => match self.pack.channels.iter().position(|channel| channel.name == name) { Some(channel) => channel as i32, None => i32::from(self.tag(at, name)?.0) },
                 _ => return Err(at.error("value is an integer or a tag name")),
             },
         };
@@ -867,7 +885,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
     let mut scenarios = Vec::new();
     for source in &nodes {
         let at = At::top(source);
-        at.allow(&["determinism"], &["seeds", "swap-sides", "vary", "matrix", "kit", "limits", "arena", "zone", "side", "script", "expect", "metric"])?;
+        at.allow(&["determinism"], &["seeds", "swap-sides", "vary", "matrix", "kit", "briefing", "limits", "arena", "zone", "side", "script", "expect", "metric"])?;
         let seeds = match at.kid("seeds")? { Some(seeds) => (seeds.arg_int(0)?, seeds.arg_int(1)?), None => (1, 2000) };
         if seeds.0 > seeds.1 { return Err(at.error("seed range is empty")); }
         let vary = match at.kid("vary")? { Some(vary) => { let values: Vec<i32> = vary.node.entries().iter().skip(1).map(|entry| entry.value().as_integer().and_then(|value| i32::try_from(value).ok()).ok_or_else(|| vary.error("vary values are integers"))).collect::<Result<_>>()?; if values.is_empty() { return Err(vary.error("vary needs at least one value")); } Some(Vary { name: vary.arg_str(0)?.to_owned(), values }) } None => None };
@@ -884,6 +902,13 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
         for kit in at.named("kit") {
             let pieces = kit.node.entries().iter().skip(1).map(|entry| names.equipment(kit, entry.value().as_string().ok_or_else(|| kit.error("kit pieces are equipment names"))?)).collect::<Result<_>>()?;
             if kits.insert(kit.arg_str(0)?, pieces).is_some() { return Err(kit.error("duplicate kit")); }
+        }
+        // A briefing is a named set of things someone was told before the fight, true or not.
+        let mut briefings: BTreeMap<&str, Vec<KnowledgeFact>> = BTreeMap::new();
+        for briefing in at.named("briefing") {
+            briefing.allow(&[], &["knows"])?;
+            let facts = briefing.named("knows").map(|knows| names.knowledge(knows)).collect::<Result<_>>()?;
+            if briefings.insert(briefing.arg_str(0)?, facts).is_some() { return Err(briefing.error("duplicate briefing")); }
         }
         let mut sides = Vec::new();
         let mut species_of: Vec<(String, SpeciesId)> = Vec::new();
@@ -975,6 +1000,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
                     ("weapon" | "equip", name) => MatrixOption::Equip(vec![names.equipment(matrix, name)?]),
                     ("armor" | "kit", name) => MatrixOption::Equip(kits.get(name).cloned().ok_or_else(|| matrix.error(format!("unknown kit {name}")))?),
                     ("doctrine", name) => MatrixOption::Doctrine(names.doctrine(matrix, name)?),
+                    ("briefing", name) => MatrixOption::Knowledge(briefings.get(name).cloned().ok_or_else(|| matrix.error(format!("unknown briefing {name}")))?),
                     _ => return Err(matrix.error(format!("unknown matrix field {field}"))),
                 };
                 options.push((option.to_owned(), value));
@@ -1055,9 +1081,11 @@ mod tests {
         assert_eq!(BattlePack::from_bytes(&pack.to_bytes()).unwrap(), pack);
         assert!(lock == std::fs::read_to_string(dir.join("ids.lock")).unwrap().replace("\r\n", "\n"), "content/battle/ids.lock is stale: rebuild the pack and commit it");
         assert_eq!(pack.stat_order.len(), pack.stats.len());
-        let scenarios = compile_scenarios(&root().join("tests/battle/scenarios"), &pack).unwrap();
+        // Scenarios are fought with what tests add on top of the rules: they compile against both.
+        let (layered, _) = compile_layers_unlocked(&[&dir, &root().join("tests/battle/content")]).unwrap();
+        let scenarios = compile_scenarios(&root().join("tests/battle/scenarios"), &layered).unwrap();
         assert_eq!(ScenarioPack::from_bytes(&scenarios.to_bytes()).unwrap(), scenarios);
-        assert_eq!(scenarios.battle, pack.fingerprint());
+        assert_eq!(scenarios.battle, layered.fingerprint());
     }
 
     #[test]

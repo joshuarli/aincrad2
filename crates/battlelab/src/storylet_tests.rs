@@ -260,6 +260,110 @@ fn a_telegraph_is_punished_when_whoever_read_it_interrupts_it_in_time() {
     assert!(casts(&punished(0, 200), "telegraph-punished").is_empty());
 }
 
+fn ability(lab: &Lab, name: &str) -> AbilityId { AbilityId(lab.pack.abilities.iter().position(|def| def.name == name).unwrap() as u16) }
+
+/// What a fighter is sure of about a technique's look, as a briefing would give it.
+fn knows_the_look(lab: &Lab, of: AbilityId) -> a2_battle::KnowledgeFact {
+    a2_battle::KnowledgeFact { key: lab.pack.core.signature.unwrap(), subject: a2_battle::Subject::Ability(of), value: 1, confidence: 200, provenance: a2_battle::Provenance::Briefed, last_confirmed: 0 }
+}
+
+#[test]
+fn a_tell_is_recognized_when_whoever_stopped_the_technique_knew_its_look_and_had_timed_it() {
+    let lab = lab();
+    let slant = ability(&lab, "slant");
+    let signature = lab.pack.core.signature.unwrap();
+    // `briefed`: came in knowing the look. `learned`: became sure of it earlier in the fight. `timed`: could tell when it would land.
+    let stopped = |briefed: bool, learned: bool, timed: bool| {
+        let mut fight = setup(&lab, &[(0, 0), (1, 1)]);
+        if briefed { fight.combatants[0].knowledge.push(knows_the_look(&lab, slant)); }
+        let mut script = Script::new();
+        if learned { script.at(5, None, EventKind::FactLearned { actor: ActorId(0), fact: signature, subject: a2_battle::Subject::Ability(slant), value: 1, overturned: None }); }
+        let started = script.at(10, None, EventKind::ActionStarted { actor: ActorId(1), ability: slant, target: Some(ActorId(0)), aim: None });
+        script.at(16, Some(started), EventKind::ActionIntentObserved { observer: ActorId(0), source: ActorId(1), cue: a2_battle::CueId(0), specificity: if timed { 2 } else { 1 }, ability: None, eta: timed.then_some(24) });
+        let damage = script.wound(20, 0, 1, 5);
+        script.at(20, Some(damage), EventKind::ActionInterrupted { actor: ActorId(1), ability: slant, by: Some(ActorId(0)), refund: false });
+        recognized(&lab, &fight, &script.end(30, &[0, 1]))
+    };
+    for found in [stopped(true, false, true), stopped(false, true, true)] {
+        assert_eq!(casts(&found, "tell-recognized"), [vec![0, 1]], "reader then caught");
+        assert!(casts(&found, "telegraph-punished").is_empty(), "the plainer reading of the same moment gives way: {found:?}");
+    }
+    // Reading that something was coming without knowing what is the plainer shape.
+    let found = stopped(false, false, true);
+    assert!(casts(&found, "tell-recognized").is_empty(), "{found:?}");
+    assert_eq!(casts(&found, "telegraph-punished"), [vec![0, 1]]);
+    // Knowing the look is not enough if the moment could not be timed.
+    assert!(casts(&stopped(true, false, false), "tell-recognized").is_empty());
+}
+
+#[test]
+fn a_wrong_briefing_is_seeing_for_oneself_what_overturns_what_one_was_told_and_a_disaster_when_the_day_is_lost() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 1)]);
+    let fact = |name: &str| a2_battle::FactKey(lab.pack.facts.iter().position(|def| def.name == name).unwrap() as u16);
+    let species = a2_battle::Subject::Species(fight.combatants[1].species);
+    let found_out = |overturned: Option<a2_battle::FactKey>, winners: &[u8]| {
+        let mut script = Script::new();
+        let blow = script.blow(10, 0, 1, Degree::Hit);
+        script.at(10, Some(blow), EventKind::FactLearned { actor: ActorId(0), fact: fact("resists"), subject: species, value: 1, overturned });
+        recognized(&lab, &fight, &script.end(30, winners))
+    };
+    let found = found_out(Some(fact("weak-to")), &[0, 1]);
+    assert_eq!(casts(&found, "wrong-briefing"), [vec![0]]);
+    assert!(casts(&found, "wrong-briefing-disaster").is_empty());
+    // The same discovery on the losing side is told as what it cost, and only as that.
+    let found = found_out(Some(fact("weak-to")), &[1, 0]);
+    assert_eq!(casts(&found, "wrong-briefing-disaster"), [vec![0]]);
+    assert!(casts(&found, "wrong-briefing").is_empty(), "{found:?}");
+    // Learning something nobody had said otherwise about is only learning.
+    let found = found_out(None, &[1, 0]);
+    assert!(casts(&found, "wrong-briefing").is_empty() && casts(&found, "wrong-briefing-disaster").is_empty(), "{found:?}");
+}
+
+#[test]
+fn a_pattern_is_exploited_when_the_third_of_the_same_technique_is_timed_and_slipped() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 1)]);
+    let (slant, thrust) = (ability(&lab, "slant"), ability(&lab, "thrust"));
+    // The habit throws `earlier` and then a slant at 90 that is `timed` or not and ends in `degree`.
+    let slipped = |earlier: [AbilityId; 2], timed: bool, degree: Degree| {
+        let mut script = Script::new();
+        for (index, used) in earlier.into_iter().enumerate() { script.at(10 + 40 * index as u32, None, EventKind::ActionStarted { actor: ActorId(1), ability: used, target: Some(ActorId(0)), aim: None }); }
+        let started = script.at(90, None, EventKind::ActionStarted { actor: ActorId(1), ability: slant, target: Some(ActorId(0)), aim: None });
+        script.at(96, Some(started), EventKind::ActionIntentObserved { observer: ActorId(0), source: ActorId(1), cue: a2_battle::CueId(0), specificity: if timed { 2 } else { 1 }, ability: None, eta: timed.then_some(106) });
+        script.at(106, Some(started), EventKind::AttackResolved { attacker: ActorId(1), target: ActorId(0), ability: slant, location: None, margin: -20, degree });
+        recognized(&lab, &fight, &script.end(120, &[0, 1]))
+    };
+    assert_eq!(casts(&slipped([slant, slant], true, Degree::Miss), "pattern-exploited"), [vec![0, 1]], "reader then habit");
+    // Twice is not yet a habit: something else came between.
+    assert!(casts(&slipped([slant, thrust], true, Degree::Miss), "pattern-exploited").is_empty());
+    // A miss nobody timed is luck, and a blow that was timed and landed anyway is no exploit.
+    assert!(casts(&slipped([slant, slant], false, Degree::Miss), "pattern-exploited").is_empty());
+    assert!(casts(&slipped([slant, slant], true, Degree::Hit), "pattern-exploited").is_empty());
+}
+
+#[test]
+fn a_conditioned_counter_is_a_feint_that_staggers_someone_taught_to_expect_the_skill() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 1)]);
+    let (slant, feint, thrust) = (ability(&lab, "slant"), ability(&lab, "feint"), ability(&lab, "thrust"));
+    let staggered = lab.pack.core.staggered.unwrap();
+    // Two openers, then `last`, which staggers whoever it was thrown at.
+    let wrong_footed = |openers: [AbilityId; 2], last: AbilityId| {
+        let mut script = Script::new();
+        for (index, used) in openers.into_iter().enumerate() { script.at(10 + 40 * index as u32, None, EventKind::ActionStarted { actor: ActorId(1), ability: used, target: Some(ActorId(0)), aim: None }); }
+        let started = script.at(90, None, EventKind::ActionStarted { actor: ActorId(1), ability: last, target: Some(ActorId(0)), aim: None });
+        let resolved = script.at(99, Some(started), EventKind::ActionResolved { actor: ActorId(1), ability: last });
+        script.at(99, Some(resolved), EventKind::StatusApplied { actor: ActorId(0), status: staggered, stacks: 1, by: Some(ActorId(1)) });
+        recognized(&lab, &fight, &script.end(120, &[1, 0]))
+    };
+    assert_eq!(casts(&wrong_footed([slant, slant], feint), "conditioned-counter"), [vec![0, 1]], "fooled then feinter");
+    // Nobody had been taught anything: one skill is not a habit.
+    assert!(casts(&wrong_footed([slant, thrust], feint), "conditioned-counter").is_empty());
+    // Staggered by the real thing is just being hit.
+    assert!(casts(&wrong_footed([slant, slant], slant), "conditioned-counter").is_empty());
+}
+
 #[test]
 fn friendly_fire_is_a_blow_that_lands_on_ones_own_side() {
     let lab = lab();
@@ -420,13 +524,13 @@ fn temporal_predicates_keep_to_their_side_of_the_anchor_their_window_and_their_c
         Probe { name: "never, of something that did", relation: Relation::Never, ticks: None, kind: "routed", count: 1, evidence: None },
     ];
     lab.text.storylets = probes.iter().map(|probe| Storylet {
-        name: probe.name.to_owned(), kind: StoryletKind::Observe, anchor: Pattern { kind: kind("downed"), qualifier: None }, roles: vec![], requires: vec![],
-        temporal: vec![Temporal { relation: probe.relation, ticks: probe.ticks, pattern: Pattern { kind: kind(probe.kind), qualifier: None }, on: None, by: None, count: probe.count }], weight: 500, present,
+        name: probe.name.to_owned(), kind: StoryletKind::Observe, anchor: Pattern { kind: kind("downed"), qualifier: None, tagged: None }, roles: vec![], requires: vec![],
+        temporal: vec![Temporal { relation: probe.relation, ticks: probe.ticks, pattern: Pattern { kind: kind(probe.kind), qualifier: None, tagged: None }, on: None, by: None, count: probe.count, same_technique: false }], weight: 500, present, supersedes: vec![],
     }).collect();
     // The same question asked of one person: only the rout of the one cast counts.
     let about = |role: &str, from: RoleSource| Storylet {
-        name: role.to_owned(), kind: StoryletKind::Observe, anchor: Pattern { kind: kind("downed"), qualifier: None }, roles: vec![CastRole { name: "who".to_owned(), from }], requires: vec![],
-        temporal: vec![Temporal { relation: Relation::Within, ticks: Some(100), pattern: Pattern { kind: kind("routed"), qualifier: None }, on: Some(0), by: None, count: 1 }], weight: 500, present,
+        name: role.to_owned(), kind: StoryletKind::Observe, anchor: Pattern { kind: kind("downed"), qualifier: None, tagged: None }, roles: vec![CastRole { name: "who".to_owned(), from }], requires: vec![],
+        temporal: vec![Temporal { relation: Relation::Within, ticks: Some(100), pattern: Pattern { kind: kind("routed"), qualifier: None, tagged: None }, on: Some(0), by: None, count: 1, same_technique: false }], weight: 500, present, supersedes: vec![],
     };
     lab.text.storylets.push(about("the fallen routed", RoleSource::EventActor));
     lab.text.storylets.push(about("an ally of the fallen routed", RoleSource::EventActor));

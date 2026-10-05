@@ -40,6 +40,18 @@ rules {
     known-confidence 128
     signature-gain 40
     signature-read 60
+    // Watching one opponent do the same thing again and again teaches when it is coming:
+    // by the third time a watcher of ordinary sharpness can time it. A habit seen three
+    // times is one to expect.
+    pattern-read 12
+    pattern-cap 5
+    pattern-habit 3
+    // A blow that a creature's own hide stops four fifths of was shrugged off; two such
+    // blows watched are enough to be sure of it.
+    resist-share 800
+    resist-gain 90
+    // An effect may hand someone an early decision.
+    tempo-credits #true
     flee-edge 20
     unread-eta 14
 
@@ -98,6 +110,7 @@ core {
     grip "grip"
     mobility "mobility"
     signature "signature"
+    resists "resists"
 }
 
 attribute "might"
@@ -287,6 +300,10 @@ gauge "morale" {
 fact "signature" salience=20
 // Whether a kind of opponent accepts a surrender.
 fact "takes-prisoners" salience=30
+// What a kind of creature shrugs off, and what it is said to be weak to: a channel each.
+// Nothing is both: seeing a blow shrugged off ends a briefing that said otherwise.
+fact "resists" salience=40 contradicts="weak-to"
+fact "weak-to" salience=40
 
 cue "weapon-raised"
 cue "cut-committed"

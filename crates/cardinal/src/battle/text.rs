@@ -108,8 +108,9 @@ fn event_kind(at: At<'_>, key: &str) -> Result<u8> {
     EVENT_KEYS.iter().position(|known| *known == key).map(|index| index as u8).ok_or_else(|| at.error(format!("unknown event kind {key}")))
 }
 
-/// `on="<event kind>"` (or `kind=`) with an optional `where="<qualifier>"` that kind supports.
-fn pattern(at: At<'_>, property: &str) -> Result<Pattern> {
+/// `on="<event kind>"` (or `kind=`) with an optional `where="<qualifier>"` that kind
+/// supports and an optional `tagged="<ability tag>"` the event's technique must carry.
+fn pattern(at: At<'_>, names: &PackNames<'_>, property: &str) -> Result<Pattern> {
     let key = at.need_str(property)?;
     let kind = event_kind(at, key)?;
     let qualifier = at.prop_str("where").map(|name| {
@@ -117,7 +118,8 @@ fn pattern(at: At<'_>, property: &str) -> Result<Pattern> {
         if qualifier.kind() != key { return Err(at.error(format!("qualifier {name} applies to {} events, not {key}", qualifier.kind()))); }
         Ok(*qualifier)
     }).transpose()?;
-    Ok(Pattern { kind, qualifier })
+    let tagged = at.prop_str("tagged").map(|tag| names.tag(at, tag)).transpose()?;
+    Ok(Pattern { kind, qualifier, tagged })
 }
 
 /// A storylet read from source, before its `present` key is known to have a phrase.
@@ -125,12 +127,14 @@ struct Draft<'a> {
     at: At<'a>,
     storylet: Storylet,
     present: &'a str,
+    /// Names of the storylets this one replaces, resolved once every storylet is read.
+    supersedes: Vec<&'a str>,
 }
 
 /// Reads one `storylet` node and checks everything that can be checked without the phrasebook.
-fn storylet<'a>(source: &'a SourceNode) -> Result<Draft<'a>> {
+fn storylet<'a>(source: &'a SourceNode, names: &PackNames<'_>) -> Result<Draft<'a>> {
     let at = At::top(source);
-    at.allow(&["kind"], &["anchor", "role", "require", "before", "after", "within", "never", "weight", "present"])?;
+    at.allow(&["kind"], &["anchor", "role", "require", "before", "after", "within", "never", "weight", "present", "supersedes"])?;
     let name = source.name()?;
     match at.prop_str("kind") {
         Some("observe") => {}
@@ -139,8 +143,8 @@ fn storylet<'a>(source: &'a SourceNode) -> Result<Draft<'a>> {
         None => return Err(at.error("a storylet needs kind=\"observe\"")),
     }
     let anchor_at = at.kid("anchor")?.ok_or_else(|| at.error("a storylet needs an `anchor on=\"<event kind>\"`"))?;
-    anchor_at.allow(&["on", "where"], &[])?;
-    let anchor = pattern(anchor_at, "on")?;
+    anchor_at.allow(&["on", "where", "tagged"], &[])?;
+    let anchor = pattern(anchor_at, names, "on")?;
     let anchor_key = EVENT_KEYS[usize::from(anchor.kind)];
 
     let mut roles: Vec<CastRole> = Vec::new();
@@ -203,6 +207,7 @@ fn storylet<'a>(source: &'a SourceNode) -> Result<Draft<'a>> {
             "was-endangered" => of(Require::WasEndangered)?,
             "survived" => of(Require::Survived)?,
             "fell" => of(Require::Fell)?,
+            "knew" => of(Require::Knew)?,
             "degree" => {
                 require.allow(&["is", "at-least"], &[])?;
                 if anchor_key != "attack-resolved" { return Err(require.error(format!("degree is asked of a blow; this storylet is anchored on {anchor_key}"))); }
@@ -219,7 +224,7 @@ fn storylet<'a>(source: &'a SourceNode) -> Result<Draft<'a>> {
     let mut temporal = Vec::new();
     for (name, relation) in [("before", Relation::Before), ("after", Relation::After), ("within", Relation::Within), ("never", Relation::Never)] {
         for line in at.named(name) {
-            line.allow(&["ticks", "kind", "where", "on", "by", "count"], &[])?;
+            line.allow(&["ticks", "kind", "where", "tagged", "on", "by", "count", "same-technique"], &[])?;
             let ticks: Option<u32> = line.prop_int("ticks")?;
             let count: Option<u16> = line.prop_int("count")?;
             match relation {
@@ -229,10 +234,11 @@ fn storylet<'a>(source: &'a SourceNode) -> Result<Draft<'a>> {
             }
             if count == Some(0) { return Err(line.error("count is at least 1")); }
             temporal.push(Temporal {
-                relation, ticks, pattern: pattern(line, "kind")?,
+                relation, ticks, pattern: pattern(line, names, "kind")?,
                 on: line.prop_str("on").map(|_| role_named(line, "on")).transpose()?,
                 by: line.prop_str("by").map(|_| role_named(line, "by")).transpose()?,
                 count: count.unwrap_or(1),
+                same_technique: line.prop_bool("same-technique")?,
             });
         }
     }
@@ -242,7 +248,8 @@ fn storylet<'a>(source: &'a SourceNode) -> Result<Draft<'a>> {
     if !(0..=1000).contains(&weight) { return Err(weight_at.error(format!("weight {weight} is out of range: weights are on the 0..=1000 significance scale"))); }
     let present = at.kid("present")?.ok_or_else(|| at.error("a storylet needs a `present \"<phrase key>\"`"))?.arg_str(0)?;
     if EVENT_KEYS.contains(&present) || COMPOSED_KEYS.contains(&present) { return Err(at.error(format!("present key `{present}` is the key of an event kind; a storylet needs a phrase key of its own"))); }
-    Ok(Draft { at, storylet: Storylet { name: name.to_owned(), kind: StoryletKind::Observe, anchor, roles, requires, temporal, weight, present: KeyId(0) }, present })
+    let supersedes = at.named("supersedes").map(|line| { line.allow(&[], &[])?; line.arg_str(0) }).collect::<Result<Vec<_>>>()?;
+    Ok(Draft { at, storylet: Storylet { name: name.to_owned(), kind: StoryletKind::Observe, anchor, roles, requires, temporal, weight, present: KeyId(0), supersedes: Vec::new() }, present, supersedes })
 }
 
 /// Compiles a narration directory against the battle pack it describes, writing
@@ -329,7 +336,7 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
     if text.verbs.is_empty() { return Err(miette!("{}: at least one verbs table is required", dir.display())); }
 
     // Storylets come first: their roles are the people a `present` phrase may name.
-    let drafts = of("storylet").map(storylet).collect::<Result<Vec<_>>>()?;
+    let drafts = of("storylet").map(|source| storylet(source, &names)).collect::<Result<Vec<_>>>()?;
     for (index, draft) in drafts.iter().enumerate() {
         let names = |draft: &Draft<'_>| draft.storylet.roles.iter().map(|role| role.name.clone()).collect::<Vec<_>>();
         if let Some(first) = drafts[..index].iter().find(|other| other.present == draft.present) && names(first) != names(draft) {
@@ -358,10 +365,17 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
         text.phrases.push(Phrase { key, when, texts });
     }
     for (index, key) in text.keys.iter().enumerate() { lock.push_str(&format!("key {key:?} {index}\n")); }
-    for draft in drafts {
+    let replaced = drafts.iter().enumerate().map(|(index, draft)| draft.supersedes.iter().map(|name| {
+        let other = drafts.iter().position(|known| known.storylet.name == *name).ok_or_else(|| draft.at.error(format!("unknown storylet {name} in supersedes")))?;
+        if other == index { return Err(draft.at.error("a storylet cannot supersede itself")); }
+        // Only two readings of one event can coincide.
+        if drafts[other].storylet.anchor.kind != draft.storylet.anchor.kind { return Err(draft.at.error(format!("`{name}` is anchored on a different event kind, so the two can never read the same moment"))); }
+        Ok(other as u16)
+    }).collect::<Result<Vec<u16>>>()).collect::<Result<Vec<_>>>()?;
+    for (draft, supersedes) in drafts.into_iter().zip(replaced) {
         let present = text.key(draft.present).ok_or_else(|| draft.at.error(format!("present key `{}` has no phrase: add a `phrase \"{}\"`", draft.present, draft.present)))?;
         lock.push_str(&format!("storylet {:?} {}\n", draft.storylet.name, text.storylets.len()));
-        text.storylets.push(Storylet { present, ..draft.storylet });
+        text.storylets.push(Storylet { present, supersedes, ..draft.storylet });
     }
     check(&text, &nodes, dir)?;
     Ok((text, lock))
@@ -534,6 +548,13 @@ mod tests {
             ("observe".into(), SOUND.replace("on=\"died\"", "on=\"died\" where=\"landed\""), TOLD, "qualifier landed applies to attack-resolved events, not died"),
             ("observe".into(), SOUND.replace("present \"probe-told\"", "present \"died\""), "", "is the key of an event kind"),
             ("observe".into(), with("never ticks=10 kind=\"fled\" on=\"fallen\""), TOLD, "never means nowhere in the fight"),
+            ("observe".into(), SOUND.replace("on=\"died\"", "on=\"died\" where=\"timed\""), TOLD, "qualifier timed applies to action-intent-observed events, not died"),
+            ("observe".into(), SOUND.replace("on=\"died\"", "on=\"died\" where=\"overturning\""), TOLD, "qualifier overturning applies to fact-learned events, not died"),
+            ("observe".into(), SOUND.replace("on=\"died\"", "on=\"died\" tagged=\"sorcery\""), TOLD, "unknown tag sorcery"),
+            ("observe".into(), with("before kind=\"action-started\" by=\"killer\" tagged=\"sorcery\""), TOLD, "unknown tag sorcery"),
+            ("observe".into(), with("supersedes \"nobody\""), TOLD, "unknown storylet nobody in supersedes"),
+            ("observe".into(), with("supersedes \"probe\""), TOLD, "a storylet cannot supersede itself"),
+            ("observe".into(), with("supersedes \"first-blood\""), TOLD, "`first-blood` is anchored on a different event kind"),
         ];
         for (kind, body, phrase, expected) in cases {
             let error = rejection("storylet-checks", &storylet_source(&kind, &body, phrase));
@@ -543,5 +564,33 @@ mod tests {
         let second = "storylet \"probe-two\" kind=\"observe\" {\n    anchor on=\"died\"\n    role \"killer\" from=\"event-target\"\n    role \"fallen\" from=\"event-actor\"\n    weight 500\n    present \"probe-told\"\n}\n";
         let error = rejection("storylet-shared", &format!("{}{second}", storylet_source("observe", SOUND, TOLD)));
         assert!(error.contains("must cast the same roles in the same order") && error.contains("zz-extra.kdl:"), "{error}");
+    }
+
+    #[test]
+    fn a_storylet_can_ask_about_techniques_by_tag_and_by_sameness_and_replace_a_plainer_reading() {
+        let body = "    anchor on=\"status-applied\" tagged=\"feint\"\n    role \"fooled\" from=\"event-actor\"\n    role \"feinter\" from=\"event-target\"\n    require \"knew\" of=\"fooled\"\n    before kind=\"action-started\" tagged=\"skill\" by=\"feinter\" count=2\n    before kind=\"action-started\" by=\"feinter\" same-technique=#true\n    supersedes \"conditioned-counter\"\n    weight 500\n    present \"probe-told\"";
+        let (scratch, error) = with_extra("storylet-techniques", &storylet_source("observe", body, "phrase \"probe-told\" {\n    text \"{feinter} fooled {fooled}.\"\n}"), None);
+        assert!(error.is_empty(), "{error}");
+        let pack = battle();
+        let (text, _) = compile_text_unlocked(&scratch, &pack).unwrap();
+        let probe = text.storylets.last().unwrap();
+        assert_eq!(probe.anchor.tagged, pack.tag("feint"));
+        assert_eq!(probe.requires, [Require::Knew(0)]);
+        assert_eq!((probe.temporal[0].pattern.tagged, probe.temporal[0].count, probe.temporal[0].same_technique), (pack.tag("skill"), 2, false));
+        assert_eq!((probe.temporal[1].pattern.tagged, probe.temporal[1].same_technique), (None, true));
+        assert_eq!(probe.supersedes, [text.storylets.iter().position(|storylet| storylet.name == "conditioned-counter").unwrap() as u16]);
+        let _ = std::fs::remove_dir_all(scratch);
+    }
+
+    #[test]
+    fn the_knowledge_shapes_ship_with_the_plainer_readings_they_replace() {
+        let (text, _) = compile_text_unlocked(&root().join("content/battle-text"), &battle()).unwrap();
+        let id = |name: &str| text.storylets.iter().position(|storylet| storylet.name == name).unwrap_or_else(|| panic!("no storylet {name}")) as u16;
+        for shape in ["tell-recognized", "wrong-briefing", "wrong-briefing-disaster", "pattern-exploited", "conditioned-counter"] {
+            let variants: usize = text.phrases.iter().filter(|phrase| phrase.key == text.storylets[usize::from(id(shape))].present).map(|phrase| phrase.texts.len()).sum();
+            assert!(variants >= 3, "{shape} can be said only {variants} ways");
+        }
+        assert_eq!(text.storylets[usize::from(id("tell-recognized"))].supersedes, [id("telegraph-punished")]);
+        assert_eq!(text.storylets[usize::from(id("wrong-briefing-disaster"))].supersedes, [id("wrong-briefing")]);
     }
 }

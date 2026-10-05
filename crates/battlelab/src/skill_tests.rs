@@ -437,3 +437,74 @@ fn fire_on_oiled_ground_sets_it_alight_and_catches_everyone_standing_there() {
     assert!(battle.state().actors[3].life == LifeState::Active);
     let _ = TriggerKind::HitTaken;
 }
+
+#[test]
+fn a_feint_staggers_whoever_set_themselves_to_answer_it_and_nobody_else() {
+    let lab = lab();
+    let sword = a2_battle::FamilyId(lab.pack.families.iter().position(|def| def.name == "sword").unwrap() as u8);
+    let staggered = lab.pack.core.staggered.unwrap();
+    let caught = |defends: bool| -> (u32, u32) {
+        let (mut landed, mut wrong_footed) = (0, 0);
+        for seed in 1..=40 {
+            let mut feinter = human(&lab, 0, 0);
+            feinter.build.proficiency = vec![(sword, 600)];
+            let mut battle = Battle::new(&lab.pack, &setup(vec![feinter, human(&lab, 1, 1)], seed), Recorder::Log);
+            let mut feints = Single { want: ability(&lab, "feint"), wait: lab.pack.core.wait };
+            let mut answer = Single { want: if defends { ability(&lab, "guard") } else { lab.pack.core.wait }, wait: lab.pack.core.wait };
+            // Long enough for a few feints, not a whole fight.
+            while battle.state().now < 60 {
+                match battle.advance() {
+                    Step::Done(_) => break,
+                    Step::Need(request) => { let choice = if request.actor.0 == 0 { feints.choose(&request.view) } else { answer.choose(&request.view) }; battle.submit(request.actor, choice).unwrap(); }
+                }
+            }
+            for event in &battle.log().events {
+                match event.kind {
+                    EventKind::AttackResolved { attacker, degree, .. } if attacker.0 == 0 && degree >= a2_battle::Degree::Graze => landed += 1,
+                    EventKind::StatusApplied { actor, status, .. } if actor.0 == 1 && status == staggered => wrong_footed += 1,
+                    _ => {}
+                }
+            }
+        }
+        (landed, wrong_footed)
+    };
+    let (landed, wrong_footed) = caught(true);
+    assert!(landed > 20 && wrong_footed * 2 >= landed, "a guard set against a feint is a guard caught out: {wrong_footed} of {landed}");
+    let (landed, wrong_footed) = caught(false);
+    assert!(landed > 20 && wrong_footed == 0, "someone who did not commit to answering is not thrown by it: {wrong_footed} of {landed}");
+}
+
+#[test]
+fn a_tempo_credit_hands_an_ally_an_early_decision_only_where_the_rules_allow_it() {
+    let species = |lab: &Lab, name: &str| lab.pack.species.iter().position(|def| def.name == name).unwrap();
+    let early = |lab: &Lab| -> (bool, u32) {
+        let mut caller = human(lab, 0, 0);
+        caller.species = a2_battle::SpeciesId(species(lab, "caller") as u16);
+        caller.equipment.clear();
+        let mut battle = Battle::new(&lab.pack, &setup(vec![caller, human(lab, 1, 0), human(lab, 2, 1)], 3), Recorder::Log);
+        let mut calls = Single { want: ability(lab, "call-opening"), wait: lab.pack.core.wait };
+        // The companion fights: a credit cuts short the recovery after each cut.
+        let mut slow = Single { want: ability(lab, "slash"), wait: lab.pack.core.wait };
+        let mut decisions = 0;
+        while battle.state().now < 120 {
+            match battle.advance() {
+                Step::Done(_) => break,
+                Step::Need(request) => {
+                    if request.actor.0 == 1 { decisions += 1; }
+                    // The call is for the companion; a call to oneself hands over nothing.
+                    let choice = if request.actor.0 == 0 { let mut call = calls.choose(&request.view); if call.ability == calls.want { call.targets = a2_battle::TargetSpec::Actors(vec![ActorId(1)]); } call } else { slow.choose(&request.view) };
+                    battle.submit(request.actor, choice).unwrap();
+                }
+            }
+        }
+        (battle.log().events.iter().any(|event| matches!(event.kind, EventKind::TempoGranted { actor, by } if actor.0 == 1 && by.0 == 0)), decisions)
+    };
+    let with = lab();
+    let (granted, decisions_with) = early(&with);
+    assert!(granted, "the call hands the ally the moment");
+    let (dir, without) = crate::tests::variant("no-tempo", "tempo-credits #true", "tempo-credits #false");
+    let (granted, decisions_without) = early(&without);
+    assert!(!granted, "where the rules allow no credits the call hands over nothing");
+    assert!(decisions_with > decisions_without, "an early decision is a decision more: {decisions_with} against {decisions_without}");
+    std::fs::remove_dir_all(dir).unwrap();
+}
