@@ -940,3 +940,20 @@ force it.
 **Revisit when.** A milestone's batch shows a recommendation was wrong, or the
 owner's review reverses one.
 
+### D61 — Five pieces of the enrichment plan are left out
+
+**Decision.** Shopfront sales, letting rooms (player landlords), hosting and the
+mantel, birthdays, and the proposal that asks a friend to stop drinking are not
+built. [ENRICHMENT.md](ENRICHMENT.md) §6.6 lists them. This reverses the part of
+D60 that took player landlords.
+
+**Why.** None had a gate in the plan, and the plan's own first rule deletes anything
+that ends the campaign without two measured effects. Building them to delete them is
+waste.
+
+**Cost.** A deed is only a home that needs no rent, and a shopfront is a feature
+nothing reads until town markets give shops prices ([FRONTIER.md](FRONTIER.md)).
+
+**Revisit when.** Town markets are built, or a review of lives finds homes with
+nothing to do in them.
+

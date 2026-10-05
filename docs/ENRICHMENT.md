@@ -335,7 +335,7 @@ The fourteen pastimes of card pack 02:
 | **A walk to a view** | a vista, found by exploring | 0 | 9 | | a place worth telling friends about (a fact) | Walker, Keen-eyed |
 | **Reading** | a book | 0 | 8 | | what the book holds (§5.3), slowly | Reader, Capacious memory |
 | **Eating together** | a kitchen | 5 | 11 | *in good spirits* | one dish for everyone present, warmth all round | Table companion, Warm-hearted |
-| **An evening in** | a home | 0 | 12 | *in good spirits* | the home's comfort; with guests, hosting (§6.5) | Homebody, Restful sleeper |
+| **An evening in** | a home | 0 | 12 | *in good spirits* | the home's comfort | Homebody, Restful sleeper |
 | **Tending a plot** | a garden | 0 | 10 | | a few herbs a week | Gardener, Steady hands |
 | **Cooking at home** | a kitchen | 0 | 10 | | Cooking; the meal | Home cook, Deft fingers |
 | **Browsing the market** | a market day | 0 | 7 | | prices overheard (facts) | Market regular, Sharp dealer |
@@ -356,9 +356,6 @@ kinds `outing` and `spar`.
   something they never otherwise serve, eating together is worth half again, and
   anyone alone that night feels it. Nothing is scripted to happen. People who have
   friends get a good night, and the chronicle can say who spent it where.
-- **Birthdays.** A sheet has one. Friends who know the date (it is a fact, told like
-  any other) may do something about it. Being remembered is worth a great deal.
-  Being forgotten by someone who knew costs a little, and is noticed.
 
 ## 4. Subcampaign B: the larder
 
@@ -474,8 +471,7 @@ morning, to be kept sober or broken.
    costs more col.
 2. **Dependence**: past a second, a day without is *craving*: stress rises instead of
    fading and hands shake (aim, craft).
-3. **Getting out**: enough dry days in a row and it lifts. A warm friend who sees it
-   may ask them to stop: a proposal, and a promise.
+3. **Getting out**: enough dry days in a row and it lifts.
 
 How fast a habit builds is a person stat, so it can differ by person (§7). Dice use
 the same primitive. The three habits as written, on a scale of a thousand:
@@ -636,8 +632,8 @@ they meet, and who people meet is the simulation.
 | **A bunk** | the common room of an inn | by the night | plain rest; nowhere to keep anything |
 | **An inn room** | a door, a bed | by the night | good rest; privacy; a bath where the inn has one |
 | **A let room** | a named room in someone's house | by the week | a chest; whatever the room has; an address |
-| **A lease** | a named house or shop, several rooms | by the week, shared | stations can be fitted; co-tenants; a shopfront if it has one |
-| **A deed** | a named property, bought | once, a great deal | the same, for good; rooms to let to others |
+| **A lease** | a named house or shop, several rooms | by the week, shared | stations can be fitted; co-tenants |
+| **A deed** | a named property, bought | once, a great deal | the same, for good |
 
 A person may hold one home. Rent is taken at each week's turn. A missed week is a
 week's grace, told to the tenant and to nobody else; a second is eviction, with what
@@ -672,7 +668,7 @@ Floor 1, to set the tone:
 | The Gatehouse Garret | Town of Beginnings | let room | cheapest door that locks; cold |
 | The Church Dormitory | Town of Beginnings | let room, 6 beds, nearly free | company; for those with nothing (canon's Sasha kept children here) |
 | Miller's Rest | by the millrace | lease, 4 beds | a kitchen, a cellar, the trout at the door |
-| The Chandler's Shop | Tolbana square | lease, 3 beds | a shopfront on market square (§6.6) |
+| The Chandler's Shop | Tolbana square | lease, 3 beds | the square at the door, and a counter nobody sells over yet (§6.6) |
 | The Old Forge | Tolbana | lease, 2 beds | a forge of one's own |
 | Hollow Farm | between Horunka and the forest | **deed** | a house, a garden, a barn, quiet; nobody will afford it for weeks |
 
@@ -687,7 +683,7 @@ tenant not to come back from the labyrinth) is a thing people will be found doin
 | **Rest** | bed and comfort set the `sleep` condition: *slept well*, *slept badly* | fatigue, mending, stress |
 | **Storage** | a chest beyond what a person can carry; room for stock, a larder, a cellar | crafters' fuel, cooks' ingredients, batches, books |
 | **Stations** | kitchen, forge, bench, loom, still, curing rack, bath, garden: a feature of the place or fitted to a lease | every craft, at no hourly fee and at the home's grade |
-| **A place to be** | *an evening in*; hosting (§6.5) | stress, relationships |
+| **A place to be** | *an evening in* | stress, relationships |
 | **An address** | where a person can be found, where they come back to, who their neighbours are | meetings, messages, the tavern they become a regular of |
 | **Something to lose** | rent, eviction, an estate | commitments, debt, inheritance |
 
@@ -704,10 +700,6 @@ Comfort feeds rest, *an evening in*, and what a guest thinks of the evening.
 This is the demand that keeps a carpenter and a tailor fed between wars, and it is the
 first thing in the world that people buy because it is *nice*.
 
-One slot is special: **the mantel**. A person may display one thing on it: the Coat of
-Midnight, a trophy fish, a dead friend's sword. Every guest sees it (a fact, with the
-item's provenance). Renown that can be visited.
-
 ### 6.5 Households
 
 People who share a home are a **household**: the tenants of one dwelling.
@@ -720,24 +712,26 @@ People who share a home are a **household**: the tenants of one dwelling.
   other by temperament and habit: a night owl over an early riser, a drinker over an
   abstainer, the tactless over anyone. Households form, split and are thrown out, and
   each of those has reasons.
-- **Hosting.** A tenant may host: a meal, an evening, a feast day. Guests get the
-  home's comfort and the host's table; ties warm more than a tavern warms them. A
-  household that hosts becomes somewhere people are *from*.
 
 Friend groups that logged in together (Klein's six, Sachi's club) will take a lease
 together if they live long enough to afford one. A household is a party that persists
 when nobody is fighting: a shared address, a shared purse, a shared store. It is the
 thing guilds will be made from on the third floor, and it will exist first.
 
-### 6.6 Shops, and letting rooms
+### 6.6 Left out
 
-- **A shopfront** (a feature of a few leases) sells what its tenant stocks while they
-  are elsewhere, at prices they set, to whoever comes: a stall with a roof. It is the
-  roadmap's "player stalls", arriving with the building it belongs in. On market day
-  it sells to more people.
-- **Letting rooms.** Whoever holds a deed, or a lease with beds to spare, may let them
-  (a proposal: tenancy at a weekly rent). A landlord is a career nobody declared: the
-  frontliner who bought Hollow Farm and now lives off four tenants and never goes back.
+Five things an earlier draft of this plan held are not built, by the owner's
+decision: none had a gate, and each would have been kept for colour.
+
+- **Shopfront sales.** A shop that sells for its tenant while they are away. A
+  shopfront stays a feature a dwelling may have and nothing reads it; prices a shop
+  sets belong with the town markets of [FRONTIER.md](FRONTIER.md).
+- **Letting rooms.** Nobody is a landlord. A deed is a home that needs no rent.
+- **Hosting**, and **the mantel**. An evening in is spent by the people who live
+  there.
+- **Birthdays.** A sheet has an age and no birthday.
+- **Asking a friend to stop drinking.** A habit lifts when the days without it add
+  up, and for no other reason.
 
 ### 6.7 Estates
 
@@ -746,7 +740,7 @@ When someone with a home dies:
 1. If they named an **heir** (an instant act, a friend's name, changeable), what was
    theirs in the home is the heir's, and so is the room if the heir takes on the rent.
 2. Otherwise it stays with the household.
-3. With neither, the landlord clears it at the end of the paid week and the town holds
+3. With neither, the room is cleared at the end of the paid week and the town holds
    an **estate sale**: the dead tenant's things at the general vendor, marked down,
    for a week. Things with provenance come back into the world with a new line in
    theirs.
@@ -762,7 +756,7 @@ Today a person is six numbers drawn from triangles. They become a **character sh
 
 | Part | What it is | Bought with points | Changes in play |
 |---|---|---|---|
-| **Background** | who they were outside: an age, a birthday, one of a short list of lives, a comfort food | yes | never |
+| **Background** | who they were outside: an age, one of a short list of lives, a comfort food | yes | never |
 | **Temperament** | the six existing axes (and perhaps a seventh, §7.3), each a pair of named ends in levels | where an end is an advantage | drifts on shocks, as now, at most two levels |
 | **Gifts and flaws** | innate advantages and their opposites, in levels I to V | gifts cost, flaws refund | never |
 | **Lifestyle** | what living has made of them | no | earned and lost |
@@ -789,11 +783,11 @@ permille; a level is where on that scale the person stands and what they are cal
 Two sheets the generator might deal, to show the grain:
 
 ```
-Haruto Sato, 17 · high-schooler, track team · birthday day 41 · comfort: curry rice
+Haruto Sato, 17 · high-schooler, track team · comfort: curry rice
   Brave II · Gregarious I · Quick III · Tireless II · Spearman I
   Slow Study I (refund) · afraid of deep water I (refund)
 
-Noriko Ishikawa, 44 · nurse · birthday day 212 · comfort: miso soup
+Noriko Ishikawa, 44 · nurse · comfort: miso soup
   Steadfast III · Content II · Composed III · Steady II · Fine Palate II · Long Memory I
   Frail II (refund) · Light-headed I (refund)
 ```
@@ -977,7 +971,7 @@ no one is steered. Kirito can die on day three; in some worlds he will.
 | **Kirito** (Kazuto Kirigaya, 14) | ×2 | Sword aptitude V, Light-footed IV, Field sense III, Fearless, Driven, Curious, Solitary, Homesick; kendo club member | one-handed sword; no friends in the game but one he meets on day one; naps in any patch of sun |
 | **Asuna** (Asuna Yuuki, 15) | ×2 | Rapier aptitude V, knack: Riposte, Light-footed IV, Consumed, Haunted, Cooking aptitude IV, Tailoring aptitude II, Quick study III; never played a game | rapier; begins with a *broken nerve*, shut in an inn, as in canon; would pay anything for a bath |
 | **Klein** (Ryotaro Tsuboi, 24) | ×1.5 | Outgoing, Unyielding, Warm-hearted III, Curved Sword aptitude II; office worker | curved sword; five friends who logged in with him, already warm; they will want one roof |
-| **Agil** (Andrew Mills, 27) | ×1.5 | Strong-backed IV, Greataxe aptitude III, Sharp dealer III, Free-giving, Iron will II, At Home Here; shopkeeper | two-handed axe; wants a shopfront |
+| **Agil** (Andrew Mills, 27) | ×1.5 | Strong-backed IV, Greataxe aptitude III, Sharp dealer III, Free-giving, Iron will II, At Home Here; shopkeeper | two-handed axe; wants the Chandler's Shop |
 | **Argo** (the Rat, 16) | ×1.5 | Light-footed III, Restless, Sharp dealer IV, Possessive, Capacious memory IV, Persuasive III, Searching aptitude III | knife; sells what she learns, including who asked, and writes it down |
 | **Diavel** (22) | ×1.5 | Daring, Relentless, Persuasive IV, Warm-hearted III, Sword aptitude III | sword and shield; calls raids |
 | **Kibaou** (24) | ×1.5 | Daring, Tongue-tied III, Driven, Steady | sword |
@@ -1161,7 +1155,7 @@ recipes that ask for it, and the checker can refuse a rare material nothing asks
 | Where | Change |
 |---|---|
 | World pack | conditions, pastimes, habits, calendar, traits with levels and costs, backgrounds, cast, waters, recipes, books, chests, stocks, dwellings, furnishings; item kinds `ingredient`, `food`, `drink`, `tool`, `part`, `book`, `furnishing`; a weapon type on weapons; stock and worth, or key and harvest condition, on drops. `PACK_FORMAT` bump. |
-| Per-person state | sheet (about 40 B), conditions (≤ 64 B), habits (≤ 16 B), stocks (20 B), known recipes (a bitset, ≤ 32 B), last meals and pastimes (≤ 24 B), home and heir (6 B), age and birthday (3 B); stacks keyed by kind and grade. Each gets its line in the memory budget table. `SAVE_FORMAT` bump. |
+| Per-person state | sheet (about 40 B), conditions (≤ 64 B), habits (≤ 16 B), stocks (20 B), known recipes (a bitset, ≤ 32 B), last meals and pastimes (≤ 24 B), home and heir (6 B), age (1 B); stacks keyed by kind and grade. Each gets its line in the memory budget table. `SAVE_FORMAT` bump. |
 | World state | water stocks; batches; opened chests; dwellings (tenants, paid-through, furnishings, store); weather. |
 | Battle setup and outcome | statuses a fighter enters with; attribute overrides and build nodes from the sheet; per-person doctrine. `check-bridge` learns `mirrors-condition`. The outcome already carries part conditions; drops read them. |
 | Protocol | `SelfStatus` gains sheet, conditions, habits, stocks, home; new verbs and proposal kinds; `PROTOCOL_VERSION` bump. |
@@ -1199,7 +1193,7 @@ leisure, which needs every place the others built.
 | **E4** | **The table** | ingredients, fed conditions, plain fare, the grocer, house specialties, Cooking, comfort food, cooking to commission, shared meals, the Cook career, the *live well* goal | most people eat a proper meal on most days; a known cook exists in at least 7 of 10 worlds; food is between a tenth and a quarter of spending; deaths per world do not rise |
 | **E5** | **The water** | waters, catch tables, stock, `fish`, rods and bait, hidden pools as facts, the Angler career, the named fish | fish reach cooks through trade in at least 7 of 10 worlds; a hidden pool changes hands as knowledge in some; the Old King is landed in a few worlds and not in most |
 | **E6** | **The cup** | stimulants, drink, tipsy to hungover, loose tongues and rash promises, habits and dependence, Mixing, batches, draughts | between 3 and 12 in a hundred become dependent and someone in most worlds gets out; a secret leaked drunk and a promise made drunk each appear in at least 5 of 10 worlds; half the draughts drunk were made by a player |
-| **E7** | **A door that locks** | the ladder, named dwellings, rent and eviction, storage, stations, furnishing and comfort, households, hosting, shopfronts, heirs and estate sales | by day 30 most of the living have an address and a tenth share one; every named place on the floor is held in most worlds; an eviction, an inheritance and an estate sale each appear in at least 5 of 10 |
+| **E7** | **A door that locks** | the ladder, named dwellings, rent and eviction, storage, stations, furnishing and comfort, households, heirs and estate sales | by day 30 most of the living have an address and a tenth share one; every named place on the floor is held in most worlds; an eviction, an inheritance and an estate sale each appear in at least 5 of 10 |
 | **E8** | **Leisure and nerve** | the stress table and its upper states, pastimes, freshness and company, weather, the calendar, outings and sparring, lifestyle traits, the longing axis if taken | nine people in ten have a pastime they return to; time shaken falls for people who have one against those who do not; lifestyle traits appear in most biographies; the front is no slower than before the campaign |
 | **E9** | **Telling and tuning** | chronicle kinds with templates and weights; biography chapters (a home, a craft, a habit, a household); observe storylets (drowning grief, the cook everyone waits for, the angler's secret, the feast before the raid, the drunk promise kept, the book nobody would sell, the empty chest, the room that fell vacant); epithets; codex entries; card kinds and the second pack prompt; the economy pass; docs | the hundred-biography review grades lives more distinct than before the campaign; "shaped by material conditions" rises; all hard gates pass |
 
@@ -1243,7 +1237,7 @@ alternative was.
 9. **Two new crafts** (Tailoring, Carpentry) **and Mixing** in place of Brewing.
    Recommended. Without Carpentry there is nobody to furnish a home or haft a spear.
 10. **Longing**, a seventh axis. Recommended, with the front's pace watched closely.
-11. **Player landlords** (letting rooms in a deed). Recommended in, last.
+11. **Player landlords** (letting rooms in a deed). Left out by the owner (§6.6).
 12. **Weather.** Recommended in: one roll a day, and a dozen things read it.
 13. **What the first part of the pack does not say.** Four things this plan describes
     that `shared-rules` did not write. Each is a handful of cards, to be asked for
