@@ -6,11 +6,12 @@ use a2_base::ids::{BossId,EventId,ItemKindId,LocationId,PlayerId};
 use a2_sim::state::{BattleCombatant,BattleEnemy,BattleEquipment,BattleHit,BattleRecord,BattleResult,BattleStep,ChronicleEvent,EndReason};
 use crate::storage::SavedRun;
 
-struct Chapter {title:&'static str,paragraphs:Vec<String>,evidence:Vec<EventId>}
+struct ChapterParagraph {text:String,evidence:Vec<EventId>}
+struct Chapter {title:&'static str,paragraphs:Vec<ChapterParagraph>}
 impl Chapter {
-    fn new(title:&'static str)->Self {Self {title,paragraphs:vec![],evidence:vec![]}}
+    fn new(title:&'static str)->Self {Self {title,paragraphs:vec![]}}
     fn add(&mut self,text:String,events:impl IntoIterator<Item=EventId>) {
-        self.paragraphs.push(text);self.evidence.extend(events);
+        self.paragraphs.push(ChapterParagraph {text,evidence:events.into_iter().collect()});
     }
 }
 fn escape(text:&str)->String {
@@ -270,28 +271,6 @@ fn boss_pill(saved:&SavedRun,id:BossId)->String {
     format!("<span class=\"pill p-boss\" tabindex=\"0\">{}<span class=\"card\"><span class=\"t\">{}</span><span class=\"s\">Floor boss</span><span class=\"r\">Lairs at {}</span><span class=\"r\">{} phases · advised power {}</span></span></span>",
         escape(&proper_name(&boss.name)),escape(&proper_name(&boss.name)),escape(&arena),boss.phases.len(),boss.recommended_power)
 }
-/// Evidence lines mirror `history::render` but keep entity mentions as pill
-/// tokens so the list matches the narrative above it.
-fn event_html(saved:&SavedRun,event:&ChronicleEvent)->String {
-    let definition=&saved.content.chronicle_kinds[event.kind.index()];
-    let actors:Vec<String>=event.actors.iter().map(|id|ptok(*id)).collect();
-    let system="system".to_string();
-    let mut text=definition.template.clone();
-    let location=ltok(event.location);
-    for (token,value) in [("{actor}",actors.first().unwrap_or(&system)),("{other}",actors.get(1).unwrap_or(&system)),("{location}",&location),("{loc}",&location)] {
-        text=text.replace(token,value);
-    }
-    for index in 0..3 {
-        text=text.replace(&format!("{{p{index}}}"),actors.get(index).unwrap_or(&system));
-    }
-    text=text.replace("{reasons}",&event.reasons.iter().map(history::reason_text).collect::<Vec<_>>().join(", "));
-    text=text.replace("{value}",&event.value.to_string());
-    if text.contains("{goal}") {
-        let goal=saved.content.goals.get(usize::try_from(event.value).expect("goal chronicle value is nonnegative")).expect("goal chronicle references an authored goal");
-        text=text.replace("{goal}",&goal.name);
-    }
-    format!("d{} #{:<6} {} [{}]",event.time.day(),event.id.0,text,definition.name)
-}
 fn kind<'a>(saved:&'a SavedRun,event:&ChronicleEvent)->&'a str {&saved.content.chronicle_kinds[event.kind.index()].name}
 fn events<'a>(saved:&'a SavedRun,name:&str)->Vec<&'a ChronicleEvent> {
     saved.world.chronicle.iter().filter(|event|kind(saved,event)==name).collect()
@@ -441,7 +420,7 @@ pub fn render(saved:&SavedRun)->String {
 }
 
 fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64],detections:&[Detection])->String {
-    let words=chapters.iter().flat_map(|c|&c.paragraphs).map(|p|p.split_whitespace().count()).sum::<usize>();
+    let words=chapters.iter().flat_map(|c|&c.paragraphs).map(|p|p.text.split_whitespace().count()).sum::<usize>();
     let mut out=String::from("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>A world history</title><style>");
     out.push_str(STYLE);out.push_str(PILLS);out.push_str("</style></head><body><main><header><p class=\"eyebrow\">A single world · A recorded history</p><h1>The lives between<br>the first and last day</h1>");
     write!(out,"<p class=\"dek\">A history of {} players, through day {}.</p><div class=\"facts\"><span>{}</span><span>{} words</span><span>Seed {}</span></div></header><nav aria-label=\"Chapters\">",saved.world.players.len(),saved.world.time.day(),escape(ending),words,saved.meta.seed).expect("string write");
@@ -459,26 +438,19 @@ fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64],detections
         write!(out,"<li>{}<span class=\"standing\">Level {} · {} XP · {}</span></li>",rich(saved,&token,&standings,&biographies,&battles,&mut pills),player.body.level,standings.players[id.index()].xp,if player.is_alive(){"Alive"}else{"Fallen"}).expect("string write");
     }
     out.push_str("</ol></section>");
-    let mut seen=BTreeSet::new();
     for (index,chapter) in chapters.iter().enumerate() {
         write!(out,"<section id=\"chapter-{index}\"><p class=\"number\">{:02}</p><h2>{}</h2>",index+1,escape(chapter.title)).expect("string write");
-        for paragraph in &chapter.paragraphs {write!(out,"<p>{}</p>",rich(saved,paragraph,&standings,&biographies,&battles,&mut pills)).expect("string write");}
-        let ids:BTreeSet<_>=chapter.evidence.iter().copied().collect();
-        if !ids.is_empty(){write!(out,"<details><summary>Recorded evidence · {} entries</summary><ol>",ids.len()).expect("string write");
-            for id in ids {let event=saved.world.chronicle.iter().find(|event|event.id==id).expect("chapter evidence references a recorded event");
-                if seen.insert(id){write!(out,"<li id=\"event-{}\">{}{}</li>",id.0,rich(saved,&event_html(saved,event),&standings,&biographies,&battles,&mut pills),battles.links(&[id])).expect("string write");}
-                else{write!(out,"<li><a href=\"#event-{}\">Event {} · day {}</a>{}</li>",id.0,id.0,event.time.day(),battles.links(&[id])).expect("string write");}
-            }out.push_str("</ol></details>");
-        }out.push_str("</section>");
+        let mut linked_battles=BTreeSet::new();
+        for paragraph in &chapter.paragraphs {
+            let battle_links=paragraph.evidence.iter().filter_map(|event|battles.by_event.get(event)).flatten().copied().collect::<BTreeSet<_>>().into_iter().filter(|battle|linked_battles.insert(*battle)).map(|battle|format!(" {}",battles.cards[battle])).collect::<String>();
+            write!(out,"<p>{}{}</p>",rich(saved,&paragraph.text,&standings,&biographies,&battles,&mut pills),battle_links).expect("string write");
+        }
+        out.push_str("</section>");
     }
-    out.push_str("</article><footer><p>Written from the recorded world. No invented dialogue or unrecorded motives. Routine activity is omitted; linked evidence remains available above.</p><details><summary>Run provenance</summary><dl>");
-    for (label,value) in [("Code",saved.meta.code.as_str()),("Content",saved.meta.content_fingerprint.as_str()),("Final world",saved.meta.final_hash.as_str())] {
-        write!(out,"<dt>{label}</dt><dd>{}</dd>",escape(value)).expect("string write");
-    }
-    out.push_str("</dl><p>This history is a presentation of one saved run, not an MVP acceptance report. Event significance uses the final snapshot's relationships. Historical causal claims above require explicit event links; absent evidence remains unknown.</p></details></footer></main><dialog id=\"player-dialog\" class=\"player-dialog\" aria-labelledby=\"player-heading\"><header class=\"player-dialog-header\"><h2 id=\"player-heading\">Player history</h2><form method=\"dialog\"><button aria-label=\"Close player history\">Close</button></form></header><div class=\"player-profile\"></div></dialog><script type=\"module\">");out.push_str(POPUPS);out.push_str("</script></body></html>");out
+    out.push_str("</article></main><dialog id=\"player-dialog\" class=\"player-dialog\" aria-labelledby=\"player-heading\"><header class=\"player-dialog-header\"><h2 id=\"player-heading\">Player history</h2><form method=\"dialog\"><button aria-label=\"Close player history\">Close</button></form></header><div class=\"player-profile\"></div></dialog><script type=\"module\">");out.push_str(POPUPS);out.push_str("</script></body></html>");out
 }
 const STYLE:&str=r#"
-:root{color-scheme:light;--ink:#263b39;--muted:#61716a;--paper:#f4f0e5;--accent:#9b4a33}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.8 Georgia,'Times New Roman',serif}main{max-width:1060px;margin:auto;padding:72px 48px 32px}header{border-top:3px solid var(--ink);padding:30px 0 48px}h1{font-size:clamp(38px,6vw,76px);font-weight:normal;line-height:1.08;letter-spacing:-.045em;margin:24px 0}.eyebrow,.facts,.number,nav,summary,footer{font-family:system-ui,sans-serif}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.24em;color:var(--accent)}.dek{font-size:22px;color:var(--muted);margin:24px 0}.facts{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}.facts span{border:1px solid #bcc3b6;padding:3px 12px;border-radius:24px}nav{border-top:1px solid #bcc3b6;border-bottom:1px solid #bcc3b6;padding:18px 0;display:flex;flex-wrap:wrap;gap:7px 20px;font-size:12px}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}nav a{text-decoration:none}article{max-width:710px;margin:60px auto}section{margin:0 0 64px;scroll-margin-top:24px}.number{font-size:11px;letter-spacing:.2em;color:var(--accent);margin-bottom:8px}h2{font-size:31px;line-height:1.25;font-weight:normal;margin:8px 0 28px}p{margin:0 0 22px}details{font-size:12px;color:var(--muted);border-top:1px solid #cbd0c2;padding-top:10px;margin-top:24px}summary{cursor:pointer;letter-spacing:.02em}details ol{padding-left:20px;line-height:1.7}details li{padding:5px 0}footer{border-top:1px solid #bcc3b6;padding:30px 0;font-size:12px;line-height:1.7;color:var(--muted)}footer details{margin-top:16px}dl{display:grid;grid-template-columns:90px 1fr;gap:8px}dt{font-weight:bold}dd{margin:0;overflow-wrap:anywhere;font-family:monospace}@media(max-width:600px){main{padding:32px 22px}body{font-size:17px}article{margin-top:40px}h2{font-size:28px}section{margin-bottom:48px}}@media print{main{padding:0}nav,details{display:none}section{break-inside:avoid}body{background:white;font-size:12pt}header{padding-bottom:20px}h1{font-size:34pt}article{max-width:none;margin:24px 0}}
+:root{color-scheme:light;--ink:#263b39;--muted:#61716a;--paper:#f4f0e5;--accent:#9b4a33}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.8 Georgia,'Times New Roman',serif}main{max-width:1060px;margin:auto;padding:72px 48px 32px}header{border-top:3px solid var(--ink);padding:30px 0 48px}h1{font-size:clamp(38px,6vw,76px);font-weight:normal;line-height:1.08;letter-spacing:-.045em;margin:24px 0}.eyebrow,.facts,.number,nav{font-family:system-ui,sans-serif}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.24em;color:var(--accent)}.dek{font-size:22px;color:var(--muted);margin:24px 0}.facts{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}.facts span{border:1px solid #bcc3b6;padding:3px 12px;border-radius:24px}nav{border-top:1px solid #bcc3b6;border-bottom:1px solid #bcc3b6;padding:18px 0;display:flex;flex-wrap:wrap;gap:7px 20px;font-size:12px}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}nav a{text-decoration:none}article{max-width:710px;margin:60px auto}section{margin:0 0 64px;scroll-margin-top:24px}.number{font-size:11px;letter-spacing:.2em;color:var(--accent);margin-bottom:8px}h2{font-size:31px;line-height:1.25;font-weight:normal;margin:8px 0 28px}p{margin:0 0 22px}@media(max-width:600px){main{padding:32px 22px}body{font-size:17px}article{margin-top:40px}h2{font-size:28px}section{margin-bottom:48px}}@media print{main{padding:0}nav{display:none}section{break-inside:avoid}body{background:white;font-size:12pt}header{padding-bottom:20px}h1{font-size:34pt}article{max-width:none;margin:24px 0}}
 "#;
 
 // The palette and XP tiers are presentation choices, exposed for local styling.
@@ -773,7 +745,21 @@ mod tests {
         assert!(index.links(&[EventId(902)]).contains("HP 31 → 20"));
     }
     #[test]
-    fn boss_and_raid_beats_link_their_phase_records_in_player_lives_and_evidence() {
+    fn chapter_battle_links_deduplicate_across_paragraphs_without_receipt_ids() {
+        let mut saved=fixture();let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0)],100);
+        saved.world.battles.push(recorded_battle(&saved,vec![attempt]));
+        let mut chapter=Chapter::new("The attempt");
+        chapter.add("The party entered the arena.".into(),[attempt]);
+        chapter.add("The party withdrew.".into(),[attempt]);
+        let scores=history::significance_scores(&saved.world,&saved.content);
+        let html=html(&saved,&[chapter],"Stalled",&scores,&[]);
+        let chapter=html.split("<section id=\"chapter-0\">").nth(1).unwrap().split("</section>").next().unwrap();
+        assert_eq!(chapter.matches("class=\"pill p-battle\"").count(),1);
+        assert!(!chapter.contains("event-0"));
+        assert!(!chapter.contains("recorded event #0"));
+    }
+    #[test]
+    fn boss_and_raid_beats_link_their_phase_records_in_lives_and_chapters() {
         use a2_base::{Permille,ids::{PatternId,RaidId}};
         for raid in [None,Some(RaidId(0))] {
             let mut saved=fixture();let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0)],100);
@@ -789,8 +775,8 @@ mod tests {
             assert!(html.contains("at 750‰ confidence"));
             let player_card=html.split("<span class=\"bio\">").nth(1).unwrap().split("</span></span></span>").next().unwrap();
             assert!(player_card.contains("class=\"pill p-battle\""));
-            let evidence=html.split("<li id=\"event-0\">").nth(1).unwrap().split("</li>").next().unwrap();
-            assert!(evidence.contains("class=\"pill p-battle\""));
+            let boss_paragraph=html.split("The floor boss was challenged").nth(1).unwrap().split("</p>").next().unwrap();
+            assert!(boss_paragraph.contains("class=\"pill p-battle\""),"chapter text keeps an inspectable link to the boss fight");
         }
     }
     #[test]
@@ -821,7 +807,20 @@ mod tests {
         assert!(html.contains("Stalled"));assert!(html.contains("The floor remained uncleared"));
         assert!(html.contains("&lt;script&gt;alert(&#39;name&#39;)&lt;/script&gt;"));
         assert_eq!(html.matches("<script").count(),1,"only the embedded reading interface script executes");assert!(!html.contains("src=\"http"));assert!(!html.contains("href=\"http"));
-        assert!(!html.contains("[intention-change]"));assert!(html.contains("<details>"));
+        assert!(!html.contains("[intention-change]"));
+        assert!(!html.contains("<details>"));
+        assert!(!html.contains("Recorded evidence"));
+        assert!(!html.contains("Run provenance"));
+        assert!(!html.contains("Final world"));
+        assert!(!html.contains("Code</dt>"));
+        assert!(!html.contains("Written from the recorded world"));
+        assert!(!html.contains("No invented dialogue or unrecorded motives"));
+        assert!(!html.contains("not an MVP acceptance report"));
+        assert!(!html.contains("Event significance uses the final snapshot's relationships"));
+        assert!(!html.contains("Historical causal claims above require explicit event links"));
+        assert!(!html.contains(&saved.meta.code));
+        assert!(!html.contains(&saved.meta.content_fingerprint));
+        assert!(!html.contains(&saved.meta.final_hash));
     }
     #[test]
     fn entities_render_with_player_dialog_and_hoverable_detail_cards() {
@@ -899,7 +898,8 @@ mod tests {
         for time in 1..=5 {event(&mut saved,"party-hunt",vec![PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3)],time);}
         let html=render(&saved);
         assert_eq!(html.matches("A recurring hunting group").count(),1);
-        assert!(html.contains("five joint hunts"));assert!(html.contains("id=\"event-4\""));
+        assert!(html.contains("five joint hunts"));
+        assert!(!html.contains("id=\"event-4\""));
     }
     #[test]
     fn betrayal_requires_recorded_causal_evidence_not_adjacent_events() {

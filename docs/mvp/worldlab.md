@@ -357,21 +357,21 @@ open on hover or focus; floating cards stay within the viewport and scroll if
 their content exceeds the available space. This reading interface uses one small
 embedded DOM script and requires no external assets.
 
-Significant battle beats in a player's life story and chapter evidence show a
+Significant battle beats in a player's life story and chapter paragraphs show a
 battle pill. Hover it or move keyboard focus to it to inspect starting fighters
 and the complete combat sequence. The log reads as short hits, healing and
 losses, grouped by phase and round. Hover or focus a damage amount for its
 recorded HP change, attack calculation and overkill; open Fight details for
 starting stats, equipment and phase preparation. Inside the life story, battle
-cards and their damage explanations expand in place so they remain reachable. Repeated evidence for the same fight
-produces one battle pill per biography line. Routine fights have no retained
-battle detail. XP and levels in the overview come from the final body state;
-the chronicle contains no level-up events.
+cards and their damage explanations expand in place so they remain reachable.
+Repeated evidence for the same fight produces one battle pill per biography
+line and per chapter. Routine fights have no retained battle detail. XP and
+levels in the overview come from the final body state; the chronicle contains
+no level-up events.
 
 `history` only reads a saved run; it does not simulate or replay. Read-only
 presentation accepts a different current source fingerprint when the saved pack
-and snapshot formats remain compatible. The report preserves the original run's
-source, content and final-world fingerprints in its collapsed provenance view.
+and snapshot formats remain compatible.
 
 The narrative targets roughly 1,000 words for a developed world. A sparse or
 short run produces a shorter history instead of generic padding. Chapters connect
@@ -384,12 +384,7 @@ recorded losses, economic activity and exploration provide context even when no
 checklist pattern occurs. Routine action lines and internal consideration IDs
 remain outside the main narrative.
 
-Expandable evidence beneath each chapter keeps the underlying event IDs and
-chronicle text. Historical causal claims require an explicit event link; rotating
-memory slots cannot supply that link. The report invents neither dialogue nor
-private motives. Its ending states what happened, including a stalled or still
-running boundary. A history is a presentation artifact, not an MVP acceptance
-report or proof that every detection gate passed.
+The ending states what happened, including a stalled or still-running boundary.
 
 An independent memory audit can replay the preserved run with passive allocation
 instrumentation:
