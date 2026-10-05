@@ -5,16 +5,15 @@ tests pass; mark a milestone `COMPLETE` only after its gate run. A fresh session
 from the first unticked task. Milestone status words: `PENDING`, `IN PROGRESS`, `COMPLETE`,
 `PARTIAL`, `BLOCKED-ENV`.
 
-Gate commands (G6 is two native processes compared; the WASI comparison is gone, see DECISIONS D52):
+Gate commands (G6 is two native processes compared; the WASI comparison is gone, see DECISIONS D52;
+G5 `make wasm-check` and G7 `cargo xtask codegen --check` went with the browser build, DECISIONS D53):
 
 ```
 cargo build --workspace --all-features
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo xtask lint-floats
 cargo test --profile iteration-test --workspace --all-features
-make wasm-check
 cargo xtask determinism
-cargo xtask codegen --check            # only if crates/protocol changed
 cargo run -p a2-battlelab --release -- check --full
 cargo run -p a2-battlelab --release -- check --docs
 ```

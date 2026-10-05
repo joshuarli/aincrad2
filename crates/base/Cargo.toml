@@ -6,17 +6,8 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
-[features]
-# Derives for contract types (native tooling only). Each generator is its own feature
-# so a tool that serves JSON Schema does not compile the TypeScript exporter.
-typescript = ["dep:ts-rs"]
-schema = ["dep:schemars"]
-codegen = ["typescript", "schema"]
-
 [dependencies]
 serde.workspace = true
-ts-rs = { workspace = true, optional = true }
-schemars = { workspace = true, optional = true }
 
 [lints]
 workspace = true

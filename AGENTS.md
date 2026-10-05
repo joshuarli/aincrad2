@@ -7,9 +7,8 @@ of them in the same change and say which.
 ## Hard invariants (the simulation is worthless if any of these break)
 
 1. **Determinism.** `code version + content fingerprint + seed + input log`
-   must reproduce a run bit-for-bit. CI checks this natively, with separate
-   processes; the browser build must keep compiling from the same sources and
-   keeps the rules below, but no gate compares its hashes with native ones.
+   must reproduce a run bit-for-bit. CI checks this by running each case twice
+   in separate native processes and requiring identical hashes.
    - No `f32`/`f64` anywhere in `crates/{base,content,protocol,sim,analysis,battle,battle-text}`
      (`#![deny(clippy::float_arithmetic)]` plus `make lint-floats`, which bans
      the tokens outright). Use `Permille`, `Score`, and the integer helpers in
@@ -22,8 +21,7 @@ of them in the same change and say which.
      `RngTag` discriminants are append-only.
    - Native threads may evaluate independent work against frozen inputs. Apply
      causal mutations and scheduler events in their existing total order; collect
-     parallel results in input order with explicit ties. The browser build uses
-     the serial calculation, which must produce the same result.
+     parallel results in input order with explicit ties.
    - Integer division rounds via the helpers in `a2_base::fixed` (floor
      semantics), never ad hoc. Overflow checks are on in every profile; overflow
      is a bug, not wraparound.
@@ -35,7 +33,7 @@ of them in the same change and say which.
 3. **Decision and mutation are separate.** `decide(&AgentView) -> Turn`;
    `world.apply(player, turn)` validates against truth and mutates.
 4. **One verb, one definition.** A verb is defined once in content plus one
-   resolver in `sim::verbs`. Heuristic agents, the human client and MCP all go
+   resolver in `sim::verbs`. Heuristic agents and the human client both go
    through the same `Turn`/`Act` types. Never add a code path that only one
    controller kind can use.
 5. **No protagonist exceptions.** The human is a `Controller::External`. No rule
@@ -55,7 +53,7 @@ of them in the same change and say which.
   so history can reference them within a run. This does not require retaining
   removed authored content definitions.
 - Every new verb ships with: content definition, resolver, resolver unit tests,
-  chronicle template(s), and an entry in the MCP tool schema test.
+  chronicle template(s).
 - Every new chronicle kind ships with a text template and a significance weight.
 - New per-agent state needs a size note in `docs/mvp/architecture.md`
   (memory budget table).
@@ -92,35 +90,19 @@ Large packs arrive as content cards (`content/cards/`, checked by
 
 ## Contracts (docs/STRUCTURE.md)
 
-7. **Rust defines every cross-boundary type.** Protocol types live in
-   `crates/protocol`; TypeScript and JSON Schema are generated with
-   `make codegen` and committed. Never hand-edit `generated/` or `schemas/`.
-   Externally tagged enums, kebab-case variants, snake_case fields, no 64-bit
-   integers. Bump `PROTOCOL_VERSION` / `PROJECTION_VERSION` / `PACK_FORMAT` on
-   breaking changes.
-
-## TypeScript / web tooling
-
-- Deno is the TS task layer (`deno task lint|typecheck|test|check`);
-  `make lint|typecheck|test` delegates to it. Deno owns no dependencies.
-- pnpm is the sole npm dependency + lockfile authority (`pnpm-lock.yaml`
-  committed, `packageManager` pinned). Never add another package manager or
-  lockfile; never run npm/yarn/bun install commands.
-- Lint is Oxlint type-aware (`.oxlintrc.json`); typecheck is TypeScript 7
-  (`tsconfig.base.json`, full strict incl. `erasableSyntaxOnly`). Tests are
-  Vitest for TS logic. There is no formatter anywhere — do not add
-  rustfmt/Biome/Prettier/ESLint config, `cargo fmt`, or format targets.
-- No frontend framework exists yet (observer arrives Phase 1); when it does,
-  the stack is Solid 2 via Start mode in `@solidjs/vite-plugin` + Vite 8, and
-  Effect 4 at I/O boundaries. Do not introduce React, SolidStart, Jest,
-  ESLint, or CommonJS.
+Protocol types live in `crates/protocol` as plain Rust and are the only boundary
+between the simulation and its controllers. Enums are externally tagged with
+kebab-case variants, fields are snake_case, and there are no 64-bit integers.
+Bump `PROTOCOL_VERSION` / `PACK_FORMAT` on breaking changes. There is no generated
+TypeScript or JSON Schema (see D53 in `docs/DECISIONS.md`).
 
 ## Commands
 
 `make help` lists everything. Before pushing: `make check test determinism`.
-After changing `crates/protocol`: `make codegen`. Determinism stores no pinned
-hashes, so intentional behavior changes need no acknowledgement step; judge
-them with `worldlab batch` and `worldlab compare` (see Testing).
+Determinism stores no pinned hashes, so intentional behavior changes need no
+acknowledgement step; judge them with `worldlab batch` and `worldlab compare`
+(see Testing). There is no formatter anywhere: do not add rustfmt config,
+`cargo fmt` or format targets.
 
 ## Testing
 
@@ -135,20 +117,17 @@ them with `worldlab batch` and `worldlab compare` (see Testing).
 ## Layout
 
 ```
-crates/base       a2-base: IDs, fixed-point, time, keyed RNG           (wasm-ok)
-crates/content    a2-content: compiled pack types, load, fingerprint    (wasm-ok)
-crates/protocol   a2-protocol: the cross-language contract              (wasm-ok)
-crates/sim        a2-sim: world, scheduler, agents, verbs, storylets    (wasm-ok)
-crates/analysis   a2-analysis: chronicle queries, bios, metrics         (wasm-ok)
-crates/battle     a2-battle: battle engine, pack types, doctrine AI      (wasm-ok)
-crates/battle-text a2-battle-text: battle narration, beats, prose       (wasm-ok)
-crates/battlelab  battlelab CLI: scenarios, sweeps, checks, bench       (native)
-crates/cardinal   a2-cardinal: KDL → pack compiler, ids.lock            (native)
-crates/worldlab   worldlab CLI                                          (native)
-crates/mcp        MCP server over the controller protocol               (native)
-crates/wasm       wasm-bindgen entry points for the browser             (wasm32)
-xtask/            codegen, determinism
-web/packages/     @aincrad2/protocol (generated), @aincrad2/engine, …
+crates/base       a2-base: IDs, fixed-point, time, keyed RNG
+crates/content    a2-content: compiled pack types, load, fingerprint
+crates/protocol   a2-protocol: the controller contract
+crates/sim        a2-sim: world, scheduler, agents, verbs, storylets
+crates/analysis   a2-analysis: chronicle queries, bios, metrics
+crates/battle     a2-battle: battle engine, pack types, doctrine AI
+crates/battle-text a2-battle-text: battle narration, beats, prose
+crates/battlelab  battlelab CLI: scenarios, sweeps, checks, bench
+crates/cardinal   a2-cardinal: KDL → pack compiler, ids.lock
+crates/worldlab   worldlab CLI
+xtask/            determinism, lint-floats
 content/          one tree for all three packs (KDL); see "Content tree" below
   pack.kdl        the packs' name and the floors they are built from
   rules/          world/, battle/, text/: what belongs to no floor and no weapon

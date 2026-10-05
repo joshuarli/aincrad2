@@ -70,7 +70,7 @@ which may be wrong. And they are **the same for every player**:
 - heuristic agents consider them as candidate acts during step 5 of the decision
   procedure (they replace the hand-written social-policy rules in
   [agents.md §10](mvp/agents.md#10-social-policy-opportunistic-acts));
-- external players (the human, MCP agents) receive the offers that match *their*
+- external players (the human) receive the offers that match *their*
   view as suggestions in the observation ("you could ask Taro to escort you to
   Tolbana for 100 col") — a UI affordance over the same rules;
 - every proposal or tell made through a storylet carries its `StoryletId`, so
