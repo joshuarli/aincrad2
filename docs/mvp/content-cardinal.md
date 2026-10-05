@@ -1,21 +1,20 @@
 # Content and Cardinal
 
 **Cardinal** is the content compiler (named for the system that runs Aincrad in
-canon). It turns human-authored KDL into a validated, direct-indexed content pack
-with a fingerprint. The simulation never parses text at runtime.
+canon). It turns human-authored KDL into validated, direct-indexed content packs,
+each with a fingerprint. The simulation never parses text at runtime.
 
-Design stance for the MVP ([D8](../DECISIONS.md)):
+Design stance ([D8](../DECISIONS.md), [D54](../DECISIONS.md)):
 
 - Content is **data**, in KDL v2. No custom language yet. Cardinal reads it with its
   own reader (`crates/cardinal/src/kdl.rs`), which accepts the subset of KDL the
-  content uses (nodes, positional arguments and `key=value` properties that are
-  quoted strings, plain integers, `#true`/`#false` or bare words, `{ }` children,
-  `//` comments) and refuses the rest, with line and column, rather than misread it.
+  content uses and refuses the rest, with line and column, rather than misread it
+  (§1, *The reader*).
 - Anything that needs logic (resolvers, consideration inputs, selectors,
   conditions, truth functions) is a **named Rust function**, referenced from
   content by name and validated by the compiler.
 - The value is in the compiler: references, dense IDs, validation, fingerprint,
-  overlays. Syntax can come later, once we know what verbs need to say.
+  overlays. Syntax can come later, once we know what verbs need to say (§9).
 
 ## 1. Layout
 
@@ -33,13 +32,15 @@ content/
   rules/
     world/                 tuning, verbs, goals, methods, careers, considerations, traits,
                            facts, social, skills, chronicle, biographies, storylets, population
-    battle/                rules, statuses, bodies, doctrines, actions, cues, armor,
+    battle/                rules, statuses, bodies, body plans, doctrines, actions, cues, armor,
                            consumables, people, stock creatures, the bridge
     text/                  settings, strikes, consequences, endings, states, storylets,
                            and the terms and verbs that belong to no one thing
+    statuses.kdl           statuses shared by the packs
   arsenal/
     sword.kdl ...          one file per weapon type: its techniques and tells, the plain
                            weapon of the kind, and the words for it
+    natural/               weapons creatures are born with
   floors/
     1/
       world.kdl            locations, edges, vendors, encounter tables
@@ -48,9 +49,11 @@ content/
       boss.kdl             the floor's boss: world, fight, bridge entry and telling
       bestiary/
         wolves.kdl ...     one file per creature family
-  cards/                   content-card packs as received (JSON); not compiled
+    2/ ... 10/             in the tree, not built (pack.kdl lists the built floors)
+  cards/
+    pack-01/ pack-02/      content-card packs as received (JSON); not compiled
 experiments/
-  hard-forest.kdl          overlays for A/B runs
+  cautious-frontier.kdl    overlays for A/B runs, and the helpers that judge a batch
 ```
 
 ### Which pack a declaration is for
@@ -93,7 +96,8 @@ is an error. A directory with no manifest (a test layer, a scenario directory, a
 fixture) is all one pack's and needs neither.
 
 Files are read in path order and declarations in file order, and that order is ID
-order. `pack.kdl` names the packs and lists the floors that are built:
+order. A directory named by a number sorts as that number, so floor 2 comes before
+floor 10. `pack.kdl` names the packs and lists the floors that are built:
 
 ```kdl
 name "aincrad"
@@ -101,208 +105,143 @@ floors 1
 ```
 
 Floors not listed may sit in the tree: nothing under `floors/<n>/` is read unless
-`<n>` is listed. Every compile command takes the tree's root: `a2-cardinal build
-content`, `build-battle content`, `build-battle-text content`.
+`<n>` is listed. Every compile command takes the tree's root (§1, *Commands*).
 
 `a2_cardinal::export_facet(tree, "battle", dir)` writes one pack's part of the tree
 as a plain directory, for tests and tools that want to change one pack alone.
+
+The grammar of battle content is in [BATTLE.md](../BATTLE.md) (Appendix E) and
+[the authoring guide](../battle/AUTHORING.md); the narration pack's part is there too.
+
+### Commands
+
+Every command takes tree roots, never single files; `a2-cardinal --help` lists
+them. `build` compiles the world pack (with `--overlay`, §8), `build-battle` the
+battle pack (each `--with` layers a further directory on top, as the battle tests'
+rules layer does), `build-battle-text` the narration pack against a compiled battle
+pack, `build-scenarios` the scenario files, `check-bridge` the pairing of world and
+battle entries, `inventory` prints what the packs define as JSON, and
+`cards-schema`, `pack-prompt`, `check-cards` and `import-cards` serve content cards
+(below). `make content` and `make battle-content` run the builds into
+`target/content/`. `worldlab` and `battlelab` compile from a tree directly, and
+`worldlab` runs the bridge check before it starts a world.
+
+### The reader
+
+The reader (`crates/cardinal/src/kdl.rs`) accepts exactly this:
+
+- **Nodes** with a name (a bare word or a quoted string), positional arguments and
+  `key=value` properties, optionally followed by `{ }` children. A node ends at a
+  newline or a `;`. A property name is a word or a quoted string, and a property
+  given twice is an error.
+- **Values**: a double-quoted string on one line (escapes `\"` `\\` `\n` `\t`), a
+  plain decimal integer (an optional sign, digits only), `#true` or `#false`, or a
+  bare word, which is a string. A bare `true`, `false`, `null`, `inf`, `-inf` or
+  `nan` must be written `#true`/`#false` or quoted.
+- **Comments**: `//` to the end of the line.
+
+It refuses, with line and column: slashdash (`/-`), block comments (`/* */`), raw
+and multi-line strings, type annotations like `(sel)`, floats, hex, octal, binary
+and underscored numbers, `#null`, line continuations (`\`), unknown escapes and
+whitespace other than spaces and tabs. A bare word ends at whitespace or any of
+`\ / ( ) { } ; [ ] " # =`. There are no floats anywhere in content: fractions are
+permille, and costs and rates are integers.
+
+Line endings are normalised before a file is read or hashed, so a checkout's newline
+convention never changes a fingerprint. A declaration may hold only the fields and
+properties its category declares; any other is an error (`unknown field`,
+`unknown property`).
+
+### Errors
+
+An error is one line, `path:line: message` for a rule a declaration breaks and
+`path:line:column: message` for a file that is not readable as KDL, printed after
+`error: `. A few whole-pack rules (for instance, exactly one `population` block) name
+no line.
 
 ### Content cards
 
 A large pack written outside the repository arrives as content cards: strict JSON
 describing floors, zones, weapon types, techniques, statuses, body plans, creatures,
 bosses, items, quests and vendors on documented scales (`crates/cardinal/src/cards.rs`
-is the definition; `a2-cardinal cards-schema` prints it).
+is the definition; `a2-cardinal cards-schema` prints it). A card file is one part:
+`shared`, or `floor-01` to `floor-10`.
 
-```
-a2-cardinal pack-prompt --world content --battle content \
-    --template docs/content/pack-prompt.template.md --examples tests/cards/sample
-                                      # the request for a pack, with what exists now
-a2-cardinal check-cards <dir> --world content --battle content
-                                      # everything wrong with a pack, one line each
-a2-cardinal import-cards <dir> --into content
-                                      # write it into the tree as source
-```
+`pack-prompt` prints the request for a pack (use `--template
+docs/content/pack-prompt.template.md --examples tests/cards/sample`), `check-cards`
+lists everything wrong with a pack one line each, and `import-cards` writes it into
+the tree as source.
 
-`import-cards` writes weapon types into `arsenal/`, shared statuses and body plans
-into `rules/`, and each floor that comes with its `floor` card into `floors/<n>/`.
-Every file it writes starts with `// Imported from content cards.`; importing again
-replaces a file only while that line stands. It prints a note for everything it left
-out or changed, and it never touches a floor the tree already has by hand. Imported
-floors are not built until `pack.kdl` lists them, which should follow tuning with
-`battlelab sweep`, not precede it. Packs as received are kept under `content/cards/`.
+The request is printed, not kept: it is built from the template and from what the
+tree defines at that moment (`inventory`), so it is never stale. `--examples` is a
+directory of example parts the prompt shows; they must pass the check themselves
+(`tests/cards/sample` does).
+
+`import-cards` writes weapon types into `arsenal/` (and `arsenal/natural/` for what
+creatures are born with), shared statuses into `rules/statuses.kdl`, body plans into
+`rules/battle/body-plans.kdl`, and each floor that comes with its `floor` card into
+`floors/<n>/`. Every file it writes starts with `// Imported from content cards.`;
+importing again replaces a file only while that line stands, so removing the line
+keeps a file as hand-written. It prints a note for everything it left out or changed,
+and it never touches a floor the tree already has by hand. Imported floors are not
+built until `pack.kdl` lists them, which should follow tuning with `battlelab sweep`,
+not precede it. `--dry-run` says what would be written and changes nothing.
+
+Packs as received are kept under `content/cards/`:
+
+- `pack-01`: the shared arsenal and floors 1 to 10 (761 cards). Imported; the notes
+  on what the import left out or changed are in `IMPORT-NOTES.txt` beside it. Checking
+  it again now reports its cards as already existing, which is expected.
+- `pack-02`: the shared rules for the life of the ten floors (traits, backgrounds,
+  pastimes, scales, conditions and habits). These describe things the game does not
+  have, so nothing checks or imports them yet; they wait for the work that builds what
+  they describe.
 
 ## 2. Examples by category
 
-### World
+The files are the examples: `content/rules/world/` holds one file per category
+(`facts.kdl`, `careers.kdl`, `methods.kdl`, ...), `content/floors/1/` the world's
+places, items and creatures. What the files do not say:
+
+- A **location** has `kind`, `safe`, `level-min`/`level-max`, `inn-price`,
+  `encounters-per-hour`, `spawn-pool`, `respawn-per-hour` and `encounter-table`;
+  `hidden #true` with `difficulty` makes it a Searching check; `tavern-session`
+  takes minutes of the day. An **edge** names `from`, `to`, `minutes`, `hidden` and
+  `encounter-rate`. A **monster** has no XP field: XP comes from danger
+  ([floor1.md §5](floor1.md#5-combat)).
+- Every **item** states one `rarity` (`poor`, `common`, `uncommon`, `rare`, `epic`,
+  `legendary`), used by presentation only; combat and economy use the authored stats
+  and prices. A **quest** may `teach` facts when it is taken.
+- A **fact** names a `truth` function from the registry (§4) unless its truth is
+  `none`.
+- An input may take one typed `argument`, bound in the consideration
+  (`input "can-slot"` with `argument "smithing"`). A step's `selector`, a goal's
+  `complete` and `abandon-if`, and a step's `until` are registry names (§4) the
+  compiler checks ([agents.md §6](agents.md#6-methods-htn-lite)):
 
 ```kdl
-location "Town of Beginnings" {
-    kind "town"
-    safe #true
-    inn price=10
-    tavern sessions="12:00-13:00" "19:00-21:00" "21:00-23:00"
-    vendor "tob-general"
-    landmark "monument-of-life"
-}
-
-location "Hidden Hollow" {
-    kind "field"
-    hidden difficulty=450        // Searching proficiency check
-    band 4 7
-    encounters per-hour=2 table="hollow"
-    spawn-pool size=12 respawn-per-hour=1
-}
-
-edge "Horunka Forest" "Hidden Hollow" minutes=40 hidden=#true encounter-rate=1
-edge "Town of Beginnings" "West Field" minutes=20 encounter-rate=0
-```
-
-### Monsters and items
-
-```kdl
-monster "Frenzy Boar" {
-    level 1
-    hp 60
-    attack 18
-    defense 2          // no XP field: XP comes from danger (floor1.md §5)
-    col 2 6
-    drops {
-        item "Boar Hide" chance=600
-    }
-}
-
-encounter-table "West Field" {
-    group "Frenzy Boar" count=1 weight=60
-    group "Frenzy Boar" count=2 weight=20
-    group "Dire Wolf" count=1 weight=20
-}
-
-item "Anneal Blade" {
-    kind "weapon"
-    rarity "rare"
-    attack 32
-    per-plus 5
-    max-plus 8
-    durability 120
-}
-
-upgrade "+4" {
-    needs "Hollow Amber" 2
-    needs "Kobold Iron" 2
-    base-success 500
+method "commission-known-smith" {
+    for "upgrade-weapon"
+    min-minutes 60
+    consider "weapon-upgrade-possible" gate=#true
+    step "travel" selector="best-known-smith-location"
+    step "propose" selector="best-known-smith" argument="commission"
+    step "attend" selector="pending-commission"
 }
 ```
 
-### Facts
-
-```kdl
-fact "boss-pattern" {
-    args "boss" "phase"
-    value "pattern"
-    secrecy 300
-    news 900
-    decay-per-day 5
-    price 120
-    lie-allowed #false
-    track-if "always"
-}
-```
-
-### Cognition
-
-```kdl
-curve "risk-acceptance" {
-    point -300 1000
-    point 0 800
-    point 200 100
-    point 400 0
-}
-
-consideration "zone-risk-fits-boldness" {
-    input "believed-zone-danger-minus-risk-tolerance"
-    curve "risk-acceptance"
-    weight 900
-}
-
-consideration "can-slot-smithing" {
-    input "can-slot" arg="smithing"      // inputs may take one typed argument
-    curve "boolean-gate"
-    weight 0
-}
-
-career "smith" {
-    slot "smithing"                      // filled on adoption (agents.md §3)
-    goal "practice-craft" weight=900
-    goal "earn-col" weight=500 purpose="materials"
-    consider "can-slot-smithing" gate=#true
-    consider "slot-switch-cost-smithing"
-    consider "known-smith-scarcity"
-    consider "friends-who-are-frontliners"
-}
-
-goal "upgrade-weapon" {
-    params "plus"
-    complete "weapon-plus-at-least"
-    abandon-after-failures 3
-    abandon-if "no-smith-known-days" 3
-    methods "commission-known-smith" "self-upgrade" "buy-upgraded-weapon"
-}
-
-method "commission-known-smith" for="upgrade-weapon" {
-    consider "knows-a-smith" gate=#true
-    consider "can-afford-upgrade"
-    consider "trust-in-best-smith"
-    consider "distance-to-best-smith"
-    min-minutes 240
-
-    step "earn-col" kind="subgoal" amount=(sel)"upgrade-price-estimate"
-    step "travel" to=(sel)"best-known-smith-location"
-    step "propose" to=(sel)"best-known-smith" what="commission"
-    step "attend" commitment=(sel)"pending-commission"
-}
-```
-
-`(sel)` and `(cond)` are KDL type annotations marking a value as a selector or
-condition name to be resolved against the Rust registry.
-
-### Social and chronicle
-
-```kdl
-rel-rule "commitment-broken-toward-me" {
-    trust -150
-    affinity -60
-    memory #true
-    scale-by "trust" curve="loyalty-loss-scale"   // loyal people lose trust more slowly
-}
-
-drift "witnessed-party-death" {
-    trait "boldness" -80
-}
-
-chronicle "death" {
-    significance 900
-    template "{p0} died in {loc} fighting {monster}."
-}
-
-chronicle "career-change" {
-    significance 500
-    template "{p0} became a {career} ({reasons})."
-}
-```
-
-Optional armor preparation is authored as ordinary Level Up and Clear Boss
-methods: travel through `known-armor-vendor-location`, then the shared buy act
-with an armor argument. `armor-upgrade-available` gates known, affordable,
-strictly better owned-defense choices; `armor-defense-gain` scores the gain.
-Their curves, considerations and methods use pack-local content IDs and add
-no verbs or controller-specific equipment path.
+- A `rel-rule` with `memory #true` needs a `memory` declaration of the same name.
+- Optional armor preparation is authored as ordinary Level Up and Clear Boss
+  methods: travel through `known-armor-vendor-location`, then the shared buy act
+  with an armor argument. `armor-upgrade-available` gates known, affordable,
+  strictly better owned-defense choices; `armor-defense-gain` scores the gain. They
+  add no verbs or controller-specific equipment path.
 
 ### The battle pack beside the world pack
 
 How a fight goes is not world content. Bodies, wounds, weapons, abilities,
 statuses, doctrines and species are the battle pack's (compiled by
-`a2-cardinal build-battle`; grammar in `docs/BATTLE.md`), and the words fights are
+`a2-cardinal build-battle`; grammar in [BATTLE.md](../BATTLE.md)), and the words fights are
 told in are the narration pack's. The world pack names monsters, weapons, armor and
 draughts; the battle pack says what each of them is in a fight, by declaring which
 world entry it mirrors, in the same file:
@@ -318,49 +257,51 @@ monster, weapon, armor and healing consumable has exactly one counterpart, every
 `mirrors` names something the world pack defines, and the battle pack has a
 `bridge` block (who a player is in battle terms, how level, skills, fatigue and
 durability carry over, and which fights are worth keeping). `worldlab` runs
-the same check before starting a world.
-
-The earlier `strike` table (verbs per weapon, monster and boss pattern for the
-battle log) is gone: those words are the narration pack's. Removing it changed
-the compiled world pack, so `PACK_FORMAT` is 6.
+the same check before starting a world. The words for verbs per weapon, monster and
+boss pattern in the battle log are the narration pack's, not a world table.
 
 ## 3. The verb set (MVP)
 
 Each verb is declared once and drives: the heuristic planner (as an operator),
 the human text client (as a command, including its
-description), validation in `apply`, the resolver, and chronicle templates.
+description), validation in `apply`, the resolver, and chronicle templates. The
+declarations are in `content/rules/world/verbs.kdl`:
 
 ```kdl
 verb "hunt" {
     kind "action"
-    actor "player-or-party"
-    at kinds="field" "labyrinth"
-    duration-minutes 60 240             // chosen by the actor within range
-    fatigue-per-hour 100
-    plan-requires "believes-location-exists" "zone-within-risk"
-    requires "at-location" "not-broken-weapon-or-accept"
     resolver "hunt"
+    describe "Fight substantial encounters for XP, col and materials. Death here is permanent."
+    min-minutes 60
+    max-minutes 240              // chosen by the actor within range
+    fatigue-per-hour 200
     learns "zone-danger" "zone-material" "location-exists"
-    chronicle "death" "level-milestone" "discovery" "saved"
-    describe "Fight monsters in your current field or labyrinth zone for a while. Earns XP, col and materials. You can die."
+    chronicle "hunt" "party-hunt" "death" "saved" "retreated" "loot-after-death"
 }
 ```
+
+`kind "action"` is a time-consuming verb (exactly one per turn); `kind "act"` is
+instant (any number per turn, with `min-minutes`, `max-minutes` and
+`fatigue-per-hour` all 0).
 
 ### Actions (time-consuming; exactly one per turn)
 
 | Verb | Duration | Where | Resolver does |
 |---|---|---|---|
-| `travel(to)` | edge minutes | along a known route | moves; field edges roll encounters |
+| `travel(to)` | edge minutes | along a known route | moves; an edge with an encounter rate rolls encounters from the destination's table |
 | `rest(hours)` | 1–6 h | safe town | fatigue/HP recovery; inn fee once per stay (a rest started within 12 h of a paid one is free) |
 | `hunt(hours)` | 1–4 h | field, labyrinth | encounters, loot, XP, deaths, observations |
-| `explore` | 2 h | field, labyrinth | fewer encounters + discovery rolls |
-| `hang-out(session)` | to session end | tavern | gossip session (bulk) |
+| `explore` | 2 h | field, labyrinth | encounters + discovery rolls |
+| `hang-out(session)` | ≤ 4 h, to session end | tavern | gossip session (bulk) |
 | `upgrade(item, plus)` | 60 min | safe town, Smithing | success roll, proficiency, provenance; may be bound to a commission |
 | `repair(item)` | 20 min | safe town, Smithing | durability restore (own or a customer's item in custody) |
 | `write-guide(facts)` | 60 min | safe town | creates a guide item from own beliefs |
 | `copy-guide(item)` | 30 min | safe town | duplicates a guide |
-| `fight-boss` | until resolved (≤ 3 h) | boss room, raid or party | boss resolver |
+| `fight-boss` | until resolved (≤ 3 h) | boss room, raid or party | an attempt on the boss ([floor1.md §11](floor1.md#11-the-boss)) |
 | `wait(until)` | ≤ 6 h; woken early by a counterparty's arrival, a message, or a window opening | anywhere | nothing |
+| `treat(patient)` | 45 min | safe place | sets and dresses wounds |
+| `rest-to-heal(hours)` | 4–6 h | inn | rest, with wounds mending faster |
+| `craft-prosthetic(patient, part)` | 2 h | safe place, Smithing | makes and fits a lost part |
 
 ### Acts (instant; any number per turn)
 
@@ -370,7 +311,7 @@ verb "hunt" {
 | `take-quest(quest)` / `turn-in(quest)` | system quest giver (co-located) |
 | `equip(item)` / `use(kind)` / `read(guide)` | equip/read use unique item IDs; use consumes one owned stackable consumable by item-kind ID |
 | `set-skill-slot(slot, skill)` | resets the replaced skill's proficiency |
-| `set-policy(policy)` | reflex thresholds and tavern behavior ([protocol.md §8](protocol.md#8-reflexes-and-policy)) |
+| `set-policy(policy)` | reflex thresholds, tavern behavior and whether fights are by hand ([protocol.md §8](protocol.md#8-reflexes-and-policy)) |
 | `npc-service(vendor, upgrade \| repair, item)` | the system NPC smith in Tolbana: fixed fee, 60% of base upgrade success; expensive repair |
 | `tell(to, facts)` | send beliefs (friends anywhere, others co-located); may be false |
 | `propose(to, proposal)` | exchange · commission · pay · meet · escort · party-invite · friend · raid-sign-up |
@@ -378,50 +319,58 @@ verb "hunt" {
 | `reply(proposal, accept / refuse)` | creates or declines a commitment |
 | `withdraw(commitment)` | early exit from an obligation |
 | `leave-party` | |
+| `battle-move(option, aim)` | the choice a fight waiting on a person asks for; stands where the action stands in a turn ([BATTLE.md §9](../BATTLE.md#a-fight-played-by-hand)) |
 
-Eleven actions and sixteen acts. `attend` (used in methods) is a step macro over `travel` + `wait`, not a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The text client's command list
+Fourteen actions and seventeen acts, one resolver each (the registry lists the same
+31). `attend` (used in methods) is a step macro over `travel` + `wait`, not a verb
+([agents.md §6](agents.md#6-methods-htn-lite)). The text client's command list
 comes from this table ([protocol.md](protocol.md)).
 
 ## 4. The Rust function registry
 
-```rust
-pub struct Registry {
-    pub inputs:     &'static [(&'static str, InputFn)],      // view -> i32
-    pub selectors:  &'static [(&'static str, SelectorFn)],   // view -> Option<Binding>
-    pub conditions: &'static [(&'static str, CondFn)],       // view -> bool
-    pub requires:   &'static [(&'static str, RequireFn)],    // world, player, args -> Result<(), Failure>
-    pub resolvers:  &'static [(&'static str, ResolverFn)],   // world, episode -> Outcome
-    pub truths:     &'static [(&'static str, TruthFn)],      // world, key -> Option<i32>
-}
-```
+The names content may use for executable functions are listed once, in
+`a2_content::registry` (`crates/content/src/registry.rs`):
 
-The pack stores **names**; at load time the simulation resolves each name to a
-function pointer by binary search over the sorted registry and fails fast if any
-is missing. That keeps registry order out of the fingerprint and lets code and
-content evolve independently.
+| List | Used by |
+|---|---|
+| `INPUTS` | considerations: `view -> i32` |
+| `SELECTORS` | method steps: `view -> Option<Binding>` |
+| `CONDITIONS` | goal `complete` and `abandon-if`, method `until`: `view -> bool` |
+| `METHOD_OPERATORS` and their arguments | method `step` verbs, and the `argument` each accepts |
+| `RESOLVERS` | verbs: `world, episode -> Outcome` |
+| `TRUTHS` | fact kinds: `world, key -> Option<i32>` |
+| `VIEW_SELECTORS`, `VIEW_PREDICATES` | offer storylets: roles and `require`, read from the actor's own view only |
+| `OBSERVE_PREDICATES` | observe storylets: patterns recognised over the chronicle |
+| `MAX_INTENTION_STEPS` (8) | the most steps one intention may hold after sub-methods expand |
 
-The names themselves, with the method operators, their arguments and the
-intention step limit, are listed once in `a2_content::registry`. The simulation
-implements that list and Cardinal validates against it, so Cardinal's library
-needs no simulation code outside its tests.
+The pack stores **names**. The simulation implements every name in the list and
+Cardinal refuses a pack that uses any other, so Cardinal needs no simulation code
+outside its tests and the two cannot drift. At load time the simulation fails fast
+if a pack names a function it does not have. Registry order is kept out of the
+fingerprint, so code and content evolve independently. A name is added to the list
+together with its implementation.
 
-## 5. Identity: `ids.lock`
+## 5. Identity: the locks
 
 ```kdl
 // generated by cardinal; dense IDs follow source order
-location "Town of Beginnings" 0
-location "West Field" 1
-location "horunka" 2
 monster "Frenzy Boar" 0
+monster "Little Nepent" 1
 verb "travel" 0
 verb "rest" 1
 ```
 
+There is one lock per pack, at the root of the tree: `ids.lock` (world),
+`battle.ids.lock` and `text.ids.lock`. Each is written by its pack's build. A
+directory with no manifest keeps its lock inside itself (the world's beside it).
+
 - Every build assigns contiguous IDs from zero per category in deterministic
-  source order: sorted base file names, then declarations in each file, then
+  source order: files in path order, then declarations in each file, then
   overlay additions. Value patches preserve the target declaration's position.
-- `ids.lock` is a generated record of the current pack. It is committed for
-  review, but does not constrain assignment; stale rows disappear on rebuild.
+- A lock is a generated record of the current pack. It is committed for
+  review, but does not constrain assignment; stale rows disappear on rebuild. It is
+  replaced through a rename, and only when it changed, so a reader never sees half a
+  file.
 - Delete unused definitions directly. Required references still fail validation.
   Retirement properties are rejected by normal compilation. The previous
   append-only assignment and retirement enforcement remain in an explicitly
@@ -449,114 +398,108 @@ components, duplicate complete names and name ID capacity overflow. The set
 must contain at least as many names as spawned players. Full-name declarations
 are rejected by normal compilation. Floor 1 authors 40 given names and 25
 family names, producing 1,000 candidates without special canonical identities.
-At spawn, the existing keyed `Names` random stream shuffles the candidates and
+At spawn, the keyed `Names` random stream shuffles the candidates and
 selects without replacement; equal seeds reproduce names, and different seeds
 can select different combinations. Naming uses no simulation RNG stream used
 for other behavior and adds no per-agent state.
 
-Item definitions also require one authored `rarity`: `poor`, `common`,
-`uncommon`, `rare`, `epic` or `legendary`. Rarity is descriptive content used by
-presentation; combat and economy continue to use the item's authored stats
-and prices.
-
-## 6. Validation (every error is one line, `file:line: message`)
+## 6. Validation (every error is one line, `path:line: message`)
 
 - Every reference resolves (locations, items, monsters, facts, curves, goals,
   methods, considerations, verbs, chronicle kinds, registry names).
+- Every field and property is one its category declares.
 - Curves have ascending x and at least two points.
 - When automatic gossip is enabled, shared scoring requires active
   `gossip-worth-by-price` and
   `gossip-stake-by-relevance` curves. Each starts at zero and has nonnegative,
   nondecreasing bonuses; their inputs are col and permille relevance respectively.
 - Every goal has ≥ 1 method; every method's steps reference valid verbs, goals,
-  selectors and conditions; subgoal depth ≤ 1.
-- Every verb has a resolver (actions) or an apply handler (acts), a `describe`
-  string, and every chronicle kind it can emit has a template.
-- Fact kinds whose truth is not `none` have a registered truth function.
-- An active relationship rule with `memory=true` has an active same-name
-  memory kind; a missing or retired kind is a file:line validation error.
-- The location graph is connected from the start town; the boss room is
-  reachable; every labyrinth tier is reachable only through the previous one.
-- Encounter tables are non-empty; level bands overlap sensibly with monster
-  levels (warning, not error).
-- Population distributions have valid ranges; generated distinct names ≥ population size.
-- A positive hourly hunt-fatigue cost is no greater than the smaller of the
-  emergency threshold and attack-penalty onset. This guarantees a fully
-  recovered player can prepare at least one hunting hour. Zero cost is valid.
+  selectors and conditions; subgoal depth ≤ 1; the expanded steps fit
+  `MAX_INTENTION_STEPS`.
+- Every verb has a resolver, a `describe` string and valid durations, and every
+  chronicle kind it can emit has a template.
+- Fact kinds whose truth is not `none` have a registered truth function; a fact
+  has at most two arguments, a floor in 0..1000 and a cap in 1..256.
+- An active relationship rule with `memory #true` has an active same-name
+  memory kind; a missing or retired kind is a validation error.
+- The start location is safe; the location graph is connected from it; the boss
+  room is reachable; every labyrinth tier is reachable only through the previous one.
+- Dangerous locations have encounters and a finite spawn pool; encounter tables
+  have positive weights and 1 to 4 monsters per group; level bands are valid.
+- Weapons have positive attack, durability and max-plus; armor has positive
+  defense; consumables positive healing; upgrades have distinct positive targets
+  and materials; a boss has phases with descending thresholds and a reachable room.
+- Population distributions have valid ranges and every trait has one; generated
+  distinct names ≥ population size.
+- Tuning divisors and episode limits are positive, and a positive hourly
+  hunt-fatigue cost is no greater than the smaller of `emergency-fatigue` and
+  `fatigue-penalty-at`. This guarantees a fully recovered player can prepare at
+  least one hunting hour. Zero cost is valid.
 - Storylets declare a `kind`; every role is reachable from the anchor through an
   indexed relation; offer storylets reference only view-level predicates (never
-  truth); at most 4 roles.
+  truth) and carry an offer verb; observe storylets only record a match, anchored
+  on a chronicle kind; at most 4 roles including the anchor.
 
 ## 7. The compiled pack
 
-```rust
-pub struct Content {
-    pub meta: PackMeta,                  // name, version, source file hashes
-    pub locations: Vec<LocationDef>,     // index = LocationId
-    pub edges: Vec<EdgeDef>,
-    pub monsters: Vec<MonsterDef>,
-    pub encounter_tables: Vec<EncounterTable>,
-    pub bosses: Vec<BossDef>,
-    pub items: Vec<ItemKindDef>,
-    pub upgrades: Vec<UpgradeDef>,
-    pub quests: Vec<QuestDef>,
-    pub skills: Vec<SkillDef>,
-    pub facts: Vec<FactKindDef>,
-    pub traits: Vec<TraitDef>,
-    pub drift: Vec<DriftRule>,
-    pub careers: Vec<CareerDef>,
-    pub goals: Vec<GoalDef>,
-    pub methods: Vec<MethodDef>,
-    pub considerations: Vec<ConsiderationDef>,
-    pub curves: Vec<Curve>,
-    pub verbs: Vec<VerbDef>,
-    pub rel_rules: Vec<RelRule>,
-    pub commitment_kinds: Vec<CommitmentKindDef>,
-    pub chronicle_kinds: Vec<ChronicleKindDef>,
-    pub population: PopulationDef,
-    pub names: Vec<String>,
-    pub registry_refs: RegistryRefs,     // names used, by category
-}
-```
+`Content` (`crates/content/src/lib.rs`) holds one direct-indexed table per category:
+tuning and population, locations, edges, monsters, encounter tables, patterns,
+bosses, items, upgrades, vendors, quests, skills, facts, traits, drift rules, curves,
+considerations, careers, goals, methods, verbs, relationship rules, memory kinds,
+commitment kinds, chronicle kinds, storylets, templates, names and the registry
+names used. A table's index is its ID.
 
-- Serialized with `postcard`; **fingerprint = blake3(pack bytes)**.
+- Serialized with `postcard` behind the magic `A2PK` and `PACK_FORMAT` as a
+  little-endian `u32`; **fingerprint = blake3(pack bytes)**. Any other format is
+  rejected before decoding and the pack must be rebuilt from KDL.
+- The battle pack (`A2BP`, `BATTLE_PACK_FORMAT`), the narration pack (`A2BN`,
+  `NARRATION_FORMAT`) and the scenario pack (`SCENARIO_FORMAT`) are framed the same
+  way. The current values are `PACK_FORMAT` 9, `BATTLE_PACK_FORMAT` 6,
+  `NARRATION_FORMAT` 6 and `SCENARIO_FORMAT` 2; [STRUCTURE.md](../STRUCTURE.md#4-the-contracts)
+  owns the table of formats and versions.
 - Native tools compile in-process from KDL, or load a compiled pack file.
-- The fingerprint is recorded in every run's `meta.json` and checked on load.
-
-The `PACK_FORMAT` at that change was **4** (it is 9 now). Every `ItemKindDef` now includes a required
-`ItemRarity` enum. Format-3 and older packs are rejected before decoding and
-must be rebuilt; KDL items must author their rarity. Name generation and the
-disabled content tombstone requirement also change source fingerprints and
-can renumber pack-local IDs. Old run artifacts require their original pack.
-The required typed balance coefficients introduced previously remain required,
-including positive upgrade-skill, conflicting-evidence and misinformation
-trust divisors; there are no silent defaults.
+- The fingerprint is recorded in every run's `meta.json` and checked on load. Old
+  run artifacts need their original pack.
+- There are no silent defaults: the typed balance coefficients in `tuning` are all
+  required (the divisors must be positive), and a pack that omits one does not
+  compile.
 
 ## 8. Overlays (A/B experiments)
 
-An overlay is a KDL file applied after the base content:
+An overlay is a KDL file applied after the base content. It patches a declaration
+by category and name:
 
 ```kdl
-// experiments/hard-forest.kdl
-patch monster "Dire Wolf" { attack 26 }
-patch fact "location-exists" { secrecy 400 }
-patch curve "risk-acceptance" { point 200 50 }
+// an overlay: what if the Hollow held half as many groups, and the West Field more wolves?
+patch location "Hidden Hollow" { spawn-pool 6 }
+patch encounter-table "West Field" { group "Dire Wolf" count=1 weight=40 }
+patch curve "uncertainty-danger-by-travel-minutes" { point 90 5 }
 ```
 
-- Overlays may change values and add entities; they may not delete.
-- The fingerprint covers base + overlays, so runs are never confused.
-- `worldlab batch --overlay experiments/hard-forest.kdl --seeds 1..20` vs. the
-  baseline is the standard way to test a rule change.
+- A patch replaces the fields it names and adds those the declaration lacks. A
+  field that repeats (`point`, `needs`, `group`, `stock`, `goal`, `consider`,
+  `phase`, `drop`, `step`, `xp-danger`, ...) is matched by its first argument; a
+  curve point added between two others is inserted in order. A patch on a
+  declaration that does not exist, or one that matches a field ambiguously, is an
+  error. `patch` is allowed only in an overlay.
+- An overlay may also declare new entities; it may not delete.
+- Overlays are applied in the order given and are recorded as `overlay/<file>` in
+  the pack's sources, so the fingerprint covers base + overlays and runs are never
+  confused. IDs are not renumbered by a patch.
+- `worldlab batch --overlay experiments/cautious-frontier.kdl --seeds 1..10` against the
+  baseline, then `worldlab compare`, is the standard way to test a rule change
+  ([TUNING.md](../TUNING.md), `experiments/README.md`).
 
 ## 9. When to design a real DSL
 
-Not in the MVP. Revisit (Phase 4) if any of these become true:
+Not now. Revisit if any of these become true:
 
 - Methods routinely need logic that a list of steps plus selectors cannot
   express, and the registry grows a function per method.
 - Authors need expressions in content (`price * 1.2 if broker`) often enough
   that registry functions become trivial wrappers.
-- Narrative recognition (Phase 3) needs pattern queries over the chronicle.
+- Recognition of narrative patterns needs queries over the chronicle that the
+  observe predicates cannot express.
 
 At that point the KDL definitions are the corpus that tells us what the language
 must express.
