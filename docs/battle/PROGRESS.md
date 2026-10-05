@@ -296,10 +296,10 @@ Gate runs:
 - [x] `a2-cardinal import-cards` writes a pack into the tree as source; card pack 01 (761 cards) is imported: weapon types, statuses and body plans built, floors 2 to 10 in the tree and not built (`f8b38cd`). A test compiles the tree with every floor enabled.
 - [x] Every entity in the history report is a link, battle logs included (`5a8d46a`, delegated).
 - [ ] Floors 2 to 10 calibrated and their writing finished (see `content/cards/pack-01/README.md`); floor 1's additions from the pack weighed and added by hand.
-- [ ] Report: floating stacked modals and explainers for every mechanic (delegated, in progress).
+- [x] Report: floating stacked modals and explainers for every mechanic (delegated, in progress). Done: `a1677fb`, merged.
 - [ ] Optimization pass: build invalidation, WASI removal, dependency graph, decision hot paths (delegated, in progress).
 
-## M8. Industrialize — PENDING
+## M8. Industrialize — PARTIAL
 
 - [x] M8.1 Tournaments across doctrines × builds × enemies recording the full consequence vector; effect-budget report; domina...
 - [x] M8.2 Narration metrics (n-gram repetition, verb variety, beats per fight, callback rate) in `battlelab check` with thres...
@@ -307,19 +307,20 @@ Gate runs:
 - [x] M8.4 `docs/battle/AUTHORING.md`: how to add a weapon, armor, monster, ability, status, doctrine, phrase and storylet, wi...
 - [x] M8.5 Content breadth pass for Floor 1: every monster has distinct anatomy or doctrine; ≥ 3 distinguishable weapon identi... (Monsters and armor done; weapon identities in the world are PARTIAL, see DEVIATIONS.)
 - [x] M8.6 `make battle-demo` builds `runs/battle-demo/index.html`: a gallery of ≥ 12 curated narrated fights (duel, armored d...
-- [ ] M8.7 Final documentation sweep; remove obsolete notes; ensure no code comments cite plan sections.
+- [x] M8.7 Final documentation sweep; remove obsolete notes; ensure no code comments cite plan sections.
 
 Acceptance:
-- [ ] A8.1 G1–G9 pass with `battlelab check --full`; the default `check` runs in under 5 minutes on a developer machine.
-- [ ] A8.2 Dominant-strategy search flags no build/doctrine that wins ≥ 70% against ≥ 80% of matchups; flagged outliers (if an...
+- [x] A8.1 G1–G9 pass with `battlelab check --full`; the default `check` runs in under 5 minutes on a developer machine. (2026-10-05, `runs/battle-review/final/gates.log`: G1–G9 pass with `--full`; the default `check` takes 69 s.)
+- [ ] A8.2 Dominant-strategy search flags no build/doctrine that wins ≥ 70% against ≥ 80% of matchups; flagged outliers (if an... (Not met for doctrines: PARTIAL, see DEVIATIONS "Plain aggression beats the defensive doctrines".)
 - [x] A8.3 `make battle-demo` produces the gallery; every curated fight has headline, summary and full tiers, an explain view,...
 - [x] A8.4 `AUTHORING.md` examples are compiled by a test (docs cannot rot).
-- [ ] A8.5 All `FOLLOW-UP` items in DEVIATIONS.md are either resolved or listed in REVIEW.md under "Known gaps" with impact.
+- [x] A8.5 All `FOLLOW-UP` items in DEVIATIONS.md are either resolved or listed in REVIEW.md under "Known gaps" with impact.
 
 Gate runs:
 - M8.1: `battlelab tournament [--dashboard <html>] [--json]` (`make battle-dashboard`): weapons bare and in mail under one doctrine, doctrines under one sword, each pairing fought from both sides; the consequence of each pairing (length, deaths, maimings, flights, vitality left) is on each cell of the dashboard, with the technique budget beneath. A8.2 is not met: no weapon is dominant, two doctrines are (DEVIATIONS: "Plain aggression beats the defensive doctrines").
 - M8.2: `narration-quality` now also bounds echoing (five-word runs repeating an earlier sentence of the same fight: 81‰ measured, 150‰ allowed), verb variety (105 of the pack's 182 verbs for a blow reached; 80 required) and summary length (10.5 sentences on average; 4 to 12 allowed), beside the bounds it had. The callback rate is bounded on kept world fights in worldlab's report tests.
 - M8.3: `recorder-equivalence` runs 2,000 fights under `--full`; `every_kept_fight_of_a_real_run_ends_the_same_under_every_recorder` covers fights the bridge generated in two real worlds; the trace-diff workflow is in `AUTHORING.md` ("When a fight changed and you did not mean it").
+- M8.7: no comment in code or content cites a plan document, section or milestone (searched); the MVP scope and type notes describe the battle engine as it is. A8.5: every open FOLLOW-UP is under "Known gaps" at the top of REVIEW.md with what it costs.
 - M8.6, A8.3: `make battle-demo` (`battlelab demo`) writes `runs/battle-demo/index.html` and a page per exhibit: thirteen fights (duel, armored duel, maiming, hill pack, kobold ambush, rout, rescue, a cast broken, the wrong briefing, the floor lord, the veteran with made parts, a surrender, mercy). An exhibit names a scenario and what must happen in it, and the first seed that shows it is hung, so the gallery survives content changes. `every_exhibit_of_the_gallery_is_found_and_told_at_every_tier_with_its_working` holds each to the narration audit. Eight scenarios written for it are in `tests/battle/scenarios/demo.kdl`.
 - M8.5: the burrower and the flowering nepent have their own bodies, the hill wolves hunt as a pack (all on the weakest, the big bite at a leg), each kobold rank has its own doctrine (sentry at the leg, trooper at the arm, vanguard never covers up, sentinel covers up soonest), and a cloak covers the leg where a vest does not. A test refuses two monsters of a built floor with one body and one doctrine, or two armors covering the same places at the same depth. Found on the way: kobolds with mauls never used their slow swing (DEVIATIONS). World, seeds 1..40: 36 clear (38 before), deaths per world 17.6 (18.1 before), the same causes.
 - M8.4, A8.4: `docs/battle/AUTHORING.md`; `the_authoring_guide_examples_compile`.

@@ -6,15 +6,53 @@ listed. Nothing here waits for feedback.
 
 ## Known gaps
 
-- World raids are two to six people and nobody prepares for the boss as for something
-  other than a hunt (see M7). The boss is tuned to the raids worlds send, not to the
-  raid the design describes.
-- The `wasm32-wasip1` determinism comparison is wired but not run at gates (owner's
-  instruction; see DEVIATIONS.md).
-- Balance of the first duel content is relational, not tuned for feel: armor is very
-  strong (a mail shirt alone takes a mirror duel from 50% to 75%), a sword does almost
-  nothing to mail or plate, and a rate advantage of 20% wins 85% of duels. All three
-  are authored numbers in `content/rules/battle/`.
+What is not as the plan describes, with what it costs. Each has its entry in
+`DEVIATIONS.md`.
+
+- **Raids are small and unprepared.** World raids are two to six people, 72% of raiders
+  go in already hurt, with one draught each. The boss is tuned to the raids worlds
+  send, not to the fifteen to thirty-five the design describes, so raid roles and
+  orders are engine vocabulary no world raid uses.
+- **About one world in ten does not clear the floor** (36 of 40 at the last batch;
+  the seeds that fail change with any content change). The plan asks for 14 of 20.
+- **Plain aggression beats the defensive doctrines** in a duel between people: the
+  dominant-strategy search still flags two doctrines. It matters most for the
+  character sheet planned in `docs/ENRICHMENT.md`, which hands people different
+  styles, and is that plan's first task.
+- **Everyone on the first floor carries a sword.** The battle pack has sixteen weapon
+  types; the world sells three swords. Closed by the same sheet.
+- **Only warnings are shouted.** Call-outs, orders and taunts work and are tested, and
+  no shipped doctrine uses them: a call-out spreads knowledge of a monster's technique
+  through the world far faster than fighting does.
+- **Made parts are exercised by tests, not by worlds.** Almost nothing on the first
+  floor takes a whole limb, so in forty worlds nobody was fitted with one.
+- **Gear dropped in a fight is never lost**, even when its owner ran.
+- **Floors 2 to 10 are in the tree and not built**: they compile, fight and are
+  narrated, and are neither calibrated nor properly written.
+- **The wasm determinism comparison is not run at gates** (owner's instruction).
+- Balance of person against person is relational, not tuned for feel: armor is very
+  strong, a sword does almost nothing to mail, and a 20% rate advantage wins 85% of
+  duels. All authored numbers in `content/rules/battle/`.
+
+## What to look at first
+
+1. `make battle-demo`, then `runs/battle-demo/index.html`: thirteen fights with what
+   to look for in each.
+2. `make mvp SEED=1`, then the history it writes: click anything underlined; open a
+   fight from someone's life.
+3. `make battle-dashboard`: who beats whom.
+4. `docs/battle/AUTHORING.md`: how to add a creature, a weapon, a status, a storylet.
+
+## Not built, and worth building
+
+From the parking lot of the plan, in the order I would take them:
+
+- Harvest conditions: drops that depend on which parts a fight broke or spared. The
+  engine already knows; `docs/ENRICHMENT.md` §2.5 builds a materials system on it.
+- A fighting style per person, chosen from who they are, once defense pays.
+- Raid roles and orders used by world raids, once raids are large enough to need them.
+- Ground and weather in a fight (the engine has zones; no floor-1 fight uses one).
+- A drawn interface for a human in a fight; the protocol for it exists.
 
 ## M0. Kernel
 
@@ -290,7 +328,7 @@ listed. Nothing here waits for feedback.
   them; the pack's additions to floor 1 are not in; the world still ends when the
   first floor's boss dies.
 
-## M8. Industrialize (in progress)
+## M8. Industrialize
 
 - `make battle-dashboard` writes `runs/battle-review/dashboard.html`: every practised
   weapon against every other, bare and in mail, and every doctrine against every
