@@ -882,3 +882,45 @@ fn the_engine_never_names_a_kind_of_controller() {
     }
     assert!(read >= 15, "the engine's sources were read: {read} files");
 }
+
+/// The gallery is what someone is shown first. Every exhibit must still be found, be
+/// told at every tier, open onto a calculation, and pass what any narrated fight must.
+#[test]
+fn every_exhibit_of_the_gallery_is_found_and_told_at_every_tier_with_its_working() {
+    use a2_battle::EventKind;
+    use a2_battle_text::explain::explain;
+    use a2_battle_text::narrate::{Tier, narrate};
+    use a2_battle_text::reading::{Reading, Viewpoint};
+    let lab = lab();
+    let hung = crate::demo::hang(&lab).unwrap_or_else(|error| panic!("{error}"));
+    assert!(hung.len() >= 12, "the gallery has its dozen: {}", hung.len());
+    let mut slugs: Vec<&str> = hung.iter().map(|piece| piece.exhibit.slug).collect();
+    slugs.sort();
+    slugs.dedup();
+    assert_eq!(slugs.len(), hung.len(), "no two exhibits share a page");
+    for piece in &hung {
+        let slug = piece.exhibit.slug;
+        let source = piece.told.source(&lab);
+        let reading = Reading::new(source);
+        let [headline, summary, full] = [Tier::Headline, Tier::Summary, Tier::Full].map(|tier| narrate(&reading, tier, Viewpoint::Omniscient));
+        assert_eq!(headline.sentences.len(), 1, "{slug}: a headline is one sentence");
+        assert!(!summary.sentences.is_empty() && summary.sentences.len() <= crate::bounds::PARTY_SUMMARY_SENTENCES, "{slug}: the summary runs to {} sentences", summary.sentences.len());
+        assert!(full.sentences.len() > summary.sentences.len(), "{slug}: the blow by blow says more than the summary");
+        crate::prose::audit(source, &full, &summary, reading.hits).unwrap_or_else(|error| panic!("{slug}: {error}"));
+        // What the exhibit is about is in the telling, not only in the log.
+        for key in piece.exhibit.shows {
+            let told = piece.told.outcome.log.events.iter().filter(|event| event.kind.key() == *key).any(|event| full.covers(event.id));
+            assert!(told, "{slug}: nothing in the blow by blow tells a {key}");
+        }
+        let blow = piece.told.outcome.log.events.iter().find(|event| matches!(event.kind, EventKind::AttackResolved { .. })).unwrap_or_else(|| panic!("{slug}: nobody struck a blow"));
+        assert!(explain(source, blow.id).len() > 1, "{slug}: a blow opens onto the calculation behind it");
+    }
+    let pages = crate::demo::pages(&lab, &hung);
+    assert_eq!(pages[0].0, "index.html");
+    for piece in &hung {
+        let file = format!("{}.html", piece.exhibit.slug);
+        assert!(pages[0].1.contains(&format!("href=\"{file}\"")), "the index links {file}");
+        let page = &pages.iter().find(|(name, _)| *name == file).unwrap_or_else(|| panic!("{file} is written")).1;
+        for mark in ["data-tier=\"summary\"", "data-tier=\"full\"", "class=\"headline\"", "href=\"index.html\""] { assert!(page.contains(mark), "{file} has {mark}"); }
+    }
+}

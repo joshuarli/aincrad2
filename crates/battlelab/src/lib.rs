@@ -6,6 +6,7 @@ pub mod boss;
 pub mod bounds;
 pub mod check;
 pub mod coverage;
+pub mod demo;
 pub mod diff;
 pub mod fuzz;
 pub mod invariants;

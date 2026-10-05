@@ -302,7 +302,19 @@ listed. Nothing here waits for feedback.
   is recorded as a deviation and not tuned, because the numbers that would fix it are
   the ones the whole first floor is calibrated on.
 - The narration-quality suite also bounds echoing, verb variety and summary length.
-- Not done yet: the demo gallery (`make battle-demo`), the floor-1 breadth pass.
+- `make battle-demo` writes `runs/battle-demo/index.html`: thirteen fights chosen for
+  what happens in them, each with what to look for, its headline and summary, and a
+  page with the blow by blow and the calculations. Start here to see what the
+  engine and the narrator do.
+- Floor 1's monsters no longer repeat each other: the burrower and the flowering
+  nepent have their own bodies, the hill wolves hunt as a pack, and each kobold rank
+  fights its own way. Kobolds with mauls now use their slow swing; they never had.
+- The history report opens everything in stacked dialogs, a fight in a wide one headed
+  by who went in with what and came out with what, and every term of the game has an
+  explanation built from the packs (hover or click any underlined word).
+- Known gaps: every weapon a person can own on the first floor is still a sword (the
+  character sheet in `docs/ENRICHMENT.md` is what gives people different weapons);
+  plain aggression still beats the defensive doctrines in a duel.
 
 ## M9. Human interface
 
