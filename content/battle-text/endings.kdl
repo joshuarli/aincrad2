@@ -12,6 +12,13 @@ phrase "fled" {
     text "{actor} broke away and ran."
     text "{actor} turned and ran."
     text "{actor} got clear and did not look back."
+    text "{actor} was gone from the fight, running."
+    text "{actor} found a gap and went through it at a run."
+}
+phrase "fled" when="species=dire-wolf" {
+    text "{actor} broke off and loped away, tail low."
+    text "{actor} wheeled and was gone into the brush."
+    text "{actor} gave it up and ran for the trees."
 }
 phrase "left" {
     text "{actor} was out of the fight."
@@ -19,10 +26,14 @@ phrase "left" {
 phrase "caught" {
     text "{actor} tried to run, and {by} was on {actor.them} before {actor.they} had gone three steps."
     text "{by} cut off {actor}'s escape."
+    text "{actor} turned to go, and found {by} already in the way."
+    text "{by} would not let {actor} leave."
 }
 phrase "routed" {
     text "{actor}'s nerve broke."
     text "{actor} wanted only to be away."
+    text "{actor} had stopped fighting to win and begun fighting to leave."
+    text "The fight went out of {actor} all at once."
 }
 phrase "surrendered" {
     text "{actor} threw down what {actor.they} held and yielded."
@@ -62,6 +73,7 @@ phrase "battle-ended" {
 phrase "battle-ended" when="ending=killed" {
     text "{winners} left {losers} dead."
     text "{losers} did not survive {winners}."
+    text "When it was over {winners} still stood, and {losers} lay where they had fallen."
 }
 phrase "battle-ended" when="ending=killed duel=true" {
     text "{winners} killed {losers}."
@@ -72,6 +84,7 @@ phrase "battle-ended" when="ending=routed" {
     text "{winners} held the ground; those of {losers} who could, ran."
     text "{winners} broke {losers}."
     text "It ended with {winners} standing and {losers} scattered."
+    text "The field was left to {winners}; of {losers}, none remained on it who could still fight."
 }
 phrase "battle-ended" when="ending=yielded" {
     text "{losers} yielded to {winners}."
@@ -87,4 +100,16 @@ phrase "battle-ended" when="ending=stalemate" {
 phrase "toll" {
     text "{count} more fell, fled or were maimed before it was over."
     text "There were {count} other losses along the way."
+}
+
+// Blows that told but that a summary had no room to tell one by one.
+phrase "meanwhile" {
+    text "Not every blow that told is set down here. Others: {count}."
+    text "What else told along the way fell on {victim}: {count} more."
+}
+phrase "meanwhile" when="count-at-least=2" {
+    text "{count} other blows told along the way, most of them on {victim}."
+    text "It was not only those: {count} other blows had left their mark, {victim} taking the worst of them."
+    text "Between those moments {count} more blows went home, and {victim} bore most of them."
+    text "{victim} took the most of the {count} other blows that told."
 }

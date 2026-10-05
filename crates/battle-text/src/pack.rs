@@ -1,4 +1,5 @@
-//! The compiled narration pack: phrasebook, verb tables, display terms and weights.
+//! The compiled narration pack: phrasebook, battle storylets, verb tables, display terms
+//! and weights.
 //! No prose lives anywhere else; the engine never sees any of this.
 
 use a2_battle::ids::*;
@@ -6,7 +7,9 @@ use a2_battle::pack::{GuardKind, LoadError, frame, unframe};
 use a2_battle::record::{Condition, Degree, EVENT_KINDS};
 use serde::{Deserialize, Serialize};
 
-pub const NARRATION_FORMAT: u32 = 1;
+use crate::storylet::Storylet;
+
+pub const NARRATION_FORMAT: u32 = 2;
 pub const NARRATION_MAGIC: [u8; 4] = *b"A2BN";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -27,6 +30,8 @@ pub struct NarrationPack {
     pub phrases: Vec<Phrase>,
     pub verbs: Vec<VerbTable>,
     pub terms: Vec<Term>,
+    /// Recognizers of story shapes; a storylet's id is its index here.
+    pub storylets: Vec<Storylet>,
 }
 
 /// Index into `NarrationPack::keys`: an event kind key or a `present` key.
@@ -75,6 +80,9 @@ pub enum Cond {
     /// Something was dropped in the same moment.
     Dropped(bool),
     Ending(Ending),
+    /// What the part the moment is about had already come to before it: `Wounded` once it
+    /// carried any wound, `Sound` while it was untouched.
+    PartWas(Condition),
 }
 
 /// How a battle ended for those who did not win it.
@@ -110,6 +118,13 @@ pub enum Role {
     Actor,
     Target,
     Other,
+    /// Only storylets cast a fourth person.
+    Fourth,
+}
+
+impl Role {
+    /// The person slots of a beat, in the order a storylet's roles fill them.
+    pub const SLOTS: [Role; 4] = [Role::Actor, Role::Target, Role::Other, Role::Fourth];
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -209,6 +224,7 @@ pub fn roles(key: &str) -> &'static [(&'static str, Role)] {
         "action-started" | "action-resolved" | "reacted" | "speech-act" | "engaged" | "disengaged" | "mercy-shown" => &[("actor", A), ("target", T)],
         "action-intent-observed" => &[("observer", A), ("actor", A), ("source", T), ("target", T)],
         "action-interrupted" | "status-applied" | "downed" | "died" | "stabilized" | "treated" | "summoned" | "tempo-granted" | "surrender-refused" | "caught" | "part-condition-changed" => &[("actor", A), ("victim", A), ("by", T), ("target", T)],
+        "meanwhile" => &[("victim", T), ("target", T)],
         "intercepted" => &[("protector", A), ("actor", A), ("protected", T), ("target", T), ("attacker", O), ("other", O)],
         _ => &[("actor", A)],
     }
@@ -221,7 +237,7 @@ pub const KINDS: usize = EVENT_KINDS;
 /// (fallback) template may use only these, so narration can never leave a hole unfilled.
 pub fn guaranteed(key: &str, hole: Hole) -> bool {
     let person = |role: Role| match (key, role) {
-        ("battle-started" | "battle-ended" | "side-resolved" | "objective-met" | "zone-changed" | "script-event" | "toll", _) => false,
+        ("battle-started" | "battle-ended" | "side-resolved" | "objective-met" | "zone-changed" | "script-event" | "toll" | "meanwhile", _) => false,
         // Harm can come from nobody in particular (a bleed, a fall): only the one harmed is certain.
         ("damage-applied" | "wound-created" | "part-severed", role) => role == Role::Target,
         (_, Role::Actor) => true,
@@ -232,7 +248,7 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
     match hole {
         Hole::Person(role, _) => person(role),
         Hole::Verb => matches!(key, "attack-resolved"),
-        Hole::Count => matches!(key, "exchange-run" | "toll"),
+        Hole::Count => matches!(key, "exchange-run" | "toll" | "meanwhile"),
         Hole::Parties => true,
         // A stalemate has no winners, so not even the ending can count on them.
         Hole::Winners | Hole::Losers => false,

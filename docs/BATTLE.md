@@ -507,20 +507,40 @@ observer knew), social stakes (relationship weight, leader involvement) and rari
 using authored weights per event kind and per storylet, exactly as chronicle kinds have
 significance weights today.
 
-Example observe storylet (illustrative syntax):
+Example observe storylet, as `content/battle-text/storylets.kdl` writes them:
 
 ```kdl
-storylet "rescue-from-the-second-blow" kind="observe" {
-    anchor on="hit-intercepted"
-    role "rescuer" from=(sel)"event-actor"
-    role "rescued" from=(sel)"event-protected"
-    role "threat"  from=(sel)"event-attacker"
-    require "was-endangered" of="rescued"        // a prior wound or telegraph targeted them
-    within ticks=60 "wound-created" on="rescued" by="threat"
+storylet "rescue-interposed" kind="observe" {
+    anchor on="intercepted"
+    role "rescuer" from="event-actor"
+    role "rescued" from="event-target"
+    role "threat"  from="event-other"
+    require "was-endangered" of="rescued"        // already wounded, downed or nearly spent
+    before ticks=60 kind="wound-created" on="rescued" by="threat"
     weight 700
     present "rescue-interposed"
 }
 ```
+
+The vocabulary is closed and defined in one place, `a2_battle_text::storylet`:
+
+- **Role sources** (at most 4 roles): `event-actor`, `event-target`, `event-other` (the
+  anchor's own participants; where an event does not name who caused it, the agent is
+  found by walking its causal parents to the blow), `ally-of` / `enemy-of` with
+  `of="<earlier role>"`, `member-of-winning-side`, `member-of-losing-side`. Side sources
+  try at most 16 candidates in ascending actor id; the first full cast wins.
+- **Requirements**: `first-of-kind`, `same-side`, `different-side`, `distinct`,
+  `trailed` (`a`, `b`, `bands`), `desperate`, `last-standing`, `outnumbered`,
+  `out-of-fight`, `side-won`, `side-lost`, `was-endangered`, `survived`, `fell`, and
+  `degree` (`is=` or `at-least=`, for blows).
+- **Temporal predicates** relative to the anchor: `before`, `after`, `within` (with
+  `ticks=`, optional for the first two) and `never`, each over `kind="<event kind>"`
+  with optional `on=` (whom it happened to), `by=` (who did it), `count=` and
+  `where="landed|missed"` on blows.
+
+A storylet fires at most once per cast per battle. Its beat is told just after the moment
+its anchor belongs to, and `present` keys name phrases whose people are the storylet's
+roles.
 
 ### 5.4 Realization and voice
 

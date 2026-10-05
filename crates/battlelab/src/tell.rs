@@ -48,16 +48,33 @@ pub fn prose(lab: &Lab, told: &Told, tier: Tier, viewpoint: Viewpoint, explain: 
     let reading = Reading::new(told.source(lab));
     let narration = narrate(&reading, tier, viewpoint);
     if !explain { return narration.sentences.iter().map(|sentence| sentence.text.as_str()).collect::<Vec<_>>().join("\n") + "\n"; }
-    explained(lab, &narration)
+    explained(lab, &reading, &narration)
 }
 
-/// For every sentence: the template or storylet behind it and its evidence events.
-pub fn explained(lab: &Lab, narration: &Narration) -> String {
+/// For every sentence: what is behind it and the events it accounts for. A moment names
+/// its phrase; an interpretation names the storylet that recognized it, who it cast in
+/// which role, the phrase that worded it, and its evidence by kind.
+pub fn explained(lab: &Lab, reading: &Reading<'_>, narration: &Narration) -> String {
+    let source = reading.source;
+    let who = |actor: a2_battle::ActorId| match source.dossier.person(actor) {
+        Some(card) if !card.name.is_empty() => card.name.clone(),
+        _ => source.species(actor).map_or_else(|| format!("actor {}", actor.0), |species| format!("{} {}", lab.pack.species[species.index()].name, actor.0)),
+    };
     let mut out = String::new();
     for sentence in &narration.sentences {
         let phrase = &lab.text.phrases[sentence.phrase as usize];
-        let evidence: Vec<String> = sentence.evidence.iter().map(|id| format!("#{}", id.0)).collect();
-        out.push_str(&format!("{}\n    from phrase \"{}\" variant {} ({} condition{}), beat {}; evidence {}\n", sentence.text, lab.text.keys[usize::from(sentence.key.0)], sentence.variant, phrase.when.len(), if phrase.when.len() == 1 { "" } else { "s" }, sentence.beat, evidence.join(" ")));
+        let wording = format!("phrase \"{}\" variant {} ({} condition{})", lab.text.keys[usize::from(sentence.key.0)], sentence.variant, phrase.when.len(), if phrase.when.len() == 1 { "" } else { "s" });
+        let behind = match sentence.storylet {
+            Some(id) => {
+                let storylet = &lab.text.storylets[usize::from(id)];
+                let features = &reading.beats[sentence.beat as usize].features;
+                let cast: Vec<String> = storylet.roles.iter().zip([features.actor, features.target, features.other, features.fourth]).map(|(role, actor)| format!("{}={}", role.name, actor.map_or_else(|| "?".to_owned(), who))).collect();
+                let evidence: Vec<String> = sentence.evidence.iter().map(|id| format!("#{} {}", id.0, source.log.get(*id).map_or("?", |event| event.kind.key()))).collect();
+                format!("storylet \"{}\" cast {}, worded by {wording}, beat {}; evidence {}", storylet.name, cast.join(" "), sentence.beat, evidence.join(", "))
+            }
+            None => format!("{wording}, beat {}; evidence {}", sentence.beat, sentence.evidence.iter().map(|id| format!("#{}", id.0)).collect::<Vec<_>>().join(" ")),
+        };
+        out.push_str(&format!("{}\n    from {behind}\n", sentence.text));
     }
     out
 }

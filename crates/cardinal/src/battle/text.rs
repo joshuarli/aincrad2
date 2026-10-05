@@ -1,23 +1,32 @@
-//! The battle-text compile target: phrasebook, verb tables, display terms and weights,
-//! checked against the battle pack they describe.
+//! The battle-text compile target: phrasebook, battle storylets, verb tables, display
+//! terms and weights, checked against the battle pack they describe.
 
 use std::path::Path;
 
 use a2_battle::pack::{BattlePack, GuardKind};
 use a2_battle::record::{Condition, Degree, EVENT_KEYS};
 use a2_battle_text::pack::*;
+use a2_battle_text::storylet::{CastRole, MAX_ROLES, Pattern, Qualifier, Relation, Require, RoleSource, Storylet, StoryletKind, Temporal, anchor_slots};
 use miette::{Result, miette};
 
 use super::{At, PackNames, read_pack};
 use crate::source::{SourceNode, write_lock};
 
-const CATEGORIES: &[&str] = &["verbs"];
+const CATEGORIES: &[&str] = &["verbs", "storylet"];
 const SINGLETONS: &[&str] = &["settings", "weight", "term", "phrase"];
 /// Phrase keys that are not event kinds: moments the composer itself recognizes.
-const COMPOSED_KEYS: &[&str] = &["exchange-run", "toll"];
+const COMPOSED_KEYS: &[&str] = &["exchange-run", "toll", "meanwhile"];
 
 fn truth(at: At<'_>, value: &str) -> Result<bool> {
     match value { "true" | "yes" => Ok(true), "false" | "no" => Ok(false), other => Err(at.error(format!("expected true or false, found {other}"))) }
+}
+
+fn degree(at: At<'_>, value: &str) -> Result<Degree> {
+    match value { "miss" => Ok(Degree::Miss), "graze" => Ok(Degree::Graze), "hit" => Ok(Degree::Hit), "precise" => Ok(Degree::Precise), other => Err(at.error(format!("unknown degree {other}"))) }
+}
+
+fn condition(at: At<'_>, value: &str) -> Result<Condition> {
+    match value { "sound" => Ok(Condition::Sound), "wounded" => Ok(Condition::Wounded), "crippled" => Ok(Condition::Crippled), "gone" => Ok(Condition::Gone), other => Err(at.error(format!("unknown condition {other}"))) }
 }
 
 fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>> {
@@ -30,7 +39,7 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
             "ability-tag" => Cond::AbilityTag(names.tag(at, value)?),
             "ability" => Cond::Ability(names.ability(at, value)?),
             "part-tag" => Cond::PartTag(names.tag(at, value)?),
-            "degree" => Cond::Degree(match value { "miss" => Degree::Miss, "graze" => Degree::Graze, "hit" => Degree::Hit, "precise" => Degree::Precise, other => return Err(at.error(format!("unknown degree {other}"))) }),
+            "degree" => Cond::Degree(degree(at, value)?),
             "severity" => Cond::Severity(match value { "none" => 0, "light" => 1, "serious" | "deep" => 2, "grave" => 3, other => return Err(at.error(format!("unknown severity {other}"))) }),
             "wound" => Cond::Wound(names.wound(at, value)?),
             "status" => Cond::Status(a2_battle::StatusId(names.pack.statuses.iter().position(|status| status.name == value).ok_or_else(|| at.error(format!("unknown status {value}")))? as u16)),
@@ -49,6 +58,7 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
             "desperate" => Cond::Desperate(truth(at, value)?),
             "killed" => Cond::Killed(truth(at, value)?),
             "dropped" => Cond::Dropped(truth(at, value)?),
+            "part-was" => Cond::PartWas(condition(at, value)?),
             "ending" => Cond::Ending(match value { "killed" => Ending::Killed, "routed" => Ending::Routed, "yielded" => Ending::Yielded, "spared" => Ending::Spared, "stalemate" => Ending::Stalemate, other => return Err(at.error(format!("unknown ending {other}"))) }),
             other => return Err(at.error(format!("unknown condition {other}"))),
         });
@@ -56,7 +66,12 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
     Ok(conds)
 }
 
-fn template(at: At<'_>, key: &str, text: &str) -> Result<Template> {
+/// Names a template can never use for a person, because they are holes of their own.
+const HOLES: &[&str] = &["part", "weapon", "item", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact"];
+
+/// Compiles one template. `people` are the person holes the key offers: an event kind's
+/// role table, or the roles of the storylets a `present` key realizes.
+fn template(at: At<'_>, key: &str, people: &[(&str, Role)], text: &str) -> Result<Template> {
     let mut pieces = Vec::new();
     let mut rest = text;
     while let Some(open) = rest.find('{') {
@@ -64,7 +79,7 @@ fn template(at: At<'_>, key: &str, text: &str) -> Result<Template> {
         let close = rest[open..].find('}').ok_or_else(|| at.error(format!("unclosed hole in `{text}`")))? + open;
         let inner = &rest[open + 1..close];
         let (name, form) = inner.split_once('.').map_or((inner, None), |(name, form)| (name, Some(form)));
-        let hole = match roles(key).iter().find(|(alias, _)| *alias == name) {
+        let hole = match people.iter().find(|(alias, _)| *alias == name) {
             Some((_, role)) => Hole::Person(*role, match form {
                 None => Form::Name,
                 Some("they") => Form::They, Some("them") => Form::Them, Some("their") => Form::Their, Some("theirs") => Form::Theirs, Some("themself") => Form::Themself, Some("possessive") => Form::Possessive,
@@ -75,7 +90,7 @@ fn template(at: At<'_>, key: &str, text: &str) -> Result<Template> {
                 match name {
                     "part" => Hole::Part, "weapon" => Hole::Weapon, "item" => Hole::Item, "armor" => Hole::Armor, "ability" => Hole::Ability, "status" => Hole::Status, "wound" => Hole::Wound,
                     "verb" => Hole::Verb, "cue" => Hole::Cue, "count" => Hole::Count, "parties" => Hole::Parties, "winners" => Hole::Winners, "losers" => Hole::Losers, "gauge" => Hole::Gauge, "fact" => Hole::Fact,
-                    other => return Err(at.error(format!("unknown hole {{{other}}} for {key}; roles here: {}", roles(key).iter().map(|(alias, _)| *alias).collect::<Vec<_>>().join(", ")))),
+                    other => return Err(at.error(format!("unknown hole {{{other}}} for {key}; roles here: {}", people.iter().map(|(alias, _)| *alias).collect::<Vec<_>>().join(", ")))),
                 }
             }
         };
@@ -86,6 +101,148 @@ fn template(at: At<'_>, key: &str, text: &str) -> Result<Template> {
     if !rest.is_empty() { pieces.push(Piece::Text(rest.to_owned())); }
     if pieces.is_empty() { return Err(at.error("empty template")); }
     Ok(Template { pieces })
+}
+
+/// An event kind key, as an index into the kinds.
+fn event_kind(at: At<'_>, key: &str) -> Result<u8> {
+    EVENT_KEYS.iter().position(|known| *known == key).map(|index| index as u8).ok_or_else(|| at.error(format!("unknown event kind {key}")))
+}
+
+/// `on="<event kind>"` (or `kind=`) with an optional `where="<qualifier>"` that kind supports.
+fn pattern(at: At<'_>, property: &str) -> Result<Pattern> {
+    let key = at.need_str(property)?;
+    let kind = event_kind(at, key)?;
+    let qualifier = at.prop_str("where").map(|name| {
+        let (_, qualifier) = Qualifier::NAMES.iter().find(|(known, _)| *known == name).ok_or_else(|| at.error(format!("unknown qualifier {name}; known: {}", Qualifier::NAMES.map(|(known, _)| known).join(", "))))?;
+        if qualifier.kind() != key { return Err(at.error(format!("qualifier {name} applies to {} events, not {key}", qualifier.kind()))); }
+        Ok(*qualifier)
+    }).transpose()?;
+    Ok(Pattern { kind, qualifier })
+}
+
+/// A storylet read from source, before its `present` key is known to have a phrase.
+struct Draft<'a> {
+    at: At<'a>,
+    storylet: Storylet,
+    present: &'a str,
+}
+
+/// Reads one `storylet` node and checks everything that can be checked without the phrasebook.
+fn storylet<'a>(source: &'a SourceNode) -> Result<Draft<'a>> {
+    let at = At::top(source);
+    at.allow(&["kind"], &["anchor", "role", "require", "before", "after", "within", "never", "weight", "present"])?;
+    let name = source.name()?;
+    match at.prop_str("kind") {
+        Some("observe") => {}
+        Some(later @ ("offer" | "event")) => return Err(at.error(format!("storylet kind `{later}` is not accepted yet: a battle narration pack compiles only `observe` storylets"))),
+        Some(other) => return Err(at.error(format!("unknown storylet kind {other}; use observe"))),
+        None => return Err(at.error("a storylet needs kind=\"observe\"")),
+    }
+    let anchor_at = at.kid("anchor")?.ok_or_else(|| at.error("a storylet needs an `anchor on=\"<event kind>\"`"))?;
+    anchor_at.allow(&["on", "where"], &[])?;
+    let anchor = pattern(anchor_at, "on")?;
+    let anchor_key = EVENT_KEYS[usize::from(anchor.kind)];
+
+    let mut roles: Vec<CastRole> = Vec::new();
+    for role in at.named("role") {
+        role.allow(&["from", "of"], &[])?;
+        let name = role.arg_str(0)?;
+        if roles.len() == MAX_ROLES { return Err(role.error(format!("a storylet casts at most {MAX_ROLES} roles; `{name}` is one too many"))); }
+        if name.is_empty() || name.contains('.') || HOLES.contains(&name) { return Err(role.error(format!("`{name}` cannot name a role: it is empty, holds a `.`, or is a hole of its own"))); }
+        if roles.iter().any(|known| known.name == name) { return Err(role.error(format!("duplicate role {name}"))); }
+        let unreachable = |why: String| role.error(format!("role `{name}` is not reachable from the anchor: {why}"));
+        let earlier = || -> Result<u8> {
+            let of = role.prop_str("of").ok_or_else(|| unreachable("it needs of=\"<a role declared before it>\"".to_owned()))?;
+            roles.iter().position(|known| known.name == of).map(|index| index as u8).ok_or_else(|| unreachable(format!("`{of}` is not a role declared before it")))
+        };
+        let slots = anchor_slots(anchor_key);
+        let from = match role.need_str("from")? {
+            "event-actor" if slots[0] => RoleSource::EventActor,
+            "event-target" if slots[1] => RoleSource::EventTarget,
+            "event-other" if slots[2] => RoleSource::EventOther,
+            source @ ("event-actor" | "event-target" | "event-other") => return Err(unreachable(format!("{anchor_key} events have no {source}"))),
+            "ally-of" => RoleSource::AllyOf(earlier()?),
+            "enemy-of" => RoleSource::EnemyOf(earlier()?),
+            side @ ("member-of-winning-side" | "member-of-losing-side") => {
+                // Two roles each drawn from a whole side would pair everyone with everyone.
+                if roles.iter().any(|known| matches!(known.from, RoleSource::WinningSide | RoleSource::LosingSide)) { return Err(unreachable("a second role cast from a whole side would be a cross product; cast it as ally-of or enemy-of an earlier role".to_owned())); }
+                if side == "member-of-winning-side" { RoleSource::WinningSide } else { RoleSource::LosingSide }
+            }
+            other => return Err(role.error(format!("unknown role source {other}; known: event-actor, event-target, event-other, ally-of, enemy-of, member-of-winning-side, member-of-losing-side"))),
+        };
+        if role.prop_str("of").is_some() && !matches!(from, RoleSource::AllyOf(_) | RoleSource::EnemyOf(_)) { return Err(role.error("only ally-of and enemy-of take of=")); }
+        roles.push(CastRole { name: name.to_owned(), from });
+    }
+    let role_named = |at: At<'_>, property: &str| -> Result<u8> {
+        let name = at.need_str(property)?;
+        roles.iter().position(|known| known.name == name).map(|index| index as u8).ok_or_else(|| at.error(format!("unknown role {name}; this storylet casts: {}", roles.iter().map(|known| known.name.as_str()).collect::<Vec<_>>().join(", "))))
+    };
+
+    let mut requires = Vec::new();
+    for require in at.named("require") {
+        let predicate = require.arg_str(0)?;
+        let of = |build: fn(u8) -> Require| -> Result<Require> { require.allow(&["of"], &[])?; Ok(build(role_named(require, "of")?)) };
+        let pair = |build: fn(u8, u8) -> Require| -> Result<Require> { require.allow(&["a", "b"], &[])?; Ok(build(role_named(require, "a")?, role_named(require, "b")?)) };
+        requires.push(match predicate {
+            "first-of-kind" => { require.allow(&[], &[])?; Require::FirstOfKind }
+            "same-side" => pair(Require::SameSide)?,
+            "different-side" => pair(Require::DifferentSide)?,
+            "distinct" => pair(Require::Distinct)?,
+            "trailed" => {
+                require.allow(&["a", "b", "bands"], &[])?;
+                let bands: u8 = require.need_int("bands")?;
+                if bands == 0 { return Err(require.error("trailed needs bands= of at least 1")); }
+                Require::Trailed(role_named(require, "a")?, role_named(require, "b")?, bands)
+            }
+            "desperate" => of(Require::Desperate)?,
+            "last-standing" => of(Require::LastStanding)?,
+            "outnumbered" => of(Require::Outnumbered)?,
+            "out-of-fight" => of(Require::OutOfFight)?,
+            "side-won" => of(Require::SideWon)?,
+            "side-lost" => of(Require::SideLost)?,
+            "was-endangered" => of(Require::WasEndangered)?,
+            "survived" => of(Require::Survived)?,
+            "fell" => of(Require::Fell)?,
+            "degree" => {
+                require.allow(&["is", "at-least"], &[])?;
+                if anchor_key != "attack-resolved" { return Err(require.error(format!("degree is asked of a blow; this storylet is anchored on {anchor_key}"))); }
+                match (require.prop_str("is"), require.prop_str("at-least")) {
+                    (Some(is), None) => { let is = degree(require, is)?; Require::Degree(is, is) }
+                    (None, Some(least)) => Require::Degree(degree(require, least)?, Degree::Precise),
+                    _ => return Err(require.error("degree needs exactly one of is= and at-least=")),
+                }
+            }
+            other => return Err(require.error(format!("unknown predicate {other}; known: first-of-kind, same-side, different-side, distinct, trailed, desperate, last-standing, outnumbered, out-of-fight, side-won, side-lost, was-endangered, survived, fell, degree"))),
+        });
+    }
+
+    let mut temporal = Vec::new();
+    for (name, relation) in [("before", Relation::Before), ("after", Relation::After), ("within", Relation::Within), ("never", Relation::Never)] {
+        for line in at.named(name) {
+            line.allow(&["ticks", "kind", "where", "on", "by", "count"], &[])?;
+            let ticks: Option<u32> = line.prop_int("ticks")?;
+            let count: Option<u16> = line.prop_int("count")?;
+            match relation {
+                Relation::Within if ticks.is_none() => return Err(line.error("within needs ticks=")),
+                Relation::Never if ticks.is_some() || count.is_some() => return Err(line.error("never means nowhere in the fight: it takes neither ticks= nor count=")),
+                _ => {}
+            }
+            if count == Some(0) { return Err(line.error("count is at least 1")); }
+            temporal.push(Temporal {
+                relation, ticks, pattern: pattern(line, "kind")?,
+                on: line.prop_str("on").map(|_| role_named(line, "on")).transpose()?,
+                by: line.prop_str("by").map(|_| role_named(line, "by")).transpose()?,
+                count: count.unwrap_or(1),
+            });
+        }
+    }
+
+    let weight_at = at.kid("weight")?.ok_or_else(|| at.error("a storylet needs a `weight`"))?;
+    let weight: i32 = weight_at.arg_int(0)?;
+    if !(0..=1000).contains(&weight) { return Err(weight_at.error(format!("weight {weight} is out of range: weights are on the 0..=1000 significance scale"))); }
+    let present = at.kid("present")?.ok_or_else(|| at.error("a storylet needs a `present \"<phrase key>\"`"))?.arg_str(0)?;
+    if EVENT_KEYS.contains(&present) || COMPOSED_KEYS.contains(&present) { return Err(at.error(format!("present key `{present}` is the key of an event kind; a storylet needs a phrase key of its own"))); }
+    Ok(Draft { at, storylet: Storylet { name: name.to_owned(), kind: StoryletKind::Observe, anchor, roles, requires, temporal, weight, present: KeyId(0) }, present })
 }
 
 /// Compiles a narration directory against the battle pack it describes, writing
@@ -171,6 +328,15 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
     }
     if text.verbs.is_empty() { return Err(miette!("{}: at least one verbs table is required", dir.display())); }
 
+    // Storylets come first: their roles are the people a `present` phrase may name.
+    let drafts = of("storylet").map(storylet).collect::<Result<Vec<_>>>()?;
+    for (index, draft) in drafts.iter().enumerate() {
+        let names = |draft: &Draft<'_>| draft.storylet.roles.iter().map(|role| role.name.clone()).collect::<Vec<_>>();
+        if let Some(first) = drafts[..index].iter().find(|other| other.present == draft.present) && names(first) != names(draft) {
+            return Err(draft.at.error(format!("storylets presenting `{}` must cast the same roles in the same order: `{}` casts [{}]", draft.present, first.storylet.name, names(first).join(", "))));
+        }
+    }
+
     let key_of = |text: &mut NarrationPack, key: &str| -> KeyId {
         let index = text.keys.iter().position(|known| known == key).unwrap_or_else(|| { text.keys.push(key.to_owned()); text.keys.len() - 1 });
         KeyId(index as u16)
@@ -179,22 +345,44 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
         let at = At::top(source);
         at.allow(&["when"], &["text"])?;
         let key = at.arg_str(0)?;
-        if !EVENT_KEYS.contains(&key) && !COMPOSED_KEYS.contains(&key) { return Err(at.error(format!("unknown phrase key {key}"))); }
+        let presented = drafts.iter().find(|draft| draft.present == key);
+        if !EVENT_KEYS.contains(&key) && !COMPOSED_KEYS.contains(&key) && presented.is_none() { return Err(at.error(format!("unknown phrase key {key}: it is neither an event kind nor the `present` key of a storylet"))); }
+        let people: Vec<(&str, Role)> = match presented {
+            Some(draft) => draft.storylet.roles.iter().zip(Role::SLOTS).map(|(role, slot)| (role.name.as_str(), slot)).collect(),
+            None => roles(key).to_vec(),
+        };
         let when = conditions(at, &names, at.prop_str("when").unwrap_or(""))?;
-        let texts = at.named("text").map(|line| template(line, key, line.arg_str(0)?)).collect::<Result<Vec<_>>>()?;
+        let texts = at.named("text").map(|line| template(line, key, &people, line.arg_str(0)?)).collect::<Result<Vec<_>>>()?;
         if texts.is_empty() { return Err(at.error("a phrase needs at least one text")); }
         let key = key_of(&mut text, key);
         text.phrases.push(Phrase { key, when, texts });
     }
     for (index, key) in text.keys.iter().enumerate() { lock.push_str(&format!("key {key:?} {index}\n")); }
+    for draft in drafts {
+        let present = text.key(draft.present).ok_or_else(|| draft.at.error(format!("present key `{}` has no phrase: add a `phrase \"{}\"`", draft.present, draft.present)))?;
+        lock.push_str(&format!("storylet {:?} {}\n", draft.storylet.name, text.storylets.len()));
+        text.storylets.push(Storylet { present, ..draft.storylet });
+    }
     check(&text, &nodes, dir)?;
     Ok((text, lock))
 }
 
 /// No event may ever be silent: every kind needs a template that asks nothing of the
-/// moment and uses only holes that moment always fills.
+/// moment and uses only holes that moment always fills. A storylet's beat is held to the
+/// same: its `present` key needs a template that names nothing but its cast.
 fn check(text: &NarrationPack, nodes: &[SourceNode], dir: &Path) -> Result<()> {
-    let _ = nodes;
+    for storylet in &text.storylets {
+        let cast = |role: Role| Role::SLOTS.iter().position(|slot| *slot == role).is_some_and(|slot| slot < storylet.roles.len());
+        let has_fallback = text.phrases.iter().any(|phrase| phrase.key == storylet.present && phrase.when.is_empty() && phrase.texts.iter().any(|template| {
+            template.pieces.iter().all(|piece| match piece { Piece::Text(_) | Piece::Hole(Hole::Parties) => true, Piece::Hole(Hole::Person(role, _)) => cast(*role), Piece::Hole(_) => false })
+        }));
+        if !has_fallback {
+            let key = &text.keys[usize::from(storylet.present.0)];
+            let located = nodes.iter().find(|source| source.category() == "storylet" && source.name().ok() == Some(storylet.name.as_str()));
+            let message = format!("storylet `{}` can be left with nothing to say: `{key}` needs a `phrase \"{key}\"` with no `when` whose text names only its roles", storylet.name);
+            return Err(located.map_or_else(|| miette!("{}: {message}", dir.display()), |source| source.error(&message)));
+        }
+    }
     for key in EVENT_KEYS.iter().chain(COMPOSED_KEYS) {
         let id = text.key(key);
         let has_fallback = id.is_some_and(|id| text.phrases.iter().any(|phrase| phrase.key == id && phrase.when.is_empty() && phrase.texts.iter().any(|template| {
@@ -268,5 +456,92 @@ mod tests {
             assert!(error.contains(expected) && error.contains("zz-extra.kdl:"), "wanted `{expected}` in {error}");
             let _ = std::fs::remove_dir_all(dir);
         }
+    }
+
+    /// The error of compiling the shipped narration plus `extra`, on one line: the
+    /// rendered report wraps, and a wrapped message cannot be searched for a phrase.
+    fn rejection(name: &str, extra: &str) -> String {
+        let (dir, _) = with_extra(name, extra, None);
+        let message = compile_text_unlocked(&dir, &battle()).err().map(|error| error.to_string()).unwrap_or_default();
+        let _ = std::fs::remove_dir_all(dir);
+        message
+    }
+
+    /// A storylet that is sound apart from `body`, with a phrase for it to present.
+    fn storylet_source(kind: &str, body: &str, phrase: &str) -> String {
+        format!("storylet \"probe\" kind=\"{kind}\" {{\n{body}\n}}\n{phrase}\n")
+    }
+
+    const SOUND: &str = "    anchor on=\"died\"\n    role \"fallen\" from=\"event-actor\"\n    role \"killer\" from=\"event-target\"\n    weight 500\n    present \"probe-told\"";
+    const TOLD: &str = "phrase \"probe-told\" {\n    text \"{killer} outlived {fallen}.\"\n}";
+
+    #[test]
+    fn a_sound_storylet_compiles_with_its_roles_as_holes_and_a_dense_id_in_the_lock() {
+        let dir = root().join("content/battle-text");
+        let (shipped, _) = compile_text_unlocked(&dir, &battle()).unwrap();
+        let (scratch, error) = with_extra("storylet-ok", &storylet_source("observe", SOUND, TOLD), None);
+        assert!(error.is_empty(), "{error}");
+        let (text, lock) = compile_text_unlocked(&scratch, &battle()).unwrap();
+        let probe = text.storylets.last().unwrap();
+        assert_eq!((probe.name.as_str(), text.storylets.len()), ("probe", shipped.storylets.len() + 1));
+        assert!(lock.contains(&format!("storylet \"probe\" {}\n", shipped.storylets.len())), "ids are dense and follow source order");
+        assert_eq!(probe.anchor.kind as usize, EVENT_KEYS.iter().position(|key| *key == "died").unwrap());
+        // The second role fills the second person slot of the beat, whatever it is called.
+        let phrase = text.phrases.iter().find(|phrase| phrase.key == probe.present).unwrap();
+        assert_eq!(phrase.texts[0].pieces[0], Piece::Hole(Hole::Person(Role::Target, Form::Name)));
+        assert_eq!(NarrationPack::from_bytes(&text.to_bytes()).unwrap(), text);
+        let _ = std::fs::remove_dir_all(scratch);
+    }
+
+    #[test]
+    fn the_shipped_storylets_are_the_first_ten_shapes_each_with_three_ways_to_say_it() {
+        let (text, _) = compile_text_unlocked(&root().join("content/battle-text"), &battle()).unwrap();
+        for shape in ["first-blood", "rescue", "last-stand", "disarm", "comeback", "telegraph-punished", "friendly-fire", "rout-cascade", "ironic-reversal", "near-miss-spoil"] {
+            let found: Vec<&Storylet> = text.storylets.iter().filter(|storylet| storylet.name.starts_with(shape)).collect();
+            assert!(!found.is_empty(), "no storylet for {shape}");
+            for storylet in found {
+                assert!(storylet.roles.len() <= MAX_ROLES && (0..=1000).contains(&storylet.weight));
+                let variants: usize = text.phrases.iter().filter(|phrase| phrase.key == storylet.present).map(|phrase| phrase.texts.len()).sum();
+                assert!(variants >= 3, "{} can be said only {variants} ways", storylet.name);
+            }
+        }
+    }
+
+    #[test]
+    fn storylets_are_checked_before_any_fight_is_read() {
+        let role = |name: &str, from: &str| format!("    role \"{name}\" from=\"{from}\"\n");
+        let with = |line: &str| format!("{SOUND}\n    {line}");
+        let five_roles = format!("    anchor on=\"died\"\n{}{}    role \"c\" from=\"ally-of\" of=\"a\"\n    role \"d\" from=\"ally-of\" of=\"a\"\n    role \"e\" from=\"ally-of\" of=\"a\"\n    weight 500\n    present \"probe-told\"", role("a", "event-actor"), role("b", "event-target"));
+        let cases: Vec<(String, String, &str, &str)> = vec![
+            // (kind, body, phrase, expected)
+            ("offer".into(), SOUND.into(), TOLD, "storylet kind `offer` is not accepted yet"),
+            ("event".into(), SOUND.into(), TOLD, "storylet kind `event` is not accepted yet"),
+            ("observe".into(), SOUND.replace("on=\"died\"", "on=\"perished\""), TOLD, "unknown event kind perished"),
+            ("observe".into(), with("before kind=\"perished\" on=\"fallen\""), TOLD, "unknown event kind perished"),
+            ("observe".into(), with("require \"is-tall\" of=\"fallen\""), TOLD, "unknown predicate is-tall"),
+            ("observe".into(), with("require \"desperate\" of=\"bystander\""), TOLD, "unknown role bystander"),
+            ("observe".into(), with("within ticks=20 kind=\"downed\" on=\"bystander\""), TOLD, "unknown role bystander"),
+            ("observe".into(), five_roles, TOLD, "at most 4 roles"),
+            ("observe".into(), SOUND.replace("from=\"event-target\"", "from=\"event-other\""), TOLD, "role `killer` is not reachable from the anchor: died events have no event-other"),
+            ("observe".into(), SOUND.replace("role \"killer\" from=\"event-target\"", "role \"killer\" from=\"ally-of\" of=\"friend\"\n    role \"friend\" from=\"event-target\""), "phrase \"probe-told\" {\n    text \"{killer} outlived {fallen}.\"\n}", "role `killer` is not reachable from the anchor: `friend` is not a role declared before it"),
+            ("observe".into(), SOUND.replace("role \"killer\" from=\"event-target\"", "role \"killer\" from=\"member-of-winning-side\"\n    role \"other\" from=\"member-of-losing-side\""), TOLD, "would be a cross product"),
+            ("observe".into(), SOUND.into(), "", "present key `probe-told` has no phrase"),
+            ("observe".into(), SOUND.into(), "phrase \"probe-told\" {\n    text \"{bystander} watched {fallen} die.\"\n}", "unknown hole {bystander} for probe-told; roles here: fallen, killer"),
+            ("observe".into(), SOUND.replace("weight 500", "weight 1001"), TOLD, "weight 1001 is out of range"),
+            ("observe".into(), SOUND.into(), "phrase \"probe-told\" when=\"person=true\" {\n    text \"{killer} outlived {fallen}.\"\n}", "can be left with nothing to say"),
+            ("observe".into(), SOUND.into(), "phrase \"probe-told\" {\n    text \"{killer} took {fallen}'s {item}.\"\n}", "can be left with nothing to say"),
+            ("observe".into(), with("require \"degree\" is=\"miss\""), TOLD, "degree is asked of a blow"),
+            ("observe".into(), SOUND.replace("on=\"died\"", "on=\"died\" where=\"landed\""), TOLD, "qualifier landed applies to attack-resolved events, not died"),
+            ("observe".into(), SOUND.replace("present \"probe-told\"", "present \"died\""), "", "is the key of an event kind"),
+            ("observe".into(), with("never ticks=10 kind=\"fled\" on=\"fallen\""), TOLD, "never means nowhere in the fight"),
+        ];
+        for (kind, body, phrase, expected) in cases {
+            let error = rejection("storylet-checks", &storylet_source(&kind, &body, phrase));
+            assert!(error.contains(expected) && error.contains("zz-extra.kdl:"), "wanted `{expected}` with a file and line in {error}");
+        }
+        // Two storylets may share their words only if they cast the same people in the same order.
+        let second = "storylet \"probe-two\" kind=\"observe\" {\n    anchor on=\"died\"\n    role \"killer\" from=\"event-target\"\n    role \"fallen\" from=\"event-actor\"\n    weight 500\n    present \"probe-told\"\n}\n";
+        let error = rejection("storylet-shared", &format!("{}{second}", storylet_source("observe", SOUND, TOLD)));
+        assert!(error.contains("must cast the same roles in the same order") && error.contains("zz-extra.kdl:"), "{error}");
     }
 }

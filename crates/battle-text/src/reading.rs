@@ -1,5 +1,6 @@
 //! Reading a battle: the Log reduced into beats. A beat is the unit of narration: one
-//! action's resolution with everything it caused, cast into roles and weighed.
+//! action's resolution with everything it caused, cast into roles and weighed, or a
+//! story shape a storylet recognized across several such moments.
 
 use a2_battle::ids::*;
 use a2_battle::pack::{BattlePack, EquipKind, GuardKind, Leave};
@@ -9,6 +10,7 @@ use a2_battle::{Battle, Recorder};
 
 use crate::dossier::Dossier;
 use crate::pack::{Ending, NarrationPack};
+use crate::storylet::Matcher;
 
 /// Everything the narrator is given. It never sees the world, only this.
 #[derive(Clone, Copy)]
@@ -35,6 +37,8 @@ pub struct Features {
     pub actor: Option<ActorId>,
     pub target: Option<ActorId>,
     pub other: Option<ActorId>,
+    /// A fourth person: only a storylet's cast reaches this far.
+    pub fourth: Option<ActorId>,
     pub ability: Option<AbilityId>,
     pub channel: Option<ChannelId>,
     /// The acting combatant's weapon at that moment.
@@ -46,6 +50,8 @@ pub struct Features {
     pub part_of: Option<ActorId>,
     /// The struck part was holding its owner's weapon of this family.
     pub part_holds: Option<FamilyId>,
+    /// What that part had already come to before this moment; `Wounded` once it carried any wound.
+    pub part_was: Option<Condition>,
     pub degree: Option<Degree>,
     pub severity: u8,
     pub wound: Option<WoundId>,
@@ -72,13 +78,15 @@ pub struct Features {
 }
 
 #[derive(Clone, Debug)]
-pub struct Beat {
+pub struct Beat<'a> {
+    /// Its index in `Reading::beats`.
     pub id: u32,
-    /// Index of the event that opened the beat.
+    /// Index of the event that opened the beat; a storylet's anchor.
     pub root: usize,
     /// Index of the event the beat is named for.
     pub lead: usize,
-    pub key: &'static str,
+    /// The phrase key that tells it: an event kind, or a storylet's `present` key.
+    pub key: &'a str,
     pub features: Features,
     /// Every event the beat accounts for, ascending.
     pub evidence: Vec<EventId>,
@@ -103,7 +111,10 @@ struct Holding {
 
 pub struct Reading<'a> {
     pub source: Source<'a>,
-    pub beats: Vec<Beat>,
+    /// The moments of the fight in log order, then the beats storylets recognized.
+    pub beats: Vec<Beat<'a>>,
+    /// Beat ids in the order they are told: each moment, then what storylets made of it.
+    pub order: Vec<u32>,
     /// For each event (by position in the log), the beat that accounts for it.
     pub owner: Vec<Option<u32>>,
     pub duel: bool,
@@ -154,9 +165,14 @@ impl<'a> Reading<'a> {
             let vitality = fighter.gauges[pack.core.vitality.index()];
             Holding { actor: fighter.id, weapon, natural, vitality: vitality.cur, vitality_max: vitality.max.max(1) }
         }).collect();
+        let vitals: Vec<(ActorId, i32, i32)> = opening.state().actors.iter().map(|fighter| { let vitality = fighter.gauges[pack.core.vitality.index()]; (fighter.id, vitality.cur, vitality.max) }).collect();
+        // What each part has come to so far, for telling a blow to a place already hurt.
+        let mut worn: Vec<(ActorId, PartId, Condition)> = opening.state().actors.iter().flat_map(|fighter| {
+            fighter.parts.iter().enumerate().filter(|(_, part)| part.condition != Condition::Sound).map(|(index, part)| (fighter.id, PartId(index as u8), part.condition))
+        }).collect();
         let root = events.first().map(|event| event.id);
         let mut owner: Vec<Option<u32>> = vec![None; events.len()];
-        let mut beats: Vec<Beat> = Vec::new();
+        let mut beats: Vec<Beat<'a>> = Vec::new();
         let mut hits = 0;
         for (index, event) in events.iter().enumerate() {
             let parent = event.cause.filter(|cause| Some(*cause) != root).and_then(|cause| source.index_of(cause)).and_then(|at| owner[at]);
@@ -182,6 +198,7 @@ impl<'a> Reading<'a> {
                     features.degree = Some(degree);
                     features.part = location;
                     features.part_of = Some(target);
+                    features.part_was = location.map(|part| worn.iter().find(|(owner, known, _)| *owner == target && *known == part).map_or(Condition::Sound, |entry| entry.2));
                     if let Some(at) = hold(attacker) {
                         let wielded = holdings[at].weapon.map(|(equipment, provenance, _)| (equipment, provenance)).or(holdings[at].natural.map(|equipment| (equipment, 0)));
                         if let Some((equipment, provenance)) = wielded {
@@ -209,10 +226,12 @@ impl<'a> Reading<'a> {
                     if let Some(at) = hold(target) { holdings[at].vitality = (holdings[at].vitality - vitality).max(0); }
                 }
                 EventKind::WoundCreated { target, part, kind, severity } => {
+                    wear(&mut worn, target, part, Condition::Wounded);
                     if severity >= features.severity { features.severity = severity; features.wound = Some(kind); }
                     if features.target.is_none() { features.target = Some(target); features.part = Some(part); features.part_of = Some(target); }
                 }
                 EventKind::PartConditionChanged { actor, part, to, .. } => {
+                    wear(&mut worn, actor, part, to);
                     if features.condition.is_none_or(|known| to > known) { features.condition = Some(to); }
                     if features.actor.is_none() { features.actor = Some(actor); features.part = Some(part); features.part_of = Some(actor); }
                 }
@@ -286,9 +305,42 @@ impl<'a> Reading<'a> {
                 EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::ZoneChanged { .. } => {}
             }
         }
-        let mut reading = Reading { source, beats, owner, duel: source.setup.combatants.len() == 2, hits };
+        let mut reading = Reading { source, beats, order: Vec::new(), owner, duel: source.setup.combatants.len() == 2, hits };
+        // Moments are weighed by what happened in them; what storylets add carries its authored weight.
         reading.weigh();
+        reading.recognize(&vitals);
         reading
+    }
+
+    /// Adds a beat for every story shape the pack's storylets find in the log, and fixes
+    /// the order of telling: an interpretation follows the moment its anchor belongs to.
+    fn recognize(&mut self, vitals: &[(ActorId, i32, i32)]) {
+        let source = self.source;
+        let text: &'a NarrationPack = source.text;
+        let moments = self.beats.len();
+        let mut after: Vec<Vec<u32>> = vec![Vec::new(); moments];
+        if !text.storylets.is_empty() {
+            for found in Matcher::new(source, vitals).matches() {
+                let storylet = &text.storylets[usize::from(found.storylet)];
+                let Some(home) = self.owner[found.anchor] else { continue; };
+                // The words can draw on the moment the shape was found in: its place, weapon and wound.
+                let mut features = self.beats[home as usize].features.clone();
+                match source.log.events[found.anchor].kind {
+                    EventKind::WoundCreated { target, part, kind, severity } => { features.part = Some(part); features.part_of = Some(target); features.wound = Some(kind); features.severity = severity; }
+                    EventKind::PartSevered { actor, part, .. } | EventKind::PartConditionChanged { actor, part, .. } => { features.part = Some(part); features.part_of = Some(actor); }
+                    EventKind::ItemDropped { equipment, .. } => features.item = Some(equipment),
+                    EventKind::ActionInterrupted { ability, .. } => features.ability = Some(ability),
+                    EventKind::StatusApplied { status, .. } => features.status = Some(status),
+                    _ => {}
+                }
+                let role = |index: usize| found.cast.get(index).copied();
+                (features.actor, features.target, features.other, features.fourth) = (role(0), role(1), role(2), role(3));
+                let id = self.beats.len() as u32;
+                after[home as usize].push(id);
+                self.beats.push(Beat { id, root: found.anchor, lead: found.anchor, key: text.keys[usize::from(storylet.present.0)].as_str(), features, evidence: found.evidence, span: found.span, significance: storylet.weight, followups: Vec::new(), storylet: Some(found.storylet) });
+            }
+        }
+        self.order = (0..moments as u32).flat_map(|id| std::iter::once(id).chain(after[id as usize].iter().copied())).collect();
     }
 
     /// Names each beat for its heaviest event and weighs it.
@@ -318,9 +370,21 @@ impl<'a> Reading<'a> {
             let rest: i32 = positions.iter().map(|&index| weight(index)).sum::<i32>() - heaviest;
             beat.significance = (heaviest + rest / 8).clamp(0, 1000);
             let line = source.text.line_threshold;
-            let redundant = |kind: &EventKind| matches!(kind, EventKind::StatusApplied { status, .. } if Some(*status) == source.pack.core.downed || Some(*status) == source.pack.core.disarmed || Some(*status) == source.pack.core.stabilized);
+            // A rout is told as the rout: not also as the state that names it, nor as the wavering that led there in the same breath.
+            let routs = |actor: ActorId| positions.iter().any(|&index| matches!(events[index].kind, EventKind::Routed { actor: routed } if routed == actor));
+            let core = &source.pack.core;
+            let redundant = |kind: &EventKind| matches!(kind, EventKind::StatusApplied { actor, status, .. } if Some(*status) == core.downed || Some(*status) == core.disarmed || Some(*status) == core.stabilized
+                || ((Some(*status) == core.broken || Some(*status) == core.shaken) && routs(*actor)));
             beat.followups = positions.iter().copied().filter(|&index| index != beat.lead && weight(index) >= line && followup(&events[index].kind) && !redundant(&events[index].kind)).collect();
         }
+    }
+}
+
+/// Records that a part has come to at least `condition`.
+fn wear(worn: &mut Vec<(ActorId, PartId, Condition)>, actor: ActorId, part: PartId, condition: Condition) {
+    match worn.iter_mut().find(|(owner, known, _)| *owner == actor && *known == part) {
+        Some(entry) => entry.2 = entry.2.max(condition),
+        None => worn.push((actor, part, condition)),
     }
 }
 

@@ -4,6 +4,7 @@
 pub mod bench;
 pub mod bounds;
 pub mod check;
+pub mod coverage;
 pub mod diff;
 pub mod fuzz;
 pub mod invariants;
@@ -14,6 +15,8 @@ pub mod relations;
 pub mod sweep;
 pub mod tell;
 
+#[cfg(test)]
+mod storylet_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

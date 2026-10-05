@@ -1,7 +1,8 @@
 //! Battle narration: turns a battle's Log into beats and prose.
 //!
 //! The engine emits typed events and nothing else. This crate reads them: it groups
-//! events into beats, weighs them, and realizes them through an authored phrasebook
+//! events into beats, recognizes story shapes among them with authored storylets,
+//! weighs them, and realizes them through an authored phrasebook
 //! at a chosen tier (headline, summary, full) and viewpoint. It sees the fight and a
 //! [`Dossier`], never the world, and nothing it produces can reach back into a battle.
 #![deny(clippy::float_arithmetic)]
@@ -12,8 +13,10 @@ pub mod narrate;
 pub mod pack;
 pub mod reading;
 pub mod sheet;
+pub mod storylet;
 
 pub use dossier::{Dossier, ItemCard, PersonCard, Pronouns};
 pub use narrate::{Narration, Narrator, Sentence, Tier, narrate};
 pub use pack::NarrationPack;
 pub use reading::{Beat, Features, Reading, Source, Viewpoint};
+pub use storylet::{Match, Matcher, Storylet};

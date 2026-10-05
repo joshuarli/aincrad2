@@ -1,0 +1,289 @@
+// Story shapes recognized in a finished fight, and the words for them.
+//
+// A storylet starts from each event of its anchor kind, casts its roles from that
+// event's people and their sides, and checks its predicates against the log. A match
+// becomes a beat told just after the moment it interprets. A storylet holds no prose:
+// `present` names the phrases below, which may use the storylet's roles as people and
+// the place, weapon, wound, item and technique of the anchoring moment.
+//
+// Each wording says what the moment alone could not: what came before it, or after.
+
+// ── first blood ──────────────────────────────────────────────────────────────────
+
+storylet "first-blood" kind="observe" {
+    anchor on="wound-created"
+    role "striker" from="event-actor"
+    role "bled" from="event-target"
+    require "first-of-kind"
+    require "different-side" a="striker" b="bled"
+    weight 420
+    present "first-blood"
+}
+phrase "first-blood" {
+    text "First blood went to {striker}."
+    text "{striker} had drawn first blood."
+    text "{bled} was the first to bleed, and {striker} the one who saw to it."
+    text "Until then nobody had been hurt. {striker} changed that, and {bled} paid for it."
+}
+phrase "first-blood" when="channel=slash" {
+    text "First blood went to {striker}: a line opened across {bled}'s {part}."
+    text "That was the first blood of the fight, {bled}'s, off the edge of {striker}'s {weapon}."
+    text "{bled} was the first to bleed, from the {part}, where {striker}'s edge had been."
+}
+phrase "first-blood" when="family=spear" {
+    text "First blood went to {striker}, whose point had found {bled}'s {part}."
+    text "That was the first blood of the fight, {bled}'s, on the point of {striker}'s {weapon}."
+    text "{bled} was the first to bleed, from a hole in the {part} that {striker} had put there."
+}
+phrase "first-blood" when="family=bite" {
+    text "The first blood of the fight was {bled}'s, and it was on {striker}'s teeth."
+    text "{striker} was the first to taste blood: {bled}'s, from the {part}."
+    text "{bled} bled first, from the {part}, where {striker} had got {striker.their} teeth in."
+}
+phrase "first-blood" when="channel=blunt" {
+    text "That was the first blow of the fight to tell, and it was {striker}'s, on {bled}'s {part}."
+    text "{bled} was the first to be really hurt, where {striker}'s {weapon} had caught {bled.their} {part}."
+    text "Until then nothing had landed that mattered. {striker} changed that on {bled}'s {part}."
+}
+
+// ── rescue ───────────────────────────────────────────────────────────────────────
+// Two shapes: stepping into a second blow meant for someone already hurt by the same
+// enemy, and going back for the fallen.
+
+storylet "rescue-interposed" kind="observe" {
+    anchor on="intercepted"
+    role "rescuer" from="event-actor"
+    role "rescued" from="event-target"
+    role "threat" from="event-other"
+    require "was-endangered" of="rescued"
+    before ticks=60 kind="wound-created" on="rescued" by="threat"
+    weight 700
+    present "rescue-interposed"
+}
+phrase "rescue-interposed" {
+    text "{threat} had hurt {rescued} once already and came back to finish it, and found {rescuer} there instead."
+    text "{rescued} was bleeding from {threat}'s last blow when the next one came; {rescuer} made sure it never arrived."
+    text "It should have been the end of {rescued}, hurt as {rescued.they} already had been. {rescuer} stood in the way of it."
+    text "{rescuer} had seen what {threat} did to {rescued} the first time, and would not allow a second."
+}
+
+storylet "rescue-tended" kind="observe" {
+    anchor on="stabilized"
+    role "rescuer" from="event-target"
+    role "rescued" from="event-actor"
+    role "downer" from="enemy-of" of="rescued"
+    require "distinct" a="rescuer" b="rescued"
+    before kind="downed" on="rescued" by="downer"
+    // Below the summary's threshold: there the rescue itself is always told, and this would only say it twice.
+    weight 380
+    present "rescue-tended"
+}
+phrase "rescue-tended" {
+    text "{rescued} had lain where {downer} left {rescued.them} ever since; {rescuer} had not forgotten."
+    text "{downer} had put {rescued} on the ground to die there. {rescuer} did not let it end that way."
+    text "{rescued} lived because {rescuer} came back for {rescued.them}, after what {downer} had done."
+    text "What {downer} had begun on {rescued}, {rescuer} undid with both hands and a strip of cloth."
+}
+
+// ── last stand ───────────────────────────────────────────────────────────────────
+
+storylet "last-stand" kind="observe" {
+    anchor on="attack-resolved"
+    role "stander" from="event-actor"
+    role "lost" from="ally-of" of="stander"
+    require "last-standing" of="stander"
+    require "outnumbered" of="stander"
+    require "out-of-fight" of="lost"
+    // A stand, not a moment: they went on striking, and never ran.
+    after kind="attack-resolved" by="stander" count=2
+    never kind="fled" on="stander"
+    weight 520
+    present "last-stand"
+}
+phrase "last-stand" {
+    text "With {lost} out of it, {stander} was fighting alone now, and still fighting."
+    text "{stander} was the last of them. {lost} could do nothing more, and nobody else was left to stand beside {stander.them}."
+    text "There was nobody left beside {stander}: not {lost}, not anyone. {stander} fought on regardless."
+    text "{stander} had no one left to fight beside since {lost} was lost, and did not stop for that."
+}
+phrase "last-stand" when="person=false" {
+    text "{stander} was the last of {stander.their} kind still in the fight, with {lost} gone, and did not run yet."
+    text "With {lost} gone, {stander} fought on alone, cornered and no less dangerous for it."
+    text "Nothing was left of the pack around {stander} now that {lost} was gone. {stander} kept coming all the same."
+}
+
+// ── disarm ───────────────────────────────────────────────────────────────────────
+
+storylet "disarm" kind="observe" {
+    anchor on="item-dropped"
+    role "disarmer" from="event-target"
+    role "disarmed" from="event-actor"
+    require "different-side" a="disarmer" b="disarmed"
+    never kind="item-recovered" on="disarmed"
+    weight 560
+    present "disarm"
+}
+phrase "disarm" {
+    text "{disarmer} had disarmed {disarmed}, and {disarmed} never got the weapon back."
+    text "{disarmed} fought the rest of it without the weapon {disarmer} had struck from {disarmed.their} grip."
+    text "What {disarmer} had knocked out of {disarmed}'s hand stayed where it fell until the fight was over."
+}
+phrase "disarm" when="person=true" {
+    text "{disarmer} had disarmed {disarmed}, and the {item} stayed on the ground for the rest of the fight."
+    text "{disarmed} never held the {item} again: {disarmer} had seen to that."
+    text "The {item} lay where {disarmer} had made {disarmed} drop it, and {disarmed} never found the moment to take it up."
+}
+phrase "disarm" when="person=false" {
+    text "{disarmer} had torn the {item} out of {disarmed}'s grip, and {disarmed} never got it back."
+    text "{disarmed} never held the {item} again after {disarmer} had finished with that hand."
+    text "The {item} lay where {disarmer} had made {disarmed} drop it until the fight was done."
+}
+
+// ── comeback ─────────────────────────────────────────────────────────────────────
+
+storylet "comeback" kind="observe" {
+    anchor on="died"
+    role "hero" from="event-target"
+    role "fallen" from="event-actor"
+    require "different-side" a="hero" b="fallen"
+    require "trailed" a="hero" b="fallen" bands=2
+    require "survived" of="hero"
+    require "side-won" of="hero"
+    weight 620
+    present "comeback"
+}
+phrase "comeback" {
+    text "{hero} had been one blow from the end, and it was {fallen} who lay dead."
+    text "A moment earlier nobody would have given much for {hero}'s chances. {fallen} was dead all the same."
+    text "{hero} was barely standing when {fallen} died, but standing, and that was the difference."
+    text "It had been going against {hero} for a long time. It was {fallen} who did not walk away."
+}
+
+// ── telegraph punished ───────────────────────────────────────────────────────────
+
+storylet "telegraph-punished" kind="observe" {
+    anchor on="action-interrupted"
+    role "punisher" from="event-target"
+    role "caught" from="event-actor"
+    require "different-side" a="punisher" b="caught"
+    before ticks=40 kind="action-intent-observed" on="caught" by="punisher"
+    weight 480
+    present "telegraph-punished"
+}
+phrase "telegraph-punished" {
+    text "{punisher} had seen it coming and struck while {caught} was still winding up."
+    text "{caught} showed too much, too early, and {punisher} hit {caught.them} in the middle of it."
+    text "{punisher} read {caught}'s intent before it became a blow, and answered first."
+}
+phrase "telegraph-punished" when="knows=true" {
+    text "{punisher} had seen the {ability} coming and struck while {caught} was still setting it up."
+    text "{caught} showed the {ability} too early, and {punisher} hit {caught.them} before it was half begun."
+    text "{punisher} knew a {ability} when one was being readied, and did not wait for it."
+}
+phrase "telegraph-punished" when="person=false" {
+    text "{punisher} had caught the movement and was on {caught} before {caught.they} could finish it."
+    text "{caught} drew back to strike and gave {punisher} the opening {punisher.they} had been waiting for."
+    text "{punisher} went in while {caught} was still gathering for the blow."
+}
+
+// ── friendly fire ────────────────────────────────────────────────────────────────
+
+storylet "friendly-fire" kind="observe" {
+    anchor on="attack-resolved" where="landed"
+    role "striker" from="event-actor"
+    role "struck" from="event-target"
+    require "same-side" a="striker" b="struck"
+    require "distinct" a="striker" b="struck"
+    weight 600
+    present "friendly-fire"
+}
+phrase "friendly-fire" {
+    text "That blow was {striker}'s, and {struck} was on {striker.their} own side."
+    text "{striker} had struck one of {striker.their} own: {struck}, who had been standing too close."
+    text "It was no enemy that hurt {struck} then. It was {striker}."
+    text "{struck} had not been watching for a blow from {striker}, and had no reason to."
+}
+
+// ── rout cascade ─────────────────────────────────────────────────────────────────
+// Nerve goes the way a wall does: one stone, then the next. The same shape whether the
+// first one's nerve only broke or they were already running.
+
+storylet "rout-cascade" kind="observe" {
+    anchor on="routed"
+    role "follower" from="event-actor"
+    role "first" from="ally-of" of="follower"
+    before ticks=120 kind="routed" on="first"
+    weight 560
+    present "rout-cascade"
+}
+storylet "rout-cascade-after-flight" kind="observe" {
+    anchor on="routed"
+    role "follower" from="event-actor"
+    role "first" from="ally-of" of="follower"
+    before ticks=120 kind="fled" on="first"
+    weight 560
+    present "rout-cascade"
+}
+phrase "rout-cascade" {
+    text "{first} had broken first, and {follower} had watched it happen; now it was {follower}'s turn."
+    text "Fear had gone from {first} to {follower} like fire along a rope."
+    text "{follower} had held until {first} gave way. After that there was nothing left to hold for."
+    text "One had gone already: {first}. {follower} was the next, and it was becoming a rout."
+}
+
+// ── ironic reversal ──────────────────────────────────────────────────────────────
+
+// Killed by the one you maimed, or by the one whose weapon you struck away.
+
+storylet "ironic-reversal" kind="observe" {
+    anchor on="died"
+    role "avenger" from="event-target"
+    role "fallen" from="event-actor"
+    require "different-side" a="avenger" b="fallen"
+    before kind="part-severed" on="avenger" by="fallen"
+    weight 680
+    present "ironic-reversal"
+}
+phrase "ironic-reversal" {
+    text "{fallen} had maimed {avenger} and not finished the work; it was {avenger} who finished {fallen}."
+    text "The one {fallen} had maimed was the one who killed {fallen.them}: {avenger}, with what was left."
+    text "{fallen} had left {avenger} short a limb and with a reason. The reason turned out to be enough."
+    text "{avenger} killed {fallen} with what {fallen} had left {avenger.them} to fight with."
+}
+
+storylet "ironic-reversal-disarmed" kind="observe" {
+    anchor on="died"
+    role "avenger" from="event-target"
+    role "fallen" from="event-actor"
+    require "different-side" a="avenger" b="fallen"
+    before kind="item-dropped" on="avenger" by="fallen"
+    weight 600
+    present "reversal-disarmed"
+}
+phrase "reversal-disarmed" {
+    text "{fallen} had struck the weapon out of {avenger}'s hand and thought the matter settled; {avenger} killed {fallen.them} regardless."
+    text "It was the one {fallen} had disarmed who killed {fallen.them}: {avenger}."
+    text "{fallen} had seen {avenger} empty-handed once in this fight, and died at {avenger}'s hands anyway."
+    text "Disarming {avenger} had not been enough. {fallen} learned that last of all."
+}
+
+// ── near miss ────────────────────────────────────────────────────────────────────
+
+storylet "near-miss-spoil" kind="observe" {
+    anchor on="attack-resolved"
+    role "spared" from="event-target"
+    role "striker" from="event-actor"
+    require "degree" is="miss"
+    require "different-side" a="spared" b="striker"
+    require "desperate" of="spared"
+    require "survived" of="spared"
+    require "side-won" of="spared"
+    weight 500
+    present "near-miss-spoil"
+}
+phrase "near-miss-spoil" {
+    text "Had that blow of {striker}'s landed, {spared} would not have seen the end of the fight. It did not land."
+    text "{spared} had nothing left to take another blow with, and {striker} missed. The fight turned on it."
+    text "That miss was the one {striker} could not afford: {spared} was all but finished, and lived to win."
+    text "{spared} should have died there. {striker} struck wide, and {spared} walked off the field afterward."
+}

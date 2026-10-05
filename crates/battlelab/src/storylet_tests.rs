@@ -1,0 +1,543 @@
+//! Battle storylets: a positive and a near-miss fixture for each shipped shape, the bounds
+//! on casting, their place in narration, and the proof that recognizing a story never
+//! touches the fight it was found in.
+
+use a2_battle::record::{Condition, Degree, Event, EventKind, Log};
+use a2_battle::{AbilityId, ActorId, Battle, ChannelId, CombatantSetup, EquipmentId, EventId, PartId, Recorder, Setup, SideId, SideResult, WoundId};
+use a2_battle_text::narrate::{Tier, narrate};
+use a2_battle_text::reading::{Reading, Source, Viewpoint};
+use a2_battle_text::storylet::{CastRole, MAX_CANDIDATES, MAX_ROLES, Matcher, Pattern, Relation, RoleSource, Storylet, StoryletKind, Temporal};
+use a2_battle_text::{Dossier, PersonCard, Pronouns};
+
+use crate::lab::Lab;
+use crate::tests::lab;
+
+fn human(lab: &Lab, id: u16, side: u8) -> CombatantSetup {
+    let species = lab.pack.species.iter().position(|def| def.name == "human").unwrap();
+    let sword = sword(lab);
+    CombatantSetup {
+        id: ActorId(id), side: SideId(side), species: a2_battle::SpeciesId(species as u16), body: lab.pack.species[species].body, attributes: vec![], build: Default::default(),
+        equipment: vec![a2_battle::Equipped { slot: lab.pack.equipment[sword.index()].slot, equipment: sword, integrity: 100, provenance: 0 }], consumables: vec![], injuries: vec![], start_gauges: vec![],
+        knowledge: vec![], doctrine: lab.pack.species[species].doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
+    }
+}
+
+fn sword(lab: &Lab) -> EquipmentId { EquipmentId(lab.pack.equipment.iter().position(|def| def.name == "longsword").unwrap() as u16) }
+
+/// A fight between the given `(actor, side)` pairs; nothing in it is ever resolved.
+fn setup(lab: &Lab, fighters: &[(u16, u8)]) -> Setup {
+    let mut sides: Vec<u8> = fighters.iter().map(|(_, side)| *side).collect();
+    sides.sort();
+    sides.dedup();
+    Setup { seed: 1, limits: a2_battle::Limits { max_events: 20_000, max_ticks: 3000 }, arena: a2_battle::Arena { zones: vec![], bands: 1 },
+        sides: sides.into_iter().map(|side| a2_battle::SideSetup { id: SideId(side), objective: a2_battle::Objective::Kill, orders: vec![] }).collect(),
+        combatants: fighters.iter().map(|(id, side)| human(lab, *id, *side)).collect(), script: vec![] }
+}
+
+/// The humanoid's sword arm: a part a blow can land on, cripple or take off.
+const ARM: PartId = PartId(4);
+
+/// A hand-written log. Event ids are positions; every helper returns the id of the
+/// last event it wrote, to hang consequences from.
+struct Script {
+    events: Vec<Event>,
+}
+
+impl Script {
+    fn new() -> Script { Script { events: vec![Event { id: EventId(0), tick: 0, cause: None, kind: EventKind::BattleStarted }] } }
+
+    fn at(&mut self, tick: u32, cause: Option<u32>, kind: EventKind) -> u32 {
+        let id = self.events.len() as u32;
+        assert!(self.events.last().is_none_or(|last| last.tick <= tick), "a log runs forward in time");
+        self.events.push(Event { id: EventId(id), tick, cause: cause.map(EventId), kind });
+        id
+    }
+
+    /// A blow and how well it landed. Nothing follows from it until a helper says so.
+    fn blow(&mut self, tick: u32, attacker: u16, target: u16, degree: Degree) -> u32 {
+        self.at(tick, None, EventKind::AttackResolved { attacker: ActorId(attacker), target: ActorId(target), ability: AbilityId(0), location: Some(ARM), margin: 0, degree })
+    }
+
+    /// A blow that lands, costs `vitality` and leaves a wound. Returns the damage event.
+    fn wound(&mut self, tick: u32, attacker: u16, target: u16, vitality: i32) -> u32 {
+        let blow = self.blow(tick, attacker, target, Degree::Hit);
+        let damage = self.at(tick, Some(blow), EventKind::DamageApplied { target: ActorId(target), by: Some(ActorId(attacker)), part: Some(ARM), channel: ChannelId(0), amount: vitality, vitality });
+        self.at(tick, Some(damage), EventKind::WoundCreated { target: ActorId(target), part: ARM, kind: WoundId(0), severity: 1 });
+        damage
+    }
+
+    /// A blow that ruins the sword arm. Returns the condition change, which is what a
+    /// dropped weapon or a severing hangs from.
+    fn maim(&mut self, tick: u32, attacker: u16, target: u16, to: Condition) -> u32 {
+        let damage = self.wound(tick, attacker, target, 1);
+        self.at(tick, Some(damage), EventKind::PartConditionChanged { actor: ActorId(target), part: ARM, from: Condition::Sound, to })
+    }
+
+    /// Closes the fight: the first side given won, the others lost.
+    fn end(mut self, tick: u32, sides: &[u8]) -> Log {
+        for (index, side) in sides.iter().enumerate() { self.at(tick, None, EventKind::SideResolved { side: SideId(*side), result: if index == 0 { SideResult::Won } else { SideResult::Lost } }); }
+        self.at(tick, None, EventKind::BattleEnded { stalled: false });
+        Log { events: self.events }
+    }
+}
+
+fn dossier(setup: &Setup) -> Dossier {
+    Dossier { people: setup.combatants.iter().map(|combatant| PersonCard { actor: combatant.id, name: format!("P{}", combatant.id.0), pronouns: Pronouns::They, traits: vec![], history: vec![] }).collect(), relations: vec![], items: vec![] }
+}
+
+/// The storylet beats a log yields: `(storylet name, cast in role order)`.
+/// Checks on the way that every beat is well formed and that casting stayed in bounds.
+fn recognized(lab: &Lab, setup: &Setup, log: &Log) -> Vec<(String, Vec<u16>)> {
+    let dossier = dossier(setup);
+    let source = Source { pack: &lab.pack, text: &lab.text, setup, dossier: &dossier, log, trace: None };
+    let reading = Reading::new(source);
+    let matcher = Matcher::open(source);
+    let mut found = Vec::new();
+    for beat in reading.beats.iter().filter(|beat| beat.storylet.is_some()) {
+        let storylet = &lab.text.storylets[usize::from(beat.storylet.unwrap())];
+        let cast: Vec<ActorId> = [beat.features.actor, beat.features.target, beat.features.other, beat.features.fourth].into_iter().take(storylet.roles.len()).map(|actor| actor.expect("every role is cast")).collect();
+        // Bounded casting: no more roles than a sentence can hold, no more candidates than the cap.
+        assert!(storylet.roles.len() <= MAX_ROLES, "{} casts {} roles", storylet.name, storylet.roles.len());
+        for role in 0..storylet.roles.len() {
+            let candidates = matcher.candidates(storylet, role, beat.root, &cast[..role]);
+            assert!(candidates.len() <= MAX_CANDIDATES, "{} role {} had {} candidates", storylet.name, storylet.roles[role].name, candidates.len());
+            assert!(candidates.contains(&cast[role]), "{} cast {:?} as {}, who was not a candidate", storylet.name, cast[role], storylet.roles[role].name);
+        }
+        // The beat is what the composer expects of any beat.
+        assert_eq!(beat.key, lab.text.keys[usize::from(storylet.present.0)]);
+        assert_eq!(beat.significance, storylet.weight);
+        assert!(beat.evidence.contains(&log.events[beat.root].id), "the anchor is evidence");
+        assert!(beat.evidence.windows(2).all(|pair| pair[0] < pair[1]), "evidence is ascending and distinct");
+        let ticks: Vec<u32> = beat.evidence.iter().map(|id| log.get(*id).unwrap().tick).collect();
+        assert_eq!(beat.span, (*ticks.iter().min().unwrap(), *ticks.iter().max().unwrap()));
+        found.push((storylet.name.clone(), cast.iter().map(|actor| actor.0).collect()));
+    }
+    // Whatever was recognized can be said, at every tier, with no hole left open.
+    for tier in [Tier::Full, Tier::Summary, Tier::Headline] {
+        for sentence in narrate(&reading, tier, Viewpoint::Omniscient).sentences { assert!(!sentence.text.contains('{') && !sentence.text.contains('}'), "{}", sentence.text); }
+    }
+    let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
+    for beat in reading.beats.iter().filter(|beat| beat.storylet.is_some()) {
+        assert!(full.sentences.iter().any(|sentence| sentence.beat == beat.id && sentence.storylet == beat.storylet), "the full tier tells `{}`", beat.key);
+    }
+    found
+}
+
+fn casts(found: &[(String, Vec<u16>)], name: &str) -> Vec<Vec<u16>> { found.iter().filter(|(storylet, _)| storylet == name).map(|(_, cast)| cast.clone()).collect() }
+
+/// The vitality a fresh human starts with, to write damage that means something.
+fn vitality(lab: &Lab, setup: &Setup) -> i32 {
+    Battle::new(&lab.pack, setup, Recorder::Off).state().actors[0].gauges[lab.pack.core.vitality.index()].max
+}
+
+#[test]
+fn first_blood_is_the_first_wound_of_the_fight_dealt_across_sides() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 1)]);
+    let mut script = Script::new();
+    script.wound(10, 0, 1, 5);
+    script.wound(20, 1, 0, 5);
+    let found = recognized(&lab, &fight, &script.end(30, &[0, 1]));
+    assert_eq!(casts(&found, "first-blood"), [vec![0, 1]], "striker then bled, and only the first wound counts");
+
+    // The same wound between two of one side is no first blood (it is something else).
+    let fight = setup(&lab, &[(0, 0), (1, 0), (2, 1)]);
+    let mut script = Script::new();
+    script.wound(10, 0, 1, 5);
+    let found = recognized(&lab, &fight, &script.end(30, &[0, 1]));
+    assert!(casts(&found, "first-blood").is_empty(), "{found:?}");
+}
+
+#[test]
+fn a_rescue_is_stepping_into_the_second_blow_of_the_one_who_struck_the_first() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 0), (2, 1)]);
+    let interposed = |wounded_at: u32, by: u16, stepped_at: u32| {
+        let mut script = Script::new();
+        script.wound(wounded_at, by, 1, 5);
+        script.at(stepped_at, None, EventKind::Intercepted { protector: ActorId(0), protected: ActorId(1), attacker: ActorId(2) });
+        recognized(&lab, &fight, &script.end(stepped_at + 10, &[0, 1]))
+    };
+    assert_eq!(casts(&interposed(10, 2, 40), "rescue-interposed"), [vec![0, 1, 2]], "rescuer, rescued, threat");
+    // Too long after the wound, it is only someone stepping in.
+    assert!(casts(&interposed(10, 2, 100), "rescue-interposed").is_empty());
+
+    // The wound came from someone other than the one now attacking.
+    let fight = setup(&lab, &[(0, 0), (1, 0), (2, 1), (3, 1)]);
+    let mut script = Script::new();
+    script.wound(10, 3, 1, 5);
+    script.at(40, None, EventKind::Intercepted { protector: ActorId(0), protected: ActorId(1), attacker: ActorId(2) });
+    assert!(casts(&recognized(&lab, &fight, &script.end(50, &[0, 1])), "rescue-interposed").is_empty());
+}
+
+#[test]
+fn a_rescue_is_also_going_back_for_someone_an_enemy_put_down() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 0), (2, 1)]);
+    let tended = |by: u16, downed_first: bool| {
+        let mut script = Script::new();
+        let down = |script: &mut Script, tick: u32| { let damage = script.wound(tick, 2, 1, 5); script.at(tick, Some(damage), EventKind::Downed { actor: ActorId(1), by: Some(ActorId(2)) }); };
+        if downed_first { down(&mut script, 10); }
+        script.at(50, None, EventKind::Stabilized { actor: ActorId(1), by: ActorId(by) });
+        if !downed_first { down(&mut script, 60); }
+        recognized(&lab, &fight, &script.end(70, &[0, 1]))
+    };
+    assert_eq!(casts(&tended(0, true), "rescue-tended"), [vec![0, 1, 2]], "rescuer, rescued, the one who downed them");
+    // Nobody rescues themself, and tending cannot answer a fall that came after it.
+    assert!(casts(&tended(1, true), "rescue-tended").is_empty());
+    assert!(casts(&tended(0, false), "rescue-tended").is_empty());
+}
+
+#[test]
+fn a_last_stand_is_fighting_on_outnumbered_after_the_rest_are_gone_and_never_running() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 0), (2, 1), (3, 1)]);
+    let stand = |ally_falls: bool, runs: bool| {
+        let mut script = Script::new();
+        if ally_falls { let damage = script.wound(10, 2, 1, 5); script.at(10, Some(damage), EventKind::Died { actor: ActorId(1), by: Some(ActorId(2)) }); }
+        for tick in [20, 30, 40] { script.blow(tick, 0, 2, Degree::Hit); }
+        if runs { let fled = script.at(50, None, EventKind::Fled { actor: ActorId(0) }); script.at(50, Some(fled), EventKind::Left { actor: ActorId(0), how: a2_battle::pack::Leave::Flee }); }
+        recognized(&lab, &fight, &script.end(60, &[1, 0]))
+    };
+    assert_eq!(casts(&stand(true, false), "last-stand"), [vec![0, 1]], "the one who stood, and the ally they had lost; once, however many blows followed");
+    // With an ally still up it is only a fight; and whoever ran in the end made no stand.
+    assert!(casts(&stand(false, false), "last-stand").is_empty());
+    assert!(casts(&stand(true, true), "last-stand").is_empty());
+}
+
+#[test]
+fn a_disarm_is_a_weapon_an_enemy_struck_away_that_was_never_taken_back_up() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 1)]);
+    let slot = lab.pack.equipment[sword(&lab).index()].slot;
+    let disarm = |recovered: bool| {
+        let mut script = Script::new();
+        let crippled = script.maim(10, 1, 0, Condition::Crippled);
+        script.at(10, Some(crippled), EventKind::ItemDropped { actor: ActorId(0), equipment: sword(&lab), slot });
+        if recovered { script.at(30, None, EventKind::ItemRecovered { actor: ActorId(0), equipment: sword(&lab), part: PartId(3) }); }
+        recognized(&lab, &fight, &script.end(40, &[1, 0]))
+    };
+    // The dropped weapon names nobody; the disarmer is found through the blow that caused it.
+    assert_eq!(casts(&disarm(false), "disarm"), [vec![1, 0]], "disarmer then disarmed");
+    assert!(casts(&disarm(true), "disarm").is_empty(), "a weapon taken back up was only dropped");
+}
+
+#[test]
+fn a_comeback_is_killing_the_one_who_had_you_all_but_beaten() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 1)]);
+    let full = vitality(&lab, &fight);
+    let comeback = |hurt: i32, winner: u8| {
+        let mut script = Script::new();
+        script.wound(10, 1, 0, hurt);
+        let damage = script.wound(40, 0, 1, full);
+        script.at(40, Some(damage), EventKind::Died { actor: ActorId(1), by: Some(ActorId(0)) });
+        recognized(&lab, &fight, &script.end(50, &[winner, 1 - winner]))
+    };
+    // Down to a tenth while the other was untouched: three health bands behind.
+    assert_eq!(casts(&comeback(full * 9 / 10, 0), "comeback"), [vec![0, 1]], "hero then fallen");
+    // Barely scratched, the winner was never behind; and a kill by a side that lost turned nothing around.
+    assert!(casts(&comeback(full / 10, 0), "comeback").is_empty());
+    assert!(casts(&comeback(full * 9 / 10, 1), "comeback").is_empty());
+}
+
+#[test]
+fn a_telegraph_is_punished_when_whoever_read_it_interrupts_it_in_time() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 1), (2, 0)]);
+    let slant = AbilityId(lab.pack.abilities.iter().position(|def| def.name == "slant").unwrap() as u16);
+    let punished = |observer: u16, interrupted_at: u32| {
+        let mut script = Script::new();
+        let started = script.at(10, None, EventKind::ActionStarted { actor: ActorId(1), ability: slant, target: Some(ActorId(0)), aim: None });
+        script.at(10, Some(started), EventKind::ActionIntentObserved { observer: ActorId(observer), source: ActorId(1), cue: a2_battle::CueId(0), specificity: 2, ability: Some(slant), eta: Some(25) });
+        let damage = script.wound(interrupted_at, 0, 1, 5);
+        script.at(interrupted_at, Some(damage), EventKind::ActionInterrupted { actor: ActorId(1), ability: slant, by: Some(ActorId(0)), refund: false });
+        recognized(&lab, &fight, &script.end(interrupted_at + 10, &[0, 1]))
+    };
+    assert_eq!(casts(&punished(0, 20), "telegraph-punished"), [vec![0, 1]], "punisher then caught");
+    // Someone else saw the tell, or the answer came long after it: an interruption, not a reading.
+    assert!(casts(&punished(2, 20), "telegraph-punished").is_empty());
+    assert!(casts(&punished(0, 200), "telegraph-punished").is_empty());
+}
+
+#[test]
+fn friendly_fire_is_a_blow_that_lands_on_ones_own_side() {
+    let lab = lab();
+    let friendly = |sides: [u8; 3], degree: Degree| {
+        let fight = setup(&lab, &[(0, sides[0]), (1, sides[1]), (2, sides[2])]);
+        let mut script = Script::new();
+        script.blow(10, 0, 1, degree);
+        recognized(&lab, &fight, &script.end(20, &[0, 1]))
+    };
+    assert_eq!(casts(&friendly([0, 0, 1], Degree::Hit), "friendly-fire"), [vec![0, 1]], "striker then struck");
+    // The same blow across sides is the fight itself; a miss hurt nobody.
+    assert!(casts(&friendly([0, 1, 1], Degree::Hit), "friendly-fire").is_empty());
+    assert!(casts(&friendly([0, 0, 1], Degree::Miss), "friendly-fire").is_empty());
+}
+
+#[test]
+fn a_rout_cascades_when_one_breaks_soon_after_an_ally_broke_or_ran() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 0), (2, 0), (3, 1)]);
+    let cascade = |first: EventKind, follower_at: u32| {
+        let mut script = Script::new();
+        script.at(10, None, first);
+        script.at(follower_at, None, EventKind::Routed { actor: ActorId(2) });
+        recognized(&lab, &fight, &script.end(follower_at + 10, &[1, 0]))
+    };
+    assert_eq!(casts(&cascade(EventKind::Routed { actor: ActorId(1) }, 50), "rout-cascade"), [vec![2, 1]], "follower, then the one who broke first");
+    assert_eq!(casts(&cascade(EventKind::Fled { actor: ActorId(1) }, 50), "rout-cascade-after-flight"), [vec![2, 1]]);
+    // Long after, it is a separate failure of nerve; and an enemy's rout is no reason to break.
+    assert!(cascade(EventKind::Routed { actor: ActorId(1) }, 400).is_empty());
+    assert!(cascade(EventKind::Routed { actor: ActorId(3) }, 50).is_empty());
+    // The first to break follows nobody.
+    let mut script = Script::new();
+    script.at(10, None, EventKind::Routed { actor: ActorId(2) });
+    script.at(50, None, EventKind::Routed { actor: ActorId(1) });
+    assert_eq!(casts(&recognized(&lab, &fight, &script.end(60, &[1, 0])), "rout-cascade"), [vec![1, 2]]);
+}
+
+#[test]
+fn an_ironic_reversal_is_dying_at_the_hands_of_the_one_you_maimed_or_disarmed() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 1), (2, 1)]);
+    let slot = lab.pack.equipment[sword(&lab).index()].slot;
+    let reversal = |maimer: u16, sever: bool, killed: u16| {
+        let mut script = Script::new();
+        let ruined = script.maim(10, maimer, 0, if sever { Condition::Gone } else { Condition::Crippled });
+        if sever { script.at(10, Some(ruined), EventKind::PartSevered { actor: ActorId(0), part: ARM, by: Some(ActorId(maimer)) }); }
+        script.at(10, Some(ruined), EventKind::ItemDropped { actor: ActorId(0), equipment: sword(&lab), slot });
+        let damage = script.wound(60, 0, killed, 5);
+        script.at(60, Some(damage), EventKind::Died { actor: ActorId(killed), by: Some(ActorId(0)) });
+        recognized(&lab, &fight, &script.end(70, &[0, 1]))
+    };
+    let found = reversal(1, true, 1);
+    assert_eq!(casts(&found, "ironic-reversal"), [vec![0, 1]], "avenger then fallen");
+    assert_eq!(casts(&found, "ironic-reversal-disarmed"), [vec![0, 1]], "the lost weapon is its own irony");
+    // A crippled arm that stayed on is a disarming only.
+    let found = reversal(1, false, 1);
+    assert!(casts(&found, "ironic-reversal").is_empty());
+    assert_eq!(casts(&found, "ironic-reversal-disarmed"), [vec![0, 1]]);
+    // Killing someone other than the one who did it settles no score.
+    let found = reversal(1, true, 2);
+    assert!(casts(&found, "ironic-reversal").is_empty() && casts(&found, "ironic-reversal-disarmed").is_empty(), "{found:?}");
+}
+
+#[test]
+fn a_near_miss_spoils_the_kill_when_the_one_it_spared_goes_on_to_win() {
+    let lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 1)]);
+    let full = vitality(&lab, &fight);
+    let spoiled = |hurt: i32, degree: Degree, winner: u8| {
+        let mut script = Script::new();
+        script.wound(10, 1, 0, hurt);
+        script.blow(20, 1, 0, degree);
+        recognized(&lab, &fight, &script.end(60, &[winner, 1 - winner]))
+    };
+    assert_eq!(casts(&spoiled(full * 9 / 10, Degree::Miss, 0), "near-miss-spoil"), [vec![0, 1]], "spared then striker");
+    // A miss at someone still strong spoiled nothing; a blow that landed was no miss; and
+    // a miss that only delayed the loser's end changed nothing.
+    assert!(casts(&spoiled(full / 10, Degree::Miss, 0), "near-miss-spoil").is_empty());
+    assert!(casts(&spoiled(full * 9 / 10, Degree::Graze, 0), "near-miss-spoil").is_empty());
+    assert!(casts(&spoiled(full * 9 / 10, Degree::Miss, 1), "near-miss-spoil").is_empty());
+}
+
+#[test]
+fn casting_from_a_side_tries_at_most_sixteen_in_ascending_id_however_large_the_side() {
+    let lab = lab();
+    // Twenty to a side: more than any one role may consider.
+    let fighters: Vec<(u16, u8)> = (0..40).map(|id| (id, u8::from(id >= 20))).collect();
+    let fight = setup(&lab, &fighters);
+    let cascade = |first: u16| {
+        let mut script = Script::new();
+        script.at(10, None, EventKind::Routed { actor: ActorId(first) });
+        script.at(50, None, EventKind::Routed { actor: ActorId(0) });
+        script.end(60, &[1, 0])
+    };
+    let log = cascade(5);
+    let dossier = dossier(&fight);
+    let source = Source { pack: &lab.pack, text: &lab.text, setup: &fight, dossier: &dossier, log: &log, trace: None };
+    let matcher = Matcher::open(source);
+    let anchor = log.events.iter().position(|event| matches!(event.kind, EventKind::Routed { actor } if actor.0 == 0)).unwrap();
+    let mut sided = 0;
+    for storylet in &lab.text.storylets {
+        assert!(storylet.roles.len() <= MAX_ROLES);
+        for (role, def) in storylet.roles.iter().enumerate() {
+            // Whatever the earlier roles are bound to, a role never sees more than the cap.
+            let bound: Vec<ActorId> = (0..role as u16).map(|slot| ActorId(slot * 20)).collect();
+            let candidates = matcher.candidates(storylet, role, anchor, &bound);
+            assert!(candidates.len() <= MAX_CANDIDATES, "{} role {}", storylet.name, def.name);
+            assert!(candidates.windows(2).all(|pair| pair[0] < pair[1]), "candidates come in ascending id");
+            if matches!(def.from, RoleSource::AllyOf(_) | RoleSource::EnemyOf(_) | RoleSource::WinningSide | RoleSource::LosingSide) {
+                assert_eq!(candidates.len(), MAX_CANDIDATES, "{} role {}: a side of twenty fills the cap", storylet.name, def.name);
+                sided += 1;
+            }
+        }
+    }
+    assert!(sided >= 3, "the shipped storylets do cast from sides");
+    // The ally who broke first is inside the cap: found.
+    assert_eq!(casts(&recognized(&lab, &fight, &log), "rout-cascade"), [vec![0, 5]]);
+    // One beyond the sixteenth candidate is never tried, so the shape goes unrecognized
+    // rather than costing a search of the whole side.
+    assert!(casts(&recognized(&lab, &fight, &cascade(19)), "rout-cascade").is_empty());
+}
+
+/// One temporal predicate asked around a fixed anchor, and the evidence it should yield
+/// (nothing when it should not hold).
+struct Probe {
+    name: &'static str,
+    relation: Relation,
+    ticks: Option<u32>,
+    kind: &'static str,
+    count: u16,
+    evidence: Option<Vec<u32>>,
+}
+
+#[test]
+fn temporal_predicates_keep_to_their_side_of_the_anchor_their_window_and_their_count() {
+    let mut lab = lab();
+    let fight = setup(&lab, &[(0, 0), (1, 0), (2, 0), (3, 1)]);
+    // One rout forty ticks before someone goes down, another twenty ticks after.
+    let mut script = Script::new();
+    let early = script.at(10, None, EventKind::Routed { actor: ActorId(1) });
+    let anchor = script.at(50, None, EventKind::Downed { actor: ActorId(0), by: Some(ActorId(3)) });
+    let late = script.at(70, None, EventKind::Routed { actor: ActorId(2) });
+    let log = script.end(80, &[1, 0]);
+    let kind = |key: &str| a2_battle::record::EVENT_KEYS.iter().position(|known| *known == key).unwrap() as u8;
+    let present = lab.text.key("downed").unwrap();
+    // Each probe is anchored on the fall and asks one thing of the routs (or flights) around it.
+    let probes = [
+        Probe { name: "before, at the edge of the window", relation: Relation::Before, ticks: Some(40), kind: "routed", count: 1, evidence: Some(vec![early, anchor]) },
+        Probe { name: "before, one tick short", relation: Relation::Before, ticks: Some(39), kind: "routed", count: 1, evidence: None },
+        Probe { name: "before, anywhere earlier", relation: Relation::Before, ticks: None, kind: "routed", count: 1, evidence: Some(vec![early, anchor]) },
+        Probe { name: "before, needing two", relation: Relation::Before, ticks: None, kind: "routed", count: 2, evidence: None },
+        Probe { name: "after, at the edge of the window", relation: Relation::After, ticks: Some(20), kind: "routed", count: 1, evidence: Some(vec![anchor, late]) },
+        Probe { name: "after, one tick short", relation: Relation::After, ticks: Some(19), kind: "routed", count: 1, evidence: None },
+        Probe { name: "within, reaching only the later one", relation: Relation::Within, ticks: Some(20), kind: "routed", count: 1, evidence: Some(vec![anchor, late]) },
+        Probe { name: "within, reaching neither", relation: Relation::Within, ticks: Some(19), kind: "routed", count: 1, evidence: None },
+        Probe { name: "within, needing and finding two", relation: Relation::Within, ticks: Some(40), kind: "routed", count: 2, evidence: Some(vec![early, anchor, late]) },
+        Probe { name: "never, of something that did not happen", relation: Relation::Never, ticks: None, kind: "fled", count: 1, evidence: Some(vec![anchor]) },
+        Probe { name: "never, of something that did", relation: Relation::Never, ticks: None, kind: "routed", count: 1, evidence: None },
+    ];
+    lab.text.storylets = probes.iter().map(|probe| Storylet {
+        name: probe.name.to_owned(), kind: StoryletKind::Observe, anchor: Pattern { kind: kind("downed"), qualifier: None }, roles: vec![], requires: vec![],
+        temporal: vec![Temporal { relation: probe.relation, ticks: probe.ticks, pattern: Pattern { kind: kind(probe.kind), qualifier: None }, on: None, by: None, count: probe.count }], weight: 500, present,
+    }).collect();
+    // The same question asked of one person: only the rout of the one cast counts.
+    let about = |role: &str, from: RoleSource| Storylet {
+        name: role.to_owned(), kind: StoryletKind::Observe, anchor: Pattern { kind: kind("downed"), qualifier: None }, roles: vec![CastRole { name: "who".to_owned(), from }], requires: vec![],
+        temporal: vec![Temporal { relation: Relation::Within, ticks: Some(100), pattern: Pattern { kind: kind("routed"), qualifier: None }, on: Some(0), by: None, count: 1 }], weight: 500, present,
+    };
+    lab.text.storylets.push(about("the fallen routed", RoleSource::EventActor));
+    lab.text.storylets.push(about("an ally of the fallen routed", RoleSource::EventActor));
+    lab.text.storylets.last_mut().unwrap().roles = vec![CastRole { name: "fallen".to_owned(), from: RoleSource::EventActor }, CastRole { name: "who".to_owned(), from: RoleSource::AllyOf(0) }];
+    lab.text.storylets.last_mut().unwrap().temporal[0].on = Some(1);
+
+    let dossier = dossier(&fight);
+    let found = Matcher::open(Source { pack: &lab.pack, text: &lab.text, setup: &fight, dossier: &dossier, log: &log, trace: None }).matches();
+    for (index, probe) in probes.iter().enumerate() {
+        let evidence: Option<Vec<u32>> = found.iter().find(|known| usize::from(known.storylet) == index).map(|known| known.evidence.iter().map(|id| id.0).collect());
+        assert_eq!(evidence, probe.evidence, "{}", probe.name);
+    }
+    assert!(!found.iter().any(|known| usize::from(known.storylet) == probes.len()), "the one who fell never routed");
+    let ally = found.iter().find(|known| usize::from(known.storylet) == probes.len() + 1).expect("an ally did rout");
+    assert_eq!((ally.cast.clone(), ally.anchor as u32, ally.span), (vec![ActorId(0), ActorId(1)], anchor, (10, 50)), "the first ally by id who fits is cast, and the beat spans its evidence");
+}
+
+#[test]
+fn recognizing_stories_in_a_finished_fight_leaves_the_fight_exactly_as_it_was() {
+    let lab = lab();
+    let scenario = lab.scenario("party-3v3-wolves").unwrap();
+    let cell = scenario.cells().remove(0);
+    for seed in [2, 6, 11] {
+        let (instance, outcome) = lab.fight(scenario, seed, &cell, Recorder::Log);
+        let before = (instance.setup.clone(), outcome.log.clone());
+        let dossier = lab.dossier(&instance);
+        let reading = Reading::new(Source { pack: &lab.pack, text: &lab.text, setup: &instance.setup, dossier: &dossier, log: &outcome.log, trace: None });
+        assert!(reading.beats.iter().any(|beat| beat.storylet.is_some()), "seed {seed}: storylets ran over this log");
+        let told: Vec<String> = [Tier::Full, Tier::Summary, Tier::Headline].into_iter().map(|tier| narrate(&reading, tier, Viewpoint::Omniscient).text()).collect();
+        // Nothing the storylets were given changed under them.
+        assert_eq!((&instance.setup, &outcome.log), (&before.0, &before.1));
+        // The same battle run again is the same battle, and reads the same.
+        let (again_instance, again) = lab.fight(scenario, seed, &cell, Recorder::Log);
+        assert_eq!(outcome.state_digest, again.state_digest, "seed {seed}");
+        assert_eq!(outcome.log_digest, again.log_digest, "seed {seed}");
+        let reread = Reading::new(Source { pack: &lab.pack, text: &lab.text, setup: &again_instance.setup, dossier: &dossier, log: &again.log, trace: None });
+        let retold: Vec<String> = [Tier::Full, Tier::Summary, Tier::Headline].into_iter().map(|tier| narrate(&reread, tier, Viewpoint::Omniscient).text()).collect();
+        assert_eq!(told, retold, "seed {seed}");
+    }
+}
+
+#[test]
+fn storylet_beats_are_told_after_their_moment_in_both_tiers_and_explained_by_name() {
+    let lab = lab();
+    let (mut in_summary, mut in_full) = (0, 0);
+    for name in ["party-3v3-wolves", "party-vs-kobolds"] {
+        let scenario = lab.scenario(name).unwrap();
+        for seed in 1..=25 {
+            let told = crate::tell::Told::new(&lab, scenario, seed, 0).unwrap();
+            let reading = Reading::new(told.source(&lab));
+            let place = |beat: u32| reading.order.iter().position(|id| *id == beat).unwrap();
+            for beat in reading.beats.iter().filter(|beat| beat.storylet.is_some()) {
+                // An interpretation sits right behind the moment its anchor belongs to (or behind another reading of that moment).
+                let home = reading.owner[beat.root].unwrap();
+                let between = &reading.order[place(home) + 1..place(beat.id)];
+                assert!(between.iter().all(|id| reading.beats[*id as usize].storylet.is_some() && reading.owner[reading.beats[*id as usize].root] == Some(home)), "{name} seed {seed}");
+            }
+            for tier in [Tier::Summary, Tier::Full] {
+                let narration = narrate(&reading, tier, Viewpoint::Omniscient);
+                let places: Vec<usize> = narration.sentences.iter().map(|sentence| place(sentence.beat)).collect();
+                assert!(places.windows(2).all(|pair| pair[0] <= pair[1]), "{name} seed {seed}: the {tier:?} tier tells beats in order");
+                let stories = narration.sentences.iter().filter(|sentence| sentence.storylet.is_some()).count();
+                if tier == Tier::Summary {
+                    in_summary += stories;
+                    assert!(narration.sentences.len() <= usize::from(lab.text.summary_limit), "{name} seed {seed}: a storylet beat counts toward the limit");
+                    for sentence in narration.sentences.iter().filter(|sentence| sentence.storylet.is_some()) { assert!(reading.beats[sentence.beat as usize].significance >= lab.text.beat_threshold); }
+                } else { in_full += stories; }
+                // Every sentence is explained: a storylet by name with its cast and evidence by kind, anything else by its phrase.
+                let explained = crate::tell::explained(&lab, &reading, &narration);
+                let lines: Vec<&str> = explained.lines().collect();
+                assert_eq!(lines.len(), narration.sentences.len() * 2);
+                for (sentence, pair) in narration.sentences.iter().zip(lines.chunks(2)) {
+                    assert_eq!(pair[0], sentence.text);
+                    assert!(pair[1].contains("evidence #"), "{}", pair[1]);
+                    match sentence.storylet {
+                        Some(id) => {
+                            let storylet = &lab.text.storylets[usize::from(id)];
+                            assert!(pair[1].contains(&format!("storylet \"{}\" cast {}=", storylet.name, storylet.roles[0].name)) && pair[1].contains("worded by phrase"), "{}", pair[1]);
+                            assert!(pair[1].contains(&format!("#{} {}", reading.source.log.events[reading.beats[sentence.beat as usize].root].id.0, reading.source.log.events[reading.beats[sentence.beat as usize].root].kind.key())), "{}", pair[1]);
+                        }
+                        None => assert!(pair[1].trim_start().starts_with("from phrase \""), "{}", pair[1]),
+                    }
+                }
+            }
+        }
+    }
+    assert!(in_full > 50 && in_summary > 5, "storylets reached both tiers: {in_full} full, {in_summary} summary");
+}
+
+#[test]
+fn the_narration_quality_corpus_passes() {
+    let summary = crate::prose::quality(&lab(), false).unwrap();
+    assert!(summary.starts_with("200 fights"), "{summary}");
+}
+
+#[test]
+fn coverage_reports_what_spoke_what_stayed_silent_and_what_never_fired() {
+    let lab = lab();
+    let scenario = lab.scenario("party-3v3-wolves").unwrap();
+    let coverage = crate::coverage::run(&lab, scenario, (1, 10));
+    assert_eq!(coverage.fights, 10);
+    let kind = |key: &str| a2_battle::record::EVENT_KEYS.iter().position(|known| *known == key).unwrap();
+    // Every blow reaches prose; the bookkeeping of starting an action never does.
+    assert_eq!(coverage.narrated[kind("attack-resolved")], coverage.occurred[kind("attack-resolved")]);
+    assert!(coverage.silent().contains(&kind("action-started")));
+    let first_blood = lab.text.storylets.iter().position(|storylet| storylet.name == "first-blood").unwrap();
+    assert_eq!(coverage.fired[first_blood], 10, "every fight has a first wound");
+    assert!(coverage.tellers.contains_key(&(kind("wound-created"), crate::coverage::Teller::Storylet(first_blood as u16))));
+    let report = crate::coverage::text(&lab, &scenario.name, &coverage);
+    for heading in ["event kinds told", "event kinds that occurred and were never told", "phrases never selected", "storylets (beats recognized"] { assert!(report.contains(heading), "{report}"); }
+    // No wolf pack fights with its own, so this one is reported as never having fired.
+    assert!(report.lines().any(|line| line.contains("friendly-fire") && line.ends_with("never fired")), "{report}");
+    assert!(report.contains("storylet \"first-blood\" ×"), "{report}");
+}

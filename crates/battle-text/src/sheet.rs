@@ -35,7 +35,8 @@ fn calc(lines: &[Line]) -> String {
 fn step(reading: &Reading<'_>, narration: &Narration, index: usize) -> String {
     let source = reading.source;
     let sentence = &narration.sentences[index];
-    let lead = sentence.evidence.first().and_then(|id| source.log.get(*id));
+    // An interpretation is a turn in the telling, never a strike with a calculation of its own.
+    let lead = sentence.evidence.first().filter(|_| sentence.storylet.is_none()).and_then(|id| source.log.get(*id));
     let (kind, tag) = match lead.map(|event| event.kind) {
         Some(EventKind::AttackResolved { degree, .. }) => ("strike", match degree { Degree::Precise => Some("precise"), Degree::Graze => Some("graze"), Degree::Miss => Some("miss"), Degree::Hit => None }),
         Some(EventKind::Died { .. }) => ("fall", Some("death")),

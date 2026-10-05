@@ -27,14 +27,18 @@ phrase "status-applied" when="status=faint" {
 phrase "status-applied" when="status=winded" {
     text "{actor}'s breath was coming hard."
     text "{actor} had little wind left."
+    text "{actor} was blowing like a bellows."
 }
 phrase "status-applied" when="status=reeling" {
     text "Pain was telling on {actor}."
     text "{actor} was fighting through the pain, and it showed."
+    text "{actor} had begun to flinch before the blows landed."
+    text "Every movement was costing {actor} something now."
 }
 phrase "status-applied" when="status=collapsed" {
     text "{actor}'s legs gave out under the pain."
     text "The pain put {actor} on the ground."
+    text "{actor} went down on hands and knees, past bearing it."
 }
 phrase "status-applied" when="status=disarmed" {
     text "{actor} was empty-handed, with the weapon lying in reach."
@@ -47,6 +51,13 @@ phrase "status-applied" when="status=shaken" {
     text "{actor}'s nerve was going."
     text "Something had gone out of {actor}; the blows came less surely."
     text "{actor} kept looking for a way out."
+    text "{actor} had started to give ground without being made to."
+    text "Doubt had got into {actor}."
+}
+phrase "status-applied" when="status=shaken species=dire-wolf" {
+    text "{actor}'s ears had gone flat, and {actor.their} eyes kept going to the trees."
+    text "{actor} was circling wider now, less sure of {actor.their} ground."
+    text "{actor} had begun to hang back, tail low."
 }
 phrase "status-applied" when="status=broken" {
     text "{actor} broke."
@@ -67,6 +78,19 @@ phrase "status-applied" when="status=stabilized" {
 phrase "status-expired" {
     text "{actor} was no longer {status}."
 }
+phrase "status-expired" when="status=shaken" {
+    text "{actor} steadied."
+    text "{actor} found {actor.their} nerve again."
+    text "Whatever had shaken {actor} passed; {actor.they} set {actor.their} feet."
+}
+phrase "status-expired" when="status=staggered" {
+    text "{actor} got {actor.their} feet back under {actor.them}."
+    text "{actor} found {actor.their} balance again."
+}
+phrase "status-expired" when="status=winded" {
+    text "{actor} had {actor.their} breath back."
+    text "{actor}'s breathing eased."
+}
 phrase "gauge-changed" {
     text "{actor}'s {gauge} changed."
 }
@@ -85,10 +109,32 @@ phrase "moved" {
     text "{actor} shifted ground."
     text "{actor} changed position."
 }
-phrase "moved" when="person=false" {
+phrase "moved" when="ability=advance" {
+    text "{actor} came forward."
+    text "{actor} closed the distance."
+    text "{actor} stepped up to meet them."
+    text "{actor} moved up into the line."
+}
+phrase "moved" when="ability=withdraw" {
+    text "{actor} fell back."
+    text "{actor} gave ground."
+    text "{actor} drew off a few paces."
+}
+phrase "moved" when="ability=disengage" {
+    text "{actor} backed carefully out of reach."
+    text "{actor} worked {actor.their} way clear of the press."
+}
+phrase "moved" when="ability=advance species=dire-wolf" {
     text "{actor} padded closer."
-    text "{actor} came on."
+    text "{actor} came on, low to the ground."
     text "{actor} circled in."
+    text "{actor} slunk forward, hackles up."
+}
+phrase "moved" when="ability=advance species=kobold" {
+    text "{actor} came on."
+    text "{actor} scuttled forward."
+    text "{actor} shouldered up into the line."
+    text "{actor} advanced, hissing."
 }
 phrase "engaged" {
     text "{actor} closed with {target}."
@@ -116,4 +162,10 @@ phrase "zone-changed" {
 }
 phrase "script-event" {
     text "Something outside the fight took a hand."
+}
+// The game layer struck someone down: told as it looked from the ground.
+phrase "script-event" when="finisher=true killed=true" {
+    text "Without a blow that anyone saw, {actor} fell dead."
+    text "{actor} was gone between one breath and the next, and no hand in the fight had done it."
+    text "Something that was no part of the fight reached in and took {actor}."
 }

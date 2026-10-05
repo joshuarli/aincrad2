@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use a2_battlelab::lab::{Lab, Sources, recorder, root};
-use a2_battlelab::{bench, check, diff, sweep, tell};
+use a2_battlelab::{bench, check, coverage, diff, sweep, tell};
 use clap::{Parser, Subcommand};
 use miette::{IntoDiagnostic, Result, miette};
 
@@ -57,6 +57,13 @@ enum Cmd {
         explain: bool,
         #[arg(long, default_value_t = 0)]
         cell: usize,
+    },
+    /// Narrate a seed range and report what told which events, and what never spoke.
+    Coverage {
+        scenario: String,
+        /// Inclusive range `A..B`; defaults to the scenario's own.
+        #[arg(long)]
+        seeds: Option<String>,
     },
     /// Show an event, everything it caused, and the recorded calculation behind each step.
     Explain {
@@ -133,6 +140,12 @@ fn main() -> Result<ExitCode> {
             let lab = Lab::load(&cli.sources)?;
             let told = tell::Told::new(&lab, lab.scenario(&scenario)?, seed, cell)?;
             print!("{}", tell::prose(&lab, &told, tell::tier(&tier)?, told.viewpoint(&viewpoint)?, explain));
+        }
+        Cmd::Coverage { scenario, seeds } => {
+            let lab = Lab::load(&cli.sources)?;
+            let scenario = lab.scenario(&scenario)?;
+            let seeds = seeds.map(|seeds| sweep::parse_seeds(&seeds)).transpose().map_err(|error| miette!("{error}"))?.unwrap_or(scenario.seeds);
+            print!("{}", coverage::text(&lab, &scenario.name, &coverage::run(&lab, scenario, seeds)));
         }
         Cmd::Explain { scenario, seed, event, cell } => {
             let lab = Lab::load(&cli.sources)?;
