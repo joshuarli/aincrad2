@@ -4,9 +4,6 @@
 world {
     monster "Iron-Shell Crab" {
         level 21
-        hp 1008
-        attack 92
-        defense 42
         col-min 204
         col-max 408
         drop "Reed Crab Shell" chance=650 quantity=1

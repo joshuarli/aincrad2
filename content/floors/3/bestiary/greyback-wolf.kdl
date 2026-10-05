@@ -4,9 +4,6 @@
 world {
     monster "Greyback Wolf" {
         level 16
-        hp 768
-        attack 72
-        defense 32
         col-min 128
         col-max 256
         drop "Mist Wolf Pelt" chance=650 quantity=1

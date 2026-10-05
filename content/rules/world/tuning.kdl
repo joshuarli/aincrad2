@@ -1,24 +1,20 @@
 pack "world"
 
 tuning {
-    // Player progression: HP, attack, defense and proficiency scaling use integer points.
+    // Player progression: HP scaling uses integer points.
     hp-base 200
     hp-per-level 40
-    attack-per-level 10
-    defense-per-level 2
-    proficiency-attack-divisor 20
     // Experience points: level cost and discovery reward; encounter XP tables follow below.
     xp-per-level 1000
     discovery-xp 200
     // Additional encounter danger in levels: enemies beyond this count add one level each, up to the cap.
     encounter-group-danger-after 2
     encounter-group-danger-cap 2
-    // Fatigue: points per hour; penalty threshold and attack multiplier are permille.
+    // Fatigue: points per hour; penalty threshold is permille.
     hunt-fatigue 200
     explore-fatigue 120
     travel-fatigue 40
     fatigue-penalty-at 700
-    fatigue-attack-multiplier 850
     // Recovery and activity durations: fatigue points per hour; durations in simulation minutes.
     rest-fatigue-per-hour 150
     rest-full-hp-minutes 360
@@ -29,8 +25,7 @@ tuning {
     write-guide-minutes 60
     copy-guide-minutes 30
     max-episode-minutes 360
-    // Healing and crafting: HP restored, NPC success multiplier in permille, fees in Col.
-    potion-heal 150
+    // Crafting: NPC success multiplier in permille, fees in Col.
     npc-success-multiplier 600
     npc-upgrade-fee 300
     npc-repair-fee 120
@@ -90,8 +85,7 @@ tuning {
     relationship-familiarity-decay 2
     relationship-trust-decay 2
     relationship-affinity-decay 1
-    // Rescue HP threshold in permille; envy scales by the authored divisor.
-    saved-hp-threshold 150
+    // Envy scales by the authored divisor.
     last-attack-envy-divisor 10
     // Chronicle significance: integer score bonuses for rarity, participants and reversal.
     significance-rarity-bonus 150

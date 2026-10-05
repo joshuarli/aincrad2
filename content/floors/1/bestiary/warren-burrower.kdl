@@ -3,9 +3,6 @@
 world {
     monster "Warren Burrower" {
         level 6
-        hp 224
-        attack 28
-        defense 10
         col-min 25
         col-max 50
         drop "Hollow Amber" chance=700 quantity=1

@@ -4,9 +4,6 @@
 world {
     monster "Tide Crab" {
         level 30
-        hp 1440
-        attack 128
-        defense 60
         col-min 838
         col-max 1676
         drop "Crocodile Tooth" chance=650 quantity=1

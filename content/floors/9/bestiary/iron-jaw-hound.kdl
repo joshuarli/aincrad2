@@ -4,9 +4,6 @@
 world {
     monster "Iron-Jaw Hound" {
         level 39
-        hp 1872
-        attack 164
-        defense 78
         col-min 2148
         col-max 4296
         drop "Black Hound Hide" chance=650 quantity=1

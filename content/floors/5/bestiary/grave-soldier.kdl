@@ -4,9 +4,6 @@
 world {
     monster "Grave Soldier" {
         level 23
-        hp 1104
-        attack 100
-        defense 46
         col-min 328
         col-max 656
         drop "Grave Bone" chance=650 quantity=1

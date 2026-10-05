@@ -156,7 +156,7 @@ To sell it, add a `stock` line to a vendor in the floor's `world.kdl`.
 
 ## A creature
 
-A bestiary entry is one file. The world's `monster` says how strong it looks and what
+A bestiary entry is one file. The world's `monster` says what level it is, how much Col it carries and what
 it leaves. The `species` says what it is in a fight: a body plan, a doctrine, six
 attributes, and what it fights with. What it fights with is `equipment` marked
 `natural`, mounted on a slot its body has; a natural weapon names a `family`, which
@@ -176,9 +176,6 @@ world {
 
     monster "Marsh Toad" {
         level 4
-        hp 150
-        attack 19
-        defense 7
         col-min 12
         col-max 24
         drop "Toad Skin" chance=600 quantity=1

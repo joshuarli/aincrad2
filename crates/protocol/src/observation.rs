@@ -196,7 +196,6 @@ contract! {
         Observed,
         Told { source: NamedPlayer },
         Guide { author: NamedPlayer, item: ItemId },
-        Inferred,
     }
 
     pub struct BeliefStatus {

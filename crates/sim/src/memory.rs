@@ -332,17 +332,17 @@ fn content_backing(content: &Content) -> u64 {
 
 fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
     let a2_content::TuningDef {
-        hp_base: _, hp_per_level: _, attack_per_level: _, defense_per_level: _, proficiency_attack_divisor: _, xp_per_level: _,
+        hp_base: _, hp_per_level: _, xp_per_level: _,
         discovery_xp: _, xp_danger, party_xp,
-        hunt_fatigue: _, explore_fatigue: _, travel_fatigue: _, fatigue_penalty_at: _, fatigue_attack_multiplier: _,
+        hunt_fatigue: _, explore_fatigue: _, travel_fatigue: _, fatigue_penalty_at: _,
         rest_fatigue_per_hour: _, rest_full_hp_minutes: _, inn_stay_minutes: _, explore_minutes: _, upgrade_minutes: _, repair_minutes: _,
-        write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, potion_heal: _, npc_success_multiplier: _, npc_upgrade_fee: _,
+        write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, npc_success_multiplier: _, npc_upgrade_fee: _,
         npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _,
         boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,
         relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, raid_min_level: _, raid_min_size: _,
         career_reviews: _, assumption_confidence: _, emergency_hp: _, emergency_fatigue: _, offer_threshold: _, proposal_threshold: _,
         obligation_base: _, obligation_loyalty_weight: _, obligation_relationship_weight: _, offer_trait_threshold: _, raid_grace_minutes: _, raid_notice_minutes: _,
-        hop_decay: _, relationship_familiarity_decay: _, relationship_trust_decay: _, relationship_affinity_decay: _, saved_hp_threshold: _, last_attack_envy_divisor: _,
+        hop_decay: _, relationship_familiarity_decay: _, relationship_trust_decay: _, relationship_affinity_decay: _, last_attack_envy_divisor: _,
         significance_rarity_bonus: _, significance_participant_weight: _, significance_reversal_bonus: _,
         narrow_survival_hp_threshold: _, wealth_loss_threshold: _, trait_drift_significance: _,
         knowledge_sales_week_target: _,
@@ -388,7 +388,7 @@ fn drop_def_backing(value: &a2_content::DropDef) -> u64 {
 
 fn monster_def_backing(value: &a2_content::MonsterDef) -> u64 {
     let a2_content::MonsterDef {
-        id: _, name, level: _, hp: _, attack: _, defense: _,
+        id: _, name, level: _,
         col_min: _, col_max: _, drops,
     } = value;
     string_backing(name)
@@ -419,7 +419,7 @@ fn pattern_def_backing(value: &a2_content::PatternDef) -> u64 {
 
 fn boss_phase_def_backing(value: &a2_content::BossPhaseDef) -> u64 {
     let a2_content::BossPhaseDef {
-        below_hp: _, pattern: _, hp: _, attack: _, targets: _,
+        below_hp: _, pattern: _, hp: _,
     } = value;
     0
 }
@@ -610,7 +610,7 @@ fn memory_kind_def_backing(value: &a2_content::MemoryKindDef) -> u64 {
 
 fn commitment_kind_def_backing(value: &a2_content::CommitmentKindDef) -> u64 {
     let a2_content::CommitmentKindDef {
-        name, grace_minutes: _, significance: _,
+        name, grace_minutes: _,
     } = value;
     string_backing(name)
 }

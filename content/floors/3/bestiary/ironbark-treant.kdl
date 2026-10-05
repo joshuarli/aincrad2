@@ -4,9 +4,6 @@
 world {
     monster "Ironbark Treant" {
         level 18
-        hp 1296
-        attack 100
-        defense 45
         col-min 128
         col-max 384
         drop "Glassweb Silk" chance=450 quantity=1

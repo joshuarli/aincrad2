@@ -4,9 +4,6 @@
 world {
     monster "Dry-Hill Reaver" {
         level 24
-        hp 1152
-        attack 104
-        defense 48
         col-min 328
         col-max 656
         drop "Guardian Core" chance=650 quantity=1

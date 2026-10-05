@@ -4,9 +4,6 @@
 world {
     monster "Fishman Spearman" {
         level 20
-        hp 960
-        attack 88
-        defense 40
         col-min 204
         col-max 408
         drop "Marsh Serpent Scale" chance=650 quantity=1

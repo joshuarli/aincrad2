@@ -766,3 +766,38 @@ world made 1.9 attempts instead of 1.7; deaths did not change.
 **Revisit when.** A reader of the history misses a source of confident wrong rumours,
 or a cast member's sheet should carry something they know on day one: that is
 authored per person, not a class of player.
+
+### D56 — Things nothing read are gone
+
+**Decision.** Content, compiled fields and code that no rule's outcome depended on are
+deleted. In the world pack: a monster's `hp`, `attack` and `defense`; a boss phase's
+`attack` and `targets`; the tuning keys `attack-per-level`, `defense-per-level`,
+`proficiency-attack-divisor`, `fatigue-attack-multiplier`, `saved-hp-threshold` and
+`potion-heal`; the drift rule `witnessed-party-death`; the relationship rules
+`lie-detected`, `kept-commitment` and `broke-commitment`; the memory kinds no
+relationship rule could create; the commitment kinds nothing looked up and every
+commitment's `significance`. Elsewhere: `BeliefSource::Inferred`, four experiment
+overlays that patched a monster that no longer exists or a field nothing read, and the
+`external_claude_play` entry of `evaluation.json` (its text no longer mentions MCP).
+The importer stops writing the monster and phase numbers and says in its notes that a
+card's `world.attack` and `world.defense` are accepted and unused; the card format is
+unchanged, and a card's `world.hp` still sizes a floor lord. `PACK_FORMAT` is 10 and
+`PROTOCOL_VERSION` 7; `SAVE_FORMAT` stays 10, since a snapshot holds none of it.
+
+**Why.** Each was authored, parsed, stored and in some cases shown in the history, and
+changing it changed nothing about a run: fights belong to the battle pack. A number that
+looks like a tuning knob and is not one sends the next person to the wrong file.
+
+**Cost.** The history no longer shows a creature's health, attack and defense, which
+were never what a fight used. Chronicle kinds that are never recorded (`level-milestone`,
+`commitment-excused`, `upgrade-failure`, `trade`, `lie-detected`, `raid-no-show`,
+`last-attack-bonus`, `missed-clear`, `relationship-band`) stay, because the metrics
+list one `events.<kind>` value for each.
+
+**Behaviour is unchanged.** Seeds 1 to 10 in a 150-day batch, before and after: all 4905
+metric values outside time and size are equal, and only the world hashes differ. The
+battle pack changed only in the hashes of the seven floor-1 source files that lost
+their numbers; `battlelab check` prints the same measured numbers.
+
+**Revisit when.** A creature's world side needs a number a rule reads: it is added with
+its reader, not in advance.

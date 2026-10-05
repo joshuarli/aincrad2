@@ -4,9 +4,6 @@
 world {
     monster "Mist Wolf" {
         level 14
-        hp 672
-        attack 64
-        defense 28
         col-min 128
         col-max 256
         drop "Mist Wolf Pelt" chance=650 quantity=1

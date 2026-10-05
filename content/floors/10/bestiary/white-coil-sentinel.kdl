@@ -4,9 +4,6 @@
 world {
     monster "White-Coil Sentinel" {
         level 47
-        hp 3384
-        attack 245
-        defense 118
         col-min 3436
         col-max 10308
         drop "Green-Scale Plate" chance=450 quantity=1

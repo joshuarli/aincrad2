@@ -4,9 +4,6 @@
 world {
     monster "Razor-Claw Crab" {
         level 33
-        hp 1584
-        attack 140
-        defense 66
         col-min 838
         col-max 1676
         drop "Crocodile Tooth" chance=650 quantity=1

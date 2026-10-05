@@ -216,11 +216,6 @@ area attack beside a guarded ally would show them. Some strike phrases add manne
 the wrist", "got in close") that no event records. Narration ideas not built are in
 BATTLE.md Appendix B.
 
-**The world pack keeps two dead fields.** A boss phase's `attack` and `targets` in
-`content/floors/1/boss.kdl` are read by nothing in a fight (`hp` still sets where phases
-begin and how much of the lord is left between attempts). They can be deleted when
-nothing reports them.
-
 **Floors 2 to 10 are in the tree and not built.** They compile, fight and are narrated,
 and are neither calibrated nor properly written (most of the writing is one template with
 the names changed; `content/cards/pack-01/README.md` says so). Floor 1's additions from

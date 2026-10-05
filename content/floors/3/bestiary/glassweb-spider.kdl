@@ -4,9 +4,6 @@
 world {
     monster "Glassweb Spider" {
         level 14
-        hp 672
-        attack 64
-        defense 28
         col-min 128
         col-max 256
         drop "Greyback Fang" chance=650 quantity=1

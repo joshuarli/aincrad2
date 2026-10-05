@@ -19,9 +19,9 @@ world {
         sentinel "Quarry Lizard"
         reward "Right-Angle Blade"
         recommended-power 6200
-        phase 1 below-hp=1000 pattern="Opening Measure (The Irrational Cube)" hp=5529 attack=211 targets=1
-        phase 2 below-hp=600 pattern="Broken Rhythm (The Irrational Cube)" hp=4147 attack=219 targets=2
-        phase 3 below-hp=300 pattern="Last Gate (The Irrational Cube)" hp=4147 attack=227 targets=3
+        phase 1 below-hp=1000 pattern="Opening Measure (The Irrational Cube)" hp=5529
+        phase 2 below-hp=600 pattern="Broken Rhythm (The Irrational Cube)" hp=4147
+        phase 3 below-hp=300 pattern="Last Gate (The Irrational Cube)" hp=4147
     }
 }
 

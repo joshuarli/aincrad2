@@ -4,9 +4,6 @@
 world {
     monster "Ringed Tree Serpent" {
         level 36
-        hp 1728
-        attack 152
-        defense 72
         col-min 1342
         col-max 2684
         drop "Resin Shell" chance=650 quantity=1

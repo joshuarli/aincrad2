@@ -4,9 +4,6 @@
 world {
     monster "Razorback Boar" {
         level 45
-        hp 2160
-        attack 188
-        defense 90
         col-min 3436
         col-max 6872
         drop "Samurai Mask Shard" chance=650 quantity=1

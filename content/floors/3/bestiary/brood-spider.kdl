@@ -4,9 +4,6 @@
 world {
     monster "Brood Spider" {
         level 15
-        hp 720
-        attack 68
-        defense 30
         col-min 128
         col-max 256
         drop "Greyback Fang" chance=650 quantity=1

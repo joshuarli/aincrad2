@@ -55,6 +55,7 @@ note: move mandible-clamp: constricted at 550‰ for 100 ticks became 55 ticks e
 note: move mandible-clamp: given a cooldown of 400 ticks; the card had none
 note: status dazed: only a control status has an immunity window; its 60 ticks are not used
 note: status constricted: only a control status has an immunity window; its 80 ticks are not used
+note: monster cards: the world's attack and defense are not used; the world's hit points only set how much more killing a floor lord takes and how its phases divide it
 note: floor 1: 28 cards add to a floor the tree already has; they are not imported, because a tuned floor is changed by hand
 note: item sting-salve: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
 note: item wind-tonic: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material
@@ -335,4 +336,4 @@ note: move white-coil-command: rattled at 500‰ for 100 ticks became 50 ticks e
 note: move white-coil-command: given a cooldown of 400 ticks; the card had none
 note: creature kagachi-the-samurai-lord: what it resists and is weak to is not carried over; give its hide or armor the difference
 note: boss kagachi-the-samurai-lord: its patterns are named but its techniques do not carry their tags yet, so a briefing about a phase teaches nothing; tag the phase's techniques by hand
-162 files written, 337 notes
+162 files written, 338 notes

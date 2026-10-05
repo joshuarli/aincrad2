@@ -4,9 +4,6 @@
 world {
     monster "Red-Faced Ape" {
         level 35
-        hp 1680
-        attack 148
-        defense 70
         col-min 1342
         col-max 2684
         drop "Ape Sinew" chance=650 quantity=1

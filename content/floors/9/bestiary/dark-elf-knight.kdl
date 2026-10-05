@@ -4,9 +4,6 @@
 world {
     monster "Dark Elf Knight" {
         level 42
-        hp 3024
-        attack 220
-        defense 105
         col-min 2148
         col-max 6444
         drop "Wyvern Membrane" chance=450 quantity=1

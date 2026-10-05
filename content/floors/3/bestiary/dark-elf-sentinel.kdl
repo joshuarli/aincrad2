@@ -4,9 +4,6 @@
 world {
     monster "Dark Elf Sentinel" {
         level 18
-        hp 1296
-        attack 100
-        defense 45
         col-min 128
         col-max 384
         drop "Spider Venom Sac" chance=450 quantity=1

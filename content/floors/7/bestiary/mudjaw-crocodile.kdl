@@ -4,9 +4,6 @@
 world {
     monster "Mudjaw Crocodile" {
         level 34
-        hp 2448
-        attack 180
-        defense 85
         col-min 838
         col-max 2514
         drop "Palm Ape Sinew" chance=450 quantity=1

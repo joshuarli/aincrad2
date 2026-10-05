@@ -4,9 +4,6 @@
 world {
     monster "Great Stoneback" {
         level 31
-        hp 4762
-        attack 191
-        defense 84
         col-min 524
         col-max 1048
         drop "Quarry Scale" chance=650 quantity=1

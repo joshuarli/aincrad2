@@ -4,9 +4,6 @@
 world {
     monster "Lizardman Spearman" {
         level 31
-        hp 1488
-        attack 132
-        defense 62
         col-min 838
         col-max 1676
         drop "Lizardman Scale" chance=650 quantity=1

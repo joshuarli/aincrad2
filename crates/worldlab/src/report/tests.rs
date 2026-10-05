@@ -768,7 +768,7 @@ fn terms_are_explained_in_chapters_standings_lives_and_entity_sheets_alike() {
     let blade=sheet_in(&html,&Ref::Gear(weapon).key());
     for named in ["data-term=\"arm-","data-term=\"word-durability\"","data-term=\"word-upgrade\""] {assert!(blade.contains(named),"an item names {named}");}
     let creature=sheet_in(&html,&Ref::Monster(saved.world.fights[0].monster).key());
-    for named in ["data-term=\"kind-","data-term=\"word-level\"","data-term=\"word-health\"","data-term=\"word-drops\""] {assert!(creature.contains(named),"a creature names {named}");}
+    for named in ["data-term=\"kind-","data-term=\"word-level\"","data-term=\"word-drops\""] {assert!(creature.contains(named),"a creature names {named}");}
     let place=sheet_in(&html,&Ref::Location(saved.content.population.start).key());
     for named in ["data-term=\"word-safe-haven\"","data-term=\"word-level-band\""] {assert!(place.contains(named),"a place names {named}");}
     // And each of those is explained exactly once in the page.

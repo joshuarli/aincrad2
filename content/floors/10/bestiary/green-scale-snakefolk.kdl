@@ -4,9 +4,6 @@
 world {
     monster "Green-Scale Snakefolk" {
         level 41
-        hp 1968
-        attack 172
-        defense 82
         col-min 3436
         col-max 6872
         drop "Green-Scale Plate" chance=650 quantity=1

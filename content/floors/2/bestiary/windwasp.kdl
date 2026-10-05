@@ -4,9 +4,6 @@
 world {
     monster "Windwasp" {
         level 10
-        hp 480
-        attack 48
-        defense 20
         col-min 80
         col-max 160
         drop "Ox Horn" chance=650 quantity=1

@@ -19,9 +19,9 @@ world {
         sentinel "Mist Wolf"
         reward "Nerius Cleaver"
         recommended-power 3040
-        phase 1 below-hp=1000 pattern="Opening Measure (Nerius The Evil Treant)" hp=3456 attack=136 targets=1
-        phase 2 below-hp=600 pattern="Broken Rhythm (Nerius The Evil Treant)" hp=2592 attack=144 targets=2
-        phase 3 below-hp=300 pattern="Last Gate (Nerius The Evil Treant)" hp=2592 attack=152 targets=3
+        phase 1 below-hp=1000 pattern="Opening Measure (Nerius The Evil Treant)" hp=3456
+        phase 2 below-hp=600 pattern="Broken Rhythm (Nerius The Evil Treant)" hp=2592
+        phase 3 below-hp=300 pattern="Last Gate (Nerius The Evil Treant)" hp=2592
     }
 }
 

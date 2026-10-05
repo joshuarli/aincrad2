@@ -4,9 +4,6 @@
 world {
     monster "Sunscale Crocodile" {
         level 35
-        hp 5376
-        attack 215
-        defense 94
         col-min 838
         col-max 1676
         drop "Palm Ape Sinew" chance=650 quantity=1

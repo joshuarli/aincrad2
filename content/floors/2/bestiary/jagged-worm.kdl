@@ -4,9 +4,6 @@
 world {
     monster "Jagged Worm" {
         level 11
-        hp 528
-        attack 52
-        defense 22
         col-min 80
         col-max 160
         drop "Hornet Venom Sac" chance=650 quantity=1

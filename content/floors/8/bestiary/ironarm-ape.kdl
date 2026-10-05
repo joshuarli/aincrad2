@@ -4,9 +4,6 @@
 world {
     monster "Ironarm Ape" {
         level 38
-        hp 2736
-        attack 200
-        defense 95
         col-min 1342
         col-max 4026
         drop "Ape Sinew" chance=450 quantity=1

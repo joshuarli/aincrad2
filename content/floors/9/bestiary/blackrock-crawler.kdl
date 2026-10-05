@@ -4,9 +4,6 @@
 world {
     monster "Blackrock Crawler" {
         level 37
-        hp 1776
-        attack 156
-        defense 74
         col-min 2148
         col-max 4296
         drop "Ash-Wing Talon" chance=650 quantity=1

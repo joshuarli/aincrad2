@@ -4,9 +4,6 @@
 world {
     monster "Dust Skeleton" {
         level 21
-        hp 1008
-        attack 92
-        defense 42
         col-min 328
         col-max 656
         drop "Grave Bone" chance=650 quantity=1

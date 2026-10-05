@@ -4,9 +4,6 @@
 world {
     monster "Stoneback Gecko" {
         level 29
-        hp 1392
-        attack 124
-        defense 58
         col-min 524
         col-max 1048
         drop "Quarry Scale" chance=650 quantity=1

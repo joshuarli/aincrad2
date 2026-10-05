@@ -19,9 +19,9 @@ world {
         sentinel "Black Hound"
         reward "Wyvern Blackblade"
         recommended-power 8600
-        phase 1 below-hp=1000 pattern="Opening Measure (Varang The Black Wyvern)" hp=7603 attack=285 targets=1
-        phase 2 below-hp=600 pattern="Broken Rhythm (Varang The Black Wyvern)" hp=5702 attack=293 targets=2
-        phase 3 below-hp=300 pattern="Last Gate (Varang The Black Wyvern)" hp=5702 attack=301 targets=3
+        phase 1 below-hp=1000 pattern="Opening Measure (Varang The Black Wyvern)" hp=7603
+        phase 2 below-hp=600 pattern="Broken Rhythm (Varang The Black Wyvern)" hp=5702
+        phase 3 below-hp=300 pattern="Last Gate (Varang The Black Wyvern)" hp=5702
     }
 }
 

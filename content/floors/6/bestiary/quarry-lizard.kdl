@@ -4,9 +4,6 @@
 world {
     monster "Quarry Lizard" {
         level 25
-        hp 1200
-        attack 108
-        defense 50
         col-min 524
         col-max 1048
         drop "Quarry Scale" chance=650 quantity=1

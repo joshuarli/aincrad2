@@ -98,8 +98,8 @@ Seventeen kinds. Adding a kind is a content change plus, if it has truth, one
 
 A belief (`Belief`) is a key, a `value`, a `confidence` (permille), a `source`, the `hops` from an
 observation (0 = observed), the time `learned`, and a `contested` flag. The source is
-`Observed`, `Told(player)` or `Book(item)`; the protocol shows a book as `Guide { author, item }`
-and has a fourth source, `Inferred`, that nothing produces yet. A belief is *pinned* (§3,
+`Observed`, `Told(player)` or `Book(item)`; the protocol shows a book as `Guide { author, item }`.
+A belief is *pinned* (§3,
 Forgetting) when the current intention's assumptions name it or its first argument is a
 friend; pinning is computed, not stored.
 
@@ -341,9 +341,6 @@ point of view:
 | they refused my proposal | `refused-my-proposal` | | | −10 | | yes |
 | conversation (a tavern session, a successful Tell, or becoming friends) | `conversation` | +10 | | +10 | | |
 
-`social.kdl` also authors the rules `lie-detected`, `kept-commitment` and `broke-commitment` and
-several memory kinds nothing triggers.
-
 **"Saved"** is defined by the battle engine's rule-level social events: a rescue it records
 becomes the chronicle kind `saved` and the rule above, with the `saved` drift for the one
 rescued. Abandonment, friendly fire and mercy come the same way
@@ -411,8 +408,8 @@ property test is per obligation: each ends in exactly one terminal status.
 
 ### Commitment kinds
 
-A kind is a proposal variant. Each has a `commitment` rule in `social.kdl` (grace 60 minutes;
-significance 400, 800 for a raid sign-up).
+A kind is a proposal variant. Only the raid sign-up has a `commitment` rule in `social.kdl`:
+the grace of 60 minutes after the window opens before the raid forms.
 
 | Kind | Obligations | Settles when |
 |---|---|---|

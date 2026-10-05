@@ -19,9 +19,9 @@ world {
         sentinel "Trembling Ox"
         reward "Kingbreaker Axe"
         recommended-power 2400
-        phase 1 below-hp=1000 pattern="Opening Measure" hp=2764 attack=112 targets=1
-        phase 2 below-hp=600 pattern="Broken Rhythm" hp=2073 attack=120 targets=2
-        phase 3 below-hp=300 pattern="Last Gate" hp=2073 attack=128 targets=3
+        phase 1 below-hp=1000 pattern="Opening Measure" hp=2764
+        phase 2 below-hp=600 pattern="Broken Rhythm" hp=2073
+        phase 3 below-hp=300 pattern="Last Gate" hp=2073
     }
 }
 

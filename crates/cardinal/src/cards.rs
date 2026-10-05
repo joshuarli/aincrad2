@@ -447,10 +447,10 @@ pub struct Drop {
     pub quantity: u8,
 }
 
-/// The rough numbers the world uses to judge a creature before anyone has fought it.
-/// On the first floor: level 1 is 48 / 9 / 2, level 5 is 192 / 24 / 8, level 10 is
-/// 480 / 48 / 20; each level adds about 48 hit points, 4 attack and 2 defense, and an
-/// elite has half again.
+/// The rough numbers the world once used to judge a creature before anyone has fought
+/// it. Only the hit points are still read, and only for a floor lord: they set how
+/// much more killing it takes than a creature of its level (about 48 hit points a
+/// level) and how its phases divide its life. Attack and defense are accepted and not used.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WorldStats {

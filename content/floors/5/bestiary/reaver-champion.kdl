@@ -4,9 +4,6 @@
 world {
     monster "Reaver Champion" {
         level 26
-        hp 1872
-        attack 140
-        defense 65
         col-min 328
         col-max 984
         drop "Guardian Core" chance=450 quantity=1

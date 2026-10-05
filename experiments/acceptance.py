@@ -309,9 +309,8 @@ def main():
     print(json.dumps({"format": 1, "freshness_reference": str(args.reference_run.resolve()),
                       "batches": reports,
                       "pending": pending,
-                      "optional": {"live-Claude-play": "not-required-for-mvp",
-                                   "blind-lineup-human-review": "not-required-for-mvp"},
-                      "external_replay_requirement": "Local scripted external inputs must replay to the same hash; no MCP or paid model required.",
+                      "optional": {"blind-lineup-human-review": "not-required-for-mvp"},
+                      "external_replay_requirement": "Local scripted external inputs must replay to the same hash.",
                       "note": "Metadata consistency does not replace worldlab verify or cargo xtask determinism."}, separators=(",", ":")))
 
 

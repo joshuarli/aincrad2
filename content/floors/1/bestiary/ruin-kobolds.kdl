@@ -3,9 +3,6 @@
 world {
     monster "Ruin Kobold Sentry" {
         level 6
-        hp 240
-        attack 25
-        defense 10
         col-min 25
         col-max 50
         drop "Kobold Iron" chance=650 quantity=1
@@ -13,9 +10,6 @@ world {
 
     monster "Ruin Kobold Guard" {
         level 7
-        hp 288
-        attack 29
-        defense 11
         col-min 30
         col-max 60
         drop "Kobold Iron" chance=700 quantity=1
@@ -23,9 +17,6 @@ world {
 
     monster "Ruin Kobold Trooper" {
         level 8
-        hp 336
-        attack 33
-        defense 13
         col-min 35
         col-max 70
         drop "Kobold Iron" chance=750 quantity=1
@@ -33,9 +24,6 @@ world {
 
     monster "Ruin Kobold Vanguard" {
         level 9
-        hp 384
-        attack 37
-        defense 14
         col-min 40
         col-max 80
         drop "Kobold Iron" chance=800 quantity=1
@@ -43,9 +31,6 @@ world {
 
     monster "Ruin Kobold Sentinel" {
         level 10
-        hp 480
-        attack 48
-        defense 20
         col-min 80
         col-max 120
         drop "Kobold Iron" chance=1000 quantity=1

@@ -24,14 +24,6 @@ rel-rule "saved" {
     memory #true
 }
 
-rel-rule "lie-detected" {
-    trust -180
-    affinity -50
-    respect -50
-    familiarity 10
-    memory #true
-}
-
 rel-rule "party-hunt" {
     trust 5
     affinity 5
@@ -98,62 +90,8 @@ rel-rule "spared" {
 memory "spared" {
 }
 
-memory "betrayed" {
-}
-
-memory "lied" {
-}
-
-memory "kept-promise" {
-}
-
-memory "fought-together" {
-}
-
-memory "traded" {
-}
-
-memory "friend-died" {
-}
-
-commitment "exchange" {
-    grace-minutes 60
-    significance 400
-}
-
-commitment "commission" {
-    grace-minutes 60
-    significance 400
-}
-
-commitment "pay" {
-    grace-minutes 60
-    significance 400
-}
-
-commitment "meet" {
-    grace-minutes 60
-    significance 400
-}
-
-commitment "escort" {
-    grace-minutes 60
-    significance 400
-}
-
-commitment "party-invite" {
-    grace-minutes 60
-    significance 400
-}
-
-commitment "friend" {
-    grace-minutes 60
-    significance 400
-}
-
 commitment "raid-sign-up" {
     grace-minutes 60
-    significance 400
 }
 
 rel-rule "misinformed-me" {
@@ -178,28 +116,6 @@ rel-rule "refused-my-proposal" {
 memory "refused-my-proposal" {
 }
 
-rel-rule "kept-commitment" {
-    trust 80
-    affinity 30
-    respect 20
-    familiarity 20
-    memory #true
-}
-
-memory "kept-commitment" {
-}
-
-rel-rule "broke-commitment" {
-    trust -150
-    affinity -60
-    respect -40
-    familiarity 20
-    memory #true
-}
-
-memory "broke-commitment" {
-}
-
 rel-rule "withdrew-in-advance" {
     trust -50
     affinity -10
@@ -208,26 +124,12 @@ rel-rule "withdrew-in-advance" {
     memory #false
 }
 
-memory "withdrew-in-advance" {
-}
-
 rel-rule "conversation" {
     trust 0
     affinity 10
     respect 0
     familiarity 10
     memory #false
-}
-
-memory "conversation" {
-}
-
-memory "fair-trade" {
-}
-
-commitment "raid-signup" {
-    grace-minutes 60
-    significance 800
 }
 
 
@@ -244,10 +146,6 @@ memory "party-member-died" {}
 memory "commitment-kept" {}
 
 memory "commitment-broken" {}
-
-memory "lie-detected" {}
-
-memory "party-hunt" {}
 
 memory "boss-clear" {}
 

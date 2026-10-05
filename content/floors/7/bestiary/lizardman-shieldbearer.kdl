@@ -4,9 +4,6 @@
 world {
     monster "Lizardman Shieldbearer" {
         level 34
-        hp 2448
-        attack 180
-        defense 85
         col-min 838
         col-max 2514
         drop "Lizardman Scale" chance=450 quantity=1

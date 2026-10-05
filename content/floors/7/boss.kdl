@@ -19,9 +19,9 @@ world {
         sentinel "River Lizardman"
         reward "Igneous Greatblade"
         recommended-power 7000
-        phase 1 below-hp=1000 pattern="Opening Measure (Aghiera The Igneous Wyrm)" hp=6220 attack=236 targets=1
-        phase 2 below-hp=600 pattern="Broken Rhythm (Aghiera The Igneous Wyrm)" hp=4665 attack=244 targets=2
-        phase 3 below-hp=300 pattern="Last Gate (Aghiera The Igneous Wyrm)" hp=4665 attack=252 targets=3
+        phase 1 below-hp=1000 pattern="Opening Measure (Aghiera The Igneous Wyrm)" hp=6220
+        phase 2 below-hp=600 pattern="Broken Rhythm (Aghiera The Igneous Wyrm)" hp=4665
+        phase 3 below-hp=300 pattern="Last Gate (Aghiera The Igneous Wyrm)" hp=4665
     }
 }
 

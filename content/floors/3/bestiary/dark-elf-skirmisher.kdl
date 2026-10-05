@@ -4,9 +4,6 @@
 world {
     monster "Dark Elf Skirmisher" {
         level 16
-        hp 768
-        attack 72
-        defense 32
         col-min 128
         col-max 256
         drop "Spider Venom Sac" chance=650 quantity=1

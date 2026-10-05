@@ -297,14 +297,13 @@ class AcceptanceTests(unittest.TestCase):
                 self.save(root / "metrics.json", rows)
                 with self.assertRaises(ValueError): acceptance.report_batch(root, self.code)
 
-    def test_required_evidence_keeps_local_external_replay_without_paid_trials(self):
+    def test_required_evidence_keeps_local_external_replay_without_the_optional_lineup(self):
         root, _ = self.batch()
         result = subprocess.run([sys.executable, "-B", str(Path(acceptance.__file__)), "--batch", str(root),
                                  "--reference-run", str(root / "s1")], capture_output=True, text=True, check=True)
         report = json.loads(result.stdout)
         self.assertIn("external-input-replay", report["pending"])
         self.assertIn("100-biography-human-grades", report["pending"])
-        self.assertNotIn("live-Claude-play", report["pending"])
         self.assertNotIn("blind-lineup-human-review", report["pending"])
         self.assertEqual(report["optional"]["blind-lineup-human-review"], "not-required-for-mvp")
 

@@ -4,9 +4,6 @@
 world {
     monster "Forest Elf Scout" {
         level 15
-        hp 720
-        attack 68
-        defense 30
         col-min 128
         col-max 256
         drop "Spider Venom Sac" chance=650 quantity=1

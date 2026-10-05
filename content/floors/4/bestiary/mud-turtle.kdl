@@ -4,9 +4,6 @@
 world {
     monster "Mud Turtle" {
         level 19
-        hp 912
-        attack 84
-        defense 38
         col-min 204
         col-max 408
         drop "Lake Serpent Fang" chance=650 quantity=1

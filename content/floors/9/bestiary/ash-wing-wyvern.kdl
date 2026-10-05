@@ -4,9 +4,6 @@
 world {
     monster "Ash-Wing Wyvern" {
         level 41
-        hp 1968
-        attack 172
-        defense 82
         col-min 2148
         col-max 4296
         drop "Iron-Jaw Fang" chance=650 quantity=1

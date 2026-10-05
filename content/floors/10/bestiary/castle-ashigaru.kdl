@@ -4,9 +4,6 @@
 world {
     monster "Castle Ashigaru" {
         level 42
-        hp 2016
-        attack 176
-        defense 84
         col-min 3436
         col-max 6872
         drop "White-Coil Fang" chance=650 quantity=1

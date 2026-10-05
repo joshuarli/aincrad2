@@ -274,14 +274,13 @@ impl<'a> Ctx<'a> {
         let haunts:Vec<String>=saved.content.locations.iter().filter(|place|self.creatures_at(place).contains(&id)).map(|place|self.mention(Ref::Location(place.id))).collect();
         let guarded:Vec<String>=saved.content.bosses.iter().filter(|boss|boss.sentinel==id).map(|boss|self.mention(Ref::Boss(boss.id))).collect();
         let drops:Vec<String>=monster.drops.iter().map(|drop|format!("{}{} · {}‰",self.mention(Ref::Kind(drop.item)),if drop.quantity>1 {format!(" ×{}",drop.quantity)} else {String::new()},drop.chance.get())).collect();
-        let mut facts=Facts::default().add(self.mention_as(Word::Level,"Level"),monster.level).add(self.mention_as(Word::Health,"Health"),monster.hp)
-            .add(self.mention_as(Word::Attack,"Attack"),monster.attack).add(self.mention_as(Word::Defense,"Defense"),monster.defense)
+        let mut facts=Facts::default().add(self.mention_as(Word::Level,"Level"),monster.level)
             .add(self.mention_as(Word::Col,"Col"),format!("{}–{}",monster.col_min,monster.col_max));
         if let Some(species)=saved.world.links.monsters.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Species(species)));}
         if !haunts.is_empty() {facts=facts.add("Met in",haunts.join(" · "));}
         if !guarded.is_empty() {facts=facts.add("Summoned by",guarded.join(" · "));}
         if !drops.is_empty() {facts=facts.add(self.mention_as(Word::Drops,"Drops"),drops.join("<br>"));}
-        Entry {kind:"monster",eyebrow:"Creature".into(),title:self.label(Ref::Monster(id)),tip:format!("Level {} · {} HP",monster.level,monster.hp),body:facts.html("wide"),attrs:String::new()}
+        Entry {kind:"monster",eyebrow:"Creature".into(),title:self.label(Ref::Monster(id)),tip:format!("Level {}",monster.level),body:facts.html("wide"),attrs:String::new()}
     }
     pub(super) fn fight(&self,id:FightId)->&'a FightRecord {
         self.saved.world.fights.iter().find(|fight|fight.id==id).expect("a mentioned fight is kept")
@@ -358,7 +357,7 @@ impl<'a> Ctx<'a> {
         facts=match item.kind {
             a2_content::ItemKind::Weapon=>facts.add(self.mention_as(Word::Attack,"Attack"),item.attack).add(self.mention_as(Word::Upgrade,"Per plus"),format!("+{}",item.per_plus)).add(self.mention_as(Word::Upgrade,"Max plus"),format!("+{}",item.max_plus)),
             a2_content::ItemKind::Armor=>facts.add(self.mention_as(Word::Defense,"Defense"),item.defense),
-            a2_content::ItemKind::Consumable=>facts.add("Restores",format!("{} {}",saved.content.tuning.potion_heal,self.mention_as(Word::Health,"HP"))),
+            a2_content::ItemKind::Consumable=>facts.add("Restores",format!("{} {}",item.heal,self.mention_as(Word::Health,"HP"))),
             _=>facts,
         };
         if let Some(instance) = instance {

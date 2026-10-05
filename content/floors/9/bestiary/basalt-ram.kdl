@@ -4,9 +4,6 @@
 world {
     monster "Basalt Ram" {
         level 38
-        hp 1824
-        attack 160
-        defense 76
         col-min 2148
         col-max 4296
         drop "Ash-Wing Talon" chance=650 quantity=1

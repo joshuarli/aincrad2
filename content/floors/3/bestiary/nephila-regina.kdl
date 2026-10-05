@@ -4,9 +4,6 @@
 world {
     monster "Nephila Regina" {
         level 19
-        hp 2918
-        attack 122
-        defense 51
         col-min 128
         col-max 256
         drop "Greyback Fang" chance=650 quantity=1

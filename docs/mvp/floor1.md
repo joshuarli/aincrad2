@@ -88,8 +88,8 @@ through the bridge (§5). No fight is decided by attack and defense as single
 numbers, the boss included (§11). An item's authored attack and per-plus survive as
 the quality a weapon enters a fight at (authored attack plus per-plus times plus,
 over authored attack) and as what people compare between two blades. A world
-monster's `hp`, `attack` and `defense` are shown in the history report and read by
-no rule: its `level` is its danger, and its battle species is what it does.
+monster has no hit points, attack or defense: its `level` is its danger, and its
+battle species is what it does.
 
 A body also carries what fights leave on it: **injuries** (a part, a wound, when
 it mends, or that it never will), **stress**, and what its weapon family has taught
@@ -417,7 +417,7 @@ entry mapping phases to doctrines, statuses and sentinels, patterns to technique
 tags, and the tail to its item). `a2-cardinal check-bridge` refuses a battle pack whose
 phases, sentinel, patterns or part drops do not match the world's boss. The
 world's per-phase `hp` (1500, 750, 250) is only how his remaining strength is
-counted between attempts; the phase `attack` and `targets` are not read.
+counted between attempts.
 
 He is one body with two things acting in it. His **tail** strikes on its own moment
 for as long as it is whole: a sweep at knee height that catches everyone in front of

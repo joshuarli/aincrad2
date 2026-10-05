@@ -4,9 +4,6 @@
 world {
     monster "Branch Ape" {
         level 33
-        hp 1584
-        attack 140
-        defense 66
         col-min 1342
         col-max 2684
         drop "Ape Sinew" chance=650 quantity=1

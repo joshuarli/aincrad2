@@ -4,9 +4,6 @@
 world {
     monster "Blackfang Wyvern" {
         level 43
-        hp 6605
-        attack 261
-        defense 116
         col-min 2148
         col-max 4296
         drop "Iron-Jaw Fang" chance=650 quantity=1
