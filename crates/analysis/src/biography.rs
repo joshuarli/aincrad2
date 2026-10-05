@@ -271,6 +271,59 @@ mod tests {
     fn index(world:&World,content:&Content)->BiographyIndex {BiographyIndex::new(world,content,&vec![100;world.chronicle.len()])}
 
     #[test]
+    fn noisy_progression_does_not_pad_a_life_or_repeat_its_name() {
+        let (mut content,mut world)=fixture();
+        if !content.chronicle_kinds.iter().any(|kind|kind.name=="level-up") {
+            let id=a2_base::ids::ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());
+            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id,name:"level-up".into(),significance:300,magnitude_curve:None,template:"legacy level".into()});
+        }
+        world.players[0].name=a2_base::ids::NameId(0);content.names[0]="Shun Ito".into();
+        let level_goal=content.goals.iter().find(|goal|goal.name=="level-up").unwrap().id;
+        let discover_goal=content.goals.iter().find(|goal|goal.name=="discover").unwrap().id;
+        let mut drift=recorded(&content,7,6*1440,"trait-drift",&[0],10);
+        drift.reasons.push(Reason {reference:ReasonRef::Trait(a2_protocol::NamedTrait {id:content.traits[0].id,name:content.traits[0].name.clone()}),weight:10});
+        world.chronicle=vec![recorded(&content,0,0,"career-change",&[0],0),recorded(&content,1,1440,"conversation",&[0,1],0),
+            recorded(&content,2,2*1440,"hunt",&[0],1),recorded(&content,3,3*1440,"buy",&[0],50),
+            recorded(&content,4,6*1440,"level-up",&[0],10),recorded(&content,5,6*1440,"goal-achieved",&[0],i32::from(level_goal.0)),
+            recorded(&content,6,0,"goal-achieved",&[0],i32::from(discover_goal.0)),drift,recorded(&content,8,7*1440,"retreated",&[0],0),
+            recorded(&content,9,8*1440,"commitment-refused",&[0,1],0),recorded(&content,10,9*1440,"death",&[0],0)];
+        world.players[0].life=Life::Dead {at:SimTime(9*1440),event:EventId(10)};world.time=SimTime(30*1440);
+        let biography=index(&world,&content);let lines=biography.lines(PlayerId(0));
+        assert_eq!(lines.len(),1);assert_eq!(lines[0].evidence,vec![EventId(10)]);
+        assert_eq!((lines[0].from,lines[0].to),(SimTime(9*1440),SimTime(9*1440)));
+        assert!(lines[0].render(false).starts_with("Day 9 · Died"));assert!(!lines[0].text.contains("Shun Ito"));
+        assert_eq!(world.chronicle.len(),11);
+    }
+    #[test]
+    fn only_recognized_sustained_arcs_use_date_ranges() {
+        let (mut content,mut world)=fixture();world.players[0].name=a2_base::ids::NameId(0);content.names[0]="Shun Ito".into();
+        for day in 1..6 {world.chronicle.push(recorded(&content,day-1,day*1440,"party-hunt",&[0,1,2],1));}
+        world.chronicle.push(recorded(&content,5,6*1440,"near-death",&[0],100));
+        world.chronicle.push(recorded(&content,6,7*1440,"near-death",&[0],10));world.time=SimTime(8*1440);
+        let mut scores=vec![100;world.chronicle.len()];scores[6]=500;
+        let biography=BiographyIndex::new(&world,&content,&scores);let lines=biography.lines(PlayerId(0));
+        let arc=lines.iter().find(|line|line.evidence.len()==5).unwrap();
+        assert_eq!((arc.from.day(),arc.to.day()),(1,5));assert!(arc.render(false).starts_with("Days 1–5"));
+        let close_call=lines.iter().find(|line|line.evidence.first()==Some(&EventId(6))).unwrap();
+        assert_eq!(close_call.from,SimTime(7*1440));assert_eq!(close_call.from,close_call.to);
+        assert!(close_call.render(false).starts_with("Day 7"));
+        assert!(lines.iter().all(|line|!line.text.contains("Shun Ito")));
+    }
+    #[test]
+    fn causal_betrayal_keeps_counterpart_identity_without_naming_the_protagonist() {
+        let (mut content,mut world)=fixture();
+        world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
+        content.names[0]="Shun Ito".into();content.names[1]="Riku Sasaki".into();
+        let broken=recorded(&content,0,1440,"commitment-broken",&[1,0],0);
+        let mut refusal=recorded(&content,1,2*1440,"commitment-refused",&[0,1],0);
+        refusal.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:-100});world.chronicle=vec![broken,refusal];world.time=SimTime(3*1440);
+        let biography=index(&world,&content);let lines=biography.lines(PlayerId(0));
+        assert_eq!(lines.len(),1);assert_eq!(lines[0].evidence,vec![EventId(1),EventId(0)]);
+        assert_eq!(lines[0].from,SimTime(2*1440));assert_eq!(lines[0].from,lines[0].to);
+        assert!(lines[0].text.contains("Riku Sasaki"));assert!(!lines[0].text.contains("Shun Ito"));
+    }
+
+    #[test]
     fn repeated_activity_is_compressed_with_complete_inspectable_evidence() {
         let (content,mut world)=fixture();
         for id in 0..80 {world.chronicle.push(recorded(&content,id,id,"conversation",&[0,1],0));}
