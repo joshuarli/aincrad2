@@ -4,7 +4,7 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use a2_battlelab::lab::{Lab, Result, Sources, recorder, root};
+use a2_battlelab::lab::{Lab, Result, Sources, recorder};
 use a2_battlelab::{bench, check, coverage, diff, sweep, tell};
 use lexopt::prelude::*;
 
@@ -38,9 +38,8 @@ Commands:
       omniscient, --cell to 0.
   trace-diff <A> <B>
       Report the first event at which two saved runs diverge.
-  bench <SCENARIO> [--fights <FIGHTS>] [--write]
-      Time fights under each recorder. --fights defaults to 2000. --write appends the result
-      to docs/battle/BENCH.md.
+  bench <SCENARIO> [--fights <FIGHTS>]
+      Time fights under each recorder. --fights defaults to 2000.
   tournament [--seeds <SEEDS>] [--dashboard <HTML>] [--json]
       Fight every weapon against every weapon and every doctrine against every doctrine; report
       who beats whom and whether anything beats nearly everything. --seeds is the number of
@@ -49,7 +48,7 @@ Commands:
       tables as JSON instead of standings.
   check [--full] [--docs] [--only <SUITE>]
       Run the health suites; nonzero exit on any failure. --full includes the heavy sweeps,
-      --docs checks the project records instead of the engine, --only runs a single suite by name.
+      --docs checks that every crate is in the layout blocks instead of running the engine, --only runs a single suite by name.
   help
       Print this help.
 
@@ -80,7 +79,7 @@ enum Cmd {
     Explain { scenario: String, seed: u64, event: u32, cell: usize },
     Html { scenario: String, seed: u64, viewpoint: String, cell: usize, out: PathBuf },
     TraceDiff { a: PathBuf, b: PathBuf },
-    Bench { scenario: String, fights: u64, write: bool },
+    Bench { scenario: String, fights: u64 },
     Tournament { seeds: u32, dashboard: Option<PathBuf>, json: bool },
     Check { full: bool, docs: bool, only: Option<String> },
 }
@@ -117,7 +116,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     let (mut seed, mut cell, mut fights, mut seed_count, mut event) = (None::<u64>, None::<usize>, None::<u64>, None::<u32>, None::<u32>);
     let (mut recorder_mode, mut tier, mut viewpoint, mut seeds, mut only) = (None, None, None, None, None);
     let (mut out, mut dashboard) = (None::<PathBuf>, None::<PathBuf>);
-    let (mut json, mut explain, mut write, mut full, mut docs) = (false, false, false, false, false);
+    let (mut json, mut explain, mut full, mut docs) = (false, false, false, false);
     while let Some(arg) = parser.next()? {
         // Sources and help are accepted anywhere: before the command they set the defaults for it, after it they override.
         let command = name.as_deref();
@@ -145,7 +144,6 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
             (Some("sweep" | "tournament"), Long("json")) => json = true,
             (Some("explain"), Long("event")) => event = Some(number(&mut parser, "--event")?),
             (Some("bench"), Long("fights")) => fights = Some(number(&mut parser, "--fights")?),
-            (Some("bench"), Long("write")) => write = true,
             (Some("tournament"), Long("seeds")) => seed_count = Some(number(&mut parser, "--seeds")?),
             (Some("tournament"), Long("dashboard")) => dashboard = Some(path(&mut parser)?),
             (Some("check"), Long("full")) => full = true,
@@ -165,7 +163,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "explain" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Explain { scenario, seed, event: required(event, "--event")?, cell } }
         "html" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Html { scenario, seed, viewpoint: viewpoint.unwrap_or_else(|| "omniscient".to_owned()), cell, out: required(out, "--out")? } }
         "trace-diff" => { let [a, b] = positionals(values, ["A", "B"])?; Cmd::TraceDiff { a: a.into(), b: b.into() } }
-        "bench" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Bench { scenario, fights: fights.unwrap_or(2000), write } }
+        "bench" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Bench { scenario, fights: fights.unwrap_or(2000) } }
         "tournament" => { positionals(values, [])?; Cmd::Tournament { seeds: seed_count.unwrap_or(a2_battlelab::bounds::TOURNAMENT_SEEDS), dashboard, json } }
         "check" => { positionals(values, [])?; Cmd::Check { full, docs, only } }
         other => unreachable!("{other} is in COMMANDS but has no case"),
@@ -256,17 +254,10 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             if tables.iter().any(|table| !table.dominant().is_empty()) { std::process::exit(1); }
         }
-        Cmd::Bench { scenario, fights, write } => {
+        Cmd::Bench { scenario, fights } => {
             let lab = Lab::load(&cli.sources)?;
             let scenario = lab.scenario(&scenario)?;
-            let table = bench::table(&scenario.name, fights, &bench::measure(&lab, scenario, fights));
-            print!("{table}");
-            if write {
-                let path = root().join("docs/battle/BENCH.md");
-                let mut text = std::fs::read_to_string(&path).unwrap_or_else(|_| "# Battle benchmarks\n\nPer-fight cost under each recorder, from `battlelab bench <scenario> --write`\n(release build). Absolute times are machine-specific; the ratios are what gates read.\n".to_owned());
-                text.push_str(&format!("\n{table}"));
-                std::fs::write(&path, text)?;
-            }
+            print!("{}", bench::table(&scenario.name, fights, &bench::measure(&lab, scenario, fights)));
         }
         Cmd::Check { full, docs, only } => {
             if docs {

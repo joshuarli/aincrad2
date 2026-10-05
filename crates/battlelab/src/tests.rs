@@ -54,7 +54,7 @@ fn every_fast_check_suite_passes_on_the_shipped_packs() {
 }
 
 #[test]
-fn project_records_pass_the_mechanical_docs_check() {
+fn every_crate_appears_in_both_layout_blocks() {
     check::docs().unwrap();
 }
 
