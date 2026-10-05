@@ -493,3 +493,24 @@ fn a_life_story_links_the_people_and_places_it_names() {
     assert!(story.contains(&told),"the other player and the place are links in the story: {story}");
     assert!(!story.contains("<reader>"));
 }
+/// What a world records of a fight is the engine's state digest with recording off. The
+/// same fight resolved with the log on, and with the full trace on, must reach the same
+/// state: recording observes a fight and never takes part in it.
+#[test]
+fn every_kept_fight_of_a_real_run_ends_the_same_under_every_recorder() {
+    use a2_battle::Recorder;
+    let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+    let (pack,_)=battle();
+    let mut checked=0;
+    for seed in [3,4] {
+        let mut world=World::new(&content,pack,seed);world.run_until(SimTime(8*1440));
+        for fight in &world.fights {
+            for recorder in [Recorder::Off,Recorder::Log,Recorder::Full] {
+                let outcome=fight.resolve(pack,recorder);
+                assert_eq!(outcome.state_digest,fight.digest,"seed {seed}, fight {:?} under {recorder:?}",fight.id);
+            }
+            checked+=1;
+        }
+    }
+    assert!(checked>=20,"only {checked} kept fights to check");
+}

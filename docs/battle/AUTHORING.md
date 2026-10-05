@@ -327,6 +327,31 @@ Each is shown in the creature above; the rules for each:
   `never` against the fight's log. It holds no prose: `present` names a phrase. Give
   it a `weight` by how much the reader would miss it; 600 and up reaches a life story.
 
+## When a fight changed and you did not mean it
+
+A fight is its seed and its content, so "what changed" has an exact answer.
+
+```
+battlelab run duel-mirror --seed 7 --recorder full -o /tmp/before.json     # before the change
+# ...edit content or code...
+battlelab run duel-mirror --seed 7 --recorder full -o /tmp/after.json
+battlelab trace-diff /tmp/before.json /tmp/after.json
+```
+
+`trace-diff` prints `identical`, or the first event at which the two runs part, with
+both versions of it. Take that event's number to `battlelab explain <scenario>
+--seed 7 --event <n>` on each side: it shows the event, everything it caused, and the
+recorded arithmetic behind each step (which stat, which roll, which threshold), so the
+number that moved is visible. If the first difference is a decision rather than an
+outcome, the fighter saw something different: look at what changed before it in what
+that fighter could perceive.
+
+Three properties are checked by `battlelab check` and worth knowing when a diff
+surprises you: recording never changes a fight (the same seed ends in the same state
+with the recorder off, logging, or tracing; also checked on fights a real world
+generated), the order combatants are listed in does not matter, and a fight
+snapshotted and restored before any decision ends as it would have.
+
 ## Bringing in a large pack
 
 Ten floors are not written by hand in this grammar. Ask for content cards with
