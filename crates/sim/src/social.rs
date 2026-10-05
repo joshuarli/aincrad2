@@ -50,29 +50,47 @@ impl World {
         if let Ok(index)=existing && incoming.confidence.get()>=floor&&beliefs.len()<=limit&&kind_count<=usize::from(cap) {
             self.players[player.index()].beliefs[index]=incoming.clone();
         } else {
-            let pinned:BTreeSet<FactKey>=self.players[player.index()].mind.intention.as_ref().map(|i|i.assumptions.iter().map(|a|FactKey::from(&a.fact)).collect()).unwrap_or_default();
-            let friends:BTreeSet<PlayerId>=self.players[player.index()].relations.iter().filter(|r|r.friend).map(|r|r.to).collect();
-            let beliefs=&mut self.players[player.index()].beliefs;
-            if incoming.confidence.get()<floor&&!pinned.contains(&incoming.key)&&!(player_argument&&friends.contains(&PlayerId(incoming.key.a))) {if let Ok(index)=existing{beliefs.remove(index);}return;}
+            // Protection is asked of very few beliefs: only one that would otherwise be
+            // the next to go. It is answered from the few assumptions and the relationship
+            // list directly, so a new fact costs no allocation and no set to build.
+            let content=&self.content;let today=self.time.day();
+            let learner=&mut self.players[player.index()];
+            let (beliefs,mind,relations)=(&mut learner.beliefs,&learner.mind,&learner.relations);
+            let pinned=|key:&FactKey|mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|FactKey::from(&assumption.fact)==*key));
+            let friend=|id:u32|relations.iter().any(|relation|relation.friend&&relation.to==PlayerId(id));
+            if incoming.confidence.get()<floor&&!pinned(&incoming.key)&&!(player_argument&&friend(incoming.key.a)) {if let Ok(index)=existing{beliefs.remove(index);}return;}
             // Evaluate retention with the incoming key present, but allocate its slot only
             // after eviction. Inserting a temporary extra entry can double a full Vec's backing.
             #[derive(Clone, Copy)]
             enum Candidate {Held(usize),Incoming}
+            // The unprotected belief with the least rank, the earliest of equals. A belief is
+            // ranked before it is asked about protection, which most never are.
+            fn least<'a,R:Ord>(candidates:impl Iterator<Item=(Candidate,&'a Belief)>,rank:impl Fn(&Belief)->R,protected:impl Fn(&Belief)->bool)->Option<Candidate> {
+                let mut least:Option<(R,Candidate)>=None;
+                for (candidate,belief) in candidates {
+                    let rank=rank(belief);
+                    if least.as_ref().is_none_or(|(held,_)|rank<*held)&&!protected(belief) {least=Some((rank,candidate));}
+                }
+                least.map(|(_,candidate)|candidate)
+            }
             let mut pending=match existing {Ok(i)=>{beliefs[i]=incoming.clone();None},Err(_)=>Some(&incoming)};
             // Each kind occupies one sorted range; removals shift its absolute indexes.
             loop {
                 let start=beliefs.partition_point(|b|b.key.kind<kind_id);
                 let end=beliefs.partition_point(|b|b.key.kind<=kind_id);
                 if end-start+usize::from(pending.is_some())<=usize::from(cap){break;}
-                let victim=beliefs[start..end].iter().enumerate().map(|(i,b)|(Candidate::Held(start+i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))).filter(|(_,b)|!pinned.contains(&b.key)&&!(player_argument&&friends.contains(&PlayerId(b.key.a)))).min_by_key(|(_,b)|(b.confidence,b.learned,b.key)).map(|(candidate,_)|candidate);
+                let victim=least(beliefs[start..end].iter().enumerate().map(|(i,b)|(Candidate::Held(start+i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
+                    |b|(b.confidence,b.learned,b.key),|b|pinned(&b.key)||(player_argument&&friend(b.key.a)));
                 let Some(victim)=victim else {break;};match victim {Candidate::Held(index)=>{beliefs.remove(index);},Candidate::Incoming=>pending=None}
             }
             while beliefs.len()+usize::from(pending.is_some())>limit {
-                let victim=beliefs.iter().enumerate().map(|(i,b)|(Candidate::Held(i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))).filter(|(_,b)|!pinned.contains(&b.key)&&!(self.content.facts[b.key.kind.index()].args.first()==Some(&FactType::Player)&&friends.contains(&PlayerId(b.key.a)))).min_by_key(|(_,b)| {
-                    let news=self.content.facts[b.key.kind.index()].news.get();
-                    let freshness=mul_div(1000,1,i64::from(self.time.day().saturating_sub(b.learned.day()))+1) as u64;
-                    (u64::from(b.confidence.get())*u64::from(news)*freshness,b.learned,b.key)
-                }).map(|(candidate,_)|candidate).expect("overfull belief set");
+                let victim=least(beliefs.iter().enumerate().map(|(i,b)|(Candidate::Held(i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
+                    |b| {
+                        let news=content.facts[b.key.kind.index()].news.get();
+                        let freshness=mul_div(1000,1,i64::from(today.saturating_sub(b.learned.day()))+1) as u64;
+                        (u64::from(b.confidence.get())*u64::from(news)*freshness,b.learned,b.key)
+                    },
+                    |b|pinned(&b.key)||(content.facts[b.key.kind.index()].args.first()==Some(&FactType::Player)&&friend(b.key.a))).expect("overfull belief set");
                 match victim {Candidate::Held(index)=>{beliefs.remove(index);},Candidate::Incoming=>pending=None}
             }
             if let Some(retained)=pending {let index=beliefs.binary_search_by_key(&retained.key,|b|b.key).expect_err("incoming key is new");beliefs.insert(index,retained.clone());}
@@ -133,10 +151,9 @@ impl World {
 
     pub(crate) fn observe_facts(&mut self,player:PlayerId) {
         let location=self.players[player.index()].body.location;
-        let defs=self.content.facts.clone();
         let present:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location).map(|p|p.id).collect();
         let mut keys=Vec::new();
-        for def in defs {
+        for def in &self.content.facts {
             match def.name.as_str() {
                 "location-exists"|"zone-danger"=>keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0}),
                 "zone-material"=>if matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Hunt {..}|Action::Explore)) && let Some(table)=self.content.locations[location.index()].encounter_table {for group in &self.content.encounter_tables[table.index()].groups {for drop in &self.content.monsters[group.monster.index()].drops {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(drop.item.0)});}}},
