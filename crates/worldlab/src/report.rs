@@ -166,20 +166,20 @@ fn player_pill(saved:&SavedRun,id:PlayerId,standings:&Standings,biographies:&Bio
     let armor=player.armor.map(|item|equipment_pill(saved,item)).unwrap_or_else(||"none".into());
     let spare:Vec<_>=player.unique_items.iter().filter(|item|Some(**item)!=player.weapon&&Some(**item)!=player.armor).map(|item|equipment_pill(saved,*item)).collect();
     let pack:Vec<_>=player.inventory.iter().map(|(kind,qty)|format!("{} ×{}",item_pill(saved,*kind),qty)).collect();
-    let mut card=format!("<span class=\"pill p-player\" tabindex=\"0\" data-player=\"{}\" data-rank=\"{}\" data-xp=\"{}\" data-strength=\"{}\" data-top-ten=\"{}\"><span class=\"rank\">#{}</span> {}<span class=\"card\"><span class=\"t\">{}</span><span class=\"s\">{}</span><span class=\"r\">Server rank #{} · {} total XP</span><span class=\"r\">{}</span><span class=\"r\">{}</span><span class=\"h\">Equipment</span><span class=\"r\">Weapon: {}</span><span class=\"r\">Armor: {}</span>",
+    let mut card=format!("<span class=\"pill p-player\" tabindex=\"0\" data-player=\"{}\" data-rank=\"{}\" data-xp=\"{}\" data-strength=\"{}\" data-top-ten=\"{}\" role=\"button\" aria-haspopup=\"dialog\" aria-controls=\"player-dialog\"><span class=\"rank\">#{}</span> {}<span class=\"card\"><span class=\"profile-summary\"><span class=\"t\">{}</span><span class=\"s\">{}</span><span class=\"r\">Server rank #{} · {} total XP</span><span class=\"r\">{}</span><span class=\"r\">{}</span><span class=\"h\">Equipment</span><span class=\"r\">Weapon: {}</span><span class=\"r\">Armor: {}</span>",
         id.0,standing.rank,standing.xp,standing.strength,standing.rank<=10,standing.rank,escape(name),escape(name),escape(&sub),standing.rank,standing.xp,escape(&line),escape(&place),weapon,armor);
     if !spare.is_empty() {write!(card,"<span class=\"r\">Also carries: {}</span>",spare.join(", ")).expect("string write");}
     let pack_text=if pack.is_empty() {"empty".to_string()} else {pack.join(", ")};
-    write!(card,"<span class=\"r\">Pack: {}</span>",pack_text).expect("string write");
+    write!(card,"<span class=\"r\">Pack: {}</span></span><span class=\"profile-life\">",pack_text).expect("string write");
     let life=biographies.lines(id);
     if life.is_empty() {
-        card.push_str("<span class=\"h\">Life story</span><span class=\"r\">No recorded history yet.</span>");
+        card.push_str("<span class=\"h\">Life story</span><span class=\"r\">No major turning points recorded.</span>");
     } else {
         card.push_str("<span class=\"h\">Life story</span><span class=\"bio\">");
         for line in life {write!(card,"<span class=\"b\">{}{}</span>",escape(&line.render(false)),battles.links(&line.evidence)).expect("string write");}
         card.push_str("</span>");
     }
-    card.push_str("</span></span>");card
+    card.push_str("</span></span></span>");card
 }
 fn location_pill(saved:&SavedRun,id:LocationId)->String {
     let Some(place)=saved.content.locations.get(id.index()) else{return escape("a place");};
@@ -438,7 +438,7 @@ fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64],detections
     for (label,value) in [("Code",saved.meta.code.as_str()),("Content",saved.meta.content_fingerprint.as_str()),("Final world",saved.meta.final_hash.as_str())] {
         write!(out,"<dt>{label}</dt><dd>{}</dd>",escape(value)).expect("string write");
     }
-    out.push_str("</dl><p>This history is a presentation of one saved run, not an MVP acceptance report. Event significance uses the final snapshot's relationships. Historical causal claims above require explicit event links; absent evidence remains unknown.</p></details></footer></main></body></html>");out
+    out.push_str("</dl><p>This history is a presentation of one saved run, not an MVP acceptance report. Event significance uses the final snapshot's relationships. Historical causal claims above require explicit event links; absent evidence remains unknown.</p></details></footer></main><dialog id=\"player-dialog\" class=\"player-dialog\" aria-labelledby=\"player-heading\"><header class=\"player-dialog-header\"><h2 id=\"player-heading\">Player history</h2><form method=\"dialog\"><button aria-label=\"Close player history\">Close</button></form></header><div class=\"player-profile\"></div></dialog><script type=\"module\">");out.push_str(POPUPS);out.push_str("</script></body></html>");out
 }
 const STYLE:&str=r#"
 :root{color-scheme:light;--ink:#263b39;--muted:#61716a;--paper:#f4f0e5;--accent:#9b4a33}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.8 Georgia,'Times New Roman',serif}main{max-width:1060px;margin:auto;padding:72px 48px 32px}header{border-top:3px solid var(--ink);padding:30px 0 48px}h1{font-size:clamp(38px,6vw,76px);font-weight:normal;line-height:1.08;letter-spacing:-.045em;margin:24px 0}.eyebrow,.facts,.number,nav,summary,footer{font-family:system-ui,sans-serif}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.24em;color:var(--accent)}.dek{font-size:22px;color:var(--muted);margin:24px 0}.facts{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}.facts span{border:1px solid #bcc3b6;padding:3px 12px;border-radius:24px}nav{border-top:1px solid #bcc3b6;border-bottom:1px solid #bcc3b6;padding:18px 0;display:flex;flex-wrap:wrap;gap:7px 20px;font-size:12px}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}nav a{text-decoration:none}article{max-width:710px;margin:60px auto}section{margin:0 0 64px;scroll-margin-top:24px}.number{font-size:11px;letter-spacing:.2em;color:var(--accent);margin-bottom:8px}h2{font-size:31px;line-height:1.25;font-weight:normal;margin:8px 0 28px}p{margin:0 0 22px}details{font-size:12px;color:var(--muted);border-top:1px solid #cbd0c2;padding-top:10px;margin-top:24px}summary{cursor:pointer;letter-spacing:.02em}details ol{padding-left:20px;line-height:1.7}details li{padding:5px 0}footer{border-top:1px solid #bcc3b6;padding:30px 0;font-size:12px;line-height:1.7;color:var(--muted)}footer details{margin-top:16px}dl{display:grid;grid-template-columns:90px 1fr;gap:8px}dt{font-weight:bold}dd{margin:0;overflow-wrap:anywhere;font-family:monospace}@media(max-width:600px){main{padding:32px 22px}body{font-size:17px}article{margin-top:40px}h2{font-size:28px}section{margin-bottom:48px}}@media print{main{padding:0}nav,details{display:none}section{break-inside:avoid}body{background:white;font-size:12pt}header{padding-bottom:20px}h1{font-size:34pt}article{max-width:none;margin:24px 0}}
@@ -466,8 +466,9 @@ const PILLS:&str=r#"
 .p-item[data-rarity="epic"],.battle-gear[data-rarity="epic"]{--item-color:var(--rarity-epic)}
 .p-item[data-rarity="legendary"],.battle-gear[data-rarity="legendary"]{--item-color:var(--rarity-legendary)}
 .p-boss{border-color:#7a1f1f;background:#f7e0e0;color:#5c1515}
-.pill > .card{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:100%;width:300px;max-width:80vw;background:#fffdf7;color:#263b39;border:1px solid #bcc3b6;border-radius:10px;box-shadow:0 8px 30px rgba(38,59,57,.25);padding:10px 12px;font-size:12px;font-weight:400;line-height:1.6;white-space:normal;z-index:5;text-align:left}
-.pill:hover > .card,.pill:focus > .card,.pill:focus-within > .card{display:block}
+.pill > .card{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:100%;width:300px;max-width:80vw;background:#fffdf7;color:#263b39;border:1px solid #bcc3b6;border-radius:10px;box-shadow:0 8px 30px rgba(38,59,57,.25);padding:10px 12px;font-size:12px;font-weight:400;line-height:1.6;white-space:normal;z-index:5;text-align:left;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+.pill:not(.p-player):hover > .card,.pill:not(.p-player):focus > .card,.pill:not(.p-player):focus-within > .card{display:block}
+.p-player{cursor:pointer}
 .pill:focus{outline:2px solid var(--accent);outline-offset:3px}
 .pill:focus-within,.pill:hover{z-index:6}
 .pill > .card > .t{display:block;font-size:13px;font-weight:bold}
@@ -488,6 +489,23 @@ const PILLS:&str=r#"
 .bio .p-battle{display:block;border-radius:6px;white-space:normal;width:100%;margin-top:4px}
 .bio .p-battle > .battle-card{position:static;transform:none;max-width:none;width:100%;max-height:40vh;margin:4px 0;box-shadow:none;font-size:11px}
 
+
+.player-dialog{width:900px;max-width:94vw;max-height:88dvh;padding:0;border:1px solid #bcc3b6;border-radius:14px;background:#fffdf7;color:var(--ink);box-shadow:0 18px 70px rgba(38,59,57,.35);font:14px/1.7 system-ui,sans-serif;overflow:auto;overscroll-behavior:contain}
+.player-dialog::backdrop{background:rgba(25,36,34,.5)}
+.player-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:20px;position:sticky;top:0;padding:20px 24px;border-top:0;border-bottom:1px solid #cbd0c2;background:#fffdf7;z-index:8}
+.player-dialog-header h2{font:600 24px/1.3 system-ui,sans-serif;letter-spacing:0;margin:0}
+.player-dialog-header form{margin:0}
+.player-dialog-header button{padding:7px 14px;border:1px solid #bcc3b6;border-radius:6px;background:#f4f0e5;color:var(--ink);font:inherit;cursor:pointer}
+.player-dialog-header button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.player-profile{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2fr);gap:28px;padding:24px}
+.profile-summary > .s,.profile-summary > .r,.profile-life > .r{display:block;margin-bottom:6px}
+.profile-summary > .s{color:var(--muted)}
+.profile-summary > .h,.profile-life > .h{display:block;margin:16px 0 8px;color:var(--accent);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+.profile-life > .h{margin-top:0}
+.profile-life > .bio{display:block;font-size:15px;line-height:1.8}
+.profile-life > .bio > .b{display:block;margin-bottom:14px}
+.player-profile .p-item{margin:2px 0;font-size:12px}
+@media(max-width:700px){.player-profile{grid-template-columns:1fr;padding:18px;gap:20px}.player-dialog-header{padding:16px 18px}.player-dialog-header h2{font-size:21px}}
 .rankings{list-style:none;padding:0;font-family:system-ui,sans-serif;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
 .rankings li{padding:8px 0;border-bottom:1px solid #cbd0c2}
 .standing{display:block;font-size:11px;color:var(--muted);margin-top:4px}
@@ -495,7 +513,98 @@ const PILLS:&str=r#"
 @keyframes rank-glow{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--player-color) 15%,transparent)}50%{box-shadow:0 0 12px 2px color-mix(in srgb,var(--player-color) 40%,transparent)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.p-player[data-top-ten="true"]{animation:none}}
 @media(max-width:600px){.pill > .card{max-width:70vw}.rankings{grid-template-columns:1fr}}
-@media print{.pill > .card{display:none!important}.p-player[data-top-ten="true"]{animation:none}.p-item{color:#263b39;background:white}.rankings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.player-dialog{display:none}.pill > .card{display:none!important}.p-player[data-top-ten="true"]{animation:none}.p-item{color:#263b39;background:white}.rankings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+"#;
+
+// Player histories use one reading dialog; nested battle cards keep their scroll context.
+// Floating item and battle cards stay inside the viewport around their trigger.
+const POPUPS:&str=r#"
+const margin = 12;
+const observed = new Set();
+let queued = false;
+const resize = new ResizeObserver(schedule);
+const dialog = document.getElementById('player-dialog');
+const profile = dialog.querySelector('.player-profile');
+const heading = document.getElementById('player-heading');
+let playerTrigger = null;
+function openPlayer(pill) {
+    const card = pill.querySelector(':scope > .card');
+    playerTrigger = pill;
+    profile.replaceChildren(...Array.from(card.children, node => node.cloneNode(true)));
+    const name = profile.querySelector('.profile-summary > .t');
+    heading.textContent = name.textContent;
+    name.remove();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+}
+document.addEventListener('click', event => {
+    const pill = event.target.closest('.p-player');
+    if (pill) openPlayer(pill);
+});
+document.addEventListener('keydown', event => {
+    if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.p-player')) {
+        event.preventDefault();
+        openPlayer(event.target);
+    }
+});
+dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+});
+dialog.addEventListener('close', () => {
+    const trigger = playerTrigger;
+    playerTrigger = null;
+    profile.replaceChildren();
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+});
+function schedule() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(placeCards);
+}
+function placeCards() {
+    queued = false;
+    const width = document.documentElement.clientWidth;
+    const height = window.innerHeight;
+    const visible = new Set();
+    for (const pill of document.querySelectorAll('.pill:not(.p-player):hover, .pill:not(.p-player):focus-within')) {
+        const card = pill.querySelector(':scope > .card');
+        if (!card) continue;
+        const style = getComputedStyle(card);
+        if (style.display === 'none') continue;
+        visible.add(card);
+        if (style.position === 'static') continue;
+        card.style.position = 'fixed';
+        card.style.transform = 'none';
+        card.style.bottom = 'auto';
+        card.style.maxWidth = `${Math.max(0, width - margin * 2)}px`;
+        const anchor = pill.getBoundingClientRect();
+        const box = card.getBoundingClientRect();
+        const naturalHeight = Math.min(card.scrollHeight + box.height - card.clientHeight, height - margin * 2);
+        const above = Math.max(0, anchor.top - margin);
+        const below = Math.max(0, height - anchor.bottom - margin);
+        const useAbove = naturalHeight <= above || (naturalHeight > below && above > below);
+        const room = Math.min(Math.max(0, height - margin * 2), useAbove ? above : below);
+        card.style.maxHeight = `${Math.max(0, room)}px`;
+        const placed = card.getBoundingClientRect();
+        const left = Math.max(margin, Math.min(anchor.left + (anchor.width - placed.width) / 2, width - margin - placed.width));
+        const top = Math.max(margin, Math.min(useAbove ? anchor.top - placed.height : anchor.bottom, height - margin - placed.height));
+        card.style.left = `${left}px`;
+        card.style.top = `${top}px`;
+    }
+    for (const card of observed) {
+        if (!visible.has(card)) { resize.unobserve(card); observed.delete(card); }
+    }
+    for (const card of visible) {
+        if (!observed.has(card)) { resize.observe(card); observed.add(card); }
+    }
+}
+document.addEventListener('pointerover', schedule);
+document.addEventListener('focusin', schedule);
+document.addEventListener('focusout', schedule);
+window.addEventListener('resize', schedule);
+window.addEventListener('scroll', schedule, { capture: true, passive: true });
 "#;
 
 #[cfg(test)]
@@ -550,7 +659,7 @@ mod tests {
         assert!(hit<heal&&heal<fatal&&fatal<died);assert!(card.contains("Result</span><span class=\"r\">Defeated"));
         assert!(html.contains("data-battle=\"0\" aria-label=\"Fatal battle details\""));
         assert!(html.contains(".bio .p-battle > .battle-card{position:static"));
-        assert!(html.contains(".pill:focus-within > .card"));
+        assert!(html.contains(".pill:not(.p-player):focus-within > .card"));
         assert!(!card.contains("surprise bonus"));
     }
     #[test]
@@ -622,11 +731,11 @@ mod tests {
         assert_eq!(html,render(&saved));assert_eq!(before,saved.world.hash());
         assert!(html.contains("Stalled"));assert!(html.contains("The floor remained uncleared"));
         assert!(html.contains("&lt;script&gt;alert(&#39;name&#39;)&lt;/script&gt;"));
-        assert!(!html.contains("<script>"));assert!(!html.contains("src=\"http"));assert!(!html.contains("href=\"http"));
+        assert_eq!(html.matches("<script").count(),1,"only the embedded reading interface script executes");assert!(!html.contains("src=\"http"));assert!(!html.contains("href=\"http"));
         assert!(!html.contains("[intention-change]"));assert!(html.contains("<details>"));
     }
     #[test]
-    fn entities_render_as_hoverable_pills_with_detail_cards() {
+    fn entities_render_with_player_dialog_and_hoverable_detail_cards() {
         let mut saved=fixture();
         event(&mut saved,"death",vec![PlayerId(0)],100);
         let html=render(&saved);
@@ -634,11 +743,13 @@ mod tests {
         assert!(html.contains("class=\"pill p-location\""),"locations render as pills");
         assert!(html.contains("Equipment"),"player cards list full equipment");
         assert!(html.contains("Life story"),"player cards carry the biography that the MVP thesis is judged by");
-        assert!(html.contains(".pill:hover > .card"),"hover reveals detail cards without scripts");
+        assert!(html.contains(".pill:not(.p-player):hover > .card"),"item and battle hover reveals their direct detail cards");
+        assert!(html.contains("<dialog id=\"player-dialog\""),"player lives have a centered reading dialog");
+        assert!(html.contains("role=\"button\" aria-haspopup=\"dialog\""),"player pills expose their click action to keyboard users");
         assert!(html.contains("tabindex=\"0\""),"pills are keyboard-focusable for touch and keyboard users");
         let card=&saved.content.names[saved.world.players[0].name.index()].replace('&',"&amp;").replace('<',"&lt;");
         assert!(html.contains(&format!("<span class=\"t\">{card}</span>")),"player cards carry the escaped name");
-        assert!(!html.contains("<script>"),"no scripts are introduced");
+        assert_eq!(html.matches("<script").count(),1,"the reading interface stays embedded in the offline report");
     }
     #[test]
     fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
@@ -688,7 +799,7 @@ mod tests {
         assert!(html.contains("&lt;forged &amp; Blade&gt; +3"));
         assert!(html.contains("Durability 17 /"));
         assert!(!html.contains("<forged & blade>"));
-        assert!(html.contains(".pill:hover > .card,.pill:focus > .card,.pill:focus-within > .card"));
+        assert!(html.contains(".pill:not(.p-player):hover > .card,.pill:not(.p-player):focus > .card,.pill:not(.p-player):focus-within > .card"));
         assert!(!html.contains(".pill:hover .card"));
         assert!(html.contains("prefers-reduced-motion:reduce"));
         assert!(html.contains("--rarity-legendary:#ff8000"));

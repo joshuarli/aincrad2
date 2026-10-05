@@ -349,13 +349,22 @@ XP strength and podium flair use editable `--xp-*` and `--rank-*` CSS variables.
 Top-ten animations respect reduced-motion preferences. Items, equipped gear,
 spares and pack contents use authored rarity and the `--rarity-*` palette;
 equipment cards also retain upgrade and durability details.
+Click a player pill, or focus it and press Enter or Space, to read the life in a
+large centered dialog. Its equipment and stats sit beside a wider
+life story. The close button, Escape, and clicking the backdrop dismiss the
+dialog and return keyboard focus to its player pill. Item and battle cards still
+open on hover or focus; floating cards stay within the viewport and scroll if
+their content exceeds the available space. This reading interface uses one small
+embedded DOM script and requires no external assets.
+
 Significant battle beats in a player's life story and chapter evidence show a
 battle pill. Hover it or move keyboard focus to it to inspect starting fighters
-and the complete combat sequence. Battle cards scroll; inside a player's scroll
-area, they expand in place so their details remain reachable. Repeated evidence
-for the same fight produces one battle pill per biography line. Routine fights
-have no retained battle detail. XP and levels in the overview come from the final
-body state; the chronicle contains no level-up events.
+and the complete combat sequence. Inside the life story, battle cards expand in
+place so their details remain reachable. Repeated evidence for the same fight
+produces one battle pill per biography line. Routine fights have no retained
+battle detail. XP and levels in the overview come from the final body state;
+the chronicle contains no level-up events.
+
 `history` only reads a saved run; it does not simulate or replay. Read-only
 presentation accepts a different current source fingerprint when the saved pack
 and snapshot formats remain compatible. The report preserves the original run's
