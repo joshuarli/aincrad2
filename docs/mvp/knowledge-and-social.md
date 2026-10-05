@@ -23,7 +23,8 @@ For `zone-danger`, a safe location reports zero. An unsafe location with an
 active encounter table reports the floor-rounded weighted mean of active
 monster levels: `sum(group.weight × monster.level) / sum(group.weight)`.
 Group multiplicity does not weight this statistic; zero-count groups and
-retired monsters/tables/locations are excluded. An unsafe location without an
+legacy retired monsters/tables/locations are excluded; normal packs contain
+only active authored definitions. An unsafe location without an
 encounter table uses its authored maximum level; no active positive-weight
 groups produces no value. Direct observation teaches only the player's current
 location's danger. Knowing that a remote location exists reveals no danger

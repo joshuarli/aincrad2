@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 3;
+pub const PACK_FORMAT: u32 = 4;
 
 mod definitions;
 pub use definitions::*;
@@ -181,8 +181,8 @@ mod tests {
     #[test]
     fn previous_pack_layout_is_rejected_before_decoding() {
         let mut bytes=Vec::from(MAGIC);
-        bytes.extend_from_slice(&2_u32.to_le_bytes());
-        assert!(matches!(Content::from_bytes(&bytes),Err(LoadError::Format {found:2,expected:3})));
+        bytes.extend_from_slice(&3_u32.to_le_bytes());
+        assert!(matches!(Content::from_bytes(&bytes),Err(LoadError::Format {found:3,expected:4})));
     }
     #[test]
     fn format_is_checked_before_decoding() {

@@ -1,34 +1,40 @@
 item "Boar Hide" {
+    rarity "common"
     kind "material"
     buy-price 20
     sell-price 5
 }
 
 item "Wolf Fang" {
+    rarity "common"
     kind "material"
     buy-price 32
     sell-price 8
 }
 
 item "Nepent Ovule" {
+    rarity "uncommon"
     kind "material"
     buy-price 0
     sell-price 0
 }
 
 item "Hollow Amber" {
+    rarity "rare"
     kind "material"
     buy-price 100
     sell-price 25
 }
 
 item "Kobold Iron" {
+    rarity "uncommon"
     kind "material"
     buy-price 120
     sell-price 30
 }
 
 item "Recruit's Practice Blade" {
+    rarity "poor"
     kind "weapon"
     attack 20
     per-plus 4
@@ -39,6 +45,7 @@ item "Recruit's Practice Blade" {
 }
 
 item "Anneal Blade" {
+    rarity "rare"
     kind "weapon"
     attack 32
     per-plus 5
@@ -49,6 +56,7 @@ item "Anneal Blade" {
 }
 
 item "Tolbana Iron Sword" {
+    rarity "uncommon"
     kind "weapon"
     attack 30
     per-plus 4
@@ -59,6 +67,7 @@ item "Tolbana Iron Sword" {
 }
 
 item "Novice's Traveling Cloak" {
+    rarity "common"
     kind "armor"
     defense 6
     buy-price 150
@@ -66,6 +75,7 @@ item "Novice's Traveling Cloak" {
 }
 
 item "Kobold Hide Vest" {
+    rarity "uncommon"
     kind "armor"
     defense 12
     buy-price 700
@@ -73,6 +83,7 @@ item "Kobold Hide Vest" {
 }
 
 item "Coat of Midnight" {
+    rarity "epic"
     kind "armor"
     defense 20
     buy-price 0
@@ -80,6 +91,7 @@ item "Coat of Midnight" {
 }
 
 item "Herbal Draught" {
+    rarity "common"
     kind "consumable"
     heal 150
     buy-price 50
@@ -87,12 +99,14 @@ item "Herbal Draught" {
 }
 
 item "Blank Page" {
+    rarity "common"
     kind "page"
     buy-price 20
     sell-price 5
 }
 
 item "Guide" {
+    rarity "uncommon"
     kind "guide"
     buy-price 0
     sell-price 0
@@ -138,76 +152,4 @@ upgrade 7 {
 upgrade 8 {
     needs "Kobold Iron" 6
     base-success 140
-}
-
-
-item "boar-hide" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "wolf-fang" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "nepent-ovule" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "hollow-amber" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "kobold-iron" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "small-sword" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "anneal-blade" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "tolbana-iron-sword" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "leather-coat" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "studded-leather" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "coat-of-midnight" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "healing-potion" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "blank-page" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
-}
-item "guide" retired=#true {
-    kind "material"
-    buy-price 0
-    sell-price 0
 }

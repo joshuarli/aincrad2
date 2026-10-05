@@ -159,12 +159,6 @@ method "explore-known-zone" {
     step "explore"
 }
 
-method "buy-guide" retired=#true {
-    for "discover"
-    min-minutes 60
-    consider "social"
-    step "propose" selector="party-candidates" argument="exchange"
-}
 
 method "scout-boss-room" {
     consider "raid-level-ready" gate=#true
@@ -413,17 +407,6 @@ method "find-upgrade-material-source" {
     step "explore"
 }
 
-method "lead-formed-raid" retired=#true {
-    for "clear-boss"
-    min-minutes 60
-    consider "formed-raid-member" gate=#true
-    consider "raid-level-ready" gate=#true
-    consider "boss-prepared"
-    consider "bold"
-    consider "ambitious"
-    step "travel" selector="own-raid-boss-room"
-    step "fight-boss"
-}
 
 method "continue-formed-raid" {
     for "clear-boss"

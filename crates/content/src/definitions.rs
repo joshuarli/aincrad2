@@ -17,6 +17,8 @@ pub enum LocationKind { Town, Village, Field, Labyrinth, Boss }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum ItemKind { Material, Weapon, Armor, Consumable, Page, Guide }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ItemRarity { Poor, Common, Uncommon, Rare, Epic, Legendary }
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum VerbKind { Action, Act }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency }
@@ -71,7 +73,7 @@ definition!(EncounterTableDef { id:EncounterTableId, name:String, groups:Vec<Enc
 definition!(PatternDef { id:PatternId, name:String });
 definition!(BossPhaseDef { below_hp:Permille, pattern:PatternId, hp:u32, attack:u16, targets:u16 });
 definition!(BossDef { id:BossId, name:String, location:LocationId, phases:Vec<BossPhaseDef>, sentinel:MonsterId, reward:ItemKindId, recommended_power:u32 });
-definition!(ItemKindDef { id:ItemKindId, name:String, kind:ItemKind, attack:u16, defense:u16, per_plus:u16, max_plus:u16, durability:u16, heal:u16, buy_price:u16, sell_price:u16 });
+definition!(ItemKindDef { id:ItemKindId, name:String, kind:ItemKind, rarity:ItemRarity, attack:u16, defense:u16, per_plus:u16, max_plus:u16, durability:u16, heal:u16, buy_price:u16, sell_price:u16 });
 definition!(UpgradeDef { plus:u16, needs:Vec<(ItemKindId,u16)>, base_success:Permille });
 definition!(VendorStockDef { item:ItemKindId, price:u16 });
 definition!(VendorDef { id:VendorId, name:String, location:LocationId, smith:bool, stock:Vec<VendorStockDef> });
@@ -109,7 +111,7 @@ definition!(StoryletDef { id:StoryletId, name:String, kind:StoryletKind, anchor:
 definition!(TemplateDef { name:String, text:String });
 definition!(BetaFactDef { kind:FactKindId, a:u32, b:u32, value:i32, confidence:Permille, stale:bool });
 definition!(#[derive(Default)] RegistryRefs { inputs:Vec<String>, selectors:Vec<String>, conditions:Vec<String>, predicates:Vec<String>, resolvers:Vec<String>, truths:Vec<String> });
-/// Retired definitions retain their table slots and can no longer be referenced.
+/// Legacy packs retain retired table slots; normal compilation leaves this list empty.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub enum RetiredId {
     Location(LocationId),

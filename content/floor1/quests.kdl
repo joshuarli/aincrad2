@@ -11,11 +11,3 @@ quest "Secret Medicine of the Forest" {
         a "Horunka Forest"
     }
 }
-
-
-quest "secret-medicine-of-the-forest" retired=#true {
-    location "Horunka"
-    needs "Nepent Ovule"
-    quantity 1
-    reward "Anneal Blade"
-}

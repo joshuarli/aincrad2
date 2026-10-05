@@ -133,7 +133,8 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             }
             "item"=>{
                 let kind=match r.s("kind")?.as_str(){"material"=>ItemKind::Material,"weapon"=>ItemKind::Weapon,"armor"=>ItemKind::Armor,"consumable"=>ItemKind::Consumable,"page"=>ItemKind::Page,"guide"=>ItemKind::Guide,_=>return Err(source.error("unknown item kind"))};
-                pack.items.push(ItemKindDef{id:ItemKindId(r.own()?),name:name()?,kind,attack:r.opt_n("attack")?,defense:r.opt_n("defense")?,per_plus:r.opt_n("per-plus")?,max_plus:r.opt_n("max-plus")?,durability:r.opt_n("durability")?,heal:r.opt_n("heal")?,buy_price:r.n("buy-price")?,sell_price:r.n("sell-price")?});
+                let rarity=match r.s("rarity")?.as_str(){"poor"=>ItemRarity::Poor,"common"=>ItemRarity::Common,"uncommon"=>ItemRarity::Uncommon,"rare"=>ItemRarity::Rare,"epic"=>ItemRarity::Epic,"legendary"=>ItemRarity::Legendary,_=>return Err(source.error("unknown item rarity"))};
+                pack.items.push(ItemKindDef{id:ItemKindId(r.own()?),name:name()?,kind,rarity,attack:r.opt_n("attack")?,defense:r.opt_n("defense")?,per_plus:r.opt_n("per-plus")?,max_plus:r.opt_n("max-plus")?,durability:r.opt_n("durability")?,heal:r.opt_n("heal")?,buy_price:r.n("buy-price")?,sell_price:r.n("sell-price")?});
             }
             "upgrade"=>{let needs=children(node).iter().filter(|node|node.name().value()=="needs").map(|node|Ok((ItemKindId(r.id("item",string(node,0).ok_or_else(||source.error("needs requires item"))?)?),positional(&r,node,1)?))).collect::<Result<_>>()?;pack.upgrades.push(UpgradeDef{plus:positional(&r,node,0)?,needs,base_success:r.pm("base-success")?});}
             "vendor"=>{let stock=children(node).iter().filter(|node|node.name().value()=="stock").map(|node|Ok(VendorStockDef{item:ItemKindId(r.id("item",string(node,0).ok_or_else(||source.error("stock requires item"))?)?),price:property(&r,node,"price")?})).collect::<Result<_>>()?;pack.vendors.push(VendorDef{id:VendorId(r.own()?),name:name()?,location:LocationId(r.reference("location","location")?),smith:r.b("smith")?,stock});}
@@ -207,7 +208,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     if nodes.iter().filter(|source|source.category()=="tuning").count()!=1 {return Err(fail("exactly one tuning block is required"));}
     if nodes.iter().filter(|source|source.category()=="population").count()!=1 {return Err(fail("exactly one population block is required"));}
     for source in nodes {validate_fields(source)?;}
-    macro_rules! dense {($($field:ident),*)=>{$(for (index,def) in pack.$field.iter().enumerate(){if def.id.index()!=index{return Err(fail(concat!(stringify!($field)," IDs must form a dense append-only table")));}})*};}
+    macro_rules! dense {($($field:ident),*)=>{$(for (index,def) in pack.$field.iter().enumerate(){if def.id.index()!=index{return Err(fail(concat!(stringify!($field)," IDs must form a dense table")));}})*};}
     dense!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets);
     for rule in pack.rel_rules.iter().filter(|rule|rule.memory && !pack.is_retired(rule.id)) {
         if !pack.memory_kinds.iter().any(|memory|memory.name==rule.name && !pack.is_retired(memory.id)) {
@@ -215,7 +216,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
             return Err(source.error(format!("missing active memory kind {}",rule.name)));
         }
     }
-    if pack.population.count==0 || pack.population.beta_count>pack.population.count || pack.names.iter().enumerate().filter(|(index,_)|!pack.is_retired(NameId(u16::try_from(*index).expect("name IDs fit")))).count()<usize::from(pack.population.count) {return Err(fail("population and names do not match"));}
+    if pack.population.count==0 || pack.population.beta_count>pack.population.count || pack.names.iter().enumerate().filter(|(index,_)|!pack.is_retired(NameId(u16::try_from(*index).expect("name IDs fit")))).count()<usize::from(pack.population.count) {let source=nodes.iter().find(|source|source.category()=="population").expect("validated population source");return Err(source.error("population and names do not match"));}
     if pack.population.friend_min<2 || pack.population.friend_min>pack.population.friend_max || pack.population.friend_max>6 || pack.population.friend_count>pack.population.count {return Err(fail("invalid friend group distribution"));}
     if pack.population.trait_ranges.len()!=pack.traits.iter().filter(|def|!pack.is_retired(def.id)).count() {return Err(fail("every trait needs a population distribution"));}
     for (_,min,mode,max) in pack.population.trait_ranges.iter().chain(&pack.population.beta_trait_ranges) {if min>mode || mode>max || *max>1000{return Err(fail("trait ranges require min <= mode <= max <= 1000"));}}
@@ -349,13 +350,13 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
 fn validate_fields(source:&SourceNode)->Result<()> {
     let allowed:&[&str]=match source.category() {
         "tuning"=>&["hp-base","hp-per-level","attack-per-level","defense-per-level","proficiency-attack-divisor","xp-per-level","discovery-xp","xp-danger","party-xp","combat-exchanges","variance-min","variance-max","durability-per-encounter","hunt-fatigue","explore-fatigue","travel-fatigue","fatigue-penalty-at","fatigue-attack-multiplier","rest-fatigue-per-hour","rest-full-hp-minutes","inn-stay-minutes","explore-minutes","upgrade-minutes","repair-minutes","write-guide-minutes","copy-guide-minutes","max-episode-minutes","potion-heal","npc-success-multiplier","npc-upgrade-fee","npc-repair-fee","player-repair-fee","combat-skill-gain","searching-skill-gain","smithing-skill-gain","boss-surprise-multiplier","boss-reset-minutes","career-margin","method-margin","trait-drift-limit","confidence-tell","belief-limit","relationship-limit","gossip-facts","default-retreat-below","default-potion-below","raid-min-level","raid-min-size","career-reviews","assumption-confidence","emergency-hp","emergency-fatigue","offer-threshold","proposal-threshold","obligation-base","obligation-loyalty-weight","obligation-relationship-weight","offer-trait-threshold","raid-grace-minutes","boss-surprise-exchanges","hop-decay","relationship-familiarity-decay","relationship-trust-decay","relationship-affinity-decay","saved-hp-threshold","last-attack-envy-divisor","significance-rarity-bonus","significance-participant-weight","significance-reversal-bonus","narrow-survival-hp-threshold","wealth-loss-threshold","trait-drift-significance","knowledge-sales-week-target","player-upgrade-success-base","player-upgrade-skill-divisor","smithing-success-gain-multiplier","conflicting-evidence-divisor","misinformation-trust-divisor","encounter-group-danger-after","encounter-group-danger-cap"],
-        "population"=>&["count","beta-count","start","start-minute","wallet","weapon","potion","potion-count","combat-skill","friend-count","friend-min","friend-max","trait","beta-trait"],
+        "population"=>&["given-names","family-names","count","beta-count","start","start-minute","wallet","weapon","potion","potion-count","combat-skill","friend-count","friend-min","friend-max","trait","beta-trait"],
         "location"=>&["kind","safe","level-min","level-max","hidden","difficulty","inn-price","encounter-table","encounters-per-hour","spawn-pool","respawn-per-hour","tavern-session","monument"],
         "edge"=>&["from","to","minutes","hidden","encounter-rate"],
         "monster"=>&["level","hp","attack","defense","col-min","col-max","drop"],
         "encounter-table"=>&["group"],"pattern"|"trait"|"skill"|"memory"|"name"=>&[],
         "boss"=>&["location","sentinel","reward","recommended-power","phase"],
-        "item"=>&["kind","attack","defense","per-plus","max-plus","durability","heal","buy-price","sell-price"],
+        "item"=>&["kind","rarity","attack","defense","per-plus","max-plus","durability","heal","buy-price","sell-price"],
         "upgrade"=>&["needs","base-success"],"vendor"=>&["location","smith","stock"],
         "quest"=>&["location","needs","quantity","reward","teach"],
         "fact"=>&["args","value","truth","secrecy","news","decay-per-day","price","lie-allowed","track","floor","cap"],
@@ -380,7 +381,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         if !repeated.contains(&name) && !seen.insert(name){return Err(source.error(format!("duplicate field {name}")));}
         let positional_count=child.entries().iter().filter(|entry|entry.name().is_none()).count();
         let required=match name {
-            "args"|"learns"|"chronicle"|"methods"|"party-xp"=>None,
+            "args"|"learns"|"chronicle"|"methods"|"party-xp"|"given-names"|"family-names"=>None,
             "point"|"xp-danger"|"tavern-session"=>Some(2),
             "needs" if source.category()=="upgrade"=>Some(2),
             "trait" if source.category()=="population"=>Some(4),
@@ -389,7 +390,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         };
         if let Some(required)=required && positional_count!=required {return Err(source.error(format!("{name} requires {required} positional argument(s)")));}
         let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory","stale"];
-        let string_fields=&["kind","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","anchor","offer","present","verb","start","weapon","potion","combat-skill"];
+        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","anchor","offer","present","verb","start","weapon","potion","combat-skill"];
         if bool_fields.contains(&name) && (child.entries().len()!=1 || child.get(0).and_then(|value|value.as_bool()).is_none()) {return Err(source.error(format!("{name} requires one boolean")));}
         if string_fields.contains(&name) && !(source.category()=="beta-fact" && name=="value") && (child.entries().len()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}
         if name=="step" && child.get("kind").is_some_and(|value|value.as_string()!=Some("subgoal")) {return Err(source.error("step kind must be subgoal when present"));}

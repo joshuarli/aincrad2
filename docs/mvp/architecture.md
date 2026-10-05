@@ -158,7 +158,7 @@ pub struct World {
     pub seq: u64,
     pub next_ids: IdCounters,
 
-    // entities (index = ID; never removed, tombstoned instead)
+    // runtime entities retain their slots so events can reference dead or destroyed entities
     pub players: Vec<Player>,
     pub items: Vec<ItemInstance>,       // unique items only (weapons, armor, guides)
     pub parties: Vec<Party>,
@@ -236,7 +236,10 @@ Two families:
   `GoalKindId`, `CareerId`, `MethodId`, `ConsiderationId`, `CurveId`,
   `ChronicleKindId`, `NameId`, `TraitId`, `MemoryKindId`, `PatternId`,
   `VendorId`, `TavernId`, `RelRuleId`, `DriftRuleId`. Assigned by Cardinal and
-  frozen in `ids.lock` (append-only).
+  regenerated in `ids.lock` in deterministic source order. They are dense within
+  one fingerprinted pack; deleting authored content requires no retained source
+  declaration. Changed packs may renumber IDs, and snapshots reject a mismatched
+  content fingerprint.
 - **Runtime IDs** (`u32`): `PlayerId`, `ItemId`, `PartyId`, `RaidId`,
   `CommitmentId`, `MessageId`, `EpisodeId`, `EventId` (chronicle). Allocated
   from monotonic counters in `World::next_ids`.
@@ -452,7 +455,7 @@ use another `Vec<LocationId>` (`explored_locations`) with the same handle and
 completing its scouting episode, so planners do not repeat completed scouting.
 
 `a2_sim::memory::state_allocation_bound` counts the world, collection capacity,
-owned content, tombstones and nested allocations. Only chronicle backing is
+owned content, retained runtime entity slots and nested allocations. Only chronicle backing is
 excluded: propagation records, story logs, input turns, enabled traces, scheduler,
 item histories and global commitment history remain counted. Its conservative
 B-tree estimate depends on the pinned standard-library node layout. Its

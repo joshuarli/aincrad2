@@ -111,7 +111,9 @@ success; the reduced emergence requirements and all hard checks still apply.
 Pack fingerprints identify the exact compiled content and overlays. Keep the
 run artifacts and matching binary/content identity when comparing or replaying;
 editing content does not make old snapshots compatible with the new pack.
-Content IDs are append-only: retire definitions rather than reusing IDs.
+Content IDs are dense indexes within the fingerprinted pack. Delete unused
+definitions and rebuild `ids.lock`; changed packs may renumber IDs and cannot
+load snapshots made with an earlier fingerprint.
 
 ## Shared balance coefficients
 
