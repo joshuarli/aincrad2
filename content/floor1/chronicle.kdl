@@ -15,7 +15,7 @@ chronicle "discovery" {
 
 chronicle "saved" {
     significance 500
-    template "{p0} pulled {p1} back from zero HP in {loc}."
+    template "{p1} saved {p0} during an encounter in {loc}."
 }
 
 chronicle "career-change" {

@@ -162,6 +162,19 @@ mod tests {
         assert!(query(&world,&content,&ChronicleFilter{kind:Some("upgrade"),..Default::default()}).is_empty());
     }
     #[test]
+    fn rescue_text_names_the_rescuer_before_the_saved_member_without_resurrection() {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+        content.population.count=2;content.population.beta_count=0;content.names[0]="Shun Ito".into();content.names[1]="Riku Sasaki".into();
+        let mut world=World::new(&content,1);world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
+        let mut saved=event(0,1440,0,None);saved.kind=content.chronicle_kinds.iter().find(|kind|kind.name=="saved").unwrap().id;
+        saved.actors=vec![PlayerId(0),PlayerId(1)];saved.location=content.population.start;
+        let text=render(&world,&content,&saved);
+        assert!(text.contains("Riku Sasaki saved Shun Ito during an encounter"));
+        assert!(!text.contains("zero HP"));assert!(!text.contains("resurrect"));
+        assert_eq!(saved.actors,vec![PlayerId(0),PlayerId(1)]);
+    }
+
+    #[test]
     fn causal_references_survive_cycles_without_duplicate_events() {
         let content=Content::empty("causes");let mut world=World::new(&content,1);
         world.chronicle=vec![event(0,10,1,Some(EventId(1))),event(1,20,1,Some(EventId(0)))];
