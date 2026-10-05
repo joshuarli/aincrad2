@@ -203,7 +203,7 @@ mod tests {
     }
 
     #[test]
-    fn biographies_keep_misinformation_harm_without_exposing_capture_diagnostics() {
+    fn biographies_keep_misinformation_evidence_on_a_close_call_without_capture_diagnostics() {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
         content.population.count=1;content.population.beta_count=0;
         let mut world=World::new(&content,1);
@@ -214,13 +214,16 @@ mod tests {
             if *name=="misinformation-harm" {recorded.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:1});}
             recorded
         }).collect();
-        world.time=SimTime(3);
-        let lines=biography_with_scores(&world,&content,PlayerId(0),true,&[1000,1000,1000]);
-        assert_eq!(lines.len(),2);
-        assert!(lines[0].contains("misinformation"));
+        let mut close_call=event(3,3,0,Some(EventId(2)));
+        close_call.kind=content.chronicle_kinds.iter().find(|kind|kind.name=="near-death").unwrap().id;
+        close_call.location=world.players[0].body.location;world.chronicle.push(close_call);world.time=SimTime(4);
+        let lines=biography_with_scores(&world,&content,PlayerId(0),true,&[1000,1000,1000,1000]);
+        assert_eq!(lines.len(),1);
+        assert!(lines[0].contains("Nearly died"));assert!(lines[0].contains("misinformation"));
+        assert!(lines[0].contains("#3, #2"));
         assert!(!lines[0].contains("[misinformation-harm]"));
         assert_eq!(query(&world,&content,&ChronicleFilter {kind:Some("misinformation-attribution-unknown"),..Default::default()}).len(),1);
-        assert_eq!(causal_chain(&world,EventId(2)).iter().map(|recorded|recorded.id).collect::<Vec<_>>(),vec![EventId(2),EventId(0)]);
+        assert_eq!(causal_chain(&world,EventId(3)).iter().map(|recorded|recorded.id).collect::<Vec<_>>(),vec![EventId(3),EventId(2),EventId(0)]);
     }
 
 }

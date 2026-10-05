@@ -133,50 +133,53 @@ outcome); recurring parties; the 15 most significant events.
 
 ### `bio`
 
-A curated life of at most twelve chronological beats, authored through the pack's
-biography and observe-storylet templates. Career turns, losses, broken promises,
-explicit consequences, discoveries and boss outcomes take precedence over routine
-activity. Repeated hunting, trading, conversation and equipment work are compressed
-into readable summaries of recorded activity. Repeated losses share a representative
-beat; broken obligations are grouped by their participating players, including
-reciprocal records. Selection establishes one beat per narrative theme before
-considering a second, with at most two beats from any theme. This preserves space
-for profession, progression, relationships and recognized patterns during a flood
-of similar consequences. Grouped beats retain all contributing evidence IDs and
-show the full recorded time span; their sentence describes a representative event.
-These spans do not imply continuous
-activity, and overlapping event receipts are not counted as separate expeditions
-or transactions. A player's own death and factual ending remain visible even when
-the life contains more notable events than the card can hold.
+Biographies contain noticeable turning points, with twelve beats as a display
+ceiling rather than a target. A sparse life stays sparse. Routine hunting,
+purchases, sales, conversation, equipment attempts, initial career assignments,
+level progression and routine goal completion do not become biography lines.
+Plain failed obligations and refusals need a supported consequence to become a
+story beat. Minor trait drift needs an explicit link to a meaningful loss.
+
+Deaths, close calls, boss encounters, rescues, hidden discoveries and recorded
+consequences of losses receive emphasis. Career or trait changes appear with the
+major event their recorded reason references. A refusal after a broken promise
+keeps both events as evidence. A dangerous encounter can include its explicitly
+linked misinformation evidence; minor damage receipts alone are omitted.
+Recognized recurring parties, specialist smithing and information dealing retain
+authored storylet treatment when the actual history supports those patterns.
+
+A milestone uses its exact recorded event date. Date ranges are reserved for
+recognized sustained story arcs; a range of routine receipts is not a story arc.
+Each line describes the protagonist implicitly, with counterpart names kept in
+roles where they matter. Narrative templates are authored for those roles;
+rendering never deletes arbitrary name text. A recorded death needs one death
+beat, without a second closing sentence repeating it. Surviving a shared floor
+clear does not imply personal participation in defeating the boss.
 
 Narrative causal language requires an earlier explicit event link or a stable
 commitment reference. An earlier death followed by a career change is not enough.
 Historical memory-ring slots are not resolved against the final relationship
-snapshot. Shared floor outcomes are distinct from a player's recorded participation.
-Personal retreat claims require the named actor to be alive at that event's
-chronicle position, even when a later party receipt still includes dead members.
-Raw receipts remain inspectable. A player with no recorded events has no fabricated
-biography.
+snapshot. Personal retreat claims require the participants to be alive at that
+event's chronicle position, even when a later party receipt still includes dead
+members. Raw receipts remain inspectable. A life without significant events has
+no fabricated story to fill the available space.
 
-`--why` adds a short list of evidence event IDs; raw kind labels, reason weights,
+`--why` adds a short list of supporting event IDs; raw kind labels, reason weights,
 belief coordinates and capture diagnostics belong to `chronicle`, `why` and
-`trace`. The complete chronicle and all evidence IDs remain available: biography
-compression changes presentation, not simulation recording or metrics.
+`trace`. Omitting a receipt from a biography changes presentation, not the saved
+chronicle or causal inspection. Level progression is current player state; it is
+not an event in the biography, including when an older saved chronicle contains
+level receipts.
 
-For example, when supported by the recorded events:
+For example, when supported by recorded events:
 
 ```
-Haru (17) — Hunter → Frontliner. Died day 41 in the Boss Room.
-Day 0 · Haru took up the hunter profession.
-Days 2–6 · Haru hunted in West Field and Hidden Hollow.
-Day 6 · Ren broke a promise involving Haru.
-Day 9 · Haru refused a proposal from Ren. The refusal cites Ren's earlier broken promise.
-Day 14 · Haru took up the frontliner profession.
-Day 22 · Haru successfully upgraded equipment as far as +4 in Tolbana.
-Day 33 · Haru retreated from an encounter in Boss Room.
-Day 34 · Haru's boldness decreased.
-Day 41 · Haru died in Boss Room.
-Day 41 · Haru did not survive this first-floor history.
+Haru (17)
+Days 2–6 · Kept returning to the hunt with Mei and Taro.
+Day 9 · Refused Ren's proposal, citing an earlier broken promise.
+Day 14 · Changed profession to smith after Taro's death.
+Day 33 · Withdrew from the floor boss encounter.
+Day 41 · Died in Boss Room.
 ```
 
 `BiographyIndex` indexes player events and recognizes story patterns once per run,
