@@ -117,3 +117,40 @@ scenario "flee-from-many" determinism=#true {
     }
     metric "fled-rate" per="vary"
 }
+
+// Everyone on one side has something to say when its moment comes: who to go for and
+// where, a jeer, a warning, what they know of the skill being thrown, a steadying word.
+// Against three who throw the same skill over and over.
+scenario "party-voices" determinism=#true {
+    seeds 1 200
+    side "voices" objective="kill" {
+        combatant "marshal" species="human" doctrine="marshal" leader=#true {
+            equip weapon="longsword"
+            ability "order-limbs"
+        }
+        combatant "provoker" species="human" doctrine="provoker" {
+            equip weapon="longsword"
+        }
+        combatant "lookout" species="human" doctrine="lookout" {
+            equip weapon="longsword"
+            knows "signature" about="ability:slant" confidence=255 from="trained"
+        }
+        combatant "herald" species="human" doctrine="herald" {
+            equip weapon="longsword"
+            knows "signature" about="ability:slant" confidence=255 from="trained"
+        }
+        combatant "steadier" species="human" doctrine="steadier" {
+            equip weapon="longsword"
+            gauge "morale" 80
+        }
+        combatant "soldier" species="human" doctrine="soldier" {
+            equip weapon="longsword"
+        }
+    }
+    side "habit" objective="kill" {
+        combatant "one-trick" species="human" doctrine="one-trick" count=3 {
+            equip weapon="longsword"
+            proficiency "sword" 600
+        }
+    }
+}

@@ -349,6 +349,7 @@ species "caller" body="humanoid" doctrine="idle" downed=#true tags="humanoid per
     gauges "blood" "stamina" "shock" "poise" "morale"
     natural "fists"
     ability "call-opening"
+    ability "order-limbs"
 }
 // Slips what it can time, and once the other has made a habit of a skill, sets a guard at
 // the first sign of one without waiting to be sure: sooner, and wrong when it is no skill.
@@ -365,4 +366,47 @@ doctrine "conditioner" {
     rule do="feint" when="and(cmp(ticks-since(hit-dealt), gt, const(30)), cmp(gauge-share(stamina), ge, const(150)))"
     rule do="slant" when="cmp(gauge-share(stamina), ge, const(150))"
     rule do="wait"
+}
+
+// Words, exercised: each of these says one thing when its moment comes.
+
+// A leader's word about where to strike, whoever it is struck at.
+ability "order-limbs" tags="speech" {
+    intent "speech"
+    phases startup=2 recovery=4
+    selector "enemy" range="far"
+    requires "leads"
+    effect "order" part="limb"
+    charges 1
+}
+// Shouts when it reads a blow that is not coming at it.
+doctrine "lookout" {
+    rule do="warning" target="self" when="cmp(watched-read, ge, const(2))"
+    rule do="watch" target="self"
+}
+// Says what it knows as soon as there is someone to say it to.
+doctrine "herald" {
+    rule do="call-out" target="self" when="known(signature)"
+    rule do="watch" target="self"
+}
+// Draws whoever is nearest onto itself and holds a guard while they come.
+doctrine "provoker" {
+    rule do="taunt" target="nearest"
+    rule do="guard" target="self" when="cmp(threat-eta, le, const(14))"
+    rule do="watch" target="self"
+}
+// Names the enemy in the best shape for everyone, then where to hit it, then watches.
+doctrine "marshal" {
+    rule do="order" target="highest(gauge-share(vitality))" when="leads"
+    rule do="order-limbs" target="nearest" when="leads"
+    rule do="watch" target="self"
+}
+// Steadies the others whenever its own nerve says theirs must be going.
+doctrine "steadier" {
+    rule do="rally" target="self" when="cmp(gauge-share(morale), lt, const(900))"
+    rule do="watch" target="self"
+}
+// No habits of its own: weighs what is in front of it, and what it has been told to go for.
+doctrine "soldier" {
+    utility damage=1000 idle=10
 }

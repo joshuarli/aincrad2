@@ -336,6 +336,8 @@ impl Lens for ViewLens<'_> {
     }
     fn proficiency(&self) -> i32 { if self.other.is_some() { 0 } else { self.view.me.proficiency } }
     fn thresholds(&self) -> (i32, i32) { if self.other.is_some() { (0, 0) } else { (self.view.me.retreat_below, self.view.me.potion_below) } }
+    fn watched_read(&self) -> i32 { if self.other.is_some() { 0 } else { self.view.intents.iter().filter(|intent| !intent.at_me).map(|intent| i32::from(intent.specificity)).max().unwrap_or(0) } }
+    fn leads(&self) -> bool { self.other.map_or(self.view.me.leader, |other| other.leader) }
     fn regard(&self) -> (i32, i32) { self.other.map_or((0, 0), |other| (i32::from(other.threat), i32::from(other.distance))) }
     fn has_tag(&self, tag: TagId) -> bool {
         match self.other { None => self.view.me.tags.binary_search(&tag).is_ok(), Some(other) => self.pack.species[other.species.index()].tags.contains(&tag) }

@@ -50,6 +50,11 @@ status "broken" tags="morale" {
     bias "compel" "escape"
 }
 status "protecting" tags="stance"
+// Goaded: whoever did it is the one to hit while they can be reached. What is possible narrows; who decides does not change.
+status "taunted" tags="provoked" {
+    duration 60
+    bias "fixate"
+}
 status "parrying" tags="stance" {
     defend "parry" bonus=20
 }

@@ -299,6 +299,8 @@ impl Lens for TruthLens<'_, '_> {
         self.battle.st.actors[self.who].facts.iter().any(|known| known.key == fact && known.value == value && known.confidence >= sure)
     }
     fn expects(&self, tag: TagId) -> bool { self.battle.expects(self.who, tag) }
+    fn watched_read(&self) -> i32 { self.battle.st.actors[self.who].intents.iter().filter(|intent| !intent.at_me).map(|intent| i32::from(intent.specificity)).max().unwrap_or(0) }
+    fn leads(&self) -> bool { self.battle.st.actors[self.who].leader }
     fn proficiency(&self) -> i32 { self.battle.wielded_proficiency(self.who) }
     fn thresholds(&self) -> (i32, i32) { let fighter = &self.battle.st.actors[self.who]; (fighter.retreat_below, fighter.potion_below) }
     fn regard(&self) -> (i32, i32) { (0, i32::from(self.battle.distance(self.actor, self.who))) }

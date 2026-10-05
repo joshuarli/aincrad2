@@ -461,6 +461,8 @@ doctrine "adventurer" {
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="dodge" target="self" when="and(cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(300)))"
+    // With company: a shout when a blow one can time is coming at someone else, if there is a moment for it.
+    rule do="warning" target="self" when="and(cmp(watched-read, ge, const(2)), cmp(threat-eta, gt, const(10)))"
     rule do="advance" target="nearest" when="not(in-range(engaged))"
     rule do="tag:skill" target="lowest(gauge-share(vitality))" when="cmp(gauge-share(stamina), ge, const(600))"
     rule do="tag:basic" target="lowest(gauge-share(vitality))"

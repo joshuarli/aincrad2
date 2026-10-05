@@ -466,8 +466,10 @@ impl<'p> Battle<'p> {
         let mut targets = std::mem::take(&mut self.targets);
         targets.clear();
         self.expand_targets(actor, action.ability, action.via, action.target.map(usize::from), &mut targets);
-        if def.target == TargetKind::Enemy && let Some(&first) = targets.first() && self.distance(actor, first) == 0 { self.engage(actor, first, event); }
-        if pack.abilities[action.ability.index()].intents.contains(&IntentKind::Speech) {
+        // Words lock nobody together: only something done to an enemy within reach engages them.
+        let spoken = def.intents.contains(&IntentKind::Speech);
+        if def.target == TargetKind::Enemy && !spoken && let Some(&first) = targets.first() && self.distance(actor, first) == 0 { self.engage(actor, first, event); }
+        if spoken {
             let target = targets.first().map(|&target| self.st.actors[target].id);
             self.emit(EventKind::SpeechAct { actor: id, ability: action.ability, target }, Some(event));
         }

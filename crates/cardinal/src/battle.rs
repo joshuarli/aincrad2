@@ -154,6 +154,7 @@ impl Names {
             "known-confidence" => Quantity::KnownConfidence(FactKey(self.get(at, "fact", arg(0)?)?)),
             "threat-eta" => Quantity::ThreatEta,
             "threat-read" => Quantity::ThreatRead,
+            "watched-read" => Quantity::WatchedRead,
             "proficiency" => Quantity::Proficiency,
             "retreat-threshold" => Quantity::RetreatThreshold,
             "potion-threshold" => Quantity::PotionThreshold,
@@ -185,6 +186,7 @@ impl Names {
                 Predicate::Believes(FactKey(self.get(at, "fact", arg(0)?)?), value)
             }
             "expects" => Predicate::Expects(self.tag(arg(0)?)),
+            "leads" => Predicate::Leads,
             "exposed" => Predicate::Exposed(match arg(0)? { "any" => None, tag => Some(self.tag(tag)) }),
             "in-range" => Predicate::InRange(band(at, arg(0)?)?),
             "ability-ready" => Predicate::AbilityReady(self.ability(at, arg(0)?)?),
@@ -282,6 +284,14 @@ impl Names {
             "tempo" => { at.allow(&[], &[])?; Effect::Tempo }
             "rearm" => { at.allow(&[], &[])?; Effect::Rearm }
             "swap" => { at.allow(&[], &[])?; Effect::Swap }
+            "warn" => { at.allow(&[], &[])?; Effect::Warn }
+            "tell" => {
+                at.allow(&["share"], &[])?;
+                let share: i32 = at.need_int("share")?;
+                if !(1..=1000).contains(&share) { return Err(at.error("tell share is a permille of the speaker's confidence, 1 to 1000")); }
+                Effect::Tell { share }
+            }
+            "order" => { at.allow(&["part"], &[])?; Effect::Order { part: at.prop_str("part").map(|part| self.tag(part)) } }
             "zone" => {
                 at.allow(&["state", "clear"], &[])?;
                 let name = at.need_str("state")?;
@@ -1150,6 +1160,10 @@ mod tests {
             ("doctrine \"bad\" {\n    rule do=\"wait\" when=\"sometimes(1)\"\n}\n", "unknown predicate sometimes"),
             ("ability \"bad\" {\n    phases startup=1\n}\n", "declares no intent"),
             ("species \"bad\" body=\"humanoid\" doctrine=\"missing\"\n", "unknown doctrine missing"),
+            ("ability \"bad\" tags=\"speech\" {\n    intent \"speech\"\n    effect \"tell\" share=0\n}\n", "tell share is a permille"),
+            ("ability \"bad\" tags=\"speech\" {\n    intent \"speech\"\n    effect \"tell\" share=1200\n}\n", "tell share is a permille"),
+            ("ability \"bad\" tags=\"speech\" {\n    intent \"speech\"\n    effect \"warn\" loudly=#true\n}\n", "loudly"),
+            ("ability \"bad\" tags=\"speech\" {\n    intent \"speech\"\n    effect \"order\" target=\"nearest\"\n}\n", "target"),
         ] {
             let fixture = Fixture::new("reference");
             fixture.append(extra);
@@ -1209,6 +1223,22 @@ mod tests {
         let error = format!("{:?}", compile_layers_unlocked(&[&fixture.dir, &clash]).unwrap_err()).replace("\n  │ ", " ");
         assert!(error.contains("not redefine it"), "{error}");
         let _ = std::fs::remove_dir_all(clash);
+    }
+
+    #[test]
+    fn words_parse_into_effects_and_into_what_a_rule_can_ask_about_them() {
+        let fixture = Fixture::new("speech");
+        fixture.append("ability \"shout\" tags=\"speech\" {\n    intent \"speech\"\n    selector \"allies\" range=\"close\"\n    effect \"warn\"\n    effect \"tell\" share=650\n}\nability \"point\" tags=\"speech\" {\n    intent \"speech\"\n    selector \"enemy\" range=\"far\"\n    requires \"leads\"\n    effect \"order\"\n    effect \"order\" part=\"limb\"\n}\ndoctrine \"crier\" {\n    rule do=\"shout\" target=\"self\" when=\"and(cmp(watched-read, ge, const(2)), not(leads))\"\n    rule do=\"point\" when=\"leads\"\n    rule do=\"wait\"\n}\nspecies \"crier\" body=\"humanoid\" doctrine=\"crier\" {\n    gauges \"blood\"\n    ability \"shout\"\n    ability \"point\"\n}\n");
+        let (pack, _) = compile_battle_unlocked(&fixture.dir).unwrap();
+        let ability = |name: &str| pack.abilities.iter().find(|ability| ability.name == name).unwrap();
+        assert_eq!(ability("shout").effects, [Effect::Warn, Effect::Tell { share: 650 }]);
+        assert_eq!(ability("point").effects, [Effect::Order { part: None }, Effect::Order { part: pack.tag("limb") }]);
+        assert_eq!(ability("point").requires, Predicate::Leads);
+        let doctrine = pack.doctrines.iter().find(|doctrine| doctrine.name == "crier").unwrap();
+        let Predicate::And(parts) = &doctrine.rules[0].when else { panic!("an and") };
+        assert!(matches!(parts[0], Predicate::Cmp(Quantity::WatchedRead, Op::Ge, Quantity::Const(2))));
+        assert!(matches!(&parts[1], Predicate::Not(inner) if **inner == Predicate::Leads));
+        assert_eq!(BattlePack::from_bytes(&pack.to_bytes()).unwrap(), pack);
     }
 
     #[test]

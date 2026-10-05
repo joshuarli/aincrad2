@@ -2010,7 +2010,19 @@ has one stated unit in its field name or doc.
 `believes(fact, value)` (sure, from the view's facts, that it holds of a standing
 enemy's kind; the value is a number, a channel or a tag) and `expects(tag)` (the habit
 watched most in a standing enemy has been seen `pattern-habit` times and carries the
-tag). A `fact` definition may carry `contradicts="<fact>"`.
+tag). A `fact` definition may carry `contradicts="<fact>"`. For speech acts: the
+quantity `watched-read` (`threat-read`, but of the sharpest blow seen coming at someone
+else) and the predicate `leads` (the subject leads its side).
+
+**Speech effects.** A speech act is an ability with the `speech` intent; resolving one
+emits `SpeechAct` and never engages anyone. Three effects exist only for them, and none
+touches a body: `warn` (each target is handed the actor's reading of every blow in
+flight that the actor has read more sharply, as an `ActionIntentObserved`), `tell
+share=<permille>` (each target hears what the actor is sure of about the enemies still
+fighting and holds it as a briefing at that share of the actor's confidence) and `order`
+or `order part="<tag>"` (a leader replaces the side's focus target, or focus part; from
+anyone else it does nothing). A taunt is an ordinary `apply-status` of a status with
+`bias "fixate"`; a rally is an ordinary `restore` of morale.
 
 **Selectors:** `self`, `ally`, `enemy`, `allies`, `enemies`, `lowest(q)`, `highest(q)`,
 `nearest`, `part(tag)`, `row(slot)`, `lane(n)`, `cone(width)`, `line`, `chain(n)`,

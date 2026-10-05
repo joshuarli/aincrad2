@@ -60,6 +60,9 @@ pub enum Quantity {
     /// How specifically the subject has read the sharpest hostile action coming at it:
     /// 0 nothing seen, 1 that something is coming, 2 when, 3 what.
     ThreatRead,
+    /// The same reading of the sharpest hostile action the subject has seen coming at
+    /// someone else: what there is to warn a companion of.
+    WatchedRead,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -90,6 +93,8 @@ pub enum Predicate {
     /// The subject has watched an enemy still fighting do the same tagged thing often
     /// enough to expect it again.
     Expects(TagId),
+    /// The subject leads its side.
+    Leads,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -146,6 +151,8 @@ pub trait Lens {
     fn threat_read(&self) -> i32;
     fn believes(&self, fact: FactKey, value: i32) -> bool;
     fn expects(&self, tag: TagId) -> bool;
+    fn watched_read(&self) -> i32;
+    fn leads(&self) -> bool;
     /// Evaluates a quantity against the acting combatant.
     fn of_actor(&self, quantity: &Quantity) -> i32;
 }
@@ -174,6 +181,7 @@ pub fn quantity(q: &Quantity, lens: &dyn Lens) -> i32 {
         Quantity::Threat => lens.regard().0,
         Quantity::Distance => lens.regard().1,
         Quantity::ThreatRead => lens.threat_read(),
+        Quantity::WatchedRead => lens.watched_read(),
     }
 }
 
@@ -195,5 +203,6 @@ pub fn holds(p: &Predicate, lens: &dyn Lens) -> bool {
         Predicate::Opening(bands) => lens.opening(*bands),
         Predicate::Believes(fact, value) => lens.believes(*fact, *value),
         Predicate::Expects(tag) => lens.expects(*tag),
+        Predicate::Leads => lens.leads(),
     }
 }

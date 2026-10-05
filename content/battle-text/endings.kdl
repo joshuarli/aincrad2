@@ -65,6 +65,28 @@ phrase "speech-act" when="ability=rally" {
     text "{actor}'s voice carried over the fight: stand, hold, together."
     text "\"With me!\" {actor} called, and meant it."
 }
+phrase "speech-act" when="ability=taunt" {
+    text "{actor} had something to say about {target}, and said it loudly."
+    text "{actor} jeered at {target} until it was the only thing {target} could hear."
+    text "{actor} called {target} on, by name and by worse."
+    text "\"Here. Me,\" {actor} told {target}, and made it an insult."
+}
+phrase "speech-act" when="ability=warning" {
+    text "{actor} shouted a warning."
+    text "\"Now! It's coming now!\" {actor} called."
+    text "{actor} had seen it start, and yelled for the others to look."
+    text "{actor}'s shout cut across the fight: watch that one."
+}
+phrase "speech-act" when="ability=call-out" {
+    text "{actor} called out what {actor.they} knew of these."
+    text "{actor} had fought this kind before, and said in a few words what to watch for."
+    text "\"I know these,\" {actor} called, and told the others how they came on."
+}
+phrase "speech-act" when="ability=order" {
+    text "{actor} pointed out {target}: that one, all of you."
+    text "{actor} gave the word to bring down {target} first."
+    text "\"On {target}!\" {actor} called, and expected to be obeyed."
+}
 phrase "objective-met" {
     text "It was decided."
 }

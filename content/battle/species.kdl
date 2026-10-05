@@ -20,6 +20,10 @@ species "human" body="humanoid" doctrine="swing" downed=#true tags="humanoid per
     ability "disengage"
     ability "protect"
     ability "rally"
+    ability "taunt"
+    ability "warning"
+    ability "call-out"
+    ability "order"
 }
 
 // Fast, light, and never alone by choice.

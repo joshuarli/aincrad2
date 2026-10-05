@@ -457,3 +457,44 @@ ability "feint" tags="melee feint edged" {
     interrupt by="stagger"
     proficiency 500
 }
+
+// Words. A word in a fight changes what people feel, know or mean to do, and takes the
+// moment it takes to say; it never touches a body.
+
+// A jeer that leaves one enemy wanting the speaker and nobody else, for a while. Alone
+// there is nobody to draw it away from.
+ability "taunt" tags="speech" {
+    intent "speech"
+    phases startup=3 recovery=5
+    selector "enemy" range="close"
+    requires "cmp(count(allies), ge, const(1))"
+    effect "apply-status" "taunted" ticks=60
+    cooldown 120
+}
+// A shout about a blow a companion may not have seen coming: when it lands, and what it
+// is where the one shouting can tell.
+ability "warning" tags="speech" {
+    intent "speech"
+    phases startup=1 recovery=3
+    selector "allies" range="close"
+    effect "warn"
+    cooldown 20
+}
+// Telling the others what one is sure of about what they are facing. Said once: after
+// that they have heard it.
+ability "call-out" tags="speech" {
+    intent "speech"
+    phases startup=3 recovery=3
+    selector "allies" range="close"
+    effect "tell" share=700
+    charges 1
+}
+// A leader naming who everyone is to go for. From anyone else it would be a suggestion.
+ability "order" tags="speech" {
+    intent "speech"
+    phases startup=2 recovery=4
+    selector "enemy" range="far"
+    requires "leads"
+    effect "order"
+    cooldown 100
+}

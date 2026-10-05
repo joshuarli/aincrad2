@@ -22,3 +22,5 @@ mod storylet_tests;
 mod tests;
 #[cfg(test)]
 mod skill_tests;
+#[cfg(test)]
+mod speech_tests;

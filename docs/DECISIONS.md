@@ -539,3 +539,30 @@ nearest cause.
 telegraph; telling both is saying the same moment twice. A blanket rule (heaviest
 reading of an anchor wins) was tried and rejected: two readings of one death can
 both be worth telling, and only the author knows which pairs are the same story.
+
+### D42 — Words are abilities, and they move only nerve, knowledge and intent
+
+Speech acts are abilities with the `speech` intent, chosen by doctrine rules on the
+speaker's own clock like a cut or a step; there is no second decision path and no
+storylet kind that acts. What a word can do is closed to three things. Nerve: a rally
+is a plain restore of morale within earshot. Knowledge: `warn` hands a listener the
+speaker's reading of blows in flight, and `tell` hands them what the speaker is sure
+of about the enemies still standing, as a briefing held less surely than the speaker
+holds it. Intent: a taunt is a status whose bias narrows the hearer's hostile choices
+to the speaker while they can be reached, and `order` lets a leader set the side's
+focus, which allies weigh and do not obey blindly.
+
+Two additions to the expression vocabulary make the rules writable from a view:
+`watched-read`, because a mind could only ask about blows coming at itself, and
+`leads`, because an order is only a leader's to give. Resolving a speech act does not
+engage the speaker with whoever it was said to: words lock nobody together.
+
+A warning tells the listener whether the blow is coming at them from truth, exactly
+as their own reading of a cue would; it adds timing, not a new kind of sight. What is
+told is never held as seen: hearsay does not overwrite an observation, and the
+listener's own later watching is what makes it theirs.
+
+*Revisit:* a call-out makes a listener who then watches the technique once nearly as
+sure as a veteran, so in the world it would spread what fights teach much faster than
+fighting does. No shipped doctrine uses it until that is wanted and calibrated.
+

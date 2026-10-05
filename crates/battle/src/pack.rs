@@ -693,6 +693,15 @@ pub enum Effect {
     Zone { state: u8, present: bool },
     /// The actor stows the weapon in hand and draws one it carries stowed.
     Swap,
+    /// The target is given the actor's reading of every blow in flight the actor has read
+    /// more sharply than they have. Words carry timing; they move nothing.
+    Warn,
+    /// The target hears what the actor is sure of about the enemies still fighting, and
+    /// holds it as a briefing at this share of the actor's confidence, permille.
+    Tell { share: i32 },
+    /// A leader's word to the whole side: go for the target, or for a part when one is
+    /// named. It replaces the earlier order of its kind; from anyone else it is only noise.
+    Order { part: Option<PartTag> },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

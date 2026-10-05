@@ -70,6 +70,11 @@ phrase "status-applied" when="status=broken" {
     text "{actor} had no fight left, only the wish to be gone."
     text "Whatever had held {actor} there let go."
 }
+phrase "status-applied" when="status=taunted" {
+    text "{actor} stopped looking at anyone else."
+    text "It worked: {actor} wanted the one who had said it, and nobody but."
+    text "{actor} turned on the voice and forgot the rest of the field."
+}
 phrase "status-applied" when="status=protecting" {
     text "{actor} set {actor.themself} to shield a companion."
     text "{actor} stepped in close to cover someone else."

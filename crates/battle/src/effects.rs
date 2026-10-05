@@ -7,7 +7,8 @@ use crate::ids::*;
 use crate::num::{RngTag, pm, stream};
 use crate::pack::*;
 use crate::record::{Condition, Degree, EventKind};
-use crate::setup::{KnowledgeFact, LifeState, Provenance, SocialEvent, SocialKind, Subject};
+use crate::perception::ObservedIntent;
+use crate::setup::{KnowledgeFact, LifeState, Order, Provenance, SocialEvent, SocialKind, Subject};
 use crate::stats::TruthLens;
 
 impl Battle<'_> {
@@ -217,6 +218,54 @@ impl Battle<'_> {
                 // A credit is an early decision: recovery already under way is cut short.
                 self.shift_time(target, -i32::MAX);
             }
+            Effect::Warn => self.warn(ctx, target),
+            Effect::Tell { share } => {
+                if target == ctx.actor || self.st.actors[target].life != LifeState::Active || self.helpless(target) { return; }
+                let side = self.st.actors[ctx.actor].side;
+                // What can be said in a breath is what bears on whoever is still in front of them.
+                let about = |subject: Subject| self.st.actors.iter().any(|enemy| enemy.side != side && enemy.life == LifeState::Active && match subject {
+                    Subject::Species(species) => enemy.species == species,
+                    Subject::Actor(id) => enemy.id == id,
+                    Subject::Ability(ability) => enemy.abilities.iter().any(|known| known.ability == ability),
+                    Subject::None => false,
+                });
+                let sure = pack.rules.known_confidence;
+                let said: Vec<KnowledgeFact> = self.st.actors[ctx.actor].facts.iter().filter(|fact| fact.confidence >= sure && about(fact.subject)).copied().collect();
+                for fact in said {
+                    let confidence = u8::try_from(pm(i32::from(fact.confidence), *share).clamp(0, 255)).expect("clamped to a byte");
+                    self.learn(target, KnowledgeFact { confidence, provenance: Provenance::Briefed, last_confirmed: 0, ..fact }, ctx.cause);
+                }
+            }
+            Effect::Order { part } => {
+                if !self.st.actors[ctx.actor].leader { return; }
+                let order = match part { Some(tag) => Order::FocusPart(*tag), None => Order::FocusTarget(self.st.actors[target].id) };
+                let orders = &mut self.st.sides[usize::from(self.st.actors[ctx.actor].side)].orders;
+                orders.retain(|held| std::mem::discriminant(held) != std::mem::discriminant(&order));
+                orders.push(order);
+            }
+        }
+    }
+
+    /// Hands `listener` the speaker's reading of each blow in flight where it is the
+    /// sharper one. Whether the blow is coming at the listener is theirs to see once they
+    /// know to look, exactly as when they read a cue themselves.
+    fn warn(&mut self, ctx: Ctx, listener: usize) {
+        if listener == ctx.actor || self.st.actors[listener].life != LifeState::Active || self.helpless(listener) { return; }
+        let now = self.st.now;
+        for told in self.st.actors[ctx.actor].intents.clone() {
+            let Some(source) = self.index_of(told.source) else { continue; };
+            // Nobody is warned about their own side, or of a blow that has already landed.
+            if self.st.actors[source].side == self.st.actors[listener].side { continue; }
+            let Some(action) = self.st.actors[source].clocks.iter().find_map(|clock| clock.action) else { continue; };
+            let reading = ObservedIntent { at_me: action.target.is_some_and(|target| usize::from(target) == listener), seen: now, ..told };
+            let fighter = &mut self.st.actors[listener];
+            match fighter.intents.iter_mut().find(|known| known.source == told.source) {
+                Some(known) if known.specificity >= reading.specificity => continue,
+                Some(known) => *known = ObservedIntent { seen: known.seen, ..reading },
+                None => fighter.intents.push(reading),
+            }
+            let observer = fighter.id;
+            self.emit(EventKind::ActionIntentObserved { observer, source: told.source, cue: told.cue, specificity: told.specificity, ability: told.ability, eta: told.eta }, Some(ctx.cause));
         }
     }
 
