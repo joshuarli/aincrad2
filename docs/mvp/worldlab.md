@@ -356,8 +356,8 @@ Pass: median total ≥ 8/12, and < 10% of biographies score ≤ 4.
 ### Model trials
 
 Model-driven life trials and a blind lineup (LLM-played lives mixed with
-simulated ones) are optional research and not built; `evaluation.json` lists them
-as `not-required-for-mvp`. External-controller verification uses scripted inputs
+simulated ones) are optional research and not built; `evaluation.json` lists the
+blind lineup as `not-required-for-mvp`. External-controller verification uses scripted inputs
 and input-log replay to the same hash.
 
 ### The verdict

@@ -115,7 +115,7 @@ The example is abridged: `self` also carries `injuries`, `stress` and
 }
 ```
 
-A belief's `source` is `"observed"`, `"inferred"`, `{ "told": { "source": { "id" } } }`
+A belief's `source` is `"observed"`, `{ "told": { "source": { "id" } } }`
 or `{ "guide": { "author": { "id" }, "item" } }`. The player's chronicle is not
 pushed every turn: the text client's `journal` command reads it on request.
 

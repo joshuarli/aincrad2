@@ -81,9 +81,6 @@ table (`drift` rules); the engine applies a rule by its name:
 | `saved` | was rescued in a fight (the rescued player) | sociability +30 |
 | `wealth-loss` | lost at least 50% of wealth in a week | greed +40 |
 
-`traits.kdl` also declares a rule `witnessed-party-death` with the same effect as
-`party-member-died`; nothing applies it.
-
 Drift is applied at the next daily review. Each trait retains seven daily
 buckets of effective signed changes after clamping; elapsed days rotate and
 clear those buckets. A `trait-drift` event records a crossing where the absolute

@@ -38,14 +38,11 @@ priorities, while method/offer gates determine admissibility. Increasing a
 weight cannot overcome a failed gate. Entity-local prices and rewards belong
 with that entity so a shared scalar never silently replaces a specific price.
 
-**Fields no rule reads.** Four `tuning` fields are authored and validated and read
-by no resolver, because fights belong to the battle pack: `attack-per-level`,
-`defense-per-level`, `proficiency-attack-divisor` and `fatigue-attack-multiplier`.
-A world monster's `hp`, `attack` and `defense`, and a boss phase's `attack` and
-`targets`, are likewise not read (the report shows them). Changing any of these
-changes the content fingerprint and nothing about a run. A monster's `level`
-is read: it sets encounter danger, the XP a win pays and the danger agents
-believe a zone has. To change how a fight goes, change the battle pack.
+**Fights are not tuned here.** The world pack has no attack, defense or hit points
+for a creature and none for a boss phase beyond its `hp` (which sets where phases
+begin and how much of the lord is left between attempts). A monster's `level` is
+read: it sets encounter danger, the XP a win pays and the danger agents believe a
+zone has. To change how a fight goes, change the battle pack.
 
 The current MVP authors `gossip-facts` as zero, disabling automatic tavern gossip
 and unsolicited ShareFacts opportunities. Keep explicit Tell, information
@@ -96,8 +93,9 @@ checks still apply.
 
 1. State the behavior you expect to change and choose a small content change.
    Use an overlay ([experiments](../experiments/README.md)) so baseline content stays
-   intact; shared scalar changes can use separate copied content directories. An
-   overlay on a world monster's `attack` changes nothing (see above). Keep the same
+   intact; shared scalar changes can use separate copied content directories. Fights
+   belong to the battle pack, so a world overlay does not change how one goes (see
+   above). Keep the same
    binary, population, day cap and seed list for the paired runs.
 2. Run `make probe` for quick feedback. It is a three-seed, 60-day diagnostic
    using the iteration profile, not full acceptance or a release speed result.
