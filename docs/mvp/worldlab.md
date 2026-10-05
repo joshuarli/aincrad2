@@ -136,7 +136,10 @@ Narrative causal language requires an earlier explicit event link or a stable
 commitment reference. An earlier death followed by a career change is not enough.
 Historical memory-ring slots are not resolved against the final relationship
 snapshot. Shared floor outcomes are distinct from a player's recorded participation.
-A player with no recorded events has no fabricated biography.
+Personal retreat claims require the named actor to be alive at that event's
+chronicle position, even when a later party receipt still includes dead members.
+Raw receipts remain inspectable. A player with no recorded events has no fabricated
+biography.
 
 `--why` adds a short list of evidence event IDs; raw kind labels, reason weights,
 belief coordinates and capture diagnostics belong to `chronicle`, `why` and

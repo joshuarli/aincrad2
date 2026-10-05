@@ -121,6 +121,11 @@ impl Context<'_> {
         let mut candidates=Vec::new();let mut activities=BTreeMap::<&str,Vec<(&ChronicleEvent,i64)>>::new();
         for (event,score) in events {
             let kind=self.kind(event);
+            // A party receipt can include members who died earlier in the episode.
+            // Personal retreat prose requires its named actor to still be alive then.
+            if matches!(kind,"boss-retreat"|"retreated")&&let Some(actor)=event.actors.first()
+                &&let Life::Dead {at,event:death}=&self.world.players[actor.index()].life
+                &&(*at,*death)<(event.time,event.id) {continue;}
             let (template,emphasis)=match kind {
                 "death"=>("biography-death",Emphasis::Death),"career-change"=>("biography-career",Emphasis::Change),
                 "near-death"=>("biography-near-death",Emphasis::Consequence),"wealth-loss"=>("biography-wealth-loss",Emphasis::Consequence),
