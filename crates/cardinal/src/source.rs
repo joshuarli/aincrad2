@@ -4,40 +4,38 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
-use kdl::{KdlDocument, KdlNode};
-use miette::{IntoDiagnostic, Result, WrapErr, miette};
+use crate::error::{Error, Result};
+use crate::kdl::{self, Node};
 
 #[derive(Clone)]
-pub(crate) struct SourceNode { pub node:KdlNode, pub path:String, pub line:usize }
+pub(crate) struct SourceNode { pub node:Node, pub path:String, pub line:usize }
 impl SourceNode {
-    pub fn error(&self, message:impl std::fmt::Display)->miette::Report {
-        miette!("{}:{}: {}",self.path,self.line,message)
+    pub fn error(&self, message:impl std::fmt::Display)->Error {
+        Error::new(format!("{}:{}: {}",self.path,self.line,message))
     }
-    pub fn category(&self)->&str { self.node.name().value() }
+    pub fn category(&self)->&str { self.node.name() }
     pub fn name(&self)->Result<&str> { string(&self.node,0).filter(|name|!name.is_empty()).ok_or_else(||self.error("expected a nonempty entity name")) }
 }
 
 /// One parsed source file: its normalized text hash and its top-level nodes.
-pub(crate) struct SourceText { pub blake3:[u8;32], pub nodes:Vec<SourceNode> }
+pub(crate) struct SourceText { pub blake3:[u8;32], pub text:String, pub nodes:Vec<SourceNode> }
 
 /// Parses a KDL file. Line endings are normalized first so a checkout's newline
 /// convention never changes a fingerprint.
 pub(crate) fn parse_source(path:&Path)->Result<SourceText> {
-    let text=std::fs::read_to_string(path).into_diagnostic().wrap_err_with(||format!("reading {}",path.display()))?.replace("\r\n","\n");
-    let doc:KdlDocument=text.parse().map_err(|error:kdl::KdlError|miette::Report::new(error).with_source_code(text.clone())).wrap_err_with(||format!("parsing {}",path.display()))?;
-    let nodes=doc.nodes().iter().map(|node|SourceNode {node:node.clone(),path:path.display().to_string(),line:line_of(&text,node)}).collect();
-    Ok(SourceText {blake3:*blake3::hash(text.as_bytes()).as_bytes(),nodes})
+    let text=std::fs::read_to_string(path).map_err(|error|Error::new(error).context(format!("reading {}",path.display())))?.replace("\r\n","\n");
+    let parsed=kdl::parse(&text).map_err(|error|Error::new(format!("{}:{error}",path.display())))?;
+    let nodes=parsed.into_iter().map(|node|SourceNode {path:path.display().to_string(),line:node.line(),node}).collect();
+    Ok(SourceText {blake3:*blake3::hash(text.as_bytes()).as_bytes(),text,nodes})
 }
-
-pub(crate) fn line_of(text:&str,node:&KdlNode)->usize { text[..node.span().offset()].bytes().filter(|byte|*byte==b'\n').count()+1 }
 
 /// The `.kdl` files of a pack directory and of every directory under it, ordered by
 /// their path from the pack's root. Source order is ID order, so a pack's layout is
 /// part of what it compiles to.
 pub(crate) fn source_files(dir:&Path)->Result<Vec<std::path::PathBuf>> {
     fn walk(dir:&Path,files:&mut Vec<std::path::PathBuf>)->Result<()> {
-        for entry in std::fs::read_dir(dir).into_diagnostic().wrap_err_with(||format!("reading {}",dir.display()))? {
-            let path=entry.into_diagnostic()?.path();
+        for entry in std::fs::read_dir(dir).map_err(|error|Error::new(error).context(format!("reading {}",dir.display())))? {
+            let path=entry?.path();
             if path.is_dir() { walk(&path,files)?; }
             else if path.extension().is_some_and(|extension|extension=="kdl") { files.push(path); }
         }
@@ -85,7 +83,7 @@ pub(crate) fn manifest(dir:&Path)->Result<Option<Manifest>> {
             other=>return Err(source.error(format!("a manifest has `name` and `floors`, not {other}"))),
         }
     }
-    if found.name.is_empty()||found.floors.is_empty() { return Err(miette!("{}: a manifest names the packs and lists at least one floor",path.display())); }
+    if found.name.is_empty()||found.floors.is_empty() { return Err(Error::new(format!("{}: a manifest names the packs and lists at least one floor",path.display()))); }
     Ok(Some(found))
 }
 
@@ -106,7 +104,7 @@ pub(crate) fn lock_path(dir:&Path,facet:Facet)->Result<std::path::PathBuf> {
 }
 
 /// One source file's share of a facet: its path from the root, its hash, its declarations.
-pub(crate) struct FacetFile { pub path:String, pub blake3:[u8;32], pub nodes:Vec<SourceNode> }
+pub(crate) struct FacetFile { pub path:String, pub blake3:[u8;32], pub text:String, pub nodes:Vec<SourceNode> }
 
 /// Reads one facet out of a directory, in path order.
 ///
@@ -122,11 +120,10 @@ pub(crate) fn read_facet(dir:&Path,facet:Facet)->Result<Vec<FacetFile>> {
         let rel=path.strip_prefix(dir).unwrap_or(&path).to_string_lossy().replace('\\',"/");
         if tree.is_some()&&rel==MANIFEST { continue; }
         if let Some(tree)=&tree&&let Some(rest)=rel.strip_prefix("floors/") {
-            let floor=rest.split('/').next().and_then(|name|name.parse::<u32>().ok()).ok_or_else(||miette!("{}: a floor's directory is named by its number",path.display()))?;
+            let floor=rest.split('/').next().and_then(|name|name.parse::<u32>().ok()).ok_or_else(||Error::new(format!("{}: a floor's directory is named by its number",path.display())))?;
             if !tree.floors.contains(&floor) { continue; }
         }
         let parsed=parse_source(&path)?;
-        let text=std::fs::read_to_string(&path).into_diagnostic()?.replace("\r\n","\n");
         let mut whole:Option<Facet>=None;
         let mut nodes=Vec::new();
         for (index,source) in parsed.nodes.into_iter().enumerate() {
@@ -136,8 +133,8 @@ pub(crate) fn read_facet(dir:&Path,facet:Facet)->Result<Vec<FacetFile>> {
                 whole=Some(Facet::named(source.name()?).ok_or_else(||source.error("a file belongs to world, battle or text"))?);
             } else if let Some(block)=block {
                 if block!=facet { continue; }
-                for child in source.node.children().map(|children|children.nodes()).unwrap_or_default() {
-                    nodes.push(SourceNode {node:child.clone(),path:source.path.clone(),line:line_of(&text,child)});
+                for child in source.node.children().unwrap_or_default() {
+                    nodes.push(SourceNode {node:child.clone(),path:source.path.clone(),line:child.line()});
                 }
             } else {
                 match whole {
@@ -147,7 +144,7 @@ pub(crate) fn read_facet(dir:&Path,facet:Facet)->Result<Vec<FacetFile>> {
                 }
             }
         }
-        if !nodes.is_empty() { out.push(FacetFile {path:rel,blake3:parsed.blake3,nodes}); }
+        if !nodes.is_empty() { out.push(FacetFile {path:rel,blake3:parsed.blake3,text:parsed.text,nodes}); }
     }
     Ok(out)
 }
@@ -157,12 +154,13 @@ pub(crate) fn read_facet(dir:&Path,facet:Facet)->Result<Vec<FacetFile>> {
 /// compiles from the result is what compiles from the tree, which lets a test or a tool
 /// change one pack without carrying the other two.
 pub fn export_facet(tree:&Path,facet:&str,into:&Path)->Result<()> {
-    let facet=Facet::named(facet).ok_or_else(||miette!("a pack is world, battle or text, not {facet}"))?;
+    let facet=Facet::named(facet).ok_or_else(||Error::new(format!("a pack is world, battle or text, not {facet}")))?;
     for file in read_facet(tree,facet)? {
         let to=into.join(&file.path);
-        if let Some(parent)=to.parent() { std::fs::create_dir_all(parent).into_diagnostic()?; }
-        let text:String=file.nodes.iter().map(|source|source.node.to_string()).collect();
-        std::fs::write(&to,text.trim_start()).into_diagnostic().wrap_err_with(||format!("writing {}",to.display()))?;
+        if let Some(parent)=to.parent() { std::fs::create_dir_all(parent)?; }
+        // Each declaration as it was written, so what a test looks for in the text is there.
+        let text:String=file.nodes.iter().map(|source|format!("{}\n",&file.text[source.node.span()])).collect();
+        std::fs::write(&to,text).map_err(|error|Error::new(error).context(format!("writing {}",to.display())))?;
     }
     Ok(())
 }
@@ -185,26 +183,26 @@ pub(crate) fn assign_dense_ids(nodes:&[SourceNode],categories:&[&str])->Result<(
 
 /// Replaces the lock only when it changed, through a rename so readers never see half a file.
 pub(crate) fn write_lock(lock_path:&Path,lock:&str)->Result<()> {
-    let previous=if lock_path.exists() {std::fs::read_to_string(lock_path).into_diagnostic()?} else {String::new()};
+    let previous=if lock_path.exists() {std::fs::read_to_string(lock_path)?} else {String::new()};
     if previous!=lock {
         static NEXT_LOCK:std::sync::atomic::AtomicU32=std::sync::atomic::AtomicU32::new(0);
         let temporary=lock_path.with_extension(format!("lock.{}.{}.tmp",std::process::id(),NEXT_LOCK.fetch_add(1,std::sync::atomic::Ordering::Relaxed)));
-        std::fs::write(&temporary,lock).into_diagnostic().wrap_err_with(||format!("writing {}",temporary.display()))?;
-        std::fs::rename(&temporary,lock_path).into_diagnostic().wrap_err_with(||format!("replacing {}",lock_path.display()))?;
+        std::fs::write(&temporary,lock).map_err(|error|Error::new(error).context(format!("writing {}",temporary.display())))?;
+        std::fs::rename(&temporary,lock_path).map_err(|error|Error::new(error).context(format!("replacing {}",lock_path.display())))?;
     }
     Ok(())
 }
 
 /// Rejects any child or property a category does not declare.
-pub(crate) fn check_fields(source:&SourceNode,node:&KdlNode,children_allowed:&[&str],properties_allowed:&[&str])->Result<()> {
-    for child in children(node) { if !children_allowed.contains(&child.name().value()) {return Err(source.error(format!("unknown field {}",child.name().value())));} }
-    for entry in node.entries() { if let Some(name)=entry.name() && !properties_allowed.contains(&name.value()) {return Err(source.error(format!("unknown property {}",name.value())));} }
+pub(crate) fn check_fields(source:&SourceNode,node:&Node,children_allowed:&[&str],properties_allowed:&[&str])->Result<()> {
+    for child in children(node) { if !children_allowed.contains(&child.name()) {return Err(source.error(format!("unknown field {}",child.name())));} }
+    for entry in node.entries() { if let Some(name)=entry.name() && !properties_allowed.contains(&name) {return Err(source.error(format!("unknown property {}",name)));} }
     Ok(())
 }
 
-pub(crate) fn string(node:&KdlNode,index:usize)->Option<&str> {node.get(index).and_then(|value|value.as_string())}
-pub(crate) fn integer(node:&KdlNode,index:usize)->Option<i128> {node.get(index).and_then(|value|value.as_integer())}
-pub(crate) fn children(node:&KdlNode)->&[KdlNode] {node.children().map_or(&[],|doc|doc.nodes())}
-pub(crate) fn field<'a>(node:&'a KdlNode,name:&str)->Option<&'a KdlNode> {children(node).iter().find(|child|child.name().value()==name)}
-pub(crate) fn text(node:&KdlNode,name:&str)->Option<String> {field(node,name).and_then(|child|string(child,0)).map(str::to_owned)}
-pub(crate) fn number(node:&KdlNode,name:&str)->Option<i128> {field(node,name).and_then(|child|integer(child,0))}
+pub(crate) fn string(node:&Node,index:usize)->Option<&str> {node.arg(index).and_then(|value|value.as_string())}
+pub(crate) fn integer(node:&Node,index:usize)->Option<i128> {node.arg(index).and_then(|value|value.as_integer())}
+pub(crate) fn children(node:&Node)->&[Node] {node.children().unwrap_or_default()}
+pub(crate) fn field<'a>(node:&'a Node,name:&str)->Option<&'a Node> {children(node).iter().find(|child|child.name()==name)}
+pub(crate) fn text(node:&Node,name:&str)->Option<String> {field(node,name).and_then(|child|string(child,0)).map(str::to_owned)}
+pub(crate) fn number(node:&Node,name:&str)->Option<i128> {field(node,name).and_then(|child|integer(child,0))}

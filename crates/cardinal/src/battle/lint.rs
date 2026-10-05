@@ -3,7 +3,7 @@
 
 use a2_battle::ids::*;
 use a2_battle::pack::*;
-use miette::Result;
+use crate::error::Result;
 
 use crate::source::SourceNode;
 

@@ -15,12 +15,11 @@ a2-base.workspace = true
 a2-battle.workspace = true
 a2-battle-text.workspace = true
 a2-cardinal.workspace = true
-clap.workspace = true
+lexopt.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 postcard.workspace = true
 blake3.workspace = true
-miette.workspace = true
 rayon.workspace = true
 
 [lints]

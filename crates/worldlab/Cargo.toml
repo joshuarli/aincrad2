@@ -26,8 +26,7 @@ a2-battle.workspace = true
 a2-battle-text.workspace = true
 a2-analysis.workspace = true
 a2-cardinal.workspace = true
-clap.workspace = true
-miette.workspace = true
+lexopt.workspace = true
 rayon.workspace = true
 
 [dev-dependencies]

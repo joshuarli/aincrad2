@@ -5,21 +5,19 @@ use std::collections::BTreeSet;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use a2_content::*;
-use kdl::KdlNode;
-#[cfg(test)]
-use kdl::KdlDocument;
-use miette::{Result, miette};
-#[cfg(test)]
-use miette::{IntoDiagnostic, WrapErr};
 
 pub mod battle;
 pub mod cards;
+mod error;
 pub mod import;
 mod import_floors;
+mod kdl;
 mod source;
 mod tables;
 
 use source::*;
+use kdl::Node;
+pub use error::{Error, Result};
 pub use source::export_facet;
 
 const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name"];
@@ -57,7 +55,7 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
     let lock_path=source::lock_path(dir,source::Facet::World)?;
     if matches!(policy,IdPolicy::Dense) {
         for source in &nodes {
-            if source.node.get("retired").is_some() {return Err(source.error("retirement is disabled; delete the declaration instead"));}
+            if source.node.prop("retired").is_some() {return Err(source.error("retirement is disabled; delete the declaration instead"));}
             if source.category()=="name" {return Err(source.error("author given-names and family-names in population instead of full names"));}
         }
     }
@@ -87,16 +85,16 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             let target=nodes.iter_mut().find(|existing|existing.category()==category && existing.name().ok()==Some(name)).ok_or_else(||source.error(format!("cannot patch missing {category} {name}")))?;
             let changes=node.children().ok_or_else(||source.error("patch requires fields"))?;
             let target_children=target.node.ensure_children();
-            for change in changes.nodes() {
-                let key=change.name().value();
+            for change in changes {
+                let key=change.name();
                 let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"beta-trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if");
-                let candidates:Vec<_>=target_children.nodes().iter().enumerate().filter(|(_,field)|field.name().value()==key && (!repeated || field.get(0)==change.get(0)) && (key!="group" || field.get("count")==change.get("count")) && (key!="step" || change.get("selector").is_none() || field.get("selector")==change.get("selector"))).map(|(index,_)|index).collect();
+                let candidates:Vec<_>=target_children.iter().enumerate().filter(|(_,field)|field.name()==key && (!repeated || field.arg(0)==change.arg(0)) && (key!="group" || field.prop("count")==change.prop("count")) && (key!="step" || change.prop("selector").is_none() || field.prop("selector")==change.prop("selector"))).map(|(index,_)|index).collect();
                 if candidates.len()>1 {return Err(source.error(format!("ambiguous patch field {key}")));}
                 let matching=candidates.first().copied();
-                if let Some(index)=matching {target_children.nodes_mut()[index]=change.clone();} else {
+                if let Some(index)=matching {target_children[index]=change.clone();} else {
                     // Curve points are keyed by input and must remain ordered when an overlay adds an interior point.
-                    let insertion=if key=="point" {integer(change,0).and_then(|input|target_children.nodes().iter().position(|field|field.name().value()=="point" && integer(field,0).is_some_and(|existing|existing>input)))}else{None};
-                    if let Some(index)=insertion {target_children.nodes_mut().insert(index,change.clone());}else{target_children.nodes_mut().push(change.clone());}
+                    let insertion=if key=="point" {integer(change,0).and_then(|input|target_children.iter().position(|field|field.name()=="point" && integer(field,0).is_some_and(|existing|existing>input)))}else{None};
+                    if let Some(index)=insertion {target_children.insert(index,change.clone());}else{target_children.push(change.clone());}
                 }
             }
             target.path=source.path;target.line=source.line;
@@ -114,21 +112,21 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
 fn assign_legacy_ids(nodes:&[SourceNode],path:&Path)->Result<(Ids,String)> {
     let mut ids=Ids{values:BTreeMap::new(),retired:BTreeSet::new()};let mut next=BTreeMap::<String,u16>::new();let mut numeric_ids=BTreeSet::new();let mut lock=String::new();
     if path.exists() {
-        lock=std::fs::read_to_string(path).into_diagnostic()?;
-        let doc:KdlDocument=lock.parse().map_err(|error:kdl::KdlError|miette::Report::new(error)).wrap_err("parsing ids.lock")?;
-        for node in doc.nodes() {
-            let category=node.name().value().to_owned();
-            if !CATEGORIES.contains(&category.as_str()) || node.entries().iter().filter(|entry|entry.name().is_none()).count()!=2 || node.children().is_some() {return Err(miette!("{}: invalid ID lock declaration",path.display()));}
-            for entry in node.entries(){if let Some(property)=entry.name() && (property.value()!="retired" || entry.value().as_bool().is_none()){return Err(miette!("{}: invalid ID lock property",path.display()));}}
-            let name=string(node,0).ok_or_else(||miette!("{}: invalid name in ids.lock",path.display()))?.to_owned();
-            let id=u16::try_from(integer(node,1).ok_or_else(||miette!("invalid ID in ids.lock"))?).into_diagnostic()?;
-            if !numeric_ids.insert((category.clone(),id)) {return Err(miette!("{}: duplicate numeric ID in {category}",path.display()));}
+        lock=std::fs::read_to_string(path)?;
+        let doc=kdl::parse(&lock).map_err(|error|Error::new(error).context("parsing ids.lock"))?;
+        for node in &doc {
+            let category=node.name().to_owned();
+            if !CATEGORIES.contains(&category.as_str()) || node.entries().iter().filter(|entry|entry.name().is_none()).count()!=2 || node.children().is_some() {return Err(Error::new(format!("{}: invalid ID lock declaration",path.display())));}
+            for entry in node.entries(){if let Some(property)=entry.name() && (property!="retired" || entry.value().as_bool().is_none()){return Err(Error::new(format!("{}: invalid ID lock property",path.display())));}}
+            let name=string(node,0).ok_or_else(||Error::new(format!("{}: invalid name in ids.lock",path.display())))?.to_owned();
+            let id=u16::try_from(integer(node,1).ok_or_else(||Error::new("invalid ID in ids.lock"))?).map_err(Error::new)?;
+            if !numeric_ids.insert((category.clone(),id)) {return Err(Error::new(format!("{}: duplicate numeric ID in {category}",path.display())));}
             let key=(category.clone(),name);
-            if node.get("retired").and_then(|value|value.as_bool())==Some(true){ids.retired.insert(key.clone());}
-            if ids.values.insert(key,id).is_some() {return Err(miette!("duplicate entry in ids.lock"));}
-            let cursor=next.entry(category).or_default(); *cursor=(*cursor).max(id.checked_add(1).ok_or_else(||miette!("content ID capacity exhausted"))?);
+            if node.prop("retired").and_then(|value|value.as_bool())==Some(true){ids.retired.insert(key.clone());}
+            if ids.values.insert(key,id).is_some() {return Err(Error::new("duplicate entry in ids.lock"));}
+            let cursor=next.entry(category).or_default(); *cursor=(*cursor).max(id.checked_add(1).ok_or_else(||Error::new("content ID capacity exhausted"))?);
         }
-        for (category,count) in &next {if numeric_ids.iter().filter(|(entry,_)|entry==category).count()!=usize::from(*count){return Err(miette!("{}: {category} IDs must be contiguous from zero",path.display()));}}
+        for (category,count) in &next {if numeric_ids.iter().filter(|(entry,_)|entry==category).count()!=usize::from(*count){return Err(Error::new(format!("{}: {category} IDs must be contiguous from zero",path.display())));}}
     } else {lock.push_str("// generated by cardinal; IDs are append-only\n");}
     for source in nodes.iter().filter(|source|CATEGORIES.contains(&source.category())) {
         let key=(source.category().to_owned(),source.name()?.to_owned());
@@ -140,7 +138,7 @@ fn assign_legacy_ids(nodes:&[SourceNode],path:&Path)->Result<(Ids,String)> {
     }
     for source in nodes.iter().filter(|source|CATEGORIES.contains(&source.category())) {
         let key=(source.category().to_owned(),source.name()?.to_owned());
-        let retired=source.node.get("retired").and_then(|value|value.as_bool()).unwrap_or(false);
+        let retired=source.node.prop("retired").and_then(|value|value.as_bool()).unwrap_or(false);
         if ids.retired.contains(&key) && !retired {return Err(source.error("retired IDs cannot become active again"));}
         if retired && ids.retired.insert(key.clone()) {
             let id=ids.values[&key];let row=format!("{} {:?} {}",key.0,key.1,id);
@@ -148,13 +146,13 @@ fn assign_legacy_ids(nodes:&[SourceNode],path:&Path)->Result<(Ids,String)> {
         }
     }
     let active:BTreeSet<_>=nodes.iter().filter(|source|CATEGORIES.contains(&source.category())).map(|source|Ok((source.category().to_owned(),source.name()?.to_owned()))).collect::<Result<_>>()?;
-    for key in ids.values.keys() { if !active.contains(key) {return Err(miette!("{}: removed {} {}; retain its definition as a tombstone to preserve direct table indexing",path.display(),key.0,key.1));} }
+    for key in ids.values.keys() { if !active.contains(key) {return Err(Error::new(format!("{}: removed {} {}; retain its definition as a tombstone to preserve direct table indexing",path.display(),key.0,key.1)));} }
     Ok((ids,lock))
 }
 // Names are generated once at compilation; the simulation selects without replacement
 // through its keyed name stream, keeping naming independent of all other randomness.
 fn expand_names(nodes:&mut Vec<SourceNode>)->Result<()> {
-    let source=nodes.iter().find(|source|source.category()=="population").ok_or_else(||miette!("exactly one population block is required"))?;
+    let source=nodes.iter().find(|source|source.category()=="population").ok_or_else(||Error::new("exactly one population block is required"))?;
     let given=name_pool(source,"given-names")?;let family=name_pool(source,"family-names")?;
     let count=given.len().checked_mul(family.len()).filter(|count|*count<=usize::from(u16::MAX)).ok_or_else(||source.error("name ID capacity exhausted"))?;
     let mut names=BTreeSet::new();let mut generated=Vec::with_capacity(count);
@@ -162,7 +160,7 @@ fn expand_names(nodes:&mut Vec<SourceNode>)->Result<()> {
         for first in &given {
             let name=format!("{first} {surname}");
             if !names.insert(name.clone()) {return Err(source.error(format!("duplicate generated name {name}")));}
-            let mut node=KdlNode::new("name");node.push(name);
+            let mut node=Node::new("name");node.push(name);
             generated.push(SourceNode {node,path:source.path.clone(),line:source.line});
         }
     }
@@ -170,7 +168,7 @@ fn expand_names(nodes:&mut Vec<SourceNode>)->Result<()> {
 }
 
 fn name_pool(source:&SourceNode,field_name:&str)->Result<Vec<String>> {
-    let fields:Vec<_>=children(&source.node).iter().filter(|node|node.name().value()==field_name).collect();
+    let fields:Vec<_>=children(&source.node).iter().filter(|node|node.name()==field_name).collect();
     let node=match fields.as_slice() {
         [node]=>*node,
         []=>return Err(source.error(format!("missing {field_name}"))),

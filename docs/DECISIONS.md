@@ -830,3 +830,30 @@ is two native runs agreeing.
 **Revisit when.** The observer (the first phase after the MVP) is started: bring back the
 browser build, the generated contracts and a native-versus-browser hash comparison
 together, and decide then whether the MCP server comes with them.
+
+### D54 — Three dependencies gone: clap, kdl and miette
+
+**Decision.** `clap` is replaced by `lexopt` and a hand-written usage text in each of
+`a2-cardinal`, `battlelab` and `worldlab`. The `kdl` crate is replaced by Cardinal's own
+reader (`crates/cardinal/src/kdl.rs`), and `miette` by one-line errors: a small
+`a2_cardinal::Error` in the library, `Box<dyn Error + Send + Sync>` in the tools. A
+content error is `path:line: message`; a syntax error is `path:line:column: message`.
+The three shipped packs compile byte-for-byte as they did before.
+
+**Why.** `miette` is a mandatory dependency of the `kdl` crate, so it could only leave
+the build together with it. Together with `clap` they put about sixty packages under
+every tool and every test build, for rendered source snippets and generated help nobody
+read: the errors people acted on were already one line of `path:line: message`, and
+tests had to undo `miette`'s line wrapping to look at them. `cargo tree -p a2-worldlab`
+lists 55 packages instead of 120.
+
+**Cost.** The reader accepts a subset of KDL: no slashdash, block comments, raw or
+multi-line strings, type annotations, floats, hex or underscored numbers, `#null` or
+line continuations, and only the escapes `\"`, `\\`, `\n` and `\t`. Anything else is a
+parse error that says so; content that wants more has to change the reader. Help text
+is maintained by hand, so a new flag must be added to the `HELP` text beside its parser.
+Errors no longer show the offending source line.
+
+**Revisit when.** Content needs a KDL feature outside the subset, or the number of
+commands makes hand-kept help drift: add the feature to the reader, or reconsider a
+parser library then.

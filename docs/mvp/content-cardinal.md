@@ -6,7 +6,11 @@ with a fingerprint. The simulation never parses text at runtime.
 
 Design stance for the MVP ([D8](../DECISIONS.md)):
 
-- Content is **data**, in KDL v2. No custom language yet.
+- Content is **data**, in KDL v2. No custom language yet. Cardinal reads it with its
+  own reader (`crates/cardinal/src/kdl.rs`), which accepts the subset of KDL the
+  content uses (nodes, positional arguments and `key=value` properties that are
+  quoted strings, plain integers, `#true`/`#false` or bare words, `{ }` children,
+  `//` comments) and refuses the rest, with line and column, rather than misread it.
 - Anything that needs logic (resolvers, consideration inputs, selectors,
   conditions, truth functions) is a **named Rust function**, referenced from
   content by name and validated by the compiler.
@@ -456,7 +460,7 @@ Item definitions also require one authored `rarity`: `poor`, `common`,
 presentation; combat and economy continue to use the item's authored stats
 and prices.
 
-## 6. Validation (errors with file:line spans via `miette`)
+## 6. Validation (every error is one line, `file:line: message`)
 
 - Every reference resolves (locations, items, monsters, facts, curves, goals,
   methods, considerations, verbs, chronicle kinds, registry names).

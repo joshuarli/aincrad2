@@ -7,7 +7,7 @@ use a2_battle::pack::{BattlePack, GuardKind};
 use a2_battle::record::{Condition, Degree, EVENT_KEYS};
 use a2_battle_text::pack::*;
 use a2_battle_text::storylet::{CastRole, MAX_ROLES, Pattern, Qualifier, Relation, Require, RoleSource, Storylet, StoryletKind, Temporal, anchor_slots};
-use miette::{Result, miette};
+use crate::error::{Error, Result};
 
 use super::{At, PackNames, read_pack};
 use crate::source::{SourceNode, write_lock};
@@ -270,7 +270,7 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
     let names = PackNames { pack };
     let mut text = NarrationPack { name: crate::source::pack_name(dir)?, sources, battle: pack.fingerprint(), beat_threshold: 400, line_threshold: 100, summary_limit: 12, promote_threshold: 600, weights: vec![-1; KINDS], ..NarrationPack::default() };
     let of = |category: &'static str| nodes.iter().filter(move |source| source.category() == category);
-    let located = |category: &str| -> miette::Report { nodes.iter().find(|source| source.category() == category).map_or_else(|| miette!("{}: narration pack", dir.display()), |source| source.error("in this pack")) };
+    let located = |category: &str| -> Error { nodes.iter().find(|source| source.category() == category).map_or_else(|| Error::new(format!("{}: narration pack", dir.display())), |source| source.error("in this pack")) };
 
     let mut settings = of("settings");
     if let Some(source) = settings.next() {
@@ -295,7 +295,7 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
         if !(0..=1000).contains(&weight) { return Err(at.error("weights are on the 0..=1000 significance scale")); }
         text.weights[index] = weight;
     }
-    if let Some(missing) = text.weights.iter().position(|weight| *weight < 0) { return Err(miette!("{:?}: every event kind needs a significance weight; `{}` has none", located("weight"), EVENT_KEYS[missing])); }
+    if let Some(missing) = text.weights.iter().position(|weight| *weight < 0) { return Err(Error::new(format!("{:?}: every event kind needs a significance weight; `{}` has none", located("weight"), EVENT_KEYS[missing]))); }
 
     for source in of("term") {
         let at = At::top(source);
@@ -340,7 +340,7 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
         lock.push_str(&format!("verbs {:?} {}\n", table.name, text.verbs.len()));
         text.verbs.push(table);
     }
-    if text.verbs.is_empty() { return Err(miette!("{}: at least one verbs table is required", dir.display())); }
+    if text.verbs.is_empty() { return Err(Error::new(format!("{}: at least one verbs table is required", dir.display()))); }
 
     // Storylets come first: their roles are the people a `present` phrase may name.
     let drafts = of("storylet").map(|source| storylet(source, &names)).collect::<Result<Vec<_>>>()?;
@@ -401,7 +401,7 @@ fn check(text: &NarrationPack, nodes: &[SourceNode], dir: &Path) -> Result<()> {
             let key = &text.keys[usize::from(storylet.present.0)];
             let located = nodes.iter().find(|source| source.category() == "storylet" && source.name().ok() == Some(storylet.name.as_str()));
             let message = format!("storylet `{}` can be left with nothing to say: `{key}` needs a `phrase \"{key}\"` with no `when` whose text names only its roles", storylet.name);
-            return Err(located.map_or_else(|| miette!("{}: {message}", dir.display()), |source| source.error(&message)));
+            return Err(located.map_or_else(|| Error::new(format!("{}: {message}", dir.display())), |source| source.error(&message)));
         }
     }
     for key in EVENT_KEYS.iter().chain(COMPOSED_KEYS) {
@@ -409,7 +409,7 @@ fn check(text: &NarrationPack, nodes: &[SourceNode], dir: &Path) -> Result<()> {
         let has_fallback = id.is_some_and(|id| text.phrases.iter().any(|phrase| phrase.key == id && phrase.when.is_empty() && phrase.texts.iter().any(|template| {
             template.pieces.iter().all(|piece| match piece { Piece::Text(_) => true, Piece::Hole(hole) => guaranteed(key, *hole) })
         })));
-        if !has_fallback { return Err(miette!("{}: `{key}` has no fallback template: add a `phrase \"{key}\"` with no `when` whose text uses only holes every such moment can fill", dir.display())); }
+        if !has_fallback { return Err(Error::new(format!("{}: `{key}` has no fallback template: add a `phrase \"{key}\"` with no `when` whose text uses only holes every such moment can fill", dir.display()))); }
     }
     Ok(())
 }
@@ -436,7 +436,7 @@ mod tests {
         }
         std::fs::write(dir.join("zz-extra.kdl"), extra).unwrap();
         let result = compile_text_unlocked(&dir, &battle());
-        let message = match result { Ok(_) => String::new(), Err(error) => format!("{error:?}") };
+        let message = match result { Ok(_) => String::new(), Err(error) => error.to_string() };
         (dir, message)
     }
 
@@ -460,7 +460,7 @@ mod tests {
         let (mut text, _) = compile_text_unlocked(&root().join("content"), &battle()).unwrap();
         let fled = text.key("fled").unwrap();
         text.phrases.retain(|phrase| phrase.key != fled || !phrase.when.is_empty());
-        let error = format!("{:?}", check(&text, &[], Path::new("content")).unwrap_err());
+        let error = check(&text, &[], Path::new("content")).unwrap_err().to_string();
         assert!(error.contains("`fled` has no fallback template"), "{error}");
     }
 

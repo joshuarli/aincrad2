@@ -3,6 +3,9 @@
 /// acceptance evidence only from `release`.
 pub const BUILD_PROFILE: &str = env!("A2_BUILD_PROFILE");
 
+/// What the tool commands return: one line of text is all anyone does with an error.
+pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
+
 pub mod storage;
 pub mod report;
 

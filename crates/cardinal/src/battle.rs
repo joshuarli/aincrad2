@@ -10,8 +10,8 @@ use a2_battle::ids::*;
 use a2_battle::pack::*;
 use a2_battle::scenario::*;
 use a2_battle::setup::{Build, Injury, KnowledgeFact, Limits, Objective, Order, Placement, Provenance, Subject, ZoneDef};
-use kdl::KdlNode;
-use miette::{Result, miette};
+use crate::error::{Error, Result};
+use crate::kdl::Node;
 
 use crate::source::*;
 
@@ -27,17 +27,17 @@ const SINGLETONS: &[&str] = &["rules", "core", "reaction", "bridge", "boss"];
 #[derive(Clone, Copy)]
 pub(crate) struct At<'a> {
     pub source: &'a SourceNode,
-    pub node: &'a KdlNode,
+    pub node: &'a Node,
 }
 
 impl<'a> At<'a> {
     pub fn top(source: &'a SourceNode) -> At<'a> { At { source, node: &source.node } }
-    pub fn error(&self, message: impl std::fmt::Display) -> miette::Report {
-        let inner = if std::ptr::eq(self.node, &self.source.node) { String::new() } else { format!(" (in `{}`)", self.node.name().value()) };
+    pub fn error(&self, message: impl std::fmt::Display) -> Error {
+        let inner = if std::ptr::eq(self.node, &self.source.node) { String::new() } else { format!(" (in `{}`)", self.node.name()) };
         self.source.error(format!("{message}{inner}"))
     }
     pub fn kids(&self) -> impl Iterator<Item = At<'a>> + 'a { let source = self.source; children(self.node).iter().map(move |node| At { source, node }) }
-    pub fn named(&self, name: &'a str) -> impl Iterator<Item = At<'a>> + 'a { self.kids().filter(move |kid| kid.node.name().value() == name) }
+    pub fn named(&self, name: &'a str) -> impl Iterator<Item = At<'a>> + 'a { self.kids().filter(move |kid| kid.node.name() == name) }
     pub fn kid(&self, name: &'a str) -> Result<Option<At<'a>>> {
         let mut found = self.named(name);
         let first = found.next();
@@ -54,10 +54,10 @@ impl<'a> At<'a> {
     pub fn args_int<T: TryFrom<i128>>(&self) -> Result<Vec<T>> {
         self.node.entries().iter().filter(|entry| entry.name().is_none()).map(|entry| entry.value().as_integer().and_then(|value| T::try_from(value).ok()).ok_or_else(|| self.error("expected integer arguments in range"))).collect()
     }
-    pub fn prop_str(&self, name: &str) -> Option<&'a str> { self.node.get(name).and_then(|value| value.as_string()) }
+    pub fn prop_str(&self, name: &str) -> Option<&'a str> { self.node.prop(name).and_then(|value| value.as_string()) }
     pub fn need_str(&self, name: &str) -> Result<&'a str> { self.prop_str(name).ok_or_else(|| self.error(format!("missing string property {name}"))) }
     pub fn prop_int<T: TryFrom<i128>>(&self, name: &str) -> Result<Option<T>> {
-        match self.node.get(name) {
+        match self.node.prop(name) {
             None => Ok(None),
             Some(value) => value.as_integer().and_then(|value| T::try_from(value).ok()).map(Some).ok_or_else(|| self.error(format!("property {name} must be an integer in range"))),
         }
@@ -65,14 +65,14 @@ impl<'a> At<'a> {
     pub fn int_or<T: TryFrom<i128>>(&self, name: &str, default: T) -> Result<T> { Ok(self.prop_int(name)?.unwrap_or(default)) }
     pub fn need_int<T: TryFrom<i128>>(&self, name: &str) -> Result<T> { self.prop_int(name)?.ok_or_else(|| self.error(format!("missing integer property {name}"))) }
     pub fn prop_bool(&self, name: &str) -> Result<bool> {
-        match self.node.get(name) { None => Ok(false), Some(value) => value.as_bool().ok_or_else(|| self.error(format!("property {name} must be #true or #false"))) }
+        match self.node.prop(name) { None => Ok(false), Some(value) => value.as_bool().ok_or_else(|| self.error(format!("property {name} must be #true or #false"))) }
     }
     /// A child holding one integer (`duration 60`), or the default.
     pub fn field_int<T: TryFrom<i128>>(&self, name: &'a str, default: T) -> Result<T> { match self.kid(name)? { Some(kid) => kid.arg_int(0), None => Ok(default) } }
     pub fn need_field_int<T: TryFrom<i128>>(&self, name: &'a str) -> Result<T> { self.kid(name)?.ok_or_else(|| self.error(format!("missing field {name}")))?.arg_int(0) }
     /// A flag child: present with no argument, or with an explicit boolean.
     pub fn flag(&self, name: &'a str) -> Result<bool> {
-        match self.kid(name)? { None => Ok(false), Some(kid) => match kid.node.get(0) { None => Ok(true), Some(value) => value.as_bool().ok_or_else(|| kid.error("expected #true or #false")) } }
+        match self.kid(name)? { None => Ok(false), Some(kid) => match kid.node.arg(0) { None => Ok(true), Some(value) => value.as_bool().ok_or_else(|| kid.error("expected #true or #false")) } }
     }
     pub fn allow(&self, properties: &[&str], kids: &[&str]) -> Result<()> { check_fields(self.source, self.node, kids, properties) }
 }
@@ -364,7 +364,7 @@ pub fn compile_battle_layers(dirs: &[&Path]) -> Result<BattlePack> {
 pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> { compile_layers_unlocked(&[dir]) }
 
 pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
-    let dir = *dirs.first().ok_or_else(|| miette!("a battle pack needs at least one directory"))?;
+    let dir = *dirs.first().ok_or_else(|| Error::new("a battle pack needs at least one directory"))?;
     let (mut nodes, mut sources) = read_pack(dir, Facet::Battle, CATEGORIES, SINGLETONS)?;
     for layer in &dirs[1..] {
         let (more, hashes) = read_pack(layer, Facet::Battle, CATEGORIES, SINGLETONS)?;
@@ -385,7 +385,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
     let of = |category: &'static str| nodes.iter().filter(move |source| source.category() == category);
     let one = |category: &str| -> Result<&SourceNode> {
         let mut found = nodes.iter().filter(|source| source.category() == category);
-        let first = found.next().ok_or_else(|| miette!("{}: exactly one `{category}` block is required", dir.display()))?;
+        let first = found.next().ok_or_else(|| Error::new(format!("{}: exactly one `{category}` block is required", dir.display())))?;
         if let Some(second) = found.next() { return Err(second.error(format!("duplicate {category} block"))); }
         Ok(first)
     };
@@ -583,7 +583,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
         }
         for cost in at.named("cost") {
             for entry in cost.node.entries() {
-                let name = entry.name().ok_or_else(|| cost.error("cost takes gauge=amount properties"))?.value();
+                let name = entry.name().ok_or_else(|| cost.error("cost takes gauge=amount properties"))?;
                 let amount = entry.value().as_integer().and_then(|value| i32::try_from(value).ok()).filter(|value| *value >= 0).ok_or_else(|| cost.error("cost amounts are non-negative integers"))?;
                 def.costs.push((names.gauge(cost, name)?, amount));
             }
@@ -622,7 +622,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
             reaction.allow(&["on", "delay", "tag"], &[])?;
             def.reaction = Some(Reaction { on: trigger_kind(reaction, reaction.need_str("on")?)?, tag: reaction.prop_str("tag").map(|tag| names.tag(tag)), delay: reaction.int_or("delay", 0)? });
         }
-        def.stance = at.kid("stance")?.map(|stance| Ok::<_, miette::Report>(StanceId(names.get(stance, "stance", stance.arg_str(0)?)? as u8))).transpose()?;
+        def.stance = at.kid("stance")?.map(|stance| Ok::<_, Error>(StanceId(names.get(stance, "stance", stance.arg_str(0)?)? as u8))).transpose()?;
         pack.abilities.push(def);
     }
 
@@ -670,7 +670,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
         }
         if let Some(utility) = at.kid("utility")? {
             for entry in utility.node.entries() {
-                let name = entry.name().ok_or_else(|| utility.error("utility takes intent=weight properties"))?.value();
+                let name = entry.name().ok_or_else(|| utility.error("utility takes intent=weight properties"))?;
                 let weight = entry.value().as_integer().and_then(|value| i32::try_from(value).ok()).ok_or_else(|| utility.error("utility weights are integers"))?;
                 def.utility.push((intent_kind(utility, name)?.ok_or_else(|| utility.error(format!("{name} is not an intent kind")))?, weight));
             }
@@ -705,7 +705,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
         pack.spec_nodes.push(SpecNodeDef {
             name: source.name()?.to_owned(), abilities: at.named("ability").map(|ability| names.ability(ability, ability.arg_str(0)?)).collect::<Result<_>>()?,
             modifiers: at.named("modifier").map(|modifier| names.modifier(modifier)).collect::<Result<_>>()?,
-            requires_family: at.prop_str("family").map(|family| Ok::<_, miette::Report>(FamilyId(names.get(at, "family", family)? as u8))).transpose()?,
+            requires_family: at.prop_str("family").map(|family| Ok::<_, Error>(FamilyId(names.get(at, "family", family)? as u8))).transpose()?,
         });
     }
 
@@ -868,8 +868,8 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
         wait: ability("wait")?.ok_or_else(|| need("wait"))?, flee: ability("flee")?, surrender: ability("surrender")?,
         staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?, disarmed: status("disarmed")?, stabilized: status("stabilized")?,
         grip: capacity("grip")?, mobility: capacity("mobility")?,
-        signature: bound("signature")?.map(|(kid, value)| Ok::<_, miette::Report>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
-        resists: bound("resists")?.map(|(kid, value)| Ok::<_, miette::Report>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
+        signature: bound("signature")?.map(|(kid, value)| Ok::<_, Error>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
+        resists: bound("resists")?.map(|(kid, value)| Ok::<_, Error>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
         ..Core::default()
     };
     let tag = |names: &mut Names, name: &'static str| -> Result<Option<TagId>> { Ok(bound(name)?.map(|(_, value)| names.tag(value))) };
@@ -913,7 +913,7 @@ impl PackNames<'_> {
                 _ => return Err(at.error("about is species:<name> or ability:<name>")),
             },
         };
-        let value = match at.node.get("value") {
+        let value = match at.node.prop("value") {
             None => 1,
             Some(value) => match (value.as_integer(), value.as_string()) {
                 (Some(value), _) => i32::try_from(value).map_err(|_| at.error("value out of range"))?,
@@ -1109,7 +1109,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
 /// Every world monster, weapon, armor and battle-usable consumable must have exactly one
 /// counterpart in the battle pack, declared by `mirrors-monster` / `mirrors-item`.
 pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()> {
-    if pack.bridge.is_none() { return Err(miette!("the battle pack has no `bridge` block: it cannot stand beside a world pack")); }
+    if pack.bridge.is_none() { return Err(Error::new("the battle pack has no `bridge` block: it cannot stand beside a world pack")); }
     let mut problems = Vec::new();
     let mut tally = |what: &str, name: &str, count: usize| match count { 1 => {} 0 => problems.push(format!("{what} \"{name}\" has no battle counterpart")), many => problems.push(format!("{what} \"{name}\" has {many} battle counterparts")) };
     for monster in world.monsters.iter().filter(|monster| !world.is_retired(monster.id)) {
@@ -1149,7 +1149,7 @@ pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()
         if !pack.species[mapped.species.index()].tags.iter().any(|tag| pack.tags[tag.index()] == "boss") { problems.push(format!("boss \"{}\": species `{}` is not tagged boss", boss.name, pack.species[mapped.species.index()].name)); }
     }
     for mapped in &bridge.bosses { if !world.bosses.iter().any(|boss| boss.name == mapped.mirrors) { problems.push(format!("the battle pack maps a boss \"{}\" the world pack does not define", mapped.mirrors)); } }
-    if problems.is_empty() { Ok(()) } else { Err(miette!("the battle pack does not cover the world pack:\n  {}", problems.join("\n  "))) }
+    if problems.is_empty() { Ok(()) } else { Err(Error::new(format!("the battle pack does not cover the world pack:\n  {}", problems.join("\n  ")))) }
 }
 
 #[cfg(test)]
@@ -1170,8 +1170,7 @@ mod tests {
             Fixture { dir }
         }
         fn append(&self, text: &str) { std::fs::write(self.dir.join("zz-extra.kdl"), text).unwrap(); }
-        /// The rejection, with the report's line wrapping undone so a long path cannot split what a test looks for.
-        fn error(&self) -> String { format!("{:?}", compile_battle_unlocked(&self.dir).expect_err("the fixture must be rejected")).replace("\n  │ ", "") }
+        fn error(&self) -> String { compile_battle_unlocked(&self.dir).expect_err("the fixture must be rejected").to_string() }
     }
     impl Drop for Fixture { fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.dir); } }
 
@@ -1244,8 +1243,8 @@ mod tests {
             ("species \"bad\" body=\"humanoid\" doctrine=\"missing\"\n", "unknown doctrine missing"),
             ("ability \"bad\" tags=\"speech\" {\n    intent \"speech\"\n    effect \"tell\" share=0\n}\n", "tell share is a permille"),
             ("ability \"bad\" tags=\"speech\" {\n    intent \"speech\"\n    effect \"tell\" share=1200\n}\n", "tell share is a permille"),
-            ("ability \"bad\" tags=\"speech\" {\n    intent \"speech\"\n    effect \"warn\" loudly=#true\n}\n", "loudly"),
-            ("ability \"bad\" tags=\"speech\" {\n    intent \"speech\"\n    effect \"order\" target=\"nearest\"\n}\n", "target"),
+            ("ability \"bad\" tags=\"speech\" {\n    intent \"speech\"\n    effect \"warn\" loudly=#true\n}\n", "unknown property loudly"),
+            ("ability \"bad\" tags=\"speech\" {\n    intent \"speech\"\n    effect \"order\" target=\"nearest\"\n}\n", "unknown property target"),
         ] {
             let fixture = Fixture::new("reference");
             fixture.append(extra);
@@ -1307,7 +1306,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&clash);
         std::fs::create_dir_all(&clash).unwrap();
         std::fs::write(clash.join("clash.kdl"), "ability \"slash\" {\n    intent \"damage\"\n}\n").unwrap();
-        let error = format!("{:?}", compile_layers_unlocked(&[&fixture.dir, &clash]).unwrap_err()).replace("\n  │ ", " ");
+        let error = compile_layers_unlocked(&[&fixture.dir, &clash]).unwrap_err().to_string();
         assert!(error.contains("not redefine it"), "{error}");
         let _ = std::fs::remove_dir_all(clash);
     }
