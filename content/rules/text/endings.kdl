@@ -1,0 +1,196 @@
+pack "text"
+
+// Openings, departures and how it ended.
+
+phrase "battle-started" {
+    text "It was {parties}."
+}
+phrase "battle-started" when="duel=true" {
+    text "{parties} faced each other."
+    text "{parties} squared off."
+}
+
+phrase "fled" {
+    text "{actor} broke away and ran."
+    text "{actor} turned and ran."
+    text "{actor} got clear and did not look back."
+    text "{actor} was gone from the fight, running."
+    text "{actor} found a gap and went through it at a run."
+}
+phrase "fled" when="species=great-wolf" {
+    text "{actor} broke off and loped away, tail low."
+    text "{actor} wheeled and was gone into the brush."
+    text "{actor} gave it up and ran for the trees."
+}
+phrase "left" {
+    text "{actor} was out of the fight."
+}
+phrase "caught" {
+    text "{actor} tried to run, and {by} was on {actor.them} before {actor.they} had gone three steps."
+    text "{by} cut off {actor}'s escape."
+    text "{actor} turned to go, and found {by} already in the way."
+    text "{by} would not let {actor} leave."
+    text "{actor} broke for open ground and {by} was faster."
+    text "There was no outrunning {by}: {actor} had to turn and face it again."
+    text "{actor} got four strides. {by} needed three."
+    text "{by} was between {actor} and anywhere else."
+    text "{actor} looked for a way out, and {by} closed it."
+}
+phrase "routed" {
+    text "{actor}'s nerve broke."
+    text "{actor} wanted only to be away."
+    text "{actor} had stopped fighting to win and begun fighting to leave."
+    text "The fight went out of {actor} all at once."
+}
+phrase "surrendered" {
+    text "{actor} threw down what {actor.they} held and yielded."
+    text "{actor} gave up the fight."
+}
+phrase "surrender-refused" {
+    text "{actor} tried to yield, and {by} would not have it."
+    text "{actor} raised empty hands; {by} kept coming."
+}
+phrase "mercy-shown" {
+    text "{actor} stood over {target} and let {target.them} live."
+    text "{actor} could have finished {target}, and did not."
+}
+phrase "intercepted" {
+    text "{protector} stepped in front of {protected} and took what {attacker} had meant for {protected.them}."
+    text "{protector} put {protector.themself} between {attacker} and {protected}."
+}
+phrase "speech-act" {
+    text "{actor} called out."
+    text "{actor} shouted to the others."
+}
+phrase "speech-act" when="ability=rally" {
+    text "{actor} shouted for the others to hold."
+    text "{actor}'s voice carried over the fight: stand, hold, together."
+    text "\"With me!\" {actor} called, and meant it."
+}
+phrase "speech-act" when="ability=taunt" {
+    text "{actor} had something to say about {target}, and said it loudly."
+    text "{actor} jeered at {target} until it was the only thing {target} could hear."
+    text "{actor} called {target} on, by name and by worse."
+    text "\"Here. Me,\" {actor} told {target}, and made it an insult."
+}
+phrase "speech-act" when="ability=warning" {
+    text "{actor} shouted a warning."
+    text "\"Now! It's coming now!\" {actor} called."
+    text "{actor} had seen it start, and yelled for the others to look."
+    text "{actor}'s shout cut across the fight: watch that one."
+}
+phrase "speech-act" when="ability=call-out" {
+    text "{actor} called out what {actor.they} knew of these."
+    text "{actor} had fought this kind before, and said in a few words what to watch for."
+    text "\"I know these,\" {actor} called, and told the others how they came on."
+}
+phrase "speech-act" when="ability=order" {
+    text "{actor} pointed out {target}: that one, all of you."
+    text "{actor} gave the word to bring down {target} first."
+    text "\"On {target}!\" {actor} called, and expected to be obeyed."
+}
+phrase "objective-met" {
+    text "It was decided."
+}
+phrase "side-resolved" {
+    text "The fight was settled."
+}
+
+phrase "battle-ended" {
+    text "The fight between {parties} was over."
+}
+phrase "battle-ended" when="ending=killed" {
+    text "{winners} left {losers} dead."
+    text "{losers} did not survive {winners}."
+    text "When it was over {winners} still stood, and {losers} lay where they had fallen."
+}
+phrase "battle-ended" when="ending=killed duel=true" {
+    text "{winners} killed {losers}."
+    text "{losers} died fighting {winners}."
+    text "{winners} walked away; {losers} did not."
+}
+phrase "battle-ended" when="ending=routed" {
+    text "{winners} held the ground; those of {losers} who could, ran."
+    text "{winners} broke {losers}."
+    text "It ended with {winners} standing and {losers} scattered."
+    text "The field was left to {winners}; of {losers}, none remained on it who could still fight."
+}
+phrase "battle-ended" when="ending=yielded" {
+    text "{losers} yielded to {winners}."
+}
+phrase "battle-ended" when="ending=spared" {
+    text "{winners} beat {losers} and let it end there."
+}
+phrase "battle-ended" when="ending=stalemate" {
+    text "Neither side could finish it; {parties} parted with nothing settled."
+}
+
+// When too much happened to tell each loss on its own.
+phrase "toll" {
+    text "{count} more fell, fled or were maimed before it was over."
+    text "There were {count} other losses along the way."
+}
+
+// Escapes that were run down, when a summary has no room to tell each.
+phrase "held" {
+    text "{actor} tried to get away and was not let go."
+    text "{actor} turned to run and was run down."
+}
+phrase "held" when="count-at-least=2" {
+    text "{count} times {actor} tried to break away, and each time was run down."
+    text "{actor} tried {count} times to get clear and was headed off every time."
+    text "There was no leaving: {actor} tried it {count} times."
+    text "{actor} went for open ground {count} times and never reached it."
+}
+
+// Blows that told but that a summary had no room to tell one by one.
+phrase "meanwhile" {
+    text "Other blows that told along the way: {count}."
+    text "Besides those, blows that left a mark: {count}."
+}
+phrase "meanwhile" when="count-at-least=2" {
+    text "{count} other blows told along the way, most of them on {victim}."
+    text "It was not only those: {count} other blows had left their mark, {victim} taking the worst of them."
+    text "Between those moments {count} more blows went home, and {victim} bore most of them."
+    text "{victim} took the most of the {count} other blows that told."
+}
+
+// ── what was known from before ───────────────────────────────────────────────────
+// One sentence, just before the ending, about the person the fight was most about, drawn
+// from what the world knew of them going in. Only what the dossier holds can be said.
+
+phrase "recall-saved-by" {
+    text "{savior} had pulled {actor} out of a fight once before, and was there for this one too."
+    text "{actor} already owed {savior} a life going into it."
+    text "It was not the first time {savior} had stood over {actor} in a bad place."
+}
+phrase "recall-friend" {
+    text "{actor} had gone into it beside {friend}, whom {actor.they} counted a friend."
+    text "{friend} was there, and {actor} had called {friend} a friend before any of this."
+    text "{actor} and {friend} had been friends before the fight; that was who was watching."
+}
+phrase "recall-maker" {
+    text "The {weapon} in {actor}'s hand was {maker}'s work."
+    text "{actor} carried a {weapon} that {maker} had made what it was."
+    text "{maker} had worked the {weapon} {actor} took into it."
+}
+phrase "recall-mender" {
+    text "The {weapon} {actor} carried had been through {mender}'s hands and come back mended."
+    text "{mender} had mended the {weapon} that {actor} took into it."
+    text "{actor}'s {weapon} was a mended one: {mender}'s work, the last time it gave out."
+}
+phrase "recall-scarred" {
+    text "{actor} had not gone into it whole, and had not been whole for a long while."
+    text "An earlier fight had already taken something from {actor} that was never coming back."
+    text "{actor} carried an old loss into it, one that no rest would mend."
+}
+phrase "recall-wound" {
+    text "{actor} had gone into it with {actor.their} {part} still not right from an earlier fight."
+    text "{actor}'s {part} had not mended from the last time when this began."
+    text "The {part} {actor} took into it was already hurt."
+}
+phrase "recall-survivor" {
+    text "{actor} had come through worse than this once, and been marked by it."
+    text "It was not the first fight of {actor}'s that would be remembered."
+    text "{actor} had been in a fight like this before and walked out of that one."
+}

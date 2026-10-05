@@ -194,7 +194,7 @@ def run(binary, content, output, seed, player):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worldlab", type=Path, required=True)
-    parser.add_argument("--content", type=Path, default=Path("content/floor1"))
+    parser.add_argument("--content", type=Path, default=Path("content"))
     parser.add_argument("--output", type=Path, required=True, help="new evidence directory")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--player", type=int, default=17)

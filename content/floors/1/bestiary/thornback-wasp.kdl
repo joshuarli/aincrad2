@@ -1,0 +1,113 @@
+// Thornback wasp: what the world knows of it, how it fights, and what it is called.
+
+world {
+    monster "Thornback Wasp" {
+        level 6
+        hp 208
+        attack 29
+        defense 10
+        col-min 24
+        col-max 48
+        drop "Wolf Fang" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "stinger-curled"
+    cue "diving"
+    cue "abdomen-arched"
+    cue "stinger-plunging"
+
+    family "sting" {
+        ability "sting"
+        ability "impale"
+        ability "parting-sting"
+    }
+
+    // The wound itself is small. What it leaves behind is not.
+    ability "sting" tags="melee basic natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=20
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 {
+            on-hit {
+                effect "apply-status" "wasp-venom" ticks=20
+            }
+        }
+        telegraph at=0 cue="stinger-curled" specificity=1
+        telegraph at=5 cue="diving" specificity=2
+        interrupt by="stagger"
+    }
+
+    ability "impale" tags="melee heavy natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-10 {
+            on-hit {
+                effect "apply-status" "wasp-venom" ticks=20
+            }
+        }
+        telegraph at=0 cue="abdomen-arched" specificity=1
+        telegraph at=9 cue="stinger-plunging" specificity=2
+        interrupt by="stagger"
+        cooldown 400
+        aimable
+    }
+
+    // A wasp does not let a back go unpunished.
+    ability "parting-sting" tags="melee counter natural" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=3
+        effect "damage" scale=800
+        reaction on="leaves-reach" delay=5
+    }
+
+    // A sting that goes on hurting for a little while. Stung again, it only lasts longer.
+    status "wasp-venom" tags="poison" {
+        duration 20
+        every 10 {
+            effect "damage" power=1 channel="pierce" unavoidable=#true
+        }
+        treat "poison"
+    }
+
+    equipment "wasp-stinger" slot="stinger" natural=#true {
+        weapon family="sting" power=3 channel="pierce" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+    }
+
+    species "thornback-wasp" body="insect" doctrine="mob" bulk=700 tags="insect" mirrors-monster="Thornback Wasp" {
+        attribute "might" 7
+        attribute "agility" 13
+        attribute "endurance" 2
+        attribute "perception" 11
+        attribute "experience" 6
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wasp-stinger"
+        ability "advance"
+    }
+}
+
+text {
+    term "family" "sting" "sting"
+    term "species" "thornback-wasp" "thornback wasp"
+    term "equipment" "wasp-stinger" "sting"
+    term "ability" "sting" "sting"
+    term "ability" "impale" "plunging sting"
+    term "ability" "parting-sting" "parting sting"
+    term "status" "wasp-venom" "sick with venom"
+
+    verbs "stinger" family="sting" {
+        tier 0 "grazed" "pricked" "brushed"
+        tier 1 "stung" "jabbed" "pricked" "stabbed" "caught" "struck"
+        tier 2 "drove its sting into" "stabbed deep into" "sank its sting into" "lanced"
+        tier 3 "ran through" "impaled" "skewered"
+        finisher "brought down" "struck down" "finished"
+    }
+}

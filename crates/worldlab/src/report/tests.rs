@@ -9,13 +9,13 @@ fn battle()->&'static (a2_battle::BattlePack,a2_battle_text::NarrationPack) {
     static PACKS:std::sync::OnceLock<(a2_battle::BattlePack,a2_battle_text::NarrationPack)>=std::sync::OnceLock::new();
     PACKS.get_or_init(||{
         let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let pack=a2_cardinal::battle::compile_battle_unlocked(&root.join("content/battle")).unwrap().0;
-        let text=a2_cardinal::battle::text::compile_text_unlocked(&root.join("content/battle-text"),&pack).unwrap().0;
+        let pack=a2_cardinal::battle::compile_battle_unlocked(&root.join("content")).unwrap().0;
+        let text=a2_cardinal::battle::text::compile_text_unlocked(&root.join("content"),&pack).unwrap().0;
         (pack,text)
     })
 }
 fn fixture()->SavedRun {
-    let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+    let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
     content.population.count=6;content.population.beta_count=0;
     let (pack,text)=battle();
     let mut world=World::new(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
@@ -337,7 +337,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     use a2_battle::{EventKind,Recorder};
     use a2_battle_text::{narrate,Reading,Source,Tier,Viewpoint};
     use a2_battlelab::bounds;
-    let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+    let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
     let (pack,text)=battle();
     let (mut weighty,mut kept,mut fights,mut told_deaths)=(0u64,0u64,0usize,0usize);
     let (mut recalled,mut recallable,mut lines)=(0u64,0u64,0usize);

@@ -1,0 +1,39 @@
+pack "battle"
+
+// How a person of the world becomes a combatant and what a fight leaves on them.
+
+// How a person of the world becomes a combatant, and what a fight leaves on them.
+bridge {
+    player species="human" doctrine="adventurer"
+    // A level is a point of experience; the rest of a person is what they arrived with.
+    attribute "experience" base=1 per-level=1000
+    // The world's combat skill is proficiency with whatever is in hand.
+    proficiency 1000
+    // What a kind of weapon teaches by being used: slowly, and less the more is known.
+    use-gain 2
+    // A fully trained searcher sees as if four points keener.
+    searching attribute="perception" points=4
+    // Between fights a person turns back at their retreat threshold; in the middle of
+    // one they hold on until half of that is left.
+    flee-share 1000
+    // A person at the end of their strength starts with three fifths of their wind.
+    fatigue-stamina 400
+    wear 1000
+    stress-fade 10
+    // A wound that needed setting and never got it takes twice as long.
+    untreated-heal 2000
+    // An hour in bed is worth four of going about: three more hours of mending, and it
+    // settles the nerves.
+    convalesce mending=180 stress=5
+    // Past this, nerve is shaken: a person breaks off half again as early.
+    stress-shaken 60 retreat=1500
+    // A mended piece is as whole as the hand that mended it is sure: seven tenths from a
+    // beginner, all of it from a master. A shop's work sits between.
+    repair base=700 skill=300 npc=850
+    // Whoever dealt three fifths of a side's damage has a claim on what the fight wins.
+    loot-claim 600
+    injury-limit 12
+    retained-fights 64
+    // Deaths first, then the maimed; raids and what people did to each other after.
+    retain death=1000 maimed=400 raid=200 social=100
+}

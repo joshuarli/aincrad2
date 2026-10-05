@@ -351,7 +351,7 @@ pub(crate) mod tests {
     /// The compiled Floor 1 battle rules, built once: encounters in these tests are real fights.
     pub(crate) fn battle_pack()->&'static a2_battle::BattlePack {
         static PACK:std::sync::OnceLock<a2_battle::BattlePack>=std::sync::OnceLock::new();
-        PACK.get_or_init(||a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle")).expect("the battle rules compile").0)
+        PACK.get_or_init(||a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).expect("the battle rules compile").0)
     }
 
     /// A small world whose monsters and gear carry Floor 1 names, so the battle pack knows them.

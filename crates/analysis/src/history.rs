@@ -164,7 +164,7 @@ mod tests {
     }
     #[test]
     fn rescue_text_names_the_rescuer_before_the_saved_member_without_resurrection() {
-        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=2;content.population.beta_count=0;content.names[0]="Shun Ito".into();content.names[1]="Riku Sasaki".into();
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
         let mut saved=event(0,1440,0,None);saved.kind=content.chronicle_kinds.iter().find(|kind|kind.name=="saved").unwrap().id;
@@ -199,7 +199,7 @@ mod tests {
     fn significance_ranks_stakes_rarity_familiarity_and_explicit_reversals() {
         use a2_base::ids::CurveId;
         use a2_content::CurveDef;
-        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=2;content.population.beta_count=0;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         for player in &mut world.players {player.relations.clear();}
@@ -218,7 +218,7 @@ mod tests {
 
     #[test]
     fn biographies_keep_misinformation_evidence_on_a_close_call_without_capture_diagnostics() {
-        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=1;content.population.beta_count=0;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         world.chronicle=["wrong-belief-use","misinformation-attribution-unknown","misinformation-harm"].iter().enumerate().map(|(index,name)| {

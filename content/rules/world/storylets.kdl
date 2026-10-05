@@ -1,0 +1,320 @@
+pack "world"
+
+storylet "invite-hunting-party" {
+    kind "offer"
+    anchor "actor"
+    require "needs-party"
+    role "counterparty" from="nearby-player" { require "trustworthy"; }
+    verb "propose"
+    offer "invite-party"
+    window-minutes 0
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "invite-hunting-party"
+}
+
+template "invite-hunting-party" {
+    text "{p0} invites {p1} to link HP bars and hunt as a party."
+}
+
+storylet "share-useful-discovery" {
+    kind "offer"
+    anchor "actor"
+    require "knows-valuable-fact"
+    role "counterparty" from="friend" { }
+    verb "tell"
+    offer "share-facts"
+    window-minutes 0
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "share-useful-discovery"
+}
+
+template "share-useful-discovery" {
+    text "{p0} shares a hard-won discovery with {p1}."
+}
+
+storylet "broker-offers-fact" {
+    kind "offer"
+    anchor "actor"
+    require "occupation-broker"
+    require "knows-valuable-fact"
+    role "counterparty" from="known-buyer" { }
+    verb "propose"
+    offer "sell-fact"
+    window-minutes 1440
+    quantity 1
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "broker-offers-fact"
+}
+
+template "broker-offers-fact" {
+    text "{p0} offers {p1} knowledge worth col."
+}
+
+storylet "hunter-sells-material" {
+    kind "offer"
+    anchor "actor"
+    require "has-materials"
+    role "counterparty" from="known-smith" { require "trustworthy"; }
+    verb "propose"
+    offer "sell-materials"
+    window-minutes 1440
+    quantity 0
+    price-multiplier 800
+    weight 500
+    cooldown-minutes 1440
+    present "hunter-sells-material"
+}
+
+template "hunter-sells-material" {
+    text "{p0} offers {p1} fresh monster materials."
+}
+
+storylet "smith-asks-material" {
+    kind "offer"
+    anchor "actor"
+    require "occupation-smith"
+    require "needs-material"
+    role "counterparty" from="nearby-player" { require "trustworthy"; }
+    verb "propose"
+    offer "ask-materials"
+    window-minutes 2880
+    quantity 3
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "smith-asks-material"
+}
+
+template "smith-asks-material" {
+    text "{p0} begs {p1} for smithing materials."
+}
+
+storylet "meet-friend" {
+    kind "offer"
+    anchor "actor"
+    require "loyal"
+    role "counterparty" from="friend" { }
+    verb "propose"
+    offer "meet"
+    window-minutes 1440
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "meet-friend"
+}
+
+template "meet-friend" {
+    text "{p0} asks {p1} to meet face to face."
+}
+
+storylet "ask-safe-escort" {
+    kind "offer"
+    anchor "actor"
+    require "needs-escort"
+    role "counterparty" from="nearby-player" { require "trustworthy"; }
+    verb "propose"
+    offer "ask-escort"
+    base-price 100
+    window-minutes 1440
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "ask-safe-escort"
+}
+
+template "ask-safe-escort" {
+    text "{p0} asks {p1} for a sword to walk beside through danger."
+}
+
+storylet "commission-upgrade" {
+    kind "offer"
+    anchor "actor"
+    require "needs-upgrade"
+    role "counterparty" from="known-smith" { require "trustworthy"; }
+    verb "propose"
+    offer "commission"
+    window-minutes 2880
+    quantity 1
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "commission-upgrade"
+}
+
+template "commission-upgrade" {
+    text "{p0} asks {p1} to hammer steel into something stronger."
+}
+
+storylet "join-announced-raid" {
+    kind "offer"
+    anchor "actor"
+    require "occupation-frontliner"
+    require "knows-boss"
+    role "counterparty" from="known-raid-organizer" { require "trustworthy"; }
+    verb "propose"
+    offer "raid-signup"
+    window-minutes 2880
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "join-announced-raid"
+}
+
+template "join-announced-raid" {
+    text "{p0} answers {p1}'s call against the floor boss."
+}
+
+storylet "make-new-friend" {
+    kind "offer"
+    anchor "actor"
+    require "loyal"
+    role "counterparty" from="nearby-player" { require "trustworthy"; }
+    verb "propose"
+    offer "friend"
+    window-minutes 0
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "make-new-friend"
+}
+
+template "make-new-friend" {
+    text "{p0} reaches out to {p1} in friendship."
+}
+
+storylet "frontliner-organizes-raid" {
+    kind "offer"
+    anchor "actor"
+    require "occupation-frontliner"
+    require "can-recruit-raid"
+    require "safe-town"
+    verb "announce-raid"
+    offer "announce-raid"
+    window-minutes 2880
+    quantity 0
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "frontliner-organizes-raid"
+}
+
+template "frontliner-organizes-raid" {
+    text "{p0} sounds the raid call for {p1} to hear."
+}
+
+storylet "specialist-smith" {
+    kind "observe"
+    anchor "upgrade"
+    require "specialist-smith"
+    weight 800
+    cooldown-minutes 1440
+    present "specialist-smith"
+}
+
+template "specialist-smith" {
+    text "{p0} worked as a smith and upgraded equipment for at least five different players."
+}
+
+storylet "information-broker" {
+    kind "observe"
+    anchor "fact-sold"
+    require "information-broker"
+    weight 800
+    cooldown-minutes 1440
+    present "information-broker"
+}
+
+template "information-broker" {
+    text "{p0} sold information to at least five different players."
+}
+
+storylet "low-risk-town-stayers" {
+    kind "observe"
+    anchor "run-ended"
+    require "low-risk-town-stayers"
+    weight 800
+    cooldown-minutes 1440
+    present "low-risk-town-stayers"
+}
+
+template "low-risk-town-stayers" {
+    text "After the third day, {p0} stayed within town and the lowest-level field."
+}
+
+storylet "stale-beta-belief-death" {
+    kind "observe"
+    anchor "death"
+    require "stale-beta-belief-death"
+    weight 800
+    cooldown-minutes 1440
+    present "stale-beta-belief-death"
+}
+
+template "stale-beta-belief-death" {
+    text "{p0}'s fatal encounter included a wrong belief traced to stale beta knowledge."
+}
+
+storylet "broken-commitment-refusal" {
+    kind "observe"
+    anchor "commitment-refused"
+    require "broken-commitment-refusal"
+    weight 800
+    cooldown-minutes 1440
+    present "broken-commitment-refusal"
+}
+
+template "broken-commitment-refusal" {
+    text "{p0} refused a proposal with a recorded link to an earlier broken promise."
+}
+
+storylet "recurring-party" {
+    kind "observe"
+    anchor "party-hunt"
+    require "recurring-party"
+    weight 800
+    cooldown-minutes 1440
+    present "recurring-party"
+}
+
+template "recurring-party" {
+    text "{p0} repeatedly hunted alongside {companions}."
+}
+
+storylet "death-caused-career-change" {
+    kind "observe"
+    anchor "career-change"
+    require "death-caused-career-change"
+    weight 800
+    cooldown-minutes 1440
+    present "death-caused-career-change"
+}
+
+template "death-caused-career-change" {
+    text "{p0} changed profession with a recorded link to an earlier death."
+}
+
+storylet "hidden-location-three-hops" {
+    kind "observe"
+    anchor "fact-learned"
+    require "hidden-location-three-hops"
+    weight 800
+    cooldown-minutes 1440
+    present "hidden-location-three-hops"
+}
+
+template "hidden-location-three-hops" {
+    text "{p0} learned of a hidden location through an information chain at least three transfers long."
+}
+

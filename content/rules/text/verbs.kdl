@@ -1,0 +1,30 @@
+pack "text"
+
+// Verbs for a landed blow when no weapon or creature has its own.
+
+// The kobold's chopper: less a cut than a blow with an edge on it.
+verbs "chop" family="cleaver" {
+    tier 0 "clipped" "nicked" "knocked"
+    tier 1 "chopped" "hacked" "chopped at" "hacked at" "notched" "caught"
+    tier 2 "cleaved into" "split open" "hacked deep into" "chopped into"
+    tier 3 "cleaved through" "hewed into" "split"
+    finisher "cut down" "chopped down" "hewed down"
+}
+
+// Whatever fits nothing above.
+verbs "plain" {
+    tier 0 "grazed" "clipped"
+    tier 1 "struck" "hit" "caught" "marked" "reached" "tagged"
+    tier 2 "hurt" "struck hard at"
+    tier 3 "tore into" "broke"
+    finisher "brought down" "finished"
+}
+
+// Wolves and their like: they nip, then savage, then maul.
+verbs "jaws" family="bite" {
+    tier 0 "snapped at" "nipped" "grazed"
+    tier 1 "bit" "snapped at" "tore at" "caught" "worried" "nipped hard at"
+    tier 2 "bit deep into" "sank teeth into" "ripped at" "savaged" "tore into"
+    tier 3 "tore open" "mangled" "mauled" "ripped open"
+    finisher "dragged down" "pulled down" "tore down" "finished"
+}

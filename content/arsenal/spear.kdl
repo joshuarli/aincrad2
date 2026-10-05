@@ -1,0 +1,78 @@
+// The spear: the techniques it grants and how they look coming, the plain weapon of the
+// kind, and the words for it.
+
+battle {
+    cue "point-drawn-back"
+    cue "linear-flash"
+
+    family "spear" {
+        ability "thrust"
+        ability "aimed-thrust"
+        ability "parting-thrust"
+        ability "linear"
+    }
+
+    ability "thrust" tags="melee basic pointed" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=15
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000
+        telegraph at=0 cue="point-leveled" specificity=1
+        telegraph at=5 cue="thrust-committed" specificity=2
+        interrupt by="stagger"
+    }
+
+    ability "aimed-thrust" tags="melee aimed pointed" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=19
+        cost stamina=8 focus=15
+        selector "enemy"
+        effect "damage" scale=1000
+        telegraph at=0 cue="measuring-stance" specificity=1
+        telegraph at=8 cue="thrust-committed" specificity=2
+        interrupt by="stagger"
+        aimable
+    }
+
+    ability "parting-thrust" tags="melee counter pointed" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=3
+        effect "damage" scale=800
+        reaction on="leaves-reach" delay=6
+    }
+
+    // A spear skill: one straight line, very fast, very committed.
+    ability "linear" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=7 resolve=1 recovery=24
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1400 penetration=150
+        telegraph at=0 cue="point-drawn-back" specificity=1
+        telegraph at=4 cue="linear-flash" specificity=3
+        interrupt by="stagger"
+        proficiency 300
+    }
+
+    equipment "spear" slot="main-hand" integrity=90 encumbrance=10 {
+        weapon family="spear" power=15 channel="pierce" penetration=400 reach=1 hands=2 block=5
+    }
+}
+
+text {
+    term "family" "spear" "spear"
+    term "ability" "thrust" "thrust"
+    term "ability" "aimed-thrust" "measured thrust"
+    term "ability" "parting-thrust" "parting thrust"
+
+    verbs "point" family="spear" channel="pierce" {
+        tier 0 "pricked" "grazed" "scratched"
+        tier 1 "jabbed" "stabbed" "pierced" "struck" "pricked at" "lanced" "caught"
+        tier 2 "ran into" "drove into" "punched through" "speared"
+        tier 3 "ran through" "transfixed" "spitted" "impaled"
+        finisher "ran through" "brought down" "finished"
+    }
+}

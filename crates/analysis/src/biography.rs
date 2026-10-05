@@ -226,7 +226,7 @@ mod tests {
     use a2_protocol::{NamedPlayer,Reason};
 
     fn fixture()->(Content,World) {
-        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=4;content.population.beta_count=0;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
     }
@@ -425,9 +425,9 @@ mod tests {
     }
     #[test]
     fn a_maiming_and_an_abandonment_are_told_in_the_lives_of_those_they_happened_to() {
-        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=4;content.population.beta_count=0;
-        let pack=a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle")).unwrap().0;
+        let pack=a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap().0;
         let mut world=World::new(&content,&pack,1);world.chronicle.clear();
         let body=&pack.bodies[pack.species[pack.bridge.as_ref().unwrap().player_species.index()].body.index()];
         let hand=u8::try_from(body.parts.iter().position(|part|part.name=="right-hand").unwrap()).unwrap();

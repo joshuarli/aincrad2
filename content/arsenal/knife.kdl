@@ -1,0 +1,44 @@
+// The knife: the techniques it grants and how they look coming, the plain weapon of the
+// kind, and the words for it.
+
+battle {
+    family "knife" {
+        ability "stab"
+        ability "hamstring"
+    }
+
+    ability "stab" tags="melee basic pointed" {
+        intent "damage" "single"
+        phases startup=6 resolve=1 recovery=11
+        cost stamina=4
+        overdraw
+        selector "enemy" range="engaged"
+        effect "damage" scale=1000 {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="point-leveled" specificity=1
+        interrupt by="stagger"
+    }
+
+    // A low cut at the leg: little harm, and a slower opponent for a while.
+    ability "hamstring" tags="melee skill pointed" {
+        intent "damage" "control" "single"
+        phases startup=9 resolve=1 recovery=16
+        cost stamina=9
+        selector "enemy" range="engaged"
+        effect "damage" scale=700 {
+            on-hit {
+                effect "apply-status" "slowed" ticks=80
+            }
+        }
+        telegraph at=0 cue="crouch" specificity=1
+        interrupt by="stagger"
+    }
+
+    // A sidearm hangs at the belt until it is drawn.
+    equipment "dagger" slot="belt" integrity=60 tags="sidearm" {
+        weapon family="knife" power=8 channel="pierce" penetration=250 reach=0 hands=1 block=2
+    }
+}

@@ -1,0 +1,40 @@
+// The unarmed: the techniques it grants and how they look coming, the plain weapon of the
+// kind, and the words for it.
+
+battle {
+    cue "fist-cocked"
+
+    family "unarmed" {
+        ability "punch"
+    }
+
+    ability "punch" tags="melee basic unarmed" {
+        intent "damage" "single"
+        phases startup=6 resolve=2 recovery=12
+        cost stamina=3
+        overdraw
+        selector "enemy" range="engaged"
+        effect "damage" scale=1000
+        telegraph at=0 cue="fist-cocked" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "fists" slot="natural" natural=#true {
+        weapon family="unarmed" power=4 channel="blunt" hands=0
+    }
+}
+
+text {
+    term "family" "unarmed" "bare"
+    term "equipment" "fists" "fists"
+    term "ability" "punch" "punch"
+    term "cue" "fist-cocked" "a cocked fist"
+
+    verbs "fist" family="unarmed" {
+        tier 0 "cuffed" "clipped" "brushed"
+        tier 1 "punched" "struck" "hit" "jabbed" "clouted" "thumped" "caught"
+        tier 2 "hammered" "drove a fist into" "pounded"
+        tier 3 "battered" "smashed"
+        finisher "beat down" "knocked down" "dropped"
+    }
+}

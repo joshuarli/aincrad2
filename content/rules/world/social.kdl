@@ -1,0 +1,288 @@
+pack "world"
+
+rel-rule "commitment-kept" {
+    trust 40
+    affinity 10
+    respect 0
+    familiarity 10
+    memory #true
+}
+
+rel-rule "commitment-broken" {
+    trust -150
+    affinity -60
+    respect 0
+    familiarity 0
+    memory #true
+}
+
+rel-rule "saved" {
+    trust 100
+    affinity 150
+    respect 60
+    familiarity 40
+    memory #true
+}
+
+rel-rule "lie-detected" {
+    trust -180
+    affinity -50
+    respect -50
+    familiarity 10
+    memory #true
+}
+
+rel-rule "party-hunt" {
+    trust 5
+    affinity 5
+    respect 0
+    familiarity 15
+    memory #false
+}
+
+rel-rule "fair-trade" {
+    trust 20
+    affinity 0
+    respect 0
+    familiarity 5
+    memory #false
+}
+
+rel-rule "boss-clear" {
+    trust 80
+    affinity 60
+    respect 100
+    familiarity 50
+    memory #true
+}
+
+rel-rule "last-attack-envy" {
+    trust 0
+    affinity 0
+    respect 80
+    familiarity 0
+    memory #true
+}
+
+memory "saved" {
+}
+
+// Left on the ground by someone who ran: the one left remembers, and so does everyone who saw.
+rel-rule "abandoned" {
+    trust -200
+    affinity -120
+    respect -100
+    familiarity 20
+    memory #true
+}
+
+memory "abandoned" {
+}
+
+rel-rule "friendly-fire" {
+    trust -40
+    affinity -30
+    respect -30
+    familiarity 10
+    memory #false
+}
+
+rel-rule "spared" {
+    trust 60
+    affinity 40
+    respect 80
+    familiarity 30
+    memory #true
+}
+
+memory "spared" {
+}
+
+memory "betrayed" {
+}
+
+memory "lied" {
+}
+
+memory "kept-promise" {
+}
+
+memory "fought-together" {
+}
+
+memory "traded" {
+}
+
+memory "friend-died" {
+}
+
+commitment "exchange" {
+    grace-minutes 60
+    significance 400
+}
+
+commitment "commission" {
+    grace-minutes 60
+    significance 400
+}
+
+commitment "pay" {
+    grace-minutes 60
+    significance 400
+}
+
+commitment "meet" {
+    grace-minutes 60
+    significance 400
+}
+
+commitment "escort" {
+    grace-minutes 60
+    significance 400
+}
+
+commitment "party-invite" {
+    grace-minutes 60
+    significance 400
+}
+
+commitment "friend" {
+    grace-minutes 60
+    significance 400
+}
+
+commitment "raid-sign-up" {
+    grace-minutes 60
+    significance 400
+}
+
+rel-rule "misinformed-me" {
+    trust 0
+    affinity 0
+    respect 0
+    familiarity 0
+    memory #true
+}
+
+memory "misinformed-me" {
+}
+
+rel-rule "refused-my-proposal" {
+    trust 0
+    affinity -10
+    respect 0
+    familiarity 0
+    memory #true
+}
+
+memory "refused-my-proposal" {
+}
+
+rel-rule "kept-commitment" {
+    trust 80
+    affinity 30
+    respect 20
+    familiarity 20
+    memory #true
+}
+
+memory "kept-commitment" {
+}
+
+rel-rule "broke-commitment" {
+    trust -150
+    affinity -60
+    respect -40
+    familiarity 20
+    memory #true
+}
+
+memory "broke-commitment" {
+}
+
+rel-rule "withdrew-in-advance" {
+    trust -50
+    affinity -10
+    respect 0
+    familiarity 0
+    memory #false
+}
+
+memory "withdrew-in-advance" {
+}
+
+rel-rule "conversation" {
+    trust 0
+    affinity 10
+    respect 0
+    familiarity 10
+    memory #false
+}
+
+memory "conversation" {
+}
+
+memory "fair-trade" {
+}
+
+commitment "raid-signup" {
+    grace-minutes 60
+    significance 800
+}
+
+
+rel-rule "party-member-died" {
+    trust 0
+    affinity 40
+    respect 0
+    familiarity 60
+    memory #true
+}
+
+memory "party-member-died" {}
+
+memory "commitment-kept" {}
+
+memory "commitment-broken" {}
+
+memory "lie-detected" {}
+
+memory "party-hunt" {}
+
+memory "boss-clear" {}
+
+memory "last-attack-envy" {}
+
+// Someone who set your bones, or made you a hand: remembered, and trusted for it.
+rel-rule "treated-me" {
+    trust 80
+    affinity 80
+    respect 30
+    familiarity 30
+    memory #true
+}
+
+memory "treated-me" {
+}
+
+rel-rule "made-my-limb" {
+    trust 120
+    affinity 120
+    respect 150
+    familiarity 40
+    memory #true
+}
+
+memory "made-my-limb" {
+}
+// Watching a prize go, by turn, to someone who did less to win it.
+rel-rule "loot-envy" {
+    trust -20
+    affinity -60
+    respect -10
+    familiarity 10
+    memory #true
+}
+
+memory "loot-envy" {
+}

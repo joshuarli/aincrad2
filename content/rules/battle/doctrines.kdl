@@ -1,0 +1,167 @@
+pack "battle"
+
+// Ready-made ways of fighting. A creature names one; a boss or a people may add their own beside it.
+
+doctrine "swing" {
+    rule do="recover-weapon" target="self" when="has-tag(disarmed)"
+    rule do="tag:basic"
+}
+
+doctrine "idle" {
+    rule do="wait"
+}
+
+// Trades blows while strong; covers up when hurt and something is coming.
+doctrine "guard-when-low" {
+    rule do="recover-weapon" target="self" when="has-tag(disarmed)"
+    rule do="guard" target="self" when="and(cmp(gauge-share(vitality), lt, const(450)), cmp(threat-eta, le, const(14)))"
+    rule do="tag:basic"
+}
+
+// Presses the attack whatever it costs. Never leaves.
+doctrine "bold" {
+    rule do="recover-weapon" target="self" when="has-tag(disarmed)"
+    rule do="tag:basic"
+    utility damage=1000 defense=200 escape=50 idle=10
+    boldness 900
+}
+
+// Covers up when something is coming, answers in the opening it leaves, and
+// gets out while there is still strength to get out with.
+doctrine "cautious" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(stamina), ge, const(150)))"
+    rule do="riposte" when="opening(engaged)"
+    rule do="tag:basic"
+    utility damage=700 defense=900 escape=600 idle=10
+    retreat-below 300
+    boldness 200
+    potion-below 350
+}
+
+// Waits for the other to commit, slips the blow, punishes the recovery.
+doctrine "opportunist" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="dodge" target="self" when="and(cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(200)))"
+    rule do="watch" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(stamina), ge, const(200)))"
+    rule do="riposte" when="opening(engaged)"
+    rule do="tag:aimed" target="part(exposed)" when="and(opening(engaged), cmp(gauge-share(stamina), ge, const(300)))"
+    rule do="tag:basic"
+    utility damage=900 defense=500 escape=300 idle=10
+    retreat-below 220
+    boldness 500
+    potion-below 350
+}
+
+// A trained fighter: opens with a sword skill while there is breath for it.
+doctrine "skilled" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="recover-weapon" target="self" when="has-tag(disarmed)"
+    rule do="tag:skill" when="cmp(gauge-share(stamina), ge, const(600))"
+    rule do="tag:basic"
+    utility damage=1000 defense=300 escape=100 idle=10
+    boldness 700
+    potion-below 350
+}
+
+// Fights fair and takes prisoners; yields rather than die when it believes the other will too.
+doctrine "honorable" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="recover-weapon" target="self" when="has-tag(disarmed)"
+    rule do="surrender" target="self" when="and(cmp(gauge-share(vitality), lt, retreat-threshold), known(takes-prisoners))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="tag:basic"
+    utility damage=800 defense=500 escape=400 idle=10
+    retreat-below 250
+    boldness 500
+    potion-below 350
+    mercy
+}
+
+// The pack: close in, all on the weakest, and break off when hurt.
+doctrine "wolf-pack" {
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:basic" target="lowest(gauge-share(vitality))"
+    utility damage=1000 escape=400 mobility=600 idle=10
+    retreat-below 300
+    boldness 600
+    focus
+}
+
+// Holds the line: closes, covers up when hurt and threatened, and goes for whoever hurt it.
+doctrine "kobold-guard" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(vitality), lt, const(500)), cmp(gauge-share(stamina), ge, const(200)))"
+    rule do="tag:basic" target="highest(threat)"
+    utility damage=900 defense=600 escape=300 mobility=500 idle=10
+    boldness 500
+}
+
+// The front of a party: stands where the enemy must come, and strikes what comes.
+doctrine "vanguard" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="tag:basic" target="highest(threat)" when="in-range(engaged)"
+    rule do="advance" target="nearest" when="not(in-range(close))"
+    rule do="watch" target="self"
+    utility damage=900 defense=500 escape=200 mobility=300 idle=10
+    boldness 700
+    potion-below 350
+}
+
+// A leader at the front: as the vanguard, and steadies the others when someone falls.
+doctrine "captain" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="rally" target="self" when="cmp(ticks-since(ally-fell), le, const(60))"
+    rule do="tag:basic" target="highest(threat)" when="in-range(engaged)"
+    rule do="advance" target="nearest" when="not(in-range(close))"
+    rule do="watch" target="self"
+    utility damage=900 defense=500 escape=200 mobility=300 speech=800 idle=10
+    boldness 800
+    potion-below 350
+}
+
+// Behind the line: tends the fallen, strikes past the front rank, and leaves if the line is gone.
+doctrine "support" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="stabilize" target="ally"
+    rule do="rouse" target="ally" when="not(in-range(close))"
+    rule do="tag:basic" target="lowest(gauge-share(vitality))"
+    rule do="watch" target="self"
+    utility damage=700 defense=600 escape=600 treat=1000 idle=10
+    retreat-below 350
+    boldness 300
+    potion-below 350
+}
+
+// Someone who has done this for a long time: opens with a skill, and when the other
+// has started slipping blows, shows them one that is not coming.
+doctrine "duelist" {
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="dodge" target="self" when="and(cmp(threat-read, ge, const(2)), cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(200)))"
+    rule do="feint" when="and(cmp(ticks-since(missed), le, const(40)), cmp(gauge-share(stamina), ge, const(300)))"
+    rule do="riposte" when="opening(engaged)"
+    rule do="tag:skill" when="cmp(gauge-share(stamina), ge, const(600))"
+    rule do="tag:basic"
+    utility damage=1000 defense=500 escape=200 idle=10
+    boldness 700
+    potion-below 350
+}
+
+// Comes on until it is dead, at whoever has hurt it most.
+doctrine "mob" {
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:heavy" target="highest(threat)" aim="limb"
+    rule do="tag:basic" target="highest(threat)"
+    utility damage=1000 mobility=400 idle=10
+    boldness 1000
+}

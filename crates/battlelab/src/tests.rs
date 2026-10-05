@@ -6,23 +6,39 @@ use crate::lab::{Lab, Sources, root};
 use crate::{check, diff};
 
 pub(crate) fn sources() -> Sources {
-    Sources { content: root().join("content/battle"), layer: root().join("tests/battle/content"), scenarios: root().join("tests/battle/scenarios"), text: root().join("content/battle-text") }
+    Sources { content: root().join("content"), layer: root().join("tests/battle/content"), scenarios: root().join("tests/battle/scenarios"), text: root().join("content") }
 }
 
 pub(crate) fn lab() -> Lab { Lab::load(&sources()).expect("the shipped packs compile") }
 
-/// A scratch copy of the battle pack with one piece of text replaced.
-pub(crate) fn variant(name: &str, from: &str, to: &str) -> (PathBuf, Lab) {
+/// Every `.kdl` file under a directory.
+fn kdl_files(dir: &std::path::Path, into: &mut Vec<PathBuf>) {
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() { kdl_files(&path, into); } else if path.extension().is_some_and(|extension| extension == "kdl") { into.push(path); }
+    }
+}
+
+/// The battle rules of the shipped tree, alone, in a scratch directory a test may change.
+fn scratch(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("a2-battlelab-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
+    a2_cardinal::export_facet(&root().join("content"), "battle", &dir).unwrap();
+    dir
+}
+
+/// A scratch copy of the battle pack with one piece of text replaced.
+pub(crate) fn variant(name: &str, from: &str, to: &str) -> (PathBuf, Lab) {
+    let dir = scratch(name);
     let mut replaced = false;
-    for entry in std::fs::read_dir(root().join("content/battle")).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_none_or(|extension| extension != "kdl") { continue; }
+    let mut files = Vec::new();
+    kdl_files(&dir, &mut files);
+    for path in files {
         let text = std::fs::read_to_string(&path).unwrap();
-        replaced |= text.contains(from);
-        std::fs::write(dir.join(path.file_name().unwrap()), text.replacen(from, to, 1)).unwrap();
+        if replaced || !text.contains(from) { continue; }
+        replaced = true;
+        std::fs::write(&path, text.replacen(from, to, 1)).unwrap();
     }
     assert!(replaced, "the variant must change something: `{from}` not found");
     let lab = Lab::load(&Sources { content: dir.clone(), ..sources() }).unwrap();
@@ -302,13 +318,7 @@ fn a_two_handed_weapon_cannot_be_used_or_taken_back_up_with_one_working_hand() {
 
 /// The shipped packs plus one more rules file.
 pub(crate) fn extended(name: &str, extra: &str) -> (PathBuf, Lab) {
-    let dir = std::env::temp_dir().join(format!("a2-battlelab-{name}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
-    for entry in std::fs::read_dir(root().join("content/battle")).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_some_and(|extension| extension == "kdl") { std::fs::copy(&path, dir.join(path.file_name().unwrap())).unwrap(); }
-    }
+    let dir = scratch(name);
     std::fs::write(dir.join("zz-extra.kdl"), extra).unwrap();
     let lab = Lab::load(&Sources { content: dir.clone(), ..sources() }).unwrap();
     (dir, lab)

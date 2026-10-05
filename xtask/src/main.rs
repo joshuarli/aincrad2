@@ -242,23 +242,23 @@ fn determinism(require_wasm: bool, skip_wasm: bool) -> Result<(), String> {
         .current_dir(&root))?;
     let native = root.join("target/release/a2-runner");
     let cardinal = root.join("target/release/a2-cardinal");
-    let pack = root.join("target/content/floor1.pack");
+    let pack = root.join("target/content/world.pack");
     run(Command::new(&cardinal)
-        .arg("build").arg(root.join("content/floor1")).arg("-o").arg(&pack)
+        .arg("build").arg(root.join("content")).arg("-o").arg(&pack)
         .current_dir(&root))?;
     // The world runs under the shipped battle rules, checked against the world pack they stand beside.
     let world_battle = root.join("target/content/battle.pack");
     run(Command::new(&cardinal)
-        .arg("build-battle").arg(root.join("content/battle")).arg("-o").arg(&world_battle)
+        .arg("build-battle").arg(root.join("content")).arg("-o").arg(&world_battle)
         .current_dir(&root))?;
     run(Command::new(&cardinal)
-        .arg("check-bridge").arg(root.join("content/floor1")).arg(root.join("content/battle"))
+        .arg("check-bridge").arg(root.join("content")).arg(root.join("content"))
         .current_dir(&root))?;
     // Scenarios run on the rules pack with the test layer on top: spells and fixtures live there.
     let battle_pack = root.join("target/content/battle-test.pack");
     let scenario_pack = root.join("target/content/scenarios.pack");
     run(Command::new(&cardinal)
-        .arg("build-battle").arg(root.join("content/battle")).arg("--with").arg(root.join("tests/battle/content")).arg("-o").arg(&battle_pack)
+        .arg("build-battle").arg(root.join("content")).arg("--with").arg(root.join("tests/battle/content")).arg("-o").arg(&battle_pack)
         .current_dir(&root))?;
     run(Command::new(&cardinal)
         .arg("build-scenarios").arg(root.join("tests/battle/scenarios"))

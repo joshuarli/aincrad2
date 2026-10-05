@@ -31,15 +31,136 @@ pub(crate) fn parse_source(path:&Path)->Result<SourceText> {
 
 pub(crate) fn line_of(text:&str,node:&KdlNode)->usize { text[..node.span().offset()].bytes().filter(|byte|*byte==b'\n').count()+1 }
 
-/// The `.kdl` files directly inside a pack directory, in name order.
+/// The `.kdl` files of a pack directory and of every directory under it, ordered by
+/// their path from the pack's root. Source order is ID order, so a pack's layout is
+/// part of what it compiles to.
 pub(crate) fn source_files(dir:&Path)->Result<Vec<std::path::PathBuf>> {
-    let mut files=Vec::new();
-    for entry in std::fs::read_dir(dir).into_diagnostic().wrap_err_with(||format!("reading {}",dir.display()))? {
-        let path=entry.into_diagnostic()?.path();
-        if path.extension().is_some_and(|extension|extension=="kdl") { files.push(path); }
+    fn walk(dir:&Path,files:&mut Vec<std::path::PathBuf>)->Result<()> {
+        for entry in std::fs::read_dir(dir).into_diagnostic().wrap_err_with(||format!("reading {}",dir.display()))? {
+            let path=entry.into_diagnostic()?.path();
+            if path.is_dir() { walk(&path,files)?; }
+            else if path.extension().is_some_and(|extension|extension=="kdl") { files.push(path); }
+        }
+        Ok(())
     }
-    files.sort();
+    let mut files=Vec::new();
+    walk(dir,&mut files)?;
+    files.sort_by_key(|path|path.strip_prefix(dir).unwrap_or(path).components().map(|part|part.as_os_str().to_owned()).collect::<Vec<_>>());
     Ok(files)
+}
+
+/// Which pack a declaration belongs to. One content tree feeds all three: a creature's
+/// file says what it is to the world, how it fights and what it is called, side by side.
+#[derive(Clone,Copy,PartialEq,Eq,Debug)]
+pub(crate) enum Facet { World, Battle, Text }
+impl Facet {
+    pub const ALL:[Facet;3]=[Facet::World,Facet::Battle,Facet::Text];
+    pub fn name(self)->&'static str { match self {Facet::World=>"world",Facet::Battle=>"battle",Facet::Text=>"text"} }
+    fn named(name:&str)->Option<Facet> { Facet::ALL.into_iter().find(|facet|facet.name()==name) }
+}
+
+/// The file at a content tree's root that says what the tree is.
+pub(crate) const MANIFEST:&str="pack.kdl";
+
+/// What a content tree's manifest says: the packs' name and the floors they are built from.
+pub(crate) struct Manifest { pub name:String, pub floors:Vec<u32> }
+
+/// The manifest of a content tree, or nothing for a plain directory of one pack's files.
+pub(crate) fn manifest(dir:&Path)->Result<Option<Manifest>> {
+    let path=dir.join(MANIFEST);
+    if !path.is_file() { return Ok(None); }
+    let parsed=parse_source(&path)?;
+    let mut found=Manifest {name:String::new(),floors:Vec::new()};
+    for source in &parsed.nodes {
+        match source.category() {
+            "name"=>found.name=source.name()?.to_owned(),
+            "floors"=>for entry in source.node.entries() {
+                let floor=entry.value().as_integer().and_then(|value|u32::try_from(value).ok()).ok_or_else(||source.error("floors are whole numbers"))?;
+                found.floors.push(floor);
+            },
+            other=>return Err(source.error(format!("a manifest has `name` and `floors`, not {other}"))),
+        }
+    }
+    if found.name.is_empty()||found.floors.is_empty() { return Err(miette!("{}: a manifest names the packs and lists at least one floor",path.display())); }
+    Ok(Some(found))
+}
+
+/// What a pack is called: what its tree's manifest says, or else its directory's name.
+pub(crate) fn pack_name(dir:&Path)->Result<String> {
+    Ok(match manifest(dir)? {Some(found)=>found.name,None=>dir.file_name().map(|name|name.to_string_lossy().into_owned()).unwrap_or_default()})
+}
+
+/// Where a facet's id lock lives. A content tree keeps all three at its root; a plain
+/// directory keeps its own (the world's beside the directory, as it always has).
+pub(crate) fn lock_path(dir:&Path,facet:Facet)->Result<std::path::PathBuf> {
+    Ok(match (manifest(dir)?.is_some(),facet) {
+        (true,Facet::World)=>dir.join("ids.lock"),
+        (true,other)=>dir.join(format!("{}.ids.lock",other.name())),
+        (false,Facet::World)=>dir.parent().unwrap_or(dir).join("ids.lock"),
+        (false,_)=>dir.join("ids.lock"),
+    })
+}
+
+/// One source file's share of a facet: its path from the root, its hash, its declarations.
+pub(crate) struct FacetFile { pub path:String, pub blake3:[u8;32], pub nodes:Vec<SourceNode> }
+
+/// Reads one facet out of a directory, in path order.
+///
+/// A file says which pack its declarations belong to in one of two ways: a first line
+/// `pack "<facet>"` for a file that is all one pack's, or blocks `world { }`,
+/// `battle { }` and `text { }` holding each pack's part. In a content tree (a directory
+/// with a manifest) every file must say; only the floors the manifest lists are read.
+/// A plain directory is all one pack's, so its bare declarations are whoever asks.
+pub(crate) fn read_facet(dir:&Path,facet:Facet)->Result<Vec<FacetFile>> {
+    let tree=manifest(dir)?;
+    let mut out=Vec::new();
+    for path in source_files(dir)? {
+        let rel=path.strip_prefix(dir).unwrap_or(&path).to_string_lossy().replace('\\',"/");
+        if tree.is_some()&&rel==MANIFEST { continue; }
+        if let Some(tree)=&tree&&let Some(rest)=rel.strip_prefix("floors/") {
+            let floor=rest.split('/').next().and_then(|name|name.parse::<u32>().ok()).ok_or_else(||miette!("{}: a floor's directory is named by its number",path.display()))?;
+            if !tree.floors.contains(&floor) { continue; }
+        }
+        let parsed=parse_source(&path)?;
+        let text=std::fs::read_to_string(&path).into_diagnostic()?.replace("\r\n","\n");
+        let mut whole:Option<Facet>=None;
+        let mut nodes=Vec::new();
+        for (index,source) in parsed.nodes.into_iter().enumerate() {
+            let block=Facet::named(source.category()).filter(|_|source.node.entries().is_empty());
+            if source.category()=="pack" {
+                if index!=0 { return Err(source.error("`pack` is the first line of a file or absent")); }
+                whole=Some(Facet::named(source.name()?).ok_or_else(||source.error("a file belongs to world, battle or text"))?);
+            } else if let Some(block)=block {
+                if block!=facet { continue; }
+                for child in source.node.children().map(|children|children.nodes()).unwrap_or_default() {
+                    nodes.push(SourceNode {node:child.clone(),path:source.path.clone(),line:line_of(&text,child)});
+                }
+            } else {
+                match whole {
+                    Some(owner)=>if owner==facet { nodes.push(source); },
+                    None if tree.is_some()=>return Err(source.error("say which pack this belongs to: start the file with `pack \"world\"`, `pack \"battle\"` or `pack \"text\"`, or put it in a `world { }`, `battle { }` or `text { }` block")),
+                    None=>nodes.push(source),
+                }
+            }
+        }
+        if !nodes.is_empty() { out.push(FacetFile {path:rel,blake3:parsed.blake3,nodes}); }
+    }
+    Ok(out)
+}
+
+/// Writes one pack's part of a content tree as a plain directory of that pack alone:
+/// the same files at the same paths, each holding only that pack's declarations. What
+/// compiles from the result is what compiles from the tree, which lets a test or a tool
+/// change one pack without carrying the other two.
+pub fn export_facet(tree:&Path,facet:&str,into:&Path)->Result<()> {
+    let facet=Facet::named(facet).ok_or_else(||miette!("a pack is world, battle or text, not {facet}"))?;
+    for file in read_facet(tree,facet)? {
+        let to=into.join(&file.path);
+        if let Some(parent)=to.parent() { std::fs::create_dir_all(parent).into_diagnostic()?; }
+        let text:String=file.nodes.iter().map(|source|source.node.to_string()).collect();
+        std::fs::write(&to,text.trim_start()).into_diagnostic().wrap_err_with(||format!("writing {}",to.display()))?;
+    }
+    Ok(())
 }
 
 pub(crate) struct Ids { pub values:BTreeMap<(String,String),u16>, pub retired:BTreeSet<(String,String)> }

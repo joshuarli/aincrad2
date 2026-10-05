@@ -1,0 +1,82 @@
+// The hammer: the techniques it grants and how they look coming, the plain weapon of the
+// kind, and the words for it.
+
+battle {
+    cue "hammer-hefted"
+
+    family "hammer" {
+        ability "smash"
+        ability "aimed-smash"
+        ability "parting-blow"
+        ability "concussive-blow"
+    }
+
+    ability "smash" tags="melee basic heavy" {
+        intent "damage" "single"
+        phases startup=12 resolve=3 recovery=20
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000
+        telegraph at=0 cue="hammer-hefted" specificity=1
+        telegraph at=7 cue="smash-committed" specificity=2
+        interrupt by="stagger"
+    }
+
+    ability "aimed-smash" tags="melee aimed heavy" {
+        intent "damage" "single"
+        phases startup=19 resolve=3 recovery=24
+        cost stamina=10 focus=15
+        selector "enemy"
+        effect "damage" scale=1000
+        telegraph at=0 cue="measuring-stance" specificity=1
+        telegraph at=10 cue="smash-committed" specificity=2
+        interrupt by="stagger"
+        aimable
+    }
+
+    ability "parting-blow" tags="melee counter heavy" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=4
+        effect "damage" scale=800
+        reaction on="leaves-reach" delay=8
+    }
+
+    // A hammer skill: the blow that rings a skull.
+    ability "concussive-blow" tags="melee skill heavy" {
+        intent "damage" "control" "single"
+        phases startup=16 resolve=3 recovery=26
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1200 {
+            on-hit {
+                effect "apply-status" "stunned"
+            }
+        }
+        telegraph at=0 cue="hammer-hefted" specificity=1
+        telegraph at=9 cue="smash-committed" specificity=2
+        interrupt by="stagger"
+        proficiency 350
+    }
+
+    equipment "warhammer" slot="main-hand" integrity=140 encumbrance=20 {
+        weapon family="hammer" power=18 channel="blunt" penetration=100 reach=0 hands=1 block=4
+    }
+}
+
+text {
+    term "family" "hammer" "hammer"
+    term "ability" "smash" "swing"
+    term "ability" "aimed-smash" "measured swing"
+    term "ability" "parting-blow" "parting blow"
+    term "cue" "hammer-hefted" "a hefted hammer"
+
+    verbs "weight" family="hammer" channel="blunt" {
+        tier 0 "clipped" "glanced off" "brushed"
+        tier 1 "struck" "thumped" "battered" "hammered" "rapped" "clubbed" "caught"
+        tier 2 "smashed" "cracked" "pounded" "drove into"
+        tier 3 "crushed" "shattered" "broke"
+        finisher "struck down" "beat down" "finished"
+    }
+}

@@ -1,7 +1,7 @@
 # Floor 1: the world of the MVP
 
 The MVP world is the first floor of Aincrad during the first weeks of the death
-game. Everything here is **content** (KDL in `content/floor1/`); the engine knows
+game. Everything here is **content** (KDL in `content/`); the engine knows
 none of these names. All numbers are **starting values** to be calibrated with
 `worldlab batch` against the targets in §12.
 
@@ -71,7 +71,7 @@ is deferred in the current MVP; explicit Tell and information exchanges remain.
 | Level range on Floor 1 | 1–12 realistic; a frontliner reaches ~10 in 40–60 won fights |
 
 Hit points are how much of someone is left between fights. What they can do in a
-fight is decided by the battle rules (`content/battle`, `docs/BATTLE.md`): a level
+fight is decided by the battle rules (`content`, `docs/BATTLE.md`): a level
 is a point of the battle attribute `experience`, which adds to accuracy, evasion,
 power, toughness, sturdiness of limb and fleetness of foot. Weapon kind and plus,
 armor kind, Combat proficiency and Searching proficiency all enter the fight
@@ -413,9 +413,9 @@ lied about.
 | 3 | 25% | throws the axe away and draws the long blade (`lord-enraged`: harder, faster, guard thrown away): Gengetsu, the whirling Tsumujiguruma, the lifting Ukifune | **Nodachi** | **Talwar** (stale) |
 
 The thresholds are the world's own (`below-hp` in
-[boss.kdl](../../content/floor1/boss.kdl)); what he is and does in each phase is
-battle content ([boss1.kdl](../../content/battle/boss1.kdl) and the `boss` block of
-the bridge in [floor1.kdl](../../content/battle/floor1.kdl)). `a2-cardinal
+[boss.kdl](../../content/floors/1/boss.kdl)); what he is and does in each phase is
+battle content ([boss1.kdl](../../content/floors/1/boss.kdl) and the `boss` block of
+the bridge in [floor1.kdl](../../content/floors/1/)). `a2-cardinal
 check-bridge` refuses a battle pack whose phases, sentinel, patterns or part drops
 do not match the world's boss. The world's per-phase `hp` is only how his remaining
 strength is counted between attempts; `attack` and `targets` are no longer read.
@@ -495,8 +495,8 @@ cloaks they started in, one draught each
 Talwar story, 19%; told nothing, 9%; one of them alone, never. In a 150-day world
 batch over seeds 1 to 20, 19 worlds clear, the median clear is on day 24, and a
 world makes about two attempts. Exact values remain defined once in
-[monsters.kdl](../../content/floor1/monsters.kdl),
-[boss.kdl](../../content/floor1/boss.kdl) and the battle pack.
+[monsters.kdl](../../content/floors/1/bestiary/),
+[boss.kdl](../../content/floors/1/boss.kdl) and the battle pack.
 
 ## 12. Population and calibration targets
 

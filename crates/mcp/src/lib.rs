@@ -247,7 +247,7 @@ mod tests {
     fn resolver_enforces_the_schema_act_limit_before_mutating() {
         use a2_base::ids::PlayerId;
         use a2_protocol::{Act, Action, Failure, MAX_ACTS_PER_TURN};
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1");
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let content = a2_cardinal::compile(&path).unwrap();
         let mut world = a2_sim::World::new(&content,&a2_battle::BattlePack::default(),42);
         let player = PlayerId(0);
@@ -270,7 +270,7 @@ mod tests {
 
     #[test]
     fn authored_verbs_and_protocol_schemas_are_identical() {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1");
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let content = a2_cardinal::compile(&path).unwrap();
         let mut authored: Vec<_> = content.verbs.iter().map(|verb| verb.name.clone()).collect();
         authored.sort();

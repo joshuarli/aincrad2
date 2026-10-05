@@ -1,0 +1,9 @@
+// The content tree. Rules live in rules/, weapon types in arsenal/, and everything that
+// belongs to a floor under floors/<number>/. A file says which pack its declarations
+// are for: `pack "world"`, `pack "battle"` or `pack "text"` on its first line when it is
+// all one pack's, or `world { }`, `battle { }` and `text { }` blocks when a thing's
+// world side, fighting side and words sit together.
+
+name "aincrad"
+// The floors the packs are built from. Others may sit in the tree unbuilt.
+floors 1

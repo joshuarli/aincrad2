@@ -1,0 +1,458 @@
+// Illfang the Kobold Lord, lord of the first floor: what the world knows of him, everything
+// that is his alone in a fight, and how his fights are told.
+
+world {
+    pattern "Axe and Buckler" {
+    }
+
+    pattern "Sentinels" {
+    }
+
+    pattern "Nodachi" {
+    }
+
+    pattern "Talwar" {
+    }
+
+    boss "Illfang the Kobold Lord" {
+        location "Illfang's Chamber"
+        sentinel "Ruin Kobold Sentinel"
+        reward "Coat of Midnight"
+        recommended-power 1200
+        phase 1 below-hp=1000 pattern="Axe and Buckler" hp=1500 attack=50 targets=1
+        phase 2 below-hp=500 pattern="Sentinels" hp=750 attack=65 targets=2
+        phase 3 below-hp=250 pattern="Nodachi" hp=250 attack=80 targets=4
+    }
+}
+
+battle {
+    slot "tail"
+
+    body-plan "kobold-lord" engage=4 {
+        part "torso" weight=34 integrity=260 tags="vital torso" vital-share=1000 {
+            capacity "breath" 1000
+            slot "torso"
+            slot "natural"
+        }
+        part "head" parent="torso" weight=4 integrity=150 tags="vital head sense" vital-share=1500 {
+            capacity "vision" 1000
+            slot "head"
+        }
+        part "left-arm" parent="torso" weight=9 integrity=75 tags="limb arm" severable=#true vital-share=500 side="left" {
+            slot "arms"
+        }
+        part "left-hand" parent="left-arm" weight=4 integrity=45 tags="limb arm hand" severable=#true vital-share=300 side="left" {
+            capacity "grip" 1000
+            slot "off-hand"
+        }
+        part "right-arm" parent="torso" weight=9 integrity=75 tags="limb arm" severable=#true vital-share=500 side="right"
+        part "right-hand" parent="right-arm" weight=4 integrity=45 tags="limb arm hand" severable=#true vital-share=300 side="right" {
+            capacity "grip" 1000
+            slot "main-hand"
+        }
+        part "left-leg" parent="torso" weight=13 integrity=95 tags="limb leg" severable=#true vital-share=600 side="left" {
+            capacity "mobility" 1000
+            capacity "balance" 1000
+            slot "legs"
+        }
+        part "right-leg" parent="torso" weight=13 integrity=95 tags="limb leg" severable=#true vital-share=600 side="right" {
+            capacity "mobility" 1000
+            capacity "balance" 1000
+        }
+        // The tail has a moment of its own to strike in, and loses it when it is broken.
+        part "tail" parent="torso" weight=11 integrity=24 tags="limb tail" severable=#true vital-share=400 source=1 {
+            slot "tail"
+        }
+        threshold "wounded" share=300
+        threshold "crippled" share=600
+    }
+
+    cue "axe-hauled-back"
+    cue "axe-overhead"
+    cue "axe-falling"
+    cue "tail-coiled"
+    cue "tail-whipping"
+    cue "long-blade-low"
+    cue "long-blade-turning"
+    cue "long-blade-rising"
+    cue "curved-blade-high"
+    cue "curved-blade-falling"
+
+    family "lord-axe" {
+        ability "cleave"
+        ability "skull-splitter"
+        ability "parting-blow"
+    }
+
+    family "lord-tail" {
+        ability "tail-sweep"
+    }
+
+    family "nodachi" {
+        ability "gengetsu"
+        ability "tsumujiguruma"
+        ability "ukifune"
+    }
+
+    // What the old story says he draws. Nothing on the floor carries one; knowing its look
+    // is knowing something that will never be shown.
+    family "talwar" {
+        ability "talwar-arc"
+        ability "talwar-drop"
+    }
+
+    ability "cleave" tags="melee basic lord-axe" {
+        intent "damage" "single"
+        phases startup=13 resolve=3 recovery=20
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000
+        telegraph at=0 cue="axe-hauled-back" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The blow the first phase is remembered for: slow to come, and it ends whoever is under it.
+    ability "skull-splitter" tags="melee heavy lord-axe" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=3400 accuracy=-10
+        telegraph at=0 cue="axe-hauled-back" specificity=1
+        telegraph at=10 cue="axe-overhead" specificity=2
+        telegraph at=20 cue="axe-falling" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+        aimable
+    }
+
+    // The tail's own: everyone in front of him at once, at knee height.
+    ability "tail-sweep" tags="melee area lord-guard" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=40
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=-10
+        telegraph at=0 cue="tail-coiled" specificity=1
+        telegraph at=9 cue="tail-whipping" specificity=2
+        cooldown 220
+    }
+
+    ability "gengetsu" tags="melee basic nodachi" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000
+        telegraph at=0 cue="long-blade-low" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The whirl: the long blade through everyone in reach.
+    ability "tsumujiguruma" tags="melee heavy area nodachi" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2800 accuracy=0
+        telegraph at=0 cue="long-blade-low" specificity=1
+        telegraph at=8 cue="long-blade-turning" specificity=2
+        telegraph at=16 cue="long-blade-turning" specificity=3
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // The rising cut that lifts someone off their feet for what comes next.
+    ability "ukifune" tags="melee heavy nodachi" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=3600 accuracy=0 {
+            on-hit {
+                effect "apply-status" "staggered" ticks=14
+            }
+        }
+        telegraph at=0 cue="long-blade-low" specificity=1
+        telegraph at=8 cue="long-blade-rising" specificity=2
+        telegraph at=15 cue="long-blade-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+        aimable
+    }
+
+    // The old story's blows are slower than what he really does, and begin the same way:
+    // a great blade turning, a great blade rising. Whoever knows these takes the long blade
+    // for them, and is still waiting when it arrives.
+    ability "talwar-arc" tags="melee heavy area talwar" {
+        intent "damage" "area"
+        phases startup=36 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1800 accuracy=-10
+        telegraph at=0 cue="curved-blade-high" specificity=1
+        telegraph at=10 cue="long-blade-turning" specificity=2
+        telegraph at=26 cue="curved-blade-falling" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    ability "talwar-drop" tags="melee heavy talwar" {
+        intent "damage" "single"
+        phases startup=34 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-10
+        telegraph at=0 cue="curved-blade-high" specificity=1
+        telegraph at=10 cue="long-blade-rising" specificity=2
+        telegraph at=24 cue="curved-blade-falling" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // Past half he stops pressing, holds the middle of the room and makes them come to him.
+    status "lord-wary" tags="wary" {
+        // Longer than any fight lasts.
+        duration 6000
+        modifier stat="guard" kind="stage" amount=1 category="stance"
+    }
+
+    // The last quarter: faster and harder, and past caring what it costs him.
+    status "lord-enraged" tags="rage" {
+        // Longer than any fight lasts once he is this far gone.
+        duration 6000
+        modifier stat="power" kind="stage" amount=1 category="rage"
+        modifier stat="rate" kind="permille" amount=150 category="rage"
+        // What he gained by holding back he throws away, and more.
+        modifier stat="guard" kind="stage" amount=-2 category="rage"
+    }
+
+    equipment "lord-axe" slot="main-hand" integrity=240 encumbrance=12 {
+        weapon family="lord-axe" power=4 channel="slash" penetration=250 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-20
+    }
+
+    equipment "lord-nodachi" slot="natural" natural=#true {
+        weapon family="nodachi" power=6 channel="slash" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-20
+    }
+
+    equipment "lord-talwar" slot="main-hand" integrity=200 encumbrance=10 {
+        weapon family="talwar" power=7 channel="slash" penetration=200 hands=1 block=5
+    }
+
+    equipment "lord-tail" slot="tail" natural=#true {
+        weapon family="lord-tail" power=3 channel="blunt" hands=0
+    }
+
+    equipment "lord-mail" slot="torso" integrity=260 encumbrance=16 {
+        armor layer=3 {
+            covers "torso" 900
+            covers "arm" 500
+            covers "leg" 500
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    doctrine "lord-axe" {
+        rule do="tail-sweep"
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="skull-splitter" target="highest(threat)" aim="limb"
+        rule do="guard" target="self" when="and(cmp(threat-read, ge, const(2)), cmp(threat-eta, le, const(10)), cmp(gauge-share(stamina), ge, const(400)))"
+        rule do="cleave" target="highest(threat)"
+        utility damage=1000 defense=300 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // With his guard around him he holds the middle and lets them come.
+    doctrine "lord-guarded" {
+        rule do="tail-sweep"
+        rule do="guard" target="self" when="and(cmp(threat-read, ge, const(1)), cmp(threat-eta, le, const(12)), cmp(gauge-share(stamina), ge, const(300)))"
+        rule do="cleave" target="highest(threat)"
+        utility damage=600 defense=800 mobility=100 idle=10
+        boldness 1000
+    }
+
+    doctrine "lord-nodachi" {
+        rule do="tail-sweep"
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="tsumujiguruma" when="cmp(count(enemies), ge, const(2))"
+        rule do="ukifune" target="highest(threat)" aim="limb"
+        rule do="gengetsu" target="highest(threat)"
+        utility damage=1100 defense=100 mobility=400 idle=10
+        boldness 1000
+    }
+
+    species "illfang" body="kobold-lord" doctrine="lord-axe" bulk=12000 tags="kobold boss" {
+        attribute "might" 16
+        attribute "agility" 10
+        attribute "endurance" 14
+        attribute "perception" 12
+        attribute "experience" 13
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise" "control"
+        // Half again a man's height and several times his weight: it takes that much more to
+        // bleed him out, to make him reel, to knock him off his feet or to hold him.
+        scale "vitality" 4000
+        scale "blood" 6000
+        scale "shock" 5000
+        scale "poise" 4000
+        scale "control" 4000
+        source "lord"
+        source "tail"
+        natural "lord-nodachi"
+        natural "lord-tail"
+        carries "lord-axe"
+        carries "lord-mail"
+        ability "guard"
+        ability "advance"
+    }
+
+    // The lord of the floor. The thresholds are the world's own phases; what he does in
+    // each is said here. The world's "Talwar" is a pattern nobody will ever see him use.
+    boss mirrors-boss="Illfang the Kobold Lord" species="illfang" sentinel="ruin-kobold-sentinel" {
+        phase below=1000 doctrine="lord-axe"
+        phase below=500 doctrine="lord-guarded" adds=1 per=3 status="lord-wary"
+        phase below=250 doctrine="lord-nodachi" status="lord-enraged"
+        pattern "Axe and Buckler" tag="lord-axe"
+        pattern "Sentinels" tag="lord-guard"
+        pattern "Nodachi" tag="nodachi"
+        pattern "Talwar" tag="talwar"
+        drop part="tail" item="Lord's Tail Spine"
+    }
+}
+
+text {
+    term "species" "illfang" "Kobold Lord"
+    term "family" "lord-axe" "axe"
+    term "family" "lord-tail" "tail"
+    term "family" "nodachi" "long blade"
+    term "family" "talwar" "talwar"
+    term "equipment" "lord-axe" "bone axe"
+    term "equipment" "lord-nodachi" "long blade"
+    term "equipment" "lord-talwar" "talwar"
+    term "equipment" "lord-tail" "tail"
+    term "equipment" "lord-mail" "mail"
+    term "ability" "cleave" "sweep of the axe"
+    term "ability" "skull-splitter" "overhead chop" known="Skull Splitter"
+    term "ability" "tail-sweep" "sweep of the tail" known="Tail Sweep"
+    term "ability" "gengetsu" "rising cut" known="Gengetsu"
+    term "ability" "tsumujiguruma" "whirling cut" known="Tsumujiguruma"
+    term "ability" "ukifune" "lifting cut" known="Ukifune"
+    term "ability" "talwar-arc" "wide curving cut" known="Talwar Arc"
+    term "ability" "talwar-drop" "dropping cut" known="Talwar Drop"
+    term "cue" "axe-hauled-back" "the axe hauled back"
+    term "cue" "axe-overhead" "the axe going up overhead"
+    term "cue" "axe-falling" "the axe already falling"
+    term "cue" "tail-coiled" "the tail coiling"
+    term "cue" "tail-whipping" "the tail already coming round"
+    term "cue" "long-blade-low" "the long blade held low"
+    term "cue" "long-blade-turning" "the long blade turning"
+    term "cue" "long-blade-rising" "the long blade rising"
+    term "cue" "curved-blade-high" "a curved blade held high"
+    term "cue" "curved-blade-falling" "a curved blade falling"
+    term "status" "lord-wary" "holding back"
+    term "status" "lord-enraged" "past all caution"
+
+    phrase "status-applied" when="status=lord-wary" {
+        text "{actor} stopped pressing. It backed to the middle of the room, set its guard, and waited to be come for."
+        text "{actor} gave ground for the first time, to the middle of the room, and stood there behind its guard."
+        text "Half its strength was gone, and {actor} knew it: it drew back, covered up, and made them come to it."
+    }
+
+    phrase "status-applied" when="status=lord-enraged" {
+        text "{actor} flung the axe away across the floor and drew the long blade from its back."
+        text "{actor} roared, cast the axe aside, and came on with the long blade in both hands."
+        text "The axe went spinning into the dark. What {actor} drew in its place was longer, and it was done being careful."
+    }
+
+    phrase "summoned" when="species=ruin-kobold-sentinel" {
+        text "A door banged open at the back of the room, and {actor} came through it at a run."
+        text "{actor} came out of the dark behind the throne with its poleaxe leveled."
+        text "Armor rang on stone somewhere behind the lord, and then {actor} was in the fight."
+    }
+
+    phrase "part-condition-changed" when="condition=crippled part-tag=tail" {
+        text "{actor}'s tail hung dead behind it."
+        text "Something in {actor}'s tail gave, and it dragged on the stone after that."
+        text "{actor}'s tail would not answer it any more."
+    }
+
+    storylet "lord-called-his-guard" kind="observe" {
+        anchor on="summoned"
+        role "guard" from="event-actor"
+        role "lord" from="ally-of" of="guard"
+        require "tagged" of="lord" tag="boss"
+        weight 700
+        present "lord-called-his-guard"
+    }
+
+    phrase "lord-called-his-guard" {
+        text "{lord} had called, and {guard} had come. It was no longer the company against one."
+        text "So {lord} did not mean to finish this alone. {guard} stood between it and the company now."
+        text "That was what the stories meant by the lord's guard: {guard}, fresh, when everyone else in the room was not."
+    }
+
+    storylet "lord-tail-broken" kind="observe" {
+        anchor on="part-condition-changed" where="broken" tagged="tail"
+        role "lord" from="event-actor"
+        require "tagged" of="lord" tag="boss"
+        weight 760
+        present "lord-tail-broken"
+    }
+
+    phrase "lord-tail-broken" {
+        text "Half of what made {lord} dangerous to stand behind had just been taken from it. Nothing more would come from that side."
+        text "The sweeps that had been clearing the floor around {lord} were over. There was a way round it now."
+        text "Whoever went home from this would have something of {lord}'s to show for it."
+    }
+
+    storylet "lord-exposed" kind="observe" {
+        anchor on="status-applied" tagged="control"
+        role "lord" from="event-actor"
+        require "tagged" of="lord" tag="boss"
+        weight 720
+        present "lord-exposed"
+    }
+
+    phrase "lord-exposed" {
+        text "For a few breaths {lord} could do nothing but stand there. It was the opening the company had been bleeding for."
+        text "It takes a great deal to make something that size miss a step. They had done it, and for a moment {lord} was only a target."
+        text "{lord} was open, really open, and would not be for long."
+    }
+
+    storylet "lord-enraged" kind="observe" {
+        anchor on="status-applied" tagged="rage"
+        role "lord" from="event-actor"
+        require "tagged" of="lord" tag="boss"
+        weight 800
+        present "lord-enraged"
+    }
+
+    phrase "lord-enraged" {
+        text "This was the last quarter of {lord}, and it would be fought on other terms: faster, harder, and with nothing held back for afterwards."
+        text "Whatever anyone had been told about {lord}, this was the part they had been told to fear."
+        text "Three quarters of {lord} lay on the floor in its own blood. The quarter still standing was the worst of it."
+    }
+
+    storylet "lord-felled" kind="observe" {
+        anchor on="attack-resolved" where="landed"
+        role "slayer" from="event-actor"
+        role "lord" from="event-target"
+        require "tagged" of="lord" tag="boss"
+        require "different-side" a="slayer" b="lord"
+        after ticks=1 kind="died" on="lord"
+        weight 900
+        present "lord-felled"
+    }
+
+    phrase "lord-felled" {
+        text "That was the blow that ended {lord}, and it was {slayer}'s. Everyone in the room knew what the last blow was worth."
+        text "{slayer} had struck last. Whatever {lord} had kept in that room belonged to {slayer.them} now, and nobody there would forget whose hand it had been."
+        text "It was over, and {slayer} was the one standing closest when it ended. The floor's lord was dead and the last blow had a name on it."
+    }
+}

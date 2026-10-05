@@ -1,0 +1,327 @@
+pack "world"
+
+location "Town of Beginnings" {
+    kind "town"
+    safe #true
+    level-min 0
+    level-max 0
+    inn-price 10
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+    monument #true
+}
+
+location "West Field" {
+    kind "field"
+    safe #false
+    level-min 1
+    level-max 3
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "West Field"
+}
+
+location "Horunka" {
+    kind "village"
+    safe #true
+    level-min 0
+    level-max 0
+    inn-price 30
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Horunka Forest" {
+    kind "field"
+    safe #false
+    level-min 3
+    level-max 6
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 40
+    respawn-per-hour 10
+    encounter-table "Horunka Forest"
+}
+
+location "Hidden Hollow" {
+    kind "field"
+    safe #false
+    level-min 4
+    level-max 7
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 12
+    respawn-per-hour 1
+    encounter-table "Hidden Hollow"
+    hidden #true
+    difficulty 450
+}
+
+location "East Hills" {
+    kind "field"
+    safe #false
+    level-min 5
+    level-max 8
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 32
+    respawn-per-hour 8
+    encounter-table "East Hills"
+}
+
+location "Tolbana" {
+    kind "town"
+    safe #true
+    level-min 0
+    level-max 0
+    inn-price 60
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Town Watch Beat" {
+    kind "labyrinth"
+    safe #false
+    level-min 6
+    level-max 8
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Town Watch Beat"
+}
+
+location "Kobold Warrens" {
+    kind "labyrinth"
+    safe #false
+    level-min 7
+    level-max 9
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Kobold Warrens"
+}
+
+location "Sunken Spider Den" {
+    kind "labyrinth"
+    safe #false
+    level-min 8
+    level-max 10
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Sunken Spider Den"
+}
+
+location "Burrow Depths" {
+    kind "labyrinth"
+    safe #false
+    level-min 9
+    level-max 11
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Burrow Depths"
+}
+
+location "Illfang's Chamber" {
+    kind "boss"
+    safe #false
+    level-min 0
+    level-max 0
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "route-0" {
+    from "Town of Beginnings"
+    to "West Field"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "route-1" {
+    from "West Field"
+    to "Horunka"
+    minutes 60
+    hidden #false
+    encounter-rate 1
+}
+
+edge "route-2" {
+    from "Horunka"
+    to "Horunka Forest"
+    minutes 20
+    hidden #false
+    encounter-rate 1
+}
+
+edge "route-3" {
+    from "Horunka Forest"
+    to "Hidden Hollow"
+    minutes 40
+    hidden #true
+    encounter-rate 1
+}
+
+edge "route-4" {
+    from "Horunka"
+    to "East Hills"
+    minutes 90
+    hidden #false
+    encounter-rate 1
+}
+
+edge "route-5" {
+    from "Town of Beginnings"
+    to "East Hills"
+    minutes 240
+    hidden #false
+    encounter-rate 1
+}
+
+edge "route-6" {
+    from "East Hills"
+    to "Tolbana"
+    minutes 60
+    hidden #false
+    encounter-rate 1
+}
+
+edge "route-7" {
+    from "Tolbana"
+    to "Town Watch Beat"
+    minutes 30
+    hidden #false
+    encounter-rate 1
+}
+
+edge "route-8" {
+    from "Town Watch Beat"
+    to "Kobold Warrens"
+    minutes 30
+    hidden #true
+    encounter-rate 1
+}
+
+edge "route-9" {
+    from "Kobold Warrens"
+    to "Sunken Spider Den"
+    minutes 30
+    hidden #true
+    encounter-rate 1
+}
+
+edge "route-10" {
+    from "Sunken Spider Den"
+    to "Burrow Depths"
+    minutes 30
+    hidden #true
+    encounter-rate 1
+}
+
+edge "route-11" {
+    from "Burrow Depths"
+    to "Illfang's Chamber"
+    minutes 30
+    hidden #true
+    encounter-rate 1
+}
+
+vendor "tob-general" {
+    location "Town of Beginnings"
+    smith #false
+    stock "Recruit's Practice Blade" price=100
+    stock "Novice's Traveling Cloak" price=150
+    stock "Herbal Draught" price=50
+    stock "Blank Page" price=20
+}
+
+vendor "horunka-potions" {
+    location "Horunka"
+    smith #false
+    stock "Herbal Draught" price=50
+    stock "Blank Page" price=20
+}
+
+vendor "tolbana-general" {
+    location "Tolbana"
+    smith #false
+    stock "Tolbana Iron Sword" price=900
+    stock "Kobold Hide Vest" price=700
+    stock "Herbal Draught" price=50
+    stock "Blank Page" price=20
+}
+
+vendor "tolbana-smith" {
+    location "Tolbana"
+    smith #true
+}
+
+// What is met where.
+encounter-table "West Field" {
+    group "Frenzy Boar" count=1 weight=60
+    group "Frenzy Boar" count=2 weight=20
+    group "Dire Wolf" count=1 weight=20
+}
+
+encounter-table "Horunka Forest" {
+    group "Little Nepent" count=1 weight=65
+    group "Little Nepent" count=2 weight=20
+    group "Flowering Nepent" count=1 weight=5
+    group "Dire Wolf" count=2 weight=10
+}
+
+encounter-table "Hidden Hollow" {
+    group "Warren Burrower" count=1 weight=60
+    group "Warren Burrower" count=2 weight=40
+}
+
+encounter-table "East Hills" {
+    group "Thornback Wasp" count=2 weight=60
+    group "Hill Wolf" count=2 weight=40
+}
+
+encounter-table "Town Watch Beat" {
+    group "Ruin Kobold Sentry" count=1 weight=50
+    group "Ruin Kobold Sentry" count=2 weight=35
+    group "Ruin Kobold Sentry" count=3 weight=15
+}
+
+encounter-table "Kobold Warrens" {
+    group "Ruin Kobold Guard" count=1 weight=50
+    group "Ruin Kobold Guard" count=2 weight=35
+    group "Ruin Kobold Guard" count=3 weight=15
+}
+
+encounter-table "Sunken Spider Den" {
+    group "Ruin Kobold Trooper" count=1 weight=50
+    group "Ruin Kobold Trooper" count=2 weight=35
+    group "Ruin Kobold Trooper" count=3 weight=15
+}
+
+encounter-table "Burrow Depths" {
+    group "Ruin Kobold Vanguard" count=1 weight=50
+    group "Ruin Kobold Vanguard" count=2 weight=35
+    group "Ruin Kobold Vanguard" count=3 weight=15
+}

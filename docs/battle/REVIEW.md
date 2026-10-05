@@ -14,7 +14,7 @@ listed. Nothing here waits for feedback.
 - Balance of the first duel content is relational, not tuned for feel: armor is very
   strong (a mail shirt alone takes a mirror duel from 50% to 75%), a sword does almost
   nothing to mail or plate, and a rate advantage of 20% wins 85% of duels. All three
-  are authored numbers in `content/battle/`.
+  are authored numbers in `content/rules/battle/`.
 
 ## M0. Kernel
 
@@ -132,7 +132,7 @@ listed. Nothing here waits for feedback.
   and flight was free whatever the difference in level.
 - Floor 1 has twelve monsters on four body plans (the boar's, the wolf's, a plant, a
   wasp) and the kobold family, three swords, three coats and the draught, in
-  `content/battle/floor1.kdl`. Each monster has a telegraphed heavy attack aimed at a
+  `content/floors/1/`. Each monster has a telegraphed heavy attack aimed at a
   limb. Someone with the searching skill reads it in time to step out of it, which is
   what that skill now does in a fight.
 - A kept fight is stored as what went into it (a few hundred bytes a combatant) and

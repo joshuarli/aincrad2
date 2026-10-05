@@ -280,7 +280,7 @@ Conventions:
 | `check` | `lint` (clippy, float ban, `oxlint --type-aware`) + `typecheck` + `contracts-check` |
 | `test` | cargo tests + vitest (via `deno task test`) |
 | `codegen` | regenerate contracts |
-| `content` | compile `content/$(PACK)` |
+| `content` | compile the world, battle and narration packs from `content/` |
 | `wasm-check` | the wasm-ok crates build for `wasm32-unknown-unknown` |
 | `wasm` | build the browser module into `web/packages/engine/pkg` |
 | `determinism` | determinism-seed check: native ×2 and wasip1 hashes must match |

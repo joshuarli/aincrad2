@@ -1,0 +1,280 @@
+pack "battle"
+
+// What anyone can do whatever they hold: guard, give ground, speak, use what they carry.
+
+cue "turning-to-run"
+cue "hands-raised"
+cue "reaching-down"
+cue "kneeling-down"
+cue "closing-in"
+cue "backing-off"
+cue "stepping-between"
+cue "drawing-breath"
+cue "jaws-open"
+cue "hauling-up"
+cue "bottle-raised"
+cue "binding"
+cue "arm-cocked"
+cue "phial-uncorked"
+cue "hand-to-belt"
+
+// Holding a guard: blows that land while it is up are soaked by whatever is in hand.
+ability "guard" tags="defensive" {
+    intent "defense"
+    phases startup=2 active=12 recovery=2
+    cost stamina=3
+    overdraw
+    effect "apply-status" "guarding" ticks=12 who="actor"
+}
+
+// A short window of avoidance that has to be timed, then a moment off balance.
+ability "dodge" tags="defensive" {
+    intent "defense"
+    phases startup=1 active=6 recovery=3
+    cost stamina=8
+    effect "apply-status" "dodging" ticks=6 who="actor"
+}
+
+ability "wait" {
+    intent "idle"
+    phases startup=0 active=8 recovery=0
+}
+
+// Holding still for a moment to see what the other commits to.
+ability "watch" tags="defensive" {
+    intent "idle"
+    phases startup=0 active=4 recovery=0
+}
+
+ability "flee" tags="movement" {
+    intent "escape"
+    phases startup=6 recovery=10
+    effect "flee"
+    telegraph at=0 cue="turning-to-run" specificity=1
+    interrupt by="stagger"
+}
+
+ability "surrender" tags="speech" {
+    intent "escape"
+    phases startup=4 recovery=6
+    effect "surrender"
+    telegraph at=0 cue="hands-raised" specificity=1
+}
+
+// Stooping for a dropped weapon: a long moment with nothing between the fighter and a blow.
+ability "recover-weapon" tags="recovery" {
+    intent "support"
+    phases startup=12 recovery=6
+    requires "has-tag(disarmed)"
+    effect "rearm"
+    telegraph at=0 cue="reaching-down" specificity=1
+    interrupt by="stagger damage"
+}
+
+// Kneeling over a fallen ally to stop the worst of it: long, exposed, and it only halts the decline.
+ability "stabilize" tags="treatment" {
+    intent "treat"
+    phases startup=18 recovery=8
+    selector "ally" range="close"
+    target-requires "and(has-tag(incapacitated), not(has-tag(stabilized)))"
+    effect "stabilize"
+    telegraph at=0 cue="kneeling-down" specificity=1
+    interrupt by="stagger damage"
+}
+
+// Movement along the line. Each step takes time; turning away from an enemy in reach
+// gives them their reaction unless the withdrawal is slow and careful.
+ability "advance" tags="movement" {
+    intent "mobility"
+    phases startup=4 recovery=6
+    selector "enemy" range="9"
+    requires "not(in-range(engaged))"
+    effect "move" dir="toward" bands=1
+    telegraph at=0 cue="closing-in" specificity=1
+}
+
+ability "withdraw" tags="movement" {
+    intent "mobility"
+    phases startup=3 recovery=6
+    effect "move" dir="away" bands=1
+    telegraph at=0 cue="backing-off" specificity=1
+    interrupt by="stagger"
+}
+
+ability "disengage" tags="movement" {
+    intent "mobility"
+    phases startup=10 recovery=8
+    effect "move" dir="away" bands=1 careful=#true
+    telegraph at=0 cue="backing-off" specificity=1
+    interrupt by="stagger damage"
+}
+
+// Standing ready to step in front of blows meant for someone else.
+ability "protect" tags="defensive" {
+    intent "support"
+    phases startup=2 active=40 recovery=4
+    cost stamina=4
+    selector "ally" range="engaged"
+    effect "protect" status="protecting" ticks=42
+    telegraph at=0 cue="stepping-between" specificity=1
+}
+
+// A shout that steadies whoever can hear it.
+ability "rally" tags="speech" {
+    intent "speech" "support"
+    phases startup=3 recovery=6
+    selector "allies" range="close"
+    effect "restore" gauge="morale" amount=22
+    telegraph at=0 cue="drawing-breath" specificity=1
+    cooldown 90
+}
+
+// Beasts.
+ability "bite" tags="melee basic natural" {
+    intent "damage" "single"
+    phases startup=8 resolve=2 recovery=14
+    cost stamina=5
+    overdraw
+    selector "enemy"
+    effect "damage" scale=1000
+    telegraph at=0 cue="jaws-open" specificity=1
+    interrupt by="stagger"
+}
+
+ability "parting-snap" tags="melee counter natural" {
+    intent "damage" "single"
+    selector "enemy"
+    cost stamina=3
+    effect "damage" scale=800
+    reaction on="leaves-reach" delay=5
+}
+
+// Getting a stabilized companion back on their feet: they rise with very little left.
+ability "rouse" tags="treatment" {
+    intent "treat"
+    phases startup=14 recovery=8
+    cost stamina=6
+    selector "ally" range="close"
+    target-requires "has-tag(stabilized)"
+    effect "rouse" vitality=15
+    telegraph at=0 cue="hauling-up" specificity=1
+    interrupt by="stagger damage"
+}
+
+// Items are abilities. A draught is slow to drink, wasted if the drinker is struck, and
+// restores strength, never structure.
+ability "drink-draught" tags="item potion" {
+    intent "heal"
+    phases startup=20 recovery=6
+    effect "heal" amount=40 who="actor"
+    telegraph at=0 cue="bottle-raised" specificity=1
+    interrupt by="stagger damage"
+}
+
+// Closing a bleeding wound: treatment, not healing.
+ability "bind-wound" tags="item treatment" {
+    intent "treat"
+    phases startup=16 recovery=6
+    selector "ally" range="engaged"
+    target-requires "cmp(gauge-share(blood), lt, const(1000))"
+    effect "treat" class="bleed"
+    telegraph at=0 cue="binding" specificity=1
+    interrupt by="stagger damage" refund=#true
+}
+
+// A flask of burning oil: everyone in the band it lands in.
+ability "throw-flask" tags="item thrown area" {
+    intent "damage" "area"
+    phases startup=8 recovery=12
+    selector "enemy" range="close" shape="lane(0)"
+    effect "damage" power=10 channel="fire" accuracy=10 {
+        on-hit {
+            effect "apply-status" "burning" ticks=40
+        }
+    }
+    telegraph at=0 cue="arm-cocked" specificity=1
+}
+
+ability "throw-smoke" tags="item thrown" {
+    intent "control" "area"
+    phases startup=6 recovery=10
+    selector "enemy" range="close"
+    effect "zone" state="smoke"
+    telegraph at=0 cue="arm-cocked" specificity=1
+}
+
+ability "throw-net" tags="item thrown" {
+    intent "control" "single"
+    phases startup=9 recovery=12
+    selector "enemy" range="close"
+    effect "apply-status" "netted" ticks=60
+    telegraph at=0 cue="arm-cocked" specificity=1
+}
+
+ability "coat-blade" tags="item coating" {
+    intent "support"
+    phases startup=14 recovery=4
+    effect "apply-status" "coated-venom" ticks=300 who="actor"
+    telegraph at=0 cue="phial-uncorked" specificity=1
+    interrupt by="stagger damage" refund=#true
+}
+
+// Putting away what is in hand and drawing what hangs at the belt.
+ability "draw-sidearm" tags="equipment" {
+    intent "support"
+    phases startup=8 recovery=4
+    requires "has-tag(sidearm)"
+    effect "swap"
+    telegraph at=0 cue="hand-to-belt" specificity=1
+    interrupt by="stagger"
+}
+
+// A bitter tonic: quicker for a while.
+ability "drink-tonic" tags="item potion-tonic" {
+    intent "support"
+    phases startup=16 recovery=6
+    effect "apply-status" "hasted" ticks=120 who="actor"
+    telegraph at=0 cue="bottle-raised" specificity=1
+    interrupt by="stagger damage"
+}
+
+// A jeer that leaves one enemy wanting the speaker and nobody else, for a while. Alone
+// there is nobody to draw it away from.
+ability "taunt" tags="speech" {
+    intent "speech"
+    phases startup=3 recovery=5
+    selector "enemy" range="close"
+    requires "cmp(count(allies), ge, const(1))"
+    effect "apply-status" "taunted" ticks=60
+    cooldown 120
+}
+
+// A shout about a blow a companion may not have seen coming: when it lands, and what it
+// is where the one shouting can tell.
+ability "warning" tags="speech" {
+    intent "speech"
+    phases startup=1 recovery=3
+    selector "allies" range="close"
+    effect "warn"
+    cooldown 20
+}
+
+// Telling the others what one is sure of about what they are facing. Said once: after
+// that they have heard it.
+ability "call-out" tags="speech" {
+    intent "speech"
+    phases startup=3 recovery=3
+    selector "allies" range="close"
+    effect "tell" share=700
+    charges 1
+}
+
+// A leader naming who everyone is to go for. From anyone else it would be a suggestion.
+ability "order" tags="speech" {
+    intent "speech"
+    phases startup=2 recovery=4
+    selector "enemy" range="far"
+    requires "leads"
+    effect "order"
+    cooldown 100
+}

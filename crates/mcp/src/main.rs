@@ -19,7 +19,7 @@ use serde_json::{Value, json};
 struct Args {
     #[arg(long)] content: PathBuf,
     /// The battle rules fights are resolved under: a directory of rules or a compiled pack.
-    #[arg(long, default_value = "content/battle")] battle_content: PathBuf,
+    #[arg(long, default_value = "content")] battle_content: PathBuf,
     #[arg(long)] seed: u64,
     #[arg(long)] external: u32,
     #[arg(long)] run: PathBuf,
@@ -162,8 +162,8 @@ mod tests {
     #[test]
     fn a_fight_is_played_to_its_end_through_the_tools_every_controller_has() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let content = a2_cardinal::compile(&root.join("content/floor1")).unwrap();
-        let battle = a2_cardinal::battle::compile_battle_unlocked(&root.join("content/battle")).unwrap().0;
+        let content = a2_cardinal::compile(&root.join("content")).unwrap();
+        let battle = a2_cardinal::battle::compile_battle_unlocked(&root.join("content")).unwrap().0;
         let mut world = World::new(&content, &battle, 1);
         let player = PlayerId(0);
         world.setup_external(player, 0).unwrap();

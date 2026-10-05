@@ -33,7 +33,7 @@ make check test determinism
 ## Headless tools
 
 ```sh
-cargo run -p a2-cardinal -- build content/floor1 --out /tmp/floor1.pack
+cargo run -p a2-cardinal -- build content --out /tmp/floor1.pack
 cargo run -p a2-worldlab -- run --seed 1 --output runs/seed-1
 cargo run -p a2-worldlab -- summary runs/seed-1
 cargo run -p a2-worldlab -- sample runs/seed-1 --alive 5 --dead 5 --why
@@ -41,7 +41,7 @@ cargo run -p a2-worldlab -- verify runs/seed-1
 cargo run -p a2-worldlab -- batch --seeds 1..20 --output runs/baseline
 cargo run -p a2-worldlab -- compare runs/baseline runs/variant
 cargo run -p a2-worldlab -- play --as 0 --seed 1 --output runs/human
-cargo run -p a2-mcp -- --content content/floor1 --seed 1 --external 0 --run runs/mcp
+cargo run -p a2-mcp -- --content content --seed 1 --external 0 --run runs/mcp
 ```
 
 Use `worldlab --help` for chronicle, item provenance, fact propagation,

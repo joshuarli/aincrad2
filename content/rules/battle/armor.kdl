@@ -1,0 +1,114 @@
+pack "battle"
+
+// Armor as kinds, not as named pieces: padded, mail and plate for each part of the body.
+
+// Padding: light, soaks bruising blows best.
+equipment "padded-cap" slot="head" integrity=60 encumbrance=5 {
+    armor layer=1 {
+        covers "head" 850
+        protection "slash" 3
+        protection "pierce" 2
+        protection "blunt" 4
+    }
+}
+
+equipment "padded-jack" slot="torso" integrity=80 encumbrance=10 {
+    armor layer=1 {
+        covers "torso" 900
+        protection "slash" 3
+        protection "pierce" 2
+        protection "blunt" 4
+    }
+}
+
+equipment "padded-sleeves" slot="arms" integrity=60 encumbrance=5 {
+    armor layer=1 {
+        covers "arm" 800
+        protection "slash" 3
+        protection "pierce" 2
+        protection "blunt" 4
+    }
+}
+
+equipment "padded-leggings" slot="legs" integrity=60 encumbrance=5 {
+    armor layer=1 {
+        covers "leg" 800
+        protection "slash" 3
+        protection "pierce" 2
+        protection "blunt" 4
+    }
+}
+
+// Mail: turns edges, lets points and weight through.
+equipment "mail-coif" slot="head" integrity=120 encumbrance=10 {
+    armor layer=2 {
+        covers "head" 800
+        protection "slash" 8
+        protection "pierce" 4
+        protection "blunt" 3
+    }
+}
+
+equipment "mail-shirt" slot="torso" integrity=160 encumbrance=25 {
+    armor layer=2 {
+        covers "torso" 900
+        protection "slash" 8
+        protection "pierce" 4
+        protection "blunt" 3
+    }
+}
+
+equipment "mail-sleeves" slot="arms" integrity=110 encumbrance=10 {
+    armor layer=2 {
+        covers "arm" 800
+        protection "slash" 8
+        protection "pierce" 4
+        protection "blunt" 3
+    }
+}
+
+equipment "mail-chausses" slot="legs" integrity=110 encumbrance=15 {
+    armor layer=2 {
+        covers "leg" 800
+        protection "slash" 8
+        protection "pierce" 4
+        protection "blunt" 3
+    }
+}
+
+// Plate: stops nearly everything it covers, and has gaps.
+equipment "plate-helm" slot="head" integrity=160 encumbrance=15 {
+    armor layer=3 {
+        covers "head" 850
+        protection "slash" 11
+        protection "pierce" 8
+        protection "blunt" 6
+    }
+}
+
+equipment "plate-cuirass" slot="torso" integrity=220 encumbrance=35 {
+    armor layer=3 {
+        covers "torso" 900
+        protection "slash" 11
+        protection "pierce" 8
+        protection "blunt" 6
+    }
+}
+
+equipment "plate-vambraces" slot="arms" integrity=140 encumbrance=15 {
+    armor layer=3 {
+        covers "arm" 750
+        protection "slash" 11
+        protection "pierce" 8
+        protection "blunt" 6
+    }
+}
+
+equipment "plate-greaves" slot="legs" integrity=140 encumbrance=20 {
+    armor layer=3 {
+        covers "leg" 750
+        protection "slash" 11
+        protection "pierce" 8
+        protection "blunt" 6
+    }
+}

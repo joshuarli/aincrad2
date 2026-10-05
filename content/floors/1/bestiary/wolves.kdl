@@ -1,0 +1,99 @@
+// Wolves: what the world knows of it, how it fights, and what it is called.
+
+world {
+    monster "Dire Wolf" {
+        level 3
+        hp 104
+        attack 15
+        defense 4
+        col-min 8
+        col-max 16
+        drop "Wolf Fang" chance=700 quantity=1
+    }
+
+    monster "Hill Wolf" {
+        level 7
+        hp 256
+        attack 32
+        defense 11
+        col-min 28
+        col-max 56
+        drop "Wolf Fang" chance=800 quantity=1
+    }
+}
+
+battle {
+    cue "haunches-set"
+    cue "jaws-lunging"
+
+    family "wolf-jaws" {
+        ability "bite"
+        ability "savage"
+        ability "parting-snap"
+    }
+
+    ability "savage" tags="melee heavy natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-10
+        telegraph at=0 cue="haunches-set" specificity=1
+        telegraph at=9 cue="jaws-lunging" specificity=2
+        interrupt by="stagger"
+        cooldown 400
+        aimable
+    }
+
+    equipment "dire-wolf-fangs" slot="jaws" natural=#true {
+        weapon family="wolf-jaws" power=4 channel="pierce" hands=0
+        modifier stat="accuracy" kind="flat" amount=-55
+    }
+
+    equipment "hill-wolf-fangs" slot="jaws" natural=#true {
+        weapon family="wolf-jaws" power=3 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+    }
+
+    species "dire-wolf" body="quadruped" doctrine="mob" bulk=750 tags="beast" mirrors-monster="Dire Wolf" {
+        attribute "might" 7
+        attribute "agility" 11
+        attribute "endurance" 3
+        attribute "perception" 9
+        attribute "experience" 3
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "dire-wolf-fangs"
+        ability "advance"
+    }
+
+    species "hill-wolf" body="quadruped" doctrine="mob" bulk=900 tags="beast" mirrors-monster="Hill Wolf" {
+        attribute "might" 9
+        attribute "agility" 12
+        attribute "endurance" 4
+        attribute "perception" 10
+        attribute "experience" 7
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hill-wolf-fangs"
+        ability "advance"
+    }
+}
+
+text {
+    term "family" "wolf-jaws" "jaw"
+    term "species" "dire-wolf" "dire wolf" plural="dire wolves"
+    term "species" "hill-wolf" "hill wolf" plural="hill wolves"
+    term "equipment" "dire-wolf-fangs" "jaws"
+    term "equipment" "hill-wolf-fangs" "jaws"
+    term "ability" "savage" "lunge for a limb"
+
+    // The first floor's creatures, each by what it strikes with.
+    verbs "fangs" family="wolf-jaws" {
+        tier 0 "snapped at" "nipped" "grazed"
+        tier 1 "bit" "snapped at" "tore at" "caught" "worried" "nipped hard at"
+        tier 2 "bit deep into" "sank teeth into" "ripped at" "savaged" "tore into"
+        tier 3 "tore open" "mangled" "mauled" "ripped open"
+        finisher "dragged down" "pulled down" "tore down" "finished"
+    }
+}

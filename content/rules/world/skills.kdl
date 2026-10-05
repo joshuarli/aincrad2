@@ -1,0 +1,11 @@
+pack "world"
+
+skill "combat" {
+}
+
+skill "smithing" {
+}
+
+skill "searching" {
+}
+

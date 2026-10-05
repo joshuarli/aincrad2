@@ -97,7 +97,7 @@ attack) are among its event IDs.
 A run directory holds, beside the world pack, the compiled battle pack
 (`battle.pack`) and the narration pack fights are told with
 (`battle-text.pack`); `run`, `batch`, `mvp` and `play` take `--battle-content`
-(default `content/battle`) and `--battle-text` (default `content/battle-text`)
+(default `content`) and `--battle-text` (default `content`)
 and refuse a battle pack that does not cover the world pack. Final run exports
 include `fights.bin` (kept fights, boss attempts among them) as a typed Postcard
 file alongside the chronicle; snapshots retain it. Saved run format 5 and snapshot
@@ -353,7 +353,7 @@ presentation loop quick; it does not certify the release performance gate.
 The equivalent CLI is:
 
 ```sh
-worldlab mvp --seed 1 --content content/floor1 --day-cap 365 -o runs/my-world
+worldlab mvp --seed 1 --content content --day-cap 365 -o runs/my-world
 worldlab history runs/my-world -o runs/my-world/history.html
 ```
 

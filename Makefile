@@ -8,7 +8,6 @@ MAKEFLAGS += --no-print-directory
 
 WASM_BINDGEN_VERSION := 0.2.129   # must equal the wasm-bindgen pin in Cargo.toml
 SEED ?= 1
-PACK ?= floor1
 
 .PHONY: help setup wasm-tools check lint lint-floats typecheck test codegen \
         contracts-check content battle-content battle-check wasm-check wasm wasip1 determinism run probe mvp web ci clean
@@ -63,20 +62,20 @@ probe: ## Fast three-seed population diagnostic; full acceptance checks remain r
 		cp -R content "$$probe_source/content"; \
 		cp target/iteration/worldlab "$$probe_source/worldlab"; \
 		status=0; \
-		"$$probe_source/worldlab" batch --content "$$probe_source/content/floor1" --seeds 1,2,42 --day-cap 60 -o "$$probe_dir" || status=$$?; \
+		"$$probe_source/worldlab" batch --content "$$probe_source/content" --seeds 1,2,42 --day-cap 60 -o "$$probe_dir" || status=$$?; \
 		if test -d "$$probe_dir"; then mv "$$probe_source/content" "$$probe_source/worldlab" "$$probe_dir/"; rmdir "$$probe_source"; fi; \
 		python3 experiments/acceptance.py --batch "$$probe_dir" --reference-run "$$probe_dir/s1" || status=$$?; \
 		exit $$status
 
 # ── builds ────────────────────────────────────────────────────────────────────
-content: battle-content ## Compile content/$(PACK) and the battle packs into target/content/
-	cargo run --quiet --release -p a2-cardinal -- build content/$(PACK) -o target/content/$(PACK).pack
+content: battle-content ## Compile the world pack and the battle packs from content/ into target/content/
+	cargo run --quiet --release -p a2-cardinal -- build content -o target/content/world.pack
 
-battle-content: ## Compile content/battle, content/battle-text and the battle scenarios into target/content/
-	cargo run --quiet --release -p a2-cardinal -- build-battle content/battle -o target/content/battle.pack
-	cargo run --quiet --release -p a2-cardinal -- build-battle-text content/battle-text \
+battle-content: ## Compile the battle and narration packs from content/ and the battle scenarios into target/content/
+	cargo run --quiet --release -p a2-cardinal -- build-battle content -o target/content/battle.pack
+	cargo run --quiet --release -p a2-cardinal -- build-battle-text content \
 		--battle-pack target/content/battle.pack -o target/content/battle-text.pack
-	cargo run --quiet --release -p a2-cardinal -- build-battle content/battle --with tests/battle/content -o target/content/battle-test.pack
+	cargo run --quiet --release -p a2-cardinal -- build-battle content --with tests/battle/content -o target/content/battle-test.pack
 	cargo run --quiet --release -p a2-cardinal -- build-scenarios tests/battle/scenarios \
 		--battle-pack target/content/battle-test.pack -o target/content/scenarios.pack
 
@@ -102,17 +101,17 @@ determinism: ## Determinism seeds and battle scenarios: native ×2 (+ wasip1 if 
 	cargo xtask determinism $(if $(REQUIRE_WASM),--require-wasm,)
 
 # ── running ───────────────────────────────────────────────────────────────────
-run: ## worldlab run (SEED=n PACK=name)
-	cargo run --quiet --release -p a2-worldlab -- run --seed $(SEED) --content content/$(PACK)
+run: ## worldlab run (SEED=n)
+	cargo run --quiet --release -p a2-worldlab -- run --seed $(SEED) --content content
 
-mvp: ## Simulate one world and write its offline HTML history (SEED=n PACK=name)
+mvp: ## Simulate one world and write its offline HTML history (SEED=n)
 	cargo build --profile iteration -p a2-worldlab
 	@mkdir -p runs
 	@set -eu; mvp_dir=$$(mktemp -d runs/mvp.XXXXXX); \
 		rmdir "$$mvp_dir"; \
 		mvp_source=$$(mktemp -d runs/mvp-source.XXXXXX); \
 		cp target/iteration/worldlab "$$mvp_source/worldlab"; \
-		"$$mvp_source/worldlab" mvp --seed $(SEED) --content content/$(PACK) -o "$$mvp_dir"; \
+		"$$mvp_source/worldlab" mvp --seed $(SEED) --content content -o "$$mvp_dir"; \
 		mv "$$mvp_source/worldlab" "$$mvp_dir/worldlab"; \
 		rmdir "$$mvp_source"; \
 		printf 'Open %s/history.html in your browser.\n' "$$mvp_dir"

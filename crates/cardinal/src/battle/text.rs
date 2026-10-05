@@ -261,14 +261,14 @@ fn storylet<'a>(source: &'a SourceNode, names: &PackNames<'_>) -> Result<Draft<'
 /// `<dir>/ids.lock` only after validation succeeds.
 pub fn compile_text(dir: &Path, pack: &BattlePack) -> Result<NarrationPack> {
     let (text, lock) = compile_text_unlocked(dir, pack)?;
-    write_lock(&dir.join("ids.lock"), &lock)?;
+    write_lock(&crate::source::lock_path(dir, crate::source::Facet::Text)?, &lock)?;
     Ok(text)
 }
 
 pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(NarrationPack, String)> {
-    let (nodes, sources) = read_pack(dir, CATEGORIES, SINGLETONS)?;
+    let (nodes, sources) = read_pack(dir, crate::source::Facet::Text, CATEGORIES, SINGLETONS)?;
     let names = PackNames { pack };
-    let mut text = NarrationPack { name: dir.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(), sources, battle: pack.fingerprint(), beat_threshold: 400, line_threshold: 100, summary_limit: 12, promote_threshold: 600, weights: vec![-1; KINDS], ..NarrationPack::default() };
+    let mut text = NarrationPack { name: crate::source::pack_name(dir)?, sources, battle: pack.fingerprint(), beat_threshold: 400, line_threshold: 100, summary_limit: 12, promote_threshold: 600, weights: vec![-1; KINDS], ..NarrationPack::default() };
     let of = |category: &'static str| nodes.iter().filter(move |source| source.category() == category);
     let located = |category: &str| -> miette::Report { nodes.iter().find(|source| source.category() == category).map_or_else(|| miette!("{}: narration pack", dir.display()), |source| source.error("in this pack")) };
 
@@ -420,17 +420,19 @@ mod tests {
     use std::path::PathBuf;
 
     fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).expect("workspace root").to_path_buf() }
-    fn battle() -> BattlePack { super::super::compile_battle_unlocked(&root().join("content/battle")).unwrap().0 }
+    fn battle() -> BattlePack { super::super::compile_battle_unlocked(&root().join("content")).unwrap().0 }
 
     /// A scratch copy of the shipped narration with one more file.
     fn with_extra(name: &str, extra: &str, drop: Option<&str>) -> (PathBuf, String) {
         let dir = std::env::temp_dir().join(format!("a2-battle-text-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        for path in crate::source::source_files(&root().join("content/battle-text")).unwrap() {
-            let mut text = std::fs::read_to_string(&path).unwrap();
-            if let Some(drop) = drop { text = text.lines().filter(|line| !line.contains(drop)).collect::<Vec<_>>().join("\n"); }
-            std::fs::write(dir.join(path.file_name().unwrap()), text).unwrap();
+        crate::source::export_facet(&root().join("content"), "text", &dir).unwrap();
+        if let Some(drop) = drop {
+            for path in crate::source::source_files(&dir).unwrap() {
+                let text = std::fs::read_to_string(&path).unwrap();
+                std::fs::write(&path, text.lines().filter(|line| !line.contains(drop)).collect::<Vec<_>>().join("\n")).unwrap();
+            }
         }
         std::fs::write(dir.join("zz-extra.kdl"), extra).unwrap();
         let result = compile_text_unlocked(&dir, &battle());
@@ -440,12 +442,12 @@ mod tests {
 
     #[test]
     fn the_shipped_narration_compiles_roundtrips_and_matches_its_committed_lock() {
-        let dir = root().join("content/battle-text");
+        let dir = root().join("content");
         let pack = battle();
         let (text, lock) = compile_text_unlocked(&dir, &pack).unwrap();
         assert_eq!(NarrationPack::from_bytes(&text.to_bytes()).unwrap(), text);
         assert_eq!(text.battle, pack.fingerprint());
-        assert_eq!(lock, std::fs::read_to_string(dir.join("ids.lock")).unwrap().replace("\r\n", "\n"), "content/battle-text/ids.lock is stale: rebuild the pack and commit it");
+        assert_eq!(lock, std::fs::read_to_string(dir.join("text.ids.lock")).unwrap().replace("\r\n", "\n"), "content/text.ids.lock is stale: rebuild the pack and commit it");
         assert_eq!(text.weights.len(), KINDS);
     }
 
@@ -455,10 +457,10 @@ mod tests {
         assert!(error.contains("`died` has none"), "{error}");
         let _ = std::fs::remove_dir_all(dir);
         // Without its unconditional phrase, a kind could be left with nothing to say.
-        let (mut text, _) = compile_text_unlocked(&root().join("content/battle-text"), &battle()).unwrap();
+        let (mut text, _) = compile_text_unlocked(&root().join("content"), &battle()).unwrap();
         let fled = text.key("fled").unwrap();
         text.phrases.retain(|phrase| phrase.key != fled || !phrase.when.is_empty());
-        let error = format!("{:?}", check(&text, &[], Path::new("content/battle-text")).unwrap_err());
+        let error = format!("{:?}", check(&text, &[], Path::new("content")).unwrap_err());
         assert!(error.contains("`fled` has no fallback template"), "{error}");
     }
 
@@ -498,7 +500,7 @@ mod tests {
 
     #[test]
     fn a_sound_storylet_compiles_with_its_roles_as_holes_and_a_dense_id_in_the_lock() {
-        let dir = root().join("content/battle-text");
+        let dir = root().join("content");
         let (shipped, _) = compile_text_unlocked(&dir, &battle()).unwrap();
         let (scratch, error) = with_extra("storylet-ok", &storylet_source("observe", SOUND, TOLD), None);
         assert!(error.is_empty(), "{error}");
@@ -516,7 +518,7 @@ mod tests {
 
     #[test]
     fn the_shipped_storylets_are_the_first_ten_shapes_each_with_three_ways_to_say_it() {
-        let (text, _) = compile_text_unlocked(&root().join("content/battle-text"), &battle()).unwrap();
+        let (text, _) = compile_text_unlocked(&root().join("content"), &battle()).unwrap();
         for shape in ["first-blood", "rescue", "last-stand", "disarm", "comeback", "telegraph-punished", "friendly-fire", "rout-cascade", "ironic-reversal", "near-miss-spoil"] {
             let found: Vec<&Storylet> = text.storylets.iter().filter(|storylet| storylet.name.starts_with(shape)).collect();
             assert!(!found.is_empty(), "no storylet for {shape}");
@@ -591,7 +593,7 @@ mod tests {
 
     #[test]
     fn the_knowledge_shapes_ship_with_the_plainer_readings_they_replace() {
-        let (text, _) = compile_text_unlocked(&root().join("content/battle-text"), &battle()).unwrap();
+        let (text, _) = compile_text_unlocked(&root().join("content"), &battle()).unwrap();
         let id = |name: &str| text.storylets.iter().position(|storylet| storylet.name == name).unwrap_or_else(|| panic!("no storylet {name}")) as u16;
         for shape in ["tell-recognized", "wrong-briefing", "wrong-briefing-disaster", "pattern-exploited", "conditioned-counter"] {
             let variants: usize = text.phrases.iter().filter(|phrase| phrase.key == text.storylets[usize::from(id(shape))].present).map(|phrase| phrase.texts.len()).sum();

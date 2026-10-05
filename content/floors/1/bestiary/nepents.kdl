@@ -1,0 +1,114 @@
+// Nepents: what the world knows of it, how it fights, and what it is called.
+
+world {
+    monster "Little Nepent" {
+        level 4
+        hp 144
+        attack 20
+        defense 6
+        col-min 12
+        col-max 24
+        drop "Wolf Fang" chance=300 quantity=1
+    }
+
+    monster "Flowering Nepent" {
+        level 5
+        hp 192
+        attack 24
+        defense 8
+        col-min 20
+        col-max 40
+        drop "Nepent Ovule" chance=1000 quantity=1
+    }
+}
+
+battle {
+    cue "vine-drawn-back"
+    cue "vine-whipping"
+    cue "vines-coiling"
+    cue "vines-coming-down"
+
+    family "lash" {
+        ability "lash"
+        ability "vine-slam"
+    }
+
+    ability "lash" tags="melee basic natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000
+        telegraph at=0 cue="vine-drawn-back" specificity=1
+        telegraph at=6 cue="vine-whipping" specificity=2
+        interrupt by="stagger"
+    }
+
+    ability "vine-slam" tags="melee heavy natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-10
+        telegraph at=0 cue="vines-coiling" specificity=1
+        telegraph at=12 cue="vines-coming-down" specificity=2
+        interrupt by="stagger"
+        cooldown 400
+        aimable
+    }
+
+    equipment "nepent-vines" slot="vines" natural=#true {
+        weapon family="lash" power=4 channel="slash" hands=0
+        modifier stat="accuracy" kind="flat" amount=-31
+    }
+
+    equipment "flowering-vines" slot="vines" natural=#true {
+        weapon family="lash" power=4 channel="slash" hands=0
+        modifier stat="accuracy" kind="flat" amount=-31
+    }
+
+    species "little-nepent" body="plant" doctrine="mob" bulk=800 tags="plant" mirrors-monster="Little Nepent" {
+        attribute "might" 7
+        attribute "agility" 10
+        attribute "endurance" 3
+        attribute "perception" 7
+        attribute "experience" 4
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "nepent-vines"
+        natural "nepent-maw"
+        ability "advance"
+    }
+
+    species "flowering-nepent" body="plant" doctrine="mob" bulk=900 tags="plant" mirrors-monster="Flowering Nepent" {
+        attribute "might" 8
+        attribute "agility" 10
+        attribute "endurance" 4
+        attribute "perception" 7
+        attribute "experience" 5
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "flowering-vines"
+        natural "nepent-maw"
+        ability "advance"
+    }
+}
+
+text {
+    term "family" "lash" "vine"
+    term "species" "little-nepent" "little nepent"
+    term "species" "flowering-nepent" "flowering nepent"
+    term "equipment" "nepent-vines" "vines"
+    term "equipment" "flowering-vines" "vines"
+    term "ability" "lash" "lash"
+    term "ability" "vine-slam" "falling coil of vine"
+
+    verbs "vines" family="lash" {
+        tier 0 "flicked" "brushed" "grazed"
+        tier 1 "lashed" "whipped" "struck" "stung" "caught" "flogged"
+        tier 2 "cut into" "wrapped and wrenched" "laid a welt across" "raked"
+        tier 3 "flayed" "tore open" "crushed"
+        finisher "dragged down" "struck down" "finished"
+    }
+}

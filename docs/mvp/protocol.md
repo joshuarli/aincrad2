@@ -247,7 +247,7 @@ sequence of the episode's end, and replay matches them like any others.
 Runs a world in-process and exposes one external player slot per stdio session.
 
 ```
-a2-mcp --content content/floor1 --seed 42 --external 17 --run runs/mcp-42
+a2-mcp --content content --seed 42 --external 17 --run runs/mcp-42
 ```
 
 The stdio server supports the MCP `2025-11-25` initialization lifecycle,
@@ -343,7 +343,7 @@ being verified and the corresponding content directory:
 
 ```sh
 python3 experiments/external_replay.py --worldlab target/release/worldlab \
-  --content content/floor1 --output runs/external-replay-final
+  --content content --output runs/external-replay-final
 ```
 
 The output directory must be new. The script copies the binary into it, reads

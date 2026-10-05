@@ -1,0 +1,26 @@
+pack "world"
+
+population {
+    count 100
+    beta-count 10
+    start "Town of Beginnings"
+    start-minute 1080
+    wallet 300
+    weapon "Recruit's Practice Blade"
+    potion "Herbal Draught"
+    potion-count 2
+    combat-skill "combat"
+    friend-count 20
+    friend-min 2
+    friend-max 5
+    trait "boldness" 0 500 1000
+    trait "ambition" 0 500 1000
+    trait "curiosity" 0 500 1000
+    trait "sociability" 0 500 1000
+    trait "loyalty" 0 500 1000
+    trait "greed" 0 500 1000
+    beta-trait "boldness" 200 700 1000
+    beta-trait "ambition" 300 750 1000
+    given-names "Haruto" "Yuto" "Sota" "Ren" "Sora" "Kaito" "Daiki" "Sho" "Takumi" "Hayato" "Kenta" "Riku" "Tatsuya" "Shun" "Kota" "Daichi" "Yuki" "Hina" "Sakura" "Akari" "Mio" "Nanami" "Misaki" "Ayaka" "Kaede" "Yuna" "Koharu" "Honoka" "Aoi" "Rin" "Mei" "Yui" "Taro" "Jiro" "Saburo" "Shigeru" "Emiko" "Noriko" "Keiko" "Akira"
+    family-names "Sato" "Suzuki" "Takahashi" "Tanaka" "Watanabe" "Yamamoto" "Nakamura" "Kobayashi" "Ito" "Kato" "Yoshida" "Yamada" "Sasaki" "Yamaguchi" "Matsumoto" "Inoue" "Kimura" "Hayashi" "Shimizu" "Mori" "Abe" "Ikeda" "Hashimoto" "Ishikawa" "Yamazaki"
+}

@@ -18,6 +18,7 @@ mod source;
 mod tables;
 
 use source::*;
+pub use source::export_facet;
 
 const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name"];
 
@@ -40,12 +41,18 @@ enum IdPolicy {
 fn compile_legacy(dir:&Path)->Result<Content> {compile_using_ids(dir,&[],IdPolicy::LegacyAppendOnly)}
 
 fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Content> {
-    let files=source_files(dir)?;
     let mut nodes=Vec::new();
     let mut sources=Vec::new();
-    for path in &files { read_source(path,dir,false,&mut nodes,&mut sources)?; }
-    for path in overlays { read_source(path,dir,true,&mut nodes,&mut sources)?; }
-    let lock_path=dir.parent().unwrap_or(dir).join("ids.lock");
+    for file in source::read_facet(dir,source::Facet::World)? {
+        sources.push(SourceFile {path:file.path,blake3:file.blake3});
+        absorb(file.nodes,false,&mut nodes)?;
+    }
+    for path in overlays {
+        let parsed=parse_source(path)?;
+        sources.push(SourceFile {path:format!("overlay/{}",path.file_name().unwrap_or_default().to_string_lossy()),blake3:parsed.blake3});
+        absorb(parsed.nodes,true,&mut nodes)?;
+    }
+    let lock_path=source::lock_path(dir,source::Facet::World)?;
     if matches!(policy,IdPolicy::Dense) {
         for source in &nodes {
             if source.node.get("retired").is_some() {return Err(source.error("retirement is disabled; delete the declaration instead"));}
@@ -58,7 +65,7 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
         #[cfg(test)]
         IdPolicy::LegacyAppendOnly=>assign_legacy_ids(&nodes,&lock_path)?,
     };
-    let mut pack=Content::empty(&dir.file_name().map(|n|n.to_string_lossy().into_owned()).unwrap_or_default());
+    let mut pack=Content::empty(&source::pack_name(dir)?);
     pack.meta.sources=sources;
     tables::compile(&nodes,&ids,&mut pack)?;
     tables::validate(&nodes,&pack)?;
@@ -66,11 +73,10 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
     Ok(pack)
 }
 
-fn read_source(path:&Path,dir:&Path,overlay:bool,nodes:&mut Vec<SourceNode>,sources:&mut Vec<SourceFile>)->Result<()> {
-    let parsed=parse_source(path)?;
-    let rel=if overlay { format!("overlay/{}",path.file_name().unwrap_or_default().to_string_lossy()) } else {path.strip_prefix(dir).unwrap_or(path).to_string_lossy().replace('\\',"/")};
-    sources.push(SourceFile {path:rel,blake3:parsed.blake3});
-    for source in parsed.nodes {
+/// Takes one file's declarations into the pack being read. An overlay may patch what
+/// is already there; a pack's own files only declare.
+fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Result<()> {
+    for source in declared {
         let node=&source.node;
         if source.category()=="patch" {
             if !overlay { return Err(source.error("patch is allowed only in an overlay")); }
@@ -190,17 +196,23 @@ mod tests {
         fn new()->Self {
             let root=std::env::temp_dir().join(format!("a2-cardinal-{}-{}",std::process::id(),NEXT.fetch_add(1,Ordering::Relaxed)));
             let dir=root.join("floor1");std::fs::create_dir_all(&dir).unwrap();
-            let original=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1");
-            for entry in std::fs::read_dir(original).unwrap() {let entry=entry.unwrap();std::fs::copy(entry.path(),dir.join(entry.file_name())).unwrap();}
+            // The world's part of the shipped tree, as a directory of that pack alone.
+            source::export_facet(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),"world",&dir).unwrap();
             Self {root,dir}
         }
-        fn replace(&self,file:&str,from:&str,to:&str) {let path=self.dir.join(file);let text=std::fs::read_to_string(&path).unwrap();assert!(text.contains(from));std::fs::write(path,text.replace(from,to)).unwrap();}
+        /// The one file of that name, wherever in the pack it lies.
+        fn file(&self,name:&str)->PathBuf {
+            let found:Vec<_>=source::source_files(&self.dir).unwrap().into_iter().filter(|path|path.file_name().is_some_and(|file|file==name)).collect();
+            assert_eq!(found.len(),1,"one file named {name}");
+            found.into_iter().next().unwrap()
+        }
+        fn replace(&self,file:&str,from:&str,to:&str) {let path=self.file(file);let text=std::fs::read_to_string(&path).unwrap();assert!(text.contains(from));std::fs::write(path,text.replace(from,to)).unwrap();}
     }
     impl Drop for Fixture {fn drop(&mut self){std::fs::remove_dir_all(&self.root).unwrap();}}
 
     impl Fixture {
         fn name_pools(&self,given:Option<&[&str]>,family:Option<&[&str]>) {
-            let path=self.dir.join("population.kdl");
+            let path=self.file("population.kdl");
             let source=std::fs::read_to_string(&path).unwrap().lines().filter(|line|!line.trim_start().starts_with("given-names ") && !line.trim_start().starts_with("family-names ")).collect::<Vec<_>>().join("\n");
             let mut fields=String::new();
             for (name,pool) in [("given-names",given),("family-names",family)] {
@@ -213,7 +225,7 @@ mod tests {
     #[test]
     fn content_deletion_reindexes_dense_tables_and_rebuilds_the_lock() {
         let fixture=Fixture::new();let base=compile(&fixture.dir).unwrap();
-        let path=fixture.dir.join("skills.kdl");let source=std::fs::read_to_string(&path).unwrap();
+        let path=fixture.file("skills.kdl");let source=std::fs::read_to_string(&path).unwrap();
         std::fs::write(&path,format!("skill \"temporary-skill\" {{}}\n{source}")).unwrap();
         let extended=compile(&fixture.dir).unwrap();assert_eq!(extended.skills[0].name,"temporary-skill");
         for skill in &base.skills {assert_eq!(extended.skills[skill.id.index()+1].name,skill.name);}
@@ -288,7 +300,7 @@ mod tests {
         assert!(first.beta_pack.iter().any(|fact|fact.stale));
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
-        for entry in std::fs::read_dir(&fixture.dir).unwrap() {let path=entry.unwrap().path();let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
+        for path in source_files(&fixture.dir).unwrap() {let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
         assert_eq!(first,compile(&fixture.dir).unwrap());
         for (index,location) in first.locations.iter().enumerate(){assert_eq!(location.id.index(),index);}
     }
@@ -296,9 +308,9 @@ mod tests {
     fn the_shared_source_module_reproduces_the_committed_world_lock_and_a_stable_fingerprint() {
         let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap().to_path_buf();
         let committed=std::fs::read(root.join("content/ids.lock")).unwrap();
-        let first=compile(&root.join("content/floor1")).unwrap();
-        assert_eq!(std::fs::read(root.join("content/ids.lock")).unwrap(),committed,"compiling floor1 must not change content/ids.lock");
-        assert_eq!(first.fingerprint(),compile(&root.join("content/floor1")).unwrap().fingerprint());
+        let first=compile(&root.join("content")).unwrap();
+        assert_eq!(std::fs::read(root.join("content/ids.lock")).unwrap(),committed,"compiling the shipped tree must not change content/ids.lock");
+        assert_eq!(first.fingerprint(),compile(&root.join("content")).unwrap().fingerprint());
     }
     #[test]
     fn boss_scouting_waits_for_preparation_in_the_authored_pack() {
@@ -418,7 +430,7 @@ mod tests {
         assert_eq!((tuning.player_upgrade_success_base,tuning.player_upgrade_skill_divisor,tuning.smithing_success_gain_multiplier,tuning.conflicting_evidence_divisor,tuning.misinformation_trust_divisor,tuning.encounter_group_danger_after,tuning.encounter_group_danger_cap),(500,2,2,2,5,2,2));
         assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().tuning,pack.tuning);
         for (name,value) in fields {
-            let fixture=Fixture::new();let path=fixture.dir.join("tuning.kdl");let source=std::fs::read_to_string(&path).unwrap();
+            let fixture=Fixture::new();let path=fixture.file("tuning.kdl");let source=std::fs::read_to_string(&path).unwrap();
             let declaration=format!("    {name} {value}\n");
             std::fs::write(path,source.replacen(&declaration,"",1)).unwrap();
             let error=compile(&fixture.dir).expect_err("every balance coefficient must be authored").to_string();
@@ -484,7 +496,7 @@ mod tests {
     }
     #[test]
     fn legacy_removed_entities_are_rejected_and_additions_append() {
-        let fixture=Fixture::new();let base=compile_legacy(&fixture.dir).unwrap();let path=fixture.dir.join("skills.kdl");let source=std::fs::read_to_string(&path).unwrap();
+        let fixture=Fixture::new();let base=compile_legacy(&fixture.dir).unwrap();let path=fixture.file("skills.kdl");let source=std::fs::read_to_string(&path).unwrap();
         std::fs::write(&path,format!("{source}\nskill \"fourth-skill\" {{}}\n")).unwrap();let extended=compile_legacy(&fixture.dir).unwrap();assert_eq!(extended.skills.len(),base.skills.len()+1);for skill in &base.skills{assert_eq!(&extended.skills[skill.id.index()],skill);}
         std::fs::write(&path,source).unwrap();assert!(compile_legacy(&fixture.dir).unwrap_err().to_string().contains("removed skill fourth-skill"));
     }
@@ -505,12 +517,12 @@ mod tests {
     #[test]
     fn raw_and_expanded_methods_fit_the_intention_budget() {
         let method=|name:&str,goal:&str,count:usize|format!("method {name:?} {{\n for {goal:?}\n min-minutes 60\n{}\n}}\n", " step \"wait\"\n".repeat(count));
-        let fixture=Fixture::new();let path=fixture.dir.join("methods.kdl");let source=std::fs::read_to_string(&path).unwrap();
+        let fixture=Fixture::new();let path=fixture.file("methods.kdl");let source=std::fs::read_to_string(&path).unwrap();
         std::fs::write(&path,format!("{source}{}",method("too-long","level-up",9))).unwrap();
         let error=compile(&fixture.dir).expect_err("nine authored steps must fail").to_string();
         assert!(error.contains("methods.kdl:"));assert!(error.contains("authored steps exceed 8"));
 
-        let fixture=Fixture::new();let path=fixture.dir.join("methods.kdl");let source=std::fs::read_to_string(&path).unwrap();
+        let fixture=Fixture::new();let path=fixture.file("methods.kdl");let source=std::fs::read_to_string(&path).unwrap();
         let parent="method \"expanded-parent\" {\n for \"level-up\"\n min-minutes 60\n step \"wait\"\n step \"acquire-item\" kind=\"subgoal\"\n step \"wait\"\n}\n";
         fixture.replace("goals.kdl","methods \"buy-from-vendor\" \"quest-reward\" \"buy-from-player\"", "methods \"buy-from-vendor\" \"quest-reward\" \"buy-from-player\" \"bounded-child\"");
         std::fs::write(&path,format!("{source}{parent}{}",method("bounded-child","acquire-item",6))).unwrap();
@@ -529,12 +541,12 @@ mod tests {
     }
     #[test]
     fn calibration_warnings_do_not_prevent_experiments() {
-        let fixture=Fixture::new();fixture.replace("monsters.kdl","level 3","level 20");assert!(compile(&fixture.dir).is_ok());
+        let fixture=Fixture::new();fixture.replace("wolves.kdl","level 3","level 20");assert!(compile(&fixture.dir).is_ok());
         let fixture=Fixture::new();fixture.replace("beta-pack.kdl","stale #true","stale #false");assert!(compile(&fixture.dir).is_ok());
     }
     #[test]
     fn legacy_retirement_keeps_table_slots_and_rejects_live_references() {
-        let fixture=Fixture::new();let path=fixture.dir.join("skills.kdl");
+        let fixture=Fixture::new();let path=fixture.file("skills.kdl");
         let source=std::fs::read_to_string(&path).unwrap();std::fs::write(&path,format!("{source}\nskill \"retired-skill\" {{}}\n")).unwrap();
         let before=compile_legacy(&fixture.dir).unwrap();let id=before.skills.last().unwrap().id;
         fixture.replace("skills.kdl","skill \"retired-skill\" {}","skill \"retired-skill\" retired=#true {}");

@@ -71,8 +71,8 @@ Non-goals: real-time input, free 2D movement, animation, tile-grid tactics.
 ## 3. System map
 
 ```
-content/battle/*.kdl ──cardinal──▶ BattlePack (ids, fingerprint, ids.lock)
-content/battle-text/*.kdl ─cardinal──▶ NarrationPack (phrasebook, battle storylets)
+content/rules/battle/*.kdl ──cardinal──▶ BattlePack (ids, fingerprint, ids.lock)
+content/rules/text/*.kdl ─cardinal──▶ NarrationPack (phrasebook, battle storylets)
 
  Setup ───────────────────┐
  (combatants, loadouts,   │      ┌───────────────┐  CombatView   ┌─────────────┐
@@ -533,7 +533,7 @@ observer knew), social stakes (relationship weight, leader involvement) and rari
 using authored weights per event kind and per storylet, exactly as chronicle kinds have
 significance weights today.
 
-Example observe storylet, as `content/battle-text/storylets.kdl` writes them:
+Example observe storylet, as `content/rules/text/storylets.kdl` writes them:
 
 ```kdl
 storylet "rescue-interposed" kind="observe" {
@@ -710,7 +710,7 @@ and envy rules. Loot and XP remain world-side.
 
 ## 8. Content and authoring
 
-Content lives in `content/battle/` (rules) and `content/battle-text/` (narration), each
+Content lives in `content/rules/battle/` (rules) and `content/rules/text/` (narration), each
 with its own compile target, ids and fingerprint, independent of the world pack until
 the bridge exists. Planned tables: attributes, derived stats, damage channels, gauges,
 body plans and parts, wound profiles, armor and weapon families, equipment, abilities
@@ -1066,8 +1066,8 @@ that falsifies them, saying which of code or doc was wrong.
 crates/battle/            a2-battle        engine (wasm-ok, no World)
 crates/battle-text/       a2-battle-text   phrasebook, battle storylets, composer, sheet fragments
 crates/battlelab/         a2-battlelab     CLI (binary `battlelab`); bounds in src/bounds.rs
-content/battle/           rules pack source (KDL) + ids.lock
-content/battle-text/      narration pack source (KDL) + ids.lock
+content/rules/battle/           rules pack source (KDL) + ids.lock
+content/rules/text/      narration pack source (KDL) + ids.lock
 tests/battle/scenarios/   scenario files (KDL), the shared fixture set
 docs/battle/              PROGRESS.md, DEVIATIONS.md, TEST-MIGRATION.md, REVIEW.md,
                           BENCH.md, AUTHORING.md
@@ -1158,7 +1158,7 @@ skeleton; the start-state record and the old-responsibility table.
   build-scenarios <dir> --battle-pack battle.pack -o scenarios.pack`, postcard with a magic
   and `BATTLE_PACK_FORMAT` / `SCENARIO_FORMAT` header like world packs. The runtime never
   parses KDL.
-- [ ] M0.7 Minimal `content/battle/` (one channel, one humanoid body plan, one weapon
+- [ ] M0.7 Minimal `content/rules/battle/` (one channel, one humanoid body plan, one weapon
   family, one basic attack, a vitality gauge, one doctrine `swing`); the scenario format
   (Appendix D) with the five M0 scenarios of C.7.
 - [ ] M0.8 `a2-runner` dispatches on a literal first argument `battle`: `a2-runner battle
@@ -1365,7 +1365,7 @@ the Cardinal linter, and the first ~10 observe storylets.
   functions and cannot be reused. Cardinal's battle-text target accepts the `observe` kind
   now and `offer` / `event` kinds at M6 / M7 (the world pack still rejects `event`).
   `observe` kind with anchors, bounded role casting over the causal event graph, temporal predicates, beats
-  with significance; compile target `content/battle-text/`; coverage tooling.
+  with significance; compile target `content/rules/text/`; coverage tooling.
 - [ ] M4.9 First observe storylets: first-blood, rescue, last-stand, disarm, comeback,
   telegraph-punished, friendly-fire, rout-cascade, ironic-reversal, near-miss-spoil.
 - [ ] M4.10 Phrasebook v1: specificity-ranked templates, deterministic rotation avoiding
@@ -1423,7 +1423,7 @@ kinds until M7.
 - [ ] B1.1 *Pack linkage.* The battle pack travels beside the world pack:
   `World::new(&content, &battle_pack, seed)`; snapshots and run directories store both
   fingerprints and the compiled battle pack; `a2-runner`, `worldlab` (`--battle-content`,
-  default `content/battle`), wasm bindings and MCP accept it. Battle content declares
+  default `content`), wasm bindings and MCP accept it. Battle content declares
   `mirrors` (`species "Dire Wolf" mirrors-monster="Dire Wolf"`, `equipment "Anneal Blade"
   mirrors-item="Anneal Blade"`), and `a2-cardinal check-bridge` fails if any world monster,
   weapon or armor kind lacks a battle counterpart or any counterpart is ambiguous.
@@ -1922,7 +1922,7 @@ pub struct Dossier { pub people: Vec<PersonCard> /* name, pronouns (default they
 
 The normative grammar (units, quantities, predicates, selectors) and corrected examples
 are in **Appendix E**; scenario files are in **Appendix D**. Narration content
-(`content/battle-text/`) uses:
+(`content/rules/text/`) uses:
 
 ```kdl
 storylet "rescue-from-the-second-blow" kind="observe" {

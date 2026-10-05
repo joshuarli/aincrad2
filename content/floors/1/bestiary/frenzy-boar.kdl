@@ -1,0 +1,86 @@
+// Frenzy boar: what the world knows of it, how it fights, and what it is called.
+
+world {
+    monster "Frenzy Boar" {
+        level 1
+        hp 48
+        attack 9
+        defense 2
+        col-min 2
+        col-max 6
+        drop "Boar Hide" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "head-lowered"
+    cue "charging"
+    cue "pawing-ground"
+    cue "full-charge"
+
+    // Every monster of this floor has one thing it does that is worth being afraid of:
+    // slow to come, plain to see, several times what its ordinary blows do, and meant for
+    // an arm or a leg. It maims more often than it kills.
+    family "tusk" {
+        ability "gore"
+        ability "charge"
+    }
+
+    ability "gore" tags="melee basic natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000
+        telegraph at=0 cue="head-lowered" specificity=1
+        telegraph at=6 cue="charging" specificity=2
+        interrupt by="stagger"
+    }
+
+    ability "charge" tags="melee heavy natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-10
+        telegraph at=0 cue="pawing-ground" specificity=1
+        telegraph at=12 cue="full-charge" specificity=2
+        interrupt by="stagger"
+        cooldown 400
+        aimable
+    }
+
+    equipment "boar-tusks" slot="tusks" natural=#true {
+        weapon family="tusk" power=5 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-42
+    }
+
+    species "frenzy-boar" body="tusker" doctrine="mob" bulk=700 tags="beast" mirrors-monster="Frenzy Boar" {
+        attribute "might" 6
+        attribute "agility" 11
+        attribute "endurance" 3
+        attribute "perception" 7
+        attribute "experience" 1
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "boar-tusks"
+        ability "advance"
+    }
+}
+
+text {
+    term "family" "tusk" "tusk"
+    term "species" "frenzy-boar" "frenzy boar"
+    term "equipment" "boar-tusks" "tusks"
+    term "ability" "gore" "butt"
+    term "ability" "charge" "charge" known="Charge"
+
+    verbs "tusks" family="tusk" {
+        tier 0 "brushed" "clipped" "jostled"
+        tier 1 "butted" "struck" "rammed" "knocked" "caught" "thumped"
+        tier 2 "gored" "slammed into" "drove its tusks into" "bowled into"
+        tier 3 "ran down" "trampled" "broke"
+        finisher "ran down" "bowled over" "finished"
+    }
+}

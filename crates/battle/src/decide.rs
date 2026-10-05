@@ -208,7 +208,8 @@ impl Decider for Doctrine<'_> {
             match rule.ability {
                 AbilityRef::Id(ability) => options.extend(view.legal.iter().copied().filter(|legal| legal.ability == ability)),
                 AbilityRef::Tag(tag) => {
-                    // The first legal ability carrying the tag, in ascending id order.
+                    // The first legal ability carrying the tag: choices come in the order their
+                    // owner holds them, weapon in hand first, ascending id within each source.
                     if let Some(first) = view.legal.iter().find(|legal| pack.abilities[legal.ability.index()].tags.contains(&tag)) {
                         options.extend(view.legal.iter().copied().filter(|legal| legal.ability == first.ability));
                     }
@@ -225,7 +226,7 @@ impl Decider for Doctrine<'_> {
             }
         }
         // Utility fallback: the best-scoring legal choice; the earliest wins a tie, and
-        // the legal list is already in ascending (ability, target) order.
+        // the legal list is in the order its owner holds abilities, then ascending target.
         let mut best: Option<(i32, LegalIntent)> = None;
         for &legal in &view.legal {
             let score = self.utility(view, doctrine, legal);

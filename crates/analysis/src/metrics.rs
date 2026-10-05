@@ -200,10 +200,10 @@ mod tests {
 
     fn battle_pack()->&'static a2_battle::BattlePack {
         static PACK:std::sync::OnceLock<a2_battle::BattlePack>=std::sync::OnceLock::new();
-        PACK.get_or_init(||a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/battle")).unwrap().0)
+        PACK.get_or_init(||a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap().0)
     }
     fn encounter_world(players:u16,lethal:bool)->World {
-        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/floor1")).unwrap();
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=players;content.population.beta_count=0;
         let location=content.locations.iter().find(|location|location.kind==a2_content::LocationKind::Field&&!content.is_retired(location.id)).unwrap().id;
         content.locations[location.index()].encounters_per_hour=if lethal {1}else{2};

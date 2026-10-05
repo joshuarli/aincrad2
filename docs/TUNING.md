@@ -1,6 +1,6 @@
 # Tuning Floor 1
 
-Start with [tuning.kdl](../content/floor1/tuning.kdl) for shared simulation
+Start with [tuning.kdl](../content/rules/world/tuning.kdl) for shared simulation
 parameters and named balance curves. This guide is the central index for the
 remaining settings: each value is authored once, either there or on the entity
 it describes. It does not duplicate default values or claim that every Rust
@@ -10,26 +10,26 @@ constant has been moved into content.
 
 | Desired change | Source of truth |
 |---|---|
-| HP, XP, party rewards, fatigue, recovery, episode durations, service fees, proficiency gains | [tuning.kdl](../content/floor1/tuning.kdl), shared scalar fields and XP tables |
-| Risk tolerance, uncertainty, utility shapes, gossip worth/stake and other nonlinear response curves | [tuning.kdl](../content/floor1/tuning.kdl), named `curve` declarations |
-| Career/plan inertia, review thresholds, confidence, drift, raid readiness, how far ahead a raid is called (`raid-notice-minutes`), what an accepted obligation is worth (`obligation-base`, which also holds a mustered raid together), how long a boss keeps its wounds (`boss-reset-minutes`), social thresholds and global significance bonuses | [tuning.kdl](../content/floor1/tuning.kdl), shared scalar fields |
-| Influence of an input on career, method or offer choice | [considerations.kdl](../content/floor1/considerations.kdl), input, curve reference and weight |
-| Career goal priorities and preferred skills | [careers.kdl](../content/floor1/careers.kdl) |
-| Goal completion, abandonment and available plans; plan gates, steps and minimum protection | [goals.kdl](../content/floor1/goals.kdl), [methods.kdl](../content/floor1/methods.kdl) |
-| Population, starting money/items/friends, trait distributions and names | [population.kdl](../content/floor1/population.kdl) |
-| Traits, event-driven drift and initial beta knowledge | [traits.kdl](../content/floor1/traits.kdl), [beta-pack.kdl](../content/floor1/beta-pack.kdl) |
-| Locations, route time/risk, inn prices, hunting capacity, respawn and tavern schedules | [world.kdl](../content/floor1/world.kdl) |
-| Monster stats, rewards, material drops and encounter group weights/counts | [monsters.kdl](../content/floor1/monsters.kdl) |
-| Equipment, consumables, item prices, vendor stock/quotes and upgrade recipes | [items.kdl](../content/floor1/items.kdl) |
-| Quest requirements and rewards | [quests.kdl](../content/floor1/quests.kdl) |
-| Boss phase thresholds, pattern names, sentinel, reward and recommended power (the world's side) | [boss.kdl](../content/floor1/boss.kdl) |
-| How any fight goes: weapons, armor, techniques, creatures' bodies and doctrines, wounds, the rules of reading a blow | [content/battle](../content/battle), tuned with `battlelab sweep` and judged with a world batch ([BATTLE.md](BATTLE.md)) |
-| What the boss is and does in each phase: body, tail, techniques, gauge `scale`, phase doctrines and statuses, sentinels per raider, part drops | [boss1.kdl](../content/battle/boss1.kdl) and the `boss` block of the bridge in [floor1.kdl](../content/battle/floor1.kdl); measured by the `boss-floor1` scenarios ([boss.kdl](../tests/battle/scenarios/boss.kdl)) |
-| Fact news/secrecy/price, confidence floor, retention cap and daily decay | [facts.kdl](../content/floor1/facts.kdl) |
-| Relationship changes and commitment-specific parameters | [social.kdl](../content/floor1/social.kdl) |
-| Offer/observe matching, price/quantity terms, windows, cooldown and recognition weight | [storylets.kdl](../content/floor1/storylets.kdl) |
-| Event importance and narrative text | [chronicle.kdl](../content/floor1/chronicle.kdl) |
-| Verb duration bounds and declared learning/resolver behavior | [verbs.kdl](../content/floor1/verbs.kdl) |
+| HP, XP, party rewards, fatigue, recovery, episode durations, service fees, proficiency gains | [tuning.kdl](../content/rules/world/tuning.kdl), shared scalar fields and XP tables |
+| Risk tolerance, uncertainty, utility shapes, gossip worth/stake and other nonlinear response curves | [tuning.kdl](../content/rules/world/tuning.kdl), named `curve` declarations |
+| Career/plan inertia, review thresholds, confidence, drift, raid readiness, how far ahead a raid is called (`raid-notice-minutes`), what an accepted obligation is worth (`obligation-base`, which also holds a mustered raid together), how long a boss keeps its wounds (`boss-reset-minutes`), social thresholds and global significance bonuses | [tuning.kdl](../content/rules/world/tuning.kdl), shared scalar fields |
+| Influence of an input on career, method or offer choice | [considerations.kdl](../content/rules/world/considerations.kdl), input, curve reference and weight |
+| Career goal priorities and preferred skills | [careers.kdl](../content/rules/world/careers.kdl) |
+| Goal completion, abandonment and available plans; plan gates, steps and minimum protection | [goals.kdl](../content/rules/world/goals.kdl), [methods.kdl](../content/rules/world/methods.kdl) |
+| Population, starting money/items/friends, trait distributions and names | [population.kdl](../content/rules/world/population.kdl) |
+| Traits, event-driven drift and initial beta knowledge | [traits.kdl](../content/rules/world/traits.kdl), [beta-pack.kdl](../content/floors/1/beta-pack.kdl) |
+| Locations, route time/risk, inn prices, hunting capacity, respawn and tavern schedules | [world.kdl](../content/floors/1/world.kdl) |
+| Monster stats, rewards, material drops and encounter group weights/counts | [monsters.kdl](../content/floors/1/bestiary/) |
+| Equipment, consumables, item prices, vendor stock/quotes and upgrade recipes | [items.kdl](../content/floors/1/items.kdl) |
+| Quest requirements and rewards | [quests.kdl](../content/floors/1/quests.kdl) |
+| Boss phase thresholds, pattern names, sentinel, reward and recommended power (the world's side) | [boss.kdl](../content/floors/1/boss.kdl) |
+| How any fight goes: weapons, armor, techniques, creatures' bodies and doctrines, wounds, the rules of reading a blow | [content](../content), tuned with `battlelab sweep` and judged with a world batch ([BATTLE.md](BATTLE.md)) |
+| What the boss is and does in each phase: body, tail, techniques, gauge `scale`, phase doctrines and statuses, sentinels per raider, part drops | [boss1.kdl](../content/floors/1/boss.kdl) and the `boss` block of the bridge in [floor1.kdl](../content/floors/1/); measured by the `boss-floor1` scenarios ([boss.kdl](../tests/battle/scenarios/boss.kdl)) |
+| Fact news/secrecy/price, confidence floor, retention cap and daily decay | [facts.kdl](../content/rules/world/facts.kdl) |
+| Relationship changes and commitment-specific parameters | [social.kdl](../content/rules/world/social.kdl) |
+| Offer/observe matching, price/quantity terms, windows, cooldown and recognition weight | [storylets.kdl](../content/rules/world/storylets.kdl) |
+| Event importance and narrative text | [chronicle.kdl](../content/rules/world/chronicle.kdl) |
+| Verb duration bounds and declared learning/resolver behavior | [verbs.kdl](../content/rules/world/verbs.kdl) |
 
 A curve changes how an input behaves across its range; a consideration weight
 changes how strongly that input competes with others. Career goal weights set
@@ -74,8 +74,8 @@ participants, and the boss is tuned against that least raid: two adventurers of 
 eighth level, told the truth about him, clear him in 35 to 75% of fights (61%
 shipped), far less often on the stale story, and one alone never
 (`battlelab check --only boss-clears`). Exact numbers belong in
-[monsters.kdl](../content/floor1/monsters.kdl),
-[boss.kdl](../content/floor1/boss.kdl) and the battle pack, not a duplicate
+[monsters.kdl](../content/floors/1/bestiary/),
+[boss.kdl](../content/floors/1/boss.kdl) and the battle pack, not a duplicate
 defaults table here.
 [original-difficulty.kdl](../experiments/original-difficulty.kdl) patches the world
 pack only; since every fight, the boss's included, is resolved from the battle pack,
@@ -122,7 +122,7 @@ load snapshots made with an earlier fingerprint.
 ## Shared balance coefficients
 
 These formulas now read required typed fields in
-[tuning.kdl](../content/floor1/tuning.kdl), rather than embedded balance literals:
+[tuning.kdl](../content/rules/world/tuning.kdl), rather than embedded balance literals:
 
 | Behavior | Authored fields |
 |---|---|

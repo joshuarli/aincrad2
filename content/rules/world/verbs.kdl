@@ -1,0 +1,344 @@
+pack "world"
+
+verb "travel" {
+    kind "action"
+    resolver "travel"
+    describe "Walk a route you believe exists. The floor is vast and HP is finite."
+    min-minutes 1
+    max-minutes 360
+    fatigue-per-hour 40
+    learns 
+    chronicle "travel" "travel-arrived" "death" "discovery" "saved" "retreated" "loot-after-death"
+}
+
+verb "rest" {
+    kind "action"
+    resolver "rest"
+    describe "Sleep off wounds and fatigue at a safe inn. Tomorrow the fields will still be there."
+    min-minutes 60
+    max-minutes 360
+    fatigue-per-hour 0
+    learns 
+    chronicle "rest"
+}
+
+verb "hunt" {
+    kind "action"
+    resolver "hunt"
+    describe "Fight substantial encounters for XP, col and materials. Death here is permanent."
+    min-minutes 60
+    max-minutes 240
+    fatigue-per-hour 200
+    learns "zone-danger" "zone-material" "location-exists"
+    chronicle "hunt" "party-hunt" "death" "saved" "retreated" "loot-after-death"
+}
+
+verb "explore" {
+    kind "action"
+    resolver "explore"
+    describe "Search nearby routes and hidden places, facing fewer encounters."
+    min-minutes 120
+    max-minutes 120
+    fatigue-per-hour 120
+    learns "zone-danger" "zone-material" "location-exists"
+    chronicle "explore" "discovery" "death" "saved" "retreated"
+}
+
+verb "hang-out" {
+    kind "action"
+    resolver "hang-out"
+    describe "Linger at a tavern session and trade rumors with whoever is drinking."
+    min-minutes 1
+    max-minutes 240
+    fatigue-per-hour 0
+    learns 
+    chronicle "conversation" "fact-learned" "misinformed"
+}
+
+verb "upgrade" {
+    kind "action"
+    resolver "upgrade"
+    describe "Risk steel and col at the hammer using Smithing and materials."
+    min-minutes 60
+    max-minutes 60
+    fatigue-per-hour 0
+    learns 
+    chronicle "upgrade" "commitment-kept"
+}
+
+verb "repair" {
+    kind "action"
+    resolver "repair"
+    describe "Restore a dulled weapon using your Smithing skill."
+    min-minutes 20
+    max-minutes 20
+    fatigue-per-hour 0
+    learns 
+    chronicle "repair"
+}
+
+verb "write-guide" {
+    kind "action"
+    resolver "write-guide"
+    describe "Ink what you know onto a blank page for others to read."
+    min-minutes 60
+    max-minutes 60
+    fatigue-per-hour 0
+    learns 
+    chronicle "guide-written"
+}
+
+verb "copy-guide" {
+    kind "action"
+    resolver "copy-guide"
+    describe "Copy a guide by lamplight onto a blank page."
+    min-minutes 30
+    max-minutes 30
+    fatigue-per-hour 0
+    learns 
+    chronicle "guide-copied"
+}
+
+verb "fight-boss" {
+    kind "action"
+    resolver "fight-boss"
+    describe "Step through the boss door with your party or raid. The floor, and your life, are at stake."
+    min-minutes 1
+    max-minutes 180
+    fatigue-per-hour 200
+    learns "boss-pattern"
+    chronicle "boss-attempt" "boss-surprise" "boss-retreat" "boss-cleared" "death" "loot-after-death" "last-attack" "clear-missed"
+}
+
+verb "wait" {
+    kind "action"
+    resolver "wait"
+    describe "Wait for an appointed hour, a message, or a sworn obligation."
+    min-minutes 1
+    max-minutes 360
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "buy" {
+    kind "act"
+    resolver "buy"
+    describe "Buy from a merchant standing in the same place as you."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "buy"
+}
+
+verb "sell" {
+    kind "act"
+    resolver "sell"
+    describe "Sell loot to a merchant standing in the same place as you."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "sell"
+}
+
+verb "take-quest" {
+    kind "act"
+    resolver "take-quest"
+    describe "Accept a quest where it is offered."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "quest-taken"
+}
+
+verb "turn-in" {
+    kind "act"
+    resolver "turn-in"
+    describe "Hand over quest materials and claim the reward."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "quest-completed"
+}
+
+verb "equip" {
+    kind "act"
+    resolver "equip"
+    describe "Strap on an owned weapon or armor."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "use" {
+    kind "act"
+    resolver "use"
+    describe "Quaff or apply an owned consumable."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "read" {
+    kind "act"
+    resolver "read"
+    describe "Study an owned guide and learn what it teaches."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "guide-read" "fact-learned" "misinformed"
+}
+
+verb "set-skill-slot" {
+    kind "act"
+    resolver "set-skill-slot"
+    describe "Slot a skill. Replacing one erases its hard-won proficiency."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "set-policy" {
+    kind "act"
+    resolver "set-policy"
+    describe "Set when you retreat, when you drink, and how freely you talk."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "npc-service" {
+    kind "act"
+    resolver "npc-service"
+    describe "Pay the NPC smith's fee for an upgrade or repair."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "npc-upgrade" "repair"
+}
+
+verb "tell" {
+    kind "act"
+    resolver "tell"
+    describe "Tell what you know to someone nearby, or a friend far away."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "fact-learned" "misinformed" "conversation"
+}
+
+verb "propose" {
+    kind "act"
+    resolver "propose"
+    describe "Offer an exchange, a service, or your sworn word."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "commitment-proposed"
+}
+
+verb "reply" {
+    kind "act"
+    resolver "reply"
+    describe "Answer a pending proposal, yes or no."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "commitment-refused" "friend-added" "party-formed" "commitment-kept"
+}
+
+verb "withdraw" {
+    kind "act"
+    resolver "withdraw"
+    describe "Take back your word before its hour comes."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "commitment-withdrawn"
+}
+
+verb "leave-party" {
+    kind "act"
+    resolver "leave-party"
+    describe "Walk away from your party."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "party-left" "raid-left"
+}
+
+verb "announce-raid" {
+    kind "act"
+    resolver "announce-raid"
+    describe "Sound the call against the floor boss and take up the organizer's burden."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "raid-announced"
+}
+
+verb "treat" {
+    kind "action"
+    resolver "treat"
+    describe "Set bones and dress wounds that will not mend rightly untended: your own, or those of someone beside you."
+    min-minutes 45
+    max-minutes 45
+    fatigue-per-hour 0
+    learns 
+    chronicle "treated"
+}
+
+verb "rest-to-heal" {
+    kind "action"
+    resolver "rest-to-heal"
+    describe "Keep to a bed at an inn. Everything sleep restores, and wounds that are mending mend much sooner for it."
+    min-minutes 240
+    max-minutes 360
+    fatigue-per-hour 0
+    learns 
+    chronicle "convalesced"
+}
+
+verb "craft-prosthetic" {
+    kind "action"
+    resolver "craft-prosthetic"
+    describe "Make and fit a part for someone beside you who has lost one, using your Smithing skill. They pay unless it is your own."
+    min-minutes 120
+    max-minutes 120
+    fatigue-per-hour 0
+    learns 
+    chronicle "prosthetic-made"
+}
+
+// It takes no time of its own (the fight's time is the episode's), so it is authored as
+// instant; in a turn it stands where the action stands, because a turn has exactly one.
+verb "battle-move" {
+    kind "act"
+    resolver "battle-move"
+    describe "Choose what to do next in a fight that is waiting on you: one of the options your view of the fight offers, aimed if it can be."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}

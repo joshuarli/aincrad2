@@ -455,7 +455,7 @@ body plan's part integrity, so one plan serves kinds of different sturdiness.
 ### D36 — A test layer over the battle rules pack
 
 The engine supports spells; Floor 1 ships none. So that both stay true, a battle pack
-can be compiled from layers: `content/battle` is the rules pack the world uses, and
+can be compiled from layers: `content` is the rules pack the world uses, and
 `tests/battle/content` is layered on top of it for scenarios, checks and the
 determinism run. A layer may add entries and may not redefine any. Ids are dense in
 layer order and tags are seeded from the layer below, so everything the rules pack
@@ -682,3 +682,42 @@ plans, and members hurt on the road turn back.
 
 *Revisit:* if raids of more than a handful become usual, re-measure the reference
 company the boss is tuned against.
+
+### D48 — One content tree, organised by floor, feeding three packs
+
+**Decision.** The world, battle and narration packs are compiled from one tree,
+`content/`. Rules that belong to no floor live in `rules/{world,battle,text}/`, each
+weapon type in `arsenal/<type>.kdl`, and everything of a floor under `floors/<n>/`,
+with one bestiary file per creature family. A file is one pack's (`pack "battle"` on
+its first line) or holds each pack's part of one thing in `world { }`, `battle { }`
+and `text { }` blocks. `pack.kdl` names the packs and lists the floors that are built.
+
+**Why.** The three packs had parallel directories, so a creature was a `monster` in
+one, a `species` with its weapons in another and its name and verbs in a third, joined
+only by matching strings. Ten floors of that is thirty places to keep in step. With
+the parts side by side a bestiary entry reads as one thing, a floor is one directory,
+and a floor can sit in the tree unbuilt while the MVP stays on the first.
+
+**Cost.** Source order is ID order, so the move renumbered every content ID; nothing
+stored depends on IDs across packs. A fighter's choices are now ordered by what is in
+hand, then what the body has, then what anyone can do, so that a doctrine's "a basic
+attack" means the weapon whatever order a pack defines techniques in.
+
+**Revisit when.** A pack needs content from two trees at once.
+
+### D49 — Large content arrives as checked cards, not as engine source
+
+**Decision.** A content pack written outside the repository is a set of JSON content
+cards (`a2-cardinal check-cards`, schema from `cards-schema`): design-level
+descriptions of floors, zones, weapon types, techniques, statuses, body plans,
+creatures, bosses, items, quests and vendors, with numbers on documented scales and
+references by id. The request for one is generated from a template plus the live
+inventory and schema (`pack-prompt`). Cards are imported into the tree's own format;
+nothing at runtime reads one.
+
+**Why.** The engine grammar is large and exact, and whoever writes ten floors of
+creatures should be deciding what a creature is, not how an effect list is spelled. A
+closed, checked format turns a pack's mistakes into a list that can be handed back.
+
+**Revisit when.** Cards and the tree's own files drift far enough apart that an import
+loses what an author meant.

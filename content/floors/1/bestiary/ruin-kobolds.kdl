@@ -1,0 +1,308 @@
+// Ruin kobolds: what the world knows of it, how it fights, and what it is called.
+
+world {
+    monster "Ruin Kobold Sentry" {
+        level 6
+        hp 240
+        attack 25
+        defense 10
+        col-min 25
+        col-max 50
+        drop "Kobold Iron" chance=650 quantity=1
+    }
+
+    monster "Ruin Kobold Guard" {
+        level 7
+        hp 288
+        attack 29
+        defense 11
+        col-min 30
+        col-max 60
+        drop "Kobold Iron" chance=700 quantity=1
+    }
+
+    monster "Ruin Kobold Trooper" {
+        level 8
+        hp 336
+        attack 33
+        defense 13
+        col-min 35
+        col-max 70
+        drop "Kobold Iron" chance=750 quantity=1
+    }
+
+    monster "Ruin Kobold Vanguard" {
+        level 9
+        hp 384
+        attack 37
+        defense 14
+        col-min 40
+        col-max 80
+        drop "Kobold Iron" chance=800 quantity=1
+    }
+
+    monster "Ruin Kobold Sentinel" {
+        level 10
+        hp 480
+        attack 48
+        defense 20
+        col-min 80
+        col-max 120
+        drop "Kobold Iron" chance=1000 quantity=1
+    }
+}
+
+battle {
+    cue "spear-drawn-back"
+    cue "blade-overhead"
+    cue "maul-wound-back"
+
+    family "kobold-spear" {
+        ability "thrust"
+        ability "lunge"
+        ability "parting-thrust"
+    }
+
+    family "kobold-blade" {
+        ability "slash"
+        ability "overhead-chop"
+        ability "parting-cut"
+    }
+
+    family "kobold-maul" {
+        ability "smash"
+        ability "crushing-swing"
+        ability "parting-blow"
+    }
+
+    ability "lunge" tags="melee heavy" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-10
+        telegraph at=0 cue="spear-drawn-back" specificity=1
+        telegraph at=9 cue="thrust-committed" specificity=2
+        interrupt by="stagger"
+        cooldown 400
+        aimable
+    }
+
+    ability "overhead-chop" tags="melee heavy" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-10
+        telegraph at=0 cue="blade-overhead" specificity=1
+        telegraph at=10 cue="cut-committed" specificity=2
+        interrupt by="stagger"
+        cooldown 400
+        aimable
+    }
+
+    ability "crushing-swing" tags="melee heavy" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-10
+        telegraph at=0 cue="maul-wound-back" specificity=1
+        telegraph at=12 cue="smash-committed" specificity=2
+        interrupt by="stagger"
+        cooldown 400
+        aimable
+    }
+
+    // What the ruin kobolds carry. It can be knocked out of their hands like anything else.
+    // Like everything a monster of this floor strikes with, it is swung without much art:
+    // someone of the monster's own level slips about half of what comes at them.
+    equipment "ruin-spear" slot="main-hand" integrity=70 encumbrance=5 {
+        weapon family="kobold-spear" power=3 channel="pierce" penetration=300 reach=0 hands=2 block=3
+        modifier stat="accuracy" kind="flat" amount=-59
+    }
+
+    equipment "ruin-cleaver" slot="main-hand" integrity=70 {
+        weapon family="kobold-blade" power=3 channel="slash" hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "ruin-mace" slot="main-hand" integrity=90 encumbrance=5 {
+        weapon family="kobold-maul" power=3 channel="blunt" penetration=100 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-51
+    }
+
+    equipment "ruin-falchion" slot="main-hand" integrity=90 {
+        weapon family="kobold-blade" power=3 channel="slash" hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=-58
+    }
+
+    equipment "sentinel-poleaxe" slot="main-hand" integrity=120 encumbrance=10 {
+        weapon family="kobold-maul" power=4 channel="slash" penetration=200 hands=2 block=6
+        modifier stat="accuracy" kind="flat" amount=-46
+    }
+
+    equipment "ruin-hide" slot="torso" integrity=50 encumbrance=5 {
+        armor layer=1 {
+            covers "torso" 800
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    equipment "ruin-scale" slot="torso" integrity=90 encumbrance=10 {
+        armor layer=2 {
+            covers "torso" 850
+            covers "arm" 400
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    equipment "sentinel-plate" slot="torso" integrity=140 encumbrance=20 {
+        armor layer=3 {
+            covers "torso" 900
+            covers "arm" 600
+            covers "leg" 500
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // A kobold of the ruin: as the mob, but it knows what its weapon is for.
+    doctrine "ruin-kobold" {
+        rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(vitality), lt, const(400)), cmp(gauge-share(stamina), ge, const(300)))"
+        rule do="tag:heavy" target="highest(threat)" aim="limb"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=400 idle=10
+        boldness 1000
+    }
+
+    species "ruin-kobold-sentry" body="humanoid" doctrine="ruin-kobold" bulk=800 tags="humanoid kobold" mirrors-monster="Ruin Kobold Sentry" {
+        attribute "might" 8
+        attribute "agility" 9
+        attribute "endurance" 2
+        attribute "perception" 10
+        attribute "experience" 6
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fists"
+        carries "ruin-spear"
+        carries "ruin-hide"
+        ability "guard"
+        ability "advance"
+        ability "recover-weapon"
+    }
+
+    species "ruin-kobold-guard" body="humanoid" doctrine="ruin-kobold" bulk=850 tags="humanoid kobold" mirrors-monster="Ruin Kobold Guard" {
+        attribute "might" 9
+        attribute "agility" 9
+        attribute "endurance" 3
+        attribute "perception" 9
+        attribute "experience" 7
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fists"
+        carries "ruin-cleaver"
+        carries "ruin-hide"
+        ability "guard"
+        ability "advance"
+        ability "recover-weapon"
+    }
+
+    species "ruin-kobold-trooper" body="humanoid" doctrine="ruin-kobold" bulk=900 tags="humanoid kobold" mirrors-monster="Ruin Kobold Trooper" {
+        attribute "might" 10
+        attribute "agility" 9
+        attribute "endurance" 3
+        attribute "perception" 9
+        attribute "experience" 8
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fists"
+        carries "ruin-mace"
+        carries "ruin-hide"
+        ability "guard"
+        ability "advance"
+        ability "recover-weapon"
+    }
+
+    species "ruin-kobold-vanguard" body="humanoid" doctrine="ruin-kobold" bulk=950 tags="humanoid kobold" mirrors-monster="Ruin Kobold Vanguard" {
+        attribute "might" 11
+        attribute "agility" 10
+        attribute "endurance" 4
+        attribute "perception" 10
+        attribute "experience" 9
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fists"
+        carries "ruin-falchion"
+        carries "ruin-scale"
+        ability "guard"
+        ability "advance"
+        ability "recover-weapon"
+    }
+
+    species "ruin-kobold-sentinel" body="humanoid" doctrine="ruin-kobold" bulk=1100 tags="humanoid kobold" mirrors-monster="Ruin Kobold Sentinel" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
+        attribute "experience" 10
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fists"
+        carries "sentinel-poleaxe"
+        carries "sentinel-plate"
+        ability "guard"
+        ability "advance"
+        ability "recover-weapon"
+    }
+}
+
+text {
+    term "family" "kobold-spear" "spear"
+    term "family" "kobold-blade" "blade"
+    term "family" "kobold-maul" "maul"
+    term "species" "ruin-kobold-sentry" "kobold sentry" plural="kobold sentries"
+    term "species" "ruin-kobold-guard" "kobold guard"
+    term "species" "ruin-kobold-trooper" "kobold trooper"
+    term "species" "ruin-kobold-vanguard" "kobold vanguard"
+    term "species" "ruin-kobold-sentinel" "kobold sentinel"
+    term "equipment" "ruin-spear" "spear"
+    term "equipment" "ruin-cleaver" "cleaver"
+    term "equipment" "ruin-mace" "mace"
+    term "equipment" "ruin-falchion" "falchion"
+    term "equipment" "sentinel-poleaxe" "poleaxe"
+    term "ability" "lunge" "full-length lunge"
+    term "ability" "overhead-chop" "overhead chop"
+    term "ability" "crushing-swing" "wound-up swing"
+
+    verbs "kobold-point" family="kobold-spear" {
+        tier 0 "pricked" "grazed" "scratched"
+        tier 1 "jabbed" "stabbed" "pierced" "struck" "prodded" "caught"
+        tier 2 "ran into" "drove into" "punched through" "speared"
+        tier 3 "ran through" "transfixed" "spitted" "impaled"
+        finisher "ran through" "brought down" "finished"
+    }
+
+    verbs "kobold-chop" family="kobold-blade" {
+        tier 0 "clipped" "nicked" "knocked"
+        tier 1 "chopped" "hacked" "chopped at" "hacked at" "notched" "caught"
+        tier 2 "cleaved into" "split open" "hacked deep into" "chopped into"
+        tier 3 "cleaved through" "hewed into" "split"
+        finisher "cut down" "chopped down" "hewed down"
+    }
+
+    verbs "kobold-weight" family="kobold-maul" {
+        tier 0 "clipped" "glanced off" "brushed"
+        tier 1 "struck" "thumped" "battered" "hammered" "clubbed" "caught"
+        tier 2 "smashed" "cracked" "pounded" "drove into"
+        tier 3 "crushed" "shattered" "broke"
+        finisher "struck down" "beat down" "finished"
+    }
+}

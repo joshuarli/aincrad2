@@ -1,0 +1,199 @@
+// The sword: the techniques it grants and how they look coming, the plain weapon of the
+// kind, and the words for it.
+
+battle {
+    cue "weapon-raised"
+    cue "quick-return"
+    cue "skill-stance"
+    cue "blade-light"
+    cue "diagonal-arc"
+    cue "blade-angled"
+    cue "overhead-heft"
+    cue "blade-high"
+    cue "vertical-fall"
+    cue "wide-wind-up"
+    cue "sweeping-arc"
+    cue "leaping"
+
+    family "sword" {
+        ability "slash"
+        ability "aimed-cut"
+        ability "riposte"
+        ability "slant"
+        ability "parry"
+        ability "counter-cut"
+        ability "parting-cut"
+        ability "vertical"
+        ability "horizontal"
+        ability "sonic-leap"
+        ability "feint"
+    }
+
+    ability "slash" tags="melee basic edged" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000
+        telegraph at=0 cue="weapon-raised" specificity=1
+        telegraph at=6 cue="cut-committed" specificity=2
+        interrupt by="stagger"
+    }
+
+    // A called shot: slower to line up and easier to see coming, but it lands where it is aimed.
+    ability "aimed-cut" tags="melee aimed edged" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=20
+        cost stamina=8 focus=15
+        selector "enemy"
+        effect "damage" scale=1000
+        telegraph at=0 cue="measuring-stance" specificity=1
+        telegraph at=8 cue="cut-committed" specificity=2
+        interrupt by="stagger"
+        aimable
+    }
+
+    // A short cut into the gap an opponent leaves: weaker, but it arrives before they have recovered.
+    ability "riposte" tags="melee counter edged" {
+        intent "damage" "single"
+        phases startup=5 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=700
+        telegraph at=0 cue="quick-return" specificity=1
+        interrupt by="stagger"
+    }
+
+    // A sword skill: a recognizable pre-motion, a committed diagonal, and a long moment after.
+    ability "slant" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=10
+        telegraph at=0 cue="skill-stance" specificity=1
+        telegraph at=6 cue="blade-light" specificity=2
+        telegraph at=10 cue="diagonal-arc" specificity=3
+        interrupt by="stagger"
+        proficiency 300
+    }
+
+    // A timed deflection: it either turns the blow entirely or does nothing.
+    ability "parry" tags="defensive" {
+        intent "defense"
+        phases startup=1 active=6 recovery=6
+        cost stamina=4
+        effect "apply-status" "parrying" ticks=6 who="actor"
+        telegraph at=0 cue="blade-angled" specificity=1
+    }
+
+    ability "counter-cut" tags="melee counter edged" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=4
+        effect "damage" scale=900
+        reaction on="parried" delay=6
+    }
+
+    // What a fighter with a free hand does to someone who turns their back in reach.
+    ability "parting-cut" tags="melee counter edged" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=3
+        effect "damage" scale=800
+        reaction on="leaves-reach" delay=6
+    }
+
+    // Sword skills: a recognizable pre-motion, a committed trajectory, and a long moment after.
+    ability "vertical" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=17 resolve=2 recovery=28
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=-5
+        telegraph at=0 cue="overhead-heft" specificity=1
+        telegraph at=7 cue="blade-high" specificity=2
+        telegraph at=13 cue="vertical-fall" specificity=3
+        interrupt by="stagger"
+        proficiency 450
+    }
+
+    // A flat sweep through everyone in the front rank.
+    ability "horizontal" tags="melee skill edged area" {
+        intent "damage" "area"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100
+        telegraph at=0 cue="wide-wind-up" specificity=1
+        telegraph at=8 cue="sweeping-arc" specificity=2
+        interrupt by="stagger"
+        proficiency 400
+    }
+
+    // Closes one band and cuts on arrival.
+    ability "sonic-leap" tags="melee skill edged movement" {
+        intent "damage" "mobility" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=16
+        selector "enemy" range="close"
+        requires "not(in-range(engaged))"
+        effect "move" dir="toward" bands=1
+        effect "damage" scale=1300
+        telegraph at=0 cue="crouch" specificity=1
+        telegraph at=6 cue="leaping" specificity=2
+        interrupt by="stagger"
+        proficiency 350
+        cooldown 60
+    }
+
+    // Shows the start of a skill and cuts short instead. It does little by itself; whoever
+    // has set themselves to answer the skill is caught set, and pays for it.
+    ability "feint" tags="melee feint edged" {
+        intent "damage" "control" "single"
+        phases startup=8 resolve=1 recovery=12
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=500 accuracy=30
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="skill-stance" specificity=1
+        interrupt by="stagger"
+        proficiency 500
+    }
+
+    equipment "longsword" slot="main-hand" integrity=120 encumbrance=0 {
+        weapon family="sword" power=14 channel="slash" penetration=0 reach=0 hands=1 block=8
+    }
+}
+
+text {
+    term "family" "sword" "sword"
+    term "ability" "slash" "cut"
+    term "ability" "aimed-cut" "measured cut"
+    term "ability" "slant" "rapid diagonal cut" known="Slant"
+    term "ability" "riposte" "quick return cut"
+    term "ability" "parry" "parry"
+    term "ability" "counter-cut" "answering cut"
+    term "ability" "parting-cut" "parting cut"
+    term "ability" "feint" "false start" known="Feint"
+    term "cue" "weapon-raised" "a raised weapon"
+    term "cue" "quick-return" "a blade snapping back"
+    term "cue" "skill-stance" "a set stance"
+    term "cue" "blade-angled" "a blade angled to turn a blow"
+    term "cue" "blade-light" "light gathering on a blade"
+    term "cue" "diagonal-arc" "a blade already falling on the diagonal"
+
+    verbs "edge" family="sword" channel="slash" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "slashed" "cut" "sliced" "caught" "raked" "marked" "opened"
+        tier 2 "gashed" "cut deep into" "laid open" "sliced into" "opened up" "ripped" "carved into" "bit into" "tore"
+        tier 3 "carved through" "hewed into" "split"
+        finisher "cut down" "felled" "finished"
+    }
+}

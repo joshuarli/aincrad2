@@ -1,0 +1,432 @@
+pack "battle"
+
+// Bodies: slots that hold gear, the wounds a part can take, body plans, and parts that can be made.
+
+slot "main-hand"
+slot "off-hand"
+slot "head"
+slot "torso"
+slot "arms"
+slot "legs"
+slot "natural"
+slot "jaws"
+slot "belt"
+slot "tusks"
+slot "claws"
+slot "vines"
+slot "stinger"
+
+wound "bruise" {
+    channels "blunt"
+    depth 80 299
+    severity 1
+    shock 2
+    heal-days 2
+    weight 10
+}
+
+wound "cut" {
+    channels "slash" "pierce"
+    depth 80 159
+    severity 1
+    bleed 1
+    clots 6
+    shock 2
+    heal-days 3
+    treat "bleed"
+    weight 10
+}
+
+// Between a scratch and a wound that lays someone up: it slows the part for a week.
+wound "gash" {
+    channels "slash"
+    depth 160 299
+    severity 2
+    bleed 1
+    clots 8
+    penalty 60
+    shock 4
+    heal-days 6
+    treat "bleed"
+    weight 10
+}
+
+wound "torn-flesh" {
+    channels "pierce"
+    depth 160 299
+    severity 2
+    bleed 1
+    clots 6
+    penalty 60
+    shock 4
+    heal-days 6
+    treat "bleed"
+    weight 10
+}
+
+wound "sprain" {
+    channels "blunt"
+    depth 160 299
+    part-tags "limb"
+    severity 2
+    penalty 100
+    shock 3
+    heal-days 7
+    weight 15
+}
+
+wound "deep-cut" {
+    channels "slash"
+    depth 300 5000
+    severity 2
+    bleed 3
+    penalty 200
+    shock 8
+    heal-days 8
+    treat "bleed"
+    weight 10
+}
+
+wound "puncture" {
+    channels "pierce"
+    depth 300 5000
+    severity 2
+    bleed 2
+    clots 25
+    penalty 150
+    shock 6
+    heal-days 8
+    treat "bleed"
+    weight 10
+}
+
+wound "deep-bruise" {
+    channels "blunt"
+    depth 300 449
+    part-tags "limb"
+    severity 1
+    penalty 100
+    shock 6
+    heal-days 5
+    weight 10
+}
+
+wound "fracture" {
+    channels "blunt"
+    depth 450 599
+    part-tags "limb"
+    severity 2
+    penalty 500
+    shock 14
+    heal-days 21
+    needs-treatment
+    treat "fracture"
+    cripples
+    weight 10
+}
+
+// A blade heavy enough to break bone as well as cut.
+wound "hewn-bone" {
+    channels "slash"
+    depth 700 5000
+    part-tags "limb"
+    severity 3
+    bleed 3
+    penalty 500
+    shock 16
+    heal-days 28
+    needs-treatment
+    treat "bleed" "fracture"
+    cripples
+    weight 4
+}
+
+wound "crush" {
+    channels "blunt"
+    depth 600 5000
+    severity 3
+    bleed 1
+    clots 20
+    penalty 500
+    shock 18
+    heal-days 28
+    needs-treatment
+    treat "fracture"
+    cripples
+    weight 10
+}
+
+wound "cracked-ribs" {
+    channels "blunt"
+    depth 300 599
+    part-tags "torso"
+    severity 2
+    penalty 150
+    shock 10
+    heal-days 14
+    weight 10
+}
+
+wound "concussion" {
+    channels "blunt"
+    depth 300 599
+    part-tags "head"
+    severity 2
+    penalty 250
+    shock 20
+    heal-days 6
+    weight 10
+}
+
+wound "tendon-damage" {
+    channels "slash" "pierce"
+    depth 450 5000
+    part-tags "limb"
+    severity 3
+    bleed 1
+    penalty 600
+    shock 10
+    heal-days 30
+    needs-treatment
+    treat "bleed"
+    weight 2
+}
+
+wound "nerve-damage" {
+    channels "slash" "pierce"
+    depth 600 5000
+    part-tags "limb"
+    severity 3
+    penalty 700
+    shock 12
+    permanent
+    weight 2
+}
+
+// What a deep wound to a small part can take for good.
+wound "lost-finger" {
+    channels "slash" "pierce"
+    depth 160 5000
+    part-tags "hand"
+    severity 2
+    bleed 2
+    clots 20
+    penalty 200
+    shock 10
+    permanent
+    treat "bleed"
+    weight 4
+}
+
+wound "ruined-knee" {
+    channels "blunt" "slash" "pierce"
+    depth 450 5000
+    part-tags "leg"
+    severity 3
+    penalty 300
+    shock 14
+    permanent
+    weight 2
+}
+
+wound "lost-eye" {
+    channels "slash" "pierce"
+    depth 300 5000
+    part-tags "head"
+    severity 3
+    bleed 1
+    clots 15
+    penalty 350
+    shock 16
+    permanent
+    treat "bleed"
+    weight 2
+}
+
+wound "scorch" {
+    channels "fire"
+    depth 60 299
+    severity 1
+    shock 6
+    heal-days 4
+    treat "burn"
+    weight 10
+}
+
+wound "burn" {
+    channels "fire"
+    depth 300 5000
+    severity 2
+    penalty 200
+    shock 16
+    heal-days 14
+    treat "burn"
+    weight 10
+}
+
+body-plan "humanoid" engage=3 {
+    part "torso" weight=34 integrity=110 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "torso"
+        slot "natural"
+        slot "jaws"
+        slot "belt"
+    }
+    part "head" parent="torso" weight=8 integrity=50 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        capacity "casting" 1000
+        slot "head"
+    }
+    part "left-arm" parent="torso" weight=9 integrity=45 tags="limb arm" severable=#true vital-share=500 side="left" {
+        slot "arms"
+    }
+    part "left-hand" parent="left-arm" weight=4 integrity=25 tags="limb arm hand" severable=#true vital-share=300 side="left" {
+        capacity "grip" 1000
+        slot "off-hand"
+    }
+    part "right-arm" parent="torso" weight=9 integrity=45 tags="limb arm" severable=#true vital-share=500 side="right"
+    part "right-hand" parent="right-arm" weight=4 integrity=25 tags="limb arm hand" severable=#true vital-share=300 side="right" {
+        capacity "grip" 1000
+        slot "main-hand"
+    }
+    part "left-leg" parent="torso" weight=14 integrity=60 tags="limb leg" severable=#true vital-share=600 side="left" {
+        capacity "mobility" 1000
+        capacity "balance" 1000
+        slot "legs"
+    }
+    part "right-leg" parent="torso" weight=14 integrity=60 tags="limb leg" severable=#true vital-share=600 side="right" {
+        capacity "mobility" 1000
+        capacity "balance" 1000
+    }
+    threshold "wounded" share=300
+    threshold "crippled" share=600
+}
+
+// Four legs share the footing, so one bad leg slows a beast without stopping it.
+body-plan "quadruped" engage=2 {
+    part "body" weight=40 integrity=100 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+    }
+    part "head" parent="body" weight=12 integrity=45 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+        slot "belt"
+    }
+    part "left-foreleg" parent="body" weight=10 integrity=40 tags="limb leg" severable=#true vital-share=500 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "right-foreleg" parent="body" weight=10 integrity=40 tags="limb leg" severable=#true vital-share=500 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "left-hindleg" parent="body" weight=10 integrity=40 tags="limb leg" severable=#true vital-share=500 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "right-hindleg" parent="body" weight=10 integrity=40 tags="limb leg" severable=#true vital-share=500 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    threshold "wounded" share=300
+    threshold "crippled" share=600
+}
+
+// A stalk on roots, a maw on top, and two vines that do the reaching.
+body-plan "plant" engage=3 {
+    part "stalk" weight=38 integrity=90 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+    }
+    part "bulb" parent="stalk" weight=14 integrity=45 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-vine" parent="stalk" weight=14 integrity=30 tags="limb vine" severable=#true vital-share=300 side="left" {
+        slot "vines"
+    }
+    part "right-vine" parent="stalk" weight=14 integrity=30 tags="limb vine" severable=#true vital-share=300 side="right"
+    part "roots" parent="stalk" weight=20 integrity=70 tags="limb root" vital-share=500 {
+        capacity "mobility" 1000
+        capacity "balance" 1000
+    }
+    threshold "wounded" share=300
+    threshold "crippled" share=600
+}
+
+// Light, winged, and all of its danger at the back end.
+body-plan "insect" engage=2 {
+    part "thorax" weight=30 integrity=60 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+    }
+    part "head" parent="thorax" weight=10 integrity=30 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "abdomen" parent="thorax" weight=26 integrity=50 tags="vital abdomen" vital-share=1000 {
+        slot "stinger"
+    }
+    part "left-wing" parent="thorax" weight=12 integrity=20 tags="limb wing" severable=#true vital-share=300 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "right-wing" parent="thorax" weight=12 integrity=20 tags="limb wing" severable=#true vital-share=300 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    threshold "wounded" share=300
+    threshold "crippled" share=600
+}
+
+// A boar on the ground: tusks in front, and digging claws for the ones that burrow.
+body-plan "tusker" engage=2 {
+    part "body" weight=42 integrity=100 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+    }
+    part "head" parent="body" weight=14 integrity=55 tags="vital head sense" vital-share=1500 {
+        capacity "vision" 1000
+        slot "tusks"
+        slot "jaws"
+    }
+    part "left-foreleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+        slot "claws"
+    }
+    part "right-foreleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "left-hindleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="left" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    part "right-hindleg" parent="body" weight=11 integrity=40 tags="limb leg" severable=#true vital-share=500 side="right" {
+        capacity "mobility" 500
+        capacity "balance" 500
+    }
+    threshold "wounded" share=300
+    threshold "crippled" share=600
+}
+
+// Made parts, worn where a lost one was. Each gives back part of what the natural part
+// and everything below it gave, and nothing it was not built for: an iron hand closes on
+// a hilt but never as a hand does, and a peg bears weight without a foot's spring.
+// Where several fit a lost part, the first listed is the one made for it.
+prosthetic "iron-hand" mirrors-item="Iron Hand" {
+    part-tags "hand"
+    capacity "grip" 600
+    integrity 1500
+}
+
+prosthetic "braced-arm" mirrors-item="Braced Arm" {
+    part-tags "arm"
+    capacity "grip" 450
+    integrity 1300
+}
+
+prosthetic "peg-leg" mirrors-item="Peg Leg" {
+    part-tags "leg"
+    capacity "balance" 600
+    capacity "mobility" 450
+    integrity 1300
+}

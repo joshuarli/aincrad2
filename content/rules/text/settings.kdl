@@ -1,0 +1,57 @@
+pack "text"
+
+// How much each kind of event matters (0..=1000), and where the tiers cut.
+// A beat weighs as its heaviest event plus an eighth of the rest.
+
+settings beat-threshold=400 line-threshold=100 summary-limit=12 promote-threshold=600
+
+weight "battle-started" 150
+weight "action-intent-observed" 10
+weight "action-started" 20
+weight "action-interrupted" 450
+weight "action-resolved" 40
+weight "attack-resolved" 120
+weight "guard-resolved" 110
+weight "armor-damaged" 60
+weight "damage-applied" 60
+// Scaled by severity: light ×½, serious ×1, grave ×1½.
+weight "wound-created" 250
+// Scaled by the rung: wounded ×⅓, crippled ×1, gone ×1¼.
+weight "part-condition-changed" 500
+weight "part-severed" 900
+weight "item-dropped" 600
+weight "status-applied" 200
+weight "status-expired" 30
+weight "gauge-changed" 150
+weight "morale-state-changed" 450
+weight "moved" 120
+weight "intercepted" 650
+weight "speech-act" 300
+weight "downed" 800
+weight "stabilized" 700
+weight "died" 1000
+weight "fled" 750
+weight "routed" 700
+weight "surrendered" 750
+weight "objective-met" 300
+weight "script-event" 80
+weight "trigger-capped" 0
+weight "battle-ended" 950
+weight "engaged" 20
+weight "disengaged" 20
+weight "item-used" 200
+weight "treated" 400
+weight "reacted" 250
+weight "intent-rejected" 0
+weight "summoned" 500
+weight "fact-learned" 80
+weight "left" 50
+weight "side-resolved" 0
+weight "zone-changed" 300
+weight "tempo-granted" 300
+weight "mercy-shown" 600
+weight "surrender-refused" 600
+weight "caught" 500
+weight "item-recovered" 500
+weight "weapon-worn" 450
+weight "entered-hurt" 320

@@ -15,32 +15,94 @@ Design stance for the MVP ([D8](../DECISIONS.md)):
 
 ## 1. Layout
 
+One tree feeds three packs: the world pack (what exists and how people live), the
+battle pack (how anything fights) and the narration pack (the words fights are told
+in). The tree is organised by what a thing is and where it belongs, not by which
+compiler reads it.
+
 ```
 content/
-  ids.lock                 generated, committed, dense source-order IDs
-  floor1/
-    world.kdl              locations, edges, taverns, vendors, NPC smith
-    monsters.kdl           monsters, drop tables, encounter tables
-    boss.kdl               the boss: phases, patterns, sentinels
-    items.kdl              materials, equipment, consumables, upgrade table
-    quests.kdl
-    skills.kdl
-    facts.kdl              fact kinds
-    traits.kdl             trait dimensions, drift events
-    careers.kdl
-    goals.kdl
-    methods.kdl
-    tuning.kdl             global scalars, XP tables, named response curves
-    considerations.kdl     inputs, typed arguments, curve references, weights
-    verbs.kdl              the verb set
-    social.kdl             relationship update rules, commitment kinds, memory kinds
-    chronicle.kdl          chronicle kinds: significance + text template
-    storylets.kdl          offer and observe storylets (docs/STORYLETS.md)
-    population.kdl         spawn distributions, friend groups, name component pools
-    beta-pack.kdl          beta testers' innate beliefs (some stale)
+  pack.kdl                 the packs' name and the floors they are built from
+  ids.lock                 generated, committed: the world pack's dense source-order IDs
+  battle.ids.lock          the same for the battle pack
+  text.ids.lock            the same for the narration pack
+  rules/
+    world/                 tuning, verbs, goals, methods, careers, considerations, traits,
+                           facts, social, skills, chronicle, biographies, storylets, population
+    battle/                rules, statuses, bodies, doctrines, actions, cues, armor,
+                           consumables, people, stock creatures, the bridge
+    text/                  settings, strikes, consequences, endings, states, storylets,
+                           and the terms and verbs that belong to no one thing
+  arsenal/
+    sword.kdl ...          one file per weapon type: its techniques and tells, the plain
+                           weapon of the kind, and the words for it
+  floors/
+    1/
+      world.kdl            locations, edges, vendors, encounter tables
+      items.kdl            the floor's items, and what each carried piece is in a fight
+      quests.kdl
+      beta-pack.kdl        beta testers' innate beliefs (some stale)
+      boss.kdl             the floor's boss: world, fight, bridge entry and telling
+      bestiary/
+        wolves.kdl ...     one file per creature family
+  cards/                   content-card packs as received (JSON); not compiled
 experiments/
   hard-forest.kdl          overlays for A/B runs
 ```
+
+### Which pack a declaration is for
+
+A file says so in one of two ways.
+
+A file that is all one pack's starts with `pack "world"`, `pack "battle"` or
+`pack "text"`. Everything under `rules/` is written this way.
+
+A file about one thing holds each pack's part in a block, so that what the world
+knows of a creature, how it fights and what it is called are read together:
+
+```kdl
+// content/floors/1/bestiary/wolves.kdl
+world {
+    monster "Dire Wolf" {
+        level 3
+        drop "Wolf Fang" chance=700 quantity=1
+        // ...
+    }
+}
+
+battle {
+    cue "haunches-set"
+    family "wolf-jaws" { ability "bite"; ability "savage" }
+    ability "savage" tags="melee heavy natural" { /* ... */ }
+    equipment "dire-wolf-fangs" slot="jaws" natural=#true { /* ... */ }
+    species "dire-wolf" body="quadruped" doctrine="mob" mirrors-monster="Dire Wolf" { /* ... */ }
+}
+
+text {
+    term "species" "dire-wolf" "dire wolf" plural="dire wolves"
+    verbs "fangs" family="wolf-jaws" { /* ... */ }
+}
+```
+
+Each compiler reads only its own blocks. In a tree with a manifest every file must
+say which pack it is for; a declaration outside a block in a file with no `pack` line
+is an error. A directory with no manifest (a test layer, a scenario directory, a
+fixture) is all one pack's and needs neither.
+
+Files are read in path order and declarations in file order, and that order is ID
+order. `pack.kdl` names the packs and lists the floors that are built:
+
+```kdl
+name "aincrad"
+floors 1
+```
+
+Floors not listed may sit in the tree: nothing under `floors/<n>/` is read unless
+`<n>` is listed. Every compile command takes the tree's root: `a2-cardinal build
+content`, `build-battle content`, `build-battle-text content`.
+
+`a2_cardinal::export_facet(tree, "battle", dir)` writes one pack's part of the tree
+as a plain directory, for tests and tools that want to change one pack alone.
 
 ## 2. Examples by category
 
@@ -211,11 +273,11 @@ no verbs or controller-specific equipment path.
 ### The battle pack beside the world pack
 
 How a fight goes is not world content. Bodies, wounds, weapons, abilities,
-statuses, doctrines and species live in the battle pack (`content/battle`,
-compiled by `a2-cardinal build-battle`; grammar in `docs/BATTLE.md`), and the
-words fights are told in live in the narration pack (`content/battle-text`).
-The world pack names monsters, weapons, armor and draughts; the battle pack
-says what each of them is in a fight, by declaring which world entry it mirrors:
+statuses, doctrines and species are the battle pack's (compiled by
+`a2-cardinal build-battle`; grammar in `docs/BATTLE.md`), and the words fights are
+told in are the narration pack's. The world pack names monsters, weapons, armor and
+draughts; the battle pack says what each of them is in a fight, by declaring which
+world entry it mirrors, in the same file:
 
 ```kdl
 species "dire-wolf" body="quadruped" doctrine="mob" mirrors-monster="Dire Wolf" { ... }
@@ -223,7 +285,7 @@ equipment "anneal-blade" slot="main-hand" integrity=120 mirrors-item="Anneal Bla
 item "herbal-draught" ability="drink-draught" mirrors-item="Herbal Draught"
 ```
 
-`a2-cardinal check-bridge <world-dir> <battle-dir>` fails unless every world
+`a2-cardinal check-bridge content content` fails unless every world
 monster, weapon, armor and healing consumable has exactly one counterpart, every
 `mirrors` names something the world pack defines, and the battle pack has a
 `bridge` block (who a player is in battle terms, how level, skills, fatigue and

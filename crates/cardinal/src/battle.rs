@@ -1,4 +1,4 @@
-//! The battle compile targets: `content/battle` → [`BattlePack`], and scenario files →
+//! The battle compile targets: `content` → [`BattlePack`], and scenario files →
 //! [`ScenarioPack`]. Both reuse the shared source reading, dense ids and lock handling;
 //! their locks live inside their own directories so they never collide with a world lock.
 
@@ -19,7 +19,9 @@ pub mod lint;
 pub mod text;
 
 const CATEGORIES: &[&str] = &["attribute", "capacity", "stat", "channel", "gauge", "body-plan", "wound", "prosthetic", "slot", "family", "equipment", "item", "ability", "status", "stance", "cue", "fact", "doctrine", "species", "spec", "zone-state"];
-const SINGLETONS: &[&str] = &["rules", "core", "reaction", "bridge"];
+/// Declarations that carry no id of their own. A `boss` at the top level is a bridge
+/// entry that lives beside the boss it is about instead of inside the bridge block.
+const SINGLETONS: &[&str] = &["rules", "core", "reaction", "bridge", "boss"];
 
 /// A node being read, with the top-level declaration it belongs to for error locations.
 #[derive(Clone, Copy)]
@@ -330,14 +332,13 @@ fn trigger_kind(at: At<'_>, name: &str) -> Result<TriggerKind> {
 /// `(relative path, blake3)` of each source file of a pack.
 pub(crate) type SourceHashes = Vec<(String, [u8; 32])>;
 
-/// Reads every source file of a pack directory into located top-level nodes.
-pub(crate) fn read_pack(dir: &Path, categories: &[&str], singletons: &[&str]) -> Result<(Vec<SourceNode>, SourceHashes)> {
+/// Reads one facet of a pack directory into located top-level nodes.
+pub(crate) fn read_pack(dir: &Path, facet: Facet, categories: &[&str], singletons: &[&str]) -> Result<(Vec<SourceNode>, SourceHashes)> {
     let mut nodes: Vec<SourceNode> = Vec::new();
     let mut sources = Vec::new();
-    for path in source_files(dir)? {
-        let parsed = parse_source(&path)?;
-        sources.push((path.strip_prefix(dir).unwrap_or(&path).to_string_lossy().replace('\\', "/"), parsed.blake3));
-        for source in parsed.nodes {
+    for file in read_facet(dir, facet)? {
+        sources.push((file.path, file.blake3));
+        for source in file.nodes {
             if !categories.contains(&source.category()) && !singletons.contains(&source.category()) { return Err(source.error(format!("unknown category {}", source.category()))); }
             if categories.contains(&source.category()) && nodes.iter().any(|existing| existing.category() == source.category() && existing.name().ok() == source.name().ok()) { return Err(source.error("duplicate entity")); }
             nodes.push(source);
@@ -355,7 +356,7 @@ pub fn compile_battle(dir: &Path) -> Result<BattlePack> { compile_battle_layers(
 /// Only the last layer's lock is written.
 pub fn compile_battle_layers(dirs: &[&Path]) -> Result<BattlePack> {
     let (pack, lock) = compile_layers_unlocked(dirs)?;
-    write_lock(&dirs.last().expect("at least one layer").join("ids.lock"), &lock)?;
+    write_lock(&lock_path(dirs.last().expect("at least one layer"), Facet::Battle)?, &lock)?;
     Ok(pack)
 }
 
@@ -364,12 +365,12 @@ pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> { com
 
 pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
     let dir = *dirs.first().ok_or_else(|| miette!("a battle pack needs at least one directory"))?;
-    let (mut nodes, mut sources) = read_pack(dir, CATEGORIES, SINGLETONS)?;
+    let (mut nodes, mut sources) = read_pack(dir, Facet::Battle, CATEGORIES, SINGLETONS)?;
     for layer in &dirs[1..] {
-        let (more, hashes) = read_pack(layer, CATEGORIES, SINGLETONS)?;
+        let (more, hashes) = read_pack(layer, Facet::Battle, CATEGORIES, SINGLETONS)?;
         for source in more {
             if nodes.iter().any(|existing| existing.category() == source.category() && CATEGORIES.contains(&source.category()) && existing.name().ok() == source.name().ok()) { return Err(source.error("duplicate entity: a layer may add to the pack below it, not redefine it")); }
-            if matches!(source.category(), "rules" | "core" | "bridge") { return Err(source.error("rules, core and bridge belong to the base layer")); }
+            if matches!(source.category(), "rules" | "core" | "bridge" | "boss") { return Err(source.error("rules, core, bridge and bosses belong to the base layer")); }
             nodes.push(source);
         }
         let prefix = layer.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
@@ -380,7 +381,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
     // below keeps every tag of a lower layer at the number it has there.
     let below = if dirs.len() > 1 { compile_layers_unlocked(&dirs[..dirs.len() - 1])?.0.tags } else { Vec::new() };
     let mut names = Names { ids, tags: below };
-    let mut pack = BattlePack { name: dir.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(), sources, ..BattlePack::default() };
+    let mut pack = BattlePack { name: pack_name(dir)?, sources, ..BattlePack::default() };
     let of = |category: &'static str| nodes.iter().filter(move |source| source.category() == category);
     let one = |category: &str| -> Result<&SourceNode> {
         let mut found = nodes.iter().filter(|source| source.category() == category);
@@ -752,7 +753,9 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
             retain: RetainWeights { death: retain.int_or("death", 0)?, maimed: retain.int_or("maimed", 0)?, raid: retain.int_or("raid", 0)?, social: retain.int_or("social", 0)? },
             bosses: Vec::new(),
         };
-        for boss in at.named("boss") {
+        // A boss's entry may sit in the bridge block or stand at the top level beside the
+        // boss it is about; both read the same.
+        for boss in at.named("boss").chain(nodes.iter().filter(|source| source.category() == "boss").map(At::top)) {
             boss.allow(&["mirrors-boss", "species", "sentinel"], &["phase", "pattern", "drop"])?;
             let mut mapped = BossBridge { mirrors: boss.need_str("mirrors-boss")?.to_owned(), species: SpeciesId(names.get(boss, "species", boss.need_str("species")?)?),
                 sentinel: boss.prop_str("sentinel").map(|species| names.get(boss, "species", species).map(SpeciesId)).transpose()?, ..BossBridge::default() };
@@ -782,6 +785,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
         pack.bridge = Some(def);
     }
     if let Some(second) = bridges.next() { return Err(second.error("duplicate bridge block")); }
+    if pack.bridge.is_none() && let Some(orphan) = nodes.iter().find(|source| source.category() == "boss") { return Err(orphan.error("a boss entry needs the bridge block it belongs to")); }
     pack.rules = rules(At::top(one("rules")?))?;
     pack.core = core(At::top(one("core")?), &mut names)?;
     pack.tags = names.tags;
@@ -948,7 +952,7 @@ fn objective(at: At<'_>, text: &str, names: &PackNames<'_>, body_of: &dyn Fn(&st
 
 /// Compiles every scenario file in `dir` against an already compiled battle pack.
 pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> {
-    let (nodes, _) = read_pack(dir, &["scenario"], &[])?;
+    let (nodes, _) = read_pack(dir, Facet::Battle, &["scenario"], &[])?;
     let names = PackNames { pack };
     let mut scenarios = Vec::new();
     for source in &nodes {
@@ -1162,7 +1166,7 @@ mod tests {
             let dir = std::env::temp_dir().join(format!("a2-battle-{name}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
-            for path in source_files(&root().join("content/battle")).unwrap() { std::fs::copy(&path, dir.join(path.file_name().unwrap())).unwrap(); }
+            export_facet(&root().join("content"), "battle", &dir).unwrap();
             Fixture { dir }
         }
         fn append(&self, text: &str) { std::fs::write(self.dir.join("zz-extra.kdl"), text).unwrap(); }
@@ -1173,10 +1177,10 @@ mod tests {
 
     #[test]
     fn the_shipped_battle_pack_compiles_roundtrips_and_matches_its_committed_lock() {
-        let dir = root().join("content/battle");
+        let dir = root().join("content");
         let (pack, lock) = compile_battle_unlocked(&dir).unwrap();
         assert_eq!(BattlePack::from_bytes(&pack.to_bytes()).unwrap(), pack);
-        assert!(lock == std::fs::read_to_string(dir.join("ids.lock")).unwrap().replace("\r\n", "\n"), "content/battle/ids.lock is stale: rebuild the pack and commit it");
+        assert!(lock == std::fs::read_to_string(dir.join("battle.ids.lock")).unwrap().replace("\r\n", "\n"), "content/battle.ids.lock is stale: rebuild the pack and commit it");
         assert_eq!(pack.stat_order.len(), pack.stats.len());
         // Scenarios are fought with what tests add on top of the rules: they compile against both.
         let (layered, _) = compile_layers_unlocked(&[&dir, &root().join("tests/battle/content")]).unwrap();
@@ -1257,7 +1261,7 @@ mod tests {
 
     #[test]
     fn a_layer_adds_to_the_pack_below_it_without_renumbering_it() {
-        let base = root().join("content/battle");
+        let base = root().join("content");
         let layer = root().join("tests/battle/content");
         let (alone, _) = compile_battle_unlocked(&base).unwrap();
         let (layered, lock) = compile_layers_unlocked(&[&base, &layer]).unwrap();
@@ -1310,8 +1314,8 @@ mod tests {
     #[test]
     fn the_bridge_check_ties_every_world_monster_weapon_armor_and_draught_to_one_battle_counterpart() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).expect("workspace root").to_path_buf();
-        let world = crate::compile(&root.join("content/floor1")).unwrap();
-        let (pack, _) = compile_battle_unlocked(&root.join("content/battle")).unwrap();
+        let world = crate::compile(&root.join("content")).unwrap();
+        let (pack, _) = compile_battle_unlocked(&root.join("content")).unwrap();
         check_bridge(&world, &pack).unwrap();
         let refused = |pack: &BattlePack| check_bridge(&world, pack).unwrap_err().to_string();
         let mut missing = pack.clone();

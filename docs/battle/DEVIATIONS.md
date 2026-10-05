@@ -19,7 +19,7 @@ Undo: Set the constant back to 500 and either give the Trace more to record or m
 What: The summary tier tells the blows it has no room for in one composed sentence (phrase key `meanwhile`: "Five other blows told along the way, most of them on the third wolf"), and that sentence carries those blows as evidence. A4.8's 90% coverage of weighty events is met this way (930‰).
 Why: A party fight has far more weighty blows than a twelve-sentence summary (A3.8) can tell one by one; the two acceptance items only fit together if several events can share a sentence. The spec's compression rule (§5.5) allows exactly that for runs of exchanges.
 Evidence: `battlelab check` suite `narration-quality`; without the sentence the same corpus measures 689‰.
-Undo: Remove the `meanwhile` key from `a2_battle_text::narrate` and `content/battle-text/endings.kdl`, then raise the summary budget or lower event weights until the suite passes.
+Undo: Remove the `meanwhile` key from `a2_battle_text::narrate` and `content/rules/text/endings.kdl`, then raise the summary budget or lower event weights until the suite passes.
 
 ### 2026-10-05 Thirteen storylets for ten shapes; three do not fire in the corpus  [ASSUMPTION]
 What: Rescue, rout cascade and ironic reversal each ship as two storylets (interposed or tended; after a rout or after a flight; maimed or disarmed). `rescue-interposed`, `friendly-fire` and `telegraph-punished` fire in fixtures but not, or almost never, in the four corpus scenarios.
@@ -31,19 +31,19 @@ Undo: Add a corpus scenario with an area attack beside a guarded ally, or merge 
 What: The battle pack has a sixth attribute, `experience`, which is what a world level becomes: one point per level for players (the `bridge` block) and an authored value for each monster. Accuracy, evasion, power, toughness, frame and fleetness each take a term from it. Nobody has any unless a setup says so, so every scenario written without levels is unchanged.
 Why: The old resolver's subtractive defense made a three-level gap decisive. The five body attributes could not carry that: at ten points apiece, a level's worth of agility moves the action rate by a tenth. One attribute that only the bridge and Floor 1 content use keeps the duel calibration where it was and gives levels the weight the world's progression assumes.
 Evidence: `runs/battle-review/b1/sweep-*.txt`; per-band death rates in `docs/battle/baseline-post-b1.json` against the old ones.
-Undo: Remove the `experience` terms from `content/battle/rules.kdl` and express levels through the five attributes in the `bridge` block.
+Undo: Remove the `experience` terms from `content/rules/battle/rules.kdl` and express levels through the five attributes in the `bridge` block.
 
 ### 2026-10-05 Monsters of the first floor do not flee, and each has one heavy attack aimed at a limb  [ASSUMPTION]
 What: Floor 1 monsters use a `mob` doctrine (advance, the heavy attack when it is ready, otherwise the plain one at whoever hurt it most). Each kind has one slow, telegraphed attack of three times its ordinary force, aimed at arms and legs. Ordinary monster weapons carry an accuracy malus, so someone of the monster's level slips about half of what comes at them.
 Why: These are a game's monsters, and the calibration targets need lasting injuries to be far more common than deaths. A blow to a limb costs little vitality and wounds deeply; a blow that is plain to see rewards the perception the searching skill gives.
 Evidence: `floor1-*` scenario sweeps; B1.A4 figures in PROGRESS.md.
-Undo: Give the species other doctrines and drop the `heavy` abilities from `content/battle/floor1.kdl`.
+Undo: Give the species other doctrines and drop the `heavy` abilities from `content/floors/1/`.
 
 ### 2026-10-05 Wound table widened for the world  [ASSUMPTION]
 What: Three wounds of middling depth (`gash`, `torn-flesh`, `sprain`, severity 2) and three permanent ones at modest depth and low weight (`lost-finger`, `ruined-knee`, `lost-eye`) are new; `cut` now stops where `gash` begins; `nerve-damage` weighs 2. Grip now tells in guarding. The party-scale great wolf (renamed from `dire-wolf`, which is now the Floor 1 monster) and its pack doctrine were retuned so `party-3v3-wolves` stays inside its bounds.
 Why: With only the duel-scale table, a wound serious enough to count needed a blow of a tenth of someone's vitality, so injuries and deaths rose together. The injury calibration (B1.A4) needs wounds that matter for days at a cost in vitality that does not kill.
 Evidence: `battlelab check` (all suites inside their bounds after the change); B1.A4 figures in PROGRESS.md.
-Undo: Remove the six wounds from `content/battle/bodies.kdl`, restore `cut` to 80..299 and the wolf's numbers, and retune.
+Undo: Remove the six wounds from `content/rules/battle/bodies.kdl`, restore `cut` to 80..299 and the wolf's numbers, and retune.
 
 ### 2026-10-05 Targets are spread before they are focused  [ASSUMPTION]
 What: When a doctrine's preference between two targets is a tie, it now takes the one fewer allies are already locked with, and only then the lower id.
@@ -55,7 +55,7 @@ Undo: Remove `crowded` from the sort keys in `Doctrine::pick`.
 What: `core` may bind a `fleet` stat; flight compares it between the one leaving and each pursuer, where it used to compare action rate. The shipped stat is agility plus a term from `experience`.
 Why: Flight was nearly free: under-levelled players walked away from anything, and deaths ran at two fifths of the old resolver's. With level in the comparison the per-band death rates sit close to the old ones.
 Evidence: 20-seed batches (mean deaths 9.7 to 14.6); `flight-vs-numbers` unchanged.
-Undo: Unbind `fleet` in `content/battle/rules.kdl`; flight falls back to action rate.
+Undo: Unbind `fleet` in `content/rules/battle/rules.kdl`; flight falls back to action rate.
 
 ### 2026-10-05 Kept fights store what went in, not what happened  [ASSUMPTION]
 What: A `FightRecord` holds the fight's `Setup` and the digest of its final state. The Log and Trace are produced by resolving the setup again when someone looks. The world itself resolves every fight with the recorder off.
@@ -72,7 +72,7 @@ Undo: Give armor kinds durability in world content and map it the way weapons ar
 ### 2026-10-05 No briefing from beliefs yet  [FOLLOW-UP]
 What: The bridge passes no knowledge into a fight. The plan lists "briefing from beliefs" among what the builder supplies.
 Why: The world's fact kinds say nothing about monsters (zone danger, routes, prices, the boss's patterns). The boss stays on the old resolver until the raid milestone, and battle knowledge is the knowledge milestone's subject.
-Evidence: `content/floor1/facts.kdl`.
+Evidence: `content/rules/world/facts.kdl`.
 Undo: Done with the knowledge milestone: `monster-technique` beliefs enter `World::combatant` as signature facts and `Outcome.learned` comes back as belief (`what_a_fight_teaches_about_a_monster_becomes_belief_and_returns_as_a_briefing`).
 
 ### 2026-10-05 Run time is compared batch to batch  [ASSUMPTION]
@@ -236,13 +236,13 @@ Undo: Change the scenario's `vary "company"` and its raider, then retune the spe
 What: A boss phase's reinforcements may be authored `adds=N per=M`: N arrive for every M who came against the boss, and a company smaller than M meets the boss alone. Illfang's second phase is `adds=1 per=3`.
 Why: One fresh armored sentinel arriving at half his strength was a wall for two tired people: no tuning of the lord made a pair's chances anything but nil while a company of three stayed near even. The authored phase is "Sentinels", so it stays; what it brings follows who came.
 Evidence: With a fixed sentinel a pair of level-11 veterans cleared 2% and three cleared 77% at the same tuning; with `per=3`, 47% and 73% (`boss-floor1-veterans`).
-Undo: Drop `per=` from the phase in `content/battle/floor1.kdl`.
+Undo: Drop `per=` from the phase in `content/floors/1/`.
 
 ### 2026-10-05 A boss keeps its wounds for a week and its room is open as soon as a fight ends  [ASSUMPTION]
 What: `boss-reset-minutes` is 10080 (it was 60). After a failed attempt the boss stays as that fight left it until that long has passed with no further attempt; a later failed attempt starts the wait over. The room no longer stays engaged after the fight: only a fight in progress occupies it.
 Why: The old resolver's hour made every attempt a fresh fight, which suited a boss that fell to the first. A boss that takes real attempts needs what an attempt cost him to matter to the next, or a failed attempt leaves nothing but knowledge. Keeping the room locked for a week would have stopped the next attempt instead.
 Evidence: `a_failed_attempt_teaches_only_the_phases_it_reached_and_leaves_the_lord_hurt_until_he_is_left_alone`. World batches at the same boss: reset 60, 35 of 40 seeds clear; reset 10080, 36 of 40; with the raid notice below, 39 of 40.
-Undo: Set `boss-reset-minutes` back in `content/floor1/tuning.kdl`; restore the lock by not clearing `engaged_by` in the failure branch of `attempt_boss`.
+Undo: Set `boss-reset-minutes` back in `content/rules/world/tuning.kdl`; restore the lock by not clearing `engaged_by` in the failure branch of `attempt_boss`.
 
 ### 2026-10-05 Raids are called two days ahead, and having mustered is an obligation  [ASSUMPTION]
 What: Two changes to how raids gather, both outside the battle engine. A raid's meeting is announced `raid-notice-minutes` ahead (2880; it reused `max-episode-minutes`, six hours). And while a raid's advertised action takes it toward its boss room, a member's reason to stay includes `obligation-base`, as for any accepted commitment, on top of their own goal's priority.
@@ -266,7 +266,7 @@ Undo: None wanted; the phase `attack` and `targets` fields can be deleted from t
 What: Three engine rules give the stale story its bite. A watcher who read an attack's timing and acted on it within `read-lead` ticks is harder to hit by `read-evasion`; one who settled on the wrong technique is easier to hit by `misread-evasion`. Two abilities whose early cues are the same are read as whichever of them the watcher knows, until a cue that differs. And an area blow is aimed at everyone it covers.
 Why: The plan asks that a party briefed with the stale pattern clear at least 20 points less often. With readings affecting only the choice to dodge, the stale story cost nothing measurable: a wrong belief has to make someone act wrongly, at a moment that matters.
 Evidence: `boss-clears`: 61.0% against 18.7%. The wolves, limits, conditioning and feinting suites were re-run after the change and hold.
-Undo: Set `read-evasion` and `misread-evasion` to 0 in `content/battle/rules.kdl`.
+Undo: Set `read-evasion` and `misread-evasion` to 0 in `content/rules/battle/rules.kdl`.
 
 ### 2026-10-05 An order to go for a part changes the blow, not only its aim  [ASSUMPTION]
 What: A side's focus-part order now outranks a doctrine rule's standing aim, and a fighter whose chosen attack cannot be aimed swaps it for one that can, at the same target.
@@ -283,7 +283,7 @@ Undo: Remove the block in `crates/cardinal/src/battle/lint.rs`.
 ### 2026-10-05 The storylet vocabulary grew by three words  [ASSUMPTION]
 What: An anchor's `tagged=` matches the tags of the event's technique, of the status it puts on or lifts, or of the part it happens to. `where="broken"` narrows `part-condition-changed` to the moment a part stops working. `require "tagged" of=<role> tag=<tag>` asks the role's species for a tag.
 Why: The boss beats (his tail broken, his enrage, his guard called, the blow that felled him) could not be said in the M4 and M5 vocabulary, which had no way to speak of a part, a status or a kind of creature.
-Evidence: `content/battle-text/boss.kdl`; `a_boss_fight_sheet_tells_the_turns_the_fight_took`.
+Evidence: `content/floors/1/boss.kdl`; `a_boss_fight_sheet_tells_the_turns_the_fight_took`.
 Undo: Remove the storylets, then the three arms in `crates/battle-text/src/storylet.rs` and `crates/cardinal/src/battle/text.rs` (`NARRATION_FORMAT` 6).
 
 ### 2026-10-05 Raid doctrines stop at orders  [PARTIAL]

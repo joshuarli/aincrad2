@@ -151,7 +151,11 @@ impl<'p> Battle<'p> {
             let needed = pack.abilities[known.ability.index()].proficiency;
             needed == 0 || known.via.is_some_and(|index| match &pack.equipment[gear[usize::from(index)].def.index()].kind { EquipKind::Weapon(weapon) => proficiency(weapon.family) >= needed, EquipKind::Armor(_) => false })
         });
-        abilities.sort_by_key(|known| known.ability);
+        // What is in hand comes before what the body has, and that before what anyone can
+        // do: a rule that asks for "a basic attack" means the weapon, not the fist, whatever
+        // order the pack happens to define them in.
+        let held = |known: &Known| match known.via { Some(index) => u8::from(pack.equipment[gear[usize::from(index)].def.index()].natural), None => 2 };
+        abilities.sort_by_key(|known| (held(known), known.ability));
         let mut gauges = vec![GaugeState::default(); pack.gauges.len()];
         gauges[pack.core.vitality.index()].present = true;
         for gauge in &species.gauges { gauges[gauge.index()].present = true; }

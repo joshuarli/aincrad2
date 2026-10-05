@@ -1,0 +1,11 @@
+pack "battle"
+
+// Things carried and used up in a fight.
+
+item "herbal-draught" ability="drink-draught" mirrors-item="Herbal Draught"
+item "bandage" ability="bind-wound"
+item "fire-flask" ability="throw-flask"
+item "smoke-pot" ability="throw-smoke"
+item "weighted-net" ability="throw-net"
+item "venom-phial" ability="coat-blade"
+item "quickening-tonic" ability="drink-tonic"

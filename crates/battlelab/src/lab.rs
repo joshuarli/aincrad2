@@ -11,7 +11,7 @@ use miette::{Result, miette};
 #[derive(Clone, Debug, clap::Args)]
 pub struct Sources {
     /// Battle rules directory.
-    #[arg(long, default_value = "content/battle", global = true)]
+    #[arg(long, default_value = "content", global = true)]
     pub content: PathBuf,
     /// A further rules directory layered on the battle rules: what tests need and Floor 1 does not ship.
     #[arg(long, default_value = "tests/battle/content", global = true)]
@@ -20,7 +20,7 @@ pub struct Sources {
     #[arg(long, default_value = "tests/battle/scenarios", global = true)]
     pub scenarios: PathBuf,
     /// Narration directory.
-    #[arg(long, default_value = "content/battle-text", global = true)]
+    #[arg(long, default_value = "content", global = true)]
     pub text: PathBuf,
 }
 

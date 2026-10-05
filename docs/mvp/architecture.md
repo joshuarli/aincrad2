@@ -444,7 +444,7 @@ same bound. **Kept fights**: at most `retained-fights` (64 shipped) records of
 against three monsters is 1.4 KB), so a run of 100 players spends under 2 KB per
 player on them at the bound. They hold what went into a fight, not its log; the
 log is produced by resolving the setup again. **The battle pack**: 115 KB as
-compiled from `content/battle`, 1.15 KB per player at 100 players, counted by
+compiled from `content`, 1.15 KB per player at 100 players, counted by
 `BattlePack::memory_bytes`. A boss attempt is a kept fight like any other and is
 counted with them; its setup also carries the script that brings the boss through
 its phases, each arriving sentinel as one more combatant's backing.
