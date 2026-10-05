@@ -98,7 +98,7 @@ content/battle-text/*.kdl ─cardinal──▶ NarrationPack (phrasebook, battle
 |---|---|---|
 | `a2-battle` | Pack types, engine, rules, decision interface, doctrine AI | `a2-base`, `serde`, `postcard`, `blake3` (existing workspace deps) |
 | `a2-battle-text` | Phrasebook, battle storylets, beat composer, prose realization | `a2-battle` |
-| `battlelab` | CLI: scenarios, duels, sweeps, explain, narrate, fuzz, bench, viewer | all of the above, `a2-cardinal` |
+| `a2-battlelab` (binary `battlelab`) | CLI: scenarios, duels, sweeps, explain, narrate, fuzz, bench, viewer | all of the above, `a2-cardinal` |
 | `a2-cardinal` | Gains `battle` and `battle-text` compile targets | existing |
 | world bridge | In `a2-sim` later; the only code that knows both sides | `a2-battle`, `a2-battle-text` |
 
@@ -632,8 +632,9 @@ and envy rules. Loot and XP remain world-side.
   per-actor action counter)`, with append-only tags (`aim`, `wound-variant`,
   `margin-perturbation`, `status-proc`, `doctrine-tiebreak`, ...). A cosmetic or new
   draw can never shift combat.
-- **Log and Trace.** The Log is always produced: typed events with id, tick, causal
-  parents and the intent / telegraph distinction. The Trace (optional) records modifier
+- **Log and Trace.** Unless the recorder is `Off`, the Log is produced: typed events with
+  id, tick, causal parents and the intent / telegraph distinction. Two digests exist:
+  `state_digest` (always) and `log_digest` (when a Log exists). The Trace (optional) records modifier
   provenance, margins, stream keys and values, thresholds, and layer-by-layer defense,
   so "why did I die?" and a **counterfactual death audit** ("no helmet → skull exposed;
   slowed → missed the recovery; potion interrupted") are generated from data.
@@ -686,7 +687,10 @@ The bridge is the only code that knows both worlds.
 
 - **In:** `Setup` and `Dossier` are built from `World`: stats, equipment with condition,
   build, consumables, party, sides and objectives, zone, the briefing from beliefs, and
-  the battle seed derived from `(world seed, episode, encounter index)`.
+  the battle seed derived from `(world seed, episode, encounter index)`. The battle pack
+  travels beside the world pack (`World::new(&content, &battle_pack, seed)`), and a
+  Cardinal cross-pack check ties every world monster, weapon and armor kind to a battle
+  counterpart by explicit `mirrors` declarations.
 - **Out:** carryover (§6), rule-level social events, contribution accounting, learned
   facts, the Log, beats above the significance threshold, and the optional Trace.
 - Player state gains persistent injuries, stress and a build; each needs a size note in
@@ -735,14 +739,14 @@ Made on the owner's instruction to use judgment; revisit by editing this table.
 | Decision depth | Per-action decisions via doctrine (gambits + utility over a bounded set) | Richest behavior; auditable | Cost per fight too high in `bench` |
 | Leadership | Orders modify utilities; no puppeteering | Preserves autonomy | — |
 | Human | Same `ActionIntent` via a pause API; never stripped of command | No protagonist exceptions with agency intact | — |
-| Magic | Engine supports it fully; whether Floor 1 content ships spells is a content call (§12) | Aincrad canon is sword skills | — |
+| Magic | Engine and test pack support spells; Floor 1 content ships none | Aincrad canon is sword skills | Floor 1 gains a magic fiction |
 | Victory | Objective-based per side, not only "all enemies dead" | Source of many stories | — |
 | Speed | Ordinary action-rate band ~0.7×–1.4× plus recovery floors | Speed multiplies everything | — |
 | Knowledge | Instance + archetype memory; qualitative expert knowledge; 32–64 facts | Bounded memory, transferable learning | — |
 | Engine count | One engine, fast and full modes tested equal | No semantic drift | — |
 | Verification | No pinned hashes; self-consistency, invariants, trace diff, distribution sweeps | D28 | — |
 | Narration | Built on storylets: observe → beats, offer → speech acts, event → encounter scripts; engine emits no prose | Reuses proven machinery and guardrails | — |
-| Bridge timing | Bridge v1 after M4, boss/raid at M7 | World feedback early | Engine churn makes early bridging costly |
+| Bridge timing | Bridge v1 (all encounters) after M4; boss on the new engine at M7 | World feedback early | Engine churn makes early bridging costly |
 
 ## 12. Risks, pitfalls and open content questions
 
@@ -771,9 +775,10 @@ Made on the owner's instruction to use judgment; revisit by editing this table.
 
 **Open content and setting questions** (not engine decisions)
 
-1. Does Floor 1 ship magic, and in what fiction (crystals, scrolls, mana)? The engine
-   supports it; canon suggests sword skills, items and thrown consumables first.
-2. Do prosthetics exist in Aincrad, and who makes them?
+1. ~~Does Floor 1 ship magic?~~ **Decided:** the engine supports it and the test pack
+   exercises spells (M4), but Floor 1 content ships sword skills, items and thrown
+   consumables only; adding Floor 1 spells later is a content change.
+2. ~~Do prosthetics exist?~~ **Decided:** yes, made by smiths (M6).
 3. Concrete lethality and injury numbers: set by `battlelab` sweeps, not by intuition.
 4. Which Floor 1 monsters get distinctive anatomy and doctrine first (the boar, wolf,
    Nepent, kobold family, the boss)?
@@ -934,16 +939,24 @@ touch. Then pick the first unchecked task and continue.
 - Never stop to ask. Resolve ambiguity with the smallest reversible assumption, and
   append it to `docs/battle/DEVIATIONS.md` (what, why, how to undo) in the same commit.
 - Never block on a failing target number. If an honest implementation misses a
-  calibration bound, tune **content** (data), not the test. If a bound is shown to be
-  unreasonable, change it, and record the evidence in the deviation log.
+  calibration bound, tune **content** (data), not the test. Acceptance bounds live as
+  named constants in one file, `crates/battlelab/src/bounds.rs`. A bound may be changed only
+  in a commit that contains no other code or content change, and only together with
+  `docs/battle/evidence/<name>.json` holding the before/after sweep output that shows the
+  bound unreasonable (for example binomial noise larger than the tolerance), plus a
+  DEVIATIONS entry. Missing a bound is never grounds to relax it.
 - Never weaken, delete or skip a test to make it pass unless the test is wrong, and
   then say so in the commit and log. Tests of removed old combat code are replaced, not
   dropped: log old intent → new test in `docs/battle/TEST-MIGRATION.md`.
-- Never add a dependency. Use `std`, `serde`, `blake3`, `postcard` and the existing
-  workspace crates. (AGENTS.md: dependencies need approval; none is available.)
+- Never add a dependency that is not already in the workspace. `a2-battle` and
+  `a2-battle-text` use only `std`, `serde`, `postcard` and `blake3`; native tool crates
+  (`a2-battlelab`, Cardinal) may also use the workspace's existing `clap`, `serde_json`,
+  `kdl`, `miette` and `rayon`. (AGENTS.md: new dependencies need approval; none is
+  available.)
 - Never run a formatter. Never `git push`. Never rewrite published history.
-- Keep every commit building with `cargo test --workspace` green, except inside a
-  single documented bridging step (B1, M7) where the old path is being replaced.
+- Keep every commit building with `cargo test --workspace` green. The only exception is
+  inside B1 and M7, where up to three consecutive commits may be red (subject starting
+  `WIP-RED:`) while the old path is replaced; the sequence must end green.
 - Obey every AGENTS.md hard invariant: determinism, no floats in the deterministic
   crates, no `HashMap`/`HashSet` in anything affecting results, no wall clock, no
   protagonist exceptions, agents decide from views, decision and mutation separated,
@@ -958,6 +971,10 @@ version that satisfies the acceptance item, log the gap in DEVIATIONS.md with a
 `FOLLOW-UP` tag, and move on. Do not leave a milestone half-done: either its gates
 pass or it is marked `PARTIAL` with each failing item listed, and later milestones
 may not rely on the missing piece.
+
+Gate G6 (`--require-wasm`) can never be `PARTIAL`. If wasmtime or the wasm target is
+unavailable, mark the milestone `BLOCKED-ENV` in PROGRESS.md and continue with milestones
+that do not depend on it; the Definition of Done cannot be met until G6 passes.
 
 **Subagents.** You may delegate independent, well-bounded work (content authoring,
 test writing, doc updates) to subagents with full context in the prompt, and review
@@ -990,7 +1007,7 @@ that falsifies them, saying which of code or doc was wrong.
 ```
 crates/battle/            a2-battle        engine (wasm-ok, no World)
 crates/battle-text/       a2-battle-text   phrasebook, battle storylets, composer, sheet fragments
-crates/battlelab/         battlelab        CLI
+crates/battlelab/         a2-battlelab     CLI (binary `battlelab`); bounds in src/bounds.rs
 content/battle/           rules pack source (KDL) + ids.lock
 content/battle-text/      narration pack source (KDL) + ids.lock
 tests/battle/scenarios/   scenario files (KDL), the shared fixture set
@@ -999,8 +1016,9 @@ docs/battle/              PROGRESS.md, DEVIATIONS.md, TEST-MIGRATION.md, REVIEW.
 crates/cardinal/src/battle.rs   battle and battle-text compile targets
 ```
 
-Compile-target rule: a battle pack's lock file is `<pack dir>/ids.lock` (not the
-parent directory), so battle packs never collide with the world pack's lock.
+Compile-target rule: the world compiler writes its lock to the pack directory's parent;
+the shared compiler module takes the lock path as a parameter, so a battle pack's lock is
+`<pack dir>/ids.lock` and never collides with `content/ids.lock`.
 
 ## II.2 Quality gates (run at every milestone gate)
 
@@ -1017,14 +1035,21 @@ healthy".
 | G5 wasm builds | `make wasm-check` (extended to include `a2-battle` and `a2-battle-text`) |
 | G6 determinism | `cargo xtask determinism --require-wasm` (extended with battle scenarios) |
 | G7 contracts | `cargo xtask codegen --check`, only if `crates/protocol` changed |
-| G8 umbrella | `cargo run -p battlelab --release -- check` |
-| G9 docs | layout blocks, `PROGRESS.md`, `DEVIATIONS.md`, relevant specs updated |
+| G8 umbrella | `cargo run -p a2-battlelab --release -- check` |
+| G9 docs | `cargo run -p a2-battlelab --release -- check --docs` |
 
-`battlelab check` runs: content lint of both packs, all invariant and property suites,
+`battlelab check --docs` verifies mechanically: every crate in the workspace appears in the
+`AGENTS.md` and `docs/STRUCTURE.md` layout blocks; `PROGRESS.md` has no unticked task in a
+milestone it marks complete; every `DEVIATIONS.md` entry has a valid tag and all four
+fields; every test listed in `TEST-MIGRATION.md` exists.
+
+`battlelab check` (default, fast suites, target under 5 minutes) runs: content lint of both packs, all invariant and property suites,
 every scenario twice natively with equal digests, fast/full equivalence on sampled
 battles, view-leak tests, narration coverage and structure checks, and prints a
-one-line summary per suite plus a nonzero exit on any failure. Each milestone adds its
-suites to it.
+one-line summary per suite plus a nonzero exit on any failure. Heavy sweeps (2,000-seed
+sweeps, 10,000-duel runs, 5,000-fight property tests, the 2,000-battle equivalence run)
+sit behind `check --full`; each milestone's acceptance says which it needs, and the
+milestone gate runs `--full`. Each milestone adds its suites to the right tier.
 
 ## II.3 Milestones
 
@@ -1037,50 +1062,75 @@ acceptance bounds are targets for seeded sweeps (`battlelab sweep <scenario> --s
 
 **Deliver.** The three new crates compiling for native and wasm; the scheduler, event
 types, reducer, Log and Trace, keyed RNG tags; a minimal rules pack and its compile
-target; scenario loading; determinism wiring; trace diff; `battlelab` skeleton.
+targets; the scenario format and loader; determinism wiring; trace diff; a `battlelab`
+skeleton; the start-state record and the old-responsibility table.
 
 **Tasks.**
-- [ ] M0.1 Create `a2-battle`, `a2-battle-text`, `battlelab` crates; add to workspace,
-  float lint, `wasm-check`, layout docs. `a2-battle` depends only on `a2-base` and the
-  existing workspace deps `serde`, `postcard` and `blake3` (no new dependency).
-- [ ] M0.2 Ids, `Permille`-based numeric helpers, the single `scaled` rounding rule,
-  `RngTag` (append-only) and `stream` wrappers over `a2_base::rng`.
+- [ ] M0.0 *Start state.* On the clean tree run G1–G6, then
+  `worldlab batch --seeds 1..20 -o runs/baseline-pre-b1` and the memory audit
+  (`cargo run -p a2-worldlab --features memory-audit -- audit-memory
+  runs/baseline-pre-b1/s1`). Save `docs/battle/baseline-pre-b1.json` (schema in B1.0).
+  Record any gate that is already red in DEVIATIONS.md and do not fix unrelated reds.
+  Known when this plan was written: 20/20 seeds clear the floor in 13–53 days; hard gates
+  in `evaluation.json` pass with memory at 58,566 B per player of 65,536, chronicle at
+  985 of 2,048 B per player-day, and the slowest seed at 4.5 s in the iteration profile
+  against a 5 s release gate. These leave little headroom: see B1.4 and B1.A5.
+- [ ] M0.1 Create packages `a2-battle`, `a2-battle-text` and `a2-battlelab` (binary
+  `battlelab`); add them to the workspace, the float lint, `make wasm-check` (the first
+  two) and the layout docs. `a2-battle` and `a2-battle-text` depend only on `a2-base` (and
+  `a2-battle` for the text crate) plus the existing workspace deps `serde`, `postcard` and
+  `blake3`; no `kdl`, no clock. A test in `battlelab check` asserts, via `cargo metadata`,
+  that `a2-battle` never depends on `a2-sim`, `a2-content` or `a2-cardinal`.
+- [ ] M0.2 Ids; numeric helpers. Add `ceil_div` to `a2_base::fixed` (a base-crate addition:
+  unit tests and a DECISIONS entry) and build the single `scaled` rounding rule on it.
+  `RngTag` (append-only, Appendix C.3) and `stream` wrappers over `a2_base::rng::stream`.
 - [ ] M0.3 Scheduler (§4.1): occurrence queue ordered by `(tick, phase priority, source
-  id, event id)`; `ActionSource`; phased actions skeleton; structural limits and the
+  id, event id)`; `ActionSource`; phased-action skeleton; structural limits and the
   recorded stalemate result.
-- [ ] M0.4 `Event`/`EventKind` (Appendix C), `Log`, reducer, causal parent links,
-  `Outcome.digest` (blake3 of the canonical encoded log + final state).
-- [ ] M0.5 `Trace` records and the `Recorder` policy (`Off`, `Log`, `Full`) with the
-  invariant that recorder choice never changes the outcome.
-- [ ] M0.6 `BattlePack` types and `BATTLE_PACK_FORMAT`; Cardinal `compile_battle(dir)`
-  with dense ids, fingerprint, `<dir>/ids.lock`; minimal `content/battle/` (one channel,
-  one humanoid body plan, one weapon family, one basic attack, vitality gauge, one
-  doctrine "swing").
-- [ ] M0.7 Scenario format (KDL, `tests/battle/scenarios/*.kdl`) and loader; five
-  starter scenarios (see Appendix C).
-- [ ] M0.8 `a2-runner` gains `battle <scenario> <seed> [pack]` printing the digest;
-  `cargo xtask determinism` runs every scenario for seeds 1,2,3,42,1337 natively twice
-  and under wasip1 and prints `battle <name> seed <n> <digest> (native = wasip1)`.
-- [ ] M0.9 `battlelab`: `run <scenario> --seed`, `check`, `trace-diff <a> <b>`,
-  `bench <scenario>`.
-- [ ] M0.10 `docs/battle/*` files created; DECISIONS entry for the scope change and the
-  new crates; `PROGRESS.md` mirrors this plan.
+- [ ] M0.4 `Event`/`EventKind` (Appendix C.2), `Log`, reducer, causal parent links, and the
+  two digests defined in C.1 (`state_digest` always, `log_digest` unless `Recorder::Off`).
+- [ ] M0.5 `Trace` records and `Recorder` (`Off`, `Log`, `Full`) with the invariant that
+  recorder choice never changes the outcome.
+- [ ] M0.6 Cardinal. (a) Extract the KDL reading, source-node errors, dense-id assignment
+  and lock handling out of the world compiler into a shared module parameterized by
+  category list, field allow-lists and lock path; prove floor1 is unchanged by a test that
+  the compiled pack fingerprint and `content/ids.lock` are byte-identical before and after.
+  (b) `compile_battle(dir)` with its lock at `<dir>/ids.lock`. (c) `compile_scenarios`.
+  (d) CLI: `a2-cardinal build-battle <dir> -o battle.pack` and `a2-cardinal
+  build-scenarios <dir> --battle-pack battle.pack -o scenarios.pack`, postcard with a magic
+  and `BATTLE_PACK_FORMAT` / `SCENARIO_FORMAT` header like world packs. The runtime never
+  parses KDL.
+- [ ] M0.7 Minimal `content/battle/` (one channel, one humanoid body plan, one weapon
+  family, one basic attack, a vitality gauge, one doctrine `swing`); the scenario format
+  (Appendix D) with the five M0 scenarios of C.7.
+- [ ] M0.8 `a2-runner` dispatches on a literal first argument `battle`: `a2-runner battle
+  <seed> <battle.pack> <scenarios.pack> <scenario>` prints the digest. `cargo xtask
+  determinism` builds both packs with the Cardinal CLI into `target/content/`, then runs
+  every scenario flagged `determinism` for seeds 1,2,3,42,1337 natively twice and under
+  wasip1, printing `battle <name> seed <n> <digest> (native = wasip1)`. The world-seed
+  lines and `make determinism` behave exactly as before.
+- [ ] M0.9 `battlelab`: `run`, `check`, `trace-diff`, `bench` (the only place a clock is
+  used), with `check` split into fast suites (default) and `--full`.
+- [ ] M0.10 `docs/battle/*` created; `RESPONSIBILITIES.md` seeded from §II.4a; DECISIONS
+  entries (scope change, new crates, `ceil_div`, the removal of old-combat duties as they
+  occur); `PROGRESS.md` mirrors this plan.
 
 **Acceptance.**
 - A0.1 G1–G9 pass.
-- A0.2 Unit tests: scheduler breaks ties by ascending id and is independent of
-  insertion order (shuffle test, 200 permutations); `scaled` matches a table for rates
-  500–2000 and never returns 0 for positive input; adding a draw in one RNG stream
-  leaves another stream's outputs unchanged.
-- A0.3 Property test: for 500 random tiny scenarios, `Recorder::Off`, `Log` and `Full`
-  give identical terminal state and `digest` of state (Log digest equal for `Log` and
-  `Full`).
-- A0.4 `cargo xtask determinism --require-wasm` prints 5 scenarios × 5 seeds with
-  `(native = wasip1)`.
-- A0.5 `battlelab trace-diff` on two runs of the same scenario prints `identical`; on a
-  scenario with one changed content number it prints the first diverging event index
-  and kind (covered by a test).
-- A0.6 `battlelab bench` writes a baseline to `docs/battle/BENCH.md`.
+- A0.2 Unit tests: the scheduler breaks ties by ascending id and is independent of
+  insertion order (200 shuffled permutations); `scaled` matches a table for rates 500–2000
+  and never returns 0 for positive input; adding a draw in one RNG stream leaves another
+  stream's outputs unchanged.
+- A0.3 Property test over 500 random tiny scenarios: `state_digest` is identical for
+  `Recorder::Off`, `Log` and `Full`, and `log_digest` is identical for `Log` and `Full`.
+- A0.4 `cargo xtask determinism --require-wasm` prints the five M0 scenarios × 5 seeds
+  with `(native = wasip1)`; the world-seed lines are unchanged.
+- A0.5 `battlelab trace-diff` on two runs of one scenario prints `identical`; on a scenario
+  with one changed content number it prints the first diverging event index and kind
+  (a test).
+- A0.6 Floor1 compiles to the same fingerprint and the same `ids.lock` as before M0.6.
+- A0.7 `battlelab bench` writes a baseline to `docs/battle/BENCH.md`, including the
+  Off : Log : Full cost ratios.
 
 ### M1. Vertical-slice duel (and first narrator)
 
@@ -1109,7 +1159,8 @@ prose, with `explain`.
   headline/summary/full, dossier struct with they/them default.
 - [ ] M1.9 `battlelab`: `narrate`, `explain <scenario> --seed --event`, `sweep`, `html`
   (a standalone page embedding the shared stylesheet from
-  `crates/worldlab/src/report/style.css` via `include_str!`).
+  `crates/worldlab/src/report/style.css` via `include_str!`). Extend that stylesheet,
+  through its existing tokens, for any battle class it lacks (`.calc`, `.hp` details).
 - [ ] M1.10 Scenarios and the relation tests below as `battlelab check` suites.
 
 **Acceptance** (sweeps over seeds 1..2000):
@@ -1117,14 +1168,18 @@ prose, with `explain`.
 - A1.2 *Fairness.* `duel-mirror` (identical builds, sides swapped by seed parity): each
   side wins 44–56%; timeouts < 1%.
 - A1.3 *Armor monotonicity.* `duel-armor-ladder` (defender wears 0,1,2,3,4 covered
-  pieces): mean vitality lost per attacker hit strictly decreases per step; defender win
-  rate is non-decreasing per step within 2 percentage points of noise.
-- A1.4 *Channel identity.* In `duel-channel-matrix`: P(sever | edged vs unarmored) ≥ 3×
-  P(sever | blunt vs unarmored); P(fracture | blunt) ≥ 2× P(fracture | edged); against
-  plate, blunt's mean armor ablation exceeds edged's; against mail, pierce's mean direct
-  penetration exceeds edged's.
+  pieces), seeds paired across steps (common random numbers): mean vitality lost per
+  attacker hit strictly decreases per step; defender win rate is non-decreasing per step
+  within 6 percentage points (the 2,000-seed noise on a difference of two win rates is
+  about 2.2 points one sigma, so tighter tolerances fail spuriously).
+- A1.4 *Channel identity.* In `duel-channel-matrix`, with probabilities measured **per
+  landed hit on a limb part**, and each cell having at least 200 such hits and a nonzero
+  numerator: P(sever | edged vs unarmored) ≥ 3× P(sever | blunt vs unarmored);
+  P(fracture | blunt) ≥ 2× P(fracture | edged); against plate, blunt's mean armor ablation
+  exceeds edged's; against mail, pierce's mean direct penetration exceeds edged's.
 - A1.5 *Speed.* In `duel-speed` (rate 0.7, 0.8, 1.0, 1.2, 1.4 vs 1.0): win rate is
-  strictly increasing in rate; actions per 1000 ticks scale with rate within 3%.
+  strictly increasing in rate; actions per 1000 ticks scale with rate within 5% over the unclamped rates (ceiling
+  rounding on short phases makes 3% unattainable).
 - A1.6 *Anatomy invariants* (property tests over 5000 random fights): a severed grip
   part never later holds an item; a two-handed ability is unavailable with grip < 2; a
   destroyed vital part leads to death within a bounded tick count; dead actors never
@@ -1139,8 +1194,8 @@ prose, with `explain`.
   ≤ 40% of the full tier's sentence count. In any single narration, no sentence repeats
   more than twice, and a fight with ≥ 20 hits uses ≥ 6 distinct hit verbs.
 - A1.9 *Fast/full equivalence* holds for all M1 scenarios.
-- A1.10 `battlelab bench` shows no more than 25% regression versus the M0 baseline per
-  event (new features may cost), and records the new baseline.
+- A1.10 `battlelab bench` records the new baseline; `Recorder::Off` costs at most half of
+  `Full` per fight on `duel-mirror` (a ratio, so machine noise cancels).
 
 ### M2. Decision layer
 
@@ -1173,7 +1228,8 @@ risk weights, retreat/surrender/flee, small knowledge store, objectives, sweeps.
   bold death rate ≥ cautious death rate; no doctrine wins >70% against every other.
 - A2.4 *Candidate bound.* Decision cost is bounded: a test with 40 abilities available
   evaluates at most the structural candidate cap and returns deterministically.
-- A2.5 *No stalls.* Across 10,000 duels, structural-limit stalemates < 0.1%.
+- A2.5 *No stalls.* Across 10,000 duels (a `--full` suite), structural-limit stalemates
+  < 0.1% (this scenario family overrides the 1% default).
 - A2.6 *Surrender and flee* produce the right objective results and leave the actor as a
   living entity in `Outcome` (tests for each).
 - A2.7 Viewpoint test: the same fight narrated from a novice and a veteran differs in
@@ -1245,8 +1301,11 @@ the Cardinal linter, and the first ~10 observe storylets.
   unaffordable abilities, statuses with no apply/remove path, abilities lacking `intent`,
   telegraphs no observer can respond to, build-node dominance, overflow, effect-budget
   outliers (report only).
-- [ ] M4.8 Battle storylet engine in `a2-battle-text` (§5.1–5.3): `observe` kind with
-  anchors, bounded role casting over the causal event graph, temporal predicates, beats
+- [ ] M4.8 Battle storylet engine in `a2-battle-text` (§5.1–5.3). This is a **new engine
+  with the existing surface syntax**: the world's storylet matcher uses sim registry
+  functions and cannot be reused. Cardinal's battle-text target accepts the `observe` kind
+  now and `offer` / `event` kinds at M6 / M7 (the world pack still rejects `event`).
+  `observe` kind with anchors, bounded role casting over the causal event graph, temporal predicates, beats
   with significance; compile target `content/battle-text/`; coverage tooling.
 - [ ] M4.9 First observe storylets: first-blood, rescue, last-stand, disarm, comeback,
   telegraph-punished, friendly-fire, rout-cascade, ironic-reversal, near-miss-spoil.
@@ -1272,70 +1331,109 @@ the Cardinal linter, and the first ~10 observe storylets.
 - A4.7 *Storylet engine.* Each of the ten storylets has a positive fixture (a crafted log
   producing the beat with the right cast) and a negative fixture (near-miss that must not
   match). Role casting is bounded (≤ 4 roles, ≤ 16 candidates each).
-- A4.8 *Narration quality metrics* over 200 seeded `party-3v3-wolves` fights: every
-  event kind narrated; summary tier mentions ≥ 90% of events with significance above the
-  threshold; ≥ 8 distinct beat kinds appear across the corpus; no identical consecutive
-  sentences; per-fight repeated-sentence share < 10% in the full tier.
+- A4.8 *Narration quality metrics.* Definitions: the narration pack's `beat-threshold` is
+  400 (on a 0..1000 significance scale). An event is *covered* if its id is in the evidence
+  of a beat that the tier prints. The corpus is 50 seeded fights from each of four
+  scenarios (`duel-mirror`, `party-3v3-wolves`, `party-vs-kobolds`, `party-leader-death`).
+  Requirements: every event kind is narrated by some template; the summary tier covers
+  ≥ 90% of events with significance ≥ threshold; ≥ 8 distinct beat kinds appear across the
+  corpus and each of the ten storylets fires in at least one fixture; no identical
+  consecutive sentences; repeated-sentence share per fight < 10% in the full tier. These
+  metrics must also hold with the explain view available for every sentence (A4.9), and the
+  fixture tests of A4.7 are the structural check that metrics are not satisfied by padding.
 - A4.9 `battlelab narrate --explain` lists, for every sentence, the storylet or template
   and the evidence events behind it.
 - A4.10 Observe storylets never mutate battle state: a test runs narration on a finished
   log, then re-runs the battle and asserts identical digests.
 
-### B1. Bridge v1 (ordinary encounters)
+### B1. Bridge v1 (encounters)
 
-**Deliver.** The world simulation uses the new engine for ordinary monster encounters.
-Boss and raid fights stay on the old resolver until M7, and both paths coexist.
+**Deliver.** The world simulation resolves every `combat()` encounter (routine, raid and
+fatal) with the new engine. **Only the boss fight (`fight_boss`) stays on the old
+resolver until M7**; its helper code moves into a clearly named legacy module so the rest
+of the old combat code can be deleted now. The report and storage handle both record
+kinds until M7.
 
 **Tasks.**
-- [ ] B1.0 *Baselines first.* Before touching `sim`, record baselines from the current
-  commit: `worldlab batch --seeds 1..20 -o runs/baseline-pre-b1`, extract per-run floor
-  clear, deaths, level distribution, hunts, wall time, and store the summary in
-  `docs/battle/baseline-pre-b1.json`; also note `worldlab mvp --seed 1` wall time.
-- [ ] B1.1 Battle content for Floor 1: 3 sword-class weapons, existing armor, 11 monsters
-  with body plans, doctrines and strikes mapped to phrasebook, boss left for M7.
-  Re-derive numbers so average matchup outcomes approximate the old resolver (tune by
-  sweeps against the baseline).
-- [ ] B1.2 `Setup`/`Dossier` builders from `World` (stats, equipment with condition,
-  build, consumables, party, zone, briefing from beliefs, seed from `(world seed,
-  episode, index)`); `Outcome` applier (carryover, injuries, durability, consumables,
-  proficiency, learned facts, contribution, social events, loot and XP stay world-side).
-- [ ] B1.3 Player state: build, persistent injuries, stress; size notes in
-  `docs/mvp/architecture.md`; memory audit still passes.
-- [ ] B1.4 Policy mapping: `potion_below`/`retreat_below` become doctrine parameters;
-  heuristic agents keep working; external controller path unchanged for non-battle acts.
-- [ ] B1.5 Chronicle: new kinds for lasting injury, rescue, flight, prosthetic, with text
-  templates and significance weights; biography lines from promoted beats.
-- [ ] B1.6 Replace `BattleRecord`/`BattleStep` for ordinary fights with the new Log/Trace
-  /beats; retain significant-fight rule (every fatal or raid fight keeps the full record).
-- [ ] B1.7 Rewrite the report's battle sheet to render from Log, Trace and beats via
-  `a2-battle-text` fragments (§II.4); keep the report test suite green by porting tests.
-- [ ] B1.8 Remove the replaced `sim::combat` ordinary-encounter code and tests; migrate
-  intents into `TEST-MIGRATION.md`; remove `strike` content and its Cardinal validation
-  once the phrasebook owns it (bump `PACK_FORMAT`, regenerate `ids.lock`).
-- [ ] B1.9 Update `docs/mvp/floor1.md` §5, `docs/mvp/worldlab.md`, DECISIONS (D2/D18
+- [ ] B1.0 *Baselines.* From the M0.0 batch, write `docs/battle/baseline-pre-b1.json`:
+  for each seed 1..20, the values of `metrics.json` keys `deaths`, `clear_day`,
+  `chronicle_bytes_per_player_day` and the run time, plus mean and median of each, plus
+  the `hard_gates` object of `evaluation.json`. Add a small script
+  `experiments/battle_baseline.py` (with a Python test) that produces this file and the
+  post-B1 one from any batch directory, so comparisons are mechanical.
+- [ ] B1.1 *Pack linkage.* The battle pack travels beside the world pack:
+  `World::new(&content, &battle_pack, seed)`; snapshots and run directories store both
+  fingerprints and the compiled battle pack; `a2-runner`, `worldlab` (`--battle-content`,
+  default `content/battle`), wasm bindings and MCP accept it. Battle content declares
+  `mirrors` (`species "Dire Wolf" mirrors-monster="Dire Wolf"`, `equipment "Anneal Blade"
+  mirrors-item="Anneal Blade"`), and `a2-cardinal check-bridge` fails if any world monster,
+  weapon or armor kind lacks a battle counterpart or any counterpart is ambiguous.
+  `PACK_FORMAT` changes only if the world pack's own layout changes. The battle pack's
+  size counts toward the memory audit; keep it under 1.5 KB per player amortized.
+- [ ] B1.2 *Floor 1 battle content.* Author the 12 monsters (distinct anatomy or doctrine
+  where it matters: boar, wolf, nepent, wasp, burrower, kobold family), 3 weapons, existing
+  armor and the vest/cloak/coat, with numbers derived so average matchup outcomes
+  approximate the old resolver (tune by `battlelab sweep` against the old per-band death
+  rates in `metrics.json`). The boss stays unauthored until M7.
+- [ ] B1.3 *Builders and applier.* `Setup` and `Dossier` built from `World` truth (stats,
+  equipment with condition, build, consumables, party, zone, briefing from beliefs). Battle
+  seed: `stream_key(world.seed, BATTLE_SEED_TAG, episode, encounter_index)` (a new
+  append-only tag). The applier consumes `Outcome` (carryover, injuries, durability,
+  consumables, proficiency, learned facts, contribution, social events); XP, loot, col and
+  danger shares stay world-side (see §II.4a).
+- [ ] B1.4 *Player state and budget.* Add build, persistent injuries and stress to `Player`.
+  At planning time the audit bound was 58,566 of 65,536 B per player, so the new per-player
+  state plus retained fight records must add ≤ 4 KB per player amortized; add the size
+  notes to `docs/mvp/architecture.md`; retained Logs are bounded (cap per run, evict the
+  least significant) and counted.
+- [ ] B1.5 *Policy mapping.* `potion_below` and `retreat_below` become doctrine parameters;
+  heuristic agents keep working unchanged at the decision layer; external controllers keep
+  their non-battle acts.
+- [ ] B1.6 *Chronicle.* New kinds with text templates and significance weights: lasting
+  injury, rescue, abandoned, flight, friendly fire, mercy, surrender; beats above the
+  narration threshold promoted to chronicle and biography lines.
+- [ ] B1.7 *Replace.* Route `combat()` for all encounter types through the bridge; move
+  `fight_boss` and its shared helpers into `legacy_boss`; delete everything else of the old
+  encounter code, `monster_exchange`, `validate_battles` and the old combat metrics, with
+  each deleted test's intent logged in `TEST-MIGRATION.md`.
+- [ ] B1.8 *Storage and consumers.* New retained-battle storage replaces `battles.bin` for
+  encounters (bump `RUN_FORMAT` / `SAVE_FORMAT` as the formats require); update `memory.rs`
+  backing accounting and its test, `World::battle_for_event` (or its successor),
+  `docs/mvp/worldlab.md`, and every reader of `BattleRecord` (report, analysis, worldlab
+  commands, MCP) so both record kinds work until M7.
+- [ ] B1.9 *Analysis and experiments.* Migrate `combat_metrics` and the keys in
+  `analysis/metrics.rs` (keep names where meaning survives, document renames); update
+  `experiments/*.kdl` overlays, `acceptance.py` and `review.py` for removed or renamed
+  tuning keys; the Python tests in `experiments/` stay green.
+- [ ] B1.10 *Report.* Rewrite the report's battle sheet to render a Log, Trace and beats via
+  `a2-battle-text` fragments, keeping the legacy boss record rendering; port the report
+  tests (escaping, expansion in place, one sheet per fight, no duplicated markup).
+- [ ] B1.11 *Cleanup.* Remove the `strike` content table, its Cardinal validation and tests
+  once the phrasebook owns that content (bump `PACK_FORMAT`, regenerate `ids.lock`).
+- [ ] B1.12 *Docs.* `docs/mvp/floor1.md` §5, `docs/mvp/worldlab.md`, DECISIONS (D2/D18
   superseded note), ROADMAP Phase 3 text.
+- [ ] B1.13 *Post-bridge baseline.* Run the same batch and write
+  `docs/battle/baseline-post-b1.json` with the same script.
 
 **Acceptance.**
-- B1.A1 G1–G9 pass, including `worldlab` and report tests.
-- B1.A2 `worldlab batch --seeds 1..20` completes: 20/20 runs, no panics, all end by
-  floor clear, all-dead or stall, repeat-determinism holds (`cargo xtask determinism`).
-- B1.A3 Versus `baseline-pre-b1.json`: floor-clear count ≥ baseline − 4 of 20; mean deaths
-  per run within [0.5×, 1.5×] baseline; median final level within ±2; mean hunts per
-  player within ±30%.
-- B1.A4 Injury calibration over the 20 runs: permanent injuries per death in [1, 6]
-  (target 2–4); meaningful temporary injuries per death in [8, 40] (target 15–30); at
-  least 80% of runs contain at least one permanent injury.
-- B1.A5 `worldlab mvp --seed 1` wall time ≤ 3× the recorded baseline; `battlelab bench`
-  fast mode for `party-3v3-wolves` ≥ the throughput needed (record events/s) and the
-  trace-off path allocates no per-event strings (bench note).
-- B1.A6 Memory audit passes (`cargo run -p a2-worldlab --features memory-audit --
-  audit-memory runs/<dir>`: `below_64kib_per_player` is true).
-- B1.A7 The report's battle sheet renders a narrated, tiered fight from a real run;
-  report tests assert escaping, expansion in place and no duplicated sheets; narration
-  metrics from A4.8 hold on real-run fights.
-- B1.A8 A seeded hunt in which a player is maimed produces a biography line and a
-  chronicle event (test), and the injured player's later fights show the capacity
-  change (e.g. reduced mobility) in their Log.
+- B1.A1 G1–G9 pass, including the Python experiment tests, `worldlab` and the report tests.
+- B1.A2 `worldlab batch --seeds 1..20` completes with no panic and repeat-determinism
+  holds; at least 18 of 20 seeds end in a floor clear (baseline 20 of 20).
+- B1.A3 Against `baseline-pre-b1.json`, same seeds: mean `deaths` per run within
+  [0.5×, 1.5×]; median `clear_day` within [0.6×, 1.6×].
+- B1.A4 *Injury calibration*, pooled over seeds 1..40 (extend the seed range until at least
+  100 deaths exist): permanent injuries per death in [1, 6] (target 2–4); meaningful
+  temporary injuries per death in [8, 40] (target 15–30); at least 80% of runs contain at
+  least one permanent injury.
+- B1.A5 *Existing hard gates*: every gate in `evaluation.json` is no worse than its
+  pre-bridge status; memory `peak_allocation_bound_bytes_per_player` < 65,536; the slowest
+  seed's run time ≤ 1.5× that seed's pre-bridge time on the same build profile, and the
+  release-profile maximum ≤ 5 s.
+- B1.A6 The report's battle sheet renders a narrated three-tier fight from a real run
+  (structure tests); the narration metrics of A4.8 hold on fights taken from real runs.
+- B1.A7 A seeded hunt in which a player is maimed produces a biography line and a
+  chronicle event (test), and that player's later fights show the capacity change in their
+  Log.
 
 ### M5. Knowledge warfare
 
@@ -1359,7 +1457,8 @@ misinformation affecting fights, pattern memory, conditioning, feints, tempo cre
   conditioned-counter.
 
 **Acceptance.**
-- A5.1 G1–G9 and B1 acceptance still pass (re-run baseline comparison).
+- A5.1 G1–G9 and B1 acceptance still pass, measured against `baseline-pre-b1.json` (the
+  single reference) and not worse than `baseline-post-b1.json` beyond binomial noise.
 - A5.2 *Recognition.* In `duel-caster-vs-veteran`, a combatant who has observed the cast
   three times interrupts it ≥ 60% of the time versus ≤ 10% for a novice, with identical
   stats; both run through the same ability and pipeline.
@@ -1381,8 +1480,10 @@ stress carry-over, reputation effects, biography promotion, speech-act (offer) s
 **Tasks.**
 - [ ] M6.1 Wound healing profiles; world-side healing by rest/treatment/time; structural
   injuries slow; severing permanent unless prosthetic.
-- [ ] M6.2 Prosthetics as item-backed anatomy nodes with different capacities; craft path
-  for smiths; fighting-style change via capacities.
+- [ ] M6.2 Prosthetics (decided: they exist, made by smiths) as item-backed anatomy nodes
+  with different capacities; the world verbs `treat`, `rest-to-heal` and `craft-prosthetic`
+  each ship with content definition, resolver, resolver tests, chronicle templates and an
+  MCP schema-test entry (AGENTS.md verb rule); fighting-style change via capacities.
 - [ ] M6.3 Per-piece equipment integrity; repair quality by maker skill and materials;
   maker/material/repair provenance carried into the dossier.
 - [ ] M6.4 Stress carry-over and deterministic threshold outcomes; treatment downtime.
@@ -1435,11 +1536,14 @@ attempts; the Floor 1 boss on the new engine; old boss path removed.
   enrage, last-hit).
 
 **Acceptance.**
-- A7.1 G1–G9 and all earlier acceptance pass; `sim::combat` old code is gone
-  (`git grep` for the removed entry points returns nothing).
+- A7.1 G1–G9 and all earlier acceptance pass; the old resolver is gone: `git grep` for
+  `fight_boss`, `legacy_boss`, `BattleRecord`, `BattleStep`, `begin_battle`,
+  `retain_battle` and `battle_damage` returns nothing outside `docs/` and the migration log.
+  `RngTag::Combat` stays defined (tags are append-only) but unused.
 - A7.2 *Boss scenarios* (sweeps): a well-briefed party of level-appropriate players clears
   `boss-floor1` in 35–75% of seeds; a party briefed with the stale pattern clears at least
-  20 points less often; a party of half the recommended power clears < 5%.
+  20 points less often; a party with half the reference party's members (the scenario fixes the reference party and
+  the content's `recommended-power`) clears < 5%.
 - A7.3 *Part breaks.* Breaking the authored part removes the attacks gated on it for the
   rest of the fight (property test) and produces the part drop.
 - A7.4 *No categorical immunity.* The lint fails any boss content that grants blanket
@@ -1451,27 +1555,39 @@ attempts; the Floor 1 boss on the new engine; old boss path removed.
 
 ### M9. Human interface
 
-**Deliver.** The external controller (human, MCP) plays battles through the same
-`ActionIntent`, via the pause API and protocol types.
+**Deliver.** External controllers (the human, MCP, scripted tests) play battles through
+the same `ActionIntent`, by suspending the world episode at each decision.
 
 **Tasks.**
-- [ ] M9.1 `Battle` resumable state machine (`advance`/`submit`) with the intent log as
-  replay; mid-battle snapshot/resume.
-- [ ] M9.2 Protocol: `BattleRequest` (a serialized `CombatView` and legal intents) and
+- [ ] M9.0 *Design note, then build.* Write a short design in `docs/mvp/protocol.md`:
+  an episode that contains a fight with an external participant enters a `pending_battle`
+  state; the world observation exposes a `BattleRequest`; `Turn`/`Act` gain a battle choice
+  that is validated against truth; the heuristic path and the external path share every
+  step past the decider. Follow AGENTS.md rules 4 and 5 (one definition, no protagonist
+  exceptions).
+- [ ] M9.1 `Battle` resumable state machine (`advance` / `submit`); `snapshot` / `restore`
+  cover everything that affects later decisions (combatant memory, knowledge store,
+  conditioning state), not just the event queue.
+- [ ] M9.2 `a2-sim`: suspension and resumption of an episode mid-fight, scheduler
+  interaction, input log carrying battle choices, replay.
+- [ ] M9.3 Protocol: `BattleRequest` (serialized `CombatView` and legal intents) and
   `BattleChoice`; kebab-case variants, snake_case fields, no 64-bit integers; bump
-  `PROTOCOL_VERSION`; `make codegen`; MCP tool schema test entries.
-- [ ] M9.3 `worldlab play` and MCP tools drive a battle to completion; heuristic agents
-  and the external controller share every code path past the decider.
-- [ ] M9.4 Replay: an input log containing battle choices reproduces the world hash.
+  `PROTOCOL_VERSION` / `PROJECTION_VERSION`; `make codegen`; regenerate TS types; update
+  `tests/conformance/turn.json`; add MCP tool schema test entries.
+- [ ] M9.4 `worldlab play` and the MCP tools drive a battle to completion.
+- [ ] M9.5 Docs: `docs/mvp/protocol.md`, `docs/mvp/knowledge-and-social.md` (beliefs and
+  combat facts), `docs/STRUCTURE.md`.
 
 **Acceptance.**
-- A9.1 G1–G9 pass, including `codegen --check` and the MCP schema test.
+- A9.1 G1–G9 pass, including `codegen --check`, the conformance test and the MCP schema
+  test.
 - A9.2 A scripted external controller plays a full fight through the protocol; the same
-  script through the in-process `Decider` yields identical digests.
-- A9.3 Mid-battle snapshot and resume produce a digest identical to an uninterrupted run
-  (property test, 500 fights).
-- A9.4 Search the code: no branch tests "is human" inside `a2-battle` (a test greps for
-  `External` outside the decider adapter).
+  decisions through the in-process `Decider` give identical digests.
+- A9.3 Mid-battle snapshot and resume produce digests identical to an uninterrupted run
+  (property test, 500 fights, including fights with conditioning and learned facts).
+- A9.4 A world input log containing battle choices reproduces the world hash.
+- A9.5 A test asserts `a2-battle` contains no controller-kind branching (it never names
+  `External` outside the decider adapter module).
 
 ### M8. Industrialize
 
@@ -1497,7 +1613,8 @@ the demo gallery.
   plan sections.
 
 **Acceptance.**
-- A8.1 G1–G9 pass; `battlelab check` runtime < 5 minutes on a developer machine.
+- A8.1 G1–G9 pass with `battlelab check --full`; the default `check` runs in under 5 minutes
+  on a developer machine.
 - A8.2 Dominant-strategy search flags no build/doctrine that wins ≥ 70% against ≥ 80% of
   matchups; flagged outliers (if any) are tuned in content and the report is attached.
 - A8.3 `make battle-demo` produces the gallery; every curated fight has headline, summary
@@ -1515,19 +1632,39 @@ the demo gallery.
   tiered tokens; escape every dossier string.
 - **Calculation view.** The Trace drives the expand-in-place calculation (margin ladder
   inputs, layers, penetration, wound) so no calculation is recomputed in the viewer.
-- **Visual checks.** There is no repo tool for screenshots; use headless Chrome on the
-  generated HTML: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-  --headless=new --disable-gpu --hide-scrollbars --window-size=1500,1000
-  --virtual-time-budget=3000 --screenshot=out.png file:///abs/path.html`. For stable frames
-  inject `<style>*{transition:none!important;animation:none!important}</style>`; to open a
-  panel, inject a small module script that clicks the relevant `[data-ref]` link; to check
-  dark mode, view a temp copy with `@media (prefers-color-scheme: dark)` replaced by
-  `@media all`. Check 1500×1000 and 500×1000, light and dark, and read the images. If no
-  browser is available, rely on the structural report tests and log it in DEVIATIONS.md.
+- **Visual checks are supplementary.** The gate for the viewer and report is a set of
+  structure tests (the DOM contains one sheet per fight, expansion-in-place elements,
+  escaped dossier strings, tier switches, `data-` hooks). Screenshots are an optional review
+  aid for the owner: with a headless browser (for example `--headless=new --screenshot=out.png
+  --window-size=1500,1000 --virtual-time-budget=3000 file:///abs/path.html`, injecting a
+  style that disables transitions and animations for stable frames), save images under
+  `runs/battle-review/` and list them in REVIEW.md. Skip silently if no browser exists.
 - **Old data.** Existing saved runs from before B1 are not loaded by new code (the pack
   fingerprint and format guard it); do not write migration code.
 - **Protocol/versioning.** Any `crates/protocol` change follows AGENTS.md rule 7 and bumps
   versions; battle content formats bump `BATTLE_PACK_FORMAT`.
+
+### II.4a Old combat duties and their new owners
+
+`sim::combat` does more than damage. Nothing on this list may be silently lost; each row
+is a line in `docs/battle/RESPONSIBILITIES.md` ticked when its new owner has a test.
+
+| Old duty (in `crates/sim/src/combat.rs` and callers) | New owner |
+|---|---|
+| Exchange loop, variance, ambush first strike, searching-skill check | Engine: timeline, pipeline, perception (searching is a perception stat) |
+| Party XP, `xp_per_level`, `party_xp`, danger share and group danger, level-gap bands | World (bridge reads `Outcome.contribution` and applies existing tuning) |
+| Loot, col, drops, loot-owner rotation | World |
+| Weapon durability per encounter, `durability_per_encounter` | Carryover (per-piece integrity from hits and blocks); the tuning key is retired |
+| Weapon kill counts | `Outcome.contribution`, applied by the bridge |
+| Potion rule (`potion_below`); lethal damage cannot be reversed by a potion | Doctrine and abilities; engine invariant |
+| Retreat rule (`retreat_below`), "retreat consumes only the encounters actually fought", victory-before-retreat | Doctrine flee plus bridge episode handling |
+| `saved_survivors` and relation effects (`party-hunt` etc.) | Rule-level social events applied by the bridge |
+| Death receipts with `Reason`s, `zone-danger` belief reason | Bridge, from briefing facts and death events |
+| `combat_metrics` (bands, deaths, wins) read by `analysis/metrics.rs` | Bridge computes from `Outcome`; keys migrated (B1.9) |
+| `validate_battles` and the retained-record rule (fatal, raid, boss) | Engine invariants plus the bridge's retention rule |
+| Boss occupancy ("a second group cannot engage an occupied boss"), reset timer, last-attack envy, briefed snapshot, stale patterns | World-side until M7, then bridge plus M5 knowledge |
+| Raid plumbing | B1: raid encounters use the engine; boss fight legacy until M7 |
+| Roughly 16 `sim::combat` tests | `TEST-MIGRATION.md`: each intent mapped to a new test |
 
 ## II.5 Definition of Done
 
@@ -1538,10 +1675,9 @@ All of the following, verified by running the commands:
 2. Gates G1–G9 pass on the final commit, and `battlelab check` exits 0.
 3. `worldlab batch --seeds 1..20` completes with the world-level criteria of B1.A2–A4
    and A7.5 and the memory audit passing.
-4. `make battle-demo` produces the gallery of ≥ 12 narrated fights; the viewer expands
-   calculations in place and renders correctly at desktop and mobile widths (the
-   existing headless-browser screenshot procedure produces review images in
-   `runs/battle-review/final/`).
+4. `make battle-demo` produces the gallery of ≥ 12 narrated fights; the viewer structure
+   tests pass (calculations expand in place, tiers switch, strings are escaped). Review
+   screenshots, if a browser is available, are saved under `runs/battle-review/final/`.
 5. No old combat code remains; no dead code, no references to removed types; docs
    describe the system as it is (floor1.md §5, worldlab.md, STRUCTURE.md, AGENTS.md
    layout, DECISIONS entries).
@@ -1568,6 +1704,26 @@ Why: ...
 Evidence: (command and output summary)
 Undo: ...
 ```
+
+## II.8 Dependencies, minimum endings, scope control
+
+```
+M0 ─▶ M1 ─▶ M2 ─▶ M3 ─▶ M4 ─▶ B1 ─┬─▶ M5 ──┐
+                                   ├─▶ M6   ├─▶ M7 ─▶ M8
+                                   └─▶ M9 ──┘
+```
+
+M5 needs M2 and B1; M6 needs B1; M7 needs M3, M4, M5; M9 needs B1; M8 is last. M6 and M9
+are independent of M5 and each other and may be reordered.
+
+**Minimum viable endings** (the repo must be coherent at each; use if scope must be cut):
+1. *After B1.* New engine for encounters, world coherent, old boss path isolated in
+   `legacy_boss`, docs accurate about that.
+2. *After M7.* Everything but the human interface and polish; old resolver gone.
+3. *After M8.* Done.
+
+If a milestone ends `PARTIAL`, list in PROGRESS.md which later milestones it blocks;
+unblocked ones may proceed. Never leave the tree red at the end of a session.
 
 ---
 
@@ -1610,11 +1766,13 @@ pub struct Outcome {
     pub contribution: Vec<Contribution>,
     pub learned: Vec<(ActorId, KnowledgeFact)>,
     pub log: Log, pub trace: Option<Trace>,
-    pub digest: [u8; 32],
+    pub state_digest: [u8; 32],               // blake3 of canonical final state; always
+    pub log_digest: Option<[u8; 32]>,         // blake3 of the canonical Log; None for Recorder::Off
 }
 
 pub fn resolve(pack: &BattlePack, setup: &Setup, deciders: &mut dyn Deciders,
                recorder: Recorder) -> Outcome;
+pub trait Deciders { fn decider(&mut self, actor: ActorId) -> &mut dyn Decider; }
 pub struct Battle { /* resumable */ }
 impl Battle {
     pub fn new(pack: &BattlePack, setup: &Setup, recorder: Recorder) -> Battle;
@@ -1623,7 +1781,25 @@ impl Battle {
     pub fn snapshot(&self) -> Vec<u8>;  pub fn restore(pack: &BattlePack, b: &[u8]) -> Battle;
 }
 pub trait Decider { fn choose(&mut self, view: &CombatView) -> ActionIntent; }
-pub enum Recorder { Off, Log, Full }
+pub enum Recorder { Off, Log, Full }   // Off: no Log, no Trace; Log: Log only; Full: Log + Trace
+pub struct Limits { pub max_events: u32, pub max_ticks: u32 }
+pub struct Arena { pub zones: Vec<ZoneDef>, pub bands: u8 }
+pub struct Placement { pub band: u8, pub slot: u8, pub zone: Option<ZoneId> }
+pub struct ActionIntent { pub ability: AbilityId, pub targets: TargetSpec,
+                          pub aim: Option<PartTag>, pub stance: Option<StanceId> }
+pub enum TargetSpec { Actors(Vec<ActorId>), Zone(ZoneId), SelfOnly }
+// "Wait", "Flee" and "Surrender" are abilities with reserved ids, not special variants.
+pub enum Step { Need(ChoiceRequest), Done(Box<Outcome>) }
+pub struct ChoiceRequest { pub actor: ActorId, pub view: CombatView, pub deadline_tick: u32 }
+pub enum Reject { NotYourTurn, IllegalIntent(LegalityReason), BattleEnded }
+pub struct Carryover { pub actor: ActorId, pub vitality: i32, pub blood: i32,
+    pub gauges: Vec<(GaugeId, i32)>, pub injuries: Vec<Injury>,
+    pub integrity: Vec<(EquipSlot, i32)>, pub consumed: Vec<(ItemRef, u16)>,
+    pub proficiency: Vec<(FamilyId, i32)>, pub alive: bool, pub status: LifeState }
+pub struct SocialEvent { pub kind: SocialKind, pub subject: ActorId,
+    pub object: Option<ActorId>, pub cause: EventId }
+pub struct Contribution { pub actor: ActorId, pub damage_share: u16,
+    pub assists: u16, pub rescues: u16, pub last_hit: bool }
 ```
 
 ### C.2 Events (initial append-only set)
@@ -1668,62 +1844,20 @@ pub struct Dossier { pub people: Vec<PersonCard> /* name, pronouns (default they
     pub items: Vec<ItemCard> /* provenance: maker, material, repair history */ }
 ```
 
-### C.6 Content schemas (KDL, illustrative; names binding)
+### C.6 Content schemas
+
+The normative grammar (units, quantities, predicates, selectors) and corrected examples
+are in **Appendix E**; scenario files are in **Appendix D**. Narration content
+(`content/battle-text/`) uses:
 
 ```kdl
-// content/battle/anatomy.kdl
-body-plan "humanoid" {
-    part "torso" weight=40 integrity=100 tags="vital" 
-    part "head"  parent="torso" weight=8  integrity=40 tags="vital head" capacity "vision" 1000
-    part "left-arm" parent="torso" weight=14 integrity=45 tags="limb" severable=#true {
-        capacity "grip" 500
-    }
-    part "left-hand" parent="left-arm" weight=3 integrity=20 tags="limb weapon-hand" capacity "grip" 500
-    part "left-leg" parent="torso" weight=15 integrity=50 tags="limb locomotion" severable=#true
-    // right side mirrors the left
-    wound-threshold "crippled" at=600 ; wound-threshold "severed" at=1000 channel="slash"
-}
-
-// content/battle/equipment.kdl
-weapon-family "longsword" channel="slash" reach=1 hands=1 grants="slash" "thrust" "guard"
-armor "iron-vambrace" slot="arms" covers="left-arm right-arm" coverage=800 integrity=60 {
-    protection channel="slash" soak=4 reduce=250 threshold=8
-    protection channel="blunt" soak=1 reduce=100 threshold=6
-}
-
-// content/battle/abilities.kdl
-ability "slash" tags="weapon:sword melee" {
-    intent "damage" "single"
-    phases startup=12 resolve=2 recovery=18
-    costs stamina=6
-    selector "enemy" range="engaged"
-    effect damage channel="slash" scale=1000
-    telegraph at=0 cue="weapon-raised" specificity=1 ; at=6 cue="diagonal-cut" specificity=2
-    interrupt refund=#false
-}
-
-// content/battle/statuses.kdl
-status "bleed" tags="wound" stack="add" cap=5 {
-    period 20 { effect gauge "blood" -4 }
-    removed-by "treat:bleed"
-}
-
-// content/battle/doctrines.kdl
-doctrine "cautious" {
-    rule when="self.vitality-share < 400" do="flee"
-    rule when="enemy.exposed-part" do="called-shot" target="enemy.exposed-part"
-    utility weight "damage" 600 ; weight "safety" 900
-    retreat-below 450 ; potion-below 350
-}
-
-// content/battle-text/storylets.kdl
 storylet "rescue-from-the-second-blow" kind="observe" {
     anchor on="intercepted"
-    role "rescuer" from=(sel)"event-actor"
-    role "rescued" from=(sel)"event-protected"
-    role "threat"  from=(sel)"event-attacker"
+    role "rescuer" from="event-actor"
+    role "rescued" from="event-protected"
+    role "threat"  from="event-attacker"
     require "was-endangered" of="rescued"
-    within ticks=60 "wound-created" on="rescued" by="threat"
+    within ticks=60 kind="wound-created" on="rescued" by="threat"
     weight 700
     present "rescue-interposed"
 }
@@ -1732,13 +1866,19 @@ phrase "wound-created" when="channel=slash severity=deep part-tag=limb" {
 }
 ```
 
-### C.7 Starter scenarios (names binding; files in `tests/battle/scenarios/`)
+### C.7 Scenarios (names binding; files in `tests/battle/scenarios/`)
 
-`duel-mirror`, `duel-armor-ladder`, `duel-channel-matrix`, `duel-speed`,
-`duel-doctrine-matrix`, `duel-caster-vs-veteran`, `party-guarded-rear`,
-`party-3v3-wolves`, `party-vs-kobolds`, `party-leader-death`, `boss-floor1`. A scenario
-declares sides, combatant templates (species, equipment, doctrine, knowledge), a seed
-range, and the metrics a suite asserts.
+| Scenario | Created in | Purpose |
+|---|---|---|
+| `kernel-solo-dummy`, `kernel-mirror-pair`, `kernel-speed-pair`, `kernel-three-way` (tie ordering), `kernel-stalemate` | M0 | Kernel determinism and ordering |
+| `duel-mirror`, `duel-armor-ladder`, `duel-channel-matrix`, `duel-speed` | M1 | Anatomy, armor, channels, speed |
+| `duel-doctrine-matrix` | M2 | Doctrine relations |
+| `party-guarded-rear`, `party-3v3-wolves`, `party-vs-kobolds`, `party-leader-death` | M3 | Party behavior |
+| `duel-caster-vs-veteran` | M5 | Knowledge |
+| `boss-floor1` | M7 | The Floor 1 boss |
+
+A scenario declares sides, combatant templates (species, equipment, doctrine, knowledge),
+a seed range and named metrics; see Appendix D.
 
 ### C.8 CLI
 
@@ -1753,3 +1893,90 @@ battlelab html <scenario> --seed N -o out.html
 battlelab dashboard --scenarios ... -o out.html
 battlelab check
 ```
+
+## Appendix D. Scenario format
+
+Scenarios are KDL compiled by Cardinal into `scenarios.pack`. The runtime never parses KDL.
+One worked example per feature; Cardinal rejects anything else.
+
+```kdl
+// tests/battle/scenarios/duel-armor-ladder.kdl
+scenario "duel-armor-ladder" determinism=#true {
+    seeds 1 2000                          // inclusive range used by sweeps
+    swap-sides #true                      // side assignment flips on odd seeds
+    vary "defender-pieces" 0 1 2 3 4      // a ladder: one run set per value
+    side "attacker" objective="kill" {
+        combatant "a" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+    side "defender" objective="kill" {
+        combatant "d" species="human" doctrine="swing" {
+            equip weapon="longsword"
+            equip-ladder "defender-pieces" "iron-helm" "iron-cuirass" "iron-vambrace" "iron-greave"
+        }
+    }
+    script at=300 remove="d"              // scripted event at a tick (e.g. a leader dies)
+    expect timeouts-below=10              // per-mille of seeds allowed to hit the limit
+    metric "defender-win-rate" per="vary" // names a metric a suite asserts
+}
+
+// matrices: every attacker family against every defender armor
+//   matrix "attacker.weapon" "longsword" "spear" "warhammer"
+//   matrix "defender.armor"  "none" "padded" "mail" "plate"
+```
+
+Sweep output (`--json`) is `{ scenario, seeds, runs: [{vary, matrix, side_wins, timeouts,
+metrics...}] }`, one entry per vary/matrix cell, so suites assert on cells by name.
+Scenario `determinism=#true` marks it for the xtask determinism run.
+
+## Appendix E. Content grammar
+
+Units: **ticks** (time), **permille** (shares, coverage, scaling, thresholds as shares of
+maximum), **integrity points** (parts, armor), **plain integers** elsewhere. Every number
+has one stated unit in its field name or doc.
+
+**Quantities** (typed, all integers): `const(n)`, `stat(id)`, `gauge(id)`,
+`gauge-share(id)` (permille of max), `status-stacks(id)`, `part-condition(part)` (ordinal),
+`part-integrity-share(part)`, `capacity(id)`, `count(selector)`, `ticks-since(event-kind)`,
+`known-confidence(fact)`.
+
+**Predicates:** `cmp(q, op, q)` with `op` in `lt le eq ge gt`, `has-tag(tag)`, `not(p)`,
+`and(p...)`, `or(p...)`, `known(fact)`, `exposed(part)`, `in-range(band)`,
+`ability-ready(id)`. Nothing else; adding one is an engine change with a DECISIONS entry.
+
+**Selectors:** `self`, `ally`, `enemy`, `allies`, `enemies`, `lowest(q)`, `highest(q)`,
+`nearest`, `part(tag)`, `row(slot)`, `lane(n)`, `cone(width)`, `line`, `chain(n)`,
+`zone(name)`. Each has a defined empty-set behavior.
+
+Corrected telegraph and rule syntax (KDL requires child nodes, not `;`-chained
+properties):
+
+```kdl
+ability "slash" tags="weapon:sword melee" {
+    intent "damage" "single"
+    phases startup=12 resolve=2 recovery=18        // ticks
+    cost stamina=6
+    selector "enemy" range="engaged"
+    effect "damage" channel="slash" scale=1000     // permille of weapon power
+    telegraph at=0 cue="weapon-raised" specificity=1
+    telegraph at=6 cue="diagonal-cut"  specificity=2
+    interrupt refund=#false
+}
+doctrine "cautious" {
+    rule do="flee" when="cmp(gauge-share(vitality), lt, const(400))"
+    rule do="called-shot" target="part(exposed)" when="exposed(any)"
+    utility damage=600 safety=900
+    retreat-below 450      // permille of vitality
+    potion-below 350
+}
+body-plan "humanoid" {
+    part "torso" parent="" weight=40 integrity=100 tags="vital"
+    part "left-arm" parent="torso" weight=14 integrity=45 tags="limb" severable=#true {
+        capacity "grip" 500
+    }
+    threshold "crippled" share=600        // permille of integrity lost
+    threshold "severed"  share=1000 channel="slash"
+}
+```
+
