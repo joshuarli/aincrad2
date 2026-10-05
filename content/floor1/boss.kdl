@@ -1,21 +1,33 @@
-pattern "axe-and-buckler" {
+pattern "Axe and Buckler" {
 }
 
-pattern "sentinels" {
+pattern "Sentinels" {
 }
 
-pattern "nodachi" {
+pattern "Nodachi" {
 }
 
-pattern "talwar" {
+pattern "Talwar" {
 }
 
-boss "illfang-the-kobold-lord" {
-    location "boss-room"
-    sentinel "ruin-kobold-sentinel"
-    reward "coat-of-midnight"
+boss "Illfang the Kobold Lord" {
+    location "Illfang's Chamber"
+    sentinel "Ruin Kobold Sentinel"
+    reward "Coat of Midnight"
     recommended-power 1200
-    phase 1 below-hp=1000 pattern="axe-and-buckler" hp=1500 attack=50 targets=1
-    phase 2 below-hp=500 pattern="sentinels" hp=750 attack=65 targets=2
-    phase 3 below-hp=250 pattern="nodachi" hp=250 attack=80 targets=4
+    phase 1 below-hp=1000 pattern="Axe and Buckler" hp=1500 attack=50 targets=1
+    phase 2 below-hp=500 pattern="Sentinels" hp=750 attack=65 targets=2
+    phase 3 below-hp=250 pattern="Nodachi" hp=250 attack=80 targets=4
 }
+
+boss "illfang-the-kobold-lord" retired=#true {
+    location "Illfang's Chamber"
+    sentinel "Ruin Kobold Sentinel"
+    reward "Coat of Midnight"
+    recommended-power 1
+    phase 1 below-hp=1000 pattern="Axe and Buckler" hp=1 attack=1 targets=1
+}
+pattern "axe-and-buckler" retired=#true {}
+pattern "sentinels" retired=#true {}
+pattern "nodachi" retired=#true {}
+pattern "talwar" retired=#true {}

@@ -1,4 +1,4 @@
-location "town-of-beginnings" {
+location "Town of Beginnings" {
     kind "town"
     safe #true
     level-min 0
@@ -13,7 +13,7 @@ location "town-of-beginnings" {
     monument #true
 }
 
-location "west-field" {
+location "West Field" {
     kind "field"
     safe #false
     level-min 1
@@ -22,10 +22,10 @@ location "west-field" {
     encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
-    encounter-table "west-field"
+    encounter-table "West Field"
 }
 
-location "horunka" {
+location "Horunka" {
     kind "village"
     safe #true
     level-min 0
@@ -39,7 +39,7 @@ location "horunka" {
     tavern-session 1260 1380
 }
 
-location "horunka-forest" {
+location "Horunka Forest" {
     kind "field"
     safe #false
     level-min 3
@@ -48,10 +48,10 @@ location "horunka-forest" {
     encounters-per-hour 2
     spawn-pool 40
     respawn-per-hour 10
-    encounter-table "forest"
+    encounter-table "Horunka Forest"
 }
 
-location "hidden-hollow" {
+location "Hidden Hollow" {
     kind "field"
     safe #false
     level-min 4
@@ -60,12 +60,12 @@ location "hidden-hollow" {
     encounters-per-hour 2
     spawn-pool 12
     respawn-per-hour 1
-    encounter-table "hollow"
+    encounter-table "Hidden Hollow"
     hidden #true
     difficulty 450
 }
 
-location "east-hills" {
+location "East Hills" {
     kind "field"
     safe #false
     level-min 5
@@ -74,10 +74,10 @@ location "east-hills" {
     encounters-per-hour 2
     spawn-pool 32
     respawn-per-hour 8
-    encounter-table "hills"
+    encounter-table "East Hills"
 }
 
-location "tolbana" {
+location "Tolbana" {
     kind "town"
     safe #true
     level-min 0
@@ -91,7 +91,7 @@ location "tolbana" {
     tavern-session 1260 1380
 }
 
-location "labyrinth-t1" {
+location "Town Watch Beat" {
     kind "labyrinth"
     safe #false
     level-min 6
@@ -100,10 +100,10 @@ location "labyrinth-t1" {
     encounters-per-hour 2
     spawn-pool 24
     respawn-per-hour 6
-    encounter-table "labyrinth-t1"
+    encounter-table "Town Watch Beat"
 }
 
-location "labyrinth-t2" {
+location "Kobold Warrens" {
     kind "labyrinth"
     safe #false
     level-min 7
@@ -112,10 +112,10 @@ location "labyrinth-t2" {
     encounters-per-hour 2
     spawn-pool 24
     respawn-per-hour 6
-    encounter-table "labyrinth-t2"
+    encounter-table "Kobold Warrens"
 }
 
-location "labyrinth-t3" {
+location "Sunken Spider Den" {
     kind "labyrinth"
     safe #false
     level-min 8
@@ -124,10 +124,10 @@ location "labyrinth-t3" {
     encounters-per-hour 2
     spawn-pool 24
     respawn-per-hour 6
-    encounter-table "labyrinth-t3"
+    encounter-table "Sunken Spider Den"
 }
 
-location "labyrinth-t4" {
+location "Burrow Depths" {
     kind "labyrinth"
     safe #false
     level-min 9
@@ -136,10 +136,10 @@ location "labyrinth-t4" {
     encounters-per-hour 2
     spawn-pool 24
     respawn-per-hour 6
-    encounter-table "labyrinth-t4"
+    encounter-table "Burrow Depths"
 }
 
-location "boss-room" {
+location "Illfang's Chamber" {
     kind "boss"
     safe #false
     level-min 0
@@ -151,127 +151,164 @@ location "boss-room" {
 }
 
 edge "route-0" {
-    from "town-of-beginnings"
-    to "west-field"
+    from "Town of Beginnings"
+    to "West Field"
     minutes 20
     hidden #false
     encounter-rate 0
 }
 
 edge "route-1" {
-    from "west-field"
-    to "horunka"
+    from "West Field"
+    to "Horunka"
     minutes 60
     hidden #false
     encounter-rate 1
 }
 
 edge "route-2" {
-    from "horunka"
-    to "horunka-forest"
+    from "Horunka"
+    to "Horunka Forest"
     minutes 20
     hidden #false
     encounter-rate 1
 }
 
 edge "route-3" {
-    from "horunka-forest"
-    to "hidden-hollow"
+    from "Horunka Forest"
+    to "Hidden Hollow"
     minutes 40
     hidden #true
     encounter-rate 1
 }
 
 edge "route-4" {
-    from "horunka"
-    to "east-hills"
+    from "Horunka"
+    to "East Hills"
     minutes 90
     hidden #false
     encounter-rate 1
 }
 
 edge "route-5" {
-    from "town-of-beginnings"
-    to "east-hills"
+    from "Town of Beginnings"
+    to "East Hills"
     minutes 240
     hidden #false
     encounter-rate 1
 }
 
 edge "route-6" {
-    from "east-hills"
-    to "tolbana"
+    from "East Hills"
+    to "Tolbana"
     minutes 60
     hidden #false
     encounter-rate 1
 }
 
 edge "route-7" {
-    from "tolbana"
-    to "labyrinth-t1"
+    from "Tolbana"
+    to "Town Watch Beat"
     minutes 30
     hidden #false
     encounter-rate 1
 }
 
 edge "route-8" {
-    from "labyrinth-t1"
-    to "labyrinth-t2"
+    from "Town Watch Beat"
+    to "Kobold Warrens"
     minutes 30
     hidden #true
     encounter-rate 1
 }
 
 edge "route-9" {
-    from "labyrinth-t2"
-    to "labyrinth-t3"
+    from "Kobold Warrens"
+    to "Sunken Spider Den"
     minutes 30
     hidden #true
     encounter-rate 1
 }
 
 edge "route-10" {
-    from "labyrinth-t3"
-    to "labyrinth-t4"
+    from "Sunken Spider Den"
+    to "Burrow Depths"
     minutes 30
     hidden #true
     encounter-rate 1
 }
 
 edge "route-11" {
-    from "labyrinth-t4"
-    to "boss-room"
+    from "Burrow Depths"
+    to "Illfang's Chamber"
     minutes 30
     hidden #true
     encounter-rate 1
 }
 
 vendor "tob-general" {
-    location "town-of-beginnings"
+    location "Town of Beginnings"
     smith #false
-    stock "small-sword" price=100
-    stock "leather-coat" price=150
-    stock "healing-potion" price=50
-    stock "blank-page" price=20
+    stock "Recruit's Practice Blade" price=100
+    stock "Novice's Traveling Cloak" price=150
+    stock "Herbal Draught" price=50
+    stock "Blank Page" price=20
 }
 
 vendor "horunka-potions" {
-    location "horunka"
+    location "Horunka"
     smith #false
-    stock "healing-potion" price=50
-    stock "blank-page" price=20
+    stock "Herbal Draught" price=50
+    stock "Blank Page" price=20
 }
 
 vendor "tolbana-general" {
-    location "tolbana"
+    location "Tolbana"
     smith #false
-    stock "tolbana-iron-sword" price=900
-    stock "studded-leather" price=700
-    stock "healing-potion" price=50
-    stock "blank-page" price=20
+    stock "Tolbana Iron Sword" price=900
+    stock "Kobold Hide Vest" price=700
+    stock "Herbal Draught" price=50
+    stock "Blank Page" price=20
 }
 
 vendor "tolbana-smith" {
-    location "tolbana"
+    location "Tolbana"
     smith #true
+}
+
+location "town-of-beginnings" retired=#true {
+    kind "field"
+}
+location "west-field" retired=#true {
+    kind "field"
+}
+location "horunka" retired=#true {
+    kind "field"
+}
+location "horunka-forest" retired=#true {
+    kind "field"
+}
+location "hidden-hollow" retired=#true {
+    kind "field"
+}
+location "east-hills" retired=#true {
+    kind "field"
+}
+location "tolbana" retired=#true {
+    kind "field"
+}
+location "labyrinth-t1" retired=#true {
+    kind "field"
+}
+location "labyrinth-t2" retired=#true {
+    kind "field"
+}
+location "labyrinth-t3" retired=#true {
+    kind "field"
+}
+location "labyrinth-t4" retired=#true {
+    kind "field"
+}
+location "boss-room" retired=#true {
+    kind "field"
 }

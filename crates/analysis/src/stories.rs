@@ -87,7 +87,7 @@ pub fn detect(world: &World, content: &Content) -> Vec<Detection> {
             matches.push(Detection { pattern:"hidden-location-three-hops".into(), actors:vec![record.learner], evidence });
         }
     }
-    let lowest_field = content.locations.iter().filter(|location| location.kind == LocationKind::Field)
+    let lowest_field = content.locations.iter().filter(|location| location.kind == LocationKind::Field && !content.is_retired(location.id))
         .min_by_key(|location| (location.level_min, location.id));
     if let Some(field) = lowest_field {
         let town_stayers: Vec<PlayerId> = world.players.iter().filter(|player| {

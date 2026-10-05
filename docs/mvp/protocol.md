@@ -293,7 +293,7 @@ accepts commands that map one-to-one to acts and actions:
 > look
 > beliefs location-exists
 > reply 912 accept
-> tell 23 location-exists hidden-hollow
+> tell 23 location-exists "Hidden Hollow"
 > hunt 3h
 ```
 

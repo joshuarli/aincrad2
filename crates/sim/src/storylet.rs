@@ -35,7 +35,7 @@ fn occupation(view: &Observation, content: &Content, player: PlayerId, name: &st
 }
 
 fn known_boss(view: &Observation, content: &Content) -> Option<BossId> {
-    content.bosses.iter().find(|boss| fact(view, content, "location-exists", u32::from(boss.location.0), 0)
+    content.bosses.iter().filter(|boss|!content.is_retired(boss.id)).find(|boss| fact(view, content, "location-exists", u32::from(boss.location.0), 0)
         .is_some_and(|belief| belief.value != 0)).map(|boss| boss.id)
 }
 

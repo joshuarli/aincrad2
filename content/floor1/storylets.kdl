@@ -14,7 +14,7 @@ storylet "invite-hunting-party" {
 }
 
 template "invite-hunting-party" {
-    text "{p0} offers invite party to {p1}."
+    text "{p0} invites {p1} to link HP bars and hunt as a party."
 }
 
 storylet "share-useful-discovery" {
@@ -33,7 +33,7 @@ storylet "share-useful-discovery" {
 }
 
 template "share-useful-discovery" {
-    text "{p0} offers share facts to {p1}."
+    text "{p0} shares a hard-won discovery with {p1}."
 }
 
 storylet "broker-offers-fact" {
@@ -53,7 +53,7 @@ storylet "broker-offers-fact" {
 }
 
 template "broker-offers-fact" {
-    text "{p0} offers sell fact to {p1}."
+    text "{p0} offers {p1} knowledge worth col."
 }
 
 storylet "hunter-sells-material" {
@@ -72,7 +72,7 @@ storylet "hunter-sells-material" {
 }
 
 template "hunter-sells-material" {
-    text "{p0} offers sell materials to {p1}."
+    text "{p0} offers {p1} fresh monster materials."
 }
 
 storylet "smith-asks-material" {
@@ -92,7 +92,7 @@ storylet "smith-asks-material" {
 }
 
 template "smith-asks-material" {
-    text "{p0} offers ask materials to {p1}."
+    text "{p0} begs {p1} for smithing materials."
 }
 
 storylet "meet-friend" {
@@ -111,7 +111,7 @@ storylet "meet-friend" {
 }
 
 template "meet-friend" {
-    text "{p0} offers meet to {p1}."
+    text "{p0} asks {p1} to meet face to face."
 }
 
 storylet "ask-safe-escort" {
@@ -131,7 +131,7 @@ storylet "ask-safe-escort" {
 }
 
 template "ask-safe-escort" {
-    text "{p0} offers ask escort to {p1}."
+    text "{p0} asks {p1} for a sword to walk beside through danger."
 }
 
 storylet "commission-upgrade" {
@@ -150,7 +150,7 @@ storylet "commission-upgrade" {
 }
 
 template "commission-upgrade" {
-    text "{p0} offers commission to {p1}."
+    text "{p0} asks {p1} to hammer steel into something stronger."
 }
 
 storylet "join-announced-raid" {
@@ -170,7 +170,7 @@ storylet "join-announced-raid" {
 }
 
 template "join-announced-raid" {
-    text "{p0} offers raid signup to {p1}."
+    text "{p0} answers {p1}'s call against the floor boss."
 }
 
 storylet "make-new-friend" {
@@ -189,7 +189,7 @@ storylet "make-new-friend" {
 }
 
 template "make-new-friend" {
-    text "{p0} offers friend to {p1}."
+    text "{p0} reaches out to {p1} in friendship."
 }
 
 storylet "frontliner-organizes-raid" {
@@ -209,7 +209,7 @@ storylet "frontliner-organizes-raid" {
 }
 
 template "frontliner-organizes-raid" {
-    text "{p0} offers announce raid to {p1}."
+    text "{p0} sounds the raid call for {p1} to hear."
 }
 
 storylet "specialist-smith" {
@@ -222,7 +222,7 @@ storylet "specialist-smith" {
 }
 
 template "specialist-smith" {
-    text "{p0}: specialist smith."
+    text "{p0} is the floor's most sought-after smith."
 }
 
 storylet "information-broker" {
@@ -235,7 +235,7 @@ storylet "information-broker" {
 }
 
 template "information-broker" {
-    text "{p0}: information broker."
+    text "{p0} is the floor's whisper network, dealing in secrets."
 }
 
 storylet "low-risk-town-stayers" {
@@ -248,7 +248,7 @@ storylet "low-risk-town-stayers" {
 }
 
 template "low-risk-town-stayers" {
-    text "{p0}: low risk town stayers."
+    text "{p0} counts among those who never left the town's shadow."
 }
 
 storylet "stale-beta-belief-death" {
@@ -261,7 +261,7 @@ storylet "stale-beta-belief-death" {
 }
 
 template "stale-beta-belief-death" {
-    text "{p0}: stale beta belief death."
+    text "{p0} died trusting beta knowledge that the floor had outgrown."
 }
 
 storylet "broken-commitment-refusal" {
@@ -274,7 +274,7 @@ storylet "broken-commitment-refusal" {
 }
 
 template "broken-commitment-refusal" {
-    text "{p0}: broken commitment refusal."
+    text "{p0} carries a grudge born of a broken promise."
 }
 
 storylet "recurring-party" {
@@ -287,7 +287,7 @@ storylet "recurring-party" {
 }
 
 template "recurring-party" {
-    text "{p0}: recurring party."
+    text "{p0} belongs to a band that keeps hunting together."
 }
 
 storylet "death-caused-career-change" {
@@ -300,7 +300,7 @@ storylet "death-caused-career-change" {
 }
 
 template "death-caused-career-change" {
-    text "{p0}: death caused career change."
+    text "{p0} turned their life around after a death."
 }
 
 storylet "hidden-location-three-hops" {
@@ -313,6 +313,6 @@ storylet "hidden-location-three-hops" {
 }
 
 template "hidden-location-three-hops" {
-    text "{p0}: hidden location three hops."
+    text "{p0} learned a hidden place third-hand, through whispers."
 }
 

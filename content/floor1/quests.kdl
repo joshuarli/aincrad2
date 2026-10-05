@@ -1,14 +1,21 @@
-quest "secret-medicine-of-the-forest" {
-    location "horunka"
-    needs "nepent-ovule"
+quest "Secret Medicine of the Forest" {
+    location "Horunka"
+    needs "Nepent Ovule"
     quantity 1
-    reward "anneal-blade"
+    reward "Anneal Blade"
     teach "zone-material" {
-        a "horunka-forest"
-        b "nepent-ovule"
+        a "Horunka Forest"
+        b "Nepent Ovule"
     }
     teach "location-exists" {
-        a "horunka-forest"
+        a "Horunka Forest"
     }
 }
 
+
+quest "secret-medicine-of-the-forest" retired=#true {
+    location "Horunka"
+    needs "Nepent Ovule"
+    quantity 1
+    reward "Anneal Blade"
+}

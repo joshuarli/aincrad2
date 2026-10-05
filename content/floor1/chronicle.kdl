@@ -1,244 +1,244 @@
 chronicle "death" {
     significance 900
-    template "{p0} died in {loc}: {reasons}."
+    template "{p0}'s HP fell to zero in {loc}. In this death game there is no respawn, only another name for the Monument of Life: {reasons}."
 }
 
 chronicle "level-milestone" {
     significance 100
-    template "{p0}: level milestone at {loc} ({reasons})."
+    template "{p0} rose in strength at {loc} ({reasons})."
 }
 
 chronicle "discovery" {
     significance 500
-    template "{p0} discovered {loc}."
+    template "{p0} charted a new corner of the floating castle: {loc}."
 }
 
 chronicle "saved" {
     significance 500
-    template "{p0} saved {p1} in {loc}."
+    template "{p0} pulled {p1} back from zero HP in {loc}."
 }
 
 chronicle "career-change" {
     significance 500
-    template "{p0} chose a new career ({value}): {reasons}."
+    template "{p0} took up a new way to survive ({value}): {reasons}."
 }
 
 chronicle "goal-adopted" {
     significance 100
-    template "{p0} adopted goal {goal} at {loc}: {reasons}."
+    template "{p0} set their sights on {goal} at {loc}: {reasons}."
 }
 
 chronicle "goal-abandoned" {
     significance 100
-    template "{p0} abandoned goal {goal} at {loc}: {reasons}."
+    template "{p0} let go of {goal} at {loc}: {reasons}."
 }
 
 chronicle "commitment-proposed" {
     significance 100
-    template "{p0} proposed a commitment to {p1}."
+    template "{p0} swore a promise to {p1}, under Cardinal's witness."
 }
 
 chronicle "commitment-kept" {
     significance 100
-    template "{p0} kept their commitment at {loc}."
+    template "{p0} kept their sworn word at {loc}."
 }
 
 chronicle "commitment-broken" {
     significance 900
-    template "{p0} broke their commitment at {loc}: {reasons}."
+    template "{p0} broke faith at {loc}: {reasons}."
 }
 
 chronicle "commitment-excused" {
     significance 100
-    template "{p0}: commitment excused at {loc} ({reasons})."
+    template "{p0} was released from a promise at {loc} ({reasons})."
 }
 
 chronicle "friend-added" {
     significance 100
-    template "{p0} and {p1} became friends."
+    template "{p0} and {p1} became friends; on this floor, that means someone who watches your back."
 }
 
 chronicle "party-formed" {
     significance 100
-    template "{p0} formed a party with {p1}."
+    template "{p0} linked HP bars with {p1}."
 }
 
 chronicle "party-left" {
     significance 100
-    template "{p0} left the party: {reasons}."
+    template "{p0} walked away from the party: {reasons}."
 }
 
 chronicle "upgrade-success" {
     significance 100
-    template "{p0} upgraded a weapon to +{value} at {loc}."
+    template "{p0} hammered a weapon to +{value} at {loc}."
 }
 
 chronicle "upgrade-failure" {
     significance 100
-    template "{p0} failed an upgrade at {loc}; the materials were lost."
+    template "{p0} watched an upgrade shatter at {loc}; the steel and col are gone."
 }
 
 chronicle "repair" {
     significance 100
-    template "{p0} repaired a weapon at {loc}."
+    template "{p0} restored a dulled edge at {loc}."
 }
 
 chronicle "trade" {
     significance 100
-    template "{p0}: trade at {loc} ({reasons})."
+    template "{p0} traded steel and col at {loc} ({reasons})."
 }
 
 chronicle "quest-taken" {
     significance 100
-    template "{p0}: quest taken at {loc} ({reasons})."
+    template "{p0} accepted a quest at {loc} ({reasons})."
 }
 
 chronicle "quest-completed" {
     significance 100
-    template "{p0}: quest completed at {loc} ({reasons})."
+    template "{p0} turned in a completed quest at {loc} ({reasons})."
 }
 
 chronicle "guide-written" {
     significance 100
-    template "{p0}: guide written at {loc} ({reasons})."
+    template "{p0} inked a field guide at {loc} ({reasons})."
 }
 
 chronicle "fact-learned" {
     significance 100
-    template "{p0}: fact learned at {loc} ({reasons})."
+    template "{p0} learned something true at {loc} ({reasons})."
 }
 
 chronicle "lie-detected" {
     significance 100
-    template "{p0}: lie detected at {loc} ({reasons})."
+    template "{p0} caught a lie at {loc} ({reasons})."
 }
 
 chronicle "trait-drift" {
     significance 500
-    template "{p0}: trait drift at {loc} ({reasons})."
+    template "{p0} came back from the field a different person at {loc} ({reasons})."
 }
 
 chronicle "raid-announced" {
     significance 100
-    template "{p0} announced a raid meeting in {loc}."
+    template "{p0} sounded the call against the floor boss, rallying at {loc}."
 }
 
 chronicle "raid-formed" {
     significance 100
-    template "A raid of {value} players formed at {loc}."
+    template "A raid party of {value} players mustered at {loc}."
 }
 
 chronicle "raid-no-show" {
     significance 100
-    template "{p0}: raid no show at {loc} ({reasons})."
+    template "{p0} never reached the muster at {loc} ({reasons})."
 }
 
 chronicle "boss-attempt" {
     significance 100
-    template "{p0} entered a boss attempt at {loc}."
+    template "{p0} stepped through the boss door at {loc}."
 }
 
 chronicle "boss-retreat" {
     significance 500
-    template "{p0} retreated from the boss at {loc}."
+    template "{p0} fled the boss chamber at {loc}."
 }
 
 chronicle "boss-clear" {
     significance 900
-    template "{p0}: boss clear at {loc} ({reasons})."
+    template "{p0} helped bring the floor boss down at {loc} ({reasons})."
 }
 
 chronicle "last-attack-bonus" {
     significance 100
-    template "{p0}: last attack bonus at {loc} ({reasons})."
+    template "{p0} landed the last attack at {loc} and claimed the bonus ({reasons})."
 }
 
 chronicle "missed-clear" {
     significance 100
-    template "{p0}: missed clear at {loc} ({reasons})."
+    template "{p0} missed the floor clear at {loc} ({reasons})."
 }
 
 chronicle "inheritance" {
     significance 100
-    template "{p0}: inheritance at {loc} ({reasons})."
+    template "{p0} gathered the fallen's belongings at {loc} ({reasons})."
 }
 
 chronicle "relationship-band" {
     significance 100
-    template "{p0}: relationship band at {loc} ({reasons})."
+    template "{p0}'s feelings settled into a new shape at {loc} ({reasons})."
 }
 
 chronicle "rest" {
     significance 100
-    template "{p0} rested at {loc}."
+    template "{p0} slept off wounds and fatigue at {loc}."
 }
 
 chronicle "storylet-offer" {
     significance 100
-    template "{p0}: storylet offer at {loc} ({reasons})."
+    template "{p0} made an offer at {loc} ({reasons})."
 }
 
 chronicle "buy" {
     magnitude-curve "chronicle-col-magnitude"
     significance 400
-    template "{p0}: buy at {loc} ({reasons})."
+    template "{p0} spent col with a merchant at {loc} ({reasons})."
 }
 
 chronicle "sell" {
     magnitude-curve "chronicle-col-magnitude"
     significance 400
-    template "{p0}: sell at {loc} ({reasons})."
+    template "{p0} sold loot for col at {loc} ({reasons})."
 }
 
 chronicle "guide-read" {
     significance 400
-    template "{p0}: guide read at {loc} ({reasons})."
+    template "{p0} studied a hand-drawn guide at {loc} ({reasons})."
 }
 
 chronicle "lie" {
     significance 400
-    template "{p0}: lie at {loc} ({reasons})."
+    template "{p0} lied at {loc} ({reasons})."
 }
 
 chronicle "travel" {
     significance 400
-    template "{p0}: travel at {loc} ({reasons})."
+    template "{p0} set out across the floor from {loc} ({reasons})."
 }
 
 chronicle "hunt" {
     significance 400
-    template "{p0}: hunt at {loc} ({reasons})."
+    template "{p0} hunted the wilds for col and steel at {loc} ({reasons})."
 }
 
 chronicle "explore" {
     significance 400
-    template "{p0}: explore at {loc} ({reasons})."
+    template "{p0} pushed into unmapped ground at {loc} ({reasons})."
 }
 
 chronicle "guide-copied" {
     significance 400
-    template "{p0}: guide copied at {loc} ({reasons})."
+    template "{p0} copied a guide by lamplight at {loc} ({reasons})."
 }
 
 chronicle "upgrade" {
     magnitude-curve "chronicle-upgrade-magnitude"
     significance 400
-    template "{p0} attempted a weapon upgrade to +{value} at {loc}."
+    template "{p0} risked steel and col on a +{value} upgrade at {loc}."
 }
 
 chronicle "last-attack" {
     significance 400
-    template "{p0} received the last attack reward."
+    template "{p0} received the last-attack bonus of the boss kill."
 }
 
 chronicle "boss-cleared" {
     significance 400
-    template "{p0} took part in clearing the floor boss at {loc}."
+    template "{p0} stood among those who cleared the floor boss at {loc}."
 }
 
 chronicle "intention-change" {
     significance 400
-    template "{p0} committed to a new plan ({value}): {reasons}."
+    template "{p0} steeled themselves to a new plan ({value}): {reasons}."
 }
 
 chronicle "misinformed" {
@@ -248,108 +248,108 @@ chronicle "misinformed" {
 
 chronicle "commitment-refused" {
     significance 400
-    template "{p0} refused {p1}: {reasons}."
+    template "{p0} turned {p1} away: {reasons}."
 }
 
 chronicle "commitment-withdrawn" {
     significance 400
-    template "{p0} withdrew from their commitment before its window."
+    template "{p0} withdrew their sworn word before its hour came."
 }
 
 chronicle "commitment-void" {
     significance 400
-    template "The commitment of {p0} became impossible at {loc}."
+    template "The promise binding {p0} died on its own at {loc}."
 }
 
 chronicle "fair-trade" {
     significance 400
-    template "{p0} completed a fair trade with {p1} for {value} col."
+    template "{p0} shook hands with {p1} on {value} col."
 }
 
 chronicle "conversation" {
     significance 400
-    template "{p0} exchanged news with {p1} at {loc}."
+    template "{p0} traded rumors with {p1} at {loc}."
 }
 
 chronicle "fact-sold" {
     significance 400
-    template "{p0} sold information to {p1} as part of an exchange paying {value} col."
+    template "{p0} sold hard-won knowledge to {p1} for {value} col."
 }
 
 chronicle "run-ended" {
     significance 400
-    template "The run ended at {loc}."
+    template "The record closes at {loc}."
 }
 
 chronicle "loot-after-death" {
     significance 700
-    template "{p0} inherited an item after {p1} died at {loc}."
+    template "{p0} lifted {p1}'s dropped item at {loc}."
 }
 
 chronicle "clear-missed" {
     significance 600
-    template "{p0} missed the floor clear despite intending to participate."
+    template "{p0} missed the clear though their heart was set on it."
 }
 
 chronicle "guide-sold" {
     significance 700
-    template "{p0} sold a guide to {p1} as part of an exchange paying {value} col."
+    template "{p0} sold a hand-drawn guide to {p1} for {value} col."
 }
 
 chronicle "boss-surprise" {
     significance 700
-    template "The raid led by {p0} was surprised by a boss phase at {loc}: {reasons}."
+    template "The boss bared a new blade before {p0}'s raid at {loc}: {reasons}."
 }
 
 chronicle "retreated" {
     significance 700
-    template "{p0}: retreated at {loc} ({reasons})."
+    template "{p0} fell back at {loc} ({reasons})."
 }
 
 chronicle "travel-arrived" {
     significance 300
-    template "{p0} arrived at {loc}."
+    template "{p0} reached {loc}."
 }
 
 chronicle "party-hunt" {
     significance 300
-    template "{p0} hunted with their party at {loc}."
+    template "{p0} hunted shoulder-to-shoulder with the party at {loc}."
 }
 
 chronicle "item-transferred" {
     significance 300
-    template "{p0}: item transferred at {loc} ({reasons})."
+    template "{p0} handed an item over at {loc} ({reasons})."
 }
 
 chronicle "level-up" {
     significance 300
-    template "{p0} reached level {value}."
+    template "{p0} rose to level {value}."
 }
 
 chronicle "npc-upgrade" {
     magnitude-curve "chronicle-upgrade-magnitude"
     significance 400
-    template "{p0} paid the system smith for an upgrade attempt at {loc}."
+    template "{p0} paid the NPC smith's fee for an upgrade at {loc}."
 }
 
 chronicle "raid-left" {
     significance 400
-    template "{p0} left the raid at {loc}."
+    template "{p0} abandoned the raid at {loc}."
 }
 
 chronicle "goal-achieved" {
     significance 100
-    template "{p0} achieved goal {goal} at {loc}: {reasons}."
+    template "{p0} achieved {goal} at {loc}: {reasons}."
 }
 
 chronicle "near-death" {
     significance 100
-    template "{p0} narrowly survived at {loc}: {reasons}."
+    template "{p0} nearly flatlined at {loc}: {reasons}."
 }
 
 chronicle "wealth-loss" {
     significance 100
-    template "{p0} lost wealth at {loc}: {reasons}."
+    template "{p0} watched a fortune bleed away at {loc}: {reasons}."
 }
 
 chronicle "wrong-belief-use" {

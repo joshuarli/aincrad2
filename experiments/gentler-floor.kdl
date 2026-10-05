@@ -1,12 +1,12 @@
 // Does reducing regular attack to half preserve a viable frontier population?
 // Regular enemies retain levels, group sizes, encounter rates, XP and rewards.
 // Attack is about 50% and HP/defense about 80% of the original values.
-patch monster "frenzy-boar" {
+patch monster "Frenzy Boar" {
     hp 48
     attack 9
     defense 2
 }
-patch monster "dire-wolf" {
+patch monster "Dire Wolf" {
     hp 104
     attack 15
     defense 4
@@ -36,27 +36,27 @@ patch monster "hill-wolf" {
     attack 32
     defense 11
 }
-patch monster "ruin-kobold-trooper-1" {
+patch monster "Ruin Kobold Sentry" {
     hp 240
     attack 25
     defense 10
 }
-patch monster "ruin-kobold-trooper-2" {
+patch monster "Ruin Kobold Guard" {
     hp 288
     attack 29
     defense 11
 }
-patch monster "ruin-kobold-trooper-3" {
+patch monster "Ruin Kobold Trooper" {
     hp 336
     attack 33
     defense 13
 }
-patch monster "ruin-kobold-trooper-4" {
+patch monster "Ruin Kobold Vanguard" {
     hp 384
     attack 37
     defense 14
 }
-patch monster "ruin-kobold-sentinel" {
+patch monster "Ruin Kobold Sentinel" {
     hp 480
     attack 48
     defense 20

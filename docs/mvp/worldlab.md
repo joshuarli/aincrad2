@@ -73,7 +73,7 @@ worldlab sample   runs/s42 --alive 5 --dead 5   # random biographies
 worldlab player   runs/s42 <player> [--at d12]  # full state at a time
 worldlab chronicle runs/s42 [--kind death] [--from d5 --to d9] [--actor 17]
 worldlab item     runs/s42 <item>          # provenance
-worldlab fact     runs/s42 location-exists hidden-hollow   # propagation tree
+worldlab fact     runs/s42 location-exists "Hidden Hollow"   # propagation tree
 worldlab rel      runs/s42 <a> <b>         # relationship both ways, memories, history
 worldlab stories  runs/s42 [--storylet saved-then-betrayed] [--actor 17]   # observe matches
 worldlab why      runs/s42 <event-id> [--deep]
@@ -109,7 +109,7 @@ d9  Refused Ren's labyrinth party  [memory: Ren broke a deal −420]
 d14 Became a Frontliner  [ambition +310, friends-who-are-frontliners +190, weapon +3 +120]
 d22 Weapon upgraded to +4 by Sora (first try).
 d33 Signed up for Kaito's raid. Showed up.
-d33 Raid retreated in phase 3. Taro died. [raid was prepared for "talwar"; truth "nodachi"]
+d33 Raid retreated in phase 3. Taro died. [raid was prepared for "Talwar"; truth "Nodachi"]
 d34 Became cautious (boldness −130 this week).
 d41 Joined the second raid anyway  [Clear Boss priority, Mei in raid]. Died in phase 2.
 ```
@@ -123,9 +123,9 @@ in phase 3?
 
 ```
 event 8812: raid retreat (d33) — 4 deaths in phase 3
-  prepared pattern(phase 3) = talwar  (conf 830)
+  prepared pattern(phase 3) = Talwar  (conf 830)
     ← briefing: Kana (beta, Innate, 850) shared at raid meeting
-  truth(phase 3) = nodachi
+  truth(phase 3) = Nodachi
   surprise multiplier applied to 6 exchanges
   deaths: Taro, Rin, Gou, Asahi
 ```

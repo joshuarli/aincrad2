@@ -636,7 +636,7 @@ greed 220), day 6, career Hunter, slots Combat + Searching.
   `party-grind`, protected until 10:00).
 - 06:10–09:40 party hunt in Horunka Forest. Resolver: four hard fights won (11 kills), Taro drops to
   6% HP, survives. Haru's Searching proficiency triggers the discovery of an
-  unmarked trail → belief `location-exists(hidden-hollow)` (observed).
+  unmarked trail → belief `location-exists(Hidden Hollow)` (observed).
 - 09:40 wake. Inbox: Ren offers to buy boar hides. Accepts (trust 410, fair
   price) → commitment: meet in Horunka 18:00. Taro's near-death becomes
   drift for Taro, not Haru.

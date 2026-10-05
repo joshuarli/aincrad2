@@ -1,11 +1,11 @@
 // Paired baseline: restore original enemy and boss difficulty against the easier floor.
 // Levels, encounter rates, rewards and all decision logic remain the same.
-patch monster "frenzy-boar" {
+patch monster "Frenzy Boar" {
     hp 60
     attack 18
     defense 2
 }
-patch monster "dire-wolf" {
+patch monster "Dire Wolf" {
     hp 130
     attack 30
     defense 5
@@ -35,27 +35,27 @@ patch monster "hill-wolf" {
     attack 64
     defense 14
 }
-patch monster "ruin-kobold-trooper-1" {
+patch monster "Ruin Kobold Sentry" {
     hp 300
     attack 50
     defense 12
 }
-patch monster "ruin-kobold-trooper-2" {
+patch monster "Ruin Kobold Guard" {
     hp 360
     attack 58
     defense 14
 }
-patch monster "ruin-kobold-trooper-3" {
+patch monster "Ruin Kobold Trooper" {
     hp 420
     attack 66
     defense 16
 }
-patch monster "ruin-kobold-trooper-4" {
+patch monster "Ruin Kobold Vanguard" {
     hp 480
     attack 74
     defense 18
 }
-patch monster "ruin-kobold-sentinel" {
+patch monster "Ruin Kobold Sentinel" {
     hp 600
     attack 95
     defense 25

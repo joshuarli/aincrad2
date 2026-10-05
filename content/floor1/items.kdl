@@ -1,34 +1,34 @@
-item "boar-hide" {
+item "Boar Hide" {
     kind "material"
     buy-price 20
     sell-price 5
 }
 
-item "wolf-fang" {
+item "Wolf Fang" {
     kind "material"
     buy-price 32
     sell-price 8
 }
 
-item "nepent-ovule" {
+item "Nepent Ovule" {
     kind "material"
     buy-price 0
     sell-price 0
 }
 
-item "hollow-amber" {
+item "Hollow Amber" {
     kind "material"
     buy-price 100
     sell-price 25
 }
 
-item "kobold-iron" {
+item "Kobold Iron" {
     kind "material"
     buy-price 120
     sell-price 30
 }
 
-item "small-sword" {
+item "Recruit's Practice Blade" {
     kind "weapon"
     attack 20
     per-plus 4
@@ -38,7 +38,7 @@ item "small-sword" {
     sell-price 25
 }
 
-item "anneal-blade" {
+item "Anneal Blade" {
     kind "weapon"
     attack 32
     per-plus 5
@@ -48,7 +48,7 @@ item "anneal-blade" {
     sell-price 0
 }
 
-item "tolbana-iron-sword" {
+item "Tolbana Iron Sword" {
     kind "weapon"
     attack 30
     per-plus 4
@@ -58,85 +58,156 @@ item "tolbana-iron-sword" {
     sell-price 225
 }
 
-item "leather-coat" {
+item "Novice's Traveling Cloak" {
     kind "armor"
     defense 6
     buy-price 150
     sell-price 37
 }
 
-item "studded-leather" {
+item "Kobold Hide Vest" {
     kind "armor"
     defense 12
     buy-price 700
     sell-price 175
 }
 
-item "coat-of-midnight" {
+item "Coat of Midnight" {
     kind "armor"
     defense 20
     buy-price 0
     sell-price 0
 }
 
-item "healing-potion" {
+item "Herbal Draught" {
     kind "consumable"
     heal 150
     buy-price 50
     sell-price 12
 }
 
-item "blank-page" {
+item "Blank Page" {
     kind "page"
     buy-price 20
     sell-price 5
 }
 
-item "guide" {
+item "Guide" {
     kind "guide"
     buy-price 0
     sell-price 0
 }
 
 upgrade 1 {
-    needs "boar-hide" 4
+    needs "Boar Hide" 4
     base-success 900
 }
 
 upgrade 2 {
-    needs "wolf-fang" 4
+    needs "Wolf Fang" 4
     base-success 800
 }
 
 upgrade 3 {
-    needs "wolf-fang" 3
-    needs "hollow-amber" 1
+    needs "Wolf Fang" 3
+    needs "Hollow Amber" 1
     base-success 650
 }
 
 upgrade 4 {
-    needs "hollow-amber" 2
-    needs "kobold-iron" 2
+    needs "Hollow Amber" 2
+    needs "Kobold Iron" 2
     base-success 500
 }
 
 upgrade 5 {
-    needs "kobold-iron" 3
+    needs "Kobold Iron" 3
     base-success 380
 }
 
 upgrade 6 {
-    needs "kobold-iron" 4
+    needs "Kobold Iron" 4
     base-success 280
 }
 
 upgrade 7 {
-    needs "kobold-iron" 5
+    needs "Kobold Iron" 5
     base-success 200
 }
 
 upgrade 8 {
-    needs "kobold-iron" 6
+    needs "Kobold Iron" 6
     base-success 140
 }
 
+
+item "boar-hide" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "wolf-fang" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "nepent-ovule" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "hollow-amber" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "kobold-iron" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "small-sword" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "anneal-blade" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "tolbana-iron-sword" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "leather-coat" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "studded-leather" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "coat-of-midnight" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "healing-potion" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "blank-page" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}
+item "guide" retired=#true {
+    kind "material"
+    buy-price 0
+    sell-price 0
+}

@@ -71,7 +71,7 @@ fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs
     // are removed so NPC plans cannot change the announcement being inspected.
     world.queue.clear();
     let organizer = PlayerId(0);
-    let boss = &content.bosses[0];
+    let boss = content.bosses.iter().find(|boss|!content.is_retired(boss.id)).expect("an active boss exists").clone();
     let exists = content.facts.iter().find(|fact| fact.name == "location-exists").unwrap().id;
     world.players[0].beliefs.push(Belief { key: FactKey { kind: exists, a: u32::from(boss.location.0), b: 0 }, value: 1, confidence: Permille::ONE, source: Source::Observed, hops: 0, learned: world.time, contested: false });
     world.players[0].beliefs.sort_by_key(|belief| belief.key);

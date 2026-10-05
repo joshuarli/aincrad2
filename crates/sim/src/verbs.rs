@@ -112,7 +112,7 @@ impl World {
             FactType::Quest=>index.is_some_and(|i|i<self.content.quests.len()),
             FactType::Pattern=>index.is_some_and(|i|i<self.content.patterns.len()),
             FactType::Occupation=>index.is_some_and(|i|i<self.content.careers.len()),
-            FactType::Phase=>value>0&&self.content.bosses.iter().any(|b|index.is_some_and(|i|i<=b.phases.len())),
+            FactType::Phase=>value>0&&self.content.bosses.iter().filter(|b|!self.content.is_retired(b.id)).any(|b|index.is_some_and(|i|i<=b.phases.len())),
             FactType::Aspect=>value>=0,
             FactType::Level=>(0..=i32::from(u16::MAX)).contains(&value),
             FactType::Minutes|FactType::Yield|FactType::Col|FactType::Time|FactType::Power=>value>=0,

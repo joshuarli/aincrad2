@@ -158,7 +158,7 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.len(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),17);assert_eq!(first.verbs.len(),27);
+        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),17);assert_eq!(first.verbs.len(),27);
         assert!(first.beta_pack.iter().any(|fact|fact.stale));
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
@@ -174,7 +174,7 @@ mod tests {
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();let mut world=World::new(&pack,1);
         let player=PlayerId(0);
         let danger=pack.facts.iter().find(|fact|fact.name=="zone-danger").unwrap().id;
-        let field=pack.locations.iter().find(|location|location.name=="west-field").unwrap().id;
+        let field=pack.locations.iter().find(|location|location.name=="West Field").unwrap().id;
         world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:danger,a:u32::from(field.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
         let scout=pack.methods.iter().find(|method|method.name=="scout-boss-room").unwrap().id;
         let train=pack.methods.iter().find(|method|method.name=="train-for-boss").unwrap().id;
@@ -196,7 +196,7 @@ mod tests {
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();let mut world=World::new(&pack,1);
         let player=PlayerId(0);world.setup_external(player,0).unwrap();world.queue.clear();
         let danger=pack.facts.iter().find(|fact|fact.name=="zone-danger").unwrap().id;
-        let field=pack.locations.iter().find(|location|location.name=="west-field").unwrap().id;
+        let field=pack.locations.iter().find(|location|location.name=="West Field").unwrap().id;
         world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:danger,a:u32::from(field.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
         let material=pack.facts.iter().find(|fact|fact.name=="zone-material").unwrap().id;let needed=pack.upgrades[0].needs[0].0;
         world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:material,a:u32::from(field.0),b:u32::from(needed.0)},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
@@ -251,7 +251,7 @@ mod tests {
     }
     #[test]
     fn references_and_registry_errors_have_source_lines() {
-        let fixture=Fixture::new();fixture.replace("world.kdl","from \"town-of-beginnings\"","from \"missing-location\"");
+        let fixture=Fixture::new();fixture.replace("world.kdl","from \"Town of Beginnings\"","from \"missing-location\"");
         let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("world.kdl:"));assert!(error.contains("unknown location missing-location"));
         assert!(!fixture.root.join("ids.lock").exists());
         let fixture=Fixture::new();fixture.replace("chronicle.kdl","magnitude-curve \"chronicle-upgrade-magnitude\"","magnitude-curve \"missing-magnitude-curve\"");
@@ -331,8 +331,8 @@ mod tests {
     #[test]
     fn overlay_changes_values_and_fingerprint_without_renumbering() {
         let fixture=Fixture::new();let base=compile(&fixture.dir).unwrap();
-        let overlay=fixture.root.join("hard-field.kdl");std::fs::write(&overlay,"patch monster \"dire-wolf\" { attack 99 }\npatch curve \"risk-acceptance\" { point 200 50 }\npatch curve \"uncertainty-danger-by-travel-minutes\" {\npoint 90 5\npoint 240 6\n}\n").unwrap();
-        let patched=compile_with_overlays(&fixture.dir,&[overlay]).unwrap();let original=base.monsters.iter().find(|monster|monster.name=="dire-wolf").unwrap();let changed=&patched.monsters[original.id.index()];
+        let overlay=fixture.root.join("hard-field.kdl");std::fs::write(&overlay,"patch monster \"Dire Wolf\" { attack 99 }\npatch curve \"risk-acceptance\" { point 200 50 }\npatch curve \"uncertainty-danger-by-travel-minutes\" {\npoint 90 5\npoint 240 6\n}\n").unwrap();
+        let patched=compile_with_overlays(&fixture.dir,&[overlay]).unwrap();let original=base.monsters.iter().find(|monster|monster.name=="Dire Wolf").unwrap();let changed=&patched.monsters[original.id.index()];
         assert_eq!(changed.attack,99);assert_eq!(changed.id,original.id);assert_ne!(base.fingerprint(),patched.fingerprint());
         let uncertainty=patched.curves.iter().find(|curve|curve.name=="uncertainty-danger-by-travel-minutes").unwrap();
         for (minutes,levels) in [(20,1),(60,2),(90,5),(240,6)] {assert_eq!(uncertainty.curve.eval(minutes),levels);}
@@ -357,7 +357,7 @@ mod tests {
     #[test]
     fn offers_cannot_read_history_and_disconnected_maps_fail() {
         let fixture=Fixture::new();fixture.replace("storylets.kdl","require \"needs-party\"","require \"recurring-party\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("truth or history"));
-        let fixture=Fixture::new();fixture.replace("world.kdl","to \"boss-room\"","to \"labyrinth-t4\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("disconnected"));
+        let fixture=Fixture::new();fixture.replace("world.kdl","to \"Illfang's Chamber\"","to \"Burrow Depths\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("disconnected"));
     }
     #[test]
     fn methods_and_quest_teachings_are_checked_against_executable_contracts() {
@@ -366,7 +366,7 @@ mod tests {
         let fixture=Fixture::new();fixture.replace("methods.kdl","argument=\"buy-materials\"","argument=\"undefined-proposal\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unsupported propose argument"));
         let fixture=Fixture::new();fixture.replace("methods.kdl","argument=\"armor\"","argument=\"undefined-armor\"");let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("methods.kdl:"));assert!(error.contains("unsupported buy argument undefined-armor"));
         let fixture=Fixture::new();fixture.replace("methods.kdl","step \"hunt\" until=\"level-at-least\"","step \"tell\" until=\"level-at-least\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("until can only repeat"));
-        let fixture=Fixture::new();fixture.replace("quests.kdl","a \"horunka-forest\"","a \"undefined-zone\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unknown location undefined-zone"));
+        let fixture=Fixture::new();fixture.replace("quests.kdl","a \"Horunka Forest\"","a \"undefined-zone\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unknown location undefined-zone"));
     }
     #[test]
     fn raw_and_expanded_methods_fit_the_intention_budget() {

@@ -42,8 +42,8 @@ A graph of 12 locations. No positions within a location.
 | Hidden Hollow | field, hidden | | 4–7 | best XP/risk on the floor early on; *hollow amber*; known to betas, found by Searching |
 | East Hills | field | | 5–8 | Thornback Wasp, Hill Wolf; the road to Tolbana |
 | Tolbana | town | ✓ | — | inn 60; better vendor; **system NPC smith**; tavern; raid meetings happen here by habit, not rule |
-| Labyrinth T1–T4 | labyrinth | | 6–8 … 9–11 | Ruin Kobold Troopers; *kobold iron*; each tier found by exploring the previous one |
-| Boss Room | boss | | — | Illfang the Kobold Lord and sentinels; found by exploring T4 |
+| Town Watch Beat → Kobold Warrens → Sunken Spider Den → Burrow Depths | labyrinth | | 6–8 … 9–11 | Ruin Kobold Sentry through Vanguard; *kobold iron*; each tier found by exploring the previous one |
+| Illfang's Chamber | boss | | — | Illfang the Kobold Lord and Sentinels; found by exploring Burrow Depths |
 
 Edges have travel minutes and an encounter rate for the trip; field edges can
 produce fights during travel (resolved inside the travel episode).
@@ -230,7 +230,7 @@ count, notable events (boss fights, deaths of owners).
 
 ### Consumables and supplies
 
-Healing potion (50 col, +150 HP), blank page (20 col, for guides).
+Herbal Draught (50 col, +150 HP), Blank Page (20 col, for guides).
 
 ### The quest
 
@@ -323,9 +323,9 @@ lied about.
 
 | Phase | Resolution budget | True pattern | Beta-pack belief |
 |---|---|---|---|
-| 1 | first authored phase HP pool | axe and buckler | correct |
-| 2 | second authored phase HP pool | sentinels pattern | correct |
-| 3 | third authored phase HP pool | **nodachi** | **talwar** (stale) |
+| 1 | first authored phase HP pool | Axe and Buckler | correct |
+| 2 | second authored phase HP pool | Sentinels pattern | correct |
+| 3 | third authored phase HP pool | **Nodachi** | **Talwar** (stale) |
 
 The resolver consumes authored phase HP pools sequentially. `below-hp` is
 retained content metadata, not a percentage trigger in the current resolver.
@@ -384,8 +384,8 @@ the earlier combat budgets for paired-seed comparison.
   each receives the beta belief pack.
 - ~20 players placed in pre-made friend groups of 2–5 (they logged in together):
   friends, familiarity 600, trust 400, affinity 400.
-- Everyone starts in the Town of Beginnings at day 0, 18:00: level 1, Small
-  Sword +0, no armor, 300 col, 2 potions.
+- Everyone starts in the Town of Beginnings at day 0, 18:00: level 1, Recruit's
+  Practice Blade +0, no armor, 300 col, 2 Herbal Draughts.
 
 ### Targets (median over 20 seeds unless noted)
 

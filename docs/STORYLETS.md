@@ -54,7 +54,7 @@ believes a hunter in the same tavern goes to the labyrinth, and who trusts that
 hunter enough, may *ask*:
 
 ```
-smith-needs-material { smith: Reina, helper: Haru, material: kobold-iron }
+smith-needs-material { smith: Reina, helper: Haru, material: Kobold Iron }
   → act: propose Exchange { give: 180 col, want: 3 kobold iron, at: Tolbana, window: 2 days }
 ```
 

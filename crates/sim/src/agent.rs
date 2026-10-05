@@ -464,7 +464,7 @@ fn location_selector(view: &Observation, content: &Content, name: &str) -> Optio
             let active = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed)
                 .filter_map(|quest| route(view, content, quest.location.id).map(|(_, minutes)| (minutes, quest.quest.id, quest.location.id))).min();
             if let Some((_, _, location)) = active { return Some(location); }
-            content.quests.iter().filter(|q| knows_location(view, content, q.location) && (view.here.quest_givers.iter().any(|known| known.quest.id == q.id) || belief(view, content, "quest-available", u32::from(q.location.0), u32::from(q.id.0)).is_some_and(|b| b.value != 0)))
+            content.quests.iter().filter(|q| !content.is_retired(q.id) && knows_location(view, content, q.location) && (view.here.quest_givers.iter().any(|known| known.quest.id == q.id) || belief(view, content, "quest-available", u32::from(q.location.0), u32::from(q.id.0)).is_some_and(|b| b.value != 0)))
             .filter_map(|q| route(view, content, q.location).map(|(_, distance)| (distance, q.location, q.id)))
             .min().map(|(_, location, _)| location)
         },

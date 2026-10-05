@@ -1,7 +1,7 @@
 verb "travel" {
     kind "action"
     resolver "travel"
-    describe "Travel along a route you believe exists."
+    describe "Walk a route you believe exists. The floor is vast and HP is finite."
     min-minutes 1
     max-minutes 360
     fatigue-per-hour 40
@@ -12,7 +12,7 @@ verb "travel" {
 verb "rest" {
     kind "action"
     resolver "rest"
-    describe "Recover HP and fatigue at a safe inn."
+    describe "Sleep off wounds and fatigue at a safe inn. Tomorrow the fields will still be there."
     min-minutes 60
     max-minutes 360
     fatigue-per-hour 0
@@ -23,7 +23,7 @@ verb "rest" {
 verb "hunt" {
     kind "action"
     resolver "hunt"
-    describe "Fight substantial encounters for XP, col and materials. You can die."
+    describe "Fight substantial encounters for XP, col and materials. Death here is permanent."
     min-minutes 60
     max-minutes 240
     fatigue-per-hour 200
@@ -34,7 +34,7 @@ verb "hunt" {
 verb "explore" {
     kind "action"
     resolver "explore"
-    describe "Search nearby routes and locations, facing fewer encounters."
+    describe "Search nearby routes and hidden places, facing fewer encounters."
     min-minutes 120
     max-minutes 120
     fatigue-per-hour 120
@@ -45,7 +45,7 @@ verb "explore" {
 verb "hang-out" {
     kind "action"
     resolver "hang-out"
-    describe "Attend a tavern session and exchange beliefs."
+    describe "Linger at a tavern session and trade rumors with whoever is drinking."
     min-minutes 1
     max-minutes 240
     fatigue-per-hour 0
@@ -56,7 +56,7 @@ verb "hang-out" {
 verb "upgrade" {
     kind "action"
     resolver "upgrade"
-    describe "Attempt a weapon upgrade using Smithing and materials."
+    describe "Risk steel and col at the hammer using Smithing and materials."
     min-minutes 60
     max-minutes 60
     fatigue-per-hour 0
@@ -67,7 +67,7 @@ verb "upgrade" {
 verb "repair" {
     kind "action"
     resolver "repair"
-    describe "Repair a weapon using your Smithing skill."
+    describe "Restore a dulled weapon using your Smithing skill."
     min-minutes 20
     max-minutes 20
     fatigue-per-hour 0
@@ -78,7 +78,7 @@ verb "repair" {
 verb "write-guide" {
     kind "action"
     resolver "write-guide"
-    describe "Write selected beliefs onto a blank page."
+    describe "Ink what you know onto a blank page for others to read."
     min-minutes 60
     max-minutes 60
     fatigue-per-hour 0
@@ -89,7 +89,7 @@ verb "write-guide" {
 verb "copy-guide" {
     kind "action"
     resolver "copy-guide"
-    describe "Copy a guide onto a blank page."
+    describe "Copy a guide by lamplight onto a blank page."
     min-minutes 30
     max-minutes 30
     fatigue-per-hour 0
@@ -100,7 +100,7 @@ verb "copy-guide" {
 verb "fight-boss" {
     kind "action"
     resolver "fight-boss"
-    describe "Attempt the floor boss with your party or raid. Death is permanent."
+    describe "Step through the boss door with your party or raid. The floor, and your life, are at stake."
     min-minutes 1
     max-minutes 180
     fatigue-per-hour 200
@@ -111,7 +111,7 @@ verb "fight-boss" {
 verb "wait" {
     kind "action"
     resolver "wait"
-    describe "Wait until a chosen time or an earlier message or obligation."
+    describe "Wait for an appointed hour, a message, or a sworn obligation."
     min-minutes 1
     max-minutes 360
     fatigue-per-hour 0
@@ -122,7 +122,7 @@ verb "wait" {
 verb "buy" {
     kind "act"
     resolver "buy"
-    describe "Buy items from a co-located system vendor."
+    describe "Buy from a merchant standing in the same place as you."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -133,7 +133,7 @@ verb "buy" {
 verb "sell" {
     kind "act"
     resolver "sell"
-    describe "Sell items to a co-located system vendor."
+    describe "Sell loot to a merchant standing in the same place as you."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -144,7 +144,7 @@ verb "sell" {
 verb "take-quest" {
     kind "act"
     resolver "take-quest"
-    describe "Accept a system quest at its location."
+    describe "Accept a quest where it is offered."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -155,7 +155,7 @@ verb "take-quest" {
 verb "turn-in" {
     kind "act"
     resolver "turn-in"
-    describe "Deliver quest materials and receive its reward."
+    describe "Hand over quest materials and claim the reward."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -166,7 +166,7 @@ verb "turn-in" {
 verb "equip" {
     kind "act"
     resolver "equip"
-    describe "Equip an owned weapon or armor."
+    describe "Strap on an owned weapon or armor."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -177,7 +177,7 @@ verb "equip" {
 verb "use" {
     kind "act"
     resolver "use"
-    describe "Use an owned consumable."
+    describe "Quaff or apply an owned consumable."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -188,7 +188,7 @@ verb "use" {
 verb "read" {
     kind "act"
     resolver "read"
-    describe "Learn beliefs from an owned guide."
+    describe "Study an owned guide and learn what it teaches."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -199,7 +199,7 @@ verb "read" {
 verb "set-skill-slot" {
     kind "act"
     resolver "set-skill-slot"
-    describe "Slot a skill; replacing a skill resets its proficiency."
+    describe "Slot a skill. Replacing one erases its hard-won proficiency."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -210,7 +210,7 @@ verb "set-skill-slot" {
 verb "set-policy" {
     kind "act"
     resolver "set-policy"
-    describe "Set retreat, potion and gossip preferences."
+    describe "Set when you retreat, when you drink, and how freely you talk."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -221,7 +221,7 @@ verb "set-policy" {
 verb "npc-service" {
     kind "act"
     resolver "npc-service"
-    describe "Pay the system smith for an upgrade or repair."
+    describe "Pay the NPC smith's fee for an upgrade or repair."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -232,7 +232,7 @@ verb "npc-service" {
 verb "tell" {
     kind "act"
     resolver "tell"
-    describe "Share beliefs with a nearby player or remote friend."
+    describe "Tell what you know to someone nearby, or a friend far away."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -243,7 +243,7 @@ verb "tell" {
 verb "propose" {
     kind "act"
     resolver "propose"
-    describe "Offer an exchange, service or social commitment."
+    describe "Offer an exchange, a service, or your sworn word."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -254,7 +254,7 @@ verb "propose" {
 verb "reply" {
     kind "act"
     resolver "reply"
-    describe "Accept or refuse a pending proposal."
+    describe "Answer a pending proposal, yes or no."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -265,7 +265,7 @@ verb "reply" {
 verb "withdraw" {
     kind "act"
     resolver "withdraw"
-    describe "Withdraw from a pending commitment."
+    describe "Take back your word before its hour comes."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -276,7 +276,7 @@ verb "withdraw" {
 verb "leave-party" {
     kind "act"
     resolver "leave-party"
-    describe "Leave your current party."
+    describe "Walk away from your party."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
@@ -287,7 +287,7 @@ verb "leave-party" {
 verb "announce-raid" {
     kind "act"
     resolver "announce-raid"
-    describe "Announce a boss raid meeting and become its organizer."
+    describe "Sound the call against the floor boss and take up the organizer's burden."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0

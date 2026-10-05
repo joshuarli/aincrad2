@@ -1,69 +1,69 @@
 beta-fact "location-exists" {
-    a "hidden-hollow"
+    a "Hidden Hollow"
     value 1
     confidence 850
 }
 
 beta-fact "location-exists" {
-    a "horunka"
+    a "Horunka"
     value 1
     confidence 850
 }
 
 beta-fact "location-exists" {
-    a "tolbana"
+    a "Tolbana"
     value 1
     confidence 850
 }
 
 beta-fact "location-exists" {
-    a "labyrinth-t1"
+    a "Town Watch Beat"
     value 1
     confidence 850
 }
 
 beta-fact "boss-pattern" {
-    a "illfang-the-kobold-lord"
+    a "Illfang the Kobold Lord"
     b 1
-    value "axe-and-buckler"
+    value "Axe and Buckler"
     confidence 850
     stale #false
 }
 
 beta-fact "boss-pattern" {
-    a "illfang-the-kobold-lord"
+    a "Illfang the Kobold Lord"
     b 2
-    value "sentinels"
+    value "Sentinels"
     confidence 850
     stale #false
 }
 
 beta-fact "boss-pattern" {
-    a "illfang-the-kobold-lord"
+    a "Illfang the Kobold Lord"
     b 3
-    value "talwar"
+    value "Talwar"
     confidence 850
     stale #true
 }
 
 
 beta-fact "route" {
-    a "horunka-forest"
-    b "hidden-hollow"
+    a "Horunka Forest"
+    b "Hidden Hollow"
     value 40
     confidence 850
 }
 
 beta-fact "zone-material" {
-    a "horunka-forest"
-    b "nepent-ovule"
+    a "Horunka Forest"
+    b "Nepent Ovule"
     value 1
     confidence 850
 }
 
 beta-fact "quest-available" {
-    a "horunka"
-    b "secret-medicine-of-the-forest"
+    a "Horunka"
+    b "Secret Medicine of the Forest"
     value 1
     confidence 850
 }

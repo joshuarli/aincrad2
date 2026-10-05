@@ -1,12 +1,12 @@
 // Can lower attrition preserve enough prepared fighters to reach and clear the floor?
 // Regular enemies retain levels, group sizes, encounter rates, XP and rewards.
 // Attack is about 70% and HP/defense about 80% of the original values.
-patch monster "frenzy-boar" {
+patch monster "Frenzy Boar" {
     hp 48
     attack 13
     defense 2
 }
-patch monster "dire-wolf" {
+patch monster "Dire Wolf" {
     hp 104
     attack 21
     defense 4
@@ -36,27 +36,27 @@ patch monster "hill-wolf" {
     attack 45
     defense 11
 }
-patch monster "ruin-kobold-trooper-1" {
+patch monster "Ruin Kobold Sentry" {
     hp 240
     attack 35
     defense 10
 }
-patch monster "ruin-kobold-trooper-2" {
+patch monster "Ruin Kobold Guard" {
     hp 288
     attack 41
     defense 11
 }
-patch monster "ruin-kobold-trooper-3" {
+patch monster "Ruin Kobold Trooper" {
     hp 336
     attack 46
     defense 13
 }
-patch monster "ruin-kobold-trooper-4" {
+patch monster "Ruin Kobold Vanguard" {
     hp 384
     attack 52
     defense 14
 }
-patch monster "ruin-kobold-sentinel" {
+patch monster "Ruin Kobold Sentinel" {
     hp 480
     attack 67
     defense 20

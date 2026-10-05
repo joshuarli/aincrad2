@@ -235,7 +235,7 @@ impl World {
 
     pub(crate) fn fight_boss(&mut self,id:PlayerId,episode:EpisodeId) {
         let location=self.players[id.index()].body.location;
-        let boss=self.content.bosses.iter().find(|boss|boss.location==location).expect("boss validated").clone();
+        let boss=self.content.bosses.iter().filter(|boss|!self.content.is_retired(boss.id)).find(|boss|boss.location==location).expect("boss validated").clone();
         let members=self.living_members(&self.group_members(id));
         let weapons:Vec<_>=members.iter().filter_map(|id|self.players[id.index()].weapon).collect();
         let raid=self.players[id.index()].raid.filter(|raid|self.raids[raid.index()].active);
