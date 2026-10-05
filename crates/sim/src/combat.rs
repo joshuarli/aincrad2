@@ -82,7 +82,7 @@ impl World {
                     },
                     BattleStep::Potion {player,item,healed,hp_before,hp_after}=>{
                         let Some(hp)=battle_hp_mut(BattleCombatant::Player(*player),&mut players,&mut monsters,&mut boss_hp) else {return Err("battle potion participant violated".into());};
-                        if item.index()>=self.content.items.len()||*hp==0||*hp!=*hp_before||hp_after.checked_sub(*hp_before)!=Some(*healed)||!battle.participants.iter().any(|participant|participant.player==*player&&*hp_after<=participant.hp_max) {return Err("battle healing violated".into());}*hp=*hp_after;
+                        if item.index()>=self.content.items.len()||*hp==0||*hp!=*hp_before||hp_after.checked_sub(*hp_before)!=Some(*healed)||!battle.participants.iter().any(|participant|participant.player==*player&&*hp_after<=participant.hp_max) {return Err("battle healing violated".into());}*hp= *hp_after;
                     },
                     BattleStep::Death {player,event}=>{
                         if !players.iter().any(|(id,hp)|id==player&&*hp==0)||deaths.contains(player)||!battle.events.contains(event)
