@@ -4,9 +4,6 @@
 world {
     monster "Redscale Lizard" {
         level 27
-        hp 1296
-        attack 116
-        defense 54
         col-min 524
         col-max 1048
         drop "Quarry Scale" chance=650 quantity=1

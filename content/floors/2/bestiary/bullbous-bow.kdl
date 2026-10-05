@@ -4,9 +4,6 @@
 world {
     monster "Bullbous Bow" {
         level 15
-        hp 2304
-        attack 99
-        defense 40
         col-min 80
         col-max 160
         drop "Highland Hide" chance=650 quantity=1

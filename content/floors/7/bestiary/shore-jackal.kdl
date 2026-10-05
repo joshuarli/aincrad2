@@ -4,9 +4,6 @@
 world {
     monster "Shore Jackal" {
         level 29
-        hp 1392
-        attack 124
-        defense 58
         col-min 838
         col-max 1676
         drop "Shieldbearer Rivet" chance=650 quantity=1

@@ -4,9 +4,6 @@
 world {
     monster "Block Warden" {
         level 30
-        hp 2160
-        attack 160
-        defense 75
         col-min 524
         col-max 1572
         drop "Cliff Vulture Quill" chance=450 quantity=1

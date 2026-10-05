@@ -103,9 +103,9 @@ impl<'a> Writer<'a, '_> {
     /// A creature as the three packs hold it. `boss` marks the floor's lord, whose
     /// life is scaled rather than taken from a creature of its level.
     fn creature(&mut self, card: &'a MonsterCard, floor: u8, boss: bool, world: &mut String, battle: &mut String, text: &mut String) {
-        // The world's view: how strong it looks before anyone has fought it, and what it leaves.
+        // The world's view: its level, the Col it carries and what it leaves.
         if !boss {
-            let _ = writeln!(world, "    monster {:?} {{\n        level {}\n        hp {}\n        attack {}\n        defense {}\n        col-min {}\n        col-max {}", card.name, card.level, card.world.hp, card.world.attack, card.world.defense, card.col_min, card.col_max);
+            let _ = writeln!(world, "    monster {:?} {{\n        level {}\n        col-min {}\n        col-max {}", card.name, card.level, card.col_min, card.col_max);
             let mut seen = BTreeSet::new();
             for drop in card.drops.iter().filter(|drop| seen.insert(drop.item.as_str())) {
                 let _ = writeln!(world, "        drop {:?} chance={} quantity={}", self.names.of(&[Kind::Item, Kind::Weapon, Kind::Armor], &drop.item), drop.chance, drop.quantity);
@@ -220,7 +220,7 @@ impl<'a> Writer<'a, '_> {
         for (index, phase) in card.phases.iter().enumerate() {
             let next = card.phases.get(index + 1).map_or(0, |next| u32::from(next.below));
             let hp = creature.world.hp * (u32::from(phase.below) - next) / 1000;
-            let _ = writeln!(world, "        phase {} below-hp={} pattern={:?} hp={} attack={} targets={}", index + 1, phase.below, patterns[index], hp.max(1), u32::from(creature.world.attack) + 8 * index as u32, 1 + index);
+            let _ = writeln!(world, "        phase {} below-hp={} pattern={:?} hp={}", index + 1, phase.below, patterns[index], hp.max(1));
         }
         let _ = writeln!(world, "    }}");
         self.creature(creature, floor, true, &mut world, &mut battle, &mut text);
@@ -374,6 +374,10 @@ pub(crate) fn floors<'a>(parts: &'a [PackPart], importer: &mut Importer<'a>, typ
             Card::Vendor(card) => by_floor.entry(card.floor).or_default().vendors.push(card),
             Card::WeaponType(_) | Card::Move(_) | Card::Status(_) | Card::BodyPlan(_) => {}
         }
+    }
+    // The world's attack and defense on a card are accepted as received but nothing in the world reads them; saying so keeps a pack's writer from tuning them.
+    if by_floor.values().filter(|floor| floor.card.is_some()).flat_map(|floor| &floor.monsters).any(|monster| monster.world.attack > 0 || monster.world.defense > 0) {
+        importer.notes.push("monster cards: the world's attack and defense are not used; the world's hit points only set how much more killing a floor lord takes and how its phases divide it".to_owned());
     }
     let have = importer.have;
     let mut writer = Writer { importer, names: Names { names, have }, types, plans, owned, shared, written: BTreeSet::new() };

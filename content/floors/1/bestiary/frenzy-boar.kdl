@@ -3,9 +3,6 @@
 world {
     monster "Frenzy Boar" {
         level 1
-        hp 48
-        attack 9
-        defense 2
         col-min 2
         col-max 6
         drop "Boar Hide" chance=600 quantity=1

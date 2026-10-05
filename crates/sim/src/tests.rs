@@ -117,7 +117,7 @@ fn scheduler_order_and_generation_cancel_stale_wakes() {
 fn partial_party_raid_formation_preserves_nonattendees_episode_wakes() {
     for (attending,action) in [(vec![PlayerId(0)],Action::Wait {minutes:60}),(vec![PlayerId(1)],Action::Wait {minutes:60}),(vec![PlayerId(0),PlayerId(1)],Action::Wait {minutes:60}),(vec![PlayerId(0)],Action::HangOut {slot:0})] {
         let mut c=fixture();c.population.count=4;c.names.extend(["Three".into(),"Four".into()]);c.locations[0].tavern_sessions=vec![(1080,1140)];
-        c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:0,significance:1});
+        c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:0});
         c.rel_rules.push(RelRuleDef {id:RelRuleId(1),name:"commitment-kept".into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});
         c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1});
         let mut w=World::new(&c,&a2_battle::BattlePack::default(),1);w.queue.clear();
@@ -252,9 +252,9 @@ fn rest_completion_records_recovery_and_terminal_observation_has_no_local_player
 
 #[test]
 fn searching_grows_per_hunting_hour_and_stops_for_trivial_monsters() {
-    let mut c=fixture();c.tuning.proficiency_attack_divisor=20;c.tuning.party_xp=vec![1000];c.tuning.xp_danger=vec![(-3,0),(0,200)];c.tuning.searching_skill_gain=50;
+    let mut c=fixture();c.tuning.party_xp=vec![1000];c.tuning.xp_danger=vec![(-3,0),(0,200)];c.tuning.searching_skill_gain=50;
     c.locations[1].encounter_table=Some(EncounterTableId(0));c.locations[1].encounters_per_hour=1;c.locations[1].spawn_pool=10;
-    c.monsters=vec![MonsterDef {id:MonsterId(0),name:"Frenzy Boar".into(),level:1,hp:1,attack:0,defense:0,col_min:0,col_max:0,drops:Vec::new()}];c.encounter_tables=vec![EncounterTableDef {id:EncounterTableId(0),name:"Targets".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]}];
+    c.monsters=vec![MonsterDef {id:MonsterId(0),name:"Frenzy Boar".into(),level:1,col_min:0,col_max:0,drops:Vec::new()}];c.encounter_tables=vec![EncounterTableDef {id:EncounterTableId(0),name:"Targets".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]}];
     let mut w=World::new(&c,crate::combat::tests::battle_pack(),3);w.queue.clear();w.players[0].body.location=LocationId(1);w.players[0].slots[1]=Some(SkillId(2));w.players[0].proficiency.insert(SkillId(2),Permille::ZERO);
     let first=w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Hunt {hours:1}});assert_eq!(first.action_failure,None);w.time=SimTime(60);w.complete_episode(PlayerId(0));assert_eq!(w.players[0].proficiency[&SkillId(2)].get(),10);
     w.players[0].body.level=4;w.players[0].body.hp_max=360;let second=w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Hunt {hours:2}});assert_eq!(second.action_failure,None);w.time=SimTime(180);w.complete_episode(PlayerId(0));assert_eq!(w.players[0].proficiency[&SkillId(2)].get(),10);assert_eq!(w.players[0].last_outcome.as_ref().unwrap().encounters_won,2);
@@ -367,7 +367,7 @@ fn external_retry_exhaustion_preserves_rejection_when_fallback_wait_completes() 
 
 #[test]
 fn followers_acknowledge_with_wait_or_leave_before_an_independent_action() {
-    for external in [false,true] {let mut c=fixture();c.locations[1].encounter_table=Some(EncounterTableId(0));c.encounter_tables=vec![EncounterTableDef {id:EncounterTableId(0),name:"Field encounters".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]}];c.monsters=vec![MonsterDef {id:MonsterId(0),name:"Field creature".into(),level:1,hp:1,attack:1,defense:0,col_min:0,col_max:0,drops:Vec::new()}];let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.players[0].body.location=LocationId(1);w.players[1].body.location=LocationId(1);w.join_party(PlayerId(0),PlayerId(1)).unwrap();if external{w.setup_external(PlayerId(1),0).unwrap();}
+    for external in [false,true] {let mut c=fixture();c.locations[1].encounter_table=Some(EncounterTableId(0));c.encounter_tables=vec![EncounterTableDef {id:EncounterTableId(0),name:"Field encounters".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]}];c.monsters=vec![MonsterDef {id:MonsterId(0),name:"Field creature".into(),level:1,col_min:0,col_max:0,drops:Vec::new()}];let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.players[0].body.location=LocationId(1);w.players[1].body.location=LocationId(1);w.join_party(PlayerId(0),PlayerId(1)).unwrap();if external{w.setup_external(PlayerId(1),0).unwrap();}
         assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Hunt {hours:1}}).action_failure,None);let activity=w.players[1].activity.clone();
         let refused=w.apply(PlayerId(1),Turn {acts:Vec::new(),action:Action::Hunt {hours:1}});assert_eq!(refused.action_failure,Some(Failure::NotAllowedHere));assert_eq!(w.players[1].activity,activity);assert_eq!(w.observe(PlayerId(1)).failures,vec![Failure::NotAllowedHere]);
         assert_eq!(w.apply(PlayerId(1),wait(30)).action_failure,None);assert_eq!(w.players[1].activity,activity);

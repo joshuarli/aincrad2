@@ -29,16 +29,15 @@ pub enum OfferKind { InviteParty, ShareFacts, SellFact, SellMaterials, AskMateri
 
 // Zero tuning denotes a kernel-only pack. Playable packs must populate every field.
 definition!(#[derive(Default)] TuningDef {
-    hp_base: u16, hp_per_level: u16, attack_per_level: u16, defense_per_level: u16,
-    proficiency_attack_divisor: u16, xp_per_level: u16, discovery_xp: u16,
+    hp_base: u16, hp_per_level: u16, xp_per_level: u16, discovery_xp: u16,
     xp_danger: Vec<(i16, u16)>, party_xp: Vec<u16>,
 
     hunt_fatigue: u16, explore_fatigue: u16, travel_fatigue: u16,
-    fatigue_penalty_at: u16, fatigue_attack_multiplier: u16,
+    fatigue_penalty_at: u16,
     rest_fatigue_per_hour: u16, rest_full_hp_minutes: u16, inn_stay_minutes: u16,
     explore_minutes: u16, upgrade_minutes: u16, repair_minutes: u16,
     write_guide_minutes: u16, copy_guide_minutes: u16, max_episode_minutes: u16,
-    potion_heal: u16, npc_success_multiplier: u16, npc_upgrade_fee: u16, npc_repair_fee: u16, prosthetic_fee: u16,
+    npc_success_multiplier: u16, npc_upgrade_fee: u16, npc_repair_fee: u16, prosthetic_fee: u16,
     player_repair_fee: u16, combat_skill_gain: u16, searching_skill_gain: u16,
     smithing_skill_gain: u16, boss_reset_minutes: u16,
     career_margin: u16, method_margin: u16,
@@ -47,7 +46,7 @@ definition!(#[derive(Default)] TuningDef {
     raid_min_level: u16, raid_min_size: u16,
     career_reviews:u8, assumption_confidence:u16, emergency_hp:u16, emergency_fatigue:u16,
     offer_threshold:u16, proposal_threshold:u16, obligation_base:u16, obligation_loyalty_weight:u16,
-    obligation_relationship_weight:u16, offer_trait_threshold:u16, raid_grace_minutes:u16, raid_notice_minutes:u16, hop_decay:u16, relationship_familiarity_decay:u16, relationship_trust_decay:u16, relationship_affinity_decay:u16, saved_hp_threshold:u16, last_attack_envy_divisor:u16,
+    obligation_relationship_weight:u16, offer_trait_threshold:u16, raid_grace_minutes:u16, raid_notice_minutes:u16, hop_decay:u16, relationship_familiarity_decay:u16, relationship_trust_decay:u16, relationship_affinity_decay:u16, last_attack_envy_divisor:u16,
     significance_rarity_bonus:u16, significance_participant_weight:u16, significance_reversal_bonus:u16,
     narrow_survival_hp_threshold:u16, wealth_loss_threshold:u16, trait_drift_significance:u16, knowledge_sales_week_target:u16,
     player_upgrade_success_base:u16, player_upgrade_skill_divisor:u16, smithing_success_gain_multiplier:u16, conflicting_evidence_divisor:u16, misinformation_trust_divisor:u16, encounter_group_danger_after:u16, encounter_group_danger_cap:u16
@@ -66,11 +65,11 @@ definition!(LocationDef { id:LocationId, name:String, kind:LocationKind, safe:bo
     tavern_sessions:Vec<(u16,u16)>, monument:bool });
 definition!(EdgeDef { id:EdgeId, from:LocationId, to:LocationId, minutes:u16, hidden:bool, encounter_rate:u16 });
 definition!(DropDef { item:ItemKindId, chance:Permille, quantity:u16 });
-definition!(MonsterDef { id:MonsterId, name:String, level:u16, hp:u16, attack:u16, defense:u16, col_min:u16, col_max:u16, drops:Vec<DropDef> });
+definition!(MonsterDef { id:MonsterId, name:String, level:u16, col_min:u16, col_max:u16, drops:Vec<DropDef> });
 definition!(EncounterGroupDef { monster:MonsterId, count:u16, weight:u16 });
 definition!(EncounterTableDef { id:EncounterTableId, name:String, groups:Vec<EncounterGroupDef> });
 definition!(PatternDef { id:PatternId, name:String });
-definition!(BossPhaseDef { below_hp:Permille, pattern:PatternId, hp:u32, attack:u16, targets:u16 });
+definition!(BossPhaseDef { below_hp:Permille, pattern:PatternId, hp:u32 });
 definition!(BossDef { id:BossId, name:String, location:LocationId, phases:Vec<BossPhaseDef>, sentinel:MonsterId, reward:ItemKindId, recommended_power:u32 });
 definition!(ItemKindDef { id:ItemKindId, name:String, kind:ItemKind, rarity:ItemRarity, attack:u16, defense:u16, per_plus:u16, max_plus:u16, durability:u16, heal:u16, buy_price:u16, sell_price:u16 });
 definition!(UpgradeDef { plus:u16, needs:Vec<(ItemKindId,u16)>, base_success:Permille });
@@ -100,7 +99,7 @@ definition!(VerbDef { id:VerbId, name:String, kind:VerbKind, resolver:String, de
     min_minutes:u16, max_minutes:u16, fatigue_per_hour:u16, learns:Vec<FactKindId>, chronicles:Vec<ChronicleKindId> });
 definition!(RelRuleDef { id:RelRuleId, name:String, trust:i16, affinity:i16, respect:i16, familiarity:i16, memory:bool });
 definition!(MemoryKindDef { id:MemoryKindId, name:String });
-definition!(CommitmentKindDef { name:String, grace_minutes:u16, significance:u16 });
+definition!(CommitmentKindDef { name:String, grace_minutes:u16 });
 definition!(ChronicleKindDef { id:ChronicleKindId, name:String, significance:u16, template:String, magnitude_curve:Option<CurveId> });
 definition!(StoryletRoleDef { name:String, selector:String, requires:Vec<String> });
 definition!(StoryletDef { id:StoryletId, name:String, kind:StoryletKind, anchor:String,

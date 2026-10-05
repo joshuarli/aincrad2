@@ -4,9 +4,6 @@
 world {
     monster "Ridge Vulture" {
         level 40
-        hp 1920
-        attack 168
-        defense 80
         col-min 2148
         col-max 4296
         drop "Ash-Wing Talon" chance=650 quantity=1

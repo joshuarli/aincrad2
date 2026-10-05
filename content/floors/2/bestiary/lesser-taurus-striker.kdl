@@ -4,9 +4,6 @@
 world {
     monster "Lesser Taurus Striker" {
         level 12
-        hp 576
-        attack 56
-        defense 24
         col-min 80
         col-max 160
         drop "Windwasp Wing" chance=650 quantity=1

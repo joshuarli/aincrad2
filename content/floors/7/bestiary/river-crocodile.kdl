@@ -4,9 +4,6 @@
 world {
     monster "River Crocodile" {
         level 31
-        hp 1488
-        attack 132
-        defense 62
         col-min 838
         col-max 1676
         drop "Palm Ape Sinew" chance=650 quantity=1

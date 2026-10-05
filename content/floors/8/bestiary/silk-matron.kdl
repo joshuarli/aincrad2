@@ -4,9 +4,6 @@
 world {
     monster "Silk Matron" {
         level 39
-        hp 5990
-        attack 238
-        defense 105
         col-min 1342
         col-max 2684
         drop "Ironarm Knuckle" chance=650 quantity=1

@@ -4,9 +4,6 @@
 world {
     monster "Red-Ring Serpent" {
         level 44
-        hp 2112
-        attack 184
-        defense 88
         col-min 3436
         col-max 6872
         drop "Castle Rivet" chance=650 quantity=1

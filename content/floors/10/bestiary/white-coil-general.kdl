@@ -4,9 +4,6 @@
 world {
     monster "White-Coil General" {
         level 48
-        hp 7373
-        attack 290
-        defense 130
         col-min 3436
         col-max 6872
         drop "Green-Scale Plate" chance=650 quantity=1

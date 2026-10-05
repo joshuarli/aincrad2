@@ -4,9 +4,6 @@
 world {
     monster "Crag Bull" {
         level 14
-        hp 1008
-        attack 80
-        defense 35
         col-min 80
         col-max 240
         drop "Highland Hide" chance=450 quantity=1

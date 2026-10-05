@@ -4,9 +4,6 @@
 world {
     monster "Marsh Serpent" {
         level 18
-        hp 864
-        attack 80
-        defense 36
         col-min 204
         col-max 408
         drop "Iron-Shell Plate" chance=650 quantity=1

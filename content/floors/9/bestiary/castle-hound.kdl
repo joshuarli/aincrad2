@@ -4,9 +4,6 @@
 world {
     monster "Castle Hound" {
         level 42
-        hp 3024
-        attack 220
-        defense 105
         col-min 2148
         col-max 6444
         drop "Black Hound Hide" chance=450 quantity=1

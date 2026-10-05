@@ -207,7 +207,7 @@ pub(crate) mod tests {
         content.facts.push(FactKindDef {id:FactKindId(0),name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("boss-pattern".into()),track:true,floor:0,cap:1000});
         content.patterns=["Axe and Buckler","Sentinels","Nodachi","Talwar"].iter().enumerate().map(|(id,name)|PatternDef {id:PatternId(u16::try_from(id).unwrap()),name:(*name).into()}).collect();
         content.items.push(ItemKindDef {id:ItemKindId(4),name:"Lord's Tail Spine".into(),kind:ItemKind::Material,rarity:ItemRarity::Rare,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:400});
-        content.bosses.push(BossDef {id:LORD,name:"Illfang the Kobold Lord".into(),location:LocationId(0),phases:[(1000,0,1500),(500,1,750),(250,2,250)].iter().map(|&(below,pattern,hp)|BossPhaseDef {below_hp:Permille::new(below),pattern:PatternId(pattern),hp,attack:50,targets:1}).collect(),sentinel:MonsterId(1),reward:COAT,recommended_power:1200});
+        content.bosses.push(BossDef {id:LORD,name:"Illfang the Kobold Lord".into(),location:LocationId(0),phases:[(1000,0,1500),(500,1,750),(250,2,250)].iter().map(|&(below,pattern,hp)|BossPhaseDef {below_hp:Permille::new(below),pattern:PatternId(pattern),hp}).collect(),sentinel:MonsterId(1),reward:COAT,recommended_power:1200});
         let mut world=world_of(&content);
         world.bosses[0]=BossState {hp:2500,phase:0,engaged_by:Some(PlayerId(0)),attempts:1};
         for id in 0..count {

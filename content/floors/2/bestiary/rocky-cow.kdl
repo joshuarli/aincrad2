@@ -4,9 +4,6 @@
 world {
     monster "Rocky Cow" {
         level 9
-        hp 432
-        attack 44
-        defense 18
         col-min 80
         col-max 160
         drop "Highland Hide" chance=650 quantity=1

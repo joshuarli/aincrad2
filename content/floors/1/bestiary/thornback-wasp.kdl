@@ -3,9 +3,6 @@
 world {
     monster "Thornback Wasp" {
         level 6
-        hp 208
-        attack 29
-        defense 10
         col-min 24
         col-max 48
         drop "Wolf Fang" chance=500 quantity=1

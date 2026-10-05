@@ -4,9 +4,6 @@
 world {
     monster "Razor Kite" {
         level 28
-        hp 1344
-        attack 120
-        defense 56
         col-min 524
         col-max 1048
         drop "Redscale Plate" chance=650 quantity=1

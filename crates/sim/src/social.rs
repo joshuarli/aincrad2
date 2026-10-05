@@ -784,7 +784,7 @@ mod tests {
         c.curves.push(CurveDef {id:CurveId(2),name:"proposal-commercial-by-greed".into(),curve:Curve::new(&[(0,0),(1000,1000)]).unwrap()});
         c.curves.push(CurveDef {id:CurveId(3),name:"proposal-exchange-surplus".into(),curve:Curve::new(&[(-1000,-1000),(0,0),(1000,1000)]).unwrap()});
         for (raw,name,points) in [(4,"gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),(5,"gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {c.curves.push(CurveDef {id:CurveId(raw),name:name.into(),curve:Curve::new(&points).unwrap()});}
-        c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:30,significance:1});
+        c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:30});
         c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10});
         let mut world=World::new(&c,&a2_battle::BattlePack::default(),1);world.queue.clear();world
     }
@@ -955,7 +955,7 @@ mod tests {
         let mut w=fixture();let kind=FactKindId(w.content.facts.len() as u16);
         w.content.facts.push(FactKindDef {id:kind,name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:true,floor:1,cap:256});
         for raw in 0..2 {w.content.patterns.push(PatternDef {id:PatternId(raw),name:format!("Pattern {raw}")});}
-        w.content.bosses[0].phases.push(BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(0),hp:10,attack:1,targets:1});
+        w.content.bosses[0].phases.push(BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(0),hp:10});
         let key=FactKey {kind,a:0,b:1};
         let original=Belief {key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
         let conflicting=Belief {key,value:1,confidence:Permille::new(800),source:Source::Observed,..original.clone()};
@@ -1202,7 +1202,7 @@ mod tests {
 
     #[test]
     fn material_truth_is_observed_from_local_hunting_and_exploration() {
-        let mut w=fixture();let kind=FactKindId(w.content.facts.len() as u16);w.content.facts.push(FactKindDef {id:kind,name:"zone-material".into(),args:vec![FactType::Location,FactType::Item],value:FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:Some("zone-material".into()),track:false,floor:100,cap:40});w.content.locations[0].encounter_table=Some(EncounterTableId(0));w.content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"local".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});w.content.monsters.push(MonsterDef {id:MonsterId(0),name:"local monster".into(),level:1,hp:1,attack:1,defense:0,col_min:0,col_max:0,drops:vec![DropDef {item:ItemKindId(1),chance:Permille::ONE,quantity:3}]});
+        let mut w=fixture();let kind=FactKindId(w.content.facts.len() as u16);w.content.facts.push(FactKindDef {id:kind,name:"zone-material".into(),args:vec![FactType::Location,FactType::Item],value:FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:Some("zone-material".into()),track:false,floor:100,cap:40});w.content.locations[0].encounter_table=Some(EncounterTableId(0));w.content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"local".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});w.content.monsters.push(MonsterDef {id:MonsterId(0),name:"local monster".into(),level:1,col_min:0,col_max:0,drops:vec![DropDef {item:ItemKindId(1),chance:Permille::ONE,quantity:3}]});
         w.observe_facts(PlayerId(0));assert!(!w.players[0].beliefs.iter().any(|b|b.key.kind==kind));w.players[0].activity=Some(Activity {id:EpisodeId(0),action:Action::Hunt {hours:1},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});w.observe_facts(PlayerId(0));let learned=w.players[0].beliefs.iter().find(|b|b.key.kind==kind).unwrap();assert_eq!(learned.value,3);assert_eq!(learned.source,Source::Observed);assert!(!w.players[1].beliefs.iter().any(|b|b.key.kind==kind));
     }
     #[test]
@@ -1224,7 +1224,7 @@ mod tests {
     #[test]
     fn zone_danger_uses_weighted_encounter_levels_without_group_count_or_remote_revelation() {
         let mut w=fixture();w.content.locations[0].safe=false;w.content.locations[0].level_max=3;w.content.locations[0].encounter_table=Some(EncounterTableId(0));
-        for (id,name,level) in [(MonsterId(0),"boar",1),(MonsterId(1),"wolf",3)] {w.content.monsters.push(MonsterDef {id,name:name.into(),level,hp:1,attack:1,defense:0,col_min:0,col_max:0,drops:Vec::new()});}
+        for (id,name,level) in [(MonsterId(0),"boar",1),(MonsterId(1),"wolf",3)] {w.content.monsters.push(MonsterDef {id,name:name.into(),level,col_min:0,col_max:0,drops:Vec::new()});}
         w.content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"mixed".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:85},EncounterGroupDef {monster:MonsterId(1),count:10,weight:15}]});
         let key=FactKey {kind:FactKindId(0),a:0,b:0};assert_eq!(w.truth(&key),Some(1));w.players[0].beliefs.clear();w.observe_facts(PlayerId(0));assert_eq!(w.players[0].beliefs.iter().find(|b|b.key==key).unwrap().value,1);assert!(!w.players[0].beliefs.iter().any(|b|b.key.kind==FactKindId(0)&&b.key.a==1));
         w.content.locations[0].safe=true;assert_eq!(w.truth(&key),Some(0));w.content.locations[0].safe=false;w.content.locations[0].encounter_table=None;assert_eq!(w.truth(&key),Some(3));

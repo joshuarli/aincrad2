@@ -4,9 +4,6 @@
 world {
     monster "Saw-Wing Cicada" {
         level 35
-        hp 1680
-        attack 148
-        defense 70
         col-min 1342
         col-max 2684
         drop "Ironarm Knuckle" chance=650 quantity=1

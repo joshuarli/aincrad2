@@ -4,9 +4,6 @@
 world {
     monster "Castle Constrictor" {
         level 46
-        hp 2208
-        attack 192
-        defense 92
         col-min 3436
         col-max 6872
         drop "Castle Rivet" chance=650 quantity=1

@@ -4,9 +4,6 @@
 world {
     monster "Scree Centipede" {
         level 26
-        hp 1248
-        attack 112
-        defense 52
         col-min 524
         col-max 1048
         drop "Golem Chiselstone" chance=650 quantity=1

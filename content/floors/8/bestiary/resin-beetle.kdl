@@ -4,9 +4,6 @@
 world {
     monster "Resin Beetle" {
         level 34
-        hp 1632
-        attack 144
-        defense 68
         col-min 1342
         col-max 2684
         drop "Ironarm Knuckle" chance=650 quantity=1

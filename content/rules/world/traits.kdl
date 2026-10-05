@@ -18,10 +18,6 @@ trait "loyalty" {
 trait "greed" {
 }
 
-drift "witnessed-party-death" {
-    trait "boldness" -80
-}
-
 drift "narrow-survival" {
     trait "boldness" -50
 }

@@ -4,9 +4,6 @@
 world {
     monster "Surf Turtle" {
         level 32
-        hp 1536
-        attack 136
-        defense 64
         col-min 838
         col-max 1676
         drop "Shieldbearer Rivet" chance=650 quantity=1

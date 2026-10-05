@@ -19,9 +19,9 @@ world {
         sentinel "Green-Scale Snakefolk"
         reward "Kagachi Katana"
         recommended-power 9600
-        phase 1 below-hp=1000 pattern="Opening Measure (Kagachi The Samurai Lord)" hp=8467 attack=316 targets=1
-        phase 2 below-hp=600 pattern="Broken Rhythm (Kagachi The Samurai Lord)" hp=6350 attack=324 targets=2
-        phase 3 below-hp=300 pattern="Last Gate (Kagachi The Samurai Lord)" hp=6350 attack=332 targets=3
+        phase 1 below-hp=1000 pattern="Opening Measure (Kagachi The Samurai Lord)" hp=8467
+        phase 2 below-hp=600 pattern="Broken Rhythm (Kagachi The Samurai Lord)" hp=6350
+        phase 3 below-hp=300 pattern="Last Gate (Kagachi The Samurai Lord)" hp=6350
     }
 }
 

@@ -735,7 +735,7 @@ impl<'a> Ctx<'a> {
             Word::Outcome=>Prose::new("How a combatant left the fight: alive, down (unconscious and alive only if tended), dead, fled or yielded."),
             Word::Kills=>Prose::new("How many fell to this combatant's blow."),
             Word::Side=>Prose::new("Who fought together. The party is the players; everything they met is on the other side, with whatever its fight called in."),
-            Word::Draughts=>Prose::new(format!("Healing draughts carried into the fight. In the world one restores {} health.",tuning.potion_heal)),
+            Word::Draughts=>Prose::new("Healing draughts carried into the fight."),
             Word::DrinkBelow=>Prose::new("The share of full strength below which this fighter means to drink a draught: their own policy."),
             Word::LeaveBelow=>Prose::new(format!("The share of full strength below which this fighter means to break off: {}‰ of their own retreat policy, and sooner once stress has shaken them.",bridge.map_or(1000,|bridge|bridge.flee_share))),
             Word::OldWounds=>Prose::new(format!("Injuries carried in from earlier fights. A person keeps a record of at most {}.",bridge.map_or(0,|bridge|bridge.injury_limit))),

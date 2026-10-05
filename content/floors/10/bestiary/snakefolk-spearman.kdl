@@ -4,9 +4,6 @@
 world {
     monster "Snakefolk Spearman" {
         level 43
-        hp 2064
-        attack 180
-        defense 86
         col-min 3436
         col-max 6872
         drop "Green-Scale Plate" chance=650 quantity=1

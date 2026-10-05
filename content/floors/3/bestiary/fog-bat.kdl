@@ -4,9 +4,6 @@
 world {
     monster "Fog Bat" {
         level 13
-        hp 624
-        attack 60
-        defense 26
         col-min 128
         col-max 256
         drop "Mist Wolf Pelt" chance=650 quantity=1

@@ -4,9 +4,6 @@
 world {
     monster "Lake Serpent" {
         level 22
-        hp 1584
-        attack 120
-        defense 55
         col-min 204
         col-max 612
         drop "Iron-Shell Plate" chance=450 quantity=1

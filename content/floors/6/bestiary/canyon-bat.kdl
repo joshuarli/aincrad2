@@ -4,9 +4,6 @@
 world {
     monster "Canyon Bat" {
         level 25
-        hp 1200
-        attack 108
-        defense 50
         col-min 524
         col-max 1048
         drop "Golem Chiselstone" chance=650 quantity=1

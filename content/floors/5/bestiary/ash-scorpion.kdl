@@ -4,9 +4,6 @@
 world {
     monster "Ash Scorpion" {
         level 22
-        hp 1056
-        attack 96
-        defense 44
         col-min 328
         col-max 656
         drop "Gargoyle Stone" chance=650 quantity=1

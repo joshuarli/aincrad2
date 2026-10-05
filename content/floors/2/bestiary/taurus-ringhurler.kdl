@@ -4,9 +4,6 @@
 world {
     monster "Taurus Ringhurler" {
         level 13
-        hp 624
-        attack 60
-        defense 26
         col-min 80
         col-max 160
         drop "Windwasp Wing" chance=650 quantity=1

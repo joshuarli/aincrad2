@@ -3,9 +3,6 @@
 world {
     monster "Dire Wolf" {
         level 3
-        hp 104
-        attack 15
-        defense 4
         col-min 8
         col-max 16
         drop "Wolf Fang" chance=700 quantity=1
@@ -13,9 +10,6 @@ world {
 
     monster "Hill Wolf" {
         level 7
-        hp 256
-        attack 32
-        defense 11
         col-min 28
         col-max 56
         drop "Wolf Fang" chance=800 quantity=1

@@ -476,9 +476,9 @@ mod tests {
     #[test]
     fn overlay_changes_values_and_fingerprint_without_renumbering() {
         let fixture=Fixture::new();let base=compile(&fixture.dir).unwrap();
-        let overlay=fixture.root.join("hard-field.kdl");std::fs::write(&overlay,"patch monster \"Dire Wolf\" { attack 99 }\npatch curve \"risk-acceptance\" { point 200 50 }\npatch curve \"uncertainty-danger-by-travel-minutes\" {\npoint 90 5\npoint 240 6\n}\n").unwrap();
+        let overlay=fixture.root.join("hard-field.kdl");std::fs::write(&overlay,"patch monster \"Dire Wolf\" { level 99 }\npatch curve \"risk-acceptance\" { point 200 50 }\npatch curve \"uncertainty-danger-by-travel-minutes\" {\npoint 90 5\npoint 240 6\n}\n").unwrap();
         let patched=compile_with_overlays(&fixture.dir,&[overlay]).unwrap();let original=base.monsters.iter().find(|monster|monster.name=="Dire Wolf").unwrap();let changed=&patched.monsters[original.id.index()];
-        assert_eq!(changed.attack,99);assert_eq!(changed.id,original.id);assert_ne!(base.fingerprint(),patched.fingerprint());
+        assert_eq!(changed.level,99);assert_eq!(changed.id,original.id);assert_ne!(base.fingerprint(),patched.fingerprint());
         let uncertainty=patched.curves.iter().find(|curve|curve.name=="uncertainty-danger-by-travel-minutes").unwrap();
         for (minutes,levels) in [(20,1),(60,2),(90,5),(240,6)] {assert_eq!(uncertainty.curve.eval(minutes),levels);}
         assert_eq!(patched.curves.iter().find(|curve|curve.name=="risk-acceptance").unwrap().curve.eval(200),50);

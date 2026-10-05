@@ -4,9 +4,6 @@
 world {
     monster "Bridge Mantis" {
         level 38
-        hp 2736
-        attack 200
-        defense 95
         col-min 1342
         col-max 4026
         drop "Ironarm Knuckle" chance=450 quantity=1

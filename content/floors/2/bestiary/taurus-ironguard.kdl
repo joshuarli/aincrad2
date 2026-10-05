@@ -4,9 +4,6 @@
 world {
     monster "Taurus Ironguard" {
         level 14
-        hp 1008
-        attack 80
-        defense 35
         col-min 80
         col-max 240
         drop "Windwasp Wing" chance=450 quantity=1

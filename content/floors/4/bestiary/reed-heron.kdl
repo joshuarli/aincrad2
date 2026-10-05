@@ -4,9 +4,6 @@
 world {
     monster "Reed Heron" {
         level 17
-        hp 816
-        attack 76
-        defense 34
         col-min 204
         col-max 408
         drop "Lake Serpent Fang" chance=650 quantity=1

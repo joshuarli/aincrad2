@@ -4,9 +4,6 @@
 world {
     monster "Bark Viper" {
         level 37
-        hp 1776
-        attack 156
-        defense 74
         col-min 1342
         col-max 2684
         drop "Resin Shell" chance=650 quantity=1

@@ -3,9 +3,6 @@
 world {
     monster "Little Nepent" {
         level 4
-        hp 144
-        attack 20
-        defense 6
         col-min 12
         col-max 24
         drop "Wolf Fang" chance=300 quantity=1
@@ -13,9 +10,6 @@ world {
 
     monster "Flowering Nepent" {
         level 5
-        hp 192
-        attack 24
-        defense 8
         col-min 20
         col-max 40
         drop "Nepent Ovule" chance=1000 quantity=1

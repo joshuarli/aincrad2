@@ -4,9 +4,6 @@
 world {
     monster "Great Shellback" {
         level 23
-        hp 3533
-        attack 145
-        defense 62
         col-min 204
         col-max 408
         drop "Reed Crab Shell" chance=650 quantity=1
