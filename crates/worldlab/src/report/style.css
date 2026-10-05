@@ -333,6 +333,7 @@ main > section > p + p { margin-top: var(--space-4); }
 }
 .ref[data-kind="location"] { --ref: var(--c-place); }
 .ref[data-kind="boss"] { --ref: var(--c-boss); }
+.ref[data-kind="monster"] { --ref: color-mix(in srgb, var(--c-boss) 72%, var(--text)); }
 [data-rarity="poor"] { --rarity: var(--rarity-poor); }
 [data-rarity="common"] { --rarity: var(--rarity-common); }
 [data-rarity="uncommon"] { --rarity: var(--rarity-uncommon); }

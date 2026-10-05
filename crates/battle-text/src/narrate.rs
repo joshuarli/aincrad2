@@ -12,6 +12,8 @@ use a2_battle::record::{Condition, Degree, EventKind};
 use a2_battle::setup::SideResult;
 
 use crate::dossier::Pronouns;
+use crate::mention::{self, Links, Marked, Mention, Span, marked};
+use crate::naming::{self, plain};
 use crate::pack::*;
 use crate::reading::{Beat, Features, Reading, Viewpoint};
 
@@ -25,6 +27,8 @@ pub enum Tier {
 #[derive(Clone, Debug)]
 pub struct Sentence {
     pub text: String,
+    /// What stretches of `text` refer to, in order.
+    pub spans: Vec<Span>,
     pub beat: u32,
     pub evidence: Vec<EventId>,
     /// The phrase and variant that produced it.
@@ -38,6 +42,11 @@ pub struct Sentence {
     pub cites: Option<crate::dossier::Citation>,
 }
 
+impl Sentence {
+    /// The sentence as HTML, each mention rendered by `links`.
+    pub fn html(&self, links: &dyn Links) -> String { mention::render(&self.text, &self.spans, links) }
+}
+
 #[derive(Clone, Debug)]
 pub struct Narration {
     pub tier: Tier,
@@ -46,6 +55,8 @@ pub struct Narration {
 
 impl Narration {
     pub fn text(&self) -> String { self.sentences.iter().map(|sentence| sentence.text.as_str()).collect::<Vec<_>>().join(" ") }
+    /// The same text as HTML, each mention rendered by `links`.
+    pub fn html(&self, links: &dyn Links) -> String { self.sentences.iter().map(|sentence| sentence.html(links)).collect::<Vec<_>>().join(" ") }
     pub fn covers(&self, event: EventId) -> bool { self.sentences.iter().any(|sentence| sentence.evidence.contains(&event)) }
 }
 
@@ -79,73 +90,40 @@ pub struct Narrator<'r, 'a> {
 
 const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
-fn plain(key: &str) -> String { key.replace('-', " ") }
-
-fn capitalize(text: &mut String) {
-    if let Some((at, first)) = text.char_indices().find(|(_, c)| c.is_alphabetic()) && first.is_lowercase() {
-        let upper: String = first.to_uppercase().collect();
-        text.replace_range(at..at + first.len_utf8(), &upper);
-    }
-}
-
 impl<'r, 'a> Narrator<'r, 'a> {
     pub fn new(reading: &'r Reading<'a>, viewpoint: Viewpoint) -> Narrator<'r, 'a> {
         Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), said: BTreeMap::new(), beat: 0, counter: 0 }
     }
 
-    fn term(&self, kind: TermKind, id: u16, fallback: &str) -> String {
-        self.reading.source.text.term(kind, id).map_or_else(|| plain(fallback), |term| term.text.clone())
-    }
+    fn term(&self, kind: TermKind, id: u16, fallback: &str) -> String { naming::term(self.reading.source, kind, id, fallback) }
 
-    fn species_term(&self, species: SpeciesId, plural: bool) -> String {
-        let source = self.reading.source;
-        let name = &source.pack.species[species.index()].name;
-        match source.text.term(TermKind::Species, species.0) {
-            Some(term) if plural => term.plural.clone().unwrap_or_else(|| format!("{}s", term.text)),
-            Some(term) => term.text.clone(),
-            None if plural => format!("{}s", plain(name)),
-            None => plain(name),
-        }
-    }
+    fn species_term(&self, species: SpeciesId, plural: bool) -> String { naming::species_term(self.reading.source, species, plural) }
 
     /// Whether the combatant has a proper name in the dossier.
-    fn named(&self, actor: ActorId) -> bool { self.reading.source.dossier.person(actor).is_some_and(|card| !card.name.is_empty()) }
+    fn named(&self, actor: ActorId) -> bool { naming::named(self.reading.source, actor) }
 
     fn pronouns(&self, actor: ActorId) -> Pronouns {
         match self.reading.source.dossier.person(actor) { Some(card) => card.pronouns, None => Pronouns::It }
     }
 
-    /// A name, or "the <kind>"; several unnamed of one kind are told apart by order.
-    fn name(&self, actor: ActorId) -> String {
+    /// Named people one by one; the unnamed counted by kind.
+    fn list(&self, actors: &[ActorId]) -> Marked {
         let source = self.reading.source;
-        if let Some(card) = source.dossier.person(actor) && !card.name.is_empty() { return card.name.clone(); }
-        let Some(species) = source.species(actor) else { return "someone".to_owned(); };
-        let alike: Vec<ActorId> = source.entrants().filter(|combatant| combatant.species == species && !self.named(combatant.id)).map(|combatant| combatant.id).collect();
-        let term = self.species_term(species, false);
-        if alike.len() <= 1 { return format!("the {term}"); }
-        const ORDINALS: [&str; 8] = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
-        let mut ordered = alike;
-        ordered.sort();
-        let place = ordered.iter().position(|id| *id == actor).unwrap_or(0);
-        match ORDINALS.get(place) { Some(ordinal) => format!("the {ordinal} {term}"), None => format!("another {term}") }
-    }
-
-    fn list(&self, actors: &[ActorId]) -> String {
-        let source = self.reading.source;
-        // Named people one by one; the unnamed counted by kind.
-        let mut parts: Vec<String> = actors.iter().filter(|actor| self.named(**actor)).map(|actor| self.name(*actor)).collect();
+        let mut parts: Vec<Marked> = actors.iter().filter(|actor| self.named(**actor)).map(|actor| naming::combatant(source, *actor)).collect();
         let mut kinds: Vec<(SpeciesId, usize)> = Vec::new();
         for actor in actors.iter().filter(|actor| !self.named(**actor)) {
             let Some(species) = source.species(*actor) else { continue; };
             match kinds.iter_mut().find(|(known, _)| *known == species) { Some(entry) => entry.1 += 1, None => kinds.push((species, 1)) }
         }
         for (species, count) in kinds {
-            parts.push(if count == 1 { format!("the {}", self.species_term(species, false)) } else { format!("{} {}", NUMBERS.get(count).map_or_else(|| count.to_string(), |word| (*word).to_owned()), self.species_term(species, true)) });
+            parts.push(if count == 1 { marked!("the ", Marked::mention(&self.species_term(species, false), Mention::Species(species))) } else {
+                marked!(NUMBERS.get(count).map_or_else(|| count.to_string(), |word| (*word).to_owned()), " ", Marked::mention(&self.species_term(species, true), Mention::Species(species)))
+            });
         }
         match parts.len() {
-            0 => "no one".to_owned(),
+            0 => "no one".into(),
             1 => parts.remove(0),
-            _ => { let last = parts.pop().expect("at least two"); format!("{} and {last}", parts.join(", ")) }
+            _ => { let last = parts.pop().expect("at least two"); let mut said = Marked::default(); for (index, part) in parts.into_iter().enumerate() { if index > 0 { said.push(", "); } said.push(part); } marked!(said, " and ", last) }
         }
     }
 
@@ -155,12 +133,6 @@ impl<'r, 'a> Narrator<'r, 'a> {
 
     fn results(&self) -> Vec<(SideId, SideResult)> {
         self.reading.source.log.events.iter().filter_map(|event| match event.kind { EventKind::SideResolved { side, result } => Some((side, result)), _ => None }).collect()
-    }
-
-    fn item_name(&self, equipment: EquipmentId, provenance: u32) -> String {
-        let source = self.reading.source;
-        if let Some(card) = source.dossier.item(provenance) && let Some(name) = &card.name { return name.clone(); }
-        self.term(TermKind::Equipment, equipment.0, &source.pack.equipment[equipment.index()].name)
     }
 
     fn holds(&self, cond: &Cond, features: &Features, lead: usize) -> bool {
@@ -198,24 +170,57 @@ impl<'r, 'a> Narrator<'r, 'a> {
     }
 
     /// Fills one hole, or says the moment has nothing for it. `finishing` says the phrase
-    /// itself tells that the blow ended its target.
-    fn fill(&mut self, hole: Hole, features: &Features, lead: usize, finishing: bool, verb: &mut Option<String>) -> Option<String> {
+    /// itself tells that the blow ended its target. A hole that names someone or something
+    /// carries that as a mention; the grammar around the name (a possessive) stays outside it.
+    fn fill(&mut self, hole: Hole, features: &Features, lead: usize, finishing: bool, verb: &mut Option<String>) -> Option<Marked> {
         let source = self.reading.source;
-        let pack = source.pack;
         Some(match hole {
             Hole::Person(role, form) => {
                 let actor = match role { Role::Actor => features.actor, Role::Target => features.target, Role::Other => features.other, Role::Fourth => features.fourth }?;
                 let pronouns = self.pronouns(actor);
                 match form {
-                    Form::Name => self.name(actor),
-                    Form::Possessive => format!("{}'s", self.name(actor)),
-                    Form::They => pronouns.they().to_owned(),
-                    Form::Them => pronouns.them().to_owned(),
-                    Form::Their => pronouns.their().to_owned(),
-                    Form::Theirs => pronouns.theirs().to_owned(),
-                    Form::Themself => pronouns.themself().to_owned(),
+                    Form::Name => naming::combatant(source, actor),
+                    Form::Possessive => marked!(naming::combatant(source, actor), "'s"),
+                    Form::They => pronouns.they().into(),
+                    Form::Them => pronouns.them().into(),
+                    Form::Their => pronouns.their().into(),
+                    Form::Theirs => pronouns.theirs().into(),
+                    Form::Themself => pronouns.themself().into(),
                 }
             }
+            Hole::Weapon => naming::equipment(source, features.weapon?, features.weapon_provenance),
+            Hole::Item => naming::equipment(source, features.item?, features.item_provenance),
+            Hole::Armor => {
+                let armor = features.armor?;
+                // Whoever wears it: the one struck, or failing that the one the moment is about.
+                let wearer = [features.target, features.part_of, features.actor].into_iter().flatten().find(|owner| naming::provenance(source, *owner, armor) != 0);
+                naming::equipment(source, armor, wearer.map_or(0, |owner| naming::provenance(source, owner, armor)))
+            }
+            Hole::Maker => { let maker = source.dossier.item(features.weapon_provenance)?.maker.as_ref()?; Marked::mention(&maker.name, Mention::Outsider(maker.key)) }
+            Hole::Mender => { let mender = source.dossier.item(features.weapon_provenance)?.repairs.last()?; Marked::mention(&mender.name, Mention::Outsider(mender.key)) }
+            Hole::Parties => {
+                let mut sides: Vec<SideId> = source.setup.sides.iter().map(|side| side.id).collect();
+                sides.sort();
+                let separator = if self.reading.duel { " and " } else { " against " };
+                let mut said = Marked::default();
+                for (index, side) in sides.iter().enumerate() { if index > 0 { said.push(separator); } said.push(self.list(&self.side_members(*side))); }
+                said
+            }
+            Hole::Winners | Hole::Losers => {
+                let winners = hole == Hole::Winners;
+                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).collect();
+                if members.is_empty() { return None; }
+                self.list(&members)
+            }
+            other => self.fill_words(other, features, lead, finishing, verb)?.into(),
+        })
+    }
+
+    /// Fills a hole that names no one: a part, a technique, a number, a verb.
+    fn fill_words(&mut self, hole: Hole, features: &Features, lead: usize, finishing: bool, verb: &mut Option<String>) -> Option<String> {
+        let source = self.reading.source;
+        let pack = source.pack;
+        Some(match hole {
             Hole::Part => {
                 let (part, owner) = (features.part?, features.part_of?);
                 // A hand is named for what it does: the hand holding the sword is the sword hand.
@@ -225,9 +230,6 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     source.text.term(TermKind::Part, def.name_tag.0).map_or_else(|| plain(&def.name), |term| term.text.clone())
                 }
             }
-            Hole::Weapon => self.item_name(features.weapon?, features.weapon_provenance),
-            Hole::Item => self.item_name(features.item?, features.item_provenance),
-            Hole::Armor => { let armor = features.armor?; self.term(TermKind::Equipment, armor.0, &pack.equipment[armor.index()].name) }
             Hole::Ability => {
                 let ability = features.ability?;
                 let name = &pack.abilities[ability.index()].name;
@@ -242,26 +244,13 @@ impl<'r, 'a> Narrator<'r, 'a> {
             Hole::Cue => { let cue = features.cue?; self.term(TermKind::Cue, cue.0, &pack.cues[cue.index()].name) }
             Hole::Gauge => { let gauge = features.gauge?; self.term(TermKind::Gauge, u16::from(gauge.0), &pack.gauges[gauge.index()].name) }
             Hole::Fact => { let fact = features.fact?; self.term(TermKind::Fact, fact.0, &pack.facts[fact.index()].name) }
-            Hole::Maker => source.dossier.item(features.weapon_provenance)?.maker.clone()?,
-            Hole::Mender => source.dossier.item(features.weapon_provenance)?.repairs.last()?.clone(),
             Hole::Count => NUMBERS.get(usize::from(features.count)).map_or_else(|| features.count.to_string(), |word| (*word).to_owned()),
-            Hole::Parties => {
-                let mut sides: Vec<SideId> = source.setup.sides.iter().map(|side| side.id).collect();
-                sides.sort();
-                let lists: Vec<String> = sides.iter().map(|side| self.list(&self.side_members(*side))).collect();
-                if self.reading.duel { lists.join(" and ") } else { lists.join(" against ") }
-            }
-            Hole::Winners | Hole::Losers => {
-                let winners = hole == Hole::Winners;
-                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).collect();
-                if members.is_empty() { return None; }
-                self.list(&members)
-            }
             Hole::Verb => {
                 let chosen = self.verb(features, finishing)?;
                 *verb = Some(chosen.clone());
                 chosen
             }
+            Hole::Person(..) | Hole::Weapon | Hole::Item | Hole::Armor | Hole::Maker | Hole::Mender | Hole::Parties | Hole::Winners | Hole::Losers => unreachable!("holes that name someone are filled by `fill`"),
         })
     }
 
@@ -294,27 +283,21 @@ impl<'r, 'a> Narrator<'r, 'a> {
         a2_base::rng::stream(self.seed, TEXT_STREAM, u64::from(self.beat), u64::from(self.counter)).range(0, count as u32) as usize
     }
 
-    fn render(&mut self, template: &Template, features: &Features, lead: usize, finishing: bool) -> Option<(String, Option<String>)> {
-        let mut out = String::new();
+    fn render(&mut self, template: &Template, features: &Features, lead: usize, finishing: bool) -> Option<(Marked, Option<String>)> {
+        let mut out = Marked::default();
         let mut verb = None;
         let verbs_before = self.recent_verbs.len();
         for piece in &template.pieces {
             match piece {
-                Piece::Text(text) => out.push_str(text),
+                Piece::Text(text) => out.push(text.as_str()),
                 Piece::Hole(hole) => match self.fill(*hole, features, lead, finishing, &mut verb) {
-                    Some(text) => out.push_str(&text),
+                    Some(filled) => out.push(filled),
                     None => { self.recent_verbs.truncate(verbs_before); return None; }
                 },
             }
         }
         // Capitalize the start of every sentence the template holds.
-        let mut finished = String::with_capacity(out.len());
-        for (index, sentence) in out.split_inclusive(". ").enumerate() {
-            let mut sentence = sentence.to_owned();
-            if index > 0 || !sentence.is_empty() { capitalize(&mut sentence); }
-            finished.push_str(&sentence);
-        }
-        Some((finished, verb))
+        Some((out.capitalized(), verb))
     }
 
     /// Chooses and renders a phrase for `key`. The most specific templates whose every
@@ -346,7 +329,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     let template = &text.phrases[phrase as usize].texts[usize::from(variant)];
                     let finishing = text.phrases[phrase as usize].when.contains(&Cond::Finisher(true));
                     let Some((rendered, verb)) = self.render(template, features, lead, finishing) else { continue; };
-                    let sentence = Sentence { text: rendered, beat, evidence: evidence.clone(), phrase, variant, key: key_id, storylet, verb, cites: None };
+                    let (said, spans) = rendered.into_parts();
+                    let sentence = Sentence { text: said, spans, beat, evidence: evidence.clone(), phrase, variant, key: key_id, storylet, verb, cites: None };
                     let conds = text.phrases[phrase as usize].when.clone();
                     if self.said.get(&sentence.text).copied().unwrap_or(0) >= REPEAT_LIMIT { if fallback.is_none() { fallback = Some((sentence, conds)); } continue; }
                     return Some(self.accept(sentence, conds));

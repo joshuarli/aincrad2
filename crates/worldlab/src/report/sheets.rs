@@ -8,9 +8,9 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap,BTreeSet,VecDeque};
 use std::fmt::{Display,Write};
 use a2_analysis::{biography::BiographyIndex,history};
-use a2_analysis::fights;
-use a2_base::ids::{BossId,EventId,FightId,ItemId,ItemKindId,LocationId,PlayerId};
-use a2_battle_text::{Reading,Source,Viewpoint};
+use a2_analysis::{fights,told::{Entity,Mentioned}};
+use a2_base::ids::{BossId,EventId,FightId,ItemId,ItemKindId,LocationId,MonsterId,PlayerId};
+use a2_battle_text::{Links,Mention,Reading,Source,Viewpoint};
 use a2_sim::bridge::{FightRecord,FightResult};
 use a2_sim::state::Life;
 use super::{escape,gear_name,grouped,kind,proper_name,rarity_name,readable,Standings};
@@ -18,11 +18,19 @@ use crate::storage::SavedRun;
 
 /// Everything the report can open in the inspector.
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
-pub(super) enum Ref {Player(PlayerId),Location(LocationId),Boss(BossId),Kind(ItemKindId),Gear(ItemId),Fight(FightId)}
+pub(super) enum Ref {Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId)}
+impl From<Entity> for Ref {
+    fn from(entity:Entity)->Self {
+        match entity {
+            Entity::Player(id)=>Self::Player(id),Entity::Location(id)=>Self::Location(id),Entity::Monster(id)=>Self::Monster(id),
+            Entity::Boss(id)=>Self::Boss(id),Entity::Kind(id)=>Self::Kind(id),Entity::Gear(id)=>Self::Gear(id),
+        }
+    }
+}
 impl Ref {
     pub(super) fn key(self)->String {
         match self {
-            Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),
+            Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),Self::Monster(id)=>format!("m{}",id.0),
             Self::Kind(id)=>format!("k{}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),
         }
     }
@@ -77,10 +85,27 @@ impl<'a> Ctx<'a> {
     /// The inline link for an entity; its sheet joins the library the first time it is requested.
     pub(super) fn mention(&self,target:Ref)->String {
         if let Some(html)=self.library.borrow().mentions.get(&target) {return html.clone();}
-        let html=self.render_mention(target);
+        let html=self.render_mention(target,None);
         let mut library=self.library.borrow_mut();
         library.mentions.insert(target,html.clone());library.queued.push_back(target);
         html
+    }
+    /// The link for an entity under the words a passage uses for it ("the hill wolf", "Ren"),
+    /// which need not be its canonical label. It opens the same sheet as every other mention.
+    pub(super) fn mention_as(&self,target:Ref,label:&str)->String {
+        self.mention(target);
+        self.render_mention(target,Some(label))
+    }
+    /// Prose that knows which of its words name entities: those words are links, and the
+    /// rest is escaped text.
+    pub(super) fn told(&self,text:&str,mentions:&[Mentioned])->String {
+        let mut out=String::new();let mut at=0;
+        for mention in mentions {
+            out.push_str(&escape(&text[at..mention.range.start]));
+            out.push_str(&self.mention_as(Ref::from(mention.entity),&text[mention.range.clone()]));
+            at=mention.range.end;
+        }
+        out.push_str(&escape(&text[at..]));out
     }
     /// Chips for the recorded fights behind some evidence. `shown` lets a
     /// caller list each fight once across several passages.
@@ -101,9 +126,10 @@ impl<'a> Ctx<'a> {
         self.library.borrow().sheets.values().map(String::as_str).collect()
     }
 
-    fn render_mention(&self,target:Ref)->String {
+    /// `label` replaces the entity's canonical label in a link; chips have none to replace.
+    fn render_mention(&self,target:Ref,label:Option<&str>)->String {
         let saved=self.saved;let key=target.key();
-        let link=|kind:&str,extra:&str,label:&str,tip:&str|format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"{kind}\"{extra} data-tip=\"{}\">{}</a>",escape(tip),escape(label));
+        let link=|kind:&str,extra:&str,canonical:&str,tip:&str|format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"{kind}\"{extra} data-tip=\"{}\">{}</a>",escape(tip),escape(label.unwrap_or(canonical)));
         match target {
             Ref::Player(id)=>{
                 let player=&saved.world.players[id.index()];let standing=self.standings.players[id.index()];
@@ -116,6 +142,10 @@ impl<'a> Ctx<'a> {
             Ref::Boss(id)=>{
                 let boss=&saved.content.bosses[id.index()];
                 link("boss","",&proper_name(&boss.name),&format!("Floor boss · {} phases",boss.phases.len()))
+            },
+            Ref::Monster(id)=>{
+                let monster=&saved.content.monsters[id.index()];
+                link("monster","",&proper_name(&monster.name),&format!("Creature · level {} · {} HP",monster.level,monster.hp))
             },
             Ref::Kind(id)=>{
                 let item=&saved.content.items[id.index()];
@@ -140,21 +170,46 @@ impl<'a> Ctx<'a> {
             Ref::Location(id)=>{
                 let place=&saved.content.locations[id.index()];
                 let visitors=saved.world.players.iter().filter(|p|p.visited.contains(&id)).count();
-                Sheet {eyebrow:location_kind(place.kind).into(),title:proper_name(&place.name),body:Facts::default()
-                    .add("Ground",if place.safe {"Safe haven"} else {"Dangerous ground"}).add("Levels",level_band(place))
-                    .add("Visited by",format!("{} of {} players",visitors,saved.world.players.len())).html(""),attrs:String::new()}
+                let mut facts=Facts::default().add("Ground",if place.safe {"Safe haven"} else {"Dangerous ground"}).add("Levels",level_band(place))
+                    .add("Visited by",format!("{} of {} players",visitors,saved.world.players.len()));
+                let creatures=self.creatures_at(place);
+                if !creatures.is_empty() {facts=facts.add("Creatures",creatures.into_iter().map(|monster|self.mention(Ref::Monster(monster))).collect::<Vec<_>>().join(" · "));}
+                Sheet {eyebrow:location_kind(place.kind).into(),title:proper_name(&place.name),body:facts.html(""),attrs:String::new()}
             },
             Ref::Boss(id)=>{
                 let boss=&saved.content.bosses[id.index()];
                 Sheet {eyebrow:"Floor boss".into(),title:proper_name(&boss.name),body:Facts::default()
-                    .add("Lair",self.mention(Ref::Location(boss.location))).add("Phases",boss.phases.len()).add("Advised power",boss.recommended_power).html(""),attrs:String::new()}
+                    .add("Lair",self.mention(Ref::Location(boss.location))).add("Phases",boss.phases.len()).add("Advised power",boss.recommended_power)
+                    .add("Guard",self.mention(Ref::Monster(boss.sentinel))).add("Reward",self.mention(Ref::Kind(boss.reward))).html(""),attrs:String::new()}
             },
+            Ref::Monster(id)=>self.monster_sheet(id),
             Ref::Kind(id)=>self.item_sheet(id,None),
             Ref::Gear(id)=>{let instance=&saved.world.items[id.index()];self.item_sheet(instance.kind,Some(id))},
             Ref::Fight(id)=>self.fight_sheet(self.fight(id)),
         }
     }
 
+    /// The creatures that can be met at a place, in the order its encounter table lists them.
+    fn creatures_at(&self,place:&a2_content::LocationDef)->Vec<MonsterId> {
+        let mut found=Vec::new();
+        if let Some(table)=place.encounter_table {
+            for group in &self.saved.content.encounter_tables[table.index()].groups {if !found.contains(&group.monster) {found.push(group.monster);}}
+        }
+        found
+    }
+    /// A kind of creature: what it is, where it is met and what it may leave behind.
+    fn monster_sheet(&self,id:MonsterId)->Sheet {
+        let saved=self.saved;let monster=&saved.content.monsters[id.index()];
+        let haunts:Vec<String>=saved.content.locations.iter().filter(|place|self.creatures_at(place).contains(&id)).map(|place|self.mention(Ref::Location(place.id))).collect();
+        let guarded:Vec<String>=saved.content.bosses.iter().filter(|boss|boss.sentinel==id).map(|boss|self.mention(Ref::Boss(boss.id))).collect();
+        let drops:Vec<String>=monster.drops.iter().map(|drop|format!("{}{} · {}‰",self.mention(Ref::Kind(drop.item)),if drop.quantity>1 {format!(" ×{}",drop.quantity)} else {String::new()},drop.chance.get())).collect();
+        let facts=Facts::default().add("Level",monster.level).add("Health",monster.hp).add("Attack",monster.attack).add("Defense",monster.defense)
+            .add("Col",format!("{}–{}",monster.col_min,monster.col_max))
+            .add("Met in",if haunts.is_empty() {"Nowhere on the encounter tables".to_owned()} else {haunts.join(" · ")})
+            .add("Summoned by",if guarded.is_empty() {"No one".to_owned()} else {guarded.join(" · ")})
+            .add("Drops",if drops.is_empty() {"Nothing".to_owned()} else {drops.join("<br>")});
+        Sheet {eyebrow:format!("Creature · level {}",monster.level),title:proper_name(&monster.name),body:facts.html("wide"),attrs:String::new()}
+    }
     fn fight(&self,id:FightId)->&'a FightRecord {
         self.saved.world.fights.iter().find(|fight|fight.id==id).expect("a mentioned fight is kept")
     }
@@ -164,12 +219,20 @@ impl<'a> Ctx<'a> {
             None=>format!("{} ×{}",proper_name(&self.saved.content.monsters[fight.monster.index()].name),fight.count),
         }
     }
+    /// What a fight was against, as links.
+    fn fight_enemy_html(&self,fight:&FightRecord)->String {
+        match fight.boss {
+            Some(boss)=>self.mention(Ref::Boss(boss)),
+            None=>format!("{} ×{}",self.mention(Ref::Monster(fight.monster)),fight.count),
+        }
+    }
     /// An encounter the run kept: who went in and as what, then the fight itself, told
     /// from the record by resolving it again.
     fn fight_sheet(&self,fight:&FightRecord)->Sheet {
         let saved=self.saved;let (result,result_key)=fight_result_name(fight.result);let pack=&saved.battle;
+        let links=FightLinks {ctx:self,fight};
         let mut body=format!("<p class=\"lede\"><span class=\"badge\" data-result=\"{result_key}\">{result}</span>Day {} at {}. {} faced {}.</p>",
-            fight.time.day(),self.mention(Ref::Location(fight.location)),fighters_sentence(fight.players.len()),escape(&self.fight_enemy(fight)));
+            fight.time.day(),self.mention(Ref::Location(fight.location)),fighters_sentence(fight.players.len()),self.fight_enemy_html(fight));
         if fight.result==FightResult::Won&&saved.world.chronicle.iter().any(|event|fight.events.contains(&event.id)&&kind(saved,event)=="retreated") {
             body.push_str("<p class=\"empty\">Hunting ended with a retreat after this victory.</p>");
         }
@@ -178,7 +241,7 @@ impl<'a> Ctx<'a> {
             let share=|gauge|combatant.start_shares.iter().find(|(known,_)|*known==gauge).map_or(1000,|(_,share)|*share);
             let carried=combatant.equipment.iter().map(|equipped|{
                 let name=equipped.provenance.checked_sub(1).and_then(|item|saved.world.items.get(item as usize)).map_or_else(||pack.equipment[equipped.equipment.index()].name.replace('-'," "),|item|proper_name(&saved.content.items[item.kind.index()].name));
-                format!("{} ({} of {})",escape(&name),equipped.integrity,pack.equipment[equipped.equipment.index()].integrity)
+                format!("{} ({} of {})",links.link(Mention::Equipment {equipment:equipped.equipment,provenance:equipped.provenance},&name),equipped.integrity,pack.equipment[equipped.equipment.index()].integrity)
             }).collect::<Vec<_>>();
             let facts=Facts::default().add("Carried",if carried.is_empty() {"nothing".to_owned()} else {carried.join(" · ")})
                 .add("Draughts",combatant.consumables.iter().map(|(_,count)|u32::from(*count)).sum::<u32>())
@@ -191,7 +254,7 @@ impl<'a> Ctx<'a> {
         body.push_str("</ul>");
         let outcome=fights::replay(pack,fight);let dossier=fights::dossier(&saved.world,&saved.content,fight);
         let reading=Reading::new(Source {pack,text:&saved.text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
-        body.push_str(&a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient));
+        body.push_str(&a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient,&links));
         Sheet {eyebrow:format!("{} · day {}",fight_label(saved,fight),fight.time.day()),title:format!("{} against {}",fight_label(saved,fight),self.fight_enemy(fight)),body,attrs:String::new()}
     }
 
@@ -220,7 +283,7 @@ impl<'a> Ctx<'a> {
             body.push_str("<ol class=\"story\">");
             for line in life {
                 let days=if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())};
-                write!(body,"<li><span class=\"day\">{days}</span>{}{}</li>",escape(&line.text),self.fights(&line.evidence,&mut BTreeSet::new())).expect("string write");
+                write!(body,"<li><span class=\"day\">{days}</span>{}{}</li>",self.told(&line.text,&line.mentions),self.fights(&line.evidence,&mut BTreeSet::new())).expect("string write");
             }
             body.push_str("</ol>");
         }
@@ -256,6 +319,16 @@ impl<'a> Ctx<'a> {
         facts=facts.add("Vendor",if item.buy_price>0 {format!("Buys at {} · sells at {} col",item.buy_price,item.sell_price)} else {"Not sold by vendors".into()});
         Sheet {eyebrow:format!("{} {}",proper_name(rarity_name(item.rarity)),item_kind_name(item.kind)),
             title:instance.map(|instance|gear_name(saved,instance)).unwrap_or_else(||proper_name(&item.name)),body:facts.html("wide"),attrs:String::new()}
+    }
+}
+
+/// Turns what a fight's narration names into the report's links, through what the kept
+/// fight knows of who and what it was about. Whatever has no counterpart in the world
+/// stays plain text.
+struct FightLinks<'c,'a> {ctx:&'c Ctx<'a>,fight:&'a FightRecord}
+impl Links for FightLinks<'_,'_> {
+    fn link(&self,mention:Mention,label:&str)->String {
+        match fights::entity(&self.ctx.saved.world,self.fight,mention) {Some(entity)=>self.ctx.mention_as(Ref::from(entity),label),None=>escape(label)}
     }
 }
 

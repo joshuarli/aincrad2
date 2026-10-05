@@ -101,5 +101,5 @@ pub fn page(title: &str, sheets: &[(String, String)]) -> String {
 
 pub fn html(lab: &Lab, told: &Told, viewpoint: Viewpoint, title: &str) -> String {
     let reading = Reading::new(told.source(lab));
-    page(title, &[(title.to_owned(), sheet::sheet(&reading, viewpoint))])
+    page(title, &[(title.to_owned(), sheet::sheet(&reading, viewpoint, &a2_battle_text::Plain))])
 }

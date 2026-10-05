@@ -363,7 +363,8 @@ so each referenced player biography is generated once per report.
 The report lists the ten strongest players by cumulative XP, including fallen
 players, with ascending player ID breaking ties.
 
-Every entity in the prose (player, place, boss, item, recorded fight) is a link.
+Every entity in the prose (player, place, boss, creature, item, recorded fight) is a link,
+battle logs included.
 Hovering or focusing one shows a one-line preview (the top three players carry a
 medal, the rest of the top ten a ringed dot); clicking it opens a detail
 sheet in a single inspector. On wide screens the inspector docks beside the
@@ -386,6 +387,19 @@ same sheet: its chip reads "Boss battle" (or "Raid battle" when a raid fought it
 the boss is named rather than counted, and the telling carries the turns the fight
 took (the lord drawing back behind his guard, his sentinel arriving, the long blade
 drawn, the tail broken, whose blow ended it).
+
+Inside a fight's telling every entity is a link as well: the headline, the summary,
+the blow by blow and each opened calculation. The narrator marks which words name a
+combatant, a kind of creature, a piece of equipment or the maker of one, and says
+nothing about pages; the report decides what a mention becomes. A fighter is a player
+link; a creature, the boss or its guard is a link to a creature sheet (level, where it
+is met, what it drops); a weapon or armor that went into the fight is a link to that
+very item through the key the bridge gave it, or to its kind when no piece is known.
+Only the name is the link: "the", an ordinal, a possessive and pronouns stay plain.
+Life stories link the players and places they name, and the lines taken from a fight
+link what the fight's telling does. What has no counterpart in the world, such as a
+creature's natural weapons, stays text. Titles and previews are attributes and cannot
+hold links.
 Repeated evidence for the same fight produces one chip per biography line and
 per chapter. Routine fights have no retained battle
 detail. XP and levels come from the final body state; the chronicle contains no

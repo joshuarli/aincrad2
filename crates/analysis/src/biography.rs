@@ -4,7 +4,7 @@ use a2_base::{SimTime,ids::{EventId,PlayerId}};
 use a2_content::{Content,LocationKind,StoryletKind};
 use a2_protocol::ReasonRef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason,Life}};
-use crate::{history,stories::{self,Detection}};
+use crate::{history,stories::{self,Detection},told::{Entity,Mentioned,Told}};
 
 // This is a display ceiling, never a target number of beats for a life.
 pub const MAX_BIOGRAPHY_LINES:usize=12;
@@ -14,9 +14,12 @@ pub struct BiographyLine {
     pub from:SimTime,
     pub to:SimTime,
     pub text:String,
+    /// Which words of `text` name players and places, for a page that links them.
+    pub mentions:Vec<Mentioned>,
     pub evidence:Vec<EventId>,
 }
 impl BiographyLine {
+    fn new(from:SimTime,to:SimTime,told:Told,evidence:Vec<EventId>)->Self {Self {from,to,text:told.text,mentions:told.mentions,evidence}}
     pub fn render(&self,why:bool)->String {
         let days=if self.from.day()==self.to.day(){format!("Day {}",self.from.day())}else{format!("Days {}–{}",self.from.day(),self.to.day())};
         let mut line=format!("{days} · {}",self.text);
@@ -67,16 +70,25 @@ struct Context<'a> {
 }
 impl Context<'_> {
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
-    fn template(&self,name:&str,values:&[(&str,String)])->String {
-        let mut text=self.templates.get(name).unwrap_or_else(||panic!("missing biography presentation template {name}")).to_string();
-        for (token,value) in values {text=text.replace(token,value);}
-        assert!(!text.contains('{'),"unresolved biography template token in {name}");text
+    /// The template with each `{token}` replaced by its value, which keeps what it names.
+    fn template(&self,name:&str,values:&[(&str,Told)])->Told {
+        let mut rest:&str=self.templates.get(name).unwrap_or_else(||panic!("missing biography presentation template {name}"));
+        let mut told=Told::default();
+        while let Some(open)=rest.find('{') {
+            told.push(&rest[..open]);
+            let close=open+rest[open..].find('}').unwrap_or_else(||panic!("unclosed biography template token in {name}"));
+            let token=&rest[open..=close];
+            told.push(values.iter().find(|(known,_)|*known==token).unwrap_or_else(||panic!("unresolved biography template token {token} in {name}")).1.clone());
+            rest=&rest[close+1..];
+        }
+        told.push(rest);told
     }
-    fn name(&self,player:PlayerId)->String {history::player_name(self.world,self.content,player).to_owned()}
-    fn point(&self,event:&ChronicleEvent,template:&str,extra:&[(&str,String)])->BiographyLine {
-        let mut values=vec![("{location}",self.content.locations[event.location.index()].name.clone()),("{value}",event.value.to_string())];
+    fn player(&self,player:PlayerId)->Told {Told::naming(history::player_name(self.world,self.content,player),Entity::Player(player))}
+    fn place(&self,location:a2_base::ids::LocationId)->Told {Told::naming(&self.content.locations[location.index()].name,Entity::Location(location))}
+    fn point(&self,event:&ChronicleEvent,template:&str,extra:&[(&str,Told)])->BiographyLine {
+        let mut values=vec![("{location}",self.place(event.location)),("{value}",event.value.to_string().into())];
         values.extend_from_slice(extra);
-        BiographyLine {from:event.time,to:event.time,text:self.template(template,&values),evidence:vec![event.id]}
+        BiographyLine::new(event.time,event.time,self.template(template,&values),vec![event.id])
     }
     fn alive_at(&self,player:PlayerId,event:&ChronicleEvent)->bool {
         match self.world.players[player.index()].life {Life::Alive=>true,Life::Dead {at,event:death}=>(event.time,event.id)<(at,death)}
@@ -106,7 +118,7 @@ impl Context<'_> {
                 let mut line=self.point(event,template,&[]);if let Some(harm)=harm {line.evidence.push(harm.id);}
                 Some((line,if kind=="death"{Emphasis::Death}else{Emphasis::Consequence},Theme::Survival))
             }
-            "death"=>Some((self.point(event,"biography-other-death",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Relationships)),
+            "death"=>Some((self.point(event,"biography-other-death",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),
             "wealth-loss" if personal&&event.value>0=>Some((self.point(event,"biography-wealth-loss",&[]),Emphasis::Consequence,Theme::Survival)),
             "career-change"|"trait-drift" if personal=>{
                 let causes=self.causes(event);
@@ -118,15 +130,15 @@ impl Context<'_> {
                     ("wealth-loss",true)=>"biography-cause-wealth-loss",("wealth-loss",false)=>"biography-cause-other-wealth-loss",
                     (_,true)=>"biography-cause-own-broken-promise",(_,false)=>"biography-cause-broken-promise",
                 };
-                let counterpart=self.name(other);
-                let cause_text=self.template(source,&[("{other}",counterpart),("{location}",self.content.locations[cause.location.index()].name.clone()),("{value}",cause.value.to_string())]);
+                let counterpart=self.player(other);
+                let cause_text=self.template(source,&[("{other}",counterpart),("{location}",self.place(cause.location)),("{value}",cause.value.to_string().into())]);
                 let (template,values,theme)=if kind=="career-change" {
                     let career=self.content.careers.get(usize::try_from(event.value).expect("career ID is nonnegative")).expect("career event references an authored career").name.replace('-'," ");
-                    ("biography-career-turn",vec![("{career}",career),("{cause}",cause_text)],Theme::Career)
+                    ("biography-career-turn",vec![("{career}",career.into()),("{cause}",cause_text)],Theme::Career)
                 }else{
                     if event.value==0{return None;}
                     let trait_=event.reasons.iter().find_map(|reason|match &reason.reference {ReasonRef::Trait(trait_)=>Some(trait_.name.replace('-'," ")),_=>None}).expect("trait change records its affected trait");
-                    ("biography-trait-turn",vec![("{trait}",trait_),("{direction}",if event.value<0{"decreased"}else{"increased"}.into()),("{cause}",cause_text)],Theme::Personality)
+                    ("biography-trait-turn",vec![("{trait}",trait_.into()),("{direction}",if event.value<0{"decreased"}else{"increased"}.into()),("{cause}",cause_text)],Theme::Personality)
                 };
                 let mut line=self.point(event,template,&values);line.evidence.push(cause.id);Some((line,Emphasis::CausalConsequence,theme))
             }
@@ -135,7 +147,7 @@ impl Context<'_> {
                 let broken=causes.iter().rev().find(|cause|self.kind(cause)=="commitment-broken"&&cause.actors.first()==Some(&proposer)&&cause.actors.contains(&primary))?;
                 let template=if personal{"biography-refusal"}else if proposer==player{"biography-rejected"}else{return None;};
                 let other=if personal{proposer}else{primary};
-                let mut line=self.point(event,template,&[("{other}",self.name(other))]);line.evidence.push(broken.id);Some((line,Emphasis::CausalConsequence,Theme::Promises))
+                let mut line=self.point(event,template,&[("{other}",self.player(other))]);line.evidence.push(broken.id);Some((line,Emphasis::CausalConsequence,Theme::Promises))
             }
             "boss-clear"|"boss-cleared"=>Some((self.point(event,"biography-boss-clear",&[]),Emphasis::Consequence,Theme::Boss)),
             "boss-attempt"=>Some((self.point(event,"biography-boss-attempt",&[]),Emphasis::Recognition,Theme::Boss)),
@@ -145,25 +157,25 @@ impl Context<'_> {
                 Some((self.point(event,"biography-retreat",&[]),Emphasis::Consequence,Theme::Boss))
             }
             // Combat records the saved member before the rescuer.
-            "saved" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-rescued",&[("{other}",self.name(event.actors[1]))]),Emphasis::Consequence,Theme::Survival)),
-            "saved" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-rescue",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Relationships)),
-            "lasting-injury" if personal=>Some((self.point(event,"biography-lasting-injury",&[("{injury}",crate::fights::injury_text(self.world,event.value))]),Emphasis::Consequence,Theme::Survival)),
+            "saved" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-rescued",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Survival)),
+            "saved" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-rescue",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),
+            "lasting-injury" if personal=>Some((self.point(event,"biography-lasting-injury",&[("{injury}",crate::fights::injury_text(self.world,event.value).into())]),Emphasis::Consequence,Theme::Survival)),
             // The smith is recorded before the one fitted; someone who made their own stands alone.
-            "prosthetic-made" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-part-maker",&[("{other}",self.name(event.actors[1]))]),Emphasis::Consequence,Theme::Equipment)),
-            "prosthetic-made" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-part-fitted",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Survival)),
+            "prosthetic-made" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-part-maker",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Equipment)),
+            "prosthetic-made" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-part-fitted",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Survival)),
             "prosthetic-made" if personal=>Some((self.point(event,"biography-part-own",&[]),Emphasis::Consequence,Theme::Survival)),
             "prosthetic-lost" if personal=>Some((self.point(event,"biography-part-lost",&[]),Emphasis::Consequence,Theme::Survival)),
             // The healer is recorded before the patient.
-            "treated" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-treated",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Relationships)),
-            "loot-claim" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-loot-claim",&[("{other}",self.name(event.actors[1]))]),Emphasis::Consequence,Theme::Relationships)),
+            "treated" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-treated",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),
+            "loot-claim" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-loot-claim",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Relationships)),
             // The one left behind is recorded before the one who left.
-            "abandoned" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-abandoned",&[("{other}",self.name(event.actors[1]))]),Emphasis::Consequence,Theme::Relationships)),
-            "abandoned" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-abandoner",&[("{other}",self.name(primary))]),Emphasis::Consequence,Theme::Relationships)),
+            "abandoned" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-abandoned",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Relationships)),
+            "abandoned" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-abandoner",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),
             "discovery" if self.content.locations[event.location.index()].hidden=>Some((self.point(event,"biography-discovery",&[]),Emphasis::Recognition,Theme::Discovery)),
             "loot-after-death"|"inheritance" if personal&&event.actors.len()>=2=>{
                 let other=event.actors[1];let Life::Dead {at,event:death}=self.world.players[other.index()].life else{return None;};
                 if (at,death)>=(event.time,event.id){return None;}
-                let mut line=self.point(event,"biography-inheritance",&[("{other}",self.name(other))]);line.evidence.push(death);Some((line,Emphasis::Recognition,Theme::Equipment))
+                let mut line=self.point(event,"biography-inheritance",&[("{other}",self.player(other))]);line.evidence.push(death);Some((line,Emphasis::Recognition,Theme::Equipment))
             }
             _=>None,
         }
@@ -185,18 +197,18 @@ impl Context<'_> {
             let Some(first)=evidence.iter().min_by_key(|event|(event.time,event.id))else{continue;};
             let last=evidence.iter().max_by_key(|event|(event.time,event.id)).expect("story has evidence");
             let (template,sustained)=match detection.pattern.as_str() {"specialist-smith"=>("biography-specialist-smith",true),"information-broker"=>("biography-information-broker",true),"recurring-party"=>("biography-recurring-party",true),_=>("biography-hidden-knowledge",false)};
-            let companions=detection.actors.iter().filter(|id|**id!=player).map(|id|self.name(*id)).collect::<Vec<_>>().join(" and ");
-            let text=self.template(template,&[("{companions}",companions)]);
-            candidates.push(Candidate {line:BiographyLine {from:if sustained{first.time}else{last.time},to:last.time,text,evidence:detection.evidence.clone()},emphasis:Emphasis::Recognition,theme:Theme::Recognition,score:i64::from(definition.weight),mandatory:false});
+            let companions=Told::join(detection.actors.iter().filter(|id|**id!=player).map(|id|self.player(*id))," and ");
+            let told=self.template(template,&[("{companions}",companions)]);
+            candidates.push(Candidate {line:BiographyLine::new(if sustained{first.time}else{last.time},last.time,told,detection.evidence.clone()),emphasis:Emphasis::Recognition,theme:Theme::Recognition,score:i64::from(definition.weight),mandatory:false});
         }
         // What a kept fight was read as is part of the life of whoever was in it, in the narrator's own words.
         for told in self.promoted.iter().filter(|told|told.player==player) {
-            candidates.push(Candidate {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),evidence:told.evidence.clone()},emphasis:Emphasis::Consequence,theme:Theme::Survival,score:i64::from(told.weight),mandatory:false});
+            candidates.push(Candidate {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),mentions:told.mentions.clone(),evidence:told.evidence.clone()},emphasis:Emphasis::Consequence,theme:Theme::Survival,score:i64::from(told.weight),mandatory:false});
         }
         if self.world.players[player.index()].is_alive()&&matches!(self.world.ended,Some(EndReason::FloorCleared {..}))
             &&!events.iter().any(|(event,_)|matches!(self.kind(event),"boss-clear"|"boss-cleared")) {
             let evidence=self.world.chronicle.iter().rev().find(|event|self.kind(event)=="run-ended").map(|event|vec![event.id]).unwrap_or_default();
-            candidates.push(Candidate {line:BiographyLine {from:self.world.time,to:self.world.time,text:self.template("biography-ending-clear",&[]),evidence},emphasis:Emphasis::Recognition,theme:Theme::Ending,score:0,mandatory:true});
+            candidates.push(Candidate {line:BiographyLine::new(self.world.time,self.world.time,self.template("biography-ending-clear",&[]),evidence),emphasis:Emphasis::Recognition,theme:Theme::Ending,score:0,mandatory:true});
         }
         candidates.sort_by_key(|candidate|(std::cmp::Reverse(candidate.mandatory),std::cmp::Reverse(candidate.emphasis),std::cmp::Reverse(candidate.score),candidate.line.from,candidate.line.evidence.clone()));
         let mut selected=Vec::new();let mut covered=BTreeSet::new();let mut texts=BTreeSet::new();

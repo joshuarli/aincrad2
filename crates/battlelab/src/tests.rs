@@ -147,7 +147,7 @@ fn the_battle_sheet_has_one_article_tier_switches_and_strikes_that_expand_in_pla
     let lab = lab();
     let told = crate::tell::Told::new(&lab, lab.scenario("duel-mirror").unwrap(), 5, 0).unwrap();
     let reading = Reading::new(told.source(&lab));
-    let sheet = a2_battle_text::sheet::sheet(&reading, Viewpoint::Omniscient);
+    let sheet = a2_battle_text::sheet::sheet(&reading, Viewpoint::Omniscient, &a2_battle_text::Plain);
     assert_eq!(sheet.matches("<article class=\"battle-sheet\"").count(), 1);
     assert_eq!(sheet.matches("</article>").count(), 1);
     for hook in ["data-battle-sheet", "data-tier=\"summary\"", "data-tier=\"full\"", "data-tier-panel=\"summary\"", "data-tier-panel=\"full\"", "data-tier-text=\"headline\""] { assert!(sheet.contains(hook), "missing {hook}"); }
@@ -465,6 +465,66 @@ fn a_technique_is_named_only_for_a_viewpoint_that_knows_it() {
     }
     assert!(named > 0, "at least one sentence names the technique");
     assert!(chronicled, "the chronicler knows every name");
+}
+
+#[test]
+fn mentions_say_who_a_stretch_names_and_plain_rendering_is_the_escaped_text() {
+    use a2_battle_text::explain::explain;
+    use a2_battle_text::narrate::{Tier, narrate};
+    use a2_battle_text::reading::{Reading, Viewpoint};
+    use a2_battle_text::sheet::escape;
+    use a2_battle_text::{Mention, Plain};
+    let lab = lab();
+    for name in ["duel-mirror", "duel-armor-ladder", "party-3v3-wolves"] {
+        let told = crate::tell::Told::new(&lab, lab.scenario(name).unwrap(), 7, 0).unwrap();
+        let source = told.source(&lab);
+        let reading = Reading::new(source);
+        let mut mentioned = 0;
+        for tier in [Tier::Headline, Tier::Summary, Tier::Full] {
+            let narration = narrate(&reading, tier, Viewpoint::Omniscient);
+            // The default resolver is what the text always was.
+            assert_eq!(narration.html(&Plain), escape(&narration.text()), "{name} {tier:?}");
+            for sentence in &narration.sentences {
+                let mut end = 0;
+                for span in &sentence.spans {
+                    assert!(end <= span.range.start && span.range.start < span.range.end && sentence.text.is_char_boundary(span.range.start) && sentence.text.is_char_boundary(span.range.end), "`{}` has a span out of order or off a character", sentence.text);
+                    end = span.range.end;
+                    let label = &sentence.text[span.range.clone()];
+                    // A named combatant is mentioned by exactly their name, with no grammar inside it.
+                    if let Mention::Combatant(actor) = span.mention && let Some(card) = told.dossier.person(actor).filter(|card| !card.name.is_empty()) { assert_eq!(label, card.name); }
+                    // A creature is mentioned by its kind; the article and the ordinal are grammar around it.
+                    else if let Mention::Combatant(_) = span.mention { assert!(!["the ", "another ", "first ", "second ", "third "].iter().any(|lead| label.to_lowercase().starts_with(lead)), "`{label}` carries grammar inside the mention"); }
+                    mentioned += 1;
+                }
+            }
+        }
+        assert!(mentioned > 0, "{name}: nothing was mentioned");
+        // The calculation names the same people, not engine keys and actor numbers.
+        let strike = told.outcome.log.events.iter().find(|event| matches!(event.kind, a2_battle::EventKind::AttackResolved { .. })).unwrap();
+        let lines = explain(source, strike.id);
+        assert!(lines.iter().any(|line| line.spans.iter().any(|span| matches!(span.mention, Mention::Combatant(_)))), "{name}: the calculation names no one");
+        for line in &lines { assert_eq!(line.html(&Plain), escape(&line.text)); }
+        assert!(!lines.iter().any(|line| told.instance.actors.iter().any(|(key, id)| line.text.contains(&format!("{key} {}", id.0)))), "{name}: an engine key and actor number reached the calculation");
+    }
+}
+
+#[test]
+fn a_possessive_stays_outside_the_name_it_follows_and_hostile_names_are_escaped_once() {
+    use a2_battle_text::narrate::{Tier, narrate};
+    use a2_battle_text::reading::{Reading, Source, Viewpoint};
+    use a2_battle_text::Mention;
+    let lab = lab();
+    let told = crate::tell::Told::new(&lab, lab.scenario("duel-mirror").unwrap(), 5, 0).unwrap();
+    let mut dossier = told.dossier.clone();
+    for card in &mut dossier.people { card.name = format!("X<{}&co>", card.actor.0); }
+    let reading = Reading::new(Source { dossier: &dossier, ..told.source(&lab) });
+    let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
+    let possessive = full.sentences.iter().any(|sentence| sentence.spans.iter().any(|span| matches!(span.mention, Mention::Combatant(_)) && sentence.text[span.range.end..].starts_with("'s")));
+    assert!(possessive, "a name followed by 's somewhere in the telling");
+    let seen = std::cell::RefCell::new(Vec::new());
+    let html = full.html(&|mention: Mention, label: &str| { seen.borrow_mut().push((mention, label.to_owned())); format!("<a>{}</a>", a2_battle_text::sheet::escape(label)) });
+    assert!(!html.contains("X<0&co>") && html.contains("<a>X&lt;0&amp;co&gt;</a>&#39;s"), "escaped once, with the possessive outside the link");
+    assert!(seen.borrow().iter().all(|(mention, label)| match mention { Mention::Combatant(actor) => *label == format!("X<{}&co>", actor.0), _ => true }));
 }
 
 pub(crate) fn intent(ability: a2_battle::AbilityId, target: Option<u16>) -> a2_battle::ActionIntent {

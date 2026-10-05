@@ -9,13 +9,16 @@
 
 pub mod dossier;
 pub mod explain;
+pub mod mention;
+mod naming;
 pub mod narrate;
 pub mod pack;
 pub mod reading;
 pub mod sheet;
 pub mod storylet;
 
-pub use dossier::{Citation, Dossier, History, ItemCard, PersonCard, Pronouns, Relation};
+pub use dossier::{Citation, Dossier, History, ItemCard, Outsider, PersonCard, Pronouns, Relation};
+pub use mention::{Links, Marked, Mention, Plain, Span};
 pub use narrate::{Narration, Narrator, Sentence, Tier, narrate};
 pub use pack::NarrationPack;
 pub use reading::{Beat, Features, Reading, Source, Viewpoint};

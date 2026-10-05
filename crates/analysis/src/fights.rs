@@ -1,7 +1,10 @@
 //! Kept fights, read back: who was in them for the narrator, and what an injury is called.
 
 use a2_battle::{BattlePack, Outcome, Recorder};
-use a2_battle_text::{Dossier, History, ItemCard, PersonCard, Pronouns, Relation};
+use a2_battle_text::{Dossier, History, ItemCard, Outsider, PersonCard, Pronouns, Relation};
+use a2_base::ids::{BossId, ItemId, ItemKindId, MonsterId, PlayerId};
+use a2_battle_text::Mention;
+use crate::told::{Entity, Mentioned};
 use a2_content::Content;
 use a2_sim::World;
 use a2_sim::bridge::{FightRecord, injury_of_value};
@@ -18,7 +21,8 @@ pub fn replay(pack: &BattlePack, fight: &FightRecord) -> Outcome {
 /// Who the narrator is told the combatants are: people by name, what they met by its
 /// kind, each carried piece by the name and maker the world knows it by, and what was
 /// already true of them when the fight began. Nothing that happened after it is included:
-/// a fight is told as it was fought, not as hindsight would have it.
+/// a fight is told as it was fought, not as hindsight would have it. A maker or mender
+/// outside the fight is keyed by their player id, so a page can link them.
 pub fn dossier(world: &World, content: &Content, fight: &FightRecord) -> Dossier {
     let mut dossier = Dossier::default();
     for (index, combatant) in fight.setup.combatants.iter().enumerate() {
@@ -43,9 +47,9 @@ pub fn dossier(world: &World, content: &Content, fight: &FightRecord) -> Dossier
             dossier.items.push(ItemCard {
                 provenance: equipped.provenance,
                 name: Some(content.items[item.kind.index()].name.clone()),
-                maker: maker.map(|maker| player_name(world, content, maker).to_owned()),
+                maker: maker.map(|maker| outsider(world, content, maker)),
                 material: None,
-                repairs: mender.map(|mender| player_name(world, content, mender).to_owned()).into_iter().collect(),
+                repairs: mender.map(|mender| outsider(world, content, mender)).into_iter().collect(),
             });
         }
     }
@@ -63,6 +67,10 @@ pub fn dossier(world: &World, content: &Content, fight: &FightRecord) -> Dossier
         dossier.relations.sort();
     }
     dossier
+}
+
+fn outsider(world: &World, content: &Content, player: PlayerId) -> Outsider {
+    Outsider { name: player_name(world, content, player).to_owned(), key: player.0 }
 }
 
 /// An injury as the chronicle stores it, in words: "a broken bone in the left arm",
@@ -118,6 +126,36 @@ pub fn recollection(world: &World, content: &Content, text: &a2_battle_text::Nar
     Ok(found)
 }
 
+/// What in the world a narration's mention of a kept fight refers to, if anything. Players
+/// and the creatures they met are known by the fight; a carried piece by the world item the
+/// bridge keyed it with, else by the kind of item the equipment stands for. Things that
+/// exist only in the battle rules, such as a creature's natural weapons, have no
+/// counterpart in the world.
+pub fn entity(world: &World, fight: &FightRecord, mention: Mention) -> Option<Entity> {
+    let creature = |species: a2_battle::ids::SpeciesId| {
+        if let Some(monster) = world.links.monsters.iter().position(|mirrored| *mirrored == Some(species)) {
+            return Some(Entity::Monster(MonsterId(u16::try_from(monster).expect("monsters fit"))));
+        }
+        let mapped = world.battle.bridge.as_ref()?.bosses.iter().position(|boss| boss.species == species)?;
+        let boss = world.links.bosses.iter().position(|known| *known == Some(u16::try_from(mapped).expect("bosses fit")))?;
+        Some(Entity::Boss(BossId(u16::try_from(boss).expect("bosses fit"))))
+    };
+    match mention {
+        Mention::Combatant(actor) => match fight.player(actor) {
+            Some(player) => Some(Entity::Player(player)),
+            None => creature(fight.setup.combatants.iter().find(|combatant| combatant.id == actor)?.species),
+        },
+        Mention::Species(species) => creature(species),
+        // The bridge keys a carried piece by its world item, offset so zero means none.
+        Mention::Equipment { equipment, provenance } => match provenance.checked_sub(1).filter(|item| (*item as usize) < world.items.len()) {
+            Some(item) => Some(Entity::Gear(ItemId(item))),
+            None => world.links.equipment.iter().position(|mirrored| *mirrored == Some(equipment)).map(|kind| Entity::Kind(ItemKindId(u16::try_from(kind).expect("item kinds fit")))),
+        },
+        // The dossier keys whoever made or mended a piece by player id.
+        Mention::Outsider(key) => Some(Entity::Player(PlayerId(key))),
+    }
+}
+
 /// A story shape found in a kept fight, as a line in the life of someone who was in it.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Promoted {
@@ -126,6 +164,8 @@ pub struct Promoted {
     pub time: a2_base::SimTime,
     /// The narrator's own sentence for the shape.
     pub text: String,
+    /// Which words of `text` name something in the world.
+    pub mentions: Vec<Mentioned>,
     /// The storylet's authored weight.
     pub weight: i32,
     /// The chronicle events the fight left, for whoever asks why the line is there.
@@ -149,7 +189,8 @@ pub fn promoted(world: &World, content: &Content, text: &a2_battle_text::Narrati
             let roles = text.storylets[usize::from(beat.storylet.expect("filtered"))].roles.len();
             let cast = [beat.features.actor, beat.features.target, beat.features.other, beat.features.fourth];
             for player in cast.into_iter().take(roles).flatten().filter_map(|actor| fight.player(actor)) {
-                lines.push(Promoted { player, fight: fight.id, time: fight.time, text: sentence.text.clone(), weight: beat.significance, evidence: fight.events.clone() });
+                let mentions = sentence.spans.iter().filter_map(|span| Some(Mentioned { range: span.range.clone(), entity: entity(world, fight, span.mention)? })).collect();
+                lines.push(Promoted { player, fight: fight.id, time: fight.time, text: sentence.text.clone(), mentions, weight: beat.significance, evidence: fight.events.clone() });
             }
         }
     }

@@ -648,7 +648,7 @@ fn coverage_reports_what_spoke_what_stayed_silent_and_what_never_fired() {
 
 #[test]
 fn a_telling_recalls_only_what_the_dossier_holds_and_says_whose_work_a_mended_blade_was() {
-    use a2_battle_text::{Citation, History, ItemCard, Relation};
+    use a2_battle_text::{Citation, History, ItemCard, Outsider, Relation};
     let lab = lab();
     let mut fight = setup(&lab, &[(0, 0), (1, 0), (2, 1)]);
     // Each of the party's blades is a thing of its own, known by a key.
@@ -667,13 +667,13 @@ fn a_telling_recalls_only_what_the_dossier_holds_and_says_whose_work_a_mended_bl
     assert!(told(&bare).is_empty());
     // A blade someone mended: the telling says whose work it was, by name.
     let mut mended = bare.clone();
-    mended.items.push(ItemCard { provenance: 1, name: None, maker: None, material: None, repairs: vec!["Lisbeth".to_owned()] });
+    mended.items.push(ItemCard { provenance: 1, name: None, maker: None, material: None, repairs: vec![Outsider { name: "Lisbeth".to_owned(), key: 1 }] });
     let recalled = told(&mended);
     assert_eq!(recalled.len(), 1, "one thing from before is enough: {recalled:?}");
     assert_eq!(recalled[0].0, Citation::Mender(1));
     assert!(recalled[0].1.contains("Lisbeth"), "{}", recalled[0].1);
     // Its maker is named before its mender, and a friend who was there before either.
-    mended.items[0].maker = Some("Agil".to_owned());
+    mended.items[0].maker = Some(Outsider { name: "Agil".to_owned(), key: 2 });
     let recalled = told(&mended);
     assert_eq!(recalled[0].0, Citation::Maker(1));
     assert!(recalled[0].1.contains("Agil") && !recalled[0].1.contains("Lisbeth"), "{}", recalled[0].1);

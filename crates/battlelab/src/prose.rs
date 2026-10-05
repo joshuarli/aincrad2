@@ -85,7 +85,7 @@ pub fn mirror_duels(lab: &Lab, _: bool) -> SuiteResult {
         // The same fight told about people whose names are markup: none of it may reach the page raw.
         let ids: Vec<ActorId> = instance.setup.combatants.iter().map(|combatant| combatant.id).collect();
         let hostile = hostile_dossier(&ids);
-        let page = sheet::sheet(&Reading::new(Source { dossier: &hostile, ..source }), Viewpoint::Omniscient);
+        let page = sheet::sheet(&Reading::new(Source { dossier: &hostile, ..source }), Viewpoint::Omniscient, &a2_battle_text::Plain);
         if page.contains("<b>R&n") || !page.contains("&lt;b&gt;R&amp;n") { return Err(format!("duel-mirror seed {seed}: a dossier name reached the sheet unescaped")); }
     }
     Ok(format!("100 duels narrated, {} full-tier sentences, structure and coverage hold", sentences))

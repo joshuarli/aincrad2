@@ -54,6 +54,24 @@ fn sheet(ctx:&Ctx,target:Ref)->String {
     library.split(&format!("data-sheet=\"{}\"",target.key())).nth(1).expect("the mention queued its sheet").split("</template>").next().unwrap().to_owned()
 }
 fn fight_sheet(saved:&SavedRun)->String {sheet(&context(saved),Ref::Fight(FightId(0)))}
+/// What a fragment says once its links are taken away, so a passage can be read as prose.
+fn unlinked(html:&str)->String {
+    let mut out=String::new();let mut rest=html;
+    while let Some(start)=rest.find("<a ") {
+        out.push_str(&rest[..start]);
+        let end=start+rest[start..].find('>').expect("a link tag closes");
+        rest=&rest[end+1..];
+    }
+    out.push_str(rest);out.replace("</a>","")
+}
+/// The panels of a fight sheet: what the summary tier says, what the blow by blow says, and
+/// the calculations opened inside it.
+fn panels(sheet:&str)->(String,String,String) {
+    let summary=sheet.split("data-tier-panel=\"summary\"").nth(1).expect("a summary tier").split("data-tier-panel=\"full\"").next().unwrap().to_owned();
+    let full=sheet.split("data-tier-panel=\"full\"").nth(1).expect("a full tier").to_owned();
+    let calculations=full.split("<div class=\"calc\">").skip(1).map(|calc|calc.split("</div>").next().unwrap()).collect::<String>();
+    (summary,full,calculations)
+}
 fn sheet_in<'a>(html:&'a str,key:&str)->&'a str {
     html.split(&format!("data-sheet=\"{key}\"")).nth(1).expect("the sheet is in the library").split("</template>").next().unwrap()
 }
@@ -72,9 +90,11 @@ fn a_fatal_fight_sheet_is_told_from_the_record_and_escapes_every_name() {
     assert_eq!(html.matches("data-sheet=\"e0\"").count(),1,"one sheet per fight, however often it is mentioned");
     let sheet=fight_sheet(&saved);
     assert!(sheet.contains("data-result=\"defeated\">Defeated"));
-    assert!(sheet.contains("2 fighters faced &lt;enemy &amp; Teeth&gt; ×2"));
+    let monster=Ref::Monster(saved.world.fights[0].monster);
+    assert!(unlinked(&sheet).contains("2 fighters faced &lt;enemy &amp; Teeth&gt; ×2"));
+    assert!(sheet.contains(&format!("faced <a class=\"ref\" href=\"#{0}\" data-ref=\"{0}\"",monster.key())),"the creature faced is a link");
     assert!(sheet.contains("&lt;fighter &amp; friend&gt;"));assert!(!html.contains("<fighter & friend>"));
-    assert!(sheet.contains("&lt;old &amp; Blade&gt; (100 of 100)"),"what was carried is named as the world names it: {sheet}");
+    assert!(unlinked(&sheet).contains("&lt;old &amp; Blade&gt; (100 of 100)"),"what was carried is named as the world names it: {sheet}");
     assert!(sheet.contains("333‰ strength")&&sheet.contains("1000‰ strength"),"each fighter enters at the strength they had");
     // The telling is the narrator's, from the fight resolved again.
     let told=sheet.split("data-battle-sheet").nth(1).expect("the narrated fragment is embedded");
@@ -136,7 +156,7 @@ fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
         let label=if raid.is_some() {"Raid battle"} else {"Boss battle"};
         assert!(html.contains(&format!("{label} · Retreated</a>")),"the chip says what kind of fight it was");
         let sheet=fight_sheet(&saved);
-        assert!(sheet.contains("One fighter faced Illfang the Kobold Lord."),"a boss is named, not counted: {sheet}");
+        assert!(unlinked(&sheet).contains("One fighter faced Illfang the Kobold Lord."),"a boss is named, not counted: {sheet}");
         let boss_paragraph=html.split("The floor boss was challenged").nth(1).unwrap().split("</p>").next().unwrap();
         assert!(boss_paragraph.contains("class=\"chip\""),"chapter text keeps a link to the boss fight");
         assert!(sheet_in(&html,"p0").contains("class=\"chip\""),"the life story links the same fight");
@@ -155,7 +175,7 @@ fn a_boss_fight_sheet_tells_the_turns_the_fight_took() {
         (!outcome.carryover[3].alive).then_some((setup,outcome))
     }).expect("three of the eleventh level beat him in some attempt");
     saved.world.fights.push(FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new()});
-    let sheet=fight_sheet(&saved);
+    let linked=fight_sheet(&saved);let sheet=unlinked(&linked);
     let told=|any:&[&str]|any.iter().any(|words|sheet.contains(words));
     assert!(sheet.contains("the Kobold Lord")&&!sheet.contains("the illfang"),"the telling calls him what people call him");
     assert!(told(&["backed to the middle of the room","gave ground for the first time","drew back, covered up"]),"past half he holds back, and the sheet says so");
@@ -164,6 +184,18 @@ fn a_boss_fight_sheet_tells_the_turns_the_fight_took() {
     assert!(told(&["drew the long blade from its back","came on with the long blade","What the Kobold Lord drew in its place was longer"]),"the last quarter is marked");
     assert!(told(&["That was the blow that ended","had struck last","the last blow had a name on it"]),"and so is whose blow ended it");
     assert!(!sheet.contains("Something outside the fight")&&!sheet.contains("omeone"),"nothing in it is unnamed");
+    // Everyone in it is a link: the lord and the guard he called, in the summary, the blow by blow and the calculations.
+    let guard=Ref::Monster(saved.content.bosses[0].sentinel);
+    let (summary,full,calculations)=panels(&linked);
+    for (panel,label) in [(&summary,"summary"),(&full,"blow by blow"),(&calculations,"calculations")] {
+        assert!(panel.contains(&format!("data-ref=\"{}\"",Ref::Boss(BossId(0)).key())),"the lord is a link in the {label}");
+        assert!(panel.contains(&format!("data-ref=\"{}\"",Ref::Player(PlayerId(0)).key())),"a fighter is a link in the {label}");
+    }
+    assert!(full.contains(&format!("data-ref=\"{}\"",guard.key())),"the guard who arrives is a link");
+    let ctx=context(&saved);ctx.mention(Ref::Fight(FightId(0)));
+    let library=ctx.library();
+    for target in [Ref::Boss(BossId(0)),guard,Ref::Player(PlayerId(0))] {assert_eq!(library.matches(&format!("data-sheet=\"{}\"",target.key())).count(),1,"{target:?} has one sheet");}
+    assert!(sheet_in(&library,&guard.key()).contains("Level"),"a creature has a sheet of its own");
 }
 #[test]
 fn chapter_fight_chips_deduplicate_across_paragraphs_without_receipt_ids() {
@@ -398,4 +430,66 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     assert!(kinds.len()>=bounds::BEAT_KINDS,"only {} beat kinds across {fights} kept fights",kinds.len());
     assert!(recalled*1000>=recallable*bounds::CALLBACK_SHARE,"only {recalled} of {recallable} summaries recall anything from before the fight");
     assert!(lines>0,"no story shape in {fights} kept fights weighed enough to enter a life");
+}
+#[test]
+fn a_kept_fights_every_entity_is_a_link_in_each_tier_and_in_the_calculation() {
+    let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
+    saved.content.names[saved.world.players[0].name.index()]="<fighter & friend>".into();
+    saved.content.names[saved.world.players[1].name.index()]="<second & mate>".into();
+    let weapon=saved.world.players[1].weapon.unwrap();let kind=saved.world.items[weapon.index()].kind;
+    saved.content.items[kind.index()].name="<old & blade>".into();
+    saved.world.fights.push(kept_fight(&saved,vec![death]));
+    let monster=saved.world.fights[0].monster;
+    saved.content.monsters[monster.index()].name="<enemy & teeth>".into();
+    let sheet=fight_sheet(&saved);
+    let ctx=context(&saved);
+    // The expected markup is the report's own link, under the words the telling uses.
+    let fighter=|player:u32,words:&str|ctx.mention_as(Ref::Player(PlayerId(player)),words);
+    let creature=ctx.mention_as(Ref::Monster(monster),"hill wolf");
+    let blade=ctx.mention_as(Ref::Gear(weapon),"<old & blade>");
+    assert!(creature.contains("data-kind=\"monster\"")&&creature.contains(">hill wolf</a>"));
+    let (summary,full,calculations)=panels(&sheet);
+    for (panel,label) in [(&summary,"summary"),(&full,"blow by blow"),(&calculations,"calculation")] {
+        assert!(panel.contains(&fighter(0,"<fighter & friend>")),"the first fighter is a player link in the {label}");
+        assert!(panel.contains(&fighter(1,"<second & mate>")),"the second fighter is a player link in the {label}");
+        assert!(panel.contains(&creature),"the creature is a link in the {label}");
+        assert!(panel.contains(&blade),"a named weapon is a link to the very piece in the {label}");
+        assert!(!panel.contains("<fighter")&&!panel.contains("<second")&&!panel.contains("<old")&&!panel.contains("<enemy"),"hostile names are escaped in the {label}");
+        assert!(!panel.contains("hill-wolf"),"the {label} uses names, not engine keys");
+    }
+    // The headline links as well, and a possessive leaves the name whole.
+    assert!(sheet.split("data-tier-text=\"headline\"").nth(1).unwrap().split("</h3>").next().unwrap().contains("data-ref="));
+    assert!(full.contains(&format!("{}&#39;s",fighter(0,"<fighter & friend>")))||full.contains(&format!("{}&#39;s",fighter(1,"<second & mate>"))),"a name with its possessive after it stays one link");
+    assert!(!full.contains("&amp;amp;")&&!full.contains("&amp;lt;"),"names are escaped exactly once");
+    // However often they are mentioned, each is one sheet in the library, and the library reaches the creature.
+    ctx.mention(Ref::Fight(FightId(0)));
+    let library=ctx.library();
+    for target in [Ref::Player(PlayerId(0)),Ref::Player(PlayerId(1)),Ref::Monster(monster),Ref::Gear(weapon)] {
+        assert_eq!(library.matches(&format!("data-sheet=\"{}\"",target.key())).count(),1,"{target:?} has one sheet");
+    }
+    let creature_sheet=sheet_in(&library,&Ref::Monster(monster).key());
+    assert!(creature_sheet.contains("data-title=\"&lt;enemy &amp; Teeth&gt;\""),"the creature's sheet carries the world's name for it");
+    assert!(creature_sheet.contains("<dt>Level</dt>")&&creature_sheet.contains("<dt>Drops</dt>"));
+}
+#[test]
+fn links_inside_a_sheet_open_through_the_same_inspector_as_links_in_the_story() {
+    let script=include_str!("app.js");
+    // One handler serves every [data-ref], inside a template's sheet or outside it, and a link
+    // inside the inspector slides a new pane over the current one.
+    assert!(script.contains("event.target.closest('[data-ref]')"));
+    assert!(script.contains("if (!inspector.contains(from))"));
+    assert!(script.contains("sheet.content.cloneNode(true)"));
+}
+#[test]
+fn a_life_story_links_the_people_and_places_it_names() {
+    let mut saved=fixture();saved.content.names[saved.world.players[0].name.index()]="<reader> & friend".into();
+    event(&mut saved,"death",vec![PlayerId(0),PlayerId(1)],100);
+    let start=saved.content.population.start;let place=saved.content.locations[start.index()].name.clone();
+    let ctx=context(&saved);
+    ctx.mention(Ref::Player(PlayerId(1)));
+    let library=ctx.library();
+    let story=sheet_in(&library,"p1").split("<h3>Life story</h3>").nth(1).unwrap().split("<h3>").next().unwrap();
+    let told=format!("{} died in {}.",ctx.mention_as(Ref::Player(PlayerId(0)),"<reader> & friend"),ctx.mention_as(Ref::Location(start),&place));
+    assert!(story.contains(&told),"the other player and the place are links in the story: {story}");
+    assert!(!story.contains("<reader>"));
 }

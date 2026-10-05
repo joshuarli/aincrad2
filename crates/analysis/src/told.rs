@@ -1,0 +1,64 @@
+//! Text that remembers which of its words name things in the world, so a page can make
+//! them links without searching prose for names.
+
+use std::ops::Range;
+
+use a2_base::ids::{BossId, ItemId, ItemKindId, LocationId, MonsterId, PlayerId};
+
+/// Something in the world a reader can ask about.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Entity {
+    Player(PlayerId),
+    Location(LocationId),
+    Monster(MonsterId),
+    Boss(BossId),
+    /// A kind of item, when only the kind is known.
+    Kind(ItemKindId),
+    /// One piece of equipment that existed in the world.
+    Gear(ItemId),
+}
+
+/// A stretch of text, by byte range, that names an entity.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Mentioned {
+    pub range: Range<usize>,
+    pub entity: Entity,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct Told {
+    pub text: String,
+    /// In order, not overlapping.
+    pub mentions: Vec<Mentioned>,
+}
+
+impl Told {
+    /// `label` as the name of `entity`.
+    pub fn naming(label: &str, entity: Entity) -> Told {
+        Told { text: label.to_owned(), mentions: vec![Mentioned { range: 0..label.len(), entity }] }
+    }
+
+    pub fn push(&mut self, part: impl Into<Told>) {
+        let part = part.into();
+        let base = self.text.len();
+        self.text.push_str(&part.text);
+        self.mentions.extend(part.mentions.into_iter().map(|mention| Mentioned { range: base + mention.range.start..base + mention.range.end, entity: mention.entity }));
+    }
+
+    pub fn join(parts: impl IntoIterator<Item = Told>, separator: &str) -> Told {
+        let mut joined = Told::default();
+        for (index, part) in parts.into_iter().enumerate() {
+            if index > 0 { joined.push(separator); }
+            joined.push(part);
+        }
+        joined
+    }
+}
+
+impl From<String> for Told {
+    fn from(text: String) -> Told { Told { text, mentions: Vec::new() } }
+}
+
+impl From<&str> for Told {
+    fn from(text: &str) -> Told { Told::from(text.to_owned()) }
+}

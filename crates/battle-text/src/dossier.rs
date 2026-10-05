@@ -34,15 +34,23 @@ pub struct PersonCard {
     pub history: Vec<History>,
 }
 
+/// A person outside the fight who comes into its telling, such as whoever made a weapon.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Outsider {
+    pub name: String,
+    /// An opaque key the world resolves back to who this is; the narration only carries it.
+    pub key: u32,
+}
+
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct ItemCard {
     /// The provenance key an equipped item carries in the setup.
     pub provenance: u32,
     pub name: Option<String>,
-    pub maker: Option<String>,
+    pub maker: Option<Outsider>,
     pub material: Option<String>,
     /// Who has mended it, oldest first; the last is whose work it now is.
-    pub repairs: Vec<String>,
+    pub repairs: Vec<Outsider>,
 }
 
 /// What the first of two combatants is to the second, as of this fight.
