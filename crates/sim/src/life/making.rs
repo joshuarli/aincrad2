@@ -6,7 +6,7 @@ use a2_base::{Part, SimTime, Stock};
 use a2_content::Content;
 use a2_protocol::{Failure, MakingStatus, Window};
 use serde::{Deserialize, Serialize};
-use crate::state::Player;
+use crate::state::{ChronicleEvent, Player};
 use crate::World;
 
 pub mod materials;
@@ -71,6 +71,17 @@ impl World {
     }
     pub(crate) fn observe_making(&self,player:&Player)->MakingStatus {
         MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone()}
+    }
+    /// Fills in what a chronicle template says of making: `{held}` is the one item the
+    /// event is about, and `{thing}`, `{chest}` and `{recipe}` the kind of item, the chest
+    /// and the recipe its value names.
+    pub fn making_words(&self,event:&ChronicleEvent,mut text:String)->String {
+        let named=|what:&str|usize::try_from(event.value).unwrap_or_else(|_|panic!("an event told with {what} names one by its value"));
+        if text.contains("{held}") {text=text.replace("{held}",&self.content.items[self.items[event.item.expect("an event told with {held} is about an item").index()].kind.index()].name);}
+        if text.contains("{thing}") {text=text.replace("{thing}",&self.content.items[named("{thing}")].name);}
+        if text.contains("{chest}") {text=text.replace("{chest}",&self.content.chests[named("{chest}")].name);}
+        if text.contains("{recipe}") {text=text.replace("{recipe}",&self.content.recipes[named("{recipe}")].name);}
+        text
     }
     pub(crate) fn day_making(&mut self) {}
     pub(crate) fn spawn_making(&mut self,_player:PlayerId) {}

@@ -8,14 +8,16 @@ use a2_battle::{Carryover, Order};
 use a2_content::runtime::{ChronicleName, FactName, SkillName};
 use a2_content::stats::Stat;
 use a2_content::{HarvestDef, HarvestState, ItemKind, KeyDef, Need, Origin};
-use a2_protocol::{Failure, Good, StockQuotes};
+use a2_content::Content;
+use a2_protocol::{CommitmentState, Failure, Good, ObligationDuty, ObligationState, StockQuotes};
+use crate::view::AgentView;
 use crate::rng::{stream, RngTag};
 use crate::state::*;
 use crate::World;
 
 /// The units of bulk a person can carry: what anyone can, more or fewer by their carry.
 /// A pack that says nothing of loads does not bound them.
-pub(crate) fn bulk_capacity(content:&a2_content::Content,player:&Player)->u32 {
+pub(crate) fn bulk_capacity(content:&Content,player:&Player)->u32 {
     let rules=&content.materials_rules;
     if rules.carry_base==0&&rules.carry_per_point==0 {return u32::MAX;}
     let units=i64::from(rules.carry_base)+i64::from(crate::conditions::player_stat(content,player,Stat::Carry,0))*i64::from(rules.carry_per_point);
@@ -33,6 +35,77 @@ fn part_state(body:&a2_battle::pack::BodyPlanDef,carry:&Carryover,part:usize)->(
         at=body.parts[index].parent.map(|parent|parent.index());
     }
     (broken,gone)
+}
+
+// ── What a person can tell of their own holdings, from what they are shown ──
+
+/// How many of a thing someone holds as the thing itself: what the pantry has of an
+/// ingredient at any grade, and otherwise the stack.
+fn held_items(view:&AgentView<'_>,content:&Content,kind:ItemKindId)->u32 {
+    if content.items.get(kind.index()).is_some_and(|item|item.kind==ItemKind::Ingredient) {return view.me.larder.pantry.iter().filter(|held|held.kind==kind).map(|held|u32::from(held.qty)).sum();}
+    view.me.inventory.iter().filter(|entry|entry.kind==kind).map(|entry|u32::from(entry.qty)).sum()
+}
+/// What someone still lacks of each line of a bill, in the bill's order and counted in
+/// the line's own thing. Bulk is paid from its stock by its worth, and two lines of one
+/// stock are owed together.
+pub fn bill_short(view:&AgentView<'_>,content:&Content,needs:&[(ItemKindId,u16)])->Vec<(ItemKindId,u16)> {
+    let mut left=view.me.making.stocks.map(u32::from);
+    needs.iter().filter_map(|&(kind,qty)|{
+        let missing=match content.need(kind,qty) {
+            Need::Stock(stock,amount)=>{
+                let paid=left[stock.index()].min(u32::from(amount));
+                left[stock.index()]-=paid;
+                let worth=i64::from(content.material(kind).expect("bulk has a worth").worth.max(1));
+                u32::try_from(mul_div(i64::from(u32::from(amount)-paid)+worth-1,1,worth)).expect("no more than was asked")
+            },
+            Need::Items(..)=>u32::from(qty).saturating_sub(held_items(view,content,kind)),
+        };
+        (missing>0).then(||(kind,u16::try_from(missing).expect("no more than was asked")))
+    }).collect()
+}
+/// What is handed over to pay `qty` of `kind`: so much of its stock where it is bulk,
+/// and otherwise the things themselves.
+pub fn good_for(content:&Content,kind:ItemKindId,qty:u16)->Good {
+    match content.need(kind,qty) {Need::Stock(stock,amount)=>Good::Stock {stock,amount},Need::Items(..)=>Good::Items {kind,qty}}
+}
+/// What a unit of a stock costs someone and what it fetches them: the prices of the
+/// town they stand in, or else the last price they carried away from one, or else what
+/// the first town of the pack ordinarily charges.
+pub fn stock_worth(view:&AgentView<'_>,content:&Content,stock:Stock)->(u32,u32) {
+    if let Some(market)=&view.here.life.market {return (market.buy[stock.index()],market.sell[stock.index()]);}
+    let remembered=content.runtime.fact(FactName::StockPrice).and_then(|kind|view.beliefs.iter().filter(|held|held.fact.kind==kind&&held.fact.b==stock.index() as u32).max_by_key(|held|(held.learned,held.fact.a)))
+        .and_then(|held|u32::try_from(held.value).ok());
+    let charged=remembered.or_else(||content.stock_markets.first().map(|market|u32::from(market.prices[stock.index()]))).unwrap_or(0);
+    (charged,u32::try_from(mul_div(i64::from(charged),1000-i64::from(content.materials_rules.stock_spread),1000)).expect("a price fits"))
+}
+/// The units of each stock a bill comes to.
+pub fn bill_stocks(content:&Content,needs:&[(ItemKindId,u16)])->[u32;5] {
+    let mut owed=[0u32;5];
+    for &(kind,qty) in needs {if let Need::Stock(stock,amount)=content.need(kind,qty) {owed[stock.index()]+=u32::from(amount);}}
+    owed
+}
+/// The units of each stock someone keeps back from sale: what the next tempering of
+/// their weapon asks for, or what they have promised to hand over and the work they
+/// have taken on, whichever is more.
+pub fn stock_kept(view:&AgentView<'_>,content:&Content)->[u32;5] {
+    let upgrade=|plus:u16|content.upgrades.iter().find(|upgrade|upgrade.plus==plus).map_or([0;5],|upgrade|bill_stocks(content,&upgrade.needs));
+    let own=upgrade(view.me.weapon.as_ref().map_or(1,|weapon|u16::from(weapon.plus)+1));
+    let mut owed=[0u32;5];
+    for commitment in view.commitments.iter().filter(|commitment|matches!(commitment.state,CommitmentState::Proposed|CommitmentState::Accepted|CommitmentState::Active)) {
+        for duty in commitment.obligations.iter().filter(|duty|duty.player==view.me.id&&duty.state==ObligationState::Pending) {
+            match &duty.duty {
+                ObligationDuty::Give {goods}=>for good in &goods.goods {if let Good::Stock {stock,amount}=good {owed[stock.index()]+=u32::from(*amount);}},
+                ObligationDuty::Upgrade {plus,..} if commitment.state!=CommitmentState::Proposed=>for (owed,asked) in owed.iter_mut().zip(upgrade(u16::from(*plus))) {*owed+=asked;},
+                _=>{},
+            }
+        }
+    }
+    std::array::from_fn(|stock|own[stock].max(owed[stock]))
+}
+/// The units of each stock someone holds beyond what they keep back.
+pub fn stock_spare(view:&AgentView<'_>,content:&Content)->[u32;5] {
+    let kept=stock_kept(view,content);
+    std::array::from_fn(|stock|u32::from(view.me.making.stocks[stock]).saturating_sub(kept[stock]))
 }
 
 impl World {
@@ -139,6 +212,22 @@ impl World {
         self.players[id.index()].wallet=balance;self.money_sources+=u64::from(paid);
         self.remember_price(id,location,stock);
         self.record(ChronicleName::Sell,vec![id],location,None,None,i32::try_from(paid).expect("price fits"));
+        Ok(())
+    }
+    /// Buys bulk a shop sells by the piece, at the shop's price for it. What is bought is
+    /// never a thing: it is so much more of its stock.
+    pub(crate) fn buy_bulk(&mut self,id:PlayerId,vendor:VendorId,item:ItemKindId,qty:u16)->Result<(),Failure> {
+        if qty==0 {return Err(Failure::InvalidParams);}
+        let location=self.players[id.index()].body.location;
+        let shop=self.content.vendors.get(vendor.index()).ok_or(Failure::TargetUnavailable)?;
+        if shop.location!=location {return Err(Failure::NotAtLocation);}
+        let price=shop.stock.iter().find(|line|line.item==item).ok_or(Failure::MissingItems)?.price;
+        let cost=self.vendor_charge(id,u32::from(price)).checked_mul(u32::from(qty)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
+        if self.players[id.index()].wallet<cost {return Err(Failure::InsufficientCol);}
+        let Need::Stock(stock,amount)=self.content.need(item,qty) else {unreachable!("only bulk is bought as bulk");};
+        self.add_stock(id,stock,amount)?;
+        self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);
+        self.record(ChronicleName::Buy,vec![id],location,None,None,i32::try_from(cost).expect("price fits"));
         Ok(())
     }
     /// Anyone standing in a town sees what it charges. Only someone who traded a stock
@@ -326,7 +415,8 @@ impl World {
             if rng.roll(key.chance) {self.hand_key(id,key.item,location);}
         }
         let lying:Vec<ItemId>=self.items.iter().filter(|item|item.owner==ItemOwner::Location(location)&&content.items[item.kind.index()].kind==ItemKind::Book).map(|item|item.id).collect();
-        for item in lying {if self.players[id.index()].unique_items.len()<16 {self.transfer_item(item,ItemOwner::Player(id));}}
+        for item in lying {if self.players[id.index()].unique_items.len()<16 {self.transfer_item(item,ItemOwner::Player(id));self.record(ChronicleName::BookFound,vec![id],location,Some(item),None,1);}}
+        if rng.roll(Permille::new(i32::from(content.materials_rules.chest_notice))) {self.find_book(id,location);}
         let Some(fact)=content.runtime.fact(FactName::ChestUnopened) else {return;};
         let searching=self.reach(id,SkillName::Searching);
         for chest in content.chests.iter().filter(|chest|chest.location==location) {
@@ -347,12 +437,313 @@ impl World {
                 continue;
             }
             self.chests[chest.id.index()].opened_by=Some(id);
-            let book=chest.book.map(|book|self.hand_unique(id,book));
+            // A chest holds every copy of its book that the world has.
+            let copies=chest.book.and_then(|book|content.book(book)).and_then(|book|book.copies).unwrap_or(1);
+            let mut book=None;
+            if let Some(kind)=chest.book {for _ in 0..copies.max(1) {book=Some(self.hand_unique(id,kind));}}
             self.record(ChronicleName::ChestOpened,vec![id],location,book,None,i32::from(chest.id.0));
             if let Some(gear)=chest.gear {self.hand_unique(id,gear);}
             if let Some(found)=chest.key {self.hand_key(id,found,location);}
             self.players[id.index()].wallet=self.players[id.index()].wallet.checked_add(chest.col).expect("wallet fits");self.money_sources+=u64::from(chest.col);
             if believed.is_some() {self.learn(id,Belief {key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
         }
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::*;
+    use a2_base::SimTime;
+    use a2_content::*;
+    use a2_protocol::{Act, Action, Bundle, Proposal, Turn, Window};
+
+    pub(crate) const TOWN:LocationId=LocationId(0);
+    pub(crate) const HOLLOW:LocationId=LocationId(2);
+    pub(crate) const HIDE:ItemKindId=ItemKindId(2);
+    pub(crate) const IRON:ItemKindId=ItemKindId(3);
+    pub(crate) const AMBER:ItemKindId=ItemKindId(4);
+    pub(crate) const IRONWORK:ItemKindId=ItemKindId(5);
+    pub(crate) const PAGE:ItemKindId=ItemKindId(6);
+    pub(crate) const MEAT:ItemKindId=ItemKindId(7);
+    pub(crate) const PRIMER:ItemKindId=ItemKindId(8);
+    pub(crate) const SMITHING:SkillId=SkillId(1);
+    pub(crate) const SEARCHING:SkillId=SkillId(2);
+    pub(crate) const FALCHION:RecipeId=RecipeId(0);
+    pub(crate) const BLADE:RecipeId=RecipeId(1);
+
+    /// The shared fixture with something of everything bulk, keys, books and chests
+    /// have: two kinds of bulk, a key found in a hollow, a chest there holding both
+    /// copies of a book that asks for the key, a primer a shop sells, an errand that
+    /// pays in the primer, and a town that trades in bulk.
+    pub(crate) fn pack()->Content {
+        let mut content=crate::tests::fixture();
+        content.population.count=3;content.names.push("Three".into());
+        content.tuning.copy_guide_minutes=30;
+        let field=content.locations[1].clone();
+        content.locations.push(LocationDef {id:HOLLOW,name:"Hollow".into(),..field});
+        content.edges.push(EdgeDef {id:EdgeId(1),from:TOWN,to:HOLLOW,minutes:30,hidden:false,encounter_rate:0});
+        let thing=|id:ItemKindId,name:&str,kind:ItemKind,sell:u16|ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:sell*2,sell_price:sell,weapon_type:None};
+        content.items.extend([thing(HIDE,"Boar Hide",ItemKind::Material,5),thing(IRON,"Kobold Iron",ItemKind::Material,20),thing(AMBER,"Hollow Amber",ItemKind::Key,60),thing(IRONWORK,"Kobold Ironwork",ItemKind::Book,40),
+            thing(PAGE,"Blank Page",ItemKind::Page,2),thing(MEAT,"Boar Meat",ItemKind::Ingredient,3),thing(PRIMER,"The Apprentice's Hammer",ItemKind::Book,30)]);
+        content.materials=vec![MaterialDef {item:HIDE,stock:Stock::Hide,worth:1},MaterialDef {item:IRON,stock:Stock::Metal,worth:4}];
+        content.keys.push(KeyDef {item:AMBER,describe:String::new(),from:Origin::Find(HOLLOW),harvest:None,chance:Permille::ONE});
+        content.ingredients.push(IngredientDef {item:MEAT,group:FoodGroup::RedMeat,from:Origin::Drop(MonsterId(0)),raw_risk:None,describe:String::new()});
+        let recipe=|id:RecipeId,name:&str,keys:Vec<(ItemKindId,u16)>|RecipeDef {id,name:name.into(),craft:SMITHING,station:Station::Forge,tier:ItemRarity::Common,makes:Made::Part(Part::Fittings),quantity:1,difficulty:0,minutes:30,fuel:Vec::new(),parts:Vec::new(),keys,ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false};
+        content.recipes=vec![recipe(FALCHION,"a fang-edged falchion",vec![(AMBER,1)]),recipe(BLADE,"a plain blade",Vec::new())];
+        content.books=vec![BookDef {item:IRONWORK,craft:Some(SMITHING),describe:String::new(),teaches:vec![FALCHION],facts:Vec::new(),min_proficiency:300,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None},
+            BookDef {item:PRIMER,craft:Some(SMITHING),describe:String::new(),teaches:vec![BLADE],facts:Vec::new(),min_proficiency:0,from:Origin::Shop(Some(VendorId(0))),copies:None,price:Some(240)}];
+        content.chests.push(ChestDef {id:ChestId(0),name:"the root cache".into(),location:HOLLOW,describe:String::new(),searching_min:300,book:Some(IRONWORK),key:Some(AMBER),gear:None,col:250});
+        content.errands.push(ErrandDef {id:ErrandId(0),name:"hides".into(),title:"Hides for the Tanner".into(),giver:TOWN,summary:String::new(),needs:vec![(HIDE,10)],reward_book:Some(PRIMER),reward_ingredient:None,reward_key:None,reward_col:40});
+        content.stock_markets.push(StockMarketDef {location:TOWN,prices:[20,34,10,26,32]});
+        content.materials_rules=MaterialsDef {carry_base:60,carry_per_point:10,stock_spread:750,stock_swing:150,game_grades:[0,1000,0,0,0],third_slot_level:6,chest_notice:1000,lesson_minutes:60,lesson_fee:60,loan_minutes:120,
+            order_days:2,order_markup:3000,book_resale:600,purchase_share:500,hunt_hours:2,leaning:600,errand_grade:3};
+        content.upgrades.push(UpgradeDef {plus:1,needs:vec![(HIDE,4),(IRON,1)],base_success:Permille::ONE});
+        for (name,args,value) in [("stock-price",vec![FactType::Location,FactType::Stock],FactType::Col),("key-source",vec![FactType::Item],FactType::Location),("chest-unopened",vec![FactType::Chest],FactType::Bool)] {
+            content.facts.push(FactKindDef {id:FactKindId(u16::try_from(content.facts.len()).unwrap()),name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:10,lie_allowed:true,truth:Some(name.into()),track:false,floor:1,cap:16});
+        }
+        for name in ["key-taken","harvest-spoiled","chest-opened","chest-empty","book-read","book-bought","book-sold","book-lent","book-returned","book-copied","book-found","book-lost","lesson-given","last-reader-died","guide-copied"] {
+            if content.chronicle_kinds.iter().any(|kind|kind.name==name) {continue;}
+            content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:"{p0}".into(),magnitude_curve:None});
+        }
+        for name in ["taught-me","commitment-kept","commitment-broken","fair-trade","refused-my-proposal","withdrew-in-advance"] {
+            content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:100,familiarity:10,memory:false});
+        }
+        content
+    }
+    pub(crate) fn world()->World {let mut world=World::new(&pack(),&a2_battle::BattlePack::default(),7);world.queue.clear();world}
+    pub(crate) fn act(world:&mut World,id:PlayerId,act:Act)->Result<(),Failure> {
+        let report=world.apply(id,Turn {acts:vec![act],action:Action::Wait {minutes:1}});
+        // The wait is only there to carry the act: the next one is not kept waiting for it.
+        world.players[id.index()].activity=None;world.queue.clear();
+        report.act_failures.first().map_or(Ok(()),|(_,failure)|Err(failure.clone()))
+    }
+    pub(crate) fn told(world:&World,name:ChronicleName)->Vec<&ChronicleEvent> {let kind=world.content.runtime.chronicle(name).unwrap();world.chronicle.iter().filter(|event|event.kind==kind).collect()}
+
+    #[test]
+    fn a_drop_of_bulk_is_stock_by_its_worth_and_is_never_a_thing() {
+        let mut world=world();let me=PlayerId(0);
+        for _ in 0..3 {world.combat_drop(&[me],HOLLOW,HIDE,None);}
+        world.combat_drop(&[me],HOLLOW,IRON,None);
+        let player=&world.players[me.index()];
+        assert_eq!((player.making.stocks[Stock::Hide.index()],player.making.stocks[Stock::Metal.index()]),(3,4));
+        assert!(!player.inventory.contains_key(&HIDE)&&!player.inventory.contains_key(&IRON));
+        assert_eq!(player.making.taken,[(HIDE,3),(IRON,1)],"the names are kept for the telling of the episode");
+        // What cannot be carried is left where it fell.
+        world.players[me.index()].making.stocks=[58,0,0,0,0];
+        world.combat_drop(&[me],HOLLOW,IRON,None);
+        assert_eq!(world.players[me.index()].making.stocks,[58,2,0,0,0],"a load is sixty units");
+        world.combat_drop(&[me],HOLLOW,HIDE,None);
+        assert_eq!(bulk_held(&world.players[me.index()]),60);
+        world.validate_invariants().unwrap();
+        // An ingredient goes to the pantry at the grade it fell at.
+        world.combat_drop(&[me],HOLLOW,MEAT,None);
+        assert_eq!(world.players[me.index()].larder.pantry.iter().map(|held|(held.kind,held.grade,held.qty)).collect::<Vec<_>>(),[(MEAT,2,1)]);
+    }
+
+    #[test]
+    fn a_town_buys_and_sells_bulk_by_the_unit_at_its_price_for_the_week() {
+        let mut world=world();let me=PlayerId(0);let vendor=VendorId(0);
+        let price=world.stock_price(TOWN,Stock::Hide).unwrap();
+        assert!((17..=23).contains(&price),"the week's price is within the swing of the ordinary one: {price}");
+        assert_eq!(world.stock_price(TOWN,Stock::Hide),Some(price));
+        assert_eq!(world.stock_price(HOLLOW,Stock::Hide),None);
+        let before=world.players[me.index()].wallet;
+        act(&mut world,me,Act::BuyStock {vendor,stock:Stock::Hide,amount:6}).unwrap();
+        assert_eq!((world.players[me.index()].making.stocks[0],world.players[me.index()].wallet),(6,before-6*price));
+        act(&mut world,me,Act::SellStock {vendor,stock:Stock::Hide,amount:4}).unwrap();
+        let paid=price*250/1000;
+        assert_eq!((world.players[me.index()].making.stocks[0],world.players[me.index()].wallet),(2,before-6*price+4*paid),"a shop pays a quarter of what it charges");
+        assert_eq!(act(&mut world,me,Act::SellStock {vendor,stock:Stock::Hide,amount:3}),Err(Failure::MissingItems));
+        assert_eq!(act(&mut world,me,Act::BuyStock {vendor,stock:Stock::Metal,amount:0}),Err(Failure::InvalidParams));
+        assert_eq!(act(&mut world,me,Act::BuyStock {vendor,stock:Stock::Wood,amount:100}),Err(Failure::InsufficientCol));
+        world.players[me.index()].wallet=100_000;
+        assert_eq!(act(&mut world,me,Act::BuyStock {vendor,stock:Stock::Wood,amount:100}),Err(Failure::InvalidParams),"more than can be carried");
+        // Whoever traded a stock carries its price away; what was only seen is not kept.
+        let fact=world.content.runtime.fact(FactName::StockPrice).unwrap();
+        let known:Vec<_>=world.players[me.index()].beliefs.iter().filter(|belief|belief.key.kind==fact).map(|belief|(belief.key.a,belief.key.b,belief.value)).collect();
+        assert_eq!(known,[(0,0,i32::try_from(price).unwrap())]);
+        let seen=world.observe(me).here.life.market.unwrap();
+        assert_eq!((seen.buy[0],seen.sell[0]),(price,paid));
+        // Away from a market there is nothing to trade with.
+        world.players[me.index()].body.location=HOLLOW;
+        assert_eq!(act(&mut world,me,Act::SellStock {vendor,stock:Stock::Hide,amount:1}),Err(Failure::NotAtLocation));
+        assert!(world.observe(me).here.life.market.is_none());
+        assert_eq!(world.money_sources+u64::from(world.content.population.wallet)*3+100_000-u64::from(before-6*price+4*paid),world.players.iter().map(|player|u64::from(player.wallet)).sum::<u64>()+world.money_sinks,"col is conserved");
+    }
+
+    #[test]
+    fn a_bill_is_paid_from_stock_whole_or_not_at_all() {
+        let mut world=world();let me=PlayerId(0);
+        let bill=world.content.upgrades[0].needs.clone();
+        world.add_stock(me,Stock::Hide,4).unwrap();world.add_stock(me,Stock::Metal,3).unwrap();
+        assert!(!world.holds_bill(me,&bill));
+        assert_eq!(world.pay_bill(me,&bill),Err(Failure::MissingItems));
+        assert_eq!(world.players[me.index()].making.stocks,[4,3,0,0,0],"a refusal takes nothing");
+        // What a person is shown of themself says the same, in the bill's own things.
+        assert_eq!(bill_short(&crate::view::AgentView::from_observation(&world.observe(me)),&world.content,&bill),[(IRON,1)]);
+        world.add_stock(me,Stock::Metal,2).unwrap();
+        assert!(bill_short(&crate::view::AgentView::from_observation(&world.observe(me)),&world.content,&bill).is_empty());
+        world.pay_bill(me,&bill).unwrap();
+        assert_eq!(world.players[me.index()].making.stocks,[0,1,0,0,0]);
+        // Two lines of one stock are owed together.
+        world.add_stock(me,Stock::Hide,5).unwrap();
+        assert!(world.holds_bill(me,&[(HIDE,5)])&&!world.holds_bill(me,&[(HIDE,3),(HIDE,3)]));
+        assert_eq!(bill_short(&crate::view::AgentView::from_observation(&world.observe(me)),&world.content,&[(HIDE,3),(HIDE,3)]),[(HIDE,1)]);
+    }
+
+    #[test]
+    fn bulk_changes_hands_as_stock_and_never_as_things() {
+        let mut world=world();let (seller,buyer)=(PlayerId(0),PlayerId(1));
+        world.add_stock(seller,Stock::Hide,8).unwrap();
+        let window=Window {start:world.time,end:SimTime(world.time.0+60)};
+        let offer=|goods|Proposal::Exchange {give:Bundle {goods},want:Bundle {goods:vec![Good::Col {amount:40}]},at:TOWN,window:window.clone()};
+        assert_eq!(world.propose(seller,buyer,offer(vec![Good::Items {kind:HIDE,qty:8}]),None),Err(Failure::InvalidParams),"a hide is not a thing to hand over");
+        assert_eq!(world.propose(seller,buyer,offer(vec![Good::Stock {stock:Stock::Hide,amount:9}]),None),Err(Failure::MissingItems));
+        world.players[buyer.index()].making.stocks=[0,55,0,0,0];
+        assert_eq!(world.propose(seller,buyer,offer(vec![Good::Stock {stock:Stock::Hide,amount:8}]),None),Err(Failure::InvalidParams),"the buyer could not carry it away");
+        world.players[buyer.index()].making.stocks=[0;5];
+        world.propose(seller,buyer,offer(vec![Good::Stock {stock:Stock::Hide,amount:8}]),None).unwrap();
+        let message=*world.players[buyer.index()].inbox.last().unwrap();world.reply(buyer,message,true).unwrap();
+        world.settle_commitments(seller);
+        assert_eq!((world.players[seller.index()].making.stocks[0],world.players[buyer.index()].making.stocks[0]),(0,8));
+        assert_eq!((world.players[seller.index()].wallet,world.players[buyer.index()].wallet),(340,260));
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_chest_is_learned_of_by_the_unskilled_opened_once_and_found_empty_by_whoever_comes_late() {
+        let mut world=world();let (novice,scout,late)=(PlayerId(0),PlayerId(1),PlayerId(2));
+        let fact=world.content.runtime.fact(FactName::ChestUnopened).unwrap();
+        let believes=|world:&World,id:PlayerId|world.players[id.index()].beliefs.iter().find(|belief|belief.key.kind==fact).map(|belief|belief.value);
+        // A key of the place is found by anyone who searches it; the chest asks for skill.
+        world.search_place(novice,HOLLOW,EpisodeId(1));
+        assert_eq!(world.players[novice.index()].inventory.get(&AMBER),Some(&1));
+        assert_eq!(believes(&world,novice),Some(1),"it is there, and beyond them");
+        assert_eq!(world.chests[0].opened_by,None);
+        world.players[late.index()].beliefs=world.players[novice.index()].beliefs.clone();
+        world.players[scout.index()].slots[1]=Some(SEARCHING);world.players[scout.index()].proficiency.insert(SEARCHING,Permille::new(400));
+        let before=world.players[scout.index()].wallet;
+        world.search_place(scout,HOLLOW,EpisodeId(2));
+        assert_eq!(world.chests[0].opened_by,Some(scout));
+        let held:Vec<ItemKindId>=world.players[scout.index()].unique_items.iter().map(|item|world.items[item.index()].kind).filter(|kind|*kind==IRONWORK).collect();
+        assert_eq!(held.len(),2,"the chest held every copy the world has");
+        assert_eq!(world.players[scout.index()].wallet,before+250);
+        assert_eq!(world.players[scout.index()].inventory.get(&AMBER),Some(&2),"one found lying, one from the chest");
+        assert_eq!(told(&world,ChronicleName::ChestOpened).len(),1);
+        // It is not opened twice, and whoever came for it learns better.
+        world.search_place(scout,HOLLOW,EpisodeId(3));
+        assert_eq!(told(&world,ChronicleName::ChestOpened).len(),1);
+        assert_eq!(world.truth(&FactKey {kind:fact,a:0,b:0}),Some(0));
+        world.search_place(late,HOLLOW,EpisodeId(4));
+        assert_eq!(believes(&world,late),Some(0));
+        assert_eq!(told(&world,ChronicleName::ChestEmpty).iter().map(|event|event.actors.clone()).collect::<Vec<_>>(),[vec![late]]);
+        world.search_place(late,HOLLOW,EpisodeId(5));
+        assert_eq!(told(&world,ChronicleName::ChestEmpty).len(),1,"the walk for nothing is told once");
+        // A key in hand teaches where it comes from, and its taking is told.
+        let source=world.content.runtime.fact(FactName::KeySource).unwrap();
+        assert!(world.players[novice.index()].beliefs.iter().any(|belief|belief.key==(FactKey {kind:source,a:u32::from(AMBER.0),b:0})&&belief.value==i32::from(HOLLOW.0)));
+        assert!(told(&world,ChronicleName::KeyTaken).len()>=3);
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_key_may_be_ordered_before_it_exists_and_its_taking_is_told_with_the_order() {
+        let mut world=world();let (customer,hunter)=(PlayerId(0),PlayerId(1));
+        let due=Window {start:SimTime(world.time.0+2*1440),end:SimTime(world.time.0+2*1440+360)};
+        let order=|window:Window|Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount:180}]},want:Bundle {goods:vec![Good::Items {kind:AMBER,qty:1}]},at:TOWN,window};
+        assert_eq!(world.propose(customer,hunter,order(Window {start:world.time,end:SimTime(world.time.0+60)}),None),Err(Failure::MissingItems),"a key for now has to be in hand");
+        world.propose(customer,hunter,order(due.clone()),None).unwrap();
+        let message=*world.players[hunter.index()].inbox.last().unwrap();world.reply(hunter,message,true).unwrap();
+        let commitment=*world.players[hunter.index()].commitments.last().unwrap();
+        assert_eq!(world.wants_key(hunter,AMBER),Some(Some(commitment)),"it is the hunter's to find");
+        assert_eq!(world.wants_key(customer,AMBER),None);
+        world.players[hunter.index()].body.location=HOLLOW;
+        world.search_place(hunter,HOLLOW,EpisodeId(1));
+        let taken=told(&world,ChronicleName::KeyTaken);
+        assert_eq!(taken.iter().map(|event|(event.actors.clone(),event.commitment,event.value)).collect::<Vec<_>>(),[(vec![hunter],Some(commitment),i32::from(AMBER.0))]);
+        assert_eq!(world.wants_key(hunter,AMBER),None);
+        // Brought to the place on the day, it is the customer's, who now knows where it came from.
+        world.players[hunter.index()].body.location=TOWN;world.time=due.start;
+        world.settle_commitments(hunter);
+        assert_eq!((world.players[customer.index()].inventory.get(&AMBER),world.players[hunter.index()].inventory.get(&AMBER).copied().unwrap_or(0)),(Some(&1),0));
+        assert_eq!((world.players[customer.index()].wallet,world.players[hunter.index()].wallet),(120,480));
+        let source=world.content.runtime.fact(FactName::KeySource).unwrap();
+        assert!(world.players[customer.index()].beliefs.iter().any(|belief|belief.key.kind==source&&belief.source==Source::Told(hunter)));
+        world.validate_invariants().unwrap();
+    }
+
+    /// How a creature of `parts` left a fight: these parts crippled, and these gone.
+    fn fallen(broken:&[usize],gone:&[usize])->Carryover {
+        let part=|index:&usize|a2_battle::PartId(u8::try_from(*index).unwrap());
+        Carryover {actor:a2_battle::ActorId(1),vitality:0,vitality_max:100,vitality_start:100,blood:0,gauges:Vec::new(),
+            injuries:gone.iter().map(|index|a2_battle::Injury {part:part(index),wound:None,severity:3,permanent:true,treated:false,prosthetic:None}).collect(),
+            integrity:Vec::new(),dropped:Vec::new(),broken:broken.iter().map(part).collect(),consumed:Vec::new(),proficiency:Vec::new(),alive:false,status:a2_battle::LifeState::Dead,statuses:Vec::new(),kills:0}
+    }
+
+    #[test]
+    fn a_key_falls_only_from_a_body_the_fight_left_as_its_harvest_asks_and_a_party_fights_for_it() {
+        const BOAR:MonsterId=MonsterId(0);
+        let battle=crate::combat::tests::battle_pack();
+        let mut content=crate::combat::tests::fixture_content(2);
+        let body={let links=crate::bridge::Links::new(&content,battle);&battle.bodies[battle.species[links.monsters[BOAR.index()].expect("the boar has a fighting side").index()].body.index()]};
+        // A part with something below it, and the part below: taking the first off takes the second with it.
+        let leaf=body.parts.iter().position(|part|part.parent.is_some_and(|parent|body.parts[parent.index()].parent.is_some())).or_else(||body.parts.iter().position(|part|part.parent.is_some())).expect("a body has more than a trunk");
+        let above=body.parts[leaf].parent.unwrap().index();
+        let other=(0..body.parts.len()).find(|index|*index!=leaf&&*index!=above&&body.parts[*index].parent.map(|parent|parent.index())!=Some(leaf)).expect("a body has a third part");
+        let key=|raw:u16,state:HarvestState|{let id=ItemKindId(raw);(ItemKindDef {id,name:format!("key-{raw}"),kind:ItemKind::Key,rarity:ItemRarity::Rare,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:50,weapon_type:None},
+            KeyDef {item:id,describe:String::new(),from:Origin::Drop(BOAR),harvest:Some(HarvestDef {part:body.parts[leaf].name.clone(),state}),chance:Permille::ONE})};
+        let (intact,broken,severed)=(ItemKindId(4),ItemKindId(5),ItemKindId(6));
+        for (item,def) in [key(4,HarvestState::Intact),key(5,HarvestState::Broken),key(6,HarvestState::Severed)] {content.items.push(item);content.keys.push(def);}
+        content.facts.push(FactKindDef {id:FactKindId(0),name:"key-source".into(),args:vec![FactType::Item],value:FactType::Location,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:10,lie_allowed:true,truth:Some("key-source".into()),track:false,floor:1,cap:16});
+        for name in ["key-taken","harvest-spoiled"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:"{p0}".into(),magnitude_curve:None});}
+        let mut world=crate::combat::tests::world_of(&content);
+        let yields=|world:&World,carry:&Carryover|[intact,broken,severed].map(|kind|world.body_yields(BOAR,kind,carry));
+        assert_eq!(yields(&world,&fallen(&[],&[])),[true,false,false],"left alone, the part is whole");
+        assert_eq!(yields(&world,&fallen(&[other],&[])),[true,false,false],"what happened elsewhere on the body does not count");
+        assert_eq!(yields(&world,&fallen(&[leaf],&[])),[false,true,false],"smashed is not taken off");
+        assert_eq!(yields(&world,&fallen(&[leaf],&[leaf])),[false,true,true]);
+        assert_eq!(yields(&world,&fallen(&[],&[above])),[false,true,true],"gone with what it grew from");
+        assert!(world.body_yields(BOAR,ItemKindId(1),&fallen(&[leaf],&[leaf])),"anything but a key falls from any body");
+        // Each fallen creature is judged by its own body, and a key it yields goes to whoever is after it.
+        let (leader,seeker)=(PlayerId(0),PlayerId(1));
+        world.players[seeker.index()].quests.push(QuestId(0));
+        std::sync::Arc::make_mut(&mut world.content).quests.push(QuestDef {id:QuestId(0),name:"wanted".into(),location:LocationId(0),needs:severed,quantity:1,reward:ItemKindId(0),teaches:Vec::new()});
+        assert_eq!((world.wants_key(seeker,severed),world.wants_key(leader,severed)),(Some(None),None));
+        let mut rng=stream(1,RngTag::Drop,0,0);let mut spoiled=Vec::new();
+        world.key_drops(&[leader,seeker],LocationId(0),BOAR,&fallen(&[leaf],&[]),&mut rng,&mut spoiled);
+        assert_eq!(spoiled,[severed],"someone there wanted what this body could no longer give");
+        assert_eq!((world.players[leader.index()].inventory.get(&broken).copied().unwrap_or(0)+world.players[seeker.index()].inventory.get(&broken).copied().unwrap_or(0),world.players[seeker.index()].inventory.get(&severed)),(1,None));
+        world.note_spoiled(&[leader,seeker],LocationId(0),&spoiled);
+        assert_eq!(told(&world,ChronicleName::HarvestSpoiled).iter().map(|event|(event.actors.clone(),event.value)).collect::<Vec<_>>(),[(vec![seeker],i32::from(severed.0))]);
+        world.key_drops(&[leader,seeker],LocationId(0),BOAR,&fallen(&[leaf],&[leaf]),&mut rng,&mut Vec::new());
+        assert_eq!(world.players[seeker.index()].inventory.get(&severed),Some(&1),"it went to the one who wanted it, whoever's turn it was");
+        // The leader says how to fight for it only once they know what the key needs.
+        world.players[seeker.index()].inventory.remove(&severed);
+        assert!(world.monster_orders(&[leader,seeker],BOAR).is_empty(),"the leader does not know what it takes");
+        world.learn_key_source(leader,severed,Source::Told(seeker),Permille::ONE);
+        assert_eq!(world.monster_orders(&[leader,seeker],BOAR),[Order::FocusPart(body.parts[leaf].name_tag)]);
+        world.players[seeker.index()].quests.clear();
+        assert!(world.monster_orders(&[leader,seeker],BOAR).is_empty(),"nobody is after it now");
+        // A part to be left whole sends the blows to the largest part that is neither it nor joined to it.
+        world.players[seeker.index()].quests.push(QuestId(0));std::sync::Arc::make_mut(&mut world.content).quests[0].needs=intact;
+        world.learn_key_source(leader,intact,Source::Told(seeker),Permille::ONE);
+        let [Order::FocusPart(aimed)]=world.monster_orders(&[leader,seeker],BOAR)[..] else {panic!("one order is given");};
+        let aimed=body.parts.iter().position(|part|part.name_tag==aimed).unwrap();
+        assert!(aimed!=leaf&&aimed!=above&&body.parts[aimed].parent.map(|parent|parent.index())!=Some(leaf));
+    }
+
+    #[test]
+    fn a_shop_that_lists_bulk_sells_it_as_stock_and_nobody_is_told_its_price_as_a_fact() {
+        let mut content=pack();
+        content.vendors[0].stock.push(VendorStockDef {item:IRON,price:150});
+        content.facts.push(FactKindDef {id:FactKindId(u16::try_from(content.facts.len()).unwrap()),name:"vendor-price".into(),args:vec![FactType::Location,FactType::Item],value:FactType::Col,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:Some("vendor-price".into()),track:false,floor:1,cap:16});
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+        let me=PlayerId(0);
+        act(&mut world,me,Act::Buy {vendor:VendorId(0),item:IRON,qty:2}).unwrap();
+        assert_eq!((world.players[me.index()].making.stocks[Stock::Metal.index()],world.players[me.index()].inventory.get(&IRON),world.players[me.index()].wallet),(8,None,0));
+        world.observe_facts(me);
+        let fact=world.content.runtime.fact(FactName::VendorPrice).unwrap();
+        let priced:Vec<u32>=world.players[me.index()].beliefs.iter().filter(|belief|belief.key.kind==fact).map(|belief|belief.key.b).collect();
+        assert_eq!(priced,[1],"only what is sold as a thing");
     }
 }

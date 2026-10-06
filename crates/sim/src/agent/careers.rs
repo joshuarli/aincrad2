@@ -123,7 +123,7 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
         Condition::NoSafeHuntingZone => hunting_zone(view, content, true).is_none(),
         Condition::RaidLevelReady => u16::from(view.me.level) >= content.tuning.raid_min_level,
         Condition::UpgradeMaterialsOwned => upgrade_deficit(view, content) == 0,
-        Condition::QuestItemsOwned => view.me.quests.iter().any(|quest| quest.accepted && !quest.completed && quest_ready(view, quest)),
+        Condition::QuestItemsOwned => view.me.quests.iter().any(|quest| quest.accepted && !quest.completed && quest_ready(view, content, quest)),
         Condition::SourceExhausted => view.last_outcome.as_ref().is_some_and(|outcome| matches!(outcome.action, Action::Hunt { .. })
             && outcome.encounters_won == 0 && outcome.xp == 0 && outcome.col <= 0 && outcome.loot.is_empty()),
         Condition::NoProfitableTrade => {
@@ -141,6 +141,14 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
                             if source.value >= 0 && i64::from(quote.sell_price) > i64::from(source.value) { return false; }
                         }
                     }
+                }
+            }
+            // Bulk bought by the unit elsewhere is worth carrying here if this town pays more for it.
+            if let (Some(market), Some(kind)) = (&view.here.life.market, fact_kind(content, FactName::StockPrice)) {
+                for source in view.beliefs.iter().filter(|belief| belief.fact.kind == kind && belief.fact.a != u32::from(view.me.location.0)) {
+                    let Some(paid) = usize::try_from(source.fact.b).ok().and_then(|stock| market.sell.get(stock)) else { continue; };
+                    compared = true;
+                    if source.value >= 0 && i64::from(*paid) > i64::from(source.value) { return false; }
                 }
             }
             if let Some(kind) = fact_kind(content, FactName::MarketPrice) {

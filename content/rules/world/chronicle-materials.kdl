@@ -52,6 +52,11 @@ chronicle "book-copied" {
     template "{p0} copied {held} out by hand at {loc}."
 }
 
+chronicle "book-found" {
+    significance 500
+    template "{p0} came on {held} at {loc}."
+}
+
 chronicle "book-lost" {
     significance 600
     template "{held} lay where {p0} fell at {loc}, with nobody to carry it out."

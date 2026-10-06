@@ -170,7 +170,7 @@ impl Reader<'_> {
         lines
     }
     fn quest(&self,quest:&QuestStatus)->String {
-        format!("{} ({}) at {}: bring {} ×{} for {}{}",self.content().quests[quest.quest.index()].name,quest.quest.0,self.place(quest.location),self.kind(quest.needs.kind),quest.needs.qty,self.kind(quest.reward),
+        format!("{} ({}) at {}: bring {} ×{} for {}{}",quest.description,quest.quest.0,self.place(quest.location),self.kind(quest.needs.kind),quest.needs.qty,self.kind(quest.reward),
             if quest.completed {", done"} else if quest.accepted {", taken"} else {""})
     }
     fn mind(&self)->Vec<String> {

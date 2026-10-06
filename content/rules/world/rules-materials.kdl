@@ -31,4 +31,14 @@ materials-rules "world" {
     order-markup 3000
     // A reader asks another reader for six tenths of what the shop charges for a book.
     book-resale 600
+    // Half of what someone has to spare may go on a book they can learn from, or on the
+    // bulk their next tempering is short of.
+    purchase-share 500
+    // A hunter after a key to order hunts two hours at a time, as for anything else.
+    hunt-hours 2
+    // A temperament past six tenths decides what is done with a book: the greedy sell,
+    // the warm lend, the curious copy.
+    leaning 600
+    // What an errand pays for the pantry is good: neither the best nor the worst of it.
+    errand-grade 3
 }

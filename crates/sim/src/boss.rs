@@ -153,6 +153,7 @@ impl World {
             let winner=outcome.contribution.iter().filter(|share|share.last_hit).find_map(|share|standing(share.actor))
                 .or_else(||outcome.contribution.iter().filter_map(|share|standing(share.actor).map(|id|(share.damage_share,std::cmp::Reverse(id)))).max().map(|(_,id)|id.0))
                 .unwrap_or(living[0]);
+            self.find_book(winner,location);
             let item=self.create_item(boss.reward,winner);
             if self.players[winner.index()].unique_items.len()>16 {self.transfer_item(item,ItemOwner::Location(location));}
             let last=self.record(ChronicleName::LastAttack,vec![winner],location,Some(item),None,i32::from(boss.id.0));

@@ -49,6 +49,7 @@ names!(ChronicleName {
     Abandoned => "abandoned",
     BookBought => "book-bought",
     BookCopied => "book-copied",
+    BookFound => "book-found",
     BookLent => "book-lent",
     BookLost => "book-lost",
     BookRead => "book-read",
@@ -748,7 +749,7 @@ impl Content {
         for name in ScaleName::ALL { if self.runtime.scale(*name).is_none() { return Err(format!("missing runtime scale {}", name.name())); } }
         // What bulk, keys, books and chests are known by, recorded as and done through.
         for name in &[FactName::ChestUnopened, FactName::KeySource, FactName::StockPrice] { if self.runtime.fact(*name).is_none() { return Err(format!("missing runtime fact {}", name.name())); } }
-        for name in &[ChronicleName::BookBought, ChronicleName::BookCopied, ChronicleName::BookLent, ChronicleName::BookLost, ChronicleName::BookRead, ChronicleName::BookReturned, ChronicleName::BookSold, ChronicleName::ChestEmpty, ChronicleName::ChestOpened, ChronicleName::HarvestSpoiled, ChronicleName::KeyTaken, ChronicleName::LastReaderDied, ChronicleName::LessonGiven] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
+        for name in &[ChronicleName::BookBought, ChronicleName::BookCopied, ChronicleName::BookFound, ChronicleName::BookLent, ChronicleName::BookLost, ChronicleName::BookRead, ChronicleName::BookReturned, ChronicleName::BookSold, ChronicleName::ChestEmpty, ChronicleName::ChestOpened, ChronicleName::HarvestSpoiled, ChronicleName::KeyTaken, ChronicleName::LastReaderDied, ChronicleName::LessonGiven] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
         if self.runtime.rel_rule(RelRuleName::TaughtMe).is_none() { return Err("missing runtime relationship rule taught-me".into()); }
         for name in &[VerbName::BuyStock, VerbName::SellStock] { if self.runtime.verb(*name).is_none() { return Err(format!("missing runtime verb {}", name.name())); } }
         Ok(())

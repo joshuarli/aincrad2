@@ -1,0 +1,277 @@
+//! What bulk, keys, books and chests would have a person do now: read what they hold
+//! and can follow, pass on a book they have no more use for, take an errand worth
+//! taking, go after a key they have promised or want, ask a hunter for one, walk to a
+//! chest they know of and can open, and teach what they know.
+
+use a2_base::ids::*;
+use a2_base::SimTime;
+use a2_content::runtime::{CareerName, Condition, FactName, SkillName, TraitName};
+use a2_content::stats::Stat;
+use a2_content::{BookDef, Content, ItemKind, Origin};
+use a2_protocol::{Act, Action, Bundle, CommitmentState, CommitmentStatus, Good, ObligationDuty, ObligationState, Proposal, Window};
+use crate::agent::life::Candidate;
+use crate::agent::{belief, bill_short, can_propose, fact_kind, now, risk, route, trait_value, uncommitted_col, Deliberation};
+use crate::view::AgentView;
+
+/// How much each thing matters beside the rest of daily life. They are ranks, not
+/// measures: what is done in passing with a thing in hand comes first, a promise before
+/// a wish, and what is merely tidy last.
+const READ:i32=900;
+const THIRD_SLOT:i32=850;
+const WITHDRAW:i32=800;
+const TAKE_ERRAND:i32=700;
+const BUY_BOOK:i32=600;
+const BUY_STOCK:i32=550;
+const FILL_ORDER:i32=500;
+const OPEN_CHEST:i32=450;
+const SEEK_KEY:i32=420;
+const PLACE_ORDER:i32=400;
+const TEACH:i32=350;
+const PASS_ON_BOOK:i32=250;
+
+fn proficiency(view:&AgentView<'_>,skill:SkillId)->Option<u16> {view.me.skills.iter().find(|held|held.skill==skill).map(|held|held.proficiency.get())}
+fn follows(view:&AgentView<'_>,book:&BookDef)->bool {book.craft.is_none_or(|craft|proficiency(view,craft).is_some_and(|held|held>=book.min_proficiency))}
+fn knows(view:&AgentView<'_>,recipe:RecipeId)->bool {view.me.making.recipes.binary_search(&recipe).is_ok()}
+fn teaches_new(view:&AgentView<'_>,book:&BookDef)->bool {book.teaches.iter().any(|recipe|!knows(view,*recipe))}
+fn holds(view:&AgentView<'_>,kind:ItemKindId)->u32 {view.me.inventory.iter().filter(|entry|entry.kind==kind).map(|entry|u32::from(entry.qty)).sum()}
+fn leans(view:&AgentView<'_>,content:&Content,name:TraitName)->bool {trait_value(view,content,name)>=i32::from(content.materials_rules.leaning)}
+/// What a book is worth between two people: what a shop asks for it, or failing that
+/// what the item itself is priced at.
+pub(in crate::agent) fn book_worth(content:&Content,book:&BookDef)->u32 {
+    let item=&content.items[book.item.index()];
+    u32::from(book.price.unwrap_or(0)).max(u32::from(item.buy_price)).max(u32::from(item.sell_price))
+}
+/// Whether someone is believed to practise a craft well enough for `floor`.
+fn practises(view:&AgentView<'_>,content:&Content,player:PlayerId,craft:SkillId,floor:u16)->bool {
+    belief(view,content,FactName::PlayerSkill,player.0,u32::from(craft.0)).is_some_and(|held|held.value>0&&held.value>=i32::from(floor))
+}
+fn refused_me(view:&AgentView<'_>,player:PlayerId)->bool {
+    view.relationships.iter().find(|edge|edge.player==player).is_some_and(|edge|edge.memories.iter().any(|memory|memory.class.refused_my_proposal))
+}
+fn friend(view:&AgentView<'_>,player:PlayerId)->bool {view.relationships.iter().any(|edge|edge.player==player&&edge.friend)}
+fn open(commitment:&CommitmentStatus)->bool {matches!(commitment.state,CommitmentState::Proposed|CommitmentState::Accepted|CommitmentState::Active)}
+/// What the person's next tempering asks for, as their weapon stands.
+fn tempering<'a>(view:&AgentView<'_>,content:&'a Content)->&'a [(ItemKindId,u16)] {
+    let plus=view.me.weapon.as_ref().map_or(1,|weapon|u16::from(weapon.plus)+1);
+    content.upgrades.iter().find(|upgrade|upgrade.plus==plus).map_or(&[],|upgrade|upgrade.needs.as_slice())
+}
+/// Whether the person means to temper their weapon: only then is its bill worth buying toward.
+fn means_to_temper(view:&AgentView<'_>,content:&Content)->bool {
+    view.mind.goals.iter().any(|goal|content.runtime.goal_complete(goal.kind)==Condition::WeaponPlusAtLeast)
+}
+
+/// What a lesson is worth to whoever is offered it: something for a recipe they could
+/// follow and do not know, by what its book would cost them, less the fee.
+pub(in crate::agent) fn lesson_value(view:&AgentView<'_>,content:&Content,recipe:RecipeId,fee:u32)->i32 {
+    let Some(def)=content.recipes.get(recipe.index()) else {return -1000;};
+    let able=match content.book_of(recipe) {Some(book)=>follows(view,book),None=>proficiency(view,def.craft).is_some()};
+    if knows(view,recipe)||!able||fee>uncommitted_col(view) {return -1000;}
+    let worth=content.book_of(recipe).map_or(u32::from(content.materials_rules.lesson_fee),|book|book_worth(content,book));
+    i32::try_from((i64::from(worth)-i64::from(fee)).clamp(-1000,1000)).expect("clamped")+500
+}
+/// What the loan of a book is worth to whoever is offered it: a good deal if they
+/// could read it and learn from it, and nothing they want otherwise.
+pub(in crate::agent) fn loan_value(view:&AgentView<'_>,content:&Content,item:ItemId)->i32 {
+    let offered=view.commitments.iter().flat_map(|commitment|&commitment.offered_items).find(|offered|offered.item==item).map(|offered|offered.kind);
+    match offered.and_then(|kind|content.book(kind)) {Some(book) if follows(view,book)&&teaches_new(view,book)=>1000,_=>-1000}
+}
+
+pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
+    let mut offered=Vec::new();
+    // A pack that has no rules for any of this has nothing to do about it.
+    if content.materials_rules.third_slot_level==0&&content.books.is_empty()&&content.keys.is_empty()&&content.chests.is_empty()&&content.stock_markets.is_empty()&&content.errands.is_empty() {return offered;}
+    books(view,content,&mut offered);
+    third_slot(view,content,&mut offered);
+    errands(view,content,&mut offered);
+    buy_stock(view,content,&mut offered);
+    keys(view,content,&mut offered);
+    chests(view,content,&mut offered);
+    teach(view,content,&mut offered);
+    offered
+}
+
+/// A book in hand that can be followed is read. One that cannot be used, or has been
+/// read, or is a second copy, is the holder's to dispose of as they are inclined: the
+/// greedy sell it, the warm lend it to a friend, the curious copy what may be copied,
+/// and anyone sells a copy they have no need of. Everyone else keeps what they have.
+fn books(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
+    if content.books.is_empty() {return;}
+    let safe=content.locations[view.me.location.index()].safe;
+    let mut last=None;
+    for entry in view.me.inventory.iter() {
+        let (Some(item),Some(book))=(entry.item,content.book(entry.kind)) else {continue;};
+        if follows(view,book)&&teaches_new(view,book) {offered.push(Candidate {score:READ,acts:vec![Act::Read {item}],action:None});return;}
+        // One copy of a kind is enough to decide about at a time.
+        if last.replace(entry.kind)==Some(entry.kind) {continue;}
+        // Lent to them: it goes back when the loan settles, and is not theirs to pass on.
+        if view.commitments.iter().any(|commitment|open(commitment)&&matches!(commitment.proposal,Proposal::Loan {item:lent,..} if lent==item)) {continue;}
+        let Some(craft)=book.craft else {continue;};
+        let spare=holds(view,entry.kind)>1;
+        // A book for a craft they practise but cannot follow yet is kept until they can.
+        if !spare&&proficiency(view,craft).is_some()&&teaches_new(view,book) {continue;}
+        let reader=view.here.players.iter().map(|player|player.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player))
+            .find(|player|practises(view,content,*player,craft,book.min_proficiency)||friend(view,*player));
+        if (spare||leans(view,content,TraitName::Greed))&&let Some(buyer)=reader {
+            let price=u32::try_from(a2_base::fixed::mul_div(i64::from(book_worth(content,book)),i64::from(content.materials_rules.book_resale),1000).max(1)).expect("a price fits");
+            let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item}]},want:Bundle {goods:vec![Good::Col {amount:price}]},at:view.me.location,window:crate::agent::window(view,content)};
+            if can_propose(view,content,buyer,&proposal) {offered.push(Candidate {score:PASS_ON_BOOK,acts:vec![Act::Propose {to:buyer,proposal,via:None}],action:None});return;}
+        } else if leans(view,content,TraitName::Sociability)&&safe&&let Some(borrower)=reader.filter(|player|friend(view,*player)) {
+            let proposal=Proposal::Loan {item,at:view.me.location,window:Window {start:now(view),end:now(view).plus_minutes(u32::from(content.materials_rules.loan_minutes))}};
+            if can_propose(view,content,borrower,&proposal) {offered.push(Candidate {score:PASS_ON_BOOK,acts:vec![Act::Propose {to:borrower,proposal,via:None}],action:None});return;}
+        } else if leans(view,content,TraitName::Curiosity)&&safe&&!spare&&book.copies.is_none()&&!teaches_new(view,book)
+            &&let Some(page)=content.items.iter().find(|kind|kind.kind==ItemKind::Page)&&holds(view,page.id)>0 {
+            // Someone who has read a book and has the patience makes a second copy of it.
+            offered.push(Candidate {score:PASS_ON_BOOK,acts:Vec::new(),action:Some(Action::CopyGuide {item})});return;
+        }
+    }
+    // A shop's book for a craft they practise, which would teach them something, is worth a share of what they have to spare.
+    let budget=u32::try_from(a2_base::fixed::mul_div(i64::from(uncommitted_col(view)),i64::from(content.materials_rules.purchase_share),1000)).expect("no more than is held");
+    for vendor in &view.here.vendors {
+        for quote in &vendor.stock {
+            let Some(book)=content.book(quote.kind) else {continue;};
+            if book.craft.is_none()||!follows(view,book)||!teaches_new(view,book)||quote.buy_price>budget||holds(view,quote.kind)>0 {continue;}
+            offered.push(Candidate {score:BUY_BOOK,acts:vec![Act::Buy {vendor:vendor.vendor,item:quote.kind,qty:1}],action:None});return;
+        }
+    }
+}
+
+/// The third slot goes to the craft of a book in hand, or to Searching for someone who
+/// knows of a chest or is curious by nature. Anyone else keeps it free.
+fn third_slot(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
+    let opens=content.materials_rules.third_slot_level;
+    if opens==0||view.me.level<opens||view.me.skills.iter().any(|held|held.slot==2) {return;}
+    let free=|skill:SkillId|proficiency(view,skill).is_none();
+    let craft=view.me.inventory.iter().filter(|entry|entry.item.is_some()).filter_map(|entry|content.book(entry.kind)).filter_map(|book|book.craft).find(|craft|free(*craft));
+    let searching=content.runtime.skill(SkillName::Searching).filter(|skill|free(*skill)).filter(|_|known_chests(view,content).next().is_some()||leans(view,content,TraitName::Curiosity));
+    if let Some(skill)=craft.or(searching) {offered.push(Candidate {score:THIRD_SLOT,acts:vec![Act::SetSkillSlot {slot:2,skill}],action:None});}
+}
+
+/// Whether a key is one the person is after for themself: for the next tempering of
+/// their weapon or for a quest they have taken.
+fn wanted_keys<'a>(view:&'a AgentView<'_>,content:&'a Content)->impl Iterator<Item=(ItemKindId,u16)>+'a {
+    tempering(view,content).iter().copied().filter(|_|means_to_temper(view,content)).chain(view.me.quests.iter().filter(|quest|quest.accepted&&!quest.completed).map(|quest|(quest.needs.kind,quest.needs.qty)))
+        .filter(|(kind,qty)|content.key(*kind).is_some()&&holds(view,*kind)<u32::from(*qty))
+}
+
+/// An errand offered here is taken by whoever already holds what it asks, or wants
+/// what it gives: a book they could learn from, or a key they are after.
+fn errands(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
+    if content.errands.is_empty() {return;}
+    for quest in view.here.quest_givers.iter().filter(|quest|!quest.accepted&&!quest.completed) {
+        let Some(errand)=content.errand(quest.quest) else {continue;};
+        let learns=errand.reward_book.and_then(|book|content.book(book)).is_some_and(|book|book.craft.is_some_and(|craft|proficiency(view,craft).is_some())&&teaches_new(view,book));
+        let sought=errand.reward_key.is_some_and(|key|wanted_keys(view,content).any(|(wanted,_)|wanted==key));
+        if learns||sought||bill_short(view,content,&errand.needs).is_empty() {offered.push(Candidate {score:TAKE_ERRAND,acts:vec![Act::TakeQuest {quest:quest.quest}],action:None});return;}
+    }
+}
+
+/// Someone who means to temper their weapon and is short only of bulk buys the rest by
+/// the unit where a town sells it, out of a share of what they have to spare.
+fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
+    let (Some(market),Some(vendor))=(&view.here.life.market,view.here.vendors.first()) else {return;};
+    if !means_to_temper(view,content) {return;}
+    let short=bill_short(view,content,tempering(view,content));
+    if short.is_empty()||short.iter().any(|(kind,_)|content.material(*kind).is_none()) {return;}
+    let mut cost=0u64;let mut acts=Vec::new();
+    for (kind,missing) in short {
+        let material=content.material(kind).expect("only bulk is short");
+        let amount=material.worth.saturating_mul(missing);
+        cost+=u64::from(market.buy[material.stock.index()])*u64::from(amount);
+        acts.push(Act::BuyStock {vendor:vendor.vendor,stock:material.stock,amount});
+    }
+    let budget=a2_base::fixed::mul_div(i64::from(uncommitted_col(view)),i64::from(content.materials_rules.purchase_share),1000);
+    if i64::try_from(cost).is_ok_and(|cost|cost<=budget) {offered.push(Candidate {score:BUY_STOCK,acts,action:None});}
+}
+
+/// Where a key is believed to come from, if it is somewhere the person would go.
+fn source(view:&Deliberation,content:&Content,key:ItemKindId)->Option<LocationId> {
+    let held=belief(view,content,FactName::KeySource,u32::from(key.0),0)?;
+    let location=LocationId(u16::try_from(held.value).ok()?);
+    (location.index()<content.locations.len()&&risk(view,content,location)<=0).then_some(location)
+}
+/// The keys this person has promised and does not hold, each with the promise.
+fn promised<'a>(view:&'a AgentView<'_>,content:&'a Content)->impl Iterator<Item=(&'a CommitmentStatus,ItemKindId)>+'a {
+    view.commitments.iter().filter(|commitment|matches!(commitment.state,CommitmentState::Accepted|CommitmentState::Active)).flat_map(move |commitment|{
+        commitment.obligations.iter().filter(|duty|duty.player==view.me.id&&duty.state==ObligationState::Pending).filter_map(|duty|match &duty.duty {ObligationDuty::Give {goods}=>Some(goods),_=>None})
+            .flat_map(|bundle|&bundle.goods).filter_map(move |good|match good {Good::Items {kind,qty} if content.key(*kind).is_some()&&holds(view,*kind)<u32::from(*qty)=>Some((commitment,*kind)),_=>None})
+    })
+}
+/// Whether the person could be asked for a key they do not hold: they know where it
+/// comes from and would go there.
+pub(in crate::agent) fn could_hunt(view:&Deliberation,content:&Content,key:ItemKindId)->bool {source(view,content,key).is_some()}
+/// What is done at the place a key comes from to get one: a search where it lies
+/// about, a hunt where something carries it.
+fn seek(content:&Content,key:ItemKindId)->Action {
+    if matches!(content.key(key).map(|def|def.from),Some(Origin::Find(_)|Origin::Chest(_))) {Action::Explore} else {Action::Hunt {hours:content.materials_rules.hunt_hours}}
+}
+
+fn keys(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
+    if content.keys.is_empty() {return;}
+    // A key promised and not yet in hand is gone for where it is to be had, until
+    // there is no longer time to get it there: then the promise is given back.
+    for (commitment,key) in promised(view,content) {
+        let Some(window)=&commitment.window else {continue;};
+        let back=commitment.location.and_then(|at|route(view,content,at)).map_or(u32::MAX,|(_,minutes)|minutes);
+        let Some(from)=source(view,content,key) else {continue;};
+        let there=route(view,content,from);
+        let late=now(view).plus_minutes(back.saturating_add(u32::from(content.materials_rules.hunt_hours)*60))>=window.start;
+        if late||there.is_none() {
+            if now(view)<window.start {offered.push(Candidate {score:WITHDRAW,acts:vec![Act::Withdraw {commitment:commitment.id}],action:None});}
+            continue;
+        }
+        let action=if from!=view.me.location {Action::Travel {to:there.expect("checked").0}} else {seek(content,key)};
+        offered.push(Candidate {score:FILL_ORDER,acts:Vec::new(),action:Some(action)});
+        return;
+    }
+    let Some((key,qty))=wanted_keys(view,content).next() else {return;};
+    // A key wanted for themself and lying about the place they stand in is searched for.
+    // One that something carries is hunted as anything else is, by the plan that brought them.
+    if source(view,content,key)==Some(view.me.location)&&matches!(seek(content,key),Action::Explore) {offered.push(Candidate {score:SEEK_KEY,acts:Vec::new(),action:Some(Action::Explore)});return;}
+    // Otherwise it is asked of a hunter who is here, to be brought by a day agreed.
+    if !content.locations[view.me.location.index()].safe {return;}
+    let asked=|commitment:&CommitmentStatus|matches!(&commitment.proposal,Proposal::Exchange {want,..} if want.goods.iter().any(|good|matches!(good,Good::Items {kind,..} if *kind==key)));
+    if view.commitments.iter().any(|commitment|commitment.proposer==view.me.id&&open(commitment)&&asked(commitment)) {return;}
+    let hunter=content.runtime.career(CareerName::Hunter);
+    let Some(to)=view.here.players.iter().map(|player|player.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player))
+        .find(|player|hunter.is_some_and(|career|belief(view,content,FactName::PlayerOccupation,player.0,0).is_some_and(|held|held.value==i32::from(career.0)))) else {return;};
+    let item=&content.items[key.index()];
+    let short=qty-u16::try_from(holds(view,key)).expect("fewer than are wanted");
+    let price=u32::try_from(a2_base::fixed::mul_div(i64::from(item.buy_price.max(item.sell_price))*i64::from(short),i64::from(content.materials_rules.order_markup),1000)).expect("a price fits");
+    if price==0||price>uncommitted_col(view) {return;}
+    let start=SimTime(now(view).0+u32::from(content.materials_rules.order_days)*a2_base::time::MINUTES_PER_DAY);
+    let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount:price}]},want:Bundle {goods:vec![Good::Items {kind:key,qty:short}]},at:view.me.location,window:Window {start,end:start.plus_minutes(u32::from(content.tuning.max_episode_minutes))}};
+    if can_propose(view,content,to,&proposal) {offered.push(Candidate {score:PLACE_ORDER,acts:vec![Act::Propose {to,proposal,via:None}],action:None});}
+}
+
+/// The chests this person believes are still to be opened.
+fn known_chests<'a>(view:&'a AgentView<'_>,content:&'a Content)->impl Iterator<Item=&'a a2_content::ChestDef>+'a {
+    let kind=fact_kind(content,FactName::ChestUnopened).filter(|_|!content.chests.is_empty());
+    view.beliefs.iter().filter(move |held|kind.is_some()&&Some(held.fact.kind)==kind&&held.value==1&&held.confidence.get()>=content.tuning.assumption_confidence).filter_map(|held|content.chests.get(held.fact.a as usize))
+}
+/// A chest known of and within the person's skill is walked to and opened.
+fn chests(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
+    if content.chests.is_empty() {return;}
+    let Some(skill)=content.runtime.skill(SkillName::Searching) else {return;};
+    let reach=a2_base::fixed::mul_div(i64::from(proficiency(view,skill).unwrap_or(0)),i64::from(view.stat(content,Stat::Reach(skill),1000).max(0)),1000).min(1000);
+    let nearest=known_chests(view,content).filter(|chest|i64::from(chest.searching_min)<=reach&&risk(view,content,chest.location)<=0)
+        .filter_map(|chest|route(view,content,chest.location).map(|(first,minutes)|(minutes,chest.id,chest.location,first))).min();
+    if let Some((_,_,location,first))=nearest {
+        let action=if location==view.me.location {Action::Explore} else {Action::Travel {to:first}};
+        offered.push(Candidate {score:OPEN_CHEST,acts:Vec::new(),action:Some(action)});
+    }
+}
+
+/// Someone who knows a recipe that no shop's book teaches offers it to a practitioner
+/// of its craft who is here: for nothing to a friend, for the going fee to anyone else.
+fn teach(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
+    if view.me.making.recipes.is_empty()||!content.locations[view.me.location.index()].safe {return;}
+    let rare=|recipe:&RecipeId|content.book_of(*recipe).is_none_or(|book|book.price.is_none());
+    if !view.me.making.recipes.iter().any(rare) {return;}
+    let taught=|pupil:PlayerId,recipe:RecipeId|view.commitments.iter().any(|commitment|commitment.recipient==pupil&&matches!(commitment.proposal,Proposal::Lesson {recipe:known,..} if known==recipe));
+    for pupil in view.here.players.iter().map(|player|player.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player)) {
+        let Some(&recipe)=view.me.making.recipes.iter().filter(|recipe|rare(recipe)).find(|recipe|{let floor=content.book_of(**recipe).map_or(0,|book|book.min_proficiency);practises(view,content,pupil,content.recipes[recipe.index()].craft,floor)&&!taught(pupil,**recipe)}) else {continue;};
+        let fee=if friend(view,pupil) {0} else {u32::from(content.materials_rules.lesson_fee)};
+        let proposal=Proposal::Lesson {recipe,fee,at:view.me.location,window:Window {start:now(view),end:now(view).plus_minutes(u32::from(content.materials_rules.lesson_minutes))}};
+        if can_propose(view,content,pupil,&proposal) {offered.push(Candidate {score:TEACH,acts:vec![Act::Propose {to:pupil,proposal,via:None}],action:None});return;}
+    }
+}
