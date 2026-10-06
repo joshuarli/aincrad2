@@ -60,10 +60,8 @@ impl Travel {
     pub fn col(&self)->u64 {self.sales.iter().map(|sale|u64::from(sale.3)).sum()}
 }
 
-/// The fact a sale was of: a sale records it as the last of its reasons.
-fn sold_fact(event:&a2_sim::state::ChronicleEvent)->Option<FactKey> {
-    match &event.reasons.last()?.reference {ReasonRef::Belief(fact)=>Some(FactKey::from(fact)),_=>None}
-}
+/// The fact a sale transferred, held in the event's typed payload.
+fn sold_fact(event:&a2_sim::state::ChronicleEvent)->Option<FactKey> { event.fact }
 
 /// What acting on something false cost, across a world: each harm the world attributed
 /// to a belief that was not so, with whose word the belief was where a record says.
@@ -74,7 +72,8 @@ pub fn costs(world:&World,content:&Content)->Vec<Cost> {
         let Some(&victim)=event.actors.first() else {continue;};
         let died=matches!(world.players[victim.index()].life,Life::Dead {at,..} if at==event.time);
         for cause in event.reasons.iter().filter_map(|reason|match reason.reference {ReasonRef::Event(cause)=>world.chronicle.get(cause.index()),_=>None}).filter(|cause|cause.kind==used) {
-            let Some((key,believed))=cause.reasons.first().and_then(|reason|match &reason.reference {ReasonRef::Belief(fact)=>Some((FactKey::from(fact),reason.weight)),_=>None}) else {continue;};
+            let Some(key)=cause.fact else {continue;};
+            let Some(believed)=cause.second else {continue;};
             // Whose word it was: the last telling of that value to them before they acted on it, or how they hold it still.
             let told=world.propagation.iter().rev().find(|record|record.learner==victim&&record.key==key&&record.value==believed&&record.time<=cause.time).map(|record|&record.source)
                 .or_else(||world.players[victim.index()].beliefs.iter().find(|belief|belief.key==key&&belief.value==believed).map(|belief|&belief.source));
@@ -253,12 +252,12 @@ mod tests {
         let key=FactKey {kind:danger,a:1,b:0};
         let (victim,teller)=(PlayerId(0),PlayerId(1));
         world.propagation.push(PropagationRecord {time:SimTime(10),learner:victim,key,value:2,confidence:Permille::ONE,source:Source::Told(teller),hops:1});
-        let mut push=|name:ChronicleName,value:i32,reasons:Vec<Reason>|{
+        let mut push=|name:ChronicleName,value:i32,fact:Option<FactKey>,second:Option<i32>,reasons:Vec<Reason>|{
             let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
-            world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.runtime.chronicle(name).unwrap(),actors:vec![victim],location:LocationId(1),reasons,item:None,commitment:None,value,expedition:None});id
+            world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.runtime.chronicle(name).unwrap(),actors:vec![victim],location:LocationId(1),reasons,item:None,commitment:None,value,expedition:None,fact,second});id
         };
-        let used=push(ChronicleName::WrongBeliefUse,5,vec![Reason {reference:ReasonRef::Belief(key.into()),weight:2}]);
-        let harm=push(ChronicleName::MisinformationHarm,37,vec![Reason {reference:ReasonRef::Event(used),weight:1}]);
+        let used=push(ChronicleName::WrongBeliefUse,5,Some(key),Some(2),Vec::new());
+        let harm=push(ChronicleName::MisinformationHarm,37,None,None,vec![Reason {reference:ReasonRef::Event(used),weight:1}]);
         let found=costs(&world,content);
         assert_eq!(found,vec![Cost {key,victim,harm,time:world.time,hp:37,died:false,believed:2,actual:5,from:Some(teller)}]);
         let travels=travels(&world,content);

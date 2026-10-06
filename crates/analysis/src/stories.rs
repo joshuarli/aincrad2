@@ -2,7 +2,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use a2_base::ids::{EventId, PlayerId};
 use a2_content::Content;
 use a2_content::runtime::{CareerName, ChronicleName, FactName};
-use a2_protocol::ReasonRef;
 use a2_sim::World;
 use serde::{Deserialize, Serialize};
 use core::fmt;
@@ -51,7 +50,7 @@ pub fn typed_events(world: &World, content: &Content, program: &a2_story::Progra
 
         let mut fields = std::collections::BTreeMap::new();
         for field in &schema.fields {
-            if let Some(value) = event_field_value(world, content, program, event, &field.name, &field.value_type)? {
+            if let Some(value) = event_field_value(world, content, program, event, field.slot, &field.name, &field.value_type)? {
                 fields.insert(field.name.clone(), value);
             } else if !field.optional {
                 return Err(StoryBridgeError(format!("event {} has no value for required field `{}` in schema `{kind_name}`", event.id.0, field.name)));
@@ -85,62 +84,32 @@ pub fn detections(program: &a2_story::Program, world: &World, content: &Content)
 /// Direct causes use only event and commitment references captured on the event. Memory
 /// ring slots are deliberately not consulted because their contents can change later.
 pub fn recorded_causes(world: &World) -> Result<Vec<Vec<EventId>>, StoryBridgeError> {
-    let mut by_commitment = BTreeMap::<a2_base::ids::CommitmentId, Vec<(u32, EventId)>>::new();
-    let mut ids = BTreeMap::<EventId, (u32, usize)>::new();
-    for (index, event) in world.chronicle.iter().enumerate() {
-        if ids.insert(event.id, (event.time.0, index)).is_some() { return Err(StoryBridgeError(format!("chronicle event id {} is duplicated", event.id.0))); }
-    }
-    let mut result = Vec::with_capacity(world.chronicle.len());
-    for event in &world.chronicle {
-        let mut causes = Vec::new();
-        for reason in &event.reasons {
-            match &reason.reference {
-                ReasonRef::Event(cause) => {
-                    if let Some((time, _)) = ids.get(cause) && (*time, *cause) < (event.time.0, event.id) { causes.push(*cause); }
-                }
-                ReasonRef::Commitment(commitment) => {
-                    causes.extend(by_commitment.get(commitment).into_iter().flatten().filter(|(time, id)| (*time, *id) < (event.time.0, event.id)).map(|(_, id)| *id));
-                }
-                _ => {}
-            }
-        }
-        causes.sort();
-        causes.dedup();
-        result.push(causes);
-        if let Some(commitment) = event.commitment { by_commitment.entry(commitment).or_default().push((event.time.0, event.id)); }
-    }
-    Ok(result)
+    let mut ids=BTreeMap::new();
+    for event in &world.chronicle {if ids.insert(event.id,()).is_some(){return Err(StoryBridgeError(format!("chronicle event id {} is duplicated",event.id.0)));}}
+    Ok(world.chronicle.iter().map(|event|crate::history::direct_cause_ids(world,event)).collect())
 }
 
 fn domain_id(program: &a2_story::Program, name: &str) -> Result<a2_story::DomainId, StoryBridgeError> {
     program.domain_id(name).ok_or_else(|| StoryBridgeError(format!("story program has no `{name}` value domain")))
 }
 
-fn event_field_value(world: &World, content: &Content, program: &a2_story::Program, event: &a2_sim::state::ChronicleEvent, name: &str, ty: &a2_story::ValueType) -> Result<Option<a2_story::Value>, StoryBridgeError> {
+fn event_field_value(world: &World, content: &Content, program: &a2_story::Program, event: &a2_sim::state::ChronicleEvent, slot: a2_story::FieldSlot, name: &str, ty: &a2_story::ValueType) -> Result<Option<a2_story::Value>, StoryBridgeError> {
     use a2_story::Value;
     let entity = |domain: &str, id: u32| -> Result<Value, StoryBridgeError> { Ok(Value::Entity(a2_story::EntityId { domain: domain_id(program, domain)?, id })) };
-    if let Some(item) = event.item {
-        if matches!(ty, a2_story::ValueType::Id(domain) if domain == "item") { return Ok(Some(entity("item", item.0)?)); }
-        if matches!(ty, a2_story::ValueType::Id(domain) if domain == "item-kind") && (name.ends_with("-kind") || name == "item-kind") {
+    let raw = match slot {
+        a2_story::FieldSlot::Item => return event.item.map(|item|entity("item",item.0)).transpose(),
+        a2_story::FieldSlot::ItemKind => if let Some(item)=event.item {
             let kind = world.items.get(item.index()).ok_or_else(|| StoryBridgeError(format!("event {} names unknown item {}", event.id.0, item.0)))?.kind;
-            return Ok(Some(entity("item-kind", u32::from(kind.0))?));
-        }
-    }
-    if matches!(ty, a2_story::ValueType::Id(domain) if domain == "commitment") {
-        return event.commitment.map(|id| entity("commitment", id.0)).transpose();
-    }
-    if matches!(ty, a2_story::ValueType::Fact) {
-        let fact = subject_fact(event);
-        return fact.map(|fact| fact_value(content, program, fact)).transpose().map(|fact| fact.map(Value::Fact));
-    }
-    let raw = if name == "hops" { propagation_for(world, event)?.map(|record| i32::from(record.hops)) }
-        else if matches!(ty, a2_story::ValueType::Number | a2_story::ValueType::Bool)
-            || matches!(ty, a2_story::ValueType::Id(domain) if !matches!(domain.as_str(), "item" | "item-kind" | "commitment")) { Some(event.value) }
-        else { None };
+            return Ok(Some(entity("item-kind",u32::from(kind.0))?));
+        }else{return Ok(None)},
+        a2_story::FieldSlot::Commitment => return event.commitment.map(|id|entity("commitment",id.0)).transpose(),
+        a2_story::FieldSlot::Fact => return event.fact.map(|fact|fact_value(content,program,&a2_protocol::FactRef::from(fact))).transpose().map(|fact|fact.map(Value::Fact)),
+        a2_story::FieldSlot::Value => Some(event.value),
+        a2_story::FieldSlot::Second => event.second,
+    };
     let Some(raw) = raw else { return Ok(None); };
     let value = match ty {
         a2_story::ValueType::Number => Value::Number(raw),
-        a2_story::ValueType::Bool => Value::Bool(raw != 0),
         a2_story::ValueType::Id(domain) => {
             let id = u32::try_from(raw).map_err(|_| StoryBridgeError(format!("event {} has a negative id in `{name}`", event.id.0)))?;
             entity(domain, id)?
@@ -148,19 +117,6 @@ fn event_field_value(world: &World, content: &Content, program: &a2_story::Progr
         _ => return Ok(None),
     };
     Ok(Some(value))
-}
-
-/// Fact-learning and fact-sale writers append their subject after copied intention reasons.
-fn subject_fact(event: &a2_sim::state::ChronicleEvent) -> Option<&a2_protocol::FactRef> {
-    event.reasons.iter().rev().find_map(|reason| match &reason.reference { ReasonRef::Belief(fact) => Some(fact), _ => None })
-}
-
-fn propagation_for<'a>(world: &'a World, event: &a2_sim::state::ChronicleEvent) -> Result<Option<&'a a2_sim::state::PropagationRecord>, StoryBridgeError> {
-    let learner = event.actors.first().copied();
-    let fact = subject_fact(event);
-    let (Some(learner), Some(fact)) = (learner, fact) else { return Ok(None); };
-    let record = world.propagation.iter().find(|record| record.time == event.time && record.learner == learner && record.key.kind.0 == fact.kind.0 && record.key.a == fact.a && record.key.b == fact.b);
-    Ok(record)
 }
 
 fn fact_value(content: &Content, program: &a2_story::Program, fact: &a2_protocol::FactRef) -> Result<a2_story::FactValue, StoryBridgeError> {
@@ -205,13 +161,9 @@ pub fn detect(world: &World, content: &Content) -> Vec<Detection> {
     let mut learned: BTreeMap<_, Option<EventId>> = world.propagation.iter().filter(tracked_hidden)
         .map(|record| ((record.time, record.learner, record.key), None)).collect();
     for event in &world.chronicle {
-        if kind(event) == Some(ChronicleName::FactLearned) && let Some(&learner) = event.actors.first() {
-            for reason in &event.reasons {
-                if let ReasonRef::Belief(fact) = &reason.reference
-                    && let Some(evidence) = learned.get_mut(&(event.time, learner, a2_sim::state::FactKey::from(fact))) {
-                    *evidence = Some(event.id);
-                }
-            }
+        if kind(event) == Some(ChronicleName::FactLearned) && let (Some(&learner),Some(fact)) = (event.actors.first(),event.fact)
+            && let Some(evidence) = learned.get_mut(&(event.time,learner,fact)) {
+            *evidence = Some(event.id);
         }
         match kind(event) {
             Some(ChronicleName::PartyHunt) => {
@@ -220,7 +172,7 @@ pub fn detect(world: &World, content: &Content) -> Vec<Detection> {
                     joint_hunts.entry([members[a],members[b],members[c]]).or_default().push(event.id);
                 }}}
             }
-            Some(ChronicleName::UpgradeSuccess) | Some(ChronicleName::Upgrade) if event.value > 0 && event.actors.len() >= 2 && event.actors[0] != event.actors[1] => {
+            Some(ChronicleName::Upgrade) if event.value > 0 && event.actors.len() >= 2 && event.actors[0] != event.actors[1] => {
                 let entry = upgraded.entry(event.actors[0]).or_default();
                 entry.0.insert(event.actors[1]); entry.1.push(event.id);
             }
@@ -228,9 +180,9 @@ pub fn detect(world: &World, content: &Content) -> Vec<Detection> {
                 let entry = sold.entry(event.actors[0]).or_default();
                 entry.0.insert(event.actors[1]); entry.1.push(event.id);
             }
-            Some(ChronicleName::ProposalRefused) | Some(ChronicleName::CommitmentRefused) | Some(ChronicleName::CareerChange) => {
+            Some(ChronicleName::CommitmentRefused) | Some(ChronicleName::CareerChange) => {
                 let chain = crate::history::causal_chain(world, event.id);
-                let cause = if kind(event) == Some(ChronicleName::ProposalRefused) || kind(event) == Some(ChronicleName::CommitmentRefused) { Some(ChronicleName::CommitmentBroken) } else { Some(ChronicleName::Death) };
+                let cause = if kind(event) == Some(ChronicleName::CommitmentRefused) { Some(ChronicleName::CommitmentBroken) } else { Some(ChronicleName::Death) };
                 if let Some(prior) = chain.iter().find(|prior| {
                     if kind(prior)!=cause || prior.time>=event.time {return false;}
                     if cause==Some(ChronicleName::Death) {return true;}
@@ -320,7 +272,7 @@ mod tests {
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
     }
     fn event(content:&Content,id:u32,name:&str,actors:Vec<PlayerId>,time:u32)->ChronicleEvent {
-        ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:LocationId(0),reasons:vec![],item:None,commitment:None,value:0,expedition:None}
+        ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:LocationId(0),reasons:vec![],item:None,commitment:None,value:0,expedition:None,fact:None,second:None}
     }
     #[test]
     fn town_stayers_use_each_players_actual_post_day_three_attendance() {
@@ -354,7 +306,8 @@ mod tests {
         world.propagation = vec![PropagationRecord { time: SimTime(1), learner: PlayerId(0), key, value: 1, confidence: Permille::ONE, source: Source::Told(PlayerId(1)), hops: 3 }];
         for id in 0..2 {
             let mut learned = event(&content, id, "fact-learned", vec![PlayerId(0)], 1);
-            learned.reasons.push(Reason { reference: ReasonRef::Belief(key.into()), weight: 100 });
+            learned.fact=Some(key);
+            learned.second=Some(3);
             world.chronicle.push(learned);
         }
         let matches = detect(&world, &content);
@@ -375,6 +328,8 @@ mod tests {
             confidence: Permille::ONE, source: Source::Told(PlayerId(1)), hops: 3,
         });
         let mut event = event(&content, 0, "fact-learned", vec![PlayerId(0)], 1);
+        event.fact=Some(learned);
+        event.second=Some(3);
         event.reasons.push(Reason { reference: ReasonRef::Belief(inherited.into()), weight: 500 });
         event.reasons.push(Reason { reference: ReasonRef::Belief(learned.into()), weight: 1000 });
         world.chronicle.push(event);

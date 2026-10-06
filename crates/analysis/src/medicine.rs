@@ -6,15 +6,17 @@ use std::collections::BTreeMap;
 use a2_base::fixed::mul_div;
 use a2_content::runtime::{CareerName, SkillName};
 use a2_content::{Content, RemedyKind};
-use a2_sim::life::medicine::{DEATH_BLED_OUT, DEATH_INFECTION};
 use a2_sim::World;
 
 /// The words a quality of dressing is counted under, crude first.
 const QUALITY:[&str;5]=["crude","rough","sound","good","fine"];
 
 /// What a death that no fight ended is counted as having been caused by.
-pub(crate) fn death_cause(value:i32)->Option<&'static str> {
-    match value {DEATH_BLED_OUT=>Some("bled-out"),DEATH_INFECTION=>Some("infection"),a2_sim::dungeon::DEATH_TRAP=>Some("trap"),_=>None}
+pub(crate) fn death_cause(content:&Content,value:i32)->Option<&'static str> {
+    let noncombat=content.monsters.len().checked_add(content.bosses.len())?;
+    match usize::try_from(value).ok()?.checked_sub(noncombat)? {
+        0=>Some("trap"),1=>Some("bled-out"),2=>Some("infection"),3=>Some("unknown"),_=>None,
+    }
 }
 
 /// Writes `medicine.*`. Nothing is written for a pack with no medicine.

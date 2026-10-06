@@ -1244,7 +1244,7 @@ mod tests {
         // chronicle by hand at minute 500 and the run then goes on for two more days.
         let mut world=World::new(&content,&rules.pack,5);world.run_until(SimTime(500));
         let kind=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id;
-        world.chronicle.push(a2_sim::state::ChronicleEvent {id:EventId(u32::try_from(world.chronicle.len()).unwrap()),time:SimTime(500),kind,actors:vec![PlayerId(0)],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None});
+        world.chronicle.push(a2_sim::state::ChronicleEvent {id:EventId(u32::try_from(world.chronicle.len()).unwrap()),time:SimTime(500),kind,actors:vec![PlayerId(0)],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None,fact:None,second:None});
         let root=std::env::temp_dir().join(format!("a2-floor-then-on-{}",std::process::id()));
         let story=story_pack(&content);
         storage::create(&root,&content,&rules.pack,&rules.text,&story,&world).unwrap();

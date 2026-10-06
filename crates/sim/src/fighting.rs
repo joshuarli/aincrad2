@@ -144,7 +144,7 @@ mod tests {
         content.locations.push(LocationDef {id:labyrinth,name:"warrens".into(),kind:LocationKind::Labyrinth,..content.locations[0].clone()});
         let afraid=ConditionId(u16::try_from(content.conditions.len()).unwrap());
         content.conditions.push(ConditionDef {id:afraid,name:"afraid".into(),title:"Afraid".into(),slot:None,describe:String::new(),lasts_minutes:60,graded:true,modifiers:Vec::new(),in_a_fight:None,then:None});
-        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:ChronicleName::OvercomeByFear.name().into(),significance:1,template:"{p0} lost to fear".into(),magnitude_curve:None});
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:ChronicleName::OvercomeByFear.name().into(),significance:1,template:"{p0} lost to fear".into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});
         content.fighting=FightingDef {afraid:Some(afraid),feared_danger_per_level:1};
         let style=|name:&str,fights_as:&str,needs:Vec<StyleNeed>|StyleDef {name:name.into(),fights_as:fights_as.into(),needs,carries:Vec::new()};
         content.styles=vec![

@@ -761,7 +761,7 @@ mod tests {
         c.floor_lives.push(FloorLifeDef {floor:1,weather:vec![(Weather::Clear,600),(Weather::Rain,400)],weather_note:String::new(),scarce:None,tempering_keys:Vec::new()});
         c.feast_days.push(FeastDayDef {id:FeastDayId(0),name:"midwinter".into(),title:"Midwinter".into(),day_of_year:20,describe:String::new(),served:ItemKindId(1)});
         for name in ["nerve-broken","nerve-mended","lifestyle-earned","lifestyle-lost","outing-kept","outing-broken","spar","feast-kept","feast-alone","grief","vista-found","commitment-proposed","commitment-kept","commitment-broken","commitment-void"] {
-            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});
+            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});
         }
         for (name,affinity) in [("commitment-kept",0),("commitment-broken",0),("outing",30),("spar",10)] {c.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity,respect:0,familiarity:0,memory:false});}
         let chronicle=|name:&str|c.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
@@ -1196,6 +1196,24 @@ mod tests {
         world.run_until(SimTime(120));
         assert!(world.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
         assert_eq!((stresses(&world),told(&world,ChronicleName::OutingBroken).len(),told(&world,ChronicleName::CommitmentBroken).len()),(vec![0,0],0,0));
+    }
+
+    #[test]
+    fn an_accepted_party_invitation_that_nobody_joins_lapses_without_betrayal() {
+        let mut world=world(2);
+        warm(&mut world,P[0],P[1]);
+        world.propose(P[0],P[1],Proposal::PartyInvite,None).unwrap();
+        let message=*world.players[1].inbox.last().unwrap();
+        for player in &mut world.players {player.body.location=FIELD;}
+        world.reply(P[1],message,true).unwrap();
+        let plan=world.messages[message.index()].commitment;
+        let deadline=world.commitments[plan.index()].window.end;
+
+        world.run_until(deadline);
+
+        assert!(world.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
+        assert!(told(&world,ChronicleName::CommitmentBroken).is_empty());
+        assert_eq!(stresses(&world),[0,0]);
     }
 
     #[test]

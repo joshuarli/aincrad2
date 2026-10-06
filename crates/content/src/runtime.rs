@@ -1,7 +1,7 @@
 //! Pack-local runtime references, resolved and checked before execution.
 use a2_base::ids::*;
 pub use a2_base::Condition;
-use crate::Content;
+use crate::{ChronicleFieldSlot, ChronicleValueType, Content};
 
 macro_rules! names {
     ($kind:ident { $($variant:ident => $name:literal),* $(,)? }) => {
@@ -89,7 +89,6 @@ names!(ChronicleName {
     ToolTurnedFight => "tool-turned-fight",
     LeftBehind => "left-behind",
     PackFull => "pack-full",
-    ProposalRefused => "proposal-refused",
     Abandoned => "abandoned",
     BookBought => "book-bought",
     BookCopied => "book-copied",
@@ -100,7 +99,6 @@ names!(ChronicleName {
     BookReturned => "book-returned",
     BookSold => "book-sold",
     BossAttempt => "boss-attempt",
-    BossClear => "boss-clear",
     BossCleared => "boss-cleared",
     BossRetreat => "boss-retreat",
     BossSurprise => "boss-surprise",
@@ -110,7 +108,6 @@ names!(ChronicleName {
     ChestOpened => "chest-opened",
     ClearMissed => "clear-missed",
     CommitmentBroken => "commitment-broken",
-    CommitmentExcused => "commitment-excused",
     CommitmentKept => "commitment-kept",
     CommitmentProposed => "commitment-proposed",
     CommitmentRefused => "commitment-refused",
@@ -137,25 +134,21 @@ names!(ChronicleName {
     HiddenWaterFound => "hidden-water-found",
     HarvestSpoiled => "harvest-spoiled",
     Hunt => "hunt",
-    Inheritance => "inheritance",
+    HuntEpisode => "hunt-episode",
     IntentionChange => "intention-change",
     ItemTransferred => "item-transferred",
     KeyTaken => "key-taken",
     LastAttack => "last-attack",
-    LastAttackBonus => "last-attack-bonus",
     LastReaderDied => "last-reader-died",
     LastingInjury => "lasting-injury",
     LessonGiven => "lesson-given",
-    LevelMilestone => "level-milestone",
     Lie => "lie",
-    LieDetected => "lie-detected",
     LootAfterDeath => "loot-after-death",
     LootClaim => "loot-claim",
     Mercy => "mercy",
     MisinformationAttributionUnknown => "misinformation-attribution-unknown",
     MisinformationHarm => "misinformation-harm",
     Misinformed => "misinformed",
-    MissedClear => "missed-clear",
     NamedFishLanded => "named-fish-landed",
     NamedFishLost => "named-fish-lost",
     NearDeath => "near-death",
@@ -171,9 +164,7 @@ names!(ChronicleName {
     RaidAnnounced => "raid-announced",
     RaidFormed => "raid-formed",
     RaidLeft => "raid-left",
-    RaidNoShow => "raid-no-show",
     RareCatch => "rare-catch",
-    RelationshipBand => "relationship-band",
     Repair => "repair",
     Rest => "rest",
     Retreated => "retreated",
@@ -182,15 +173,12 @@ names!(ChronicleName {
     Sell => "sell",
     StoryletOffer => "storylet-offer",
     Surrender => "surrender",
-    Trade => "trade",
     TraitDrift => "trait-drift",
     Travel => "travel",
     TravelArrived => "travel-arrived",
     Treated => "treated",
     TrophyCatch => "trophy-catch",
     Upgrade => "upgrade",
-    UpgradeFailure => "upgrade-failure",
-    UpgradeSuccess => "upgrade-success",
     WaterSecretSold => "water-secret-sold",
     WealthLoss => "wealth-loss",
     WrongBeliefUse => "wrong-belief-use",
@@ -812,6 +800,7 @@ impl Content {
     }
 
     pub fn resolved_runtime(&self) -> Result<RuntimeRefs, String> {
+        self.validate_chronicle_schemas()?;
         let mut runtime = RuntimeRefs::default();
         macro_rules! resolve {
             ($field:ident, $kind:ident, $ids:ident $(, $names:ident)?) => {{
@@ -893,11 +882,56 @@ impl Content {
         Ok(runtime)
     }
 
+    fn validate_chronicle_schemas(&self) -> Result<(),String> {
+        const ID_DOMAINS:&[&str]=&["location","person","item","item-kind","commitment","fact","monster","boss","combatant","death-cause","career","goal","condition","pastime","trait","role","quest","skill","water","chest","dwelling","trap","hidden-room","pattern","method","recipe","habit","feast","expedition","storylet"];
+        for kind in &self.chronicle_kinds {
+            let schema=&kind.schema;
+            let mut names=std::collections::BTreeSet::new();
+            for (index,role) in schema.roles.iter().enumerate() {
+                if role.name.is_empty()||!names.insert(role.name.as_str()) {return Err(format!("chronicle `{}` has a duplicate or empty role",kind.name));}
+                match &role.value_type {
+                    ChronicleValueType::Id(domain) if domain=="person"=>{},
+                    ChronicleValueType::Group {domain,max} if domain=="person"&&(1..=64).contains(max)=>{},
+                    _=>return Err(format!("chronicle `{}` has a role that is not a person or bounded person group",kind.name)),
+                }
+                if role.optional&&index+1!=schema.roles.len() {return Err(format!("chronicle `{}` has an optional role before its final role",kind.name));}
+            }
+            if schema.roles.iter().filter(|role|role.optional).count()>1 {return Err(format!("chronicle `{}` has multiple optional roles",kind.name));}
+            let groups=schema.roles.iter().enumerate().filter(|(_,role)|matches!(role.value_type,ChronicleValueType::Group {..})).map(|(index,_)|index).collect::<Vec<_>>();
+            if groups.len()>1||groups.first().is_some_and(|index|*index+1!=schema.roles.len()) {return Err(format!("chronicle `{}` has a group role that is not unique and last",kind.name));}
+            let mut slots=std::collections::BTreeSet::new();
+            let mut facts=0;
+            for field in &schema.fields {
+                if field.name.is_empty()||matches!(field.name.as_str(),"event"|"time"|"place")||!names.insert(field.name.as_str()) {return Err(format!("chronicle `{}` has a duplicate, empty or reserved field",kind.name));}
+                if !slots.insert(field.slot) {return Err(format!("chronicle `{}` declares slot {:?} more than once",kind.name,field.slot));}
+                let valid_domain=|domain:&str|ID_DOMAINS.contains(&domain);
+                let valid=match field.slot {
+                    ChronicleFieldSlot::Item=>matches!(&field.value_type,ChronicleValueType::Id(domain) if domain=="item"),
+                    ChronicleFieldSlot::ItemKind=>matches!(&field.value_type,ChronicleValueType::Id(domain) if domain=="item-kind"),
+                    ChronicleFieldSlot::Commitment=>matches!(&field.value_type,ChronicleValueType::Id(domain) if domain=="commitment"),
+                    ChronicleFieldSlot::Fact=>matches!(field.value_type,ChronicleValueType::Fact),
+                    ChronicleFieldSlot::Value|ChronicleFieldSlot::Second=>match &field.value_type {ChronicleValueType::Number=>true,ChronicleValueType::Id(domain)=>valid_domain(domain),_=>false},
+                };
+                if !valid {return Err(format!("chronicle `{}` field `{}` has a type that does not fit {:?}",kind.name,field.name,field.slot));}
+                if matches!(field.slot,ChronicleFieldSlot::Fact) {facts+=1;}
+            }
+            if facts>1 {return Err(format!("chronicle `{}` declares more than one fact slot",kind.name));}
+            if let Some(decided_by)=&schema.decided_by {
+                let role=schema.roles.iter().find(|role|role.name==*decided_by);
+                let person_role=role.is_some_and(|role|match &role.value_type {ChronicleValueType::Id(domain)|ChronicleValueType::Group {domain,..}=>domain=="person",_=>false});
+                if !schema.caused||!person_role||role.is_some_and(|role|role.optional) {
+                    return Err(format!("chronicle `{}` has an invalid decided-by role",kind.name));
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Compiled playable packs must supply the names implemented by the runtime.
     pub fn validate_runtime(&self) -> Result<(), String> {
         if self.runtime.commitment(CommitmentName::RaidSignUp).is_none() { return Err("missing runtime commitment raid-sign-up".into()); }
         for name in &[FactName::BossPattern, FactName::BossStrength, FactName::LocationExists, FactName::MarketPrice, FactName::MonsterTechnique, FactName::PlayerSkill, FactName::QuestAvailable, FactName::RaidMeeting, FactName::RaidOrganizer, FactName::Reputation, FactName::Route, FactName::VendorPrice, FactName::ZoneDanger, FactName::ZoneMaterial] { if self.runtime.fact(*name).is_none() { return Err(format!("missing runtime fact {}", name.name())); } }
-        for name in &[ChronicleName::Abandoned, ChronicleName::BossAttempt, ChronicleName::BossClear, ChronicleName::BossCleared, ChronicleName::BossRetreat, ChronicleName::BossSurprise, ChronicleName::Buy, ChronicleName::CareerChange, ChronicleName::ClearMissed, ChronicleName::CommitmentBroken, ChronicleName::CommitmentKept, ChronicleName::CommitmentProposed, ChronicleName::CommitmentRefused, ChronicleName::CommitmentVoid, ChronicleName::CommitmentWithdrawn, ChronicleName::Convalesced, ChronicleName::Conversation, ChronicleName::Death, ChronicleName::Discovery, ChronicleName::Explore, ChronicleName::FactLearned, ChronicleName::FactSold, ChronicleName::FairTrade, ChronicleName::Flight, ChronicleName::FriendAdded, ChronicleName::FriendlyFire, ChronicleName::GoalAbandoned, ChronicleName::GoalAchieved, ChronicleName::GoalAdopted, ChronicleName::GuideCopied, ChronicleName::GuideRead, ChronicleName::GuideSold, ChronicleName::GuideWritten, ChronicleName::Hunt, ChronicleName::IntentionChange, ChronicleName::ItemTransferred, ChronicleName::LastAttack, ChronicleName::LastingInjury, ChronicleName::Lie, ChronicleName::LootAfterDeath, ChronicleName::LootClaim, ChronicleName::Mercy, ChronicleName::MisinformationAttributionUnknown, ChronicleName::MisinformationHarm, ChronicleName::Misinformed, ChronicleName::NearDeath, ChronicleName::NpcUpgrade, ChronicleName::PartyFormed, ChronicleName::PartyHunt, ChronicleName::PartyLeft, ChronicleName::ProstheticLost, ChronicleName::ProstheticMade, ChronicleName::QuestCompleted, ChronicleName::QuestTaken, ChronicleName::RaidAnnounced, ChronicleName::RaidFormed, ChronicleName::RaidLeft, ChronicleName::Repair, ChronicleName::Rest, ChronicleName::Retreated, ChronicleName::RunEnded, ChronicleName::Saved, ChronicleName::Sell, ChronicleName::StoryletOffer, ChronicleName::Surrender, ChronicleName::TraitDrift, ChronicleName::Travel, ChronicleName::TravelArrived, ChronicleName::Treated, ChronicleName::Upgrade, ChronicleName::WealthLoss, ChronicleName::WrongBeliefUse, ChronicleName::BatchLaid, ChronicleName::BatchOpened, ChronicleName::MadeRare, ChronicleName::MadeToOrder, ChronicleName::Masterwork, ChronicleName::RecipeFirst, ChronicleName::RecipeWorkedOut, ChronicleName::TakenApart, ChronicleName::FinestYet,
+        for name in &[ChronicleName::Abandoned, ChronicleName::BossAttempt, ChronicleName::BossCleared, ChronicleName::BossRetreat, ChronicleName::BossSurprise, ChronicleName::Buy, ChronicleName::CareerChange, ChronicleName::ClearMissed, ChronicleName::CommitmentBroken, ChronicleName::CommitmentKept, ChronicleName::CommitmentProposed, ChronicleName::CommitmentRefused, ChronicleName::CommitmentVoid, ChronicleName::CommitmentWithdrawn, ChronicleName::Convalesced, ChronicleName::Conversation, ChronicleName::Death, ChronicleName::Discovery, ChronicleName::Explore, ChronicleName::FactLearned, ChronicleName::FactSold, ChronicleName::FairTrade, ChronicleName::Flight, ChronicleName::FriendAdded, ChronicleName::FriendlyFire, ChronicleName::GoalAbandoned, ChronicleName::GoalAchieved, ChronicleName::GoalAdopted, ChronicleName::GuideCopied, ChronicleName::GuideRead, ChronicleName::GuideSold, ChronicleName::GuideWritten, ChronicleName::Hunt, ChronicleName::HuntEpisode, ChronicleName::IntentionChange, ChronicleName::ItemTransferred, ChronicleName::LastAttack, ChronicleName::LastingInjury, ChronicleName::Lie, ChronicleName::LootAfterDeath, ChronicleName::LootClaim, ChronicleName::Mercy, ChronicleName::MisinformationAttributionUnknown, ChronicleName::MisinformationHarm, ChronicleName::Misinformed, ChronicleName::NearDeath, ChronicleName::NpcUpgrade, ChronicleName::PartyFormed, ChronicleName::PartyHunt, ChronicleName::PartyLeft, ChronicleName::ProstheticLost, ChronicleName::ProstheticMade, ChronicleName::QuestCompleted, ChronicleName::QuestTaken, ChronicleName::RaidAnnounced, ChronicleName::RaidFormed, ChronicleName::RaidLeft, ChronicleName::Repair, ChronicleName::Rest, ChronicleName::Retreated, ChronicleName::RunEnded, ChronicleName::Saved, ChronicleName::Sell, ChronicleName::StoryletOffer, ChronicleName::Surrender, ChronicleName::TraitDrift, ChronicleName::Travel, ChronicleName::TravelArrived, ChronicleName::Treated, ChronicleName::Upgrade, ChronicleName::WealthLoss, ChronicleName::WrongBeliefUse, ChronicleName::BatchLaid, ChronicleName::BatchOpened, ChronicleName::MadeRare, ChronicleName::MadeToOrder, ChronicleName::Masterwork, ChronicleName::RecipeFirst, ChronicleName::RecipeWorkedOut, ChronicleName::TakenApart, ChronicleName::FinestYet,
             ChronicleName::FeastAlone, ChronicleName::FeastKept, ChronicleName::Grief, ChronicleName::LifestyleEarned, ChronicleName::LifestyleLost, ChronicleName::NerveBroken, ChronicleName::NerveMended, ChronicleName::OutingBroken, ChronicleName::OutingKept, ChronicleName::Spar, ChronicleName::VistaFound] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
         for name in &[CurveName::FriendshipEligibility, CurveName::GossipStakeByRelevance, CurveName::GossipWorthByPrice, CurveName::PolicyPotionByBoldness, CurveName::PolicyRetreatByBoldness, CurveName::PolicyShareByGreed, CurveName::PolicyTalkBySociability, CurveName::ProposalCommercialByGreed, CurveName::ProposalExchangeSurplus, CurveName::RiskLevelsByBoldness, CurveName::TrustFactor, CurveName::UncertaintyDangerByTravelMinutes] { if self.runtime.curve(*name).is_none() { return Err(format!("missing runtime curve {}", name.name())); } }
         for name in &[TraitName::Ambition, TraitName::Boldness, TraitName::Greed, TraitName::Loyalty, TraitName::Sociability] { if self.runtime.trait_kind(*name).is_none() { return Err(format!("missing runtime trait {}", name.name())); } }

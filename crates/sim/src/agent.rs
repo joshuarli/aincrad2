@@ -35,7 +35,9 @@ pub use life::Candidate;
 pub(crate) use routes::{willing_to_party_view,can_announce_raid,standing_boss};
 pub(crate) use scoring::input;
 pub(crate) use careers::review_in_view;
-pub(crate) use social::reply_reasons_view;
+pub(crate) use social::reply_evidence_view;
+pub(crate) use careers::recent_career_shock;
+pub(crate) use careers::career_reasons_for_change_view;
 #[cfg(test)] mod fixtures;
 
 pub const MAX_DECISION_BELIEF_USES: usize = 4;
@@ -195,7 +197,7 @@ fn belief(view: &AgentView<'_>, content: &Content, name: FactName, a: u32, b: u3
 pub fn travel_minutes(view: &Observation, content: &Content, target: LocationId) -> Option<u32> { travel_minutes_view(&AgentView::from_observation(view),content,target) }
 pub fn career_reasons(view: &Observation, content: &Content, career: CareerId) -> Vec<Reason> { career_reasons_view(&AgentView::from_observation(view),content,career) }
 pub fn goal_reasons(view: &Observation, content: &Content, goal: &GoalStatus) -> Vec<Reason> { goal_reasons_view(&AgentView::from_observation(view),content,goal) }
-pub(crate) fn reply_reasons(view: &Observation, content: &Content, message: MessageId) -> Vec<Reason> { reply_reasons_view(&AgentView::from_observation(view),content,message) }
+pub(crate) fn reply_evidence(view:&Observation,content:&Content,message:MessageId)->(Vec<Reason>,Vec<Reason>) { reply_evidence_view(&AgentView::from_observation(view),content,message) }
 pub fn trace(view: &Observation, content: &Content) -> DecisionTrace { trace_view(&AgentView::from_observation(view),content) }
 pub fn review(view: &Observation, content: &Content) -> MindStatus { review_view(&AgentView::from_observation(view),content) }
 pub fn review_with_cause(view: &Observation, content: &Content) -> (MindStatus, ReviewCause) { review_with_cause_view(&AgentView::from_observation(view),content) }

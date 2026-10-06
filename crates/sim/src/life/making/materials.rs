@@ -643,7 +643,7 @@ pub(crate) mod tests {
         }
         for name in ["key-taken","harvest-spoiled","chest-opened","chest-empty","book-read","book-bought","book-sold","book-lent","book-returned","book-copied","book-found","book-lost","lesson-given","last-reader-died","guide-copied"] {
             if content.chronicle_kinds.iter().any(|kind|kind.name==name) {continue;}
-            content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:"{p0}".into(),magnitude_curve:None});
+            content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:"{p0}".into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});
         }
         // What a person weighing a journey reads: nobody in this world is put off by a place they do not know.
         for name in ["risk-levels-by-boldness","uncertainty-danger-by-travel-minutes"] {content.curves.push(CurveDef {id:CurveId(u16::try_from(content.curves.len()).unwrap()),name:name.into(),curve:a2_base::Curve::new(&[(0,0),(1000,0)]).unwrap()});}
@@ -889,7 +889,7 @@ pub(crate) mod tests {
         let (intact,broken,severed)=(ItemKindId(4),ItemKindId(5),ItemKindId(6));
         for (item,def) in [key(4,HarvestState::Intact),key(5,HarvestState::Broken),key(6,HarvestState::Severed)] {content.items.push(item);content.keys.push(def);}
         content.facts.push(FactKindDef {id:FactKindId(0),name:"key-source".into(),args:vec![FactType::Item],value:FactType::Location,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:10,lie_allowed:true,truth:Some("key-source".into()),track:false,floor:1,cap:16});
-        for name in ["key-taken","harvest-spoiled"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:"{p0}".into(),magnitude_curve:None});}
+        for name in ["key-taken","harvest-spoiled"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:"{p0}".into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});}
         let mut world=crate::combat::tests::world_of(&content);
         let yields=|world:&World,carry:&Carryover|[intact,broken,severed].map(|kind|world.body_yields(BOAR,kind,carry));
         assert_eq!(yields(&world,&fallen(&[],&[])),[true,false,false],"left alone, the part is whole");

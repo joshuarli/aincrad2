@@ -128,6 +128,80 @@ fn quest_fact(reader:&Reader<'_>,nodes:&[SourceNode],node:&Node)->Result<QuestFa
     Ok(QuestFactDef{kind,a:resolve("a",args.first())?,b:resolve("b",args.get(1))?})
 }
 
+fn chronicle_value_type(source:&SourceNode,name:&str)->Result<ChronicleValueType> {
+    Ok(match name {
+        "number"=>ChronicleValueType::Number,
+        "fact"=>ChronicleValueType::Fact,
+        "fact-kind"=>ChronicleValueType::Id("fact".into()),
+        "location"|"person"|"item"|"item-kind"|"commitment"|"monster"|"boss"|"combatant"|"death-cause"|"career"|"goal"|"condition"|"pastime"|"trait"|"role"|"quest"|"skill"|"water"|"chest"|"dwelling"|"trap"|"hidden-room"|"pattern"|"method"|"recipe"|"habit"|"feast"|"expedition"|"storylet"=>ChronicleValueType::Id(name.to_owned()),
+        other=>return Err(source.error(format!("unknown chronicle value type `{other}`"))),
+    })
+}
+
+fn chronicle_schema(source:&SourceNode)->Result<ChronicleSchemaDef> {
+    let mut roles=Vec::new();
+    let mut fields=Vec::new();
+    let mut caused=false;
+    let mut decided_by=None;
+    for child in children(&source.node) {
+        let name=string(child,0).map(str::to_owned);
+        let optional=match child.prop("optional") {
+            None=>false,
+            Some(value)=>value.as_bool().ok_or_else(||source.error("optional must be a boolean"))?,
+        };
+        match child.name() {
+            "significance"|"template"|"magnitude-curve"=>continue,
+            "actor"=>roles.push(ChronicleRoleDef {name:name.ok_or_else(||source.error("actor requires a role name"))?,value_type:ChronicleValueType::Id("person".into()),optional}),
+            "actors"=>{
+                let role=name.ok_or_else(||source.error("actors requires a role name"))?;
+                let max=child.prop("max").and_then(|value|value.as_integer()).and_then(|value|u8::try_from(value).ok()).filter(|value|(1..=64).contains(value)).ok_or_else(||source.error("actors requires max=N within 1..=64"))?;
+                roles.push(ChronicleRoleDef {name:role,value_type:ChronicleValueType::Group {domain:"person".into(),max},optional});
+            }
+        "item"=>{
+            let name=name.ok_or_else(||source.error("item requires a field name"))?;
+                fields.push(ChronicleFieldDef {name:name.clone(),value_type:ChronicleValueType::Id("item".into()),optional,slot:ChronicleFieldSlot::Item});
+                fields.push(ChronicleFieldDef {name:format!("{name}-kind"),value_type:ChronicleValueType::Id("item-kind".into()),optional,slot:ChronicleFieldSlot::ItemKind});
+            }
+            "commitment"=>fields.push(ChronicleFieldDef {name:name.ok_or_else(||source.error("commitment requires a field name"))?,value_type:ChronicleValueType::Id("commitment".into()),optional,slot:ChronicleFieldSlot::Commitment}),
+            "fact"=>fields.push(ChronicleFieldDef {name:name.ok_or_else(||source.error("fact requires a field name"))?,value_type:ChronicleValueType::Fact,optional,slot:ChronicleFieldSlot::Fact}),
+            "value"|"second"=>{
+                let name=name.ok_or_else(||source.error(format!("{} requires a field name",child.name())))?;
+                if child.name()=="value"&&optional {return Err(source.error("the primary number slot cannot be optional"));}
+                let type_name=child.prop("type").and_then(|value|value.as_string()).ok_or_else(||source.error(format!("{} needs a type",child.name())))?;
+                let slot=if child.name()=="value" {ChronicleFieldSlot::Value} else {ChronicleFieldSlot::Second};
+                fields.push(ChronicleFieldDef {name,value_type:chronicle_value_type(source,type_name)?,optional,slot});
+            }
+            "decided-by"=>{
+                if decided_by.replace(name.ok_or_else(||source.error("decided-by requires a role name"))?).is_some() {return Err(source.error("a chronicle schema has one decided-by role"));}
+            }
+            "caused"=>{
+                if caused {return Err(source.error("a chronicle schema has one caused declaration"));}
+                caused=true;
+            }
+            other=>return Err(source.error(format!("unknown chronicle schema field `{other}`"))),
+        }
+    }
+    if roles.is_empty() && fields.is_empty() {
+        return Err(source.error("chronicle must declare at least one role or payload field"));
+    }
+    let mut names=BTreeSet::new();
+    for role in &roles {if !names.insert(role.name.as_str()) {return Err(source.error(format!("duplicate actor role `{}`",role.name)));}}
+    for field in &fields {if !names.insert(field.name.as_str()) {return Err(source.error(format!("duplicate event field `{}`",field.name)));}}
+    if roles.iter().filter(|role|matches!(role.value_type,ChronicleValueType::Group {..})).count()>1 {return Err(source.error("a chronicle kind has at most one group role"));}
+    if let Some(group)=roles.iter().position(|role|matches!(role.value_type,ChronicleValueType::Group {..}))&&group+1!=roles.len(){return Err(source.error("the group actor role is last"));}
+    if roles.iter().filter(|role|role.optional).count()>1 {return Err(source.error("a chronicle kind has at most one optional actor role"));}
+    if let Some(optional)=roles.iter().position(|role|role.optional)&&optional+1!=roles.len(){return Err(source.error("the optional actor role is last"));}
+    if fields.iter().filter(|field|matches!(field.value_type,ChronicleValueType::Fact)).count()>1 {return Err(source.error("a chronicle kind has at most one fact field"));}
+    if fields.iter().filter(|field|matches!(field.name.as_str(),"value"|"second")).count()>2 {return Err(source.error("a chronicle kind has at most two numeric fields"));}
+    if let Some(decided_by)=&decided_by {
+        let role=roles.iter().find(|role|role.name==*decided_by).ok_or_else(||source.error("decided-by names an unknown actor role"))?;
+        let person_role=match &role.value_type {ChronicleValueType::Id(domain)|ChronicleValueType::Group {domain,..}=>domain=="person",_=>false};
+        if role.optional||!person_role {return Err(source.error("decided-by names a required person role or person group"));}
+        if !caused {return Err(source.error("decided-by requires the chronicle to declare caused"));}
+    }
+    Ok(ChronicleSchemaDef {roles,fields,caused,decided_by})
+}
+
 pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()> {
     for (category,name) in &ids.retired {
         let id=ids.values[&(category.clone(),name.clone())];
@@ -281,7 +355,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "rel-rule"=>pack.rel_rules.push(RelRuleDef{id:RelRuleId(r.own()?),name:name()?,trust:r.opt_n("trust")?,affinity:r.opt_n("affinity")?,respect:r.opt_n("respect")?,familiarity:r.opt_n("familiarity")?,memory:r.b("memory")?}),
             "memory"=>pack.memory_kinds.push(MemoryKindDef{id:MemoryKindId(r.own()?),name:name()?}),
             "commitment"=>pack.commitment_kinds.push(CommitmentKindDef{name:name()?,grace_minutes:r.n("grace-minutes")?}),
-            "chronicle"=>pack.chronicle_kinds.push(ChronicleKindDef{id:ChronicleKindId(r.own()?),name:name()?,significance:r.n("significance")?,template:r.s("template")?,magnitude_curve:text(node,"magnitude-curve").map(|name|r.id("curve",&name).map(CurveId)).transpose()?}),
+            "chronicle"=>pack.chronicle_kinds.push(ChronicleKindDef{id:ChronicleKindId(r.own()?),name:name()?,significance:r.n("significance")?,template:r.s("template")?,magnitude_curve:text(node,"magnitude-curve").map(|name|r.id("curve",&name).map(CurveId)).transpose()?,schema:chronicle_schema(source)?}),
             "template"=>pack.templates.push(TemplateDef{name:name()?,text:r.s("text")?,many:text(node,"many")}),
             "storylet"=>{
                 let kind=match r.s("kind")?.as_str(){"offer"=>StoryletKind::Offer,"observe"=>StoryletKind::Observe,_=>return Err(source.error("storylet kind must be offer or observe"))};
@@ -677,14 +751,14 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "method"=>&["for","min-minutes","consider","step"],
         "verb"=>&["kind","resolver","describe","min-minutes","max-minutes","fatigue-per-hour","learns","chronicle"],
         "rel-rule"=>&["trust","affinity","respect","familiarity","memory"],
-        "commitment"=>&["grace-minutes"],"chronicle"=>&["significance","template","magnitude-curve"],
+        "commitment"=>&["grace-minutes"],"chronicle"=>&["significance","template","magnitude-curve","actor","actors","item","commitment","fact","value","second","caused","decided-by"],
         "condition"=>&["title","slot","describe","lasts-minutes","graded","modifier","in-a-fight","then"],
         "habit"=>&["title","describe","gain-per-use","fade-per-day","tolerance-at","dependence-at","without","dry-days-to-clear"],
         "scale"=>&["quantity","describe","below","rung"],
         "template"=>&["text","many"],"storylet"=>&["kind","anchor","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
         _=>&[]
     };
-    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit","teaches"];
+    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit","teaches","actor"];
     // A population gives each weapon type its own share; an item is of one type.
     let shares=source.category()=="population";
     for entry in source.node.entries() {if let Some(property)=entry.name() && (property!="retired" || entry.value().as_bool().is_none() || !CATEGORIES.contains(&source.category())) {return Err(source.error("entities only accept a boolean retired property"));}}
@@ -701,21 +775,22 @@ fn validate_fields(source:&SourceNode)->Result<()> {
             "args"|"learns"|"chronicle"|"methods"|"party-xp"|"given-names"|"family-names"|"tier"|"finisher"|"low"|"levels"|"fears-creature"|"fears-place"=>None,
             "point"|"xp-danger"|"tavern-session"|"rung"|"ages"|"kit"=>Some(2),
             "modifier"=>Some(0),
+            "caused"=>Some(0),
             "trait" if source.category()=="population"=>Some(4),
             "trait"=>Some(2),
             _=>Some(1),
         };
         if let Some(required)=required && positional_count!=required {return Err(source.error(format!("{name} requires {required} positional argument(s)")));}
         let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory","graded","cast"];
-        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","many","anchor","offer","present","verb","start","weapon","combat-skill","title","in-a-fight","then","without","below","family","opposite","about-weapon","about-skill","node","feared","first-line","weapon-type","background","buy","grant","comfort-food","handle","real-name","tier","temperament","friend","starts","starts-with","earned-by"];
+        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","many","anchor","offer","present","verb","start","weapon","combat-skill","title","in-a-fight","then","without","below","family","opposite","about-weapon","about-skill","node","feared","first-line","weapon-type","background","buy","grant","comfort-food","handle","real-name","tier","temperament","friend","starts","starts-with","earned-by","actor","actors","item","commitment","fact","second","decided-by"];
         if bool_fields.contains(&name) && (child.entries().len()!=1 || child.arg(0).and_then(|value|value.as_bool()).is_none()) {return Err(source.error(format!("{name} requires one boolean")));}
         // A scale's quantity is what it measures, in words; elsewhere a quantity is a count.
         if (string_fields.contains(&name) || (name=="quantity" && source.category()=="scale")) && (child.entries().iter().filter(|entry|entry.name().is_none()).count()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}
         if name=="step" && child.prop("kind").is_some_and(|value|value.as_string()!=Some("subgoal")) {return Err(source.error("step kind must be subgoal when present"));}
-        let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],"modifier"=>&["stat","kind","amount","per-level"],"rung"=>&["rank"],"background"|"buy"=>&["share"],"weapon-type" if shares=>&["share","weapon"],"grant"=>&["level"],"temperament"=>&["end","level"],_=>&[]};
+        let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],"modifier"=>&["stat","kind","amount","per-level"],"rung"=>&["rank"],"background"|"buy"=>&["share"],"weapon-type" if shares=>&["share","weapon"],"grant"=>&["level"],"temperament"=>&["end","level"],"actor"|"item"|"commitment"|"fact"=>&["optional"],"actors"=>&["optional","max"],"value"=>&["type"],"second"=>&["type","optional"],_=>&[]};
         for entry in child.entries() {if let Some(property)=entry.name(){
             let property_name=property;
-            let correct=if matches!(property_name,"gate"|"per-level") {entry.value().as_bool().is_some()}else if matches!(property_name,"selector"|"argument"|"kind"|"from"|"pattern"|"until"|"intro"|"stat"|"rank"|"weapon"|"end") {entry.value().as_string().is_some()}else{entry.value().as_integer().is_some()};
+            let correct=if matches!(property_name,"gate"|"per-level"|"optional") {entry.value().as_bool().is_some()}else if matches!(property_name,"selector"|"argument"|"kind"|"from"|"pattern"|"until"|"intro"|"stat"|"rank"|"weapon"|"end"|"type") {entry.value().as_string().is_some()}else{entry.value().as_integer().is_some()};
             if !correct{return Err(source.error(format!("invalid property type {property_name}")));}
             if !properties.contains(&property){return Err(source.error(format!("unknown property {} on {name}",property)));}}}
         if name=="teach" {continue;}

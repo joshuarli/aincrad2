@@ -26,7 +26,7 @@ pub(crate) fn fixture()->Content {
     c.rel_rules.push(RelRuleDef {id:RelRuleId(0),name:"conversation".into(),trust:0,affinity:10,respect:0,familiarity:10,memory:false});
     c.skills=vec![SkillDef {id:SkillId(0),name:"combat".into()},SkillDef {id:SkillId(1),name:"smithing".into()},SkillDef {id:SkillId(2),name:"searching".into()}];
     c.vendors=vec![VendorDef {id:VendorId(0),name:"Vendor".into(),location:LocationId(0),smith:false,stock:vec![VendorStockDef {item:ItemKindId(1),price:50}]}];
-    for name in ["wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","goal-achieved","goal-adopted","goal-abandoned","quest-completed","discovery","explore","storylet-offer","quest-taken","hunt","rest","run-ended","commitment-void","item-transferred","buy","sell","travel","travel-arrived","party-hunt","career-change","intention-change","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-refused","proposal-refused","fair-trade","party-formed","party-left","raid-formed","raid-announced","conversation","misinformed","fact-sold","death","loot-after-death","retreated","flight","lasting-injury","saved","abandoned","friendly-fire","mercy","surrender"] {let id=ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap());c.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:"{actors} {value}".into()});}
+    for name in ["wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","goal-achieved","goal-adopted","goal-abandoned","quest-completed","discovery","explore","storylet-offer","quest-taken","hunt","rest","run-ended","commitment-void","item-transferred","buy","sell","travel","travel-arrived","party-hunt","career-change","intention-change","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-refused","fair-trade","party-formed","party-left","raid-formed","raid-announced","conversation","misinformed","fact-sold","death","loot-after-death","retreated","flight","lasting-injury","saved","abandoned","friendly-fire","mercy","surrender"] {let id=ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap());c.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:"{actors} {value}".into(),schema:a2_content::ChronicleSchemaDef::legacy()});}
     c
 }
 /// Gives a fixture what making needs: what a grade is worth, every station free to anyone
@@ -37,7 +37,7 @@ pub(crate) fn workshop(c:&mut Content,town:LocationId) {
         stations:Station::ALL.iter().map(|&station|if station==Station::Campfire {StationRule {station,place:StationPlace::Wild,fee:None}}else{StationRule {station,place:StationPlace::Town,fee:Some(0)}}).collect()};
     c.towns.push(TownDef {location:town,tavern:String::new(),describe:String::new(),house_dish:ItemKindId(0),house_drink:ItemKindId(0),bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new()});
     for name in ["upgrade","npc-upgrade","prosthetic-made","recipe-first","made-rare","masterwork","made-to-order","batch-laid","batch-opened","recipe-worked-out","taken-apart","finest-yet"] {
-        if !c.chronicle_kinds.iter().any(|kind|kind.name==name) {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:name.into(),magnitude_curve:None});}
+        if !c.chronicle_kinds.iter().any(|kind|kind.name==name) {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:name.into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});}
     }
 }
 /// Adds a recipe of an hour's work that asks for nothing, and says which it is.
@@ -466,7 +466,7 @@ fn shock_fixture()->Content {
     let mut c=fixture();c.tuning.narrow_survival_hp_threshold=100;c.tuning.wealth_loss_threshold=500;c.tuning.trait_drift_significance=100;
     c.traits=vec![TraitDef::axis(TraitId(0),"boldness"),TraitDef::axis(TraitId(1),"greed")];c.population.trait_ranges=vec![(TraitId(0),500,500,500),(TraitId(1),500,500,500)];
     c.drift=vec![DriftRuleDef {id:DriftRuleId(0),name:"narrow-survival".into(),changes:vec![(TraitId(0),-50)]},DriftRuleDef {id:DriftRuleId(1),name:"wealth-loss".into(),changes:vec![(TraitId(1),40)]}];
-    for name in ["near-death","wealth-loss","trait-drift"] {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:100,magnitude_curve:None,template:"{p0}: {value} ({reasons})".into()});}c
+    for name in ["near-death","wealth-loss","trait-drift"] {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:100,magnitude_curve:None,template:"{p0}: {value} ({reasons})".into(),schema:a2_content::ChronicleSchemaDef::legacy()});}c
 }
 
 #[test]

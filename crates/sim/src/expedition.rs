@@ -393,7 +393,7 @@ impl World {
             let expedition=&self.expeditions[at];
             let mut people=vec![expedition.leader];people.extend(expedition.members.iter().copied().filter(|member|*member!=expedition.leader));
             let place=expedition.detail.as_ref().and_then(|detail|detail.path.last()).map_or(expedition.deepest,|(_,place)|*place);
-            let event=self.record(ChronicleName::ExpeditionEnded,people,place,None,None,i32::try_from(id.0).unwrap_or(i32::MAX));
+            let event=self.record(ChronicleName::ExpeditionEnded,people,place,None,None,i32::try_from(id.0).expect("expedition IDs fit chronicle values"));
             // Nobody is out on it any more, so nobody's being out says whose event this is.
             self.chronicle[event.index()].expedition=Some(id);
         }

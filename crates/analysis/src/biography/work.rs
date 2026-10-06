@@ -260,7 +260,7 @@ mod tests {
         }
         fn record(&mut self,day:u32,kind:&str,actors:&[u32],location:u16,value:i32) {
             let id=EventId(u32::try_from(self.world.chronicle.len()).unwrap());
-            self.world.chronicle.push(ChronicleEvent {id,time:SimTime(day*1440),kind:self.content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(location),reasons:vec![],item:None,commitment:None,value,expedition:None});
+            self.world.chronicle.push(ChronicleEvent {id,time:SimTime(day*1440),kind:self.content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(location),reasons:vec![],item:None,commitment:None,value,expedition:None,fact:None,second:None});
         }
         fn lines(&self,player:u32)->Vec<BiographyLine> {
             BiographyIndex::new(&self.world,&self.content,&vec![100;self.world.chronicle.len()]).lines(PlayerId(player)).to_vec()

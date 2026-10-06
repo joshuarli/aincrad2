@@ -281,8 +281,7 @@ impl World {
     pub(crate) fn note_fact_sold(&mut self,seller:PlayerId,buyer:PlayerId,fact:&a2_protocol::FactRef,commitment:CommitmentId,payment:i32) {
         if self.content.runtime.fact(FactName::HiddenWater)!=Some(fact.kind) {return;}
         let location=self.players[seller.index()].body.location;
-        let event=self.record(ChronicleName::WaterSecretSold,vec![seller,buyer],location,None,Some(commitment),payment);
-        self.chronicle[event.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Belief(fact.clone()),weight:0});
+        self.record_with_slots(ChronicleName::WaterSecretSold,vec![seller,buyer],location,None,Some(commitment),Some(fact.into()),payment,None);
     }
     pub(crate) fn validate_water(&self)->Result<(),String> {
         if self.waters.len()!=self.content.waters.len() {return Err("water state violated".into());}
@@ -340,7 +339,7 @@ mod tests {
         content.verbs.push(VerbDef {id:VerbId(0),name:"fish".into(),kind:VerbKind::Action,resolver:"fish".into(),describe:"Fish".into(),min_minutes:60,max_minutes:360,fatigue_per_hour:15,learns:Vec::new(),chronicles:Vec::new()});
         let fact=|id,name:&str,args,track|FactKindDef {id:FactKindId(id),name:name.into(),args,value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::new(300),decay_per_day:0,price:80,lie_allowed:false,truth:None,track,floor:100,cap:6};
         content.facts.push(fact(0,"hidden-water",vec![FactType::Water],true));content.facts.push(fact(1,"fish-rises",vec![FactType::Water,FactType::Item],false));
-        for name in ["hidden-water-found","rare-catch","trophy-catch","named-fish-lost","named-fish-landed","water-secret-sold","fact-learned"] {let id=ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());content.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:"{actors}".into()});}
+        for name in ["hidden-water-found","rare-catch","trophy-catch","named-fish-lost","named-fish-landed","water-secret-sold","fact-learned"] {let id=ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());content.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:"{actors}".into(),schema:a2_content::ChronicleSchemaDef::legacy()});}
         content
     }
     /// A world at the field under a clear noon sky, with nothing else due to happen.
@@ -591,7 +590,7 @@ mod tests {
         content.leisure.stale_per_repeat=500;content.leisure.fresh_days=3;content.leisure.stale_floor=500;content.leisure.company_from=300;content.leisure.company_bonus=500;
         content.traits.push(TraitDef {family:TraitFamily::Lifestyle,levels:vec!["Angler".into()],..TraitDef::axis(TraitId(0),"angler")});
         content.lifestyles.push(LifestyleDef {earns:TraitId(0),source:LifestyleSource::Pastime(PastimeId(0)),unit:LifestyleUnit::Hours,first:3,each:3,fades:false,lost_by:None});
-        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lifestyle-earned".into(),significance:10,magnitude_curve:None,template:"{actors}".into()});
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lifestyle-earned".into(),significance:10,magnitude_curve:None,template:"{actors}".into(),schema:a2_content::ChronicleSchemaDef::legacy()});
         let mut world=world_of(&content);
         world.players[ME.index()].stress=60;
         fish(&mut world,ME,BANK,2).unwrap();
@@ -689,7 +688,7 @@ mod tests {
     fn a_catch_that_is_told_is_followed_until_a_shop_has_it() {
         let mut content=pack();
         content.waters[BANK.index()].catches=vec![CatchDef {fish:kind("minnow"),weight:1000,min_proficiency:0,hours:None,weather:None,bait:None}];
-        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lot-sold".into(),significance:10,magnitude_curve:None,template:"{actors}".into()});
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lot-sold".into(),significance:10,magnitude_curve:None,template:"{actors}".into(),schema:a2_content::ChronicleSchemaDef::legacy()});
         let mut world=world_of(&content);
         skilled(&mut world,ME,1000);
         // A trophy is luck on top of skill, so the line goes in until one comes.

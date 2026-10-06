@@ -32,7 +32,7 @@ fn climb()->&'static (SavedRun,String) {
         world.bosses[boss.index()].fallen=Some((world.time,by));
         world.floors[1].opened=Some(a2_sim::state::Opening {at:world.time,by:Some(by)});
         let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
-        world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id,actors:vec![by],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None});
+        world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id,actors:vec![by],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None,fact:None,second:None});
         world.validate_invariants().unwrap();
         let first=crate::storage::FloorSnapshot {floor:1,boss,time:world.time,world:world.clone()};
         world.run_until(SimTime(8*1440));
@@ -88,7 +88,7 @@ fn corpus(seed:u64)->&'static World {
 }
 fn event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32)->EventId {
     let id=EventId(saved.world.chronicle.len() as u32);
-    saved.world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:saved.content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:saved.content.population.start,reasons:vec![],item:None,commitment:None,value:0,expedition:None});id
+    saved.world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:saved.content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:saved.content.population.start,reasons:vec![],item:None,commitment:None,value:0,expedition:None,fact:None,second:None});id
 }
 /// An encounter the run kept: the first two players, the first hurt, against two hill wolves.
 fn kept_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {

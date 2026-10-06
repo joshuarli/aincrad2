@@ -15,7 +15,7 @@ pub use explain::{Explanation, WhyNot};
 pub use model::*;
 pub use recognize::{RecognitionError, recognise};
 
-pub const STORY_FORMAT: u32 = 1;
+pub const STORY_FORMAT: u32 = 2;
 const STORY_MAGIC: [u8; 4] = *b"A2ST";
 
 impl StoryPack {

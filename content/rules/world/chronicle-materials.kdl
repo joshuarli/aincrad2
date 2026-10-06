@@ -4,70 +4,111 @@ pack "world"
 // `{held}` the one item it is about, `{chest}` and `{recipe}` what their names say.
 chronicle "key-taken" {
     significance 500
-    template "{p0} came away from {loc} with {thing}."
+    template "{finder} came away from {loc} with {thing}."
+    actor "finder"
+    commitment "order" optional=#true
+    value "key-kind" type="item-kind"
 }
 
 chronicle "harvest-spoiled" {
     significance 300
-    template "{p0} wanted {thing} from the fight at {loc}, and the fight ruined what it is taken from."
+    template "{harvester} wanted {thing} from the fight at {loc}, and the fight ruined what it is taken from."
+    actor "harvester"
+    value "material-kind" type="item-kind"
 }
 
 chronicle "chest-opened" {
     significance 600
-    template "{p0} found {chest} at {loc} and opened it."
+    template "{opener} found {chest} at {loc} and opened it."
+    actor "opener"
+    item "find" optional=#true
+    value "chest" type="chest"
 }
 
 chronicle "chest-empty" {
     significance 500
-    template "{p0} went looking for {chest} at {loc} and found that someone had been there first."
+    template "{finder} went looking for {chest} at {loc} and found that someone had been there first."
+    actor "finder"
+    value "chest" type="chest"
 }
 
 chronicle "book-read" {
     significance 500
-    template "{p0} read {held} at {loc} and understood it."
+    template "{reader} read {held} at {loc} and understood it."
+    actor "reader"
+    item "book"
+    value "lessons-learned" type="number"
 }
 
 chronicle "book-bought" {
     significance 200
-    template "{p0} bought {held} from a shop at {loc}."
+    template "{buyer} bought {held} from a shop at {loc}."
+    actor "buyer"
+    item "book"
 }
 
 chronicle "book-sold" {
     significance 400
-    template "{p0} sold {held} to {p1} at {loc}."
+    template "{seller} sold {held} to {buyer} at {loc}."
+    actor "seller"
+    actor "buyer"
+    item "book"
+    commitment "sale"
+    value "price" type="number"
 }
 
 chronicle "book-lent" {
     significance 400
-    template "{p0} lent {held} to {p1} at {loc}."
+    template "{lender} lent {held} to {borrower} at {loc}."
+    actor "lender"
+    actor "borrower"
+    item "book"
+    commitment "loan"
 }
 
 chronicle "book-returned" {
     significance 200
-    template "{p0} gave {held} back to {p1} at {loc}."
+    template "{borrower} gave {held} back to {lender} at {loc}."
+    actor "borrower"
+    actor "lender"
+    item "book"
+    commitment "loan"
 }
 
 chronicle "book-copied" {
     significance 500
-    template "{p0} copied {held} out by hand at {loc}."
+    template "{copyist} copied {held} out by hand at {loc}."
+    actor "copyist"
+    item "copy"
 }
 
 chronicle "book-found" {
     significance 500
-    template "{p0} came on {held} at {loc}."
+    template "{finder} came on {held} at {loc}."
+    actor "finder"
+    item "book"
+    value "recovered" type="number"
 }
 
 chronicle "book-lost" {
     significance 600
-    template "{held} lay where {p0} fell at {loc}, with nobody to carry it out."
+    template "{held} lay where {owner} fell at {loc}, with nobody to carry it out."
+    actor "owner"
+    item "book"
 }
 
 chronicle "lesson-given" {
     significance 500
-    template "{p0} taught {p1} to make {recipe} at {loc}."
+    template "{teacher} taught {pupil} to make {recipe} at {loc}."
+    actor "teacher"
+    actor "pupil"
+    commitment "lesson"
+    value "recipe" type="recipe"
 }
 
 chronicle "last-reader-died" {
     significance 800
-    template "With {p0} dead, nobody living has read {thing}."
+    template "With {reader} dead, nobody living has read {thing}."
+    actor "reader"
+    value "book-kind" type="item-kind"
 }

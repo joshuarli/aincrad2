@@ -199,11 +199,14 @@ impl World {
 mod tests {
     use super::*;
     use a2_content::ChronicleKindDef;
+    use a2_base::SimTime;
+    use crate::state::{CPhase, Commitment};
+    use a2_protocol::Proposal;
 
     const KINDS:[&str;4]=["made","lot-passed","lot-used","lot-sold"];
     fn world()->World {
         let mut content=crate::tests::fixture();
-        for name in KINDS {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:name.into(),magnitude_curve:None});}
+        for name in KINDS {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:name.into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});}
         content.resolve_runtime().unwrap();
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         world.queue.clear();world.chronicle.clear();
@@ -242,10 +245,14 @@ mod tests {
         assert_eq!(told(&world,"lot-used"),[(vec![cook],(LotId(0),1))]);
         // Two pass to a guest, who is then the one holding them.
         let cut=world.lots_cut(cook,STEW,4,2);
-        world.take_graded(cook,STEW,4,2).unwrap();world.add_graded(guest,STEW,4,2).unwrap();world.pass_lots(cook,guest,&cut,Some(CommitmentId(3)));
+        let promise=CommitmentId(0);
+        world.commitments.push(Commitment {id:promise,created:SimTime::ZERO,created_by:cook,recipient:guest,
+            proposal:Proposal::Meet {at:TOWN,window:a2_protocol::Window {start:SimTime::ZERO,end:SimTime(60)}},
+            window:a2_protocol::Window {start:SimTime::ZERO,end:SimTime(60)},location:Some(TOWN),obligations:Vec::new(),phase:CPhase::Closed,via:None});
+        world.take_graded(cook,STEW,4,2).unwrap();world.add_graded(guest,STEW,4,2).unwrap();world.pass_lots(cook,guest,&cut,Some(promise));
         assert_eq!((world.players[0].larder.lots.clone(),world.players[1].larder.lots.clone()),(vec![LotHeld {lot:LotId(0),qty:1}],vec![LotHeld {lot:LotId(0),qty:2}]));
         assert_eq!(told(&world,"lot-passed"),[(vec![cook,guest],(LotId(0),2))]);
-        assert_eq!(world.chronicle.last().unwrap().commitment,Some(CommitmentId(3)));
+        assert_eq!(world.chronicle.last().unwrap().commitment,Some(promise));
         // A taking nobody tells of still leaves no lot held of what is gone.
         world.take_graded(guest,STEW,4,2).unwrap();
         assert!(world.players[1].larder.lots.is_empty());
@@ -285,7 +292,7 @@ mod tests {
         let table=crate::life::larder::fixture::lay(&mut content);
         crate::tests::workshop(&mut content,TOWN);
         for name in KINDS.into_iter().chain(["item-transferred","commitment-proposed","commitment-kept","fair-trade"]) {
-            if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:name.into(),magnitude_curve:None});}
+            if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:name.into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});}
         }
         for name in ["commitment-kept","fair-trade"] {if !content.rel_rules.iter().any(|rule|rule.name==name) {content.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});}}
         let cooking=SkillId(u16::try_from(content.skills.len()).unwrap());

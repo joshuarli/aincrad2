@@ -21,7 +21,7 @@ Commands:
   build-scenarios <DIR> --battle-pack <BATTLE_PACK> -o, --out <OUT>
       Compile scenario files against a compiled battle pack.
   build-story <DIR> --world-pack <WORLD_PACK> -o, --out <OUT> [--overlay <OVERLAY>]...
-      Compile chronicle schemas and observer patterns against a world pack.
+      Compile observer patterns against a world pack's chronicle schemas.
   story-explain <DIR> <STORYLET> [--overlay <OVERLAY>]...
       Show the backward binding plan for an observer pattern.
 

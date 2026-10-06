@@ -30,8 +30,7 @@ impl World {
         }
     }
     fn record_wrong_use(&mut self,actor:PlayerId,key:FactKey,believed:i32,actual:i32)->EventId {
-        let event=self.record(ChronicleName::WrongBeliefUse,vec![actor],self.players[actor.index()].body.location,None,None,actual);
-        self.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Belief(key.into()),weight:believed}];event
+        self.record_with_slots(ChronicleName::WrongBeliefUse,vec![actor],self.players[actor.index()].body.location,None,None,Some(key),actual,Some(believed))
     }
     pub(crate) fn record_combat_injury(&mut self,victim:PlayerId,hp_damage:u32) {
         if hp_damage==0{return;}
@@ -42,8 +41,7 @@ impl World {
         self.misinformation_metrics.injured_episodes=self.misinformation_metrics.injured_episodes.checked_add(1).expect("injured episode count exhausted");
         if unknown {
             self.misinformation_metrics.unknown_episodes=self.misinformation_metrics.unknown_episodes.checked_add(1).expect("unknown episode count exhausted");
-            let event=self.record(ChronicleName::MisinformationAttributionUnknown,vec![victim],self.players[victim.index()].body.location,None,None,i32::try_from(hp_damage).expect("HP damage fits chronicle"));
-            self.chronicle[event.index()].reasons.clear();
+            self.record_with_slots_and_evidence(ChronicleName::MisinformationAttributionUnknown,vec![victim],self.players[victim.index()].body.location,None,None,None,i32::try_from(hp_damage).expect("HP damage fits chronicle"),None,Some(Vec::new()),Vec::new(),None);
         }
     }
     // Regular encounters use saved selected-step evidence. Boss preparation supplies
@@ -66,8 +64,7 @@ impl World {
         let attribution=&self.players[victim.index()].activity.as_ref().expect("injury retains activity").attribution;
         if attribution.harm.is_some()||attribution.wrong_belief_causes.is_empty(){return;}
         let reasons=attribution.wrong_belief_causes.iter().map(|&event|Reason {reference:ReasonRef::Event(event),weight:1}).collect();
-        let event=self.record(ChronicleName::MisinformationHarm,vec![victim],self.players[victim.index()].body.location,None,None,i32::try_from(hp_damage).expect("HP damage fits chronicle"));
-        self.chronicle[event.index()].reasons=reasons;
+        let event=self.record_with_evidence(ChronicleName::MisinformationHarm,vec![victim],self.players[victim.index()].body.location,None,None,i32::try_from(hp_damage).expect("HP damage fits chronicle"),reasons,None);
         self.players[victim.index()].activity.as_mut().expect("injury retains activity").attribution.harm=Some(event);
         self.misinformation_metrics.attributed_harms=self.misinformation_metrics.attributed_harms.checked_add(1).expect("attributed harm count exhausted");
     }

@@ -154,32 +154,43 @@ verb "belt" {
 // What the shelf did that is worth telling. Drinking a draught is not.
 chronicle "remedy-saved" {
     significance 600
-    template "{p0} was nearly gone at {loc}, and {thing} was what kept them alive."
+    template "{user} was nearly gone at {loc}, and {thing} was what kept them alive."
+    actor "user"
+    value "remedy-kind" type="item-kind"
 }
 
 chronicle "medic-saved" {
     significance 700
-    template "{p1} went down at {loc}, and {p0}, who had made tending people their business, kept them alive."
+    template "{patient} went down at {loc}, and {medic}, who had made tending people their business, kept them alive."
+    actor "medic"
+    actor "patient"
 }
 
 chronicle "remedy-ran-out" {
     significance 400
-    template "{p0} reached for {thing} at {loc} and had used the last of it."
+    template "{user} reached for {thing} at {loc} and had used the last of it."
+    actor "user"
+    value "remedy-kind" type="item-kind"
 }
 
 chronicle "tool-turned-fight" {
     significance 500
-    template "{p0} used {thing} at {loc}, and the fight went the other way."
+    template "{user} used {thing} at {loc}, and the fight went the other way."
+    actor "user"
+    value "tool-kind" type="item-kind"
 }
 
 chronicle "left-behind" {
     significance 200
-    template "{p0} had no room left in the pack at {loc} and left {thing} where it fell."
+    template "{finder} had no room left in the pack at {loc} and left {thing} where it fell."
+    actor "finder"
+    value "left-kind" type="item-kind"
 }
 
 chronicle "pack-full" {
     significance 100
-    template "{p0} came back from {loc} with a pack that would hold nothing more."
+    template "{carrier} came back from {loc} with a pack that would hold nothing more."
+    actor "carrier"
 }
 
 template "biography-medic-saved" {

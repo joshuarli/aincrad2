@@ -2,7 +2,6 @@
 use std::collections::{BTreeMap,BTreeSet};
 use a2_base::{SimTime,ids::{EventId,PlayerId,TraitId}};
 use a2_content::{Content,LocationKind,StoryletKind,TraitFamily,runtime::ScaleName};
-use a2_protocol::ReasonRef;
 use a2_sim::{World,state::{ChronicleEvent,Life}};
 use crate::{character,history,stories::{self,Detection},told::{Entity,Mentioned,Told}};
 
@@ -47,16 +46,15 @@ impl BiographyIndex {
     pub fn with_fights(world:&World,content:&Content,scores:&[i64],detections:&[Detection],promoted:&[crate::fights::Promoted])->Self {
         assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
         let mut events=vec![Vec::new();world.players.len()];
-        let mut by_id=BTreeMap::new();let mut commitments=BTreeMap::<_,Vec<_>>::new();
+        let mut by_id=BTreeMap::new();
         for (index,event) in world.chronicle.iter().enumerate() {
             assert!(by_id.insert(event.id,event).is_none(),"chronicle event IDs are unique");
             let actors:BTreeSet<_>=event.actors.iter().copied().collect();
             for actor in actors {events[actor.index()].push((event,scores[index]));}
-            if let Some(commitment)=event.commitment {commitments.entry(commitment).or_default().push(event);}
         }
         let templates:BTreeMap<_,_>=content.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
-        let context=Context {world,content,templates,by_id,commitments,promoted,clears:crate::floors::clears(world,content),ledgers};
+        let context=Context {world,content,templates,by_id,promoted,clears:crate::floors::clears(world,content),ledgers};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events,detections)).collect();
         let mut common=Commonness::default();
         for life in &lives {
@@ -133,7 +131,7 @@ fn select(mut candidates:Vec<Weighed>,lives:usize)->Vec<BiographyLine> {
 const KEPT_FIGHT:&str="kept-fight";
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a a2_content::TemplateDef>,
-    by_id:BTreeMap<EventId,&'a ChronicleEvent>,commitments:BTreeMap<a2_base::ids::CommitmentId,Vec<&'a ChronicleEvent>>,
+    by_id:BTreeMap<EventId,&'a ChronicleEvent>,
     promoted:&'a [crate::fights::Promoted],
     /// The floors completed by the time of this history, in the order they fell.
     clears:Vec<crate::floors::Clear>,
@@ -280,20 +278,9 @@ impl Context<'_> {
     fn alive_at(&self,player:PlayerId,event:&ChronicleEvent)->bool {
         match self.world.players[player.index()].life {Life::Alive=>true,Life::Dead {at,event:death}=>(event.time,event.id)<(at,death)}
     }
-    // Event links and commitment IDs survive history. A final memory-ring slot does not.
+    // Biographies and patterns use the same durable cause relation.
     fn causes(&self,event:&ChronicleEvent)->Vec<&ChronicleEvent> {
-        let mut pending=vec![event];let mut visited=BTreeSet::from([event.id]);let mut causes=Vec::new();
-        while let Some(current)=pending.pop() {
-            for reason in &current.reasons {
-                let prior:Vec<_>=match &reason.reference {
-                    ReasonRef::Event(id)=>self.by_id.get(id).copied().into_iter().collect(),
-                    ReasonRef::Commitment(id)=>self.commitments.get(id).cloned().unwrap_or_default(),
-                    _=>Vec::new(),
-                };
-                for prior in prior {if (prior.time,prior.id)<(current.time,current.id)&&visited.insert(prior.id){causes.push(prior);pending.push(prior);}}
-            }
-        }
-        causes.sort_by_key(|event|(event.time,event.id));causes
+        crate::history::causal_chain(self.world,event.id).into_iter().filter(|cause|cause.id!=event.id).collect()
     }
     fn turn(&self,event:&ChronicleEvent,player:PlayerId)->Option<(Telling,Emphasis,Theme)> {
         let kind=self.kind(event);let primary=event.actors.first().copied()?;
@@ -324,19 +311,20 @@ impl Context<'_> {
                     ("biography-career-turn",vec![("{career}",Told::naming(&career.name.replace('-'," "),Entity::Career(career.id))),("{cause}",cause_text)],Theme::Career)
                 }else{
                     if event.value==0{return None;}
-                    let trait_=event.reasons.iter().find_map(|reason|match &reason.reference {ReasonRef::Trait(trait_)=>Some(Told::naming(&self.content.traits[trait_.index()].title.to_lowercase(),Entity::Trait(*trait_))),_=>None}).expect("trait change records its affected trait");
+                    let trait_id=a2_base::ids::TraitId(u16::try_from(event.second.expect("trait change records its affected trait")).expect("trait id fits"));
+                    let trait_=Told::naming(&self.content.traits[trait_id.index()].title.to_lowercase(),Entity::Trait(trait_id));
                     (if event.value<0 {"biography-trait-fell"} else {"biography-trait-rose"},vec![("{trait}",trait_),("{cause}",cause_text)],Theme::Personality)
                 };
                 let mut line=self.point(event,template,&values);line.evidence.push(cause.id);Some((line,Emphasis::CausalConsequence,theme))
             }
-            "commitment-refused"|"proposal-refused" if event.actors.len()>=2=>{
+            "commitment-refused" if event.actors.len()>=2=>{
                 let proposer=event.actors[1];let causes=self.causes(event);
                 let broken=causes.iter().rev().find(|cause|self.kind(cause)=="commitment-broken"&&cause.actors.first()==Some(&proposer)&&cause.actors.contains(&primary))?;
                 let template=if personal{"biography-refusal"}else if proposer==player{"biography-rejected"}else{return None;};
                 let other=if personal{proposer}else{primary};
                 let mut line=self.point(event,template,&[("{other}",self.player(other))]);line.evidence.push(broken.id);Some((line,Emphasis::CausalConsequence,Theme::Promises))
             }
-            "boss-clear"|"boss-cleared"=>Some((self.point(event,"biography-boss-clear",&[]),Emphasis::Consequence,Theme::Boss)),
+            "boss-cleared"=>Some((self.point(event,"biography-boss-clear",&[]),Emphasis::Consequence,Theme::Boss)),
             "boss-attempt"=>Some((self.point(event,"biography-boss-attempt",&[]),Emphasis::Recognition,Theme::Boss)),
             "boss-surprise"=>Some((self.point(event,"biography-boss-surprise",&[]),Emphasis::Consequence,Theme::Boss)),
             "boss-retreat"|"retreated" if kind=="boss-retreat"||self.content.locations[event.location.index()].kind==LocationKind::Boss=>{
@@ -571,7 +559,7 @@ mod tests {
     }
     fn recorded(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],value:i32)->ChronicleEvent {
         ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
-            actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None}
+            actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None,fact:None,second:None}
     }
     fn index(world:&World,content:&Content)->BiographyIndex {BiographyIndex::new(world,content,&vec![100;world.chronicle.len()])}
 
@@ -598,13 +586,13 @@ mod tests {
         let (mut content,mut world)=fixture();
         if !content.chronicle_kinds.iter().any(|kind|kind.name=="level-up") {
             let id=a2_base::ids::ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());
-            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id,name:"level-up".into(),significance:300,magnitude_curve:None,template:"legacy level".into()});
+            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id,name:"level-up".into(),significance:300,magnitude_curve:None,template:"legacy level".into(),schema:a2_content::ChronicleSchemaDef::legacy()});
         }
         world.players[0].name=a2_base::ids::NameId(0);content.names[0]="Shun Ito".into();
         let level_goal=content.goals.iter().find(|goal|goal.name=="level-up").unwrap().id;
         let discover_goal=content.goals.iter().find(|goal|goal.name=="discover").unwrap().id;
         let mut drift=recorded(&content,7,6*1440,"trait-drift",&[0],10);
-        drift.reasons.push(Reason {reference:ReasonRef::Trait(content.traits[0].id),weight:10});
+        drift.second=Some(i32::from(content.traits[0].id.0));
         world.chronicle=vec![recorded(&content,0,0,"career-change",&[0],0),recorded(&content,1,1440,"conversation",&[0,1],0),
             recorded(&content,2,2*1440,"hunt",&[0],1),recorded(&content,3,3*1440,"buy",&[0],50),
             recorded(&content,4,6*1440,"level-up",&[0],10),recorded(&content,5,6*1440,"goal-achieved",&[0],i32::from(level_goal.0)),

@@ -93,7 +93,9 @@ condition "afraid" {
 
 chronicle "overcome-by-fear" {
     significance 500
-    template "{p0} met at {loc} the thing they feared most, and it cost them the fight."
+    template "{fighter} met at {loc} the thing they feared most, and it cost them the fight."
+    actor "fighter"
+    value "fear" type="trait"
 }
 
 template "biography-overcome-by-fear" {

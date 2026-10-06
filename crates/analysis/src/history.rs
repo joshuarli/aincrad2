@@ -48,8 +48,35 @@ pub fn sentence(world: &World, content: &Content, event: &ChronicleEvent, reason
     for index in 0..3 {
         text = text.replace(&format!("{{p{index}}}"), actors.get(index).copied().unwrap_or("system"));
     }
+    let mut actor_index=0;
+    for role in &definition.schema.roles {
+        let value=match &role.value_type {
+            a2_content::ChronicleValueType::Group {..}=>{
+                let names=actors[actor_index..].to_vec();
+                actor_index=actors.len();
+                join_actor_names(&names)
+            }
+            _=>{
+                let name=actors.get(actor_index).copied().unwrap_or("system");
+                actor_index=actor_index.saturating_add(1);
+                name.to_owned()
+            }
+        };
+        text=text.replace(&format!("{{{}}}",role.name),&value);
+    }
     if reasons.is_empty() { text = without_reasons(&text); }
     text = text.replace("{reasons}", &reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", "));
+    for field in &definition.schema.fields {
+        let value=match field.slot {
+            a2_content::ChronicleFieldSlot::Item=>event.item.map(|item|domain_words(world,content,"item",i32::try_from(item.0).expect("item id fits chronicle field")).unwrap_or_else(||item.0.to_string())),
+            a2_content::ChronicleFieldSlot::ItemKind=>event.item.map(|item|domain_words(world,content,"item-kind",i32::from(world.items[item.index()].kind.0)).unwrap_or_else(||world.items[item.index()].kind.0.to_string())),
+            a2_content::ChronicleFieldSlot::Commitment=>event.commitment.map(|id|format!("commitment {}",id.0)),
+            a2_content::ChronicleFieldSlot::Fact=>event.fact.map(|fact|fact_words(world,content,fact)),
+            a2_content::ChronicleFieldSlot::Value=>Some(field_words(world,content,&field.value_type,event.value)),
+            a2_content::ChronicleFieldSlot::Second=>event.second.map(|raw|field_words(world,content,&field.value_type,raw)),
+        };
+        if let Some(value)=value {text=text.replace(&format!("{{{}}}",field.name),&value);}
+    }
     if text.contains("{injury}") { text = text.replace("{injury}", &crate::fights::injury_text(world, event.value)); }
     // A catch names its fish and a found water its water, each by the event's value.
     if text.contains("{fish}") { text = text.replace("{fish}", &usize::try_from(event.value).ok().and_then(|kind| content.items.get(kind)).expect("a catch names an item of the pack").name); }
@@ -71,6 +98,86 @@ pub fn sentence(world: &World, content: &Content, event: &ChronicleEvent, reason
         text=text.replace("{goal}",&goal.name);
     }
     world.making_words(event, text)
+}
+
+fn field_words(world:&World,content:&Content,kind:&a2_content::ChronicleValueType,raw:i32)->String {
+    match kind {
+        a2_content::ChronicleValueType::Number=>raw.to_string(),
+        a2_content::ChronicleValueType::Id(domain)=>domain_words(world,content,domain,raw).unwrap_or_else(||raw.to_string()),
+        a2_content::ChronicleValueType::Fact=>raw.to_string(),
+        a2_content::ChronicleValueType::Group {..}=>raw.to_string(),
+    }
+}
+
+/// Names a typed payload from the event's pack, including the shared fight and death domains.
+fn domain_words(world:&World,content:&Content,domain:&str,raw:i32)->Option<String> {
+    let index=usize::try_from(raw).ok()?;
+    let name=match domain {
+        "location"=>content.locations.get(index)?.name.clone(),
+        "person"=>player_name(world,content,PlayerId(u32::try_from(index).ok()?)).to_owned(),
+        "item"=>content.items.get(world.items.get(index)?.kind.index())?.name.clone(),
+        "item-kind"=>content.items.get(index)?.name.clone(),
+        "fact"|"fact-kind"=>content.facts.get(index)?.name.clone(),
+        "monster"=>content.monsters.get(index)?.name.clone(),
+        "boss"=>content.bosses.get(index)?.name.clone(),
+        "combatant"=>if index<content.monsters.len(){content.monsters.get(index)?.name.clone()}else{content.bosses.get(index-content.monsters.len())?.name.clone()},
+        "death-cause"=>{
+            let combatants=content.monsters.len().checked_add(content.bosses.len())?;
+            if index<content.monsters.len(){content.monsters[index].name.clone()}
+            else if index<combatants {content.bosses[index-content.monsters.len()].name.clone()}
+            else {match index.checked_sub(combatants)? {0=>"a trap".into(),1=>"bleeding out".into(),2=>"an infection".into(),3=>"an unknown cause".into(),_=>return None}}
+        },
+        "career"=>content.careers.get(index)?.name.clone(),
+        "goal"=>content.goals.get(index)?.name.clone(),
+        "condition"=>content.conditions.get(index)?.title.clone(),
+        "pastime"=>content.pastimes.get(index)?.name.clone(),
+        "trait"=>content.traits.get(index)?.title.clone(),
+        "role"=>content.rel_rules.get(index)?.name.clone(),
+        "quest"=>content.quests.get(index)?.name.clone(),
+        "skill"=>content.skills.get(index)?.name.clone(),
+        "water"=>content.waters.get(index)?.name.clone(),
+        "chest"=>content.chests.get(index)?.name.clone(),
+        "dwelling"=>content.dwellings.get(index)?.name.clone(),
+        "trap"=>content.traps.get(index)?.name.clone(),
+        "hidden-room"=>content.hidden_rooms.get(index)?.name.clone(),
+        "pattern"=>content.patterns.get(index)?.name.clone(),
+        "method"=>content.methods.get(index)?.name.clone(),
+        "recipe"=>content.recipes.get(index)?.name.clone(),
+        "habit"=>content.habits.get(index)?.title.clone(),
+        "feast"=>content.feast_days.get(index)?.title.clone(),
+        "expedition"=>return Some(format!("expedition {raw}")),
+        "commitment"=>return Some(format!("commitment {raw}")),
+        "storylet"=>content.storylets.get(index)?.name.clone(),
+        _=>return None,
+    };
+    Some(name)
+}
+
+fn fact_words(world:&World,content:&Content,fact:a2_sim::state::FactKey)->String {
+    let Some(definition)=content.facts.get(fact.kind.index()) else {return format!("fact {}",fact.kind.0);};
+    let mut words=Vec::with_capacity(definition.args.len());
+    for (position,kind) in definition.args.iter().enumerate() {
+        let raw=if position==0 {fact.a} else {fact.b};
+        let domain=match kind {
+            a2_content::FactType::Location=>Some("location"),a2_content::FactType::Item=>Some("item-kind"),a2_content::FactType::Boss=>Some("boss"),a2_content::FactType::Player=>Some("person"),
+            a2_content::FactType::Skill=>Some("skill"),a2_content::FactType::Quest=>Some("quest"),a2_content::FactType::Pattern=>Some("pattern"),a2_content::FactType::Monster=>Some("monster"),
+            a2_content::FactType::Water=>Some("water"),a2_content::FactType::Chest=>Some("chest"),a2_content::FactType::Dwelling=>Some("dwelling"),a2_content::FactType::Trap=>Some("trap"),a2_content::FactType::Room=>Some("hidden-room"),a2_content::FactType::Occupation=>Some("career"),
+            a2_content::FactType::Bool=>{words.push(if raw==0{"false".into()}else{"true".into()});continue;},
+            _=>{words.push(raw.to_string());continue;},
+        };
+        words.push(domain_words(world,content,domain.expect("fact domain"),i32::try_from(raw).unwrap_or(i32::MAX)).unwrap_or_else(||raw.to_string()));
+    }
+    if words.is_empty(){definition.name.clone()}else{format!("{}({})",definition.name,words.join(", "))}
+}
+
+/// A group role names the whole set, so render it independently of actor slot indices.
+fn join_actor_names(names:&[&str])->String {
+    match names {
+        []=>"nobody".into(),
+        [only]=>(*only).into(),
+        [first,last]=>format!("{first} and {last}"),
+        many=>format!("{}, and {}",many[..many.len()-1].join(", "),many[many.len()-1]),
+    }
 }
 
 /// A reason by what it was. How much it weighed is arithmetic, which a decision trace
@@ -119,36 +226,34 @@ pub fn biography_with_scores(world: &World, content: &Content, player: PlayerId,
 
 /// References preserve causal evidence; a repeated reference is visited once.
 pub fn causal_chain(world: &World, event: EventId) -> Vec<&ChronicleEvent> {
-    use a2_protocol::ReasonRef;
     let mut pending = vec![event];
     let mut visited = std::collections::BTreeSet::new();
     let mut events = Vec::new();
     while let Some(id) = pending.pop() {
         if !visited.insert(id) { continue; }
-        // The world numbers events by their place in the chronicle, so the event is where its
-        // id says. A chronicle assembled some other way is still searched for it.
-        let Some(event) = world.chronicle.get(id.index()).filter(|event| event.id == id)
-            .or_else(|| world.chronicle.iter().find(|event| event.id == id)) else { continue; };
+        let Some(event) = world.chronicle.iter().find(|event| event.id == id) else { continue; };
         events.push(event);
-        for reason in &event.reasons {
-            match &reason.reference {
-                ReasonRef::Event(id) => pending.push(*id),
-                ReasonRef::Commitment(id) => {
-                    pending.extend(world.chronicle.iter().filter(|prior| prior.time <= event.time
-                        && prior.commitment == Some(*id) && prior.id != event.id).map(|prior| prior.id));
-                }
-                ReasonRef::Memory { about, slot } => {
-                    if let Some(actor) = event.actors.first()
-                        && let Some(edge) = world.players[actor.index()].relations.iter().find(|edge| edge.to == *about)
-                        && let Some(memory) = edge.memories.get(usize::from(*slot)) {
-                        pending.push(memory.event);
-                    }
-                }
-                _ => {}
-            }
+        pending.extend(direct_cause_ids(world,event));
+    }
+    events.sort_by_key(|event|(event.time,event.id));
+    events
+}
+
+/// Direct causes use only earlier event references captured on the event.
+pub fn direct_cause_ids(world:&World,event:&ChronicleEvent)->Vec<EventId> {
+    use a2_protocol::ReasonRef;
+    let earlier=|prior:&ChronicleEvent|(prior.time,prior.id)<(event.time,event.id);
+    let mut causes=Vec::new();
+    for reason in &event.reasons {
+        match &reason.reference {
+            ReasonRef::Event(id)=>if world.chronicle.iter().any(|prior|prior.id==*id&&earlier(prior)){causes.push(*id);},
+            ReasonRef::Commitment(id)=>causes.extend(world.chronicle.iter().filter(|prior|earlier(prior)&&prior.commitment==Some(*id)).map(|prior|prior.id)),
+            _=>{},
         }
     }
-    events
+    causes.sort_by_key(|id|world.chronicle.iter().find(|prior|prior.id==*id).map(|prior|(prior.time,prior.id)));
+    causes.dedup();
+    causes
 }
 
 /// Follow the value actually received through earlier tracked records, stopping at
@@ -182,12 +287,12 @@ mod tests {
         ChronicleEvent { id:EventId(id), time:SimTime(time), kind:ChronicleKindId(0),
             actors:vec![PlayerId(actor)], location:LocationId(0),
             reasons:reason.into_iter().map(|id|Reason {reference:ReasonRef::Event(id),weight:100}).collect(),
-            item:None,commitment:None,value:0,expedition:None }
+            item:None,commitment:None,value:0,expedition:None,fact:None,second:None }
     }
     #[test]
     fn chronicle_queries_respect_actor_kind_and_inclusive_time_bounds() {
         let mut content=Content::empty("query");
-        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(0),name:"death".into(),significance:10,magnitude_curve:None,template:"{actor} died".into()});
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(0),name:"death".into(),significance:10,magnitude_curve:None,template:"{actor} died".into(),schema:a2_content::ChronicleSchemaDef::legacy()});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         world.chronicle=vec![event(0,10,1,None),event(1,20,2,None),event(2,30,1,None)];
         let matches=query(&world,&content,&ChronicleFilter{kind:Some("death"),actor:Some(PlayerId(1)),from:Some(SimTime(10)),to:Some(SimTime(20))});
@@ -268,7 +373,7 @@ mod tests {
         world.players[1].relations.push(a2_sim::state::Relationship {to:PlayerId(0),familiarity:a2_base::Permille::new(500),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories:vec![],seen:None,dead:false,occupation:None});
         content.tuning.significance_rarity_bonus=10;content.tuning.significance_participant_weight=3;content.tuning.significance_reversal_bonus=11;
         content.curves=vec![CurveDef {id:CurveId(0),name:"stakes".into(),curve:a2_base::fixed::Curve::new(&[(0,0),(10,50)]).unwrap()}];
-        content.chronicle_kinds=vec![ChronicleKindDef {id:ChronicleKindId(0),name:"upgrade".into(),significance:10,magnitude_curve:Some(CurveId(0)),template:"upgrade".into()},ChronicleKindDef {id:ChronicleKindId(1),name:"proposal-refused".into(),significance:20,magnitude_curve:None,template:"refusal".into()}];
+        content.chronicle_kinds=vec![ChronicleKindDef {id:ChronicleKindId(0),name:"upgrade".into(),significance:10,magnitude_curve:Some(CurveId(0)),template:"upgrade".into(),schema:a2_content::ChronicleSchemaDef::legacy()},ChronicleKindDef {id:ChronicleKindId(1),name:"commitment-refused".into(),significance:20,magnitude_curve:None,template:"refusal".into(),schema:a2_content::ChronicleSchemaDef::legacy()}];
         let mut small=event(0,1,0,None);small.value=1;
         let mut large=event(1,2,0,None);large.value=10;large.actors.push(PlayerId(0));
         let mut refusal=event(2,3,0,None);refusal.kind=ChronicleKindId(1);refusal.value=1000000;

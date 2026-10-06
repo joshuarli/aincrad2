@@ -143,7 +143,7 @@ mod tests {
     }
     fn record(world:&mut World,content:&Content,kind:&str,value:i32) {
         let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
-        world.chronicle.push(ChronicleEvent {id,time:SimTime(100),kind:content.chronicle_kinds.iter().find(|def|def.name==kind).unwrap().id,actors:vec![PlayerId(0)],location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None});
+        world.chronicle.push(ChronicleEvent {id,time:SimTime(100),kind:content.chronicle_kinds.iter().find(|def|def.name==kind).unwrap().id,actors:vec![PlayerId(0)],location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None,fact:None,second:None});
     }
     fn lines(counts:&[Count])->Vec<(&str,u64)> {counts.iter().map(|count|(count.label.as_str(),count.amount)).collect()}
 

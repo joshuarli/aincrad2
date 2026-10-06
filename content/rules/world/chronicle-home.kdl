@@ -5,55 +5,87 @@ pack "world"
 
 chronicle "home-taken" {
     significance 400
-    template "{p0} took {dwelling} in {loc}."
+    template "{tenant} took {dwelling} in {loc}."
+    actor "tenant"
+    value "dwelling" type="dwelling"
 }
 
 chronicle "household-formed" {
     significance 500
-    template "{p0} moved in with {p1} at {dwelling} in {loc}."
+    template "{joiner} moved in with {housemates} at {dwelling} in {loc}."
+    actor "joiner"
+    actors "housemates" max=63
+    value "dwelling" type="dwelling"
 }
 
 chronicle "household-split" {
     significance 400
-    template "{p0} left {dwelling} in {loc} and {p1} stayed on."
+    template "{leaver} left {dwelling} in {loc} and {housemates} stayed on."
+    actor "leaver"
+    actors "housemates" max=63
+    value "dwelling" type="dwelling"
 }
 
 chronicle "rent-missed" {
     significance 300
-    template "{p0} could not meet the week's rent on {dwelling} in {loc} and was given a week's grace."
+    template "{tenant} could not meet the week's rent on {dwelling} in {loc} and was given a week's grace."
+    actor "tenant"
+    actors "housemates" max=63
+    value "dwelling" type="dwelling"
 }
 
 chronicle "evicted" {
     significance 600
-    template "{p0} was put out of {dwelling} in {loc} with the rent unpaid."
+    template "{tenant} was put out of {dwelling} in {loc} with the rent unpaid."
+    actor "tenant"
+    actors "housemates" max=63
+    value "dwelling" type="dwelling"
 }
 
 chronicle "home-furnished" {
     significance 300
-    template "{p0} made {dwelling} in {loc} a better place to come back to."
+    template "{furnisher} made {dwelling} in {loc} a better place to come back to."
+    actor "furnisher"
+    actors "housemates" max=63
+    item "furnishing"
+    value "dwelling" type="dwelling"
 }
 
 chronicle "heir-named" {
     significance 300
-    template "{p0} said that what was theirs should go to {p1}."
+    template "{owner} said that what was theirs should go to {heir}."
+    actor "owner"
+    actor "heir"
 }
 
 chronicle "home-inherited" {
     significance 700
-    template "{p1} left {p0} what was theirs in {dwelling} in {loc}, and the first call on the bed."
+    template "{deceased} left {heir} what was theirs in {dwelling} in {loc}, and the first call on the bed."
+    actor "heir"
+    actor "deceased"
+    value "dwelling" type="dwelling"
 }
 
 chronicle "estate-sale" {
     significance 500
-    template "{dwelling} in {loc} was cleared, and what {p0} had kept there went on sale."
+    template "{dwelling} in {loc} was cleared, and what {deceased} had kept there went on sale."
+    actor "deceased"
+    value "dwelling" type="dwelling"
 }
 
 chronicle "estate-bought" {
     significance 300
-    template "{p0} bought something that had been {p1}'s from the sale in {loc}."
+    template "{buyer} bought something that had been {deceased}'s from the sale in {loc}."
+    actor "buyer"
+    actor "deceased"
+    item "purchase" optional=#true
+    value "price" type="number"
 }
 
 chronicle "store-emptied" {
     significance 600
-    template "{p0} left {dwelling} in {loc} having taken from its store what {p1} had put there."
+    template "{taker} left {dwelling} in {loc} having taken from its store what {owners} had put there."
+    actor "taker"
+    actors "owners" max=63
+    value "dwelling" type="dwelling"
 }

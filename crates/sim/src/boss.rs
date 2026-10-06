@@ -109,9 +109,9 @@ impl World {
         let raid=self.players[id.index()].raid.filter(|raid|self.raids[raid.index()].active);
         let prepared=self.boss_preparation(boss.id,&members);
         let fact=self.content.runtime.fact(FactName::BossPattern);
-        let attempt=self.record(ChronicleName::BossAttempt,members.clone(),location,None,None,i32::from(boss.id.0));
+        let attempt=self.record_with_decision(ChronicleName::BossAttempt,members.clone(),location,None,None,i32::from(boss.id.0),id);
         let fight=FightId(self.fight_count);
-        let engaged=self.engage(&members,location,Met::Boss(boss.id),episode,0);
+        let engaged=self.engage(&members,location,Met::Boss(boss.id),episode,0,Some(attempt));
         // The fight is waiting on someone's choice: nothing has happened yet, and whoever
         // is trying this episode will throw the attempt away and ask.
         let Some(outcome)=engaged.outcome else {return;};
@@ -125,14 +125,11 @@ impl World {
             let number=u16::try_from(phase+1).expect("phase fits");
             let preparation=prepared.iter().find(|(known,_,_)|*known==number);
             if preparation.map(|(_,pattern,_)|*pattern)!=Some(i32::from(authored.pattern.0)) {
-                let event=self.record(ChronicleName::BossSurprise,members.clone(),location,None,None,i32::from(number));
-                let mut reasons=vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}];
-                if let Some(kind)=fact {reasons.push(Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind,a:u32::from(boss.id.0),b:u32::from(number)}),weight:preparation.map_or(0,|(_,_,confidence)|i32::from(confidence.get()))});}
-                self.chronicle[event.index()].reasons.extend(reasons);
+                self.record_with_evidence(ChronicleName::BossSurprise,members.clone(),location,None,None,i32::from(number),vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],None);
             }
             if let Some(kind)=fact {
                 for member in self.living_members(&members) {
-                    self.learn(member,Belief {key:FactKey {kind,a:u32::from(boss.id.0),b:u32::from(number)},value:i32::from(authored.pattern.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+                    self.learn_with_causes(member,Belief {key:FactKey {kind,a:u32::from(boss.id.0),b:u32::from(number)},value:i32::from(authored.pattern.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},vec![attempt]);
                 }
             }
         }
@@ -177,7 +174,7 @@ impl World {
                 self.expedition_gain(member,fight,gained,col);
             }
             let last=self.record(ChronicleName::LastAttack,vec![winner],location,Some(item),None,i32::from(boss.id.0));
-            let clear=self.record(ChronicleName::BossCleared,members.clone(),location,None,None,i32::from(boss.id.0));
+            let clear=self.record_with_slots_and_evidence(ChronicleName::BossCleared,members.clone(),location,None,None,None,i32::from(boss.id.0),None,None,vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],Some(id));
             for &member in &living {
                 // Bringing down what stood in a way is a fight won; only a floor's own boss is a clear.
                 if !boss.field {self.apply_drift(member,DriftName::ClearParticipation);self.apply_pending_drift(member);}
@@ -197,7 +194,7 @@ impl World {
             self.bosses[boss.id.index()].engaged_by=None;
             fallen_to=Some(winner);
         } else {
-            self.record(ChronicleName::BossRetreat,members.clone(),location,None,None,i32::from(boss.id.0));
+            self.record_with_slots_and_evidence(ChronicleName::BossRetreat,members.clone(),location,None,None,None,i32::from(boss.id.0),None,None,vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],Some(id));
             // The room is open again to whoever comes next, and the boss is as this fight
             // left it until it has had its time undisturbed: a later attempt starts that time over.
             self.bosses[boss.id.index()].engaged_by=None;

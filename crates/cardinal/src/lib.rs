@@ -417,6 +417,11 @@ mod tests {
         assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,200);assert_eq!(first.facts.len(),25);assert_eq!(first.verbs.len(),45);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
+        let death=&first.chronicle_kinds.iter().find(|kind|kind.name=="death").unwrap().schema;
+        assert_eq!(death.roles.iter().map(|role|role.name.as_str()).collect::<Vec<_>>(),vec!["who"]);
+        assert_eq!(death.fields[0].name,"cause");
+        assert_eq!(death.fields[0].value_type,ChronicleValueType::Number);
+        assert!(death.caused);
         for path in source_files(&fixture.dir).unwrap() {let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
         assert_eq!(first,compile(&fixture.dir).unwrap());
         for (index,location) in first.locations.iter().enumerate(){assert_eq!(location.id.index(),index);}
@@ -428,6 +433,13 @@ mod tests {
         let first=compile(&root.join("content")).unwrap();
         assert_eq!(std::fs::read(root.join("content/ids.lock")).unwrap(),committed,"compiling the shipped tree must not change content/ids.lock");
         assert_eq!(first.fingerprint(),compile(&root.join("content")).unwrap().fingerprint());
+    }
+    #[test]
+    fn chronicle_actor_roles_are_ordered_and_the_optional_role_must_be_last() {
+        let fixture=Fixture::new();
+        fixture.replace("chronicle.kdl","    actor \"who\"\n    value \"cause\" type=\"number\"","    actor \"who\" optional=#true\n    actor \"witness\"\n    value \"cause\" type=\"number\"");
+        let error=compile(&fixture.dir).unwrap_err().to_string();
+        assert!(error.contains("the optional actor role is last"),"{error}");
     }
     #[test]
     fn boss_scouting_waits_for_preparation_in_the_authored_pack() {

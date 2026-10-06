@@ -1,7 +1,7 @@
 //! What became of the authored people of a world. They are found by name: a handle is
 //! its owner's alone, and nothing in a world says who was written.
 
-use a2_content::{CastDef,Content,LocationKind};
+use a2_content::{CastDef,Content};
 use a2_sim::{World,state::{Life,Player}};
 use crate::history;
 
@@ -39,8 +39,8 @@ pub fn fates(world:&World,content:&Content)->Vec<Fate> {
             Life::Alive=>None,
             Life::Dead {at,event}=>{
                 let death=&world.chronicle[event.index()];
-                // A death records what was being fought: a floor's boss in its room, a monster anywhere else.
-                let killer=usize::try_from(death.value).ok().and_then(|index|if content.locations[death.location.index()].kind==LocationKind::Boss {content.bosses.get(index).map(|boss|boss.name.as_str())} else {content.monsters.get(index).map(|monster|monster.name.as_str())});
+                // The shared combatant domain puts boss IDs after monster IDs in the pack.
+                let killer=usize::try_from(death.value).ok().and_then(|index|if index<content.monsters.len() {content.monsters.get(index).map(|monster|monster.name.as_str())} else {content.bosses.get(index-content.monsters.len()).map(|boss|boss.name.as_str())});
                 Some((at.day(),killer.unwrap_or("something unrecorded").to_owned()))
             }
         };

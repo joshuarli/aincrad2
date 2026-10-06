@@ -190,17 +190,14 @@ pub(crate) fn read_overlay(path:&Path,facet:Facet)->Result<Option<FacetFile>> {
             return Err(source.error("an overlay uses one `pack` declaration, not facet blocks"));
         }
         let owner=whole.unwrap_or(Facet::World);
-        if owner==Facet::Story&&!matches!(source.category(),"chronicle"|"storylet") {
-            return Err(source.error("a story overlay contains only chronicle schemas and observer patterns"));
+        if owner==Facet::Story&&source.category()!="storylet" {
+            return Err(source.error("a story overlay contains only observer patterns"));
         }
         if owner==Facet::Story&&source.category()=="storylet"&&text(&source.node,"kind").as_deref()!=Some("observe") {
             return Err(source.error("the story facet accepts only observe patterns"));
         }
-        if owner==Facet::World&&whole.is_none()&&source.category()=="chronicle"&&children(&source.node).iter().any(|child|matches!(child.name(),"actor"|"actors"|"item"|"commitment"|"fact"|"value"|"second"|"caused"|"decided-by")) {
-            return Err(source.error("observer schemas and patterns must be in an overlay starting with `pack \"story\"`"));
-        }
         if owner==Facet::World&&whole.is_none()&&source.category()=="storylet"&&text(&source.node,"kind").as_deref()==Some("observe") {
-            return Err(source.error("observer schemas and patterns must be in an overlay starting with `pack \"story\"`"));
+            return Err(source.error("observer patterns must be in an overlay starting with `pack \"story\"`"));
         }
         if owner==facet { nodes.push(source); }
     }

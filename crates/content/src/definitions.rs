@@ -231,7 +231,39 @@ definition!(VerbDef { id:VerbId, name:String, kind:VerbKind, resolver:String, de
 definition!(RelRuleDef { id:RelRuleId, name:String, trust:i16, affinity:i16, respect:i16, familiarity:i16, memory:bool });
 definition!(MemoryKindDef { id:MemoryKindId, name:String });
 definition!(CommitmentKindDef { name:String, grace_minutes:u16 });
-definition!(ChronicleKindDef { id:ChronicleKindId, name:String, significance:u16, template:String, magnitude_curve:Option<CurveId> });
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ChronicleValueType {
+    Number,
+    Id(String),
+    Fact,
+    Group { domain:String, max:u8 },
+}
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum ChronicleFieldSlot { Item, ItemKind, Commitment, Fact, Value, Second }
+definition!(ChronicleRoleDef { name:String, value_type:ChronicleValueType, optional:bool });
+definition!(ChronicleFieldDef { name:String, value_type:ChronicleValueType, optional:bool, slot:ChronicleFieldSlot });
+definition!(ChronicleSchemaDef {
+    roles:Vec<ChronicleRoleDef>, fields:Vec<ChronicleFieldDef>, caused:bool, decided_by:Option<String>
+});
+impl ChronicleSchemaDef {
+    /// The bounded compatibility schema used while a chronicle kind is waiting for its authored roles.
+    pub fn legacy() -> Self {
+        Self {
+            roles:vec![ChronicleRoleDef {name:"actors".into(),value_type:ChronicleValueType::Group {domain:"person".into(),max:64},optional:true}],
+            fields:vec![
+                ChronicleFieldDef {name:"item".into(),value_type:ChronicleValueType::Id("item".into()),optional:true,slot:ChronicleFieldSlot::Item},
+                ChronicleFieldDef {name:"item-kind".into(),value_type:ChronicleValueType::Id("item-kind".into()),optional:true,slot:ChronicleFieldSlot::ItemKind},
+                ChronicleFieldDef {name:"commitment".into(),value_type:ChronicleValueType::Id("commitment".into()),optional:true,slot:ChronicleFieldSlot::Commitment},
+                ChronicleFieldDef {name:"fact".into(),value_type:ChronicleValueType::Fact,optional:true,slot:ChronicleFieldSlot::Fact},
+                ChronicleFieldDef {name:"value".into(),value_type:ChronicleValueType::Number,optional:true,slot:ChronicleFieldSlot::Value},
+                ChronicleFieldDef {name:"second".into(),value_type:ChronicleValueType::Number,optional:true,slot:ChronicleFieldSlot::Second},
+            ],
+            caused:false,
+            decided_by:None,
+        }
+    }
+}
+definition!(ChronicleKindDef { id:ChronicleKindId, name:String, significance:u16, template:String, magnitude_curve:Option<CurveId>, schema:ChronicleSchemaDef });
 definition!(StoryletRoleDef { name:String, selector:String, requires:Vec<String> });
 definition!(StoryletDef { id:StoryletId, name:String, kind:StoryletKind, anchor:String,
     roles:Vec<StoryletRoleDef>, requires:Vec<String>, considerations:Vec<WeightedConsideration>,

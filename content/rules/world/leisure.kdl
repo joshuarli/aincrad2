@@ -173,57 +173,86 @@ consideration "at-home-here" {
 
 chronicle "nerve-broken" {
     significance 600
-    template "{p0}'s nerve broke at {loc}. They would not leave town."
+    template "{sufferer}'s nerve broke at {loc}. They would not leave town."
+    actor "sufferer"
+    value "stress" type="number"
 }
 
 chronicle "nerve-mended" {
     significance 300
-    template "{p0} found their nerve again at {loc}."
+    template "{sufferer} found their nerve again at {loc}."
+    actor "sufferer"
+    value "stress" type="number"
 }
 
 chronicle "lifestyle-earned" {
     significance 400
-    template "{p0} had earned a name by now: {trait}."
+    template "{holder} had earned a name by now: {trait}."
+    actor "holder"
+    value "lifestyle" type="trait"
 }
 
 chronicle "lifestyle-lost" {
     significance 300
-    template "{p0} was {trait} no longer."
+    template "{holder} was {trait} no longer."
+    actor "holder"
+    value "lifestyle" type="trait"
 }
 
 chronicle "outing-kept" {
     significance 150
-    template "{p0} and {p1} met at {loc} as they had planned: {pastime}."
+    template "{organizer} and {guest} met at {loc} as they had planned: {pastime}."
+    actor "organizer"
+    actor "guest"
+    commitment "outing"
+    value "pastime" type="pastime"
 }
 
 chronicle "outing-broken" {
     significance 300
-    template "{p0} never came to {loc}, where {p1} waited: {pastime}."
+    template "{absentee} never came to {loc}, where {waiter} waited: {pastime}."
+    actor "absentee"
+    actor "waiter" optional=#true
+    commitment "outing"
+    value "pastime" type="pastime"
 }
 
 chronicle "spar" {
     significance 150
-    template "{p0} and {p1} fought a practice bout at {loc}, to the first clean blow."
+    template "{fighter} and {opponent} fought a practice bout at {loc}, to the first clean blow."
+    actor "fighter"
+    actor "opponent"
+    commitment "bout"
+    value "decisive" type="number"
 }
 
 chronicle "feast-kept" {
     significance 200
-    template "{p0} kept {feast} with {p1} at {loc}."
+    template "{celebrant} kept {feast} with {companion} at {loc}."
+    actor "celebrant"
+    actor "companion"
+    value "feast" type="feast"
 }
 
 chronicle "feast-alone" {
     significance 300
-    template "{p0} spent {feast} alone at {loc}."
+    template "{celebrant} spent {feast} alone at {loc}."
+    actor "celebrant"
+    value "feast" type="feast"
 }
 
 chronicle "grief" {
     significance 500
-    template "{p0} mourned {p1}."
+    template "{mourner} mourned {deceased}."
+    actor "mourner"
+    actor "deceased"
+    value "stress" type="number"
 }
 
 chronicle "vista-found" {
     significance 300
-    template "{p0} found a view worth the walk at {loc}."
+    template "{finder} found a view worth the walk at {loc}."
+    actor "finder"
 }
 
 template "biography-nerve-broken" {

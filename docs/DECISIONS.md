@@ -1201,3 +1201,34 @@ smith and a player's is content's to set.
 
 **Revisit when.** A story that depended on someone not knowing where a friend was, or
 on a forgotten road, is wanted back.
+
+### D68 — An accepted party invitation nobody attends lapses
+
+**Decision.** If neither player joins the party before an accepted party invitation
+expires, both presence obligations are void. If one player attends and the other is
+elsewhere, only the absent player's obligation is broken.
+
+**Why.** A shared absence gives neither player a betrayal to remember. A one-sided
+absence still identifies who failed to attend, while the person who came kept their
+word.
+
+**As built.** The deadline handler applies the same attendance rule to meetings and
+accepted party invitations. A regression test covers an invitation accepted while
+both players are away from its meeting place.
+
+### D69 — Chronicle schemas belong to the world event definition
+
+**Decision.** A chronicle kind's named roles, typed fields and cause contract are
+authored with that kind in the world pack. Cardinal compiles them into
+`ChronicleKindDef`; `World::record` validates each event against them. The story
+pack receives the same schemas when it compiles its observer patterns. Pattern
+source remains in the story facet and does not change the world fingerprint.
+
+**Why.** Event validation happens in the simulation at the point of recording, but
+the simulation cannot depend on or load the story runtime. Putting the schema on the
+world kind gives the recorder that contract without importing `a2-story`; keeping
+patterns in their own facet preserves the independent authoring loop.
+
+**Cost.** Schema edits change the world content fingerprint and invalidate saved
+runs against the old event contract. The world pack format and snapshot format
+change with the schema and chronicle payload slots.

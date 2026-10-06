@@ -98,7 +98,7 @@ pub fn measure(world:&World,content:&Content,values:&mut std::collections::BTree
         put(format!("trap.sprung.{}",kind.name()),content.traps.iter().filter(|trap|trap.kind==*kind).map(|trap|i64::from(world.traps[trap.id.index()].sprung)).sum());
     }
     let died=content.runtime.chronicle(ChronicleName::Death);
-    put("trap.deaths".into(),world.chronicle.iter().filter(|event|Some(event.kind)==died&&event.value==a2_sim::dungeon::DEATH_TRAP).count() as i64);
+    put("trap.deaths".into(),world.chronicle.iter().filter(|event|Some(event.kind)==died&&crate::medicine::death_cause(content,event.value)==Some("trap")).count() as i64);
     put("trap.known_by".into(),content.runtime.fact(a2_content::runtime::FactName::TrapSet).map_or(0,|kind|world.players.iter().filter(|player|player.beliefs.iter().any(|belief|belief.key.kind==kind)).count() as i64));
     put("room.hidden".into(),content.hidden_rooms.len() as i64);
     put("room.found".into(),world.rooms.iter().filter(|room|room.found.is_some()).count() as i64);
@@ -213,7 +213,7 @@ pub fn aftermath<'a>(world:&'a World,content:&Content,expedition:&Expedition,min
     let Some(ended)=expedition.ended else {return Vec::new();};
     let from=world.chronicle.partition_point(|event|event.time<=ended);
     world.chronicle[from..].iter().take_while(|event|event.time.0<=ended.0.saturating_add(minutes))
-        .filter(|event|matches!(content.runtime.chronicle_name(event.kind),Some(ChronicleName::PartyLeft|ChronicleName::RaidLeft|ChronicleName::Death|ChronicleName::LevelMilestone|ChronicleName::Grief|ChronicleName::NerveBroken|ChronicleName::ClearMissed))
+        .filter(|event|matches!(content.runtime.chronicle_name(event.kind),Some(ChronicleName::PartyLeft|ChronicleName::RaidLeft|ChronicleName::Death|ChronicleName::Grief|ChronicleName::NerveBroken|ChronicleName::ClearMissed))
             &&event.actors.first().is_some_and(|who|expedition.members.contains(who))).collect()
 }
 

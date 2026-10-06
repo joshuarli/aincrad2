@@ -128,7 +128,7 @@ one per simulated day, then `final.bin`, and `floor-NN.bin` for each completed
 floor), `inputs.log` (the external players' turns; empty for an all-heuristic
 run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 `propagation.bin`, `decisions.bin` (the scoring of the decisions the history page links
-to, written by `world`; §9), `story.pack` (observer schemas and patterns),
+to, written by `world`; §9), `story.pack` (observer patterns compiled against world schemas),
 `story-log.bin` (derived typed matches),
 `observations.json` (emergence patterns detected, with evidence) and
 `peak-state-bytes.txt`. `history` adds `history.html`; `make run` also keeps the

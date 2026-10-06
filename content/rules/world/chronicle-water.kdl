@@ -2,30 +2,45 @@ pack "world"
 
 chronicle "hidden-water-found" {
     significance 500
-    template "{p0} found a water nobody had shown them: {water}, at {loc}."
+    template "{finder} found a water nobody had shown them: {water}, at {loc}."
+    actor "finder"
+    value "water" type="water"
 }
 
 chronicle "rare-catch" {
     significance 300
-    template "{p0} landed a {fish} at {loc}, the first of their life."
+    template "{angler} landed a {fish} at {loc}, the first of their life."
+    actor "angler"
+    value "fish" type="item-kind"
 }
 
 chronicle "trophy-catch" {
     significance 300
-    template "{p0} landed a trophy {fish} at {loc}."
+    template "{angler} landed a trophy {fish} at {loc}."
+    actor "angler"
+    value "fish" type="item-kind"
 }
 
 chronicle "named-fish-lost" {
     significance 500
-    template "{p0} hooked {fish} at {loc}, and lost it."
+    template "{angler} hooked {fish} at {loc}, and lost it."
+    actor "angler"
+    value "fish" type="item-kind"
 }
 
 chronicle "named-fish-landed" {
     significance 800
-    template "{p0} landed {fish} at {loc}."
+    template "{angler} landed {fish} at {loc}."
+    actor "angler"
+    value "fish" type="item-kind"
 }
 
 chronicle "water-secret-sold" {
     significance 400
-    template "{p0} sold {p1} the way to a hidden water for {value} col."
+    template "{seller} sold {buyer} the way to a hidden water for {value} col."
+    actor "seller"
+    actor "buyer"
+    commitment "sale"
+    fact "what"
+    value "price" type="number"
 }

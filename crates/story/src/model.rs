@@ -76,8 +76,11 @@ pub enum ValueType {
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct RoleDef { pub name: String, pub value_type: ValueType, pub optional: bool }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum FieldSlot { Item, ItemKind, Commitment, Fact, Value, Second }
+
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct FieldDef { pub name: String, pub value_type: ValueType, pub optional: bool }
+pub struct FieldDef { pub name: String, pub value_type: ValueType, pub optional: bool, pub slot: FieldSlot }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct EventSchemaDef {
@@ -85,6 +88,7 @@ pub struct EventSchemaDef {
     pub roles: Vec<RoleDef>,
     pub fields: Vec<FieldDef>,
     pub caused: bool,
+    pub decided_by: Option<String>,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

@@ -154,92 +154,131 @@ verb "practise" {
 
 chronicle "wound-infected" {
     significance 500
-    template "{p0} carried {injury} that went bad at {loc}."
+    template "{patient} carried {injury} that went bad at {loc}."
+    actor "patient"
+    value "injury-encoding" type="number"
 }
 
 chronicle "infection-worsened" {
     significance 450
-    template "The infection {p0} carried grew worse at {loc}, untreated."
+    template "The infection {patient} carried grew worse at {loc}, untreated."
+    actor "patient"
+    value "stage" type="number"
 }
 
 chronicle "infection-cured" {
     significance 300
-    template "The infection {p0} carried was ended at {loc}."
+    template "The infection {patient} carried was ended at {loc}."
+    actor "patient"
+    value "stage" type="number"
 }
 
 chronicle "infection-cured-by" {
     significance 500
-    template "{p0} ended the infection {p1} carried, at {loc}."
+    template "{healer} ended the infection {patient} carried, at {loc}."
+    actor "healer"
+    actor "patient"
+    value "stage" type="number"
 }
 
 chronicle "limb-taken" {
     significance 800
-    template "A wound {p0} carried was past saving: at {loc} the limb was taken off to save the rest, leaving {injury}."
+    template "A wound {patient} carried was past saving: at {loc} the limb was taken off to save the rest, leaving {injury}."
+    actor "patient"
+    value "injury-encoding" type="number"
 }
 
 chronicle "limb-taken-by" {
     significance 850
-    template "A wound {p1} carried was past saving: at {loc} {p0} took the limb off to save the rest, leaving {injury}."
+    template "A wound {patient} carried was past saving: at {loc} {healer} took the limb off to save the rest, leaving {injury}."
+    actor "healer"
+    actor "patient"
+    value "injury-encoding" type="number"
 }
 
 chronicle "limb-lost-to-rot" {
     significance 800
-    template "Nobody treated the wound {p0} carried, and at {loc} it took the limb: {injury}."
+    template "Nobody treated the wound {patient} carried, and at {loc} it took the limb: {injury}."
+    actor "patient"
+    value "injury-encoding" type="number"
 }
 
 chronicle "died-of-infection" {
     significance 900
-    template "Nobody ended the infection {p0} carried, and at {loc} it killed them."
+    template "Nobody ended the infection {deceased} carried, and at {loc} it killed them."
+    actor "deceased"
+    value "heirs-present" type="number"
 }
 
 chronicle "bled-out" {
     significance 950
-    template "{p0} bled out at {loc} with nobody to bind the wound in time."
+    template "{deceased} bled out at {loc} with nobody to bind the wound in time."
+    actor "deceased"
+    value "heirs-present" type="number"
 }
 
 chronicle "bleeding-stopped" {
     significance 500
-    template "{p0} was bleeding out at {loc}, and it was stopped in time."
+    template "{patient} was bleeding out at {loc}, and it was stopped in time."
+    actor "patient"
+    value "quality" type="number"
 }
 
 chronicle "bleeding-stopped-by" {
     significance 750
-    template "{p1} was bleeding out at {loc}, and {p0} stopped it in time."
+    template "{patient} was bleeding out at {loc}, and {healer} stopped it in time."
+    actor "healer"
+    actor "patient"
+    value "quality" type="number"
 }
 
 chronicle "tended-self" {
     significance 50
-    template "{p0} saw to their own wounds at {loc}."
+    template "{patient} saw to their own wounds at {loc}."
+    actor "patient"
+    value "wounds-treated" type="number"
 }
 
 chronicle "patient-seen" {
     significance 150
-    template "{p0} saw {p1} at their practice in {loc}, for {value} col."
+    template "{healer} saw {patient} at their practice in {loc}, for {value} col."
+    actor "healer"
+    actor "patient"
+    value "fee" type="number"
 }
 
 chronicle "healer-visited" {
     significance 100
-    template "{p0} was seen by the healer of {loc}, for {value} col."
+    template "{patient} was seen by the healer of {loc}, for {value} col."
+    actor "patient"
+    value "fee" type="number"
 }
 
 chronicle "practice-opened" {
     significance 500
-    template "{p0} opened a practice at {loc}."
+    template "{healer} opened a practice at {loc}."
+    actor "healer"
+    value "aid-level" type="number"
 }
 
 chronicle "practice-closed" {
     significance 150
-    template "{p0} closed the practice they kept at {loc}."
+    template "{healer} closed the practice they kept at {loc}."
+    actor "healer"
 }
 
 chronicle "forage" {
     significance 0
-    template "{p0} went off the path at {loc} after what grows there."
+    template "{foragers} went off the path at {loc} after what grows there."
+    actors "foragers" max=64
+    value "gathered" type="number"
 }
 
 chronicle "forage-found" {
     significance 600
-    template "Off the path after herbs, {p0} came on a way to {loc} that nobody had shown them."
+    template "Off the path after herbs, {finder} came on a way to {loc} that nobody had shown them."
+    actor "finder"
+    value "origin" type="location"
 }
 
 template "biography-wound-infected" {

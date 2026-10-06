@@ -1,12 +1,12 @@
 //! KDL reader for chronicle schemas and observational patterns.
 
 use std::path::{Path, PathBuf};
-use a2_content::{Content, FactType, ItemKind};
-use a2_story::{Atom, ConstantDef, DomainDef, DomainId, EventSchemaDef, FieldDef, LinkDef, PatternDef, Program, ProgramDef, RoleDef, StageDef, StoryPack, TableDef, TallyDef, Value, ValueType};
+use a2_content::{ChronicleFieldSlot, ChronicleValueType, Content, FactType, ItemKind};
+use a2_story::{Atom, ConstantDef, DomainDef, DomainId, EventSchemaDef, FieldDef, FieldSlot, LinkDef, PatternDef, Program, ProgramDef, RoleDef, StageDef, StoryPack, TableDef, TallyDef, Value, ValueType};
 use crate::{Error, Result, kdl::Node, source::{self, Facet, SourceNode, children, integer, string, text}};
 
 const DOMAINS: &[&str] = &[
-    "location", "person", "item", "item-kind", "commitment", "fact", "monster", "boss", "career", "goal", "condition", "pastime", "trait", "role", "quest", "skill", "water", "chest", "dwelling", "trap", "hidden-room", "pattern", "proposal",
+    "location", "person", "item", "item-kind", "commitment", "fact", "monster", "boss", "combatant", "death-cause", "career", "goal", "condition", "pastime", "trait", "role", "quest", "skill", "water", "chest", "dwelling", "trap", "hidden-room", "pattern", "method", "recipe", "habit", "feast", "expedition", "storylet",
 ];
 
 /// Compiles the observation half of the world content into its independent story pack.
@@ -17,14 +17,9 @@ pub fn compile(tree: &Path, overlays: &[PathBuf], world: &Content) -> Result<Sto
     for path in overlays {
         if let Some(file)=source::read_overlay(path,Facet::Story)? { nodes.extend(file.nodes); }
     }
-    let mut authored_schemas = std::collections::BTreeMap::new();
     let mut patterns = Vec::new();
     for source in &nodes {
         match source.category() {
-            "chronicle" => {
-                let schema = parse_schema(source)?;
-                if authored_schemas.insert(schema.kind.clone(), schema).is_some() { return Err(source.error("duplicate chronicle schema")); }
-            }
             "storylet" => {
                 if text(&source.node, "kind").as_deref() != Some("observe") { return Err(source.error("the story facet accepts only observe patterns")); }
                 patterns.push(parse_pattern(source)?);
@@ -33,9 +28,15 @@ pub fn compile(tree: &Path, overlays: &[PathBuf], world: &Content) -> Result<Sto
         }
     }
     let schemas = world.chronicle_kinds.iter().map(|kind| {
-        authored_schemas.remove(&kind.name).unwrap_or_else(|| generic_schema(&kind.name))
+        let schema = &kind.schema;
+        EventSchemaDef {
+            kind:kind.name.clone(),
+            roles:schema.roles.iter().map(|role|RoleDef {name:role.name.clone(),value_type:story_value_type(&role.value_type),optional:role.optional}).collect(),
+            fields:schema.fields.iter().map(|field|FieldDef {name:field.name.clone(),value_type:story_value_type(&field.value_type),optional:field.optional,slot:story_field_slot(field.slot)}).collect(),
+            caused:schema.caused,
+            decided_by:schema.decided_by.clone(),
+        }
     }).collect::<Vec<_>>();
-    if let Some((kind, _)) = authored_schemas.into_iter().next() { return Err(Error::new(format!("story schema `{kind}` has no chronicle kind in the world pack"))); }
     let definition = ProgramDef {
         domains: DOMAINS.iter().map(|name| DomainDef { name: (*name).into() }).collect(),
         constants: constants(world),
@@ -47,80 +48,23 @@ pub fn compile(tree: &Path, overlays: &[PathBuf], world: &Content) -> Result<Sto
     Ok(StoryPack { world_fingerprint: world.fingerprint(), definition })
 }
 
-fn parse_schema(source: &SourceNode) -> Result<EventSchemaDef> {
-    validate_shape(source, &source.node, 1, 1, &[], true)?;
-    let mut roles = Vec::new();
-    let mut fields = Vec::new();
-    let mut caused = false;
-    for node in children(&source.node) {
-        match node.name() {
-            "actor" => {
-                validate_shape(source,node,1,1,&[("optional",PropertyType::Bool)],false)?;
-                roles.push(RoleDef { name: required_name(source, node)?, value_type: ValueType::Id("person".into()), optional: optional(source, node)? });
-            }
-            "actors" => {
-                validate_shape(source,node,1,1,&[("optional",PropertyType::Bool),("max",PropertyType::Integer)],false)?;
-                let max = node.prop("max").and_then(|value| value.as_integer()).and_then(|max| u8::try_from(max).ok()).ok_or_else(|| source.error("actors requires max=N within 1..=64"))?;
-                if max == 0 || max > 64 { return Err(source.error("actors max must be within 1..=64")); }
-                roles.push(RoleDef { name: required_name(source, node)?, value_type: ValueType::Group { domain: "person".into(), max }, optional: optional(source, node)? });
-            }
-            "item" => {
-                validate_shape(source,node,1,1,&[("optional",PropertyType::Bool)],false)?;
-                let name = required_name(source, node)?;
-                let is_optional = optional(source, node)?;
-                fields.push(FieldDef { name: name.clone(), value_type: ValueType::Id("item".into()), optional: is_optional });
-                fields.push(FieldDef { name: format!("{name}-kind"), value_type: ValueType::Id("item-kind".into()), optional: is_optional });
-            }
-            "commitment" => {
-                validate_shape(source,node,1,1,&[("optional",PropertyType::Bool)],false)?;
-                fields.push(FieldDef { name: required_name(source, node)?, value_type: ValueType::Id("commitment".into()), optional: optional(source, node)? });
-            }
-            "fact" => {
-                validate_shape(source,node,1,1,&[],false)?;
-                fields.push(FieldDef { name: required_name(source, node)?, value_type: ValueType::Fact, optional: false });
-            }
-            "value" | "second" => {
-                validate_shape(source,node,1,1,&[("type",PropertyType::String)],false)?;
-                let name = required_name(source, node)?;
-                let type_name = node.prop("type").and_then(|value| value.as_string()).ok_or_else(|| source.error(format!("{} needs a type", node.name())))?.to_owned();
-                fields.push(FieldDef { name, value_type: parse_value_type(source, &type_name)?, optional: false });
-            }
-            "caused" => {
-                validate_shape(source,node,0,0,&[],false)?;
-                if caused { return Err(source.error("a chronicle schema has one caused declaration")); }
-                caused = true;
-            }
-            "decided-by" => return Err(source.error("decided-by schemas are not supported by the current chronicle adapter")),
-            other => return Err(source.error(format!("unknown chronicle schema field `{other}`"))),
-        }
+fn story_value_type(value_type:&ChronicleValueType)->ValueType {
+    match value_type {
+        ChronicleValueType::Number=>ValueType::Number,
+        ChronicleValueType::Id(domain)=>ValueType::Id(domain.clone()),
+        ChronicleValueType::Fact=>ValueType::Fact,
+        ChronicleValueType::Group {domain,max}=>ValueType::Group {domain:domain.clone(),max:*max},
     }
-    // Legacy chronicle kinds without role labels still expose their complete cast as one group.
-    if roles.is_empty() {
-        roles.push(RoleDef { name: "participants".into(), value_type: ValueType::Group { domain: "person".into(), max: 64 }, optional: true });
-    }
-    let mut seen = std::collections::BTreeSet::new();
-    for role in &roles { if !seen.insert(role.name.clone()) { return Err(source.error(format!("duplicate actor role `{}`", role.name))); } }
-    for field in &fields { if !seen.insert(field.name.clone()) { return Err(source.error(format!("duplicate event field `{}`", field.name))); } }
-    if roles.iter().filter(|role| matches!(role.value_type, ValueType::Group { .. })).count() > 1 { return Err(source.error("a chronicle kind has at most one group role")); }
-    if let Some(group) = roles.iter().position(|role| matches!(role.value_type, ValueType::Group { .. })) && group + 1 != roles.len() { return Err(source.error("the group actor role is last")); }
-    if roles.iter().filter(|role| role.optional).count() > 1 { return Err(source.error("a chronicle kind has at most one optional actor role")); }
-    if let Some(optional) = roles.iter().position(|role| role.optional) && optional + 1 != roles.len() { return Err(source.error("the optional actor role is last")); }
-    if fields.iter().filter(|field| matches!(field.value_type, ValueType::Fact)).count() > 1 { return Err(source.error("a chronicle kind has at most one fact field")); }
-    if fields.iter().filter(|field| matches!(field.name.as_str(), "value" | "second")).count() > 2 { return Err(source.error("a chronicle kind has at most two numeric fields")); }
-    Ok(EventSchemaDef { kind: source.name()?.to_owned(), roles, fields, caused })
 }
 
-fn generic_schema(kind: &str) -> EventSchemaDef {
-    EventSchemaDef {
-        kind: kind.to_owned(),
-        roles: vec![RoleDef { name: "actors".into(), value_type: ValueType::Group { domain: "person".into(), max: 64 }, optional: true }],
-        fields: vec![
-            FieldDef { name: "item".into(), value_type: ValueType::Id("item".into()), optional: true },
-            FieldDef { name: "item-kind".into(), value_type: ValueType::Id("item-kind".into()), optional: true },
-            FieldDef { name: "commitment".into(), value_type: ValueType::Id("commitment".into()), optional: true },
-            FieldDef { name: "value".into(), value_type: ValueType::Number, optional: true },
-        ],
-        caused: false,
+fn story_field_slot(slot:ChronicleFieldSlot)->FieldSlot {
+    match slot {
+        ChronicleFieldSlot::Item=>FieldSlot::Item,
+        ChronicleFieldSlot::ItemKind=>FieldSlot::ItemKind,
+        ChronicleFieldSlot::Commitment=>FieldSlot::Commitment,
+        ChronicleFieldSlot::Fact=>FieldSlot::Fact,
+        ChronicleFieldSlot::Value=>FieldSlot::Value,
+        ChronicleFieldSlot::Second=>FieldSlot::Second,
     }
 }
 
@@ -234,7 +178,7 @@ fn parse_stage(source: &SourceNode, node: &Node, negative: bool) -> Result<(Stag
 }
 
 #[derive(Clone,Copy)]
-enum PropertyType { Bool, Integer, String }
+enum PropertyType { Integer, String }
 
 fn validate_shape(source:&SourceNode,node:&Node,min:usize,max:usize,properties:&[(&str,PropertyType)],nested:bool)->Result<()> {
     let positional=node.entries().iter().filter(|entry|entry.name().is_none()).count();
@@ -245,7 +189,7 @@ fn validate_shape(source:&SourceNode,node:&Node,min:usize,max:usize,properties:&
         let name=entry.name().unwrap();
         if !seen.insert(name) { return Err(source.error(format!("duplicate property {name} on {}",node.name()))); }
         let kind=properties.iter().find(|(known,_)|*known==name).map(|(_,kind)|*kind).ok_or_else(||source.error(format!("unknown property {name} on {}",node.name())))?;
-        let valid=match kind { PropertyType::Bool=>entry.value().as_bool().is_some(),PropertyType::Integer=>entry.value().as_integer().is_some(),PropertyType::String=>entry.value().as_string().is_some() };
+        let valid=match kind { PropertyType::Integer=>entry.value().as_integer().is_some(),PropertyType::String=>entry.value().as_string().is_some() };
         if !valid { return Err(source.error(format!("invalid property type for {name} on {}",node.name()))); }
     }
     Ok(())
@@ -274,24 +218,6 @@ fn unique_child(source:&SourceNode,node:&Node,seen:&mut std::collections::BTreeS
     Ok(())
 }
 
-fn parse_value_type(source: &SourceNode, name: &str) -> Result<ValueType> {
-    match name {
-        "number" => Ok(ValueType::Number),
-        "bool" => Ok(ValueType::Bool),
-        "fact" => Ok(ValueType::Fact),
-        other if DOMAINS.contains(&other) => Ok(ValueType::Id(other.into())),
-        other => Err(source.error(format!("unknown chronicle field type `{other}`"))),
-    }
-}
-
-fn required_name(source: &SourceNode, node: &Node) -> Result<String> {
-    string(node, 0).filter(|name| !name.is_empty()).map(str::to_owned).ok_or_else(|| source.error(format!("{} needs a name", node.name())))
-}
-
-fn optional(source: &SourceNode, node: &Node) -> Result<bool> {
-    node.prop("optional").map(|value| value.as_bool().ok_or_else(|| source.error("optional must be boolean"))).transpose().map(|value| value.unwrap_or(false))
-}
-
 fn tables(content: &Content) -> Vec<TableDef> {
     let domain = |name: &str| DomainId(u16::try_from(DOMAINS.iter().position(|candidate| *candidate == name).expect("story domain exists")).expect("domain count fits"));
     let hidden = content.locations.iter().filter(|location| location.hidden && !content.is_retired(location.id))
@@ -299,6 +225,24 @@ fn tables(content: &Content) -> Vec<TableDef> {
     let books = content.items.iter().filter(|item| item.kind == ItemKind::Book && !content.is_retired(item.id))
         .map(|item| Value::Entity(a2_story::EntityId { domain: domain("item-kind"), id: u32::from(item.id.0) })).collect();
     vec![TableDef { name: "hidden".into(), values: hidden }, TableDef { name: "book".into(), values: books }]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn story_program_uses_the_world_chronicle_schema() {
+        let root=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let world=crate::compile(&root).unwrap();
+        let story=compile(&root,&[],&world).unwrap();
+        let source=world.chronicle_kinds.iter().find(|kind|kind.name=="death").unwrap();
+        let compiled=story.definition.schemas.iter().find(|schema|schema.kind=="death").unwrap();
+        assert_eq!(compiled.roles[0].name,"who");
+        assert_eq!(compiled.fields[0].name,"cause");
+        assert_eq!(compiled.fields[0].value_type,ValueType::Number);
+        assert_eq!(compiled.caused,source.schema.caused);
+    }
 }
 
 fn constants(content: &Content) -> Vec<ConstantDef> {
@@ -325,6 +269,11 @@ fn constants(content: &Content) -> Vec<ConstantDef> {
     add!("trap", content.traps);
     add!("hidden-room", content.hidden_rooms);
     add!("pattern", content.patterns);
+    add!("method", content.methods);
+    add!("recipe", content.recipes);
+    add!("habit", content.habits);
+    add!("feast", content.feast_days);
+    add!("storylet", content.storylets);
     result
 }
 

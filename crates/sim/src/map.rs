@@ -116,8 +116,7 @@ impl World {
         if known_before||held||!self.content.facts[kind.index()].track||!self.content.locations[place.index()].hidden {return;}
         crate::world::room_for_one(&mut self.propagation);
         self.propagation.push(PropagationRecord {time:self.time,learner:player,key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0});
-        let event=self.record(ChronicleName::FactLearned,vec![player],self.players[player.index()].body.location,None,None,1);
-        self.chronicle[event.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Belief(key.into()),weight:1000});
+        self.record_with_slots(ChronicleName::FactLearned,vec![player],self.players[player.index()].body.location,None,None,Some(key),1,Some(0));
     }
     /// Puts a way on `player`'s map as they see it now, open or barred, with the places
     /// at its ends. What they believed of it gives way to what they see.
@@ -181,7 +180,7 @@ mod tests {
         content.facts[0].truth=Some("route".into());content.facts[1].truth=Some("location-exists".into());
         content.memory_kinds=vec![MemoryKindDef {id:MemoryKindId(0),name:"misinformed-me".into()}];
         content.rel_rules.push(RelRuleDef {id:RelRuleId(1),name:"misinformed-me".into(),trust:-160,affinity:0,respect:0,familiarity:10,memory:true});
-        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"fact-learned".into(),significance:1,template:"fact-learned".into(),magnitude_curve:None});
+        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"fact-learned".into(),significance:1,template:"fact-learned".into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});
         content.tuning.belief_limit=32;content.tuning.assumption_confidence=500;content.tuning.hop_decay=1000;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         world.queue.clear();world.decision_queue.clear();
