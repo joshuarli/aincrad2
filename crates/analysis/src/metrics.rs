@@ -343,6 +343,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         if !values.contains_key(&name){metrics.unavailable.push(name);}
     }
     crate::fare::measure(world,content,&mut metrics.values);
+    crate::climb::measure(world,content,&mut metrics.values);
     crate::apothecary::measure(world,content,&mut metrics.values);
     metrics
 }
