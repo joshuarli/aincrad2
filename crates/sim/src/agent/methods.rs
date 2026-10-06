@@ -56,7 +56,8 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
     use crate::instrumentation::Reason as Diagnostic;
     view.binding_refusal.set(None);
     let selector=runtime.selector;
-    let absent=match step.operator {
+    // Classify a generic absence only when binding could not name a specific refusal.
+    let absent=||match step.operator {
         StepOperator::Attend=>Diagnostic::NoPendingMeeting,
         StepOperator::Subgoal(_)=>Diagnostic::NoEligibleMethod,
         StepOperator::Verb(id)=>match content.runtime.verb_name(id) {
@@ -356,7 +357,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
             Some(vec![bound])
         }
     }})();
-    if result.is_none()&&view.binding_refusal.get().is_none() {view.binding_refusal.set(Some(absent));}
+    if result.is_none()&&view.binding_refusal.get().is_none() {view.binding_refusal.set(Some(absent()));}
     view.note(crate::instrumentation::Stage::StepBinding,None,if result.is_some() {Ok(())}else{Err(view.binding_refusal.get().expect("an absent step has its local cause"))});
     result
 }
@@ -647,6 +648,26 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,tempering,forge};
     use a2_content::*;
+
+    #[test]
+    fn step_binding_counts_passes_and_preserves_specific_and_generic_refusals() {
+        use crate::instrumentation::{DecisionTallies,Tallies,Stage,Reason as Diagnostic};
+        let mut content=pack();
+        content.verbs.push(VerbDef {id:VerbId(2),name:"propose".into(),kind:VerbKind::Act,resolver:"propose".into(),describe:String::new(),min_minutes:0,max_minutes:0,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
+        let mut actor=view();actor.mind=review(&actor,&content);
+        let observed=subjective(&actor,&mut content);let mut local=DecisionTallies::default();
+        let counted=Deliberation::counted(&observed,&content,Some(&local));
+        let goal=&actor.mind.goals[0];
+        let travel=&content.methods[0].steps[0];
+        assert_eq!(bind_step(&counted,&content,goal,travel,&crate::agent::fixtures::runtime_step(travel),0),Some(vec![BoundStep::Action(Action::Travel {to:LocationId(1)})]));
+        let hunt=&content.methods[0].steps[1];
+        assert_eq!(bind_step(&counted,&content,goal,hunt,&crate::agent::fixtures::runtime_step(hunt),0),None);
+        let propose=StepDef {operator:StepOperator::Verb(VerbId(2)),selector:None,argument:None,until:None};
+        assert_eq!(bind_step(&counted,&content,goal,&propose,&crate::agent::fixtures::runtime_step(&propose),0),None);
+        let mut tallies=Tallies::new(0);tallies.merge(&mut local);
+        let steps=tallies.count(Stage::StepBinding);
+        assert_eq!((steps.attempts,steps.passed,steps.reasons),(3,1,vec![(Diagnostic::NotAllowedHere,1),(Diagnostic::NoEligiblePartner,1)]));
+    }
 
     #[test]
     fn choosing_a_method_and_tracing_it_agree_after_gates_and_binding_failures() {
