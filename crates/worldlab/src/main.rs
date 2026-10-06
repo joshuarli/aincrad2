@@ -410,6 +410,8 @@ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&B
     world.finish_stalled();peak=peak.max(state_bytes(&world));
     let elapsed=u64::try_from(elapsed.as_micros())?;
     if let Some(root)=&options.output {unmeasured(|| save_final(root,content,&world,options.day_cap,elapsed,peak,weekly.as_mut().expect("saved runs collect weekly state")))?;}
+    // Persistence allocations stay outside the runtime audit when their owner is released too.
+    unmeasured(||drop(weekly));
     Ok((world,elapsed,peak))
     };
     #[cfg(feature="allocation-audit")]
@@ -1249,11 +1251,14 @@ mod tests {
         let rules=battle_rules();let boss=content.floors[0].boss.unwrap();
         // The simulation ends a run at its first clear, so the clear is written into the
         // chronicle by hand at minute 500 and the run then goes on for two more days.
-        let mut world=World::new(&content,&rules.pack,5);world.run_until(SimTime(500));
-        let kind=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id;
-        world.chronicle.push(a2_sim::state::ChronicleEvent {id:EventId(u32::try_from(world.chronicle.len()).unwrap()),time:SimTime(500),kind,actors:vec![PlayerId(0)],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None});
+        let mut world=World::new(&content,&rules.pack,5);
         let root=std::env::temp_dir().join(format!("a2-floor-then-on-{}",std::process::id()));
         storage::create(&root,&content,&rules.pack,&rules.text,&world).unwrap();
+        let mut weekly=weekly::Writer::resume(&root,&world).unwrap();world.run_until(SimTime(500));
+        let kind=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id;
+        world.chronicle.push(a2_sim::state::ChronicleEvent {id:EventId(u32::try_from(world.chronicle.len()).unwrap()),time:SimTime(500),kind,actors:vec![PlayerId(0)],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None});
+        storage::write_snapshot(&storage::floor_path(&root,1),&world).unwrap();
+        weekly.checkpoint(&world).unwrap();drop(weekly);
         run_days(&root,&mut world,2);
         let saved=storage::load(&root).unwrap();
         assert_eq!(saved.world.ended,Some(a2_sim::state::EndReason::Stalled));assert_eq!(saved.world.time,SimTime(2880));
