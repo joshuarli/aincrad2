@@ -742,7 +742,7 @@ tenant not to come back from the labyrinth) is a thing people will be found doin
 | It gives | Through | Existing things it feeds |
 |---|---|---|
 | **Rest** | bed and comfort set the `sleep` condition: *slept well*, *slept badly* | fatigue, mending, stress |
-| **Storage** | a chest beyond what a person can carry; room for stock, a larder, a cellar | crafters' fuel, cooks' ingredients, batches, books |
+| **Storage** | a store of a few places beyond what a person can carry, more by the rung and more with every chest and shelf put in it (§6.4); a larder and a cellar for food and casks | crafters' fuel, cooks' ingredients, batches, books; carpenters' chests |
 | **Stations** | kitchen, forge, bench, loom, still, curing rack, bath, garden: a feature of the place or fitted to a lease | every craft, at no hourly fee and at the home's grade |
 | **A place to be** | *an evening in* | stress, relationships |
 | **An address** | where a person can be found, where they come back to, who their neighbours are | meetings, messages, the tavern they become a regular of |
@@ -760,6 +760,13 @@ Comfort feeds rest, *an evening in*, and what a guest thinks of the evening.
 
 This is the demand that keeps a carpenter and a tailor fed between wars, and it is the
 first thing in the world that people buy because it is *nice*.
+
+**Room to keep things** is furnished the same way. A home's store holds a number of
+places set by its rung, counted as a pack counts them (§4.5), and it is never
+unlimited. A chest or a shelf adds places, more the better it was made, and takes a
+furnishing slot like a bed or a lamp does. So the same few slots are spent on comfort
+or on room, a hunter's loft and a homebody's look different, and a smith who lays in
+iron for a month of orders needs a carpenter first.
 
 ### 6.5 Households
 
@@ -1254,7 +1261,7 @@ leisure, which needs every place the others built.
 | **E4** | **The table** | ingredients, fed conditions, plain fare, the grocer, house specialties, Cooking, comfort food, cooking to commission, shared meals, the Cook career, the *live well* goal | most people eat a proper meal on most days; a known cook exists in at least 7 of 10 worlds; food is between a tenth and a quarter of spending; deaths per world do not rise |
 | **E5** | **The water** | waters, catch tables, stock, `fish`, rods and bait, hidden pools as facts, the Angler career, the named fish | fish reach cooks through trade in at least 7 of 10 worlds; a hidden pool changes hands as knowledge in some; the Old King is landed in a few worlds and not in most |
 | **E6** | **The cup** | stimulants, drink, tipsy to hungover, loose tongues and rash promises, habits and dependence, Mixing, batches, draughts | between 3 and 12 in a hundred become dependent and someone in most worlds gets out; a secret leaked drunk and a promise made drunk each appear in at least 5 of 10 worlds; half the draughts drunk were made by a player |
-| **E7** | **A door that locks** | the ladder, named dwellings, rent and eviction, storage, stations, furnishing and comfort, households, heirs and estate sales | by day 30 most of the living have an address and a tenth share one; every named place on the floor is held in most worlds; an eviction, an inheritance and an estate sale each appear in at least 5 of 10 |
+| **E7** | **A door that locks** | the ladder, named dwellings, rent and eviction, storage with a limit that chests and shelves raise, stations, furnishing and comfort, households, heirs and estate sales | by day 30 most of the living have an address and a tenth share one; every named place on the floor is held in most worlds; an eviction, an inheritance and an estate sale each appear in at least 5 of 10; someone adds storage to a home in most worlds |
 | **E8** | **Leisure and nerve** | the stress table and its upper states, pastimes, freshness and company, weather, the calendar, outings and sparring, lifestyle traits, the longing axis if taken | nine people in ten have a pastime they return to; time shaken falls for people who have one against those who do not; lifestyle traits appear in most biographies; the front is no slower than before the campaign |
 | **EA** | **The apothecary** | remedies that differ in kind (quick and slow draughts, bandage, antidote, tonic, nerve draught) and field tools (smoke pot, net, fire flask, venom phial) as made things, each a world item with its counterpart in a fight; salve, poultice and sleeping draught as conditions; their recipes, grades and the keys the best ask for; the pack (one limit on everything carried and not worn, bulk included; the rest kept in a home's store) and the belt within it; packing for a trip by the believed danger of the place, its length and company; when each fighting style uses each thing; draught-sickness. Built after E3 to E8, on `make`, homes, the fight bridge and the styles | at least six kinds are used in fights in most worlds and the plain quick draught is under half of all uses; a bandage or an antidote is used on what it treats in most worlds; most of what is used was made by a person; four different belts are each carried by a tenth of the living; people carry more remedies to a place they believe more dangerous, and a trip ends on a full pack in most worlds; people with a home keep more than their pack holds and people without one sell or leave what they cannot carry; deaths per world do not rise |
 | **E9** | **Telling and tuning** | chronicle kinds with templates and weights; biography chapters (a home, a craft, a habit, a household); observe storylets (drowning grief, the cook everyone waits for, the angler's secret, the feast before the raid, the drunk promise kept, the book nobody would sell, the empty chest, the room that fell vacant); epithets; codex entries; card kinds and the second pack prompt; the economy pass; docs | the hundred-biography review grades lives more distinct than before the campaign; "shaped by material conditions" rises; all hard gates pass |
