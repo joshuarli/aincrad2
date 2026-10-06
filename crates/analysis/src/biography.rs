@@ -58,10 +58,14 @@ impl BiographyIndex {
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
         let context=Context {world,content,templates,by_id,commitments,promoted,clears:crate::floors::clears(world,content),ledgers};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events,detections)).collect();
-        // How common a kind of line is in this world: the lives that could be told it, however often each could.
-        let mut holders=BTreeMap::<String,usize>::new();
-        for life in &lives {for shape in life.iter().map(|candidate|candidate.line.shape.as_str()).collect::<BTreeSet<_>>() {*holders.entry(shape.to_owned()).or_default()+=1;}}
-        let players=lives.into_iter().map(|life|select(context.merged(life,&holders),world.players.len())).collect();
+        let mut common=Commonness::default();
+        for life in &lives {
+            for shape in life.iter().map(|candidate|candidate.line.shape.as_str()).collect::<BTreeSet<_>>() {*common.holders.entry(shape.to_owned()).or_default()+=1;}
+            let mut several=BTreeMap::<&'static str,usize>::new();
+            for candidate in life.iter().filter(|candidate|!candidate.mandatory) {*several.entry(candidate.line.kind).or_default()+=1;}
+            for (kind,count) in several {common.several.entry(kind).or_default().push(count);}
+        }
+        let players=lives.into_iter().map(|life|select(context.merged(life,&common),world.players.len())).collect();
         let openings=world.players.iter().map(|player|context.opening(player.id)).collect();
         Self {players,openings}
     }
@@ -94,6 +98,11 @@ fn shape(text:&str,mentions:&[Mentioned])->String {
     for mention in mentions.iter().filter(|mention|matches!(mention.entity,Entity::Player(_))) {shape.push_str(&text[at..mention.range.start]);at=mention.range.end;}
     shape.push_str(&text[at..]);shape.retain(|letter|!letter.is_ascii_digit());shape
 }
+/// How common each kind of line is in a world: how many lives could be told a line of
+/// each shape, however often each could, and for each template how many lines of it each
+/// life that has any could be told.
+#[derive(Default)]
+struct Commonness {holders:BTreeMap<String,usize>,several:BTreeMap<&'static str,Vec<usize>>}
 /// A line that could be told of a life, with how many of the world's lives could be told one of its kind.
 struct Weighed {candidate:Candidate,held:usize}
 /// What a life tells of everything that could be told of it.
@@ -184,19 +193,21 @@ impl Context<'_> {
     /// from the first of them to the last and resting on all of them. Each thing the single
     /// lines named is named once, as a row; `{count}` and `{times}` say how many there were.
     /// A line that must be told stands alone. The one line is as rare as the rarest of what
-    /// it gathers: `holders` is how many lives could be told each kind of single line.
+    /// it gathers, or as having that many of the kind where that is rarer still: to be
+    /// turned away once is common, and nine times is not.
     ///
     /// Of the lines of a person's living, the rarest must be told: a life says what its
     /// days went on, in whichever true way fewest other lives could be told.
-    fn merged(&self,mut candidates:Vec<Candidate>,holders:&BTreeMap<String,usize>)->Vec<Weighed> {
+    fn merged(&self,mut candidates:Vec<Candidate>,common:&Commonness)->Vec<Weighed> {
         let mut kinds=BTreeMap::<&'static str,Vec<Candidate>>::new();let mut out=Vec::new();
-        let held=|candidate:&Candidate|holders[&candidate.line.shape];
-        if let Some(living)=candidates.iter_mut().filter(|candidate|candidate.living).min_by_key(|candidate|(holders[&candidate.line.shape],std::cmp::Reverse(candidate.score),candidate.line.kind)) {living.mandatory=true;}
+        let held=|candidate:&Candidate|common.holders[&candidate.line.shape];
+        if let Some(living)=candidates.iter_mut().filter(|candidate|candidate.living).min_by_key(|candidate|(common.holders[&candidate.line.shape],std::cmp::Reverse(candidate.score),candidate.line.kind)) {living.mandatory=true;}
         for candidate in candidates {
             if candidate.mandatory||self.templates.get(candidate.line.kind).is_none_or(|template|template.many.is_none()) {out.push(Weighed {held:held(&candidate),candidate});} else {kinds.entry(candidate.line.kind).or_default().push(candidate);}
         }
         for (kind,mut several) in kinds {
-            let rarest=several.iter().map(held).min().expect("a kind gathered has a line");
+            let as_many=common.several[kind].iter().filter(|count|**count>=several.len()).count();
+            let rarest=several.iter().map(held).min().expect("a kind gathered has a line").min(as_many);
             if several.len()==1 {out.extend(several.pop().map(|candidate|Weighed {candidate,held:rarest}));continue;}
             several.sort_by_key(|candidate|(candidate.line.from,candidate.line.evidence.clone()));
             let mut tokens:Vec<&'static str>=Vec::new();
@@ -722,6 +733,11 @@ mod tests {
         // A life with only what is common opens on one such line and has no room for a second.
         assert_eq!(stands(7),[vec![common[7].0]]);
         assert_eq!(stands(30),[vec![view]]);
+        // One close call is common here and three are not: whoever has had three is told so beside what else is rare in them.
+        let again=[record(&mut world,"near-death",&[0]),record(&mut world,"near-death",&[0])];
+        let scores=vec![100;world.chronicle.len()];
+        let lives=BiographyIndex::new(&world,&content,&scores);
+        assert_eq!(lives.lines(PlayerId(0)).iter().map(|line|line.evidence.clone()).collect::<Vec<_>>(),[vec![common[0].0,again[0],again[1]],vec![bout],vec![waited]]);
         // Rarity decides before significance does within a theme too: the two rarest of three, whatever they scored.
         let kept=record(&mut world,"outing-kept",&[0,1]);
         for other in 2..20 {record(&mut world,"outing-kept",&[other,other+20]);}

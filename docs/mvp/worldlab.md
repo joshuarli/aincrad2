@@ -201,7 +201,9 @@ rules); presentation requires them. The rules:
   holds is told only among a life's first *k* lines, so what a third of the
   lives have is told in a life with at most two rarer things and what more than
   half have only where nothing else is. A gathered line is as rare as the
-  rarest thing in it. Deaths and floor clears are told first and regardless.
+  rarest thing in it, or as having that many of the kind where that is rarer:
+  one refusal is common and nine are not. Deaths and floor clears are told
+  first and regardless.
   Two lines of one theme at most. A way of life earned and later lost is one
   line from the one day to the other.
 - A milestone uses its exact date; a date range is for a sustained arc or for
