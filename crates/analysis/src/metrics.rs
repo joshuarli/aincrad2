@@ -248,21 +248,31 @@ fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
     }
     values.insert("made.rare_kinds".into(),made_kinds);values.insert("made.rare_kinds_possible".into(),kinds);values.insert("made.rare_hands".into(),hands.len() as i64);
     values.insert("recipes.first_made".into(),world.first_made.len() as i64);
-    // A sale of plain made gear by its maker: one thing for col and nothing else, either way round.
-    let (mut sales,mut paid,mut shop)=(0i64,0i64,0i64);
+    // What was sold one thing for col and nothing else, either way round: plain made gear by
+    // its maker, against a shop's price for it, and the parts, servings and draughts that changed hands.
+    let (mut sales,mut paid,mut shop,mut parts,mut servings,mut draughts)=(0i64,0i64,0i64,0i64,0i64,0i64);
     for commitment in world.commitments.iter().filter(|commitment|commitment.phase==CPhase::Closed&&commitment.obligations.iter().all(|duty|duty.status==OStatus::Met)) {
         let Proposal::Exchange {give,want,..}=&commitment.proposal else {continue;};
-        let (item,amount,seller)=match (give.goods.as_slice(),want.goods.as_slice()) {
-            ([Good::Item {item}],[Good::Col {amount}])=>(*item,*amount,commitment.created_by),
-            ([Good::Col {amount}],[Good::Item {item}])=>(*item,*amount,commitment.recipient),
+        let (good,amount,seller)=match (give.goods.as_slice(),want.goods.as_slice()) {
+            ([good],[Good::Col {amount}]) if !matches!(good,Good::Col {..})=>(good,*amount,commitment.created_by),
+            ([Good::Col {amount}],[good]) if !matches!(good,Good::Col {..})=>(good,*amount,commitment.recipient),
             _=>continue,
         };
-        let piece=&world.items[item.index()];let kind=&content.items[piece.kind.index()];
-        if piece.grade==0||piece.maker!=Some(seller)||kind.rarity>=ItemRarity::Rare||kind.buy_price==0 {continue;}
-        sales+=1;paid+=i64::from(amount);shop+=i64::from(kind.buy_price);
+        match good {
+            Good::Item {item}=>{
+                let piece=&world.items[item.index()];let kind=&content.items[piece.kind.index()];
+                if piece.grade==0||piece.maker!=Some(seller)||kind.rarity>=ItemRarity::Rare||kind.buy_price==0 {continue;}
+                sales+=1;paid+=i64::from(amount);shop+=i64::from(kind.buy_price);
+            }
+            Good::Parts {qty,..}=>parts+=i64::from(*qty),
+            Good::Graded {qty,..}=>servings+=i64::from(*qty),
+            Good::Items {kind,qty} if content.is_draught(*kind)=>draughts+=i64::from(*qty),
+            _=>{}
+        }
     }
     values.insert("gear.sold_by_makers".into(),sales);
     if shop>0 {values.insert("gear.maker_price_permille".into(),mul_div(paid,1000,shop));}
+    values.insert("wares.parts_sold".into(),parts);values.insert("wares.servings_sold".into(),servings);values.insert("wares.draughts_sold".into(),draughts);
     let draughts_made:i64=world.players.iter().map(|player|i64::from(player.making.works.draughts_made)).sum();
     let draughts_bought:i64=world.players.iter().map(|player|i64::from(player.making.works.draughts_bought)).sum();
     values.insert("draughts.made".into(),draughts_made);values.insert("draughts.bought".into(),draughts_bought);

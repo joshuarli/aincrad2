@@ -457,6 +457,11 @@ impl World {
         Ok(())
     }
 
+    /// Counts healing draughts bought at a shop into the buyer's tally.
+    pub(crate) fn count_draughts_bought(&mut self,id:PlayerId,kind:ItemKindId,qty:u16) {
+        let item=&self.content.items[kind.index()];
+        if (item.kind==ItemKind::Consumable&&item.heal>0)||self.content.is_draught(kind) {let bought=&mut self.players[id.index()].making.works.draughts_bought;*bought=bought.saturating_add(qty);}
+    }
     /// How good a made piece is in a fight against a plain one of its kind, permille.
     pub(crate) fn grade_quality(&self,grade:u8)->i64 {
         if grade==0 {return 1000;}
@@ -510,11 +515,15 @@ mod tests {
         c.drinks.push(DrinkDef {item:ALE,kind:DrinkKind::Ale,strength:200,heals:None,describe:String::new()});
         c.drinks.push(DrinkDef {item:POTION,kind:DrinkKind::Draught,strength:0,heals:Some(150),describe:String::new()});
         c.floor_lives.push(FloorLifeDef {floor:1,weather:Vec::new(),weather_note:String::new(),scarce:None,tempering_keys:vec![AMBER]});
+        // Everything but tempering is in a book, so that it has to be learned.
+        c.items.push(ItemKindDef {id:ItemKindId(10),name:"Primer".into(),kind:ItemKind::Book,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None});
+        c.books.push(a2_content::BookDef {item:ItemKindId(10),craft:None,describe:String::new(),teaches:(0..7).map(RecipeId).collect(),facts:Vec::new(),min_proficiency:0,from:Origin::Shop(None),copies:None,price:None});
         // An order kept is remembered between the two it was between.
         for name in ["commitment-kept","commitment-broken"] {
             c.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:name.into(),trust:40,affinity:0,respect:0,familiarity:10,memory:true});
             c.memory_kinds.push(a2_content::MemoryKindDef {id:MemoryKindId(u16::try_from(c.memory_kinds.len()).unwrap()),name:name.into()});
         }
+        #[allow(clippy::too_many_arguments)]
         fn recipe<'a>(c:&'a mut Content,name:&str,craft:SkillId,station:Station,tier:ItemRarity,makes:Made,quantity:u16,difficulty:u16,minutes:u16)->&'a mut RecipeDef {
             let id=RecipeId(u16::try_from(c.recipes.len()).unwrap());
             c.recipes.push(RecipeDef {id,name:name.into(),craft,station,tier,makes,quantity,difficulty,minutes,fuel:Vec::new(),parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});

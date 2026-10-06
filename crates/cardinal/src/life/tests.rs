@@ -90,9 +90,11 @@ fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
         assert_eq!(counters.len(),2,"{}",town.tavern);
         for house in [town.house_dish,town.house_drink] {assert!(counters.iter().any(|vendor|vendor.name.ends_with("-tavern") && vendor.stock.iter().any(|stock|stock.item==house)),"{}",pack.items[house.index()].name);}
     }
-    // Tempering and the made limbs are recipes of the rules, known to whoever has the craft and written in no book.
-    assert_eq!(pack.recipes.iter().filter(|recipe|pack.trade_recipe(recipe)).count(),12);
-    assert!(pack.recipes.iter().filter(|recipe|pack.trade_recipe(recipe)).all(|recipe|!pack.books.iter().any(|book|book.teaches.contains(&recipe.id))));
+    // Tempering and the made limbs are recipes of the rules. They are in no book, as the plainest dishes and drinks are not, and so are known to whoever has the craft.
+    assert_eq!(pack.recipes.iter().filter(|recipe|pack.bespoke(recipe)).count(),12);
+    assert!(pack.recipes.iter().filter(|recipe|pack.bespoke(recipe)).all(|recipe|pack.trade_recipe(recipe)));
+    let plainest:Vec<_>=pack.recipes.iter().filter(|recipe|pack.trade_recipe(recipe)&&!pack.bespoke(recipe)).collect();
+    assert!(!plainest.is_empty()&&plainest.iter().all(|recipe|recipe.tier<ItemRarity::Rare&&matches!(recipe.makes,Made::Item(item) if matches!(pack.items[item.index()].kind,ItemKind::Food|ItemKind::Drink))),"only fare is known untaught, and none of it rare");
     assert_eq!((1..=9).map(|plus|pack.tempering(plus).map(|recipe|recipe.name.as_str())).collect::<Vec<_>>(),["temper-1","temper-2","temper-3","temper-4","temper-5","temper-6","temper-7","temper-8","temper-9"].map(Some));
 }
 

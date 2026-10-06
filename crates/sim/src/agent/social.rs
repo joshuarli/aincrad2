@@ -468,6 +468,28 @@ mod tests {
     }
 
     #[test]
+    fn a_maker_who_takes_an_order_looks_again_at_once_for_what_was_handed_over() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
+        tempering(&mut content, 1, 0);
+        let mut actor = view();
+        actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
+        actor.here.life.stations = vec![forge()];
+        content.tuning.proposal_threshold = 0;
+        actor.mind.traits.push(TraitStatus { kind: TraitId(3), value: Permille::new(500) });
+        let order = Proposal::Commission { recipe: RecipeId(0), item: Some(ItemId(3)), materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![Good::Col { amount: 50 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) };
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(order), via: None, appeal: 0 });
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&Act::Reply { message: MessageId(0), accept: true }));
+        assert_eq!(turn.action, Action::Wait { minutes: 1 });
+        // Someone who could not do the work turns it down and goes on as they were.
+        actor.me.skills.pop();
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
+        assert_ne!(turn.action, Action::Wait { minutes: 1 });
+    }
+
+    #[test]
     fn a_ready_commission_uses_a_safe_workshop_then_returns_to_the_unsafe_meeting() {
         let mut content = pack();
         content.tuning.obligation_base = 2000;

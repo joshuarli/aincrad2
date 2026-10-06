@@ -618,19 +618,24 @@ pub(super) fn recruit_raid(view: &AgentView<'_>, content: &Content, acts: &mut V
 pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>, mut action: Action) -> Turn {
     let (mut essential, offers): (Vec<_>, Vec<_>) = acts.into_iter().partition(|act| !matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. }));
     assert!(essential.len() <= MAX_ACTS_PER_TURN, "planned act prefix exceeds shared turn budget");
-    let mut joining = false;
+    let (mut joining, mut taking_work) = (false, false);
     for message in view.inbox.iter() {
         if essential.len() == MAX_ACTS_PER_TURN { break; }
         if let MessageContent::Proposal(proposal) = &message.content {
             let group_invitation = matches!(proposal, Proposal::PartyInvite | Proposal::Meet { .. } | Proposal::Escort { .. });
             let accept = proposal_score(view, content, message, proposal).accept && (!group_invitation || !joining);
             if accept && group_invitation { joining = true; }
+            if accept && matches!(proposal, Proposal::Commission { .. }) { taking_work = true; }
             essential.push(Act::Reply { message: message.id, accept });
         }
     }
     let available = MAX_ACTS_PER_TURN - essential.len();
     essential.extend(offers.into_iter().filter(|act| !joining || !matches!(act, Act::Propose { proposal: Proposal::PartyInvite, .. })).take(available));
     if joining { action = Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }; }
+    // Work just taken on is handed over as the reply is given, which this decision could
+    // not yet see: the maker looks again at once instead of going on with something
+    // that may outlast the order.
+    else if taking_work { action = Action::Wait { minutes: 1 }; }
     Turn { acts: essential, action }
 }
 

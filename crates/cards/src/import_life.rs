@@ -378,7 +378,7 @@ mod tests {
         assert_eq!((world.fish.len(), world.waters.len()), (cards(Kind::Fish), cards(Kind::Water)));
         assert_eq!((world.dishes.len(), world.drinks.len()), (cards(Kind::Dish), cards(Kind::Drink)));
         // Tempering and the made limbs are the rules' own recipes and come from no card.
-        assert_eq!(world.recipes.iter().filter(|recipe| !world.trade_recipe(recipe)).count(), cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink));
+        assert_eq!(world.recipes.iter().filter(|recipe| !world.bespoke(recipe)).count(), cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink));
         assert_eq!((world.tools.len(), world.furnishings.len()), (cards(Kind::Tool), cards(Kind::Furnishing)));
         assert_eq!((world.books.len(), world.chests.len()), (cards(Kind::Book), cards(Kind::Chest)));
         assert_eq!((world.dwellings.len(), world.vistas.len(), world.towns.len()), (cards(Kind::Dwelling), cards(Kind::Vista), cards(Kind::Town)));

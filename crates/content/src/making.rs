@@ -3,7 +3,7 @@
 //! a food of, and how good a thing a given hand can make.
 
 use a2_base::fixed::mul_div;
-use a2_base::ids::{ItemKindId, LocationId, RecipeId, SkillId};
+use a2_base::ids::{ItemKindId, LocationId};
 use crate::{Content, DrinkKind, FoodGroup, ItemKind, ItemRarity, Made, MaterialDef, RecipeDef, Station, StationPlace, TownDef};
 
 /// Where what a recipe makes is kept once it is made.
@@ -56,9 +56,13 @@ impl Content {
             },
         })
     }
-    /// Whether a recipe is the craft's own trade, known to whoever has the craft slotted
-    /// and found in no book: tempering a weapon, and making a limb for someone.
-    pub fn trade_recipe(&self, recipe: &RecipeDef) -> bool {
+    /// Whether a recipe is the craft's own trade, known to whoever has the craft slotted:
+    /// one that no book teaches. Tempering, a made limb and the plainest things of each
+    /// craft are.
+    pub fn trade_recipe(&self, recipe: &RecipeDef) -> bool { !self.books.iter().any(|book| book.teaches.contains(&recipe.id)) }
+    /// Whether a recipe is work on a piece or for a person, which nobody does for stock:
+    /// tempering a weapon, and making a limb for whoever is to wear it.
+    pub fn bespoke(&self, recipe: &RecipeDef) -> bool {
         match recipe.makes { Made::Tempering { .. } => true, Made::Item(kind) => self.items[kind.index()].kind == ItemKind::Prosthetic, Made::Part(_) => false }
     }
     /// Whether a recipe asks, besides what it lists, for one of the keys tempering may
@@ -91,8 +95,6 @@ impl Content {
     }
     /// The word a scale of grades has for one grade.
     pub fn grade_word(&self, scale: crate::runtime::ScaleName, grade: i32) -> &str { self.runtime.scale(scale).map_or("", |id| self.scales[id.index()].read(grade).1) }
-    /// The recipes of a craft that are its own trade, by id.
-    pub fn trade_recipes(&self, craft: SkillId) -> impl Iterator<Item = RecipeId> + '_ { self.recipes.iter().filter(move |recipe| recipe.craft == craft && self.trade_recipe(recipe)).map(|recipe| recipe.id) }
 }
 
 /// The grade of an ordinary thing: what a shop sells and what quality is measured from.
