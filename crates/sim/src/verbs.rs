@@ -60,7 +60,10 @@ impl World {
             if let Some(bought)=self.buy_estate(id,vendor,item,qty){return bought;}
         if qty==0{return Err(Failure::InvalidParams);}let v=self.content.vendors.get(vendor.index()).ok_or(Failure::TargetUnavailable)?;if v.location!=location{return Err(Failure::NotAtLocation);}let price=v.stock.iter().find(|s|s.item==item).map(|s|s.price).or_else(||self.shop_book_price(vendor,item)).ok_or(Failure::MissingItems)?;let cost=self.vendor_charge(id,u32::from(price)).checked_mul(u32::from(qty)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
         if self.players[id.index()].wallet<cost{return Err(Failure::InsufficientCol);}let kind=self.content.items[item.index()].kind;if matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book) {if self.players[id.index()].unique_items.len()+usize::from(qty)>16{return Err(Failure::InvalidParams);}}else if !self.players[id.index()].inventory.contains_key(&item)&&self.players[id.index()].inventory.len()>=crate::conditions::stack_kinds(&self.content,&self.players[id.index()]){return Err(Failure::InvalidParams);}
-        if !matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book)&&self.players[id.index()].inventory.get(&item).copied().unwrap_or(0).checked_add(qty).is_none(){return Err(Failure::InvalidParams);}self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);self.count_draughts_bought(id,item,qty);if matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book){for _ in 0..qty{let bought=self.create_item(item,id);self.note_book_bought(id,bought);}}else {let count=self.players[id.index()].inventory.entry(item).or_default();*count=count.checked_add(qty).ok_or(Failure::InvalidParams)?;}self.record(ChronicleName::Buy,vec![id],location,None,None,i32::try_from(cost).expect("price fits"));}
+        if !matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book)&&self.players[id.index()].inventory.get(&item).copied().unwrap_or(0).checked_add(qty).is_none(){return Err(Failure::InvalidParams);}self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);self.count_draughts_bought(id,item,qty);
+        // A purchase of something that is one of a kind names it (the last, of several), so the thing's own history begins at the counter.
+        let mut piece=None;
+        if matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book){for _ in 0..qty{let bought=self.create_item(item,id);self.note_book_bought(id,bought);piece=Some(bought);}}else {let count=self.players[id.index()].inventory.entry(item).or_default();*count=count.checked_add(qty).ok_or(Failure::InvalidParams)?;}self.record(ChronicleName::Buy,vec![id],location,piece,None,i32::try_from(cost).expect("price fits"));}
             // What is kept graded in the pantry is sold from there, unless some of its kind is carried loose.
             Act::Sell {vendor,item,qty} if !self.players[id.index()].inventory.contains_key(&item)&&self.players[id.index()].larder.pantry.iter().any(|held|held.kind==item)=>self.sell_graded(id,vendor,item,qty)?,
             Act::Sell {vendor,item,qty}=>{
@@ -70,13 +73,16 @@ impl World {
                 let definition=self.content.items.get(item.index()).ok_or(Failure::MissingItems)?;
                 let price=self.vendor_payment(id,u32::from(definition.sell_price)).checked_mul(u32::from(qty)).filter(|price|*price<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
                 let balance=self.players[id.index()].wallet.checked_add(price).ok_or(Failure::InvalidParams)?;
+                // A sale of something that is one of a kind names it (the first, of several): its history ends at the counter.
+                let mut piece=None;
                 if matches!(definition.kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book){
                     let instances:Vec<_>=self.players[id.index()].unique_items.iter().copied().filter(|item_id|self.items[item_id.index()].kind==item&&self.players[id.index()].weapon!=Some(*item_id)&&self.players[id.index()].armor!=Some(*item_id)).take(usize::from(qty)).collect();
                     if instances.len()!=usize::from(qty){return Err(Failure::MissingItems);}
+                    piece=instances.first().copied();
                     for instance in instances{self.transfer_item(instance,ItemOwner::Destroyed);}
                 }else{self.consume(id,item,qty)?;}
                 self.players[id.index()].wallet=balance;self.money_sources+=u64::from(price);
-                self.record(ChronicleName::Sell,vec![id],location,None,None,i32::try_from(price).expect("validated price fits"));
+                self.record(ChronicleName::Sell,vec![id],location,piece,None,i32::try_from(price).expect("validated price fits"));
             }
             Act::TakeQuest {quest} if self.content.errand(quest).is_some()=>self.take_errand(id,quest)?,
             Act::TurnIn {quest} if self.content.errand(quest).is_some()=>self.turn_in_errand(id,quest)?,

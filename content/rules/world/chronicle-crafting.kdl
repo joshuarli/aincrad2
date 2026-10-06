@@ -39,6 +39,12 @@ chronicle "recipe-worked-out" {
     template "{p0} worked out how {recipe} is made, at {loc}, with nobody to teach it."
 }
 
+// `{finest}` is what was made and `{finest-grade}` how good it came out.
+chronicle "finest-yet" {
+    significance 600
+    template "{p0} made {finest} at {loc}: {finest-grade} work, and nothing of its craft in this world had yet been as good."
+}
+
 chronicle "taken-apart" {
     significance 300
     template "{p0} took {item} apart at {loc} to learn how it was made."
