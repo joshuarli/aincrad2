@@ -1173,15 +1173,17 @@ could carry. None of it is an event.
 
 ## 11. Content, cards, and where it lives
 
-**What is written.** The request for all of this content, for all ten floors, is
-`docs/content/ENRICHMENT-PROMPT.md`. Its answer arrives as card pack 02
+**What is written.** The request for all of this content, for all ten floors, was
+`docs/content/ENRICHMENT-PROMPT.md` as it first stood. Its answer is card pack 02
 (`content/cards/pack-02/`, whose README says what state it is in). Four of its
-thirteen parts are in: `shared-rules`, 166 cards (13 scales, 29 conditions, 3
+thirteen parts came: `shared-rules`, 166 cards (13 scales, 29 conditions, 3
 habits, 91 traits, 16 backgrounds, 14 pastimes), from which §3, §4.4, §7 and §9 of
 this plan are written; `shared-larder` (108 cards); `shared-cast` (35 sheets); and
-`floor-01` (133 cards). Floors 2 to 10 are still to come and are wanted by the
-campaigns that build those floors. `a2-cards check-cards` checks the whole pack
-against the request's rules, and `import-cards` writes the kinds the game has.
+`floor-01` (160 cards). `a2-cards check-cards` checks the whole pack against that
+request's rules, and `import-cards` writes the kinds the game has. The life of
+floors 2 to 10 never came. That file is now the request for it and for what the
+next campaign needs besides ([FRONTIER.md](FRONTIER.md) §11), written against the
+tree as this campaign leaves it.
 
 Milestone by milestone, the cards are imported into the tree below as the kinds they
 describe are built: E0 takes the scales, conditions and habits; E1 the traits and

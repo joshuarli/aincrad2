@@ -79,9 +79,9 @@ single authored definitions and explains paired-seed experiments.
 ## Explicitly out of scope
 
 - Any renderer, WebGPU or otherwise. Nothing draws.
-- Floors beyond 1 in the built world. Floors 2 and 3 are built by the campaign in
-  [FRONTIER.md](../FRONTIER.md), which follows enrichment; floors 4 to 10 wait for
-  the one after it ([ROADMAP.md](../ROADMAP.md)).
+- Floors beyond 1 in the built world. Floors 2 to 10 are built by the campaign in
+  [FRONTIER.md](../FRONTIER.md), which follows enrichment, three or four floors at
+  a time ([ROADMAP.md](../ROADMAP.md)).
 - Guilds (canon unlocks them on Floor 3) and any formal organization beyond parties
   and raid groups. They are planned in [FRONTIER.md](../FRONTIER.md) and not built.
 - Player-killing, orange players, theft. Betrayal comes from broken commitments,

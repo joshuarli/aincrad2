@@ -986,3 +986,55 @@ home loses what they cannot carry.
 **Revisit when.** One belt is carried by most of the living, or a remedy is never
 used in a ten-seed batch.
 
+
+### D63 — The frontier is ten floors, in three stages; the fourth campaign is absorbed
+
+**Decision.** The campaign in [FRONTIER.md](FRONTIER.md) builds ten longer floors,
+not three, and "ten floors" is no longer a campaign of its own. This amends D59:
+its three floors are the first of three stages inside the one campaign (floors 1 to
+3, then 4 to 6, then 7 to 10), each rewritten, given its life, swept, judged and
+listed in `pack.kdl` before the next is touched. Companies, builds, the raid and
+guilds are built between the first stage and the second; relationship roles and
+local markets between the second and the third.
+
+The plan's fourteen decisions stand as taken. Ten floors reopen nine of them, and
+the plan now carries a recommendation for each, which holds until the owner says
+otherwise: a long first floor (cleared about day 40 to 60) and shorter later ones
+(18 to 30 days for the second and third, 10 to 20 for the rest; a run of about two
+hundred days, day cap 365), shorter only because the front arrives organised and
+geared and never because a floor asks less; **three hundred** people; a fifth skill
+slot at level 20 and a sixth at 32, and twelve named techniques a weapon type;
+eight labyrinth levels on the first floor and six on each above; a company limited
+to twelve and a guild to forty-eight, with the charter still earned on the third
+floor; the war in the mist carried from the third floor to the ninth, and no third
+quest graph; gates counted per player-day, with batches that stop at a chosen
+floor. Pacing, population and staging are the owner's to confirm.
+
+The content does not exist. Floors 2 to 10 have only the first pack's base, and
+their life was asked for and never written. The request in
+[content/ENRICHMENT-PROMPT.md](content/ENRICHMENT-PROMPT.md) is rewritten as the
+request for the expansion: what the nine floors lack, what the first floor lacks of
+the frontier's kinds, the shared additions (the apothecary's shelf, support skills,
+technique libraries), and a rewrite of every floor's creatures and bosses in the
+first pack's card kinds with ids kept.
+
+**Why.** The owner asked for it. The machinery of the three-floor plan is the
+machinery of a ten-floor one; the second and later floors of canon were cleared in
+days by a front that was organised by then, and three floors end before that can be
+seen; and a world's backwaters, its middle and the people who settle exist only
+when most floors are behind the front.
+
+**Cost.** A run is some twenty times today's player-days, so a ten-seed batch to
+the tenth floor is a quarter of an hour at best where one takes 35 seconds now;
+daily work moves to sweeps and to batches that stop at a stage's last floor.
+About 2,700 content cards are needed before the first milestone can be planned in
+detail, fifteen card kinds are new to the checker and the importer, and most of
+those kinds have no table in the world pack yet. Guilds, roles and markets are
+judged properly only once the second stage is listed. Prices in the first pack
+grow seventyfold over ten floors and have to be set again, stage by stage.
+
+**Revisit when.** The owner's review of the enriched first floor changes the
+order; the first stage cannot make later floors quicker than the first without
+thinning them; time per player-day rises by half, which makes the long batch a
+nightly one; or the front falls under 45 people before the seventh floor at three
+hundred.
