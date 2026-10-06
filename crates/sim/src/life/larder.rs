@@ -630,7 +630,7 @@ mod table_tests {
     /// keeping one thing a guarded person keeps.
     fn session(share:ShareMode)->(World,Table,FactKey) {
         let (mut content,table)=laid();
-        content.locations[0].tavern_sessions=vec![(1140,1260)];
+        content.locations[0].tavern_sessions=vec![(1140,1260)];content.tuning.hop_decay=1000;
         content.verbs.push(VerbDef {id:VerbId(0),name:"hang-out".into(),kind:VerbKind::Action,resolver:"hang-out".into(),describe:"Hang out".into(),min_minutes:1,max_minutes:360,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
         for (name,secrecy) in [("kept",300),("open",0)] {
             let id=FactKindId(u16::try_from(content.facts.len()).unwrap());
@@ -693,7 +693,9 @@ mod table_tests {
         assert_eq!(promises,[(vec![Q,P],Some(commitment))],"the one who agreed, then the one they agreed with");
         assert!(agreed(false).0.is_empty());
         // A refusal promises nothing.
-        let (mut world,table)=world();
+        let (mut content,table)=laid();
+        content.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(1),name:"refused-my-proposal".into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});
+        let mut world=blank(&content);
         world.apply_condition(Q,table.drunk,1);
         world.propose(P,Q,Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(120)}},None).unwrap();
         let message=*world.players[1].inbox.last().unwrap();
