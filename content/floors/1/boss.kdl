@@ -19,6 +19,8 @@ world {
         sentinel "Ruin Kobold Sentinel"
         reward "Coat of Midnight"
         recommended-power 1200
+        xp 2000
+        col 4800
         phase 1 below-hp=1000 pattern="Axe and Buckler" hp=1500
         phase 2 below-hp=500 pattern="Sentinels" hp=750
         phase 3 below-hp=250 pattern="Nodachi" hp=250

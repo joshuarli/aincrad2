@@ -55,7 +55,7 @@ fn raid_boss_action_uses_authored_duration_within_the_global_episode_cap() {
             let mut c=fixture();c.tuning.max_episode_minutes=cap;
             c.locations[0].kind=LocationKind::Boss;c.locations[0].safe=false;
             c.verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
-            c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(0),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1});
+            c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(0),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1,xp:0,col:0});
             let mut w=World::new(&c,&a2_battle::BattlePack::default(),1);w.players[0].controller=controller;
             w.raids.push(crate::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
             for player in &mut w.players {player.raid=Some(RaidId(0));}
@@ -136,7 +136,7 @@ fn partial_party_raid_formation_preserves_nonattendees_episode_wakes() {
         let mut c=fixture();c.population.count=4;c.names.extend(["Three".into(),"Four".into()]);c.locations[0].tavern_sessions=vec![(1080,1140)];
         c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:0});
         c.rel_rules.push(RelRuleDef {id:RelRuleId(1),name:"commitment-kept".into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});
-        c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1});
+        c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1,xp:0,col:0});
         let mut w=World::new(&c,&a2_battle::BattlePack::default(),1);w.queue.clear();
         w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.join_party(PlayerId(0),PlayerId(2)).unwrap();w.queue.clear();
         for raw in 0..4 {w.setup_external(PlayerId(raw),u16::try_from(raw).unwrap()).unwrap();}

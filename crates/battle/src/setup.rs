@@ -280,6 +280,9 @@ pub struct Contribution {
     pub actor: ActorId,
     /// Share of all damage this combatant's side dealt, permille.
     pub damage_share: u16,
+    /// Share of everything this combatant's side did, permille: damage dealt and
+    /// vitality given back to others of the side, counted alike.
+    pub effort_share: u16,
     pub assists: u16,
     pub rescues: u16,
     pub last_hit: bool,

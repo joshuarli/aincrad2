@@ -7,6 +7,9 @@ tuning {
     // Experience points: level cost and discovery reward; encounter XP tables follow below.
     xp-per-level 1000
     discovery-xp 200
+    // Someone who ran from a fight their party went on to win keeps half of what their
+    // part in it earned.
+    fled-xp-share 500
     // Additional encounter danger in levels: enemies beyond this count add one level each, up to the cap.
     encounter-group-danger-after 2
     encounter-group-danger-cap 2

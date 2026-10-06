@@ -35,6 +35,26 @@ pub(crate) enum Met {Monsters {monster:MonsterId,count:u16},Boss(BossId)}
 /// How a meeting came out, and for a boss what the fight left, for whoever settles the attempt.
 pub(crate) struct Engaged {pub fought:Fought,pub outcome:Option<Box<a2_battle::Outcome>>,pub party:Vec<PlayerId>}
 
+/// The experience someone who left a fight their side went on to win has of it. `full` is
+/// what each who stayed earned, `effort` their own share of everything the party did
+/// (blows landed and others mended, permille), and `party` how many went in: they have
+/// `kept` of `full` in the measure their effort came to an even share, and never more.
+pub(crate) fn fled_xp(full:u32,effort:u16,party:usize,kept:u16)->u32 {
+    let part=(i64::from(effort)*i64::try_from(party).expect("party fits")).min(1000);
+    u32::try_from(mul_div(mul_div(i64::from(full),part,1000),i64::from(kept),1000)).expect("xp fits")
+}
+
+/// Adds experience and col to one person's line of a fight's receipt, making the line if
+/// they had none.
+pub(crate) fn record_gain(rewards:&mut Vec<FightReward>,player:PlayerId,xp:u32,col:u32) {
+    let index=match rewards.binary_search_by_key(&player,|reward|reward.player) {
+        Ok(index)=>index,
+        Err(index)=>{rewards.insert(index,FightReward {player,xp:0,col:0,loot:Vec::new()});index},
+    };
+    rewards[index].xp=rewards[index].xp.checked_add(xp).expect("fight xp fits");
+    rewards[index].col=rewards[index].col.checked_add(col).expect("fight col fits");
+}
+
 fn record_loot(rewards:&mut Vec<FightReward>,player:PlayerId,loot:FightLoot) {
     let index=match rewards.binary_search_by_key(&player,|reward|reward.player) {
         Ok(index)=>index,
@@ -270,6 +290,13 @@ impl World {
                 let gain=u16::try_from(mul_div(i64::from(self.content.tuning.combat_skill_gain),i64::from(share),1000)).expect("skill gain fits");self.grow_skill(member,a2_content::runtime::SkillName::Combat,gain);
                 for &other in &winners {if other!=member {self.relation_effect(member,other,RelRuleName::PartyHunt,event,None);}}
             }
+            // Whoever ran before it was won has part of the experience and none of the takings.
+            for (slot,&member) in party.iter().enumerate() {
+                if outcome.carryover[slot].status!=LifeState::Fled||!self.players[member.index()].is_alive() {continue;}
+                let earned=fled_xp(xp,outcome.contribution[slot].effort_share,party.len(),self.content.tuning.fled_xp_share);
+                if earned>0 {let gained=self.gain_xp(member,earned);rewards.push(FightReward {player:member,xp:gained,col:0,loot:Vec::new()});}
+            }
+            rewards.sort_by_key(|reward|reward.player);
             // Whoever did most of the work has a claim on what falls, whoever's turn it is to take it.
             let claim=u16::try_from(self.bridge().loot_claim.clamp(0,1000)).expect("clamped");
             let claimant=outcome.contribution.iter().take(party.len()).filter(|share|share.damage_share>=claim).max_by_key(|share|(share.damage_share,std::cmp::Reverse(share.actor))).map(|share|party[usize::from(share.actor.0)]).filter(|id|winners.contains(id));
@@ -892,6 +919,15 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn leaving_a_won_fight_keeps_a_part_of_its_experience_by_what_one_did_in_it() {
+        // In a party of four an even share of the effort is a quarter: with that or more,
+        // the whole of what is kept; with half of it, half; with none, nothing.
+        assert_eq!([250,400,125,0].map(|effort|fled_xp(1000,effort,4,500)),[500,500,250,0]);
+        // Alone there is nobody to leave the fight to, and the rule still holds its bound.
+        assert_eq!(fled_xp(301,1000,1,500),150);
+    }
+
+    #[test]
     fn xp_progression_changes_body_without_chronicle_emission() {
         let mut world=fixture(1);std::sync::Arc::make_mut(&mut world.content).tuning.hp_per_level=20;
         world.players[0].body.hp_max=220;world.players[0].body.hp=100;
@@ -1124,7 +1160,7 @@ pub(crate) mod tests {
         std::sync::Arc::make_mut(&mut world.content).verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
         std::sync::Arc::make_mut(&mut world.content).facts.push(FactKindDef {id:FactKindId(0),name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("boss-pattern".into()),track:true,floor:0,cap:1000});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
         std::sync::Arc::make_mut(&mut world.content).patterns=(0..3).map(|id|PatternDef {id:PatternId(id),name:format!("pattern-{id}")}).collect();
-        std::sync::Arc::make_mut(&mut world.content).bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(0),phases:(0..3).map(|phase|BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(phase),hp:100}).collect(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:80});
+        std::sync::Arc::make_mut(&mut world.content).bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(0),phases:(0..3).map(|phase|BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(phase),hp:100}).collect(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:80,xp:0,col:0});
         world.bosses.push(BossState {hp:300,phase:0,engaged_by:Some(PlayerId(0)),attempts:1});
         world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:vec![(1,0,Permille::ONE),(2,1,Permille::ONE),(3,2,Permille::ONE)],loot_cursor:0});
         for player in &mut world.players {player.raid=Some(RaidId(0));}

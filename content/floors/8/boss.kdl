@@ -19,6 +19,8 @@ world {
         sentinel "Branch Ape"
         reward "Canopy King's Axe"
         recommended-power 7800
+        xp 2000
+        col 31200
         phase 1 below-hp=1000 pattern="Opening Measure (Orun The Canopy King)" hp=6912
         phase 2 below-hp=600 pattern="Broken Rhythm (Orun The Canopy King)" hp=5184
         phase 3 below-hp=300 pattern="Last Gate (Orun The Canopy King)" hp=5184
