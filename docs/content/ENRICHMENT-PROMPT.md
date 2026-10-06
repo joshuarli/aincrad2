@@ -1,5 +1,9 @@
 # Content request: the rest of Aincrad's first ten floors
 
+> This is the full ten-floor request, kept for the later stages. It is not what goes out
+> now: what floors 1 to 3 still need is asked for by one shorter request,
+> [FLOORS-1-3-PROMPT.md](FLOORS-1-3-PROMPT.md). Leave this note out when sending the rest.
+
 You are writing game content for a fantasy simulation. Read all of this before writing
 anything. Your output is data, not prose: JSON "content cards" in the exact shapes given
 in §7, which a program will read and check. Anything that does not match a shape is
