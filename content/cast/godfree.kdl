@@ -25,7 +25,6 @@ cast "godfree" {
     trait "restful-sleeper" 1
     trait "steady-hands" 1
     trait "easy-mark" 1
-    // The world has no such trait yet; the card counted it as part of the background, so it costs nothing:
-    // trait "aptitude-carpentry" 1
+    trait "aptitude-carpentry" 1
     starts "Two-handed axe and a laugh that carries across the plaza, sorting strangers into pairs whether or not they asked."
 }

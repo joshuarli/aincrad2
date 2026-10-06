@@ -23,8 +23,9 @@ population {
     trait "longing" 0 500 1000
     // The points every character sheet is built from.
     sheet-budget 20
-    // The share of the budget flaws and fears may give back, permille.
-    refund-cap 333
+    // The share of the budget flaws and fears may give back, permille: a third, written so
+    // that a third of thirty points is ten and not nine.
+    refund-cap 334
     // Chance of a first flaw, and of a second after it; and of a flaw being taken at the second level. Permille.
     flaw-chance 450
     flaw-level-two 300

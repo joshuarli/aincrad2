@@ -1,12 +1,7 @@
 pack "world"
 
-// Written out of the content cards, card for card. No import replaces this file.
-// Who a person can be: the temperament axes everyone stands somewhere on, and the gifts,
-// flaws, fears, aptitudes and knacks a character sheet is bought from.
-// A knack's `node` is the build node of the battle pack its holder fights with, at the
-// knack's level. A fear's `fears-creature` are tags a kind of creature carries in a
-// fight and its `fears-place` kinds of place; a fear with neither is of something this
-// floor does not hold.
+// Imported from content cards.
+// Who a person can be: the temperament axes everyone stands somewhere on, the gifts, flaws, fears, aptitudes and knacks a character sheet is bought from, and the ways of living a person comes by.
 
 trait "boldness" {
     family "temperament"
@@ -91,7 +86,7 @@ trait "steady-hands" {
     weight 1
     levels "Steady hands"
     modifier stat="speed:smithing" kind="scale" amount=10 per-level=#true
-    // speed:carpentry (scale 10 per level) is left out: the world has no carpentry skill yet
+    modifier stat="speed:carpentry" kind="scale" amount=10 per-level=#true
     opposite "clumsy"
 }
 
@@ -212,7 +207,16 @@ trait "iron-will" {
     opposite "weak-nerve"
 }
 
-// deft-fingers is not written: the world has no mixing skill yet; the world has no tailoring skill yet
+trait "deft-fingers" {
+    family "gift"
+    title "Deft fingers"
+    describe "Thread, knots, corks and small fastenings behave as though there is more room around them when this person works."
+    weight 2
+    levels "Deft fingers"
+    modifier stat="speed:tailoring" kind="scale" amount=20 per-level=#true
+    modifier stat="speed:mixing" kind="scale" amount=10 per-level=#true
+    opposite "fumble-fingered"
+}
 
 trait "field-sense" {
     family "gift"
@@ -241,7 +245,7 @@ trait "clumsy" {
     weight -1
     levels "Clumsy"
     modifier stat="speed:smithing" kind="scale" amount=-10 per-level=#true
-    // speed:carpentry (scale -10 per level) is left out: the world has no carpentry skill yet
+    modifier stat="speed:carpentry" kind="scale" amount=-10 per-level=#true
     opposite "steady-hands"
 }
 
@@ -362,7 +366,16 @@ trait "weak-nerve" {
     opposite "iron-will"
 }
 
-// fumble-fingered is not written: the world has no mixing skill yet; the world has no tailoring skill yet
+trait "fumble-fingered" {
+    family "flaw"
+    title "Fumble-fingered"
+    describe "Fine thread, wet glassware and little fittings become slow jobs because a dropped piece is always a possibility."
+    weight -2
+    levels "Fumble-fingered"
+    modifier stat="speed:tailoring" kind="scale" amount=-20 per-level=#true
+    modifier stat="speed:mixing" kind="scale" amount=-10 per-level=#true
+    opposite "deft-fingers"
+}
 
 trait "afraid-of-deep-water" {
     family "fear"
@@ -381,7 +394,6 @@ trait "afraid-of-dark-places" {
     weight -2
     levels "Afraid of dark places"
     feared "unlit caves, buried rooms and tunnels beyond visible exits"
-    // Below ground: the labyrinth's zones and the boss room at the end of them.
     fears-place "labyrinth" "boss"
     modifier stat="stress-gain:fear" kind="scale" amount=25 per-level=#true
 }
@@ -577,15 +589,55 @@ trait "aptitude-smithing" {
     modifier stat="proficiency-gain:smithing" kind="scale" amount=20 per-level=#true
 }
 
-// aptitude-tailoring is not written: the world has no tailoring skill yet
+trait "aptitude-tailoring" {
+    family "aptitude"
+    title "Tailoring Aptitude"
+    describe "Pattern, tension and fit are easier to hold in mind together, so cloth and leather work advances without each new shape feeling unrelated."
+    weight 1
+    levels "Tailoring Aptitude"
+    about-skill "tailoring"
+    modifier stat="proficiency-gain:tailoring" kind="scale" amount=20 per-level=#true
+}
 
-// aptitude-carpentry is not written: the world has no carpentry skill yet
+trait "aptitude-carpentry" {
+    family "aptitude"
+    title "Carpentry Aptitude"
+    describe "Sees square, grain and load paths quickly enough that joinery lessons become habits rather than memorized steps."
+    weight 1
+    levels "Carpentry Aptitude"
+    about-skill "carpentry"
+    modifier stat="proficiency-gain:carpentry" kind="scale" amount=20 per-level=#true
+}
 
-// aptitude-cooking is not written: the world has no cooking skill yet
+trait "aptitude-cooking" {
+    family "aptitude"
+    title "Cooking Aptitude"
+    describe "Can taste a dish and connect the result to heat, timing and proportion, turning mistakes into useful instruction."
+    weight 1
+    levels "Cooking Aptitude"
+    about-skill "cooking"
+    modifier stat="proficiency-gain:cooking" kind="scale" amount=20 per-level=#true
+}
 
-// aptitude-mixing is not written: the world has no mixing skill yet
+trait "aptitude-mixing" {
+    family "aptitude"
+    title "Mixing Aptitude"
+    describe "Keeps ratios, cleanliness and aging conditions straight across batches, which makes brewing and draught work unusually teachable."
+    weight 1
+    levels "Mixing Aptitude"
+    about-skill "mixing"
+    modifier stat="proficiency-gain:mixing" kind="scale" amount=20 per-level=#true
+}
 
-// aptitude-fishing is not written: the world has no fishing skill yet
+trait "aptitude-fishing" {
+    family "aptitude"
+    title "Fishing Aptitude"
+    describe "Feels changes in line tension and water behavior early, so each missed bite teaches something instead of simply being a miss."
+    weight 1
+    levels "Fishing Aptitude"
+    about-skill "fishing"
+    modifier stat="proficiency-gain:fishing" kind="scale" amount=20 per-level=#true
+}
 
 trait "aptitude-searching" {
     family "aptitude"
@@ -614,7 +666,7 @@ trait "knack-riposte" {
     weight 1
     levels "Riposte"
     node "knack-riposte"
-    // speed:combat (scale 10 per level) is left out: what a knack does in a fight is its build node's to say
+    // speed:combat (scale 10 per level) is left out: what a knack does in a fight is given to it later
 }
 
 trait "knack-parry" {
@@ -624,7 +676,7 @@ trait "knack-parry" {
     weight 1
     levels "Parry"
     node "knack-parry"
-    // reach:combat (scale 10 per level) is left out: what a knack does in a fight is its build node's to say
+    // reach:combat (scale 10 per level) is left out: what a knack does in a fight is given to it later
 }
 
 trait "knack-feint" {
@@ -634,7 +686,7 @@ trait "knack-feint" {
     weight 1
     levels "Feint"
     node "knack-feint"
-    // speed:combat (scale 10 per level) is left out: what a knack does in a fight is its build node's to say
+    // speed:combat (scale 10 per level) is left out: what a knack does in a fight is given to it later
 }
 
 trait "knack-charge" {
@@ -684,7 +736,7 @@ trait "knack-first-strike" {
     weight 1
     levels "First Strike"
     node "knack-first-strike"
-    // speed:combat (scale 15 per level) is left out: what a knack does in a fight is its build node's to say
+    // speed:combat (scale 15 per level) is left out: what a knack does in a fight is given to it later
 }
 
 trait "small-appetite" {
@@ -727,4 +779,139 @@ trait "keeps-everything" {
     opposite "travels-light"
 }
 
-// The lifestyle traits (angler, tavern-regular, bath-regular, field-napper, sparring-hand, dice-regular, walker, reader, table-companion, homebody, gardener, home-cook, market-regular, restaurant-regular) are not written: each is earned at a pastime, and the world has no pastimes yet.
+trait "angler" {
+    family "lifestyle"
+    title "Angler"
+    describe "Knows what the water is doing before the float moves and would rather wait beside it than hurry somewhere else."
+    levels "Angler"
+    modifier stat="enjoys:fishing" kind="scale" amount=60 per-level=#true
+    modifier stat="yield:fishing" kind="scale" amount=15 per-level=#true
+    earned-by "Twenty hours with a line in the water earns the first level; each later level asks for twenty more hours than the one before."
+}
+
+trait "tavern-regular" {
+    family "lifestyle"
+    title "Tavern regular"
+    describe "Has a usual sort of table, notices who pours generously and feels the evening begin properly when other voices fill the room."
+    levels "Tavern regular"
+    modifier stat="enjoys:evening-drinking" kind="scale" amount=60 per-level=#true
+    earned-by "Ten separate evenings spent drinking in taverns are enough for the first level, with another ten evenings needed for each level after."
+}
+
+trait "bath-regular" {
+    family "lifestyle"
+    title "Bath regular"
+    describe "Plans around hot water when it is available and has learned exactly how much better armor feels after an hour out of it."
+    levels "Bath regular"
+    modifier stat="enjoys:bath" kind="scale" amount=60 per-level=#true
+    modifier stat="stress-fade" kind="scale" amount=10 per-level=#true
+    earned-by "Eight paid or private baths establish the habit; every further eight baths raise it one level."
+}
+
+trait "field-napper" {
+    family "lifestyle"
+    title "Field napper"
+    describe "Can judge a safe patch of sun or grass at a glance and is willing to use half an idle hour there instead of carrying tiredness onward."
+    levels "Field napper"
+    modifier stat="enjoys:nap-in-grass" kind="scale" amount=60 per-level=#true
+    modifier stat="rest-rate" kind="scale" amount=10 per-level=#true
+    earned-by "Ten daytime naps taken away from a proper bed earn the first level, and ten more are required for every later level."
+}
+
+trait "sparring-hand" {
+    family "lifestyle"
+    title "Sparring hand"
+    describe "Looks at an hour without danger and thinks it is a good chance to find out which habits fail against someone who can answer back."
+    levels "Sparring hand"
+    modifier stat="enjoys:sparring" kind="scale" amount=60 per-level=#true
+    modifier stat="proficiency-gain:combat" kind="scale" amount=10 per-level=#true
+    earned-by "Twenty hours of voluntary sparring produce the first level; each additional twenty hours produces the next."
+}
+
+trait "dice-regular" {
+    family "lifestyle"
+    title "Dice regular"
+    describe "Knows common throws, table manners and when a cheerful game is turning into a serious one, but still likes hearing the dice leave the cup."
+    levels "Dice regular"
+    modifier stat="enjoys:dice" kind="scale" amount=60 per-level=#true
+    modifier stat="habit-gain:dice" kind="scale" amount=10 per-level=#true
+    earned-by "Fifteen hours actually spent at dice unlock the first level, then every additional fifteen hours advances it again."
+}
+
+trait "walker" {
+    family "lifestyle"
+    title "Walker"
+    describe "Will take the longer road for a ridge, a grove or an evening breeze and judges distance by how the feet will feel afterward."
+    levels "Walker"
+    modifier stat="enjoys:walk-to-view" kind="scale" amount=60 per-level=#true
+    modifier stat="fatigue-rate" kind="scale" amount=-10 per-level=#true
+    earned-by "Fifty kilometres walked without an errand earn the first level; add another fifty kilometres for each later level."
+}
+
+trait "reader" {
+    family "lifestyle"
+    title "Reader"
+    describe "Uses spare light for pages, remembers which borrowed book belongs to whom and notices when an inn has a shelf no one else opens."
+    levels "Reader"
+    modifier stat="enjoys:reading" kind="scale" amount=60 per-level=#true
+    modifier stat="belief-capacity" kind="flat" amount=1 per-level=#true
+    earned-by "Twenty hours of voluntary reading produce level one; every forty further hours raise the trait by one more level."
+}
+
+trait "table-companion" {
+    family "lifestyle"
+    title "Table companion"
+    describe "Lingers when plates are empty because the point was partly the people at the table, not only what was on it."
+    levels "Table companion"
+    modifier stat="enjoys:eating-together" kind="scale" amount=60 per-level=#true
+    modifier stat="warmth-gain" kind="scale" amount=10 per-level=#true
+    earned-by "Twenty meals deliberately shared with company earn the first level, and another twenty shared meals earn each later one."
+}
+
+trait "homebody" {
+    family "lifestyle"
+    title "Homebody"
+    describe "Once a room feels like theirs, an evening with a lamp, a chair and familiar company competes well with almost any public amusement."
+    levels "Homebody"
+    modifier stat="enjoys:evening-in" kind="scale" amount=60 per-level=#true
+    modifier stat="comfort-need" kind="flat" amount=1 per-level=#true
+    earned-by "Fourteen evenings spent by choice at the same address establish level one; fourteen more such evenings raise each later level."
+}
+
+trait "gardener" {
+    family "lifestyle"
+    title "Gardener"
+    describe "Notices dry soil, weeds and first shoots on the way past, and finds half an hour tending a plot easier to justify than half an hour idle."
+    levels "Gardener"
+    modifier stat="enjoys:tending-plot" kind="scale" amount=60 per-level=#true
+    earned-by "Twenty hours spent tending a garden or food plot earn the first level; every next thirty hours earn another."
+}
+
+trait "home-cook" {
+    family "lifestyle"
+    title "Home cook"
+    describe "Keeps a mental inventory of what is left in the larder and would rather turn it into supper than pay someone else to do so."
+    levels "Home cook"
+    modifier stat="enjoys:cooking-at-home" kind="scale" amount=60 per-level=#true
+    modifier stat="proficiency-gain:cooking" kind="scale" amount=10 per-level=#true
+    earned-by "Twenty meals cooked in a dwelling kitchen establish level one, with twenty-five further home-cooked meals required per later level."
+}
+
+trait "market-regular" {
+    family "lifestyle"
+    title "Market regular"
+    describe "Knows which stalls sell out first, which sellers remember faces and when browsing for nothing becomes useful knowledge later."
+    levels "Market regular"
+    modifier stat="enjoys:market-browsing" kind="scale" amount=60 per-level=#true
+    modifier stat="haggle" kind="flat" amount=1 per-level=#true
+    earned-by "Eight market days visited for at least an hour earn the first level; six more market days are needed for each later level."
+}
+
+trait "restaurant-regular" {
+    family "lifestyle"
+    title "Restaurant regular"
+    describe "Keeps track of good kitchens and seasonal dishes, and thinks paying for a meal can be paying for an evening rather than only for food."
+    levels "Restaurant regular"
+    modifier stat="enjoys:meal-out" kind="scale" amount=60 per-level=#true
+    earned-by "Twelve tavern or inn meals bought for pleasure rather than necessity earn level one; every twelve more raise it again."
+}

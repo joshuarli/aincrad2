@@ -149,6 +149,26 @@ pub(crate) fn read_facet(dir:&Path,facet:Facet)->Result<Vec<FacetFile>> {
     Ok(out)
 }
 
+/// One declaration of a content tree: the file it is written in by its path from the
+/// root, the pack it is for, its category, and the name it declares (empty where its
+/// category has none).
+pub struct Declared { pub path:String, pub facet:&'static str, pub category:String, pub name:String }
+
+/// Everything a content tree declares, in the order each pack reads it. A tool that
+/// writes some of a tree's files uses this to tell what those files brought from what
+/// was there without them.
+pub fn declarations(tree:&Path)->Result<Vec<Declared>> {
+    let mut out=Vec::new();
+    for facet in Facet::ALL {
+        for file in read_facet(tree,facet)? {
+            for source in &file.nodes {
+                out.push(Declared {path:file.path.clone(),facet:facet.name(),category:source.category().to_owned(),name:string(&source.node,0).unwrap_or_default().to_owned()});
+            }
+        }
+    }
+    Ok(out)
+}
+
 /// Writes one pack's part of a content tree as a plain directory of that pack alone:
 /// the same files at the same paths, each holding only that pack's declarations. What
 /// compiles from the result is what compiles from the tree, which lets a test or a tool

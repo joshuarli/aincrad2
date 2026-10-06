@@ -39,8 +39,7 @@ cast "dale" {
     tier "tied"
     age 25
     background "tradesman"
-    // 30 points when everything below can be held; 28 is what the sheet costs until then.
-    budget 28
+    budget 30
     comfort-food "pork cutlet on rice"
     weapon-type "greatsword"
     temperament "loyalty" end="high" level=4
@@ -54,8 +53,7 @@ cast "dale" {
     trait "hearty-appetite" 1
     trait "steady-hands" 1
     trait "warm-hearted" 2
-    // The world has no such trait yet:
-    // trait "aptitude-carpentry" 2
+    trait "aptitude-carpentry" 2
     friend "klein"
     friend "harry-one"
     friend "dynamm"
@@ -100,8 +98,7 @@ cast "dynamm" {
     tier "tied"
     age 24
     background "service-worker"
-    // 30 points when everything below can be held; 27 is what the sheet costs until then.
-    budget 27
+    budget 30
     comfort-food "fried rice with gyoza"
     weapon-type "curved-sword"
     temperament "sociability" end="high" level=4
@@ -116,9 +113,8 @@ cast "dynamm" {
     trait "hardy" 1
     trait "sharp-dealer" 2
     trait "hearty-appetite" 1
-    // The world has no such trait yet:
-    // trait "deft-fingers" 1
-    // trait "aptitude-mixing" 2
+    trait "deft-fingers" 1
+    trait "aptitude-mixing" 2
     friend "klein"
     friend "dale"
     friend "harry-one"
@@ -132,8 +128,7 @@ cast "kunimittz" {
     tier "tied"
     age 22
     background "university-student"
-    // 30 points when everything below can be held; 26 is what the sheet costs until then.
-    budget 26
+    budget 30
     comfort-food "convenience-store onigiri"
     weapon-type "spear"
     temperament "loyalty" end="high" level=4
@@ -147,9 +142,8 @@ cast "kunimittz" {
     trait "hardy" 2
     trait "knack-first-strike" 1
     trait "small-appetite" 1
-    // The world has no such trait yet:
-    // trait "aptitude-cooking" 2
-    // trait "aptitude-fishing" 1
+    trait "aptitude-cooking" 2
+    trait "aptitude-fishing" 1
     friend "klein"
     friend "dale"
     friend "harry-one"
@@ -163,8 +157,7 @@ cast "issin" {
     tier "tied"
     age 26
     background "cook"
-    // 30 points when everything below can be held; 21 is what the sheet costs until then.
-    budget 21
+    budget 30
     comfort-food "staff curry from a restaurant kitchen"
     weapon-type "halberd"
     temperament "loyalty" end="high" level=4
@@ -178,9 +171,8 @@ cast "issin" {
     trait "hearty-appetite" 1
     trait "restful-sleeper" 1
     trait "warm-hearted" 2
-    // The world has no such trait yet:
-    // trait "aptitude-cooking" 3
-    // trait "deft-fingers" 2
+    trait "aptitude-cooking" 3
+    trait "deft-fingers" 2
     friend "klein"
     friend "dale"
     friend "harry-one"

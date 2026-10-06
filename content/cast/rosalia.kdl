@@ -22,7 +22,6 @@ cast "rosalia" {
     trait "light-footed" 1
     trait "capacious-memory" 1
     trait "cold-natured" 2
-    // The world has no such trait yet; the card counted it as part of the background, so it costs nothing:
-    // trait "deft-fingers" 1
+    trait "deft-fingers" 1
     starts "Joining whichever party looks best supplied, a cross-headed spear in hand, and noting what each member carries."
 }

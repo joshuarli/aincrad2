@@ -41,6 +41,19 @@ impl Engine {
         let bodies = pack.bodies.iter().map(|body| (body.name.clone(), body.parts.iter().flat_map(|part| part.slots.iter().map(|slot| pack.slots[usize::from(slot.0)].clone())).collect())).collect();
         Engine { slots: pack.slots.clone(), bodies }
     }
+
+    /// The engine's names without what the named declarations brought, as
+    /// `Inventory::without` is for everything else.
+    pub fn without(mut self, declared: &[(String, String, String)]) -> Engine {
+        for (facet, category, name) in declared {
+            match (facet.as_str(), category.as_str()) {
+                ("battle", "slot") => self.slots.retain(|slot| slot != name),
+                ("battle", "body-plan") => self.bodies.retain(|(body, _)| body != name),
+                _ => {}
+            }
+        }
+        self
+    }
 }
 
 pub(crate) fn channel(channel: Channel) -> &'static str {
@@ -311,12 +324,86 @@ pub fn import(parts: &[PackPart], have: &Inventory, engine: &Engine) -> Imported
 /// writes: any imported file that is not a life pack's.
 pub fn owns(path: &str) -> bool { !crate::import_life::owns(path) }
 
+/// Whether a file still carries the import's mark: it was written by an import and
+/// nobody has taken it over since.
+fn marked(path: &std::path::Path) -> bool {
+    std::fs::read_to_string(path).is_ok_and(|text| text.lines().take(4).any(|line| line == MARK))
+}
+
+/// What an earlier import of one kind of pack brought into a tree: every declaration,
+/// as its pack, category and name, of the files `owns` says are that kind of pack's and
+/// that still carry the mark. A directory that is not a content tree was written by
+/// nobody's import and brings nothing.
+pub fn brought(tree: &std::path::Path, owns: fn(&str) -> bool) -> crate::Result<Vec<(String, String, String)>> {
+    if !tree.join("pack.kdl").is_file() { return Ok(Vec::new()); }
+    let mut files: std::collections::BTreeMap<String, bool> = std::collections::BTreeMap::new();
+    let mut out = Vec::new();
+    for declared in a2_cardinal::declarations(tree)? {
+        let imported = *files.entry(declared.path.clone()).or_insert_with(|| owns(&declared.path) && marked(&tree.join(&declared.path)));
+        if imported { out.push((declared.facet.to_owned(), declared.category, declared.name)); }
+    }
+    Ok(out)
+}
+
+/// What a tree holds apart from what an earlier import of this kind of pack wrote into
+/// it. A pack is read against this: its own things, written by an earlier import, are
+/// its to write again and not things that exist. The whole tree is compiled to find
+/// out, since what people wrote may by now lean on what an import brought.
+pub fn authored(tree: &std::path::Path, owns: fn(&str) -> bool) -> crate::Result<(Inventory, Engine)> {
+    // The locks are left alone: they describe the tree as it stands.
+    let battle = a2_cardinal::battle::compile_battle_unlocked(tree)?.0;
+    let world = a2_cardinal::compile(tree)?;
+    let own = brought(tree, owns)?;
+    Ok((Inventory::of(&world, &battle).without(&own), Engine::of(&battle).without(&own)))
+}
+
+/// Copies the source files of a content tree, and nothing else, to another place.
+pub(crate) fn copy_sources(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let (path, target) = (entry.path(), to.join(entry.file_name()));
+        if path.is_dir() { copy_sources(&path, &target)?; }
+        else if path.extension().is_some_and(|extension| extension == "kdl") { std::fs::create_dir_all(to)?; std::fs::copy(&path, target)?; }
+    }
+    Ok(())
+}
+
+/// Builds a tree as all three packs and holds them to one another.
+fn builds(tree: &std::path::Path) -> crate::Result<()> {
+    let world = a2_cardinal::compile(tree)?;
+    let battle = a2_cardinal::battle::compile_battle(tree)?;
+    a2_cardinal::battle::text::compile_text(tree, &battle)?;
+    a2_cardinal::battle::check_bridge(&world, &battle)?;
+    Ok(())
+}
+
+/// Puts an import into a content tree: the files an earlier import of the same kind of
+/// pack left are cleared, the new ones written, and the tree built so that its locks
+/// say what it now holds. All of that is done to a copy first, and the tree itself is
+/// touched only if the copy builds, so an import that would not build leaves the tree
+/// as it was. Returns the files kept because somebody had taken them over.
+pub fn apply(tree: &std::path::Path, imported: &Imported, owns: fn(&str) -> bool) -> crate::Result<Vec<String>> {
+    static TRIALS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let trial = std::env::temp_dir().join(format!("a2-import-trial-{}-{}", std::process::id(), TRIALS.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    let copy = trial.join("content");
+    let tried = (|| -> crate::Result<()> {
+        copy_sources(tree, &copy)?;
+        clear(&copy, owns)?;
+        write(&copy, imported)?;
+        builds(&copy)
+    })();
+    let _ = std::fs::remove_dir_all(&trial);
+    tried.map_err(|error| format!("what the import writes does not build, and the tree is left as it was: {error}"))?;
+    clear(tree, owns)?;
+    let kept = write(tree, imported)?;
+    builds(tree)?;
+    Ok(kept)
+}
+
 /// Removes every file of a content tree that an earlier import of the same kind of
 /// pack wrote and nobody has taken over, so that importing again leaves nothing behind
 /// that the pack no longer has. `owns` says, by a file's path from the root, whether
-/// it is this kind of pack's; another pack's files are never touched. An arsenal pack
-/// is imported against the tree as people wrote it, so its files go before what exists
-/// is read.
+/// it is this kind of pack's; another pack's files are never touched.
 pub fn clear(tree: &std::path::Path, owns: fn(&str) -> bool) -> Result<usize, String> {
     fn walk(tree: &std::path::Path, dir: &std::path::Path, owns: fn(&str) -> bool, removed: &mut usize) -> Result<(), String> {
         for entry in std::fs::read_dir(dir).map_err(|error| format!("{}: {error}", dir.display()))? {
@@ -325,8 +412,7 @@ pub fn clear(tree: &std::path::Path, owns: fn(&str) -> bool) -> Result<usize, St
             if path.extension().is_none_or(|extension| extension != "kdl") { continue; }
             let from_root = path.strip_prefix(tree).map_err(|error| format!("{}: {error}", path.display()))?.components().map(|part| part.as_os_str().to_string_lossy()).collect::<Vec<_>>().join("/");
             if !owns(&from_root) { continue; }
-            let text = std::fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
-            if text.lines().take(4).any(|line| line == MARK) { std::fs::remove_file(&path).map_err(|error| format!("{}: {error}", path.display()))?; *removed += 1; }
+            if marked(&path) { std::fs::remove_file(&path).map_err(|error| format!("{}: {error}", path.display()))?; *removed += 1; }
         }
         Ok(())
     }
@@ -359,21 +445,7 @@ pub(crate) mod tests {
     pub(crate) fn tree(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("a2-import-{name}-{}", std::process::id())).join("content");
         let _ = std::fs::remove_dir_all(&dir);
-        let shipped = root().join("content");
-        fn copy_sources(from: &Path, to: &Path) {
-            for entry in std::fs::read_dir(from).unwrap() {
-                let entry = entry.unwrap();
-                let path = entry.path();
-                let target = to.join(entry.file_name());
-                if path.is_dir() {
-                    copy_sources(&path, &target);
-                } else if path.extension().is_some_and(|extension| extension == "kdl") {
-                    std::fs::create_dir_all(to).unwrap();
-                    std::fs::copy(&path, target).unwrap();
-                }
-            }
-        }
-        copy_sources(&shipped, &dir);
+        copy_sources(&root().join("content"), &dir).unwrap();
         dir
     }
 
@@ -390,30 +462,42 @@ pub(crate) mod tests {
     #[test]
     fn a_checked_pack_becomes_source_that_compiles_as_all_three_packs() {
         let dir = tree("sample");
-        // Only the tree as people wrote it: what an earlier import left, and its floors, go.
         // What a life pack wrote is not an arsenal pack's to remove, and the world pack
         // would not build without it.
         let lives = ["rules/world/scales.kdl", "rules/world/conditions.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap());
         assert!(lives.iter().all(|text| text.contains(MARK)), "the shipped scales, conditions and habits are imported files");
-        assert!(clear(&dir, owns).unwrap() > 0, "the shipped tree holds an arsenal pack's files");
-        assert_eq!(["rules/world/scales.kdl", "rules/world/conditions.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap()), lives);
-        // The first floor sells a weapon of every type people arrive with, and eight of those
-        // types came with an earlier pack, so the tree as people wrote it does not build
-        // without them. A bare family of each name stands in here for what that pack brought.
-        let lent = ["curved-sword", "greataxe", "greatsword", "halberd", "hand-axe", "mace", "rapier", "staff"];
-        let families: String = lent.iter().map(|family| format!("    family {family:?} {{\n        ability \"slash\"\n    }}\n")).collect();
-        let terms: String = lent.iter().map(|family| format!("    term \"family\" {family:?} {family:?}\n")).collect();
-        std::fs::write(dir.join("arsenal/lent.kdl"), format!("battle {{\n{families}}}\n\ntext {{\n{terms}}}\n")).unwrap();
-        let (world, battle) = (a2_cardinal::compile(&dir).unwrap(), a2_cardinal::battle::compile_battle(&dir).unwrap());
-        let have = Inventory::of(&world, &battle);
+        // The tree leans on what an earlier and larger pack brought: its statuses, its body
+        // plans and what creatures are born with. For this small pack to be put in its
+        // place, all of that is kept by hand here, under another name where both packs
+        // write the same file. Only that pack's floors are left as an import's.
+        for path in ["rules/statuses.kdl", "rules/battle/body-plans.kdl"] {
+            let kept = std::fs::read_to_string(dir.join(path)).unwrap().replace(MARK, "// Kept by hand.");
+            std::fs::write(dir.join(path.replace(".kdl", "-kept.kdl")), kept).unwrap();
+            std::fs::remove_file(dir.join(path)).unwrap();
+        }
+        for entry in std::fs::read_dir(dir.join("arsenal/natural")).unwrap() {
+            let path = entry.unwrap().path();
+            std::fs::write(&path, std::fs::read_to_string(&path).unwrap().replace(MARK, "// Kept by hand.")).unwrap();
+        }
+        let (have, engine) = authored(&dir, owns).unwrap();
         let parts = crate::cards::read(&root().join("tests/cards/sample")).unwrap();
         assert_eq!(crate::cards::check(&parts, &have), Vec::<String>::new());
-        let imported = import(&parts, &have, &Engine::of(&battle));
+        let imported = import(&parts, &have, &engine);
         let paths: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).collect();
         assert_eq!(paths, ["arsenal/estoc.kdl", "arsenal/natural/antler.kdl", "floors/2/bestiary/trembling-elk.kdl", "floors/2/boss.kdl", "floors/2/items.kdl", "floors/2/quests.kdl", "floors/2/world.kdl", "rules/battle/body-plans.kdl", "rules/statuses.kdl"]);
         assert!(imported.files.iter().all(|file| file.text.lines().take(4).any(|line| line == MARK)));
-        assert_eq!(write(&dir, &imported).unwrap(), Vec::<String>::new());
+        // Putting it in clears what the earlier import left, and its floors, and leaves a life pack's files as they were.
+        assert_eq!(apply(&dir, &imported, owns).unwrap(), Vec::<String>::new());
+        assert!(!dir.join("floors/3/world.kdl").exists() && !dir.join("floors/2/bestiary/windwasp.kdl").exists(), "what the earlier import wrote is gone");
+        assert_eq!(["rules/world/scales.kdl", "rules/world/conditions.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap()), lives);
         builds(&dir, "1 2");
+        // An import that would not build changes nothing: here one whose only file breaks the battle pack.
+        let before = std::fs::read_to_string(dir.join("arsenal/estoc.kdl")).unwrap();
+        let broken = Imported { files: vec![Written { path: "arsenal/estoc.kdl".to_owned(), text: format!("{MARK}\n\nbattle {{\n    family \"estoc\" {{\n        ability \"no-such-technique\"\n    }}\n}}\n") }], notes: Vec::new() };
+        let error = apply(&dir, &broken, owns).expect_err("an import that does not build is refused").to_string();
+        assert!(error.contains("the tree is left as it was"), "{error}");
+        assert_eq!(std::fs::read_to_string(dir.join("arsenal/estoc.kdl")).unwrap(), before);
+        assert!(dir.join("floors/2/world.kdl").exists());
         // A creature's entry holds all three of its sides, and a file somebody took over is kept.
         let entry = std::fs::read_to_string(dir.join("floors/2/bestiary/trembling-elk.kdl")).unwrap();
         for part in ["world {", "monster \"Trembling Elk\"", "battle {", "species \"trembling-elk\"", "mirrors-monster=\"Trembling Elk\"", "text {", "term \"species\" \"trembling-elk\""] { assert!(entry.contains(part), "the entry has {part}"); }
@@ -422,6 +506,44 @@ pub(crate) mod tests {
         assert_eq!(write(&dir, &imported).unwrap(), ["arsenal/estoc.kdl"]);
         assert_eq!(clear(&dir, owns).unwrap(), imported.files.len() - 1);
         assert!(estoc.exists());
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    }
+
+    /// Every source file of a tree by its path from the root.
+    fn sources(dir: &Path) -> std::collections::BTreeMap<String, String> {
+        fn walk(root: &Path, dir: &Path, out: &mut std::collections::BTreeMap<String, String>) {
+            for entry in std::fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() { walk(root, &path, out); } else if path.extension().is_some_and(|extension| extension == "kdl") { out.insert(path.strip_prefix(root).unwrap().to_string_lossy().replace('\\', "/"), std::fs::read_to_string(&path).unwrap()); }
+            }
+        }
+        let mut out = std::collections::BTreeMap::new();
+        walk(dir, dir, &mut out);
+        out
+    }
+
+    #[test]
+    fn the_shipped_arsenal_pack_goes_into_the_shipped_tree_and_changes_nothing() {
+        let dir = tree("arsenal");
+        let before = sources(&dir);
+        // What an earlier import of a pack brought is that pack's own, to be written again,
+        // and is found with the earlier import still in place: what people wrote since
+        // leans on it, so the tree would not build with it gone. What somebody has taken
+        // over by hand is theirs and exists, and so is what the other kind of pack brought.
+        let whole = Inventory::of(&a2_cardinal::compile(&dir).unwrap(), &a2_cardinal::battle::compile_battle_unlocked(&dir).unwrap().0);
+        let (have, engine) = authored(&dir, owns).unwrap();
+        assert!(whole.has(Kind::WeaponType, "horn") && !have.has(Kind::WeaponType, "horn"), "a weapon type an earlier import brought is the pack's own");
+        assert!(have.has(Kind::WeaponType, "rapier") && have.has(Kind::WeaponType, "sword"), "a weapon type kept by hand exists");
+        let has = |inventory: &Inventory, id: &str| inventory.goods.iter().any(|good| good.id == id);
+        assert!(has(&whole, "trout-rod") && has(&have, "trout-rod"), "what a life pack brought is not an arsenal pack's to forget");
+        let (life, _) = authored(&dir, crate::import_life::owns).unwrap();
+        assert!(!has(&life, "trout-rod") && has(&life, "herbal-draught") && life.has(Kind::WeaponType, "horn"), "a life pack forgets what a life pack brought, and nothing else");
+        assert!(whole.shops.iter().any(|shop| shop.id == "tolbana-smith" && !shop.sells.is_empty()) && life.shops.iter().any(|shop| shop.id == "tolbana-smith" && shop.sells.is_empty()), "what an import put on a vendor's shelf is the import's");
+        let crate::pack::Pack::Arsenal(parts) = crate::pack::read(&root().join("content/cards/pack-01")).unwrap() else { panic!("pack 01 is an arsenal pack") };
+        let imported = import(&parts, &have, &engine);
+        let kept = apply(&dir, &imported, owns).unwrap_or_else(|error| panic!("the import lands: {error}"));
+        assert!(kept.iter().any(|path| path == "arsenal/rapier.kdl"), "a weapon type tuned by hand is kept: {kept:?}");
+        assert_eq!(sources(&dir), before);
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 

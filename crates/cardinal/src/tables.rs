@@ -157,6 +157,12 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
         });
     }
     pack.retired.sort();
+    // The dishes the backgrounds name take their places first, in the order the
+    // backgrounds name them, so that nothing else that names a dish (a dish cooked as
+    // the food of home, a cast sheet) moves them, wherever in the tree it is written.
+    for source in nodes.iter().filter(|source|source.category()=="background") {
+        for dish in children(&source.node).iter().filter(|node|node.name()=="comfort-food") {comfort_food(source,dish,pack)?;}
+    }
     for source in nodes {
         let r=Reader{source,ids};let node=r.node();let name=||source.name().map(str::to_owned);
         match source.category() {
@@ -293,6 +299,8 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             }
             // Read below, once every dish a background names has its place.
             "cast"=>{}
+            // Read below, once every vendor has the stock it was declared with.
+            "shelf"=>{}
             category if life::owns(category)=>life::compile(source,ids,pack)?,
             category if fighting::owns(category)=>fighting::compile(source,ids,pack)?,
             _=>return Err(source.error("unsupported category")),
@@ -317,6 +325,20 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
         let friends=children(node).iter().filter(|child|child.name()=="friend").map(|child|Ok(CastId(r.id("cast",named(source,child)?)?))).collect::<Result<_>>()?;
         let starts_with=children(node).iter().filter(|child|child.name()=="starts-with").map(|child|r.person_condition(named(source,child)?)).collect::<Result<_>>()?;
         pack.cast.push(CastDef {id:CastId(r.own()?),name:source.name()?.to_owned(),handle:NameId(r.id("name",&r.s("handle")?)?),real_name:text(node,"real-name").unwrap_or_default(),tier,sheet,temperament,weapon_type:WeaponTypeId(r.reference("weapon-type","weapon-type")?),friends,starts:r.s("starts")?,starts_with});
+    }
+    // A shelf adds to what a vendor declared elsewhere sells, after the vendor's own
+    // stock and in source order, so a file that brings new goods can put them on a
+    // counter that is already there.
+    for source in nodes.iter().filter(|source|source.category()=="shelf") {
+        let r=Reader{source,ids};
+        let vendor=VendorId(r.id("vendor",source.name()?)?);
+        let vendor=pack.vendors.iter_mut().find(|def|def.id==vendor).ok_or_else(||source.error("a shelf is of a vendor declared in this pack"))?;
+        for node in children(r.node()).iter().filter(|node|node.name()=="stock") {
+            let name=string(node,0).ok_or_else(||source.error("stock requires item"))?;
+            let item=ItemKindId(r.id("item",name)?);
+            if vendor.stock.iter().any(|stock|stock.item==item) {return Err(source.error(format!("vendor {} already sells {name}",vendor.name)));}
+            vendor.stock.push(VendorStockDef{item,price:property(&r,node,"price")?});
+        }
     }
     life::finish(pack);
     macro_rules! sort {($($field:ident),*)=>{$(pack.$field.sort_by_key(|def|def.id);)*};}
@@ -594,7 +616,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "cast"=>&["handle","real-name","tier","age","background","budget","comfort-food","weapon-type","temperament","trait","friend","starts","starts-with"],
         "boss"=>&["location","sentinel","reward","recommended-power","phase"],
         "item"=>&["kind","rarity","attack","defense","per-plus","max-plus","durability","heal","buy-price","sell-price","weapon-type"],
-        "upgrade"=>&["needs","base-success"],"vendor"=>&["location","smith","stock"],
+        "upgrade"=>&["needs","base-success"],"vendor"=>&["location","smith","stock"],"shelf"=>&["stock"],
         "quest"=>&["location","needs","quantity","reward","teach"],
         "fact"=>&["args","value","truth","secrecy","news","decay-per-day","price","lie-allowed","track","floor","cap"],
         "drift"=>&["trait"],"curve"=>&["point"],"consideration"=>&["input","argument","curve","weight"],

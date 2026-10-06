@@ -1426,7 +1426,7 @@ mod tests {
         unarmored.equipment.iter_mut().find(|equipment| equipment.mirrors.as_deref() == Some("Coat of Midnight")).unwrap().mirrors = None;
         assert!(refused(&unarmored).contains("armor \"Coat of Midnight\" has no battle counterpart"));
         let mut stray = pack.clone();
-        stray.items.iter_mut().find(|item| item.mirrors.is_some()).unwrap().mirrors = Some("Elixir of Nothing".into());
+        stray.items.iter_mut().find(|item| item.mirrors.as_deref() == Some("Herbal Draught")).unwrap().mirrors = Some("Elixir of Nothing".into());
         let error = refused(&stray);
         assert!(error.contains("consumable \"Herbal Draught\" has no battle counterpart") && error.contains("mirrors \"Elixir of Nothing\", which the world pack does not define"), "{error}");
         let mut bare = pack.clone();

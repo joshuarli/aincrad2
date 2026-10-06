@@ -1,0 +1,258 @@
+pack "world"
+
+// Imported from content cards.
+// The life of floor 1: its weather, what each town has, its views and errands, and who sells what.
+
+floor-life "1" {
+    weather "clear" 380
+    weather "overcast" 260
+    weather "rain" 210
+    weather "fog" 90
+    weather "wind" 40
+    weather "snow" 20
+    weather-note "Mild and green for most of the year, with soft rain off the hills, river fog on still mornings and a few days of thin snow at midwinter."
+    scarce "fibre"
+    tempering-key "Hollow Amber"
+    tempering-key "Alpha Fang"
+    tempering-key "Sentinel's Plate"
+}
+
+town "Town of Beginnings" {
+    tavern "The Silver Shoal"
+    describe "A long low room off the Town of Beginnings' fountain square, with more benches than any other tavern on the floor and most of them taken by people who have not yet left the walls. Loud at noon, quiet by ten, and nobody is pressed to buy a second cup."
+    house-dish "Sardines on Toast"
+    house-drink "Honey Milk"
+    bathhouse-fee 15
+    kitchen-fee 6
+    grocer-lacks "Cream"
+}
+
+town "Horunka" {
+    tavern "The Woodcutter's Table"
+    describe "The one public room in Horunka: six tables, a stew pot that never comes off the fire and a cider cask behind the bar. Everyone in it at night was in the forest that day, and the talk is of which nepents had flowers on them."
+    house-dish "Hunter's Stew"
+    house-drink "Horunka Cider"
+    brewhouse #true
+    kitchen-fee 8
+    grocer-lacks "Cream"
+    grocer-lacks "Coffee Beans"
+    grocer-lacks "Rice"
+}
+
+town "Tolbana" {
+    tavern "The Bell"
+    describe "The big inn on Tolbana's square, three floors under a bell turret, with a brewhouse in the yard. The long table by the hearth is where raids are argued out, and anyone drinking nearby hears all of it."
+    house-dish "Mutton Pie"
+    house-drink "Tolbana Black Ale"
+    brewhouse #true
+    kitchen-fee 12
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Rice"
+}
+
+vista "The Beacon Stone" {
+    location "East Hills"
+    describe "A leaning grey stone on the highest of the East Hills. On a fog morning the valleys fill white below it and only the labyrinth tower and the hilltops stand out."
+    best-at "fog"
+}
+
+vista "The Rim" {
+    location "West Field"
+    describe "The place where West Field stops: a low wall, and past it only sky, with the cloud tops far below. It is the one spot on the floor from which the castle looks like something floating."
+    best-at "dusk"
+}
+
+errand "hides-for-the-tanner" {
+    title "Hides for the Tanner"
+    giver "Horunka"
+    summary "Horunka's tanner has vats standing empty and will not show his book to anyone who cannot tell a good hide from a spoiled one. He asks for ten boar hides, looks over every one, and hands across his working book when the tenth passes."
+    needs "Boar Hide" 10
+    reward-book "On the Curing of Hides"
+}
+
+errand "wolves-at-the-dairy" {
+    title "Wolves at the Dairy"
+    giver "Tolbana"
+    summary "The dairy farmer at Tolbana's edge has lost two heifers to the hill pack and wants proof that it has been thinned. Six fangs buy a crock of the cream he sells to no grocer, and the same again whenever the pack comes back."
+    needs "Wolf Fang" 6
+    reward-ingredient "Cream"
+    reward-col 40
+}
+
+errand "bait-for-the-old-hunter" {
+    title "Bait for the Old Hunter"
+    giver "Horunka"
+    summary "A one-armed old hunter in Horunka fishes the pond all day and can no longer climb the East Hills for his bait. For a dozen wasp grubs he parts with the queen's sting he took up there in his last season, kept in a jar ever since."
+    needs "Wasp Grubs" 12
+    reward-key "Queen's Sting"
+    reward-col 80
+}
+
+vendor "town-of-beginnings-tavern" {
+    location "Town of Beginnings"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Sardines on Toast" price=25
+    stock "Honey Milk" price=9
+}
+
+vendor "town-of-beginnings-grocer" {
+    location "Town of Beginnings"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "horunka-tavern" {
+    location "Horunka"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Hunter's Stew" price=32
+    stock "Horunka Cider" price=14
+}
+
+vendor "horunka-grocer" {
+    location "Horunka"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "tolbana-tavern" {
+    location "Tolbana"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Mutton Pie" price=38
+    stock "Tolbana Black Ale" price=16
+}
+
+vendor "tolbana-grocer" {
+    location "Tolbana"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "tob-general" {
+    stock "Red Worms" price=2
+    stock "Needle and Awl" price=200
+    stock "The Angler's Almanac" price=120
+}
+
+shelf "horunka-potions" {
+    stock "A Forester's Table" price=160
+}
+
+shelf "tolbana-general" {
+    stock "Mutton" price=16
+}
+
+shelf "tolbana-smith" {
+    stock "The Apprentice's Hammer" price=240
+}
