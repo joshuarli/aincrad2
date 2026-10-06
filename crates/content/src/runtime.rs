@@ -39,6 +39,8 @@ names!(FactName {
     VendorPrice => "vendor-price",
     ZoneDanger => "zone-danger",
     ZoneMaterial => "zone-material",
+    // Who lives in a named place.
+    DwellingHolder => "dwelling-holder",
 });
 
 names!(ChronicleName {
@@ -433,6 +435,7 @@ names!(StepArgument {
 names!(Truth {
     BossPattern => "boss-pattern",
     BossStrength => "boss-strength",
+    DwellingHolder => "dwelling-holder",
     LocationExists => "location-exists",
     MarketPrice => "market-price",
     MonsterTechnique => "monster-technique",

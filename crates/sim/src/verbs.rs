@@ -127,6 +127,7 @@ impl World {
             FactType::Item=>index.is_some_and(|i|i<self.content.items.len()),
             FactType::Boss=>index.is_some_and(|i|i<self.content.bosses.len()),
             FactType::Monster=>index.is_some_and(|i|i<self.content.monsters.len()),
+            FactType::Dwelling=>index.is_some_and(|i|i<self.content.dwellings.len()),
             FactType::Player=>index.is_some_and(|i|i<self.players.len()),
             FactType::Skill=>index.is_some_and(|i|i<self.content.skills.len()),
             FactType::Quest=>index.is_some_and(|i|i<self.content.quests.len()),

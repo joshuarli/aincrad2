@@ -1,0 +1,32 @@
+pack "world"
+
+// An address: taking a place, losing it, and who it went to.
+template "biography-home-taken" {
+    text "Took {dwelling} in {location}."
+}
+template "biography-evicted" {
+    text "Was put out of {dwelling} in {location} with the rent unpaid."
+}
+template "biography-home-inherited" {
+    text "Was left {dwelling} in {location} and what was in it by {other}."
+}
+template "biography-home-left" {
+    text "Left {dwelling} and everything in it to {other}."
+}
+template "biography-estate-sale" {
+    text "{dwelling} in {location} was cleared, and what was kept there was sold."
+}
+
+// A household: who a person lived with, and how that ended.
+template "biography-household-joined" {
+    text "Moved in with {others} at {dwelling} in {location}."
+}
+template "biography-household-grew" {
+    text "Was joined at {dwelling} in {location} by {others}."
+}
+template "biography-store-emptied" {
+    text "Left {dwelling} in {location} having emptied its store of what {others} kept there."
+}
+template "biography-store-robbed" {
+    text "{others} left {dwelling} in {location} and took what was kept in its store."
+}

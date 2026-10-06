@@ -142,6 +142,7 @@ impl World {
             Truth::BossStrength=>self.content.bosses.get(usize::try_from(key.a).ok()?).map(|b|i32::try_from(b.recommended_power).expect("power fits fact")),
             Truth::RaidMeeting=>self.commitments.iter().filter(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)&&c.location.is_some_and(|l|u32::from(l.0)==key.b)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")).next(),
             Truth::RaidOrganizer=>self.commitments.iter().find(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.recipient.0).expect("player fits fact")),
+            Truth::DwellingHolder=>self.dwelling_holder(key.a),
             Truth::PlayerAlive=>self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.is_alive())),
             Truth::PlayerLocation=>self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.body.location.0)),
             Truth::PlayerSkill=>{let skill=SkillId(u16::try_from(key.b).ok()?);self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.proficiency.get(&skill).copied().unwrap_or(Permille::ZERO).get()))},
@@ -167,11 +168,13 @@ impl World {
                     if !p.is_alive()||self.players[player.index()].beliefs.binary_search_by_key(&key,|belief|belief.key).is_ok(){keys.push(key);}
                 },
                 Some(FactName::PlayerLocation)=>for id in &present {keys.push(FactKey {kind:def.id,a:id.0,b:0});},
+                Some(FactName::DwellingHolder)=>keys.extend(self.held_dwellings(def.id,location)),
                 _=>{},
             }
         }
         keys.sort();keys.dedup();
         for key in keys {if let Some(value)=self.truth(&key){self.learn(player,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}}
+        self.forget_empty_dwellings(player,location);
     }
 
     pub(crate) fn social_can_talk(&self,from:PlayerId,to:PlayerId)->bool {
@@ -790,7 +793,7 @@ pub(crate) fn valid_fact(content:&a2_content::Content,fact:&a2_protocol::FactRef
     let Some(def)=content.facts.get(fact.kind.index()) else {return false;};
     let arguments=[fact.a,fact.b];
     if def.args.len()>2||arguments.iter().skip(def.args.len()).any(|a|*a!=0){return false;}
-    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Monster=>value<(content.monsters.len() as u32),_=>false})
+    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Monster=>value<(content.monsters.len() as u32),FactType::Dwelling=>value<(content.dwellings.len() as u32),_=>false})
 }
 
 #[cfg(test)]

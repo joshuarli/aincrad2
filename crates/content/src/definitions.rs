@@ -26,7 +26,7 @@ spelled!(ItemRarity { Poor => "poor", Common => "common", Uncommon => "uncommon"
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum VerbKind { Action, Act }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster }
+pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster, Dwelling }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum StoryletKind { Offer, Observe }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -383,11 +383,12 @@ definition!(
     ///
     /// The rest is how people choose: they take a place once their purse covers
     /// `reserve_weeks` of it and an inn room once it covers `room_nights`; they go to bed
-    /// at home at `bedtime_fatigue`; and they name as heir a friend they like at least
-    /// `heir_affinity`.
+    /// at home at `bedtime_fatigue`; they give up a home they have slept away from for
+    /// `leave_after_nights` in a row, 0 for never; and they name as heir a friend they like
+    /// at least `heir_affinity`.
     #[derive(Default)] HouseholdDef { beds:Vec<BedDef>, tenures:Vec<TenureDef>, comfort_need:u8, badly_short:u8, night_minutes:u16, slept_well:Option<ConditionId>, slept_badly:Option<ConditionId>,
     evict_after:u8, estate_markdown:u16, estate_days:u8, station_shift:i8, warm:Option<RelRuleId>, grates:Vec<GrateDef>, census_day:u16,
-    reserve_weeks:u8, room_nights:u16, bedtime_fatigue:u16, heir_affinity:i16 });
+    reserve_weeks:u8, room_nights:u16, bedtime_fatigue:u16, leave_after_nights:u8, heir_affinity:i16 });
 impl HouseholdDef {
     pub fn bed(&self,bed:Lodging)->Option<&BedDef> { self.beds.iter().find(|def|def.bed==bed) }
     pub fn tenure(&self,rung:DwellingRung)->Option<&TenureDef> { self.tenures.iter().find(|def|def.rung==rung) }

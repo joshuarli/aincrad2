@@ -113,6 +113,14 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     };
     let def=&content.dwellings[home.dwelling.index()];
     let at_home=def.location==view.me.location;
+    // A home they have stopped coming back to is given up from wherever they are, for a
+    // door where they are now if one fits.
+    if rules.leave_after_nights>0&&home.nights_away>=rules.leave_after_nights {
+        let mut acts=vec![Act::MoveOut];
+        if let Some(quote)=door(view,content,spare,None) {acts.push(Act::Rent {dwelling:quote.dwelling});}
+        offered.push(passing(LEAVE,acts));
+        return offered;
+    }
     if at_home {
         // Behind and unable to catch up: go somewhere cheaper, or go, before being put out.
         if home.missed>0&&u64::from(spare)<u64::from(home.share)+u64::from(home.owed) {
@@ -139,11 +147,15 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         let kept=spares.iter().find(|(kind,_)|*kind==ItemKind::Weapon).map(|(_,item)|*item);
         let goods:Vec<Good>=spares.iter().filter(|(_,item)|Some(*item)!=kept).map(|(_,item)|Good::Item {item:*item}).take(crate::life::home::MAX_STORE.saturating_sub(home.store.len())).collect();
         if !goods.is_empty() {offered.push(passing(STOW,vec![Act::Stow {goods:Bundle {goods}}]));}
-        // A friend who is here is asked in, where a bed is free and the place is not open to all.
+        // A friend who is here and has no place in this town is asked in, where a bed is
+        // free and the place is not open to all: on the day a week of rent begins, so that
+        // someone who said no is not asked again before the next.
         let asked=|to:PlayerId|view.commitments.iter().any(|commitment|commitment.proposer==view.me.id&&commitment.recipient==to&&matches!(commitment.proposal,Proposal::Tenancy {..}));
-        if content.household.tenure(def.rung).is_some_and(|tenure|tenure.entry==Entry::Invited)&&housing.dwellings.iter().any(|quote|quote.dwelling==home.dwelling&&quote.vacant>0)&&!view.here.players.is_empty() {
+        let housed=|who:PlayerId|housing.dwellings.iter().any(|quote|quote.tenants.contains(&who));
+        let week_begins=home.paid_through_day.wrapping_sub(view.time.day)%7==6;
+        if week_begins&&content.household.tenure(def.rung).is_some_and(|tenure|tenure.entry==Entry::Invited)&&housing.dwellings.iter().any(|quote|quote.dwelling==home.dwelling&&quote.vacant>0)&&!view.here.players.is_empty() {
             let friends=friends(view);
-            if let Some(to)=view.here.players.iter().map(|seen|seen.player).find(|seen|friends.contains(seen)&&!home.housemates.contains(seen)&&!asked(*seen)) {
+            if let Some(to)=view.here.players.iter().map(|seen|seen.player).find(|seen|friends.contains(seen)&&!housed(*seen)&&!asked(*seen)) {
                 offered.push(passing(ASK_IN,vec![Act::Propose {to,proposal:Proposal::Tenancy {dwelling:home.dwelling},via:None}]));
             }
         }

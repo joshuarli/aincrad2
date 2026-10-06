@@ -67,7 +67,7 @@ const HOUSEHOLD:&[Field]=&[many("bed",T).with(&[("comfort",Is::Whole,true),("pri
     many("tenure",T).with(&[("comfort-cap",Is::Whole,true),("dues",Is::Text,true),("entry",Is::Text,true)]),
     req("comfort-need",W),req("badly-short",W),req("night-minutes",W),req("slept-well",T),req("slept-badly",T),req("evict-after",W),req("estate-markdown",W),req("estate-days",W),req("station-shift",W),req("warm",T),
     many("grate",T).with(&[("by-trait",Is::Text,false),("by-habit",Is::Text,false),("at",Is::Whole,false),("on-trait",Is::Text,false),("on-without-habit",Is::Text,false)]),
-    req("census-day",W),req("reserve-weeks",W),req("room-nights",W),req("bedtime-fatigue",W),req("heir-affinity",W)];
+    req("census-day",W),req("reserve-weeks",W),req("room-nights",W),req("bedtime-fatigue",W),req("leave-after-nights",W),req("heir-affinity",W)];
 
 fn shape(category:&str)->Option<&'static [Field]> {
     Some(match category {
@@ -274,7 +274,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             if evict_after==0 || estate_markdown>1000 {return Err(source.error("evict-after is at least 1 and estate-markdown is 0..1000"));}
             pack.household=HouseholdDef {beds,tenures,comfort_need:d.whole("comfort-need")?,badly_short:d.whole("badly-short")?,night_minutes:d.whole("night-minutes")?,
                 slept_well:Some(d.condition(&d.text("slept-well"))?),slept_badly:Some(d.condition(&d.text("slept-badly"))?),evict_after,estate_markdown,estate_days:d.whole("estate-days")?,
-                station_shift:d.whole("station-shift")?,warm:Some(rule(&d.text("warm"))?),grates,census_day:d.whole("census-day")?,reserve_weeks:d.whole("reserve-weeks")?,room_nights:d.whole("room-nights")?,bedtime_fatigue:d.whole("bedtime-fatigue")?,heir_affinity:d.whole("heir-affinity")?};
+                station_shift:d.whole("station-shift")?,warm:Some(rule(&d.text("warm"))?),grates,census_day:d.whole("census-day")?,reserve_weeks:d.whole("reserve-weeks")?,room_nights:d.whole("room-nights")?,bedtime_fatigue:d.whole("bedtime-fatigue")?,leave_after_nights:d.whole("leave-after-nights")?,heir_affinity:d.whole("heir-affinity")?};
         }
         _=>return Err(source.error("unsupported category")),
     }

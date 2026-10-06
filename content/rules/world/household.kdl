@@ -39,11 +39,13 @@ household "rules" {
     census-day 30
     // How people choose. A place is taken once the purse covers three weeks of it, and an
     // inn room once it covers a month of nights. Someone at home goes to bed well before
-    // tiredness costs them anything. An heir is a friend liked at least as well as the
-    // friends people arrived with.
+    // tiredness costs them anything. A home not slept in for ten nights running is given
+    // up: their life has moved somewhere else. An heir is a friend liked at least as well
+    // as the friends people arrived with.
     reserve-weeks 3
     room-nights 30
     bedtime-fatigue 400
+    leave-after-nights 10
     heir-affinity 400
 }
 

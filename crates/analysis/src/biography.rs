@@ -65,7 +65,7 @@ impl BiographyIndex {
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 enum Emphasis {Recognition,Consequence,CausalConsequence,Death}
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
-enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Recognition,Ending}
+enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Recognition,Home,Household,Ending}
 struct Candidate {line:BiographyLine,emphasis:Emphasis,theme:Theme,score:i64,mandatory:bool}
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a str>,
@@ -111,6 +111,10 @@ impl Context<'_> {
         let template=match (traits.text.is_empty(),fear.is_some()) {(false,true)=>"biography-opening-marked-afraid",(false,false)=>"biography-opening-marked",(true,true)=>"biography-opening-afraid",(true,false)=>"biography-opening"};
         self.template(template,&[("{background}",character::first_line(content,person.sheet.background,person.sheet.age).into()),("{traits}",traits),("{fear}",fear.unwrap_or_default())])
     }
+    /// The named place an event of a home is about, which such an event carries as its value.
+    fn dwelling(&self,event:&ChronicleEvent)->Told {self.content.dwellings[usize::try_from(event.value).expect("a home's chronicle value is its dwelling")].name.as_str().into()}
+    /// Everyone an event names but `player`, in the order it names them.
+    fn others(&self,event:&ChronicleEvent,player:PlayerId)->Told {Told::join(event.actors.iter().filter(|actor|**actor!=player).map(|actor|self.player(*actor))," and ")}
     fn place(&self,location:a2_base::ids::LocationId)->Told {Told::naming(&self.content.locations[location.index()].name,Entity::Location(location))}
     fn point(&self,event:&ChronicleEvent,template:&str,extra:&[(&str,Told)])->BiographyLine {
         let mut values=vec![("{location}",self.place(event.location)),("{value}",event.value.to_string().into())];
@@ -203,6 +207,21 @@ impl Context<'_> {
                 let other=event.actors[1];let Life::Dead {at,event:death}=self.world.players[other.index()].life else{return None;};
                 if (at,death)>=(event.time,event.id){return None;}
                 let mut line=self.point(event,"biography-inheritance",&[("{other}",self.player(other))]);line.evidence.push(death);Some((line,Emphasis::Recognition,Theme::Equipment))
+            }
+            // A home. Whoever took the place, moved in, was put out or was left it is recorded first.
+            "home-taken" if personal=>Some((self.point(event,"biography-home-taken",&[("{dwelling}",self.dwelling(event))]),Emphasis::Recognition,Theme::Home)),
+            "evicted" if personal=>Some((self.point(event,"biography-evicted",&[("{dwelling}",self.dwelling(event))]),Emphasis::Consequence,Theme::Home)),
+            "home-inherited" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-home-inherited",&[("{dwelling}",self.dwelling(event)),("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Home)),
+            "home-inherited" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-home-left",&[("{dwelling}",self.dwelling(event)),("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Home)),
+            "estate-sale" if personal=>Some((self.point(event,"biography-estate-sale",&[("{dwelling}",self.dwelling(event))]),Emphasis::Consequence,Theme::Home)),
+            // A household. Whoever moved in or left is recorded first, then those they joined or left behind.
+            "household-formed" if event.actors.len()>=2=>{
+                let (template,others)=if personal {("biography-household-joined",self.others(event,player))} else {("biography-household-grew",self.player(primary))};
+                Some((self.point(event,template,&[("{dwelling}",self.dwelling(event)),("{others}",others)]),Emphasis::Recognition,Theme::Household))
+            }
+            "store-emptied" if event.actors.len()>=2=>{
+                let (template,others)=if personal {("biography-store-emptied",self.others(event,player))} else {("biography-store-robbed",self.player(primary))};
+                Some((self.point(event,template,&[("{dwelling}",self.dwelling(event)),("{others}",others)]),Emphasis::Consequence,Theme::Household))
             }
             _=>None,
         }

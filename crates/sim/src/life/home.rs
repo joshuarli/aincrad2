@@ -10,12 +10,12 @@ use std::collections::BTreeMap;
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_base::Lodging;
-use a2_content::runtime::{ChronicleName, RelRuleName, ScaleName};
+use a2_content::runtime::{ChronicleName, FactName, RelRuleName, ScaleName};
 use a2_content::stats::{Stat, StressCause};
 use a2_content::{Bearing, Content, Dues, DwellingDef, Entry, ItemKind, Station, TenureDef};
 use a2_protocol::{BedQuote, Bundle, DwellingQuote, EstateQuote, Failure, Good, HomeStatus, InnQuote, LocalHousing, Proposal, Window};
 use serde::{Deserialize, Serialize};
-use crate::state::{CPhase, Commitment, Duty, EventKind, ItemOwner, OStatus, Player};
+use crate::state::{CPhase, Commitment, Duty, EventKind, FactKey, ItemOwner, OStatus, Player};
 use crate::World;
 
 /// One thing kept in a store, and who put it there.
@@ -38,13 +38,14 @@ impl Bed {
 
 /// Where a person lives and who what is theirs there goes to; the bed they last lay down
 /// in, which a rest keeps from its start to its end; and what their sleeping has come to:
-/// the nights spent rough, in a bunk, in an inn room and at home, the col paid in rent
-/// and for nights at an inn, and where they lived on the day the world counts addresses.
+/// the nights spent rough, in a bunk, in an inn room and at home, the nights in a row
+/// spent anywhere but the home they have, the col paid in rent and for nights at an inn,
+/// and where they lived on the day the world counts addresses.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Home { pub dwelling:Option<DwellingId>, pub heir:Option<PlayerId>, pub bed:Bed, pub nights:[u16;4], pub rent_paid:u32, pub inn_paid:u32, pub counted_at:Option<DwellingId> }
+pub struct Home { pub dwelling:Option<DwellingId>, pub heir:Option<PlayerId>, pub bed:Bed, pub nights:[u16;4], pub away:u8, pub rent_paid:u32, pub inn_paid:u32, pub counted_at:Option<DwellingId> }
 impl Home {
     pub(crate) fn backing(&self)->u64 {
-        let Home {dwelling:_,heir:_,bed:_,nights:_,rent_paid:_,inn_paid:_,counted_at:_}=self;
+        let Home {dwelling:_,heir:_,bed:_,nights:_,away:_,rent_paid:_,inn_paid:_,counted_at:_}=self;
         0
     }
 }
@@ -165,7 +166,7 @@ impl World {
     /// What someone joining a household pays for the days left of the week it has paid for.
     fn joining_due(&self,dwelling:DwellingId)->u32 {
         let state=&self.dwellings[dwelling.index()];
-        let left=(state.paid_through_day.saturating_sub(self.time.day())+1).clamp(1,WEEK);
+        let left=state.paid_through_day.saturating_sub(self.time.day()).saturating_add(1).clamp(1,WEEK);
         let share=self.share(dwelling,state.tenants.len()+1);
         u32::try_from(mul_div(i64::from(share)*i64::from(left)+i64::from(WEEK)-1,1,i64::from(WEEK))).expect("no more than a share")
     }
@@ -189,6 +190,29 @@ impl World {
     /// The vendor a town's cleared homes are sold through: its first that is not a smith.
     fn general_vendor(&self,location:LocationId)->Option<VendorId> {
         self.content.vendors.iter().find(|vendor|vendor.location==location&&!vendor.smith&&!self.content.is_retired(vendor.id)).map(|vendor|vendor.id)
+    }
+
+    /// Who holds a named place, as it is told: the first of those who live there. Nobody
+    /// holds a place that stands empty, and nothing is known of it.
+    pub(crate) fn dwelling_holder(&self,dwelling:u32)->Option<i32> {
+        let state=self.dwellings.get(usize::try_from(dwelling).ok()?)?;
+        state.tenants.first().map(|holder|i32::try_from(holder.0).expect("player fits fact"))
+    }
+    /// The named places of a location that someone lives in, as what there is to know of
+    /// who holds each.
+    pub(crate) fn held_dwellings(&self,kind:FactKindId,location:LocationId)->impl Iterator<Item=FactKey>+'_ {
+        self.content.dwellings.iter().filter(move |def|def.location==location&&!self.dwellings[def.id.index()].tenants.is_empty()).map(move |def|FactKey {kind,a:u32::from(def.id.0),b:0})
+    }
+    /// An empty place is plain to anyone standing in its town: what they believed of who
+    /// holds it is forgotten.
+    pub(crate) fn forget_empty_dwellings(&mut self,player:PlayerId,location:LocationId) {
+        let Some(kind)=self.content.runtime.fact(FactName::DwellingHolder) else {return;};
+        for index in 0..self.content.dwellings.len() {
+            if self.content.dwellings[index].location!=location||!self.dwellings[index].tenants.is_empty() {continue;}
+            let key=FactKey {kind,a:u32::try_from(index).expect("dwellings fit"),b:0};
+            let beliefs=&mut self.players[player.index()].beliefs;
+            if let Ok(held)=beliefs.binary_search_by_key(&key,|belief|belief.key) {beliefs.remove(held);}
+        }
     }
 
     // ── Stations and comfort ────────────────────────────────────────────────────────
@@ -286,7 +310,9 @@ impl World {
                 Bed::Rough|Bed::Bunk|Bed::Room=>{let def=bed.lodging().and_then(|bed|self.content.household.bed(bed));(match bed {Bed::Rough=>0,Bed::Bunk=>1,_=>2},def.map_or(0,|def|i32::from(def.comfort)),def.and_then(|def|def.leaves))},
             };
             let need=self.comfort_need(member);
-            let nights=&mut self.players[member.index()].home.nights[place];*nights=nights.saturating_add(1);
+            let home=&mut self.players[member.index()].home;
+            home.nights[place]=home.nights[place].saturating_add(1);
+            home.away=if bed==Bed::Home||home.dwelling.is_none() {0} else {home.away.saturating_add(1)};
             let left=leaves.or(if comfort>=need {well} else if comfort+short<=need {badly} else {None});
             if let Some(condition)=left {self.apply_condition(member,condition,1);}
             if bed==Bed::Rough {self.strain(member,StressCause::SleptRough);}
@@ -300,7 +326,7 @@ impl World {
         let state=&self.dwellings[dwelling.index()];
         let behind=state.arrears.iter().find(|arrears|arrears.who==player.id);
         Some(HomeStatus {dwelling,housemates:state.tenants.iter().copied().filter(|tenant|*tenant!=player.id).collect(),paid_through_day:state.paid_through_day,
-            share:self.share(dwelling,state.tenants.len()),missed:behind.map_or(0,|arrears|arrears.missed),owed:behind.map_or(0,|arrears|arrears.owed),
+            share:self.share(dwelling,state.tenants.len()),missed:behind.map_or(0,|arrears|arrears.missed),owed:behind.map_or(0,|arrears|arrears.owed),nights_away:player.home.away,
             comfort:self.dwelling_comfort(dwelling),furnishings:state.furnishings.clone(),store:state.store.clone()})
     }
     /// The beds, the named places and the cleared homes' goods of the place someone is in.
@@ -638,13 +664,15 @@ impl World {
         state.bequests.retain(|bequest|bequest.heir!=id);
         let others=state.tenants.clone();
         if others.is_empty() {
-            // An heir takes on the week the dead tenant paid for; anyone else begins one.
-            if !heir {state.paid_through_day=if once {u32::MAX} else {today+WEEK-1};}
+            // An heir takes on the week the dead tenant paid for; anyone else begins one. A
+            // place bought outright is paid for without end, whoever it has come to.
+            if once {state.paid_through_day=u32::MAX;} else if !heir {state.paid_through_day=today+WEEK-1;}
             state.estate_of=None;
         }
         let at=state.tenants.partition_point(|tenant|*tenant<id);
         state.tenants.insert(at,id);
-        self.players[id.index()].home.dwelling=Some(dwelling);
+        let home=&mut self.players[id.index()].home;
+        home.dwelling=Some(dwelling);home.away=0;
         if others.is_empty() {self.record(ChronicleName::HomeTaken,vec![id],location,None,None,i32::from(dwelling.0));}
         else {let mut actors=vec![id];actors.extend(others);self.record(ChronicleName::HouseholdFormed,actors,location,None,None,i32::from(dwelling.0));}
     }

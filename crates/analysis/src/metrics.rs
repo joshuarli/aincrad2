@@ -209,6 +209,39 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         let known=misinformation.injured_episodes.checked_sub(misinformation.unknown_episodes).expect("unknown injuries are a subset of injured episodes");
         values.insert("misinformation_recorded_context_coverage_permille".into(),mul_div(i64::from(known),1000,i64::from(misinformation.injured_episodes)));
     }
+    // A home: how the living are housed at the end and were on the day addresses are
+    // counted, which named places are held and were ever held, where nights were spent,
+    // and what a roof cost beside everything else col was spent on.
+    let homes=world.home_counts();
+    let share=|part:u32,whole:u32|mul_div(i64::from(part),1000,i64::from(whole.max(1)));
+    values.insert("home.living".into(),i64::from(homes.living));
+    values.insert("home.housed".into(),i64::from(homes.housed));
+    values.insert("home.sharing".into(),i64::from(homes.sharing));
+    values.insert("home.housed_share_permille".into(),share(homes.housed,homes.living));
+    values.insert("home.sharing_share_permille".into(),share(homes.sharing,homes.living));
+    if homes.living_when_counted>0 {
+        values.insert("home.counted.housed_share_permille".into(),share(homes.counted,homes.living_when_counted));
+        values.insert("home.counted.sharing_share_permille".into(),share(homes.counted_sharing,homes.living_when_counted));
+    }
+    for (name,nights) in ["rough","bunk","room","home"].into_iter().zip(homes.nights) {values.insert(format!("home.nights.{name}"),i64::try_from(nights).expect("nights fit"));}
+    values.insert("home.rent_paid".into(),i64::try_from(homes.rent_paid).expect("rent fits"));
+    values.insert("home.inn_paid".into(),i64::try_from(homes.inn_paid).expect("inn fees fit"));
+    if world.money_sinks>0 {
+        values.insert("home.rent_share_of_spending_permille".into(),mul_div(i64::try_from(homes.rent_paid).expect("rent fits"),1000,i64::try_from(world.money_sinks).expect("spending fits")));
+        values.insert("home.inn_share_of_spending_permille".into(),mul_div(i64::try_from(homes.inn_paid).expect("inn fees fit"),1000,i64::try_from(world.money_sinks).expect("spending fits")));
+    }
+    values.insert("home.heirs_named".into(),world.players.iter().filter(|player|player.home.heir.is_some()).count() as i64);
+    let mut held=0i64;let mut ever=0i64;
+    for definition in &content.dwellings {
+        let taken=world.chronicle.iter().any(|event|event.value==i32::from(definition.id.0)&&matches!(content.chronicle_kinds[event.kind.index()].name.as_str(),"home-taken"|"household-formed"));
+        let tenants=world.dwellings[definition.id.index()].tenants.len();
+        values.insert(format!("home.held.{}",definition.name),i64::from(tenants>0));
+        values.insert(format!("home.ever_held.{}",definition.name),i64::from(taken));
+        held+=i64::from(tenants>0);ever+=i64::from(taken);
+    }
+    values.insert("home.places".into(),content.dwellings.len() as i64);
+    values.insert("home.places_held".into(),held);
+    values.insert("home.places_ever_held".into(),ever);
     for name in ["clear_day","propagation_hops_p50","career_aligned_waking_share_permille",
         "completed_intention_duration_p50_minutes","daily_intention_persistence_p50_permille",
         "agent_days_above_seventy_percent_persistence_permille","method_5gram_diversity_permille",

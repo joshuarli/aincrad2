@@ -592,7 +592,7 @@ fn town_def_backing(value: &a2_content::TownDef) -> u64 {
 fn household_def_backing(value: &a2_content::HouseholdDef) -> u64 {
     let a2_content::HouseholdDef {
         beds, tenures, comfort_need: _, badly_short: _, night_minutes: _, slept_well: _, slept_badly: _, evict_after: _, estate_markdown: _, estate_days: _,
-        station_shift: _, warm: _, grates, census_day: _, reserve_weeks: _, room_nights: _, bedtime_fatigue: _, heir_affinity: _,
+        station_shift: _, warm: _, grates, census_day: _, reserve_weeks: _, room_nights: _, bedtime_fatigue: _, leave_after_nights: _, heir_affinity: _,
     } = value;
     vec_backing(beds) + vec_backing(tenures) + vec_backing(grates)
 }
