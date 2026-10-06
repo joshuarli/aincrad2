@@ -376,10 +376,10 @@ impl World {
         else {if unique {let item=self.create_item(kind,members[0]);self.items[item.index()].won=won;self.transfer_item(item,ItemOwner::Location(location));}None}
     }
 
-    /// Adds a world-awarded boss drop to its kept fight's receipt.
+    /// Adds a world-awarded boss drop to its fight's receipt, where the fight was kept: one
+    /// that mattered less than every fight already kept has no record to add to.
     pub(crate) fn record_fight_loot(&mut self,fight:FightId,player:PlayerId,loot:FightLoot) {
-        let record=self.fights.iter_mut().find(|record|record.id==fight).expect("a boss reward belongs to its kept fight");
-        record_loot(&mut record.rewards,player,loot);
+        if let Some(record)=self.fights.iter_mut().find(|record|record.id==fight) {record_loot(&mut record.rewards,player,loot);}
     }
 
     /// Death: the receipt and its reasons, what the dead carried passing to `heirs` (or

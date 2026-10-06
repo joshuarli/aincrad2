@@ -319,7 +319,7 @@ fn content_backing(content: &Content) -> u64 {
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
-        stock_markets, materials_rules: _,
+        stock_markets, materials_rules: _, household,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -379,6 +379,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(styles, style_def_backing)
         + fare.as_ref().map_or(0, |fare| vec_backing(&fare.savours))
         + vec_backing(stock_markets)
+        + household_def_backing(household)
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
@@ -596,6 +597,14 @@ fn town_def_backing(value: &a2_content::TownDef) -> u64 {
         kitchen_fee: _, market_day: _, grocer_lacks,
     } = value;
     string_backing(tavern) + string_backing(describe) + vec_backing(grocer_lacks)
+}
+
+fn household_def_backing(value: &a2_content::HouseholdDef) -> u64 {
+    let a2_content::HouseholdDef {
+        beds, tenures, comfort_need: _, badly_short: _, night_minutes: _, slept_well: _, slept_badly: _, evict_after: _, estate_markdown: _, estate_days: _,
+        station_shift: _, warm: _, grates, census_day: _, places: _, storing, keeps, reserve_weeks: _, room_nights: _, bedtime_fatigue: _, leave_after_nights: _, heir_affinity: _,
+    } = value;
+    vec_backing(beds) + vec_backing(tenures) + vec_backing(grates) + vec_backing(storing) + vec_backing(keeps)
 }
 
 fn floor_life_def_backing(value: &a2_content::FloorLifeDef) -> u64 {
@@ -1140,13 +1149,13 @@ mod tests {
         let mut world=world();let before=state_allocation_bound(&world);
         world.players[0].making.recipes.reserve_exact(6);world.players[0].making.taken.reserve_exact(3);world.players[0].larder.pantry.reserve_exact(MAX_PANTRY);world.players[0].larder.angling.records.reserve_exact(MAX_RECORDS);
         world.waters.reserve_exact(3);world.chests.reserve_exact(4);world.batches.reserve_exact(2);
-        world.dwellings.push(DwellingState {tenants:Vec::with_capacity(3),paid_through_day:0,furnishings:Vec::with_capacity(5)});
+        world.dwellings.push(DwellingState {tenants:Vec::with_capacity(3),paid_through_day:0,furnishings:Vec::with_capacity(5),..DwellingState::default()});
         let (player,dwelling)=(&world.players[0],&world.dwellings[0]);
         let expected=player.making.recipes.capacity()*size_of::<RecipeId>()+player.making.taken.capacity()*size_of::<(a2_base::ids::ItemKindId,u16)>()+player.larder.pantry.capacity()*size_of::<Graded>()+player.larder.angling.records.capacity()*size_of::<Record>()
             +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2392,64,112,12,0,2,6,4),"a person is 2,392 B, 188 B of it daily life; 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2416,64,112,36,0,2,6,4),"a person is 2,416 B, 212 B of it daily life; 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
     }
 
     #[test]

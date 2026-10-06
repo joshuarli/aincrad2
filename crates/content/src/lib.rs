@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 18;
+pub const PACK_FORMAT: u32 = 19;
 
 #[macro_use]
 pub mod stats;
@@ -102,6 +102,8 @@ pub struct Content {
     pub fare: Option<FareDef>,
     pub stock_markets: Vec<StockMarketDef>,
     pub materials_rules: MaterialsDef,
+    /// The rules of lodging and of keeping house together.
+    pub household: HouseholdDef,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -202,6 +204,7 @@ impl Content {
             fare: None,
             stock_markets: Vec::new(),
             materials_rules: MaterialsDef::default(),
+            household: HouseholdDef::default(),
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),

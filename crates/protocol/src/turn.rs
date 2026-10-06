@@ -4,7 +4,7 @@ use a2_base::ids::{
     BossId, CommitmentId, DwellingId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PastimeId, PlayerId, QuestId,
     RecipeId, SkillId, StoryletId, VendorId, WaterId,
 };
-use a2_base::{Part, Permille, SimTime, Stock};
+use a2_base::{Lodging, Part, Permille, SimTime, Stock};
 use serde::{Deserialize, Serialize};
 
 /// Contract types: serde. Fields stay snake_case on the wire; enums add `rename_all = "kebab-case"`
@@ -132,6 +132,8 @@ contract! {
         pub tavern_talk: u8,
         pub share: ShareMode,
         pub fights: FightMode,
+        /// Where the player lies down when they rest away from a home of their own.
+        pub lodging: Lodging,
     }
 
     /// Who makes this player's choices inside a fight.
@@ -212,6 +214,8 @@ contract! {
         BossEngaged,
         LieNotAllowed,
         InvalidParams,
+        /// There is no room left where the thing was to be kept.
+        NoRoom,
     }
 
     /// Result of applying a turn.
@@ -267,7 +271,7 @@ mod tests {
         // Every value of the lists the contract names is written as it is authored.
         for &stock in Stock::ALL { assert_eq!(serde_json::to_value(stock).unwrap(), serde_json::json!(stock.name())); }
         for &part in Part::ALL { assert_eq!(serde_json::to_value(part).unwrap(), serde_json::json!(part.name())); }
-        for &weather in a2_base::Weather::ALL { assert_eq!(serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None }).unwrap(), serde_json::json!({"weather": weather.name(), "waters": [{"water": 2, "stock": 40}], "market": null})); }
+        for &weather in a2_base::Weather::ALL { assert_eq!(serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default() }).unwrap(), serde_json::json!({"weather": weather.name(), "waters": [{"water": 2, "stock": 40}], "market": null, "housing": {"beds": [], "dwellings": [], "estate": []}})); }
         assert!(serde_json::from_value::<Good>(serde_json::json!({"stock":{"stock":"stone","amount":1}})).is_err());
     }
 

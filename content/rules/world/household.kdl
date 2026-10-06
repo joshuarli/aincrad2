@@ -1,0 +1,98 @@
+pack "world"
+
+// Where people sleep and how a home is held and shared.
+
+household "rules" {
+    // The beds of those away from a home of their own. Comfort is in the points a
+    // dwelling's is; price is permille of the place's inn price for a stay; rest is
+    // permille of what sleep restores there. The bunk is the inn's own price and sits one
+    // short of what an ordinary person needs; a room is one over it and costs three bunks.
+    bed "rough" comfort=0 price=0 rest=600 leaves="slept-rough"
+    bed "bunk" comfort=2 price=1000 rest=1000
+    bed "room" comfort=4 price=3000 rest=1000
+    // How a dwelling of each rung is held. A let room is let by the bed to whoever comes;
+    // a lease is one rent between whoever its tenants ask in; a deed is bought once.
+    // Furnishing can bring a place no further than its rung's cap.
+    // A store has the places of its rung: a let room has a chest's worth, a house several.
+    tenure "let-room" comfort-cap=5 dues="each" entry="open" places=4
+    tenure "lease" comfort-cap=8 dues="shared" entry="invited" places=10
+    tenure "deed" comfort-cap=10 dues="once" entry="invited" places=16
+    // What takes a place. One of a kind is one. A stack of one kind and grade is a place
+    // for every ten of it, bulk a place for every twenty units, made parts one for every five.
+    places stack=10 stock=20 parts=5
+    // A chest and a shelf stood in a home add to its store, a better-made one more. They
+    // take a furnishing slot like anything else, so room to keep things is room not given
+    // to comfort.
+    storing "chest" places=4 per-grade=1
+    storing "shelf" places=2 per-grade=1
+    // A larder keeps that much food and a cellar that much drink and that many casks
+    // without the store's own places being touched.
+    keeps "larder" places=4
+    keeps "cellar" places=4
+    // What an ordinary person needs of a bed to sleep well in it. A bed two short of a
+    // person's need gives them a bad night; a rest under four hours is not a night.
+    comfort-need 3
+    badly-short 2
+    night-minutes 240
+    slept-well "slept-well"
+    slept-badly "slept-badly"
+    // One missed week is grace; the second puts the tenant out.
+    evict-after 2
+    // What a cleared home held is sold at half its price for a week.
+    estate-markdown 500
+    estate-days 7
+    // A station of one's own is a step better than a public one.
+    station-shift 1
+    // What a week under one roof does between two housemates, and what wears on it.
+    warm "housemates"
+    grate "housemate-noise" by-trait="restless-sleeper"
+    grate "housemate-clutter" by-trait="keeps-everything" on-trait="travels-light"
+    grate "housemate-drink" by-habit="alcohol" at=300 on-without-habit="alcohol"
+    // Who lives where is counted on the thirtieth day, for worlds that last so long.
+    census-day 30
+    // How people choose. A place is taken once the purse covers three weeks of it, and an
+    // inn room once it covers a month of nights. Someone at home goes to bed well before
+    // tiredness costs them anything. A home not slept in for a week of nights running is
+    // given up: their life has moved somewhere else. An heir is a friend liked at least as
+    // well as the friends people arrived with.
+    reserve-weeks 3
+    room-nights 30
+    bedtime-fatigue 400
+    leave-after-nights 7
+    heir-affinity 400
+}
+
+// A week of ordinary company: less than a hunt together teaches of someone's worth, more
+// than one of how they live.
+rel-rule "housemates" {
+    trust 5
+    affinity 10
+    respect 0
+    familiarity 30
+    memory #false
+}
+
+// Each takes back more than the week gave, so a pair that grates drifts apart.
+rel-rule "housemate-noise" {
+    trust 0
+    affinity -15
+    respect 0
+    familiarity 0
+    memory #false
+}
+
+rel-rule "housemate-clutter" {
+    trust 0
+    affinity -12
+    respect -5
+    familiarity 0
+    memory #false
+}
+
+rel-rule "housemate-drink" {
+    trust -5
+    affinity -15
+    respect -5
+    familiarity 0
+    memory #false
+}

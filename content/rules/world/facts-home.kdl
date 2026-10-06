@@ -1,0 +1,19 @@
+pack "world"
+
+// Who holds a named place: its first tenant. Anyone in its town sees it, and it is the
+// kind of thing a town talks about, so it travels easily and is worth nothing to sell.
+// A person keeps track of a handful of such places, not every door on the floor, and
+// what they heard goes stale as tenants come and go.
+fact "dwelling-holder" {
+    args "dwelling"
+    value "player"
+    truth "dwelling-holder"
+    secrecy 0
+    news 300
+    floor 100
+    cap 6
+    decay-per-day 30
+    price 0
+    lie-allowed #false
+    track #false
+}

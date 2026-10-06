@@ -23,7 +23,7 @@ pub use turn::{
 };
 
 /// Version of the wire contract. Checked by every client at connect time.
-pub const PROTOCOL_VERSION: u32 = 12;
+pub const PROTOCOL_VERSION: u32 = 13;
 
 /// Maximum instant acts per turn (so `TurnReport` can index them with a `u8`).
 pub const MAX_ACTS_PER_TURN: usize = 32;

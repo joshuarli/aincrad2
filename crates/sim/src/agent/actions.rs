@@ -267,7 +267,7 @@ pub(super) fn policy(view: &AgentView<'_>, content: &Content) -> Policy {
         other => panic!("invalid authored share mode {other}"),
     };
     // How fights are fought is not this controller's to change: it keeps whatever is set.
-    Policy { potion_below: Permille::new(potion), retreat_below: Permille::new(retreat), tavern_talk: u8::try_from(talk).expect("validated talk capacity"), share, fights: view.me.policy.fights.clone() }
+    Policy { potion_below: Permille::new(potion), retreat_below: Permille::new(retreat), tavern_talk: u8::try_from(talk).expect("validated talk capacity"), share, fights: view.me.policy.fights.clone(), lodging: super::life::lodging(view, content) }
 }
 
 // Broken weapons contribute half their listed attack. Compare effective attack

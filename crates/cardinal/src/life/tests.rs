@@ -212,3 +212,34 @@ fn an_overlay_patches_one_line_of_a_repeated_field_and_adds_another() {
     assert_eq!(patched.materials[0].worth,3);
     assert_ne!(base.fingerprint(),patched.fingerprint());
 }
+
+#[test]
+fn the_rules_of_keeping_house_are_one_block_and_are_refused_when_it_says_too_little_or_too_much() {
+    let fixture=Fixture::new();let pack=crate::compile(&fixture.dir).unwrap();
+    let rules=&pack.household;
+    // Every bed and every rung has its terms, and a store grows with the rung.
+    assert!(Lodging::ALL.iter().all(|bed|rules.bed(*bed).is_some()));
+    let tenure=|rung|rules.tenure(rung).unwrap();
+    assert_eq!([DwellingRung::LetRoom,DwellingRung::Lease,DwellingRung::Deed].map(|rung|tenure(rung).dues),[Dues::Each,Dues::Shared,Dues::Once]);
+    assert!(tenure(DwellingRung::LetRoom).places<tenure(DwellingRung::Lease).places&&tenure(DwellingRung::Lease).places<tenure(DwellingRung::Deed).places);
+    assert_eq!((rules.storing.iter().map(|storing|storing.kind).collect::<Vec<_>>(),rules.keeps.iter().map(|keeps|keeps.feature).collect::<Vec<_>>()),(vec![FurnishingKind::Chest,FurnishingKind::Shelf],vec![DwellingFeature::Larder,DwellingFeature::Cellar]));
+    assert_eq!(rules.warm.map(|rule|pack.rel_rules[rule.index()].name.as_str()),Some("housemates"));
+    assert!(pack.dwellings.iter().all(|dwelling|rules.tenure(dwelling.rung).is_some()));
+    let path=fixture.dir.join("rules/world/household.kdl");
+    let written=std::fs::read_to_string(&path).unwrap();
+    for (from,to,message) in [
+        ("bed \"rough\"","bed \"bunk\"","a household block says each bed and each tenure once"),
+        ("tenure \"deed\"","tenure \"lease\"","a household block says each bed and each tenure once"),
+        ("places stack=","places stack=0 stock=1 parts=1 // ","a place holds at least one of anything"),
+        ("storing \"shelf\"","storing \"chest\"","a household block says each storing furnishing and each keeping feature once"),
+        ("keeps \"larder\"","keeps \"bath\"","only a larder and a cellar keep a sort of thing"),
+        ("evict-after ","evict-after 0 // ","evict-after is at least 1"),
+        ("warm \"housemates\"","warm \"flatmates\"","flatmates"),
+        ("household \"rules\"","household \"customs\"","a pack has one household block, named rules"),
+    ] {
+        assert!(written.contains(from),"{from}");
+        std::fs::write(&path,written.replacen(from,to,1)).unwrap();
+        let error=crate::compile(&fixture.dir).unwrap_err().to_string();
+        assert!(error.contains(message),"{from}: {error}");
+    }
+}

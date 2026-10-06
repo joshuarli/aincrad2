@@ -396,7 +396,7 @@ verb "rent" {
     max-minutes 0
     fatigue-per-hour 0
     learns 
-    chronicle 
+    chronicle "home-taken" "household-formed"
 }
 
 verb "move-out" {
@@ -407,7 +407,7 @@ verb "move-out" {
     max-minutes 0
     fatigue-per-hour 0
     learns 
-    chronicle 
+    chronicle "household-split" "store-emptied"
 }
 
 verb "furnish" {
@@ -418,7 +418,7 @@ verb "furnish" {
     max-minutes 0
     fatigue-per-hour 0
     learns 
-    chronicle 
+    chronicle "home-furnished"
 }
 
 verb "stow" {
@@ -451,7 +451,7 @@ verb "name-heir" {
     max-minutes 0
     fatigue-per-hour 0
     learns 
-    chronicle 
+    chronicle "heir-named"
 }
 
 verb "collect" {

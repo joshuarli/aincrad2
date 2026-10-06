@@ -95,6 +95,7 @@ impl Reader<'_> {
             FactType::Quest=>named(index.and_then(|index|content.quests.get(index)).map(|quest|&quest.name)),
             FactType::Monster=>named(index.and_then(|index|content.monsters.get(index)).map(|monster|&monster.name)),
             FactType::Water=>named(index.and_then(|index|content.waters.get(index)).map(|water|&water.name)),
+            FactType::Dwelling=>named(index.and_then(|index|content.dwellings.get(index)).map(|dwelling|&dwelling.name)),
             FactType::Pattern=>named(index.and_then(|index|content.patterns.get(index)).map(|pattern|&pattern.name)),
             FactType::Occupation=>named(index.and_then(|index|content.careers.get(index)).map(|career|&career.name)),
             FactType::Stock=>index.and_then(|index|a2_base::Stock::ALL.get(index)).map_or_else(||raw.to_string(),|stock|stock.name().into()),
@@ -123,6 +124,19 @@ impl Reader<'_> {
             if belief.hops>0 {format!(", {} hand{} from whoever saw it",belief.hops,if belief.hops==1 {""} else {"s"})} else {String::new()})
     }
 
+    /// A good as it is counted, by the name of what it is.
+    fn good(&self,good:&a2_protocol::Good)->String {
+        use a2_protocol::Good;
+        match good {
+            Good::Col {amount}=>format!("{amount} col"),
+            Good::Items {kind,qty}=>format!("{} ×{qty}",self.kind(*kind)),
+            Good::Item {item}=>format!("item {}",item.0),
+            Good::Fact {..}=>"something known".to_owned(),
+            Good::Stock {stock,amount}=>format!("{} {amount}",stock.name()),
+            Good::Graded {kind,grade,qty}=>format!("{} {} ×{qty}",self.kind(*kind),scales::numeral(*grade)),
+            Good::Parts {part,qty}=>format!("{} ×{qty}",part.name()),
+        }
+    }
     fn status(&self)->Vec<String> {
         let (me,content)=(&self.view.me,self.content());
         let mut lines=vec![format!("{} ({}){} · level {} · {} of {} XP toward the next · {} col",me.name,me.id.0,if me.alive {""} else {" · dead"},me.level,me.xp,me.xp_next,me.col)];
@@ -140,6 +154,15 @@ impl Reader<'_> {
         if !me.habits.is_empty() {lines.push(format!("Habits: {}",each(&me.habits,|known|format!("{} {}",content.habits[known.kind.index()].title,self.read(ScaleName::Habit,i32::from(known.level))))));}
         if !me.skills.is_empty() {lines.push(format!("Skills: {}",each(&me.skills,|held|format!("slot {} {} {}",held.slot,content.skills[held.skill.index()].name,self.read(ScaleName::SkillProficiency,i32::from(held.proficiency.get()))))));}
         lines.push(format!("{} · {}",self.gear("Weapon",&me.weapon),self.gear("Armor",&me.armor)));
+        if let Some(home)=&me.home {
+            let def=&content.dwellings[home.dwelling.index()];
+            lines.push(format!("Home: {} ({}) in {}, {}{} · rent paid through day {}, your share {} col a week{}",def.name,home.dwelling.0,self.place(def.location),self.read(ScaleName::HomeComfort,i32::from(home.comfort)*100),
+                if home.housemates.is_empty() {String::new()} else {format!(", shared with {}",each(&home.housemates,|other|self.who(*other)))},home.paid_through_day,home.share,
+                if home.missed>0 {format!(" · {} col owed for {} missed",home.owed,home.missed)} else {String::new()}));
+            if !home.furnishings.is_empty() {lines.push(format!("  furnished with: {}",each(&home.furnishings,|item|format!("item {}",item.0))));}
+            lines.push(format!("  store: {} of {} places taken{}",home.places_used,home.places,if home.store.is_empty() {String::new()} else {format!(": {}",each(&home.store,|lot|format!("{} ({})",self.good(&lot.good),self.who(lot.by))))}));
+        }
+        if let Some(heir)=me.heir {lines.push(format!("Heir: {}",self.who(heir)));}
         if !me.injuries.is_empty() {
             lines.push(format!("Injuries: {}",each(&me.injuries,|injury|{
                 let what=match &injury.wound {Some(wound)=>format!("{wound} on the {} (part {})",injury.part_name,injury.part),None=>format!("the {} gone (part {})",injury.part_name,injury.part)};
@@ -230,6 +253,17 @@ impl Reader<'_> {
         let here=&self.view.here;
         let mut lines=Vec::new();
         if let Some(inn)=&here.inn {lines.push(format!("Inn: {} col for {}",inn.fee,scales::duration(u32::from(inn.minutes))));}
+        let housing=&here.life.housing;
+        let comfort=|points:u8|self.read(ScaleName::HomeComfort,i32::from(points)*100);
+        if !housing.beds.is_empty() {lines.push(format!("Beds: {}",each(&housing.beds,|bed|format!("{} {} col ({})",wire(&bed.bed),bed.fee,comfort(bed.comfort)))));}
+        for place in &housing.dwellings {
+            let def=&self.content().dwellings[place.dwelling.index()];
+            let held=if place.tenants.is_empty() {"nobody lives here".to_owned()} else {format!("home of {}",each(&place.tenants,|tenant|self.who(*tenant)))};
+            let terms=if place.open {format!("{} free, yours for {} col now and {} col a week",place.vacant,place.due,place.weekly)} else {format!("{} free, not open to you",place.vacant)};
+            lines.push(format!("{} ({}), a {} ({}): {held}; {terms}",def.name,place.dwelling.0,wire(&def.rung),comfort(def.comfort)));
+            if !place.left.is_empty() {lines.push(format!("  left to you there: {}",each(&place.left,|good|self.good(good))));}
+        }
+        if !housing.estate.is_empty() {lines.push(format!("From cleared homes: {}",each(&housing.estate,|lot|format!("{}{} ×{} at {} col each from vendor {}",self.kind(lot.kind),lot.item.map_or(String::new(),|item|format!(" (item {})",item.0)),lot.qty,lot.price,lot.vendor.0))));}
         if !here.players.is_empty() {lines.push(format!("People: {}",each(&here.players,|seen|format!("{} level {}{}{}",self.who(seen.player),seen.level,seen.weapon.as_ref().map_or(String::new(),|weapon|format!(" with {}{}",self.kind(weapon.kind),if weapon.plus>0 {format!(" +{}",weapon.plus)} else {String::new()})),
             if seen.missing_parts.is_empty() {String::new()} else {format!(", missing part {}",seen.missing_parts.iter().map(u8::to_string).collect::<Vec<_>>().join(" and "))}))));}
         for vendor in &here.vendors {

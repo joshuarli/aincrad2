@@ -26,7 +26,7 @@ spelled!(ItemRarity { Poor => "poor", Common => "common", Uncommon => "uncommon"
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum VerbKind { Action, Act }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster, Water, Stock, Chest }
+pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster, Water, Stock, Chest, Dwelling }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum StoryletKind { Offer, Observe }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -260,7 +260,7 @@ impl crate::Content {
 
 // A person's holdings and the weather of the day are told to controllers, so these three
 // are defined where the controller contract can name them.
-pub use a2_base::lists::{Part, Stock, Weather};
+pub use a2_base::lists::{Lodging, Part, Stock, Weather};
 spelled!(Station { Forge => "forge", Bench => "bench", Loom => "loom", CuringRack => "curing-rack", Kitchen => "kitchen", Campfire => "campfire", Still => "still", Cellar => "cellar" });
 spelled!(FoodGroup { Fish => "fish", RedMeat => "red-meat", Fowl => "fowl", Greens => "greens", Mushroom => "mushroom", Grain => "grain", Dairy => "dairy", Sweet => "sweet", Fruit => "fruit", Spice => "spice", Bait => "bait" });
 impl FoodGroup {
@@ -392,6 +392,83 @@ definition!(
     /// A way to spend an hour that eases stress. `liked_by` is how much more, in permille
     /// for each level, whoever holds the trait enjoys it.
     PastimeDef { id:PastimeId, name:String, title:String, describe:String, needs:Option<PastimeNeed>, fee:u16, eases_per_hour:u16, leaves:Option<ConditionId>, company:Company, liked_by:Vec<(TraitId,u16)>, also_gives:Option<PastimeGift> });
+spelled!(
+    /// How the people of a place answer for its rent: each for a bed of their own, all of
+    /// them for the one rent between them, or nobody once the place is bought.
+    Dues { Each => "each", Shared => "shared", Once => "once" }
+);
+spelled!(
+    /// Who may take a free bed of a place someone already lives in: anyone, or only
+    /// someone a person living there has asked.
+    Entry { Open => "open", Invited => "invited" }
+);
+definition!(
+    /// A bed for someone away from a home of their own. `price` is permille of the place's
+    /// inn price for a stay, `rest` permille of what sleep restores in it, and `leaves`
+    /// the condition a night in it leaves whatever the sleeper needs.
+    BedDef { bed:Lodging, comfort:u8, price:u16, rest:u16, leaves:Option<ConditionId> });
+definition!(
+    /// The terms a dwelling of a rung is held on, the most comfort it can be brought to,
+    /// and the places its store has before anything is stood in it to keep more.
+    TenureDef { rung:DwellingRung, comfort_cap:u8, dues:Dues, entry:Entry, places:u16 });
+definition!(
+    /// How much room things take where they are kept, in places. One of a kind is one
+    /// place. A stack of one kind and grade is a place for each `stack` of it or part of
+    /// that; bulk a place for each `stock` units; made parts a place for each `parts`.
+    #[derive(Default)] PlacesDef { stack:u16, stock:u16, parts:u8 });
+impl PlacesDef {
+    /// The places `many` things take that go `per` to a place; none where no rule is written.
+    const fn at(many:u32,per:u32)->u32 { if per==0 {0} else {many.div_ceil(per)} }
+    pub const fn stacked(&self,qty:u16)->u32 { Self::at(qty as u32,self.stack as u32) }
+    pub const fn bulk(&self,amount:u16)->u32 { Self::at(amount as u32,self.stock as u32) }
+    pub const fn made(&self,qty:u8)->u32 { Self::at(qty as u32,self.parts as u32) }
+}
+definition!(
+    /// A kind of furnishing that keeps things: the places one adds to a store, and how many
+    /// more for each grade it has above the first.
+    StoringDef { kind:FurnishingKind, places:u16, per_grade:u16 });
+definition!(
+    /// A feature of a dwelling that keeps one sort of thing and nothing else: a larder
+    /// food, a cellar drink and casks. `places` of that sort take none of the store's own.
+    KeepsDef { feature:DwellingFeature, places:u16 });
+/// Something about a person that wears on whoever they live with, or that is worn on. A
+/// habit bears at or above the level given.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Bearing { Anyone, Trait(TraitId), Habit(HabitId,u16), NoHabit(HabitId) }
+definition!(
+    /// Each week under one roof, whoever is `by` grates on whoever is `on`: the second
+    /// thinks of the first as the relationship rule says.
+    GrateDef { rule:RelRuleId, by:Bearing, on:Bearing });
+definition!(
+    /// The rules of lodging and of keeping house together.
+    ///
+    /// `comfort_need` is what an ordinary person needs of a bed to sleep well in it, and a
+    /// bed `badly_short` of a person's need gives them a bad night; a rest shorter than
+    /// `night_minutes` is not a night. A tenant `evict_after` weeks behind is put out.
+    /// What a cleared home held is sold at `estate_markdown` permille of its price for
+    /// `estate_days`. A station of one's home shifts what is made there by `station_shift`.
+    /// `warm` is what a week under one roof does between two housemates. `census_day` is
+    /// the day on which who lives where is counted, 0 for never. `places` measures what
+    /// is kept in a store, `storing` are the furnishings that add to one, and `keeps` the
+    /// features that take one sort of thing off its hands.
+    ///
+    /// The rest is how people choose: they take a place once their purse covers
+    /// `reserve_weeks` of it and an inn room once it covers `room_nights`; they go to bed
+    /// at home at `bedtime_fatigue`; they give up a home they have slept away from for
+    /// `leave_after_nights` in a row, 0 for never; and they name as heir a friend they like
+    /// at least `heir_affinity`.
+    #[derive(Default)] HouseholdDef { beds:Vec<BedDef>, tenures:Vec<TenureDef>, comfort_need:u8, badly_short:u8, night_minutes:u16, slept_well:Option<ConditionId>, slept_badly:Option<ConditionId>,
+    evict_after:u8, estate_markdown:u16, estate_days:u8, station_shift:i8, warm:Option<RelRuleId>, grates:Vec<GrateDef>, census_day:u16,
+    places:PlacesDef, storing:Vec<StoringDef>, keeps:Vec<KeepsDef>,
+    reserve_weeks:u8, room_nights:u16, bedtime_fatigue:u16, leave_after_nights:u8, heir_affinity:i16 });
+impl HouseholdDef {
+    pub fn bed(&self,bed:Lodging)->Option<&BedDef> { self.beds.iter().find(|def|def.bed==bed) }
+    pub fn tenure(&self,rung:DwellingRung)->Option<&TenureDef> { self.tenures.iter().find(|def|def.rung==rung) }
+}
+impl DwellingFeature {
+    /// The station a dwelling with this feature gives those who live in it.
+    pub const fn station(self)->Option<Station> { match self {DwellingFeature::Kitchen=>Some(Station::Kitchen),DwellingFeature::Cellar=>Some(Station::Cellar),DwellingFeature::Forge=>Some(Station::Forge),DwellingFeature::Bench=>Some(Station::Bench),DwellingFeature::Loom=>Some(Station::Loom),DwellingFeature::Still=>Some(Station::Still),DwellingFeature::CuringRack=>Some(Station::CuringRack),_=>None} }
+}
 definition!(#[derive(Default)] RegistryRefs { inputs:Vec<String>, selectors:Vec<String>, conditions:Vec<String>, predicates:Vec<String>, resolvers:Vec<String>, truths:Vec<String> });
 /// Legacy packs retain retired table slots; normal compilation leaves this list empty.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]

@@ -485,11 +485,11 @@ mod tests {
         let view = Observation { protocol: PROTOCOL_VERSION, run_end: None, time: Clock { day: 0, minute_of_day: T0_MINUTE_OF_DAY },
             me: SelfStatus { id: PlayerId(0), name: "speaker".into(), alive: true, level: 1, xp: 0, xp_next: 1000, hp: 240, hp_max: 240, fatigue: 0, col: 300, knowledge_sales_this_week: 0, sheet: SheetStatus { background: BackgroundId(0), age: 20, comfort_food: ComfortFoodId(0), budget: 0, traits: Vec::new() },
                 location, visited_locations: vec![location], explored_locations: vec![], quests: vec![], weapon: None, armor: None, skills: vec![], inventory: vec![], party: None, raid: None,
-                policy: Policy { potion_below: Permille::new(400), retreat_below: Permille::new(200), tavern_talk: 2, share: ShareMode::Open, fights: FightMode::Habit }, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX , conditions: Vec::new(), habits: Vec::new(), making: Default::default(), larder: Default::default(), home: None, heir: None, leisure: Default::default()},
+                policy: Policy { potion_below: Permille::new(400), retreat_below: Permille::new(200), tavern_talk: 2, share: ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk }, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX , conditions: Vec::new(), habits: Vec::new(), making: Default::default(), larder: Default::default(), home: None, heir: None, leisure: Default::default()},
             mind: MindStatus { traits: vec![], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0,
                 last_review_day: None, goals: [].into(), intention: None, recent_shock: None },
             here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
-                vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![], market: None } },
+                vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default() } },
             last_outcome: None, beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
                 confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
             relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None };

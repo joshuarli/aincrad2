@@ -44,6 +44,8 @@ names!(FactName {
     VendorPrice => "vendor-price",
     ZoneDanger => "zone-danger",
     ZoneMaterial => "zone-material",
+    // Who lives in a named place.
+    DwellingHolder => "dwelling-holder",
 });
 
 names!(ChronicleName {
@@ -160,6 +162,18 @@ names!(ChronicleName {
     GotOut => "got-out",
     SecretSlipped => "secret-slipped",
     TasteOfHome => "taste-of-home",
+    // A home: taking one, sharing one, losing one, and what becomes of it.
+    HomeTaken => "home-taken",
+    HouseholdFormed => "household-formed",
+    HouseholdSplit => "household-split",
+    RentMissed => "rent-missed",
+    Evicted => "evicted",
+    HomeFurnished => "home-furnished",
+    HeirNamed => "heir-named",
+    HomeInherited => "home-inherited",
+    EstateSale => "estate-sale",
+    EstateBought => "estate-bought",
+    StoreEmptied => "store-emptied",
 });
 
 names!(CurveName {
@@ -245,6 +259,11 @@ names!(RelRuleName {
     TaughtMe => "taught-me",
     TreatedMe => "treated-me",
     WithdrewInAdvance => "withdrew-in-advance",
+    // Living under one roof: what a week of it does, and what wears on it.
+    Housemates => "housemates",
+    HousemateNoise => "housemate-noise",
+    HousemateClutter => "housemate-clutter",
+    HousemateDrink => "housemate-drink",
 });
 
 names!(GoalName {
@@ -468,6 +487,7 @@ names!(Truth {
     BossPattern => "boss-pattern",
     BossStrength => "boss-strength",
     ChestUnopened => "chest-unopened",
+    DwellingHolder => "dwelling-holder",
     KeySource => "key-source",
     LocationExists => "location-exists",
     MarketPrice => "market-price",

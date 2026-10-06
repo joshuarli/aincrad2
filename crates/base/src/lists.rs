@@ -27,6 +27,11 @@ listed!(
     Part { Haft => "haft", Grip => "grip", Fittings => "fittings", Cask => "cask", Pot => "pot" }
 );
 listed!(Weather { Clear => "clear", Overcast => "overcast", Rain => "rain", Fog => "fog", Snow => "snow", Wind => "wind", Heat => "heat" });
+listed!(
+    /// Where someone without a home of their own lies down when they rest in a town: out
+    /// of doors, in the common room of the inn, or in a room of it.
+    Lodging { Rough => "rough", Bunk => "bunk", Room => "room" }
+);
 
 #[cfg(test)]
 mod tests {

@@ -10,7 +10,7 @@ use a2_base::ids::*;
 pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household"];
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
 /// Whether a field of one of these categories may be written more than once, in which
@@ -71,11 +71,18 @@ const W5:&[Is]=&[Is::Whole,Is::Whole,Is::Whole,Is::Whole,Is::Whole];
 const ANGLING:&[Field]=&[req("skill-gain",W),req("empty-at-novice",W),req("empty-at-master",W),req("rare-shift",W),req("grade-step",W),req("grade-luck",W),req("contest-rounds",W),req("contest-even",W),req("contest-floor",W),req("contest-cap",W),
     req("rod-pull",W),req("find-base",W),req("worth-by-grade",W5),req("cook-premium",W),req("ask-premium",W),req("casual-stress",W),req("bait-stock",W),req("creel",W)];
 
+const HOUSEHOLD:&[Field]=&[many("bed",T).with(&[("comfort",Is::Whole,true),("price",Is::Whole,true),("rest",Is::Whole,true),("leaves",Is::Text,false)]),
+    many("tenure",T).with(&[("comfort-cap",Is::Whole,true),("dues",Is::Text,true),("entry",Is::Text,true),("places",Is::Whole,true)]),
+    req("places",&[]).with(&[("stack",Is::Whole,true),("stock",Is::Whole,true),("parts",Is::Whole,true)]),many("storing",T).with(&[("places",Is::Whole,true),("per-grade",Is::Whole,true)]),many("keeps",T).with(&[("places",Is::Whole,true)]),
+    req("comfort-need",W),req("badly-short",W),req("night-minutes",W),req("slept-well",T),req("slept-badly",T),req("evict-after",W),req("estate-markdown",W),req("estate-days",W),req("station-shift",W),req("warm",T),
+    many("grate",T).with(&[("by-trait",Is::Text,false),("by-habit",Is::Text,false),("at",Is::Whole,false),("on-trait",Is::Text,false),("on-without-habit",Is::Text,false)]),
+    req("census-day",W),req("reserve-weeks",W),req("room-nights",W),req("bedtime-fatigue",W),req("leave-after-nights",W),req("heir-affinity",W)];
+
 fn shape(category:&str)->Option<&'static [Field]> {
     Some(match category {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
-        "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,
+        "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,
         _=>return None,
     })
 }
@@ -277,6 +284,48 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                 order_days:d.whole("order-days")?,order_markup:d.whole("order-markup")?,order_offer:d.whole("order-offer")?,book_resale:permille("book-resale")?,purchase_share:permille("purchase-share")?,hunt_hours:d.whole("hunt-hours")?,leaning:permille("leaning")?,
                 errand_grade:{let grade:u8=d.whole("errand-grade")?;if !(1..=5).contains(&grade) {return Err(source.error("errand-grade must be 1..5"));}grade}};
         }
+        "household"=>{
+            // A pack keeps house one way, so the one block has the one name.
+            if name!="rules" || pack.household!=HouseholdDef::default() {return Err(source.error("a pack has one household block, named rules"));}
+            fn word<'n>(node:&'n Node,property:&str)->Option<&'n str> {node.prop(property).map(|value|value.as_string().expect(CHECKED))}
+            let beds=d.all("bed").map(|node|{
+                let (price,rest):(u16,u16)=(d.need(node,"price")?,d.need(node,"rest")?);
+                if rest>1000 {return Err(source.error("a bed's rest is 0..1000"));}
+                Ok(BedDef {bed:d.listed("bed",value(node,0),Lodging::parse)?,comfort:d.need(node,"comfort")?,price,rest,leaves:word(node,"leaves").map(|left|d.condition(left)).transpose()?})
+            }).collect::<Result<Vec<_>>>()?;
+            let tenures=d.all("tenure").map(|node|Ok(TenureDef {rung:d.listed("dwelling rung",value(node,0),DwellingRung::parse)?,comfort_cap:d.need(node,"comfort-cap")?,
+                dues:d.listed("dues",word(node,"dues").expect(CHECKED),Dues::parse)?,entry:d.listed("entry",word(node,"entry").expect(CHECKED),Entry::parse)?,places:d.need(node,"places")?})).collect::<Result<Vec<_>>>()?;
+            let measure=d.one("places").expect(CHECKED);
+            let places=PlacesDef {stack:d.need(measure,"stack")?,stock:d.need(measure,"stock")?,parts:d.need(measure,"parts")?};
+            if places.stack==0 || places.stock==0 || places.parts==0 {return Err(source.error("a place holds at least one of anything"));}
+            let storing=d.all("storing").map(|node|Ok(StoringDef {kind:d.listed("furnishing kind",value(node,0),FurnishingKind::parse)?,places:d.need(node,"places")?,per_grade:d.need(node,"per-grade")?})).collect::<Result<Vec<_>>>()?;
+            let keeps=d.all("keeps").map(|node|{
+                let feature=d.listed("dwelling feature",value(node,0),DwellingFeature::parse)?;
+                if !matches!(feature,DwellingFeature::Larder|DwellingFeature::Cellar) {return Err(source.error("only a larder and a cellar keep a sort of thing"));}
+                Ok(KeepsDef {feature,places:d.need(node,"places")?})
+            }).collect::<Result<Vec<_>>>()?;
+            if storing.iter().enumerate().any(|(at,def)|storing[..at].iter().any(|earlier|earlier.kind==def.kind)) || keeps.iter().enumerate().any(|(at,def)|keeps[..at].iter().any(|earlier|earlier.feature==def.feature)) {return Err(source.error("a household block says each storing furnishing and each keeping feature once"));}
+            if Lodging::ALL.iter().any(|bed|beds.iter().filter(|def|def.bed==*bed).count()!=1) || DwellingRung::ALL.iter().any(|rung|tenures.iter().filter(|def|def.rung==*rung).count()!=1) {return Err(source.error("a household block says each bed and each tenure once"));}
+            let rule=|rule:&str|d.id("rel-rule",rule).map(RelRuleId);
+            let (trait_of,habit_of)=(|held:&str|d.id("trait",held).map(TraitId),|held:&str|d.id("habit",held).map(HabitId));
+            let grates=d.all("grate").map(|node|{
+                let by=match (word(node,"by-trait"),word(node,"by-habit")) {
+                    (Some(held),None)=>Bearing::Trait(trait_of(held)?),
+                    (None,Some(held))=>Bearing::Habit(habit_of(held)?,d.prop(node,"at")?.ok_or_else(||source.error("a grate by a habit says at= what level"))?),
+                    _=>return Err(source.error("a grate is by one thing: by-trait or by-habit")),
+                };
+                let on=match (word(node,"on-trait"),word(node,"on-without-habit")) {
+                    (None,None)=>Bearing::Anyone,(Some(held),None)=>Bearing::Trait(trait_of(held)?),(None,Some(held))=>Bearing::NoHabit(habit_of(held)?),
+                    _=>return Err(source.error("a grate is on one thing: on-trait or on-without-habit")),
+                };
+                Ok(GrateDef {rule:rule(value(node,0))?,by,on})
+            }).collect::<Result<Vec<_>>>()?;
+            let (evict_after,estate_markdown):(u8,u16)=(d.whole("evict-after")?,d.whole("estate-markdown")?);
+            if evict_after==0 || estate_markdown>1000 {return Err(source.error("evict-after is at least 1 and estate-markdown is 0..1000"));}
+            pack.household=HouseholdDef {beds,tenures,comfort_need:d.whole("comfort-need")?,badly_short:d.whole("badly-short")?,night_minutes:d.whole("night-minutes")?,
+                slept_well:Some(d.condition(&d.text("slept-well"))?),slept_badly:Some(d.condition(&d.text("slept-badly"))?),evict_after,estate_markdown,estate_days:d.whole("estate-days")?,
+                station_shift:d.whole("station-shift")?,warm:Some(rule(&d.text("warm"))?),grates,census_day:d.whole("census-day")?,places,storing,keeps,reserve_weeks:d.whole("reserve-weeks")?,room_nights:d.whole("room-nights")?,bedtime_fatigue:d.whole("bedtime-fatigue")?,leave_after_nights:d.whole("leave-after-nights")?,heir_affinity:d.whole("heir-affinity")?};
+        }
         _=>return Err(source.error("unsupported category")),
     }
     Ok(())
@@ -295,6 +344,9 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     macro_rules! dense {($($field:ident),*)=>{$(if pack.$field.iter().enumerate().any(|(index,def)|def.id.index()!=index) {return Err(Error::new(concat!("content: ",stringify!($field)," IDs must form a dense table")));})*};}
     dense!(waters,recipes,chests,dwellings,vistas,feast_days,errands,pastimes);
     if !pack.waters.is_empty() && pack.angling==AnglingDef::default() {return Err(Error::new("content: a pack with waters says what fishing is in an angling block"));}
+    if !pack.dwellings.is_empty() && pack.household.tenures.is_empty() {return Err(Error::new("content: a pack with dwellings needs a household block to say how they are held"));}
+    // A week under one roof is no one event, so there is none for a memory of it to point at.
+    if pack.household.warm.iter().chain(pack.household.grates.iter().map(|grate|&grate.rule)).any(|rule|pack.rel_rules[rule.index()].memory) {return Err(Error::new("content: the relationship rules a household block names say memory #false"));}
     macro_rules! held {($($field:ident),*)=>{($(pack.$field.iter().map(|def|def.item).collect::<BTreeSet<ItemKindId>>(),)*)};}
     let (materials,keys,ingredients,fish,dishes,drinks,books)=held!(materials,keys,ingredients,fish,dishes,drinks,books);
     let item=|id:ItemKindId|&pack.items[id.index()];

@@ -121,7 +121,18 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "fish"=>Command::Action(Action::Fish{water:WaterId(number(arg(1,"water ID")?,"water ID")?),hours:number(arg(2,"hours")?.trim_end_matches('h'),"hours")?}),
         "relax"=>Command::Action(Action::Relax{pastime:PastimeId(number(arg(1,"pastime ID")?,"pastime ID")?),hours:number(arg(2,"hours")?.trim_end_matches('h'),"hours")?}),
         "consume"=>Command::Act(Act::Consume{kind:item_kind(content,arg(1,"kind")?)?,grade:number(arg(2,"grade")?,"grade")?}),
-        "rent"=>Command::Act(Act::Rent{dwelling:DwellingId(number(arg(1,"dwelling ID")?,"dwelling ID")?)}),
+        // A place is rented by its name, however many words that is, or by its ID.
+        "rent"=>{
+            let value=arg(1,"dwelling")?;let name=words[1..].join(" ");
+            let dwelling=content.dwellings.iter().find(|dwelling|dwelling.name==name).map(|dwelling|dwelling.id).or_else(||value.parse::<u16>().ok().map(DwellingId)).ok_or_else(||format!("unknown dwelling {name}"))?;
+            Command::Act(Act::Rent{dwelling})
+        }
+        // Where to lie down away from home: the rest of the policy stays as it is.
+        "lodging"=>{
+            let value=arg(1,"rough, bunk or room")?;
+            let lodging=a2_base::Lodging::parse(value).ok_or_else(||format!("unknown lodging {value}: rough, bunk or room"))?;
+            Command::Act(Act::SetPolicy{policy:Policy{lodging,..view.me.policy.clone()}})
+        }
         "move-out"=>Command::Act(Act::MoveOut),
         "furnish"=>Command::Act(Act::Furnish{item:ItemId(number(arg(1,"item ID")?,"item ID")?)}),
         "stow"|"take"=>{

@@ -67,7 +67,7 @@ impl BiographyIndex {
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 enum Emphasis {Recognition,Consequence,CausalConsequence,Death}
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
-enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Water,Recognition,Ending,Table,Cup}
+enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Water,Recognition,Home,Household,Ending,Table,Cup}
 struct Candidate {line:BiographyLine,emphasis:Emphasis,theme:Theme,score:i64,mandatory:bool}
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a str>,
@@ -113,6 +113,10 @@ impl Context<'_> {
         let template=match (traits.text.is_empty(),fear.is_some()) {(false,true)=>"biography-opening-marked-afraid",(false,false)=>"biography-opening-marked",(true,true)=>"biography-opening-afraid",(true,false)=>"biography-opening"};
         self.template(template,&[("{background}",character::first_line(content,person.sheet.background,person.sheet.age).into()),("{traits}",traits),("{fear}",fear.unwrap_or_default())])
     }
+    /// The named place an event of a home is about, which such an event carries as its value.
+    fn dwelling(&self,event:&ChronicleEvent)->Told {self.content.dwellings[usize::try_from(event.value).expect("a home's chronicle value is its dwelling")].name.as_str().into()}
+    /// Everyone an event names but `player`, in the order it names them.
+    fn others(&self,event:&ChronicleEvent,player:PlayerId)->Told {Told::join(event.actors.iter().filter(|actor|**actor!=player).map(|actor|self.player(*actor))," and ")}
     fn place(&self,location:a2_base::ids::LocationId)->Told {Told::naming(&self.content.locations[location.index()].name,Entity::Location(location))}
     fn point(&self,event:&ChronicleEvent,template:&str,extra:&[(&str,Told)])->BiographyLine {
         let mut values=vec![("{location}",self.place(event.location)),("{value}",event.value.to_string().into())];
@@ -239,6 +243,21 @@ impl Context<'_> {
                 Some((self.point(event,if personal {"biography-lesson-taught"} else {"biography-lesson-learned"},&[("{recipe}",recipe.into()),("{other}",self.player(if personal {event.actors[1]} else {primary}))]),Emphasis::Consequence,Theme::Relationships))
             }
             "last-reader-died" if personal=>Some((self.point(event,"biography-last-reader",&[("{thing}",self.thing(event))]),Emphasis::Consequence,Theme::Ending)),
+            // A home. Whoever took the place, moved in, was put out or was left it is recorded first.
+            "home-taken" if personal=>Some((self.point(event,"biography-home-taken",&[("{dwelling}",self.dwelling(event))]),Emphasis::Recognition,Theme::Home)),
+            "evicted" if personal=>Some((self.point(event,"biography-evicted",&[("{dwelling}",self.dwelling(event))]),Emphasis::Consequence,Theme::Home)),
+            "home-inherited" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-home-inherited",&[("{dwelling}",self.dwelling(event)),("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Home)),
+            "home-inherited" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-home-left",&[("{dwelling}",self.dwelling(event)),("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Home)),
+            "estate-sale" if personal=>Some((self.point(event,"biography-estate-sale",&[("{dwelling}",self.dwelling(event))]),Emphasis::Consequence,Theme::Home)),
+            // A household. Whoever moved in or left is recorded first, then those they joined or left behind.
+            "household-formed" if event.actors.len()>=2=>{
+                let (template,others)=if personal {("biography-household-joined",self.others(event,player))} else {("biography-household-grew",self.player(primary))};
+                Some((self.point(event,template,&[("{dwelling}",self.dwelling(event)),("{others}",others)]),Emphasis::Recognition,Theme::Household))
+            }
+            "store-emptied" if event.actors.len()>=2=>{
+                let (template,others)=if personal {("biography-store-emptied",self.others(event,player))} else {("biography-store-robbed",self.player(primary))};
+                Some((self.point(event,template,&[("{dwelling}",self.dwelling(event)),("{others}",others)]),Emphasis::Consequence,Theme::Household))
+            }
             _=>self.fare_turn(event,player),
         }
     }
@@ -330,6 +349,24 @@ mod tests {
             actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value}
     }
     fn index(world:&World,content:&Content)->BiographyIndex {BiographyIndex::new(world,content,&vec![100;world.chronicle.len()])}
+
+    #[test]
+    fn a_home_and_a_household_are_told_to_those_they_happened_to() {
+        let (content,mut world)=fixture();
+        let place=&content.dwellings[0].name;
+        world.players[1].life=Life::Dead {at:SimTime(3000),event:EventId(2)};
+        world.chronicle=vec![recorded(&content,0,100,"home-taken",&[1],0),recorded(&content,1,200,"household-formed",&[2,1],0),recorded(&content,2,3000,"death",&[1],0),
+            recorded(&content,3,3000,"home-inherited",&[0,1],0),recorded(&content,4,4000,"evicted",&[2],0)];
+        let index=index(&world,&content);
+        let told=|player:u32|index.lines(PlayerId(player)).iter().map(|line|{assert!(line.evidence[0]==EventId(2)||line.text.contains(place.as_str()),"{}",line.text);line.evidence[0]}).collect::<Vec<_>>();
+        // Whoever took the place is told of taking it, of being joined there, and of who it went to.
+        assert_eq!(told(1),[EventId(0),EventId(1),EventId(2),EventId(3)]);
+        // The heir is told of what they were left, and the one who moved in of that and of being put out.
+        assert_eq!((told(0),told(2),told(3)),(vec![EventId(3)],vec![EventId(1),EventId(4)],Vec::new()));
+        let lines=|player:u32,event:u32|index.lines(PlayerId(player)).iter().find(|line|line.evidence[0]==EventId(event)).unwrap().text.clone();
+        assert_ne!(lines(1,1),lines(2,1),"moving in and being joined are two things");
+        assert_ne!(lines(1,3),lines(0,3),"leaving a home to someone and being left it are two things");
+    }
 
     #[test]
     fn noisy_progression_does_not_pad_a_life_or_repeat_its_name() {

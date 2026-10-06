@@ -144,6 +144,7 @@ impl World {
             Truth::BossStrength=>self.content.bosses.get(usize::try_from(key.a).ok()?).map(|b|i32::try_from(b.recommended_power).expect("power fits fact")),
             Truth::RaidMeeting=>self.commitments.iter().filter(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)&&c.location.is_some_and(|l|u32::from(l.0)==key.b)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")).next(),
             Truth::RaidOrganizer=>self.commitments.iter().find(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.recipient.0).expect("player fits fact")),
+            Truth::DwellingHolder=>self.dwelling_holder(key.a),
             Truth::PlayerAlive=>self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.is_alive())),
             Truth::PlayerLocation=>self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.body.location.0)),
             Truth::StockPrice=>self.stock_price(LocationId(u16::try_from(key.a).ok()?),*a2_base::Stock::ALL.get(usize::try_from(key.b).ok()?)?).map(|price|i32::try_from(price).expect("a price fits a fact")),
@@ -172,11 +173,13 @@ impl World {
                     if !p.is_alive()||self.players[player.index()].beliefs.binary_search_by_key(&key,|belief|belief.key).is_ok(){keys.push(key);}
                 },
                 Some(FactName::PlayerLocation)=>for id in &present {keys.push(FactKey {kind:def.id,a:id.0,b:0});},
+                Some(FactName::DwellingHolder)=>keys.extend(self.held_dwellings(def.id,location)),
                 _=>{},
             }
         }
         keys.sort();keys.dedup();
         for key in keys {if let Some(value)=self.truth(&key){self.learn(player,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}}
+        self.forget_empty_dwellings(player,location);
     }
 
     pub(crate) fn social_can_talk(&self,from:PlayerId,to:PlayerId)->bool {
@@ -304,7 +307,7 @@ impl World {
         Ok(())
     }
 
-    fn send_proposal_message(&mut self,from:PlayerId,to:PlayerId,commitment:CommitmentId) {
+    pub(crate) fn send_proposal_message(&mut self,from:PlayerId,to:PlayerId,commitment:CommitmentId) {
         let id=MessageId(u32::try_from(self.messages.len()).expect("messages fit"));
         let appeal=i8::try_from(self.stat(from,Stat::Persuasion,0).clamp(i32::from(i8::MIN),i32::from(i8::MAX))).expect("clamped to fit");
         self.messages.push(Message {id,from,to,created:self.time,commitment,read:false,appeal});self.players[to.index()].inbox.push(id);
@@ -460,9 +463,10 @@ impl World {
         if let Duty::Give(bundle)=&o.duty {if self.validate_bundle(o.who,bundle).is_err(){return;}let other=if o.who==c.created_by {c.recipient}else{c.created_by};if !self.bundle_fits(other,bundle,None){return;}self.move_bundle(o.who,other,bundle);}self.terminal_obligation(id,i,OStatus::Met);}
             },
             Proposal::Friend|Proposal::RaidSignup {..}=>{},
+            Proposal::Tenancy {dwelling}=>self.settle_tenancy(id,*dwelling),
             Proposal::Lesson {..}=>self.settle_lesson(id),
             Proposal::Loan {..}=>self.settle_loan(id),
-            Proposal::Outing {..}|Proposal::Spar {..}|Proposal::Tenancy {..}=>unreachable!("none of these becomes a commitment yet: each is refused when it is proposed"),
+            Proposal::Outing {..}|Proposal::Spar {..}=>unreachable!("none of these becomes a commitment yet: each is refused when it is proposed"),
         }
     }
 
@@ -505,7 +509,7 @@ impl World {
 
     // Unreferenced terminal agreements stay in global history while active work
     // and the current intention's attendance evidence share the bounded local list.
-    fn compact_commitment_refs(&mut self,player:PlayerId) {
+    pub(crate) fn compact_commitment_refs(&mut self,player:PlayerId) {
         if self.players[player.index()].commitments.len()>=8 {let required=self.required_commitment_refs(player);self.players[player.index()].commitments.retain(|id|required.contains(id));}
     }
 
@@ -835,7 +839,7 @@ pub(crate) fn valid_fact(content:&a2_content::Content,fact:&a2_protocol::FactRef
     let Some(def)=content.facts.get(fact.kind.index()) else {return false;};
     let arguments=[fact.a,fact.b];
     if def.args.len()>2||arguments.iter().skip(def.args.len()).any(|a|*a!=0){return false;}
-    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Monster=>value<(content.monsters.len() as u32),FactType::Water=>value<(content.waters.len() as u32),FactType::Stock=>value<(a2_base::Stock::ALL.len() as u32),FactType::Chest=>value<(content.chests.len() as u32),_=>false})
+    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Monster=>value<(content.monsters.len() as u32),FactType::Water=>value<(content.waters.len() as u32),FactType::Stock=>value<(a2_base::Stock::ALL.len() as u32),FactType::Chest=>value<(content.chests.len() as u32),FactType::Dwelling=>value<(content.dwellings.len() as u32),_=>false})
 }
 
 #[cfg(test)]

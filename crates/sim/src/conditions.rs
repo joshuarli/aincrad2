@@ -532,7 +532,7 @@ mod tests {
     }
 
     #[test]
-    fn the_shipped_world_schedules_no_condition_end_when_nothing_applies_one() {
+    fn the_shipped_world_applies_no_condition_but_what_a_nights_sleep_leaves() {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         // An authored person may begin with a condition, so nobody here is authored; and
         // meeting what one fears is taking one on, so nobody here is made afraid; and where a
@@ -541,11 +541,18 @@ mod tests {
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let shortest=u32::from(content.conditions.iter().map(|condition|condition.lasts_minutes).min().unwrap());
         let mut world=World::new(&content,&battle,42);
-        // Any condition taken on would still be held one shortest duration later.
+        // Any condition taken on would still be held one shortest duration later. A rest is
+        // the one thing that leaves one, in the sleep slot, and each has its end scheduled.
+        let mut slept=0;
         for step in 1..=(3*1440/shortest) {
             world.run_until(SimTime(step*shortest));
-            assert!(ends(&world).is_empty(),"minute {}",world.time.0);
-            assert!(world.players.iter().all(|player|player.conditions.is_empty()&&player.habits.is_empty()),"minute {}",world.time.0);
+            let held:Vec<_>=world.players.iter().flat_map(|player|player.conditions.iter().map(|held|(player.id,*held))).collect();
+            assert!(held.iter().all(|(_,held)|content.conditions[held.kind.index()].slot==Some(ConditionSlot::Sleep)),"minute {}",world.time.0);
+            let scheduled:Vec<_>=world.queue.iter().filter_map(|(&(time,_),event)|match event {EventKind::ConditionEnd {player,condition,until}=>Some((time,*player,*condition,*until)),_=>None}).collect();
+            assert!(held.iter().all(|(player,held)|scheduled.contains(&(held.until,*player,held.kind,held.until))),"minute {}",world.time.0);
+            assert!(world.players.iter().all(|player|player.habits.is_empty()),"minute {}",world.time.0);
+            slept+=held.len();
         }
+        assert!(slept>0,"somebody slept in three days");
     }
 }
