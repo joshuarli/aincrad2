@@ -611,7 +611,7 @@ mod tests {
         content.tuning.emergency_fatigue = 1000;
         content.tuning.fatigue_penalty_at = 700;
         content.population.potion = ItemKindId(1);
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "hide".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "hide".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
         content.goals[0].name = "earn-col".into();
         content.goals[0].complete = "wallet-at-least".into();
         content.methods[0].steps[1].until = Some("fatigue-high".into());
@@ -722,7 +722,7 @@ mod tests {
     #[test]
     fn broken_weapon_maintenance_preserves_the_persistent_plan() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "weapon".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 10, defense: 0, per_plus: 1, max_plus: 3, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "weapon".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 10, defense: 0, per_plus: 1, max_plus: 3, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
         let mut actor = view();
         actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 0 });
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::new(500) });
@@ -848,7 +848,7 @@ mod tests {
     #[test]
     fn a_planned_commission_prevents_an_optional_sale_of_the_same_materials() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
         content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 4)], base_success: Permille::ONE });
         let mut actor = view();
         actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0 });
@@ -862,7 +862,7 @@ mod tests {
         let mut content = pack();
         content.tuning.obligation_base = 2000;
         content.tuning.method_margin = 1000;
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
         content.upgrades.push(UpgradeDef { plus: 1, needs: vec![], base_success: Permille::ONE });
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });

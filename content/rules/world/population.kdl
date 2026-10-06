@@ -18,6 +18,52 @@ population {
     trait "sociability" 0 500 1000
     trait "loyalty" 0 500 1000
     trait "greed" 0 500 1000
+    // Nothing reads longing yet. It is drawn last, so the six axes before it draw what they always drew.
+    trait "longing" 0 500 1000
+    // The points every character sheet is built from.
+    sheet-budget 20
+    // The share of the budget flaws and fears may give back, permille.
+    refund-cap 333
+    // Chance of a first flaw, and of a second after it; and of a flaw being taken at the second level. Permille.
+    flaw-chance 450
+    flaw-level-two 300
+    // Who people were outside, by share: mostly students and young adults, with a few of every other life.
+    background "middle-schooler" share=8
+    background "high-schooler" share=18
+    background "university-student" share=16
+    background "office-worker" share=12
+    background "shopkeeper" share=3
+    background "tradesman" share=3
+    background "cook" share=3
+    background "nurse" share=3
+    background "teacher" share=3
+    background "athlete" share=4
+    background "kendo-club-member" share=5
+    background "programmer" share=6
+    background "hardcore-gamer" share=9
+    background "farmers-child" share=2
+    background "retired-worker" share=2
+    background "service-worker" share=3
+    // Which weapon aptitude a person arrives with, by share. A type with no line is never handed out.
+    weapon-type "sword" share=30
+    weapon-type "curved-sword" share=10
+    weapon-type "rapier" share=10
+    weapon-type "spear" share=10
+    weapon-type "mace" share=8
+    weapon-type "knife" share=8
+    weapon-type "hand-axe" share=6
+    weapon-type "greatsword" share=6
+    weapon-type "greataxe" share=4
+    weapon-type "staff" share=4
+    weapon-type "halberd" share=4
+    // What the points left go on, by share: a new trait of a family at its first level, or
+    // one more level of something already held.
+    buy "gift" share=40
+    buy "aptitude" share=18
+    buy "knack" share=8
+    buy "appetite" share=4
+    buy "keeping" share=4
+    buy "raise" share=40
     given-names "Haruto" "Yuto" "Sota" "Ren" "Sora" "Kaito" "Daiki" "Sho" "Takumi" "Hayato" "Kenta" "Riku" "Tatsuya" "Shun" "Kota" "Daichi" "Yuki" "Hina" "Sakura" "Akari" "Mio" "Nanami" "Misaki" "Ayaka" "Kaede" "Yuna" "Koharu" "Honoka" "Aoi" "Rin" "Mei" "Yui" "Taro" "Jiro" "Saburo" "Shigeru" "Emiko" "Noriko" "Keiko" "Akira"
     family-names "Sato" "Suzuki" "Takahashi" "Tanaka" "Watanabe" "Yamamoto" "Nakamura" "Kobayashi" "Ito" "Kato" "Yoshida" "Yamada" "Sasaki" "Yamaguchi" "Matsumoto" "Inoue" "Kimura" "Hayashi" "Shimizu" "Mori" "Abe" "Ikeda" "Hashimoto" "Ishikawa" "Yamazaki"
 }

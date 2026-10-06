@@ -849,7 +849,7 @@ mod tests {
     #[test]
     fn worn_out_armor_is_mended_where_a_smith_is_and_never_sends_anyone_travelling() {
         let mut content = infirmary();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "coat".into(), kind: ItemKind::Armor, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 10, per_plus: 0, max_plus: 0, durability: 80, heal: 0, buy_price: 100, sell_price: 25 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "coat".into(), kind: ItemKind::Armor, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 10, per_plus: 0, max_plus: 0, durability: 80, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
         let mut actor = view();
         actor.me.armor = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 0 });
         let mut acts = Vec::new();
@@ -865,7 +865,7 @@ mod tests {
     fn upgrading_discovers_an_unknown_material_source_before_gathering_it() {
         let mut content = pack();
         for id in 0..2 {
-            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("material-{id}"), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("material-{id}"), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
         }
         content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 1)], base_success: Permille::ONE });
         content.facts.push(FactKindDef { id: FactKindId(3), name: "zone-material".into(), args: vec![], value: FactType::Yield, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 40, price: 0, lie_allowed: true, truth: None, track: false });
@@ -1046,7 +1046,7 @@ mod tests {
         let mut actor = view();
         actor.me.hp = 1;
         for id in 0..32 {
-            actor.inbox.push(InboxMessage { id: MessageId(id), from: PlayerId(id + 1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Friend), via: None });
+            actor.inbox.push(InboxMessage { id: MessageId(id), from: PlayerId(id + 1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Friend), via: None, appeal: 0 });
         }
         let turn = decide(&actor, &content);
         assert!(turn.acts.len() <= MAX_ACTS_PER_TURN);
@@ -1057,7 +1057,7 @@ mod tests {
     fn essential_purchase_precedes_replies_when_the_inbox_is_full() {
         let mut content = pack();
         let mut actor = view();
-        for id in 0..32 { actor.inbox.push(InboxMessage { id: MessageId(id), from: PlayerId(id + 1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Friend), via: None }); }
+        for id in 0..32 { actor.inbox.push(InboxMessage { id: MessageId(id), from: PlayerId(id + 1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Friend), via: None, appeal: 0 }); }
         let purchase = Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 };
         let turn = finish_turn(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, vec![purchase.clone()], Action::Wait { minutes: 1 });
         assert_eq!(turn.acts[0], purchase);
@@ -1092,7 +1092,7 @@ mod tests {
         assert!(actor.mind.intention.is_none());
         actor.me.col = 100;
         actor.beliefs.clear();
-        actor.inbox.push(InboxMessage { id: MessageId(0), from: actor.here.players[0].player, time: now(&subjective(&actor,&mut content)), content: MessageContent::Proposal(Proposal::Exchange { give: Bundle { goods: vec![Good::Fact { fact: FactRef { kind: FactKindId(1), a: 1, b: 0 } }] }, want: Bundle { goods: vec![Good::Col { amount: 30 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }), via: None });
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: actor.here.players[0].player, time: now(&subjective(&actor,&mut content)), content: MessageContent::Proposal(Proposal::Exchange { give: Bundle { goods: vec![Good::Fact { fact: FactRef { kind: FactKindId(1), a: 1, b: 0 } }] }, want: Bundle { goods: vec![Good::Col { amount: 30 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }), via: None, appeal: 0 });
         actor.mind.last_review_day = None;
         actor.mind = review(&actor, &content);
         assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::Exchange { give, want, .. }, .. } if give.goods == vec![Good::Col { amount: 30 }] && matches!(want.goods[0], Good::Fact { .. }))));
@@ -1101,7 +1101,7 @@ mod tests {
     #[test]
     fn urgent_inn_recovery_reserves_its_quote_before_optional_potions() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 50, buy_price: 50, sell_price: 0 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 50, buy_price: 50, sell_price: 0, weapon_type: None });
         let mut actor = view();
         actor.mind = review(&actor, &content);
         let intention = actor.mind.intention.clone();
@@ -1122,7 +1122,7 @@ mod tests {
     #[test]
     fn poor_recovery_sells_only_enough_surplus_to_pay_the_observed_inn_quote() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
         content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 2)], base_success: Permille::ONE });
         let mut actor = view();
         actor.me.col = 0;
@@ -1160,7 +1160,7 @@ mod tests {
         let mut content = pack();
         content.population.potion = ItemKindId(1);
         for (id, kind) in [(0, ItemKind::Material), (1, ItemKind::Consumable)] {
-            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 50, sell_price: 25 });
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 50, sell_price: 25, weapon_type: None });
         }
         content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 4)], base_success: Permille::ONE });
         content.goals[0].complete = "ongoing".into();
@@ -1189,7 +1189,7 @@ mod tests {
     #[test]
     fn a_vendor_sale_can_fund_income_without_selling_reserved_upgrade_materials() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
         content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 2)], base_success: Permille::ONE });
         content.goals[0].complete = "wallet-at-least".into();
         content.verbs[1].name = "sell".into();
@@ -1237,7 +1237,7 @@ mod tests {
         let mut content = pack();
         content.population.potion = ItemKindId(2);
         for (id, kind, defense, price) in [(0, ItemKind::Armor, 6, 150), (1, ItemKind::Armor, 12, 700), (2, ItemKind::Consumable, 0, 50)] {
-            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 0 });
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 0, weapon_type: None });
         }
         content.curves.push(CurveDef { id: CurveId(content.curves.len() as u16), name: "armor-value".into(), curve: Curve::new(&[(0, 0), (6, 1000), (20, 1000)]).unwrap() });
         let curve = content.curves.last().unwrap().id;
@@ -1276,7 +1276,7 @@ mod tests {
     fn a_stronger_owned_quest_weapon_replaces_the_starting_weapon_by_effective_attack() {
         let mut content = pack();
         for (id, attack, per_plus) in [(0, 20, 4), (1, 32, 5)] {
-            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("blade-{id}"), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack, defense: 0, per_plus, max_plus: 8, durability: 120, heal: 0, buy_price: 0, sell_price: 0 });
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("blade-{id}"), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack, defense: 0, per_plus, max_plus: 8, durability: 120, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None });
         }
         let mut actor = view();
         actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 100 });
@@ -1294,7 +1294,7 @@ mod tests {
     fn owned_armor_uses_base_defense_and_does_not_delay_broken_weapon_repairs() {
         let mut content = pack();
         for (id, kind, defense) in [(0, ItemKind::Weapon, 0), (1, ItemKind::Armor, 6), (2, ItemKind::Armor, 12)] {
-            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 20, defense, per_plus: 1, max_plus: 1, durability: 0, heal: 0, buy_price: 0, sell_price: 0 });
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 20, defense, per_plus: 1, max_plus: 1, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None });
         }
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
@@ -1310,9 +1310,9 @@ mod tests {
     #[test]
     fn a_weaponless_agent_buys_a_visible_replacement_then_equips_it() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
         content.population.potion = ItemKindId(1);
-        content.items.push(ItemKindDef { id: ItemKindId(1), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 100, buy_price: 20, sell_price: 5 });
+        content.items.push(ItemKindDef { id: ItemKindId(1), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 100, buy_price: 20, sell_price: 5, weapon_type: None });
         let mut actor = view();
         actor.me.col = 100;
         actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 100, sell_price: 25 }], buyback: vec![], services: vec![] });
@@ -1350,7 +1350,7 @@ mod tests {
         let mut content = pack();
         content.population.potion = ItemKindId(1);
         for (id, name, kind, price) in [(0, "page", ItemKind::Page, 100), (1, "potion", ItemKind::Consumable, 20)] {
-            content.items.push(ItemKindDef { id: ItemKindId(id), name: name.into(), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 0 });
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: name.into(), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 0, weapon_type: None });
         }
         content.verbs[1].name = "buy".into();
         content.verbs[1].resolver = "buy".into();
@@ -1388,7 +1388,7 @@ mod tests {
     #[test]
     fn a_weapon_return_pending_from_a_smith_prevents_unarmed_dangerous_work() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
         let mut actor = view();
         actor.me.col = 0;
         actor.mind = review(&actor, &content);

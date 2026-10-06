@@ -45,7 +45,7 @@ impl World {
         let beliefs=&self.players[player.index()].beliefs;
         let existing=beliefs.binary_search_by_key(&incoming.key,|b|b.key);
         let changed=existing.is_err()||existing.is_ok_and(|i|{let old=&beliefs[i];old.value!=incoming.value||old.confidence!=incoming.confidence||old.source!=incoming.source||old.hops!=incoming.hops||old.contested!=incoming.contested});
-        let limit=usize::from(self.content.tuning.belief_limit);
+        let limit=self.belief_limit(player);
         let kind_count=beliefs.partition_point(|b|b.key.kind<=kind_id)-beliefs.partition_point(|b|b.key.kind<kind_id);
         // Replacing a retained key cannot increase either bound. Overfull pinned sets
         // still need eviction when a friendship or intention stops protecting them.
@@ -284,7 +284,8 @@ impl World {
 
     fn send_proposal_message(&mut self,from:PlayerId,to:PlayerId,commitment:CommitmentId) {
         let id=MessageId(u32::try_from(self.messages.len()).expect("messages fit"));
-        self.messages.push(Message {id,from,to,created:self.time,commitment,read:false});self.players[to.index()].inbox.push(id);
+        let appeal=i8::try_from(self.stat(from,Stat::Persuasion,0).clamp(i32::from(i8::MIN),i32::from(i8::MAX))).expect("clamped to fit");
+        self.messages.push(Message {id,from,to,created:self.time,commitment,read:false,appeal});self.players[to.index()].inbox.push(id);
         if let Some(episode)=self.players[to.index()].activity.as_ref().filter(|activity|matches!(activity.action,Action::Wait {..})).map(|activity|activity.id) {
             let mut waiting:Vec<_>=self.group_members(to).into_iter().filter(|member|self.players[member.index()].activity.as_ref().is_some_and(|activity|activity.id==episode&&matches!(activity.action,Action::Wait {..}))).collect();
             let leader=self.group_leader(to).unwrap_or(to);waiting.sort_by_key(|&member|(member!=leader,member));
@@ -499,7 +500,7 @@ impl World {
     fn bundle_fits(&self,receiver:PlayerId,incoming:&Bundle,outgoing:Option<&Bundle>)->bool {
         let p=&self.players[receiver.index()];let mut wallet=i64::from(p.wallet);let mut stacks:BTreeMap<ItemKindId,i64>=p.inventory.iter().map(|(k,q)|(*k,i64::from(*q))).collect();let mut unique=p.unique_items.len() as i64;
         for (bundle,sign) in [(outgoing,-1),(Some(incoming),1)] {if let Some(bundle)=bundle {for good in &bundle.goods {match good {Good::Col {amount}=>wallet+=sign*i64::from(*amount),Good::Items {kind,qty}=>*stacks.entry(*kind).or_default()+=sign*i64::from(*qty),Good::Item {..}=>unique+=sign,Good::Fact {..}=>{}}}}}
-        (0..=i64::from(u32::MAX)).contains(&wallet)&&stacks.values().all(|q|(0..=i64::from(u16::MAX)).contains(q))&&(0..=16).contains(&unique)&&stacks.values().filter(|q|**q>0).count()<=24
+        (0..=i64::from(u32::MAX)).contains(&wallet)&&stacks.values().all(|q|(0..=i64::from(u16::MAX)).contains(q))&&(0..=16).contains(&unique)&&stacks.values().filter(|q|**q>0).count()<=crate::conditions::stack_kinds(&self.content,p)
     }
 
     // Both sides are validated before either mutates, so duplicate goods cannot spend collateral twice.
@@ -792,10 +793,10 @@ mod tests {
     fn fixture()->World {
         let mut c=Content::empty("social-tests");
         c.skills.push(SkillDef {id:SkillId(0),name:"combat".into()});
-        c.population.count=3;c.population.wallet=300;c.population.potion=ItemKindId(1);c.names=vec!["One".into(),"Two".into(),"Three".into()];
+        c.population.count=3;c.population.wallet=300;c.population.potion=ItemKindId(1);c.names=vec!["One".into(),"Two".into(),"Three".into()];c.give_blank_background();
         c.tuning.conflicting_evidence_divisor=2;c.tuning.misinformation_trust_divisor=5;c.tuning.hp_base=100;c.tuning.xp_per_level=100;c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.max_episode_minutes=240;c.tuning.confidence_tell=600;c.tuning.hop_decay=900;c.tuning.gossip_facts=3;c.tuning.raid_min_size=2;
         for raw in 0..2 {c.locations.push(LocationDef {id:LocationId(raw),name:format!("Town {raw}"),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![(0,60)],monument:false});}
-        for (raw,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Material)] {c.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("Item {raw}"),kind,rarity:a2_content::ItemRarity::Common,attack:1,defense:0,per_plus:1,max_plus:8,durability:100,heal:0,buy_price:1,sell_price:1});}
+        for (raw,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Material)] {c.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("Item {raw}"),kind,rarity:a2_content::ItemRarity::Common,attack:1,defense:0,per_plus:1,max_plus:8,durability:100,heal:0,buy_price:1,sell_price:1, weapon_type: None});}
         for (raw,name,args,value,truth) in [(0,"zone-danger",vec![FactType::Location],FactType::Level,Some("zone-danger")),(1,"reputation",vec![FactType::Player,FactType::Aspect],FactType::Opinion,None),(2,"raid-meeting",vec![FactType::Boss,FactType::Location],FactType::Time,Some("raid-meeting")),(3,"raid-organizer",vec![FactType::Boss],FactType::Player,Some("raid-organizer"))] {c.facts.push(FactKindDef {id:FactKindId(raw),name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:truth.map(str::to_owned),track:true,floor:1,cap:256});}
         for (raw,name,trust,memory) in [(0,"misinformed-me",0,true),(1,"commitment-kept",40,true),(2,"commitment-broken",-150,true),(3,"withdrew-in-advance",-50,false),(4,"conversation",0,false),(5,"fair-trade",20,false),(6,"refused-my-proposal",0,false)] {c.rel_rules.push(RelRuleDef {id:RelRuleId(raw),name:name.into(),trust,affinity:0,respect:0,familiarity:10,memory});c.memory_kinds.push(MemoryKindDef {id:MemoryKindId(raw),name:name.into()});}
         for (raw,name) in ["misinformed","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-void","commitment-refused","fair-trade","friend-added","party-formed","party-left","raid-announced","raid-formed","conversation","fact-sold","guide-sold","item-transferred","fact-learned","raid-left","death"].iter().enumerate() {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(raw as u16),name:(*name).into(),significance:1,template:"{p0}".into(),magnitude_curve:None});}
@@ -1285,7 +1286,7 @@ mod tests {
     #[test]
     fn paid_knowledge_bundle_records_actual_payment_without_allocating_it_per_fact_or_guide() {
         let mut w=fixture();let first=FactKey {kind:FactKindId(0),a:0,b:0};let second=FactKey {kind:FactKindId(0),a:1,b:0};let mut known=belief(3,1000,Source::Observed);known.key=second;w.learn(PlayerId(0),known);
-        std::sync::Arc::make_mut(&mut w.content).items.push(ItemKindDef {id:ItemKindId(2),name:"Guide".into(),kind:ItemKind::Guide, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:10,sell_price:1});let guide=w.create_item(ItemKindId(2),PlayerId(0));
+        std::sync::Arc::make_mut(&mut w.content).items.push(ItemKindDef {id:ItemKindId(2),name:"Guide".into(),kind:ItemKind::Guide, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:10,sell_price:1, weapon_type: None});let guide=w.create_item(ItemKindId(2),PlayerId(0));
         for (name,template) in [("fact-sold","{p0} sold information to {p1} as part of an exchange paying {value} col."),("guide-sold","{p0} sold a guide to {p1} as part of an exchange paying {value} col.")] {std::sync::Arc::make_mut(&mut w.content).chronicle_kinds.iter_mut().find(|kind|kind.name==name).unwrap().template=template.into();}
         exchange_at_next_minute(&mut w,Bundle {goods:vec![Good::Fact {fact:first.into()},Good::Fact {fact:second.into()},Good::Item {item:guide},Good::Col {amount:2}]},Bundle {goods:vec![Good::Col {amount:5},Good::Col {amount:8}]});
         assert_eq!((w.players[0].wallet,w.players[1].wallet),(311,289));assert_eq!(w.items[guide.index()].owner,ItemOwner::Player(PlayerId(1)));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);
@@ -1305,7 +1306,7 @@ mod tests {
     fn paid_knowledge_sales_count_transactions_not_gifts_assets_or_failed_attempts_and_reset_by_week() {
         let mut w=fixture();let key=FactKey {kind:FactKindId(0),a:0,b:0};let second=FactKey {kind:FactKindId(0),a:1,b:0};let mut known=belief(3,1000,Source::Observed);known.key=second;w.learn(PlayerId(0),known);
         let fact=Good::Fact {fact:key.into()};exchange_at_next_minute(&mut w,Bundle {goods:vec![fact.clone()]},Bundle {goods:Vec::new()});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);assert!(!w.chronicle.iter().any(|e|w.content.chronicle_kinds[e.kind.index()].name=="fact-sold"));
-        std::sync::Arc::make_mut(&mut w.content).items.push(ItemKindDef {id:ItemKindId(2),name:"Guide".into(),kind:ItemKind::Guide, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:10,sell_price:1});let gifted=w.create_item(ItemKindId(2),PlayerId(0));exchange_at_next_minute(&mut w,Bundle {goods:vec![Good::Item {item:gifted}]},Bundle {goods:vec![Good::Col {amount:0}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);assert!(!w.chronicle.iter().any(|e|w.content.chronicle_kinds[e.kind.index()].name=="guide-sold"));let guide=w.create_item(ItemKindId(2),PlayerId(0));w.items[guide.index()].facts=w.players[0].beliefs.clone();
+        std::sync::Arc::make_mut(&mut w.content).items.push(ItemKindDef {id:ItemKindId(2),name:"Guide".into(),kind:ItemKind::Guide, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:10,sell_price:1, weapon_type: None});let gifted=w.create_item(ItemKindId(2),PlayerId(0));exchange_at_next_minute(&mut w,Bundle {goods:vec![Good::Item {item:gifted}]},Bundle {goods:vec![Good::Col {amount:0}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);assert!(!w.chronicle.iter().any(|e|w.content.chronicle_kinds[e.kind.index()].name=="guide-sold"));let guide=w.create_item(ItemKindId(2),PlayerId(0));w.items[guide.index()].facts=w.players[0].beliefs.clone();
         exchange_at_next_minute(&mut w,Bundle {goods:vec![fact.clone(),Good::Fact {fact:second.into()},Good::Item {item:guide}]},Bundle {goods:vec![Good::Col {amount:10}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);assert_eq!(w.observe(PlayerId(1)).me.knowledge_sales_this_week,0);assert_eq!(w.items[guide.index()].owner,ItemOwner::Player(PlayerId(1)));
         let start=w.time.plus_minutes(1);w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![fact.clone()]},want:Bundle {goods:vec![Good::Col {amount:20}]},at:LocationId(0),window:Window {start,end:start.plus_minutes(30)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let wallet=w.players[1].wallet;w.players[1].wallet=0;w.money_sinks+=u64::from(wallet);w.time=start;w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);w.players[1].wallet=wallet;w.money_sinks-=u64::from(wallet);w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,2);w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,2);
         w.time=SimTime(7*a2_base::time::MINUTES_PER_DAY-a2_base::time::T0_MINUTE_OF_DAY);assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);exchange_at_next_minute(&mut w,Bundle {goods:vec![fact]},Bundle {goods:vec![Good::Col {amount:10}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);

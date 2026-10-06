@@ -18,8 +18,10 @@ pub mod bridge;
 mod boss;
 mod social;
 mod conditions;
+pub mod sheet;
 pub use world::World;
 pub use state::*;
+pub use sheet::Sheet;
 
 #[cfg(test)]
 mod tests;

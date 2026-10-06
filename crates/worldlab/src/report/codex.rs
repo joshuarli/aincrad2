@@ -280,7 +280,7 @@ impl<'a> Ctx<'a> {
             (stat,kind)=>{
                 let (lead,more,less)=stat_words(stat);
                 let lead=match stat {Stat::HabitGain(habit)=>self.the(Term::Habit(habit)).say(format!(" {lead}")),_=>Prose::new(lead)};
-                let by=if kind==ModifierKind::Flat&&matches!(stat,Stat::Persuasion|Stat::LeisureNeed|Stat::ComfortNeed) {count(amount.abs(),"point")} else {percent(amount.abs())};
+                let by=if kind==ModifierKind::Flat&&matches!(stat,Stat::Persuasion|Stat::LeisureNeed|Stat::ComfortNeed|Stat::Carry|Stat::BeliefCapacity|Stat::Haggle) {count(amount.abs(),"point")} else {percent(amount.abs())};
                 let said=lead.say(format!(" {by} {}",if amount>0 {more} else {less}));
                 match stat {
                     Stat::StressGainFrom(cause)=>said.say(format!(" from {}",stress_cause_name(cause))),
@@ -882,6 +882,9 @@ fn stat_words(stat:Stat)->(&'static str,&'static str,&'static str) {
         Stat::WarmthGain=>("warms to people","faster","slower"),Stat::Persuasion=>("persuades","better","worse"),
         Stat::ComfortNeed=>("needs","more comfort","less comfort"),Stat::Speed(_)=>("works","faster","slower"),
         Stat::HabitGain(_)=>("takes hold","faster","slower"),Stat::Fight(_)=>("fights","better","worse"),
+        Stat::XpGain=>("gains experience","faster","slower"),Stat::ProficiencyGain(_)=>("learns a skill","faster","slower"),Stat::FamilyGain(_)=>("learns a kind of weapon","faster","slower"),
+        Stat::Carry=>("carries","more","less"),Stat::BeliefCapacity=>("remembers","more","less"),Stat::Haggle=>("bargains","better","worse"),
+        Stat::Reach(_)=>("searches","better","worse"),Stat::Yield(_)=>("finds","more","less"),
     }
 }
 fn stress_cause_name(cause:StressCause)->&'static str {

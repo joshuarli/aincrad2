@@ -184,6 +184,8 @@ pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &I
         if let Some(greed) = greed { terms.push(Reason { reference: ReasonRef::Trait(greed.kind), weight: motivation }); }
         else { assert_eq!(motivation, 0, "absent commercial trait cannot add motivation"); }
     }
+    // A proposal put well is worth more than the same proposal put badly.
+    if message.appeal != 0 { terms.push(Reason { reference: ReasonRef::Appeal(message.from), weight: i32::from(message.appeal) * i32::from(content.tuning.persuasion_weight) }); }
     let mut risk = match proposal {
         Proposal::PartyInvite if view.me.party.is_some() || view.me.raid.is_some() => i32::from(content.tuning.proposal_threshold) + 1000,
         Proposal::Friend if edge.is_some_and(|edge| edge.friend) => i32::from(content.tuning.proposal_threshold) + 1000,
@@ -264,7 +266,7 @@ mod tests {
         let sender=PlayerId(1);
         actor.relationships.push(RelationshipStatus {player:sender,trust:0,affinity:0,respect:0,familiarity:Permille::ONE,friend:false,
             memories:vec![MemoryStatus {kind:"broken-promise".into(),event:EventId(3),time:SimTime::ZERO,weight:70,text:"broken promise".into()}]});
-        actor.inbox.push(InboxMessage {id:MessageId(9),from:sender,time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::Friend),via:None});
+        actor.inbox.push(InboxMessage {id:MessageId(9),from:sender,time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::Friend),via:None, appeal: 0});
         let expected=trace(&actor,&content).proposals.into_iter().find(|proposal|proposal.message==MessageId(9)).unwrap().terms;
         assert_eq!(expected.len(),1);assert_eq!(expected[0].weight,-70);
         assert_eq!(reply_reasons(&actor,&content,MessageId(9)),expected);
@@ -276,7 +278,7 @@ mod tests {
         let content = pack();
         let mut actor = view();
         let other = PlayerId(1);
-        actor.inbox.push(InboxMessage { id: MessageId(0), from: other, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None });
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: other, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None, appeal: 0 });
         assert!(trace(&actor, &content).proposals[0].accept);
         actor.relationships.push(RelationshipStatus { player: other, familiarity: Permille::ZERO, affinity: 0, trust: 0, respect: 0, friend: true, memories: vec![MemoryStatus { kind: "commitment-broken".into(), event: EventId(7), time: SimTime::ZERO, weight: 800, text: "failed to attend".into() }] });
         let scored = &trace(&actor, &content).proposals[0];
@@ -290,11 +292,11 @@ mod tests {
         let mut content = pack();
         content.tuning.proposal_threshold = 50;
         content.facts[1].price = 200;
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "guide".into(), kind: ItemKind::Guide, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "guide".into(), kind: ItemKind::Guide, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None });
         let mut actor = view();
         let seller = PlayerId(1);
         let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Item { item: ItemId(7) }] }, want: Bundle { goods: vec![Good::Col { amount: 40 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) };
-        actor.inbox.push(InboxMessage { id: MessageId(0), from: seller, time: SimTime::ZERO, content: MessageContent::Proposal(proposal.clone()), via: None });
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: seller, time: SimTime::ZERO, content: MessageContent::Proposal(proposal.clone()), via: None, appeal: 0 });
         let fact = FactRef { kind: FactKindId(1), a: 9, b: 0 };
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: seller, recipient: (actor.me.id), proposal, state: CommitmentState::Proposed, obligations: vec![], window: None, location: None,
             offered_items: vec![OfferedItem { item: ItemId(7), kind: ItemKindId(0), plus: 0, durability: 0, facts: vec![fact], author: None }] });
@@ -307,13 +309,13 @@ mod tests {
     fn fair_material_trade_accepts_surplus_and_protects_the_buyers_own_upgrade_needs() {
         let mut content = pack();
         content.tuning.proposal_threshold = 400;
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "material".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "material".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
         content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 2)], base_success: Permille::ONE });
         let mut actor = view();
         actor.mind.traits.push(TraitStatus { kind: TraitId(3), value: Permille::new(500) });
         actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0 });
         let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: 10 }] }, want: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 2 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) };
-        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(proposal), via: None });
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(proposal), via: None, appeal: 0 });
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: true }));
         actor.me.inventory[0].qty = 2;
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
@@ -394,14 +396,14 @@ mod tests {
         let content = pack();
         let mut actor = view();
         actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: (actor.me.id), members: vec![], next_action: None });
-        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None });
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None, appeal: 0 });
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
     }
 
     #[test]
     fn a_selected_vendor_sale_prevents_an_optional_trade_pledging_the_same_stack() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "hide".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 4 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "hide".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 4, weapon_type: None });
         content.goals[0].complete = "ongoing".into();
         content.verbs[1].name = "sell".into();
         content.verbs[1].resolver = "sell".into();
@@ -427,14 +429,14 @@ mod tests {
     #[test]
     fn fair_payment_for_the_sole_training_weapon_does_not_cover_lost_progress() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "weapon".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 10, defense: 0, per_plus: 0, max_plus: 1, durability: 100, heal: 0, buy_price: 100, sell_price: 50 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "weapon".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 10, defense: 0, per_plus: 0, max_plus: 1, durability: 100, heal: 0, buy_price: 100, sell_price: 50, weapon_type: None });
         content.tuning.proposal_threshold = 400;
         let mut actor = view();
         actor.mind = review(&actor, &content);
         actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 100 });
         actor.me.inventory.push(InventoryEntry { item: Some(ItemId(0)), kind: actor.me.weapon.as_ref().unwrap().kind, qty: 1, plus: 0, durability: 100 });
         actor.mind.traits.push(TraitStatus { kind: TraitId(3), value: Permille::new(500) });
-        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: 100 }] }, want: Bundle { goods: vec![Good::Item { item: ItemId(0) }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }), via: None });
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: 100 }] }, want: Bundle { goods: vec![Good::Item { item: ItemId(0) }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }), via: None, appeal: 0 });
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
     }
 
@@ -442,8 +444,8 @@ mod tests {
     fn a_ready_commission_uses_a_safe_workshop_then_returns_to_the_unsafe_meeting() {
         let mut content = pack();
         content.tuning.obligation_base = 2000;
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
-        content.items.push(ItemKindDef { id: ItemKindId(1), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(1), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
         content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 4)], base_success: Permille::ONE });
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
@@ -480,7 +482,7 @@ mod tests {
     fn accepting_one_party_invitation_defers_travel_and_declines_the_other() {
         let mut content = pack();
         let mut actor = view();
-        for id in 0..2 { actor.inbox.push(InboxMessage { id: MessageId(id), from: PlayerId(id + 1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None }); }
+        for id in 0..2 { actor.inbox.push(InboxMessage { id: MessageId(id), from: PlayerId(id + 1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None, appeal: 0 }); }
         let turn = finish_turn(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, vec![], Action::Travel { to: LocationId(1) });
         assert_eq!(turn.acts.iter().filter(|act| matches!(act, Act::Reply { accept: true, .. })).count(), 1);
         assert!(matches!(turn.action, Action::Wait { .. }));
@@ -676,7 +678,7 @@ mod tests {
     #[test]
     fn commissions_cannot_pledge_the_same_unique_weapon_to_different_smiths() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
         let mut actor = view();
         actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 12, plus: 0, durability: 0 });
         let proposal = Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) };
@@ -690,9 +692,9 @@ mod tests {
     #[test]
     fn a_pending_commission_return_preserves_payment_before_replacement_shopping() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25 });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
         content.population.potion = ItemKindId(1);
-        content.items.push(ItemKindDef { id: ItemKindId(1), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 100, buy_price: 20, sell_price: 5 });
+        content.items.push(ItemKindDef { id: ItemKindId(1), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 100, buy_price: 20, sell_price: 5, weapon_type: None });
         let mut actor = view();
         actor.me.col = 100;
         actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 100, sell_price: 25 }], buyback: vec![], services: vec![] });
@@ -1018,7 +1020,7 @@ mod tests {
         for id in 10..50 {
             actor.here.players.push(PerceivedPlayer { player: PlayerId(id), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         }
-        actor.inbox.push(InboxMessage { id: MessageId(0), from: actor.here.players[0].player, time: now(&subjective(&actor,&mut content)), content: MessageContent::Proposal(Proposal::Friend), via: None });
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: actor.here.players[0].player, time: now(&subjective(&actor,&mut content)), content: MessageContent::Proposal(Proposal::Friend), via: None, appeal: 0 });
         let bounded = finish_decision(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, vec![], Action::Wait { minutes: 60 }, false, true).0;
         assert_eq!(bounded.acts.len(), MAX_ACTS_PER_TURN);
         assert!(matches!(bounded.acts[0], Act::Reply { message: MessageId(0), .. }));

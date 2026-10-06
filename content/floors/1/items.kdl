@@ -40,6 +40,7 @@ world {
     item "Recruit's Practice Blade" {
         rarity "poor"
         kind "weapon"
+        weapon-type "sword"
         attack 20
         per-plus 4
         max-plus 6
@@ -51,6 +52,7 @@ world {
     item "Anneal Blade" {
         rarity "rare"
         kind "weapon"
+        weapon-type "sword"
         attack 32
         per-plus 5
         max-plus 8
@@ -62,6 +64,7 @@ world {
     item "Tolbana Iron Sword" {
         rarity "uncommon"
         kind "weapon"
+        weapon-type "sword"
         attack 30
         per-plus 4
         max-plus 6

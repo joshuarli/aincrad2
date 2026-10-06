@@ -1,0 +1,64 @@
+pack "world"
+
+// The kinds of weapon a person can hold. A weapon is of one of them, an aptitude is for
+// one of them, and each is the battle pack's weapon family of the same name.
+
+weapon-type "curved-sword" {
+    title "Curved sword"
+}
+
+weapon-type "greataxe" {
+    title "Two-handed axe"
+}
+
+weapon-type "greatsword" {
+    title "Two-handed sword"
+}
+
+weapon-type "halberd" {
+    title "Halberd"
+}
+
+weapon-type "hammer" {
+    title "Hammer"
+}
+
+weapon-type "hand-axe" {
+    title "Hand axe"
+}
+
+weapon-type "katana" {
+    title "Katana"
+}
+
+weapon-type "knife" {
+    title "Knife"
+}
+
+weapon-type "mace" {
+    title "Mace"
+}
+
+weapon-type "rapier" {
+    title "Rapier"
+}
+
+weapon-type "spear" {
+    title "Spear"
+}
+
+weapon-type "staff" {
+    title "Staff"
+}
+
+weapon-type "sword" {
+    title "One-handed sword"
+}
+
+weapon-type "unarmed" {
+    title "Bare hands"
+}
+
+weapon-type "war-pick" {
+    title "War pick"
+}

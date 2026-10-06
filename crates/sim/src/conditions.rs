@@ -1,6 +1,6 @@
 //! What a person is carrying for the moment: timed conditions and the habits that grow
-//! on them, and through both, the person's stats. A condition ends by one scheduled
-//! event; nothing here is polled.
+//! on them, and through those and the person's sheet, the person's stats. A condition
+//! ends by one scheduled event; nothing here is polled.
 
 use a2_base::ids::*;
 use a2_base::SimTime;
@@ -11,16 +11,48 @@ use a2_content::stats::{ModifierDef,Stat};
 use crate::World;
 use crate::state::*;
 
-/// Everything that modifies a person's stats, each with the level it is held at. Every
-/// reader of a stat goes through this one list, so a new kind of source is added here.
-fn modifier_sources<'a>(content:&'a Content,player:&'a Player)->impl Iterator<Item=(&'a [ModifierDef],u8)> {
-    player.conditions.iter().map(|held|(content.conditions[held.kind.index()].modifiers.as_slice(),held.grade))
+/// Everything that modifies a person's stats, each with the level it is held at: the
+/// traits of their sheet and the conditions on them. Every reader of a stat goes through
+/// this one list, so a new kind of source is added here.
+fn modifier_sources<'a>(content:&'a Content,traits:impl Iterator<Item=(TraitId,u8)>+'a,conditions:impl Iterator<Item=(ConditionId,u8)>+'a)->impl Iterator<Item=(&'a [ModifierDef],u8)>+'a {
+    traits.map(|(kind,level)|(content.traits[kind.index()].modifiers.as_slice(),level)).chain(conditions.map(|(kind,grade)|(content.conditions[kind.index()].modifiers.as_slice(),grade)))
+}
+
+/// A person's value of `stat` over `base`, from what they hold. A decision reads its own
+/// stats through this, from its view of itself; the world reads anyone's.
+pub(crate) fn stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>,conditions:impl Iterator<Item=(ConditionId,u8)>,stat:Stat,base:i32)->i32 {
+    a2_content::stats::modified(stat,base,modifier_sources(content,traits,conditions))
+}
+pub(crate) fn player_stat(content:&Content,player:&Player,stat:Stat,base:i32)->i32 {
+    stat_of(content,player.sheet.traits.iter().copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
+}
+/// How many kinds of stack this person can carry: the ordinary load, more or fewer by what they can carry.
+pub(crate) fn stack_kinds(content:&Content,player:&Player)->usize {
+    let kinds=STACK_KINDS+i64::from(player_stat(content,player,Stat::Carry,0))*i64::from(content.tuning.carry_kinds_per_point);
+    usize::try_from(kinds.clamp(MIN_STACK_KINDS,MAX_STACK_KINDS)).expect("a bounded load fits")
+}
+/// A price with `points` of haggling taken off it (`sign` -1) or put on it (`sign` 1), each worth `step` permille.
+fn haggled(price:u32,points:i32,step:u16,sign:i64)->u32 {
+    u32::try_from(mul_div(i64::from(price),(1000+sign*i64::from(points)*i64::from(step)).max(0),1000)).expect("a haggled price fits")
 }
 
 impl World {
     /// A person's value of `stat` over `base`. With nothing on them that touches it, this is `base`.
-    pub fn stat(&self,player:PlayerId,stat:Stat,base:i32)->i32 {
-        a2_content::stats::modified(stat,base,modifier_sources(&self.content,&self.players[player.index()]))
+    pub fn stat(&self,player:PlayerId,stat:Stat,base:i32)->i32 {player_stat(&self.content,&self.players[player.index()],stat,base)}
+
+    /// How many beliefs this person holds at most: the pack's limit, more or fewer by their memory.
+    pub(crate) fn belief_limit(&self,player:PlayerId)->usize {
+        let limit=i64::from(self.content.tuning.belief_limit)+i64::from(self.stat(player,Stat::BeliefCapacity,0))*i64::from(self.content.tuning.belief_capacity_step);
+        usize::try_from(limit.clamp(0,MAX_BELIEFS)).expect("a bounded limit fits")
+    }
+    /// What a system vendor charges this person for something it lists at `price`, and
+    /// what it pays them for something it buys at `price`: haggling moves both their way.
+    pub(crate) fn vendor_charge(&self,player:PlayerId,price:u32)->u32 {haggled(price,self.stat(player,Stat::Haggle,0),self.content.tuning.haggle_step,-1)}
+    pub(crate) fn vendor_payment(&self,player:PlayerId,price:u32)->u32 {haggled(price,self.stat(player,Stat::Haggle,0),self.content.tuning.haggle_step,1)}
+    /// A skill's proficiency as far as it reaches for this person in what it finds or makes.
+    pub(crate) fn reach(&self,player:PlayerId,skill:SkillName)->u16 {
+        let Some(id)=self.content.runtime.skill(skill) else {return 0;};
+        u16::try_from(mul_div(i64::from(self.skill(player,skill)),self.rate(player,Stat::Reach(id)),1000).min(1000)).expect("a proficiency fits")
     }
 
     /// A rate-like stat as a share of the ordinary rate, permille, never negative.
@@ -282,13 +314,15 @@ mod tests {
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
         let named=|name:&str|content.conditions.iter().find(|condition|condition.name==name).unwrap();
         let (fed,peckish,hungry)=(named("well-fed"),named("peckish"),named("hungry"));
+        // Whatever this person's sheet does to how they tire, the meal's share is added to it.
+        let own=world.stat(P,Stat::FatigueRate,1000);
         world.apply_condition(P,fed.id,3);
         let mut now=u32::from(fed.lasts_minutes);
-        assert_eq!(world.stat(P,Stat::FatigueRate,1000),1000-45);
+        assert_eq!(world.stat(P,Stat::FatigueRate,1000),own-45);
         world.run_until(SimTime(now));assert_eq!(held(&world),[(peckish.id,1,now+u32::from(peckish.lasts_minutes))]);
         now+=u32::from(peckish.lasts_minutes);
         world.run_until(SimTime(now));assert_eq!(held(&world),[(hungry.id,1,now+u32::from(hungry.lasts_minutes))]);
-        assert_eq!(world.stat(P,Stat::FatigueRate,1000),1030);
+        assert_eq!(world.stat(P,Stat::FatigueRate,1000),own+30);
         world.run_until(SimTime(now+u32::from(hungry.lasts_minutes)));
         assert!(held(&world).is_empty()&&world.queue.is_empty());
     }

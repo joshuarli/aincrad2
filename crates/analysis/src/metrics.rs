@@ -27,6 +27,17 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
             *values.entry(format!("career.{}", world.content.careers[career.index()].name)).or_default() += 1;
         }
     }
+    // Who people are: how many came from each life, how many hold each trait, and how many
+    // sheets do not cost what they were built from, which is none in a sound world.
+    for definition in &content.backgrounds {values.insert(format!("background.{}",definition.name),0);}
+    for definition in content.traits.iter().filter(|definition|definition.family!=a2_content::TraitFamily::Temperament) {values.insert(format!("sheet.trait.{}",definition.name),0);}
+    let mut mismatched=0i64;
+    for player in &world.players {
+        *values.entry(format!("background.{}",content.backgrounds[player.sheet.background.index()].name)).or_default()+=1;
+        for (kind,_) in &player.sheet.traits {*values.entry(format!("sheet.trait.{}",content.traits[kind.index()].name)).or_default()+=1;}
+        mismatched+=i64::from(a2_sim::sheet::cost(content,&player.sheet)!=i32::from(player.sheet.budget));
+    }
+    values.insert("sheet.budget_mismatch".into(),mismatched);
     for event in &world.chronicle {
         let name = &content.chronicle_kinds[event.kind.index()].name;
         *values.entry(format!("events.{name}")).or_default() += 1;

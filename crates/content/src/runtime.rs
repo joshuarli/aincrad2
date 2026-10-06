@@ -160,6 +160,7 @@ names!(TraitName {
     Boldness => "boldness",
     Curiosity => "curiosity",
     Greed => "greed",
+    Longing => "longing",
     Loyalty => "loyalty",
     Sociability => "sociability",
 });
@@ -242,6 +243,7 @@ names!(ScaleName {
     SkillProficiency => "skill-proficiency",
     Stress => "stress",
     SuccessChance => "success-chance",
+    TemperamentLevel => "temperament-level",
     Trust => "trust",
     Warmth => "warmth",
 });

@@ -1,0 +1,196 @@
+pack "world"
+
+// Written out of the content cards, card for card. No import replaces this file.
+// The lives people had outside, and what each brought in with it.
+
+background "middle-schooler" {
+    title "Middle-schooler"
+    ages 12 15
+    cost 2
+    grant "quick-study" level=1
+    comfort-food "curry rice"
+    comfort-food "hamburg steak"
+    comfort-food "omurice"
+    first-line "a {age}-year-old middle-school student whose ordinary week used to be measured in classes, clubs and the train home"
+}
+
+background "high-schooler" {
+    title "High-schooler"
+    ages 15 18
+    cost 3
+    grant "quick-study" level=1
+    grant "aptitude-searching" level=1
+    comfort-food "curry rice"
+    comfort-food "ramen"
+    comfort-food "fried chicken"
+    first-line "a {age}-year-old high-school student used to fitting friends, study and one more obligation into the same day"
+}
+
+background "university-student" {
+    title "University student"
+    ages 18 24
+    cost 3
+    grant "capacious-memory" level=1
+    grant "aptitude-searching" level=1
+    comfort-food "gyudon"
+    comfort-food "curry rice"
+    comfort-food "convenience-store onigiri"
+    first-line "a {age}-year-old university student who had begun living by their own timetable before Aincrad took it away"
+}
+
+background "office-worker" {
+    title "Office worker"
+    ages 22 60
+    cost 3
+    grant "persuasive" level=1
+    grant "sharp-dealer" level=1
+    comfort-food "ramen"
+    comfort-food "tonkatsu"
+    comfort-food "curry rice"
+    first-line "a {age}-year-old office worker accustomed to crowded mornings, late trains and decisions made around other people's calendars"
+}
+
+background "shopkeeper" {
+    title "Shopkeeper"
+    ages 20 65
+    cost 3
+    grant "sharp-dealer" level=1
+    grant "persuasive" level=1
+    comfort-food "grilled mackerel"
+    comfort-food "miso soup"
+    comfort-food "rice"
+    first-line "a {age}-year-old shopkeeper who spent real days remembering faces, prices and what regular customers would ask for next"
+}
+
+background "tradesman" {
+    title "Tradesman"
+    ages 18 65
+    cost 4
+    grant "steady-hands" level=1
+    // grant aptitude-carpentry (level 1) is left out: that trait is not written yet
+    grant "strong-backed" level=1
+    comfort-food "pork cutlet"
+    comfort-food "rice"
+    comfort-food "pickles"
+    first-line "a {age}-year-old tradesman used to measuring twice, carrying their own tools and judging work by whether it held up"
+}
+
+background "cook" {
+    title "Cook"
+    ages 18 65
+    cost 3
+    // grant deft-fingers (level 1) is left out: that trait is not written yet
+    // grant aptitude-cooking (level 1) is left out: that trait is not written yet
+    comfort-food "staff curry"
+    comfort-food "omelette rice"
+    comfort-food "grilled fish"
+    first-line "a {age}-year-old cook who entered Aincrad already thinking in heat, timing and what could be made from what was on hand"
+}
+
+background "nurse" {
+    title "Nurse"
+    ages 20 65
+    cost 4
+    grant "cool-under-pressure" level=1
+    grant "warm-hearted" level=1
+    comfort-food "ochazuke"
+    comfort-food "udon"
+    comfort-food "nikujaga"
+    first-line "a {age}-year-old nurse accustomed to frightened people, interrupted meals and doing the next necessary thing before discussing it"
+}
+
+background "teacher" {
+    title "Teacher"
+    ages 22 65
+    cost 4
+    grant "persuasive" level=1
+    grant "capacious-memory" level=1
+    comfort-food "soba"
+    comfort-food "rice and miso soup"
+    comfort-food "sweet bean buns"
+    first-line "a {age}-year-old teacher whose old work depended on remembering thirty small histories while still keeping the whole room moving"
+}
+
+background "athlete" {
+    title "Athlete"
+    ages 15 35
+    cost 4
+    grant "hardy" level=1
+    grant "light-footed" level=1
+    comfort-food "rice bowls"
+    comfort-food "grilled chicken"
+    comfort-food "udon"
+    first-line "a {age}-year-old competitive athlete used to treating sleep, meals and repetition as part of training rather than time away from it"
+}
+
+background "kendo-club-member" {
+    title "Kendo club member"
+    ages 13 22
+    cost 2
+    grant "aptitude-sword" level=1
+    grant "knack-parry" level=1
+    comfort-food "curry rice"
+    comfort-food "yakisoba"
+    comfort-food "rice balls"
+    first-line "a {age}-year-old kendo-club member who had already spent long evenings repeating footwork and cuts before a sword could kill"
+}
+
+background "programmer" {
+    title "Programmer"
+    ages 18 60
+    cost 4
+    grant "quick-study" level=1
+    grant "capacious-memory" level=1
+    comfort-food "instant ramen"
+    comfort-food "curry rice"
+    comfort-food "gyudon"
+    first-line "a {age}-year-old programmer used to building a working picture from incomplete information and then finding the assumption that broke it"
+}
+
+background "hardcore-gamer" {
+    title "Hardcore gamer"
+    ages 13 45
+    cost 3
+    grant "aptitude-combat" level=1
+    grant "quick-study" level=1
+    comfort-food "pizza toast"
+    comfort-food "cup noodles"
+    comfort-food "curry rice"
+    first-line "a {age}-year-old dedicated gamer who arrived expecting systems to be learnable, optimizable and much less consequential than this one"
+}
+
+background "farmers-child" {
+    title "Farmer's child"
+    ages 12 30
+    cost 4
+    grant "hardy" level=1
+    grant "strong-backed" level=1
+    comfort-food "rice"
+    comfort-food "pickled vegetables"
+    comfort-food "grilled seasonal fish"
+    first-line "a {age}-year-old raised in a farming household where weather, lifting and work that could not be postponed were ordinary parts of a day"
+}
+
+background "retired-worker" {
+    title "Retired worker"
+    ages 55 78
+    cost 3
+    grant "restful-sleeper" level=1
+    grant "field-sense" level=1
+    comfort-food "simmered fish"
+    comfort-food "rice and pickles"
+    comfort-food "green tea with sweets"
+    first-line "a {age}-year-old retiree who had already learned that a slower pace can still be a deliberate one"
+}
+
+background "service-worker" {
+    title "Service worker"
+    ages 18 55
+    cost 4
+    grant "persuasive" level=1
+    // grant deft-fingers (level 1) is left out: that trait is not written yet
+    comfort-food "ramen"
+    comfort-food "fried rice"
+    comfort-food "curry bread"
+    first-line "a {age}-year-old service worker practiced at staying useful through queues, complaints and the small rushes that structure a shift"
+}

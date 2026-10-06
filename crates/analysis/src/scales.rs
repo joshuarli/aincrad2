@@ -44,6 +44,8 @@ pub fn scale(content: &Content, name: ScaleName) -> Scale<'_> {
     let measure = match name {
         ScaleName::BeliefAge => Measure::Days,
         ScaleName::Stress | ScaleName::ArmorProtection => Measure::Plain,
+        // A temperament is read on how far it stands from the middle of its axis.
+        ScaleName::TemperamentLevel => Measure::Of(500),
         ScaleName::BeliefConfidence | ScaleName::Fatigue | ScaleName::Habit | ScaleName::HealthBetweenFights | ScaleName::HomeComfort
             | ScaleName::Respect | ScaleName::SkillProficiency | ScaleName::SuccessChance | ScaleName::Trust | ScaleName::Warmth => Measure::Of(1000),
     };

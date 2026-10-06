@@ -95,7 +95,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + battle.memory_bytes() + bytes(2,size_of::<usize>())
         + table(&links.boss_patterns, vec_backing) + table(&links.boss_drops, vec_backing) + vec_backing(&links.bosses) + vec_backing(&links.prosthetics)
         + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables) + table(&links.techniques, vec_backing)
-        + vec_backing(&links.conditions)
+        + vec_backing(&links.conditions) + vec_backing(&links.family_types)
 }
 
 fn fight_backing(fight: &crate::bridge::FightRecord) -> u64 {
@@ -163,7 +163,7 @@ fn player_backing(player: &Player) -> u64 {
         wake_gen: _, party: _, raid: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, beliefs, relations, commitments, inbox, quests, completed_quests,
-        visited, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits,
+        visited, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
     } = player;
     activity.as_ref().map_or(0, activity_backing)
         + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
@@ -177,7 +177,12 @@ fn player_backing(player: &Player) -> u64 {
         + mind_backing(mind) + last_outcome.as_ref().map_or(0, outcome_backing)
         + cognition_backing(cognition)
         + vec_backing(injuries) + build_backing(build)
-        + vec_backing(conditions) + vec_backing(habits)
+        + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)
+}
+
+fn sheet_backing(sheet: &crate::sheet::Sheet) -> u64 {
+    let crate::sheet::Sheet {background: _, age: _, comfort_food: _, budget: _, traits} = sheet;
+    vec_backing(traits)
 }
 
 fn build_backing(build: &a2_battle::Build) -> u64 {
@@ -243,7 +248,7 @@ fn goal_backing(goal: &a2_protocol::GoalStatus) -> u64 {
 fn reason_backing(reason: &Reason) -> u64 {
     match &reason.reference {
         ReasonRef::Consideration {name,..} => string_backing(name),
-        ReasonRef::Memory {..} | ReasonRef::Trait(_) | ReasonRef::Belief(_) | ReasonRef::Commitment(_) | ReasonRef::Event(_) => 0,
+        ReasonRef::Memory {..} | ReasonRef::Trait(_) | ReasonRef::Belief(_) | ReasonRef::Commitment(_) | ReasonRef::Event(_) | ReasonRef::Appeal(_) => 0,
     }
 }
 
@@ -297,7 +302,7 @@ fn content_backing(content: &Content) -> u64 {
         patterns, bosses, items, upgrades, vendors, quests, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
-        registry_refs, runtime, conditions, habits, scales,
+        registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -331,6 +336,9 @@ fn content_backing(content: &Content) -> u64 {
         + table(conditions, condition_def_backing)
         + table(habits, habit_def_backing)
         + table(scales, scale_def_backing)
+        + table(weapon_types, weapon_type_def_backing)
+        + table(backgrounds, background_def_backing)
+        + table(comfort_foods, string_backing)
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
@@ -355,6 +363,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         knowledge_sales_week_target: _,
         player_upgrade_success_base: _, player_upgrade_skill_divisor: _, smithing_success_gain_multiplier: _,
         conflicting_evidence_divisor: _, misinformation_trust_divisor: _, encounter_group_danger_after: _, encounter_group_danger_cap: _,
+        carry_kinds_per_point: _, belief_capacity_step: _, haggle_step: _, persuasion_weight: _,
     } = value;
     vec_backing(xp_danger)
         + vec_backing(party_xp)
@@ -364,9 +373,9 @@ fn population_def_backing(value: &a2_content::PopulationDef) -> u64 {
     let a2_content::PopulationDef {
         count: _, start: _, start_minute: _, wallet: _, weapon: _,
         potion: _, potion_count: _, combat_skill: _, friend_count: _, friend_min: _, friend_max: _,
-        trait_ranges,
+        trait_ranges, sheet_budget: _, refund_cap: _, flaw_chance: _, flaw_level_two: _, backgrounds, weapon_types, buys,
     } = value;
-    vec_backing(trait_ranges)
+    vec_backing(trait_ranges) + vec_backing(backgrounds) + vec_backing(weapon_types) + vec_backing(buys)
 }
 
 fn location_def_backing(value: &a2_content::LocationDef) -> u64 {
@@ -443,9 +452,19 @@ fn boss_def_backing(value: &a2_content::BossDef) -> u64 {
 fn item_kind_def_backing(value: &a2_content::ItemKindDef) -> u64 {
     let a2_content::ItemKindDef {
         id: _, name, kind: _, rarity: _, attack: _, defense: _, per_plus: _,
-        max_plus: _, durability: _, heal: _, buy_price: _, sell_price: _,
+        max_plus: _, durability: _, heal: _, buy_price: _, sell_price: _, weapon_type: _,
     } = value;
     string_backing(name)
+}
+
+fn weapon_type_def_backing(value: &a2_content::WeaponTypeDef) -> u64 {
+    let a2_content::WeaponTypeDef {id: _, name, title} = value;
+    string_backing(name) + string_backing(title)
+}
+
+fn background_def_backing(value: &a2_content::BackgroundDef) -> u64 {
+    let a2_content::BackgroundDef {id: _, name, title, age_min: _, age_max: _, cost: _, grants, comfort_foods, first_line} = value;
+    string_backing(name) + string_backing(title) + vec_backing(grants) + vec_backing(comfort_foods) + string_backing(first_line)
 }
 
 fn upgrade_def_backing(value: &a2_content::UpgradeDef) -> u64 {
@@ -506,9 +525,13 @@ fn fact_kind_def_backing(value: &a2_content::FactKindDef) -> u64 {
 
 fn trait_def_backing(value: &a2_content::TraitDef) -> u64 {
     let a2_content::TraitDef {
-        id: _, name,
+        id: _, name, title, family: _, low, levels, weight: _, describe, modifiers, opposite: _, about,
     } = value;
-    string_backing(name)
+    string_backing(name) + string_backing(title) + table(low, string_backing) + table(levels, string_backing) + string_backing(describe) + vec_backing(modifiers)
+        + match about {
+            a2_content::TraitAbout::Technique(what) | a2_content::TraitAbout::Feared(what) => string_backing(what),
+            a2_content::TraitAbout::Nothing | a2_content::TraitAbout::Weapon(_) | a2_content::TraitAbout::Skill(_) => 0,
+        }
 }
 
 fn drift_rule_def_backing(value: &a2_content::DriftRuleDef) -> u64 {
@@ -898,6 +921,31 @@ mod tests {
         let modifiers=condition.modifiers.capacity();
         let expected=conditions*size_of::<a2_content::ConditionDef>()+habits*size_of::<a2_content::HabitDef>()+scales*size_of::<a2_content::ScaleDef>()+rungs*size_of::<a2_content::ScaleRung>()
             +modifiers*size_of::<a2_content::stats::ModifierDef>()+strings;
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
+    }
+
+    #[test]
+    fn a_sheet_counts_toward_its_person_and_what_it_is_dealt_from_toward_the_pack() {
+        let mut world=world();let before=state_allocation_bound(&world);
+        world.players[0].sheet.traits.reserve_exact(12);
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(world.players[0].sheet.traits.capacity()*size_of::<(TraitId,u8)>()).unwrap());
+        assert_eq!((size_of::<crate::sheet::Sheet>(),size_of::<(TraitId,u8)>()),(32,4),"a sheet is 32 B in the person and 4 B for each trait held");
+        let before=state_allocation_bound(&world);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.traits.push(a2_content::TraitDef {title:String::with_capacity(3),low:vec![String::with_capacity(5)],levels:vec![String::with_capacity(7)],describe:String::with_capacity(11),modifiers:Vec::with_capacity(2),about:a2_content::TraitAbout::Feared(String::with_capacity(13)),..a2_content::TraitDef::axis(TraitId(0),"")});
+        content.weapon_types.push(a2_content::WeaponTypeDef {id:WeaponTypeId(0),name:String::with_capacity(17),title:String::with_capacity(19)});
+        content.backgrounds.push(a2_content::BackgroundDef {id:BackgroundId(1),name:String::with_capacity(23),title:String::with_capacity(29),age_min:1,age_max:2,cost:0,grants:Vec::with_capacity(3),comfort_foods:Vec::with_capacity(4),first_line:String::with_capacity(31)});
+        content.comfort_foods.push(String::with_capacity(37));
+        content.population.weapon_types.reserve_exact(5);content.population.buys.reserve_exact(6);
+        let def=&content.traits[0];
+        let strings=def.title.capacity()+def.low[0].capacity()+def.levels[0].capacity()+def.describe.capacity()+match &def.about {a2_content::TraitAbout::Feared(what)=>what.capacity(),_=>0}
+            +content.weapon_types[0].name.capacity()+content.weapon_types[0].title.capacity()+content.backgrounds[1].name.capacity()+content.backgrounds[1].title.capacity()+content.backgrounds[1].first_line.capacity()+content.comfort_foods.last().unwrap().capacity();
+        assert!(strings>=3+5+7+11+13+17+19+23+29+31+37);
+        // The fixture already has one background and one dish, so those two tables grew from one entry.
+        let expected=content.traits.capacity()*size_of::<a2_content::TraitDef>()+(def.low.capacity()+def.levels.capacity())*size_of::<String>()+def.modifiers.capacity()*size_of::<a2_content::stats::ModifierDef>()
+            +content.weapon_types.capacity()*size_of::<a2_content::WeaponTypeDef>()+(content.backgrounds.capacity()-1)*size_of::<a2_content::BackgroundDef>()+(content.comfort_foods.capacity()-1)*size_of::<String>()
+            +content.backgrounds[1].grants.capacity()*size_of::<(TraitId,u8)>()+content.backgrounds[1].comfort_foods.capacity()*size_of::<ComfortFoodId>()
+            +content.population.weapon_types.capacity()*size_of::<(WeaponTypeId,u16)>()+content.population.buys.capacity()*size_of::<(a2_content::Purchase,u16)>()+strings;
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
     }
 

@@ -16,10 +16,10 @@ pub(crate) fn fixture()->Content {
     c.tuning.raid_min_size=2;c.tuning.trait_drift_limit=200;
     c.population.count=2;c.population.wallet=300;c.population.start=LocationId(0);
     c.population.weapon=ItemKindId(0);c.population.potion=ItemKindId(1);c.population.potion_count=2;
-    c.population.combat_skill=SkillId(0);c.names=vec!["One".into(),"Two".into()];
+    c.population.combat_skill=SkillId(0);c.names=vec!["One".into(),"Two".into()];c.give_blank_background();
     c.locations=vec![LocationDef {id:LocationId(0),name:"Town".into(),kind:LocationKind::Town,safe:true,level_min:0,level_max:0,hidden:false,difficulty:0,inn_price:10,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false},LocationDef {id:LocationId(1),name:"Field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:3,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false}];
     c.edges=vec![EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:20,hidden:false,encounter_rate:0}];
-    c.items=vec![ItemKindDef {id:ItemKindId(0),name:"Weapon".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:20,defense:0,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25},ItemKindDef {id:ItemKindId(1),name:"Potion".into(),kind:ItemKind::Consumable, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:50,sell_price:12}];
+    c.items=vec![ItemKindDef {id:ItemKindId(0),name:"Weapon".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:20,defense:0,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25, weapon_type: None},ItemKindDef {id:ItemKindId(1),name:"Potion".into(),kind:ItemKind::Consumable, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:50,sell_price:12, weapon_type: None}];
     c.curves.push(CurveDef {id:CurveId(0),name:"proposal-commercial-by-greed".into(),curve:a2_base::Curve::new(&[(0,0),(1000,0)]).unwrap()});c.curves.push(CurveDef {id:CurveId(1),name:"proposal-exchange-surplus".into(),curve:a2_base::Curve::new(&[(-1000,-1000),(0,0),(1000,1000)]).unwrap()});
     for (name,points) in [("gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),("gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {c.curves.push(CurveDef {id:CurveId(u16::try_from(c.curves.len()).unwrap()),name:name.into(),curve:a2_base::Curve::new(&points).unwrap()});}
     c.curves.push(CurveDef {id:CurveId(u16::try_from(c.curves.len()).unwrap()),name:"trust-factor".into(),curve:a2_base::Curve::new(&[(-1000,0),(0,600),(1000,1000)]).unwrap()});
@@ -263,7 +263,7 @@ fn searching_grows_per_hunting_hour_and_stops_for_trivial_monsters() {
 
 #[test]
 fn every_player_starts_with_the_authored_trait_ranges() {
-    let mut c=fixture();c.traits=vec![TraitDef {id:TraitId(0),name:"boldness".into()},TraitDef {id:TraitId(1),name:"loyalty".into()}];c.population.trait_ranges=vec![(TraitId(0),100,100,100),(TraitId(1),500,500,500)];
+    let mut c=fixture();c.traits=vec![TraitDef::axis(TraitId(0),"boldness"),TraitDef::axis(TraitId(1),"loyalty")];c.population.trait_ranges=vec![(TraitId(0),100,100,100),(TraitId(1),500,500,500)];
     let w=World::new(&c,&a2_battle::BattlePack::default(),3);for player in &w.players {assert_eq!(player.traits.len(),2);assert_eq!(player.traits[&TraitId(0)].get(),100);assert_eq!(player.traits[&TraitId(1)].get(),500);assert_eq!(player.base_traits,player.traits);}
 }
 
@@ -419,7 +419,7 @@ fn actual_goal_lifecycle_is_chronicled_without_mistaking_success_for_abandonment
 
 fn shock_fixture()->Content {
     let mut c=fixture();c.tuning.narrow_survival_hp_threshold=100;c.tuning.wealth_loss_threshold=500;c.tuning.trait_drift_significance=100;
-    c.traits=vec![TraitDef {id:TraitId(0),name:"boldness".into()},TraitDef {id:TraitId(1),name:"greed".into()}];c.population.trait_ranges=vec![(TraitId(0),500,500,500),(TraitId(1),500,500,500)];
+    c.traits=vec![TraitDef::axis(TraitId(0),"boldness"),TraitDef::axis(TraitId(1),"greed")];c.population.trait_ranges=vec![(TraitId(0),500,500,500),(TraitId(1),500,500,500)];
     c.drift=vec![DriftRuleDef {id:DriftRuleId(0),name:"narrow-survival".into(),changes:vec![(TraitId(0),-50)]},DriftRuleDef {id:DriftRuleId(1),name:"wealth-loss".into(),changes:vec![(TraitId(1),40)]}];
     for name in ["near-death","wealth-loss","trait-drift"] {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:100,magnitude_curve:None,template:"{p0}: {value} ({reasons})".into()});}c
 }

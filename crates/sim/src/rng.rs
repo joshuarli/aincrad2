@@ -20,6 +20,8 @@ pub enum RngTag {
     Storylet = 11,
     /// The seed a fight is resolved under, per episode and encounter.
     BattleSeed = 12,
+    /// A person's character sheet, per person.
+    Character = 13,
 }
 
 /// Opens the stream for `(seed, tag, a, b)`; `a`/`b` are usually entity and episode IDs.

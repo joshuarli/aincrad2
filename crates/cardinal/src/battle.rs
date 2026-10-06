@@ -1125,6 +1125,15 @@ pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()
             _ => {}
         }
     }
+    // A weapon is one type of weapon in the world and one family of weapon in a fight, and they are the same one.
+    for item in world.items.iter().filter(|item| !world.is_retired(item.id)) {
+        let Some(kind) = item.weapon_type else { continue; };
+        let kind = &world.weapon_types[kind.index()].name;
+        for equipment in pack.equipment.iter().filter(|equipment| equipment.mirrors.as_deref() == Some(item.name.as_str())) {
+            let family = match &equipment.kind { EquipKind::Weapon(weapon) => Some(pack.families[weapon.family.index()].name.as_str()), EquipKind::Armor(_) => None };
+            if family != Some(kind.as_str()) { problems.push(format!("weapon \"{}\" is a {kind} in the world and {} in a fight", item.name, family.map_or_else(|| "no weapon".to_owned(), |family| format!("of the {family} family"))) ); }
+        }
+    }
     for (what, name) in pack.species.iter().filter_map(|species| species.mirrors.as_deref().map(|name| ("species", name)))
         .chain(pack.equipment.iter().filter_map(|equipment| equipment.mirrors.as_deref().map(|name| ("equipment", name)))).chain(pack.items.iter().filter_map(|item| item.mirrors.as_deref().map(|name| ("item", name))))
         .chain(pack.prosthetics.iter().filter_map(|prosthetic| prosthetic.mirrors.as_deref().map(|name| ("prosthetic", name)))) {
@@ -1378,6 +1387,16 @@ mod tests {
         let mut bare = pack.clone();
         bare.bridge = None;
         assert!(refused(&bare).contains("no `bridge` block"));
+    }
+    #[test]
+    fn the_bridge_check_holds_a_weapon_to_the_family_of_its_type() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).expect("workspace root").to_path_buf();
+        let mut world = crate::compile(&root.join("content")).unwrap();
+        let (pack, _) = compile_battle_unlocked(&root.join("content")).unwrap();
+        check_bridge(&world, &pack).unwrap();
+        let spear = world.weapon_types.iter().find(|kind| kind.name == "spear").unwrap().id;
+        world.items.iter_mut().find(|item| item.name == "Anneal Blade").unwrap().weapon_type = Some(spear);
+        assert!(check_bridge(&world, &pack).unwrap_err().to_string().contains("weapon \"Anneal Blade\" is a spear in the world and of the sword family in a fight"));
     }
     #[test]
     fn the_bridge_check_ties_a_condition_that_matters_in_a_fight_to_something_a_fight_reads() {

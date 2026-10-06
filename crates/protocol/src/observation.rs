@@ -56,6 +56,20 @@ contract! {
     /// How far a habit has hold of the person, 0..=1000.
     pub struct HabitStatus { pub kind: HabitId, pub level: u16 }
 
+    /// A trait a person holds that is not a temperament axis, and its level, 1..=5.
+    pub struct SheetTrait { pub kind: TraitId, pub level: u8 }
+
+    /// Who the person was outside and what they are made of: a background, an age, the
+    /// dish that is home, the points the sheet was built from, and the traits it holds,
+    /// ascending by kind. It never changes.
+    pub struct SheetStatus {
+        pub background: BackgroundId,
+        pub age: u8,
+        pub comfort_food: ComfortFoodId,
+        pub budget: u8,
+        pub traits: Vec<SheetTrait>,
+    }
+
     pub struct PartyStatus {
         pub id: PartyId,
         pub suspended: bool,
@@ -98,6 +112,7 @@ contract! {
         pub conditions: Vec<ConditionStatus>,
         /// What has some hold on them, ascending by kind.
         pub habits: Vec<HabitStatus>,
+        pub sheet: SheetStatus,
         pub skills: Vec<SkillStatus>,
         pub inventory: Vec<InventoryEntry>,
         pub quests: Vec<QuestStatus>,
@@ -137,6 +152,8 @@ contract! {
         Commitment(CommitmentId),
         Event(EventId),
         Trait(TraitId),
+        /// How well the proposal being weighed was put by the one who made it.
+        Appeal(PlayerId),
     }
 
     pub struct Reason {
@@ -292,6 +309,8 @@ contract! {
         pub time: SimTime,
         pub content: MessageContent,
         pub via: Option<StoryletId>,
+        /// How well it was put: the sender's persuasion when it was sent, in points.
+        pub appeal: i8,
     }
 
     #[serde(rename_all = "kebab-case")]

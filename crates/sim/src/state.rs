@@ -52,6 +52,12 @@ pub struct HabitState { pub kind:HabitId, pub level:u16, pub last_use_day:u32 }
 pub const MAX_CONDITIONS:usize=8;
 pub const MAX_UNSLOTTED_CONDITIONS:usize=3;
 pub const MAX_HABITS:usize=4;
+/// The kinds of stack an ordinary person carries, and the fewest and most anyone can.
+pub const STACK_KINDS:i64=24;
+pub const MIN_STACK_KINDS:i64=12;
+pub const MAX_STACK_KINDS:i64=48;
+/// The most beliefs anyone holds, whatever the pack's limit and the person's memory.
+pub const MAX_BELIEFS:i64=256;
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Player {
     pub id:PlayerId, pub name:NameId, pub controller:Controller, pub life:Life,
@@ -75,6 +81,7 @@ pub struct Player {
     pub conditions:Vec<ActiveCondition>,
     /// Ascending by kind.
     pub habits:Vec<HabitState>,
+    pub sheet:crate::sheet::Sheet,
 }
 impl Player { pub fn is_alive(&self)->bool { self.life==Life::Alive } }
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
@@ -116,7 +123,9 @@ pub enum CPhase { Proposed, Refused, Expired, Open, Closed }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Commitment { pub id:CommitmentId, pub created:SimTime, pub created_by:PlayerId, pub recipient:PlayerId, pub proposal:Proposal, pub window:a2_protocol::Window, pub location:Option<LocationId>, pub obligations:Vec<Obligation>, pub phase:CPhase, pub via:Option<StoryletId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Message { pub id:MessageId, pub from:PlayerId, pub to:PlayerId, pub created:SimTime, pub commitment:CommitmentId, pub read:bool }
+pub struct Message { pub id:MessageId, pub from:PlayerId, pub to:PlayerId, pub created:SimTime, pub commitment:CommitmentId, pub read:bool,
+    /// How well it was put: the sender's persuasion when it was sent.
+    pub appeal:i8 }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct LocationState { pub pool:u16, pub replenished:SimTime, pub discovered:bool }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

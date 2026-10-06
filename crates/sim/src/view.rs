@@ -53,6 +53,11 @@ impl<'a> AgentView<'a> {
             commitments:self.commitments.into_owned(),opportunities:self.opportunities.into_owned(),failures:self.failures.into_owned(),battle:self.battle.map(Cow::into_owned)}
     }
     pub(crate) fn set_opportunities(&mut self,opportunities:Vec<Opportunity>){self.opportunities=Cow::Owned(opportunities);}
+    /// The viewer's own value of `stat` over `base`, from the sheet and the conditions they
+    /// see on themself. It is what the world would say of them.
+    pub fn stat(&self,content:&Content,stat:a2_content::stats::Stat,base:i32)->i32 {
+        crate::conditions::stat_of(content,self.me.sheet.traits(),self.me.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -196,6 +201,7 @@ pub struct SelfView<'a> {
     pub stress_shaken: u16,
     pub conditions: Cow<'a,[ConditionStatus]>,
     pub habits: Cow<'a,[HabitStatus]>,
+    pub sheet: SheetView<'a>,
     pub skills: Skills<'a>,
     pub inventory: Inventory<'a>,
     pub quests: Cow<'a,[QuestStatus]>,
@@ -205,19 +211,47 @@ pub struct SelfView<'a> {
 }
 impl<'a> SelfView<'a> {
     fn from_observation(status:&'a SelfStatus)->Self {
-        Self {id:status.id,alive:status.alive,level:status.level,xp:status.xp,xp_next:status.xp_next,hp:status.hp,hp_max:status.hp_max,fatigue:status.fatigue,col:status.col,knowledge_sales_this_week:status.knowledge_sales_this_week,location:status.location,stress:status.stress,stress_shaken:status.stress_shaken,conditions:Cow::Borrowed(&status.conditions),habits:Cow::Borrowed(&status.habits),name:Cow::Borrowed(&status.name),weapon:status.weapon.clone(),armor:status.armor.clone(),injuries:Cow::Borrowed(&status.injuries),quests:Cow::Borrowed(&status.quests),party:status.party.as_ref().map(Cow::Borrowed),raid:status.raid.as_ref().map(Cow::Borrowed),policy:status.policy.clone(),
+        Self {id:status.id,alive:status.alive,level:status.level,xp:status.xp,xp_next:status.xp_next,hp:status.hp,hp_max:status.hp_max,fatigue:status.fatigue,col:status.col,knowledge_sales_this_week:status.knowledge_sales_this_week,location:status.location,stress:status.stress,stress_shaken:status.stress_shaken,conditions:Cow::Borrowed(&status.conditions),habits:Cow::Borrowed(&status.habits),sheet:SheetView {source:SheetProjection::Owned(&status.sheet)},name:Cow::Borrowed(&status.name),weapon:status.weapon.clone(),armor:status.armor.clone(),injuries:Cow::Borrowed(&status.injuries),quests:Cow::Borrowed(&status.quests),party:status.party.as_ref().map(Cow::Borrowed),raid:status.raid.as_ref().map(Cow::Borrowed),policy:status.policy.clone(),
             skills:Skills {source:SkillProjection::Owned(&status.skills)},inventory:Inventory {source:InventoryProjection::Owned(&status.inventory)},visited_locations:&status.visited_locations,explored_locations:&status.explored_locations}
     }
     fn borrowed(status:SelfStatus,player:&'a crate::state::Player,content:&'a Content,items:&'a [ItemInstance])->Self {
-        let SelfStatus {id,name,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,visited_locations,explored_locations,weapon,armor,injuries,stress,stress_shaken,conditions,habits,skills,inventory,quests,party,raid,policy}=status;
-        let _=(name,inventory,skills,visited_locations,explored_locations);
-        Self {id,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,stress,stress_shaken,conditions:Cow::Owned(conditions),habits:Cow::Owned(habits),name:Cow::Borrowed(&content.names[player.name.index()]),weapon,armor,injuries:Cow::Owned(injuries),quests:Cow::Owned(quests),party:party.map(Cow::Owned),raid:raid.map(Cow::Owned),policy,
+        let SelfStatus {id,name,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,visited_locations,explored_locations,weapon,armor,injuries,stress,stress_shaken,conditions,habits,sheet,skills,inventory,quests,party,raid,policy}=status;
+        let _=(name,inventory,skills,visited_locations,explored_locations,sheet);
+        Self {id,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,stress,stress_shaken,conditions:Cow::Owned(conditions),habits:Cow::Owned(habits),sheet:SheetView::of(&player.sheet),name:Cow::Borrowed(&content.names[player.name.index()]),weapon,armor,injuries:Cow::Owned(injuries),quests:Cow::Owned(quests),party:party.map(Cow::Owned),raid:raid.map(Cow::Owned),policy,
             skills:Skills {source:SkillProjection::Borrowed {slots:&player.slots,proficiency:&player.proficiency}},inventory:Inventory {source:InventoryProjection::Borrowed {stacks:&player.inventory,unique:&player.unique_items,items}},visited_locations:&player.visited,explored_locations:&player.explored_locations}
     }
     fn into_status(self,retain:bool)->SelfStatus {
-        SelfStatus {id:self.id,alive:self.alive,level:self.level,xp:self.xp,xp_next:self.xp_next,hp:self.hp,hp_max:self.hp_max,fatigue:self.fatigue,col:self.col,knowledge_sales_this_week:self.knowledge_sales_this_week,location:self.location,stress:self.stress,stress_shaken:self.stress_shaken,conditions:self.conditions.into_owned(),habits:self.habits.into_owned(),name:if retain {self.name.into_owned()}else{String::new()},weapon:self.weapon,armor:self.armor,injuries:self.injuries.into_owned(),quests:self.quests.into_owned(),party:self.party.map(Cow::into_owned),raid:self.raid.map(Cow::into_owned),policy:self.policy,
+        SelfStatus {id:self.id,alive:self.alive,level:self.level,xp:self.xp,xp_next:self.xp_next,hp:self.hp,hp_max:self.hp_max,fatigue:self.fatigue,col:self.col,knowledge_sales_this_week:self.knowledge_sales_this_week,location:self.location,stress:self.stress,stress_shaken:self.stress_shaken,conditions:self.conditions.into_owned(),habits:self.habits.into_owned(),sheet:self.sheet.status(retain),name:if retain {self.name.into_owned()}else{String::new()},weapon:self.weapon,armor:self.armor,injuries:self.injuries.into_owned(),quests:self.quests.into_owned(),party:self.party.map(Cow::into_owned),raid:self.raid.map(Cow::into_owned),policy:self.policy,
             inventory:if retain {self.inventory.iter().collect()}else{Vec::new()},skills:if retain {self.skills.iter().collect()}else{Vec::new()},visited_locations:if retain {self.visited_locations.to_vec()}else{Vec::new()},explored_locations:if retain {self.explored_locations.to_vec()}else{Vec::new()}}
     }
+}
+
+/// The person's own sheet, read where it is kept.
+#[derive(Clone, Copy)]
+pub struct SheetView<'a> { source: SheetProjection<'a> }
+#[derive(Clone, Copy)]
+enum SheetProjection<'a> {
+    Owned(&'a SheetStatus),
+    Borrowed(&'a crate::sheet::Sheet),
+}
+impl<'a> SheetView<'a> {
+    pub(crate) fn of(sheet:&'a crate::sheet::Sheet)->Self {Self {source:SheetProjection::Borrowed(sheet)}}
+    pub fn background(&self)->BackgroundId {match self.source {SheetProjection::Owned(sheet)=>sheet.background,SheetProjection::Borrowed(sheet)=>sheet.background}}
+    pub fn age(&self)->u8 {match self.source {SheetProjection::Owned(sheet)=>sheet.age,SheetProjection::Borrowed(sheet)=>sheet.age}}
+    pub fn comfort_food(&self)->ComfortFoodId {match self.source {SheetProjection::Owned(sheet)=>sheet.comfort_food,SheetProjection::Borrowed(sheet)=>sheet.comfort_food}}
+    pub fn budget(&self)->u8 {match self.source {SheetProjection::Owned(sheet)=>sheet.budget,SheetProjection::Borrowed(sheet)=>sheet.budget}}
+    /// Every trait held that is not a temperament axis, with its level, ascending by trait.
+    pub fn traits(&self)->impl Iterator<Item=(TraitId,u8)>+'a {
+        let (owned,borrowed)=match self.source {SheetProjection::Owned(sheet)=>(sheet.traits.as_slice(),&[][..]),SheetProjection::Borrowed(sheet)=>(&[][..],sheet.traits.as_slice())};
+        owned.iter().map(|held|(held.kind,held.level)).chain(borrowed.iter().copied())
+    }
+    /// The sheet as a controller is told it. Without `traits` it is only the part that needs nothing allocated.
+    pub(crate) fn status(&self,traits:bool)->SheetStatus {
+        SheetStatus {background:self.background(),age:self.age(),comfort_food:self.comfort_food(),budget:self.budget(),traits:if traits {self.traits().map(|(kind,level)|SheetTrait {kind,level}).collect()}else{Vec::new()}}
+    }
+}
+impl std::fmt::Debug for SheetView<'_> {
+    fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {self.status(true).fmt(formatter)}
 }
 
 #[derive(Clone, Copy)]
@@ -289,6 +323,7 @@ mod tests {
     #[test]
     fn borrowed_self_sets_and_memory_text_preserve_the_owned_observation() {
         let mut content=crate::tests::fixture();
+        for id in 0..4 {content.conditions.push(a2_content::ConditionDef {id:ConditionId(id),name:format!("condition-{id}"),title:String::new(),slot:None,describe:String::new(),lasts_minutes:600,graded:true,modifiers:Vec::new(),in_a_fight:None,then:None});}
         content.memory_kinds.push(MemoryKindDef {id:MemoryKindId(0),name:"party-member-died".into()});
         content.facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:1,cap:128});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),42);

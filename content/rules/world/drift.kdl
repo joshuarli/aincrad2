@@ -1,0 +1,29 @@
+pack "world"
+
+// What a shock does to temperament: each rule moves the named axes by so many points.
+
+drift "narrow-survival" {
+    trait "boldness" -50
+}
+
+drift "clear-participation" {
+    trait "boldness" 40
+    trait "ambition" 30
+}
+
+drift "betrayed" {
+    trait "loyalty" -20
+    trait "sociability" -20
+}
+
+drift "saved" {
+    trait "sociability" 30
+}
+
+drift "wealth-loss" {
+    trait "greed" 40
+}
+
+drift "party-member-died" {
+    trait "boldness" -80
+}

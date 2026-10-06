@@ -4,13 +4,14 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 11;
+pub const PACK_FORMAT: u32 = 12;
 
+#[macro_use]
+pub mod stats;
 mod definitions;
 pub use definitions::*;
 pub mod registry;
 pub mod runtime;
-pub mod stats;
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SourceFile {
@@ -61,6 +62,10 @@ pub struct Content {
     pub conditions: Vec<ConditionDef>,
     pub habits: Vec<HabitDef>,
     pub scales: Vec<ScaleDef>,
+    pub weapon_types: Vec<WeaponTypeDef>,
+    pub backgrounds: Vec<BackgroundDef>,
+    /// Every dish some background calls home, each once, in the order first named.
+    pub comfort_foods: Vec<String>,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -132,11 +137,25 @@ impl Content {
             conditions: Vec::new(),
             habits: Vec::new(),
             scales: Vec::new(),
+            weapon_types: Vec::new(),
+            backgrounds: Vec::new(),
+            comfort_foods: Vec::new(),
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),
 
         }
+    }
+
+    /// Gives a kernel pack the one thing a person cannot be made without: a background,
+    /// here one that costs nothing and comes with nothing. With the budget of zero such a
+    /// pack has, every sheet dealt from it is blank.
+    pub fn give_blank_background(&mut self) {
+        let dish = a2_base::ids::ComfortFoodId(u16::try_from(self.comfort_foods.len()).expect("comfort foods fit"));
+        self.comfort_foods.push("rice".into());
+        let id = a2_base::ids::BackgroundId(u16::try_from(self.backgrounds.len()).expect("backgrounds fit"));
+        self.backgrounds.push(BackgroundDef { id, name: "nobody".into(), title: "Nobody".into(), age_min: 20, age_max: 20, cost: 0, grants: Vec::new(), comfort_foods: vec![dish], first_line: "{age}".into() });
+        self.population.backgrounds.push((id, 1));
     }
 
     pub fn is_retired(&self, id:impl Into<RetiredId>) -> bool {

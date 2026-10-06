@@ -17,7 +17,7 @@ use kdl::Node;
 pub use error::{Error, Result};
 pub use source::export_facet;
 
-const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale"];
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background"];
 
 /// Compile a base pack, writing dense source-order IDs only after validation succeeds.
 pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
@@ -86,7 +86,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             let target_children=target.node.ensure_children();
             for change in changes {
                 let key=change.name();
-                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if"|"modifier"|"rung");
+                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if"|"modifier"|"rung"|"background"|"buy"|"grant"|"comfort-food") || (key=="weapon-type" && category=="population");
                 let candidates:Vec<_>=target_children.iter().enumerate().filter(|(_,field)|field.name()==key && (!repeated || field.arg(0)==change.arg(0)) && (key!="group" || field.prop("count")==change.prop("count")) && (key!="step" || change.prop("selector").is_none() || field.prop("selector")==change.prop("selector")) && (key!="modifier" || (field.prop("stat")==change.prop("stat") && field.prop("kind")==change.prop("kind")))).map(|(index,_)|index).collect();
                 if candidates.len()>1 {return Err(source.error(format!("ambiguous patch field {key}")));}
                 let matching=candidates.first().copied();
@@ -591,12 +591,112 @@ mod tests {
         assert_ne!(searching,SkillId(u16::MAX));
     }
 
+    const TEST_SHEET:&str="weapon-type \"test-whip\" {\n    title \"Whip\"\n}\ntrait \"test-lithe\" {\n    family \"gift\"\n    title \"Lithe\"\n    describe \"Bends.\"\n    weight 2\n    levels \"Lithe\" \"Limber\" \"Supple\" \"Fluid\" \"Boneless\"\n    modifier stat=\"agility\" kind=\"flat\" amount=1 per-level=#true\n    modifier stat=\"family-gain:test-whip\" kind=\"scale\" amount=-20\n    modifier stat=\"proficiency-gain:searching\" kind=\"scale\" amount=15 per-level=#true\n    opposite \"test-stiff\"\n}\ntrait \"test-stiff\" {\n    family \"flaw\"\n    title \"Stiff\"\n    describe \"Does not.\"\n    weight -2\n    levels \"Stiff\"\n    modifier stat=\"carry\" kind=\"flat\" amount=-1 per-level=#true\n    opposite \"test-lithe\"\n}\ntrait \"test-whip-aptitude\" {\n    family \"aptitude\"\n    title \"Whip Aptitude\"\n    describe \"Takes to it.\"\n    weight 1\n    levels \"Whip Aptitude\"\n    about-weapon \"test-whip\"\n}\ntrait \"test-snap\" {\n    family \"knack\"\n    title \"Snap\"\n    describe \"Cracks it.\"\n    weight 1\n    levels \"Snap\"\n    technique \"snap\"\n}\ntrait \"test-dread\" {\n    family \"fear\"\n    title \"Dread\"\n    describe \"Of it.\"\n    weight -1\n    levels \"Dread\"\n    feared \"the dark under stairs\"\n}\nbackground \"test-tamer\" {\n    title \"Tamer\"\n    ages 30 41\n    cost 3\n    grant \"test-whip-aptitude\" level=2\n    grant \"test-snap\" level=1\n    comfort-food \"test stew\"\n    comfort-food \"curry rice\"\n    first-line \"a {age}-year-old tamer\"\n}";
+
+    #[test]
+    fn traits_backgrounds_and_weapon_types_compile_from_their_declarations() {
+        use a2_base::ids::ComfortFoodId;
+        use a2_content::stats::{FightAttribute,ModifierDef,ModifierKind,Stat};
+        let fixture=Fixture::new();
+        fixture.declare("traits.kdl",TEST_SHEET);
+        fixture.replace("population.kdl","    weapon-type \"sword\" share=30\n","    weapon-type \"sword\" share=30\n    weapon-type \"test-whip\" share=7\n    background \"test-tamer\" share=9\n");
+        fixture.replace("items.kdl","item \"Anneal Blade\" {\n        rarity \"rare\"\n        kind \"weapon\"\n        weapon-type \"sword\"","item \"Anneal Blade\" {\n        rarity \"rare\"\n        kind \"weapon\"\n        weapon-type \"test-whip\"");
+        let pack=compile(&fixture.dir).unwrap();
+        let held=|name:&str|pack.traits.iter().find(|def|def.name==name).unwrap();
+        let whip=pack.weapon_types.iter().find(|kind|kind.name=="test-whip").unwrap();
+        assert_eq!((whip.title.as_str(),pack.weapon_types.len()),("Whip",16));
+        let (lithe,stiff)=(held("test-lithe"),held("test-stiff"));
+        let searching=pack.skills.iter().find(|skill|skill.name=="searching").unwrap().id;
+        let modifier=|stat,kind,amount,per_level|ModifierDef {stat,kind,amount,per_level};
+        assert_eq!(*lithe,TraitDef {id:lithe.id,name:"test-lithe".into(),title:"Lithe".into(),family:TraitFamily::Gift,low:Vec::new(),levels:["Lithe","Limber","Supple","Fluid","Boneless"].map(String::from).to_vec(),weight:2,describe:"Bends.".into(),opposite:Some(stiff.id),about:TraitAbout::Nothing,
+            modifiers:vec![modifier(Stat::Fight(FightAttribute::Agility),ModifierKind::Flat,1,true),modifier(Stat::FamilyGain(whip.id),ModifierKind::Scale,-20,false),modifier(Stat::ProficiencyGain(searching),ModifierKind::Scale,15,true)]});
+        assert_eq!((stiff.family,stiff.weight,stiff.opposite,stiff.levels.len(),stiff.modifiers[0]),(TraitFamily::Flaw,-2,Some(lithe.id),1,modifier(Stat::Carry,ModifierKind::Flat,-1,true)));
+        assert_eq!((&held("test-whip-aptitude").about,&held("test-snap").about,&held("test-dread").about),(&TraitAbout::Weapon(whip.id),&TraitAbout::Technique("snap".into()),&TraitAbout::Feared("the dark under stairs".into())));
+        let tamer=pack.backgrounds.iter().find(|def|def.name=="test-tamer").unwrap();
+        let curry=ComfortFoodId(u16::try_from(pack.comfort_foods.iter().position(|dish|dish=="curry rice").unwrap()).unwrap());
+        assert_eq!(*tamer,BackgroundDef {id:tamer.id,name:"test-tamer".into(),title:"Tamer".into(),age_min:30,age_max:41,cost:3,grants:vec![(held("test-whip-aptitude").id,2),(held("test-snap").id,1)],comfort_foods:vec![ComfortFoodId(u16::try_from(pack.comfort_foods.len()-1).unwrap()),curry],first_line:"a {age}-year-old tamer".into()});
+        assert_eq!((pack.comfort_foods.last().unwrap().as_str(),curry),("test stew",ComfortFoodId(0)),"a dish is in the pool once, where it was first named");
+        assert!(pack.population.weapon_types.contains(&(whip.id,7))&&pack.population.backgrounds.contains(&(tamer.id,9)));
+        assert_eq!(pack.items.iter().find(|item|item.name=="Anneal Blade").unwrap().weapon_type,Some(whip.id));
+        assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
+        let lock=std::fs::read_to_string(fixture.root.join("ids.lock")).unwrap();
+        for line in [format!("weapon-type \"test-whip\" {}",whip.id.0),format!("background \"test-tamer\" {}",tamer.id.0),format!("trait \"test-lithe\" {}",lithe.id.0)] {assert!(lock.lines().any(|known|known==line),"{line}");}
+    }
+
+    #[test]
+    fn the_shipped_tree_holds_what_a_sheet_is_dealt_from() {
+        use a2_content::runtime::{ScaleName,TraitName};
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
+        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.comfort_foods.len()),(70,16,15,36));
+        let count=|family:TraitFamily|pack.traits.iter().filter(|def|def.family==family).count();
+        assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle].map(count),[7,15,13,5,18,8,2,2,0]);
+        // The axes decision code reads keep their names, in the order they are drawn; longing is drawn last.
+        assert_eq!(pack.traits[..7].iter().map(|def|def.name.as_str()).collect::<Vec<_>>(),["boldness","ambition","curiosity","sociability","loyalty","greed","longing"]);
+        assert_eq!(pack.population.trait_ranges.iter().map(|range|range.0).collect::<Vec<_>>(),pack.traits[..7].iter().map(|def|def.id).collect::<Vec<_>>());
+        let boldness=&pack.traits[pack.runtime.trait_kind(TraitName::Boldness).unwrap().index()];
+        assert_eq!((boldness.title.as_str(),boldness.low[4].as_str(),boldness.levels[1].as_str()),("Courage","Craven","Brave"));
+        assert!(pack.runtime.trait_kind(TraitName::Longing).is_some());
+        assert_eq!(pack.scales[pack.runtime.scale(ScaleName::TemperamentLevel).unwrap().index()].rungs.iter().map(|rung|rung.at).collect::<Vec<_>>(),[50,150,250,350,450]);
+        let sword=pack.weapon_types.iter().find(|kind|kind.name=="sword").unwrap().id;
+        assert_eq!(pack.items.iter().filter(|item|item.kind==ItemKind::Weapon).map(|item|item.weapon_type).collect::<Vec<_>>(),[Some(sword);3]);
+        let population=&pack.population;
+        assert_eq!((population.sheet_budget,population.refund_cap,population.flaw_chance,population.flaw_level_two),(20,333,450,300));
+        assert_eq!((population.backgrounds.len(),population.weapon_types.len(),population.buys.len()),(16,11,6));
+        assert_eq!((pack.tuning.carry_kinds_per_point,pack.tuning.belief_capacity_step,pack.tuning.haggle_step,pack.tuning.persuasion_weight),(2,8,20,50));
+        // Every background can be afforded with a weapon aptitude beside it, and what it grants is written.
+        assert!(pack.backgrounds.iter().all(|def|u16::from(def.cost)<u16::from(population.sheet_budget)));
+        assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
+    }
+
+    #[test]
+    fn what_a_sheet_is_dealt_from_is_refused_for_each_rule_it_breaks() {
+        let hardy="    weight 2\n    levels \"Hardy\"";
+        for (file,from,to,message) in [
+            ("traits.kdl","levels \"Bold\" \"Brave\" \"Daring\" \"Fearless\" \"Audacious\"","levels \"Bold\" \"Brave\"","names five levels toward each end"),
+            ("traits.kdl","title \"Courage\"","title \"Courage\"\n    weight 1","a temperament has a zero weight"),
+            ("traits.kdl","title \"Courage\"","title \"Courage\"\n    feared \"spiders\"","carries no modifier, opposite or subject"),
+            ("traits.kdl",hardy,"    weight -2\n    levels \"Hardy\"","a gift has a positive weight"),
+            ("traits.kdl",hardy,"    weight 2\n    low \"Soft\"\n    levels \"Hardy\"","only a temperament axis has a low end"),
+            ("traits.kdl",hardy,"    weight 2\n    levels \"Hardy\" \"Hardier\"","one name for every level or five names"),
+            ("traits.kdl",hardy,"    weight 2\n    levels \"Hardy\"\n    about-weapon \"sword\"","about-weapon and about-skill are an aptitude's"),
+            ("traits.kdl","opposite \"tires-easily\"","opposite \"slow-learner\"","its opposite slow-learner does not name it back"),
+            ("traits.kdl","about-weapon \"sword\"","about-weapon \"sword\"\n    opposite \"hardy\"","only gifts, flaws, appetites and keepings have opposites"),
+            ("traits.kdl","about-weapon \"sword\"","about-weapon \"sword\"\n    about-skill \"combat\"","a trait is about one thing"),
+            ("traits.kdl","about-weapon \"spear\"","about-weapon \"sword\"","sword already has an aptitude"),
+            ("traits.kdl","family \"keeping\"","family \"hoarding\"","unknown trait family hoarding"),
+            ("traits.kdl","modifier stat=\"family-gain:sword\"","modifier stat=\"family-gain:whip\"","modifier names an unknown weapon type whip"),
+            ("drift.kdl","trait \"greed\" 40","trait \"hardy\" 40","drift wealth-loss moves hardy, which is not a temperament axis"),
+            ("population.kdl","    trait \"longing\" 0 500 1000\n","","every temperament axis, and nothing else, needs one population distribution"),
+            ("population.kdl","refund-cap 333","refund-cap 1333","are permille"),
+            ("population.kdl","background \"cook\" share=3","background \"nurse\" share=3","background nurse is given a share twice"),
+            ("population.kdl","weapon-type \"halberd\" share=4","weapon-type \"halberd\" share=0","a weapon-type line needs a positive share"),
+            ("population.kdl","buy \"gift\" share=40","buy \"flaw\" share=40","points cannot buy a flaw"),
+            ("population.kdl","buy \"gift\" share=40","buy \"luck\" share=40","buy names a trait family or raise, not luck"),
+            ("population.kdl","weapon-type \"halberd\" share=4","weapon-type \"halberd\" share=4\n    weapon-type \"halberd\" share=4","weapon-type halberd is given a share twice"),
+            ("backgrounds.kdl","ages 15 18","ages 18 15","ages run from the younger to the older"),
+            ("backgrounds.kdl","grant \"field-sense\" level=1","grant \"field-sense\" level=6","it grants field-sense at a level from 1 to 5"),
+            ("backgrounds.kdl","grant \"field-sense\" level=1","grant \"knack-dodge\" level=1\n    grant \"knack-parry\" level=1","it grants more than one knack"),
+            ("backgrounds.kdl","    comfort-food \"hamburg steak\"\n    comfort-food \"omurice\"\n","","it names two to four different comfort foods"),
+            ("backgrounds.kdl","a {age}-year-old middle-school","a middle-school","its first-line says the age as {age}"),
+            ("levels.kdl","    rung 450 \"V\"\n","","temperament-level has five rungs"),
+            ("items.kdl","        kind \"material\"\n        buy-price 20","        kind \"material\"\n        weapon-type \"sword\"\n        buy-price 20","only a weapon has a weapon-type"),
+            ("items.kdl","        weapon-type \"sword\"\n        attack 20","        weapon-type \"sword\"\n        weapon-type \"spear\"\n        attack 20","duplicate field weapon-type"),
+        ] {
+            let fixture=Fixture::new();fixture.replace(file,from,to);
+            let error=compile(&fixture.dir).unwrap_err().to_string();
+            assert!(error.contains(&format!("{file}:"))&&error.contains(message),"{message}: {error}");
+        }
+        // A weapon type handed out has to be one somebody can have an aptitude for.
+        let fixture=Fixture::new();fixture.declare("weapon-types.kdl","weapon-type \"whip\" {\n    title \"Whip\"\n}");fixture.replace("population.kdl","weapon-type \"halberd\" share=4","weapon-type \"whip\" share=4");
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("weapon-type whip is handed out and has no aptitude"));
+    }
+
     #[test]
     fn the_shipped_tree_holds_the_scales_conditions_and_habits_and_roundtrips_them() {
         use a2_content::runtime::ScaleName;
         use a2_content::stats::Stat;
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(13,29,3));
+        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(14,29,3));
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
         for &name in ScaleName::ALL {assert_eq!(pack.scales[pack.runtime.scale(name).unwrap().index()].name,name.name());}
         // Stress is carried on 0..100 and nerve is shaken at 60: the scale's word for 60 has to be that one.

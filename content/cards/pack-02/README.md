@@ -91,6 +91,13 @@ plain ASCII, full stops and a length.
 - **Bodies barely differ in a fight.** Only Iron will and Weak nerve touch a fight
   attribute (will). Strength, speed and a keen eye in a fight are not here; Strong-
   backed is carrying, Light-footed is pace, Keen-eyed is searching.
+- **Seven body cards were amended here so that bodies differ in a fight.** As
+  received, only will reached a fight. `light-footed` and `heavy-footed` now move
+  agility by 1 a level in place of their `speed:combat` (combat is not work that has a
+  pace); `strong-backed` and `slight-build` also move might, `hardy` and
+  `tires-easily` endurance, and `keen-eyed` perception, each by 1 a level. The game
+  holds what one source adds to a fight attribute to 2, so a level past the second
+  adds nothing more in a fight.
 - **Lifestyle traits are all regulars of a pastime.** The ones that come from what
   happened to someone (scarred, a survivor, an oath kept or broken) are not here.
 - **Knacks all carry the same placeholder modifier.** What a knack does is a battle

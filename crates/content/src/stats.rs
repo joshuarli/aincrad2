@@ -3,7 +3,7 @@
 //! chooses among its members and never adds one.
 
 use a2_base::fixed::mul_div;
-use a2_base::ids::{HabitId, SkillId};
+use a2_base::ids::{HabitId, SkillId, WeaponTypeId};
 use serde::{Deserialize, Serialize};
 
 macro_rules! spelled {
@@ -39,11 +39,14 @@ pub enum Stat {
     StressGain, StressGainFrom(StressCause), StressFade, ShakenAt, LeisureNeed,
     WarmthGain, Persuasion, ComfortNeed,
     Speed(SkillId), HabitGain(HabitId), Fight(FightAttribute),
+    XpGain, ProficiencyGain(SkillId), FamilyGain(WeaponTypeId), Carry, BeliefCapacity, Haggle,
+    /// How far a skill's proficiency reaches in what it can find or make, and how much of it comes.
+    Reach(SkillId), Yield(SkillId),
 }
 
 /// Why an authored stat spelling names nothing. Each carries the offending name.
 #[derive(Clone, PartialEq, Eq, Debug)]
-pub enum StatError { Stat(String), Cause(String), Skill(String), Habit(String) }
+pub enum StatError { Stat(String), Cause(String), Skill(String), Habit(String), WeaponType(String) }
 impl core::fmt::Display for StatError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
@@ -51,20 +54,26 @@ impl core::fmt::Display for StatError {
             StatError::Cause(name) => write!(f, "unknown stress cause {name}"),
             StatError::Skill(name) => write!(f, "unknown skill {name}"),
             StatError::Habit(name) => write!(f, "unknown habit {name}"),
+            StatError::WeaponType(name) => write!(f, "unknown weapon type {name}"),
         }
     }
 }
 
 impl Stat {
     /// Reads an authored spelling: a bare name, or `family:argument` for the stats that
-    /// are one per stress cause, skill or habit. Skills and habits are the pack's own, so
-    /// the caller resolves their names.
-    pub fn parse(spelling: &str, skill: impl Fn(&str) -> Option<SkillId>, habit: impl Fn(&str) -> Option<HabitId>) -> Result<Stat, StatError> {
+    /// are one per stress cause, skill, habit or weapon type. Skills, habits and weapon
+    /// types are the pack's own, so the caller resolves their names.
+    pub fn parse(spelling: &str, skill: impl Fn(&str) -> Option<SkillId>, habit: impl Fn(&str) -> Option<HabitId>, weapon_type: impl Fn(&str) -> Option<WeaponTypeId>) -> Result<Stat, StatError> {
         if let Some((family, argument)) = spelling.split_once(':') {
+            let of_skill = |stat: fn(SkillId) -> Stat| skill(argument).map(stat).ok_or_else(|| StatError::Skill(argument.to_owned()));
             return match family {
                 "stress-gain" => StressCause::parse(argument).map(Stat::StressGainFrom).ok_or_else(|| StatError::Cause(argument.to_owned())),
-                "speed" => skill(argument).map(Stat::Speed).ok_or_else(|| StatError::Skill(argument.to_owned())),
+                "speed" => of_skill(Stat::Speed),
+                "proficiency-gain" => of_skill(Stat::ProficiencyGain),
+                "reach" => of_skill(Stat::Reach),
+                "yield" => of_skill(Stat::Yield),
                 "habit-gain" => habit(argument).map(Stat::HabitGain).ok_or_else(|| StatError::Habit(argument.to_owned())),
+                "family-gain" => weapon_type(argument).map(Stat::FamilyGain).ok_or_else(|| StatError::WeaponType(argument.to_owned())),
                 _ => Err(StatError::Stat(spelling.to_owned())),
             };
         }
@@ -72,6 +81,7 @@ impl Stat {
             "fatigue-rate" => Stat::FatigueRate, "rest-rate" => Stat::RestRate, "mending-rate" => Stat::MendingRate, "hp-recovery" => Stat::HpRecovery,
             "stress-gain" => Stat::StressGain, "stress-fade" => Stat::StressFade, "shaken-at" => Stat::ShakenAt, "leisure-need" => Stat::LeisureNeed,
             "warmth-gain" => Stat::WarmthGain, "persuasion" => Stat::Persuasion, "comfort-need" => Stat::ComfortNeed,
+            "xp-gain" => Stat::XpGain, "carry" => Stat::Carry, "belief-capacity" => Stat::BeliefCapacity, "haggle" => Stat::Haggle,
             other => Stat::Fight(FightAttribute::parse(other).ok_or_else(|| StatError::Stat(spelling.to_owned()))?),
         })
     }
@@ -171,11 +181,15 @@ mod tests {
     fn every_authored_spelling_reads_and_an_unknown_one_names_what_is_wrong() {
         let skill = |name: &str| (name == "searching").then_some(SkillId(2));
         let habit = |name: &str| (name == "alcohol").then_some(HabitId(0));
-        let read = |spelling: &str| Stat::parse(spelling, skill, habit);
+        let weapon_type = |name: &str| (name == "curved-sword").then_some(WeaponTypeId(4));
+        let read = |spelling: &str| Stat::parse(spelling, skill, habit, weapon_type);
         for (spelling, stat) in [("fatigue-rate", Stat::FatigueRate), ("rest-rate", Stat::RestRate), ("mending-rate", Stat::MendingRate), ("hp-recovery", Stat::HpRecovery),
             ("stress-gain", Stat::StressGain), ("stress-fade", Stat::StressFade), ("shaken-at", Stat::ShakenAt), ("leisure-need", Stat::LeisureNeed),
             ("warmth-gain", Stat::WarmthGain), ("persuasion", Stat::Persuasion), ("comfort-need", Stat::ComfortNeed),
-            ("speed:searching", Stat::Speed(SkillId(2))), ("habit-gain:alcohol", Stat::HabitGain(HabitId(0)))] {
+            ("speed:searching", Stat::Speed(SkillId(2))), ("habit-gain:alcohol", Stat::HabitGain(HabitId(0))),
+            ("xp-gain", Stat::XpGain), ("carry", Stat::Carry), ("belief-capacity", Stat::BeliefCapacity), ("haggle", Stat::Haggle),
+            ("proficiency-gain:searching", Stat::ProficiencyGain(SkillId(2))), ("reach:searching", Stat::Reach(SkillId(2))), ("yield:searching", Stat::Yield(SkillId(2))),
+            ("family-gain:curved-sword", Stat::FamilyGain(WeaponTypeId(4)))] {
             assert_eq!(read(spelling), Ok(stat), "{spelling}");
         }
         for &cause in StressCause::ALL { assert_eq!(read(&format!("stress-gain:{}", cause.name())), Ok(Stat::StressGainFrom(cause))); }
@@ -185,6 +199,9 @@ mod tests {
         assert_eq!(read("stress-gain:boredom"), Err(StatError::Cause("boredom".into())));
         assert_eq!(read("speed:carpentry"), Err(StatError::Skill("carpentry".into())));
         assert_eq!(read("habit-gain:dice"), Err(StatError::Habit("dice".into())));
+        for family in ["proficiency-gain", "reach", "yield"] { assert_eq!(read(&format!("{family}:carpentry")), Err(StatError::Skill("carpentry".into()))); }
+        assert_eq!(read("family-gain:sword"), Err(StatError::WeaponType("sword".into())), "a weapon type is the pack's own, and this pack's is not that one");
+        assert_eq!(StatError::WeaponType("whip".into()).to_string(), "unknown weapon type whip");
         assert_eq!(StatError::Skill("carpentry".into()).to_string(), "unknown skill carpentry");
         for &slot in ConditionSlot::ALL { assert_eq!(ConditionSlot::parse(slot.name()), Some(slot)); }
         assert_eq!(ConditionSlot::parse("snack"), None);

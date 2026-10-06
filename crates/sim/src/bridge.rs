@@ -45,6 +45,8 @@ pub struct Links {
     pub conditions:Vec<Option<StatusId>>,
     /// The battle attribute of the same name as each fight attribute a person's stats can move.
     pub fight_attributes:[Option<AttributeId>;FightAttribute::ALL.len()],
+    /// For each battle weapon family, the world's weapon type of the same name, if there is one.
+    pub family_types:Vec<Option<WeaponTypeId>>,
 }
 
 impl Links {
@@ -64,6 +66,7 @@ impl Links {
             prosthetics:content.items.iter().map(|item|battle.prosthetics.iter().position(|prosthetic|prosthetic.mirrors.as_deref()==Some(item.name.as_str())).map(|index|ProstheticId(u8::try_from(index).expect("prosthetics fit")))).collect(),
             conditions:content.conditions.iter().map(|condition|battle.statuses.iter().position(|status|status.mirrors.as_deref()==Some(condition.name.as_str())).map(|index|StatusId(u16::try_from(index).expect("statuses fit")))).collect(),
             fight_attributes:std::array::from_fn(|index|battle.attributes.iter().position(|name|name==FightAttribute::ALL[index].name()).map(|at|AttributeId(u8::try_from(at).expect("attributes fit")))),
+            family_types:battle.families.iter().map(|family|content.weapon_types.iter().find(|kind|kind.name==family.name).map(|kind|kind.id)).collect(),
         }
     }
     pub fn monster(&self,id:MonsterId)->SpeciesId {self.monsters[id.index()].expect("every world monster has a battle counterpart")}

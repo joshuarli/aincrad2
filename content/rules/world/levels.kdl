@@ -1,0 +1,15 @@
+pack "world"
+
+// How far a temperament axis leans. It is read on the distance of the value from the
+// middle of the axis, 500, whichever way it leans; the word for a level is the axis's own.
+
+scale "temperament-level" {
+    quantity "temperament"
+    describe "How far a person stands from the middle of a temperament axis, toward either end. Each axis has its own word for every level."
+    below ""
+    rung 50 "I"
+    rung 150 "II"
+    rung 250 "III"
+    rung 350 "IV"
+    rung 450 "V"
+}

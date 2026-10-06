@@ -44,6 +44,8 @@ fn event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32)->EventId {
 fn kept_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
     use a2_base::ids::{EpisodeId,MonsterId};
     let mut world=saved.world.clone();world.players[0].body.hp=world.players[0].body.hp_max/3;
+    // The fight told here is the one two plain bodies fight, whatever sheets this seed dealt them.
+    for player in &mut world.players[..2] {player.sheet.traits.clear();}
     let monster=MonsterId(u16::try_from(saved.content.monsters.iter().position(|monster|monster.name=="Hill Wolf").unwrap()).unwrap());
     let players=vec![PlayerId(0),PlayerId(1)];
     let setup=world.encounter_setup(&players,monster,2,EpisodeId(9),0);

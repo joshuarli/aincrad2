@@ -206,7 +206,7 @@ pub(crate) mod tests {
         content.verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
         content.facts.push(FactKindDef {id:FactKindId(0),name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("boss-pattern".into()),track:true,floor:0,cap:1000});
         content.patterns=["Axe and Buckler","Sentinels","Nodachi","Talwar"].iter().enumerate().map(|(id,name)|PatternDef {id:PatternId(u16::try_from(id).unwrap()),name:(*name).into()}).collect();
-        content.items.push(ItemKindDef {id:ItemKindId(4),name:"Lord's Tail Spine".into(),kind:ItemKind::Material,rarity:ItemRarity::Rare,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:400});
+        content.items.push(ItemKindDef {id:ItemKindId(4),name:"Lord's Tail Spine".into(),kind:ItemKind::Material,rarity:ItemRarity::Rare,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:400, weapon_type: None});
         content.bosses.push(BossDef {id:LORD,name:"Illfang the Kobold Lord".into(),location:LocationId(0),phases:[(1000,0,1500),(500,1,750),(250,2,250)].iter().map(|&(below,pattern,hp)|BossPhaseDef {below_hp:Permille::new(below),pattern:PatternId(pattern),hp}).collect(),sentinel:MonsterId(1),reward:COAT,recommended_power:1200});
         let mut world=world_of(&content);
         world.bosses[0]=BossState {hp:2500,phase:0,engaged_by:Some(PlayerId(0)),attempts:1};
@@ -377,7 +377,7 @@ pub(crate) mod tests {
     #[test]
     fn the_prize_goes_to_whoever_struck_the_last_blow_and_the_envy_of_it_scales_with_ambition() {
         let mut calm=chamber(3);raid(&mut calm,&TRUE_PLAN);
-        std::sync::Arc::make_mut(&mut calm.content).traits.push(TraitDef {id:TraitId(0),name:"ambition".into()});std::sync::Arc::make_mut(&mut calm.content).resolve_runtime().unwrap();
+        std::sync::Arc::make_mut(&mut calm.content).traits.push(TraitDef::axis(TraitId(0),"ambition"));std::sync::Arc::make_mut(&mut calm.content).resolve_runtime().unwrap();
         std::sync::Arc::make_mut(&mut calm.content).rel_rules.iter_mut().find(|rule|rule.name=="last-attack-envy").unwrap().respect=80;
         for player in &mut calm.players {player.traits.insert(TraitId(0),Permille::ZERO);}
         let calm=attempt_where(&calm,|world|cleared(world)&&living(world)==3);

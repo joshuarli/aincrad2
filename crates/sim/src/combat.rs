@@ -165,14 +165,17 @@ impl World {
                 self.transfer_item(item,ItemOwner::Destroyed);
                 if carry.alive {self.record(ChronicleName::ProstheticLost,vec![id],location,Some(item),None,i32::from(part));}
             }
+            // What a fight teaches of a kind of weapon, it teaches at the pace this person learns that kind.
+            let family_gain:Vec<i64>=carry.proficiency.iter().map(|(family,_)|self.links.family_types[family.index()].map_or(1000,|kind|self.rate(id,Stat::FamilyGain(kind)))).collect();
             let player=&mut self.players[id.index()];
             player.episode_damage=player.episode_damage.checked_add(aftermath.harm).expect("episode damage fits");
             player.body.hp=aftermath.hp;
             if let Some(stress)=stress_gauge&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {player.stress=u16::try_from(stress_after(entered,stress,*value,stress_gain[slot],stress_limit)).expect("stress fits");}
-            for &(family,uses) in &carry.proficiency {
+            for (&(family,uses),&pace) in carry.proficiency.iter().zip(&family_gain) {
                 let at=match player.build.proficiency.iter().position(|(known,_)|*known==family) {Some(at)=>at,None=>{player.build.proficiency.push((family,0));player.build.proficiency.len()-1}};
                 let known=&mut player.build.proficiency[at].1;
-                *known=(*known+pm(uses.saturating_mul(use_gain),1000-*known)).min(1000);
+                let taught=i32::try_from(mul_div(i64::from(pm(uses.saturating_mul(use_gain),1000-*known)),pace,1000)).expect("a share of a proficiency fits");
+                *known=(*known+taught).min(1000);
             }
             if !carry.alive {continue;}
             for wound in aftermath.fresh {
@@ -320,7 +323,8 @@ impl World {
     /// falls to someone else, the one with the claim sees it go, and remembers.
     pub(crate) fn combat_drop(&mut self,members:&[PlayerId],location:LocationId,kind:ItemKindId,won:Option<(PlayerId,MonsterId)>) {
         let unique=matches!(self.content.items[kind.index()].kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide);
-        let owner=self.loot_owner(members,|player|if unique {player.unique_items.len()<16}else{player.inventory.get(&kind).is_some_and(|qty|*qty<u16::MAX)||(!player.inventory.contains_key(&kind)&&player.inventory.len()<24)});
+        let content=self.content.clone();
+        let owner=self.loot_owner(members,|player|if unique {player.unique_items.len()<16}else{player.inventory.get(&kind).is_some_and(|qty|*qty<u16::MAX)||(!player.inventory.contains_key(&kind)&&player.inventory.len()<crate::conditions::stack_kinds(&content,player))});
         if let Some(owner)=owner {
             if unique {
                 let item=self.create_item(kind,owner);self.items[item.index()].won=won;
@@ -381,17 +385,17 @@ pub(crate) mod tests {
     pub(crate) fn fixture_content(count:u16)->Content {
         let mut content=Content::empty("combat-test");
         content.names=(0..count).map(|n|format!("player-{n}")).collect();
-        content.population=PopulationDef {count,potion:ItemKindId(1),potion_count:2,..PopulationDef::default()};
+        content.population=PopulationDef {count,potion:ItemKindId(1),potion_count:2,..PopulationDef::default()};content.give_blank_background();
         content.tuning=TuningDef {encounter_group_danger_after:2,encounter_group_danger_cap:2,hp_base:200,xp_per_level:1000,xp_danger:vec![(-3,0),(-2,50),(-1,120),(0,200),(1,300),(2,450),(3,650)],party_xp:vec![1000,750,600,500,450,400],combat_skill_gain:30,fatigue_penalty_at:700,belief_limit:64,relationship_limit:64,boss_reset_minutes:60,last_attack_envy_divisor:10,trait_drift_limit:200,..TuningDef::default()};
         content.locations.push(LocationDef {id:LocationId(0),name:"field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:4,hidden:false,difficulty:0,inn_price:0,encounter_table:Some(EncounterTableId(0)),encounters_per_hour:4,spawn_pool:12,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
-        content.items.push(ItemKindDef {id:ItemKindId(0),name:"Recruit's Practice Blade".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:30,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:0,sell_price:0});
-        content.items.push(ItemKindDef {id:ItemKindId(1),name:"Herbal Draught".into(),kind:ItemKind::Consumable, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:0,sell_price:0});
+        content.items.push(ItemKindDef {id:ItemKindId(0),name:"Recruit's Practice Blade".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:30,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:0,sell_price:0, weapon_type: None});
+        content.items.push(ItemKindDef {id:ItemKindId(1),name:"Herbal Draught".into(),kind:ItemKind::Consumable, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:0,sell_price:0, weapon_type: None});
         content.skills=vec![SkillDef {id:SkillId(0),name:"combat".into()},SkillDef {id:SkillId(1),name:"searching".into()}];
         content.monsters.push(MonsterDef {id:MonsterId(0),name:"Frenzy Boar".into(),level:1,col_min:5,col_max:5,drops:vec![DropDef {item:ItemKindId(1),chance:Permille::ONE,quantity:1}]});
         content.monsters.push(MonsterDef {id:MonsterId(1),name:"Ruin Kobold Sentinel".into(),level:10,col_min:80,col_max:80,drops:vec![]});
         content.monsters.push(MonsterDef {id:MonsterId(2),name:"Hill Wolf".into(),level:7,col_min:28,col_max:28,drops:vec![]});
-        content.items.push(ItemKindDef {id:ItemKindId(2),name:"Anneal Blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Rare,attack:32,defense:0,per_plus:5,max_plus:8,durability:120,heal:0,buy_price:0,sell_price:0});
-        content.items.push(ItemKindDef {id:ItemKindId(3),name:"Coat of Midnight".into(),kind:ItemKind::Armor,rarity:a2_content::ItemRarity::Epic,attack:0,defense:20,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0});
+        content.items.push(ItemKindDef {id:ItemKindId(2),name:"Anneal Blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Rare,attack:32,defense:0,per_plus:5,max_plus:8,durability:120,heal:0,buy_price:0,sell_price:0, weapon_type: None});
+        content.items.push(ItemKindDef {id:ItemKindId(3),name:"Coat of Midnight".into(),kind:ItemKind::Armor,rarity:a2_content::ItemRarity::Epic,attack:0,defense:20,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None});
         content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
         for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","lasting-injury","flight","abandoned","friendly-fire","mercy","surrender","loot-claim"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
         for name in ["party-hunt","hunted-together","party-member-died","boss-clear","last-attack-envy","saved","abandoned","friendly-fire","spared","loot-envy"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:10,familiarity:1,memory:false});}
@@ -408,7 +412,7 @@ pub(crate) mod tests {
         content.locations.push(LocationDef {id:TOWN,name:"town".into(),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
         content.skills.push(SkillDef {id:SMITHING,name:"smithing".into()});
         content.items[COAT.index()].durability=140;
-        for name in ["Iron Hand","Braced Arm","Peg Leg"] {content.items.push(ItemKindDef {id:ItemKindId(u16::try_from(content.items.len()).unwrap()),name:name.into(),kind:ItemKind::Prosthetic,rarity:a2_content::ItemRarity::Uncommon,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0});}
+        for name in ["Iron Hand","Braced Arm","Peg Leg"] {content.items.push(ItemKindDef {id:ItemKindId(u16::try_from(content.items.len()).unwrap()),name:name.into(),kind:ItemKind::Prosthetic,rarity:a2_content::ItemRarity::Uncommon,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None});}
         for (name,min,max) in [("treat",45,45),("rest-to-heal",240,360),("craft-prosthetic",120,120),("rest",60,360),("repair",20,20)] {content.verbs.push(VerbDef {id:VerbId(u16::try_from(content.verbs.len()).unwrap()),name:name.into(),kind:VerbKind::Action,resolver:name.into(),describe:String::new(),min_minutes:min,max_minutes:max,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});}
         for name in ["treated","convalesced","prosthetic-made","prosthetic-lost","repair","rest"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
         for name in ["treated-me","made-my-limb"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:50,affinity:50,respect:10,familiarity:1,memory:false});}
@@ -1054,7 +1058,7 @@ pub(crate) mod tests {
     #[test]
     fn a_companion_reached_in_time_is_saved_and_remembers_who_reached_them() {
         let mut world=fixture(2);veteran(&mut world,PlayerId(1));
-        std::sync::Arc::make_mut(&mut world.content).traits.push(TraitDef {id:TraitId(0),name:"sociability".into()});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
+        std::sync::Arc::make_mut(&mut world.content).traits.push(TraitDef::axis(TraitId(0),"sociability"));std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
         std::sync::Arc::make_mut(&mut world.content).drift.push(DriftRuleDef {id:DriftRuleId(0),name:"saved".into(),changes:vec![(TraitId(0),30)]});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
         let rule=std::sync::Arc::make_mut(&mut world.content).rel_rules.iter_mut().find(|rule|rule.name=="saved").unwrap();rule.trust=100;rule.affinity=150;rule.respect=60;
         world.players[0].body.hp=4;

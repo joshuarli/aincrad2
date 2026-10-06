@@ -60,6 +60,9 @@ define_id!(StoryletId(u16));
 define_id!(ConditionId(u16));
 define_id!(HabitId(u16));
 define_id!(ScaleId(u16));
+define_id!(BackgroundId(u16));
+define_id!(WeaponTypeId(u16));
+define_id!(ComfortFoodId(u16));
 
 // ── runtime IDs (u32, monotonic, never reused) ────────────────────────────────
 define_id!(PlayerId(u32));

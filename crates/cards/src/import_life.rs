@@ -83,11 +83,12 @@ fn scale(card: &Scale, notes: &mut Vec<String>, out: &mut String) {
 /// the world pack defines; a habit is one of the cards being imported, since the habits
 /// of the world are these cards and nothing else.
 fn unheld(stat: &str, life: &Life<'_>) -> Option<String> {
-    match Stat::parse(stat, |_| None, |_| None) {
+    match Stat::parse(stat, |_| None, |_| None, |_| None) {
         Ok(_) => None,
         Err(StatError::Skill(skill)) => (!life.have.skills.contains(&skill)).then(|| format!("the world has no {skill} skill yet")),
         Err(StatError::Habit(habit)) => (!life.cards().any(|card| matches!(card, Card::Habit(card) if card.id == habit))).then(|| format!("the world has no {habit} habit yet")),
         Err(StatError::Cause(cause)) => Some(format!("the world has no {cause} stress cause yet")),
+        Err(StatError::WeaponType(kind)) => Some(format!("the world has no {kind} weapon type yet")),
         Err(StatError::Stat(stat)) => Some(format!("the world has no {stat} stat yet")),
     }
 }
@@ -211,7 +212,7 @@ mod tests {
             assert_eq!(std::fs::read_to_string(root().join("content").join(&file.path)).unwrap(), file.text, "{} is as the import writes it", file.path);
         }
         let world = a2_cardinal::compile(&dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
-        assert_eq!((world.scales.len(), world.conditions.len(), world.habits.len()), (13, 29, 3));
+        assert_eq!((world.scales.len(), world.conditions.len(), world.habits.len()), (14, 29, 3));
         let rungs = |name: &str| world.scales.iter().find(|scale| scale.name == name).unwrap().rungs.iter().map(|rung| rung.at).collect::<Vec<_>>();
         assert_eq!(rungs("stress"), [20, 40, 60, 80, 95]);
         assert_eq!(rungs("belief-age"), [1, 3, 5, 7, 9]);
@@ -279,12 +280,12 @@ mod tests {
         assert_eq!(text("rules/world/scales.kdl"), format!("pack \"world\"\n\n{MARK}\n// The scales that turn a number into a word for the reader.\n\nscale \"stress\" {{\n    quantity \"stress\"\n    describe \"What has piled up.\"\n    below \"calm\"\n    rung 5 \"easy\"\n    rung 19 \"uneasy\"\n    rung 100 \"broken\" rank=\"V\"\n}}\n\nscale \"belief-age\" {{\n    quantity \"age\"\n    describe \"How old.\"\n    below \"new\"\n    rung 1 \"fresh\"\n    rung 2 \"settled\"\n}}\n\nscale \"warmth\" {{\n    quantity \"warmth\"\n    describe \"How \\\"warm\\\".\"\n    below \"cold\"\n    rung 100 \"civil\"\n}}\n"));
         // A skill the world has and a habit the pack has are kept; a modifier that grows with
         // the grade is written as it is; what the game has no word for yet is a comment.
-        assert_eq!(text("rules/world/conditions.kdl"), format!("pack \"world\"\n\n{MARK}\n// The timed states a person can be in, and what each does to them.\n\ncondition \"keen\" {{\n    title \"Keen\"\n    describe \"Sharp for a while.\"\n    lasts-minutes 90\n    graded #true\n    modifier stat=\"perception\" kind=\"flat\" amount=1 per-level=#true\n    modifier stat=\"speed:searching\" kind=\"scale\" amount=20\n    // speed:mixing (scale -30 per level) is left out: the world has no mixing skill yet\n    modifier stat=\"habit-gain:tea\" kind=\"scale\" amount=40\n    // habit-gain:dice (scale 40) is left out: the world has no dice habit yet\n    // carry (flat 2) is left out: the world has no carry stat yet\n    // enjoys:fishing (scale 60) is left out: the world has no enjoys:fishing stat yet\n}}\n"));
+        assert_eq!(text("rules/world/conditions.kdl"), format!("pack \"world\"\n\n{MARK}\n// The timed states a person can be in, and what each does to them.\n\ncondition \"keen\" {{\n    title \"Keen\"\n    describe \"Sharp for a while.\"\n    lasts-minutes 90\n    graded #true\n    modifier stat=\"perception\" kind=\"flat\" amount=1 per-level=#true\n    modifier stat=\"speed:searching\" kind=\"scale\" amount=20\n    // speed:mixing (scale -30 per level) is left out: the world has no mixing skill yet\n    modifier stat=\"habit-gain:tea\" kind=\"scale\" amount=40\n    // habit-gain:dice (scale 40) is left out: the world has no dice habit yet\n    modifier stat=\"carry\" kind=\"flat\" amount=2\n    // enjoys:fishing (scale 60) is left out: the world has no enjoys:fishing stat yet\n}}\n"));
         assert!(text("rules/world/habits.kdl").ends_with("habit \"tea\" {\n    title \"Tea\"\n    describe \"A cup at the same hour.\"\n    gain-per-use 30\n    fade-per-day 5\n    tolerance-at 310\n    dependence-at 610\n    without \"keen\"\n    dry-days-to-clear 9\n}\n"));
         assert_eq!(imported.notes, ["scale stress: its rungs are written on 0 to 1000 and stress is carried on 0 to 100; each rung is written at (at + 50) / 10: 0 to 5, 149 to 19, 950 to 100",
             "scale belief-age: the age of a belief is read in whole days; each rung is written at at / 100: 199 to 1, 200 to 2",
             "condition keen: speed:mixing (scale -30 per level) is left out: the world has no mixing skill yet", "condition keen: habit-gain:dice (scale 40) is left out: the world has no dice habit yet",
-            "condition keen: carry (flat 2) is left out: the world has no carry stat yet", "condition keen: enjoys:fishing (scale 60) is left out: the world has no enjoys:fishing stat yet",
+            "condition keen: enjoys:fishing (scale 60) is left out: the world has no enjoys:fishing stat yet",
             "pastime cards (1) are checked and not imported; the game has nothing to hold them yet"]);
         assert!(OWNED.iter().all(|path| owns(path)) && !owns("rules/statuses.kdl") && !owns("rules/world/traits.kdl"));
     }
