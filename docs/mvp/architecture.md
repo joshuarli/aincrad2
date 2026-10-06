@@ -539,12 +539,12 @@ several worlds may share a pack, but each world's bound charges the complete pac
 
 World-owned state is counted in the same bound but not per player:
 
-- **Kept fights.** At most `retained-fights` (64 shipped) records, each 264 B inline plus
-  the setup's backing, which grows with the number of combatants. They hold what went
-  into a fight, not its log; the log is produced by resolving the setup again. A boss
-  attempt is a kept fight like any other, and its setup also carries the script that
-  brings the boss through its phases. Kept fights are passive, are hashed with the
-  world, and never reach a controller.
+- **Kept fights.** At most `retained-fights` (64 shipped) records, each 288 B inline plus
+  backing for the setup, choices, players, events and rewards. The battle log is produced
+  by resolving the setup again; reward receipts preserve the XP, currency and loot
+  applied by the world afterward. A boss attempt is a kept fight like any other, and its setup also
+  carries the script that brings the boss through its phases. Kept fights are passive,
+  are hashed with the world, and never reach a controller.
 - **The battle pack.** 285 KB as compiled from `content` (2.9 KB per player at 100
   players), counted by `BattlePack::memory_bytes`.
 - **Combat metrics.** Two ordered maps (72 B inline): encounter bands keyed by

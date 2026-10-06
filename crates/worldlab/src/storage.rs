@@ -7,7 +7,7 @@ use a2_sim::World;
 use crate::Result;
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 6;
+pub const RUN_FORMAT: u32 = 7;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {

@@ -160,8 +160,9 @@ pub fn injury_words(pack:&BattlePack,value:i32)->String {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum FightResult {Won,Fled,Defeated,Stalemate}
 
-/// A fight worth keeping. It stores what went in, not what happened: resolving `setup`
-/// again under the same battle pack reproduces the whole fight, and `digest` proves it.
+/// A fight worth keeping. The setup, choices and digest replay the battle itself; the reward
+/// receipt preserves what the world awarded afterward, which replay cannot recover because
+/// XP multipliers and loot ownership belong to world state.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct FightRecord {
     pub id:FightId,pub time:SimTime,pub episode:EpisodeId,pub encounter_index:u16,
@@ -179,6 +180,24 @@ pub struct FightRecord {
     /// The choices made in it by whoever chose for themself, in the order they were made.
     /// Everyone else fought by habit, which needs no record.
     pub choices:Vec<(ActorId,a2_battle::ActionIntent)>,
+    /// XP and loot actually awarded after the fight, ordered by recipient.
+    pub rewards:Vec<FightReward>,
+}
+
+/// Rewards received by one of the fight's players.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct FightReward {
+    pub player:PlayerId,
+    pub xp:u32,
+    pub col:u32,
+    pub loot:Vec<FightLoot>,
+}
+
+/// A stack award records its kind and amount; a unique award keeps its item identity.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum FightLoot {
+    Stack {kind:ItemKindId,quantity:u16},
+    Unique {item:ItemId},
 }
 
 /// Who decides in a fight: habit for whoever leaves it to habit, and for those who choose
@@ -422,8 +441,14 @@ impl World {
             if fight.id.0>=self.fight_count||fight.time>self.time||fight.location.index()>=self.locations.len()||fight.monster.index()>=self.content.monsters.len()||fight.count==0||fight.significance==0
                 ||fight.raid.is_some_and(|raid|raid.index()>=self.raids.len())||fight.players.is_empty()||fight.players.windows(2).any(|pair|pair[0]>=pair[1])
                 ||fight.players.iter().any(|player|player.index()>=self.players.len())||fight.setup.combatants.len()!=fight.players.len()+usize::from(fight.count)
-                ||fight.events.windows(2).any(|pair|pair[0]>=pair[1]) {
+                ||fight.events.windows(2).any(|pair|pair[0]>=pair[1])||fight.rewards.windows(2).any(|pair|pair[0].player>=pair[1].player) {
                 return Err("kept fight identity or ordering violated".into());
+            }
+            for reward in &fight.rewards {
+                if !fight.players.contains(&reward.player)||reward.loot.iter().any(|loot|match loot {
+                    FightLoot::Stack {kind,quantity}=>*quantity==0||kind.index()>=self.content.items.len(),
+                    FightLoot::Unique {item}=>item.index()>=self.items.len(),
+                }) {return Err("kept fight reward receipt violated".into());}
             }
             for &id in &fight.events {
                 if !self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time==fight.time&&event.location==fight.location&&event.actors.iter().any(|actor|fight.players.contains(actor))) {return Err("kept fight event link violated".into());}

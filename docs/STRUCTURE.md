@@ -149,8 +149,8 @@ Current versions:
 | `BATTLE_PACK_FORMAT` | 8 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |
 | `SCENARIO_FORMAT` | 3 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 13 | `crates/sim/src/world.rs` |
-| `RUN_FORMAT` | 6 | `crates/worldlab/src/storage.rs` |
+| `SAVE_FORMAT` | 17 | `crates/sim/src/world.rs` |
+| `RUN_FORMAT` | 7 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
 from KDL; runs and snapshots are not migrated. Bump a version on every change that
@@ -159,10 +159,11 @@ bare typed IDs and stores repeat conditions as registered enum values; protocol 
 adds a person's conditions and habits to `SelfStatus`. Snapshot
 11 adds passive attempted-turn, rejected-action, rejected-act and retry-fallback
 counters and typed repeat conditions; snapshot 12 adds each person's conditions and
-habits and the scheduler's condition-end event. Pack 9 retains the removal of beta
+habits and the scheduler's condition-end event; snapshot 17 records XP, currency
+and loot awarded by each kept fight. Pack 9 retains the removal of beta
 knowledge; pack 11 adds the condition, habit and scale tables; the runtime reference
 cache is derived and excluded from encoding. Battle pack 7 adds the world condition a
-status mirrors.
+status mirrors. Run format 7 carries the same fight reward receipts in `fights.bin`.
 
 Content IDs are dense indexes from deterministic source order for one pack, recorded
 in the lock files and regenerated on build ([content-cardinal.md](mvp/content-cardinal.md)).
