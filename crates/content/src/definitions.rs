@@ -275,7 +275,15 @@ definition!(ChronicleFieldDef { name:String, value_type:ChronicleValueType, opti
 definition!(ChronicleSchemaDef {
     roles:Vec<ChronicleRoleDef>, fields:Vec<ChronicleFieldDef>, caused:bool, decided_by:Option<String>
 });
-definition!(ChronicleKindDef { id:ChronicleKindId, name:String, significance:u16, template:String, magnitude_curve:Option<CurveId>, schema:ChronicleSchemaDef });
+/// Existing promise strain depends on who failed and who actually waited.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum StrainWhen { Always, BrokenWord, Debt, LetDown }
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum StrainAmount { Rule, Value }
+/// Roles are compiled to their schema indices; no role name is resolved at runtime.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ChronicleConsequence { Strain { role:u8, cause:crate::stats::StressCause, amount:StrainAmount, when:StrainWhen } }
+definition!(ChronicleKindDef { id:ChronicleKindId, name:String, significance:u16, template:String, magnitude_curve:Option<CurveId>, schema:ChronicleSchemaDef, consequences:Vec<ChronicleConsequence> });
 definition!(StoryletRoleDef { name:String, selector:String, requires:Vec<String> });
 definition!(StoryletDef { id:StoryletId, name:String,
     roles:Vec<StoryletRoleDef>, requires:Vec<String>, considerations:Vec<WeightedConsideration>,

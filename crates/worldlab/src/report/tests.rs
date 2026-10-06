@@ -39,7 +39,7 @@ fn climb()->&'static (SavedRun,String) {
         world.validate_invariants().unwrap();
         let first=crate::storage::FloorSnapshot {floor:1,boss,time:world.time,world:world.clone()};
         world.run_until(SimTime(8*1440));
-        let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
+        let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
         let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),story,story_program,recognised,world,inputs:vec![],floors:vec![first]};
         let html=render(&saved);
@@ -77,7 +77,7 @@ fn make_fixture()->SavedRun {
     content.population.count=6;content.population.cast=false;
     let (pack,text)=(&first.battle,&first.text);
     let mut world=World::new(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
-    let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
+    let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
     let (story,story_program,recognised)=story_runtime(&content,&world);
     SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),story,story_program,recognised,world,inputs:vec![],floors:vec![]}
 }
@@ -448,7 +448,7 @@ fn chapter_fight_chips_deduplicate_across_paragraphs_without_receipt_ids() {
     chapter.add("The party entered the arena.".into(),[attempt]);
     chapter.add("The party withdrew.".into(),[attempt]);
     let scores=history::significance_scores(&saved.world,&saved.content);
-    let html=html(&saved,&[chapter],"Stalled",&scores);
+    let html=super::fragments::expand_for_test(&html(&saved,&[chapter],"Stalled",&scores));
     let chapter=html.split("<section id=\"chapter-0\">").nth(1).unwrap().split("</section>").next().unwrap();
     assert_eq!(chapter.matches("class=\"chip\"").count(),1);
     assert!(!chapter.contains("event-0")&&!chapter.contains("recorded event #0"));
@@ -550,7 +550,7 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
     for gone in ["id=\"inspector\"","id=\"scrim\"","class=\"panes\"","pane-back"] {assert!(!html.contains(gone),"the inspector's {gone} is gone");}
     assert_eq!(html.matches("<div id=\"modals\"></div>").count(),1,"dialogs are built into one container");
     assert_eq!(html.matches("<div id=\"tips\"></div>").count(),1,"tooltips are built into one container");
-    assert!(html.contains("<body><div id=\"page\"><aside class=\"world-sidebar\""),"the reference sidebar and the story are one element a dialog can make inert");
+    assert!(html.contains("</noscript><div id=\"page\"><aside class=\"world-sidebar\""),"the reference sidebar and the story are one element a dialog can make inert");
     let script=include_str!("app.js");
     // Dialogs stack: opening pushes one over the last, which goes inert with the page behind.
     for stacking in ["const stack = [];","stack.push({ key, layer, opener: from ?? null });","if (below) below.layer.inert = true;","page.inert = true;","layer.style.setProperty('--depth'"] {assert!(script.contains(stacking),"missing {stacking}");}
@@ -710,7 +710,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
         let world=corpus(seed).clone();
         world.validate_invariants().unwrap();
         assert!(world.fights.len()>=10,"seed {seed} kept only {} fights",world.fights.len());
-        let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
+        let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let (story,story_program,recognised)=story_runtime(&content,&world);
         let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),story,story_program,recognised,world,inputs:vec![],floors:vec![]};
         let ctx=context(&saved);
@@ -751,7 +751,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
             for beat in reading.beats.iter().filter(|beat|beat.significance>=text.beat_threshold) {let lost=beat.evidence.iter().filter(|event|!summary.covers(**event)).count();if lost>0 {*missed.entry(beat.key.to_owned()).or_insert(0usize)+=lost;}}
             kinds.extend(reading.beats.iter().map(|beat|beat.key.to_owned()));
             // The report shows the same fight as one sheet with its three tellings.
-            let sheet=sheet(&ctx,Ref::Fight(fight.id));
+            let sheet=ctx.fight_sheet(fight).body;
             assert_eq!(sheet.matches("data-battle-sheet").count(),1,"{label}");
             for hook in ["data-tier=\"summary\" aria-selected=\"false\"","data-tier=\"full\" aria-selected=\"true\"","data-tier-panel=\"summary\" hidden","data-tier-panel=\"full\""] {assert!(sheet.contains(hook),"{label}: missing {hook}");}
             // The blow by blow says what each blow delivered to vitality, and what it says adds up to what the summary table counts.
@@ -781,7 +781,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     assert!(figures>50&&figures>between,"blows say what they took in their own sentence ({figures}); only what no blow took is said between them ({between})");
 }
 #[test]
-fn a_kept_fights_every_entity_is_a_link_in_each_tier_and_in_the_calculation() {
+fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() {
     let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
     saved.content.names[saved.world.players[0].name.index()]="<fighter & friend>".into();
     saved.content.names[saved.world.players[1].name.index()]="<second & mate>".into();
@@ -798,17 +798,21 @@ fn a_kept_fights_every_entity_is_a_link_in_each_tier_and_in_the_calculation() {
     // The expected markup is the report's own link, under the words the telling uses.
     let fighter=|player:u32,words:&str|ctx.mention_as(Ref::Player(PlayerId(player)),words);
     let creature=ctx.mention_as(Ref::Monster(monster),"hill wolf");
-    let blade=ctx.mention_as(Ref::Gear(weapon),"<old & blade>");
+    let blades:Vec<_>=saved.world.players[..2].iter().filter_map(|player|player.weapon)
+        .filter(|item|saved.world.items[item.index()].kind==kind).map(|item|ctx.mention_as(Ref::Gear(item),"<old & blade>")).collect();
     assert!(creature.contains("data-kind=\"monster\"")&&creature.contains(">hill wolf</a>"));
     let (summary,full,calculations)=panels(&sheet);
     for (panel,label) in [(&summary,"summary"),(&full,"blow by blow"),(&calculations,"calculation")] {
         assert!(panel.contains(&fighter(0,"<fighter & friend>")),"the first fighter is a player link in the {label}");
         assert!(panel.contains(&fighter(1,"<second & mate>")),"the second fighter is a player link in the {label}");
         assert!(panel.contains(&creature),"the creature is a link in the {label}");
-        assert!(panel.contains(&blade),"a named weapon is a link to the very piece in the {label}");
+        // A summary can omit the weapon; every occurrence that names it must be a link.
+        let weapon_name=escape("<old & blade>");
+        assert_eq!(panel.matches(&weapon_name).count(),blades.iter().map(|blade|panel.matches(blade.as_str()).count()).sum::<usize>(),"the named weapon opens the very piece in the {label}");
         assert!(!panel.contains("<fighter")&&!panel.contains("<second")&&!panel.contains("<old")&&!panel.contains("<enemy"),"hostile names are escaped in the {label}");
         assert!(!panel.contains("hill-wolf"),"the {label} uses names, not engine keys");
     }
+    assert!(blades.iter().any(|blade|full.contains(blade)),"the blow by blow names and links a carried piece");
     // A headline links its names when it adds information beyond the selectable tellings.
     if let Some(headline)=sheet.split("data-tier-text=\"headline\">").nth(1).map(|rest|rest.split("</h3>").next().unwrap()) {
         assert!(headline.contains("data-ref="));
@@ -1215,7 +1219,7 @@ fn a_player_sheet_lists_only_what_is_worn_and_a_fighter_does_not_list_what_was_c
     saved.world.players[0].inventory.clear();
     assert!(!sheet_in(&render(&saved),"p0").contains("<h3>Pack</h3>")&&!sheet_in(&render(&saved),"p0").contains("Empty."));
     // A made part that is worn is.
-    saved.world.players[0].injuries.push(a2_sim::bridge::Wounding {prosthetic:Some(item),..a2_sim::bridge::Wounding::fresh(1,None,3,true,true,SimTime(0),None)});
+    saved.world.players[0].fighting.injuries.push(a2_sim::bridge::Wounding {prosthetic:Some(item),..a2_sim::bridge::Wounding::fresh(1,None,3,true,true,SimTime(0),None)});
     let worn=sheet_in(&render(&saved),"p0").to_owned();
     assert!(worn.contains("<span class=\"slot\">Made part</span>")&&worn.contains(&format!("data-ref=\"g{}\"",item.0)),"{worn}");
 }
@@ -1655,7 +1659,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert_eq!(bar,"<a href=\"#floor-1\" data-floor=\"floor-1\"><span>Floor 1</span><small>cleared day 5</small></a><a href=\"#floor-2\" data-floor=\"floor-2\" aria-current=\"true\"><span>Floor 2</span><small>cleared day 9</small></a>");
     assert!(html.contains("<div class=\"floor-panel\" data-floor-panel=\"floor-1\" hidden>")&&html.contains("<div class=\"floor-panel\" data-floor-panel=\"floor-2\">"),"the earlier tab waits unseen");
     assert!(html.contains("<noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript>"),"the shared report requires its inline expander");
-    assert!(html.contains("<body><div id=\"page\"><aside class=\"world-sidebar\">")&&html.matches("<aside").count()==1&&html.matches("<div class=\"reading\">").count()==1,"one guide and one reading column hold every tab");
+    assert!(html.contains("</noscript><div id=\"page\"><aside class=\"world-sidebar\">")&&html.matches("<aside").count()==1&&html.matches("<div class=\"reading\">").count()==1,"one guide and one reading column hold every tab");
     let (lower_guide,lower_story)=tab_panels(&html,"floor-1");let (upper_guide,upper_story)=tab_panels(&html,"floor-2");
     // The standings are each moment's own.
     assert_eq!(leaderboard(lower_guide),[5,4,3,2,1,0],"when the first floor fell the sixth player led");
@@ -1774,4 +1778,13 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     let (mut ended,first,_)=two_floors();ended.world=first.world.clone();ended.floors=vec![first];
     let html=render(&ended);
     assert!(html.contains("<span>Floor 1</span><small>cleared day 5</small></a></nav>")&&html.matches("data-floor=\"").count()==1);
+}
+
+#[test]
+fn the_history_footer_names_and_escapes_the_saved_profile() {
+    let mut saved=fixture();
+    assert!(!compact_render(&saved).contains("Profile:"));
+    saved.meta.profile=Some("exercise<&\"".into());
+    let html=compact_render(&saved);
+    assert_eq!(html.matches("Profile: exercise&lt;&amp;&quot;").count(),1);
 }

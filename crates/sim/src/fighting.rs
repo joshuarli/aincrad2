@@ -1,6 +1,6 @@
 //! Who a person is in a fight: the style they fight in, the knack they bring to it, and
-//! what meeting the thing they fear does to them. All of it is read off the person as
-//! they are when the fight begins, so none of it is kept anywhere.
+//! what meeting the thing they fear does to them. Carry persists between fights;
+//! setup reads the person as they are when the fight begins.
 
 use a2_base::ids::*;
 use a2_battle::num::pm;
@@ -12,6 +12,10 @@ use a2_content::TraitAbout;
 use crate::combat::Met;
 use crate::state::StyleCounts;
 use crate::World;
+
+/// The wounds and fighting practice a person carries from one encounter to the next.
+#[derive(Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
+pub struct FightingCarry {pub injuries:Vec<crate::bridge::Wounding>,pub build:a2_battle::Build}
 
 /// How one person came out of one fight, for the counts kept of each way of fighting.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -35,7 +39,7 @@ impl World {
         let kind=self.links.equipment[self.items[player.weapon?.index()].kind.index()]?;
         let EquipKind::Weapon(weapon)=&self.battle.equipment[kind.index()].kind else {return None;};
         let skill=pm(i32::from(self.skill(id,SkillName::Combat)),bridge.proficiency);
-        let used=player.build.proficiency.iter().find(|(family,_)|*family==weapon.family).map_or(0,|(_,known)|*known);
+        let used=player.fighting.build.proficiency.iter().find(|(family,_)|*family==weapon.family).map_or(0,|(_,known)|*known);
         Some((weapon.family,(used+skill).min(1000)))
     }
 
@@ -59,7 +63,7 @@ impl World {
     /// sheet as its node at the level the knack is held.
     pub(crate) fn held_nodes(&self,id:PlayerId)->Vec<HeldNode> {
         let player=&self.players[id.index()];
-        let mut nodes=player.build.nodes.clone();
+        let mut nodes=player.fighting.build.nodes.clone();
         for &(kind,level) in &player.sheet.traits {
             let def=&self.content.traits[kind.index()];
             if !matches!(def.about,TraitAbout::Knack(_)) {continue;}
@@ -144,7 +148,7 @@ mod tests {
         content.locations.push(LocationDef {id:labyrinth,name:"warrens".into(),kind:LocationKind::Labyrinth,..content.locations[0].clone()});
         let afraid=ConditionId(u16::try_from(content.conditions.len()).unwrap());
         content.conditions.push(ConditionDef {id:afraid,name:"afraid".into(),title:"Afraid".into(),slot:None,describe:String::new(),lasts_minutes:60,graded:true,modifiers:Vec::new(),in_a_fight:None,then:None});
-        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:ChronicleName::OvercomeByFear.name().into(),significance:1,template:crate::tests::shipped_template(ChronicleName::OvercomeByFear.name()),magnitude_curve:None,schema:crate::tests::shipped_schema(ChronicleName::OvercomeByFear.name())});
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:ChronicleName::OvercomeByFear.name().into(),significance:1,template:crate::tests::shipped_template(ChronicleName::OvercomeByFear.name()),magnitude_curve:None,schema:crate::tests::shipped_schema(ChronicleName::OvercomeByFear.name()),consequences:crate::tests::shipped_consequences(ChronicleName::OvercomeByFear.name())});
         content.fighting=FightingDef {afraid:Some(afraid),feared_danger_per_level:1};
         let style=|name:&str,fights_as:&str,needs:Vec<StyleNeed>|StyleDef {name:name.into(),fights_as:fights_as.into(),needs,carries:Vec::new()};
         content.styles=vec![
@@ -173,7 +177,7 @@ mod tests {
         assert_eq!((world.fighting_style(P),fights_as(&world)),(None,plain));
         // What the blade itself has taught counts with skill at fighting.
         let (family,_)=world.hand_proficiency(P).unwrap();
-        world.players[0].build.proficiency.push((family,1));
+        world.players[0].fighting.build.proficiency.push((family,1));
         assert_eq!(fights_as(&world),doctrine("skilled"));
         world.players[0].sheet.hold(named.riposte,1);
         assert_eq!(fights_as(&world),doctrine("duelist"),"the earlier style is theirs");
@@ -198,7 +202,7 @@ mod tests {
         world.players[0].sheet.hold(named.parry,3);
         assert_eq!(world.combatant(P,ActorId(0),false,&[]).build.nodes,[HeldNode {node:node("knack-parry"),level:3}]);
         // What a person has built besides is kept, and a node is held once, at the higher level.
-        world.players[0].build.nodes=vec![HeldNode {node:node("knack-dodge"),level:1},HeldNode {node:node("knack-parry"),level:1}];
+        world.players[0].fighting.build.nodes=vec![HeldNode {node:node("knack-dodge"),level:1},HeldNode {node:node("knack-parry"),level:1}];
         assert_eq!(world.combatant(P,ActorId(0),false,&[]).build.nodes,[HeldNode {node:node("knack-dodge"),level:1},HeldNode {node:node("knack-parry"),level:3}]);
         // The fight takes it: the setup resolves, and the same setup twice is the same fight.
         let setup=world.encounter_setup(&[P],BOAR,1,EpisodeId(0),0);

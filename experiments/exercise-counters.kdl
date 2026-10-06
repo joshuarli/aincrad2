@@ -1,0 +1,4 @@
+// A counter needs a positive value in two seeds; rare=#true requires one.
+// counter "events.example" rare=#false
+// Observations are printed and do not decide the gate.
+// seen "deaths"

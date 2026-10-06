@@ -1,0 +1,15 @@
+profile "exercise" {
+    day-cap 180
+    probe-day-cap 60
+    floors 3
+    seeds "1,2,42"
+    overlay "exercise.kdl"
+    counters "exercise-counters.kdl"
+    // References are measured before changing the simulation's structure.
+    budget "simulation_micros" reference=19103535 target=30000000 stop=45000000
+    budget "wall_micros" reference=42035912 target=90000000 stop=180000000
+    budget "day100_ns_per_decision" reference=82519 target=90000 stop=120000
+    budget "kept_fight_ns" reference=101728 target=127160 stop=203456
+    budget "directory_bytes" reference=2650159926 target=150000000 stop=300000000
+    budget "state_bytes_per_player" reference=73431 target=131071 stop=131071
+}

@@ -7,6 +7,7 @@ use a2_base::rng::Pcg32;
 use a2_content::{Content,Purchase,TraitAbout,TraitDef,TraitFamily};
 pub use a2_content::sheet::{cost,refund,refund_cap,validate,Sheet};
 use crate::rng::{stream,RngTag};
+pub use a2_model::reckon::{starting_weapon_type};
 
 /// The families points can buy. Flaws and fears give points back and are taken, not bought.
 const BOUGHT:[TraitFamily;5]=[TraitFamily::Gift,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping];
@@ -39,16 +40,6 @@ fn dealt(content:&Content,def:&TraitDef)->bool {
     }
 }
 
-/// The type of weapon a person is for: that of their highest weapon aptitude, the lowest
-/// type among equals; with no aptitude, the type of the weapon anyone is handed. `traits`
-/// is what a sheet holds, so a person reads their own type off their own sheet.
-pub fn starting_weapon_type(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>)->Option<WeaponTypeId> {
-    // Among equal aptitudes the commoner weapon type wins, then the lower id: most people
-    // who are no better with one weapon than another pick up what most people pick up.
-    let share=|of:WeaponTypeId|content.population.weapon_types.iter().find(|(known,_)|*known==of).map_or(0,|(_,share)|*share);
-    traits.filter_map(|(kind,level)|match content.traits[kind.index()].about {TraitAbout::Weapon(of)=>Some((std::cmp::Reverse(level),std::cmp::Reverse(share(of)),of)),_=>None}).min().map(|(_,_,of)|of)
-        .or_else(||content.items.get(content.population.weapon.index()).and_then(|item|item.weapon_type))
-}
 /// The practice weapon a person of weapon type `kind` arrives with.
 pub fn starting_weapon(content:&Content,kind:Option<WeaponTypeId>)->ItemKindId {
     content.population.starting_weapons.iter().find(|(of,_)|Some(*of)==kind).map_or(content.population.weapon,|(_,weapon)|*weapon)
@@ -315,7 +306,7 @@ mod tests {
             world.players[0].sheet.traits=held.into_iter().collect();
             world.players[0].body.level=6;world.players[0].body.hp_max=600;world.players[0].body.hp=600;
             assert!(world.combat(&[P],LocationId(0),MonsterId(0),1,EpisodeId(0),0,None).won);
-            world.players[0].build.proficiency.iter().find(|(known,_)|known.index()==family).map_or(0,|(_,value)|*value)
+            world.players[0].fighting.build.proficiency.iter().find(|(known,_)|known.index()==family).map_or(0,|(_,value)|*value)
         };
         let plain=learned(None);
         assert!(plain>0);

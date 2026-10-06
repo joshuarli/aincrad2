@@ -7,7 +7,9 @@ use a2_content::runtime::{ChronicleName, DriftName, MemoryName, RelRuleName, Ski
 use a2_content::stats::Stat;
 use a2_protocol::*;
 use crate::state::*;
-use crate::rng::{stream,RngTag};
+use crate::rng::RngTag;
+use a2_content::DrawKind;
+use crate::chance::Odds;
 use crate::World;
 
 // Beliefs retain the player's sorted unique key order, so exact key/value
@@ -256,8 +258,8 @@ impl World {
         // Travel already covers this edge; only the remaining route consumes deadline slack.
         let after_location=match &action {Action::Travel {to}=>*to,_=>location};
         for member in self.group_members(id) {
-            for cid in &self.players[member.index()].commitments {
-                let c=&self.commitments[cid.index()];if c.phase!=CPhase::Open||c.window.start<=self.time{continue;}
+            for cid in &self.players[member.index()].standing.commitments {
+                let c=&self.standing.commitments[cid.index()];if c.phase!=CPhase::Open||c.window.start<=self.time{continue;}
                 let Some(target)=c.location else{continue;};let Some(travel)=self.believed_travel(member,after_location,target) else{continue;};
                 let leave=c.window.start.0.saturating_sub(travel);let slack=leave.saturating_sub(self.time.0);
                 // Waiting may knowingly miss a promise; it must still advance elapsed time.
@@ -319,13 +321,13 @@ impl World {
         let (now,pack)=(self.time,&self.battle);
         let player=&mut self.players[id.index()];
         let mut helped=0;
-        for injury in &mut player.injuries {
+        for injury in &mut player.fighting.injuries {
             // A bone nobody has set does not knit faster for lying still.
             if injury.untended(pack) {continue;}
             if let Some(mends)=injury.mends {injury.mends=Some(SimTime(mends.0.saturating_sub(gained).max(now.0)));helped+=1;}
         }
-        player.stress=player.stress.saturating_sub(eased);
-        player.injuries.retain(|injury|injury.infected||injury.mends.is_none_or(|mends|mends>now));
+        player.nerve.stress=player.nerve.stress.saturating_sub(eased);
+        player.fighting.injuries.retain(|injury|injury.infected||injury.mends.is_none_or(|mends|mends>now));
         helped
     }
     fn believed_travel(&self,id:PlayerId,from:LocationId,to:LocationId)->Option<u32> {
@@ -439,7 +441,7 @@ impl World {
     /// Looks for each hidden way out of where `id` stands, with `reach` of whatever skill
     /// finds it and `share` permille of what an explorer's chance would be. Returns the
     /// places it led to whose way this person did not know.
-    pub(crate) fn search_ways(&mut self,id:PlayerId,episode:EpisodeId,tag:RngTag,reach:u16,share:i64)->Vec<LocationId>{let mut found=Vec::new();let location=self.players[id.index()].body.location;let edges:Vec<_>=self.content.edges.iter().filter(|e|e.hidden&&(e.from==location||e.to==location)&&self.edge_open(e)).cloned().collect();for edge in edges {let target=if edge.from==location{edge.to}else{edge.from};let difficulty=edge.difficulty.max(self.content.locations[target.index()].difficulty);let chance=i32::from(reach)+1000-i32::from(difficulty);let chance=Permille::new(if share==1000 {chance} else {i32::try_from(mul_div(i64::from(chance.max(0)),share,1000).min(1000)).expect("clamped")});if stream(self.seed,tag,u64::from(id.0),u64::from(episode.0)+u64::from(edge.id.0)).roll(chance){if !self.knows_route(id,location,target) {found.push(target);}self.discover(id,target);self.chart_way(id,&edge);}}found}
+    pub(crate) fn search_ways(&mut self,id:PlayerId,episode:EpisodeId,tag:RngTag,reach:u16,share:i64)->Vec<LocationId>{let mut found=Vec::new();let location=self.players[id.index()].body.location;let edges:Vec<_>=self.content.edges.iter().filter(|e|e.hidden&&(e.from==location||e.to==location)&&self.edge_open(e)).cloned().collect();for edge in edges {let target=if edge.from==location{edge.to}else{edge.from};let difficulty=edge.difficulty.max(self.content.locations[target.index()].difficulty);let chance=i32::from(reach)+1000-i32::from(difficulty);let chance=Permille::new(if share==1000 {chance} else {i32::try_from(mul_div(i64::from(chance.max(0)),share,1000).min(1000)).expect("clamped")});if self.chance(match tag {RngTag::Encounter=>DrawKind::Route,RngTag::Forage=>DrawKind::ForageRoute,_=>panic!("unsupported route search stream")},id,u64::from(id.0),u64::from(episode.0)+u64::from(edge.id.0),Odds::roll(chance)).happened(){if !self.knows_route(id,location,target) {found.push(target);}self.discover(id,target);self.chart_way(id,&edge);}}found}
     pub(crate) fn gain_xp(&mut self,id:PlayerId,xp:u32)->u32{let xp=u32::try_from(mul_div(i64::from(xp),self.rate(id,Stat::XpGain),1000)).expect("xp fits");let p=&mut self.players[id.index()];p.body.xp=p.body.xp.checked_add(xp).expect("xp overflow");let unit=u32::from(self.content.tuning.xp_per_level);assert!(unit>0,"playable content must define XP per level");while p.body.xp>=unit {p.body.xp-=unit;p.body.level=p.body.level.checked_add(1).expect("level overflow");let before=p.body.hp_max;p.body.hp_max=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level)*u32::from(p.body.level);p.body.hp+=p.body.hp_max-before;}xp}
     pub(crate) fn apply_drift(&mut self,id:PlayerId,name:DriftName){if let Some(rule)=self.content.runtime.drift(name).map(|kind|&self.content.drift[kind.index()]){for &(trait_id,delta) in &rule.changes {let drift=self.players[id.index()].pending_drift.entry(trait_id).or_default();*drift=drift.saturating_add(delta);}}}
     pub(crate) fn own_shock(&mut self,id:PlayerId,name:ChronicleName,value:i32) {

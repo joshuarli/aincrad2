@@ -7,9 +7,18 @@ use a2_base::ids::*;
 use a2_content::{FactType, ItemKind};
 use a2_content::stats::Stat;
 use a2_protocol::{Action, Bundle, Failure, Good, Proposal, Reason, Window};
-use crate::rng::{stream, RngTag};
+use a2_content::DrawKind;
+use crate::chance::Odds;
 use crate::state::*;
 use crate::World;
+
+/// The bounded references a person keeps to their promises and received messages.
+#[derive(Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
+pub struct Standing {pub commitments:Vec<CommitmentId>,pub inbox:Vec<MessageId>}
+
+/// The full promise and message histories, retaining their dense slots for the run.
+#[derive(Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
+pub struct CommitmentHistory {pub commitments:Vec<Commitment>,pub messages:Vec<Message>}
 
 impl World {
     /// Takes in something seen, told or read. What the person's own map already answers
@@ -163,8 +172,8 @@ impl World {
             Truth::MarketPrice=> {let prices=self.market.get(usize::try_from(key.a).ok()?)?;if prices.is_empty(){None}else{Some(mul_div(prices.iter().map(|p|i64::from(*p)).sum(),1,prices.len() as i64) as i32)}},
             Truth::BossPattern=>self.content.bosses.get(usize::try_from(key.a).ok()?)?.phases.get(usize::try_from(key.b.checked_sub(1)?).ok()?).map(|p|i32::from(p.pattern.0)),
             Truth::BossStrength=>self.content.bosses.get(usize::try_from(key.a).ok()?).map(|b|i32::try_from(b.recommended_power).expect("power fits fact")),
-            Truth::RaidMeeting=>self.commitments.iter().filter(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)&&c.location.is_some_and(|l|u32::from(l.0)==key.b)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")).next(),
-            Truth::RaidOrganizer=>self.commitments.iter().find(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.recipient.0).expect("player fits fact")),
+            Truth::RaidMeeting=>self.standing.commitments.iter().filter(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)&&c.location.is_some_and(|l|u32::from(l.0)==key.b)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")).next(),
+            Truth::RaidOrganizer=>self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.recipient.0).expect("player fits fact")),
             Truth::DwellingHolder=>self.dwelling_holder(key.a),
             Truth::StockPrice=>self.stock_price(LocationId(u16::try_from(key.a).ok()?),*a2_base::Stock::ALL.get(usize::try_from(key.b).ok()?)?).map(|price|i32::try_from(price).expect("a price fits a fact")),
             Truth::KeySource=>self.content.key(ItemKindId(u16::try_from(key.a).ok()?)).and_then(|key|self.key_source(key)).map(|location|i32::from(location.0)),
@@ -258,10 +267,10 @@ impl World {
 
     pub(crate) fn propose(&mut self,player:PlayerId,to:PlayerId,proposal:Proposal,via:Option<StoryletId>)->Result<(),Failure> {
         if !self.social_can_talk(player,to) {return Err(Failure::TargetUnavailable);}
-        if self.players[to.index()].inbox.len()>=32 {return Err(Failure::TargetUnavailable);}
+        if self.players[to.index()].standing.inbox.len()>=32 {return Err(Failure::TargetUnavailable);}
         if let Proposal::RaidSignup {boss}=proposal {
-            let id=self.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by==to&&matches!(c.proposal,Proposal::RaidSignup {boss:b} if b==boss)&&self.time<c.window.start).map(|c|c.id).ok_or(Failure::TargetUnavailable)?;
-            if self.commitments[id.index()].obligations.iter().any(|o|o.who==player)||self.messages.iter().any(|m|m.from==player&&m.to==to&&m.commitment==id&&!m.read) {return Err(Failure::InvalidParams);}
+            let id=self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by==to&&matches!(c.proposal,Proposal::RaidSignup {boss:b} if b==boss)&&self.time<c.window.start).map(|c|c.id).ok_or(Failure::TargetUnavailable)?;
+            if self.standing.commitments[id.index()].obligations.iter().any(|o|o.who==player)||self.standing.messages.iter().any(|m|m.from==player&&m.to==to&&m.commitment==id&&!m.read) {return Err(Failure::InvalidParams);}
             self.send_proposal_message(player,to,id);
             return Ok(());
         }
@@ -330,11 +339,11 @@ impl World {
     pub(crate) fn commit_proposal(&mut self,player:PlayerId,to:PlayerId,proposal:Proposal,terms:(Window,Option<LocationId>,Vec<Obligation>),via:Option<StoryletId>)->Result<(),Failure> {
         let (window,location,obligations)=terms;
         if window.start>window.end||window.end<=self.time||location.is_some_and(|l|l.index()>=self.content.locations.len()) {return Err(Failure::InvalidParams);}
-        let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
-        crate::world::room_for_one(&mut self.commitments);
-        self.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:to,proposal,window:window.clone(),location,obligations,phase:CPhase::Proposed,via});
+        let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
+        crate::world::room_for_one(&mut self.standing.commitments);
+        self.standing.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:to,proposal,window:window.clone(),location,obligations,phase:CPhase::Proposed,via});
         self.compact_commitment_refs(player);self.compact_commitment_refs(to);
-        self.players[player.index()].commitments.push(id);self.players[to.index()].commitments.push(id);
+        self.players[player.index()].standing.commitments.push(id);self.players[to.index()].standing.commitments.push(id);
         self.send_proposal_message(player,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
         self.record(ChronicleName::CommitmentProposed,vec![player,to],self.players[player.index()].body.location,None,Some(id),0);
@@ -342,10 +351,10 @@ impl World {
     }
 
     pub(crate) fn send_proposal_message(&mut self,from:PlayerId,to:PlayerId,commitment:CommitmentId) {
-        let id=MessageId(u32::try_from(self.messages.len()).expect("messages fit"));
+        let id=MessageId(u32::try_from(self.standing.messages.len()).expect("messages fit"));
         let appeal=i8::try_from(self.stat(from,Stat::Persuasion,0).clamp(i32::from(i8::MIN),i32::from(i8::MAX))).expect("clamped to fit");
-        crate::world::room_for_one(&mut self.messages);
-        self.messages.push(Message {id,from,to,created:self.time,commitment,read:false,appeal});self.players[to.index()].inbox.push(id);
+        crate::world::room_for_one(&mut self.standing.messages);
+        self.standing.messages.push(Message {id,from,to,created:self.time,commitment,read:false,appeal});self.players[to.index()].standing.inbox.push(id);
         if let Some(episode)=self.players[to.index()].activity.as_ref().filter(|activity|matches!(activity.action,Action::Wait {..})).map(|activity|activity.id) {
             let mut waiting:Vec<_>=self.group_members(to).into_iter().filter(|member|self.players[member.index()].activity.as_ref().is_some_and(|activity|activity.id==episode&&matches!(activity.action,Action::Wait {..}))).collect();
             let leader=self.group_leader(to).unwrap_or(to);waiting.sort_by_key(|&member|(member!=leader,member));
@@ -363,9 +372,9 @@ impl World {
     }
 
     pub(crate) fn reply(&mut self,player:PlayerId,message:MessageId,accept:bool)->Result<(),Failure> {
-        let msg=self.messages.get(message.index()).ok_or(Failure::TargetUnavailable)?.clone();
+        let msg=self.standing.messages.get(message.index()).ok_or(Failure::TargetUnavailable)?.clone();
         if msg.to!=player||msg.read||accept&&!self.players[msg.from.index()].is_alive() {return Err(Failure::TargetUnavailable);}
-        let c=self.commitments[msg.commitment.index()].clone();
+        let c=self.standing.commitments[msg.commitment.index()].clone();
         let (proposal_reasons,refusal_causes)=crate::agent::reply_evidence(&self.observe(player),&self.content,message);
         if matches!(c.proposal,Proposal::RaidSignup {..})&&c.phase==CPhase::Open {
             if self.time>=c.window.start {return Err(Failure::TargetUnavailable);}
@@ -375,25 +384,25 @@ impl World {
                 if c.obligations.iter().filter(|o|o.status==OStatus::Pending).count()>=48{return Err(Failure::PartyFull);}
                 self.validate_commitment_capacity(msg.from)?;self.compact_commitment_refs(msg.from);
                 let Proposal::RaidSignup {boss}=c.proposal else {unreachable!()};self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,Some(boss),Ok(()));
-                self.commitments[c.id.index()].obligations.push(obligation(msg.from,Duty::BePresent));self.players[msg.from.index()].commitments.push(c.id);
+                self.standing.commitments[c.id.index()].obligations.push(obligation(msg.from,Duty::BePresent));self.players[msg.from.index()].standing.commitments.push(c.id);
             }
         } else {
             if c.phase!=CPhase::Proposed||self.time>=c.window.end {return Err(Failure::TargetUnavailable);}
             if accept {
                 match c.proposal {Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
                 self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,None,Ok(()));
-                self.commitments[c.id.index()].phase=CPhase::Open;
+                self.standing.commitments[c.id.index()].phase=CPhase::Open;
                 if c.window.start>self.time {self.schedule(c.window.start,EventKind::CommitmentWindowOpen {id:c.id});}
                 else {self.open_commitment(c.id);}
             } else {
                 self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,None,Err(crate::instrumentation::Reason::Refused));
-                let commitment=&mut self.commitments[c.id.index()];commitment.phase=CPhase::Refused;for o in &mut commitment.obligations {o.status=OStatus::Void;}
+                let commitment=&mut self.standing.commitments[c.id.index()];commitment.phase=CPhase::Refused;for o in &mut commitment.obligations {o.status=OStatus::Void;}
                 let mut reasons=proposal_reasons;reasons.extend(refusal_causes);
                 let event=self.record_with_evidence(ChronicleName::CommitmentRefused,vec![player,c.created_by],self.players[player.index()].body.location,None,Some(c.id),0,reasons,None);
                 self.relation_effect(c.created_by,player,RelRuleName::RefusedMyProposal,event,Some(c.id));
             }
         }
-        self.messages[message.index()].read=true;self.players[player.index()].inbox.retain(|id|*id!=message);
+        self.standing.messages[message.index()].read=true;self.players[player.index()].standing.inbox.retain(|id|*id!=message);
         Ok(())
     }
 
@@ -402,7 +411,7 @@ impl World {
         self.tallies.note(crate::instrumentation::Stage::BossCalled,(boss.index()<self.bosses.len()).then_some(boss),result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));result
     }
     fn call_raid(&mut self,player:PlayerId,boss:BossId,at:LocationId,window:Window)->Result<(),Failure> {
-        if boss.index()>=self.content.bosses.len()||at.index()>=self.content.locations.len()||window.start<=self.time||window.end<window.start||self.commitments.iter().any(|c|c.created_by==player&&c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {..})) {return Err(Failure::InvalidParams);}
+        if boss.index()>=self.content.bosses.len()||at.index()>=self.content.locations.len()||window.start<=self.time||window.end<window.start||self.standing.commitments.iter().any(|c|c.created_by==player&&c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {..})) {return Err(Failure::InvalidParams);}
         // No raid is called against what has fallen, and whoever tries is told so.
         if self.bosses[boss.index()].fallen.is_some() {self.learn_fallen(player,boss);return Err(Failure::BossFallen);}
         // A raid musters in a safe place on its boss's floor, and that floor has to be open.
@@ -411,10 +420,10 @@ impl World {
         if !self.content.locations[at.index()].safe||self.content.runtime.floor_of(at)!=floor {return Err(Failure::NotAllowedHere);}
         self.validate_commitment_capacity(player)?;
         let meeting_time=i32::try_from(window.start.0).map_err(|_|Failure::InvalidParams)?;
-        let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
-        crate::world::room_for_one(&mut self.commitments);
-        self.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:player,proposal:Proposal::RaidSignup {boss},window:window.clone(),location:Some(at),obligations:vec![obligation(player,Duty::BePresent)],phase:CPhase::Open,via:None});
-        self.compact_commitment_refs(player);self.players[player.index()].commitments.push(id);
+        let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
+        crate::world::room_for_one(&mut self.standing.commitments);
+        self.standing.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:player,proposal:Proposal::RaidSignup {boss},window:window.clone(),location:Some(at),obligations:vec![obligation(player,Duty::BePresent)],phase:CPhase::Open,via:None});
+        self.compact_commitment_refs(player);self.players[player.index()].standing.commitments.push(id);
         self.schedule(window.start,EventKind::CommitmentWindowOpen {id});self.schedule(window.end,EventKind::CommitmentDeadline {id});
         for (name,a,b,value) in [(FactName::RaidMeeting,u32::from(boss.0),u32::from(at.0),meeting_time),(FactName::RaidOrganizer,u32::from(boss.0),0,i32::try_from(player.0).expect("player fact fits"))] {
             let kind=self.content.runtime.fact(name).expect("raid fact kind exists");
@@ -424,34 +433,34 @@ impl World {
     }
 
     pub(crate) fn withdraw(&mut self,player:PlayerId,id:CommitmentId)->Result<(),Failure> {
-        let c=self.commitments.get(id.index()).ok_or(Failure::TargetUnavailable)?;
+        let c=self.standing.commitments.get(id.index()).ok_or(Failure::TargetUnavailable)?;
         if c.phase!=CPhase::Open||self.time>=c.window.start||!c.obligations.iter().any(|o|o.who==player&&o.status==OStatus::Pending) {return Err(Failure::InvalidParams);}
         let indices:Vec<usize>=c.obligations.iter().enumerate().filter(|(_,o)|o.who==player&&o.status==OStatus::Pending).map(|(i,_)|i).collect();
         for index in indices {self.terminal_obligation(id,index,OStatus::Withdrawn);}
-        if !matches!(self.commitments[id.index()].proposal,Proposal::RaidSignup {..}) {for index in 0..self.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}}Ok(())
+        if !matches!(self.standing.commitments[id.index()].proposal,Proposal::RaidSignup {..}) {for index in 0..self.standing.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}}Ok(())
     }
 
     pub(crate) fn terminal_obligation(&mut self,id:CommitmentId,index:usize,status:OStatus) {
-        if self.commitments[id.index()].obligations[index].status!=OStatus::Pending {return;}
+        if self.standing.commitments[id.index()].obligations[index].status!=OStatus::Pending {return;}
         assert!(status!=OStatus::Pending);
-        let who=self.commitments[id.index()].obligations[index].who;
-        self.commitments[id.index()].obligations[index].status=status.clone();
-        let boss=match self.commitments[id.index()].proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None};
+        let who=self.standing.commitments[id.index()].obligations[index].who;
+        self.standing.commitments[id.index()].obligations[index].status=status.clone();
+        let boss=match self.standing.commitments[id.index()].proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None};
         use crate::instrumentation::{Stage,Reason as Diagnostic};
         let outcome=match &status {OStatus::Met=>Ok(()),OStatus::Withdrawn=>Err(Diagnostic::Withdrawn),OStatus::Void=>Err(Diagnostic::Void),OStatus::Broken(BreakReason::InsufficientCol)=>Err(Diagnostic::InsufficientCol),OStatus::Broken(BreakReason::GoodsUnavailable)=>Err(Diagnostic::MissingItems),OStatus::Broken(_)=>Err(Diagnostic::Late),OStatus::Pending=>unreachable!()};
         self.tallies.note(Stage::CommitmentOutcome,boss,outcome);
         let (name,rule)=match status {OStatus::Met=>(ChronicleName::CommitmentKept,Some(RelRuleName::CommitmentKept)),OStatus::Broken(_)=>(ChronicleName::CommitmentBroken,Some(RelRuleName::CommitmentBroken)),OStatus::Withdrawn=>(ChronicleName::CommitmentWithdrawn,Some(RelRuleName::WithdrewInAdvance)),OStatus::Void=>(ChronicleName::CommitmentVoid,None),OStatus::Pending=>unreachable!()};
-        let mut others:Vec<PlayerId>=self.commitments[id.index()].obligations.iter().map(|o|o.who).chain([self.commitments[id.index()].created_by,self.commitments[id.index()].recipient]).filter(|p|*p!=who).collect();others.sort();others.dedup();
+        let mut others:Vec<PlayerId>=self.standing.commitments[id.index()].obligations.iter().map(|o|o.who).chain([self.standing.commitments[id.index()].created_by,self.standing.commitments[id.index()].recipient]).filter(|p|*p!=who).collect();others.sort();others.dedup();
         let mut actors=vec![who];actors.extend(others.iter().copied());
-        let event=self.record(name,actors,self.players[who.index()].body.location,None,Some(id),0);
+        let event=self.record_obligation(name,actors,self.players[who.index()].body.location,id,&status);
         if let OStatus::Broken(reason)=&status {self.word_broken(id,who,&others,reason);}
         if let Some(rule)=rule {for other in others {self.relation_effect(other,who,rule,event,Some(id));if matches!(status,OStatus::Broken(_)){self.apply_drift(other,DriftName::Betrayed);}}}
-        if self.commitments[id.index()].obligations.iter().all(|o|o.status!=OStatus::Pending){self.commitments[id.index()].phase=CPhase::Closed;}
+        if self.standing.commitments[id.index()].obligations.iter().all(|o|o.status!=OStatus::Pending){self.standing.commitments[id.index()].phase=CPhase::Closed;}
     }
 
     pub(crate) fn open_commitment(&mut self,id:CommitmentId) {
-        if self.commitments[id.index()].phase!=CPhase::Open{return;}
-        let c=self.commitments[id.index()].clone();
+        if self.standing.commitments[id.index()].phase!=CPhase::Open{return;}
+        let c=self.standing.commitments[id.index()].clone();
         if matches!(c.proposal,Proposal::RaidSignup {..}) {
             let grace=self.content.commitment_kinds[self.content.runtime.commitment(CommitmentName::RaidSignUp).expect("raid commitment kind exists")].grace_minutes;
             let formation=c.window.start.plus_minutes(u32::from(grace)).min(c.window.end);
@@ -472,12 +481,12 @@ impl World {
 
     pub(crate) fn settle_commitments(&mut self,player:PlayerId) {
         if let Some(party)=self.players[player.index()].party {self.refresh_suspended_party(party);}
-        let ids=self.players[player.index()].commitments.clone();
+        let ids=self.players[player.index()].standing.commitments.clone();
         for id in ids {self.settle_one(id);}
     }
 
     fn settle_one(&mut self,id:CommitmentId) {
-        let c=self.commitments[id.index()].clone();
+        let c=self.standing.commitments[id.index()].clone();
         if c.phase!=CPhase::Open||self.time<c.window.start||self.time>c.window.end||matches!(c.proposal,Proposal::RaidSignup {..}|Proposal::Friend) {return;}
         if !self.players[c.created_by.index()].is_alive()||!self.players[c.recipient.index()].is_alive() {
             for (i,o) in c.obligations.iter().enumerate(){if o.status==OStatus::Pending {self.terminal_obligation(id,i,OStatus::Void);}}return;
@@ -504,15 +513,15 @@ impl World {
                     let Duty::Give(bundle)=&c.obligations[0].duty else {unreachable!()};
                     if self.validate_bundle(c.created_by,bundle).is_ok()&&self.bundle_fits(c.recipient,bundle,None){self.move_bundle(c.created_by,c.recipient,bundle,id);self.terminal_obligation(id,0,OStatus::Met);}
                 }
-                if self.commitments[id.index()].obligations[1].status==OStatus::Met&&self.commitments[id.index()].obligations[2].status==OStatus::Pending {
+                if self.standing.commitments[id.index()].obligations[1].status==OStatus::Met&&self.standing.commitments[id.index()].obligations[2].status==OStatus::Pending {
                     // The piece that was worked on goes back, or what was made to order is handed over.
-                    match self.commitments[id.index()].obligations[2].duty.clone() {
+                    match self.standing.commitments[id.index()].obligations[2].duty.clone() {
                         Duty::ReturnItem(item) if self.items[item.index()].owner==ItemOwner::Player(c.recipient)&&self.players[c.created_by.index()].unique_items.len()<16=>{self.transfer_item(item,ItemOwner::Player(c.created_by));self.terminal_obligation(id,2,OStatus::Met);}
                         Duty::Give(bundle) if self.validate_bundle(c.recipient,&bundle).is_ok()&&self.bundle_fits(c.created_by,&bundle,None)=>{self.move_bundle(c.recipient,c.created_by,&bundle,id);self.terminal_obligation(id,2,OStatus::Met);}
                         _=>{}
                     }
                 }
-                if self.commitments[id.index()].obligations[2].status==OStatus::Met&&self.commitments[id.index()].obligations[3].status==OStatus::Pending {
+                if self.standing.commitments[id.index()].obligations[2].status==OStatus::Met&&self.standing.commitments[id.index()].obligations[3].status==OStatus::Pending {
                     let Duty::Give(bundle)=&c.obligations[3].duty else {unreachable!()};
                     if self.validate_bundle(c.created_by,bundle).is_ok()&&self.bundle_fits(c.recipient,bundle,None){self.move_bundle(c.created_by,c.recipient,bundle,id);self.terminal_obligation(id,3,OStatus::Met);}
                 }
@@ -533,16 +542,16 @@ impl World {
     }
 
     pub(crate) fn deadline(&mut self,id:CommitmentId) {
-        let pending:Vec<(MessageId,PlayerId)>=self.messages.iter().filter(|m|m.commitment==id&&!m.read).map(|m|(m.id,m.to)).collect();
-        for (message,to) in pending {self.messages[message.index()].read=true;self.players[to.index()].inbox.retain(|m|*m!=message);}
-        if self.commitments[id.index()].phase==CPhase::Proposed {
-            self.commitments[id.index()].phase=CPhase::Expired;for o in &mut self.commitments[id.index()].obligations {o.status=OStatus::Void;}return;
+        let pending:Vec<(MessageId,PlayerId)>=self.standing.messages.iter().filter(|m|m.commitment==id&&!m.read).map(|m|(m.id,m.to)).collect();
+        for (message,to) in pending {self.standing.messages[message.index()].read=true;self.players[to.index()].standing.inbox.retain(|m|*m!=message);}
+        if self.standing.commitments[id.index()].phase==CPhase::Proposed {
+            self.standing.commitments[id.index()].phase=CPhase::Expired;for o in &mut self.standing.commitments[id.index()].obligations {o.status=OStatus::Void;}return;
         }
         // Final-grace attendance precedes no-show penalties even when the
         // deadline event was queued before the formation event at this time.
-        if matches!(self.commitments[id.index()].proposal,Proposal::RaidSignup {..}) {self.open_commitment(id);}else{self.settle_one(id);}
-        if matches!(self.commitments[id.index()].proposal,Proposal::Commission {..}) {self.wind_up_commission(id);}
-        let c=self.commitments[id.index()].clone();
+        if matches!(self.standing.commitments[id.index()].proposal,Proposal::RaidSignup {..}) {self.open_commitment(id);}else{self.settle_one(id);}
+        if matches!(self.standing.commitments[id.index()].proposal,Proposal::Commission {..}) {self.wind_up_commission(id);}
+        let c=self.standing.commitments[id.index()].clone();
         if c.phase!=CPhase::Open{return;}
         // An agreement to be somewhere together: whoever is there when its time runs out
         // came. Someone who came did not fail to show, whatever else failed: with the
@@ -575,7 +584,7 @@ impl World {
     /// piece and whatever else was handed over and is still held go back to them. The
     /// two need not be standing together for this; the day agreed is the end of it.
     fn wind_up_commission(&mut self,id:CommitmentId) {
-        let c=self.commitments[id.index()].clone();
+        let c=self.standing.commitments[id.index()].clone();
         if c.phase!=CPhase::Open||c.obligations[0].status!=OStatus::Met {return;}
         let (customer,maker)=(c.created_by,c.recipient);
         if !self.players[customer.index()].is_alive()||!self.players[maker.index()].is_alive() {return;}
@@ -587,7 +596,7 @@ impl World {
                     _=>{}
                 }
             }
-            if self.commitments[id.index()].obligations[2].status==OStatus::Met&&c.obligations[3].status==OStatus::Pending {
+            if self.standing.commitments[id.index()].obligations[2].status==OStatus::Met&&c.obligations[3].status==OStatus::Pending {
                 let Duty::Give(payment)=&c.obligations[3].duty else {unreachable!("an order is paid for in goods")};
                 if self.validate_bundle(customer,payment).is_ok()&&self.bundle_fits(maker,payment,None) {self.move_bundle(customer,maker,payment,id);self.terminal_obligation(id,3,OStatus::Met);}
             }
@@ -605,8 +614,8 @@ impl World {
     // Attendance results remain evidence for every later step of the current
     // intention, including after its attendance step has completed.
     fn required_commitment_refs(&self,player:PlayerId)->BTreeSet<CommitmentId> {
-        let p=&self.players[player.index()];p.commitments.iter().copied().filter(|id|
-            matches!(self.commitments[id.index()].phase,CPhase::Proposed|CPhase::Open)
+        let p=&self.players[player.index()];p.standing.commitments.iter().copied().filter(|id|
+            matches!(self.standing.commitments[id.index()].phase,CPhase::Proposed|CPhase::Open)
                 ||p.mind.intention.as_ref().is_some_and(|intention|intention.steps.iter().any(|step|matches!(step,a2_protocol::BoundStep::Attend {commitment} if commitment==id)))
         ).collect()
     }
@@ -618,7 +627,7 @@ impl World {
     // Unreferenced terminal agreements stay in global history while active work
     // and the current intention's attendance evidence share the bounded local list.
     pub(crate) fn compact_commitment_refs(&mut self,player:PlayerId) {
-        if self.players[player.index()].commitments.len()>=8 {let required=self.required_commitment_refs(player);self.players[player.index()].commitments.retain(|id|required.contains(id));}
+        if self.players[player.index()].standing.commitments.len()>=8 {let required=self.required_commitment_refs(player);self.players[player.index()].standing.commitments.retain(|id|required.contains(id));}
     }
 
     fn validate_bundle(&self,player:PlayerId,bundle:&Bundle)->Result<(),Failure> {
@@ -829,8 +838,8 @@ impl World {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             for pending in std::mem::take(&mut self.parties[id.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}
         self.record(ChronicleName::PartyLeft,vec![player],self.players[player.index()].body.location,None,None,0);
-        let commitments=self.players[player.index()].commitments.clone();
-        for cid in commitments {let c=self.commitments[cid.index()].clone();if c.phase==CPhase::Open&&matches!(c.proposal,Proposal::Escort {..})&&self.time>=c.window.start {for (i,o) in c.obligations.iter().enumerate(){if o.who==player&&o.status==OStatus::Pending{self.terminal_obligation(cid,i,OStatus::Broken(BreakReason::LeftEarly));}}}}
+        let commitments=self.players[player.index()].standing.commitments.clone();
+        for cid in commitments {let c=self.standing.commitments[cid.index()].clone();if c.phase==CPhase::Open&&matches!(c.proposal,Proposal::Escort {..})&&self.time>=c.window.start {for (i,o) in c.obligations.iter().enumerate(){if o.who==player&&o.status==OStatus::Pending{self.terminal_obligation(cid,i,OStatus::Broken(BreakReason::LeftEarly));}}}}
     }
 
     pub(crate) fn reschedule_group_episode(&mut self,leader:PlayerId) {
@@ -873,7 +882,7 @@ impl World {
     }
 
     fn form_raid(&mut self,id:CommitmentId) {
-        let c=self.commitments[id.index()].clone();let Proposal::RaidSignup {boss}=c.proposal else {unreachable!()};let at=c.location.expect("raid location");
+        let c=self.standing.commitments[id.index()].clone();let Proposal::RaidSignup {boss}=c.proposal else {unreachable!()};let at=c.location.expect("raid location");
         let mut present=Vec::new();
         use crate::instrumentation::{Stage,Reason as Diagnostic};
         self.tallies.note(Stage::BossCallerPresent,Some(boss),if self.players[c.created_by.index()].is_alive()&&self.players[c.created_by.index()].body.location==at {Ok(())}else{Err(Diagnostic::CallerAbsent)});
@@ -936,7 +945,7 @@ impl World {
                 let b=attendees.iter().copied().filter(|b|b!=a&&capacity[b]>0&&!pairs.contains(&((*a).min(*b),(*a).max(*b)))).max_by_key(|b| {
                     let relation=self.players[a.index()].relations.iter().find(|r|r.to==*b);
                     let base=relation.map(|r|i32::from(r.familiarity.get())+i32::from(r.affinity.get())).unwrap_or(0);
-                    let jitter=stream(self.seed,RngTag::Gossip,(u64::from(a.0)<<32)|u64::from(b.0),u64::from(self.time.0)).range(0,100) as i32;
+                    let jitter=self.chance(DrawKind::Gossip,*a,(u64::from(a.0)<<32)|u64::from(b.0),u64::from(self.time.0),Odds::range(0,100)).value as i32;
                     (base+jitter,std::cmp::Reverse(*b))
                 });
                 let Some(b)=b else {break;};*capacity.get_mut(a).expect("attendee")-=1;*capacity.get_mut(&b).expect("attendee")-=1;pairs.insert(((*a).min(b),(*a).max(b)));
@@ -983,7 +992,7 @@ mod tests {
     use a2_content::*;
 
     fn fixture()->World {
-        let mut c=Content::empty("social-tests");
+        let mut c=crate::tests::empty_content("social-tests");
         c.skills.push(SkillDef {id:SkillId(0),name:"combat".into()});
         c.population.count=3;c.population.wallet=300;c.names=vec!["One".into(),"Two".into(),"Three".into()];c.give_blank_background();
         c.tuning.conflicting_evidence_divisor=2;c.tuning.misinformation_trust_divisor=5;c.tuning.hp_base=100;c.tuning.xp_per_level=100;c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.max_episode_minutes=240;c.tuning.confidence_tell=600;c.tuning.hop_decay=900;c.tuning.gossip_facts=3;
@@ -991,7 +1000,7 @@ mod tests {
         for (raw,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Material)] {c.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("Item {raw}"),kind,rarity:a2_content::ItemRarity::Common,attack:1,defense:0,per_plus:1,max_plus:8,durability:100,heal:0,buy_price:1,sell_price:1, weapon_type: None});}
         for (raw,name,args,value,truth) in [(0,"zone-danger",vec![FactType::Location],FactType::Level,Some("zone-danger")),(1,"reputation",vec![FactType::Player,FactType::Aspect],FactType::Opinion,None),(2,"raid-meeting",vec![FactType::Boss,FactType::Location],FactType::Time,Some("raid-meeting")),(3,"raid-organizer",vec![FactType::Boss],FactType::Player,Some("raid-organizer"))] {c.facts.push(FactKindDef {id:FactKindId(raw),name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:truth.map(str::to_owned),track:true,floor:1,cap:256});}
         for (raw,name,trust,memory) in [(0,"misinformed-me",0,true),(1,"commitment-kept",40,true),(2,"commitment-broken",-150,true),(3,"withdrew-in-advance",-50,false),(4,"conversation",0,false),(5,"fair-trade",20,false),(6,"refused-my-proposal",0,false)] {c.rel_rules.push(RelRuleDef {id:RelRuleId(raw),name:name.into(),trust,affinity:0,respect:0,familiarity:10,memory});c.memory_kinds.push(MemoryKindDef {id:MemoryKindId(raw),name:name.into()});}
-        for (raw,name) in ["misinformed","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-void","commitment-refused","fair-trade","friend-added","party-formed","party-left","raid-announced","raid-formed","conversation","fact-sold","guide-sold","item-transferred","fact-learned","raid-left","death","hunt-episode"].iter().enumerate() {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(raw as u16),name:(*name).into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
+        for (raw,name) in ["misinformed","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-void","commitment-refused","fair-trade","friend-added","party-formed","party-left","raid-announced","raid-formed","conversation","fact-sold","guide-sold","item-transferred","fact-learned","raid-left","death","hunt-episode"].iter().enumerate() {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(raw as u16),name:(*name).into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         c.curves.push(CurveDef {id:CurveId(0),name:"trust-factor".into(),curve:Curve::new(&[(-1000,0),(0,600),(1000,1000)]).unwrap()});
         c.curves.push(CurveDef {id:CurveId(1),name:"friendship-eligibility".into(),curve:Curve::new(&[(0,0),(299,0),(300,1000),(1000,1000)]).unwrap()});
         c.curves.push(CurveDef {id:CurveId(2),name:"proposal-commercial-by-greed".into(),curve:Curve::new(&[(0,0),(1000,1000)]).unwrap()});
@@ -1003,7 +1012,7 @@ mod tests {
     }
     fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}
     fn window()->Window {Window {start:SimTime(10),end:SimTime(100)}}
-    fn reply_latest(w:&mut World,to:PlayerId) {let msg=*w.players[to.index()].inbox.last().unwrap();w.reply(to,msg,true).unwrap();}
+    fn reply_latest(w:&mut World,to:PlayerId) {let msg=*w.players[to.index()].standing.inbox.last().unwrap();w.reply(to,msg,true).unwrap();}
 
     #[test]
     fn authored_evidence_penalties_change_confidence_and_source_trust() {
@@ -1145,8 +1154,8 @@ mod tests {
         let mut w=fixture();let item=w.players[0].weapon.unwrap();
         let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item}]},want:Bundle {goods:vec![Good::Col {amount:200}]},at:LocationId(0),window:window()};
         w.propose(PlayerId(0),PlayerId(1),proposal,None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(10);
-        w.players[1].wallet=0;w.money_sinks=300;w.settle_commitments(PlayerId(0));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));assert!(w.commitments[0].obligations.iter().all(|o|o.status==OStatus::Pending));
-        w.players[1].wallet=300;w.money_sinks=0;w.settle_commitments(PlayerId(0));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(1)));assert_eq!(w.players[0].wallet,500);assert_eq!(w.players[1].wallet,100);assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+        w.players[1].wallet=0;w.money_sinks=300;w.settle_commitments(PlayerId(0));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));assert!(w.standing.commitments[0].obligations.iter().all(|o|o.status==OStatus::Pending));
+        w.players[1].wallet=300;w.money_sinks=0;w.settle_commitments(PlayerId(0));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(1)));assert_eq!(w.players[0].wallet,500);assert_eq!(w.players[1].wallet,100);assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
     }
     #[test]
     fn commission_hands_over_custody_without_doing_work_then_returns_and_pays() {
@@ -1154,15 +1163,15 @@ mod tests {
         let temper=crate::tests::recipe(std::sync::Arc::make_mut(&mut w.content),SkillId(0),Station::Forge,Made::Tempering {plus:1,success:Permille::ONE});
         let proposal=Proposal::Commission {recipe:temper,item:Some(item),materials:Bundle {goods:vec![Good::Items {kind:ItemKindId(1),qty:2}]},payment:Bundle {goods:vec![Good::Col {amount:50}]},at:LocationId(0),window:window()};
         w.propose(PlayerId(0),PlayerId(1),proposal,None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(10);w.settle_commitments(PlayerId(0));
-        assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(1)));assert_eq!(w.items[item.index()].plus,0);assert_eq!(w.commitments[0].obligations[1].status,OStatus::Pending);assert_eq!(w.players[0].wallet,300);
-        w.terminal_obligation(CommitmentId(0),1,OStatus::Met);w.settle_commitments(PlayerId(1));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));assert_eq!(w.players[0].wallet,250);assert_eq!(w.players[1].wallet,350);assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+        assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(1)));assert_eq!(w.items[item.index()].plus,0);assert_eq!(w.standing.commitments[0].obligations[1].status,OStatus::Pending);assert_eq!(w.players[0].wallet,300);
+        w.terminal_obligation(CommitmentId(0),1,OStatus::Met);w.settle_commitments(PlayerId(1));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));assert_eq!(w.players[0].wallet,250);assert_eq!(w.players[1].wallet,350);assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
     }
     #[test]
     fn raid_forms_only_from_accepted_present_attendees_after_grace() {
         let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
         for p in [PlayerId(1),PlayerId(2)] {w.propose(p,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
         w.players[2].body.location=LocationId(1);w.time=SimTime(10);w.open_commitment(CommitmentId(0));assert!(w.raids.is_empty());w.time=SimTime(40);w.open_commitment(CommitmentId(0));
-        assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.players[2].raid,None);assert_eq!(w.commitments[0].obligations[2].status,OStatus::Broken(BreakReason::NoShow));assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+        assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.players[2].raid,None);assert_eq!(w.standing.commitments[0].obligations[2].status,OStatus::Broken(BreakReason::NoShow));assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
     }
     #[test]
     fn raid_pattern_sharing_keeps_original_senders_when_donors_learn_conflicting_claims() {
@@ -1193,13 +1202,13 @@ mod tests {
         for raw in 0..6 {let player=PlayerId(raw);w.setup_external(player,u16::try_from(raw).unwrap()).unwrap();assert!(w.apply(player,a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:70}}).action_failure.is_none());}
         w.run_until(meeting.end);
         for _ in 0..6 {assert_eq!(w.time,meeting.start);let player=w.pending_decision().unwrap().player;assert!(w.submit_external(player,a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());w.run_until(meeting.end);}
-        assert_eq!(w.time,meeting.end);assert_eq!(w.raids.len(),1);assert_eq!(w.raids[0].members,(0..6).map(PlayerId).collect::<Vec<_>>());assert!(w.commitments[0].obligations.iter().all(|obligation|obligation.status==OStatus::Met));assert_eq!(w.commitments[0].phase,CPhase::Closed);
+        assert_eq!(w.time,meeting.end);assert_eq!(w.raids.len(),1);assert_eq!(w.raids[0].members,(0..6).map(PlayerId).collect::<Vec<_>>());assert!(w.standing.commitments[0].obligations.iter().all(|obligation|obligation.status==OStatus::Met));assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);
         let formed:Vec<_>=w.chronicle.iter().filter(|event|w.content.chronicle_kinds[event.kind.index()].name=="raid-formed").collect();assert_eq!(formed.len(),1);assert_eq!(formed[0].time,meeting.end);let recorded=w.chronicle.len();w.deadline(CommitmentId(0));w.open_commitment(CommitmentId(0));assert_eq!(w.raids.len(),1);assert_eq!(w.chronicle.len(),recorded);w.validate_invariants().unwrap();
     }
     #[test]
     fn withdrawal_and_expiry_finish_every_obligation_once() {
-        let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.withdraw(PlayerId(0),CommitmentId(0)).unwrap();w.time=SimTime(100);w.deadline(CommitmentId(0));assert_eq!(w.commitments[0].obligations[0].status,OStatus::Withdrawn);assert!(w.commitments[0].obligations.iter().all(|o|o.status!=OStatus::Pending));
-        w.time=SimTime(101);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}},None).unwrap();w.time=SimTime(120);w.deadline(CommitmentId(1));assert_eq!(w.commitments[1].phase,CPhase::Expired);assert!(w.commitments[1].obligations.iter().all(|o|o.status==OStatus::Void));
+        let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.withdraw(PlayerId(0),CommitmentId(0)).unwrap();w.time=SimTime(100);w.deadline(CommitmentId(0));assert_eq!(w.standing.commitments[0].obligations[0].status,OStatus::Withdrawn);assert!(w.standing.commitments[0].obligations.iter().all(|o|o.status!=OStatus::Pending));
+        w.time=SimTime(101);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}},None).unwrap();w.time=SimTime(120);w.deadline(CommitmentId(1));assert_eq!(w.standing.commitments[1].phase,CPhase::Expired);assert!(w.standing.commitments[1].obligations.iter().all(|o|o.status==OStatus::Void));
     }
     #[test]
     fn hops_reduce_confidence_and_kind_cap_evicts_lowest_value() {
@@ -1274,19 +1283,19 @@ mod tests {
     }
     #[test]
     fn undelivered_commission_does_not_blame_smith_for_work_they_could_not_do() {
-        let mut w=fixture();let item=w.players[0].weapon.unwrap();let temper=crate::tests::recipe(std::sync::Arc::make_mut(&mut w.content),SkillId(0),Station::Forge,Made::Tempering {plus:1,success:Permille::ONE});w.propose(PlayerId(0),PlayerId(1),Proposal::Commission {recipe:temper,item:Some(item),materials:Bundle {goods:Vec::new()},payment:Bundle {goods:Vec::new()},at:LocationId(1),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(100);w.deadline(CommitmentId(0));assert!(matches!(w.commitments[0].obligations[0].status,OStatus::Broken(_)));assert!(w.commitments[0].obligations[1..].iter().all(|o|o.status==OStatus::Void));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));
+        let mut w=fixture();let item=w.players[0].weapon.unwrap();let temper=crate::tests::recipe(std::sync::Arc::make_mut(&mut w.content),SkillId(0),Station::Forge,Made::Tempering {plus:1,success:Permille::ONE});w.propose(PlayerId(0),PlayerId(1),Proposal::Commission {recipe:temper,item:Some(item),materials:Bundle {goods:Vec::new()},payment:Bundle {goods:Vec::new()},at:LocationId(1),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(100);w.deadline(CommitmentId(0));assert!(matches!(w.standing.commitments[0].obligations[0].status,OStatus::Broken(_)));assert!(w.standing.commitments[0].obligations[1..].iter().all(|o|o.status==OStatus::Void));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));
     }
     #[test]
     fn exchanges_conserve_money_and_finish_exactly_once_across_amounts() {
         for amount in (0..=300).step_by(13) {
-            let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount}]},want:Bundle {goods:Vec::new()},at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(10);w.settle_commitments(PlayerId(0));let terminal=w.commitments[0].obligations.clone();w.time=SimTime(100);w.deadline(CommitmentId(0));assert_eq!(w.commitments[0].obligations,terminal);assert_eq!(w.players[0].wallet,300-amount);assert_eq!(w.players[1].wallet,300+amount);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+            let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount}]},want:Bundle {goods:Vec::new()},at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(10);w.settle_commitments(PlayerId(0));let terminal=w.standing.commitments[0].obligations.clone();w.time=SimTime(100);w.deadline(CommitmentId(0));assert_eq!(w.standing.commitments[0].obligations,terminal);assert_eq!(w.players[0].wallet,300-amount);assert_eq!(w.players[1].wallet,300+amount);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
         }
     }
 
     #[test]
     fn refusal_preserves_the_memory_and_original_break_event_as_reasons() {
-        let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let promise=w.commitments.last().unwrap().id;let cause=w.record(ChronicleName::CommitmentBroken,vec![PlayerId(0),PlayerId(1)],LocationId(0),None,Some(promise),0);w.relation_effect(PlayerId(1),PlayerId(0),RelRuleName::CommitmentBroken,cause,None);
-        w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[1].inbox.last().unwrap();
+        let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let promise=w.standing.commitments.last().unwrap().id;let cause=w.record(ChronicleName::CommitmentBroken,vec![PlayerId(0),PlayerId(1)],LocationId(0),None,Some(promise),0);w.relation_effect(PlayerId(1),PlayerId(0),RelRuleName::CommitmentBroken,cause,None);
+        w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[1].standing.inbox.last().unwrap();
         // The break is cited as a cause only where it decides the answer: the two are otherwise warm enough to meet, and the bar sits just above the score the memory leaves.
         w.players[1].relations.iter_mut().find(|edge|edge.to==PlayerId(0)).unwrap().affinity=a2_base::Signed::new(600);
         let scored=crate::agent::trace(&w.observe(PlayerId(1)),&w.content).proposals.last().unwrap().utility;
@@ -1299,38 +1308,38 @@ mod tests {
     fn commitment_references_are_bounded_while_terminal_history_is_preserved() {
         let mut w=fixture();for _ in 0..8 {w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();}
         let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None),Err(Failure::InvalidParams));assert_eq!(w.snapshot(),before);
-        w.time=SimTime(100);for raw in 0..8 {w.deadline(CommitmentId(raw));}w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}},None).unwrap();assert_eq!(w.commitments.len(),9);assert_eq!(w.players[0].commitments,vec![CommitmentId(8)]);assert_eq!(w.players[1].commitments,vec![CommitmentId(8)]);
+        w.time=SimTime(100);for raw in 0..8 {w.deadline(CommitmentId(raw));}w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}},None).unwrap();assert_eq!(w.standing.commitments.len(),9);assert_eq!(w.players[0].standing.commitments,vec![CommitmentId(8)]);assert_eq!(w.players[1].standing.commitments,vec![CommitmentId(8)]);
     }
 
     #[test]
     fn terminal_attendance_result_survives_compaction_while_referenced_by_current_intention() {
         for step in 0..3 {
             let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();for _ in 0..7 {w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();}
-            w.time=SimTime(100);for raw in 0..8 {w.deadline(CommitmentId(raw));}assert!(w.raids.is_empty());assert_eq!(w.commitments[0].obligations[0].status,OStatus::Met);
+            w.time=SimTime(100);for raw in 0..8 {w.deadline(CommitmentId(raw));}assert!(w.raids.is_empty());assert_eq!(w.standing.commitments[0].obligations[0].status,OStatus::Met);
             w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step,steps:[a2_protocol::BoundStep::Attend {commitment:CommitmentId(0)},a2_protocol::BoundStep::Action(Action::Travel {to:LocationId(1)}),a2_protocol::BoundStep::Action(Action::FightBoss)].into(),last_step_at:w.time,assumptions:a2_base::FixedVec::new(),utility:1,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()});
-            let next=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}};w.propose(PlayerId(0),PlayerId(1),next.clone(),None).unwrap();assert_eq!(w.players[0].commitments,vec![CommitmentId(0),CommitmentId(8)]);assert_eq!(w.players[1].commitments,(1..9).map(CommitmentId).collect::<Vec<_>>());
-            let view=w.observe(PlayerId(0));assert!(view.me.raid.is_none());assert_eq!(view.commitments.iter().find(|c|c.id==CommitmentId(0)).unwrap().state,a2_protocol::CommitmentState::Kept);assert_eq!(w.commitments.len(),9);
-            for _ in 0..6 {w.propose(PlayerId(0),PlayerId(1),next.clone(),None).unwrap();}assert_eq!(w.players[0].commitments.len(),8);w.players[0].mind.intention=None;w.propose(PlayerId(0),PlayerId(1),next,None).unwrap();assert_eq!(w.players[0].commitments,(8..16).map(CommitmentId).collect::<Vec<_>>());assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
+            let next=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}};w.propose(PlayerId(0),PlayerId(1),next.clone(),None).unwrap();assert_eq!(w.players[0].standing.commitments,vec![CommitmentId(0),CommitmentId(8)]);assert_eq!(w.players[1].standing.commitments,(1..9).map(CommitmentId).collect::<Vec<_>>());
+            let view=w.observe(PlayerId(0));assert!(view.me.raid.is_none());assert_eq!(view.commitments.iter().find(|c|c.id==CommitmentId(0)).unwrap().state,a2_protocol::CommitmentState::Kept);assert_eq!(w.standing.commitments.len(),9);
+            for _ in 0..6 {w.propose(PlayerId(0),PlayerId(1),next.clone(),None).unwrap();}assert_eq!(w.players[0].standing.commitments.len(),8);w.players[0].mind.intention=None;w.propose(PlayerId(0),PlayerId(1),next,None).unwrap();assert_eq!(w.players[0].standing.commitments,(8..16).map(CommitmentId).collect::<Vec<_>>());assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
         }
     }
 
     #[test]
     fn active_work_and_intention_referenced_terminal_results_share_the_reference_limit() {
         let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();let next=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}};for _ in 0..7 {w.propose(PlayerId(0),PlayerId(1),next.clone(),None).unwrap();}
-        w.time=SimTime(40);w.open_commitment(CommitmentId(0));assert_eq!(w.commitments[0].phase,CPhase::Closed);w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:[a2_protocol::BoundStep::Attend {commitment:CommitmentId(0)}].into(),last_step_at:w.time,assumptions:a2_base::FixedVec::new(),utility:1,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()});
+        w.time=SimTime(40);w.open_commitment(CommitmentId(0));assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:[a2_protocol::BoundStep::Attend {commitment:CommitmentId(0)}].into(),last_step_at:w.time,assumptions:a2_base::FixedVec::new(),utility:1,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()});
         let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),next,None),Err(Failure::InvalidParams));assert_eq!(w.snapshot(),before);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
     }
 
     #[test]
     fn receiver_capacity_is_checked_before_any_exchange_good_moves() {
         let mut w=fixture();w.players[0].inventory.insert(ItemKindId(1),1);w.players[1].inventory.insert(ItemKindId(1),u16::MAX-1);w.ledger.item_source(ItemKindId(1),crate::ledger::Source::Birth,u64::from(u16::MAX));
-        w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount:10},Good::Items {kind:ItemKindId(1),qty:1}]},want:Bundle {goods:Vec::new()},at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.players[1].inventory.insert(ItemKindId(1),u16::MAX);w.ledger.item_source(ItemKindId(1),crate::ledger::Source::Birth,1);w.time=SimTime(10);w.settle_commitments(PlayerId(0));assert_eq!(w.players[0].wallet,300);assert_eq!(w.players[1].wallet,300);assert_eq!(w.players[0].inventory[&ItemKindId(1)],1);assert_eq!(w.commitments[0].phase,CPhase::Open);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+        w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount:10},Good::Items {kind:ItemKindId(1),qty:1}]},want:Bundle {goods:Vec::new()},at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.players[1].inventory.insert(ItemKindId(1),u16::MAX);w.ledger.item_source(ItemKindId(1),crate::ledger::Source::Birth,1);w.time=SimTime(10);w.settle_commitments(PlayerId(0));assert_eq!(w.players[0].wallet,300);assert_eq!(w.players[1].wallet,300);assert_eq!(w.players[0].inventory[&ItemKindId(1)],1);assert_eq!(w.standing.commitments[0].phase,CPhase::Open);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
     }
 
     #[test]
     fn simultaneous_exchange_frees_outgoing_capacity_before_receiving() {
         let mut w=fixture();for p in [PlayerId(0),PlayerId(1)] {w.players[p.index()].inventory.insert(ItemKindId(1),u16::MAX);w.ledger.item_source(ItemKindId(1),crate::ledger::Source::Birth,u64::from(u16::MAX));}
-        let bundle=Bundle {goods:vec![Good::Items {kind:ItemKindId(1),qty:1}]};w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:bundle.clone(),want:bundle,at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(10);w.settle_commitments(PlayerId(0));assert_eq!(w.players[0].inventory[&ItemKindId(1)],u16::MAX);assert_eq!(w.players[1].inventory[&ItemKindId(1)],u16::MAX);assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
+        let bundle=Bundle {goods:vec![Good::Items {kind:ItemKindId(1),qty:1}]};w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:bundle.clone(),want:bundle,at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(10);w.settle_commitments(PlayerId(0));assert_eq!(w.players[0].inventory[&ItemKindId(1)],u16::MAX);assert_eq!(w.players[1].inventory[&ItemKindId(1)],u16::MAX);assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
     }
     #[test]
     fn proposing_goods_to_full_receiver_fails_without_mutating() {
@@ -1339,7 +1348,7 @@ mod tests {
 
     #[test]
     fn party_join_during_travel_waits_without_retroactive_travel_rewards() {
-        let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).edges.push(EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:60,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});let chronicle_kind=ChronicleKindId(w.content.chronicle_kinds.len() as u16);std::sync::Arc::make_mut(&mut w.content).chronicle_kinds.push(ChronicleKindDef {id:chronicle_kind,name:"travel-arrived".into(),significance:1,template:crate::tests::shipped_template("travel-arrived"),magnitude_curve:None,schema:crate::tests::shipped_schema("travel-arrived")});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();
+        let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).edges.push(EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:60,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});let chronicle_kind=ChronicleKindId(w.content.chronicle_kinds.len() as u16);std::sync::Arc::make_mut(&mut w.content).chronicle_kinds.push(ChronicleKindDef {id:chronicle_kind,name:"travel-arrived".into(),significance:1,template:crate::tests::shipped_template("travel-arrived"),magnitude_curve:None,schema:crate::tests::shipped_schema("travel-arrived"),consequences:crate::tests::shipped_consequences("travel-arrived")});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();
         w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}});w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(2)).unwrap();
         assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.players[2].party,None);assert!(matches!(w.players[2].activity.as_ref().map(|a|&a.action),Some(Action::Wait {..})));
         w.time=SimTime(60);w.complete_episode(PlayerId(0));assert_eq!(w.players[2].body.location,LocationId(0));assert!(w.players[2].last_outcome.as_ref().is_none_or(|o|!matches!(o.action,Action::Travel {..})));assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1)]);
@@ -1404,14 +1413,14 @@ mod tests {
                 assert_eq!(w.players[raw].wake_gen,generations[raw]+1);
             }
             assert_eq!(w.decision_queue,vec![PlayerId(1),PlayerId(0)]);
-            let message=w.players[recipient.index()].inbox[0];
+            let message=w.players[recipient.index()].standing.inbox[0];
             for player in [PlayerId(1),PlayerId(0)] {
                 assert_eq!(w.decision_queue.remove(0),player);
                 let acts=if player==recipient {vec![a2_protocol::Act::Reply {message,accept:false}]}else{Vec::new()};
                 let report=w.apply(player,a2_protocol::Turn {acts,action:Action::Wait {minutes:30}});
                 assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
             }
-            assert_eq!(w.commitments[0].phase,CPhase::Refused);assert!(w.messages[message.index()].read);
+            assert_eq!(w.standing.commitments[0].phase,CPhase::Refused);assert!(w.standing.messages[message.index()].read);
             w.time=SimTime(40);w.complete_episode(PlayerId(1));
             for player in w.players.iter().take(2) {assert!(player.activity.is_none());assert_eq!(player.cognition.waking_minutes,40);}
             w.validate_invariants().unwrap();
@@ -1422,12 +1431,12 @@ mod tests {
         for action in [Action::Rest {hours:1},Action::Hunt {hours:1}] {
             let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).tuning.rest_full_hp_minutes=60;
             let name=if matches!(action,Action::Hunt {..}) {std::sync::Arc::make_mut(&mut w.content).locations[0].safe=false;std::sync::Arc::make_mut(&mut w.content).locations[0].encounter_table=Some(EncounterTableId(0));std::sync::Arc::make_mut(&mut w.content).encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"quiet field".into(),groups:Vec::new()});"hunt"}else{"rest"};
-            let chronicle_kind=ChronicleKindId(w.content.chronicle_kinds.len() as u16);std::sync::Arc::make_mut(&mut w.content).chronicle_kinds.push(ChronicleKindDef {id:chronicle_kind,name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();
+            let chronicle_kind=ChronicleKindId(w.content.chronicle_kinds.len() as u16);std::sync::Arc::make_mut(&mut w.content).chronicle_kinds.push(ChronicleKindDef {id:chronicle_kind,name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();
             assert!(w.apply(PlayerId(1),a2_protocol::Turn {acts:Vec::new(),action:action.clone()}).action_failure.is_none());let episode=w.players[1].activity.as_ref().unwrap().id;let generation=w.players[1].wake_gen;w.time=SimTime(10);
-            w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None).unwrap();let message=w.players[1].inbox[0];assert_eq!(w.players[1].activity.as_ref().unwrap().id,episode);assert_eq!(w.players[1].wake_gen,generation);assert!(w.players[1].party.is_none());assert_eq!(w.commitments[0].phase,CPhase::Proposed);
+            w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None).unwrap();let message=w.players[1].standing.inbox[0];assert_eq!(w.players[1].activity.as_ref().unwrap().id,episode);assert_eq!(w.players[1].wake_gen,generation);assert!(w.players[1].party.is_none());assert_eq!(w.standing.commitments[0].phase,CPhase::Proposed);
             let before=w.snapshot();assert_eq!(w.reply(PlayerId(1),message,true),Err(Failure::InvalidParams));assert_eq!(w.snapshot(),before);
             w.time=SimTime(60);w.complete_episode(PlayerId(1));assert!(w.players[1].activity.is_none());assert_eq!(w.players[1].last_outcome.as_ref().unwrap().action,action);assert_eq!(w.players[1].last_outcome.as_ref().unwrap().minutes,60);
-            w.reply(PlayerId(1),message,true).unwrap();assert_eq!(w.players[0].party,w.players[1].party);assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.commitments[0].phase,CPhase::Closed);assert!(w.players[1].inbox.is_empty());w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
+            w.reply(PlayerId(1),message,true).unwrap();assert_eq!(w.players[0].party,w.players[1].party);assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);assert!(w.players[1].standing.inbox.is_empty());w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
         }
     }
     #[test]
@@ -1456,7 +1465,7 @@ mod tests {
 
     #[test]
     fn refusal_journals_name_the_refuser_and_protect_their_private_reasoning() {
-        let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).chronicle_kinds.iter_mut().find(|k|k.name=="commitment-refused").unwrap().template="{refuser} refused {proposer}: {reasons}".into();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let promise=w.commitments.last().unwrap().id;let cause=w.record(ChronicleName::CommitmentBroken,vec![PlayerId(0),PlayerId(1)],LocationId(0),None,Some(promise),0);w.relation_effect(PlayerId(1),PlayerId(0),RelRuleName::CommitmentBroken,cause,None);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[1].inbox.last().unwrap();w.reply(PlayerId(1),message,false).unwrap();
+        let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).chronicle_kinds.iter_mut().find(|k|k.name=="commitment-refused").unwrap().template="{refuser} refused {proposer}: {reasons}".into();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let promise=w.standing.commitments.last().unwrap().id;let cause=w.record(ChronicleName::CommitmentBroken,vec![PlayerId(0),PlayerId(1)],LocationId(0),None,Some(promise),0);w.relation_effect(PlayerId(1),PlayerId(0),RelRuleName::CommitmentBroken,cause,None);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[1].standing.inbox.last().unwrap();w.reply(PlayerId(1),message,false).unwrap();
         let refuser=w.journal(PlayerId(1)).into_iter().find(|event|w.content.chronicle_kinds[event.kind.index()].name=="commitment-refused").unwrap();let proposer=w.journal(PlayerId(0)).into_iter().find(|event|w.content.chronicle_kinds[event.kind.index()].name=="commitment-refused").unwrap();let expected=format!("{} refused {}:",w.player_name(PlayerId(1)),w.player_name(PlayerId(0)));assert!(refuser.text.starts_with(&expected));assert!(proposer.text.starts_with(&expected));assert!(refuser.reasons.iter().any(|r|matches!(r.reference,a2_protocol::ReasonRef::Memory {..})));assert!(proposer.reasons.is_empty());assert!(!proposer.text.contains("memory"));
     }
 

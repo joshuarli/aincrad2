@@ -7,6 +7,8 @@ use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 use crate::storage::SavedRun;
 mod board;
+mod panels;
+mod person;
 mod codex;
 mod economy;
 mod expedition;
@@ -309,7 +311,7 @@ fn chapters(tab:&Tab,scores:&[i64])->(Vec<Chapter>,&'static str) {
     if !society.paragraphs.is_empty(){chapters.push(society);}
 
     let mut work=Chapter::new("Work that passed between people");
-    let commissions:Vec<_>=world.commitments.iter().filter(|c|tab.tells(c.created)&&matches!(c.proposal,a2_protocol::Proposal::Commission{..})).collect();
+    let commissions:Vec<_>=world.standing.commitments.iter().filter(|c|tab.tells(c.created)&&matches!(c.proposal,a2_protocol::Proposal::Commission{..})).collect();
     let kept=commissions.iter().filter(|c|c.phase==a2_sim::state::CPhase::Closed&&c.obligations.iter().all(|o|o.status==a2_sim::state::OStatus::Met)).count();
     let upgrades:Vec<_>=world.chronicle.iter().filter(|e|tab.tells(e.time)&&kind(saved,e)=="upgrade"&&e.value>0&&e.actors.len()>=2&&e.actors[0]!=e.actors[1]).collect();
     if !commissions.is_empty(){work.add(format!("Players proposed {} {commissions} for equipment work; {} were completed through the return and payment. An {upgrade} could fail even when the promised work was done. There were {} recorded successful upgrades for another player.",commissions.len(),kept,upgrades.len(),commissions=wtok(Word::Commission,"commissions"),upgrade=wtok(Word::Upgrade,"upgrade")),upgrades.iter().take(3).map(|e|e.id));}
@@ -326,7 +328,7 @@ fn chapters(tab:&Tab,scores:&[i64])->(Vec<Chapter>,&'static str) {
         let trades:Vec<_>=world.chronicle.iter().filter(|e|matches!(kind(saved,e),"buy"|"sell"|"fair-trade")&&e.actors.first()==Some(&wealthiest.id)).collect();
         if !trades.is_empty(){
             let career=wealthiest.mind.career.as_ref().map(|c|ctok(*c,&readable(&world.content.careers[c.index()].name))).unwrap_or_else(||"no settled profession".into());
-            let partners:BTreeSet<_>=world.commitments.iter().filter(|c|c.created_by==wealthiest.id||c.recipient==wealthiest.id).filter(|c|matches!(c.proposal,a2_protocol::Proposal::Exchange{..})).map(|c|if c.created_by==wealthiest.id {c.recipient}else{c.created_by}).collect();
+            let partners:BTreeSet<_>=world.standing.commitments.iter().filter(|c|c.created_by==wealthiest.id||c.recipient==wealthiest.id).filter(|c|matches!(c.proposal,a2_protocol::Proposal::Exchange{..})).map(|c|if c.created_by==wealthiest.id {c.recipient}else{c.created_by}).collect();
             let (at,held)=match fell {None=>("at the ending".to_owned(),"final profession was"),Some(number)=>(format!("when floor {number} fell"),"profession then was")};
             work.add(format!("The largest surviving purse belonged to {}, with {} {col} {at}. This player's {held} {}, and the history includes {} purchases, sales and completed trades, alongside exchange proposals involving {} other players.",names(saved,&[wealthiest.id]),wealthiest.wallet,career,trades.len(),partners.len(),col=wtok(Word::Col,"col")),trades.iter().rev().take(2).map(|e|e.id));
         }
@@ -400,20 +402,13 @@ fn chapters(tab:&Tab,scores:&[i64])->(Vec<Chapter>,&'static str) {
 fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
     let saved=ctx.saved;let content=&saved.content;
     let mut out=String::from("<nav class=\"chapter-nav\" aria-label=\"History chapters\"><h3>Chapters</h3><ul>");
-    let timeline=tab.anchor_of("timeline");
-    write!(out,"<li><a href=\"#{timeline}\" data-chapter=\"{timeline}\">The run in time</a></li>").expect("string write");
-    out.push_str(&board::nav(ctx,tab));
-    out.push_str(&economy::nav(ctx,tab));
-    if !ctx.saved.content.floors.is_empty() {let anchor=places::anchor(tab);write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",places::TITLE).expect("string write");}
+    out.push_str(&panels::nav(ctx,tab,panels::Place::Header));
+    out.push_str(&panels::nav(ctx,tab,panels::Place::BeforeChapters));
     for (index,chapter) in chapters.iter().enumerate() {
         let anchor=tab.anchor(index);
         write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",escape(chapter.title)).expect("string write");
     }
-    if ties::any(ctx) {let anchor=ties::anchor(tab);write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",ties::TITLE).expect("string write");}
-    if knowledge::any(ctx) {let anchor=knowledge::anchor(tab);write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",knowledge::TITLE).expect("string write");}
-    if works::any(ctx,|time|tab.tells(time)) {let anchor=tab.anchor_of("works");write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",works::TITLE).expect("string write");}
-    if expedition::any(ctx,|time|tab.tells(time)) {let anchor=tab.anchor_of("expeditions");write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",expedition::TITLE).expect("string write");}
-    if things::any(ctx,|time|tab.tells(time)) {let anchor=tab.anchor_of("things");write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",things::TITLE).expect("string write");}
+    out.push_str(&panels::nav(ctx,tab,panels::Place::AfterChapters));
     out.push_str("</ul></nav><details class=\"sidebar-section\" open><summary>Players <span class=\"sidebar-count\">");
     write!(out,"{}</span></summary><ol class=\"sidebar-players\">",saved.world.players.len()).expect("string write");
     for id in &ctx.standings.order {
@@ -470,11 +465,9 @@ fn page(tab:&Tab,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64])->Pag
         write!(story,"<div class=\"vital\"><dt class=\"label\">{label}</dt><dd>{value}</dd></div>").expect("string write");
     }
     story.push_str("</dl>");
-    story.push_str(&ctx.timeline_figure(&tab.anchor_of("timeline")));
+    story.push_str(&panels::render(&ctx,tab,panels::Place::Header));
     story.push_str("</header><main class=\"column\">");
-    story.push_str(&ctx.board(&board::anchor(tab)));
-    story.push_str(&ctx.economy_section(&economy::anchor(tab)));
-    story.push_str(&ctx.places_section(&places::anchor(tab)));
+    story.push_str(&panels::render(&ctx,tab,panels::Place::BeforeChapters));
     for (index,chapter) in chapters.iter().enumerate() {
         write!(story,"<section id=\"{}\"><p class=\"label\">Chapter {}</p><h2>{}</h2>",tab.anchor(index),index+1,escape(chapter.title)).expect("string write");
         let mut shown=BTreeSet::new();
@@ -483,11 +476,7 @@ fn page(tab:&Tab,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64])->Pag
         }
         story.push_str("</section>");
     }
-    story.push_str(&ctx.groups_section(&ties::anchor(tab)));
-    story.push_str(&ctx.knowledge_section(&knowledge::anchor(tab)));
-    story.push_str(&works::section(&ctx,|time|tab.tells(time),&tab.anchor_of("works")));
-    story.push_str(&expedition::section(&ctx,|time|tab.tells(time),&tab.anchor_of("expeditions")));
-    story.push_str(&things::section(&ctx,|time|tab.tells(time),&tab.anchor_of("things")));
+    story.push_str(&panels::render(&ctx,tab,panels::Place::AfterChapters));
     story.push_str("</main>");
     Page {key:tab.key.clone(),label:tab.label(),last:tab.last,guide,story,entries:ctx.entries()}
 }
@@ -517,6 +506,9 @@ fn document(saved:&SavedRun,pages:&[Page])->String {
     for page in pages {out.push_str(&panel(page,&page.guide));}
     out.push_str("</aside><div class=\"reading\">");
     for page in pages {out.push_str(&panel(page,&page.story));}
+    if let Some(profile)=&saved.meta.profile {
+        write!(out,"<footer class=\"column\"><p class=\"note\">Profile: {}</p></footer>",escape(profile)).expect("string write");
+    }
     out.push_str("</div></div>");
     // Sheets open as stacked dialogs in `modals`; tooltips preview whatever is hovered or
     // focused, in `tips`. Both are filled by the script from the library that follows.

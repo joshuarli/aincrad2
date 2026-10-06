@@ -10,7 +10,7 @@ of them in the same change and say which.
    must reproduce a run bit-for-bit. `make determinism` (part of `make ci`) checks
    this by running each case twice in separate native processes and requiring
    identical hashes.
-   - No `f32`/`f64` anywhere in `crates/{base,content,protocol,sim,analysis,battle,battle-text}`
+   - No `f32`/`f64` anywhere in `crates/{base,content,protocol,model,agent,sim,analysis,battle,battle-text}`
      (`make lint-floats` bans the tokens outright). Use `Permille`, `Score`, and the integer helpers in
      `a2_base::fixed`.
    - No `HashMap`/`HashSet` in simulation state or in any iteration that affects
@@ -26,14 +26,18 @@ of them in the same change and say which.
      semantics), never ad hoc. Overflow checks are on in every profile; overflow
      is a bug, not wraparound.
    - Tie-breaks are explicit and end in ascending ID order.
-2. **Agents cannot see the world.** Native decision code receives a borrowed
-   `AgentView` and returns a `Turn`.
+2. **Agents cannot see the world.** Native decision code lives in `a2-agent`,
+   receives a borrowed `AgentView` and returns a `Turn`. Its production
+   dependency graph cannot reach `a2-sim`; `battlelab check` checks the graph,
+   excluding dev-dependencies. `a2-model` cannot reach `a2-agent` or `a2-sim`.
+   A file in `a2-agent` that imports `World` in normal library code therefore
+   does not compile.
    External controllers receive an owned `a2_protocol::Observation` with the same
    subjective fields. It must not import `World` or call `truth()`. If you need
    information in a decision, it must come from a belief, a perception, or the
    agent's own state. Only resolvers and observation code read truth.
-3. **Decision and mutation are separate.** `decide_view(&AgentView, &Content) -> Turn`;
-   `world.apply(player, turn)` validates against truth and mutates.
+3. **Decision and mutation are separate.** `a2_agent::decide_view(&AgentView, &Content) -> Turn`;
+   `a2_sim::World::apply(player, turn)` validates against truth and mutates.
 4. **One verb, one definition.** A verb is defined once in content plus one
    resolver in `sim::verbs`. Heuristic agents and the human client both go
    through the same `Turn`/`Act` types. Never add a code path that only one
@@ -134,7 +138,9 @@ crates/base       a2-base: IDs, fixed-point, time, keyed RNG
 crates/allocation-audit a2-allocation-audit: opt-in native allocation and phase counters
 crates/content    a2-content: compiled pack types, load, fingerprint
 crates/protocol   a2-protocol: the controller contract
-crates/sim        a2-sim: world, scheduler, agents, verbs, storylets
+crates/model      a2-model: shared state, subjective views, pure reckonings
+crates/agent      a2-agent: deterministic decisions over model views
+crates/sim        a2-sim: world, scheduler, resolvers, bridge
 crates/analysis   a2-analysis: chronicle queries, bios, metrics
 crates/story      a2-story: bounded recognition over typed chronicle events
 crates/battle     a2-battle: battle engine, pack types, doctrine AI
@@ -143,7 +149,7 @@ crates/battlelab  battlelab CLI: scenarios, sweeps, checks, bench
 crates/cardinal   a2-cardinal: KDL → pack compiler, content ID locks
 crates/cards      a2-cards: content-card checking, schemas, prompts and imports
 crates/worldlab   worldlab CLI
-xtask/            determinism, lint-floats
+xtask/            determinism, lint-floats, lint-banned
 content/          one tree for world, battle, narration and story (KDL); see "Content tree" below
   pack.kdl        the packs' name and the floors they are built from
   rules/          world/, battle/, text/, story/: shared rules and authored observer patterns

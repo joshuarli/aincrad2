@@ -178,7 +178,7 @@ mod tests {
     #[test]
     fn chronicle_queries_respect_actor_kind_and_inclusive_time_bounds() {
         let mut content=Content::empty("query");
-        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(0),name:"death".into(),significance:10,magnitude_curve:None,template:"{actor} died".into(),schema:crate::test_run::shipped_schema("death")});
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(0),name:"death".into(),significance:10,magnitude_curve:None,template:"{actor} died".into(),schema:crate::test_run::shipped_schema("death"),consequences:Vec::new()});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         world.chronicle=vec![event(0,10,1,None),event(1,20,2,None),event(2,30,1,None)];
         let matches=query(&world,&content,&ChronicleFilter{kind:Some("death"),actor:Some(PlayerId(1)),from:Some(SimTime(10)),to:Some(SimTime(20))});
@@ -274,7 +274,7 @@ mod tests {
         world.players[1].relations.push(a2_sim::state::Relationship {to:PlayerId(0),familiarity:a2_base::Permille::new(500),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories:vec![],seen:None,dead:false,occupation:None});
         content.tuning.significance_rarity_bonus=10;content.tuning.significance_participant_weight=3;content.tuning.significance_reversal_bonus=11;
         content.curves=vec![CurveDef {id:CurveId(0),name:"stakes".into(),curve:a2_base::fixed::Curve::new(&[(0,0),(10,50)]).unwrap()}];
-        content.chronicle_kinds=vec![ChronicleKindDef {id:ChronicleKindId(0),name:"upgrade".into(),significance:10,magnitude_curve:Some(CurveId(0)),template:"upgrade".into(),schema:crate::test_run::shipped_schema("upgrade")},ChronicleKindDef {id:ChronicleKindId(1),name:"commitment-refused".into(),significance:20,magnitude_curve:None,template:"refusal".into(),schema:crate::test_run::shipped_schema("commitment-refused")}];
+        content.chronicle_kinds=vec![ChronicleKindDef {id:ChronicleKindId(0),name:"upgrade".into(),significance:10,magnitude_curve:Some(CurveId(0)),template:"upgrade".into(),schema:crate::test_run::shipped_schema("upgrade"),consequences:Vec::new()},ChronicleKindDef {id:ChronicleKindId(1),name:"commitment-refused".into(),significance:20,magnitude_curve:None,template:"refusal".into(),schema:crate::test_run::shipped_schema("commitment-refused"),consequences:Vec::new()}];
         let mut small=event(0,1,0,None);small.value=1;
         let mut large=event(1,2,0,None);large.value=10;large.actors.push(PlayerId(0));
         let mut refusal=event(2,3,0,None);refusal.kind=ChronicleKindId(1);refusal.value=1000000;

@@ -873,19 +873,21 @@ fn near_copies<'a>(check: &Check, parts: &'a [Part]) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::import::tests::root;
+    use crate::import::tests::{root, replaceable_tree};
 
-    /// The shipped tree with its first three floors built, as a frontier pack is checked against it.
+    /// The replaceable arsenal import with its first three floors built.
     struct Shipped { arsenal: Vec<PackPart>, tree: Inventory, authored: Inventory, world: Content, own: Vec<(String, String, String)> }
 
     fn shipped() -> &'static Shipped {
         static SHIPPED: std::sync::OnceLock<Shipped> = std::sync::OnceLock::new();
         SHIPPED.get_or_init(|| {
-            let reading = crate::import::Reading::of(&root().join("content"), &[1, 2, 3].into()).unwrap();
+            let dir = replaceable_tree("frontier-check");
+            let reading = crate::import::Reading::of(&dir, &[1, 2, 3].into()).unwrap();
             let world = a2_cardinal::compile(reading.path()).unwrap();
             let tree = Inventory::of(&world, &a2_cardinal::battle::compile_battle_unlocked(reading.path()).unwrap().0);
             let own = crate::import::brought(reading.path(), crate::import::owns).unwrap();
             let crate::pack::Pack::Arsenal(arsenal, _) = crate::pack::read(&[root().join("content/cards/pack-01")]).unwrap() else { panic!("pack 01 is an arsenal pack") };
+            std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
             Shipped { arsenal, authored: tree.clone().without(&own), tree, world, own }
         })
     }
@@ -987,10 +989,12 @@ mod tests {
     #[test]
     fn upper_floor_cards_keep_their_shelf_gates_and_missing_weapon_counts() {
         let crate::pack::Pack::Arsenal(arsenal, original) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-05/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("arsenal and upper frontier") };
-        let reading = crate::import::Reading::whole(&root().join("content")).unwrap();
+        let dir = replaceable_tree("upper-frontier-check");
+        let reading = crate::import::Reading::whole(&dir).unwrap();
         let world = a2_cardinal::compile(reading.path()).unwrap();
         let tree = Inventory::of(&world, &a2_cardinal::battle::compile_battle_unlocked(reading.path()).unwrap().0);
         let own = crate::import::brought(reading.path(), crate::import::owns).unwrap();
+        std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
         let authored = tree.clone().without(&own);
         let problems = |parts: &[Part]| check(parts, &arsenal, &tree, &authored, &world, &own).problems;
         assert_eq!((original.len(), original.iter().map(|part| part.cards.len()).sum::<usize>()), (21, 716));

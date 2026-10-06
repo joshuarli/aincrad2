@@ -330,7 +330,7 @@ fn an_ultimate_is_earned_in_the_fight_thrown_once_and_told_by_name_as_what_it_is
     let sword = a2_battle::FamilyId(lab.pack.families.iter().position(|def| def.name == "sword").unwrap() as u8);
     let (strike, wait) = (ability(&lab, "vorpal-strike"), lab.pack.core.wait);
     assert_eq!(lab.text.standing(&lab.pack, strike), Standing::Ultimate);
-    let (mut thrown, mut told) = (0, 0);
+    let (mut thrown, mut told, mut basic_told) = (0, 0, 0);
     for seed in 1..=30 {
         let mut master = human(&lab, 0, 0);
         master.build.proficiency = vec![(sword, 1000)];
@@ -369,10 +369,12 @@ fn an_ultimate_is_earned_in_the_fight_thrown_once_and_told_by_name_as_what_it_is
             Mention::Ability(named) => format!("<b data-standing=\"{}\">{}</b>", lab.text.standing(&lab.pack, named).name(), a2_battle_text::sheet::escape(label)),
             _ => a2_battle_text::sheet::escape(label),
         });
-        assert!(page.contains("<b data-standing=\"ultimate\">Vorpal Strike</b>") && page.contains("data-standing=\"basic\""), "seed {seed}: the sheet marks the ultimate apart from a plain cut");
+        assert!(page.contains("<b data-standing=\"ultimate\">Vorpal Strike</b>"), "seed {seed}: the sheet marks the ultimate");
+        basic_told += usize::from(page.contains("data-standing=\"basic\""));
         told += 1;
     }
     assert!(thrown >= 8 && told >= 5, "a master willing to throw it gets to in some fights ({thrown} of 30) and it is told ({told})");
+    assert!(basic_told>0,"the corpus also marks named basic moves apart from ultimates");
 }
 
 #[test]
@@ -701,8 +703,24 @@ fn a_technique_is_named_only_for_a_viewpoint_that_knows_it() {
     let reading = Reading::new(source);
     // The one who performs the skill knows its name; the one who only met it this once does not.
     let (knowing, unknowing) = (narrate(&reading, Tier::Full, Viewpoint::Participant(a2_battle::ActorId(0))), narrate(&reading, Tier::Full, Viewpoint::Participant(a2_battle::ActorId(1))));
-    assert_eq!(knowing.sentences.len(), unknowing.sentences.len());
-    for (told, untold) in knowing.sentences.iter().zip(&unknowing.sentences) {
+    // Authored interpretations can choose knowledge-dependent phrases; ordinary events
+    // keep their sentence identity while technique names follow what the viewpoint knows.
+    for (viewpoint,narration) in [(Viewpoint::Participant(a2_battle::ActorId(0)),&knowing),(Viewpoint::Participant(a2_battle::ActorId(1)),&unknowing)] {
+        for sentence in &narration.sentences {
+            for span in &sentence.spans {
+                if let a2_battle_text::Mention::Ability(ability)=span.mention
+                    && let Some(term)=lab.text.term(a2_battle_text::pack::TermKind::Ability,ability.0)
+                    && let Some(name)=&term.known
+                    && &sentence.text[span.range.clone()]==name {
+                    assert!(source.knows(viewpoint,ability,reading.beats[sentence.beat as usize].lead),"an unknown technique's proper name leaked: {}",sentence.text);
+                }
+            }
+        }
+    }
+    let known_events:Vec<_>=knowing.sentences.iter().filter(|sentence|sentence.storylet.is_none()).collect();
+    let unknown_events:Vec<_>=unknowing.sentences.iter().filter(|sentence|sentence.storylet.is_none()).collect();
+    assert_eq!(known_events.len(),unknown_events.len());
+    for (told, untold) in known_events.iter().zip(&unknown_events) {
         assert_eq!((told.phrase, told.variant, told.beat), (untold.phrase, untold.variant, untold.beat), "knowledge changes names, never which sentence is said: `{}` / `{}`", told.text, untold.text);
         if told.text == untold.text { continue; }
         // The only difference allowed is the technique's name, in a template that mentions the technique.

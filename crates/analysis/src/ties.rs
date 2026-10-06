@@ -110,7 +110,7 @@ impl Ties {
                 ChronicleName::HeirNamed=>both(Bond::NamedHeir,Bond::NamedHeirBy),
                 ChronicleName::HomeInherited=>both(Bond::InheritedFrom,Bond::LeftTo),
                 // A word kept is kept to the other party of the agreement, whoever else the event names.
-                ChronicleName::CommitmentKept=>if let Some(agreement)=event.commitment.and_then(|id|world.commitments.get(id.index())) {
+                ChronicleName::CommitmentKept=>if let Some(agreement)=event.commitment.and_then(|id|world.standing.commitments.get(id.index())) {
                     let other=if agreement.created_by==first {agreement.recipient} else {agreement.created_by};
                     note(first,other,Bond::KeptWordTo,event.id,significance);note(other,first,Bond::WordKeptBy,event.id,significance);
                 },

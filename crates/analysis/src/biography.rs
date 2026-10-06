@@ -582,7 +582,7 @@ mod tests {
         let (mut content,mut world)=fixture();
         if !content.chronicle_kinds.iter().any(|kind|kind.name=="level-up") {
             let id=a2_base::ids::ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());
-            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id,name:"level-up".into(),significance:300,magnitude_curve:None,template:"legacy level".into(),schema:a2_content::ChronicleSchemaDef {roles:vec![a2_content::ChronicleRoleDef {name:"who".into(),value_type:a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Person),optional:false}],fields:vec![a2_content::ChronicleFieldDef {name:"level".into(),value_type:a2_content::ChronicleValueType::Number,optional:false,slot:a2_content::ChronicleFieldSlot::Value}],caused:false,decided_by:None}});
+            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id,name:"level-up".into(),significance:300,magnitude_curve:None,template:"legacy level".into(),schema:a2_content::ChronicleSchemaDef {roles:vec![a2_content::ChronicleRoleDef {name:"who".into(),value_type:a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Person),optional:false}],fields:vec![a2_content::ChronicleFieldDef {name:"level".into(),value_type:a2_content::ChronicleValueType::Number,optional:false,slot:a2_content::ChronicleFieldSlot::Value}],caused:false,decided_by:None},consequences:Vec::new()});
         }
         world.players[0].name=a2_base::ids::NameId(0);content.names[0]="Shun Ito".into();
         let level_goal=content.goals.iter().find(|goal|goal.name=="level-up").unwrap().id;
@@ -719,12 +719,12 @@ mod tests {
         assert_ne!(told(1,4).text,told(2,4).text,"whoever waited and whoever did not come are told differently");
         // A pastime gone back to is told of the day it was last had, and rests on no event.
         let rule=u8::try_from(content.lifestyles.iter().position(|rule|rule.earns.0==u16::try_from(id("trait","angler")).unwrap()).unwrap()).unwrap();
-        world.players[3].leisure.earning=vec![Earning {rule,days:content.leisure.returns_days,count:1,last_day:6}];
+        world.players[3].nerve.leisure.earning=vec![Earning {rule,days:content.leisure.returns_days,count:1,last_day:6}];
         world.chronicle.push(recorded(&content,8,8*1440,"near-death",&[3],10));
         let lives=index(&world,&content);
         let fishing=lives.lines(PlayerId(3)).iter().find(|line|line.evidence.is_empty()).expect("the pastime someone went back to");
         assert_eq!((fishing.from.day(),fishing.from),(6,fishing.to));
-        world.players[3].leisure.earning[0].days-=1;
+        world.players[3].nerve.leisure.earning[0].days-=1;
         assert!(index(&world,&content).lines(PlayerId(3)).iter().all(|line|!line.evidence.is_empty()),"twice is not going back to it");
     }
 

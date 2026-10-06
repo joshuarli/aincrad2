@@ -196,7 +196,7 @@ pub fn raid_story<'a>(world:&'a World,content:&Content,raid:RaidId)->RaidStory<'
     let mustered=of_kind(ChronicleName::RaidFormed).and_then(|kind|world.chronicle.iter().filter(|event|event.kind==kind).nth(raid.index()));
     let call=mustered.and_then(|event|event.commitment);
     let announced=call.and_then(|call|of_kind(ChronicleName::RaidAnnounced).and_then(|kind|world.chronicle.iter().find(|event|event.kind==kind&&event.commitment==Some(call))));
-    let signed=call.map(|call|world.commitments[call.index()].obligations.iter().map(|duty|(duty.who,duty.status.clone())).collect()).unwrap_or_default();
+    let signed=call.map(|call|world.standing.commitments[call.index()].obligations.iter().map(|duty|(duty.who,duty.status.clone())).collect()).unwrap_or_default();
     let came=mustered.map(|event|event.actors.clone()).unwrap_or_default();
     let phases=&content.bosses[record.boss.index()].phases;
     let plan=record.prepared.iter().map(|&(phase,pattern,confidence)|(phase,pattern,i32::from(confidence.get()),phases.get(usize::from(phase.saturating_sub(1))).map(|phase|phase.pattern))).collect();

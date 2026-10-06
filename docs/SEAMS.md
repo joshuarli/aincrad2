@@ -1,8 +1,8 @@
 # Seams: a short refactor before five campaigns
 
-Status: **plan, nothing built.** Campaign A of [CAMPAIGNS.md](CAMPAIGNS.md). It
+Status: **complete (A0–A4), verified 2026-10-06.** Campaign A of [CAMPAIGNS.md](CAMPAIGNS.md). It
 changes no behaviour. Every step is proved by the same seeds ending in the same world
-hash before and after. It has two halves: the seams five campaigns will build along,
+hash before and after (decoded state is compared across the format change). It has two halves: the seams five campaigns will build along,
 and a performance budget set and met before any of them adds a feature
 ([PERF.md](PERF.md)).
 
@@ -66,8 +66,8 @@ a2-base ── a2-content ── a2-protocol
 
 | Crate | Holds | May depend on |
 |---|---|---|
-| `a2-model` (new) | `state.rs` (the plain data of a person, an item, a belief, a tie), `view.rs`, `map.rs`, `memory.rs`'s types, and the reckonings both sides use, moved out of `life/` and `social.rs` as free functions over content and plain values | `base`, `content`, `protocol`, `battle` (for `Build` and wound types), serde |
-| `a2-agent` (new) | all of `agent/`, the instrumentation types decisions fill | `base`, `content`, `protocol`, `model` |
+| `a2-model` (new) | the plain state a view borrows (items, beliefs, ties, memories, chronicle events), `view.rs`, `map.rs`, shared gate instrumentation, and pure reckonings over content and plain values | `base`, `content`, `protocol`, `battle` (for `Build` and wound types), serde |
+| `a2-agent` (new) | all of `agent/`; fills the shared instrumentation types | `base`, `content`, `protocol`, `model` |
 | `a2-sim` | `World` and everything that mutates it | as today, plus `model` and `agent` |
 
 Rules added to [STRUCTURE.md](STRUCTURE.md): `a2-agent` never depends on `a2-sim`
@@ -75,8 +75,12 @@ except as a dev-dependency for tests that build a world; `battlelab check` asser
 from `cargo metadata`, as it already does for the battle crates. Both new crates join
 the float ban and the banned-name lint.
 
-Not done: `worldlab`'s report stays a module (it separates nothing); `life` stays in
-`a2-sim`; `a2-analysis` is untouched.
+`Player` and world-owned scheduler and resolver state stay in `a2-sim`; a borrowed
+view names its own fields through `Own`, rather than borrowing a complete player.
+Decision APIs accept only the subjective projection. World-building decision tests now
+use subjective observation fixtures, so `a2-agent` needs no simulation dev-dependency.
+`worldlab`'s report and `life` stay modules. `a2-analysis` follows the moved field paths
+without gaining a new dependency.
 
 ## 3. The seams inside
 
@@ -101,12 +105,22 @@ must be able to say by how much, and Whimsy and Nerve add draws of their own.
 Refactored, it returns exactly what each site drew before. Renown later adds one term
 inside it.
 
+The table is authored as `chance-draw` rows in `rules/world/chance.kdl`: `chance`
+already declares the dungeon's events and retains that meaning. A row's `good` is
+`success`, `failure`, `higher`, or `lower`; a weighted or victim choice uses `choice`
+because its numeric indices do not order favourable outcomes. Multi-draw streams
+retain their generator through the gateway, including rejection and conditional
+consumption. Weather, market prices, population generation and subjective offer
+sampling retain their existing streams outside the person-bound outcome gateway.
+
+
 ### 3.2 State grouped by its owner
 
 `Player` is one long struct and `World` another. Fields that belong to one system move
-into a struct that system's module defines, as `player.leisure` already is: a person's
+into a struct that system's module defines, as `player.making` already is: a person's
 nerve (stress, mourning, the leisure record), their fighting carry (injuries, build),
-their standing commitments. A campaign then adds one struct in its own file and one
+their standing commitments and inbox. The world groups commitment and message
+histories under the same owner. A campaign then adds one struct in its own file and one
 field. The serialized layout changes, so `SAVE_FORMAT` is bumped once here.
 
 ### 3.3 Consequences on chronicle kinds
@@ -115,9 +129,23 @@ A chronicle kind has roles and typed fields, checked in `World::record`. The sea
 list of **consequence lines** on the kind, each naming a role, applied in `record`
 after validation and in the order written. This step builds the list and the
 application loop and moves the first existing consequence onto it: the strain that
-several resolvers apply by hand immediately after recording (a death seen, a promise
-broken). Nerve, Renown and Tempo then add line kinds (`ease`, `deed`, `karma`) without
+several resolvers apply by hand immediately after recording (grief, a feast alone,
+and a promise broken). Nerve, Renown and Tempo then add line kinds (`ease`, `deed`, `karma`) without
 touching each other's resolvers.
+
+The first migrated lines are grief's measured strain, a feast spent alone, and a
+broken promise's strain on its breaker and those let down. Promise strain receives
+the precise terminated duty's reason as transient recording context: one person may
+owe several duties, so the event's commitment alone cannot identify that reason.
+The context is not saved and adds no chronicle field. Conditions and any nested
+chronicle events are applied in the original order after validation.
+
+Witnessed death remains in its resolver: the death schema names only the deceased,
+and the witness strain follows inheritance, death learning and trait drift. Near
+death strain follows its own trait drift, which can affect stress modifiers. Moving
+these into the current recording loop would change either event actors or mutation
+order. Daily strain and rent strain also retain their existing surrounding order.
+
 
 ### 3.4 A panel a file
 
@@ -131,7 +159,8 @@ for their sections. A campaign adds a file and one entry.
 The gate of [CAMPAIGNS.md](CAMPAIGNS.md) §3: three seeds, 180 days, three floors, the
 exercise overlay, and a table of named counters read from the saved runs. The counter
 table is a KDL file beside the overlay; a campaign adds rows. `make run` and
-`make probe` take the overlay and the day cap from the same place, and the history's
+`make probe` take the overlay and their day caps from the same authored profile:
+`run` and `exercise` use 180 days, and `probe` is the 60-day smoke. The history's
 footer names the profile.
 
 ## 4. Performance before features
@@ -149,11 +178,11 @@ milestone did it.
 
 | Measure (200 people, 180 days, three floors, `iteration` profile) | Today | Budget | A milestone may not pass |
 |---|---:|---:|---:|
-| Simulation, one seed alone | about 20 s | 30 s | 45 s |
-| `make exercise`, three seeds, wall | measured at A0 | 90 s | 3 min |
-| Per decision, day 100 | 73 µs | 90 µs | 120 µs |
-| A kept fight resolved | measured at A0 | today's + 25% | today's × 2 |
-| A run directory | 0.95 GB a seed | 150 MB | 300 MB |
+| Simulation, one seed alone | 19.104 s at A0; 20.078 s after | 30 s | 45 s |
+| `make exercise`, three seeds, wall | 70.129 s after | 90 s | 3 min |
+| Per decision, day 100 | 82.519 µs at A0; 88.157 µs after | 90 µs | 120 µs |
+| A kept fight resolved | 101.728 µs at A0; 103.594 µs after | 127.160 µs | 203.456 µs |
+| A run directory | 2.650 GB at A0; 103.079 MB with a complete history after | 150 MB | 300 MB |
 
 The work, in the order of [PERF.md](PERF.md): the phase table at 180 days; snapshots
 weekly and at the end; why a batched seed is slower than a lone one; the largest phase
@@ -176,6 +205,17 @@ profile so that a world goes on living whether or not its front moves
 | **A2** | **Chance, state, consequences** | §3.1 to §3.3; one `SAVE_FORMAT` and one `PACK_FORMAT` bump | reference hashes unchanged apart from the snapshot's own bytes: the hash of the decoded state, the chronicle and every fight is the same |
 | **A3** | **Panels** | §3.4 | the history of seed 1 is byte-identical before and after |
 | **A4** | **The budget met** | §4: the phase table, weekly snapshots, the batch slowdown, the largest phase if any, the guard in `make exercise` | every row of §4 is inside its budget column, by the guard's own output; world hashes unchanged (snapshot cadence changes the run directory, not the world) |
+
+The implementation evidence is recorded in [PERF.md](PERF.md): six 60-day worlds
+and one 180-day world have byte-identical decoded state, chronicles and retained
+fights after normalizing only the content fingerprint. All six budget targets pass.
+Pure panel rearrangement reproduces seed 1's 60-day HTML exactly (SHA-256
+`c99694da0b0c1d9a95eea4a0872f14f09839726a55c5724e5959242bf0b20ee7`).
+The owner then authorized repairing existing narration quality failures, permitting
+HTML changes for that correction ([DECISIONS.md](DECISIONS.md) D74). The simulation
+comparison remains unchanged. The final combined `make ci` passes, including native process determinism and all
+battle health suites. The narration suite covers 965 permille of significant
+events after the authorized correction.
 
 A0, A1 and A3 touch disjoint files and can be done at once. A2 follows A1. A4 follows
 A0 and touches worldlab's storage and batch, so it runs beside A1 and A2. **No

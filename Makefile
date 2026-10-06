@@ -9,7 +9,7 @@ MAKEFLAGS += --no-print-directory
 SEED ?= 1
 
 .PHONY: help setup check lint lint-floats lint-banned test \
-        content battle-content battle-check battle-dashboard determinism run probe ci clean clean-runs
+        content battle-content battle-check battle-dashboard determinism run probe exercise ci clean clean-runs
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -32,7 +32,7 @@ lint-banned: ## No hash-ordered collections, wall clock, unkeyed randomness or f
 test: ## Rust unit/property tests
 	cargo test --profile iteration-test --workspace --all-features
 
-probe: ## Fast three-seed population diagnostic; full acceptance checks remain required
+probe: ## Fast three-seed, 60-day campaign smoke
 	cargo build --profile iteration -p a2-worldlab
 	@mkdir -p batches
 	@probe_dir=$$(mktemp -d batches/probe.XXXXXX); \
@@ -41,9 +41,19 @@ probe: ## Fast three-seed population diagnostic; full acceptance checks remain r
 		cp -R content "$$probe_source/content"; \
 		cp target/iteration/worldlab "$$probe_source/worldlab"; \
 		status=0; \
-		"$$probe_source/worldlab" batch --content "$$probe_source/content" --seeds 1,2,42 --day-cap 60 -o "$$probe_dir" || status=$$?; \
+		"$$probe_source/worldlab" probe --content "$$probe_source/content" -o "$$probe_dir" || status=$$?; \
 		if test -d "$$probe_dir"; then mv "$$probe_source/content" "$$probe_source/worldlab" "$$probe_dir/"; rmdir "$$probe_source"; fi; \
-		python3 experiments/acceptance.py --batch "$$probe_dir" --reference-run "$$probe_dir/s1" || status=$$?; \
+		exit $$status
+
+exercise: ## Three-seed campaign gate: named counters and the performance budget
+	cargo build --profile iteration -p a2-worldlab
+	@mkdir -p batches
+	@exercise_dir=$$(mktemp -d batches/exercise.XXXXXX); \
+		rmdir "$$exercise_dir"; \
+		exercise_binary=$$(mktemp batches/exercise-worldlab.XXXXXX); \
+		cp target/iteration/worldlab "$$exercise_binary"; chmod +x "$$exercise_binary"; \
+		status=0; "$$exercise_binary" exercise -o "$$exercise_dir" || status=$$?; \
+		if test -d "$$exercise_dir"; then mv "$$exercise_binary" "$$exercise_dir/worldlab"; else rm "$$exercise_binary"; fi; \
 		exit $$status
 
 # ── builds ────────────────────────────────────────────────────────────────────
@@ -70,15 +80,18 @@ determinism: ## Determinism seeds and battle scenarios: two separate runs must p
 	cargo xtask determinism
 
 # ── running ───────────────────────────────────────────────────────────────────
-run: ## Write offline HTML history with daily progress (SEED=n, PLAYERS=n, FLOORS=n; defaults from content)
+run: ## Write offline campaign history (SEED=n, PLAYERS=n, FLOORS=n; 180 days by profile)
 	cargo build --profile iteration -p a2-worldlab
 	@mkdir -p runs
 	@set -eu; run_dir=$$(mktemp -d runs/run.XXXXXX); \
 		rmdir "$$run_dir"; \
 		run_source=$$(mktemp -d runs/run-source.XXXXXX); \
 		cp target/iteration/worldlab "$$run_source/worldlab"; \
-		"$$run_source/worldlab" world --progress --seed $(SEED) $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),) --content content -o "$$run_dir"; \
-		mv "$$run_source/worldlab" "$$run_dir/worldlab"; \
+		"$$run_source/worldlab" world --profile exercise --progress --seed $(SEED) $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),) --content content -o "$$run_dir"; \
+		code=$$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["code"])' "$$run_dir/meta.json"); \
+		mkdir -p runs/programs; \
+		if test -f "runs/programs/$$code"; then cmp "$$run_source/worldlab" "runs/programs/$$code"; rm "$$run_source/worldlab"; else mv "$$run_source/worldlab" "runs/programs/$$code"; fi; \
+		printf '../programs/%s\n' "$$code" > "$$run_dir/program.txt"; \
 		rmdir "$$run_source"; \
 		printf 'Open %s/history.html in your browser.\n' "$$run_dir"
 

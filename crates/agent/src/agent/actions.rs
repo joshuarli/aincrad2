@@ -1,0 +1,1549 @@
+//! Recovery, group choices, purchases and the final controller turn.
+use super::*;
+
+pub(super) fn health_emergency(view: &AgentView<'_>, content: &Content) -> bool {
+    ratio(view.me.hp, view.me.hp_max) <= i32::from(content.tuning.emergency_hp)
+        || view.me.fatigue >= content.tuning.emergency_fatigue
+}
+
+// Followers budget the advertised group work rather than a private hunt they
+// are not performing. A compatible group rest or known inn route can already
+// provide recovery. Zero hunt fatigue needs no recovery.
+pub(super) fn combat_recovery_needed(view: &Deliberation, content: &Content) -> bool {
+    if !hunt_fatigue_budget_exhausted(view, content) { return false; }
+    let group = view.me.raid.as_ref().map(|raid| (&raid.leader, raid.next_action.as_ref()))
+        .or_else(|| view.me.party.as_ref().filter(|party| !party.suspended).map(|party| (&party.leader, party.next_action.as_ref())));
+    if let Some((leader, action)) = group && *leader != view.me.id {
+        return match action {
+            Some(Action::Hunt { .. } | Action::Rest { .. } | Action::RestToHeal { .. }) => true,
+            Some(Action::Travel { to }) => safe_town(view, content, false).filter(|town| *town != view.me.location)
+                .and_then(|town| route(view, content, town)).is_some_and(|(first, _)| first == *to),
+            _ => false,
+        };
+    }
+    planned_combat_recovery_needed(view, content)
+}
+
+// An independent plan, including one resumed after leaving a group, looks
+// through known travel to hunting. Other timed work stops that lookahead.
+pub(super) fn planned_combat_recovery_needed(view: &Deliberation, content: &Content) -> bool {
+    if !hunt_fatigue_budget_exhausted(view, content) { return false; }
+    view.mind.intention.as_ref().is_some_and(|intention| {
+        intention.steps.iter().skip(usize::from(intention.step)).find_map(|step| match step {
+            BoundStep::Act(_) => None,
+            BoundStep::Action(Action::Travel { to }) | BoundStep::Repeat { action: Action::Travel { to }, .. } => {
+                if route(view, content, *to).is_some() { None } else { Some(false) }
+            }
+            BoundStep::Action(Action::Hunt { .. }) | BoundStep::Repeat { action: Action::Hunt { .. }, .. } => Some(true),
+            BoundStep::Pending { method, step, .. } => {
+                let definition = &content.methods[method.index()].steps[usize::from(*step)];
+                let StepOperator::Verb(id) = definition.operator else { return Some(false); };
+                let verb = &content.verbs[id.index()];
+                match content.runtime.verb_name(verb.id).expect("registered method verb") {
+                    VerbName::Travel => if location_selector(view, content, content.runtime.step(*method,usize::from(*step)).selector.unwrap_or(Selector::BestHuntingZone))
+                        .and_then(|destination| route(view, content, destination)).is_some() { None } else { Some(false) },
+                    VerbName::Hunt => Some(true),
+                    _ if verb.kind == a2_content::VerbKind::Act => None,
+                    _ => Some(false),
+                }
+            }
+            _ => Some(false),
+        }).unwrap_or(false)
+    })
+}
+
+pub(super) fn emergency(view: &Deliberation, content: &Content) -> bool { health_emergency(view, content) }
+
+pub(super) fn quest_ready(view: &AgentView<'_>, content: &Content, quest: &QuestStatus) -> bool {
+    bill_short(view, content, &[(quest.needs.kind, quest.needs.qty)]).is_empty()
+}
+
+// After handover, custody and supplied materials enable an independent work trip.
+// The agreed meeting remains the place for handing over what was worked.
+pub(super) fn commission_work(view: &Deliberation, content: &Content, commitment: &CommitmentStatus) -> Option<Action> {
+    let (recipe, item) = commitment.obligations.iter().filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
+        .find_map(|obligation| if let ObligationDuty::Make { recipe, item } = obligation.duty { Some((recipe, item)) } else { None })?;
+    let def = content.recipes.get(recipe.index())?;
+    use crate::instrumentation::{Stage,Reason as Diagnostic};
+    if !view.gate(Stage::MakingRecipe,None,can_follow(view,content,def),Diagnostic::UnknownRecipe) {return None;}
+    if item.is_some_and(|item|!view.me.inventory.iter().any(|entry|entry.item==Some(item))) {view.note(Stage::MakingMaterials,None,Err(Diagnostic::MissingItems));return None;}
+    let short=shortfall(view,content,def);
+    if !view.gate(Stage::MakingMaterials,None,short.total()==0,if short.fuel.iter().any(|amount|*amount>0) {Diagnostic::MissingFuel}else{Diagnostic::MissingKeys}) {return None;}
+    if station_here(view, def.station).is_some() { return Some(Action::Make { recipe, item, patient: None, commission: Some(commitment.id) }); }
+    let workshop = station_town(view, content, def.station)?;
+    route(view, content, workshop).map(|(to, _)| Action::Travel { to })
+}
+
+pub(super) fn attend(view: &Deliberation, content: &Content, commitment: CommitmentId) -> Option<Action> {
+    let c = view.commitments.iter().find(|c| c.id == commitment)?;
+    if c.state == CommitmentState::Proposed {
+        return Some(Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) });
+    }
+    if !matches!(c.state, CommitmentState::Accepted | CommitmentState::Active) { return None; }
+    if let Some(work) = commission_work(view, content, c) { return Some(work); }
+    if let Some(location) = &c.location && *location != view.me.location {
+        let way=route(view,content,*location);
+        view.note(crate::instrumentation::Stage::CommitmentAttendance,match c.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None},if way.is_some() {Ok(())}else{Err(crate::instrumentation::Reason::UnknownRoute)});
+        return way.map(|(to,_)|Action::Travel {to});
+    }
+    // Once attendance has started, another participant's arrival or the deadline
+    // resolves it. Polling the already-passed start cannot hasten either event.
+    let minutes = c.window.as_ref().map_or(u32::from(content.tuning.max_episode_minutes), |window| {
+        let boundary = if now(view) < window.start { window.start } else { window.end };
+        boundary.0.saturating_sub(now(view).0).max(1)
+    });
+    Some(Action::Wait { minutes: u16::try_from(minutes.min(u32::from(content.tuning.max_episode_minutes))).expect("bounded wait") })
+}
+
+pub(super) fn next_action(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
+    let intention = view.mind.intention.as_ref()?;
+    for (offset, step) in intention.steps.iter().skip(usize::from(intention.step)).enumerate() {
+        match step {
+            BoundStep::Act(Act::Propose { to, proposal, .. }) if applied_proposal(view, *to, proposal).is_some() => {},
+            BoundStep::Act(Act::AnnounceRaid { boss, at, window }) if applied_raid_announcement(view, *boss, *at, window) => {},
+            BoundStep::Act(act) => {
+                if !routine_purchase_available(view, act, acts) { return None; }
+                acts.push(act.clone());
+            },
+            BoundStep::Pending { .. } => return None,
+            BoundStep::Attend { commitment } => if let Some(action) = attend(view, content, *commitment) { return Some(action); },
+            BoundStep::Action(Action::Travel { to }) => {
+                if *to != view.me.location { return route(view, content, *to).map(|(to, _)| Action::Travel { to }); }
+            }
+            BoundStep::Action(Action::Hunt { .. }) | BoundStep::Repeat { action: Action::Hunt { .. }, .. } => {
+                let index = usize::from(intention.step) + offset;
+                if let Some(destination) = intention.steps.iter().take(index).rev().find_map(|step| match step {
+                    BoundStep::Action(Action::Travel { to }) => Some(*to), _ => None,
+                }) && destination != view.me.location {
+                    return route(view, content, destination).map(|(to, _)| Action::Travel { to });
+                }
+                return Some(Action::Hunt { hours: hunt_hours(view, content) });
+            },
+            BoundStep::Action(Action::HangOut { .. }) | BoundStep::Repeat { action: Action::HangOut { .. }, .. } => return tavern_attendance(view, content).map(|(_, action)| action),
+            BoundStep::Action(action) | BoundStep::Repeat { action, .. } => return Some(action.clone()),
+        }
+    }
+    None
+}
+
+/// What an authored verb of fixed length takes.
+pub(super) fn verb_minutes(content: &Content, name: VerbName) -> u32 {
+    u32::from(content.runtime.verb(name).map(|id| &content.verbs[id.index()]).unwrap_or_else(|| panic!("{} verb exists",name.name())).min_minutes)
+}
+
+pub(super) fn action_minutes(view: &Deliberation, content: &Content, action: &Action) -> u32 {
+    match action {
+        Action::Travel { to } => route(view, content, *to).map_or(u32::from(content.tuning.max_episode_minutes), |(_, minutes)| minutes),
+        Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } | Action::Fish { hours, .. } | Action::Relax { hours, .. } | Action::Forage { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
+        Action::Make { recipe, .. } => content.recipes.get(recipe.index()).map_or(0, |recipe| u32::from(recipe.minutes)),
+        // A choice in a fight takes no time of its own: the fight's time is the episode's.
+        Action::BattleMove { .. } => 0,
+        Action::Treat { .. } => verb_minutes(content, VerbName::Treat),
+        Action::Explore => u32::from(content.tuning.explore_minutes),
+        Action::HangOut { slot } => content.locations[view.me.location.index()].tavern_sessions.get(usize::from(*slot))
+            .map_or(0, |(_, end)| u32::from(*end).saturating_sub(view.time.minute_of_day)),
+        Action::Wait { minutes } => u32::from(*minutes),
+        Action::Repair { .. } => u32::from(content.tuning.repair_minutes),
+        Action::WriteGuide { .. } => u32::from(content.tuning.write_guide_minutes),
+        Action::CopyGuide { .. } => u32::from(content.tuning.copy_guide_minutes),
+        Action::FightBoss => u32::from(content.runtime.verb(VerbName::FightBoss).map(|id| &content.verbs[id.index()]).expect("boss fight verb exists").max_minutes.min(content.tuning.max_episode_minutes)),
+    }
+}
+
+/// Leading others right now: whatever this one does next, a company does with them.
+pub(super) fn leads_company(view: &AgentView<'_>) -> bool {
+    view.me.raid.as_ref().is_some_and(|raid| raid.leader == view.me.id && raid.members.len() > 1)
+        || view.me.party.as_ref().is_some_and(|party| !party.suspended && party.leader == view.me.id && party.members.len() > 1)
+}
+
+pub(super) fn group_follower(view: &AgentView<'_>) -> bool {
+    view.me.raid.as_ref().is_some_and(|raid| raid.leader != view.me.id)
+        || view.me.party.as_ref().is_some_and(|party| !party.suspended && party.leader != view.me.id)
+}
+
+// Raid membership has value when the advertised work takes the raid toward its boss:
+// a known first hop or a fight at the matching room proves that progress; unrelated
+// travel, waiting and unknown routes supply none. Having mustered is an obligation
+// like any other that was accepted, and whoever also wants the boss dead has their own
+// reason on top of it.
+pub(super) fn raid_goal_progress_value(view: &Deliberation, content: &Content, action: &Action) -> i32 {
+    let Some(room) = location_selector(view, content, Selector::OwnRaidBossRoom) else { return 0; };
+    let advances = match action {
+        Action::Travel { to } if room != view.me.location => route(view, content, room).is_some_and(|(first, _)| first == *to),
+        Action::FightBoss => room == view.me.location,
+        _ => false,
+    };
+    if !advances { return 0; }
+    let priority = view.mind.goals.iter().filter(|goal| !content.is_retired(goal.kind) && Some(goal.kind) == content.runtime.goal(GoalName::ClearBoss))
+        .map(|goal| goal.priority).max().unwrap_or(0);
+    priority + i32::from(content.tuning.obligation_base)
+}
+
+pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
+    let group = view.me.raid.as_ref().map(|raid| (&raid.leader, raid.next_action.as_ref()))
+        .or_else(|| view.me.party.as_ref().filter(|party| !party.suspended).map(|party| (&party.leader, party.next_action.as_ref())));
+    let Some((leader, action)) = group else { return false; };
+    if *leader == view.me.id { return false; }
+    if emergency(view, content) || combat_recovery_needed(view, content) {
+        let compatible = match action {
+            Some(Action::Travel { to }) => {
+                let destination = safe_town(view, content, false);
+                destination.and_then(|destination| route(view, content, destination)).is_some_and(|(first, _)| first == *to)
+            }
+            Some(Action::Rest { .. } | Action::RestToHeal { .. }) if (health_emergency(view, content) || combat_recovery_needed(view, content)) && content.locations[view.me.location.index()].safe => {
+                view.here.inn.as_ref().is_some_and(|quote| quote.fee <= view.me.col)
+            }
+            _ => false,
+        };
+        return !compatible;
+    }
+    let alternative = view.mind.intention.as_ref().map_or(0, |intention| intention.utility);
+    let preferred = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
+        .filter_map(|commitment| {
+            let score = obligation_score(view, content, commitment, alternative);
+            if !score.due || score.keep < score.alternative && commission_work(view, content, commitment).is_none() { return None; }
+            attend(view, content, commitment.id).map(|chosen| (score.keep, commitment, chosen))
+        }).min_by_key(|(keep, commitment, _)| (std::cmp::Reverse(*keep), commitment.id));
+    if let Some((_, commitment, chosen)) = preferred
+        && commission_work(view, content, commitment).is_some() {
+        let compatible_travel = matches!((&chosen, action), (Action::Travel { to: own }, Some(Action::Travel { to: group })) if own == group);
+        if !compatible_travel { return true; }
+    }
+    let Some(action) = action else { return false; };
+    if !willing_to_party_view(view,*leader) { return true; }
+    let destination = match action { Action::Travel { to } => *to, _ => view.me.location };
+    let hazardous = !content.locations[destination.index()].safe && matches!(action, Action::Travel { .. } | Action::Hunt { .. } | Action::Explore | Action::FightBoss);
+    if hazardous && (risk(view, content, destination) > 0 || emergency(view, content)) { return true; }
+    // Nobody follows a leader through a door they are not up to; what the door asks is its own boss's ask.
+    let asked = view.me.raid.as_ref().map(|raid| raid.boss).or_else(|| content.bosses.iter().find(|boss| boss.location == view.me.location && !content.is_retired(boss.id)).map(|boss| boss.id))
+        .map_or(0, |boss| content.bosses[boss.index()].raid_min_level);
+    if matches!(action,Action::FightBoss)&&u16::from(view.me.level)<asked {view.note(crate::instrumentation::Stage::BossQualification,view.me.raid.as_ref().map(|raid|raid.boss),Err(crate::instrumentation::Reason::UnderLevel));return true;}
+    if let Some(planned) = next_action(view, content, &mut Vec::new()) {
+        let compatible = match (&planned, action) {
+            (Action::Travel { to: own }, Action::Travel { to: group }) => own == group,
+            (Action::Hunt { .. }, Action::Hunt { .. }) | (Action::Rest { .. } | Action::RestToHeal { .. }, Action::Rest { .. } | Action::RestToHeal { .. })
+                | (Action::Wait { .. }, Action::Wait { .. }) => true,
+            _ => planned == *action,
+        };
+        let relationship = view.relationships.with(*leader).map_or(0, |edge| i32::from(edge.affinity) + i32::from(edge.trust));
+        let staying = mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, content, TraitName::Loyalty)))
+            + i32::try_from(mul_div(i64::from(relationship), i64::from(content.tuning.obligation_relationship_weight), 1000)).expect("group relationship score fits")
+            + i32::from(content.tuning.method_margin) + raid_goal_progress_value(view, content, action);
+        // Whoever's own next step is their raid's business does not leave it over the road its
+        // leader takes or a pause on the way: the plan they would leave for is the raid's own.
+        let led = view.me.raid.is_some() && matches!(action, Action::Travel { .. } | Action::Wait { .. }) && raid_goal_progress_value(view, content, &planned) > 0;
+        if !compatible && !led && alternative > staying { return true; }
+    }
+    view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
+        .filter(|commitment| commitment.obligations.iter().any(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending))
+        .any(|commitment| {
+            let score = obligation_score(view, content, commitment, alternative);
+            let Some(window) = &commitment.window else { return false; };
+            let travel_back = commitment.location.as_ref().and_then(|location| route(view, content, *location)).map_or(0, |(_, minutes)| minutes);
+            score.keep >= alternative && window.start <= now(view).plus_minutes(action_minutes(view, content, action).checked_add(travel_back).expect("leave-by horizon overflow"))
+                && commitment.location.as_ref().is_some_and(|location| *location != destination)
+        })
+}
+
+pub(super) fn policy(view: &AgentView<'_>, content: &Content) -> Policy {
+    let eval = |name: CurveName, argument: TraitName| content.runtime.curve(name).map(|id| &content.curves[id.index()])
+        .unwrap_or_else(|| panic!("missing policy curve {}",name.name())).curve.eval(trait_value(view, content, argument));
+    let potion = eval(CurveName::PolicyPotionByBoldness, TraitName::Boldness);
+    let retreat = eval(CurveName::PolicyRetreatByBoldness, TraitName::Boldness);
+    let talk = eval(CurveName::PolicyTalkBySociability, TraitName::Sociability);
+    assert!((0..=1000).contains(&potion) && (0..=1000).contains(&retreat), "policy health thresholds must be permille");
+    assert!((0..=4).contains(&talk), "policy conversations exceed social capacity");
+    let share = match eval(CurveName::PolicyShareByGreed, TraitName::Greed) {
+        0 => ShareMode::Open, 1 => ShareMode::Guarded, 2 => ShareMode::Secretive,
+        other => panic!("invalid authored share mode {other}"),
+    };
+    // How fights are fought is not this controller's to change: it keeps whatever is set.
+    Policy { potion_below: Permille::new(potion), retreat_below: Permille::new(retreat), tavern_talk: u8::try_from(talk).expect("validated talk capacity"), share, fights: view.me.policy.fights.clone(), lodging: super::life::lodging(view, content) }
+}
+
+// Broken weapons contribute half their listed attack. Compare effective attack
+// rather than plus labels so a stronger quest reward can replace a starting blade.
+pub(super) fn weapon_attack(content: &Content, kind: ItemKindId, plus: u8, durability: u16) -> u32 {
+    let item = &content.items[kind.index()];
+    let attack = u32::from(item.attack) + u32::from(item.per_plus) * u32::from(plus);
+    if durability == 0 { u32::try_from(mul_div(i64::from(attack), 1, 2)).expect("weapon attack fits") } else { attack }
+}
+
+/// The type of weapon the person is for, read off their own sheet.
+pub(super) fn own_weapon_type(view: &AgentView<'_>, content: &Content) -> Option<WeaponTypeId> {
+    a2_model::reckon::starting_weapon_type(content, view.me.sheet.traits())
+}
+
+/// How a weapon ranks for someone of weapon type `own`: by effective attack, one of their
+/// own type counting for as much more as another type must have to be taken over it.
+pub(super) fn weapon_rank(content: &Content, own: Option<WeaponTypeId>, kind: ItemKindId, plus: u8, durability: u16) -> u64 {
+    let favor = if content.items[kind.index()].weapon_type == own { u64::from(content.tuning.weapon_type_margin) } else { 0 };
+    u64::from(weapon_attack(content, kind, plus, durability)) * (1000 + favor)
+}
+
+/// Whether the person would take up such a weapon in place of what is in their hand: it
+/// is of their own type, or enough stronger to be worth changing type for.
+pub(super) fn takes_weapon(view: &AgentView<'_>, content: &Content, kind: ItemKindId, plus: u8, durability: u16) -> bool {
+    let own = own_weapon_type(view, content);
+    content.items[kind.index()].weapon_type == own
+        || view.me.weapon.as_ref().is_none_or(|held| weapon_rank(content, own, kind, plus, durability) > weapon_rank(content, own, held.kind, held.plus, held.durability))
+}
+
+/// Whether a quest's reward is worth the quest: anything but a weapon is, and a weapon
+/// if the person would take it up unworn.
+pub(super) fn wants_reward(view: &AgentView<'_>, content: &Content, reward: ItemKindId) -> bool {
+    content.items.get(reward.index()).is_none_or(|item| item.kind != ItemKind::Weapon || takes_weapon(view, content, reward, 0, 1))
+}
+
+// Equip working owned weapons by effective attack, a person's own type before another
+// that is not clearly stronger, and owned armor by base defense. Armor has no wear
+// penalty; item IDs resolve otherwise equal choices.
+pub(super) fn equip_owned(view: &AgentView<'_>, content: &Content, acts: &mut Vec<Act>) {
+    let own = own_weapon_type(view, content);
+    for kind in [ItemKind::Weapon, ItemKind::Armor] {
+        let candidate = view.me.inventory.iter().filter(|entry| entry.item.is_some() && !content.is_retired(entry.kind) && content.items[entry.kind.index()].kind == kind)
+            .filter(|entry| kind == ItemKind::Armor || entry.durability > 0)
+            .min_by_key(|entry| {
+                let (strength, durability) = match kind {
+                    ItemKind::Weapon => (weapon_rank(content, own, entry.kind, entry.plus, entry.durability), entry.durability),
+                    ItemKind::Armor => (u64::from(content.items[entry.kind.index()].defense), 0),
+                    _ => unreachable!("only wearable equipment is selected"),
+                };
+                (std::cmp::Reverse(strength), std::cmp::Reverse(durability), entry.item)
+            });
+        if let Some(best) = candidate {
+            let improves = match kind {
+                ItemKind::Weapon => view.me.weapon.as_ref().is_none_or(|weapon| weapon_rank(content, own, best.kind, best.plus, best.durability) > weapon_rank(content, own, weapon.kind, weapon.plus, weapon.durability)),
+                ItemKind::Armor => content.items[best.kind.index()].defense > view.me.armor.as_ref().map_or(0, |armor| content.items[armor.kind.index()].defense),
+                _ => unreachable!("only wearable equipment is selected"),
+            };
+            if improves { acts.push(Act::Equip { item: best.item.expect("filtered unique equipment") }); }
+        }
+    }
+}
+
+/// Whether a rest that is about to be taken should be taken in bed: something is mending
+/// that lying still would mend sooner, or nerve is shaken. It costs nothing a rest does
+/// not, so it only needs to be long enough to count as one.
+pub(super) fn bed_rest_wanted(view: &AgentView<'_>, content: &Content, hours: u8) -> bool {
+    let Some(verb) = content.runtime.verb(VerbName::RestToHeal).map(|id| &content.verbs[id.index()]) else { return false; };
+    if u32::from(hours) * MINUTES_PER_HOUR < u32::from(verb.min_minutes) { return false; }
+    view.me.stress >= view.me.stress_shaken
+        || view.me.injuries.iter().any(|injury| injury.severity >= 2 && injury.mends.is_some() && (injury.treated || !injury.needs_treatment))
+}
+
+/// Seeing to the body borrows an episode the way mending a blade does: a wound that
+/// wants setting is set at the first safe place, and a smith makes a part for whoever
+/// in front of them is missing one, themself first.
+pub(super) fn tend_body(view: &AgentView<'_>, content: &Content) -> Option<Action> {
+    // A leader's episode is the company's: their own body waits until they are not holding others to it.
+    if !content.locations[view.me.location.index()].safe || !view.failures.is_empty() || leads_company(view) { return None; }
+    if content.runtime.verb(VerbName::Treat).is_some() && view.me.injuries.iter().any(|injury| injury.needs_treatment && !injury.treated && !injury.permanent) {
+        return Some(Action::Treat { patient: view.me.id, care: a2_protocol::Care::Own });
+    }
+    // A limb is made by whoever may follow the recipe for it, holds what it asks and stands at a station for it.
+    let limb = |kind: ItemKindId| content.recipes.iter().find(|recipe| recipe.makes == a2_content::Made::Item(kind) && can_follow(view, content, recipe)
+        && station_here(view, recipe.station).is_some() && shortfall(view, content, recipe).total() == 0).map(|recipe| recipe.id);
+    if let Some(recipe) = view.me.injuries.iter().filter_map(|injury| injury.limb).find_map(limb) {
+        return Some(Action::Make { recipe, item: None, patient: Some(view.me.id), commission: None });
+    }
+    view.here.players.iter().filter_map(|other| other.missing_parts.iter().find_map(|kind| limb(*kind)).map(|recipe| (other.player, recipe))).min()
+        .map(|(patient, recipe)| Action::Make { recipe, item: None, patient: Some(patient), commission: None })
+}
+
+/// Maintenance borrows an episode without changing the intention that needs the equipment.
+/// A blade worn to nothing comes first; armor worn to nothing after it.
+pub(super) fn maintain_weapon(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
+    let worn_out = |piece: &&EquipmentStatus| piece.durability == 0 && content.items[piece.kind.index()].durability > 0;
+    // A leader keeps a company standing about for a blade they cannot fight without, not for a coat.
+    let weapon = view.me.weapon.as_ref().filter(|weapon| weapon.durability == 0).or_else(|| view.me.armor.as_ref().filter(worn_out).filter(|_| !leads_company(view)))?;
+    if acts.iter().any(|act| matches!(act, Act::Equip { item } if view.me.inventory.iter().any(|entry| entry.item == Some(*item) && content.items[entry.kind.index()].kind == ItemKind::Weapon))) { return None; }
+    let own_smithing = skill_id(content, SkillName::Smithing).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill == skill));
+    if content.locations[view.me.location.index()].safe {
+        if own_smithing { return Some(Action::Repair { item: weapon.item }); }
+        if let Some(vendor) = view.here.vendors.iter().find(|vendor| vendor.services.iter().any(|quote| matches!(quote, NpcServiceQuote::Repair { item, fee } if *item == weapon.item && *fee <= uncommitted_col(view)))) {
+            acts.push(Act::NpcService { vendor: vendor.vendor, service: NpcService::Repair, item: weapon.item });
+            return None;
+        }
+    }
+    // A broken blade is worth a journey; worn-out armor is mended when the road next passes a
+    // smith, and never turns a company around.
+    if view.me.weapon.as_ref().is_none_or(|held| held.item != weapon.item) { return None; }
+    let destination = if own_smithing { safe_town(view, content, false) }
+        else if uncommitted_col(view) >= u32::from(content.tuning.npc_repair_fee) { npc_smith_location(view, content) } else { None };
+    destination.filter(|location| *location != view.me.location).and_then(|location| route(view, content, location)).map(|(to, _)| Action::Travel { to })
+}
+
+// Accepted pending payments are already owed. Proposed requests do not reserve
+// cash, and urgent recovery still uses the actual wallet rather than this budget.
+pub(super) fn uncommitted_col(view: &AgentView<'_>) -> u32 {
+    let pledged = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
+        .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
+        .filter_map(|obligation| if let ObligationDuty::Give { goods } = &obligation.duty { Some(goods) } else { None })
+        .flat_map(|bundle| &bundle.goods).filter_map(|good| if let Good::Col { amount } = good { Some(u64::from(*amount)) } else { None }).sum::<u64>();
+    u32::try_from(u64::from(view.me.col).saturating_sub(pledged)).expect("spending budget bounded by own wallet")
+}
+
+// A second purchase in the same turn shares the first purchase's cash budget.
+// Service and stock quotes describe actual local fees without assuming proceeds
+// from a proposal that has not settled.
+pub(super) fn quoted_purchase_cost(view: &AgentView<'_>, act: &Act) -> Option<u64> {
+    match act {
+        Act::Buy { vendor, item, qty } => view.here.vendors.iter().find(|quote| quote.vendor == *vendor)
+            .and_then(|vendor| vendor.stock.iter().find(|quote| quote.kind == *item))
+            .map(|quote| u64::from(quote.buy_price) * u64::from(*qty)),
+        Act::NpcService { vendor, item, service } => view.here.vendors.iter().find(|quote| quote.vendor == *vendor)
+            .and_then(|vendor| vendor.services.iter().find_map(|quote| match (quote, service) {
+                (NpcServiceQuote::Repair { item: quoted, fee }, NpcService::Repair) if quoted == item => Some(u64::from(*fee)),
+                (NpcServiceQuote::Upgrade { item: quoted, plus, fee, .. }, NpcService::Upgrade { plus: wanted }) if quoted == item && plus == wanted => Some(u64::from(*fee)),
+                _ => None,
+            })),
+        _ => Some(0),
+    }
+}
+
+pub(super) fn routine_purchase_available(view: &AgentView<'_>, act: &Act, planned: &[Act]) -> bool {
+    let Some(required) = quoted_purchase_cost(view, act) else { return false; };
+    let Some(spent) = planned.iter().map(|act| quoted_purchase_cost(view, act)).try_fold(0u64, |total, cost| cost.map(|cost| total + cost)) else { return false; };
+    required + spent <= u64::from(uncommitted_col(view))
+}
+
+/// How many of a carried kind are spoken for: by the person's own next tempering, or by
+/// what they have promised to hand over and what the work they have taken on asks for.
+pub(super) fn reserved_material(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> u32 {
+    // A maker keeps what their craft is made from.
+    if craft_keeps(view, content, kind) { return u32::MAX; }
+    let upgrade = next_tempering(view, content).map_or(0, |recipe| kept_for(view, content, recipe, kind));
+    let pledged = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active))
+        .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
+        .filter_map(|obligation| if let ObligationDuty::Give { goods: bundle } = &obligation.duty { Some(bundle) } else { None })
+        .flat_map(|bundle| &bundle.goods).filter_map(|good| if let Good::Items { kind: promised, qty } = good { (*promised == kind).then_some(u32::from(*qty)) } else { None }).sum::<u32>();
+    let work = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
+        .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
+        .filter_map(|obligation| if let ObligationDuty::Make { recipe, .. } = obligation.duty { content.recipes.get(recipe.index()) } else { None })
+        .map(|recipe| kept_for(view, content, recipe, kind)).sum::<u32>();
+    upgrade.max(pledged + work)
+}
+
+/// Emergency recovery can sell reserved materials after exhausting surplus. Quotes
+/// and owned stacks determine both the proceeds and how much must be sold.
+pub(super) fn fund_inn(view: &AgentView<'_>, content: &Content, acts: &mut Vec<Act>, fee: u32) -> bool {
+    let spent: i64 = acts.iter().filter_map(|act| if let Act::Buy { vendor, item, qty } = act {
+        view.here.vendors.iter().find(|quote| quote.vendor == *vendor)?.stock.iter().find(|quote| quote.kind == *item)
+            .map(|quote| i64::from(quote.buy_price) * i64::from(*qty))
+    } else { None }).sum();
+    let mut shortfall = (i64::from(fee) + spent - i64::from(view.me.col)).max(0);
+    if shortfall == 0 { return true; }
+    let mut sold = Vec::<(ItemKindId, u16)>::new();
+    let mut quotes: Vec<_> = view.here.vendors.iter().flat_map(|vendor| vendor.buyback.iter().map(move |quote| (vendor.vendor, quote)))
+        .filter(|(_, quote)| quote.unit_price > 0).collect();
+    quotes.sort_by_key(|(vendor, quote)| (std::cmp::Reverse(quote.unit_price), quote.kind, *vendor));
+    for preserve in [true, false] {
+        // Bulk is sold by the unit where the town trades in it: first what is to spare, then what was being kept.
+        if let (Some(market), Some(vendor)) = (&view.here.life.market, view.here.vendors.first()) {
+            let spare = stock_spare(view, content);
+            for &stock in a2_base::Stock::ALL {
+                let unit = market.sell[stock.index()];
+                if shortfall == 0 { return true; }
+                if unit == 0 { continue; }
+                if acts.len() == MAX_ACTS_PER_TURN { return false; }
+                let taken = acts.iter().filter_map(|act| if let Act::SellStock { stock: sold, amount, .. } = act { (*sold == stock).then_some(u32::from(*amount)) } else { None }).sum::<u32>();
+                let available = if preserve { spare[stock.index()] } else { u32::from(view.me.making.stocks[stock.index()]) }.saturating_sub(taken);
+                let required = mul_div(shortfall + i64::from(unit) - 1, 1, i64::from(unit));
+                let amount = u16::try_from(required.min(i64::from(available))).expect("holdings bound the sale");
+                if amount == 0 { continue; }
+                acts.push(Act::SellStock { vendor: vendor.vendor, stock, amount });
+                shortfall = (shortfall - i64::from(amount) * i64::from(unit)).max(0);
+            }
+        }
+        for (vendor, quote) in &quotes {
+            if shortfall == 0 { return true; }
+            if acts.len() == MAX_ACTS_PER_TURN { return false; }
+            let owned = view.me.inventory.iter().filter(|entry| entry.item.is_none() && entry.kind == quote.kind).map(|entry| u32::from(entry.qty)).sum::<u32>();
+            let taken = sold.iter().find(|(kind, _)| *kind == quote.kind).map_or(0, |(_, quantity)| u32::from(*quantity));
+            let reserved = if preserve { reserved_material(view, content, quote.kind) } else { 0 };
+            let available = owned.saturating_sub(taken + reserved);
+            let required = mul_div(shortfall + i64::from(quote.unit_price) - 1, 1, i64::from(quote.unit_price));
+            let quantity = u16::try_from(required.min(i64::from(available))).expect("owned stack bounds sale quantity");
+            if quantity == 0 { continue; }
+            acts.push(Act::Sell { vendor: *vendor, item: quote.kind, qty: quantity });
+            if let Some((_, taken)) = sold.iter_mut().find(|(kind, _)| *kind == quote.kind) { *taken = taken.checked_add(quantity).expect("sale bounded by owned stack"); }
+            else { sold.push((quote.kind, quantity)); }
+            shortfall = (shortfall - i64::from(quantity) * i64::from(quote.unit_price)).max(0);
+        }
+    }
+    shortfall == 0
+}
+
+pub(super) fn outgoing_goods(act: &Act) -> Vec<&Good> {
+    match act {
+        Act::Propose { proposal: Proposal::Exchange { give, .. }, .. } => give.goods.iter().collect(),
+        Act::Propose { proposal: Proposal::Commission { materials, payment, .. }, .. } => materials.goods.iter().chain(&payment.goods).collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Optional initiatives cannot double-promise the collateral of chosen work.
+pub(super) fn offer_respects_resources(view: &Deliberation, content: &Content, offer: &Act, planned: &[Act]) -> bool {
+    if matches!(offer, Act::Propose { .. } | Act::AnnounceRaid { .. }) {
+        let selected = planned.iter().filter(|act| matches!(act, Act::Propose { .. } | Act::AnnounceRaid { .. })).count();
+        let existing = commitment_slots_used(view);
+        if existing + selected >= 8 { return false; }
+        match offer {
+            Act::Propose { to, proposal, .. } if !can_propose(view, content, *to, proposal) => return false,
+            Act::AnnounceRaid { boss, .. } if planned.iter().any(|act| matches!(act, Act::AnnounceRaid { .. }))
+                || !can_announce_raid(view, content, *boss) => return false,
+            _ => {},
+        }
+    }
+    // A commission pledges its unique weapon even though the material/payment
+    // bundles omit that implicit handover collateral.
+    if let Act::Propose { proposal: Proposal::Commission { item: Some(item), .. }, .. } = offer
+        && planned.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::Commission { item: Some(pledged), .. }, .. } if pledged == item)
+            || outgoing_goods(act).iter().any(|good| matches!(good, Good::Item { item: pledged } if pledged == item))) { return false; }
+    for good in outgoing_goods(offer) {
+        match good {
+            Good::Items { kind, qty } => {
+                let owned = view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>();
+                let chosen = planned.iter().flat_map(outgoing_goods).filter_map(|good| if let Good::Items { kind: selected, qty } = good { (*selected == *kind).then_some(u32::from(*qty)) } else { None }).sum::<u32>();
+                let sold = planned.iter().filter_map(|act| if let Act::Sell { item, qty, .. } = act { (*item == *kind).then_some(u32::from(*qty)) } else { None }).sum::<u32>();
+                let available = owned.saturating_sub(sold);
+                if u32::from(*qty) > available || available - u32::from(*qty) < reserved_material(view, content, *kind).max(chosen) { return false; }
+            }
+            Good::Item { item } => {
+                if view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active))
+                    .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
+                    .any(|obligation| matches!(&obligation.duty, ObligationDuty::Give { goods: bundle } if bundle.goods.iter().any(|good| matches!(good, Good::Item { item: promised } if promised == item)))) { return false; }
+                if planned.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::Commission { item: Some(promised), .. }, .. } if promised == item)
+                    || outgoing_goods(act).iter().any(|good| matches!(good, Good::Item { item: promised } if promised == item))) { return false; }
+            }
+            Good::Col { amount } => {
+                let chosen = planned.iter().flat_map(outgoing_goods).filter_map(|good| if let Good::Col { amount } = good { Some(u64::from(*amount)) } else { None }).sum::<u64>();
+                let Some(purchases) = planned.iter().map(|act| quoted_purchase_cost(view, act)).try_fold(0u64, |total, cost| cost.map(|cost| total + cost)) else { return false; };
+                if u64::from(*amount) + chosen + purchases > u64::from(uncommitted_col(view)) { return false; }
+            }
+            Good::Fact { .. } => {}
+            // What of the pantry is offered must be there, and offered once.
+            Good::Graded { kind, grade, qty } => {
+                let held = view.me.larder.pantry.iter().find(|entry| entry.kind == *kind && entry.grade == *grade).map_or(0, |entry| entry.qty);
+                if *qty > held || planned.iter().flat_map(outgoing_goods).any(|good| matches!(good, Good::Graded { kind: chosen, grade: at, .. } if chosen == kind && at == grade)) { return false; }
+            }
+            // Bulk is offered only from what is to spare, less what this turn already parts with.
+            Good::Stock { stock, amount } => {
+                let parted = planned.iter().flat_map(outgoing_goods).filter_map(|good| if let Good::Stock { stock: chosen, amount } = good { (chosen == stock).then_some(u32::from(*amount)) } else { None }).sum::<u32>()
+                    + planned.iter().filter_map(|act| if let Act::SellStock { stock: sold, amount, .. } = act { (sold == stock).then_some(u32::from(*amount)) } else { None }).sum::<u32>();
+                if u32::from(*amount) + parted > stock_spare(view, content)[stock.index()] { return false; }
+            }
+            // Nothing yet counts what of these is already spoken for, so none is offered.
+            Good::Parts { .. } => return false,
+        }
+    }
+    true
+}
+
+/// Replacing sold equipment borrows an episode and uses only quoted stock or
+/// previously learned prices. The next observation supplies the new unique ID.
+/// Any weapon is better than none, so a person's own type is only looked for first.
+pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
+    if view.me.weapon.is_some() || view.me.inventory.iter().any(|entry| entry.item.is_some() && entry.durability > 0 && content.items[entry.kind.index()].kind == ItemKind::Weapon) { return None; }
+    if let Some(commission) = view.commitments.iter().find(|commitment| {
+        let Proposal::Commission { item: Some(item), .. } = commitment.proposal else { return false; };
+        commitment.proposer == view.me.id && matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active)
+            && commitment.obligations.iter().any(|obligation| obligation.player != view.me.id && obligation.state == ObligationState::Pending
+                && matches!(obligation.duty, ObligationDuty::Return { item: returning } if returning == item))
+    }) {
+        // A weapon entrusted for work is temporarily unavailable. Buying another
+        // weapon before its promised return can consume the payment for that work.
+        // Its return happens at the agreed meeting, so waiting elsewhere cannot
+        // fulfill the customer's side of receiving the completed work.
+        if group_follower(view) && !acts.contains(&Act::LeaveParty) { acts.push(Act::LeaveParty); }
+        if let Some(location) = &commission.location
+            && *location != view.me.location
+            && let Some((to, _)) = route(view, content, *location) { return Some(Action::Travel { to }); }
+        let remaining = commission.window.as_ref().map_or(u32::from(content.tuning.max_episode_minutes), |window| window.end.0.saturating_sub(now(view).0));
+        return Some(Action::Wait { minutes: u16::try_from(remaining.clamp(1, u32::from(content.tuning.max_episode_minutes))).expect("bounded weapon return wait") });
+    }
+    let spent = acts.iter().filter_map(|act| if let Act::Buy { vendor, item, qty } = act {
+        view.here.vendors.iter().find(|quote| quote.vendor == *vendor)?.stock.iter().find(|quote| quote.kind == *item)
+            .map(|quote| u64::from(quote.buy_price) * u64::from(*qty))
+    } else { None }).sum::<u64>();
+    let affordable = u64::from(uncommitted_col(view)).saturating_sub(spent);
+    let own = own_weapon_type(view, content);
+    let local = view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().map(move |quote| (vendor.vendor, quote)))
+        .filter(|(_, quote)| content.items[quote.kind.index()].kind == ItemKind::Weapon && u64::from(quote.buy_price) <= affordable)
+        .min_by_key(|(vendor, quote)| (content.items[quote.kind.index()].weapon_type != own, quote.buy_price, quote.kind, *vendor));
+    let action = if let Some((vendor, quote)) = local {
+        acts.push(Act::Buy { vendor, item: quote.kind, qty: 1 });
+        Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }
+    } else {
+        let fact = fact_kind(content, FactName::VendorPrice)?;
+        let destination = view.beliefs.iter().filter(|belief| belief.fact.kind == fact && belief.confidence.get() >= content.tuning.assumption_confidence)
+            .filter_map(|belief| {
+                let item = ItemKindId(u16::try_from(belief.fact.b).ok()?);
+                let price = u32::try_from(belief.value).ok()?;
+                let location = LocationId(u16::try_from(belief.fact.a).ok()?);
+                if content.items.get(item.index())?.kind != ItemKind::Weapon || u64::from(price) > affordable || location == view.me.location { return None; }
+                route(view, content, location).map(|(next, minutes)| (content.items[item.index()].weapon_type != own, minutes, price, location, item, next))
+            }).min()?;
+        Action::Travel { to: destination.5 }
+    };
+    if group_follower(view) && matches!(action, Action::Travel { .. }) && !acts.contains(&Act::LeaveParty) { acts.push(Act::LeaveParty); }
+    Some(action)
+}
+
+// Recruitment shares only the held announcement matching the actor's own live
+// sign-up. A remembered organizer for another meeting cannot redirect this message.
+/// The most ways into a muster's place a caller says with the call: what one telling has room for beside the call itself.
+const WAYS_TOLD_WITH_A_CALL: usize = 4;
+
+pub(super) fn raid_recruitment_facts(view: &AgentView<'_>, content: &Content) -> Option<Vec<FactRef>> {
+    if view.me.raid.is_some() { return None; }
+    view.commitments.iter().filter(|commitment| commitment.proposer == view.me.id && commitment.recipient == view.me.id
+        && matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active)
+        && commitment.obligations.iter().any(|obligation| obligation.player == view.me.id
+            && obligation.duty == ObligationDuty::Attend && obligation.state == ObligationState::Pending))
+        .filter_map(|commitment| {
+            let Proposal::RaidSignup { boss } = commitment.proposal else { return None; };
+            let window = commitment.window.as_ref()?;
+            let at = commitment.location.as_ref()?;
+            if now(view) >= window.end { return None; }
+            let meeting = belief(view, content, FactName::RaidMeeting, u32::from(boss.0), u32::from(at.0))
+                .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)?;
+            let organizer = belief(view, content, FactName::RaidOrganizer, u32::from(boss.0), 0)
+                .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)?;
+            if i64::from(meeting.value) != i64::from(window.start.0) || i64::from(organizer.value) != i64::from(view.me.id.0) { return None; }
+            let mut facts = vec![meeting.fact.clone(), organizer.fact.clone()];
+            let location = content.bosses[boss.index()].location;
+            if let Some(exists) = fact_kind(content, FactName::LocationExists).and_then(|kind| view.knowledge_of(content, &FactRef { kind, a: u32::from(location.0), b: 0 }))
+                .filter(|belief| belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence) { facts.push(exists.fact.clone()); }
+            // Where it gathers is no use to someone who cannot get there: the ways into the
+            // place that the caller has walked or been told of go with the call, the shortest
+            // first. A hearer whose own map has a way keeps nothing of it; anyone else holds
+            // it as a thing told until they walk it.
+            if let Some(kind) = fact_kind(content, FactName::Route) {
+                let mut ways: Vec<_> = view.knowledge(content).filter(|belief| belief.fact.kind == kind && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence
+                    && (belief.fact.a == u32::from(at.0) || belief.fact.b == u32::from(at.0))).collect();
+                ways.sort_by_key(|belief| (belief.value, belief.fact.a, belief.fact.b));
+                facts.extend(ways.into_iter().take(WAYS_TOLD_WITH_A_CALL).map(|belief| belief.fact));
+            }
+            Some((commitment.id, facts))
+        }).min_by_key(|(id, _)| *id).map(|(_, facts)| facts)
+}
+
+pub(super) fn raid_recruit(view:&Deliberation,content:&Content,player:&PerceivedPlayer)->bool {
+    use crate::instrumentation::{Stage,Reason as R};
+    let refusal=if player.player==view.me.id {Some(R::NoNeed)}else if player.raid.is_some() {Some(R::AlreadyGrouped)}
+        else if u16::from(player.level)<raid_level_asked(view,content)&&!view.relationships.is_friend(player.player) {Some(R::UnderLevel)}else{None};
+    view.note(Stage::PartyCandidate,None,refusal.map_or(Ok(()),Err));refusal.is_none()
+}
+
+// An announced self-sign-up is a recruiting purpose even while another plan is
+// selected. Planned acts and replies retain their budget priority.
+pub(super) fn recruit_raid(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) {
+    let Some(facts) = raid_recruitment_facts(view, content) else { return; };
+    let mut players: Vec<_> = view.here.players.iter().filter(|player| raid_recruit(view, content, player)).collect();
+    players.sort_by_key(|player| player.player);
+    for player in players {
+        if acts.len() == MAX_ACTS_PER_TURN { break; }
+        if acts.iter().any(|act| matches!(act, Act::Tell { to, facts: assertions, .. } if *to == player.player
+            && assertions.iter().map(|assertion| &assertion.fact).eq(facts.iter()))) { continue; }
+        acts.push(Act::Tell { to: player.player, facts: facts.iter().cloned().map(|fact| Assertion { fact, value: None }).collect(), via: None });
+    }
+}
+
+/// Planned acts have priority over inbox replies and optional offers on every return path.
+pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>, mut action: Action) -> Turn {
+    let (mut essential, offers): (Vec<_>, Vec<_>) = acts.into_iter().partition(|act| !matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. }));
+    assert!(essential.len() <= MAX_ACTS_PER_TURN, "planned act prefix exceeds shared turn budget");
+    let (mut joining, mut taking_work) = (false, false);
+    // Someone about to do work they took an order for goes nowhere with anyone until it is done.
+    let at_work = matches!(action, Action::Make { commission: Some(_), .. });
+    for message in view.inbox.iter() {
+        if essential.len() == MAX_ACTS_PER_TURN { break; }
+        if let MessageContent::Proposal(proposal) = &message.content {
+            let group_invitation = matches!(proposal, Proposal::PartyInvite | Proposal::Meet { .. } | Proposal::Escort { .. });
+            let scored=proposal_score(view,content,message,proposal).accept;
+            let accept=scored&&(!group_invitation||!joining&&!at_work);
+            view.note(crate::instrumentation::Stage::CommitmentCandidate,match proposal {Proposal::RaidSignup {boss}=>Some(*boss),_=>None},if accept {Ok(())}else{Err(if !scored {crate::instrumentation::Reason::Utility}else{crate::instrumentation::Reason::Busy})});
+            if accept && group_invitation { joining = true; }
+            if accept && matches!(proposal, Proposal::Commission { .. }) { taking_work = true; }
+            essential.push(Act::Reply { message: message.id, accept });
+        }
+    }
+    let available = MAX_ACTS_PER_TURN - essential.len();
+    // An invitation to a party is an offer to be found here. Whoever accepts one waits where it
+    // was made, so it is not made by someone joining another party or on their way out of the place.
+    let staying = !joining && !matches!(action, Action::Travel { .. });
+    essential.extend(offers.into_iter().filter(|act| staying || !matches!(act, Act::Propose { proposal: Proposal::PartyInvite, .. })).take(available));
+    if joining { action = Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }; }
+    // Work just taken on is handed over as the reply is given, which this decision could
+    // not yet see: the maker looks again at once instead of going on with something
+    // that may outlast the order.
+    else if taking_work { action = Action::Wait { minutes: 1 }; }
+    Turn { acts: essential, action }
+}
+
+// This is deliberately partial evidence: explicit selected risk inputs and the
+// used first-hop route are covered. Uninstrumented inputs, losing targets and
+// future boss phases cannot become causes just because their facts are held.
+pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
+    // Whoever is about to leave a safe place packs for where they are going.
+    super::life::pack(view, content, &action, &mut acts);
+    let mut turn = finish_turn(view, content, acts, action);
+    recruit_raid(view, content, &mut turn.acts);
+    if !capture { return (turn, Vec::new()); }
+    let mut used = Vec::<BeliefStatus>::new();
+    if let Action::Travel { to } = turn.action
+        && let Some(kind) = fact_kind(content, FactName::Route) {
+        let start = u32::from(view.me.location.0);
+        let target = u32::from(to.0);
+        let public = view.here.routes.iter().filter(|route| route.to == to).map(|route| i32::from(route.minutes)).min();
+        if let Some(route) = view.beliefs.iter().filter(|belief| belief.fact.kind == kind && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
+            .filter(|belief| (belief.fact.a == start && belief.fact.b == target) || (belief.fact.a == target && belief.fact.b == start))
+            .min_by_key(|belief| (belief.value, belief.fact.a, belief.fact.b))
+            && public.is_none_or(|minutes| route.value < minutes) { used.push(route); }
+    }
+    let actual = match turn.action {
+        Action::Travel { to } => Some(to),
+        Action::Hunt { .. } | Action::Explore => Some(view.me.location),
+        _ => None,
+    };
+    if planned && let Some(actual) = actual && let Some(intention) = &view.mind.intention {
+        for weighted in &content.methods[intention.method.index()].considerations {
+            let consideration = &content.considerations[weighted.consideration.index()];
+            let selected = match content.runtime.input(consideration.id) {
+                Input::BelievedTrainingDangerMinusRiskTolerance => training_zone(view, content),
+                Input::BelievedFrontierDangerMinusRiskTolerance => frontier(view, content),
+                Input::BelievedZoneDangerMinusRiskTolerance => hunting_zone(view, content, false),
+                Input::BelievedZoneDanger => match &consideration.argument {
+                    Some(ConsiderationArgument::Location(id)) => Some(*id),
+                    None => hunting_zone(view, content, false),
+                    _ => None,
+                },
+                _ => None,
+            };
+            if selected != Some(actual) { continue; }
+            if let Some(danger) = belief(view, content, FactName::ZoneDanger, u32::from(actual.0), 0)
+                .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence) { used.push(danger); }
+            else if content.runtime.input(consideration.id) == Input::BelievedFrontierDangerMinusRiskTolerance
+                && let Some(baseline) = content.locations.iter().filter(|location| !location.safe)
+                    .filter_map(|location| belief(view, content, FactName::ZoneDanger, u32::from(location.id.0), 0))
+                    .filter(|belief| belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
+                    .min_by_key(|belief| (belief.value, belief.fact.a)) { used.push(baseline); }
+        }
+    }
+    used.sort_by_key(|belief| (belief.fact.kind, belief.fact.a, belief.fact.b));
+    used.dedup_by_key(|belief| (belief.fact.kind, belief.fact.a, belief.fact.b));
+    let used = used.into_iter().take(MAX_DECISION_BELIEF_USES).map(|belief| DecisionBeliefUse { decision_maker: view.me.id, fact: belief.fact.clone(), value: belief.value }).collect();
+    (turn, used)
+}
+
+/// All decisions, including social initiatives and recovery, use controller verbs.
+pub fn decide_view(view: &AgentView<'_>, content: &Content) -> Turn {
+    let view = &Deliberation::new(view, content);
+    decide_internal(view, content, false).0
+}
+
+/// Companion evidence leaves the selected turn unchanged and excludes future steps.
+pub fn decide_with_evidence_view(view: &AgentView<'_>, content: &Content) -> (Turn, Vec<DecisionBeliefUse>) {
+    let view = &Deliberation::new(view, content);
+    decide_internal(view, content, true)
+}
+
+pub fn decide_counted_view(view:&AgentView<'_>,content:&Content,diagnostics:&crate::instrumentation::DecisionTallies)->(Turn,Vec<DecisionBeliefUse>) {decide_internal(&Deliberation::counted(view,content,Some(diagnostics)),content,true)}
+
+pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: bool) -> (Turn, Vec<DecisionBeliefUse>) {
+    let mut acts = Vec::new();
+    let policy = policy(view, content);
+    if policy != view.me.policy { acts.push(Act::SetPolicy { policy }); }
+    if leaves_group(view, content) { acts.push(Act::LeaveParty); }
+    if let Some(career) = &view.mind.career
+        && let Some(skill) = content.careers[career.index()].slot.filter(|id| !content.is_retired(*id))
+        && let Some(slot) = skill_slot(view, skill) {
+        acts.push(Act::SetSkillSlot { slot, skill });
+    }
+    equip_owned(view, content, &mut acts);
+    let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content)
+        || (acts.contains(&Act::LeaveParty) && planned_combat_recovery_needed(view, content));
+    // A bleed, an infection or an open wound comes before the rest of the day.
+    if let Some(action) = super::life::tend_urgently(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
+    if !health_emergency(view, content) && let Some(action) = replace_weapon(view, content, &mut acts) {
+        return finish_decision(view, content, acts, action, capture, false);
+    }
+    if group_follower(view) && !acts.contains(&Act::LeaveParty) {
+        // Someone who follows still sees to themself in passing, and does what their own plan
+        // has them do where they stand before it next takes them anywhere: a purchase or an
+        // offer waits on nobody. Where they go is the leader's to say.
+        let _ = super::life::upkeep(view, content, &mut acts, false);
+        let mut own = Vec::new();
+        let _ = next_action(view, content, &mut own);
+        let room = MAX_ACTS_PER_TURN.saturating_sub(acts.len());
+        acts.extend(own.into_iter().take(room));
+        return finish_decision(view, content, acts, Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, capture, false);
+    }
+    if emergency(view, content) || needs_rest {
+        let action = if content.locations[view.me.location.index()].safe
+            && view.here.inn.as_ref().is_some_and(|quote| fund_inn(view, content, &mut acts, quote.fee)) {
+            if view.me.party.is_some() && view.failures.contains(&Failure::InsufficientCol) && !acts.contains(&Act::LeaveParty) {
+                if acts.len() == MAX_ACTS_PER_TURN { return finish_decision(view, content, acts, Action::Wait { minutes: content.tuning.max_episode_minutes }, capture, false); }
+                acts.push(Act::LeaveParty);
+            }
+            let hours = u8::try_from(mul_div(i64::from(content.tuning.max_episode_minutes), 1, i64::from(MINUTES_PER_HOUR))).expect("rest hours fit").clamp(1, 6);
+            if bed_rest_wanted(view, content, hours) { Action::RestToHeal { hours } } else { Action::Rest { hours } }
+        } else {
+            let destination = safe_town(view, content, false).filter(|location| *location != view.me.location);
+            destination.and_then(|target| route(view, content, target)).map_or(Action::Wait { minutes: content.tuning.max_episode_minutes }, |(to, _)| Action::Travel { to })
+        };
+        return finish_decision(view, content, acts, action, capture, false);
+    }
+    let alternative = view.mind.intention.as_ref().map_or(0, |i| i.utility);
+    let mut due: Vec<_> = view.commitments.iter().filter(|c| matches!(c.state, CommitmentState::Accepted | CommitmentState::Active))
+        .map(|c| (c, obligation_score(view, content, c, alternative))).filter(|(_, score)| score.due).collect();
+    // Work taken on with the customer's piece and materials already in hand is done first,
+    // whatever else the day had in it: it is no longer a meeting to be weighed, and a
+    // meeting kept in the same hours is kept by being there once the work is done.
+    let in_hand: Vec<CommitmentId> = due.iter().filter(|(c, _)| commission_work(view, content, c).is_some()).map(|(c, _)| c.id).collect();
+    due.sort_by_key(|(c, score)| (!in_hand.contains(&c.id), std::cmp::Reverse(score.keep), c.id));
+    for (commitment, score) in due {
+        view.note(crate::instrumentation::Stage::CommitmentDue,match commitment.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None},if score.keep>=score.alternative||in_hand.contains(&commitment.id) {Ok(())}else{Err(crate::instrumentation::Reason::Utility)});
+        if score.keep >= score.alternative || in_hand.contains(&commitment.id) {
+            if let Some(action) = attend(view, content, commitment.id) { return finish_decision(view, content, acts, action, capture, false); }
+        } else if commitment.window.as_ref().is_some_and(|w| now(view) < w.start) {
+            acts.push(Act::Withdraw { commitment: commitment.id });
+        }
+    }
+    if let Some(action) = tend_body(view, content) { return finish_decision(view, content, acts, action, capture, false); }
+    if let Some(action) = maintain_weapon(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
+    if let Some(action) = super::life::upkeep(view, content, &mut acts, true) { return finish_decision(view, content, acts, action, capture, false); }
+    if let Some(quest) = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && quest_ready(view, content, quest))
+        .filter_map(|quest| route(view, content, quest.location).map(|(_, minutes)| (minutes, quest.quest, quest.location))).min() {
+        if quest.2 == view.me.location {
+            acts.push(Act::TurnIn { quest: quest.1 });
+            return finish_decision(view, content, acts, Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, capture, false);
+        }
+        else if let Some((to, _)) = route(view, content, quest.2) { return finish_decision(view, content, acts, Action::Travel { to }, capture, false); }
+    }
+    let planned = next_action(view, content, &mut acts);
+    let action = planned.clone().unwrap_or_else(|| tavern_attendance(view, content)
+        .map_or(Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, |(_, action)| action));
+    let mut offers: Vec<_> = view.opportunities.iter().map(|offer| {
+        let storylet = &content.storylets[offer.storylet.index()];
+        let (score, allowed) = utility(view, content, &storylet.considerations, i32::from(storylet.weight));
+        (offer, score, allowed)
+    }).filter(|(offer,score,allowed)|view.gate(crate::instrumentation::Stage::OfferCandidate,match offer.act {Act::AnnounceRaid {boss,..}|Act::Propose {proposal:Proposal::RaidSignup {boss},..}=>Some(boss),_=>None},*allowed&&*score>=i32::from(content.tuning.offer_threshold),crate::instrumentation::Reason::Utility)).collect();
+    offers.sort_by_key(|(offer, score, _)| (std::cmp::Reverse(*score), offer.storylet, offer.cast.iter().collect::<Vec<_>>()));
+    for (offer, _, _) in offers {
+        if matches!(offer.act, Act::Propose { to, proposal: Proposal::PartyInvite, .. } if !party_invite_available(view, to))
+            || !offer_respects_resources(view, content, &offer.act, &acts) {view.note(crate::instrumentation::Stage::OfferResources,None,Err(crate::instrumentation::Reason::BusyPromise));continue;}
+        view.note(crate::instrumentation::Stage::OfferResources,None,Ok(()));
+        let optional = acts.iter().filter(|act| matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. })).count();
+        if optional == 2 { break; }
+        acts.push(offer.act.clone());
+    }
+    finish_decision(view, content, acts, action, capture, planned.is_some())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,infirmary,hurt,tempering,forge,recipe};
+    use a2_base::fixed::Curve;
+    use a2_content::*;
+
+    #[test]
+    fn identical_self_state_with_different_beliefs_produces_different_plans() {
+        let content = pack();
+        let mut a = view();
+        let mut b = a.clone();
+        b.beliefs = vec![zone_belief(1, 8), zone_belief(2, 4)];
+        a.mind = review(&a, &content);
+        b.mind = review(&b, &content);
+        assert_eq!(decide(&a, &content).action, Action::Travel { to: LocationId(1) });
+        assert_eq!(decide(&b, &content).action, Action::Travel { to: LocationId(2) });
+    }
+
+    #[test]
+    fn a_failed_action_at_the_same_time_as_plan_adoption_counts_as_failure() {
+        let content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        actor.failures.push(Failure::UnknownRoute);
+        let (mind, cause) = review_with_cause(&actor, &content);
+        assert_eq!(cause, ReviewCause::Failure);
+        assert_eq!(mind.goals[0].failures, 1);
+    }
+
+    #[test]
+    fn a_wound_that_wants_setting_is_set_at_the_first_safe_place_and_nowhere_else() {
+        let mut content = infirmary();
+        let mut actor = view();
+        actor.me.injuries = vec![hurt(2, Some("fracture"), true, false)];
+        assert_eq!(decide(&actor, &content).action, Action::Treat { patient: actor.me.id, care: a2_protocol::Care::Own });
+        // Once set there is nothing to do about it but wait; a bruise never wanted setting.
+        actor.me.injuries = vec![hurt(2, Some("fracture"), true, true), hurt(1, Some("bruise"), false, false)];
+        assert!(!matches!(decide(&actor, &content).action, Action::Treat { .. }));
+        // A refusal is not asked for again in the same breath.
+        actor.me.injuries = vec![hurt(2, Some("fracture"), true, false)];
+        actor.failures = vec![Failure::InvalidParams];
+        assert!(!matches!(decide(&actor, &content).action, Action::Treat { .. }));
+        // A world without the verb has nobody choosing it.
+        actor.failures.clear();
+        assert!(!matches!(decide(&actor, &pack()).action, Action::Treat { .. }));
+        // Someone leading others does not spend the company's time on their own arm.
+        let me = actor.me.id;
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, next_action: None, leader: me, members: vec![me, PlayerId(5)] });
+        assert_eq!(tend_body(&subjective(&actor,&mut content), &content), None);
+        actor.me.party.as_mut().unwrap().members.truncate(1);
+        assert_eq!(tend_body(&subjective(&actor,&mut content), &content), Some(Action::Treat { patient: actor.me.id, care: a2_protocol::Care::Own }), "a party of one is nobody's company");
+    }
+
+    #[test]
+    fn a_smith_makes_a_limb_for_themself_first_and_then_for_whoever_in_front_of_them_lacks_one() {
+        let mut content = infirmary();
+        tempering(&mut content, 1, 0);
+        for (id, name) in ["hand", "leg"].into_iter().enumerate() {
+            let kind = ItemKindId(u16::try_from(id).unwrap());
+            content.items.push(ItemKindDef { id: kind, name: name.into(), kind: ItemKind::Prosthetic, rarity: a2_content::ItemRarity::Uncommon, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None });
+            recipe(&mut content, a2_content::Made::Item(kind), 0);
+        }
+        let (hand, leg) = (RecipeId(1), RecipeId(2));
+        let limb = |recipe, patient| Action::Make { recipe, item: None, patient: Some(patient), commission: None };
+        let mut actor = view();
+        actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::new(500) });
+        actor.here.life.stations = vec![forge()];
+        let other = |id: u32, missing: &[u16]| PerceivedPlayer { hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: missing.iter().map(|kind| ItemKindId(*kind)).collect() };
+        actor.here.players = vec![other(4, &[0]), other(2, &[1, 0]), other(3, &[])];
+        assert_eq!(decide(&actor, &content).action, limb(leg, PlayerId(2)), "the lowest id among those missing something, and the first part they miss");
+        actor.me.injuries = vec![InjuryStatus { limb: Some(ItemKindId(0)), ..hurt(6, None, false, false) }];
+        assert_eq!(decide(&actor, &content).action, limb(hand, actor.me.id));
+        // A part already worn is not made twice; nobody makes one away from a forge, or without the trade.
+        actor.me.injuries[0].prosthetic = Some(ItemId(9));
+        actor.me.injuries[0].limb = None;
+        assert_eq!(decide(&actor, &content).action, limb(leg, PlayerId(2)));
+        actor.here.life.stations.clear();
+        assert!(!matches!(decide(&actor, &content).action, Action::Make { .. }));
+        actor.here.life.stations = vec![forge()];
+        actor.me.skills.clear();
+        assert!(!matches!(decide(&actor, &content).action, Action::Make { .. }));
+    }
+
+    #[test]
+    fn a_rest_is_taken_in_bed_when_something_is_mending_or_nerve_is_shaken() {
+        let mut content = infirmary();
+        let mut actor = view();
+        assert!(!bed_rest_wanted(&subjective(&actor,&mut content), &content, 6), "someone whole and steady just sleeps");
+        actor.me.injuries = vec![hurt(1, Some("deep-cut"), false, false)];
+        assert!(bed_rest_wanted(&subjective(&actor,&mut content), &content, 6));
+        assert!(!bed_rest_wanted(&subjective(&actor,&mut content), &content, 3), "three hours is too short to count as bed rest");
+        // Lying still does nothing for a bone nobody has set, or for what will never mend.
+        actor.me.injuries = vec![hurt(2, Some("fracture"), true, false), hurt(6, None, false, false)];
+        assert!(!bed_rest_wanted(&subjective(&actor,&mut content), &content, 6));
+        actor.me.stress = 60; actor.me.stress_shaken = 60;
+        assert!(bed_rest_wanted(&subjective(&actor,&mut content), &content, 6));
+        assert!(!bed_rest_wanted(&subjective(&actor,&mut content), &pack(), 6), "a world without the verb has nobody choosing it");
+    }
+
+    #[test]
+    fn worn_out_armor_is_mended_where_a_smith_is_and_never_sends_anyone_travelling() {
+        let mut content = infirmary();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "coat".into(), kind: ItemKind::Armor, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 10, per_plus: 0, max_plus: 0, durability: 80, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
+        let mut actor = view();
+        actor.me.armor = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 0, grade: 0 });
+        let mut acts = Vec::new();
+        assert_eq!(maintain_weapon(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &mut acts), None, "no smith here and no skill: it waits");
+        assert!(acts.is_empty());
+        actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::new(500) });
+        assert_eq!(maintain_weapon(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &mut acts), Some(Action::Repair { item: ItemId(0) }));
+        actor.me.armor.as_mut().unwrap().durability = 1;
+        assert_eq!(maintain_weapon(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &mut acts), None, "armor with anything left in it is left alone");
+    }
+
+    #[test]
+    fn upgrading_discovers_an_unknown_material_source_before_gathering_it() {
+        let mut content = pack();
+        for id in 0..2 {
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("material-{id}"), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        }
+        tempering(&mut content, 1, 1);
+        content.facts.push(FactKindDef { id: FactKindId(3), name: "zone-material".into(), args: vec![], value: FactType::Yield, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 40, price: 0, lie_allowed: true, truth: None, track: false });
+        content.goals[0].name = "upgrade-weapon".into();
+        content.goals[0].complete = "ongoing".into();
+        content.methods[0].steps[0].selector = Some("upgrade-material-zone".into());
+        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "unknown-source".into(), input: "upgrade-material-source-unavailable".into(), argument: None, curve: CurveId(0), weight: 0 });
+        content.verbs.push(VerbDef { id: VerbId(2), name: "explore".into(), kind: VerbKind::Action, resolver: "explore".into(), describe: "Explore".into(), min_minutes: 30, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
+        content.methods.push(MethodDef { id: MethodId(1), name: "find-upgrade-material-source".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("frontier-target".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None }] });
+        content.goals[0].methods.push(MethodId(1));
+        let mut actor = view();
+        let mut unrelated_source = zone_belief(1, 100);
+        unrelated_source.fact = FactRef { kind: FactKindId(3), a: 1, b: 1 };
+        actor.beliefs.push(unrelated_source);
+        assert_eq!(location_selector(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Selector::UpgradeMaterialZone), None);
+        assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::UpgradeMaterialSourceUnavailable, None), 1000);
+        actor.mind = review(&actor, &content);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method, MethodId(1));
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
+        actor.time.minute_of_day += 20;
+        actor.me.location = LocationId(1);
+        actor.here.location = actor.me.location;
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Explore);
+        assert_eq!(location_selector(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Selector::UpgradeMaterialZone), None);
+        actor.time.minute_of_day += 30;
+        actor.me.explored_locations.push(actor.me.location);
+        let mut learned_source = zone_belief(1, 50);
+        learned_source.fact = FactRef { kind: FactKindId(3), a: 1, b: 0 };
+        actor.last_outcome.as_mut().unwrap().action = Action::Explore;
+        actor.last_outcome.as_mut().unwrap().learned.push(learned_source.clone());
+        actor.beliefs.push(learned_source);
+        actor.mind = review(&actor, &content);
+        assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::UpgradeMaterialSourceUnavailable, None), 0);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method, MethodId(0));
+        assert_eq!(decide(&actor, &content).action, Action::Hunt { hours: 1 });
+        actor.me.making.stocks[a2_base::Stock::Hide.index()] = 1;
+        assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::UpgradeMaterialSourceUnavailable, None), 0);
+        assert_eq!(location_selector(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Selector::UpgradeMaterialZone), None);
+    }
+
+    #[test]
+    fn a_willing_follower_waits_for_the_leaders_compatible_episode() {
+        let content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: PlayerId(1), members: vec![], next_action: Some(Action::Travel { to: LocationId(1) }) });
+        let turn = decide(&actor, &content);
+        assert!(!turn.acts.contains(&Act::LeaveParty));
+        assert!(matches!(turn.action, Action::Wait { .. }));
+    }
+
+    #[test]
+    fn a_follower_does_what_their_own_plan_has_them_do_where_they_stand() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "salt".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 10, sell_price: 2, weapon_type: None });
+        let mut actor = view();
+        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 10, sell_price: 2 }], buyback: vec![], services: vec![] });
+        actor.mind = review(&actor, &content);
+        // Their plan's next step is a purchase at the counter in front of them.
+        let purchase = Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 };
+        let intention = actor.mind.intention.as_mut().unwrap();
+        intention.steps = vec![BoundStep::Act(purchase.clone())].into_iter().collect();
+        intention.step = 0;
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: PlayerId(1), members: vec![], next_action: Some(Action::Wait { minutes: 60 }) });
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&purchase), "it waits on nobody: {:?}", turn.acts);
+        assert!(!turn.acts.contains(&Act::LeaveParty) && matches!(turn.action, Action::Wait { .. }), "and where they go is still the leader's to say");
+    }
+
+    #[test]
+    fn a_hop_that_ends_where_it_was_headed_is_not_a_failed_journey_whatever_else_failed_on_the_way() {
+        let content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        // A journey of two hops: the plan names the far end, and the first hop has just ended where it was headed.
+        let intention = actor.mind.intention.as_mut().unwrap();
+        intention.steps = vec![BoundStep::Action(Action::Travel { to: LocationId(2) })].into_iter().collect();
+        intention.step = 0;
+        actor.time.minute_of_day += 20;
+        actor.me.location = LocationId(1);
+        actor.here.location = actor.me.location;
+        actor.here.routes = vec![RouteStatus { to: LocationId(2), minutes: 30 }];
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        // Something tried in passing on the way was refused.
+        actor.failures.push(Failure::TargetUnavailable);
+        let (mind, cause) = review_with_cause(&actor, &content);
+        assert_ne!(cause, ReviewCause::Failure);
+        assert_eq!(mind.goals[0].failures, 0);
+        // Thrown back to where they set out from, the hop did fail.
+        actor.me.location = LocationId(0);
+        actor.here.location = actor.me.location;
+        actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }, RouteStatus { to: LocationId(2), minutes: 30 }];
+        actor.last_outcome.as_mut().unwrap().action = Action::Travel { to: LocationId(1) };
+        let (mind, cause) = review_with_cause(&actor, &content);
+        assert_eq!((cause, mind.goals[0].failures), (ReviewCause::Failure, 1));
+    }
+
+    #[test]
+    fn colocated_waits_with_different_durations_keep_the_group_without_missing_a_duty() {
+        let mut content = pack();
+        content.tuning.obligation_base = 1000;
+        // The raid in these views is on a boss, so the pack has one.
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
+        for in_raid in [false, true] {
+            let mut actor = view();
+            actor.mind = review(&actor, &content);
+            actor.mind.intention.as_mut().unwrap().steps = [BoundStep::Action(Action::Wait { minutes: 300 })].into();
+            let leader = PlayerId(1);
+            if in_raid {
+                actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: BossId(0), leader, members: vec![], next_action: Some(Action::Wait { minutes: 120 }) });
+            } else {
+                actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader, members: vec![], next_action: Some(Action::Wait { minutes: 120 }) });
+            }
+            assert!(!decide(&actor, &content).acts.contains(&Act::LeaveParty));
+
+            let meeting = Window { start: now(&subjective(&actor,&mut content)).plus_minutes(20), end: now(&subjective(&actor,&mut content)).plus_minutes(80) };
+            let participant = actor.me.id;
+            actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: participant, recipient: PlayerId(2), proposal: Proposal::Meet { at: LocationId(1), window: meeting.clone() }, state: CommitmentState::Accepted,
+                obligations: vec![ObligationStatus { player: participant, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(meeting), location: Some(LocationId(1)) });
+            let attending = decide(&actor, &content);
+            assert!(attending.acts.contains(&Act::LeaveParty));
+            assert_eq!(attending.action, Action::Travel { to: LocationId(1) });
+        }
+    }
+
+    #[test]
+    fn raid_progress_values_the_followers_own_clear_goal_against_an_npc_upgrade() {
+        let mut content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        content.locations[1].safe = true;
+        content.locations[1].kind = LocationKind::Town;
+        let mut detour = content.locations[2].clone();
+        detour.id = LocationId(3);
+        detour.name = "detour".into();
+        content.locations.push(detour);
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:8,raid_min_size:0 });
+        content.goals[0].name = "upgrade-weapon".into();
+        content.goals[0].complete = "ongoing".into();
+        content.goals.push(GoalDef { id: GoalKindId(1), name: "clear-boss".into(), complete: "boss-defeated".into(), abandon_after_failures: 3, abandon_if: vec![], methods: vec![] });
+        content.methods[0].name = "npc-upgrade".into();
+        actor.me.level = 12;
+        actor.mind.intention.as_mut().unwrap().steps = [BoundStep::Action(Action::Travel { to: LocationId(1) })].into();
+        actor.mind.intention.as_mut().unwrap().utility = 800;
+        let mut clear_goal = actor.mind.goals[0].clone();
+        clear_goal.kind = GoalKindId(1);
+        clear_goal.priority = 1000;
+        actor.mind.goals.push(clear_goal);
+        actor.here.routes.push(RouteStatus { to: LocationId(3), minutes: 20 });
+        actor.beliefs.push(zone_belief(3, 4));
+        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: BossId(0), leader: PlayerId(1), members: vec![], next_action: Some(Action::Travel { to: LocationId(2) }) });
+        let following = decide(&actor, &content);
+        assert!(!following.acts.contains(&Act::LeaveParty));
+        assert!(matches!(following.action, Action::Wait { .. }));
+
+        let mut stronger = actor.clone();
+        stronger.mind.intention.as_mut().unwrap().utility = 1500;
+        assert!(decide(&stronger, &content).acts.contains(&Act::LeaveParty));
+        // Having mustered is an obligation of its own, on top of wanting the boss dead, and
+        // it holds those who came along without wanting it for themselves. It holds nobody
+        // to a raid that is not going there.
+        let mut bound = content.clone();
+        bound.tuning.obligation_base = 1000;
+        assert!(!decide(&stronger, &bound).acts.contains(&Act::LeaveParty));
+        let mut along = actor.clone();
+        along.mind.goals.retain(|goal| content.goals[goal.kind.index()].name != "clear-boss");
+        assert!(decide(&along, &content).acts.contains(&Act::LeaveParty));
+        assert!(!decide(&along, &bound).acts.contains(&Act::LeaveParty));
+        along.me.raid.as_mut().unwrap().next_action = Some(Action::Wait { minutes: 120 });
+        assert!(decide(&along, &bound).acts.contains(&Act::LeaveParty));
+        for action in [Action::Travel { to: LocationId(3) }, Action::Wait { minutes: 120 }, Action::FightBoss] {
+            let mut unrelated = actor.clone();
+            unrelated.me.raid.as_mut().unwrap().next_action = Some(action);
+            assert!(decide(&unrelated, &content).acts.contains(&Act::LeaveParty));
+        }
+        // Someone whose own next step is the raid's business follows the road its leader takes
+        // and waits out a pause, however much the plan is worth to them; a leader gone hunting is another matter.
+        let mut own = actor.clone();
+        own.mind.intention.as_mut().unwrap().steps = [BoundStep::Action(Action::Travel { to: LocationId(2) })].into();
+        own.mind.intention.as_mut().unwrap().utility = 9000;
+        for (led, leaves) in [(Action::Travel { to: LocationId(3) }, false), (Action::Wait { minutes: 120 }, false), (Action::Hunt { hours: 1 }, true)] {
+            own.me.raid.as_mut().unwrap().next_action = Some(led.clone());
+            assert_eq!(decide(&own, &content).acts.contains(&Act::LeaveParty), leaves, "{led:?}");
+        }
+        let mut unknown = actor.clone();
+        unknown.here.routes.retain(|route| route.to != LocationId(2));
+        let mut known_room = zone_belief(2, 1);
+        known_room.fact.kind = FactKindId(0);
+        unknown.beliefs.push(known_room);
+        assert!(decide(&unknown, &content).acts.contains(&Act::LeaveParty));
+        let mut known_hops = unknown.clone();
+        let mut remembered_route = zone_belief(3, 20);
+        remembered_route.fact = FactRef { kind: FactKindId(2), a: 3, b: 2 };
+        known_hops.beliefs.push(remembered_route);
+        known_hops.me.raid.as_mut().unwrap().next_action = Some(Action::Travel { to: LocationId(3) });
+        assert!(!decide(&known_hops, &content).acts.contains(&Act::LeaveParty));
+        let mut without_goal = actor.clone();
+        without_goal.mind.goals.pop();
+        assert!(decide(&without_goal, &content).acts.contains(&Act::LeaveParty));
+        let mut unsafe_trip = actor.clone();
+        unsafe_trip.beliefs[1].value = 30;
+        assert!(decide(&unsafe_trip, &content).acts.contains(&Act::LeaveParty));
+        let mut injured = actor.clone();
+        injured.me.hp = 1;
+        assert!(decide(&injured, &content).acts.contains(&Act::LeaveParty));
+
+        let mut at_boss = actor.clone();
+        at_boss.me.location = LocationId(2);
+        at_boss.here.location = at_boss.me.location;
+        at_boss.here.routes = vec![RouteStatus { to: actor.here.routes[0].to, minutes: 20 }];
+        at_boss.me.raid.as_mut().unwrap().next_action = Some(Action::FightBoss);
+        assert!(!decide(&at_boss, &content).acts.contains(&Act::LeaveParty));
+        at_boss.me.level = 7;
+        at_boss.beliefs[1].value = 1;
+        assert!(decide(&at_boss, &content).acts.contains(&Act::LeaveParty));
+
+        content.tuning.obligation_base = 2000;
+        let meeting = Window { start: now(&subjective(&actor,&mut content)).plus_minutes(10), end: now(&subjective(&actor,&mut content)).plus_minutes(90) };
+        let participant = actor.me.id;
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: participant, recipient: PlayerId(2), proposal: Proposal::Meet { at: LocationId(1), window: meeting.clone() }, state: CommitmentState::Accepted,
+            obligations: vec![ObligationStatus { player: participant, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(meeting), location: Some(actor.here.routes[0].to) });
+        let attending = decide(&actor, &content);
+        assert!(attending.acts.contains(&Act::LeaveParty));
+        assert_eq!(attending.action, Action::Travel { to: LocationId(1) });
+    }
+
+    #[test]
+    fn recovery_with_a_full_inbox_keeps_the_turn_inside_the_shared_act_budget() {
+        let content = pack();
+        let mut actor = view();
+        actor.me.hp = 1;
+        for id in 0..32 {
+            actor.inbox.push(InboxMessage { id: MessageId(id), from: PlayerId(id + 1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Friend), via: None, appeal: 0 });
+        }
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.len() <= MAX_ACTS_PER_TURN);
+        assert!(matches!(turn.action, Action::Rest { .. }));
+    }
+
+    #[test]
+    fn essential_purchase_precedes_replies_when_the_inbox_is_full() {
+        let mut content = pack();
+        let mut actor = view();
+        for id in 0..32 { actor.inbox.push(InboxMessage { id: MessageId(id), from: PlayerId(id + 1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Friend), via: None, appeal: 0 }); }
+        let purchase = Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 };
+        let turn = finish_turn(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, vec![purchase.clone()], Action::Wait { minutes: 1 });
+        assert_eq!(turn.acts[0], purchase);
+        assert_eq!(turn.acts.len(), MAX_ACTS_PER_TURN);
+    }
+
+    #[test]
+    fn a_follower_leaves_when_the_leader_delays_its_unrelated_training_goal() {
+        let content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: PlayerId(1), members: vec![], next_action: Some(Action::Wait { minutes: 360 }) });
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&Act::LeaveParty));
+        assert_eq!(turn.action, Action::Travel { to: LocationId(1) });
+    }
+
+    #[test]
+    fn buying_frontier_information_requires_money_and_a_missing_fact() {
+        let mut content = pack();
+        content.goals[0].name = "discover".into();
+        content.goals[0].complete = "ongoing".into();
+        content.facts[1].price = 30;
+        content.verbs[1].name = "propose".into();
+        content.verbs[1].resolver = "propose".into();
+        content.verbs[1].kind = VerbKind::Act;
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("fact-buyers".into()), argument: Some("exchange".into()), until: None }];
+        let mut actor = view();
+        actor.me.col = 0;
+        actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.mind = review(&actor, &content);
+        assert!(actor.mind.intention.is_none());
+        actor.me.col = 100;
+        actor.beliefs.clear();
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: actor.here.players[0].player, time: now(&subjective(&actor,&mut content)), content: MessageContent::Proposal(Proposal::Exchange { give: Bundle { goods: vec![Good::Fact { fact: FactRef { kind: FactKindId(1), a: 1, b: 0 } }] }, want: Bundle { goods: vec![Good::Col { amount: 30 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }), via: None, appeal: 0 });
+        actor.mind.last_review_day = None;
+        actor.mind = review(&actor, &content);
+        assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::Exchange { give, want, .. }, .. } if give.goods == vec![Good::Col { amount: 30 }] && matches!(want.goods[0], Good::Fact { .. }))));
+    }
+
+    #[test]
+    fn poor_recovery_sells_only_enough_surplus_to_pay_the_observed_inn_quote() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        tempering(&mut content, 1, 2);
+        let mut actor = view();
+        actor.me.col = 0;
+        actor.me.fatigue = 1000;
+        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0, grade: 0 });
+        actor.here.inn = Some(InnQuote { fee: 10, minutes: 360 });
+        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind, unit_price: 5 }], services: vec![] });
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&Act::Sell { vendor: VendorId(0), item: ItemKindId(0), qty: 2 }));
+        assert!(matches!(turn.action, Action::Rest { .. }));
+        actor.me.inventory.clear();
+        let penniless = decide(&actor, &content);
+        assert!(!matches!(penniless.action, Action::Rest { .. }));
+    }
+
+    #[test]
+    fn a_successful_planned_episode_is_not_failed_by_an_unrelated_social_act() {
+        let content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        let started = actor.mind.intention.as_ref().unwrap().started;
+        actor.time.minute_of_day += 20;
+        actor.me.location = LocationId(1);
+        actor.here.location = actor.me.location;
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.failures.push(Failure::PartyFull);
+        let (mind, cause) = review_with_cause(&actor, &content);
+        assert_ne!(cause, ReviewCause::Failure);
+        assert_eq!(mind.intention.as_ref().unwrap().started, started);
+        assert_eq!(mind.goals[0].failures, 0);
+    }
+
+    #[test]
+    fn a_vendor_sale_can_fund_income_without_selling_reserved_upgrade_materials() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        tempering(&mut content, 1, 2);
+        content.goals[0].complete = "wallet-at-least".into();
+        content.verbs[1].name = "sell".into();
+        content.verbs[1].resolver = "sell".into();
+        content.verbs[1].kind = VerbKind::Act;
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
+        let mut actor = view();
+        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0, grade: 0 });
+        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind, unit_price: 5 }], services: vec![] });
+        actor.mind = review(&actor, &content);
+        assert!(decide(&actor, &content).acts.contains(&Act::Sell { vendor: VendorId(0), item: ItemKindId(0), qty: 2 }));
+    }
+
+    #[test]
+    fn a_refused_party_purpose_fails_the_plan_and_waits_for_its_existing_window() {
+        let mut content = pack();
+        content.goals[0].complete = "ongoing".into();
+        content.verbs[1].name = "propose".into();
+        content.verbs[1].resolver = "propose".into();
+        content.verbs[1].kind = VerbKind::Act;
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
+        let mut actor = view();
+        let partner = PlayerId(1);
+        actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.mind = review(&actor, &content);
+        let deadline = window(&subjective(&actor,&mut content), &content);
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: (actor.me.id), recipient: partner, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(deadline.clone()), location: Some(actor.me.location) });
+        let (mind, cause) = review_with_cause(&actor, &content);
+        assert_eq!(cause, ReviewCause::Failure);
+        assert_eq!(mind.goals[0].failures, 1);
+        assert!(mind.intention.is_none());
+        assert!(!can_propose(&subjective(&actor,&mut content), &content, PlayerId(1), &Proposal::PartyInvite));
+        assert!(can_propose(&subjective(&actor,&mut content), &content, PlayerId(2), &Proposal::PartyInvite));
+        assert!(can_propose(&subjective(&actor,&mut content), &content, PlayerId(1), &Proposal::Friend));
+        actor.time.minute_of_day += u32::from(content.tuning.max_episode_minutes);
+        assert_eq!(now(&subjective(&actor,&mut content)), deadline.end);
+        assert!(can_propose(&subjective(&actor,&mut content), &content, PlayerId(1), &Proposal::PartyInvite));
+        actor.mind = mind;
+        actor.mind = review(&actor, &content);
+        assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(1), proposal: Proposal::PartyInvite, .. })));
+    }
+
+    #[test]
+    fn armor_preparation_buys_and_equips_an_improvement_without_repeating_or_spending_promised_cash() {
+        let mut content = pack();
+        for (id, kind, defense, price) in [(0, ItemKind::Armor, 6, 150), (1, ItemKind::Armor, 12, 700), (2, ItemKind::Consumable, 0, 50)] {
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 0, weapon_type: None });
+        }
+        content.curves.push(CurveDef { id: CurveId(content.curves.len() as u16), name: "armor-value".into(), curve: Curve::new(&[(0, 0), (6, 1000), (20, 1000)]).unwrap() });
+        let curve = content.curves.last().unwrap().id;
+        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "armor-benefit".into(), input: "armor-defense-gain".into(), argument: None, curve, weight: 2000 });
+        content.verbs.push(VerbDef { id: VerbId(2), name: "buy".into(), kind: VerbKind::Act, resolver: "buy".into(), describe: "Buy".into(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
+        content.methods.push(MethodDef { id: MethodId(1), name: "buy-armor".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("known-armor-vendor-location".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: Some("armor".into()), until: None }] });
+        content.goals[0].methods.push(MethodId(1));
+        let mut actor = view();
+        actor.me.col = 150;
+        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 150, sell_price: 0 }, VendorStock { kind: ItemKindId(1), buy_price: 700, sell_price: 0 }], buyback: vec![], services: vec![] });
+        actor.mind = review(&actor, &content);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method, MethodId(1));
+        assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
+        actor.me.fatigue = 1000;
+        actor.here.inn.as_mut().unwrap().fee = 10;
+        let recovery = decide(&actor, &content);
+        assert_eq!(recovery.action, Action::Rest { hours: 6 });
+        assert!(!recovery.acts.iter().any(|act| matches!(act, Act::Buy { .. })));
+        actor.me.fatigue = 0;
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(0), qty: 1, plus: 0, durability: 0, grade: 0 });
+        actor.me.col = 0;
+        actor.mind = review(&actor, &content);
+        assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method, MethodId(0));
+        actor.me.inventory.clear();
+        actor.me.col = 150;
+        let customer = actor.me.id;
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: customer, recipient: PlayerId(1), proposal: Proposal::Pay { amount: 20, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, state: CommitmentState::Accepted,
+            obligations: vec![ObligationStatus { player: customer, duty: ObligationDuty::Give { goods: Bundle { goods: vec![Good::Col { amount: 20 }] } }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
+        actor.mind = review(&actor, &content);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method, MethodId(0));
+        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Buy { .. })));
+    }
+
+    #[test]
+    fn a_stronger_owned_quest_weapon_replaces_the_starting_weapon_by_effective_attack() {
+        let mut content = pack();
+        for (id, attack, per_plus) in [(0, 20, 4), (1, 32, 5)] {
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("blade-{id}"), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack, defense: 0, per_plus, max_plus: 8, durability: 120, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None });
+        }
+        let mut actor = view();
+        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 100, grade: 0 });
+        for item in [4, 3] {
+            actor.me.inventory.push(InventoryEntry { item: Some(ItemId(item)), kind: ItemKindId(1), qty: 1, plus: 0, durability: 120, grade: 0 });
+        }
+        assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
+        actor.me.weapon.as_mut().unwrap().plus = 4;
+        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Equip { .. })));
+        actor.me.weapon.as_mut().unwrap().durability = 0;
+        assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
+    }
+
+    #[test]
+    fn a_person_keeps_to_their_own_weapon_type_until_another_is_clearly_stronger() {
+        use a2_content::{TraitAbout, TraitDef, TraitFamily};
+        let mut content = pack();
+        content.tuning.weapon_type_margin = 250;
+        let (mace, sword) = (WeaponTypeId(0), WeaponTypeId(1));
+        let aptitude = TraitId(u16::try_from(content.traits.len()).unwrap());
+        content.traits.push(TraitDef { family: TraitFamily::Aptitude, about: TraitAbout::Weapon(mace), ..TraitDef::axis(aptitude, "aptitude-mace") });
+        // A practice mace and a shop mace, a practice sword, and a sword a tier above both practice pieces.
+        for (id, attack, price, kind) in [(0, 20, 100, mace), (1, 30, 900, mace), (2, 20, 80, sword), (3, 32, 0, sword)] {
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("weapon-{id}"), kind: ItemKind::Weapon, rarity: a2_content::ItemRarity::Common, attack, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: price, sell_price: 0, weapon_type: Some(kind) });
+        }
+        let mut actor = view();
+        actor.me.sheet.traits.push(SheetTrait { kind: aptitude, level: 1 });
+        let held = |plus| Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus, durability: 100, grade: 0 });
+        let owned = |item, kind, plus| InventoryEntry { item: Some(ItemId(item)), kind: ItemKindId(kind), qty: 1, plus, durability: 100, grade: 0 };
+        let equips = |actor: &Observation| decide(actor, &content).acts.into_iter().find(|act| matches!(act, Act::Equip { .. }));
+        // A plus on another type is not worth the change; a plus on their own is taken at once.
+        actor.me.weapon = held(0);
+        actor.me.inventory = vec![owned(5, 2, 1)];
+        assert_eq!(equips(&actor), None, "a sword a fifth stronger is left in the pack");
+        actor.me.inventory.push(owned(6, 0, 1));
+        assert_eq!(equips(&actor), Some(Act::Equip { item: ItemId(6) }));
+        // A tier up is: until their own is within the margin of it.
+        actor.me.inventory = vec![owned(7, 3, 0)];
+        assert_eq!(equips(&actor), Some(Act::Equip { item: ItemId(7) }));
+        assert!(wants_reward(&subjective(&actor, &mut content.clone()), &content, ItemKindId(3)));
+        actor.me.weapon = held(2);
+        assert_eq!(equips(&actor), None, "32 against a practice mace at +2 is a seventh stronger");
+        assert!(!wants_reward(&subjective(&actor, &mut content.clone()), &content, ItemKindId(3)));
+        // With nothing in hand any weapon will do, and their own type is bought first where it can be afforded.
+        actor.me.weapon = None;
+        actor.me.inventory.clear();
+        actor.me.col = 100;
+        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(2), buy_price: 80, sell_price: 0 }, VendorStock { kind: ItemKindId(0), buy_price: 100, sell_price: 0 }], buyback: vec![], services: vec![] });
+        assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
+        actor.me.col = 90;
+        assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(2), qty: 1 }));
+        // Someone with no aptitude is of the type of the weapon everyone is handed.
+        actor.me.sheet.traits.clear();
+        content.population.weapon = ItemKindId(2);
+        assert_eq!(own_weapon_type(&subjective(&actor, &mut content.clone()), &content), Some(sword));
+    }
+
+    #[test]
+    fn owned_armor_uses_base_defense_and_does_not_delay_broken_weapon_repairs() {
+        let mut content = pack();
+        for (id, kind, defense) in [(0, ItemKind::Weapon, 0), (1, ItemKind::Armor, 6), (2, ItemKind::Armor, 12)] {
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 20, defense, per_plus: 1, max_plus: 1, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None });
+        }
+        let mut actor = view();
+        actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
+        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 0, grade: 0 });
+        for (item, kind, plus) in [(5, 1, 1), (4, 2, 0), (3, 2, 0)] {
+            actor.me.inventory.push(InventoryEntry { item: Some(ItemId(item)), kind: ItemKindId(kind), qty: 1, plus, durability: 0, grade: 0 });
+        }
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&Act::Equip { item: ItemId(3) }));
+        assert_eq!(turn.action, Action::Repair { item: ItemId(0) });
+    }
+
+    #[test]
+    fn a_weaponless_agent_buys_a_visible_replacement_then_equips_it() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(1), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 100, buy_price: 20, sell_price: 5, weapon_type: None });
+        let mut actor = view();
+        actor.me.col = 100;
+        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 100, sell_price: 25 }], buyback: vec![], services: vec![] });
+        let purchase = decide(&actor, &content);
+        assert!(purchase.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
+        assert!(matches!(purchase.action, Action::Wait { .. }));
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(0), qty: 1, plus: 0, durability: 100, grade: 0 });
+        actor.me.col = 0;
+        assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
+    }
+
+    #[test]
+    fn a_training_repeat_replans_when_its_bound_source_no_longer_gives_xp() {
+        let mut content = pack();
+        content.tuning.xp_danger = vec![(-3, 0), (-2, 50), (-1, 120), (0, 200), (1, 300), (2, 450), (3, 650)];
+        content.methods[0].steps[1].until = Some("level-at-least".into());
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        actor.me.location = LocationId(1);
+        actor.here.location = actor.me.location;
+        actor.here.routes = vec![RouteStatus { to: LocationId(2), minutes: 30 }];
+        actor.beliefs = vec![zone_belief(1, 1), zone_belief(2, 5)];
+        actor.me.level = 4;
+        actor.mind.goals[0].target = 8;
+        let intention = actor.mind.intention.as_mut().unwrap();
+        intention.step = 1;
+        intention.assumptions.clear();
+        intention.steps = [BoundStep::Action(Action::Travel { to: LocationId(1) }), BoundStep::Repeat { action: Action::Hunt { hours: 1 }, until: Condition::LevelAtLeast, goal: actor.mind.goals[0].kind, target: 8 }].into();
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(2) });
+    }
+
+    #[test]
+    fn routine_purchases_protect_accepted_cash_but_urgent_inn_recovery_can_use_it() {
+        let mut content = pack();
+        for (id, name, kind, price) in [(0, "page", ItemKind::Page, 100), (1, "potion", ItemKind::Consumable, 20)] {
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: name.into(), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 0, weapon_type: None });
+        }
+        content.verbs[1].name = "buy".into();
+        content.verbs[1].resolver = "buy".into();
+        content.verbs[1].kind = VerbKind::Act;
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: Some("page".into()), until: None }];
+        let mut actor = view();
+        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 100, sell_price: 0 }], buyback: vec![], services: vec![] });
+        let customer = actor.me.id;
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: customer, recipient: PlayerId(1), proposal: Proposal::Pay { amount: 20, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, state: CommitmentState::Accepted,
+            obligations: vec![ObligationStatus { player: customer, duty: ObligationDuty::Give { goods: Bundle { goods: vec![Good::Col { amount: 20 }] } }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
+        actor.mind = review(&actor, &content);
+        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Buy { .. })));
+        actor.commitments[0].state = CommitmentState::Proposed;
+        actor.mind = review(&actor, &content);
+        assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
+        actor.commitments[0].state = CommitmentState::Accepted;
+        actor.commitments[0].obligations[0].state = ObligationState::Kept;
+        assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
+        actor.commitments[0].obligations[0].state = ObligationState::Pending;
+        actor.here.vendors[0].stock[0].buy_price = 70;
+        actor.here.vendors[0].stock.push(VendorStock { kind: ItemKindId(1), buy_price: 20, sell_price: 0 });
+        // What is left uncommitted still covers the page, and nothing is bought beside it for the sake of having one.
+        let limited = decide(&actor, &content);
+        assert!(limited.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
+        assert!(!limited.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(1), qty: 1 }));
+        let offer = Act::Propose { to: PlayerId(1), proposal: Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: 70 }] }, want: Bundle { goods: vec![] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, via: None };
+        assert!(!offer_respects_resources(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &offer, &[Act::Buy { vendor: VendorId(0), item: ItemKindId(1), qty: 2 }]));
+        actor.me.hp = 1;
+        actor.here.vendors[0].stock.pop();
+        actor.here.inn.as_mut().unwrap().fee = 100;
+        assert_eq!(decide(&actor, &content).action, Action::Rest { hours: 6 });
+    }
+
+    #[test]
+    fn a_weapon_return_pending_from_a_smith_prevents_unarmed_dangerous_work() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
+        let mut actor = view();
+        actor.me.col = 0;
+        actor.mind = review(&actor, &content);
+        let smith = PlayerId(1);
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: (actor.me.id), recipient: smith, proposal: Proposal::Commission { recipe: RecipeId(0), item: Some(ItemId(0)), materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, state: CommitmentState::Active,
+            obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Return { item: ItemId(0) }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
+        assert!(matches!(decide(&actor, &content).action, Action::Wait { minutes: 360 }));
+        actor.me.location = LocationId(1);
+        actor.here.location = actor.me.location;
+        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
+        actor.me.location = LocationId(0);
+        actor.here.location = actor.me.location;
+        actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }];
+        assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 360 });
+        actor.commitments[0].state = CommitmentState::Broken;
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
+    }
+}

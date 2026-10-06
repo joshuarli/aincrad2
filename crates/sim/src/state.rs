@@ -5,6 +5,9 @@ use a2_base::ids::*;
 use a2_base::{Permille, SimTime};
 use a2_protocol::{Action, Failure, Policy, Proposal, Turn};
 use serde::{Deserialize, Serialize};
+pub use a2_model::state::*;
+pub use crate::fighting::FightingCarry;
+pub use crate::social::{CommitmentHistory, Standing};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Controller { Heuristic, External(u16) }
@@ -49,13 +52,6 @@ pub struct StyleCounts { pub entered:u32, pub deaths:u32, pub flights:u32, pub w
 // mends, one that keeps a person from full use of a part for days, and the rest.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct InjuryCounts { pub permanent:u32, pub serious:u32, pub light:u32 }
-/// A condition a person holds now, and the minute it runs out. The scheduler carries an
-/// end event for exactly this `until`; an end that names another minute is stale.
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct ActiveCondition { pub kind:ConditionId, pub grade:u8, pub until:SimTime }
-/// How far a habit has hold of someone, 0..=1000, and the day they last gave in to it.
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct HabitState { pub kind:HabitId, pub level:u16, pub last_use_day:u32 }
 /// Structural bounds on what one person holds: a condition in each of the seven slots and
 /// three outside any slot; four habits.
 pub const MAX_CONDITIONS:usize=10;
@@ -101,13 +97,12 @@ pub struct Player {
     pub base_traits:BTreeMap<TraitId,Permille>, pub trait_drift:BTreeMap<TraitId,a2_base::Signed>, pub pending_drift:BTreeMap<TraitId,i16>,
     pub drift_week:BTreeMap<TraitId,DriftWeek>, pub drift_week_day:u32, pub wealth_loss_active:bool,
     pub knowledge_sales:KnowledgeSales,
-    pub beliefs:Vec<Belief>, pub relations:Vec<Relationship>, pub commitments:Vec<CommitmentId>,
-    pub inbox:Vec<MessageId>, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
+    pub beliefs:Vec<Belief>, pub relations:Vec<Relationship>, pub standing:Standing, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
     /// Where they have stood and the ways they have seen: kept for good, and no belief.
     pub map:crate::map::Map,
     pub explored_locations:Vec<LocationId>, pub rewarded_discoveries:Vec<LocationId>, pub failures:Vec<Failure>, pub last_inn:Option<SimTime>,
     pub episode_damage:u32, pub episode_remedies:u16,
-    pub injuries:Vec<crate::bridge::Wounding>, pub stress:u16, pub build:a2_battle::Build,
+    pub fighting:FightingCarry, pub nerve:crate::life::leisure::Nerve,
     pub mind:a2_protocol::MindStatus, pub last_outcome:Option<a2_protocol::ActionOutcome>,
     pub cognition:crate::cognition_metrics::CognitionMetrics,
     pub wealth_history:[u32;7], pub last_review_day:u32,
@@ -116,41 +111,11 @@ pub struct Player {
     /// Ascending by kind.
     pub habits:Vec<HabitState>,
     pub sheet:crate::sheet::Sheet,
-    pub making:crate::life::Making, pub larder:crate::life::Larder, pub home:crate::life::Home, pub leisure:crate::life::Leisure, pub apothecary:crate::life::Apothecary, pub medicine:crate::life::Medicine,
+    pub making:crate::life::Making, pub larder:crate::life::Larder, pub home:crate::life::Home, pub apothecary:crate::life::Apothecary, pub medicine:crate::life::Medicine,
     /// One mark for each day they were asked what to do on, ascending by day.
     pub days:Vec<DayMark>,
 }
 impl Player { pub fn is_alive(&self)->bool { self.life==Life::Alive } }
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
-pub struct FactKey { pub kind:FactKindId, pub a:u32, pub b:u32 }
-impl From<&a2_protocol::FactRef> for FactKey { fn from(f:&a2_protocol::FactRef)->Self { Self {kind:f.kind,a:f.a,b:f.b} } }
-impl From<FactKey> for a2_protocol::FactRef { fn from(f:FactKey)->Self { Self {kind:f.kind,a:f.a,b:f.b} } }
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Source { Observed, Told(PlayerId), Book(ItemId) }
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Belief { pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8, pub learned:SimTime, pub contested:bool }
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Memory { pub kind:MemoryKindId, pub event:EventId, pub day:u32, pub magnitude:i16, pub commitment:Option<CommitmentId> }
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Relationship { pub to:PlayerId, pub familiarity:Permille, pub trust:a2_base::Signed, pub affinity:a2_base::Signed, pub respect:Permille, pub friend:bool, pub last_contact:u32, pub memories:Vec<Memory>,
-    /// What is known of them as a person in the world, by seeing them and by hearing of
-    /// them: where they were last seen and when, that they are dead, and what they do.
-    /// It is kept only as long as the relationship is.
-    pub seen:Option<a2_protocol::Sighting>, pub dead:bool, pub occupation:Option<CareerId> }
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum ItemOwner { Player(PlayerId), Location(LocationId), Destroyed,
-    /// Standing in a dwelling as one of its furnishings.
-    Dwelling(DwellingId) }
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct ItemInstance { pub id:ItemId, pub kind:ItemKindId, pub owner:ItemOwner, pub plus:u8, pub durability:u16, pub created:SimTime, pub maker:Option<PlayerId>, pub owners:Vec<PlayerId>, pub upgrades:Vec<(SimTime,PlayerId,u8,bool)>, pub kills:u32, pub facts:Vec<Belief>, pub author:Option<PlayerId>, pub mended:Option<Mend>,
-    /// For something that fell in a fight: who did most to win it, and from what.
-    pub won:Option<(PlayerId,MonsterId)>,
-    /// How good this one is, 1..=5; 0 for a thing that has no grade.
-    pub grade:u8 }
-/// The last mending of a piece and how many it has had: who did it (`None` for a shop) and
-/// how whole it left the piece, permille of full durability.
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Mend { pub time:SimTime, pub by:Option<PlayerId>, pub quality:u16, pub count:u16 }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Party { pub id:PartyId, pub leader:PlayerId, pub members:Vec<PlayerId>, pub pending_members:Vec<PlayerId>, pub active:bool, pub suspended:bool, pub hunts:u32, pub loot_cursor:u32 }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -213,10 +178,6 @@ pub struct PendingBattle { pub player:PlayerId, pub episode:EpisodeId, pub index
     pub party:Vec<PlayerId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct PropagationRecord { pub time:SimTime, pub learner:PlayerId, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8 }
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct ChronicleEvent { pub id:EventId, pub time:SimTime, pub kind:ChronicleKindId, pub actors:Vec<PlayerId>, pub location:LocationId, pub reasons:Vec<a2_protocol::Reason>, pub item:Option<ItemId>, pub commitment:Option<CommitmentId>, pub fact:Option<FactKey>, pub value:i32, pub second:Option<i32>,
-    /// The expedition it happened on: the one its first actor who was out on any was out on.
-    pub expedition:Option<ExpeditionId> }
 /// A fight target needs one event domain even though monster and boss IDs each start at zero.
 #[derive(Clone,Copy,PartialEq,Eq,Debug)]
 pub(crate) enum Combatant { Monster(MonsterId), Boss(BossId) }

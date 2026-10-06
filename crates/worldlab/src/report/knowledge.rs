@@ -9,7 +9,7 @@ use a2_sim::state::FactKey;
 use super::sheets::{Ctx,Entry,Facts,Ref};
 use super::timeline::{axis,lane,Scale,LIFE_WIDTH};
 use super::works::{capital,plural};
-use super::{escape,grouped,Tab};
+use super::{escape,grouped};
 
 /// How many first hearings a fact's drawing shows, a row each.
 const DRAWN:usize=36;
@@ -182,5 +182,4 @@ impl<'a> Ctx<'a> {
 
 /// What the guide's chapter list calls the section.
 pub(super) const TITLE:&str="What the world knew";
-pub(super) fn anchor(tab:&Tab)->String {tab.anchor_of("knowledge")}
 pub(super) fn any(ctx:&Ctx)->bool {!ctx.travels().is_empty()}

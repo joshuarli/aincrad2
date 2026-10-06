@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=36;
+pub const SAVE_FORMAT:u32=37;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -42,7 +42,7 @@ pub struct World {
     /// Fingerprint of the battle pack fights are resolved under; a snapshot restores only beside the same pack.
     pub battle_fp:[u8;32], pub time:SimTime, pub seq:u64,
     pub players:Vec<Player>, pub items:Vec<ItemInstance>, pub parties:Vec<Party>, pub raids:Vec<Raid>,
-    pub commitments:Vec<Commitment>, pub messages:Vec<Message>,
+    pub standing:CommitmentHistory,
     pub locations:Vec<LocationState>, pub bosses:Vec<BossState>,
     /// One for each built floor of the pack, in its order.
     pub floors:Vec<FloorState>,
@@ -123,7 +123,7 @@ impl World {
     fn with_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64,given:&[(PlayerId,crate::sheet::Sheet)])->Self {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
         let mut world=Self { seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
-            players:Vec::new(),items:Vec::new(),parties:Vec::new(),raids:Vec::new(),commitments:Vec::new(),messages:Vec::new(),
+            players:Vec::new(),items:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),decision_events:Vec::new(),goal_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
@@ -161,7 +161,7 @@ impl World {
             let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,expedition:None,wallet:population.wallet,
-                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),leisure:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
+                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
             self.decision_events.push(None);self.goal_events.push([None;3]);
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
             let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
@@ -213,8 +213,8 @@ impl World {
     }
     pub(crate) fn finish(&mut self,reason:EndReason) {
         if self.ended.is_some(){return;}
-        for raw in 0..self.commitments.len(){let id=CommitmentId(u32::try_from(raw).expect("commitments fit"));let phase=self.commitments[raw].phase.clone();let pending:Vec<_>=self.commitments[raw].obligations.iter().enumerate().filter_map(|(index,o)|(o.status==OStatus::Pending).then_some(index)).collect();for index in pending{self.terminal_obligation(id,index,OStatus::Void);}
-        if phase==CPhase::Proposed{self.commitments[raw].phase=CPhase::Expired;}else if phase==CPhase::Open{self.commitments[raw].phase=CPhase::Closed;}}
+        for raw in 0..self.standing.commitments.len(){let id=CommitmentId(u32::try_from(raw).expect("commitments fit"));let phase=self.standing.commitments[raw].phase.clone();let pending:Vec<_>=self.standing.commitments[raw].obligations.iter().enumerate().filter_map(|(index,o)|(o.status==OStatus::Pending).then_some(index)).collect();for index in pending{self.terminal_obligation(id,index,OStatus::Void);}
+        if phase==CPhase::Proposed{self.standing.commitments[raw].phase=CPhase::Expired;}else if phase==CPhase::Open{self.standing.commitments[raw].phase=CPhase::Closed;}}
         let value=match &reason{EndReason::FloorCleared {..}=>1,EndReason::AllDead=>2,EndReason::Stalled=>3};self.ended=Some(reason);if !self.content.chronicle_kinds.is_empty(){self.record(ChronicleName::RunEnded,Vec::new(),self.content.population.start,None,None,value);}
     }
     pub fn run_until(&mut self,until:SimTime) {self.advance_to(until);}
@@ -440,8 +440,8 @@ impl World {
         let player=&self.players[id.index()];
         let mut held=0;
         if player.home.dwelling.is_some() {held|=DayMark::HOUSED;}
-        if player.injuries.iter().any(|injury|injury.lasting(&self.battle)) {held|=DayMark::WOUNDED;}
-        if player.injuries.iter().any(|injury|injury.infected) {held|=DayMark::INFECTED;}
+        if player.fighting.injuries.iter().any(|injury|injury.lasting(&self.battle)) {held|=DayMark::WOUNDED;}
+        if player.fighting.injuries.iter().any(|injury|injury.infected) {held|=DayMark::INFECTED;}
         if self.withdrawn(player) {held|=DayMark::STRAINED;}
         let mark=DayMark {day:u16::try_from(self.time.day()).expect("a run's days fit a day mark"),level:player.body.level,held,wallet:player.wallet};
         let days=&mut self.players[id.index()].days;
@@ -514,7 +514,14 @@ impl World {
             _=>None,
         }).collect()
     }
+    pub(crate) fn record_obligation(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,commitment:CommitmentId,status:&OStatus)->EventId {
+        let broken_word=match status {OStatus::Broken(reason)=>Some(reason),_=>None};
+        self.record_with_consequence_context(name,actors,location,None,Some(commitment),None,0,None,None,Vec::new(),None,broken_word)
+    }
     pub(crate) fn record_with_slots_and_evidence(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,fact:Option<FactKey>,value:i32,second:Option<i32>,reasons:Option<Vec<Reason>>,causes:Vec<Reason>,decision_actor:Option<PlayerId>)->EventId {
+        self.record_with_consequence_context(name,actors,location,item,commitment,fact,value,second,reasons,causes,decision_actor,None)
+    }
+    fn record_with_consequence_context(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,fact:Option<FactKey>,value:i32,second:Option<i32>,reasons:Option<Vec<Reason>>,causes:Vec<Reason>,decision_actor:Option<PlayerId>,broken_word:Option<&BreakReason>)->EventId {
         let kind=self.content.runtime.chronicle(name).unwrap_or_else(||panic!("missing chronicle kind {}",name.name()));
         let definition=&self.content.chronicle_kinds[kind.index()];
         let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));
@@ -536,6 +543,7 @@ impl World {
         self.validate_record_schema(kind,&actors,item,commitment,fact,value,second,&reasons);
         self.chronicle.push(ChronicleEvent {id,time:self.time,kind,actors,location,reasons,item,commitment,fact,value,second,expedition});
         if let Some(expedition)=expedition {self.expedition_event(expedition,name,id,value);}
+        self.chronicle_consequences(id,broken_word);
         id}
     fn decision_actor(&self,schema:&a2_content::ChronicleSchemaDef,actors:&[PlayerId],requested:Option<PlayerId>)->Option<PlayerId> {
         let Some(name)=schema.decided_by.as_deref() else {assert!(requested.is_none(),"a chronicle writer supplied a decision actor to a schema without `decided-by`");return None;};
@@ -581,7 +589,7 @@ impl World {
         let commitment_required=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Commitment&&!field.optional);
         assert!(!commitment_required||commitment.is_some(),"chronicle `{}` is missing its required commitment",definition.name);
         assert!(commitment.is_none()||has_commitment,"chronicle `{}` carries an undeclared commitment",definition.name);
-        if let Some(commitment)=commitment {assert!(commitment.index()<self.commitments.len(),"chronicle `{}` names an unknown commitment",definition.name);}
+        if let Some(commitment)=commitment {assert!(commitment.index()<self.standing.commitments.len(),"chronicle `{}` names an unknown commitment",definition.name);}
         let has_fact=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Fact);
         let fact_required=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Fact&&!field.optional);
         assert!(!fact_required||fact.is_some(),"chronicle `{}` is missing its required fact",definition.name);
@@ -598,7 +606,7 @@ impl World {
             let (Some(raw),a2_content::ChronicleValueType::Id(domain))=(raw,field.value_type) else {continue;};
             let id=u32::try_from(raw).expect("typed chronicle ids are nonnegative");
             let len=self.content.domain_len(domain).unwrap_or_else(||match domain {
-                a2_content::ChronicleDomain::Person=>self.players.len(),a2_content::ChronicleDomain::Item=>self.items.len(),a2_content::ChronicleDomain::Commitment=>self.commitments.len(),
+                a2_content::ChronicleDomain::Person=>self.players.len(),a2_content::ChronicleDomain::Item=>self.items.len(),a2_content::ChronicleDomain::Commitment=>self.standing.commitments.len(),
                 a2_content::ChronicleDomain::Expedition=>usize::try_from(self.expedition_count).expect("expedition count fits usize"),
                 _=>unreachable!("every other domain is the pack's"),
             });
@@ -611,7 +619,7 @@ impl World {
         for reason in causal {
             match reason.reference {
                 ReasonRef::Event(prior)=>assert!(self.chronicle.get(prior.index()).is_some_and(|event|event.id==prior&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites an event that is not strictly earlier",definition.name),
-                ReasonRef::Commitment(prior)=>assert!(self.commitments.get(prior.index()).is_some()&&self.chronicle.iter().any(|event|event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites a commitment with no earlier event",definition.name),
+                ReasonRef::Commitment(prior)=>assert!(self.standing.commitments.get(prior.index()).is_some()&&self.chronicle.iter().any(|event|event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites a commitment with no earlier event",definition.name),
                 _=>unreachable!("only event and commitment references are causal"),
             }
         }
@@ -630,7 +638,7 @@ impl World {
                 },
                 ReasonRef::Commitment(prior)=>{
                     causes+=1;
-                    if !schema.caused||prior.index()>=self.commitments.len()||!self.chronicle[..index].iter().any(|source|source.commitment==Some(*prior)&&(source.time,source.id)<(event.time,event.id)) {return Err("chronicle commitment cause has no earlier receipt".into());}
+                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!self.chronicle[..index].iter().any(|source|source.commitment==Some(*prior)&&(source.time,source.id)<(event.time,event.id)) {return Err("chronicle commitment cause has no earlier receipt".into());}
                 },
                 _=>{},
             }}
@@ -687,7 +695,7 @@ impl World {
             // What a person holds is checked before any limit that is read from it.
             self.validate_conditions(p,&condition_ends)?;
             crate::sheet::validate(&self.content,&p.sheet)?;
-            if i64::try_from(p.inventory.len()).expect("stacks fit")>MAX_STACK_KINDS||p.unique_items.len()>16||p.commitments.len()>8||p.inbox.len()>32||p.beliefs.len()>self.belief_limit(p.id)||p.relations.len()>usize::from(self.content.tuning.relationship_limit).min(64) {return Err("per-player state budget violated".into());}
+            if i64::try_from(p.inventory.len()).expect("stacks fit")>MAX_STACK_KINDS||p.unique_items.len()>16||p.standing.commitments.len()>8||p.standing.inbox.len()>32||p.beliefs.len()>self.belief_limit(p.id)||p.relations.len()>usize::from(self.content.tuning.relationship_limit).min(64) {return Err("per-player state budget violated".into());}
             if p.inventory.iter().any(|(kind,quantity)|kind.index()>=self.content.items.len()||*quantity==0)||p.unique_items.windows(2).any(|ids|ids[0]>=ids[1]) {return Err("inventory invariant violated".into());}
             if p.explored_locations.windows(2).any(|ids|ids[0]>=ids[1])||p.rewarded_discoveries.windows(2).any(|ids|ids[0]>=ids[1])||p.explored_locations.iter().chain(&p.rewarded_discoveries).any(|id|id.index()>=self.locations.len()) {return Err("personal location history violated".into());}
             // A map is of this pack and of what was seen: nothing past the pack's last place or way, and no way barred that is not on it.
@@ -705,11 +713,11 @@ impl World {
             if party.id.index()!=index||party.members.len()+party.pending_members.len()>6||party.members.windows(2).any(|pair|pair[0]>=pair[1])||party.pending_members.windows(2).any(|pair|pair[0]>=pair[1])||party.pending_members.iter().any(|id|party.members.contains(id)||id.index()>=self.players.len()) {return Err("party roster invariant violated".into());}
             if party.active&&!party.members.contains(&party.leader){return Err("party leader absent from roster".into());}
         }
-        for c in &self.commitments {
+        for c in &self.standing.commitments {
             if c.created_by.index()>=self.players.len()||c.recipient.index()>=self.players.len()||c.obligations.iter().any(|o|o.who.index()>=self.players.len()) {return Err("commitment participants violated".into());}
             if matches!(c.phase,CPhase::Closed|CPhase::Refused|CPhase::Expired)&&c.obligations.iter().any(|o|o.status==OStatus::Pending) {return Err("terminal commitment contains pending duty".into());}
         }
-        if self.ended.is_some()&&self.commitments.iter().any(|c|c.obligations.iter().any(|o|o.status==OStatus::Pending)){return Err("ended run contains pending duty".into());}
+        if self.ended.is_some()&&self.standing.commitments.iter().any(|c|c.obligations.iter().any(|o|o.status==OStatus::Pending)){return Err("ended run contains pending duty".into());}
         if self.combat_metrics.bands.iter().any(|((_,size),counts)|*size==0||usize::from(*size)>self.players.len()||counts.attempts==0||counts.deaths>counts.attempts)||self.combat_metrics.wins_by_level.iter().any(|(&level,&wins)|level==0||wins==0) {return Err("combat metric invariant violated".into());}
         let deaths:u64=self.combat_metrics.bands.values().map(|counts|u64::from(counts.deaths)).sum();
         if deaths>self.players.iter().filter(|player|!player.is_alive()).count() as u64 {return Err("combat death count exceeds tombstones".into());}
@@ -742,4 +750,4 @@ fn sample_triangle(rng:&mut a2_base::rng::Pcg32,lo:u16,mode:u16,hi:u16)->u32 {as
 pub fn hex(bytes:&[u8;32])->String {const DIGITS:&[u8;16]=b"0123456789abcdef";let mut s=String::with_capacity(64);for b in bytes {s.push(char::from(DIGITS[usize::from(b>>4)]));s.push(char::from(DIGITS[usize::from(b&15)]));}s}
 
 #[cfg(test)]
-mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=Content::empty("test");assert_eq!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),42).hash());assert_ne!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),43).hash());}#[test]fn snapshot_roundtrip(){let c=Content::empty("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));let restored=World::restore(&c,&BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}
+mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=crate::tests::empty_content("test");assert_eq!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),42).hash());assert_ne!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),43).hash());}#[test]fn snapshot_roundtrip(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));let restored=World::restore(&c,&BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}

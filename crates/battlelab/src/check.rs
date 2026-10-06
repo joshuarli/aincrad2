@@ -70,26 +70,149 @@ pub fn run(lab: &Lab, full: bool, only: Option<&str>) -> bool {
 /// The engine must stay independent of the world: it may never link the simulation,
 /// the world content types or the compiler.
 fn dependencies(_: &Lab, _: bool) -> SuiteResult {
-    let output = std::process::Command::new(env!("CARGO")).args(["metadata", "--format-version", "1", "--offline"]).current_dir(root()).output().map_err(|error| error.to_string())?;
+    let output = std::process::Command::new(env!("CARGO")).args(["metadata", "--format-version", "1", "--all-features", "--offline"]).current_dir(root()).output().map_err(|error| error.to_string())?;
     if !output.status.success() { return Err(String::from_utf8_lossy(&output.stderr).into_owned()); }
     let metadata: serde_json::Value = serde_json::from_slice(&output.stdout).map_err(|error| error.to_string())?;
-    let nodes = metadata["resolve"]["nodes"].as_array().ok_or("cargo metadata has no resolve graph")?;
-    let name_of = |id: &str| metadata["packages"].as_array().and_then(|packages| packages.iter().find(|package| package["id"] == id)).and_then(|package| package["name"].as_str()).unwrap_or("").to_owned();
-    let deps_of = |name: &str| -> Vec<String> {
-        nodes.iter().find(|node| name_of(node["id"].as_str().unwrap_or("")) == name).and_then(|node| node["dependencies"].as_array()).map(|deps| deps.iter().filter_map(|dep| dep.as_str()).map(name_of).collect()).unwrap_or_default()
-    };
+    let graph = CrateGraph::from_metadata(&metadata)?;
     for (krate, allowed) in [("a2-battle", &["a2-base", "serde", "postcard", "blake3"][..]), ("a2-battle-text", &["a2-base", "a2-battle", "serde", "postcard", "blake3"][..])] {
-        let mut seen = vec![krate.to_owned()];
-        let mut stack = deps_of(krate);
-        if stack.iter().any(|dep| !allowed.contains(&dep.as_str())) { return Err(format!("{krate} depends directly on {:?}; allowed: {allowed:?}", stack)); }
-        while let Some(next) = stack.pop() {
-            if seen.contains(&next) { continue; }
+        let direct = graph.dependencies_of(krate)?;
+        if direct.iter().any(|dep| !allowed.contains(&dep.as_str())) { return Err(format!("{krate} depends directly on {direct:?}; allowed: {allowed:?}")); }
+        for next in graph.reachable_from(krate)? {
             if ["a2-sim", "a2-content", "a2-cardinal", "kdl"].contains(&next.as_str()) { return Err(format!("{krate} reaches {next}")); }
-            stack.extend(deps_of(&next));
-            seen.push(next);
         }
     }
-    Ok("a2-battle and a2-battle-text reach neither the simulation nor the compiler".into())
+    for (krate, forbidden) in [("a2-agent", "a2-sim"), ("a2-model", "a2-agent"), ("a2-model", "a2-sim")] {
+        if graph.reachable_from(krate)?.iter().any(|next| next == forbidden) {
+            return Err(format!("{krate} reaches {forbidden} through non-dev dependencies"));
+        }
+    }
+    Ok("battle crates remain isolated; a2-agent and a2-model cannot reach the world in production".into())
+}
+
+/// Cargo's resolved graph includes dev-dependencies for workspace members. Keep package IDs
+/// in the graph and omit edges whose every declared kind is `dev`.
+struct CrateGraph {
+    packages: Vec<(String, String)>,
+    dependencies: Vec<(String, Vec<String>)>,
+}
+
+impl CrateGraph {
+    fn from_metadata(metadata: &serde_json::Value) -> Result<Self, String> {
+        let packages = metadata["packages"].as_array().ok_or("cargo metadata has no packages")?;
+        let mut package_ids = Vec::with_capacity(packages.len());
+        for package in packages {
+            let name = package["name"].as_str().ok_or("cargo metadata package has no name")?.to_owned();
+            let id = package["id"].as_str().ok_or_else(|| format!("cargo metadata package {name} has no id"))?.to_owned();
+            package_ids.push((id, name));
+        }
+        let nodes = metadata["resolve"]["nodes"].as_array().ok_or("cargo metadata has no resolve graph")?;
+        let mut dependencies = Vec::with_capacity(nodes.len());
+        for node in nodes {
+            let id = node["id"].as_str().ok_or("cargo metadata resolve node has no id")?.to_owned();
+            let edges = node["deps"].as_array().ok_or_else(|| format!("cargo metadata node {id} has no dependency kinds"))?;
+            let mut production = Vec::new();
+            for edge in edges {
+                let kinds = edge["dep_kinds"].as_array().ok_or_else(|| format!("cargo metadata dependency in {id} has no kinds"))?;
+                if kinds.is_empty() { return Err(format!("cargo metadata dependency in {id} has no dependency kinds")); }
+                let mut is_production = false;
+                for kind in kinds {
+                    match kind.get("kind") {
+                        Some(serde_json::Value::Null) => is_production = true,
+                        Some(serde_json::Value::String(kind)) if kind == "dev" => {}
+                        Some(serde_json::Value::String(kind)) if kind == "normal" || kind == "build" => is_production = true,
+                        Some(serde_json::Value::String(kind)) => return Err(format!("cargo metadata has unknown dependency kind {kind} in {id}")),
+                        _ => return Err(format!("cargo metadata dependency in {id} has an invalid kind")),
+                    }
+                }
+                if is_production {
+                    production.push(edge["pkg"].as_str().ok_or_else(|| format!("cargo metadata dependency in {id} has no package id"))?.to_owned());
+                }
+            }
+            production.sort();
+            production.dedup();
+            dependencies.push((id, production));
+        }
+        Ok(Self { packages: package_ids, dependencies })
+    }
+
+    fn package_id(&self, name: &str) -> Result<&str, String> {
+        self.packages.iter().find(|(_, package)| package == name).map(|(id, _)| id.as_str())
+            .ok_or_else(|| format!("cargo metadata has no package {name}"))
+    }
+
+    fn package_name(&self, id: &str) -> Result<&str, String> {
+        self.packages.iter().find(|(package_id, _)| package_id == id).map(|(_, name)| name.as_str())
+            .ok_or_else(|| format!("cargo metadata has no package id {id}"))
+    }
+
+    fn dependency_ids_of(&self, id: &str) -> Result<&[String], String> {
+        self.dependencies.iter().find(|(node, _)| node == id).map(|(_, edges)| edges.as_slice())
+            .ok_or_else(|| format!("cargo metadata has no resolve node for package id {id}"))
+    }
+
+    fn dependencies_of(&self, name: &str) -> Result<Vec<String>, String> {
+        let id = self.package_id(name)?;
+        let ids = self.dependency_ids_of(id)?;
+        ids.iter().map(|dependency| self.package_name(dependency).map(str::to_owned)).collect()
+    }
+
+    fn reachable_from(&self, name: &str) -> Result<Vec<String>, String> {
+        let root = self.package_id(name)?.to_owned();
+        let mut seen = vec![root.clone()];
+        let mut stack = self.dependency_ids_of(&root)?.to_vec();
+        let mut reached = Vec::new();
+        while let Some(next) = stack.pop() {
+            if seen.contains(&next) { continue; }
+            let package = self.package_name(&next)?.to_owned();
+            stack.extend_from_slice(self.dependency_ids_of(&next)?);
+            seen.push(next);
+            reached.push(package);
+        }
+        Ok(reached)
+    }
+}
+
+#[cfg(test)]
+mod dependency_graph_tests {
+    use super::CrateGraph;
+    use serde_json::json;
+
+    #[test]
+    fn world_access_in_dev_dependencies_is_ignored_but_transitive_production_edges_are_not() {
+        let metadata = json!({
+            "packages": [
+                {"name": "a2-agent", "id": "agent"},
+                {"name": "a2-model", "id": "model"},
+                {"name": "a2-content", "id": "content"},
+                {"name": "a2-base", "id": "base"},
+                {"name": "a2-sim", "id": "sim"}
+            ],
+            "resolve": {"nodes": [
+                {"id": "agent", "deps": [
+                    {"pkg": "model", "dep_kinds": [{"kind": null}]},
+                    {"pkg": "sim", "dep_kinds": [{"kind": "dev"}]}
+                ]},
+                {"id": "model", "deps": [
+                    {"pkg": "content", "dep_kinds": [{"kind": null}]},
+                    {"pkg": "agent", "dep_kinds": [{"kind": "dev"}]},
+                    {"pkg": "sim", "dep_kinds": [{"kind": "dev"}]}
+                ]},
+                {"id": "content", "deps": [{"pkg": "base", "dep_kinds": [{"kind": null}]}]},
+                {"id": "base", "deps": []},
+                {"id": "sim", "deps": []}
+            ]}
+        });
+        let graph = CrateGraph::from_metadata(&metadata).unwrap();
+        assert!(!graph.reachable_from("a2-agent").unwrap().contains(&"a2-sim".to_owned()));
+        assert!(!graph.reachable_from("a2-model").unwrap().contains(&"a2-agent".to_owned()));
+        assert!(!graph.reachable_from("a2-model").unwrap().contains(&"a2-sim".to_owned()));
+
+        let mut metadata_with_leak = metadata;
+        metadata_with_leak["resolve"]["nodes"][2]["deps"] = json!([{"pkg": "sim", "dep_kinds": [{"kind": null}]}]);
+        let graph = CrateGraph::from_metadata(&metadata_with_leak).unwrap();
+        assert!(graph.reachable_from("a2-agent").unwrap().contains(&"a2-sim".to_owned()));
+        assert!(graph.reachable_from("a2-model").unwrap().contains(&"a2-sim".to_owned()));
+    }
 }
 
 /// Every scenario, every cell, a handful of seeds: two native runs must agree exactly.

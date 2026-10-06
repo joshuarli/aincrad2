@@ -10,17 +10,11 @@ use a2_analysis::scales::percent;
 use a2_base::fixed::mul_div;
 use super::codex::Word;
 use super::sheets::{Ctx,Ref};
-use super::{escape,grouped,Tab};
+use super::{escape,grouped};
 
-/// The page address of the section in a tab: bare in the last tab, under the tab's name in an earlier one.
-pub(super) fn anchor(tab:&Tab)->String {if tab.last {"economy".into()} else {format!("{}/economy",tab.key)}}
 
-/// The section's place among the guide's links into the story, where there is one.
-pub(super) fn nav(ctx:&Ctx,tab:&Tab)->String {
-    if ctx.economy().is_quiet() {return String::new();}
-    let anchor=anchor(tab);
-    format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">The economy at a glance</a></li>")
-}
+pub(super) const TITLE:&str="The economy at a glance";
+
 
 /// One bar for each sort, as long as its share of the largest, with the count at its tip.
 fn bars(tally:&Tally)->String {

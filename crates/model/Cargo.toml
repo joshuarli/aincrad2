@@ -1,0 +1,20 @@
+[package]
+name = "a2-model"
+description = "What a decision may read: the subjective view, the plain state it borrows, and the reckonings resolvers share with it"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+allocation-audit = ["dep:a2-allocation-audit"]
+
+[dependencies]
+a2-base.workspace = true
+a2-allocation-audit = { workspace = true, optional = true }
+a2-content.workspace = true
+a2-protocol.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true

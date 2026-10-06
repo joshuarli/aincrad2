@@ -9,7 +9,7 @@ use a2_content::runtime::{ChronicleName,ScaleName};
 use a2_sim::state::Life;
 use super::sheets::{Ctx,Entry,Facts,Ref};
 use super::works::plural;
-use super::{escape,proper_name,Tab};
+use super::{escape,proper_name};
 
 /// How many of the people who mattered a sheet tells in words, and how many it draws.
 const TOLD:usize=6;
@@ -291,5 +291,4 @@ fn capital_days(from:u32,to:u32)->String {if from==to {format!("Day {from}")} el
 
 /// What the guide's chapter list calls the section.
 pub(super) const TITLE:&str="Companies and households";
-pub(super) fn anchor(tab:&Tab)->String {tab.anchor_of("groups")}
 pub(super) fn any(ctx:&Ctx)->bool {let groups=ctx.groups();!(groups.companies.is_empty()&&groups.households.is_empty()&&groups.raids.is_empty())}

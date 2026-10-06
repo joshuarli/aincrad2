@@ -48,7 +48,7 @@ pub fn project(world:&World)->Row {
             purses:quantiles(&living.iter().map(|player|player.wallet).collect::<Vec<_>>()),
             housed:count(&|player|player.home.dwelling.is_some()),
             fed:count(&|player|content.fare.as_ref().is_some_and(|fare|player.conditions.iter().any(|held|held.kind==fare.fed&&held.until>world.time))),
-            hurt:count(&|player|player.body.hp<player.body.hp_max||!player.injuries.is_empty()),
+            hurt:count(&|player|player.body.hp<player.body.hp_max||!player.fighting.injuries.is_empty()),
             infected:count(&|player|world.infection_stage(player).is_some()),
             beliefs:living.iter().map(|player|u32::try_from(player.beliefs.len()).expect("belief count fits")).sum()}
     }).collect();
@@ -90,7 +90,7 @@ mod tests {
     fn current_floor_samples_exclude_dead_estates_and_empty_floors_have_no_quantiles() {
         let mut world=world();let first=world.content.floors[0].clone();let second=world.content.floors[1].clone();let belief=world.players[0].beliefs[0].clone();
         for (at,player) in world.players.iter_mut().enumerate() {
-            player.body.location=first.locations[0];player.body.level=u8::try_from(at+1).unwrap();player.wallet=u32::try_from(at*10).unwrap();player.home.dwelling=None;player.injuries.clear();player.body.hp=player.body.hp_max;player.conditions.clear();player.beliefs.clear();
+            player.body.location=first.locations[0];player.body.level=u8::try_from(at+1).unwrap();player.wallet=u32::try_from(at*10).unwrap();player.home.dwelling=None;player.fighting.injuries.clear();player.body.hp=player.body.hp_max;player.conditions.clear();player.beliefs.clear();
         }
         world.players[10].body.location=second.locations[0];
         world.players[11].life=Life::Dead {at:SimTime::ZERO,event:EventId(0)};world.players[11].wallet=1_000_000;

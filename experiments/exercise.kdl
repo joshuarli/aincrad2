@@ -1,0 +1,3 @@
+// Normal stall limits are 120 days on the first floor and 75 thereafter.
+// Keep society alive through the 180-day exercise cap while its front is stalled.
+patch tuning { stall-days-first 180; stall-days 180; }

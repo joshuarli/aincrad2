@@ -13,7 +13,9 @@ use a2_content::{ChanceKind,RoomHolds,TrapDef,TrapKindDef};
 use a2_protocol::{Reason,ReasonRef};
 use serde::{Deserialize,Serialize};
 use crate::bridge::Wounding;
-use crate::rng::{stream,RngTag};
+use crate::rng::RngTag;
+use a2_content::DrawKind;
+use crate::chance::Odds;
 use crate::state::*;
 use crate::World;
 
@@ -51,7 +53,7 @@ impl World {
     /// A group has walked into a wild place: the traps set there, and what chance brings.
     pub(crate) fn walk_into(&mut self,members:&[PlayerId],location:LocationId,episode:EpisodeId) {
         self.meet_traps(members,location,episode,false);
-        self.chance(members,location,episode);
+        self.meet_chance(members,location,episode);
     }
     /// A group has searched a place: its traps looked for and made safe, its rooms found.
     pub(crate) fn search_dungeon(&mut self,members:&[PlayerId],location:LocationId,episode:EpisodeId) {
@@ -74,9 +76,9 @@ impl World {
             let known=living.iter().any(|member|self.holds_dungeon(*member,FactName::TrapSet,trap.id.0));
             let eye=living.iter().map(|member|self.reach(*member,SkillName::Searching)).max().expect("someone is living");
             let odds=if known {1000} else {(i32::from(eye)+i32::from(if searching {rules.notice_searching} else {rules.notice_walking})-i32::from(trap.difficulty)).clamp(0,1000)};
-            let mut rng=stream(self.seed,RngTag::Trap,u64::from(episode.0),u64::from(trap.id.0));
-            if !rng.roll(Permille::new(odds)) {
-                let victim=living[rng.range(0,u32::try_from(living.len()).expect("a group fits")) as usize];
+            let mut rng=self.chance_stream(RngTag::Trap,u64::from(episode.0),u64::from(trap.id.0));
+            if !rng.roll(self,DrawKind::TrapNotice,living[0],Permille::new(odds)) {
+                let victim=living[rng.range(self,DrawKind::TrapTarget,living[0],0,u32::try_from(living.len()).expect("a group fits")) as usize];
                 self.spring(trap,kind,victim,&living,location,episode);
                 continue;
             }
@@ -122,11 +124,11 @@ impl World {
         let groups=self.content.encounter_tables[table.index()].groups.clone();
         let weight:u32=groups.iter().map(|group|u32::from(group.weight)).sum();
         if weight==0 {return;}
-        let mut rng=stream(self.seed,RngTag::Trap,u64::from(episode.0),u64::from(trap.id.0)|1<<32);
+        let mut rng=self.chance_stream(RngTag::Trap,u64::from(episode.0),u64::from(trap.id.0)|1<<32);
         for extra in 0..kind.brings.min(MAX_ALARM_GROUPS) {
             let living=self.living_members(members);
             if living.is_empty()||self.pending_battle.is_some() {return;}
-            let roll=rng.range(0,weight);let mut cumulative=0;
+            let roll=rng.range(self,DrawKind::TrapEncounter,living[0],0,weight);let mut cumulative=0;
             let group=groups.iter().find(|group|{cumulative+=u32::from(group.weight);roll<cumulative}).expect("weighted group");
             let index=ALARM_FIGHTS|(trap.id.0&0x0fff)<<2|u16::from(extra);
             self.combat(&living,location,group.monster,group.count,episode,index,Some(sprung));
@@ -143,10 +145,10 @@ impl World {
         let mut made=Wounding::fresh(part,Some(wound),def.severity,def.permanent,false,self.time,mends);
         self.open_wound(&mut made,self.foul_at(location,0),0);
         let lasting=made.lasting(&self.battle);
-        self.players[victim.index()].injuries.push(made);
+        self.players[victim.index()].fighting.injuries.push(made);
         if lasting {self.record(ChronicleName::LastingInjury,vec![victim],location,None,None,made.chronicle_value());}
         // A body keeps a bounded record, as after a fight.
-        let injuries=&mut self.players[victim.index()].injuries;
+        let injuries=&mut self.players[victim.index()].fighting.injuries;
         while injuries.len()>limit {
             let least=injuries.iter().enumerate().min_by_key(|(_,injury)|(injury.infected,injury.permanent,injury.mends,injury.since)).map(|(at,_)|at).expect("injuries are kept");
             injuries.remove(least);
@@ -165,7 +167,7 @@ impl World {
             let finder=living.iter().copied().max_by_key(|member|(self.reach(*member,SkillName::Searching),std::cmp::Reverse(*member))).expect("someone is living");
             let known=living.iter().any(|member|self.holds_dungeon(*member,FactName::HiddenRoom,room.id.0));
             let odds=if known {1000} else {(i32::from(self.reach(finder,SkillName::Searching))+1000-i32::from(room.difficulty)).clamp(0,1000)};
-            if !stream(self.seed,RngTag::Room,u64::from(finder.0),u64::from(episode.0)<<16|u64::from(room.id.0)).roll(Permille::new(odds)) {continue;}
+            if !self.chance(DrawKind::HiddenRoom,finder,u64::from(finder.0),u64::from(episode.0)<<16|u64::from(room.id.0),Odds::roll(Permille::new(odds))).happened() {continue;}
             // Told when it is news to one of them, not each time they walk back into it.
             let room_event=if living.iter().any(|member|!self.holds_dungeon(*member,FactName::HiddenRoom,room.id.0)) {
                 if self.rooms[room.id.index()].found.is_none() {self.rooms[room.id.index()].found=Some(Opening {at:self.time,by:Some(finder)});}
@@ -211,13 +213,13 @@ impl World {
 
     /// What chance brings to a group coming into a place: at most one thing, the first of
     /// those the place lists whose odds come up.
-    fn chance(&mut self,members:&[PlayerId],location:LocationId,episode:EpisodeId) {
+    fn meet_chance(&mut self,members:&[PlayerId],location:LocationId,episode:EpisodeId) {
         let content=Arc::clone(&self.content);
         for place in content.chance_places.iter().filter(|place|place.location==location) {
             let Some(def)=content.chance(place.kind) else {continue;};
             let living=self.living_members(members);
             if living.is_empty() {return;}
-            if !stream(self.seed,RngTag::Chance,u64::from(episode.0),u64::from(location.0)<<8|def.kind as u64).roll(Permille::new(i32::from(place.odds.min(1000)))) {continue;}
+            if !self.chance(match def.kind {ChanceKind::Spring=>DrawKind::Spring,ChanceKind::Cache=>DrawKind::Cache,ChanceKind::Collapse=>DrawKind::Collapse,ChanceKind::Stranger=>DrawKind::Stranger,ChanceKind::Meeting=>DrawKind::Meeting},living[0],u64::from(episode.0),u64::from(location.0)<<8|def.kind as u64,Odds::roll(Permille::new(i32::from(place.odds.min(1000))))).happened() {continue;}
             let amount=i32::try_from(def.amount).unwrap_or(i32::MAX);
             match def.kind {
                 ChanceKind::Spring=>{

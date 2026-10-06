@@ -11,7 +11,7 @@ use super::codex::{place_name,Term,Word};
 use super::sheets::{level_band,Ctx,Entry,Facts,Ref};
 use super::timeline::ground;
 use super::works::{capital,plural};
-use super::{escape,grouped,proper_name,Tab};
+use super::{escape,grouped,proper_name};
 
 /// A map's width in its own units, how far apart its rows sit, and its margins.
 const WIDTH:i64=580;
@@ -241,4 +241,3 @@ impl<'a> Ctx<'a> {
 
 /// What the guide's chapter list calls the section.
 pub(super) const TITLE:&str="The floors as they stood";
-pub(super) fn anchor(tab:&Tab)->String {tab.anchor_of("places")}

@@ -231,7 +231,7 @@ impl Things {
             }
             for reward in &fight.rewards { for loot in &reward.loot { if let FightLoot::Unique { item } = loot { things.won_in.insert(*item, fight.id); } } }
         }
-        for commitment in &world.commitments {
+        for commitment in &world.standing.commitments {
             let mut named = BTreeSet::new();
             match &commitment.proposal {
                 Proposal::Exchange { give, want, .. } => { named.extend(items_in(give)); named.extend(items_in(want)); }
@@ -309,7 +309,7 @@ impl Things {
         let Some(from) = from else { return (How::Unknown, None) };
         let between = |commitment: &&Commitment| (commitment.created_by == from && commitment.recipient == to) || (commitment.created_by == to && commitment.recipient == from);
         // The latest agreement between the two that names the thing and had been made by then.
-        let agreed = self.named.get(&item).into_iter().flatten().rev().map(|id| &world.commitments[id.index()]).filter(between).find(|commitment| commitment.created <= time);
+        let agreed = self.named.get(&item).into_iter().flatten().rev().map(|id| &world.standing.commitments[id.index()]).filter(between).find(|commitment| commitment.created <= time);
         let Some(commitment) = agreed else { return (How::Unknown, None) };
         let how = match &commitment.proposal {
             Proposal::Exchange { give, want, .. } => {
@@ -501,7 +501,7 @@ impl Things {
             let what = match content.runtime.chronicle_name(event.kind) {
                 Some(N::LotPassed) => {
                     let Some(&to) = event.actors.get(1) else { continue };
-                    let how = match event.commitment.map(|commitment| &world.commitments[commitment.index()]) {
+                    let how = match event.commitment.map(|commitment| &world.standing.commitments[commitment.index()]) {
                         Some(Commitment { proposal: Proposal::Exchange { give, want, .. }, created_by, .. }) => {
                             let got = if *created_by == who { want } else { give };
                             if got.goods.is_empty() { How::Given } else { col_in(got).map_or(How::Traded, |col| How::Sold { col }) }
@@ -565,7 +565,7 @@ mod tests {
         let mut content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count = people; content.population.cast = false;
         let mut world = World::new(&content, &a2_battle::BattlePack::default(), 1);
-        world.chronicle.clear(); world.items.clear(); world.commitments.clear();
+        world.chronicle.clear(); world.items.clear(); world.standing.commitments.clear();
         for player in &mut world.players { player.unique_items.clear(); player.weapon = None; player.armor = None; }
         (world, content)
     }
@@ -591,7 +591,7 @@ mod tests {
         let made = push(&mut world, &content, 100, ChronicleName::Made, &[0], Some(blade), made_value(recipe.id, Some(640), None));
         let first = push(&mut world, &content, 100, ChronicleName::RecipeFirst, &[0], Some(blade), i32::from(recipe.id.0));
         // Sold to the second for 300 col, by the terms the two agreed.
-        world.commitments.push(Commitment { id: CommitmentId(0), created: SimTime(150), created_by: PlayerId(0), recipient: PlayerId(1),
+        world.standing.commitments.push(Commitment { id: CommitmentId(0), created: SimTime(150), created_by: PlayerId(0), recipient: PlayerId(1),
             proposal: Proposal::Exchange { give: Bundle { goods: vec![Good::Item { item: blade }] }, want: Bundle { goods: vec![Good::Col { amount: 300 }] }, at: TOWN, window: Window { start: SimTime(150), end: SimTime(400) } },
             window: Window { start: SimTime(150), end: SimTime(400) }, location: Some(TOWN), obligations: vec![Obligation { who: PlayerId(0), duty: Duty::Give(Bundle { goods: vec![Good::Item { item: blade }] }), status: OStatus::Met }], phase: CPhase::Closed, via: None });
         let sold = push(&mut world, &content, 200, ChronicleName::ItemTransferred, &[1, 0], Some(blade), TRANSFER_TO_SOMEONE);
@@ -663,7 +663,7 @@ mod tests {
         let recipe = content.recipes.iter().find(|recipe| recipe.makes == Made::Item(dish)).map_or(RecipeId(0), |recipe| recipe.id);
         let made = push(&mut world, &content, 100, ChronicleName::Made, &[0], None, made_value(recipe, Some(700), Some(3)));
         world.lots.push(Lot { kind: dish, grade: 4, count: 6, origin: made, of: None });
-        world.commitments.push(Commitment { id: CommitmentId(0), created: SimTime(150), created_by: PlayerId(0), recipient: PlayerId(1),
+        world.standing.commitments.push(Commitment { id: CommitmentId(0), created: SimTime(150), created_by: PlayerId(0), recipient: PlayerId(1),
             proposal: Proposal::Exchange { give: Bundle { goods: vec![Good::Graded { kind: dish, grade: 4, qty: 3 }] }, want: Bundle { goods: vec![Good::Col { amount: 45 }] }, at: TOWN, window: Window { start: SimTime(150), end: SimTime(400) } },
             window: Window { start: SimTime(150), end: SimTime(400) }, location: Some(TOWN), obligations: Vec::new(), phase: CPhase::Closed, via: None });
         let passed = push(&mut world, &content, 200, ChronicleName::LotPassed, &[0, 1], None, lot_value(LotId(0), 3));

@@ -7,12 +7,13 @@ use a2_base::{Permille, Stock};
 use a2_battle::{Carryover, Order};
 use a2_content::runtime::{ChronicleName, FactName, SkillName};
 use a2_content::{HarvestDef, HarvestState, ItemKind, KeyDef, Need, Origin};
-use a2_content::Content;
-use a2_protocol::{CommitmentState, Failure, Good, ObligationDuty, ObligationState, StockQuotes};
-use crate::view::AgentView;
+use a2_protocol::{Failure, Good, StockQuotes};
 use crate::rng::{stream, RngTag};
+use a2_content::DrawKind;
+use crate::chance::Odds;
 use crate::state::*;
 use crate::World;
+pub use a2_model::stock::{bill_short, good_for, stock_worth, bill_stocks, deals_in_bulk, bulk_price, stock_needed, stock_kept, stock_spare, stock_to_part_with};
 
 
 /// How a creature's body ended a fight, as a harvest asks about it: the part itself
@@ -29,35 +30,6 @@ fn part_state(body:&a2_battle::pack::BodyPlanDef,carry:&Carryover,part:usize)->(
 
 // ── What a person can tell of their own holdings, from what they are shown ──
 
-/// How many of a thing someone holds as the thing itself: what the pantry has of an
-/// ingredient at any grade, and otherwise the stack.
-fn held_items(view:&AgentView<'_>,content:&Content,kind:ItemKindId)->u32 {
-    if content.items.get(kind.index()).is_some_and(|item|item.kind==ItemKind::Ingredient) {return view.me.larder.pantry.iter().filter(|held|held.kind==kind).map(|held|u32::from(held.qty)).sum();}
-    view.me.inventory.iter().filter(|entry|entry.kind==kind).map(|entry|u32::from(entry.qty)).sum()
-}
-/// What someone still lacks of each line of a bill, in the bill's order and counted in
-/// the line's own thing. Bulk is paid from its stock by its worth, and two lines of one
-/// stock are owed together.
-pub fn bill_short(view:&AgentView<'_>,content:&Content,needs:&[(ItemKindId,u16)])->Vec<(ItemKindId,u16)> {
-    let mut left=view.me.making.stocks.map(u32::from);
-    needs.iter().filter_map(|&(kind,qty)|{
-        let missing=match content.need(kind,qty) {
-            Need::Stock(stock,amount)=>{
-                let paid=left[stock.index()].min(u32::from(amount));
-                left[stock.index()]-=paid;
-                let worth=i64::from(content.material(kind).expect("bulk has a worth").worth.max(1));
-                u32::try_from(mul_div(i64::from(u32::from(amount)-paid)+worth-1,1,worth)).expect("no more than was asked")
-            },
-            Need::Items(..)=>u32::from(qty).saturating_sub(held_items(view,content,kind)),
-        };
-        (missing>0).then(||(kind,u16::try_from(missing).expect("no more than was asked")))
-    }).collect()
-}
-/// What is handed over to pay `qty` of `kind`: so much of its stock where it is bulk,
-/// and otherwise the things themselves.
-pub fn good_for(content:&Content,kind:ItemKindId,qty:u16)->Good {
-    match content.need(kind,qty) {Need::Stock(stock,amount)=>Good::Stock {stock,amount},Need::Items(..)=>Good::Items {kind,qty}}
-}
 /// What a person has a use for the price of beyond what they carry, worked out once for
 /// a shop's whole board: the kinds of thing the methods for their goals buy at a shop,
 /// and the things and groups of things the recipes they know are made from.
@@ -121,75 +93,6 @@ impl World {
         }
     }
 }
-/// What a unit of a stock costs someone and what it fetches them: the prices of the
-/// town they stand in, or else the last price they carried away from one, or else what
-/// the first town of the pack ordinarily charges.
-pub fn stock_worth(view:&AgentView<'_>,content:&Content,stock:Stock)->(u32,u32) {
-    if let Some(market)=&view.here.life.market {return (market.buy[stock.index()],market.sell[stock.index()]);}
-    let remembered=content.runtime.fact(FactName::StockPrice).and_then(|kind|view.beliefs.iter().filter(|held|held.fact.kind==kind&&held.fact.b==stock.index() as u32).max_by_key(|held|(held.learned,held.fact.a)))
-        .and_then(|held|u32::try_from(held.value).ok());
-    let charged=remembered.or_else(||content.stock_markets.first().map(|market|u32::from(market.prices[stock.index()]))).unwrap_or(0);
-    (charged,u32::try_from(mul_div(i64::from(charged),1000-i64::from(content.materials_rules.stock_spread),1000)).expect("a price fits"))
-}
-/// The units of each stock a bill comes to.
-pub fn bill_stocks(content:&Content,needs:&[(ItemKindId,u16)])->[u32;5] {
-    let mut owed=[0u32;5];
-    for &(kind,qty) in needs {if let Need::Stock(stock,amount)=content.need(kind,qty) {owed[stock.index()]+=u32::from(amount);}}
-    owed
-}
-/// Whether someone deals in bulk for a living: they buy it of whoever brings it in to
-/// sell on to whoever will burn it.
-pub fn deals_in_bulk(view:&AgentView<'_>,content:&Content)->bool {
-    content.runtime.career(a2_content::runtime::CareerName::Merchant).is_some_and(|career|view.mind.career==Some(career))
-}
-/// What a unit of a stock changes hands for between two people, where a shop charges
-/// `buy` for it and pays `sell`. Whoever will burn it pays the holder as much under the
-/// shop's price as a maker asks for their own work, and a dealer who means to sell it on
-/// pays whoever brings it in that same part of the shop's price over what the shop would
-/// have paid: the bringer and the burner both do better than at the counter, and what
-/// lies between is the dealer's.
-pub fn bulk_price(content:&Content,buy:u32,sell:u32,to_dealer:bool)->u32 {
-    let under=i64::from(content.crafting.maker_discount.min(1000));
-    let price=if to_dealer {i64::from(sell)+mul_div(i64::from(buy),1000-under,1000)}else{mul_div(i64::from(buy),under,1000)};
-    u32::try_from(price.max(1)).expect("a price fits")
-}
-/// The units of each stock someone has a use for themself: what the next tempering of
-/// their weapon asks for, or what they have promised to hand over and the work they
-/// have taken on, whichever is more, and beside that what a maker lays by for their craft.
-pub fn stock_needed(view:&AgentView<'_>,content:&Content)->[u32;5] {
-    let fuel=|recipe:Option<&a2_content::RecipeDef>|{let mut asked=[0u32;5];for &(stock,amount) in recipe.map_or(&[][..],|recipe|recipe.fuel.as_slice()) {asked[stock.index()]+=u32::from(amount);}asked};
-    let own=fuel(crate::agent::craft::next_tempering(view,content));
-    let mut owed=[0u32;5];
-    for commitment in view.commitments.iter().filter(|commitment|matches!(commitment.state,CommitmentState::Proposed|CommitmentState::Accepted|CommitmentState::Active)) {
-        for duty in commitment.obligations.iter().filter(|duty|duty.player==view.me.id&&duty.state==ObligationState::Pending) {
-            match &duty.duty {
-                ObligationDuty::Give {goods}=>for good in &goods.goods {if let Good::Stock {stock,amount}=good {owed[stock.index()]+=u32::from(*amount);}},
-                ObligationDuty::Make {recipe,..} if commitment.state!=CommitmentState::Proposed=>for (owed,asked) in owed.iter_mut().zip(fuel(content.recipes.get(recipe.index()))) {*owed+=asked;},
-                _=>{},
-            }
-        }
-    }
-    let craft=crate::agent::craft::craft_stocks(view,content);
-    std::array::from_fn(|stock|own[stock].max(owed[stock])+craft[stock])
-}
-/// The units of each stock someone keeps back from a shop: what they have a use for, and
-/// for a dealer all of it, since a shop pays less for it than anyone else would.
-pub fn stock_kept(view:&AgentView<'_>,content:&Content)->[u32;5] {
-    if deals_in_bulk(view,content) {return [u32::MAX;5];}
-    stock_needed(view,content)
-}
-/// The units of each stock someone holds beyond what they keep back from a shop.
-pub fn stock_spare(view:&AgentView<'_>,content:&Content)->[u32;5] {
-    let kept=stock_kept(view,content);
-    std::array::from_fn(|stock|u32::from(view.me.making.stocks[stock]).saturating_sub(kept[stock]))
-}
-/// The units of each stock someone holds beyond what they have a use for: what another
-/// person may have of them.
-pub fn stock_to_part_with(view:&AgentView<'_>,content:&Content)->[u32;5] {
-    let needed=stock_needed(view,content);
-    std::array::from_fn(|stock|u32::from(view.me.making.stocks[stock]).saturating_sub(needed[stock]))
-}
-
 impl World {
     /// The units of a stock someone's pack still has room for.
     pub fn bulk_room(&self,id:PlayerId,stock:Stock)->u32 {crate::life::apothecary::bulk_room(&self.content,&self.players[id.index()],stock)}
@@ -361,7 +264,7 @@ impl World {
                 return true;
             };
             let held:u64=self.players[owner.index()].larder.pantry.iter().filter(|held|held.kind==kind).map(|held|u64::from(held.qty)).sum();
-            let roll=stream(self.seed,RngTag::Drop,1<<63|u64::from(kind.0)<<32|u64::from(owner.0),u64::from(self.next_episode)<<20|held).range(0,1000);
+            let roll=self.chance(DrawKind::GameGrade,owner,1<<63|u64::from(kind.0)<<32|u64::from(owner.0),u64::from(self.next_episode)<<20|held,Odds::range(0,1000)).value;
             let mut reached=0u32;
             let grade=shares.iter().position(|share|{reached+=u32::from(*share);roll<reached}).map_or(1,|index|u8::try_from(index+1).expect("five grades"));
             self.add_graded(owner,kind,grade,1, None).expect("whoever takes it has room for it");
@@ -386,7 +289,7 @@ impl World {
     /// The keys one fallen creature gives up beyond what its drop table lists, each
     /// judged by that creature's own body, and a note of any that someone there wanted
     /// and the fight spoiled.
-    pub(crate) fn key_drops(&mut self,winners:&[PlayerId],location:LocationId,monster:MonsterId,carry:&Carryover,rng:&mut a2_base::rng::Pcg32,spoiled:&mut Vec<ItemKindId>) {
+    pub(crate) fn key_drops(&mut self,winners:&[PlayerId],location:LocationId,monster:MonsterId,carry:&Carryover,rng:&mut crate::chance::ChanceStream,spoiled:&mut Vec<ItemKindId>) {
         let content=self.content.clone();
         let listed=|kind:ItemKindId|content.monsters[monster.index()].drops.iter().any(|drop|drop.item==kind);
         for key in content.keys.iter().filter(|key|key.from==Origin::Drop(monster)) {
@@ -394,14 +297,14 @@ impl World {
                 if !spoiled.contains(&key.item)&&winners.iter().any(|member|self.wants_key(*member,key.item).is_some()) {spoiled.push(key.item);}
                 continue;
             }
-            if !listed(key.item)&&rng.roll(key.chance) {self.combat_drop(winners,location,key.item,None);}
+            if !listed(key.item)&&rng.roll(self,DrawKind::DropItem,winners[0],key.chance) {self.combat_drop(winners,location,key.item,None);}
         }
     }
     /// The keys given up by the creatures that fell fighting beside a boss, each judged by
     /// its own body as a creature met in the field is.
     pub(crate) fn guard_keys(&mut self,winners:&[PlayerId],location:LocationId,monster:MonsterId,guard:&[Carryover],episode:EpisodeId) {
         if !self.content.keys.iter().any(|key|key.from==Origin::Drop(monster)) {return;}
-        let mut rng=stream(self.seed,RngTag::Drop,2<<62|u64::from(monster.0),u64::from(episode.0));
+        let mut rng=self.chance_stream(RngTag::Drop,2<<62|u64::from(monster.0),u64::from(episode.0));
         let mut spoiled=Vec::new();
         for fallen in guard.iter().filter(|carry|carry.status==a2_battle::LifeState::Dead) {self.key_drops(winners,location,monster,fallen,&mut rng,&mut spoiled);}
         self.note_spoiled(winners,location,&spoiled);
@@ -434,8 +337,8 @@ impl World {
     pub fn wants_key(&self,id:PlayerId,kind:ItemKindId)->Option<Option<CommitmentId>> {
         let player=&self.players[id.index()];
         let held=player.inventory.get(&kind).copied().unwrap_or(0);
-        for cid in &player.commitments {
-            let commitment=&self.commitments[cid.index()];
+        for cid in &player.standing.commitments {
+            let commitment=&self.standing.commitments[cid.index()];
             if commitment.phase!=CPhase::Open {continue;}
             let promised:u32=commitment.obligations.iter().filter(|duty|duty.who==id&&duty.status==OStatus::Pending).filter_map(|duty|match &duty.duty {Duty::Give(bundle)=>Some(bundle),_=>None})
                 .flat_map(|bundle|&bundle.goods).filter_map(|good|match good {Good::Items {kind:asked,qty} if *asked==kind=>Some(u32::from(*qty)),_=>None}).sum();
@@ -462,7 +365,7 @@ impl World {
     pub fn key_gained(&mut self,id:PlayerId,kind:ItemKindId,location:LocationId) {
         if self.content.key(kind).is_none() {return;}
         // The order is asked after the key is held, so it is found by what is still pending of it.
-        let order=self.players[id.index()].commitments.iter().copied().find(|cid|{let commitment=&self.commitments[cid.index()];commitment.phase==CPhase::Open&&commitment.obligations.iter().any(|duty|duty.who==id&&duty.status==OStatus::Pending&&matches!(&duty.duty,Duty::Give(bundle) if bundle.goods.iter().any(|good|matches!(good,Good::Items {kind:asked,..} if *asked==kind))))});
+        let order=self.players[id.index()].standing.commitments.iter().copied().find(|cid|{let commitment=&self.standing.commitments[cid.index()];commitment.phase==CPhase::Open&&commitment.obligations.iter().any(|duty|duty.who==id&&duty.status==OStatus::Pending&&matches!(&duty.duty,Duty::Give(bundle) if bundle.goods.iter().any(|good|matches!(good,Good::Items {kind:asked,..} if *asked==kind))))});
         self.record(ChronicleName::KeyTaken,vec![id],location,None,order,i32::from(kind.0));
         self.learn_key_source(id,kind,Source::Observed,Permille::ONE);
     }
@@ -549,14 +452,14 @@ impl World {
     }
     pub(crate) fn search_place(&mut self,id:PlayerId,location:LocationId,episode:EpisodeId) {
         let content=self.content.clone();
-        let mut rng=stream(self.seed,RngTag::Chest,u64::from(id.0),u64::from(episode.0));
+        let mut rng=self.chance_stream(RngTag::Chest,u64::from(id.0),u64::from(episode.0));
         // What is found lying about: a key of the place, and a book someone fell with.
         for key in content.keys.iter().filter(|key|key.from==Origin::Find(location)) {
-            if rng.roll(key.chance) {self.hand_key(id,key.item,location, crate::ledger::Source::Found);}
+            if rng.roll(self,DrawKind::FindKey,id,key.chance) {self.hand_key(id,key.item,location, crate::ledger::Source::Found);}
         }
         let lying:Vec<ItemId>=self.items.iter().filter(|item|item.owner==ItemOwner::Location(location)&&content.items[item.kind.index()].kind==ItemKind::Book).map(|item|item.id).collect();
         for item in lying {if self.players[id.index()].unique_items.len()<16 {self.transfer_item(item,ItemOwner::Player(id));self.record(ChronicleName::BookFound,vec![id],location,Some(item),None,1);}}
-        if rng.roll(Permille::new(i32::from(content.materials_rules.chest_notice))) {self.find_book(id,location);}
+        if rng.roll(self,DrawKind::BookNotice,id,Permille::new(i32::from(content.materials_rules.chest_notice))) {self.find_book(id,location);}
         let Some(fact)=content.runtime.fact(FactName::ChestUnopened) else {return;};
         let searching=self.reach(id,SkillName::Searching);
         for chest in content.chests.iter().filter(|chest|chest.location==location) {
@@ -570,7 +473,7 @@ impl World {
                 }
                 continue;
             }
-            let noticed=rng.roll(Permille::new(i32::from(content.materials_rules.chest_notice)+i32::from(searching)));
+            let noticed=rng.roll(self,DrawKind::ChestNotice,id,Permille::new(i32::from(content.materials_rules.chest_notice)+i32::from(searching)));
             if believed!=Some(1)&&!noticed {continue;}
             if searching<chest.searching_min {
                 self.learn(id,Belief {key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
@@ -645,7 +548,7 @@ pub(crate) mod tests {
         }
         for name in ["key-taken","harvest-spoiled","chest-opened","chest-empty","book-read","book-bought","book-sold","book-lent","book-returned","book-copied","book-found","book-lost","lesson-given","last-reader-died","guide-copied"] {
             if content.chronicle_kinds.iter().any(|kind|kind.name==name) {continue;}
-            content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});
+            content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
         }
         // What a person weighing a journey reads: nobody in this world is put off by a place they do not know.
         for name in ["risk-levels-by-boldness","uncertainty-danger-by-travel-minutes"] {content.curves.push(CurveDef {id:CurveId(u16::try_from(content.curves.len()).unwrap()),name:name.into(),curve:a2_base::Curve::new(&[(0,0),(1000,0)]).unwrap()});}
@@ -654,6 +557,19 @@ pub(crate) mod tests {
         }
         content
     }
+    #[test]
+    fn a_makers_known_recipe_reserves_its_key_before_the_loot_turn() {
+        let mut content=pack();
+        content.careers.push(CareerDef {id:CareerId(0),name:"smith".into(),slot:Some(SMITHING),goals:Vec::new(),considerations:Vec::new()});
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
+        let maker=PlayerId(0);
+        world.players[maker.index()].slots[1]=Some(SMITHING);
+        world.players[maker.index()].proficiency.insert(SMITHING,Permille::new(400));
+        world.players[maker.index()].mind.career=Some(CareerId(0));
+        world.learn_recipe(maker,FALCHION);
+        assert_eq!(world.wants_key(maker,AMBER),Some(None),"one that falls to them in a fight is theirs before anyone's turn");
+    }
+
     pub(crate) fn world()->World {let mut world=World::new(&pack(),&a2_battle::BattlePack::default(),7);world.queue.clear();world}
     pub(crate) fn act(world:&mut World,id:PlayerId,act:Act)->Result<(),Failure> {
         let report=world.apply(id,Turn {acts:vec![act],action:Action::Wait {minutes:1}});
@@ -806,7 +722,7 @@ pub(crate) mod tests {
         std::sync::Arc::make_mut(&mut world.content).apothecary.pack_places=0;
         world.players[buyer.index()].making.stocks=[0;5];
         world.propose(seller,buyer,offer(vec![Good::Stock {stock:Stock::Hide,amount:8}]),None).unwrap();
-        let message=*world.players[buyer.index()].inbox.last().unwrap();world.reply(buyer,message,true).unwrap();
+        let message=*world.players[buyer.index()].standing.inbox.last().unwrap();world.reply(buyer,message,true).unwrap();
         world.settle_commitments(seller);
         assert_eq!((world.players[seller.index()].making.stocks[0],world.players[buyer.index()].making.stocks[0]),(0,8));
         assert_eq!((world.players[seller.index()].wallet,world.players[buyer.index()].wallet),(340,260));
@@ -857,8 +773,8 @@ pub(crate) mod tests {
         let order=|window:Window|Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount:180}]},want:Bundle {goods:vec![Good::Items {kind:AMBER,qty:1}]},at:TOWN,window};
         assert_eq!(world.propose(customer,hunter,order(Window {start:world.time,end:SimTime(world.time.0+60)}),None),Err(Failure::MissingItems),"a key for now has to be in hand");
         world.propose(customer,hunter,order(due.clone()),None).unwrap();
-        let message=*world.players[hunter.index()].inbox.last().unwrap();world.reply(hunter,message,true).unwrap();
-        let commitment=*world.players[hunter.index()].commitments.last().unwrap();
+        let message=*world.players[hunter.index()].standing.inbox.last().unwrap();world.reply(hunter,message,true).unwrap();
+        let commitment=*world.players[hunter.index()].standing.commitments.last().unwrap();
         assert_eq!(world.wants_key(hunter,AMBER),Some(Some(commitment)),"it is the hunter's to find");
         assert_eq!(world.wants_key(customer,AMBER),None);
         world.players[hunter.index()].body.location=HOLLOW;
@@ -899,7 +815,7 @@ pub(crate) mod tests {
         let (intact,broken,severed)=(ItemKindId(4),ItemKindId(5),ItemKindId(6));
         for (item,def) in [key(4,HarvestState::Intact),key(5,HarvestState::Broken),key(6,HarvestState::Severed)] {content.items.push(item);content.keys.push(def);}
         content.facts.push(FactKindDef {id:FactKindId(0),name:"key-source".into(),args:vec![FactType::Item],value:FactType::Location,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:10,lie_allowed:true,truth:Some("key-source".into()),track:false,floor:1,cap:16});
-        for name in ["key-taken","harvest-spoiled"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
+        for name in ["key-taken","harvest-spoiled"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         let mut world=crate::combat::tests::world_of(&content);
         let yields=|world:&World,carry:&Carryover|[intact,broken,severed].map(|kind|world.body_yields(BOAR,kind,carry));
         assert_eq!(yields(&world,&fallen(&[],&[])),[true,false,false],"left alone, the part is whole");
@@ -913,7 +829,7 @@ pub(crate) mod tests {
         world.players[seeker.index()].quests.push(QuestId(0));
         std::sync::Arc::make_mut(&mut world.content).quests.push(QuestDef {id:QuestId(0),name:"wanted".into(),location:LocationId(0),needs:severed,quantity:1,reward:ItemKindId(0),teaches:Vec::new()});
         assert_eq!((world.wants_key(seeker,severed),world.wants_key(leader,severed)),(Some(None),None));
-        let mut rng=stream(1,RngTag::Drop,0,0);let mut spoiled=Vec::new();
+        let mut rng=world.chance_stream(RngTag::Drop,0,0);let mut spoiled=Vec::new();
         world.key_drops(&[leader,seeker],LocationId(0),BOAR,&fallen(&[leaf],&[]),&mut rng,&mut spoiled);
         assert_eq!(spoiled,[severed],"someone there wanted what this body could no longer give");
         assert_eq!((world.players[leader.index()].inventory.get(&broken).copied().unwrap_or(0)+world.players[seeker.index()].inventory.get(&broken).copied().unwrap_or(0),world.players[seeker.index()].inventory.get(&severed)),(1,None));

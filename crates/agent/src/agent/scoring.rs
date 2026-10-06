@@ -1,0 +1,191 @@
+//! Authored considerations and trait policy inputs.
+use super::*;
+
+pub(super) fn ratio(value: u32, maximum: u32) -> i32 {
+    i32::try_from(mul_div(i64::from(value), 1000, i64::from(maximum.max(1)))).expect("status fraction fits")
+}
+
+pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Option<&ConsiderationArgument>) -> i32 {
+    match name {
+        Input::ArmorUpgradeAvailable => if armor_supply(view, content).is_some() { 1000 } else { 0 },
+        Input::ArmorDefenseGain => armor_supply(view, content).map_or(0, |(_, _, gain)| i32::from(gain)),
+        Input::WeaponSupplyAvailable => if weapon_supply(view, content).is_some() { 1000 } else { 0 },
+        Input::WeaponAttackGain => weapon_supply(view, content).map_or(0, |(_, _, gain)| i32::from(gain)),
+        Input::CanMake => if choose_recipe_in(view, content, false).is_some_and(|recipe| station_town(view, content, recipe.station).is_some()) { 1000 } else { 0 },
+        Input::CraftMaterialNeeded => if craft_material_zone(view, content).is_some() { 1000 } else { 0 },
+        Input::HasWares => if has_wares(view, content) { 1000 } else { 0 },
+        Input::CraftSuppliesKnown => if supply_run(view, content).is_some() { 1000 } else { 0 },
+        Input::StockDearerElsewhere => if dearest_stock_town(view, content).is_some() { 1000 } else { 0 },
+        Input::Trait => {
+            let Some(ConsiderationArgument::Trait(id)) = argument else { panic!("trait input requires a trait argument"); };
+            view.mind.traits.iter().find(|t| t.kind == *id).map_or(0, |t| i32::from(t.value.get()))
+        },
+        Input::NeedsTrainingForFrontier => if frontier(view, content).is_none() && training_zone(view, content).is_some()
+            && content.locations.iter().any(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && knows_location(view, content, location.id)
+                && information_gain(view, content, location.id) > 0 && route(view, content, location.id).is_some() && risk(view, content, location.id) > 0) { 1000 } else { 0 },
+        Input::NeedsNewTrainingZone => if training_zone(view, content).is_none() { 1000 } else { 0 },
+        Input::BelievedTrainingDangerMinusRiskTolerance => training_zone(view, content).map_or(1000, |location| risk(view, content, location)),
+        Input::FrontierInformationGain => frontier(view, content).map_or(0, |location| information_gain(view, content, location)),
+        Input::KnownZoneInformationGain => hunting_zone(view, content, false).map_or(0, |location| information_gain(view, content, location)),
+        Input::RaidLevelGap => i32::from(raid_level_asked(view, content).saturating_sub(u16::from(view.me.level))),
+        Input::RaidLevelReady => if u16::from(view.me.level) >= raid_level_asked(view, content) { 1000 } else { 0 },
+        Input::FormedRaidMember => if view.me.raid.is_some() { 1000 } else { 0 },
+        Input::UpgradeMaterialDeficit => i32::try_from(upgrade_deficit(view, content)).expect("material deficit fits input"),
+        Input::UpgradeMaterialSourceUnavailable => if missing_upgrade_material(view, content).is_some_and(|kind| material_zone(view, content, kind).is_none()) { 1000 } else { 0 },
+        Input::WeaponUpgradePossible => if next_tempering(view, content).is_some() { 1000 } else { 0 },
+        Input::FishingWaterKnown => if life::water::fishing_water(view, content, false).is_some() { 1000 } else { 0 },
+        Input::NamedFishWithinReach => if life::water::fishing_water(view, content, true).is_some() { 1000 } else { 0 },
+        Input::UnsearchedPlaceKnown => if life::water::unsearched_place(view, content).is_some() { 1000 } else { 0 },
+        Input::CatchBuyerKnown => if life::water::catch_buyer_location(view, content).is_some() { 1000 } else { 0 },
+        Input::CatchForBuyer => score_input(life::water::catch_for_buyer(view, content)),
+        Input::Level => i32::from(view.me.level),
+        Input::HpFraction => ratio(view.me.hp, view.me.hp_max),
+        Input::Fatigue => i32::from(view.me.fatigue),
+        Input::Wallet => score_input(i64::from(view.me.col)),
+        Input::WeaponPlus => view.me.weapon.as_ref().map_or(0, |w| i32::from(w.plus)),
+        Input::WeaponDurability => view.me.weapon.as_ref().map_or(0, |w| i32::from(w.durability)),
+        Input::Proficiency => argument.and_then(|a| match a { ConsiderationArgument::Skill(id) => Some(*id), _ => None }).and_then(|id| view.me.skills.iter().find(|s| s.skill == id)).map_or(0, |s| i32::from(s.proficiency.get())),
+        Input::CanSlot => i32::from(argument.is_some_and(|a| matches!(a, ConsiderationArgument::Skill(id) if !content.is_retired(*id)))) ,
+        Input::SlotSwitchCost => argument.and_then(|a| match a { ConsiderationArgument::Skill(id) => Some(*id), _ => None }).and_then(|id| skill_slot(view, id)).and_then(|slot| view.me.skills.iter().find(|s| s.slot == slot)).map_or(0, |s| i32::from(s.proficiency.get())),
+        Input::DaysInCareer => i32::try_from(view.time.day.saturating_sub(view.mind.career_since.day())).expect("elapsed days fit"),
+        Input::BelievedZoneDanger => match argument {
+            Some(ConsiderationArgument::Location(id)) => zone_danger(view, content, *id).unwrap_or(0),
+            None => hunting_zone(view, content, false).and_then(|l| zone_danger(view, content, l)).unwrap_or(0),
+            _ => panic!("zone danger requires a location argument"),
+        },
+        Input::BelievedFrontierDangerMinusRiskTolerance => frontier(view, content).map_or(1000, |l| risk(view, content, l)) ,
+        Input::BelievedZoneDangerMinusRiskTolerance => hunting_zone(view, content, false).and_then(|l| zone_danger(view, content, l).map(|d| d + feared_danger(view, content, l)))
+            .map_or(1000, |d| (d - i32::from(view.me.level)) * 100 - trait_value(view, content, TraitName::Boldness)),
+        Input::KnowsLocation => {
+            let Some(ConsiderationArgument::Location(id)) = argument else { panic!("location input requires a location argument"); };
+            i32::from(knows_location(view, content, *id))
+        },
+        Input::KnowsNpcSmith => i32::from(npc_smith_location(view, content).is_some()),
+        Input::KnownSmithCount => {
+            let Some(smith) = content.runtime.career(CareerName::Smith) else { return 0; };
+            i32::try_from(view.relationships.iter().filter(|known| known.occupation == Some(smith)).count() + usize::from(view.mind.career == Some(smith))).expect("bounded relationships")
+        }
+        Input::UnsoldValuableFacts => i32::try_from(view.knowledge(content).filter(|b| content.facts[b.fact.kind.index()].price > 0 && b.confidence.get() >= content.tuning.assumption_confidence).count()).expect("bounded beliefs"),
+        // What is held of the boss the person stands before; what they know of one long fallen prepares them for nothing.
+        Input::BossPatternConfidence => fact_kind(content, FactName::BossPattern).zip(standing_boss(view, content)).map_or(0, |(kind, boss)| view.beliefs.iter().filter(|b| b.fact.kind == kind && b.fact.a == u32::from(boss.id.0)).map(|b| i32::from(b.confidence.get())).min().unwrap_or(0)),
+        Input::PartySize => view.me.party.as_ref().filter(|p| !p.suspended).map_or(1, |p| i32::try_from(p.members.len()).expect("bounded party")),
+        Input::Trust | Input::Affinity | Input::KnownReliability => {
+            let target = best_smith(view, content).or_else(|| friend(view));
+            let edge = target.and_then(|id| view.relationships.with(id));
+            edge.map_or(0, |r| if name == Input::Affinity { i32::from(r.affinity) } else { i32::from(r.trust) })
+        }
+        Input::FriendsInOccupation => {
+            let Some(ConsiderationArgument::Career(occupation)) = argument else { panic!("occupation input requires a career argument"); };
+            i32::try_from(view.relationships.iter().filter(|r| r.friend && r.occupation == Some(*occupation)).count()).expect("bounded friends")
+        }
+        Input::MinutesUntilNextObligation => view.commitments.iter().filter_map(|c| c.window.as_ref()).map(|w| w.start.0.saturating_sub(now(view).0)).min().map_or(i32::MAX, |m| i32::try_from(m).expect("window fits")),
+        Input::ObligationValue => view.commitments.iter().map(|c| proposal_value(view, content, &c.proposal)).max().unwrap_or(0),
+        Input::DaysSinceWitnessedDeath | Input::DaysSinceBetrayal => {
+            view.relationships.iter().flat_map(|r| r.memories.iter()).filter(|memory| if name == Input::DaysSinceBetrayal { memory.class.broken } else { witnessed_death(memory) })
+                .map(|m| view.time.day.saturating_sub(m.time.day())).min().map_or(i32::MAX, |d| i32::try_from(d).expect("days fit"))
+        }
+    }
+}
+
+pub(super) fn scores(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32) -> (i32, bool, Vec<Reason>) {
+    let mut terms = Vec::new();
+    let (total, allowed, _) = evaluate_scores(view, content, refs, base, |id, weight| {
+        terms.push(Reason { reference: ReasonRef::Consideration { id, name: content.considerations[id.index()].name.clone() }, weight });
+    });
+    (total, allowed, terms)
+}
+
+// Utility comparisons do not retain explanations. Both paths share the exact
+// contribution and gate arithmetic so requesting a trace cannot change a choice.
+pub(super) fn utility(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32) -> (i32, bool) {
+    let (value,allowed,_)=evaluate_scores(view, content, refs, base, |_, _| {});(value,allowed)
+}
+
+pub(super) fn utility_gate(view:&Deliberation,content:&Content,refs:&[WeightedConsideration],base:i32)->(i32,bool,Option<crate::instrumentation::Reason>) {evaluate_scores(view,content,refs,base,|_,_|{})}
+
+fn evaluate_scores(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32, mut record: impl FnMut(ConsiderationId, i32)) -> (i32, bool, Option<crate::instrumentation::Reason>) {
+    let mut total = base;
+    let mut allowed = true;
+    let mut refusal=None;
+    for reference in refs {
+        let c = &content.considerations[reference.consideration.index()];
+        let value = input(view, content, content.runtime.input(c.id), c.argument.as_ref());
+        let shaped = content.curves[c.curve.index()].curve.eval(value);
+        let contribution = i32::try_from(mul_div(i64::from(c.weight), i64::from(shaped), 1000)).expect("utility contribution fits");
+        if reference.gate&&shaped==0&&refusal.is_none() {
+            use crate::instrumentation::Reason as R;
+            refusal=Some(match content.runtime.input(c.id) {
+                Input::RaidLevelReady=>R::UnderLevel,
+                Input::BelievedTrainingDangerMinusRiskTolerance|Input::BelievedFrontierDangerMinusRiskTolerance|Input::BelievedZoneDangerMinusRiskTolerance=>R::Risk,
+                Input::KnowsLocation=>R::UnknownRoom,
+                Input::FormedRaidMember=>R::AlreadyGrouped,
+                Input::CanMake=>R::NoNeed,
+                Input::UpgradeMaterialDeficit=>R::MissingItems,
+                _=>R::Utility,
+            });
+        }
+        allowed &= !reference.gate || shaped != 0;
+        total = total.checked_add(contribution).expect("utility sum overflow");
+        record(c.id, contribution);
+    }
+    (total, allowed, refusal)
+}
+
+pub(super) fn top_reasons(mut terms: Vec<Reason>) -> Vec<Reason> {
+    terms.sort_by_key(|r| std::cmp::Reverse(r.weight.unsigned_abs()));
+    terms.truncate(3);
+    terms
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::agent::fixtures::{decide,subjective,pack,view};
+
+    #[test]
+    fn utility_and_explanations_agree_on_scores_and_gates() {
+        let mut content = pack();
+        let refs = [WeightedConsideration { consideration: ConsiderationId(0), gate: true }, WeightedConsideration { consideration: ConsiderationId(1), gate: false }];
+        for trait_value in [Permille::ZERO, Permille::new(600), Permille::ONE] {
+            let mut actor = view();actor.mind.traits[0].value = trait_value;
+            let observed = subjective(&actor, &mut content);
+            let deliberation = Deliberation::new(&observed, &content);
+            for base in [-250, 0, 300] {
+                let (total, allowed, reasons) = scores(&deliberation, &content, &refs, base);
+                assert_eq!(utility(&deliberation, &content, &refs, base), (total, allowed));
+                assert_eq!(total, base + reasons.iter().map(|reason|reason.weight).sum::<i32>());
+                assert_eq!(allowed, trait_value != Permille::ZERO);
+                assert_eq!(reasons.len(), refs.len());
+                for (reason, reference) in reasons.iter().zip(&refs) {
+                    let definition = &content.considerations[reference.consideration.index()];
+                    assert_eq!(reason.reference, ReasonRef::Consideration { id: definition.id, name: definition.name.clone() });
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn slot_selection_preserves_the_most_trained_skill() {
+        let mut actor = view();
+        assert_eq!(skill_slot(&AgentView::from_observation(&actor), SkillId(1)), Some(1));
+        actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(2), proficiency: Permille::new(50) });
+        assert_eq!(skill_slot(&AgentView::from_observation(&actor), SkillId(1)), Some(1));
+        assert_eq!(skill_slot(&AgentView::from_observation(&actor), SkillId(0)), None);
+    }
+
+    #[test]
+    fn authored_trait_curves_change_reflex_and_social_policy() {
+        let mut content = pack();
+        let mut timid = view();
+        timid.mind.traits[0].value = Permille::ZERO;
+        let mut bold = timid.clone();
+        bold.mind.traits[0].value = Permille::ONE;
+        let timid_policy = policy(&subjective(&timid,&mut content), &content);
+        let bold_policy = policy(&subjective(&bold,&mut content), &content);
+        assert!(timid_policy.retreat_below > bold_policy.retreat_below);
+        assert!(timid_policy.potion_below > bold_policy.potion_below);
+        assert!(decide(&timid, &content).acts.iter().any(|a| matches!(a, Act::SetPolicy { policy } if *policy == timid_policy)));
+        timid.me.policy = timid_policy;
+        assert!(!decide(&timid, &content).acts.iter().any(|a| matches!(a, Act::SetPolicy { .. })));
+    }
+}

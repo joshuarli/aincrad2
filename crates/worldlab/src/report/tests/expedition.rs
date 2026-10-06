@@ -34,7 +34,7 @@ pub(super) fn raided()->SavedRun {
     let room=saved.content.bosses[0].location;
     let people=vec![PlayerId(0),PlayerId(1),PlayerId(2)];
     let duty=|who:u32,status:OStatus|Obligation {who:PlayerId(who),duty:Duty::BePresent,status};
-    saved.world.commitments.push(Commitment {id:CommitmentId(0),created:SimTime(1500),created_by:PlayerId(0),recipient:PlayerId(0),proposal:Proposal::RaidSignup {boss},window:Window {start:SimTime(4320),end:SimTime(4380)},location:Some(town),
+    saved.world.standing.commitments.push(Commitment {id:CommitmentId(0),created:SimTime(1500),created_by:PlayerId(0),recipient:PlayerId(0),proposal:Proposal::RaidSignup {boss},window:Window {start:SimTime(4320),end:SimTime(4380)},location:Some(town),
         obligations:vec![duty(0,OStatus::Met),duty(1,OStatus::Met),duty(2,OStatus::Met),duty(3,OStatus::Broken(BreakReason::NoShow)),duty(4,OStatus::Withdrawn)],phase:CPhase::Closed,via:None});
     let announced=event(&mut saved,"raid-announced",vec![PlayerId(0)],1500);saved.world.chronicle[announced.index()].commitment=Some(CommitmentId(0));
     let formed=event(&mut saved,"raid-formed",people.clone(),4380);saved.world.chronicle[formed.index()].commitment=Some(CommitmentId(0));
@@ -155,7 +155,7 @@ fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
 fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log() {
     let (pack,text)=battle();let content=crate::test_support::content();
     let world=corpus(1).clone();
-    let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
+    let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
     let (story,story_program,recognised)=story_runtime(content,&world);
     let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),story,story_program,recognised,world,inputs:vec![],floors:vec![]};
     let ctx=context(&saved);

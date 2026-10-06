@@ -9,7 +9,6 @@
 //! boundaries the run stored, and written beside the run as `decisions.bin`. Rendering a
 //! history reads them and replays nothing; a run saved without them tells its reasons and
 //! says the options were not kept.
-use std::fs;
 use std::path::{Path,PathBuf};
 use a2_analysis::why::{self,Decision,Want};
 use a2_base::SimTime;
@@ -69,10 +68,10 @@ pub fn keep(saved:&SavedRun)->Result<Vec<Decision>> {
     let each=days.div_ceil(REPLAYS);
     let jobs:Vec<(u32,u32)>=(0..REPLAYS).map(|job|(first+job*each,(first+(job+1)*each).min(first+days))).filter(|(from,to)|from<to).collect();
     let replayed=a2_base::native_parallel::map(&jobs,|(from,to)|->std::result::Result<Vec<Decision>,String> {
-        let stored=saved.root.join(format!("snapshots/d{from:03}.bin"));
-        let bytes=fs::read(&stored).map_err(|error|format!("{}: {error}",stored.display()))?;
-        let world=World::restore(&saved.content,&saved.battle,&bytes)?;
-        trace(world,&wants,&saved.inputs,SimTime(to*MINUTES_PER_DAY).min(last)).map_err(|error|error.to_string())
+        let start=SimTime(from*MINUTES_PER_DAY);
+        let world=storage::nearest_snapshot(saved,start).map_err(|error|error.to_string())?;
+        let decisions=trace(world,&wants,&saved.inputs,SimTime(to*MINUTES_PER_DAY).min(last)).map_err(|error|error.to_string())?;
+        Ok(decisions.into_iter().filter(|decision|decision.time>=start).collect())
     });
     let mut kept=Vec::new();
     for decisions in replayed {kept.extend(decisions?);}

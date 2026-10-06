@@ -18,7 +18,9 @@ use a2_content::{CarePlace, Content, ItemKind, Origin, RemedyKind};
 use a2_protocol::{Care, CareQuote, Failure, Graded, Hurt, LocalCare, MedicineStatus, PracticeQuote, Reason, ReasonRef};
 use serde::{Deserialize, Serialize};
 use crate::bridge::Wounding;
-use crate::rng::{stream, RngTag};
+use crate::rng::RngTag;
+use a2_content::DrawKind;
+use crate::chance::Odds;
 use crate::state::{Belief, DeathCause, FactKey, Player, Source};
 use crate::World;
 
@@ -167,7 +169,7 @@ impl World {
         if !bleed {
             // The body may throw an infection off unaided, the likelier the faster it mends.
             let chance=mul_div(i64::from(rules.throws_off.get(stage).copied().unwrap_or(0)),self.rate(id,Stat::MendingRate),1000).clamp(0,1000);
-            if stream(self.seed,RngTag::Infection,u64::from(id.0),(u64::from(self.time.0)<<8)|0x80|u64::try_from(stage).expect("stages fit")).roll(Permille::new(i32::try_from(chance).expect("clamped"))) {
+            if self.chance(DrawKind::Infection,id,u64::from(id.0),(u64::from(self.time.0)<<8)|0x80|u64::try_from(stage).expect("stages fit"),Odds::roll(Permille::new(i32::try_from(chance).expect("clamped")))).happened() {
                 self.end_infection(id,0);
                 let location=self.players[id.index()].body.location;
                 self.record(ChronicleName::InfectionCured,vec![id],location,None,None,i32::try_from(stage+1).expect("stages fit"));
@@ -186,8 +188,8 @@ impl World {
         }
         if bleed {self.medical_death(id,ChronicleName::BledOut,DeathCause::Bleeding);return true;}
         // The last stage has run out. In a limb it may take the limb and leave the life.
-        let part=self.players[id.index()].injuries.iter().find(|wound|wound.infected).map(|wound|wound.part).filter(|part|self.limb(*part));
-        if let Some(part)=part&&stream(self.seed,RngTag::Infection,u64::from(id.0),(u64::from(self.time.0)<<8)|0x40).roll(Permille::new(i32::from(rules.rot_limb.min(1000)))) {
+        let part=self.players[id.index()].fighting.injuries.iter().find(|wound|wound.infected).map(|wound|wound.part).filter(|part|self.limb(*part));
+        if let Some(part)=part&&self.chance(DrawKind::RotLimb,id,u64::from(id.0),(u64::from(self.time.0)<<8)|0x40,Odds::roll(Permille::new(i32::from(rules.rot_limb.min(1000))))).happened() {
             let lost=self.lose_limb(id,part,0);
             let location=self.players[id.index()].body.location;
             self.record(ChronicleName::LimbLostToRot,vec![id],location,None,None,lost);
@@ -206,11 +208,11 @@ impl World {
     fn end_infection(&mut self,id:PlayerId,quality:u8) {
         for stage in self.content.medicine.stages.clone() {self.lift_condition(id,stage);}
         let now=self.time;
-        for wound in self.players[id.index()].injuries.iter_mut().filter(|wound|wound.infected) {
+        for wound in self.players[id.index()].fighting.injuries.iter_mut().filter(|wound|wound.infected) {
             wound.infected=false;wound.tended=now;wound.dressing=wound.dressing.max(quality);
         }
         // What was only kept from closing by the infection closes now if its time has come.
-        self.players[id.index()].injuries.retain(|injury|injury.mends.is_none_or(|mends|mends>now));
+        self.players[id.index()].fighting.injuries.retain(|injury|injury.mends.is_none_or(|mends|mends>now));
     }
     /// A limb comes off: what was recorded of it and of everything below it goes, and
     /// the loss is carried in their place, its stump dressed at `quality` (0 for one
@@ -220,14 +222,14 @@ impl World {
         self.tallies.note(crate::instrumentation::Stage::TreatmentLost,None,Err(crate::instrumentation::Reason::Late));
         self.end_infection(id,0);
         let mut gone=self.parts_below(part);gone.push(part);
-        let worn:Vec<ItemId>=self.players[id.index()].injuries.iter().filter(|known|gone.contains(&known.part)).filter_map(|known|known.prosthetic).collect();
+        let worn:Vec<ItemId>=self.players[id.index()].fighting.injuries.iter().filter(|known|gone.contains(&known.part)).filter_map(|known|known.prosthetic).collect();
         for item in worn {self.destroy_item(item,crate::ledger::Loss::Lost);}
-        self.players[id.index()].injuries.retain(|known|!gone.contains(&known.part));
+        self.players[id.index()].fighting.injuries.retain(|known|!gone.contains(&known.part));
         let mut loss=Wounding::fresh(part,None,3,true,true,self.time,None);
         loss.dressing=quality;loss.open_until=Some(self.time);
         loss.open_until=Some(self.healing(&loss,quality,None).1);
         let value=loss.chronicle_value();
-        self.players[id.index()].injuries.push(loss);
+        self.players[id.index()].fighting.injuries.push(loss);
         let counts=&mut self.combat_metrics.injuries;counts.permanent=counts.permanent.saturating_add(1);
         value
     }
@@ -304,7 +306,7 @@ impl World {
         let location=self.players[actor.index()].body.location;
         let other=self.players.get(patient.index()).ok_or(Failure::TargetUnavailable)?;
         if !other.is_alive()||other.body.location!=location {return Err(Failure::TargetUnavailable);}
-        let unset=other.injuries.iter().any(|injury|injury.untended(&self.battle));
+        let unset=other.fighting.injuries.iter().any(|injury|injury.untended(&self.battle));
         if !rules.on() {
             // A pack without medicine has only bones to set, in a safe place, by the actor.
             if care!=Care::Own||!self.content.locations[location.index()].safe {return Err(Failure::NotAllowedHere);}
@@ -339,8 +341,8 @@ impl World {
         let stage=self.infection_stage(other);
         // A town's healer ends any infection, dearly. Anyone else ends what their work is good enough for.
         let cures=stage.is_some_and(|stage|hand.is_none()||rules.cures_at.get(stage).is_some_and(|needed|quality>=*needed));
-        let takes=stage.filter(|stage|!cures&&stage+1==rules.stages.len()).and_then(|_|other.injuries.iter().find(|wound|wound.infected)).map(|wound|wound.part).filter(|part|self.limb(*part));
-        let dresses=other.injuries.iter().any(|wound|wound.open(self.time)&&wound.dressing<quality);
+        let takes=stage.filter(|stage|!cures&&stage+1==rules.stages.len()).and_then(|_|other.fighting.injuries.iter().find(|wound|wound.infected)).map(|wound|wound.part).filter(|part|self.limb(*part));
+        let dresses=other.fighting.injuries.iter().any(|wound|wound.open(self.time)&&wound.dressing<quality);
         if !(staunch||unset||dresses||cures||takes.is_some()) {return Err(Failure::InvalidParams);}
         let ends=stage.filter(|_|cures||takes.is_some());
         let fee=match care {Care::Own=>0,Care::Medic {..}=>rules.practice_fee(staunch,ends),Care::Town=>rules.town_fee(staunch,ends)};
@@ -399,8 +401,8 @@ impl World {
         }
         // Every wound the care betters is dressed, and what wanted setting is set.
         let mut dressed=0u16;
-        for at in 0..self.players[patient.index()].injuries.len() {
-            let mut wound=self.players[patient.index()].injuries[at];
+        for at in 0..self.players[patient.index()].fighting.injuries.len() {
+            let mut wound=self.players[patient.index()].fighting.injuries[at];
             let sets=wound.untended(&self.battle);
             let dresses=rules.on()&&wound.open(self.time)&&wound.dressing<plan.quality;
             if !sets&&!dresses {continue;}
@@ -415,7 +417,7 @@ impl World {
                 let set=self.set_until(actor,days);
                 wound.mends=Some(wound.mends.map_or(set,|mends|mends.min(set)));
             }
-            self.players[patient.index()].injuries[at]=wound;
+            self.players[patient.index()].fighting.injuries[at]=wound;
             done+=1;
         }
         match plan.hand {
@@ -553,22 +555,22 @@ impl World {
             self.fatigue(member,minutes,tiring);
             let tally=&mut self.players[member.index()].medicine.tally;tally.forage_minutes=tally.forage_minutes.saturating_add(minutes);
             if !encounter.retreated {
-                let mut rng=stream(self.seed,RngTag::Forage,u64::from(member.0),u64::from(episode.0));
+                let mut rng=self.chance_stream(RngTag::Forage,u64::from(member.0),u64::from(episode.0));
                 let reach=i64::from(self.reach(member,SkillName::Foraging));
                 if !grows.is_empty() {
                     let finds=self.forage_yield(member,minutes);
-                    let whole=mul_div(finds,1,1000)+i64::from(rng.range(0,1000)<u32::try_from(finds.rem_euclid(1000)).expect("a remainder fits"));
+                    let whole=mul_div(finds,1,1000)+i64::from(rng.range(self,DrawKind::ForageYield,member,0,1000)<u32::try_from(finds.rem_euclid(1000)).expect("a remainder fits"));
                     for _ in 0..whole {
-                        let kind=grows[rng.range(0,u32::try_from(grows.len()).expect("kinds fit")) as usize];
+                        let kind=grows[rng.range(self,DrawKind::ForageKind,member,0,u32::try_from(grows.len()).expect("kinds fit")) as usize];
                         // As good as the eye that picked it: plain from anyone, better with practice.
-                        let grade=u8::try_from((i64::from(a2_content::making::PLAIN)+mul_div(reach,1,step*2)-i64::from(rng.range(0,2))).clamp(1,5)).expect("a grade fits");
+                        let grade=u8::try_from((i64::from(a2_content::making::PLAIN)+mul_div(reach,1,step*2)-i64::from(rng.range(self,DrawKind::ForageGrade,member,0,2))).clamp(1,5)).expect("a grade fits");
                         match self.gain_graded(member,kind,grade,1, Some(crate::ledger::Source::Found)) {
                             Ok(())=>{found+=1;let tally=&mut self.players[member.index()].medicine.tally;tally.foraged=tally.foraged.saturating_add(1);}
                             Err(_)=>{self.ledger.item_source(kind,crate::ledger::Source::Found,1);self.ledger.item_loss(kind,crate::ledger::Loss::Discarded,1);self.left_behind(member,location,kind);break;}
                         }
                     }
                 }
-                for key in content.keys.iter().filter(|key|key.from==Origin::Forage(location)) {if rng.roll(key.chance) {self.hand_key(member,key.item,location, crate::ledger::Source::Found);}}
+                for key in content.keys.iter().filter(|key|key.from==Origin::Forage(location)) {if rng.roll(self,DrawKind::ForageKey,member,key.chance) {self.hand_key(member,key.item,location, crate::ledger::Source::Found);}}
                 if !grows.is_empty() {
                     let ways=self.search_ways(member,episode,RngTag::Forage,self.reach(member,SkillName::Searching).max(self.reach(member,SkillName::Foraging)),mul_div(i64::from(rules.forage_discovery),i64::from(minutes),i64::from(content.tuning.explore_minutes.max(1))));
                     for way in ways {
@@ -592,20 +594,20 @@ impl World {
         let Some(&first)=rules.stages.first().filter(|_|rules.on()) else {return;};
         let (now,day)=(self.time,self.time.day());
         for raw in 0..self.players.len() {
-            if !self.players[raw].is_alive()||self.players[raw].injuries.is_empty() {continue;}
-            for wound in &mut self.players[raw].injuries {if wound.open_until.is_some_and(|until|until<=now)&&!wound.infected {wound.open_until=None;}}
+            if !self.players[raw].is_alive()||self.players[raw].fighting.injuries.is_empty() {continue;}
+            for wound in &mut self.players[raw].fighting.injuries {if wound.open_until.is_some_and(|until|until<=now)&&!wound.infected {wound.open_until=None;}}
             if self.infection_stage(&self.players[raw]).is_some() {continue;}
             let id=self.players[raw].id;
-            let turned=(0..self.players[raw].injuries.len()).find(|at|{
-                let wound=&self.players[raw].injuries[*at];
+            let turned=(0..self.players[raw].fighting.injuries.len()).find(|at|{
+                let wound=&self.players[raw].fighting.injuries[*at];
                 if !wound.open(now) {return false;}
                 let days=u32::try_from(mul_div(i64::from(now.0.saturating_sub(wound.tended.0)),1,i64::from(MINUTES_PER_DAY))).expect("days fit");
                 let chance=rules.infection_chance(wound.dressing,days,wound.severity,self.foul_share(wound.foul));
-                stream(self.seed,RngTag::Infection,u64::from(id.0),(u64::from(day)<<8)|u64::try_from(*at).expect("wounds fit")).roll(Permille::new(i32::from(chance)))
+                self.chance(DrawKind::Infection,id,u64::from(id.0),(u64::from(day)<<8)|u64::try_from(*at).expect("wounds fit"),Odds::roll(Permille::new(i32::from(chance)))).happened()
             });
             let Some(at)=turned else {continue;};
-            self.players[raw].injuries[at].infected=true;
-            let value=self.players[raw].injuries[at].chronicle_value();
+            self.players[raw].fighting.injuries[at].infected=true;
+            let value=self.players[raw].fighting.injuries[at].chronicle_value();
             let tally=&mut self.players[raw].medicine.tally;tally.infections=tally.infections.saturating_add(1);
             self.apply_condition(id,first,1);
             let location=self.players[raw].body.location;
@@ -621,9 +623,9 @@ impl World {
 
     /// What anyone standing by can see of how a person is hurt.
     pub(crate) fn observe_hurt(&self,player:&Player)->Hurt {
-        let open=||player.injuries.iter().filter(|wound|wound.open(self.time));
+        let open=||player.fighting.injuries.iter().filter(|wound|wound.open(self.time));
         Hurt {bleeding:self.bleeding_out(player),open:u8::try_from(open().count()).unwrap_or(u8::MAX),dressing:open().map(|wound|wound.dressing).min().unwrap_or(0),
-            unset:player.injuries.iter().any(|wound|wound.untended(&self.battle)),infection:self.infection_stage(player).map_or(0,|stage|u8::try_from(stage+1).expect("stages fit"))}
+            unset:player.fighting.injuries.iter().any(|wound|wound.untended(&self.battle)),infection:self.infection_stage(player).map_or(0,|stage|u8::try_from(stage+1).expect("stages fit"))}
     }
     pub(crate) fn observe_medicine(&self,player:&Player)->MedicineStatus {
         let kit=player.medicine.kit.filter(|(kind,grade,_)|player.larder.pantry.iter().any(|held|(held.kind,held.grade)==(*kind,*grade))).map(|(kind,grade,left)|Graded {kind,grade,qty:u16::from(left)});
@@ -643,9 +645,9 @@ impl World {
     pub(crate) fn validate_medicine(&self)->Result<(),String> {
         let rules=&self.content.medicine;
         for player in &self.players {
-            if player.injuries.iter().any(|wound|wound.dressing>5||usize::from(wound.foul)>rules.fouls.len()||wound.tended>self.time) {return Err("wound dressing violated".into());}
-            if player.injuries.iter().filter(|wound|wound.infected).count()>1 {return Err("more than one wound holds the infection".into());}
-            if player.is_alive()&&player.injuries.iter().any(|wound|wound.infected)&&self.infection_stage(player).is_none() {return Err("an infected wound with no infection".into());}
+            if player.fighting.injuries.iter().any(|wound|wound.dressing>5||usize::from(wound.foul)>rules.fouls.len()||wound.tended>self.time) {return Err("wound dressing violated".into());}
+            if player.fighting.injuries.iter().filter(|wound|wound.infected).count()>1 {return Err("more than one wound holds the infection".into());}
+            if player.is_alive()&&player.fighting.injuries.iter().any(|wound|wound.infected)&&self.infection_stage(player).is_none() {return Err("an infected wound with no infection".into());}
             if player.medicine.practice.is_some_and(|at|at.index()>=self.locations.len()||!self.content.locations[at.index()].safe) {return Err("a practice is kept in a safe place".into());}
             if player.medicine.kit.is_some_and(|(kind,grade,left)|kind.index()>=self.content.items.len()||!(1..=5).contains(&grade)||left==0||left>=rules.uses(kind)) {return Err("open kit violated".into());}
         }
@@ -711,7 +713,7 @@ pub(crate) mod tests {
         for (name,kind,min,max) in [("treat",VerbKind::Action,45,45),("forage",VerbKind::Action,60,360),("practise",VerbKind::Act,0,0),("wait",VerbKind::Action,1,360),("explore",VerbKind::Action,120,120)] {c.verbs.push(VerbDef {id:VerbId(u16::try_from(c.verbs.len()).unwrap()),name:name.into(),kind,resolver:name.into(),describe:String::new(),min_minutes:min,max_minutes:max,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});}
         for name in ["treated","wound-infected","infection-worsened","infection-cured","infection-cured-by","limb-taken","limb-taken-by","limb-lost-to-rot","died-of-infection","bled-out","bleeding-stopped","bleeding-stopped-by","patient-seen","healer-visited","practice-opened","practice-closed","forage","forage-found","discovery","explore"] {
             if c.chronicle_kinds.iter().any(|kind|kind.name==name) {continue;}
-            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});
+            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
         }
         c.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:"treated-me".into(),trust:50,affinity:50,respect:10,familiarity:1,memory:false});
         // A way found is a way known.
@@ -738,8 +740,8 @@ pub(crate) mod tests {
         let (severity,permanent,days)=def.map_or((3,true,0),|at|{let def=&world.battle.wounds[at];(def.severity,def.permanent,u32::from(def.heal_days)*if def.needs_treatment&&bound==0 {u32::try_from(unset).unwrap()} else {1000}/1000)});
         let mut wound=Wounding::fresh(part(world,on),def.map(|at|u8::try_from(at).unwrap()),severity,permanent,bound>0,world.time,(!permanent).then(||SimTime(world.time.0+days*DAY)));
         world.open_wound(&mut wound,0,bound);
-        world.players[id.index()].injuries.push(wound);
-        world.players[id.index()].injuries.len()-1
+        world.players[id.index()].fighting.injuries.push(wound);
+        world.players[id.index()].fighting.injuries.len()-1
     }
     fn begin(world:&mut World,id:PlayerId,action:Action)->Result<(),Failure> {
         let report=world.apply(id,Turn {acts:Vec::new(),action});
@@ -773,7 +775,7 @@ pub(crate) mod tests {
         let (gash,bruise,bone)=(days(&world,"gash"),days(&world,"bruise"),days(&world,"fracture"));
         let cut=hurt(&mut world,ME,"left-arm",Some("gash"),0);
         let knock=hurt(&mut world,ME,"torso",Some("bruise"),0);
-        let wounds=world.players[0].injuries.clone();
+        let wounds=world.players[0].fighting.injuries.clone();
         assert_eq!((wounds[cut].dressing,wounds[cut].open(world.time),wounds[cut].mends),(0,true,Some(SimTime(gash*DAY*1400/1000))),"left open it takes two fifths longer");
         assert_eq!((wounds[knock].open(world.time),wounds[knock].open_until,wounds[knock].mends),(false,None,Some(SimTime(bruise*DAY))),"a bruise breaks no skin and mends as it always did");
         let seen=world.observe(ME).me.injuries;
@@ -781,20 +783,20 @@ pub(crate) mod tests {
         assert_eq!(world.observe(FRIEND).here.players[0].hurt,Hurt {bleeding:false,open:1,dressing:0,unset:false,infection:0});
         // Bound in the fight by an untrained hand with a bandage: crude, and a quarter longer.
         let bound=hurt(&mut world,FRIEND,"left-arm",Some("gash"),1);
-        assert_eq!((world.players[1].injuries[bound].dressing,world.players[1].injuries[bound].mends),(1,Some(SimTime(gash*DAY*1250/1000))));
+        assert_eq!((world.players[1].fighting.injuries[bound].dressing,world.players[1].fighting.injuries[bound].mends),(1,Some(SimTime(gash*DAY*1250/1000))));
         // Bare hands on the road: crude. Nothing is left to do after, so a second go is refused.
         treat(&mut world,ME,ME,Care::Own).unwrap();
-        let after=world.players[0].injuries[cut];
+        let after=world.players[0].fighting.injuries[cut];
         assert_eq!((after.dressing,after.tended,after.mends),(1,SimTime(45),Some(SimTime(45+gash*DAY*1250/1000).min(wounds[cut].mends.unwrap()))));
         assert_eq!(treat(&mut world,ME,ME,Care::Own),Err(Failure::InvalidParams));
         // With a medkit on the road it is rough; in a town, sound, and mends in its days from the dressing.
         world.add_graded(ME,MEDKIT,2,1, Some(crate::ledger::Source::Birth)).unwrap();
         treat(&mut world,ME,ME,Care::Own).unwrap();
-        assert_eq!(world.players[0].injuries[cut].dressing,2);
+        assert_eq!(world.players[0].fighting.injuries[cut].dressing,2);
         assert_eq!((world.players[0].medicine.kit,world.uses_held(&world.players[0],MEDKIT,2)),(Some((MEDKIT,2,3)),3),"one dressing out of the kit's four");
         world.players[0].body.location=TOWN;
         treat(&mut world,ME,ME,Care::Own).unwrap();
-        let sound=world.players[0].injuries[cut];
+        let sound=world.players[0].fighting.injuries[cut];
         assert_eq!((sound.dressing,sound.mends),(3,Some(SimTime(world.time.0+gash*DAY).min(after.mends.unwrap()))));
         assert_eq!(world.players[0].medicine.tally.dressed_own,[1,1,1,0,0]);
         // A practised hand does better with the same kit in the same place, and is quicker about it.
@@ -802,15 +804,15 @@ pub(crate) mod tests {
         assert_eq!(world.aid_level(FRIEND),3);
         let before=world.time;
         treat(&mut world,FRIEND,ME,Care::Own).unwrap();
-        assert_eq!((world.players[0].injuries[cut].dressing,world.time.0-before.0),(4,45*700/1000),"three levels, a medkit and a town are nine points; three levels are three tenths off the time");
+        assert_eq!((world.players[0].fighting.injuries[cut].dressing,world.time.0-before.0),(4,45*700/1000),"three levels, a medkit and a town are nine points; three levels are three tenths off the time");
         assert_eq!((world.players[1].medicine.tally.dressed_others,world.uses_held(&world.players[0],MEDKIT,2)),([0,0,0,1,0],1),"the patient's kit, in the medic's hands");
         assert_eq!(told(&world,"treated").last(),Some(&(vec![FRIEND,ME],1)));
         // A bone is set by the same verb, and takes its days from the setting; it was never open.
         let broken=hurt(&mut world,ME,"right-arm",Some("fracture"),0);
-        assert_eq!(world.players[0].injuries[broken].mends,Some(SimTime(world.time.0+bone*DAY*2)),"unset, twice its days");
+        assert_eq!(world.players[0].fighting.injuries[broken].mends,Some(SimTime(world.time.0+bone*DAY*2)),"unset, twice its days");
         let set_at=world.time.0;
         treat(&mut world,ME,ME,Care::Own).unwrap();
-        let set=world.players[0].injuries[broken];
+        let set=world.players[0].fighting.injuries[broken];
         assert_eq!((set.treated,set.dressing,set.open_until,set.mends),(true,0,None,Some(SimTime(set_at+45+bone*DAY))));
         world.validate_invariants().unwrap();
     }
@@ -835,7 +837,7 @@ pub(crate) mod tests {
         world.add_graded(ME,MEDKIT,2,1, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(ME,MEDKIT,4,1, Some(crate::ledger::Source::Birth)).unwrap();
         hurt(&mut world,ME,"left-arm",Some("gash"),0);
         treat(&mut world,ME,ME,Care::Own).unwrap();
-        assert_eq!((world.players[0].injuries[0].dressing,world.players[0].medicine.kit),(3,Some((MEDKIT,4,3))),"a superior kit is six points on the road");
+        assert_eq!((world.players[0].fighting.injuries[0].dressing,world.players[0].medicine.kit),(3,Some((MEDKIT,4,3))),"a superior kit is six points on the road");
         world.validate_invariants().unwrap();
     }
 
@@ -860,7 +862,7 @@ pub(crate) mod tests {
         assert!(infected(&world,true)<=8,"a sound dressing rarely does: {}",infected(&world,true));
         // What went bad is the wound, and it is told once for each person.
         let first=world.players.iter().find(|player|world.infection_stage(player)==Some(0)).unwrap();
-        assert!(first.injuries[0].infected&&first.medicine.tally.infections==1);
+        assert!(first.fighting.injuries[0].infected&&first.medicine.tally.infections==1);
         assert_eq!(told(&world,"wound-infected").len(),infected(&world,false)+infected(&world,true));
         assert_eq!(world.observe(first.id).me.injuries[0].infected,true);
         // The same days again from the same seed turn the same wounds.
@@ -883,15 +885,15 @@ pub(crate) mod tests {
     fn an_infection_worsens_by_stages_and_kills_unless_someone_ends_it() {
         let mut world=clinic(2);
         let inflamed=world.content.medicine.stages[0];
-        let sicken=|world:&mut World,id:PlayerId,on:&str|{let at=hurt(world,id,on,Some("gash"),0);world.players[id.index()].injuries[at].infected=true;world.apply_condition(id,inflamed,1);};
+        let sicken=|world:&mut World,id:PlayerId,on:&str|{let at=hurt(world,id,on,Some("gash"),0);world.players[id.index()].fighting.injuries[at].infected=true;world.apply_condition(id,inflamed,1);};
         // Left alone in the torso: two days inflamed, two fevered, a day and a half septic, and dead.
         sicken(&mut world,ME,"torso");
         world.run_until(SimTime(2880-1));assert_eq!(stage(&world,ME),Some(0));
         world.run_until(SimTime(2880));assert_eq!(stage(&world,ME),Some(1));
         world.run_until(SimTime(5760));assert_eq!(stage(&world,ME),Some(2));
         // Its days are up, and the morning's mending leaves it: a wound gone bad does not close by itself.
-        world.players[0].injuries[0].mends=Some(SimTime(100));world.mend();
-        assert!(world.players[0].injuries.len()==1&&world.players[0].injuries[0].infected);
+        world.players[0].fighting.injuries[0].mends=Some(SimTime(100));world.mend();
+        assert!(world.players[0].fighting.injuries.len()==1&&world.players[0].fighting.injuries[0].infected);
         world.run_until(SimTime(5760+2160-1));assert!(world.players[0].is_alive());
         world.run_until(SimTime(5760+2160));
         assert!(matches!(world.players[0].life,Life::Dead {..})&&world.players[0].body.hp==0);
@@ -904,14 +906,14 @@ pub(crate) mod tests {
         world.run_until(SimTime(5760+2160));
         let player=&world.players[0];
         assert!(player.is_alive()&&stage(&world,ME).is_none());
-        assert_eq!(player.injuries.iter().map(|wound|(wound.part,wound.wound,wound.permanent,wound.infected)).collect::<Vec<_>>(),[(part(&world,"left-arm"),None,true,false)],"the arm, and the hand that hung from it");
-        assert_eq!(told(&world,"limb-lost-to-rot"),[(vec![ME],player.injuries[0].chronicle_value())]);
+        assert_eq!(player.fighting.injuries.iter().map(|wound|(wound.part,wound.wound,wound.permanent,wound.infected)).collect::<Vec<_>>(),[(part(&world,"left-arm"),None,true,false)],"the arm, and the hand that hung from it");
+        assert_eq!(told(&world,"limb-lost-to-rot"),[(vec![ME],player.fighting.injuries[0].chronicle_value())]);
         // A body that always throws it off never gets past the first stage.
         let mut content=clinic_content(2);content.medicine.throws_off=vec![1000,1000,1000];
         let mut world=World::new(&content,battle_pack(),4);world.queue.clear();
         sicken(&mut world,ME,"torso");
         world.run_until(SimTime(2880));
-        assert!(stage(&world,ME).is_none()&&!world.players[0].injuries.iter().any(|wound|wound.infected));
+        assert!(stage(&world,ME).is_none()&&!world.players[0].fighting.injuries.iter().any(|wound|wound.infected));
         assert_eq!(told(&world,"infection-cured"),[(vec![ME],1)]);
         world.validate_invariants().unwrap();
     }
@@ -920,14 +922,14 @@ pub(crate) mod tests {
     fn an_infection_is_ended_cheaply_early_and_dearly_late() {
         let mut world=clinic(3);let medic=PlayerId(2);
         let stages=world.content.medicine.stages.clone();
-        let sicken=|world:&mut World,id:PlayerId,on:&str,stage:usize|{let at=hurt(world,id,on,Some("gash"),0);world.players[id.index()].injuries[at].infected=true;world.apply_condition(id,stages[stage],1);at};
+        let sicken=|world:&mut World,id:PlayerId,on:&str,stage:usize|{let at=hurt(world,id,on,Some("gash"),0);world.players[id.index()].fighting.injuries[at].infected=true;world.apply_condition(id,stages[stage],1);at};
         // Inflamed: bare hands do not end it, a medkit does, and so does a poultice.
         let at=sicken(&mut world,ME,"torso",0);
         treat(&mut world,ME,ME,Care::Own).unwrap();
-        assert_eq!((stage(&world,ME),world.players[0].injuries[at].dressing,world.players[0].injuries[at].infected),(Some(0),1,true),"dressed crudely, and still bad");
+        assert_eq!((stage(&world,ME),world.players[0].fighting.injuries[at].dressing,world.players[0].fighting.injuries[at].infected),(Some(0),1,true),"dressed crudely, and still bad");
         world.add_graded(ME,POULTICE,2,2, Some(crate::ledger::Source::Birth)).unwrap();
         instant(&mut world,ME,Act::Use {kind:POULTICE,grade:2,on:None}).unwrap();
-        assert_eq!((stage(&world,ME),world.players[0].injuries[at].infected,told(&world,"infection-cured")),(None,false,vec![(vec![ME],1)]));
+        assert_eq!((stage(&world,ME),world.players[0].fighting.injuries[at].infected,told(&world,"infection-cured")),(None,false,vec![(vec![ME],1)]));
         assert_eq!(instant(&mut world,ME,Act::Use {kind:POULTICE,grade:2,on:None}),Err(Failure::InvalidParams),"a poultice is not spent on someone with nothing for it to draw");
         sicken(&mut world,FRIEND,"torso",0);
         world.add_graded(ME,MEDKIT,2,1, Some(crate::ledger::Source::Birth)).unwrap();
@@ -937,7 +939,7 @@ pub(crate) mod tests {
         let fever=sicken(&mut world,ME,"torso",1);
         assert_eq!(instant(&mut world,ME,Act::Use {kind:POULTICE,grade:2,on:None}),Err(Failure::InvalidParams));
         treat(&mut world,ME,ME,Care::Own).unwrap();
-        assert_eq!((stage(&world,ME),world.players[0].injuries[fever].dressing),(Some(1),2));
+        assert_eq!((stage(&world,ME),world.players[0].fighting.injuries[fever].dressing),(Some(1),2));
         // A medic of three levels with a kit, in a town: that is good work, and ends a fever.
         for id in [ME,medic] {world.players[id.index()].body.location=TOWN;}
         train(&mut world,medic,500);world.add_graded(medic,MEDKIT,2,1, Some(crate::ledger::Source::Birth)).unwrap();
@@ -946,21 +948,21 @@ pub(crate) mod tests {
         assert_eq!(treat(&mut world,ME,ME,Care::Medic {medic}),Err(Failure::TargetUnavailable),"they keep no practice");
         instant(&mut world,medic,Act::Practise {open:true}).unwrap();
         treat(&mut world,ME,ME,Care::Medic {medic}).unwrap();
-        assert_eq!((stage(&world,ME),world.players[0].injuries[fever].dressing,wallet-world.players[0].wallet),(None,4,(60+200)*700/1000),"seven tenths of what the town asks to be seen and to end a fever");
+        assert_eq!((stage(&world,ME),world.players[0].fighting.injuries[fever].dressing,wallet-world.players[0].wallet),(None,4,(60+200)*700/1000),"seven tenths of what the town asks to be seen and to end a fever");
         // Septic in a limb, and only crude care to hand: the limb comes off, and that ends it.
         world.players[1].body.location=FIELD;
         let arm=sicken(&mut world,FRIEND,"left-arm",2);
-        world.players[1].injuries[arm].dressing=5;
-        let lost=world.players[1].injuries.len();
+        world.players[1].fighting.injuries[arm].dressing=5;
+        let lost=world.players[1].fighting.injuries.len();
         treat(&mut world,FRIEND,FRIEND,Care::Own).unwrap();
         let friend=&world.players[1];
         assert!(stage(&world,FRIEND).is_none()&&friend.is_alive());
-        let stump=friend.injuries.iter().find(|wound|wound.wound.is_none()).expect("the arm is gone");
-        assert_eq!((stump.part,stump.permanent,stump.treated,stump.dressing,stump.open(world.time),friend.injuries.len()<=lost),(part(&world,"left-arm"),true,true,1,true,true));
+        let stump=friend.fighting.injuries.iter().find(|wound|wound.wound.is_none()).expect("the arm is gone");
+        assert_eq!((stump.part,stump.permanent,stump.treated,stump.dressing,stump.open(world.time),friend.fighting.injuries.len()<=lost),(part(&world,"left-arm"),true,true,1,true,true));
         assert_eq!(told(&world,"limb-taken"),[(vec![FRIEND],stump.chronicle_value())]);
         // Septic in the torso, crude care: nothing ends it but better hands. The town's healer does, dearly.
         let body=sicken(&mut world,FRIEND,"torso",2);
-        world.players[1].injuries[body].dressing=5;
+        world.players[1].fighting.injuries[body].dressing=5;
         assert_eq!(treat(&mut world,FRIEND,FRIEND,Care::Own),Err(Failure::InvalidParams),"there is nothing their hands can do for it");
         assert_eq!(treat(&mut world,FRIEND,FRIEND,Care::Town),Err(Failure::NotAllowedHere),"no healer in a field");
         world.players[1].body.location=TOWN;world.players[1].wallet=500;
@@ -975,7 +977,7 @@ pub(crate) mod tests {
     #[test]
     fn a_followers_medical_death_preserves_the_order_of_scheduled_arrivals() {
         let mut content=clinic_content(3);
-        for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
+        for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         let mut world=crate::combat::tests::world_of(&content);world.queue.clear();
         world.parties.push(crate::state::Party {id:PartyId(0),leader:ME,members:vec![ME,FRIEND],pending_members:Vec::new(),active:true,suspended:false,hunts:0,loot_cursor:0});
         for member in [ME,FRIEND] {world.players[member.index()].party=Some(PartyId(0));}
@@ -994,7 +996,7 @@ pub(crate) mod tests {
     fn a_leader_who_bleeds_out_on_the_road_leaves_the_rest_to_finish_the_walk() {
         for size in [2u32,3] {
             let mut content=clinic_content(3);
-            for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
+            for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
             let mut world=crate::combat::tests::world_of(&content);world.queue.clear();
             let members:Vec<PlayerId>=(0..size).map(PlayerId).collect();
             world.parties.push(crate::state::Party {id:PartyId(0),leader:ME,members:members.clone(),pending_members:Vec::new(),active:true,suspended:false,hunts:0,loot_cursor:0});
@@ -1024,7 +1026,7 @@ pub(crate) mod tests {
         // An arm cut off and nobody to bind it: three hours with all their blood, and dead at the end of them.
         let mut world=clinic(2);
         let stump=hurt(&mut world,ME,"left-arm",None,0);
-        let fresh=[world.players[0].injuries[stump]];
+        let fresh=[world.players[0].fighting.injuries[stump]];
         world.after_fight_bleeding(ME,&fresh,&carry(whole));
         assert!(bleeding(&world,ME));
         assert_eq!(world.observe(FRIEND).here.players[0].hurt.bleeding,true);
@@ -1037,7 +1039,7 @@ pub(crate) mod tests {
         for (blood,minutes) in [(whole/2,90),(1,30),(0,30)] {
             let mut world=clinic(2);
             let stump=hurt(&mut world,ME,"left-arm",None,0);
-            let fresh=[world.players[0].injuries[stump]];
+            let fresh=[world.players[0].fighting.injuries[stump]];
             world.after_fight_bleeding(ME,&fresh,&carry(blood));
             world.run_until(SimTime(minutes-1));assert!(world.players[0].is_alive(),"{blood}");
             world.run_until(SimTime(minutes));assert!(!world.players[0].is_alive(),"{blood}");
@@ -1045,27 +1047,27 @@ pub(crate) mod tests {
         // Bound in the fight: no bleed, and alive long after.
         let mut world=clinic(2);
         let stump=hurt(&mut world,ME,"left-arm",None,1);
-        let fresh=[world.players[0].injuries[stump]];
+        let fresh=[world.players[0].fighting.injuries[stump]];
         world.after_fight_bleeding(ME,&fresh,&carry(whole/4));
         assert!(!bleeding(&world,ME));
         world.run_until(SimTime(3*DAY));
         assert!(world.players[0].is_alive());
-        assert_eq!((world.players[0].injuries[0].dressing,world.players[0].injuries[0].open(world.time)),(1,true),"crudely bound, and open for days yet");
+        assert_eq!((world.players[0].fighting.injuries[0].dressing,world.players[0].fighting.injuries[0].open(world.time)),(1,true),"crudely bound, and open for days yet");
         // A deep cut that runs and will not clot bleeds a person out as surely; a gash that clots does not.
         let mut world=clinic(2);
         let (deep,shallow)=(hurt(&mut world,ME,"torso",Some("deep-cut"),0),hurt(&mut world,FRIEND,"torso",Some("gash"),0));
-        let (mine,theirs)=([world.players[0].injuries[deep]],[world.players[1].injuries[shallow]]);
+        let (mine,theirs)=([world.players[0].fighting.injuries[deep]],[world.players[1].fighting.injuries[shallow]]);
         world.after_fight_bleeding(ME,&mine,&carry(whole));world.after_fight_bleeding(FRIEND,&theirs,&carry(whole));
         assert_eq!((bleeding(&world,ME),bleeding(&world,FRIEND)),(true,false));
         // Stopped by a companion with bare hands, on the spot: alive, and the stump crudely dressed.
         let mut world=clinic(2);
         let stump=hurt(&mut world,ME,"left-arm",None,0);
-        let fresh=[world.players[0].injuries[stump]];
+        let fresh=[world.players[0].fighting.injuries[stump]];
         world.after_fight_bleeding(ME,&fresh,&carry(whole));
         world.time=SimTime(100);
         treat(&mut world,FRIEND,ME,Care::Own).unwrap();
         assert!(!bleeding(&world,ME));
-        assert_eq!((told(&world,"bleeding-stopped-by"),world.players[1].medicine.tally.staunched,world.players[0].injuries[0].dressing),(vec![(vec![FRIEND,ME],1)],1,1));
+        assert_eq!((told(&world,"bleeding-stopped-by"),world.players[1].medicine.tally.staunched,world.players[0].fighting.injuries[0].dressing),(vec![(vec![FRIEND,ME],1)],1,1));
         world.run_until(SimTime(DAY));
         assert!(world.players[0].is_alive(),"the end scheduled for the bleed found nothing to end");
         // Stopping it crudely leaves a wound very likely to go bad: a grave wound, crudely dressed.
@@ -1075,7 +1077,7 @@ pub(crate) mod tests {
         // A treatment begun before the time ran out is waited for, and saves them; one begun after does not.
         let mut world=clinic(2);
         let stump=hurt(&mut world,ME,"left-arm",None,0);
-        let fresh=[world.players[0].injuries[stump]];
+        let fresh=[world.players[0].fighting.injuries[stump]];
         world.after_fight_bleeding(ME,&fresh,&carry(whole));
         let (condition,deadline)=(world.content.medicine.bleeding_out.unwrap(),SimTime(180));
         world.time=SimTime(170);
@@ -1089,7 +1091,7 @@ pub(crate) mod tests {
         // Begun at the minute it runs out, or keeping busy with something else: dead when that is done.
         let mut world=clinic(2);
         let stump=hurt(&mut world,ME,"left-arm",None,0);
-        let fresh=[world.players[0].injuries[stump]];
+        let fresh=[world.players[0].fighting.injuries[stump]];
         world.after_fight_bleeding(ME,&fresh,&carry(whole));
         world.time=SimTime(100);
         begin(&mut world,ME,Action::Wait {minutes:200}).unwrap();
@@ -1107,13 +1109,13 @@ pub(crate) mod tests {
         let carry=Carryover {actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood:whole,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
         let mut world=clinic(2);
         {let content=std::sync::Arc::make_mut(&mut world.content);
-            for name in ["party-formed","travel","travel-arrived"] {if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}}
+            for name in ["party-formed","travel","travel-arrived"] {if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}}
             content.resolve_runtime().unwrap();}
         // The friend answers for themself, so the test says when they are asked.
         world.setup_external(FRIEND,0).unwrap();world.queue.clear();world.decision_queue.clear();world.pending=None;
         world.join_party(ME,FRIEND).unwrap();world.queue.clear();world.decision_queue.clear();
         let stump=hurt(&mut world,ME,"left-arm",None,0);
-        let fresh=[world.players[0].injuries[stump]];
+        let fresh=[world.players[0].fighting.injuries[stump]];
         world.after_fight_bleeding(ME,&fresh,&carry);
         world.run_until(SimTime(179));
         // In the minute their blood runs out they lead the two of them onto the road.
@@ -1180,7 +1182,7 @@ pub(crate) mod tests {
         let at=hurt(&mut world,ME,"left-arm",Some("gash"),0);
         let (mine,theirs)=(world.players[0].wallet,world.players[medic.index()].wallet);
         treat(&mut world,ME,ME,Care::Medic {medic}).unwrap();
-        assert_eq!((world.players[0].injuries[at].dressing,mine-world.players[0].wallet,world.players[medic.index()].wallet-theirs),(4,42,42),"two levels, a kit and a practice are nine points");
+        assert_eq!((world.players[0].fighting.injuries[at].dressing,mine-world.players[0].wallet,world.players[medic.index()].wallet-theirs),(4,42,42),"two levels, a kit and a practice are nine points");
         let tally=world.players[medic.index()].medicine.tally;
         assert_eq!((tally.patients,tally.fees,tally.dressed_others,world.players[0].medicine.tally.paid),(1,42,[0,0,0,1,0],42));
         assert_eq!((told(&world,"patient-seen"),told(&world,"treated").last().cloned()),(vec![(vec![medic,ME],42)],Some((vec![medic,ME],1))));
@@ -1192,7 +1194,7 @@ pub(crate) mod tests {
         assert_eq!(treat(&mut world,FRIEND,FRIEND,Care::Medic {medic}),Err(Failure::InsufficientCol));
         world.players[1].wallet=60;
         treat(&mut world,FRIEND,FRIEND,Care::Town).unwrap();
-        assert_eq!((world.players[1].injuries[other].dressing,world.players[1].wallet,world.players[1].medicine.tally.town_dressed,world.players[1].medicine.tally.paid_town),(3,0,1,60));
+        assert_eq!((world.players[1].fighting.injuries[other].dressing,world.players[1].wallet,world.players[1].medicine.tally.town_dressed,world.players[1].medicine.tally.paid_town),(3,0,1,60));
         // A medic who has gone out is not in; and one who closes keeps none.
         hurt(&mut world,ME,"right-arm",Some("gash"),0);
         world.players[medic.index()].body.location=FIELD;

@@ -170,9 +170,9 @@ fn a_night_is_one_a_day_and_a_bed_is_paid_for_once_for_it_and_a_rest_by_day_is_n
     let mut rough=self::world(&fixture);
     rough.players[0].policy.lodging=Lodging::Rough;
     rough.time=at(0,1140);sleep(&mut rough,A);
-    let after=rough.players[0].stress;
+    let after=rough.players[0].nerve.stress;
     rough.players[0].conditions.clear();sleep(&mut rough,A);
-    assert_eq!((rough.players[0].home.nights,rough.players[0].stress),([1,0,0,0],after));
+    assert_eq!((rough.players[0].home.nights,rough.players[0].nerve.stress),([1,0,0,0],after));
     world.queue.clear();world.validate_invariants().unwrap();
 }
 
@@ -290,9 +290,9 @@ fn a_missed_week_and_being_put_out_each_weigh_as_a_debt_come_due() {
     fund(&mut world,A,420);
     world.rent(A,LOFT).unwrap();
     on_day(&mut world,7);
-    assert_eq!((world.players[0].stress,told(&world,"rent-missed").len()),(10,1));
+    assert_eq!((world.players[0].nerve.stress,told(&world,"rent-missed").len()),(10,1));
     on_day(&mut world,14);
-    assert_eq!((world.players[0].stress,world.players[0].home.dwelling,told(&world,"evicted").len()),(20,None,1));
+    assert_eq!((world.players[0].nerve.stress,world.players[0].home.dwelling,told(&world,"evicted").len()),(20,None,1));
 }
 
 #[test]
@@ -305,7 +305,7 @@ fn a_share_of_one_rent_left_unpaid_is_remembered_by_those_who_share_it() {
     let window_open=world.time;
     let report=world.apply(A,Turn {acts:vec![Act::Propose {to:B,proposal:Proposal::Tenancy {dwelling:MILL},via:None}],action:Action::Wait {minutes:10}});
     assert!(report.act_failures.is_empty(),"{report:?}");
-    let message=*world.players[1].inbox.last().unwrap();
+    let message=*world.players[1].standing.inbox.last().unwrap();
     let report=world.apply(B,Turn {acts:vec![Act::Reply {message,accept:true}],action:Action::Wait {minutes:10}});
     assert!(report.act_failures.is_empty(),"{report:?}");
     assert_eq!(world.time,window_open);

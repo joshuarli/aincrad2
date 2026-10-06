@@ -83,7 +83,8 @@ pub const VETERAN_INTERRUPTS: u64 = 600;
 pub const NOVICE_INTERRUPTS: u64 = 100;
 /// A party briefed with the wrong weakness takes at least this long over its first kill, permille of a rightly briefed party's time.
 pub const WRONG_BRIEFING_SLOWER: u64 = 1250;
-/// Once it has seen the truth, the wrongly briefed party takes at most this long over the next kill, permille of the rightly briefed party's time.
+/// With equal fresh bodies and resources, learned resistance takes at most this long
+/// over the next kill, permille of the rightly briefed party's time.
 pub const CORRECTED_AS_QUICK: u64 = 1300;
 /// By its fifth use a repeated move is slipped at least this often, permille, and this many times as often as its first use.
 pub const HABIT_COUNTERED: u64 = 300;

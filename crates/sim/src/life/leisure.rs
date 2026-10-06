@@ -6,12 +6,13 @@ use a2_base::fixed::{mul_div, Permille};
 use a2_base::{SimTime, Weather};
 use a2_content::runtime::{ChronicleName, DriftName, FactName, RelRuleName, TraitName};
 use a2_content::stats::{ConditionSlot, Stat, StressCause};
-use a2_content::{Company, Content, DwellingFeature, ItemKind, LeisureDef, LifestyleDef, LifestyleSource, LifestyleUnit, LocationKind, PastimeDef, PastimeGift, PastimeNeed, PastimeWant, TemperamentEnd};
+use a2_content::{Content, DwellingFeature, ItemKind, LifestyleDef, LifestyleSource, LifestyleUnit, LocationKind, PastimeDef, PastimeGift, PastimeNeed, PastimeWant};
 use a2_protocol::{Action, AtLeisure, Failure, LeisureStatus, LocalLeisure, OutingStatus, PastimeDone, PastimeOffer, Proposal, SheetTrait, Window};
 use serde::{Deserialize, Serialize};
 use crate::rng::{stream, RngTag};
 use crate::state::{BreakReason, CPhase, Commitment, Duty, EventKind, FactKey, Belief, Obligation, OStatus, Player, Source};
 use crate::World;
+pub(crate) use a2_model::reckon::{enjoyment, freshness, Occasion, eases, shared};
 
 /// How many pastimes a person remembers having had. Freshness is read from these, so the
 /// bound is on how far back a repeat can be felt, whatever the pack's window.
@@ -27,6 +28,10 @@ pub struct Had { pub pastime:PastimeId, pub day:u32 }
 /// done on; and the last of them.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Earning { pub rule:u8, pub days:u8, pub count:u16, pub last_day:u32 }
+
+/// What weighs on a person and the leisure and mourning they carry through their days.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Nerve {pub stress:u16,pub leisure:Leisure}
 
 /// What a person's leisure has been.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -90,42 +95,6 @@ fn threshold(rule:&LifestyleDef,level:u8)->u32 {
 /// The level a count has reached under a rule.
 fn level_reached(rule:&LifestyleDef,count:u16)->u8 {(1..=TOP_LEVEL).rev().find(|level|u32::from(count)>=threshold(rule,*level)).unwrap_or(0)}
 
-/// How much a person enjoys a pastime, permille of the ordinary: more for each level of a
-/// trait the pastime is liked by, more for each level they lean toward an end of
-/// temperament it suits, and then as their own stat for it says. `held` is the level a
-/// trait is held at, `leaning` where they stand on an axis, `stat` their value of a stat.
-pub(crate) fn enjoyment(content:&Content,pastime:&PastimeDef,held:impl Fn(TraitId)->u8,leaning:impl Fn(TraitId)->Option<Permille>,stat:impl Fn(Stat,i32)->i32)->i64 {
-    let mut liking=1000i64;
-    for &(liked,amount) in &pastime.liked_by {liking+=i64::from(held(liked))*i64::from(amount);}
-    if let Some(taste)=content.taste(pastime.id) {
-        for &(axis,high,amount) in &taste.temperament {
-            let Some(value)=leaning(axis) else {continue;};
-            let (end,level)=content.temperament_level(value);
-            if (end==TemperamentEnd::High)==high {liking+=i64::from(level)*i64::from(amount);}
-        }
-    }
-    i64::from(stat(Stat::Enjoys(pastime.id),i32::try_from(liking).expect("a liking fits"))).max(0)
-}
-/// How fresh a pastime is to someone who has had `recent`, permille: each time it was had
-/// within the window takes a share off, down to the floor.
-pub(crate) fn freshness(rules:&LeisureDef,recent:impl Iterator<Item=(PastimeId,u32)>,pastime:PastimeId,today:u32)->i64 {
-    let repeats=recent.filter(|(had,day)|*had==pastime&&today.saturating_sub(*day)<u32::from(rules.fresh_days)).count();
-    (1000-i64::from(rules.stale_per_repeat)*i64::try_from(repeats).expect("few pastimes are remembered")).max(i64::from(rules.stale_floor))
-}
-/// What a pastime is to one person at one place on one day: how much they enjoy it and
-/// how fresh it is to them, permille of the ordinary; whether someone warm is at it too;
-/// how comfortable the place is; and whether a feast day adds to it.
-pub(crate) struct Occasion {pub enjoys:i64,pub fresh:i64,pub company:bool,pub comfort:u8,pub feast:bool}
-/// What `minutes` of a pastime eases, in thousandths of a point of stress, so that someone
-/// comparing two pastimes sees differences a whole point would hide.
-pub(crate) fn eases(rules:&LeisureDef,pastime:&PastimeDef,minutes:u32,occasion:&Occasion)->i64 {
-    let Occasion {enjoys,fresh,company,comfort,feast}=*occasion;
-    let mut worth=i64::from(pastime.eases_per_hour)*i64::from(minutes)*1000;
-    for share in [enjoys,fresh,1000+if company {i64::from(rules.company_bonus)} else {0},1000+i64::from(comfort)*i64::from(rules.comfort_step),1000+if feast {i64::from(rules.feast_bonus)} else {0}] {worth=mul_div(worth,share,1000);}
-    mul_div(worth,1,60)
-}
-/// Whether a pastime is ever had in company: one had alone is worth no more for it.
-pub(crate) fn shared(pastime:&PastimeDef)->bool {pastime.company!=Company::Alone}
 /// Puts the words a chronicle kind of leisure asks for into its text: the trait, pastime
 /// or feast day the event's value names.
 pub fn leisure_words(content:&Content,text:&mut String,value:i32) {
@@ -140,7 +109,7 @@ struct Place {fee:u32,comfort:u8}
 
 impl World {
     pub(crate) fn observe_leisure(&self,player:&Player)->LeisureStatus {
-        let (leisure,today)=(&player.leisure,self.time.day());
+        let (leisure,today)=(&player.nerve.leisure,self.time.day());
         LeisureStatus {lifestyle:leisure.lifestyle.iter().map(|&(kind,level)|SheetTrait {kind,level}).collect(),recent:leisure.recent.iter().map(|had|PastimeDone {pastime:had.pastime,day:had.day}).collect(),
             minutes_today:if leisure.minutes.0==today {leisure.minutes.1} else {0},withdrawn_until:Some(leisure.withdrawn_until).filter(|until|*until>today),mourning_until:Some(leisure.mourning_until).filter(|until|*until>today),
             outing:leisure.outing.filter(|(_,_,until)|*until>self.time).map(|(pastime,with,until)|OutingStatus {pastime,with,until}),asked_day:leisure.asked_day}
@@ -166,7 +135,7 @@ impl World {
         }
     }
     /// Whether someone's nerve has broken and still keeps them to themselves.
-    pub(crate) fn withdrawn(&self,player:&Player)->bool {player.leisure.withdrawn_until>self.time.day()}
+    pub(crate) fn withdrawn(&self,player:&Player)->bool {player.nerve.leisure.withdrawn_until>self.time.day()}
 
     // ── The day ──────────────────────────────────────────────────────────────
 
@@ -183,13 +152,13 @@ impl World {
         for raw in 0..self.players.len() {
             if !self.players[raw].is_alive() {continue;}
             let id=self.players[raw].id;
-            let shaken=shaken_at.is_some_and(|base|i32::from(self.players[raw].stress)>=self.stat(id,Stat::ShakenAt,base));
+            let shaken=shaken_at.is_some_and(|base|i32::from(self.players[raw].nerve.stress)>=self.stat(id,Stat::ShakenAt,base));
             let here=content.locations[self.players[raw].body.location.index()].kind;
             let player=&mut self.players[raw];
-            player.leisure.days=player.leisure.days.saturating_add(1);
-            if shaken {player.leisure.shaken_days=player.leisure.shaken_days.saturating_add(1);}
+            player.nerve.leisure.days=player.nerve.leisure.days.saturating_add(1);
+            if shaken {player.nerve.leisure.shaken_days=player.nerve.leisure.shaken_days.saturating_add(1);}
             // A clear day is felt by whoever is out under it as it begins.
-            if self.weather==Weather::Clear&&here==LocationKind::Field {player.stress=player.stress.saturating_sub(rules.clear_eases);}
+            if self.weather==Weather::Clear&&here==LocationKind::Field {player.nerve.stress=player.nerve.stress.saturating_sub(rules.clear_eases);}
             let held:Vec<ConditionId>=player.conditions.iter().map(|held|held.kind).collect();
             for &(condition,cause) in &rules.daily {if held.contains(&condition) {self.strain(id,cause);}}
             if held.iter().any(|kind|content.habits.iter().any(|habit|habit.without==*kind)) {self.strain(id,StressCause::Craving);}
@@ -230,11 +199,11 @@ impl World {
     /// and nowhere else: the cause's authored amount, scaled by how hard things land on
     /// this person and how hard this cause does.
     pub fn strain(&mut self,player:PlayerId,cause:StressCause) {self.strain_by(player,cause,i64::from(self.content.leisure.strain_of(cause)));}
-    fn strain_by(&mut self,player:PlayerId,cause:StressCause,amount:i64) {
+    pub(crate) fn strain_by(&mut self,player:PlayerId,cause:StressCause,amount:i64) {
         if amount<=0||!self.players[player.index()].is_alive() {return;}
         let felt=mul_div(mul_div(amount,self.rate(player,Stat::StressGain),1000),self.rate(player,Stat::StressGainFrom(cause)),1000);
         let top=i64::from(self.stress_top());
-        let stress=&mut self.players[player.index()].stress;
+        let stress=&mut self.players[player.index()].nerve.stress;
         *stress=u16::try_from((i64::from(*stress)+felt).min(top.max(i64::from(*stress)))).expect("stress fits");
         self.settle_nerve(player);
     }
@@ -249,14 +218,14 @@ impl World {
     /// Whether the day's fade passes this person by: they mourn, or want something they depend on.
     pub(crate) fn stress_held(&self,id:PlayerId)->bool {
         let (player,today)=(&self.players[id.index()],self.time.day());
-        today<player.leisure.mourning_until||player.habits.iter().any(|known|{
+        today<player.nerve.leisure.mourning_until||player.habits.iter().any(|known|{
             let habit=&self.content.habits[known.kind.index()];
             let dry=today.saturating_sub(known.last_use_day);
             known.level.saturating_sub(habit.fade_per_day)>=habit.dependence_at&&dry>=2&&dry<u32::from(habit.dry_days_to_clear)
         })
     }
     /// Whether a promise to be somewhere found this person there when its time ran out.
-    fn came(&self,commitment:CommitmentId,who:PlayerId)->bool {self.commitments[commitment.index()].location==Some(self.players[who.index()].body.location)}
+    fn came(&self,commitment:CommitmentId,who:PlayerId)->bool {self.standing.commitments[commitment.index()].location==Some(self.players[who.index()].body.location)}
     /// Someone's word was broken: it weighs on whoever broke it and on whoever kept
     /// theirs, and a plan to spend time together that came to nothing is told as that.
     /// Nothing weighs on someone who came and was failed along with the one who did not,
@@ -264,9 +233,7 @@ impl World {
     pub(crate) fn word_broken(&mut self,commitment:CommitmentId,by:PlayerId,others:&[PlayerId],reason:&BreakReason) {
         let absent=*reason==BreakReason::NoShow;
         if absent&&self.came(commitment,by) {return;}
-        self.strain(by,if *reason==BreakReason::InsufficientCol {StressCause::Debt} else {StressCause::Betrayed});
-        for &other in others {if !absent||self.came(commitment,other) {self.strain(other,StressCause::Betrayed);}}
-        let (pastime,location)=match &self.commitments[commitment.index()] {
+        let (pastime,location)=match &self.standing.commitments[commitment.index()] {
             Commitment {proposal:Proposal::Outing {pastime,at,..},..}=>(i32::from(pastime.0),*at),
             Commitment {proposal:Proposal::Spar {at,..},..}=>match self.content.pastimes.iter().find(|pastime|pastime.needs==Some(PastimeNeed::Partner)) {Some(bout)=>(i32::from(bout.id.0),*at),None=>return},
             _=>return,
@@ -287,9 +254,8 @@ impl World {
             let id=player.id;
             // From the cause's own amount, for a tie just warm enough, to the most for the warmest there can be.
             let amount=base+mul_div((i64::from(grief.warmest)-base).max(0),warmth-i64::from(grief.from),(1000-i64::from(grief.from)).max(1));
-            self.players[raw].leisure.mourning_until=today+u32::from(grief.days)+1;
+            self.players[raw].nerve.leisure.mourning_until=today+u32::from(grief.days)+1;
             self.record(ChronicleName::Grief,vec![id,dead],location,None,None,i32::try_from(amount).expect("a grief fits"));
-            self.strain_by(id,StressCause::FriendDied,amount);
             if !self.withdrawn(&self.players[raw]) {self.apply_condition(id,grief.condition,1);}
             self.apply_drift(id,DriftName::Bereaved);
         }
@@ -305,13 +271,13 @@ impl World {
     /// and they keep to town for some days; short of that they are worn down.
     fn settle_nerve(&mut self,id:PlayerId) {
         let content=self.content.clone();
-        let (rules,today,stress)=(&content.leisure,self.time.day(),self.players[id.index()].stress);
+        let (rules,today,stress)=(&content.leisure,self.time.day(),self.players[id.index()].nerve.stress);
         let withdrawn=self.withdrawn(&self.players[id.index()]);
         if let Some(broken)=&rules.broken&&stress>=broken.at&&!withdrawn {
-            self.players[id.index()].leisure.withdrawn_until=today+u32::from(broken.days)+1;
+            self.players[id.index()].nerve.leisure.withdrawn_until=today+u32::from(broken.days)+1;
             self.apply_condition(id,broken.condition,1);
             self.record(ChronicleName::NerveBroken,vec![id],self.players[id.index()].body.location,None,None,i32::from(stress));
-        } else if let Some(worn)=&rules.worn_down&&stress>=worn.at&&!withdrawn&&today>=self.players[id.index()].leisure.mourning_until&&!self.holds(id,worn.condition) {
+        } else if let Some(worn)=&rules.worn_down&&stress>=worn.at&&!withdrawn&&today>=self.players[id.index()].nerve.leisure.mourning_until&&!self.holds(id,worn.condition) {
             self.apply_condition(id,worn.condition,1);
         }
     }
@@ -322,16 +288,16 @@ impl World {
     fn nerve_day(&mut self,id:PlayerId) {
         let content=self.content.clone();
         let (rules,today)=(&content.leisure,self.time.day());
-        let leisure=&self.players[id.index()].leisure;
+        let leisure=&self.players[id.index()].nerve.leisure;
         let (withdrawn_until,mourning)=(leisure.withdrawn_until,today<leisure.mourning_until);
         if let Some(broken)=&rules.broken&&withdrawn_until>0 {
             if today<withdrawn_until {self.apply_condition(id,broken.condition,1);return;}
-            if self.players[id.index()].stress>=broken.at {
+            if self.players[id.index()].nerve.stress>=broken.at {
                 // Still at the top: the days begin again, and nothing new is told of it.
-                self.players[id.index()].leisure.withdrawn_until=today+u32::from(broken.days)+1;self.apply_condition(id,broken.condition,1);return;
+                self.players[id.index()].nerve.leisure.withdrawn_until=today+u32::from(broken.days)+1;self.apply_condition(id,broken.condition,1);return;
             }
-            self.players[id.index()].leisure.withdrawn_until=0;
-            self.record(ChronicleName::NerveMended,vec![id],self.players[id.index()].body.location,None,None,i32::from(self.players[id.index()].stress));
+            self.players[id.index()].nerve.leisure.withdrawn_until=0;
+            self.record(ChronicleName::NerveMended,vec![id],self.players[id.index()].body.location,None,None,i32::from(self.players[id.index()].nerve.stress));
         }
         self.settle_nerve(id);
         if self.withdrawn(&self.players[id.index()]) {return;}
@@ -344,9 +310,9 @@ impl World {
         let content=self.content.clone();
         let (rules,today,player)=(&content.leisure,self.time.day(),&self.players[id.index()]);
         let Some(good)=&rules.good_spirits else {return;};
-        let pleased=player.leisure.recent.last().is_some_and(|had|had.day+1>=today);
+        let pleased=player.nerve.leisure.recent.last().is_some_and(|had|had.day+1>=today);
         let wanting=player.conditions.iter().any(|held|rules.unfed.contains(&held.kind)||rules.unrested.contains(&held.kind));
-        if player.stress<good.at&&pleased&&!wanting&&player.body.fatigue<content.tuning.fatigue_penalty_at&&today>=player.leisure.mourning_until&&self.mood_is_free(id,good.condition) {self.apply_condition(id,good.condition,1);}
+        if player.nerve.stress<good.at&&pleased&&!wanting&&player.body.fatigue<content.tuning.fatigue_penalty_at&&today>=player.nerve.leisure.mourning_until&&self.mood_is_free(id,good.condition) {self.apply_condition(id,good.condition,1);}
     }
 
     // ── Pastimes ─────────────────────────────────────────────────────────────
@@ -428,12 +394,12 @@ impl World {
     pub(in crate::life) fn company_at(&self,id:PlayerId,pastime:PastimeId,since:SimTime)->Option<PlayerId> {
         let (me,from)=(&self.players[id.index()],self.content.leisure.company_from);
         me.relations.iter().filter(|tie|tie.friend||tie.affinity.get()>=from).map(|tie|&self.players[tie.to.index()]).find(|other|other.is_alive()&&other.body.location==me.body.location
-            &&(other.activity.as_ref().and_then(|activity|self.pastime_of(&activity.action))==Some(pastime)||other.leisure.last.is_some_and(|(theirs,at,ended)|theirs==pastime&&at==me.body.location&&ended>=since))).map(|other|other.id)
+            &&(other.activity.as_ref().and_then(|activity|self.pastime_of(&activity.action))==Some(pastime)||other.nerve.leisure.last.is_some_and(|(theirs,at,ended)|theirs==pastime&&at==me.body.location&&ended>=since))).map(|other|other.id)
     }
     /// How much `id` enjoys a pastime, permille of the ordinary.
     pub fn enjoys(&self,id:PlayerId,pastime:&PastimeDef)->i64 {
         let player=&self.players[id.index()];
-        enjoyment(&self.content,pastime,|kind|player.sheet.traits.iter().chain(&player.leisure.lifestyle).find(|held|held.0==kind).map_or(0,|held|held.1),|axis|player.traits.get(&axis).copied(),|stat,base|self.stat(id,stat,base))
+        enjoyment(&self.content,pastime,|kind|player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).find(|held|held.0==kind).map_or(0,|held|held.1),|axis|player.traits.get(&axis).copied(),|stat,base|self.stat(id,stat,base))
     }
     /// Someone has had `minutes` of a pastime: stress eases, the pastime leaves its
     /// condition and gives what it also gives, and it is remembered and counted. With
@@ -443,13 +409,13 @@ impl World {
     pub(in crate::life) fn had(&mut self,id:PlayerId,pastime:&PastimeDef,minutes:u32,comfort:u8,with:Option<PlayerId>,at_leisure:bool) {
         let content=self.content.clone();
         let (rules,today,taste)=(&content.leisure,self.time.day(),content.taste(pastime.id));
-        let fresh=freshness(rules,self.players[id.index()].leisure.recent.iter().map(|had|(had.pastime,had.day)),pastime.id,today);
+        let fresh=freshness(rules,self.players[id.index()].nerve.leisure.recent.iter().map(|had|(had.pastime,had.day)),pastime.id,today);
         let feast=taste.is_some_and(|taste|taste.feast)&&content.feast_on(today).is_some();
         let eased=mul_div(eases(rules,pastime,minutes,&Occasion {enjoys:self.enjoys(id,pastime),fresh,company:with.is_some(),comfort,feast}),1,1000);
         let here=self.players[id.index()].body.location;
         let player=&mut self.players[id.index()];
-        player.stress=u16::try_from((i64::from(player.stress)-eased).max(0)).expect("stress fits");
-        let leisure=&mut player.leisure;
+        player.nerve.stress=u16::try_from((i64::from(player.nerve.stress)-eased).max(0)).expect("stress fits");
+        let leisure=&mut player.nerve.leisure;
         if leisure.recent.len()>=RECENT_PASTIMES {leisure.recent.remove(0);}
         leisure.recent.push(Had {pastime:pastime.id,day:today});
         leisure.last=Some((pastime.id,here,self.time));
@@ -461,7 +427,7 @@ impl World {
         if leisure.outing.is_some_and(|(planned,..)|planned==pastime.id) {leisure.outing=None;}
         // Good spirits are for whoever is easy in themselves, which is asked below; and
         // nothing had lifts a mood that mourning or a broken nerve has put on someone.
-        let held_mood=self.withdrawn(&self.players[id.index()])||today<self.players[id.index()].leisure.mourning_until;
+        let held_mood=self.withdrawn(&self.players[id.index()])||today<self.players[id.index()].nerve.leisure.mourning_until;
         if let Some(left)=pastime.leaves&&rules.good_spirits.as_ref().is_none_or(|good|good.condition!=left)&&!(held_mood&&content.conditions[left.index()].slot==Some(ConditionSlot::Mood)) {self.apply_condition(id,left,1);}
         match pastime.also_gives.filter(|_|at_leisure) {
             Some(PastimeGift::Skill(skill))=>self.grow_skill_id(id,skill,u16::try_from(mul_div(i64::from(rules.practice_per_hour),i64::from(minutes),60)).expect("practice fits")),
@@ -484,7 +450,7 @@ impl World {
     fn count_toward(&mut self,id:PlayerId,rule:usize,amount:u16) {
         let (today,unit)=(self.time.day(),self.content.lifestyles[rule].unit);
         let key=u8::try_from(rule).expect("a pack has few lifestyle rules");
-        let earning=&mut self.players[id.index()].leisure.earning;
+        let earning=&mut self.players[id.index()].nerve.leisure.earning;
         let at=match earning.binary_search_by_key(&key,|entry|entry.rule) {Ok(at)=>at,Err(at)=>{earning.insert(at,Earning {rule:key,days:0,count:0,last_day:today});at}};
         let entry=&mut earning[at];
         let new_day=entry.days==0||entry.last_day!=today;
@@ -506,7 +472,7 @@ impl World {
     fn recognise(&mut self,id:PlayerId,rule:usize) {
         let def=&self.content.lifestyles[rule];
         let (earns,key)=(def.earns,u8::try_from(rule).expect("a pack has few lifestyle rules"));
-        let leisure=&mut self.players[id.index()].leisure;
+        let leisure=&mut self.players[id.index()].nerve.leisure;
         let level=leisure.earning.iter().find(|entry|entry.rule==key).map_or(0,|entry|level_reached(def,entry.count));
         let held=leisure.level(earns);
         if level==held {return;}
@@ -522,14 +488,14 @@ impl World {
         let content=self.content.clone();
         let (fade,today)=(u32::from(content.leisure.lifestyle_fade_days),self.time.day());
         if fade==0 {return;}
-        for at in 0..self.players[id.index()].leisure.earning.len() {
-            let entry=self.players[id.index()].leisure.earning[at];
+        for at in 0..self.players[id.index()].nerve.leisure.earning.len() {
+            let entry=self.players[id.index()].nerve.leisure.earning[at];
             let def=&content.lifestyles[usize::from(entry.rule)];
             let level=level_reached(def,entry.count);
             if !def.fades||level==0||today.saturating_sub(entry.last_day)<fade {continue;}
             // Back to where the level below began; from the first level, to half of what it took.
             let fallen=if level>1 {threshold(def,level-1)} else {threshold(def,1)/2};
-            let kept=&mut self.players[id.index()].leisure.earning[at];
+            let kept=&mut self.players[id.index()].nerve.leisure.earning[at];
             kept.count=u16::try_from(fallen).expect("a count that was reached fits");kept.last_day=today;
             self.recognise(id,usize::from(entry.rule));
         }
@@ -544,7 +510,7 @@ impl World {
         let from=self.chronicle.partition_point(|event|event.time<since);
         // A promise the rules failed for someone who had come to keep it is not theirs to answer for.
         let blameless=|event:&crate::state::ChronicleEvent,actor:PlayerId|event.commitment.is_some_and(|id|{
-            let commitment=&self.commitments[id.index()];
+            let commitment=&self.standing.commitments[id.index()];
             commitment.location==Some(event.location)&&commitment.obligations.iter().filter(|obligation|obligation.who==actor).all(|obligation|obligation.status==OStatus::Broken(BreakReason::NoShow))
         });
         let happened:Vec<(ChronicleKindId,PlayerId)>=self.chronicle[from..].iter().filter(|event|event.time<now).filter_map(|event|event.actors.first().map(|actor|(event,*actor))).filter(|(event,actor)|!blameless(event,*actor)).map(|(event,actor)|(event.kind,actor)).collect();
@@ -553,7 +519,7 @@ impl World {
             for (rule,def) in content.lifestyles.iter().enumerate() {
                 if def.lost_by==Some(kind) {
                     let key=u8::try_from(rule).expect("a pack has few lifestyle rules");
-                    if let Some(entry)=self.players[actor.index()].leisure.earning.iter_mut().find(|entry|entry.rule==key) {entry.count=0;}
+                    if let Some(entry)=self.players[actor.index()].nerve.leisure.earning.iter_mut().find(|entry|entry.rule==key) {entry.count=0;}
                     self.recognise(actor,rule);
                 }
                 if def.source==LifestyleSource::Event(kind) {self.count_toward(actor,rule,1);}
@@ -571,19 +537,19 @@ impl World {
         let (today,from)=(self.time.day(),self.content.leisure.company_from);
         for &id in attendees {
             let person=&self.players[id.index()];
-            if person.leisure.company.is_some_and(|(day,_)|day==today) {continue;}
+            if person.nerve.leisure.company.is_some_and(|(day,_)|day==today) {continue;}
             let with=person.relations.iter().filter(|tie|tie.friend||tie.affinity.get()>=from).map(|tie|tie.to).find(|other|attendees.contains(other));
-            if let Some(with)=with {self.players[id.index()].leisure.company=Some((today,with));}
+            if let Some(with)=with {self.players[id.index()].nerve.leisure.company=Some((today,with));}
         }
     }
     /// How someone spent the feast day that has ended: in company at something, or alone, which is felt.
     fn feast_kept(&mut self,id:PlayerId,day:u32,feast:FeastDayId) {
         let player=&self.players[id.index()];
         let location=player.body.location;
-        match player.leisure.company.filter(|(kept,_)|*kept==day) {
+        match player.nerve.leisure.company.filter(|(kept,_)|*kept==day) {
             // Two who kept it together are told of once.
-            Some((_,with))=>if id<with||self.players[with.index()].leisure.company!=Some((day,id)) {self.record(ChronicleName::FeastKept,vec![id,with],location,None,None,i32::from(feast.0));},
-            None=>{self.record(ChronicleName::FeastAlone,vec![id],location,None,None,i32::from(feast.0));self.strain(id,StressCause::Alone);},
+            Some((_,with))=>if id<with||self.players[with.index()].nerve.leisure.company!=Some((day,id)) {self.record(ChronicleName::FeastKept,vec![id,with],location,None,None,i32::from(feast.0));},
+            None=>{self.record(ChronicleName::FeastAlone,vec![id],location,None,None,i32::from(feast.0));},
         }
     }
     /// The vistas a search of the place finds: whoever finds one knows of it, and can tell of it.
@@ -610,13 +576,13 @@ impl World {
     /// Puts to someone a plan to be at a place together in a window: both are to be there.
     fn propose_together(&mut self,from:PlayerId,to:PlayerId,proposal:Proposal,at:LocationId,window:&Window)->Result<(),Failure> {
         if window.start>window.end||window.end<=self.time||at.index()>=self.content.locations.len() {return Err(Failure::InvalidParams);}
-        let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
+        let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
         let duty=|who|Obligation {who,duty:Duty::BePresent,status:OStatus::Pending};
-        crate::world::room_for_one(&mut self.commitments);
-        self.commitments.push(Commitment {id,created:self.time,created_by:from,recipient:to,proposal,window:window.clone(),location:Some(at),obligations:vec![duty(from),duty(to)],phase:CPhase::Proposed,via:None});
+        crate::world::room_for_one(&mut self.standing.commitments);
+        self.standing.commitments.push(Commitment {id,created:self.time,created_by:from,recipient:to,proposal,window:window.clone(),location:Some(at),obligations:vec![duty(from),duty(to)],phase:CPhase::Proposed,via:None});
         self.compact_commitment_refs(from);self.compact_commitment_refs(to);
-        self.players[from.index()].commitments.push(id);self.players[to.index()].commitments.push(id);
-        self.players[from.index()].leisure.asked_day=Some(self.time.day());
+        self.players[from.index()].standing.commitments.push(id);self.players[to.index()].standing.commitments.push(id);
+        self.players[from.index()].nerve.leisure.asked_day=Some(self.time.day());
         self.send_proposal_message(from,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
         self.record(ChronicleName::CommitmentProposed,vec![from,to],self.players[from.index()].body.location,None,Some(id),0);
@@ -625,7 +591,7 @@ impl World {
     /// Both have come to where they said they would, in time. An outing is kept, and
     /// theirs to have; a bout is fought there and then.
     pub(crate) fn settle_leisure(&mut self,id:CommitmentId) {
-        let commitment=self.commitments[id.index()].clone();
+        let commitment=self.standing.commitments[id.index()].clone();
         let (pair,location)=([commitment.created_by,commitment.recipient],self.players[commitment.created_by.index()].body.location);
         for index in 0..commitment.obligations.len() {self.terminal_obligation(id,index,OStatus::Met);}
         match commitment.proposal {
@@ -634,7 +600,7 @@ impl World {
                 let until=self.time.plus_minutes(u32::from(self.content.leisure.outing_window_minutes));
                 for (who,with) in [(pair[0],pair[1]),(pair[1],pair[0])] {
                     if self.content.runtime.rel_rule(RelRuleName::Outing).is_some() {self.relation_effect(who,with,RelRuleName::Outing,event,Some(id));}
-                    self.players[who.index()].leisure.outing=Some((pastime,with,until));
+                    self.players[who.index()].nerve.leisure.outing=Some((pastime,with,until));
                 }
             },
             Proposal::Spar {..}=>self.spar(pair,location,id),
@@ -671,7 +637,7 @@ impl World {
     pub(crate) fn validate_leisure(&self)->Result<(),String> {
         let content=&self.content;
         for player in &self.players {
-            let leisure=&player.leisure;
+            let leisure=&player.nerve.leisure;
             if leisure.recent.len()>RECENT_PASTIMES||leisure.recent.iter().any(|had|had.pastime.index()>=content.pastimes.len()||had.day>self.time.day()) {return Err("remembered pastimes violated".into());}
             if leisure.earning.windows(2).any(|pair|pair[0].rule>=pair[1].rule)||leisure.earning.iter().any(|entry|usize::from(entry.rule)>=content.lifestyles.len()||entry.last_day>self.time.day()) {return Err("lifestyle counts violated".into());}
             if leisure.lifestyle.windows(2).any(|pair|pair[0].0>=pair[1].0) {return Err("lifestyle traits out of order".into());}
@@ -692,6 +658,7 @@ pub(crate) struct Bout {pub winner:Option<PlayerId>,pub fight:Option<FightId>}
 
 #[cfg(test)]
 mod tests {
+    use a2_content::{Company, LeisureDef};
     use super::*;
     use a2_base::time::{MINUTES_PER_DAY, T0_MINUTE_OF_DAY};
     use a2_base::Signed;
@@ -761,7 +728,7 @@ mod tests {
         c.floor_lives.push(FloorLifeDef {floor:1,weather:vec![(Weather::Clear,600),(Weather::Rain,400)],weather_note:String::new(),scarce:None,tempering_keys:Vec::new()});
         c.feast_days.push(FeastDayDef {id:FeastDayId(0),name:"midwinter".into(),title:"Midwinter".into(),day_of_year:20,describe:String::new(),served:ItemKindId(1)});
         for name in ["nerve-broken","nerve-mended","lifestyle-earned","lifestyle-lost","outing-kept","outing-broken","spar","feast-kept","feast-alone","grief","vista-found","commitment-proposed","commitment-kept","commitment-broken","commitment-void"] {
-            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});
+            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
         }
         for (name,affinity) in [("commitment-kept",0),("commitment-broken",0),("outing",30),("spar",10)] {c.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity,respect:0,familiarity:0,memory:false});}
         let chronicle=|name:&str|c.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
@@ -818,7 +785,7 @@ mod tests {
         world.chronicle.iter().filter(|event|event.kind==kind).map(|event|(event.actors.clone(),event.value)).collect()
     }
     fn holds(world:&World,id:PlayerId,condition:ConditionId)->bool {world.players[id.index()].conditions.iter().any(|held|held.kind==condition)}
-    fn stresses(world:&World)->Vec<u16> {world.players.iter().map(|player|player.stress).collect()}
+    fn stresses(world:&World)->Vec<u16> {world.players.iter().map(|player|player.nerve.stress).collect()}
     fn fade(world:&World)->u16 {u16::try_from(world.bridge().stress_fade).unwrap()}
     /// Puts a plan to someone and has them take it up.
     /// A promise between two people that nothing settles while a test runs, for events that must name one.
@@ -828,9 +795,49 @@ mod tests {
     }
     fn agreed(world:&mut World,from:PlayerId,to:PlayerId,proposal:Proposal)->CommitmentId {
         world.propose(from,to,proposal,None).unwrap();
-        let message=*world.players[to.index()].inbox.last().unwrap();
+        let message=*world.players[to.index()].standing.inbox.last().unwrap();
         world.reply(to,message,true).unwrap();
-        world.messages[message.index()].commitment
+        world.standing.messages[message.index()].commitment
+    }
+
+    #[test]
+    fn recorded_promise_strain_equals_the_previous_resolver_order_for_every_break_reason() {
+        for reason in [BreakReason::NoShow,BreakReason::GoodsUnavailable,BreakReason::InsufficientCol,BreakReason::LeftEarly] {
+            for (breaker_came,wronged_came) in [(false,false),(false,true),(true,false),(true,true)] {
+                let mut current=world(2);
+                let promise=standing(&mut current,P[0],P[1]);
+                current.players[0].body.location=if breaker_came {TOWN} else {FIELD};
+                current.players[1].body.location=if wronged_came {TOWN} else {FIELD};
+                let top=current.stress_top();
+                for person in &mut current.players {person.nerve.stress=top-5;}
+                // A person may owe several duties. The terminated duty supplies its own reason.
+                current.standing.commitments[promise.index()].obligations=vec![
+                    Obligation {who:P[0],duty:Duty::BePresent,status:OStatus::Met},
+                    Obligation {who:P[0],duty:Duty::Pay(10),status:OStatus::Broken(reason.clone())},
+                    Obligation {who:P[1],duty:Duty::BePresent,status:OStatus::Met},
+                ];
+                let mut previous=current.clone();
+                let kind=previous.content.runtime.chronicle(ChronicleName::CommitmentBroken).unwrap();
+                std::sync::Arc::make_mut(&mut previous.content).chronicle_kinds[kind.index()].consequences.clear();
+                let status=OStatus::Broken(reason.clone());
+                current.record_obligation(ChronicleName::CommitmentBroken,vec![P[0],P[1]],current.players[0].body.location,promise,&status);
+                previous.record(ChronicleName::CommitmentBroken,vec![P[0],P[1]],previous.players[0].body.location,None,Some(promise),0);
+                if reason!=BreakReason::NoShow||!breaker_came {
+                    previous.strain(P[0],if reason==BreakReason::InsufficientCol {StressCause::Debt} else {StressCause::Betrayed});
+                    if reason!=BreakReason::NoShow||wronged_came {previous.strain(P[1],StressCause::Betrayed);}
+                }
+                assert_eq!(current.players,previous.players,"{reason:?}, breaker came={breaker_came}, wronged came={wronged_came}");
+                assert_eq!(current.chronicle,previous.chronicle,"nested nerve events retain their order");
+            }
+        }
+    }
+
+    #[test]
+    fn recording_a_promise_event_without_terminating_a_duty_does_not_apply_conditional_strain() {
+        let mut world=world(2);
+        let promise=standing(&mut world,P[0],P[1]);
+        world.record(ChronicleName::CommitmentBroken,vec![P[0],P[1]],TOWN,None,Some(promise),0);
+        assert_eq!(stresses(&world),[0,0]);
     }
 
     #[test]
@@ -838,13 +845,13 @@ mod tests {
         let mut world=world(3);
         world.strain(P[0],StressCause::Betrayed);
         world.strain(P[0],StressCause::Fear);
-        assert_eq!(world.players[0].stress,15,"a cause the pack does not weigh puts nothing on anyone");
+        assert_eq!(world.players[0].nerve.stress,15,"a cause the pack does not weigh puts nothing on anyone");
         world.players[1].sheet.traits.push((SCARRED,1));
         world.strain(P[0],StressCause::NearDeath);world.strain(P[1],StressCause::NearDeath);
         assert_eq!(stresses(&world),[35,10,0],"a cause lands as hard as this person takes that cause");
         world.players[2].life=Life::Dead {at:world.time,event:EventId(0)};
         world.strain(P[2],StressCause::SawDeath);
-        assert_eq!(world.players[2].stress,0);
+        assert_eq!(world.players[2].nerve.stress,0);
         assert!(told(&world,ChronicleName::NerveBroken).is_empty());
     }
 
@@ -852,11 +859,11 @@ mod tests {
     fn stress_wears_a_person_down_and_at_the_top_breaks_their_nerve_for_some_days() {
         let mut world=world(2);
         let (top,fade)=(world.stress_top(),fade(&world));
-        world.players[0].stress=top-30;
+        world.players[0].nerve.stress=top-30;
         world.strain(P[0],StressCause::Betrayed);
         assert!(holds(&world,P[0],WORN)&&!world.withdrawn(&world.players[0]));
         world.strain(P[0],StressCause::SawDeath);
-        assert_eq!(world.players[0].stress,top,"stress stops at the top of its scale");
+        assert_eq!(world.players[0].nerve.stress,top,"stress stops at the top of its scale");
         assert!(holds(&world,P[0],BROKEN)&&!holds(&world,P[0],WORN));
         assert_eq!(told(&world,ChronicleName::NerveBroken),[(vec![P[0]],i32::from(top))]);
         assert_eq!(world.observe(P[0]).me.leisure.withdrawn_until,Some(3));
@@ -869,7 +876,7 @@ mod tests {
         }
         assert!(told(&world,ChronicleName::NerveMended).is_empty());
         next_day(&mut world);
-        assert_eq!((world.players[0].stress,world.withdrawn(&world.players[0])),(top-3*fade,false));
+        assert_eq!((world.players[0].nerve.stress,world.withdrawn(&world.players[0])),(top-3*fade,false));
         assert_eq!(told(&world,ChronicleName::NerveMended),[(vec![P[0]],i32::from(top-3*fade))]);
         assert_eq!(world.observe(P[0]).me.leisure.withdrawn_until,None);
         world.validate_leisure().unwrap();
@@ -878,9 +885,9 @@ mod tests {
     #[test]
     fn a_nerve_still_at_the_top_when_its_days_are_done_stays_broken() {
         let mut world=world(1);
-        world.players[0].stress=world.stress_top();world.strain(P[0],StressCause::Betrayed);
-        for _ in 0..3 {world.players[0].stress=world.stress_top()+fade(&world);next_day(&mut world);}
-        assert_eq!((world.players[0].leisure.withdrawn_until,told(&world,ChronicleName::NerveMended).len(),told(&world,ChronicleName::NerveBroken).len()),(6,0,1));
+        world.players[0].nerve.stress=world.stress_top();world.strain(P[0],StressCause::Betrayed);
+        for _ in 0..3 {world.players[0].nerve.stress=world.stress_top()+fade(&world);next_day(&mut world);}
+        assert_eq!((world.players[0].nerve.leisure.withdrawn_until,told(&world,ChronicleName::NerveMended).len(),told(&world,ChronicleName::NerveBroken).len()),(6,0,1));
     }
 
     #[test]
@@ -894,13 +901,13 @@ mod tests {
         assert_eq!([0,1,2].map(|at|holds(&world,P[at],GRIEVING)),[true,true,false]);
         assert_eq!(world.observe(P[0]).me.leisure.mourning_until,Some(4));
         let fade=fade(&world);
-        world.players[2].stress=20;
+        world.players[2].nerve.stress=20;
         for day in 1..=3 {
             next_day(&mut world);
             assert_eq!(stresses(&world)[..2],[20,45],"day {day}");
             assert!(holds(&world,P[0],GRIEVING),"day {day}");
         }
-        assert_eq!(world.players[2].stress,20u16.saturating_sub(3*fade),"whoever does not mourn settles as ever");
+        assert_eq!(world.players[2].nerve.stress,20u16.saturating_sub(3*fade),"whoever does not mourn settles as ever");
         next_day(&mut world);
         assert_eq!(stresses(&world)[..2],[20-fade,45-fade]);
         assert_eq!(world.observe(P[0]).me.leisure.mourning_until,None);
@@ -922,22 +929,22 @@ mod tests {
     fn an_hour_of_a_pastime_eases_by_what_it_is_worth_to_this_person_here_and_today() {
         let mut world=world(1);
         let bath=world.content.pastimes[BATH.index()].clone();
-        world.players[0].stress=50;
+        world.players[0].nerve.stress=50;
         act(&mut world,P[0],relax(BATH,1));
         // 14 an hour, in a town's bathhouse (comfort 2, 4% a point): 15.12.
-        assert_eq!((world.players[0].stress,world.players[0].wallet,world.money_sinks),(35,285,15));
+        assert_eq!((world.players[0].nerve.stress,world.players[0].wallet,world.money_sinks),(35,285,15));
         assert!(holds(&world,P[0],CLEAN),"it leaves what it leaves");
-        world.players[0].stress=50;
+        world.players[0].nerve.stress=50;
         act(&mut world,P[0],relax(BATH,1));
         // The second in a day is 15% staler: 12.85.
-        assert_eq!(world.players[0].stress,38);
+        assert_eq!(world.players[0].nerve.stress,38);
         // Two baths make a regular, who likes one a tenth more and then 6% more again.
-        assert_eq!((world.players[0].leisure.lifestyle.clone(),told(&world,ChronicleName::LifestyleEarned)),(vec![(BATH_REGULAR,1)],vec![(vec![P[0]],i32::from(BATH_REGULAR.0))]));
+        assert_eq!((world.players[0].nerve.leisure.lifestyle.clone(),told(&world,ChronicleName::LifestyleEarned)),(vec![(BATH_REGULAR,1)],vec![(vec![P[0]],i32::from(BATH_REGULAR.0))]));
         assert_eq!((world.enjoys(P[0],&bath),world.stat(P[0],Stat::Enjoys(BATH),1000)),(1166,1060));
-        world.players[0].stress=50;
+        world.players[0].nerve.stress=50;
         act(&mut world,P[0],relax(BATH,1));
         // 14 × 1.166 × 0.70 × 1.08 = 12.34.
-        assert_eq!(world.players[0].stress,38);
+        assert_eq!(world.players[0].nerve.stress,38);
         let seen=world.observe(P[0]).me.leisure;
         assert_eq!((seen.recent.len(),seen.minutes_today,seen.lifestyle),(3,180,vec![SheetTrait {kind:BATH_REGULAR,level:1}]));
         world.validate_leisure().unwrap();
@@ -969,9 +976,9 @@ mod tests {
         world.players[0].body.location=FIELD;world.time=SimTime(MINUTES_PER_DAY-T0_MINUTE_OF_DAY+600);
         for pastime in [BATH,DRINKING] {assert_eq!(refused(&mut world,P[0],relax(pastime,1)),Some(Failure::NotAllowedHere));}
         assert_eq!(refused(&mut world,P[0],relax(NAP,1)),Some(Failure::NotAllowedHere),"nobody naps in a field that is still a danger to them");
-        world.players[0].body.level=4;world.players[0].body.fatigue=500;world.players[0].stress=30;
+        world.players[0].body.level=4;world.players[0].body.fatigue=500;world.players[0].nerve.stress=30;
         act(&mut world,P[0],relax(NAP,1));
-        assert_eq!((world.players[0].stress,world.players[0].body.fatigue),(24,350),"a nap rests as well as eases");
+        assert_eq!((world.players[0].nerve.stress,world.players[0].body.fatigue),(24,350),"a nap rests as well as eases");
         world.time=SimTime(2*MINUTES_PER_DAY-T0_MINUTE_OF_DAY+1200);
         assert_eq!(refused(&mut world,P[0],relax(NAP,1)),Some(Failure::NotAllowedHere),"nor by night");
         assert!(world.players[0].activity.is_none());
@@ -986,7 +993,7 @@ mod tests {
         // The loft has a bath and no kitchen: the town's kitchen is no kitchen of one's own.
         let comfort=world.home_comfort(P[0]);
         assert_eq!(offers(&world),[PastimeOffer {pastime:BATH,fee:0,comfort},PastimeOffer {pastime:DRINKING,fee:24,comfort:2},PastimeOffer {pastime:EVENING_IN,fee:0,comfort}]);
-        world.players[0].stress=30;
+        world.players[0].nerve.stress=30;
         act(&mut world,P[0],relax(BATH,1));
         assert_eq!((world.players[0].wallet,world.money_sinks),(300,0));
         world.players[0].body.location=FIELD;
@@ -1004,23 +1011,23 @@ mod tests {
         assert_eq!(world.players[0].beliefs.iter().filter(|belief|belief.key.kind==vista).map(|belief|(belief.key.a,belief.value)).collect::<Vec<_>>(),[(u32::from(FIELD.0),1)]);
         assert_eq!(world.observe(P[0]).here.life.leisure.pastimes,[PastimeOffer {pastime:WALK,fee:0,comfort:0}]);
         assert!(world.observe(P[1]).here.life.leisure.pastimes.is_empty(),"someone who does not know of it sees nothing there");
-        world.players[0].stress=30;
+        world.players[0].nerve.stress=30;
         act(&mut world,P[0],relax(WALK,1));
-        assert_eq!(world.players[0].stress,21);
+        assert_eq!(world.players[0].nerve.stress,21);
     }
 
     #[test]
     fn someone_warm_at_the_same_thing_in_the_same_place_is_company() {
         let mut world=world(3);
         warm(&mut world,P[0],P[1]);
-        for player in &mut world.players {player.stress=60;}
+        for player in &mut world.players {player.nerve.stress=60;}
         for id in [P[1],P[2]] {begin(&mut world,id,relax(DRINKING,2));}
         act(&mut world,P[0],relax(DRINKING,2));
         world.complete_episode(P[1]);world.complete_episode(P[2]);
         // 12 an hour for two hours in a tavern is 25.92; a quarter more in company is 32.4.
         assert_eq!(stresses(&world),[28,28,35]);
         let today=world.time.day();
-        assert_eq!(world.players.iter().map(|player|player.leisure.company).collect::<Vec<_>>(),[Some((today,P[1])),Some((today,P[0])),None]);
+        assert_eq!(world.players.iter().map(|player|player.nerve.leisure.company).collect::<Vec<_>>(),[Some((today,P[1])),Some((today,P[0])),None]);
     }
 
     #[test]
@@ -1078,7 +1085,7 @@ mod tests {
             let mut content=pack(2);content.floor_lives[0].weather=vec![(weather,1000)];
             let mut world=world_of(&content);
             world.players[0].body.location=FIELD;
-            for player in &mut world.players {player.stress=30;}
+            for player in &mut world.players {player.nerve.stress=30;}
             next_day(&mut world);
             let fade=fade(&world);
             assert_eq!((world.weather(),stresses(&world)),(weather,vec![30-fade-eased,30-fade]));
@@ -1091,7 +1098,7 @@ mod tests {
         let mut world=world(3);
         warm(&mut world,P[0],P[1]);
         world.time=SimTime(20*MINUTES_PER_DAY-T0_MINUTE_OF_DAY+60);
-        for id in [P[0],P[1]] {world.players[id.index()].stress=60;}
+        for id in [P[0],P[1]] {world.players[id.index()].nerve.stress=60;}
         begin(&mut world,P[1],relax(DRINKING,2));act(&mut world,P[0],relax(DRINKING,2));world.complete_episode(P[1]);
         // The 32.4 of an evening in company, and half again for the day: 48.6.
         assert_eq!(stresses(&world),[12,12,0]);
@@ -1099,7 +1106,7 @@ mod tests {
         next_day(&mut world);
         assert_eq!(told(&world,ChronicleName::FeastKept),[(vec![P[0],P[1]],0)],"two who kept it together are told of once");
         assert_eq!(told(&world,ChronicleName::FeastAlone),[(vec![P[2]],0)]);
-        assert_eq!(world.players[2].stress,6);
+        assert_eq!(world.players[2].nerve.stress,6);
         next_day(&mut world);
         assert_eq!((told(&world,ChronicleName::FeastKept).len(),told(&world,ChronicleName::FeastAlone).len()),(1,1),"the day after a feast is no feast");
     }
@@ -1110,7 +1117,7 @@ mod tests {
         warm(&mut world,P[0],P[1]);
         world.time=SimTime(20*MINUTES_PER_DAY-T0_MINUTE_OF_DAY+60);
         world.sat_together(&[P[0],P[1],P[2]]);
-        assert_eq!(world.players.iter().map(|player|player.leisure.company).collect::<Vec<_>>(),[Some((20,P[1])),Some((20,P[0])),None],"a stranger at the same table is no company");
+        assert_eq!(world.players.iter().map(|player|player.nerve.leisure.company).collect::<Vec<_>>(),[Some((20,P[1])),Some((20,P[0])),None],"a stranger at the same table is no company");
         next_day(&mut world);
         assert_eq!((told(&world,ChronicleName::FeastKept),told(&world,ChronicleName::FeastAlone)),(vec![(vec![P[0],P[1]],0)],vec![(vec![P[2]],0)]));
     }
@@ -1121,16 +1128,16 @@ mod tests {
         world.record(ChronicleName::LastingInjury,vec![P[0]],TOWN,None,None,0);
         world.record(ChronicleName::CommitmentKept,vec![P[1],P[0]],TOWN,None,Some(promise),0);
         next_day(&mut world);
-        assert_eq!(world.players.iter().map(|player|player.leisure.lifestyle.clone()).collect::<Vec<_>>(),[vec![(SCARRED,1)],vec![(OATHKEEPER,1)]]);
+        assert_eq!(world.players.iter().map(|player|player.nerve.leisure.lifestyle.clone()).collect::<Vec<_>>(),[vec![(SCARRED,1)],vec![(OATHKEEPER,1)]]);
         assert_eq!(told(&world,ChronicleName::LifestyleEarned),[(vec![P[0]],i32::from(SCARRED.0)),(vec![P[1]],i32::from(OATHKEEPER.0))]);
         assert_eq!(world.stat(P[0],Stat::StressGainFrom(StressCause::NearDeath),1000),500,"a way of life modifies stats as any trait does");
         // Something that happens as the day turns is read the day after, and never twice.
         world.record(ChronicleName::LastingInjury,vec![P[0]],TOWN,None,None,0);
         next_day(&mut world);next_day(&mut world);
-        assert_eq!(world.players[0].leisure.earning.iter().map(|entry|entry.count).collect::<Vec<_>>(),[2]);
+        assert_eq!(world.players[0].nerve.leisure.earning.iter().map(|entry|entry.count).collect::<Vec<_>>(),[2]);
         world.record(ChronicleName::CommitmentBroken,vec![P[1],P[0]],TOWN,None,Some(promise),0);
         next_day(&mut world);
-        assert!(world.players[1].leisure.lifestyle.is_empty());
+        assert!(world.players[1].nerve.leisure.lifestyle.is_empty());
         assert_eq!(told(&world,ChronicleName::LifestyleLost),[(vec![P[1]],i32::from(OATHKEEPER.0))]);
         world.validate_leisure().unwrap();
     }
@@ -1141,9 +1148,9 @@ mod tests {
         act(&mut world,P[0],relax(BATH,1));act(&mut world,P[0],relax(BATH,1));
         world.record(ChronicleName::LastingInjury,vec![P[0]],TOWN,None,None,0);
         for _ in 0..9 {next_day(&mut world);}
-        assert_eq!(world.players[0].leisure.lifestyle,[(BATH_REGULAR,1),(SCARRED,1)]);
+        assert_eq!(world.players[0].nerve.leisure.lifestyle,[(BATH_REGULAR,1),(SCARRED,1)]);
         for _ in 0..3 {next_day(&mut world);}
-        assert_eq!(world.players[0].leisure.lifestyle,[(SCARRED,1)]);
+        assert_eq!(world.players[0].nerve.leisure.lifestyle,[(SCARRED,1)]);
         assert_eq!(told(&world,ChronicleName::LifestyleLost),[(vec![P[0]],i32::from(BATH_REGULAR.0))]);
         world.validate_leisure().unwrap();
     }
@@ -1152,7 +1159,7 @@ mod tests {
     fn time_spent_at_what_a_pastime_is_through_another_verb_counts_toward_its_way_of_life() {
         let mut world=world(1);
         world.count_pastime(P[0],BATH,60);world.count_pastime(P[0],BATH,60);
-        assert_eq!((world.players[0].leisure.lifestyle.clone(),world.players[0].leisure.recent.len(),world.players[0].stress),(vec![(BATH_REGULAR,1)],0,0));
+        assert_eq!((world.players[0].nerve.leisure.lifestyle.clone(),world.players[0].nerve.leisure.recent.len(),world.players[0].nerve.stress),(vec![(BATH_REGULAR,1)],0,0));
     }
 
     #[test]
@@ -1161,15 +1168,15 @@ mod tests {
         warm(&mut world,P[0],P[1]);
         let window=Window {start:world.time,end:world.time.plus_minutes(120)};
         let plan=agreed(&mut world,P[0],P[1],Proposal::Outing {pastime:DRINKING,at:TOWN,window});
-        assert_eq!(world.commitments[plan.index()].phase,CPhase::Closed);
-        assert!(world.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Met));
+        assert_eq!(world.standing.commitments[plan.index()].phase,CPhase::Closed);
+        assert!(world.standing.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Met));
         assert_eq!(told(&world,ChronicleName::OutingKept),[(vec![P[0],P[1]],i32::from(DRINKING.0))]);
         assert_eq!([(0,1),(1,0)].map(|(from,to)|world.players[from].relations.iter().find(|tie|tie.to==P[to]).unwrap().affinity.get()),[430,430]);
         let until=world.time.plus_minutes(180);
-        assert_eq!(world.players.iter().map(|player|player.leisure.outing).collect::<Vec<_>>(),[Some((DRINKING,P[1],until)),Some((DRINKING,P[0],until))]);
+        assert_eq!(world.players.iter().map(|player|player.nerve.leisure.outing).collect::<Vec<_>>(),[Some((DRINKING,P[1],until)),Some((DRINKING,P[0],until))]);
         assert_eq!(world.observe(P[0]).me.leisure.outing,Some(OutingStatus {pastime:DRINKING,with:P[1],until}));
         begin(&mut world,P[1],relax(DRINKING,1));act(&mut world,P[0],relax(DRINKING,1));
-        assert_eq!((world.players[0].leisure.outing,world.players[0].leisure.company),(None,Some((world.time.day(),P[1]))));
+        assert_eq!((world.players[0].nerve.leisure.outing,world.players[0].nerve.leisure.company),(None,Some((world.time.day(),P[1]))));
     }
 
     #[test]
@@ -1181,7 +1188,7 @@ mod tests {
         assert_eq!(world.propose(P[0],P[1],Proposal::Spar {at:FIELD,window:window.clone()},None),Err(Failure::NotAllowedHere),"a bout is fought where nothing else will join it");
         world.time=SimTime(200);
         assert_eq!(world.propose(P[0],P[1],outing(DRINKING),None),Err(Failure::InvalidParams),"its time has gone");
-        assert!(world.commitments.is_empty()&&world.messages.is_empty());
+        assert!(world.standing.commitments.is_empty()&&world.standing.messages.is_empty());
     }
 
     #[test]
@@ -1191,7 +1198,7 @@ mod tests {
         let plan=agreed(&mut world,P[0],P[1],Proposal::Outing {pastime:DRINKING,at:TOWN,window:window.clone()});
         world.players[1].body.location=FIELD;
         world.run_until(SimTime(120));
-        assert_eq!(world.commitments[plan.index()].obligations.iter().map(|obligation|obligation.status.clone()).collect::<Vec<_>>(),[OStatus::Met,OStatus::Broken(BreakReason::NoShow)]);
+        assert_eq!(world.standing.commitments[plan.index()].obligations.iter().map(|obligation|obligation.status.clone()).collect::<Vec<_>>(),[OStatus::Met,OStatus::Broken(BreakReason::NoShow)]);
         assert_eq!(told(&world,ChronicleName::OutingBroken),[(vec![P[1],P[0]],i32::from(DRINKING.0))]);
         assert_eq!(stresses(&world),[15,15],"it weighs on the one who waited and on the one who did not come");
 
@@ -1199,7 +1206,7 @@ mod tests {
         let plan=agreed(&mut world,P[0],P[1],Proposal::Spar {at:TOWN,window});
         for player in &mut world.players {player.body.location=FIELD;}
         world.run_until(SimTime(120));
-        assert!(world.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
+        assert!(world.standing.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
         assert_eq!((stresses(&world),told(&world,ChronicleName::OutingBroken).len(),told(&world,ChronicleName::CommitmentBroken).len()),(vec![0,0],0,0));
     }
 
@@ -1208,15 +1215,15 @@ mod tests {
         let mut world=world(2);
         warm(&mut world,P[0],P[1]);
         world.propose(P[0],P[1],Proposal::PartyInvite,None).unwrap();
-        let message=*world.players[1].inbox.last().unwrap();
+        let message=*world.players[1].standing.inbox.last().unwrap();
         for player in &mut world.players {player.body.location=FIELD;}
         world.reply(P[1],message,true).unwrap();
-        let plan=world.messages[message.index()].commitment;
-        let deadline=world.commitments[plan.index()].window.end;
+        let plan=world.standing.messages[message.index()].commitment;
+        let deadline=world.standing.commitments[plan.index()].window.end;
 
         world.run_until(deadline);
 
-        assert!(world.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
+        assert!(world.standing.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
         assert!(told(&world,ChronicleName::CommitmentBroken).is_empty());
         assert_eq!(stresses(&world),[0,0]);
     }
@@ -1230,7 +1237,7 @@ mod tests {
         world.players[1].body.location=FIELD;
         world.run_until(SimTime(120));
         // Whoever came to any agreement to meet kept their word; the one who was elsewhere broke theirs.
-        assert_eq!(world.commitments[plan.index()].obligations.iter().map(|obligation|obligation.status.clone()).collect::<Vec<_>>(),[OStatus::Met,OStatus::Broken(BreakReason::NoShow)]);
+        assert_eq!(world.standing.commitments[plan.index()].obligations.iter().map(|obligation|obligation.status.clone()).collect::<Vec<_>>(),[OStatus::Met,OStatus::Broken(BreakReason::NoShow)]);
         assert_eq!((told(&world,ChronicleName::CommitmentBroken).iter().map(|(actors,_)|actors[0]).collect::<Vec<_>>(),told(&world,ChronicleName::CommitmentKept).iter().filter(|(actors,_)|actors.len()>1).map(|(actors,_)|actors[0]).collect::<Vec<_>>()),(vec![P[1]],vec![P[0]]));
         assert_eq!(stresses(&world),[15,15],"once for the one who waited, once for the one who did not come");
         // A meeting nobody came to lapses, and nobody is wronged by it.
@@ -1238,32 +1245,32 @@ mod tests {
         let lapsed=agreed(&mut nobody,P[0],P[1],Proposal::Meet {at:TOWN,window:Window {start:SimTime(60),end:SimTime(120)}});
         for player in &mut nobody.players {player.body.location=FIELD;}
         nobody.run_until(SimTime(120));
-        assert!(nobody.commitments[lapsed.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
+        assert!(nobody.standing.commitments[lapsed.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
         assert_eq!(stresses(&nobody),[0,0]);
         next_day(&mut world);
-        assert_eq!(world.players.iter().map(|player|player.leisure.lifestyle.clone()).collect::<Vec<_>>(),[vec![(OATHKEEPER,2)],Vec::new()],"the one who came has one more promise kept, and only the one who was elsewhere broke their word");
+        assert_eq!(world.players.iter().map(|player|player.nerve.leisure.lifestyle.clone()).collect::<Vec<_>>(),[vec![(OATHKEEPER,2)],Vec::new()],"the one who came has one more promise kept, and only the one who was elsewhere broke their word");
     }
 
     #[test]
     fn a_bout_is_a_real_fight_to_the_first_clean_blow_and_leaves_no_mark() {
         let mut world=world(2);
         warm(&mut world,P[0],P[1]);
-        let before:Vec<_>=world.players.iter().map(|player|(player.body.hp,player.injuries.clone(),player.stress)).collect();
-        let (gear,practice)=(world.items.clone(),world.players.iter().map(|player|player.build.proficiency.clone()).collect::<Vec<_>>());
+        let before:Vec<_>=world.players.iter().map(|player|(player.body.hp,player.fighting.injuries.clone(),player.nerve.stress)).collect();
+        let (gear,practice)=(world.items.clone(),world.players.iter().map(|player|player.fighting.build.proficiency.clone()).collect::<Vec<_>>());
         let window=Window {start:world.time,end:world.time.plus_minutes(120)};
         let plan=agreed(&mut world,P[0],P[1],Proposal::Spar {at:TOWN,window});
-        assert_eq!(world.commitments[plan.index()].phase,CPhase::Closed);
+        assert_eq!(world.standing.commitments[plan.index()].phase,CPhase::Closed);
         let bouts=told(&world,ChronicleName::Spar);
         assert_eq!(bouts.len(),1);
         let mut fought=bouts[0].0.clone();fought.sort();
         assert_eq!(fought,[P[0],P[1]]);
-        assert_eq!(world.players.iter().map(|player|(player.body.hp,player.injuries.clone(),player.stress)).collect::<Vec<_>>(),before,"nothing a bout does to a body or a nerve leaves the ring");
+        assert_eq!(world.players.iter().map(|player|(player.body.hp,player.fighting.injuries.clone(),player.nerve.stress)).collect::<Vec<_>>(),before,"nothing a bout does to a body or a nerve leaves the ring");
         assert_eq!(world.items,gear,"nor to a blade");
-        assert_ne!(world.players.iter().map(|player|player.build.proficiency.clone()).collect::<Vec<_>>(),practice,"what it leaves is practice with the weapon in hand");
+        assert_ne!(world.players.iter().map(|player|player.fighting.build.proficiency.clone()).collect::<Vec<_>>(),practice,"what it leaves is practice with the weapon in hand");
         assert_eq!((world.fight_count,world.fights.len()),(1,1));
         assert_eq!((world.fights[0].count,world.fights[0].players.clone()),(0,vec![P[0],P[1]]));
         for (who,with) in [(0,1),(1,0)] {
-            let leisure=&world.players[who].leisure;
+            let leisure=&world.players[who].nerve.leisure;
             assert_eq!((leisure.recent.iter().map(|had|had.pastime).collect::<Vec<_>>(),leisure.company),(vec![SPARRING],Some((world.time.day(),P[with]))));
         }
         world.validate_fights().expect("the bout kept is the bout fought");
@@ -1275,10 +1282,10 @@ mod tests {
         let (content,battle)=(pack(2),battle_pack());
         let mut world=world_of(&content);
         act(&mut world,P[0],relax(BATH,1));act(&mut world,P[0],relax(BATH,1));
-        world.players[1].stress=world.stress_top();world.strain(P[1],StressCause::Betrayed);
+        world.players[1].nerve.stress=world.stress_top();world.strain(P[1],StressCause::Betrayed);
         world.weather=Weather::Rain;
         let restored=World::restore(&content,battle,&world.snapshot()).unwrap();
         assert_eq!(restored.hash(),world.hash());
-        assert_eq!((restored.players[0].leisure.clone(),restored.players[1].leisure.clone(),restored.weather()),(world.players[0].leisure.clone(),world.players[1].leisure.clone(),Weather::Rain));
+        assert_eq!((restored.players[0].nerve.leisure.clone(),restored.players[1].nerve.leisure.clone(),restored.weather()),(world.players[0].nerve.leisure.clone(),world.players[1].nerve.leisure.clone(),Weather::Rain));
     }
 }

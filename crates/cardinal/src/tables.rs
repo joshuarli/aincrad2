@@ -147,7 +147,7 @@ fn chronicle_schema(source:&SourceNode)->Result<ChronicleSchemaDef> {
             Some(value)=>value.as_bool().ok_or_else(||source.error("optional must be a boolean"))?,
         };
         match child.name() {
-            "significance"|"template"|"magnitude-curve"=>continue,
+            "significance"|"template"|"magnitude-curve"|"strain"=>continue,
             "actor"=>roles.push(ChronicleRoleDef {name:name.ok_or_else(||source.error("actor requires a role name"))?,value_type:ChronicleValueType::Id(ChronicleDomain::Person),optional}),
             "actors"=>{
                 let role=name.ok_or_else(||source.error("actors requires a role name"))?;
@@ -197,6 +197,28 @@ fn chronicle_schema(source:&SourceNode)->Result<ChronicleSchemaDef> {
         if !caused {return Err(source.error("decided-by requires the chronicle to declare caused"));}
     }
     Ok(ChronicleSchemaDef {roles,fields,caused,decided_by})
+}
+
+
+fn chronicle_consequences(source:&SourceNode)->Result<Vec<ChronicleConsequence>> {
+    let schema=chronicle_schema(source)?;
+    children(&source.node).iter().filter(|node|node.name()=="strain").map(|node|{
+        let role=string(node,0).ok_or_else(||source.error("strain requires an actor role"))?;
+        let role=schema.roles.iter().position(|known|known.name==role).ok_or_else(||source.error(format!("strain names unknown actor role `{role}`")))?;
+        let cause=string(node,1).and_then(a2_content::stats::StressCause::parse).ok_or_else(||source.error("strain names an unknown stress cause"))?;
+        let amount=match node.prop("amount").and_then(|value|value.as_string()) {
+            None=>StrainAmount::Rule,Some("value")=>{
+                if !schema.fields.iter().any(|field|field.slot==ChronicleFieldSlot::Value&&field.value_type==ChronicleValueType::Number) {return Err(source.error("strain amount=value requires a numeric value field"));}
+                StrainAmount::Value
+            },Some(_)=>return Err(source.error("strain amount must be value when present")),
+        };
+        let when=match node.prop("when").and_then(|value|value.as_string()) {
+            None=>StrainWhen::Always,Some("broken-word")=>StrainWhen::BrokenWord,Some("debt")=>StrainWhen::Debt,Some("let-down")=>StrainWhen::LetDown,
+            Some(_)=>return Err(source.error("unknown strain condition")),
+        };
+        if when!=StrainWhen::Always&&(!schema.fields.iter().any(|field|field.slot==ChronicleFieldSlot::Commitment&&!field.optional)||schema.roles.first().is_none_or(|role|role.optional||role.value_type!=ChronicleValueType::Id(ChronicleDomain::Person))) {return Err(source.error("conditional promise strain requires a commitment and a first required person role"));}
+        Ok(ChronicleConsequence::Strain {role:u8::try_from(role).expect("actor roles fit"),cause,amount,when})
+    }).collect()
 }
 
 pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()> {
@@ -352,7 +374,13 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "rel-rule"=>pack.rel_rules.push(RelRuleDef{id:RelRuleId(r.own()?),name:name()?,trust:r.opt_n("trust")?,affinity:r.opt_n("affinity")?,respect:r.opt_n("respect")?,familiarity:r.opt_n("familiarity")?,memory:r.b("memory")?}),
             "memory"=>pack.memory_kinds.push(MemoryKindDef{id:MemoryKindId(r.own()?),name:name()?}),
             "commitment"=>pack.commitment_kinds.push(CommitmentKindDef{name:name()?,grace_minutes:r.n("grace-minutes")?}),
-            "chronicle"=>pack.chronicle_kinds.push(ChronicleKindDef{id:ChronicleKindId(r.own()?),name:name()?,significance:r.n("significance")?,template:r.s("template")?,magnitude_curve:text(node,"magnitude-curve").map(|name|r.id("curve",&name).map(CurveId)).transpose()?,schema:chronicle_schema(source)?}),
+            "chance-draw"=>{
+                let kind=DrawKind::parse(&name()?).ok_or_else(||source.error("unknown chance draw"))?;
+                let tag=a2_base::rng::RngTag::parse(&r.s("stream")?).ok_or_else(||source.error("unknown chance stream"))?;
+                let good=GoodDraw::parse(&r.s("good")?).ok_or_else(||source.error("unknown favourable draw direction"))?;
+                pack.chance_rules.push(ChanceRuleDef {kind,tag,good});
+            },
+            "chronicle"=>pack.chronicle_kinds.push(ChronicleKindDef{id:ChronicleKindId(r.own()?),name:name()?,significance:r.n("significance")?,template:r.s("template")?,magnitude_curve:text(node,"magnitude-curve").map(|name|r.id("curve",&name).map(CurveId)).transpose()?,schema:chronicle_schema(source)?,consequences:chronicle_consequences(source)?}),
             "template"=>pack.templates.push(TemplateDef{name:name()?,text:r.s("text")?,many:text(node,"many")}),
             "storylet"=>{
                 // What is recognised in the chronicle is authored in the story pack; the world pack holds only what a person may offer.
@@ -743,14 +771,15 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "method"=>&["for","min-minutes","consider","step"],
         "verb"=>&["kind","resolver","describe","min-minutes","max-minutes","fatigue-per-hour","learns","chronicle"],
         "rel-rule"=>&["trust","affinity","respect","familiarity","memory"],
-        "commitment"=>&["grace-minutes"],"chronicle"=>&["significance","template","magnitude-curve","actor","actors","item","commitment","fact","value","second","caused","decided-by"],
+        "chance-draw"=>&["stream","good"],
+        "commitment"=>&["grace-minutes"],"chronicle"=>&["significance","template","magnitude-curve","actor","actors","item","commitment","fact","value","second","caused","decided-by","strain"],
         "condition"=>&["title","slot","describe","lasts-minutes","graded","modifier","in-a-fight","then"],
         "habit"=>&["title","describe","gain-per-use","fade-per-day","tolerance-at","dependence-at","without","dry-days-to-clear"],
         "scale"=>&["quantity","describe","below","rung"],
         "template"=>&["text","many"],"storylet"=>&["kind","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
         _=>&[]
     };
-    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit","teaches","actor"];
+    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit","teaches","actor","strain"];
     // A population gives each weapon type its own share; an item is of one type.
     let shares=source.category()=="population";
     for entry in source.node.entries() {if let Some(property)=entry.name() && (property!="retired" || entry.value().as_bool().is_none() || !CATEGORIES.contains(&source.category())) {return Err(source.error("entities only accept a boolean retired property"));}}
@@ -765,7 +794,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         let positional_count=child.entries().iter().filter(|entry|entry.name().is_none()).count();
         let required=match name {
             "args"|"learns"|"chronicle"|"methods"|"party-xp"|"given-names"|"family-names"|"tier"|"finisher"|"low"|"levels"|"fears-creature"|"fears-place"=>None,
-            "point"|"xp-danger"|"tavern-session"|"rung"|"ages"|"kit"=>Some(2),
+            "strain"|"point"|"xp-danger"|"tavern-session"|"rung"|"ages"|"kit"=>Some(2),
             "modifier"=>Some(0),
             "caused"=>Some(0),
             "trait" if source.category()=="population"=>Some(4),
@@ -774,15 +803,15 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         };
         if let Some(required)=required && positional_count!=required {return Err(source.error(format!("{name} requires {required} positional argument(s)")));}
         let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory","graded","cast"];
-        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","many","anchor","offer","present","verb","start","weapon","combat-skill","title","in-a-fight","then","without","below","family","opposite","about-weapon","about-skill","node","feared","first-line","weapon-type","background","buy","grant","comfort-food","handle","real-name","tier","temperament","friend","starts","starts-with","earned-by","actor","actors","item","commitment","fact","second","decided-by"];
+        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","many","anchor","offer","present","verb","start","weapon","combat-skill","title","in-a-fight","then","without","below","family","opposite","about-weapon","about-skill","node","feared","first-line","weapon-type","background","buy","grant","comfort-food","handle","real-name","tier","temperament","friend","starts","starts-with","earned-by","actor","actors","item","commitment","fact","second","decided-by","stream","good"];
         if bool_fields.contains(&name) && (child.entries().len()!=1 || child.arg(0).and_then(|value|value.as_bool()).is_none()) {return Err(source.error(format!("{name} requires one boolean")));}
         // A scale's quantity is what it measures, in words; elsewhere a quantity is a count.
         if (string_fields.contains(&name) || (name=="quantity" && source.category()=="scale")) && (child.entries().iter().filter(|entry|entry.name().is_none()).count()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}
         if name=="step" && child.prop("kind").is_some_and(|value|value.as_string()!=Some("subgoal")) {return Err(source.error("step kind must be subgoal when present"));}
-        let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],"modifier"=>&["stat","kind","amount","per-level"],"rung"=>&["rank"],"background"|"buy"=>&["share"],"weapon-type" if shares=>&["share","weapon"],"grant"=>&["level"],"temperament"=>&["end","level"],"actor"|"item"|"commitment"|"fact"=>&["optional"],"actors"=>&["optional","max"],"value"=>&["type"],"second"=>&["type","optional"],_=>&[]};
+        let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],"modifier"=>&["stat","kind","amount","per-level"],"rung"=>&["rank"],"background"|"buy"=>&["share"],"weapon-type" if shares=>&["share","weapon"],"grant"=>&["level"],"temperament"=>&["end","level"],"actor"|"item"|"commitment"|"fact"=>&["optional"],"actors"=>&["optional","max"],"strain"=>&["amount","when"],"value"=>&["type"],"second"=>&["type","optional"],_=>&[]};
         for entry in child.entries() {if let Some(property)=entry.name(){
             let property_name=property;
-            let correct=if matches!(property_name,"gate"|"per-level"|"optional") {entry.value().as_bool().is_some()}else if matches!(property_name,"selector"|"argument"|"kind"|"from"|"pattern"|"until"|"intro"|"stat"|"rank"|"weapon"|"end"|"type") {entry.value().as_string().is_some()}else{entry.value().as_integer().is_some()};
+            let correct=if matches!(property_name,"gate"|"per-level"|"optional") {entry.value().as_bool().is_some()}else if matches!(property_name,"selector"|"argument"|"kind"|"from"|"pattern"|"until"|"intro"|"stat"|"rank"|"weapon"|"end"|"type"|"when") || (name=="strain"&&property_name=="amount") {entry.value().as_string().is_some()}else{entry.value().as_integer().is_some()};
             if !correct{return Err(source.error(format!("invalid property type {property_name}")));}
             if !properties.contains(&property){return Err(source.error(format!("unknown property {} on {name}",property)));}}}
         if name=="teach" {continue;}

@@ -11,7 +11,8 @@ pub mod story;
 mod error;
 mod fighting;
 mod fare;
-mod kdl;
+/// The supported KDL reader shared by authored content and native tool configuration.
+pub mod kdl;
 mod labyrinth;
 mod expeditions;
 mod life;
@@ -192,8 +193,8 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf"|"pages") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) && !expeditions::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
-            if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || labyrinth::owns(source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf"|"pages"|"chance-draw") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) && !expeditions::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
+            if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || labyrinth::owns(source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style"|"chance-draw")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }
     }
@@ -1037,6 +1038,39 @@ mod tests {
         std::fs::remove_file(fixture.dir.join("floors/2/rival.kdl")).unwrap();
         std::fs::rename(fixture.dir.join("floors/2"),fixture.dir.join("floors/upper")).unwrap();
         assert!(compile(&fixture.dir).unwrap_err().to_string().contains("a floor's directory is named by its number"));
+    }
+
+    #[test]
+    fn chance_rows_and_strain_consequences_compile_with_their_typed_contracts() {
+        use a2_content::stats::StressCause;
+        let fixture=Fixture::new();
+        let pack=compile(&fixture.dir).unwrap();
+        assert_eq!(pack.chance_rules.len(),DrawKind::ALL.len());
+        let rule=pack.chance_rule(DrawKind::Infection);
+        assert_eq!((rule.tag,rule.good),(a2_base::rng::RngTag::Infection,GoodDraw::Failure));
+        let broken=pack.chronicle_kinds.iter().find(|kind|kind.name=="commitment-broken").unwrap();
+        assert_eq!(broken.consequences,vec![
+            ChronicleConsequence::Strain {role:0,cause:StressCause::Betrayed,amount:StrainAmount::Rule,when:StrainWhen::BrokenWord},
+            ChronicleConsequence::Strain {role:0,cause:StressCause::Debt,amount:StrainAmount::Rule,when:StrainWhen::Debt},
+            ChronicleConsequence::Strain {role:1,cause:StressCause::Betrayed,amount:StrainAmount::Rule,when:StrainWhen::LetDown},
+        ]);
+        assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().chance_rules,pack.chance_rules);
+    }
+
+    #[test]
+    fn chance_and_consequence_misspellings_fail_during_compilation() {
+        for (file,from,to,message) in [
+            ("chance.kdl","stream \"infection\"","stream \"infecton\"","unknown chance stream"),
+            ("chance.kdl","good \"failure\"","good \"faliure\"","unknown favourable draw direction"),
+            ("chronicle.kdl","strain \"breaker\" \"betrayed\"","strain \"absent-role\" \"betrayed\"","unknown actor role"),
+            ("chronicle.kdl","strain \"breaker\" \"betrayed\"","strain \"breaker\" \"boredom\"","unknown stress cause"),
+            ("chronicle.kdl","when=\"broken-word\"","when=\"no-such-condition\"","unknown strain condition"),
+            ("chronicle.kdl","strain \"breaker\" \"betrayed\"","strain \"breaker\" \"betrayed\" amount=\"value\"","requires a numeric value field"),
+        ] {
+            let fixture=Fixture::new();fixture.replace(file,from,to);
+            let error=compile(&fixture.dir).unwrap_err().to_string();
+            assert!(error.contains(message),"{error}");
+        }
     }
 
 }

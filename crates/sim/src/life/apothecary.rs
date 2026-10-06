@@ -20,6 +20,7 @@ use a2_protocol::{BeltPlace, Failure, Good, Graded, PackStatus};
 use serde::{Deserialize, Serialize};
 use crate::state::{Belief, FactKey, Player, Source};
 use crate::World;
+pub use a2_model::reckon::{remedy_quality};
 
 /// What a person's use of the shelf has come to, counted for the telling and never read
 /// by any rule. `used` and `used_out` are the things used in fights and outside them,
@@ -62,7 +63,7 @@ pub fn pack_places(content:&Content,player:&Player)->u32 {
 /// The things of their own a person holds and is not wearing: everything but the weapon
 /// in hand, the armor on their back and a made limb in place of a lost one.
 fn spare_things(player:&Player)->u32 {
-    let worn=|item:&ItemId|player.weapon==Some(*item)||player.armor==Some(*item)||player.injuries.iter().any(|injury|injury.prosthetic==Some(*item));
+    let worn=|item:&ItemId|player.weapon==Some(*item)||player.armor==Some(*item)||player.fighting.injuries.iter().any(|injury|injury.prosthetic==Some(*item));
     u32::try_from(player.unique_items.iter().filter(|item|!worn(item)).count()).expect("things fit")
 }
 /// The places taken in a person's pack by everything they carry and do not wear.
@@ -106,13 +107,6 @@ pub fn bulk_room(content:&Content,player:&Player,stock:Stock)->u32 {
     let held=u32::from(player.making.stocks[stock.index()]);
     (held.div_ceil(per)*per-held).saturating_add(pack_free(content,player).saturating_mul(per))
 }
-/// How much of what a plain thing of its kind does one of this item and grade does, permille.
-pub fn remedy_quality(content:&Content,item:ItemKindId,grade:u8)->i64 {
-    let potency=content.remedy(item).map_or(1000,|remedy|i64::from(remedy.potency));
-    let graded=(1000+(i64::from(grade.max(1))-i64::from(PLAIN))*i64::from(content.apothecary.per_grade)).max(100);
-    mul_div(graded,potency,1000)
-}
-
 /// What the battle pack says of each world monster: whether anything it does in a fight
 /// can leave poison on whoever it is done to.
 pub(crate) fn poisoners(content:&Content,battle:&a2_battle::BattlePack,monsters:&[Option<a2_battle::SpeciesId>])->Vec<bool> {
@@ -244,7 +238,7 @@ impl World {
         let poultice=remedy.kind==RemedyKind::Poultice;
         // A poultice draws an infection that has only begun, and sets a wound nobody has: it is not spent on someone with neither.
         let draws=poultice&&self.infection_stage(&self.players[id.index()]).is_some_and(|stage|stage<usize::from(content.medicine.poultice_cures));
-        let sets=poultice&&self.players[id.index()].injuries.iter().any(|injury|injury.untended(&self.battle));
+        let sets=poultice&&self.players[id.index()].fighting.injuries.iter().any(|injury|injury.untended(&self.battle));
         if remedy.heals==0&&remedy.eases==0&&remedy.condition.is_none()&&!poultice {return Err(Failure::NotAllowedHere);}
         if poultice&&!sets&&!draws {return Err(Failure::InvalidParams);}
         let cut=self.lots_cut(by,kind,grade,1);
@@ -260,12 +254,12 @@ impl World {
         let scaled=|amount:u16|u32::try_from(mul_div(mul_div(i64::from(amount),quality,1000),share,1000)).expect("a remedy's good fits");
         let player=&mut self.players[id.index()];
         player.body.hp=player.body.hp.saturating_add(scaled(remedy.heals)).min(player.body.hp_max);
-        player.stress=player.stress.saturating_sub(u16::try_from(scaled(remedy.eases)).unwrap_or(u16::MAX));
+        player.nerve.stress=player.nerve.stress.saturating_sub(u16::try_from(scaled(remedy.eases)).unwrap_or(u16::MAX));
         if sets {
-            let at=self.players[id.index()].injuries.iter().position(|injury|injury.untended(&self.battle)).expect("checked above");
-            let days=u32::from(self.battle.wounds[usize::from(self.players[id.index()].injuries[at].wound.expect("an untended wound is a wound"))].heal_days);
+            let at=self.players[id.index()].fighting.injuries.iter().position(|injury|injury.untended(&self.battle)).expect("checked above");
+            let days=u32::from(self.battle.wounds[usize::from(self.players[id.index()].fighting.injuries[at].wound.expect("an untended wound is a wound"))].heal_days);
             let set=self.set_until(by,days);
-            let known=&mut self.players[id.index()].injuries[at];
+            let known=&mut self.players[id.index()].fighting.injuries[at];
             known.treated=true;known.mends=Some(known.mends.map_or(set,|mends|mends.min(set)));
         }
         if draws {self.poultice_draws(by,id);}

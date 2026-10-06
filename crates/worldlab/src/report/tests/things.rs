@@ -20,9 +20,9 @@ fn story(sheet:&str)->Vec<String> {
 }
 /// A sale of a thing or of goods between two people, agreed and kept.
 fn sale(saved:&mut SavedRun,from:u32,to:u32,give:Good,col:u32)->CommitmentId {
-    let id=CommitmentId(u32::try_from(saved.world.commitments.len()).unwrap());
+    let id=CommitmentId(u32::try_from(saved.world.standing.commitments.len()).unwrap());
     let window=Window {start:SimTime(0),end:SimTime(20*1440)};
-    saved.world.commitments.push(Commitment {id,created:SimTime(0),created_by:PlayerId(from),recipient:PlayerId(to),proposal:Proposal::Exchange {give:Bundle {goods:vec![give]},want:Bundle {goods:vec![Good::Col {amount:col}]},at:saved.content.population.start,window:window.clone()},
+    saved.world.standing.commitments.push(Commitment {id,created:SimTime(0),created_by:PlayerId(from),recipient:PlayerId(to),proposal:Proposal::Exchange {give:Bundle {goods:vec![give]},want:Bundle {goods:vec![Good::Col {amount:col}]},at:saved.content.population.start,window:window.clone()},
         window,location:None,obligations:Vec::new(),phase:CPhase::Closed,via:None});
     id
 }

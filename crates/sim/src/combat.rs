@@ -11,7 +11,8 @@ use a2_content::stats::Stat;
 use a2_protocol::{Reason,ReasonRef};
 use crate::bridge::{FightLoot,FightRecord,FightResult,FightReward,PARTY};
 use crate::state::*;
-use crate::rng::{stream,RngTag};
+use crate::rng::RngTag;
+use a2_content::DrawKind;
 use crate::World;
 
 /// The stress a person carries out of a fight. What the fight added to what they brought
@@ -93,8 +94,8 @@ impl World {
         let Some(table)=self.content.locations[location.index()].encounter_table else{return outcome;};
         let numerator=u64::from(rate)*u64::from(minutes);
         let whole=mul_div(i64::try_from(numerator).expect("encounters fit"),1,60);
-        let mut rng=stream(self.seed,RngTag::Encounter,u64::from(id.0),u64::from(episode.0));
-        let extra=rng.range(0,60)<u32::try_from(numerator%60).expect("remainder fits");
+        let mut rng=self.chance_stream(RngTag::Encounter,u64::from(id.0),u64::from(episode.0));
+        let extra=rng.range(self,DrawKind::EncounterCount,id,0,60)<u32::try_from(numerator%60).expect("remainder fits");
         let count=u16::try_from(whole+i64::from(extra)).expect("encounters fit").min(self.locations[location.index()].pool);
         let groups=self.content.encounter_tables[table.index()].groups.clone();
         let weight:u32=groups.iter().map(|group|u32::from(group.weight)).sum();
@@ -102,7 +103,7 @@ impl World {
         let mut danger_total=0u32;
         for index in 0..count {
             let members=self.living_members(&self.group_members(id));if members.is_empty(){break;}
-            let roll=rng.range(0,weight);let mut cumulative=0;
+            let roll=rng.range(self,DrawKind::EncounterKind,id,0,weight);let mut cumulative=0;
             let group=groups.iter().find(|group|{cumulative+=u32::from(group.weight);roll<cumulative}).expect("weighted group");
             self.locations[location.index()].pool-=1;
             let share=self.danger_share(&members,group.monster,group.count);
@@ -204,8 +205,8 @@ impl World {
             }
             // A made part that did not come back is gone for good: the loss it covered is bare again.
             for &part in &aftermath.unmade {
-                let Some(at)=self.players[id.index()].injuries.iter().position(|injury|injury.part==part&&injury.prosthetic.is_some()) else {continue;};
-                let item=self.players[id.index()].injuries[at].prosthetic.take().expect("found worn");
+                let Some(at)=self.players[id.index()].fighting.injuries.iter().position(|injury|injury.part==part&&injury.prosthetic.is_some()) else {continue;};
+                let item=self.players[id.index()].fighting.injuries[at].prosthetic.take().expect("found worn");
                 self.destroy_item(item,crate::ledger::Loss::Lost);
                 if carry.alive {self.record(ChronicleName::ProstheticLost,vec![id],location,Some(item),None,i32::from(part));}
             }
@@ -214,7 +215,7 @@ impl World {
             player.episode_damage=player.episode_damage.checked_add(aftermath.harm).expect("episode damage fits");
             harm_done=harm_done.saturating_add(aftermath.harm);
             player.body.hp=aftermath.hp;
-            if let Some(stress)=stress_gauge&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {player.stress=u16::try_from(stress_after(entered,stress,*value,stress_gain[slot],stress_limit)).expect("stress fits");}
+            if let Some(stress)=stress_gauge&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {player.nerve.stress=u16::try_from(stress_after(entered,stress,*value,stress_gain[slot],stress_limit)).expect("stress fits");}
             if !carry.alive {continue;}
             let fresh=aftermath.fresh.clone();
             for mut wound in aftermath.fresh {
@@ -224,13 +225,13 @@ impl World {
                 let counter=if wound.permanent {maimed+=1;&mut counts.permanent}else if wound.severity>=2 {&mut counts.serious}else{&mut counts.light};
                 *counter=counter.checked_add(1).expect("injury count fits");
                 // A limb lost takes with it whatever was recorded of the parts below it.
-                if wound.wound.is_none() {let below=self.parts_below(wound.part);self.players[id.index()].injuries.retain(|known|!below.contains(&known.part));}
-                self.players[id.index()].injuries.push(wound);
+                if wound.wound.is_none() {let below=self.parts_below(wound.part);self.players[id.index()].fighting.injuries.retain(|known|!below.contains(&known.part));}
+                self.players[id.index()].fighting.injuries.push(wound);
                 if wound.lasting(&self.battle) {self.record(ChronicleName::LastingInjury,vec![id],location,None,None,wound.chronicle_value());}
             }
             self.after_fight_bleeding(id,&fresh,carry);
             // A body keeps a bounded record: what is nearest to mended is forgotten first, and never the wound an infection is in.
-            let injuries=&mut self.players[id.index()].injuries;
+            let injuries=&mut self.players[id.index()].fighting.injuries;
             while injuries.len()>injury_limit {
                 let least=injuries.iter().enumerate().min_by_key(|(_,injury)|(injury.infected,injury.permanent,injury.mends,injury.since)).map(|(at,_)|at).expect("injuries are kept");
                 injuries.remove(least);
@@ -292,8 +293,8 @@ impl World {
             let party_factor=self.content.tuning.party_xp[members.len().saturating_sub(1).min(self.content.tuning.party_xp.len()-1)];
             let xp=mul_div(i64::from(self.content.tuning.xp_per_level),i64::from(share),1000);
             let xp=u32::try_from(mul_div(xp,i64::from(party_factor),1000)).expect("xp fits");
-            let mut rng=stream(self.seed,RngTag::Drop,u64::from(episode.0),u64::from(index));
-            let col=rng.range(u32::from(definition.col_min),u32::from(definition.col_max)+1)*slain;
+            let mut rng=self.chance_stream(RngTag::Drop,u64::from(episode.0),u64::from(index));
+            let col=rng.range(self,DrawKind::DropCol,winners[0],u32::from(definition.col_min),u32::from(definition.col_max)+1)*slain;
             let each=u32::try_from(mul_div(i64::from(col),1,i64::try_from(winners.len()).expect("party fits"))).expect("col fits");
             rewards=Vec::with_capacity(winners.len());
             let causes=decision.into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:1000}).collect();
@@ -320,7 +321,7 @@ impl World {
             // fight left as the key needs, whatever became of the others.
             let mut spoiled=Vec::new();
             for fallen in outcome.carryover.iter().skip(party.len()).filter(|carry|carry.status==LifeState::Dead) {
-                for drop in &definition.drops {if rng.roll(drop.chance)&&self.body_yields(monster,drop.item,fallen) {for _ in 0..drop.quantity {
+                for drop in &definition.drops {if rng.roll(self,DrawKind::DropItem,winners[0],drop.chance)&&self.body_yields(monster,drop.item,fallen) {for _ in 0..drop.quantity {
                     if let Some((owner,loot))=self.combat_drop(&winners,location,drop.item,claimant.map(|by|(by,monster))) {record_loot(&mut rewards,owner,loot);}
                 }}}
                 self.key_drops(&winners,location,monster,fallen,&mut rng,&mut spoiled);
@@ -454,8 +455,8 @@ impl World {
             if let Some(owner)=owner {self.record_with_evidence(ChronicleName::LootAfterDeath,vec![owner,id],location,Some(item),None,0,vec![Reason {reference:ReasonRef::Event(event),weight:1000}],None);}
         }
         for survivor in survivors {self.apply_drift(survivor,DriftName::PartyMemberDied);self.relation_effect(survivor,id,RelRuleName::PartyMemberDied,event,None);self.learn_death(survivor,id);self.strain(survivor,a2_content::stats::StressCause::SawDeath);}
-        let commitments:Vec<_>=self.commitments.iter().filter(|c|matches!(c.phase,CPhase::Proposed|CPhase::Open)&&c.obligations.iter().any(|o|o.who==id)).map(|c|c.id).collect();
-        for cid in commitments {let signup=matches!(self.commitments[cid.index()].proposal,a2_protocol::Proposal::RaidSignup {..});let indices:Vec<_>=self.commitments[cid.index()].obligations.iter().enumerate().filter(|(_,o)|o.status==OStatus::Pending&&(!signup||o.who==id)).map(|(index,_)|index).collect();for index in indices {self.terminal_obligation(cid,index,OStatus::Void);}}
+        let commitments:Vec<_>=self.standing.commitments.iter().filter(|c|matches!(c.phase,CPhase::Proposed|CPhase::Open)&&c.obligations.iter().any(|o|o.who==id)).map(|c|c.id).collect();
+        for cid in commitments {let signup=matches!(self.standing.commitments[cid.index()].proposal,a2_protocol::Proposal::RaidSignup {..});let indices:Vec<_>=self.standing.commitments[cid.index()].obligations.iter().enumerate().filter(|(_,o)|o.status==OStatus::Pending&&(!signup||o.who==id)).map(|(index,_)|index).collect();for index in indices {self.terminal_obligation(cid,index,OStatus::Void);}}
         self.life_death(id);
         // Last, so that everything their death set going is told as part of the outing they died on.
         self.expedition_lost(id);
@@ -501,7 +502,7 @@ pub(crate) mod tests {
     }
 
     pub(crate) fn fixture_content(count:u16)->Content {
-        let mut content=Content::empty("combat-test");
+        let mut content=crate::tests::empty_content("combat-test");
         content.names=(0..count).map(|n|format!("player-{n}")).collect();
         content.population=PopulationDef {count,kit:vec![(ItemKindId(1),2)],..PopulationDef::default()};
         // The draught everyone carries is a quick draught, and there is a belt to hang it on.
@@ -517,7 +518,7 @@ pub(crate) mod tests {
         content.items.push(ItemKindDef {id:ItemKindId(2),name:"Anneal Blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Rare,attack:32,defense:0,per_plus:5,max_plus:8,durability:120,heal:0,buy_price:0,sell_price:0, weapon_type: None});
         content.items.push(ItemKindDef {id:ItemKindId(3),name:"Coat of Midnight".into(),kind:ItemKind::Armor,rarity:a2_content::ItemRarity::Epic,attack:0,defense:20,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None});
         content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
-        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","hunt-episode","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","lasting-injury","flight","abandoned","friendly-fire","mercy","surrender","loot-claim"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
+        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","hunt-episode","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","lasting-injury","flight","abandoned","friendly-fire","mercy","surrender","loot-claim"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         for name in ["party-hunt","hunted-together","party-member-died","boss-clear","last-attack-envy","saved","abandoned","friendly-fire","spared","loot-envy"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:10,familiarity:1,memory:false});}
         content
     }
@@ -534,7 +535,7 @@ pub(crate) mod tests {
         content.items[COAT.index()].durability=140;
         for name in ["Iron Hand","Braced Arm","Peg Leg"] {content.items.push(ItemKindDef {id:ItemKindId(u16::try_from(content.items.len()).unwrap()),name:name.into(),kind:ItemKind::Prosthetic,rarity:a2_content::ItemRarity::Uncommon,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None});}
         for (name,min,max) in [("treat",45,45),("rest-to-heal",240,360),("rest",60,360),("repair",20,20)] {content.verbs.push(VerbDef {id:VerbId(u16::try_from(content.verbs.len()).unwrap()),name:name.into(),kind:VerbKind::Action,resolver:name.into(),describe:String::new(),min_minutes:min,max_minutes:max,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});}
-        for name in ["treated","convalesced","prosthetic-made","prosthetic-lost","repair","rest"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
+        for name in ["treated","convalesced","prosthetic-made","prosthetic-lost","repair","rest"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         for name in ["treated-me","made-my-limb"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:50,affinity:50,respect:10,familiarity:1,memory:false});}
         // Each made part has its recipe, in the order the parts were named, and the town has a forge for it.
         crate::tests::workshop(&mut content,TOWN);
@@ -556,7 +557,7 @@ pub(crate) mod tests {
         carry.injuries=entered.injuries.iter().copied().chain([injury]).collect();
         let fresh=world.aftermath(id,&carry,&entered).fresh;
         assert_eq!(fresh.len(),1,"one new injury");
-        world.players[id.index()].injuries.push(fresh[0]);
+        world.players[id.index()].fighting.injuries.push(fresh[0]);
         fresh[0]
     }
     fn act(world:&mut World,id:PlayerId,action:Action) {
@@ -581,7 +582,7 @@ pub(crate) mod tests {
         assert_eq!(bruise.mends,Some(SimTime(start.0+bruise_days*DAY)));
         assert_eq!(bone.mends,Some(SimTime(start.0+2*bone_days*DAY)),"nobody set it");
         assert_eq!((hand.mends,hand.permanent),(None,true));
-        let carried=|world:&World|world.players[0].injuries.iter().map(|injury|(injury.part,injury.wound)).collect::<Vec<_>>();
+        let carried=|world:&World|world.players[0].fighting.injuries.iter().map(|injury|(injury.part,injury.wound)).collect::<Vec<_>>();
         world.time=SimTime(start.0+bruise_days*DAY-1);world.mend();
         assert_eq!(carried(&world).len(),3,"a minute short of its days the bruise is still there");
         world.time=SimTime(start.0+bruise_days*DAY);world.mend();
@@ -607,12 +608,12 @@ pub(crate) mod tests {
         world.players[1].body.location=TOWN;
         // Three days on, a friend sets it.
         world.time=SimTime(world.time.0+3*DAY);
-        let bruise_before=world.players[1].injuries[1].mends;
+        let bruise_before=world.players[1].fighting.injuries[1].mends;
         act(&mut world,me,Action::Treat { patient: friend, care: a2_protocol::Care::Own });
         let set_at=world.time.0-45;
-        let bone=world.players[1].injuries[0];
+        let bone=world.players[1].fighting.injuries[0];
         assert!(bone.treated);assert_eq!(bone.mends,Some(SimTime(set_at+45+bone_days*DAY)),"its days run from the setting");
-        assert_eq!(world.players[1].injuries[1].mends,bruise_before,"a bruise wanted no setting and is as it was");
+        assert_eq!(world.players[1].fighting.injuries[1].mends,bruise_before,"a bruise wanted no setting and is as it was");
         let event=events(&world,"treated")[0];assert_eq!((event.actors.clone(),event.value),(vec![me,friend],1));
         assert!(world.players[1].relations.iter().any(|edge|edge.to==me&&edge.trust.get()>0),"the patient remembers who did it");
         // Set once is set: there is nothing left to treat.
@@ -636,36 +637,36 @@ pub(crate) mod tests {
         afflict(&mut world,vec![scaled(Stat::MendingRate,250),scaled(Stat::StressFade,-500)]);
         let cut=wounded(&mut world,me,"torso",Some("deep-cut"));
         let bone=wounded(&mut world,me,"left-arm",Some("fracture"));
-        world.players[0].stress=70;
+        world.players[0].nerve.stress=70;
         act(&mut world,me,Action::RestToHeal {hours:6});
         let abed=u32::try_from(mul_div(360*gain,1250,60_000)).unwrap();
-        assert_eq!(world.players[0].injuries[0].mends,Some(SimTime(cut.mends.unwrap().0-abed)),"a quarter more mending for the same hours abed");
-        assert_eq!(world.players[0].injuries[1].mends,bone.mends,"and none for a bone still unset");
+        assert_eq!(world.players[0].fighting.injuries[0].mends,Some(SimTime(cut.mends.unwrap().0-abed)),"a quarter more mending for the same hours abed");
+        assert_eq!(world.players[0].fighting.injuries[1].mends,bone.mends,"and none for a bone still unset");
         let settled=70-u16::try_from(mul_div(360*ease,500,60_000)).unwrap();
-        assert_eq!(world.players[0].stress,settled,"nerves that settle at half the rate");
+        assert_eq!(world.players[0].nerve.stress,settled,"nerves that settle at half the rate");
         // Each morning takes a quarter of a day more off every wound that is mending, and no less than now.
-        let before=world.players[0].injuries[0].mends.unwrap();
+        let before=world.players[0].fighting.injuries[0].mends.unwrap();
         world.mend();
-        assert_eq!(world.players[0].injuries[0].mends,Some(SimTime(before.0-360)));
-        assert_eq!(world.players[0].injuries[1].mends,bone.mends);
-        assert_eq!(world.players[0].stress,settled-u16::try_from(mul_div(fade,500,1000)).unwrap());
-        world.players[0].injuries[0].mends=Some(SimTime(world.time.0+100));world.players[0].injuries.truncate(1);
+        assert_eq!(world.players[0].fighting.injuries[0].mends,Some(SimTime(before.0-360)));
+        assert_eq!(world.players[0].fighting.injuries[1].mends,bone.mends);
+        assert_eq!(world.players[0].nerve.stress,settled-u16::try_from(mul_div(fade,500,1000)).unwrap());
+        world.players[0].fighting.injuries[0].mends=Some(SimTime(world.time.0+100));world.players[0].fighting.injuries.truncate(1);
         world.mend();
-        assert!(world.players[0].injuries.is_empty(),"a wound brought forward to this morning has closed");
+        assert!(world.players[0].fighting.injuries.is_empty(),"a wound brought forward to this morning has closed");
         // A slow mender has the difference put on instead.
         let mut slow=ward(1);afflict(&mut slow,vec![scaled(Stat::MendingRate,-100)]);
         let cut=wounded(&mut slow,me,"torso",Some("deep-cut"));
         slow.mend();
-        assert_eq!(slow.players[0].injuries[0].mends,Some(SimTime(cut.mends.unwrap().0+144)));
+        assert_eq!(slow.players[0].fighting.injuries[0].mends,Some(SimTime(cut.mends.unwrap().0+144)));
         // The dead are not mending.
         slow.players[0].life=crate::Life::Dead {at:slow.time,event:EventId(0)};slow.mend();
-        assert_eq!(slow.players[0].injuries[0].mends,Some(SimTime(cut.mends.unwrap().0+144)));
+        assert_eq!(slow.players[0].fighting.injuries[0].mends,Some(SimTime(cut.mends.unwrap().0+144)));
     }
 
     #[test]
     fn only_what_a_fight_added_to_stress_is_scaled_by_how_hard_things_land() {
         let mut world=fixture(1);let stress=world.battle.core.stress.expect("the battle rules carry stress");
-        world.players[0].stress=30;
+        world.players[0].nerve.stress=30;
         let entered=world.combatant(PlayerId(0),ActorId(0),false,&[]);
         assert_eq!(stress_after(&entered,stress,48,1000,100),48,"as it came out");
         assert_eq!(stress_after(&entered,stress,48,1500,100),57,"the eighteen the fight added, half again");
@@ -677,10 +678,10 @@ pub(crate) mod tests {
         assert_eq!(stress_after(&entered,stress,-4,1000,100),0);
         // Through a real fight: the same fight, and a person on whom everything lands twice as hard.
         let run=|gain:Option<i16>|{
-            let mut world=fixture(1);world.players[0].stress=30;
+            let mut world=fixture(1);world.players[0].nerve.stress=30;
             if let Some(gain)=gain {afflict(&mut world,vec![scaled(Stat::StressGain,gain)]);}
             world.engage(&[PlayerId(0)],LocationId(0),Met::Monsters {monster:BOAR,count:1},EpisodeId(0),0,None);
-            i64::from(world.players[0].stress)
+            i64::from(world.players[0].nerve.stress)
         };
         let (plain,hard)=(run(None),run(Some(1000)));
         assert!(plain>=30);assert_eq!(hard,(30+2*(plain-30)).min(100.max(plain)));
@@ -692,12 +693,12 @@ pub(crate) mod tests {
         let (gain,ease)=(u32::try_from(world.bridge().convalesce).unwrap(),u16::try_from(world.bridge().convalesce_stress).unwrap());
         let cut=wounded(&mut world,me,"torso",Some("deep-cut"));
         let bone=wounded(&mut world,me,"left-arm",Some("fracture"));
-        world.players[0].stress=70;world.players[0].body.hp=1;
+        world.players[0].nerve.stress=70;world.players[0].body.hp=1;
         act(&mut world,me,Action::RestToHeal {hours:6});
         let after=&world.players[0];
-        assert_eq!(after.injuries[0].mends,Some(SimTime(cut.mends.unwrap().0-6*gain)),"six hours abed are worth that many more of mending");
-        assert_eq!(after.injuries[1].mends,bone.mends,"lying still does not set a bone");
-        assert_eq!(after.stress,70-6*ease);
+        assert_eq!(after.fighting.injuries[0].mends,Some(SimTime(cut.mends.unwrap().0-6*gain)),"six hours abed are worth that many more of mending");
+        assert_eq!(after.fighting.injuries[1].mends,bone.mends,"lying still does not set a bone");
+        assert_eq!(after.nerve.stress,70-6*ease);
         assert_eq!(after.body.hp,after.body.hp_max,"it is still a rest");
         assert_eq!(events(&world,"convalesced")[0].value,1,"one wound was the better for it");
         // Too short to be bed rest at all.
@@ -721,7 +722,7 @@ pub(crate) mod tests {
         assert_eq!(world.apply(smith,a2_protocol::Turn {acts:vec![],action:limb(0)}).action_failure,Some(Failure::NotAllowedHere));
         crate::tests::workshop(std::sync::Arc::make_mut(&mut world.content),TOWN);
         act(&mut world,smith,limb(0));
-        let item=world.players[1].injuries[0].prosthetic.expect("fitted");
+        let item=world.players[1].fighting.injuries[0].prosthetic.expect("fitted");
         let made=&world.items[item.index()];
         assert_eq!((world.content.items[made.kind.index()].name.as_str(),made.maker,made.owner.clone()),("Iron Hand",Some(smith),ItemOwner::Player(patient)));
         assert_eq!((world.players[1].wallet,world.players[0].wallet),(0,150),"the smith takes the fee, or what there is of it");
@@ -735,15 +736,15 @@ pub(crate) mod tests {
         // Carried through fights, it stays until some blow takes it; then the loss is bare again and the thing is gone.
         world.players[1].body.location=LocationId(0);veteran(&mut world,patient);
         let (kept,_)=episode_where(&world,&[patient],BOAR,1,|_,fought|fought.won);
-        assert_eq!(kept.players[1].injuries[0].prosthetic,Some(item),"a fight it came through leaves it where it was");
+        assert_eq!(kept.players[1].fighting.injuries[0].prosthetic,Some(item),"a fight it came through leaves it where it was");
         // Iron outlasts any one fight here, so this one is made brittle to see what losing it does.
         for made in &mut std::sync::Arc::make_mut(&mut world.battle).prosthetics {made.integrity=40;}
         let (lost,_)=episode_where(&world,&[patient],HILL_WOLF,2,|world,_|world.players[1].is_alive()&&world.items[item.index()].owner==ItemOwner::Destroyed);
         assert_eq!(events(&lost,"prosthetic-lost")[0].item,Some(item));
-        assert!(!lost.players[1].injuries.iter().any(|injury|injury.prosthetic.is_some()),"nothing is worn any more");
+        assert!(!lost.players[1].fighting.injuries.iter().any(|injury|injury.prosthetic.is_some()),"nothing is worn any more");
         // The hand is still lost, unless the arm above it went this time and took the record of it along.
-        let arm_gone=lost.players[1].injuries.iter().any(|injury|injury.wound.is_none()&&lost.parts_below(injury.part).contains(&hand.part));
-        assert_eq!(lost.players[1].injuries.iter().filter(|injury|injury.part==hand.part).count(),usize::from(!arm_gone));
+        let arm_gone=lost.players[1].fighting.injuries.iter().any(|injury|injury.wound.is_none()&&lost.parts_below(injury.part).contains(&hand.part));
+        assert_eq!(lost.players[1].fighting.injuries.iter().filter(|injury|injury.part==hand.part).count(),usize::from(!arm_gone));
         lost.validate_invariants().unwrap();
     }
 
@@ -783,13 +784,13 @@ pub(crate) mod tests {
         let mut world=ward(1);let me=PlayerId(0);
         let (shaken,scale,fade)=(u16::try_from(world.bridge().stress_shaken).unwrap(),world.bridge().shaken_retreat,u16::try_from(world.bridge().stress_fade).unwrap());
         let steady=world.combatant(me,ActorId(0),false,&[]).retreat_below;
-        world.players[0].stress=shaken-1;
+        world.players[0].nerve.stress=shaken-1;
         assert_eq!(world.combatant(me,ActorId(0),false,&[]).retreat_below,steady,"short of shaken, a person is as steady as they chose to be");
-        world.players[0].stress=shaken;
+        world.players[0].nerve.stress=shaken;
         assert_eq!(world.combatant(me,ActorId(0),false,&[]).retreat_below,a2_battle::num::pm(steady,scale).min(1000));
         assert_eq!(world.observe(me).me.stress_shaken,shaken);
         world.mend();
-        assert_eq!(world.players[0].stress,shaken-fade);
+        assert_eq!(world.players[0].nerve.stress,shaken-fade);
         assert_eq!(world.combatant(me,ActorId(0),false,&[]).retreat_below,steady,"a day on, it has eased");
     }
 
@@ -1305,15 +1306,15 @@ pub(crate) mod tests {
     #[test]
     fn a_maiming_is_chronicled_carried_and_brought_into_every_later_fight() {
         let mut base=fixture(1);base.players[0].body.level=4;base.players[0].body.hp_max=360;base.players[0].body.hp=360;
-        let (mut world,_)=episode_where(&base,&[PlayerId(0)],HILL_WOLF,2,|world,_|world.players[0].is_alive()&&world.players[0].injuries.iter().any(|injury|injury.permanent));
-        let injury=*world.players[0].injuries.iter().find(|injury|injury.permanent).unwrap();
+        let (mut world,_)=episode_where(&base,&[PlayerId(0)],HILL_WOLF,2,|world,_|world.players[0].is_alive()&&world.players[0].fighting.injuries.iter().any(|injury|injury.permanent));
+        let injury=*world.players[0].fighting.injuries.iter().find(|injury|injury.permanent).unwrap();
         assert_eq!(injury.mends,None);assert!(world.combat_metrics.injuries.permanent>=1);
         let chronicled=events(&world,"lasting-injury");
         assert!(chronicled.iter().any(|event|event.actors==vec![PlayerId(0)]&&crate::bridge::injury_of_value(event.value)==(injury.part,injury.wound)));
         assert!(world.fights.iter().any(|fight|fight.players==vec![PlayerId(0)]),"a fight that maimed someone is kept");
         // Days later it has not mended, and the next fight is fought with it.
         world.time=SimTime(world.time.0+30*1440);world.mend();
-        assert!(world.players[0].injuries.contains(&injury));
+        assert!(world.players[0].fighting.injuries.contains(&injury));
         world.players[0].body.hp=world.players[0].body.hp_max;
         let setup=world.encounter_setup(&[PlayerId(0)],BOAR,1,EpisodeId(900),0);
         let carried=setup.combatants[0].injuries.iter().find(|carried|carried.part.0==injury.part&&carried.wound.map(|wound|wound.0)==injury.wound).expect("the injury enters the fight");
@@ -1324,9 +1325,9 @@ pub(crate) mod tests {
         let hurt=a2_battle::Battle::new(&world.battle,&setup,Recorder::Off);
         assert!(hurt.state().actors[0].capacities.iter().zip(&whole.state().actors[0].capacities).any(|(hurt,whole)|hurt<whole),"what was lost shows in what the body can do");
         // The old wound is the same wound afterwards, not a new one.
-        let before=world.players[0].injuries.iter().filter(|carried|carried.permanent).count();
-        let (after,_)=(900..1300).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[PlayerId(0)],LocationId(0),BOAR,1,EpisodeId(episode),0,None);(fought.won&&trial.players[0].injuries.len()==world.players[0].injuries.len()).then_some((trial,episode))}).expect("a clean win over a boar");
-        assert_eq!(after.players[0].injuries.iter().filter(|carried|carried.permanent).count(),before);
+        let before=world.players[0].fighting.injuries.iter().filter(|carried|carried.permanent).count();
+        let (after,_)=(900..1300).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[PlayerId(0)],LocationId(0),BOAR,1,EpisodeId(episode),0,None);(fought.won&&trial.players[0].fighting.injuries.len()==world.players[0].fighting.injuries.len()).then_some((trial,episode))}).expect("a clean win over a boar");
+        assert_eq!(after.players[0].fighting.injuries.iter().filter(|carried|carried.permanent).count(),before);
     }
 
     #[test]
@@ -1374,11 +1375,11 @@ pub(crate) mod tests {
     fn wounds_mend_on_their_day_and_stress_eases_while_what_is_permanent_stays() {
         let mut world=fixture(1);let now=world.time;
         let wound=|mends,permanent|crate::bridge::Wounding {part:1,wound:Some(0),severity:1,permanent,treated:false,since:now,mends,prosthetic:None,dressing:0,open_until:None,tended:a2_base::SimTime(0),foul:0,infected:false};
-        world.players[0].injuries=vec![wound(Some(SimTime(now.0+1440)),false),wound(Some(SimTime(now.0+3*1440)),false),wound(None,true)];
-        world.players[0].stress=25;let fade=u16::try_from(world.bridge().stress_fade).unwrap();
+        world.players[0].fighting.injuries=vec![wound(Some(SimTime(now.0+1440)),false),wound(Some(SimTime(now.0+3*1440)),false),wound(None,true)];
+        world.players[0].nerve.stress=25;let fade=u16::try_from(world.bridge().stress_fade).unwrap();
         world.time=SimTime(now.0+1440);world.mend();
-        assert_eq!(world.players[0].injuries.len(),2);assert_eq!(world.players[0].stress,25-fade);
+        assert_eq!(world.players[0].fighting.injuries.len(),2);assert_eq!(world.players[0].nerve.stress,25-fade);
         world.time=SimTime(now.0+10*1440);world.mend();
-        assert_eq!(world.players[0].injuries,vec![wound(None,true)]);
+        assert_eq!(world.players[0].fighting.injuries,vec![wound(None,true)]);
     }
 }

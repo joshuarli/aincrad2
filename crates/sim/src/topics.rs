@@ -52,7 +52,7 @@ mod tests {
     use a2_base::ids::*;
     use a2_content::{CurveDef,FactKindDef};
     fn content()->Content {
-        let mut content=Content::empty("topics");
+        let mut content=crate::tests::empty_content("topics");
         for (id,args,price,news) in [(0,vec![FactType::Location],40,300),(1,vec![FactType::Player],0,800),(2,vec![FactType::Boss],0,800)] {
             content.facts.push(FactKindDef {id:FactKindId(id),name:format!("fact-{id}"),args,value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::new(news),decay_per_day:0,price,lie_allowed:false,truth:None,track:false,floor:0,cap:40});
         }

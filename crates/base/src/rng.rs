@@ -7,6 +7,81 @@
 
 use crate::fixed::Permille;
 
+/// What a random draw is for. Part of every stream key, so the discriminants are
+/// **append-only**: renumbering one changes every run that uses it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
+#[repr(u64)]
+pub enum RngTag {
+    Spawn = 1,
+    Traits = 2,
+    Names = 3,
+    Encounter = 4,
+    Combat = 5,
+    Drop = 6,
+    Upgrade = 7,
+    Gossip = 8,
+    Boss = 9,
+    LastAttack = 10,
+    Storylet = 11,
+    /// The seed a fight is resolved under, per episode and encounter.
+    BattleSeed = 12,
+    /// A person's character sheet, per person.
+    Character = 13,
+    Fishing = 14,
+    Making = 15,
+    Chest = 16,
+    /// The day's weather, per day.
+    Weather = 17,
+    /// What eating and drinking leave to chance, per person and minute.
+    Fare = 18,
+    /// A town's price for a stock, per town and stock and week.
+    Market = 19,
+    /// Whether a wound goes bad today, and what an infection that has run its time
+    /// comes to, per person and minute.
+    Infection = 20,
+    /// What foraging turns up, per person and episode.
+    Forage = 21,
+    /// Whether a trap is noticed and whom it takes, per episode and trap.
+    Trap = 22,
+    /// Whether a hidden room is found, per person and episode and room.
+    Room = 23,
+    /// What happens to a group coming into a place, per episode and place.
+    Chance = 24,
+}
+
+impl RngTag {
+    pub const ALL: &'static [Self] = &[Self::Spawn, Self::Traits, Self::Names, Self::Encounter, Self::Combat, Self::Drop, Self::Upgrade, Self::Gossip, Self::Boss, Self::LastAttack, Self::Storylet, Self::BattleSeed, Self::Character, Self::Fishing, Self::Making, Self::Chest, Self::Weather, Self::Fare, Self::Market, Self::Infection, Self::Forage, Self::Trap, Self::Room, Self::Chance];
+    pub fn name(self) -> &'static str { match self {
+        Self::Spawn => "spawn",
+        Self::Traits => "traits",
+        Self::Names => "names",
+        Self::Encounter => "encounter",
+        Self::Combat => "combat",
+        Self::Drop => "drop",
+        Self::Upgrade => "upgrade",
+        Self::Gossip => "gossip",
+        Self::Boss => "boss",
+        Self::LastAttack => "last-attack",
+        Self::Storylet => "storylet",
+        Self::BattleSeed => "battle-seed",
+        Self::Character => "character",
+        Self::Fishing => "fishing",
+        Self::Making => "making",
+        Self::Chest => "chest",
+        Self::Weather => "weather",
+        Self::Fare => "fare",
+        Self::Market => "market",
+        Self::Infection => "infection",
+        Self::Forage => "forage",
+        Self::Trap => "trap",
+        Self::Room => "room",
+        Self::Chance => "chance",
+    } }
+    pub fn parse(name: &str) -> Option<Self> { Self::ALL.iter().copied().find(|tag| tag.name() == name) }
+}
+
+
+
 const GOLDEN: u64 = 0x9E37_79B9_7F4A_7C15;
 
 /// SplitMix64 finalizer applied to `x + GOLDEN`: the first output of a

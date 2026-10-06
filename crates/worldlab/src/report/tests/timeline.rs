@@ -82,7 +82,16 @@ fn a_raid_that_went_in_on_an_outing_the_run_holds_is_a_mark_that_opens_the_outin
 
 #[test]
 fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_tab() {
-    let (saved,html)=climb();
+    let mut saved=climb().0.clone();
+    // The later tab needs a death after the earlier one, independent of this seed's survival.
+    let gone=saved.world.players.iter().find(|player|player.is_alive()&&saved.floors[0].world.players[player.id.index()].is_alive()).unwrap().id;
+    let minute=saved.world.time.0;
+    let death=event(&mut saved,"death",vec![gone],minute);
+    saved.world.players[gone.index()].life=Life::Dead {at:SimTime(minute),event:death};
+    saved.world.players[gone.index()].body.hp=0;
+    saved.world.players[gone.index()].activity=None;
+    recognise_again(&mut saved);
+    let html=render(&saved);let html=html.as_str();
     let entries=templates(html);
     for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
         let (_,story)=tab_panels(html,tab);let drawn=figure(story);

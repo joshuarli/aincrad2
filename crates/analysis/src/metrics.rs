@@ -231,7 +231,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     for kind in ["exchange","commission","pay","meet","escort","party-invite","friend","raid-signup"] {
         for status in ["created","kept","broken","withdrawn","void","proposed","refused","expired","open"] {values.insert(format!("commitments.{kind}.{status}"),0);}
     }
-    for commitment in &world.commitments {
+    for commitment in &world.standing.commitments {
         use a2_protocol::Proposal;
         use a2_sim::state::{CPhase,OStatus};
         let kind=match commitment.proposal {Proposal::Exchange{..}=>"exchange",Proposal::Commission{..}=>"commission",Proposal::Pay{..}=>"pay",Proposal::Meet{..}=>"meet",Proposal::Escort{..}=>"escort",Proposal::PartyInvite=>"party-invite",Proposal::Friend=>"friend",Proposal::RaidSignup{..}=>"raid-signup",Proposal::Lesson{..}=>"lesson",Proposal::Outing{..}=>"outing",Proposal::Spar{..}=>"spar",Proposal::Tenancy{..}=>"tenancy",Proposal::Loan{..}=>"loan"};
@@ -248,7 +248,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         }
     }
     let mut raid_attended=0i64;let mut raid_due=0i64;
-    for commitment in &world.commitments {
+    for commitment in &world.standing.commitments {
         if matches!(commitment.proposal,a2_protocol::Proposal::RaidSignup{..}) {
             for obligation in &commitment.obligations {
                 if !matches!(obligation.duty,a2_sim::state::Duty::BePresent){continue;}
@@ -314,12 +314,12 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         *values.entry(format!("born.dead.{name}")).or_default()+=i64::from(!player.is_alive());
         *values.entry(format!("born.levels.{name}")).or_default()+=i64::from(player.body.level);
     }
-    values.insert("players_carrying_permanent_injury".into(),world.players.iter().filter(|player|player.injuries.iter().any(|injury|injury.permanent)).count() as i64);
+    values.insert("players_carrying_permanent_injury".into(),world.players.iter().filter(|player|player.fighting.injuries.iter().any(|injury|injury.permanent)).count() as i64);
     // The craft loop the body feeds: pieces whose last mending was a player smith's or a shop's, and parts made and still worn.
     values.insert("items.mended_by_smith".into(),world.items.iter().filter(|item|item.mended.is_some_and(|mend|mend.by.is_some())).count() as i64);
     values.insert("items.mended_by_shop".into(),world.items.iter().filter(|item|item.mended.is_some_and(|mend|mend.by.is_none())).count() as i64);
-    values.insert("players_wearing_made_part".into(),world.players.iter().filter(|player|player.injuries.iter().any(|injury|injury.prosthetic.is_some())).count() as i64);
-    values.insert("players_missing_part".into(),world.players.iter().filter(|player|player.injuries.iter().any(|injury|injury.bare_loss())).count() as i64);
+    values.insert("players_wearing_made_part".into(),world.players.iter().filter(|player|player.fighting.injuries.iter().any(|injury|injury.prosthetic.is_some())).count() as i64);
+    values.insert("players_missing_part".into(),world.players.iter().filter(|player|player.fighting.injuries.iter().any(|injury|injury.bare_loss())).count() as i64);
     water(world,content,values);
     // What the living could do at the end: the sum of their levels, a plain measure of the population's strength.
     values.insert("living_level_sum".into(),world.players.iter().filter(|player|player.is_alive()).map(|player|i64::from(player.body.level)).sum());
@@ -390,7 +390,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         for key in &content.keys {values.insert(format!("keys.taken.{}",content.items[key.item.index()].name),count(ChronicleName::KeyTaken,&|event|event.value==i32::from(key.item.0)));}
         values.insert("keys.taken".into(),count(ChronicleName::KeyTaken,&|_|true));
         values.insert("keys.taken_to_order".into(),count(ChronicleName::KeyTaken,&|event|event.commitment.is_some()));
-        let orders:Vec<_>=world.commitments.iter().filter(|commitment|matches!(&commitment.proposal,Proposal::Exchange {want,..} if commitment.window.start>commitment.created&&want.goods.iter().any(|good|matches!(good,Good::Items {kind,..} if content.key(*kind).is_some())))).collect();
+        let orders:Vec<_>=world.standing.commitments.iter().filter(|commitment|matches!(&commitment.proposal,Proposal::Exchange {want,..} if commitment.window.start>commitment.created&&want.goods.iter().any(|good|matches!(good,Good::Items {kind,..} if content.key(*kind).is_some())))).collect();
         values.insert("keys.orders_placed".into(),orders.len() as i64);
         values.insert("keys.orders_taken".into(),orders.iter().filter(|order|!matches!(order.phase,CPhase::Proposed|CPhase::Refused|CPhase::Expired)).count() as i64);
         values.insert("keys.orders_kept".into(),orders.iter().filter(|order|order.phase==CPhase::Closed&&order.obligations.iter().all(|duty|duty.status==OStatus::Met)).count() as i64);
@@ -515,7 +515,7 @@ fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
     // What was sold one thing for col and nothing else, either way round: plain made gear by
     // its maker, against a shop's price for it, and the parts, servings and draughts that changed hands.
     let (mut sales,mut paid,mut shop,mut parts,mut servings,mut draughts)=(0i64,0i64,0i64,0i64,0i64,0i64);
-    for commitment in world.commitments.iter().filter(|commitment|commitment.phase==CPhase::Closed&&commitment.obligations.iter().all(|duty|duty.status==OStatus::Met)) {
+    for commitment in world.standing.commitments.iter().filter(|commitment|commitment.phase==CPhase::Closed&&commitment.obligations.iter().all(|duty|duty.status==OStatus::Met)) {
         let Proposal::Exchange {give,want,..}=&commitment.proposal else {continue;};
         let (good,amount,seller)=match (give.goods.as_slice(),want.goods.as_slice()) {
             ([good],[Good::Col {amount}]) if !matches!(good,Good::Col {..})=>(good,*amount,commitment.created_by),
@@ -564,14 +564,14 @@ fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recogn
     let mut days=[(0i64,0i64);2];
     let mut routines=BTreeSet::new();
     for player in &world.players {
-        let returns=player.leisure.returns_to(content);
+        let returns=player.nerve.leisure.returns_to(content);
         let group=&mut days[usize::from(returns.is_empty())];
-        group.0+=i64::from(player.leisure.days);group.1+=i64::from(player.leisure.shaken_days);
-        for (kind,_) in &player.leisure.lifestyle {*values.entry(format!("leisure.lifestyle.{}",content.traits[kind.index()].name)).or_default()+=1;}
+        group.0+=i64::from(player.nerve.leisure.days);group.1+=i64::from(player.nerve.leisure.shaken_days);
+        for (kind,_) in &player.nerve.leisure.lifestyle {*values.entry(format!("leisure.lifestyle.{}",content.traits[kind.index()].name)).or_default()+=1;}
         if !player.is_alive() {continue;}
-        living+=1;returning+=i64::from(!returns.is_empty());holders+=i64::from(!player.leisure.lifestyle.is_empty());
+        living+=1;returning+=i64::from(!returns.is_empty());holders+=i64::from(!player.nerve.leisure.lifestyle.is_empty());
         for (pastime,..) in &returns {*values.entry(format!("leisure.returned_to.{}",content.pastimes[pastime.index()].name)).or_default()+=1;}
-        if let Some((favourite,..))=player.leisure.favourite(content) {*values.entry(format!("leisure.favourite.{}",content.pastimes[favourite.index()].name)).or_default()+=1;}
+        if let Some((favourite,..))=player.nerve.leisure.favourite(content) {*values.entry(format!("leisure.favourite.{}",content.pastimes[favourite.index()].name)).or_default()+=1;}
         if !returns.is_empty() {routines.insert(returns.iter().map(|entry|entry.0).collect::<Vec<_>>());}
     }
     values.insert("leisure.returning".into(),returning);
@@ -588,7 +588,7 @@ fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recogn
         values.insert(format!("leisure.days_begun.{name}"),begun);
         if begun>0 {values.insert(format!("leisure.shaken_days_share_permille.{name}"),mul_div(shaken,1000,begun));}
     }
-    let stress:Vec<u32>=world.players.iter().filter(|player|player.is_alive()).map(|player|u32::from(player.stress)).collect();
+    let stress:Vec<u32>=world.players.iter().filter(|player|player.is_alive()).map(|player|u32::from(player.nerve.stress)).collect();
     if let Some(value)=percentile(&stress,50) {values.insert("leisure.stress_p50".into(),i64::from(value));}
     // A life story tells of a way of life when one of its lines rests on its being earned.
     let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id);
@@ -652,11 +652,11 @@ mod tests {
         let returns=content.leisure.returns_days;
         // Two go back to the bath, one of them to the tavern more; one fishes; one has only tried things; one is dead.
         let mut routines=vec![vec![had("bath-regular",returns)],vec![had("bath-regular",returns),had("tavern-regular",returns+1)],vec![had("angler",returns+2)],vec![had("bath-regular",returns-1),had("dice-regular",1)],vec![had("angler",returns)]];
-        for (player,earning) in world.players.iter_mut().zip(&mut routines) {earning.sort_by_key(|entry|entry.rule);player.leisure.earning=earning.clone();player.leisure.days=10;}
-        for (at,shaken) in [1,0,2,5,0].into_iter().enumerate() {world.players[at].leisure.shaken_days=shaken;}
+        for (player,earning) in world.players.iter_mut().zip(&mut routines) {earning.sort_by_key(|entry|entry.rule);player.nerve.leisure.earning=earning.clone();player.nerve.leisure.days=10;}
+        for (at,shaken) in [1,0,2,5,0].into_iter().enumerate() {world.players[at].nerve.leisure.shaken_days=shaken;}
         world.players[4].life=a2_sim::state::Life::Dead {at:world.time,event:a2_base::ids::EventId(0)};world.players[4].body.hp=0;
         let scarred=content.traits.iter().find(|def|def.name=="scarred").unwrap().id;
-        world.players[3].leisure.lifestyle=vec![(scarred,1)];
+        world.players[3].nerve.leisure.lifestyle=vec![(scarred,1)];
         let values=measure(&world,&content).values;
         let read=|name:&str|values.get(name).copied();
         assert_eq!([read("leisure.returning"),read("leisure.returning_share_permille"),read("leisure.distinct_routines"),read("leisure.top_favourite_share_permille")],[Some(3),Some(750),Some(3),Some(333)]);

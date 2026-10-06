@@ -1,21 +1,19 @@
 //! The larder: what a person has to eat and drink, and the waters it is fished from.
 
 use a2_base::ids::*;
-use a2_base::fixed::mul_div;
 use a2_content::runtime::ChronicleName;
 use a2_content::stats::{ConditionSlot, Stat, StressCause};
 use a2_content::{Content, DishDef, DrinkDef, DrinkKind, FareDef, ItemKind, ItemRarity, MAX_LAST_MEALS};
 use a2_protocol::{Failure, LarderStatus, Proposal, ShareMode};
 use serde::{Deserialize, Serialize};
-use crate::rng::{stream, RngTag};
+use crate::rng::RngTag;
+use a2_content::DrawKind;
 use crate::state::{Belief, Player};
 use crate::World;
 
 /// Made or caught things of one kind and one grade, 1..=5.
 pub use a2_protocol::Graded;
-/// The most kind-and-grade entries one pantry holds.
-pub const MAX_PANTRY:usize=24;
-
+pub use a2_model::reckon::{sold_grade, drunk_at, MAX_PANTRY};
 /// The most people a slip of the tongue is recorded as having been said in front of.
 /// Everyone at the table hears it; these are the ones the telling names.
 const MAX_SLIP_WITNESSES:usize=4;
@@ -49,18 +47,6 @@ impl Larder {
     }
 }
 
-/// The grade at which a shop in `at` sells `item`: a tavern's own dish and drink are
-/// better than what is sold everywhere.
-pub(crate) fn sold_grade(content:&Content,fare:&FareDef,at:LocationId,item:ItemKindId)->u8 {
-    let house=content.towns.iter().any(|town|town.location==at&&(town.house_dish==item||town.house_drink==item));
-    if house {fare.house_grade}else{fare.shop_grade}
-}
-/// The strength drunk in a day that makes someone drunk, from their own measure of
-/// `tolerance` and how far the habit has hold of them. It is never nothing.
-pub(crate) fn drunk_at(content:&Content,fare:&FareDef,tolerance:i32,habit:u16)->i64 {
-    let own=i64::from(tolerance.max(1));
-    if habit>=content.habits[fare.alcohol.index()].tolerance_at {mul_div(own,i64::from(fare.habit_tolerance),1000)}else{own}
-}
 /// Whether someone who shares as `share` does keeps this to themself at a tavern table.
 pub(crate) fn withheld(content:&Content,share:&ShareMode,fact:&Belief)->bool {
     use a2_content::runtime::FactName;
@@ -140,11 +126,11 @@ impl World {
     /// What a creature that fell leaves for the table: each ingredient the pack says
     /// comes from its kind, by the pack's chance, into the pantry of whoever of those who
     /// felled it has the turn and the room.
-    pub(crate) fn game_drops(&mut self,winners:&[PlayerId],monster:MonsterId,rng:&mut a2_base::rng::Pcg32) {
+    pub(crate) fn game_drops(&mut self,winners:&[PlayerId],monster:MonsterId,rng:&mut crate::chance::ChanceStream) {
         let content=std::sync::Arc::clone(&self.content);
         let Some(chance)=content.fare.as_ref().map(|fare|fare.game_chance).filter(|chance|*chance>0) else {return;};
         for game in content.ingredients.iter().filter(|raw|raw.from==a2_content::Origin::Drop(monster)) {
-            if rng.roll(a2_base::fixed::Permille::new(i32::from(chance))) {self.store_drop(winners,game.item);}
+            if rng.roll(self,DrawKind::DropItem,winners[0],a2_base::fixed::Permille::new(i32::from(chance))) {self.store_drop(winners,game.item);}
         }
     }
     /// What grows wild in the place, and the waters hidden in it.
@@ -180,8 +166,8 @@ impl World {
                 let risk=content.ingredients.iter().find(|ingredient|ingredient.item==kind).and_then(|ingredient|ingredient.raw_risk);
                 // One draw for each serving: what is left of the kind and grade tells two eaten in a minute apart.
                 let left=self.players[id.index()].larder.pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(0,|held|held.qty);
-                let mut rng=stream(self.seed,RngTag::Fare,u64::from(id.0)<<32|u64::from(kind.0)<<16|u64::from(left),u64::from(self.time.0)<<8|u64::from(grade));
-                let struck=risk.filter(|_|rng.range(0,1000)<u32::from(fare.raw_risk));
+                let mut rng=self.chance_stream(RngTag::Fare,u64::from(id.0)<<32|u64::from(kind.0)<<16|u64::from(left),u64::from(self.time.0)<<8|u64::from(grade));
+                let struck=risk.filter(|_|rng.range(self,DrawKind::RawRisk,id,0,1000)<u32::from(fare.raw_risk));
                 self.apply_condition(id,struck.unwrap_or(fare.raw),1);
             }
             ItemKind::Drink=>{
@@ -296,12 +282,12 @@ impl World {
         if attendees.len()<2 {return;}
         for &speaker in attendees {
             if !self.holds(speaker,drunk) {continue;}
-            let mut rng=stream(self.seed,RngTag::Fare,u64::from(speaker.0),u64::from(self.time.0)<<8);
-            if rng.range(0,1000)>=u32::from(chance) {continue;}
+            let mut rng=self.chance_stream(RngTag::Fare,u64::from(speaker.0),u64::from(self.time.0)<<8);
+            if rng.range(self,DrawKind::SecretSlip,speaker,0,1000)>=u32::from(chance) {continue;}
             let player=&self.players[speaker.index()];
             let kept:Vec<&Belief>=player.beliefs.iter().filter(|fact|withheld(&self.content,&player.policy.share,fact)).collect();
             if kept.is_empty() {continue;}
-            let slipped=kept[rng.range(0,u32::try_from(kept.len()).expect("beliefs fit")) as usize].clone();
+            let slipped=kept[rng.range(self,DrawKind::SlippedSecret,speaker,0,u32::try_from(kept.len()).expect("beliefs fit")) as usize].clone();
             let kind=slipped.key.kind;
             let mut actors=vec![speaker];
             for &listener in attendees.iter().filter(|listener|**listener!=speaker) {
@@ -316,8 +302,8 @@ impl World {
     /// raid's organizer takes someone on, the promise is the one who signed up's.
     pub(crate) fn promised(&mut self,id:PlayerId,message:MessageId) {
         let Some(drunk)=self.content.fare.as_ref().map(|fare|fare.drunk) else {return;};
-        let (from,commitment)=(self.messages[message.index()].from,self.messages[message.index()].commitment);
-        let (promiser,to)=match self.commitments[commitment.index()].proposal {Proposal::Friend=>return,Proposal::RaidSignup {..}=>(from,id),_=>(id,from)};
+        let (from,commitment)=(self.standing.messages[message.index()].from,self.standing.messages[message.index()].commitment);
+        let (promiser,to)=match self.standing.commitments[commitment.index()].proposal {Proposal::Friend=>return,Proposal::RaidSignup {..}=>(from,id),_=>(id,from)};
         if !self.holds(promiser,drunk) {return;}
         self.record(ChronicleName::DrunkPromise,vec![promiser,to],self.players[promiser.index()].body.location,None,Some(commitment),0);
     }
@@ -401,7 +387,7 @@ pub(crate) mod fixture {
             eat_score:600,cup_score:300,drink_score:400,fed_margin:120,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
         for name in ["fine-meal","taste-of-home","first-drunk","secret-slipped","drunk-promise","became-dependent","got-out"] {
             let id=ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());
-            content.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name)});
+            content.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
         }
         Table {fed,peckish,hungry,poisoned,fish_savour,grain_savour,alert,jittery,withdrawal,tipsy,drunk,hungover,craving,homesick,alcohol,caffeine,bread,chowder,feast,coffee,ale,cider,beer,loin,cress,tavern}
     }
@@ -457,20 +443,20 @@ mod table_tests {
         content.traits.push(TraitDef {family:TraitFamily::Lifestyle,levels:vec!["Tavern regular".into()],..TraitDef::axis(regular,"tavern-regular")});
         content.pastimes.push(PastimeDef {id:PastimeId(0),name:"evening-drinking".into(),title:"An evening's drinking".into(),describe:String::new(),needs:Some(PastimeNeed::Tavern),fee:24,eases_per_hour:12,leaves:None,company:Company::Together,liked_by:Vec::new(),also_gives:Some(PastimeGift::Habit(table.alcohol))});
         content.lifestyles.push(LifestyleDef {earns:regular,source:LifestyleSource::Pastime(PastimeId(0)),unit:LifestyleUnit::Days,first:2,each:2,fades:false,lost_by:None});
-        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lifestyle-earned".into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template("lifestyle-earned"),schema:crate::tests::shipped_schema("lifestyle-earned")});
+        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lifestyle-earned".into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template("lifestyle-earned"),schema:crate::tests::shipped_schema("lifestyle-earned"),consequences:crate::tests::shipped_consequences("lifestyle-earned")});
         let mut world=blank(&content);
         world.players[0].sheet.age=30;
         world.add_graded(P,table.ale,2,3, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(P,table.coffee,2,1, Some(crate::ledger::Source::Birth)).unwrap();
         world.eat_or_drink(P,table.ale,2).unwrap();world.eat_or_drink(P,table.ale,2).unwrap();world.eat_or_drink(P,table.coffee,2).unwrap();
-        assert_eq!(world.players[0].leisure.level(regular),0,"two ales and a coffee in one day are one day's drinking");
+        assert_eq!(world.players[0].nerve.leisure.level(regular),0,"two ales and a coffee in one day are one day's drinking");
         world.time=world.time.plus_minutes(1440);
         world.eat_or_drink(P,table.ale,2).unwrap();
-        assert_eq!((world.players[0].leisure.level(regular),told(&world,"lifestyle-earned").len()),(1,1),"a second day of it makes a regular");
+        assert_eq!((world.players[0].nerve.leisure.level(regular),told(&world,"lifestyle-earned").len()),(1,1),"a second day of it makes a regular");
         // Out in the fields a drink is only a drink.
         let mut afield=blank(&content);
         afield.players[0].sheet.age=30;afield.players[0].body.location=LocationId(1);
         afield.add_graded(P,table.ale,2,1, Some(crate::ledger::Source::Birth)).unwrap();afield.eat_or_drink(P,table.ale,2).unwrap();
-        assert!(afield.players[0].leisure.earning.is_empty());
+        assert!(afield.players[0].nerve.leisure.earning.is_empty());
     }
 
     #[test]
@@ -479,7 +465,7 @@ mod table_tests {
         content.ingredients.iter_mut().find(|raw|raw.item==table.cress).unwrap().from=a2_content::Origin::Drop(MonsterId(0));
         content.materials_rules.game_grades=[0,0,1000,0,0];
         let mut world=blank(&content);
-        let mut rng=stream(world.seed,RngTag::Drop,1,2);
+        let mut rng=world.chance_stream(RngTag::Drop,1,2);
         world.game_drops(&[P],MonsterId(0),&mut rng);
         assert!(world.players[0].larder.pantry.is_empty(),"nothing falls where the pack gives game no chance");
         std::sync::Arc::make_mut(&mut world.content).fare.as_mut().unwrap().game_chance=1000;
@@ -780,11 +766,11 @@ mod table_tests {
             let (mut world,table)=world();
             if drunk {world.apply_condition(Q,table.drunk,1);}
             world.propose(P,Q,Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(120)}},None).unwrap();
-            let message=*world.players[1].inbox.last().unwrap();
+            let message=*world.players[1].standing.inbox.last().unwrap();
             let report=world.apply(Q,Turn {acts:vec![Act::Reply {message,accept:true}],action:Action::Wait {minutes:30}});
             assert_eq!((report.act_failures,report.action_failure),(Vec::new(),None));
-            let commitment=world.messages[message.index()].commitment;
-            assert_eq!(world.commitments[commitment.index()].phase,crate::state::CPhase::Open);
+            let commitment=world.standing.messages[message.index()].commitment;
+            assert_eq!(world.standing.commitments[commitment.index()].phase,crate::state::CPhase::Open);
             let promises:Vec<_>=world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="drunk-promise").map(|event|(event.actors.clone(),event.commitment)).collect();
             (promises,commitment)
         };
@@ -797,7 +783,7 @@ mod table_tests {
         let mut world=blank(&content);
         world.apply_condition(Q,table.drunk,1);
         world.propose(P,Q,Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(120)}},None).unwrap();
-        let message=*world.players[1].inbox.last().unwrap();
+        let message=*world.players[1].standing.inbox.last().unwrap();
         act(&mut world,Q,Act::Reply {message,accept:false}).unwrap();
         assert!(told(&world,"drunk-promise").is_empty());
     }

@@ -1,0 +1,150 @@
+pack "world"
+
+chance-draw "encounter-count" {
+    stream "encounter"
+    good "higher"
+}
+chance-draw "encounter-kind" {
+    stream "encounter"
+    good "choice"
+}
+chance-draw "drop-col" {
+    stream "drop"
+    good "higher"
+}
+chance-draw "drop-item" {
+    stream "drop"
+    good "success"
+}
+chance-draw "game-grade" {
+    stream "drop"
+    good "higher"
+}
+chance-draw "upgrade" {
+    stream "upgrade"
+    good "success"
+}
+chance-draw "making" {
+    stream "making"
+    good "success"
+}
+chance-draw "raw-risk" {
+    stream "fare"
+    good "higher"
+}
+chance-draw "secret-slip" {
+    stream "fare"
+    good "higher"
+}
+chance-draw "slipped-secret" {
+    stream "fare"
+    good "choice"
+}
+chance-draw "infection" {
+    stream "infection"
+    good "failure"
+}
+chance-draw "rot-limb" {
+    stream "infection"
+    good "failure"
+}
+chance-draw "forage-yield" {
+    stream "forage"
+    good "lower"
+}
+chance-draw "forage-kind" {
+    stream "forage"
+    good "choice"
+}
+chance-draw "forage-grade" {
+    stream "forage"
+    good "lower"
+}
+chance-draw "forage-key" {
+    stream "forage"
+    good "success"
+}
+chance-draw "forage-route" {
+    stream "forage"
+    good "success"
+}
+chance-draw "route" {
+    stream "encounter"
+    good "success"
+}
+chance-draw "hidden-water" {
+    stream "fishing"
+    good "success"
+}
+chance-draw "bite" {
+    stream "fishing"
+    good "success"
+}
+chance-draw "fish-kind" {
+    stream "fishing"
+    good "choice"
+}
+chance-draw "fish-contest" {
+    stream "fishing"
+    good "success"
+}
+chance-draw "fish-grade" {
+    stream "fishing"
+    good "success"
+}
+chance-draw "fish-key" {
+    stream "fishing"
+    good "success"
+}
+chance-draw "find-key" {
+    stream "chest"
+    good "success"
+}
+chance-draw "book-notice" {
+    stream "chest"
+    good "success"
+}
+chance-draw "chest-notice" {
+    stream "chest"
+    good "success"
+}
+chance-draw "trap-notice" {
+    stream "trap"
+    good "success"
+}
+chance-draw "trap-target" {
+    stream "trap"
+    good "choice"
+}
+chance-draw "trap-encounter" {
+    stream "trap"
+    good "choice"
+}
+chance-draw "hidden-room" {
+    stream "room"
+    good "success"
+}
+chance-draw "spring" {
+    stream "chance"
+    good "success"
+}
+chance-draw "cache" {
+    stream "chance"
+    good "success"
+}
+chance-draw "collapse" {
+    stream "chance"
+    good "failure"
+}
+chance-draw "stranger" {
+    stream "chance"
+    good "choice"
+}
+chance-draw "meeting" {
+    stream "chance"
+    good "choice"
+}
+chance-draw "gossip" {
+    stream "gossip"
+    good "higher"
+}

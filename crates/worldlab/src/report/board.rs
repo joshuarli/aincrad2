@@ -9,20 +9,14 @@ use a2_base::ids::PlayerId;
 use a2_content::runtime::{ScaleName,SkillName};
 use super::codex::Term;
 use super::sheets::{Ctx,Ref};
-use super::{escape,grouped,kind,Tab};
+use super::{escape,grouped,kind};
 
 /// How many of a field's people the board names.
 pub(super) const PLACES:usize=5;
 
-/// The page address of the board in a tab: bare in the last tab, under the tab's name in an earlier one.
-pub(super) fn anchor(tab:&Tab)->String {if tab.last {"fields".into()} else {format!("{}/fields",tab.key)}}
 
-/// The board's place among the guide's links into the story, where there is a board.
-pub(super) fn nav(ctx:&Ctx,tab:&Tab)->String {
-    if ctx.fields().is_empty() {return String::new();}
-    let anchor=anchor(tab);
-    format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">The best in each field</a></li>")
-}
+pub(super) const TITLE:&str="The best in each field";
+
 
 impl Ctx<'_> {
     /// Fighting as a field: everyone who won a fight or any experience, in the order of

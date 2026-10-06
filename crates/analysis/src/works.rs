@@ -361,7 +361,7 @@ pub fn shown<'a>(works: &'a [Work], tells: impl Fn(&Work) -> bool, per_field: us
 /// The col that changed hands in a trade between two people, by the terms they agreed.
 /// The event of the trade does not say it; the commitment it closed does.
 pub fn traded_col(world: &World, event: &ChronicleEvent) -> i64 {
-    let Some(commitment) = event.commitment.and_then(|id| world.commitments.get(id.index())) else { return 0 };
+    let Some(commitment) = event.commitment.and_then(|id| world.standing.commitments.get(id.index())) else { return 0 };
     let a2_protocol::Proposal::Exchange { give, want, .. } = &commitment.proposal else { return 0 };
     give.goods.iter().chain(&want.goods).map(|good| match good { a2_protocol::Good::Col { amount } => i64::from(*amount), _ => 0 }).sum()
 }

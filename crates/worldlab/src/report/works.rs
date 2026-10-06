@@ -216,7 +216,7 @@ impl<'a> Ctx<'a> {
         if !event.actors.is_empty() {facts=facts.add("Who",event.actors.iter().map(|actor|self.mention(Ref::Player(*actor))).collect::<Vec<_>>().join(" · "));}
         facts=facts.add("Where",self.mention(Ref::Location(event.location))).add("When",day_and_hour(event.time)).add("How rare",capital(&rarity));
         let mut figures=self.figures(&work,event);
-        if let Some(commitment)=event.commitment.and_then(|id|saved.world.commitments.get(id.index())) {figures=self.terms(figures,commitment);}
+        if let Some(commitment)=event.commitment.and_then(|id|saved.world.standing.commitments.get(id.index())) {figures=self.terms(figures,commitment);}
         let mut body=format!("<p class=\"lede\">{}</p>{}{}",self.told_event(event),facts.html(""),figures.html("wide"));
         if !work.story.is_empty() {
             body.push_str("<h3>The rest of it</h3><ol class=\"story\">");
@@ -388,7 +388,7 @@ impl<'a> Ctx<'a> {
                         let what=match content.runtime.chronicle_name(other.kind) {Some(N::OutingKept)=>"an outing kept",Some(N::FeastKept)=>"a feast day kept in company",Some(N::Spar)=>"a practice bout",Some(N::Treated)=>"a wound treated",Some(N::VistaFound)=>"a view found",_=>continue};
                         *between.entry(what).or_default()+=1;
                     }
-                    let mut pastimes:Vec<String>=world.players[id.index()].leisure.recent.iter().filter(|had|had.day>=event.time.day()&&had.day<=until.day()).map(|had|format!("{} (day {})",escape(&content.pastimes[had.pastime.index()].title.to_lowercase()),had.day)).collect();
+                    let mut pastimes:Vec<String>=world.players[id.index()].nerve.leisure.recent.iter().filter(|had|had.day>=event.time.day()&&had.day<=until.day()).map(|had|format!("{} (day {})",escape(&content.pastimes[had.pastime.index()].title.to_lowercase()),had.day)).collect();
                     // An evening had in two sittings is one evening.
                     pastimes.dedup();
                     let mut done:Vec<String>=between.into_iter().map(|(what,count)|if count==1 {what.to_owned()} else {format!("{what} ×{count}")}).collect();
@@ -397,12 +397,12 @@ impl<'a> Ctx<'a> {
                     facts=facts.add("How it ended",match mended {
                         Some(mended)=>format!("mended on day {}, {} later, at stress {}",mended.time.day(),plural(mended.time.day()-event.time.day(),"day","days"),mended.value),
                         None if !world.players[id.index()].is_alive()=>"not mended: they died first".into(),
-                        None=>format!("not mended {}; stress stands at {}",self.moment.when(),world.players[id.index()].stress),
+                        None=>format!("not mended {}; stress stands at {}",self.moment.when(),world.players[id.index()].nerve.stress),
                     });
                 }
             },
             N::LifestyleEarned|N::LifestyleLost=>if let Some(held)=named.and_then(|at|content.traits.get(at)) {
-                let holders=world.players.iter().filter(|player|player.leisure.lifestyle.iter().any(|(kind,_)|*kind==held.id)).count();
+                let holders=world.players.iter().filter(|player|player.nerve.leisure.lifestyle.iter().any(|(kind,_)|*kind==held.id)).count();
                 facts=facts.add("The name",format!("{} · {}",self.mention(Term::Trait(TraitId(held.id.0))),escape(&held.describe))).add(format!("Who is it {}",self.moment.when()),format!("{holders} of {} people",world.players.len()));
             },
             N::Grief=>{

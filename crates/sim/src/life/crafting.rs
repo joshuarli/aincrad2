@@ -10,20 +10,19 @@ use a2_base::{Part, Permille, SimTime, Station, Stock};
 use a2_content::making::{Output, PLAIN};
 use a2_content::runtime::{ChronicleName, CurveName, RelRuleName, SkillName};
 use a2_content::stats::Stat;
-use a2_content::{IngredientNeed, ItemKind, ItemRarity, Made, RecipeDef};
+use a2_content::{ItemKind, ItemRarity, Made, RecipeDef};
 use a2_protocol::{BatchStatus, Bundle, Failure, Good, Graded, StationQuote};
 use serde::{Deserialize, Serialize};
 use crate::life::lots::Figures;
 use crate::life::{Batch, StationAccess, MAX_PANTRY};
-use crate::rng::{stream, RngTag};
+use a2_content::DrawKind;
+use crate::chance::Odds;
 use crate::state::*;
 use crate::World;
+pub use a2_model::reckon::{ingredients_from, MAX_BATCHES};
 
 /// The five crafts, in the order a person's tally of work is kept.
 pub const CRAFTS:[SkillName;5]=[SkillName::Smithing,SkillName::Tailoring,SkillName::Carpentry,SkillName::Cooking,SkillName::Mixing];
-/// The most batches one person may have standing at once.
-pub const MAX_BATCHES:usize=4;
-
 /// What a person has made, counted where nothing else keeps it: finished pieces of work
 /// by craft (as [`CRAFTS`] orders them) and then by grade, and the healing draughts they
 /// have made and have bought.
@@ -45,48 +44,6 @@ enum Work {
 /// `reach` is how far the maker's craft reaches in this work and `main` the grade of the main
 /// ingredient: what the grade came of, kept for the telling.
 struct Plan {work:Work,craft:SkillId,minutes:u32,fee:u32,grade:u8,taken:Vec<Graded>,stacks:Vec<(ItemKindId,u16)>,reach:u16,main:Option<u8>}
-
-/// What a recipe's ingredient lines would take from a pantry and from what is carried,
-/// and the grade of the main ingredient: the first line's, at the worst of what is taken
-/// for it. The main line is filled from the best there is and every other from the
-/// worst, so a fine thing is spent where it shows. An ingredient carried as it was
-/// bought has no grade of its own and counts as a plain one; a key is always carried.
-#[allow(clippy::type_complexity)]
-pub(crate) fn ingredients_from(content:&a2_content::Content,held:&[Graded],carried:&dyn Fn(ItemKindId)->u16,recipe:&RecipeDef)->Result<(Vec<Graded>,Vec<(ItemKindId,u16)>,Option<u8>),Failure> {
-    let mut pantry=held.to_vec();
-    let (mut taken,mut stacks,mut main)=(Vec::<Graded>::new(),Vec::<(ItemKindId,u16)>::new(),None);
-    let pledged=|stacks:&[(ItemKindId,u16)],kind:ItemKindId|stacks.iter().filter(|(held,_)|*held==kind).map(|(_,count)|*count).sum::<u16>();
-    for (line,&(need,qty)) in recipe.ingredients.iter().enumerate() {
-        if let IngredientNeed::Item(kind)=need && content.items[kind.index()].kind==ItemKind::Key {
-            if carried(kind)<pledged(&stacks,kind).checked_add(qty).ok_or(Failure::InvalidParams)? {return Err(Failure::MissingItems);}
-            stacks.push((kind,qty));continue;
-        }
-        let fits=|kind:ItemKindId|match need {IngredientNeed::Item(asked)=>kind==asked,IngredientNeed::AnyOf(group)=>content.food_group(kind)==Some(group)};
-        // What is carried of the kinds this line takes, lowest kind first.
-        let loose:Vec<ItemKindId>=match need {
-            IngredientNeed::Item(kind)=>vec![kind],
-            IngredientNeed::AnyOf(group)=>content.ingredients.iter().filter(|def|def.group==group).map(|def|def.item).collect(),
-        };
-        let mut left=qty;
-        while left>0 {
-            let graded=pantry.iter().enumerate().filter(|(_,held)|held.qty>0&&fits(held.kind)).map(|(at,held)|(held.grade,held.kind,Some(at),held.qty));
-            let bought=loose.iter().filter_map(|&kind|{let free=carried(kind).saturating_sub(pledged(&stacks,kind));(free>0).then_some((PLAIN,kind,None,free))});
-            let candidates=graded.chain(bought);
-            // Between equals what is in the pantry goes first.
-            let Some((grade,kind,at,free))=(if line==0 {candidates.max_by_key(|&(grade,kind,at,_)|(grade,at.is_some(),std::cmp::Reverse(kind)))}else{candidates.min_by_key(|&(grade,kind,at,_)|(grade,at.is_none(),kind))}) else {return Err(Failure::MissingItems);};
-            let take=left.min(free);left-=take;
-            if line==0 {main=Some(main.map_or(grade,|worst:u8|worst.min(grade)));}
-            match at {
-                Some(at)=>{
-                    pantry[at].qty-=take;
-                    match taken.iter_mut().find(|held|(held.kind,held.grade)==(kind,grade)) {Some(held)=>held.qty+=take,None=>taken.push(Graded {kind,grade,qty:take})}
-                }
-                None=>stacks.push((kind,take)),
-            }
-        }
-    }
-    Ok((taken,stacks,main))
-}
 
 impl World {
     /// Whether someone can work at a station where they are, and on what terms: at their
@@ -161,7 +118,7 @@ impl World {
                 let patient=patient.unwrap_or(id);
                 let other=self.players.get(patient.index()).ok_or(Failure::TargetUnavailable)?;
                 if !other.is_alive()||other.body.location!=player.body.location {return Err(Failure::TargetUnavailable);}
-                let part=other.injuries.iter().find(|injury|injury.bare_loss()&&self.links.prosthetic_for(&self.battle,injury.part)==Some(kind)).ok_or(Failure::InvalidParams)?.part;
+                let part=other.fighting.injuries.iter().find(|injury|injury.bare_loss()&&self.links.prosthetic_for(&self.battle,injury.part)==Some(kind)).ok_or(Failure::InvalidParams)?.part;
                 if other.unique_items.len()>=16 {return Err(Failure::InvalidParams);}
                 Work::Limb {patient,part}
             }
@@ -230,7 +187,7 @@ impl World {
     /// The col an order's customer has still to pay its maker and holds: what the hours
     /// at a station for the work may be advanced out of when the maker cannot find them.
     fn order_advance(&self,maker:PlayerId,cid:CommitmentId)->u32 {
-        let Some(order)=self.commitments.get(cid.index()).filter(|order|order.phase==CPhase::Open&&order.recipient==maker) else {return 0;};
+        let Some(order)=self.standing.commitments.get(cid.index()).filter(|order|order.phase==CPhase::Open&&order.recipient==maker) else {return 0;};
         let owed:u32=order.obligations.iter().filter(|duty|duty.who==order.created_by&&duty.status==OStatus::Pending).filter_map(|duty|match &duty.duty {Duty::Give(bundle)=>Some(bundle),_=>None})
             .flat_map(|bundle|&bundle.goods).filter_map(|good|match good {Good::Col {amount}=>Some(*amount),_=>None}).sum();
         owed.min(self.players[order.created_by.index()].wallet)
@@ -239,9 +196,9 @@ impl World {
     /// and takes it off what is owed when the work is handed back.
     fn advance_from_order(&mut self,maker:PlayerId,cid:CommitmentId,amount:u32) {
         assert!(self.order_advance(maker,cid)>=amount,"an advance is no more than is owed and held");
-        let customer=self.commitments[cid.index()].created_by;
+        let customer=self.standing.commitments[cid.index()].created_by;
         let mut left=amount;
-        for duty in self.commitments[cid.index()].obligations.iter_mut().filter(|duty|duty.who==customer&&duty.status==OStatus::Pending) {
+        for duty in self.standing.commitments[cid.index()].obligations.iter_mut().filter(|duty|duty.who==customer&&duty.status==OStatus::Pending) {
             let Duty::Give(bundle)=&mut duty.duty else {continue;};
             for good in &mut bundle.goods {if let Good::Col {amount:owed}=good {let taken=left.min(*owed);*owed-=taken;left-=taken;}}
             bundle.goods.retain(|good|!matches!(good,Good::Col {amount:0}));
@@ -250,7 +207,7 @@ impl World {
         self.players[maker.index()].wallet=self.players[maker.index()].wallet.checked_add(amount).expect("wallet fits");
     }
     pub(crate) fn validate_commission(&self,id:PlayerId,cid:CommitmentId,recipe:RecipeId,item:Option<ItemId>)->Result<(),Failure> {
-        let commitment=self.commitments.get(cid.index()).ok_or(Failure::InvalidParams)?;
+        let commitment=self.standing.commitments.get(cid.index()).ok_or(Failure::InvalidParams)?;
         if commitment.phase!=CPhase::Open||!commitment.obligations.iter().any(|duty|duty.who==id&&duty.status==OStatus::Pending&&duty.duty==(Duty::Make {recipe,item})) {return Err(Failure::InvalidParams);}
         Ok(())
     }
@@ -325,7 +282,7 @@ impl World {
     fn put_made(&mut self,id:PlayerId,def:&RecipeDef,grade:u8,unknown:bool,commission:Option<CommitmentId>,location:LocationId,figures:Figures)->Result<(),Failure> {
         let output=self.content.output(def).expect("planned work makes something");
         let count=self.output_count(id,def);
-        let customer=commission.map(|cid|self.commitments[cid.index()].created_by).filter(|customer|*customer!=id);
+        let customer=commission.map(|cid|self.standing.commitments[cid.index()].created_by).filter(|customer|*customer!=id);
         let mut actors=vec![id];actors.extend(customer);
         let value=i32::from(def.id.0);
         if unknown {self.learn_recipe(id,def.id);self.record(ChronicleName::RecipeWorkedOut,vec![id],location,None,None,value);}
@@ -368,7 +325,7 @@ impl World {
     /// The work an order asked of its maker is done: that duty is met, and the duty to
     /// hand over what was made becomes the handing over of this thing.
     fn work_done(&mut self,id:PlayerId,cid:CommitmentId,recipe:RecipeId,item:Option<ItemId>,due:Option<Duty>) {
-        let obligations=&mut self.commitments[cid.index()].obligations;
+        let obligations=&mut self.standing.commitments[cid.index()].obligations;
         if let Some(due)=due && let Some(owed)=obligations.iter_mut().find(|duty|duty.who==id&&duty.status==OStatus::Pending&&duty.duty==Duty::Deliver) {owed.duty=due;}
         let met:Vec<_>=obligations.iter().enumerate().filter(|(_,duty)|duty.who==id&&duty.status==OStatus::Pending&&duty.duty==(Duty::Make {recipe,item})).map(|(index,_)|index).collect();
         for index in met {self.terminal_obligation(cid,index,OStatus::Met);}
@@ -383,7 +340,7 @@ impl World {
         let tuning=&self.content.tuning;
         let multiplier=match smith {None=>i64::from(tuning.npc_success_multiplier),Some(smith)=>i64::from(tuning.player_upgrade_success_base)+mul_div(i64::from(self.skill(smith,SkillName::Smithing)),1,i64::from(tuning.player_upgrade_skill_divisor))};
         let chance=Permille::new(i32::try_from(mul_div(i64::from(success.get()),multiplier,1000)).expect("chance fits"));
-        let won=stream(self.seed,RngTag::Upgrade,u64::from(item.0),u64::from(self.next_episode)).roll(chance);
+        let won=self.chance(DrawKind::Upgrade,id,u64::from(item.0),u64::from(self.next_episode),Odds::roll(chance)).happened();
         let piece=&mut self.items[item.index()];
         if won {piece.plus=plus;if let Some(smith)=smith && piece.maker.is_none() {piece.maker=Some(smith);}}
         if piece.upgrades.len()>=16 {piece.upgrades.remove(0);}
@@ -394,7 +351,7 @@ impl World {
             self.grow_craft(smith,craft,tier,u16::try_from(gain.min(1000)).expect("bounded proficiency gain"));
         }
         let mut actors=vec![id];
-        if let Some(cid)=commission {let customer=self.commitments[cid.index()].created_by;if customer!=id {actors.push(customer);}}
+        if let Some(cid)=commission {let customer=self.standing.commitments[cid.index()].created_by;if customer!=id {actors.push(customer);}}
         self.record(if smith.is_some() {ChronicleName::Upgrade}else{ChronicleName::NpcUpgrade},actors,self.players[id.index()].body.location,Some(item),commission,if won {i32::from(plus)}else{-i32::from(plus)});
         if let Some(cid)=commission {
             let recipe=self.content.tempering(plus).expect("the work was by a tempering recipe").id;
@@ -439,7 +396,7 @@ impl World {
         let item=self.create_item(kind,patient, crate::ledger::Source::Made);
         self.items[item.index()].maker=Some(smith);self.items[item.index()].grade=grade;
         self.note_made(smith,Some(patient),location,Some(item),None,def.id,figures);
-        let worn=self.players[patient.index()].injuries.iter_mut().find(|injury|injury.part==part&&injury.bare_loss()).expect("the plan found the loss");
+        let worn=self.players[patient.index()].fighting.injuries.iter_mut().find(|injury|injury.part==part&&injury.bare_loss()).expect("the plan found the loss");
         worn.prosthetic=Some(item);
         let actors=if smith==patient {vec![smith]}else{vec![smith,patient]};
         let event=self.record(ChronicleName::ProstheticMade,actors,location,Some(item),None,i32::from(part));
@@ -452,7 +409,7 @@ impl World {
         let rules=self.content.crafting.clone();
         let proficiency=self.craft_proficiency(id,def.craft).ok_or(Failure::MissingSkill)?;
         let chance=(i32::from(rules.take_apart_base)+i32::from(proficiency)-i32::from(def.difficulty)).clamp(i32::from(rules.take_apart_floor).min(1000),1000);
-        let learned=stream(self.seed,RngTag::Making,u64::from(item.0),u64::from(self.next_episode)).roll(Permille::new(chance));
+        let learned=self.chance(DrawKind::Making,id,u64::from(item.0),u64::from(self.next_episode),Odds::roll(Permille::new(chance))).happened();
         self.destroy_item(item,crate::ledger::Loss::Destroyed);
         if learned {self.learn_recipe(id,def.id);}
         self.record(ChronicleName::TakenApart,vec![id],location,Some(item),None,i32::from(learned));
@@ -515,7 +472,7 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use a2_content::{Content, DrinkDef, DrinkKind, FloorLifeDef, FoodGroup, IngredientDef, ItemKindDef, MaterialDef, Origin, SkillDef};
+    use a2_content::{Content, IngredientNeed, DrinkDef, DrinkKind, FloorLifeDef, FoodGroup, IngredientDef, ItemKindDef, MaterialDef, Origin, SkillDef};
     use a2_protocol::{Act, Action, NpcService, Proposal, Turn, Window};
 
     const TOWN:LocationId=LocationId(0);
@@ -844,7 +801,7 @@ mod tests {
     #[test]
     fn a_dead_makers_discarded_batch_removes_its_reserved_cask() {
         let mut world=world(MIXING,300);let ale=recipe(&world,"ale");
-        let content=std::sync::Arc::make_mut(&mut world.content);content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"last-reader-died".into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template("last-reader-died"),schema:crate::tests::shipped_schema("last-reader-died")});content.resolve_runtime().unwrap();
+        let content=std::sync::Arc::make_mut(&mut world.content);content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"last-reader-died".into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template("last-reader-died"),schema:crate::tests::shipped_schema("last-reader-died"),consequences:crate::tests::shipped_consequences("last-reader-died")});content.resolve_runtime().unwrap();
         world.add_graded(ME,GREENS,2,2,Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(ME,Part::Cask,1,Some(crate::ledger::Source::Birth)).unwrap();
         world.finish_make(ME,ale,None,None,None).unwrap();world.ledger.validate(&world.ledger_holdings()).unwrap();
         let purse=world.players[ME.index()].wallet;world.die(ME,TOWN,&[ME],&[],&[],crate::state::DeathCause::Unknown);
@@ -998,14 +955,14 @@ mod tests {
         let window=Window {start:SimTime(world.time.0+10),end:SimTime(world.time.0+600)};
         let order=Proposal::Commission {recipe:spear,item:None,materials:Bundle {goods:vec![Good::Stock {stock:Stock::Metal,amount:6},Good::Parts {part:Part::Haft,qty:1}]},payment:Bundle {goods:vec![Good::Col {amount:90}]},at:TOWN,window};
         world.propose(OTHER,ME,order,None).unwrap();
-        let message=*world.players[ME.index()].inbox.last().unwrap();world.reply(ME,message,true).unwrap();
+        let message=*world.players[ME.index()].standing.inbox.last().unwrap();world.reply(ME,message,true).unwrap();
         world.time=SimTime(world.time.0+10);world.settle_commitments(OTHER);
         assert_eq!((world.players[ME.index()].making.stocks[Stock::Metal.index()],world.players[ME.index()].making.parts[Part::Haft.index()],world.players[OTHER.index()].making.stocks[Stock::Metal.index()]),(6,1,0),"the customer's metal and haft are the maker's to work");
         let (maker,customer)=(world.players[ME.index()].wallet,world.players[OTHER.index()].wallet);
         work(&mut world,ME,Action::Make {recipe:spear,item:None,patient:None,commission:Some(CommitmentId(0))}).unwrap();
         let piece=made_pieces(&world,SPEAR)[0];
         assert_eq!((piece.grade,piece.maker,piece.owner.clone()),(3,Some(ME),ItemOwner::Player(OTHER)),"it bears its maker's mark in the customer's hands");
-        assert_eq!((world.players[ME.index()].wallet-maker,customer-world.players[OTHER.index()].wallet,world.commitments[0].phase.clone()),(90,90,CPhase::Closed));
+        assert_eq!((world.players[ME.index()].wallet-maker,customer-world.players[OTHER.index()].wallet,world.standing.commitments[0].phase.clone()),(90,90,CPhase::Closed));
         assert_eq!(events(&world,"made-to-order").iter().map(|event|(event.actors.clone(),event.value)).collect::<Vec<_>>(),[(vec![ME,OTHER],i32::from(spear.0))]);
         // What stands for days is its maker's to collect, so nobody orders it.
         let ale=recipe(&world,"ale");
@@ -1021,7 +978,7 @@ mod tests {
         let window=Window {start:SimTime(world.time.0+10),end:SimTime(world.time.0+600)};
         let order=Proposal::Commission {recipe:temper,item:Some(weapon),materials:Bundle {goods:vec![Good::Stock {stock:Stock::Metal,amount:4}]},payment:Bundle {goods:vec![Good::Col {amount:30}]},at:TOWN,window:window.clone()};
         world.propose(OTHER,ME,order,None).unwrap();
-        let message=*world.players[ME.index()].inbox.last().unwrap();world.reply(ME,message,true).unwrap();
+        let message=*world.players[ME.index()].standing.inbox.last().unwrap();world.reply(ME,message,true).unwrap();
         world.time=SimTime(world.time.0+10);world.settle_commitments(OTHER);
         assert_eq!((world.items[weapon.index()].owner.clone(),world.players[ME.index()].making.stocks[Stock::Metal.index()]),(ItemOwner::Player(ME),4),"the piece and the metal are handed over");
         (weapon,window)
@@ -1037,7 +994,7 @@ mod tests {
         assert_eq!(world.items[weapon.index()].owner,ItemOwner::Player(OTHER),"the customer has their weapon again");
         assert_eq!((world.players[ME.index()].making.stocks[Stock::Metal.index()],world.players[OTHER.index()].making.stocks[Stock::Metal.index()]),(0,4),"and the metal that was not burned");
         assert_eq!((world.players[ME.index()].wallet,world.players[OTHER.index()].wallet),(maker,customer),"nothing is paid for work that was not done");
-        let order=&world.commitments[0];
+        let order=&world.standing.commitments[0];
         assert_eq!(order.phase,CPhase::Closed);
         assert!(matches!(order.obligations[1].status,OStatus::Broken(_)),"the smith broke their word: {:?}",order.obligations);
         let now=world.time;world.queue.retain(|&(time,_),_|time>now);
@@ -1057,7 +1014,7 @@ mod tests {
         world.time=window.end;world.deadline(CommitmentId(0));
         assert_eq!((world.items[weapon.index()].owner.clone(),world.items[weapon.index()].plus),(ItemOwner::Player(OTHER),1),"the tempered weapon is the customer's");
         assert_eq!((world.players[ME.index()].wallet-maker,customer-world.players[OTHER.index()].wallet),(30,30),"and the work is paid for");
-        assert!(world.commitments[0].obligations.iter().skip(1).all(|duty|duty.status==OStatus::Met),"the smith kept their side: {:?}",world.commitments[0].obligations);
+        assert!(world.standing.commitments[0].obligations.iter().skip(1).all(|duty|duty.status==OStatus::Met),"the smith kept their side: {:?}",world.standing.commitments[0].obligations);
         let now=world.time;world.queue.retain(|&(time,_),_|time>now);
         world.validate_invariants().unwrap();
     }
@@ -1077,8 +1034,8 @@ mod tests {
         work(&mut world,ME,order).unwrap();
         assert_eq!((world.items[weapon.index()].owner.clone(),world.items[weapon.index()].plus),(ItemOwner::Player(OTHER),1));
         assert_eq!((world.players[ME.index()].wallet,customer-world.players[OTHER.index()].wallet),(20,30),"the customer pays what was agreed and no more; the forge's ten came out of it");
-        assert_eq!(world.commitments[0].phase,CPhase::Closed);
-        assert!(world.commitments[0].obligations.iter().all(|duty|duty.status==OStatus::Met));
+        assert_eq!(world.standing.commitments[0].phase,CPhase::Closed);
+        assert!(world.standing.commitments[0].obligations.iter().all(|duty|duty.status==OStatus::Met));
         // An order whose customer could not advance it leaves the smith where they were.
         let mut world=self::world(SMITHING,1000);
         std::sync::Arc::make_mut(&mut world.content).crafting.stations.iter_mut().find(|rule|rule.station==Station::Forge).unwrap().fee=Some(10);

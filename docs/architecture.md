@@ -127,7 +127,7 @@ fn decide_player(&mut self, p: PlayerId) {
     if players[p].controller is External { pending = Some(PendingDecision { .. }); return; } // the world stops
     for _ in 0..3 {
         let view = self.observe_view_minding(p, ..);
-        let turn = agent::decide_with_evidence_view(&view, &self.content).0;
+        let turn = a2_agent::decide_with_evidence_view(&view, &self.content).0;
         if self.apply(p, turn).action_failure.is_none() { return; } // schedules the next wake
     }
     self.wait_after_rejection(p);                        // three rejected actions: wait 30 minutes
@@ -176,8 +176,7 @@ pub struct World {
     pub items: Vec<ItemInstance>,       // unique items only (weapons, armor, guides)
     pub parties: Vec<Party>,
     pub raids: Vec<Raid>,
-    pub commitments: Vec<Commitment>,
-    pub messages: Vec<Message>,
+    pub standing: CommitmentHistory, // complete commitments and message histories
 
     // per-content-entity runtime state (index = content ID)
     pub locations: Vec<LocationState>,  // spawn pool, last replenishment, discovered flag
@@ -207,7 +206,12 @@ pub struct World {
 }
 ```
 
-A player is one flat struct, grouped here by how often fields are touched.
+A player keeps domain state in its owner modules: `life::leisure::Nerve`,
+`fighting::FightingCarry` and `social::Standing`. The world keeps the full
+commitment and message histories in `social::CommitmentHistory`; people hold
+bounded references into them. All values and collection orders are preserved.
+The grouping changes the snapshot layout, so `SAVE_FORMAT` is 37; format 36
+snapshots are rejected rather than migrated.
 
 ```rust
 pub struct Player {
@@ -237,11 +241,11 @@ pub struct Player {
     pub map: Map,                      // places stood in and ways seen: bits, kept for good, no belief
     pub beliefs: Vec<Belief>,          // bounded, see knowledge-and-social.md
     pub relations: Vec<Relationship>,  // relationship edges, what is known of each person, and their memory rings
-    pub commitments: Vec<CommitmentId>, // bounded work and current-plan result references
-    pub inbox: Vec<MessageId>,
+    pub standing: Standing,           // bounded commitment and inbox references
 
     // wounds and the body's long account (see ../BATTLE.md)
-    pub injuries: Vec<Wounding>, pub stress: u16, pub build: Build,
+    pub fighting: FightingCarry,       // injuries and build retained between fights
+    pub nerve: Nerve,                  // stress and leisure, including mourning
     // what they are carrying for now, and what has hold of them
     pub conditions: Vec<ActiveCondition>, // kind, grade, until; in the order taken on; at most 8
     pub habits: Vec<HabitState>,          // kind, level, last use day; ascending by kind; at most 4
@@ -441,11 +445,16 @@ belief carries no text. Whoever shows something to a person looks the name up
 player could know (item stats, verb definitions) are read from the pack beside the
 view, never from the world.
 
-It has no path to truth about anything not perceived. `agent::decide_view` takes
-`(&AgentView, &Content)` and does not import `World`. This is the mechanical
-guarantee against accidental omniscience. Native decisions borrow inventory, skills,
-beliefs, relationships and memories; visible perception and message projections are
-built once per wake. The text client serializes the owned `Observation` adapter.
+It has no path to truth about anything not perceived. `a2-agent` owns native
+decision code: `a2_agent::decide_view` takes `(&AgentView, &Content)` and does not
+import `World`. The production dependency graph cannot reach `a2-sim`, a restriction
+checked by `battlelab check`; dev-dependencies are excluded from that walk. A
+compile-fail example in `a2-agent` shows that production code cannot import
+`a2_sim::World`. `a2-model` owns the view and the plain state and reckonings that
+decisions and resolvers share, and it cannot reach `a2-agent` or `a2-sim`. Native
+decisions borrow inventory, skills, beliefs, relationships and memories; visible
+perception and message projections are built once per wake. The text client
+serializes the owned `Observation` adapter.
 
 A `Turn` is up to 32 instant `acts` plus one time-consuming `action` or `Wait`
 ([protocol.md](protocol.md)).
@@ -518,6 +527,18 @@ changes in one subsystem leave unrelated runs intact.
 **World hash**: `blake3` of the snapshot bytes, which are the magic and `SAVE_FORMAT`
 followed by `postcard(World)` with the `serde(skip)` fields excluded.
 
+**Snapshot regrouping.** The private simulation test
+`state_groups_tests::decoded_reference_run_is_unchanged` compares an original format
+36 snapshot with a current snapshot of the same completed run. Set
+`A2_SEAMS_BASELINE_SNAPSHOT` and `A2_SEAMS_CURRENT_SNAPSHOT`, then run
+`cargo test -p a2-sim decoded_reference_run_is_unchanged -- --ignored --nocapture`.
+It decodes both layouts, writes every current field in the original order, and
+requires exact byte equality after zeroing only the content fingerprint (the
+chance declarations changed the compiled pack). It separately checks the seed,
+time, battle fingerprint, complete chronicle and retained fights, and prints the
+normalized decoded hash. The old layout lives only in this verification test;
+restore accepts the current format alone.
+
 **Verification.** `cargo xtask determinism` (`make determinism`) builds worldlab and
 battlelab in release, then runs each determinism seed (1, 2, 3, 42, 1337) of
 `worldlab run` twice in separate processes and requires equal hashes, and does the
@@ -534,7 +555,7 @@ both to reach the saved hash. Behavior drift is judged separately with multi-see
 | Tier | Content | When | Who reads it |
 |---|---|---|---|
 | 0 | `meta.json` (seed, content and battle fingerprints, executable digest, players, day cap, end reason, final hash), the compiled packs including `story.pack`, and the input log | always | replay and analysis |
-| 1 | snapshots: full `World` | every sim-day and at the end | replay, worldlab |
+| 1 | initial, final and floor snapshots: full `World`; weekly checkpoints share the final chronicle | initial state, elapsed-week boundaries, floor completions and the end | replay, worldlab |
 | 1 | weekly aggregate state, prices and classified flow differences | initial state, elapsed-week boundaries and one replaceable final checkpoint | worldlab inspection |
 | 2 | chronicle: significant events with reason codes; fight records; propagation records; derived typed story matches (never read by the simulation) | always, bounded | biographies, worldlab |
 | 3 | decision traces with full consideration breakdowns | on demand, by replaying between two snapshots with a trace player set | worldlab only |
@@ -551,6 +572,11 @@ runs/<name>/
   chronicle.bin  fights.bin  propagation.bin  story-log.bin   Tier 2, kept apart for fast queries
   observations.json  peak-state-bytes.txt                    emergence detections; peak of the memory bound
 ```
+
+Intermediate week checkpoints store a chronicle prefix length and the complete
+world's hash. Restoring adds that prefix from the final snapshot, checks its hash
+and validates the reconstructed world before replaying. The simulation snapshot
+format remains a complete world; the checkpoint envelope belongs to run storage.
 
 Run output paths must be new directories. Loading a run checks `RUN_FORMAT`, both
 fingerprints, the final hash and the input log against the final snapshot, and
@@ -581,7 +607,7 @@ element size plus nested owned allocations.
 
 | Component | Bound / allocation accounting |
 |---|---|
-| Core `Player` | 2,280 B inline: body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
+| Core `Player` | 3,072 B inline after domain grouping (previously 3,064 B): body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
 | Episode attribution | `EpisodeAttribution` is 40 B, inside the 88 B `Activity`; the cause `EventId` list is separately counted at capacity × 4 B |
 | Wealth history | 7 × 4 B inline, plus the review day |
 | Paid knowledge sales | `KnowledgeSales { week, count }`, 8 B inline, no heap |
@@ -593,17 +619,17 @@ element size plus nested owned allocations.
 | Map | `Map`, 48 B inline: two word lists, two bits to a place (known to be there; stood in) and two to a way (on the map; barred when last seen), so 8 B of backing for every 32 places and every 32 ways of the pack, laid out when the world is made and no larger however far a person walks. The three built floors (42 places, 44 ways) take 32 B of backing a person. It replaced the list of places visited (24 B inline and 2 B a place) |
 | Beliefs | bounded by the pack's `belief-limit` (160 shipped) and per-kind caps; vector capacity × 32 B (a belief), so 5 KB at the limit and about 2.2 KB at the median of 70 held. `monster-technique` takes at most 16 of them (its cap), inside that limit. Nothing of a person's whereabouts, life or trade and nothing a person has walked is among them |
 | Relationships | bounded by `relationship-limit` (64 shipped); 64 B per edge, 16 B of it what is known of the person (where and when they were last seen, 12 B; that they are dead; what they do, 4 B), so 4 KB at the limit; plus the edge's separately allocated memory ring of at most 4 memories at 20 B |
-| Commitments and inbox | at most 8 refs (active commitments and the terminal results the current intention still references), at most 32 inbox refs; the full history is world-owned |
+| Standing | `Standing { commitments, inbox }`, 48 B inline on the 64-bit target, contains the existing two vector handles: at most 8 commitment refs (active commitments and the terminal results the current intention still references), at most 32 inbox refs; the full history is world-owned. Grouping adds no allocation |
 | Quests, exploration and failures | active and completed quest refs, completed explorations (`explored_locations`), rewarded discoveries and failures, each a vector at capacity × element size (2 B for a location id); the last action outcome (128 B inline, its loot, learned facts and event strings on the heap) |
-| Injuries, stress and build | `Vec<Wounding>` (28 B each, at most the battle pack's `injury-limit`, 12 shipped: 336 B plus the 24 B handle), `stress: u16`, and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). About 100 B inline and at most about 450 B with backing. A piece of gear remembers its last mending and what it was won from inside its 144 B item instance, no heap |
+| Fighting carry | `FightingCarry { injuries, build }` is 96 B inline on the 64-bit target: the existing `Vec<Wounding>` handle (28 B per wound, at most the battle pack's `injury-limit`, 12 shipped: 336 B of backing), and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). Grouping adds no allocation or injury. A piece of gear remembers its last mending and what it was won from inside its 144 B item instance, no heap |
 | Conditions | `Vec<ActiveCondition>`: 8 B each (kind, grade, the minute it ends), at most 8 (one per slot and three unslotted): 64 B of backing plus the 24 B handle inline. Each held condition also has one `ConditionEnd` in the world's scheduler (12 B payload, counted with the queue) |
 | Habits | `Vec<HabitState>`: 8 B each (kind, level, last use day), at most 4: 32 B of backing plus the 24 B handle inline |
 | Making | `Making`, 40 B inline: five `u16` stocks, five `u8` part counts and the handle of the known recipes, a vector at capacity × 2 B |
 | Larder | `Larder`, 24 B inline: one pantry vector at capacity × 6 B (a kind, a grade and a count), at most 24 entries: 144 B of backing |
 | Followed lots | `Larder.lots`: a vector of `LotHeld` (a lot and how many of it the pantry holds), 8 B each, at most 12: 96 B of backing plus the 24 B handle inline. The world keeps one 20 B `Lot` for each count it follows (kind, grade, count, the event that tells its making or its catch, and the lot its main ingredient was taken from). Kept for the telling: no rule reads it and no view shows it |
 | Day marks | `Vec<DayMark>`: 8 B each (the day, the level, the states held and the purse), one for each day a person was asked what to do on, with room taken 32 marks at a time: 2,920 B after a year of days, plus the 24 B handle inline |
-| Home and leisure | `Home { dwelling, heir }` is 12 B inline with no heap. `Leisure` holds nothing yet |
-| Expedition | `Player.expedition` and `Activity.expedition`, each an `Option<ExpeditionId>` of 8 B inline, no heap: `Player` is 3,064 B and `Activity` 96 B with them. The expedition itself is world-owned |
+| Home and nerve | `Home { dwelling, heir }` is 12 B inline with no heap. `Nerve { stress, leisure }` is 152 B inline, including the existing 144 B `Leisure`, stress and alignment padding. It keeps mourning and withdrawal days and the existing bounded pastime, lifestyle and earning vectors. Collection backing and limits are unchanged. Grouping raises `Player` by 8 B of padding on this target and adds no heap allocation |
+| Expedition | `Player.expedition` and `Activity.expedition`, each an `Option<ExpeditionId>` of 8 B inline, no heap: `Activity` is 96 B with them; both references are counted within the grouped `Player`'s 3,072 B inline size. The expedition itself is world-owned |
 | Passive cognition metrics | 136 B inline, up from 120 B: four `u32` attempted-turn, rejected-action, rejected-act and retry-fallback counters add exactly 16 B. Existing storage includes decision, switch and intention counters, a duration-frequency map (grows with distinct completed intention durations), a daily persistence vector (grows with run length) and the current day's intention vector. They are causal snapshot state, never controller inputs, and are counted |
 
 Measured with pinned `nightly-2026-09-15` (`rustc 1.100.0-nightly`,
@@ -753,11 +779,10 @@ is 874 B). An event's `expedition` is one byte when it has none and two to four 
 
 ## 12. Modules
 
-The crate graph is in [STRUCTURE.md](STRUCTURE.md). Modules inside `a2-sim`:
-`world`, `state`, `rng`, `agent`, `observation`, `storylet`, `topics`, `attribution`,
-`verbs`, `social`, `conditions`, `memory`, `cognition_metrics`, `native_parallel`, and `bridge`,
-`combat` and `boss`, which are the only code that knows both the world and the
-battle engine.
+The crate graph is in [STRUCTURE.md](STRUCTURE.md). `a2-model` owns shared state,
+subjective views, and pure reckonings; `a2-agent` owns decision code; `a2-sim` owns
+the world, scheduler, and resolvers. `a2-sim::bridge` is the only code that knows
+both the world and the battle engine.
 
 ## 13. Performance
 
@@ -773,7 +798,7 @@ battle engine.
   flags to `experiments/bench.json`. Its default cap is 60 days. No new mechanic may raise ns-per-decision by more than
   2x without a decision entry.
 - A review or decision asks the same subjective questions many times (how far, do I
-  know it, how dangerous, where would I train). `agent::Deliberation` borrows one
+  know it, how dangerous, where would I train). `a2_agent::Deliberation` borrows one
   observation and the pack for one call and keeps those answers: one shortest-path
   search answers every destination. It is working memory, never state: it is not
   stored, not serialized, and reads only what the observation holds. A helper that

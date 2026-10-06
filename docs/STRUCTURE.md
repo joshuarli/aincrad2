@@ -44,7 +44,9 @@ aincrad2/
 │   ├── content/     a2-content    compiled pack types, load, fingerprint
 │   ├── protocol/    a2-protocol   THE controller contract: Turn/Act/Action,
 │   │                              Observation, Failure (plain Rust types)
-│   ├── sim/         a2-sim        world, scheduler, agents, verbs, storylets
+│   ├── model/       a2-model      shared state, subjective views, pure reckonings
+│   ├── agent/       a2-agent      deterministic decisions over model views
+│   ├── sim/         a2-sim        world, scheduler, resolvers, bridge
 │   ├── analysis/    a2-analysis   chronicle queries, biographies, metrics,
 │   │                              story recognition adapters (read-only)
 │   ├── story/       a2-story      bounded patterns over typed chronicle events
@@ -90,7 +92,9 @@ Edges, from each crate's `Cargo.toml`. Dev-dependencies are marked.
 | `a2-protocol` | `a2-base`, `serde` |
 | `a2-battle` | `a2-base`, `serde`, `postcard`, `blake3` |
 | `a2-battle-text` | `a2-base`, `a2-battle`, `serde`, `postcard`, `blake3` |
-| `a2-sim` | `a2-base`, `a2-content`, `a2-protocol`, `a2-battle`, `serde`, `postcard`, `blake3`; optional: `a2-allocation-audit`; dev: `a2-cardinal` |
+| `a2-model` | `a2-base`, `a2-content`, `a2-protocol`, `serde`; optional: `a2-allocation-audit` |
+| `a2-agent` | `a2-base`, `a2-content`, `a2-protocol`, `a2-model`, `serde` |
+| `a2-sim` | `a2-base`, `a2-content`, `a2-model`, `a2-agent`, `a2-protocol`, `a2-battle`, `serde`, `postcard`, `blake3`; optional: `a2-allocation-audit`; dev: `a2-cardinal` |
 | `a2-story` | `a2-base`, `serde`, `postcard`, `blake3` |
 | `a2-analysis` | `a2-base`, `a2-content`, `a2-protocol`, `a2-sim`, `a2-battle`, `a2-battle-text`, `a2-story`, `serde`, `postcard`; dev: `a2-cardinal` |
 | `a2-cardinal` | `a2-base`, `a2-story`, `a2-content`, `a2-battle`, `a2-battle-text`, `blake3`, `lexopt`; dev: `a2-sim` |
@@ -100,19 +104,25 @@ Edges, from each crate's `Cargo.toml`. Dev-dependencies are marked.
 | `xtask` | `a2-base` |
 
 `a2-battle` and `a2-battle-text` never depend on `a2-sim`, `a2-content` or
-`a2-cardinal`; `battlelab check` asserts it from `cargo metadata`. The world reaches
-the battle engine only through the bridge (`crates/sim/src/bridge.rs`; the battle
-system's world boundary is in [BATTLE.md](BATTLE.md)). The engine does not know who is
-deciding for a combatant: the bridge hands it one `Deciders` for the fight, and a
-test fails if the engine's sources ever name a kind of controller.
+`a2-cardinal`; `battlelab check` asserts it from `cargo metadata`. The same check
+requires that `a2-agent` cannot reach `a2-sim`, and that `a2-model` cannot reach
+either `a2-agent` or `a2-sim`. It resolves all workspace features and walks only
+normal and build edges, so a dev-dependency used to build test fixtures does not
+open the production boundary.
+The world reaches the battle engine only through the bridge
+(`crates/sim/src/bridge.rs`; the battle system's world boundary is in
+[BATTLE.md](BATTLE.md)). The engine does not know who is deciding for a combatant:
+the bridge hands it one `Deciders` for the fight, and a test fails if the engine's
+sources ever name a kind of controller.
 
 ### Rules
 
 | Rule | Why |
 |---|---|
-| `base`, `content`, `protocol`, `sim`, `analysis`, `battle`, `battle-text` contain no floats (`make lint-floats` token ban) and none of `HashMap`, `HashSet`, `Instant`, `SystemTime`, `std::time`, `thread_rng`, `SmallRng` or `thread::spawn` (`make lint-banned` token ban); overflow checks are on in every profile | determinism (AGENTS.md invariant 1) |
-| Normal `sim` may depend only on `base`, `content`, `protocol`, `battle`, `serde`, `postcard`, `blake3`; the default-off `allocation-audit` feature adds the isolated counter crate; additions need a `DECISIONS.md` entry | every dependency is a determinism risk |
-| Nothing below `sim` in the graph depends on `sim` | the contract and foundation crates stay light and stable |
+| `base`, `content`, `protocol`, `model`, `agent`, `sim`, `analysis`, `battle`, `battle-text` contain no floats (`make lint-floats` token ban) and none of `HashMap`, `HashSet`, `Instant`, `SystemTime`, `std::time`, `thread_rng`, `SmallRng` or `thread::spawn` (`make lint-banned` token ban); overflow checks are on in every profile | determinism (AGENTS.md invariant 1) |
+| `model` and `agent` join both determinism lints; production dependency edges from `agent` cannot reach `sim`, and `model` cannot reach either `agent` or `sim` | decision code reads only model views; `battlelab check` enforces the crate boundary |
+| Normal `sim` may depend only on `base`, `content`, `model`, `agent`, `protocol`, `battle`, `serde`, `postcard`, `blake3`; the default-off `allocation-audit` feature adds the isolated counter crate; additions need a `DECISIONS.md` entry | every dependency is a determinism risk |
+| `base`, `content`, `protocol`, `model`, and `agent` have no production dependency path to `sim` | the contract and foundation crates stay light and stable |
 | The names content may reference (`a2_content::registry`) live in `content`, not `sim` | Cardinal validates a pack without simulation code; `sim` implements the same list. Cardinal uses `sim` only in tests |
 | `protocol` depends only on `base` and `serde` | the contract must be importable by anything, including future out-of-process tools |
 | All internal crates are named `a2-*`, `publish = false`, and inherit `[workspace.package]`; all except the isolated allocation counter inherit `[workspace.lints]` | one place to change editions, lints, MSRV; the approved counter owns its unsafe lint exception |
@@ -148,13 +158,13 @@ Current versions:
 | Constant | Value | Defined in |
 |---|---|---|
 | `PROTOCOL_VERSION` | 20 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 34 | `crates/content/src/lib.rs` |
+| `PACK_FORMAT` | 35 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 8 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 1 | `crates/story/src/lib.rs` |
 | `SCENARIO_FORMAT` | 3 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 36 | `crates/sim/src/world.rs` |
-| `RUN_FORMAT` | 10 | `crates/worldlab/src/storage.rs` |
+| `SAVE_FORMAT` | 37 | `crates/sim/src/world.rs` |
+| `RUN_FORMAT` | 11 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
 from KDL; runs and snapshots are not migrated. Bump a version on every change that

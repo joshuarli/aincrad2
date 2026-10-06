@@ -52,7 +52,7 @@ pub struct Sale<'a> {pub seller:PlayerId,pub buyer:PlayerId,pub goods:&'a [Good]
 pub fn sales(world:&World)->Vec<Sale<'_>> {
     let col=|goods:&[Good]|goods.iter().map(|good|match good {Good::Col {amount}=>Some(*amount),_=>None}).sum::<Option<u32>>().filter(|_|!goods.is_empty());
     let wares=|goods:&[Good]|!goods.is_empty()&&goods.iter().all(|good|!matches!(good,Good::Col {..}));
-    world.commitments.iter().filter(|commitment|commitment.phase==CPhase::Closed&&commitment.obligations.iter().all(|duty|duty.status==OStatus::Met)).filter_map(|commitment|{
+    world.standing.commitments.iter().filter(|commitment|commitment.phase==CPhase::Closed&&commitment.obligations.iter().all(|duty|duty.status==OStatus::Met)).filter_map(|commitment|{
         let Proposal::Exchange {give,want,..}=&commitment.proposal else {return None;};
         match (col(&give.goods),col(&want.goods)) {
             (None,Some(paid)) if wares(&give.goods)=>Some(Sale {seller:commitment.created_by,buyer:commitment.recipient,goods:&give.goods,col:paid}),
@@ -296,7 +296,7 @@ impl<'a> Read<'a> {
             let mut figures=Vec::new();
             if !outings[at].is_empty() {figures.push(format!("{} with {}",counted(outings[at].len() as u64,"outing kept","outings kept").text,counted(with,"person","people").text).into());}
             if spars[at]>0 {figures.push(counted(spars[at],"bout sparred","bouts sparred"));}
-            if let Some((pastime,..))=player.leisure.favourite(content) {figures.push(format!("goes back to {}",content.pastimes[pastime.index()].title.to_lowercase()).into());}
+            if let Some((pastime,..))=player.nerve.leisure.favourite(content) {figures.push(format!("goes back to {}",content.pastimes[pastime.index()].title.to_lowercase()).into());}
             Some((player.id,vec![outings[at].len() as u64,with,spars[at]],figures))
         }).collect();
         Field::ranked("Company",None,"outings and feasts kept with someone, then how many people they were kept with",entries)
@@ -348,7 +348,7 @@ mod tests {
     fn sold(world:&mut World,seller:u32,buyer:u32,goods:Vec<Good>,col:u32) {
         let window=Window {start:SimTime(0),end:SimTime(60)};
         let duty=|who:u32|Obligation {who:PlayerId(who),duty:Duty::BePresent,status:OStatus::Met};
-        world.commitments.push(Commitment {id:CommitmentId(u32::try_from(world.commitments.len()).unwrap()),created:SimTime(0),created_by:PlayerId(seller),recipient:PlayerId(buyer),
+        world.standing.commitments.push(Commitment {id:CommitmentId(u32::try_from(world.standing.commitments.len()).unwrap()),created:SimTime(0),created_by:PlayerId(seller),recipient:PlayerId(buyer),
             proposal:Proposal::Exchange {give:Bundle {goods},want:Bundle {goods:vec![Good::Col {amount:col}]},at:LocationId(0),window:window.clone()},window,location:Some(LocationId(0)),obligations:vec![duty(seller),duty(buyer)],phase:CPhase::Closed,via:None});
     }
 
@@ -424,8 +424,8 @@ mod tests {
         sold(&mut world,4,0,vec![Good::Fact {fact:a2_protocol::FactRef {kind:a2_base::ids::FactKindId(0),a:1,b:0}}],500);
         record(&mut world,&content,"fact-sold",&[4,0],500);
         // A promise still open, and one that was broken, sold nothing.
-        sold(&mut world,5,0,vec![Good::Parts {part:a2_base::Part::Haft,qty:1}],900);world.commitments.last_mut().unwrap().phase=CPhase::Open;
-        sold(&mut world,5,0,vec![Good::Parts {part:a2_base::Part::Haft,qty:1}],900);world.commitments.last_mut().unwrap().obligations[0].status=OStatus::Broken(a2_sim::state::BreakReason::NoShow);
+        sold(&mut world,5,0,vec![Good::Parts {part:a2_base::Part::Haft,qty:1}],900);world.standing.commitments.last_mut().unwrap().phase=CPhase::Open;
+        sold(&mut world,5,0,vec![Good::Parts {part:a2_base::Part::Haft,qty:1}],900);world.standing.commitments.last_mut().unwrap().obligations[0].status=OStatus::Broken(a2_sim::state::BreakReason::NoShow);
         world.players[3].larder.angling=a2_sim::life::Angling {hours:4,caught:3,traded:0,to_cooks:0,sold:3,earned:60,records:Vec::new()};
         let fields=board(&world,&content);
         assert_eq!(titles(&fields),["Fishing","Trading","Selling knowledge"]);

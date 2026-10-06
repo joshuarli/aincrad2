@@ -314,7 +314,7 @@ impl World {
             let attribute=self.links.fight_attributes[moved as usize].unwrap_or_else(||panic!("the battle pack has no attribute named {}",moved.name()));
             match attributes.iter_mut().find(|(known,_)|*known==attribute) {Some(entry)=>entry.1+=points,None=>attributes.push((attribute,species.attributes.get(attribute.index()).copied().unwrap_or(0)+points))}
         }
-        let mut equipment=Vec::new();let mut proficiency=player.build.proficiency.clone();
+        let mut equipment=Vec::new();let mut proficiency=player.fighting.build.proficiency.clone();
         if let Some(item)=player.weapon&&let Some(kind)=self.links.equipment[self.items[item.index()].kind.index()] {
             let (instance,def)=(&self.items[item.index()],&pack.equipment[kind.index()]);let world_kind=&self.content.items[instance.kind.index()];
             // A made weapon enters at its grade: a plain one as its kind is, and each grade above or below that is worth what the pack says.
@@ -347,9 +347,9 @@ impl World {
         let mut start_shares=vec![(pack.core.vitality,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max))).expect("share fits").max(1))];
         if let Some(stamina)=pack.core.stamina {start_shares.push((stamina,1000-pm(i32::from(player.body.fatigue).min(1000),bridge.fatigue_stamina)));}
         CombatantSetup {id:actor,side:PARTY,species:bridge.player_species,body:species.body,attributes,
-            build:Build {nodes:self.held_nodes(id),abilities:player.build.abilities.clone(),proficiency},equipment,consumables,qualities,
-            injuries:player.injuries.iter().map(|injury|injury.injury(injury.prosthetic.and_then(|item|self.links.prosthetics[self.items[item.index()].kind.index()]))).collect(),start_shares,
-            start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.stress))).into_iter().collect(),
+            build:Build {nodes:self.held_nodes(id),abilities:player.fighting.build.abilities.clone(),proficiency},equipment,consumables,qualities,
+            injuries:player.fighting.injuries.iter().map(|injury|injury.injury(injury.prosthetic.and_then(|item|self.links.prosthetics[self.items[item.index()].kind.index()]))).collect(),start_shares,
+            start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.nerve.stress))).into_iter().collect(),
             start_statuses:player.conditions.iter().filter_map(|held|self.links.conditions[held.kind.index()].map(|status|(status,held.grade))).collect(),
             knowledge,doctrine:self.fighting_doctrine(id),placement:Placement::default(),leader,
             retreat_below:self.retreat_share(id),potion_below:i32::from(player.policy.potion_below.get())}
@@ -360,7 +360,7 @@ impl World {
     pub(crate) fn retreat_share(&self,id:PlayerId)->i32 {
         let (bridge,player)=(self.bridge(),&self.players[id.index()]);
         let chosen=pm(i32::from(player.policy.retreat_below.get()),bridge.flee_share).max(1);
-        if i32::from(player.stress)>=self.stat(id,Stat::ShakenAt,bridge.stress_shaken) {pm(chosen,bridge.shaken_retreat).clamp(1,1000)}else{chosen}
+        if i32::from(player.nerve.stress)>=self.stat(id,Stat::ShakenAt,bridge.stress_shaken) {pm(chosen,bridge.shaken_retreat).clamp(1,1000)}else{chosen}
     }
 
     fn monster_combatant(&self,monster:MonsterId,actor:ActorId)->CombatantSetup {
@@ -435,14 +435,14 @@ impl World {
             let player=&mut self.players[raw];
             if mending!=1000&&player.is_alive() {
                 let sooner=mul_div(mending-1000,i64::from(MINUTES_PER_DAY),1000);
-                for injury in &mut player.injuries {
+                for injury in &mut player.fighting.injuries {
                     // A bone nobody has set knits no faster for a good constitution.
                     if injury.untended(pack) {continue;}
                     if let Some(mends)=injury.mends {injury.mends=Some(SimTime(u32::try_from((i64::from(mends.0)-sooner).clamp(i64::from(now.0),i64::from(u32::MAX))).expect("clamped")));}
                 }
             }
-            player.injuries.retain(|injury|injury.infected||injury.mends.is_none_or(|mends|mends>now));
-            player.stress=player.stress.saturating_sub(u16::try_from(mul_div(fade,easing,1000)).expect("stress fade fits"));
+            player.fighting.injuries.retain(|injury|injury.infected||injury.mends.is_none_or(|mends|mends>now));
+            player.nerve.stress=player.nerve.stress.saturating_sub(u16::try_from(mul_div(fade,easing,1000)).expect("stress fade fits"));
         }
     }
 
@@ -470,7 +470,7 @@ impl World {
         let use_gain=self.bridge().use_gain;
         for &(family,uses) in used {
             let pace=self.links.family_types[family.index()].map_or(1000,|kind|self.rate(id,Stat::FamilyGain(kind)));
-            let proficiency=&mut self.players[id.index()].build.proficiency;
+            let proficiency=&mut self.players[id.index()].fighting.build.proficiency;
             let at=match proficiency.iter().position(|(known,_)|*known==family) {Some(at)=>at,None=>{proficiency.push((family,0));proficiency.len()-1}};
             let known=&mut proficiency[at].1;
             let taught=i32::try_from(mul_div(i64::from(pm(uses.saturating_mul(use_gain),1000-*known)),pace,1000)).expect("a share of a proficiency fits");

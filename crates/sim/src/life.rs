@@ -128,10 +128,10 @@ mod tests {
         world.queue.clear();
         let acts=vec![Act::Consume {kind:ItemKindId(1),grade:2}];
         let count=acts.len();
-        let before=(world.players.clone(),world.commitments.len(),world.messages.len());
+        let before=(world.players.clone(),world.standing.commitments.len(),world.standing.messages.len());
         let report=world.apply(me,Turn {acts,action:Action::Wait {minutes:30}});
         assert_eq!(report.act_failures,(0..count).map(|index|(u8::try_from(index).unwrap(),Failure::NotAllowedHere)).collect::<Vec<_>>());
-        assert_eq!((world.commitments.len(),world.messages.len()),(before.1,before.2));
+        assert_eq!((world.standing.commitments.len(),world.standing.messages.len()),(before.1,before.2));
         assert_eq!((&world.players[1],&world.players[me.index()].making,&world.players[me.index()].home),(&before.0[1],&before.0[me.index()].making,&before.0[me.index()].home));
     }
 }

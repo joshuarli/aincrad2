@@ -206,7 +206,7 @@ mod tests {
     const KINDS:[&str;4]=["made","lot-passed","lot-used","lot-sold"];
     fn world()->World {
         let mut content=crate::tests::fixture();
-        for name in KINDS {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
+        for name in KINDS {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         content.resolve_runtime().unwrap();
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         world.queue.clear();world.chronicle.clear();
@@ -246,7 +246,7 @@ mod tests {
         // Two pass to a guest, who is then the one holding them.
         let cut=world.lots_cut(cook,STEW,4,2);
         let promise=CommitmentId(0);
-        world.commitments.push(Commitment {id:promise,created:SimTime::ZERO,created_by:cook,recipient:guest,
+        world.standing.commitments.push(Commitment {id:promise,created:SimTime::ZERO,created_by:cook,recipient:guest,
             proposal:Proposal::Meet {at:TOWN,window:a2_protocol::Window {start:SimTime::ZERO,end:SimTime(60)}},
             window:a2_protocol::Window {start:SimTime::ZERO,end:SimTime(60)},location:Some(TOWN),obligations:Vec::new(),phase:CPhase::Closed,via:None});
         world.take_graded(cook,STEW,4,2, Some(crate::ledger::Loss::Used)).unwrap();world.add_graded(guest,STEW,4,2, Some(crate::ledger::Source::Birth)).unwrap();world.pass_lots(cook,guest,&cut,Some(promise));
@@ -292,7 +292,7 @@ mod tests {
         let table=crate::life::larder::fixture::lay(&mut content);
         crate::tests::workshop(&mut content,TOWN);
         for name in KINDS.into_iter().chain(["item-transferred","commitment-proposed","commitment-kept","fair-trade"]) {
-            if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
+            if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         }
         for name in ["commitment-kept","fair-trade"] {if !content.rel_rules.iter().any(|rule|rule.name==name) {content.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});}}
         let cooking=SkillId(u16::try_from(content.skills.len()).unwrap());
@@ -331,10 +331,10 @@ mod tests {
         // Two servings are sold, and the sale says which agreement it was by.
         let window=Window {start:world.time,end:a2_base::SimTime(world.time.0+60)};
         world.propose(cook,guest,Proposal::Exchange {give:Bundle {goods:vec![Good::Graded {kind:table.chowder,grade:4,qty:2}]},want:Bundle {goods:vec![Good::Col {amount:30}]},at:TOWN,window},None).unwrap();
-        let message=world.messages.last().unwrap().id;
+        let message=world.standing.messages.last().unwrap().id;
         world.reply(guest,message,true).unwrap();world.settle_commitments(cook);
         let passed=events(&world,"lot-passed");
-        assert_eq!((passed.len(),passed[0].actors.clone(),lot_of_value(passed[0].value),passed[0].commitment),(1,vec![cook,guest],(LotId(0),2),Some(world.commitments[0].id)));
+        assert_eq!((passed.len(),passed[0].actors.clone(),lot_of_value(passed[0].value),passed[0].commitment),(1,vec![cook,guest],(LotId(0),2),Some(world.standing.commitments[0].id)));
         assert_eq!((world.players[0].larder.lots.clone(),world.players[1].larder.lots.clone()),(vec![LotHeld {lot:LotId(0),qty:2}],vec![LotHeld {lot:LotId(0),qty:2}]));
         world.validate_invariants().unwrap();
         // The guest eats one: that it was of the cook's making is told, and one is left them.

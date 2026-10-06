@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 34;
+pub const PACK_FORMAT: u32 = 35;
 
 #[macro_use]
 pub mod stats;
@@ -17,6 +17,8 @@ mod medicine;
 pub use medicine::{CarePlace, DressingDef, FoulDef, MedicineDef, QUALITIES};
 mod fare;
 pub use fare::{FareDef, MAX_LAST_MEALS};
+mod chance;
+pub use chance::{ChanceRuleDef, DrawKind, GoodDraw};
 mod dungeon;
 pub use dungeon::{ChanceAt, ChanceDef, ChanceKind, DungeonRules, HiddenRoomDef, RoomHolds, TrapDef, TrapKind, TrapKindDef};
 mod expedition;
@@ -76,6 +78,7 @@ pub struct Content {
     pub memory_kinds: Vec<MemoryKindDef>,
     pub commitment_kinds: Vec<CommitmentKindDef>,
     pub chronicle_kinds: Vec<ChronicleKindDef>,
+    pub chance_rules: Vec<ChanceRuleDef>,
     pub storylets: Vec<StoryletDef>,
     pub conditions: Vec<ConditionDef>,
     pub habits: Vec<HabitDef>,
@@ -210,6 +213,7 @@ impl Content {
             memory_kinds: Vec::new(),
             commitment_kinds: Vec::new(),
             chronicle_kinds: Vec::new(),
+            chance_rules: Vec::new(),
             storylets: Vec::new(),
             conditions: Vec::new(),
             habits: Vec::new(),

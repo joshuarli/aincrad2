@@ -22,9 +22,7 @@ use crate::World;
 
 /// One thing kept in a store, and who put it there.
 pub use a2_protocol::Lot;
-/// Structural bounds on what one dwelling keeps: the lots in its store, the takings its
-/// record remembers, and the lots it can have on sale.
-pub const MAX_STORE:usize=32;
+pub use a2_model::reckon::{MAX_STORE};
 pub const MAX_TAKINGS:usize=16;
 pub const MAX_SALE:usize=48;
 /// The days a week's rent covers.
@@ -822,15 +820,15 @@ impl World {
         if state.tenants.contains(&to) {return Err(Failure::InvalidParams);}
         if state.tenants.len()+state.bequests.len()>=usize::from(def.beds) {return Err(Failure::TargetUnavailable);}
         let proposal=Proposal::Tenancy {dwelling};
-        if self.commitments.iter().any(|held|held.created_by==from&&held.recipient==to&&held.proposal==proposal&&matches!(held.phase,CPhase::Proposed|CPhase::Open)) {return Err(Failure::InvalidParams);}
+        if self.standing.commitments.iter().any(|held|held.created_by==from&&held.recipient==to&&held.proposal==proposal&&matches!(held.phase,CPhase::Proposed|CPhase::Open)) {return Err(Failure::InvalidParams);}
         let window=Window {start:self.time,end:self.time.plus_minutes(u32::from(self.content.tuning.max_episode_minutes))};
         if window.end<=self.time {return Err(Failure::InvalidParams);}
-        let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
+        let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
         let obligations=vec![crate::state::Obligation {who:to,duty:Duty::Pay(self.joining_due(dwelling)),status:OStatus::Pending}];
-        crate::world::room_for_one(&mut self.commitments);
-        self.commitments.push(Commitment {id,created:self.time,created_by:from,recipient:to,proposal,window:window.clone(),location:None,obligations,phase:CPhase::Proposed,via:None});
+        crate::world::room_for_one(&mut self.standing.commitments);
+        self.standing.commitments.push(Commitment {id,created:self.time,created_by:from,recipient:to,proposal,window:window.clone(),location:None,obligations,phase:CPhase::Proposed,via:None});
         self.compact_commitment_refs(from);self.compact_commitment_refs(to);
-        self.players[from.index()].commitments.push(id);self.players[to.index()].commitments.push(id);
+        self.players[from.index()].standing.commitments.push(id);self.players[to.index()].standing.commitments.push(id);
         self.send_proposal_message(from,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
         self.record(ChronicleName::CommitmentProposed,vec![from,to],self.players[from.index()].body.location,None,Some(id),0);
@@ -841,18 +839,18 @@ impl World {
     /// the one who asked no longer lives there, nothing is owed. Someone who cannot pay
     /// yet is waited for until the invitation runs out.
     pub(crate) fn settle_tenancy(&mut self,id:CommitmentId,dwelling:DwellingId) {
-        let commitment=&self.commitments[id.index()];
+        let commitment=&self.standing.commitments[id.index()];
         let (from,to)=(commitment.created_by,commitment.recipient);
         let Some(due)=commitment.obligations.iter().find_map(|obligation|match obligation.duty {Duty::Pay(due) if obligation.who==to&&obligation.status==OStatus::Pending=>Some(due),_=>None}) else {return;};
         let def=&self.content.dwellings[dwelling.index()];
         let state=&self.dwellings[dwelling.index()];
         let open=state.tenants.contains(&from)&&!state.tenants.contains(&to)&&state.tenants.len()+state.bequests.iter().filter(|bequest|bequest.heir!=to).count()<usize::from(def.beds);
-        if !open {for index in 0..self.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}return;}
+        if !open {for index in 0..self.standing.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}return;}
         if self.players[to.index()].wallet<due {return;}
         if self.players[to.index()].home.dwelling.is_some() {self.move_out(to).expect("someone with a home can leave it");}
         self.pay_rent(to,due);
         self.move_in(to,dwelling);
-        for index in 0..self.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Met);}
+        for index in 0..self.standing.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Met);}
     }
     /// Buys from what a cleared home left on sale at this vendor, if any of it is of the
     /// kind asked for; `None` when the purchase is the vendor's own business.

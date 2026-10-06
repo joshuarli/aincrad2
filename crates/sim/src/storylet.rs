@@ -43,7 +43,7 @@ fn known_boss(view: &AgentView<'_>, content: &Content) -> Option<BossId> {
         .is_some_and(|belief| belief.value != 0)).map(|boss| boss.id)
 }
 
-fn next_upgrade<'a>(view: &AgentView<'_>, content: &'a Content) -> Option<&'a a2_content::RecipeDef> { view.me.weapon.as_ref()?; crate::agent::craft::next_tempering(view, content) }
+fn next_upgrade<'a>(view: &AgentView<'_>, content: &'a Content) -> Option<&'a a2_content::RecipeDef> { view.me.weapon.as_ref()?; a2_model::craft::next_tempering(view, content) }
 
 /// What a shop would give for `qty` of `kind`: by the unit for bulk, at the price the
 /// person knows for its stock, and otherwise the item's own.
@@ -57,8 +57,8 @@ fn shop_value(view: &AgentView<'_>, content: &Content, kind: ItemKindId, qty: u1
 /// The carried thing the person is short of for tempering their weapon once more, and how many.
 fn shortfall(view: &AgentView<'_>, content: &Content) -> Option<(ItemKindId, u16)> {
     let recipe = next_upgrade(view, content)?;
-    let kind = crate::agent::craft::missing_material(view, content, recipe)?;
-    let missing = crate::agent::craft::kept_for(view, content, recipe, kind).saturating_sub(crate::agent::craft::carried(view, kind));
+    let kind = crate::agent::missing_material(view, content, recipe)?;
+    let missing = crate::agent::kept_for(view, content, recipe, kind).saturating_sub(a2_model::craft::carried(view, kind));
     u16::try_from(missing).ok().filter(|missing| *missing > 0).map(|missing| (kind, missing))
 }
 
@@ -337,8 +337,8 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
         }
         OfferKind::Commission => {
             let upgrade = next_upgrade(view, content)?;
-            let materials = crate::agent::craft::materials_for(view, content, upgrade)?;
-            let base = u32::try_from(crate::agent::craft::recipe_cost(content, upgrade)).expect("a recipe's cost fits");
+            let materials = crate::agent::materials_for(view, content, upgrade)?;
+            let base = u32::try_from(crate::agent::recipe_cost(content, upgrade)).expect("a recipe's cost fits");
             let amount = price(base, storylet.price_multiplier);
             if amount > view.me.col { return None; }
             Proposal::Commission { recipe: upgrade.id, item: Some(view.me.weapon.as_ref()?.item),
@@ -491,7 +491,7 @@ mod tests {
     }
 
     fn fixture() -> (Content, Observation) {
-        let mut content = Content::empty("offers");
+        let mut content = crate::tests::empty_content("offers");
         for (id,name,points) in [(0,"gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),(1,"gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {content.curves.push(a2_content::CurveDef {id:CurveId(id),name:name.into(),curve:a2_base::Curve::new(&points).unwrap()});}
         content.tuning.assumption_confidence = 300;
         content.tuning.gossip_facts = 3;

@@ -80,7 +80,8 @@ beside the chronicle.
 an unknown command or option is an error). Commands:
 
 - Simulate: `run` (prints the final world hash), `world` (run, then write
-  `history.html`), `batch`, `play` (the text client, which reads an observation out
+  `history.html`), `probe` (campaign smoke), `exercise` (campaign counters and
+  budgets), `batch`, `play` (the text client, which reads an observation out
   in words or, with `--json`, prints it as the protocol carries it;
   [protocol.md §6](protocol.md#6-the-text-client-worldlab-play)).
 - Read a run: `history`, `verify`, `summary`, `stuck`, `weekly`, `bio`, `sample`, `player`,
@@ -93,7 +94,8 @@ battle rules and narration directories; all three default to `content`),
 `--players`, `--floors` (highest built floor to run to; defaults to the highest
 floor listed in the pack), `--overlay` (repeatable; [content-cardinal.md
 §8](content-cardinal.md#8-overlays-ab-experiments)), `--day-cap` (default 365)
-and `-o`/`--output`. `run` and `play` save a run directory only when given `-o`;
+and `-o`/`--output`. `--profile exercise` takes the overlay, floors and day cap
+from `experiments/exercise-profile.kdl`. `run` and `play` save a run directory only when given `-o`;
 `world`, `batch`, `ablate` and `sweep` require it. The output directory must not exist yet. The
 battle pack must cover the world pack, or the command stops.
 
@@ -102,6 +104,14 @@ compiler and excludes it from the world pack fingerprint.
 
 `world --progress` prints each completed day to stderr while the simulation runs.
 `make run` enables this by default.
+
+`make run`, `make probe` and `make exercise` share the authored exercise profile
+in `experiments/exercise-profile.kdl`: three built floors and its stall-rule
+overlay, 180 days for a run or exercise, and 60 days for a probe. `probe` and
+`exercise` run the profile's three seeds (1, 2 and 42); `exercise` reads its
+named counter table and compares its measurements with the budget rows. A row
+past its stop line fails the command. The `worldlab probe` and `worldlab exercise`
+commands expose the same harness directly.
 
 For the Makefile history run, pass `make run PLAYERS=1000` to override the
 population. Without `PLAYERS`, `make run` uses the count in
@@ -121,33 +131,39 @@ executable cannot reproduce to the stored hash.
 `snapshots/dNNN.bin`, and never replays: `--at 0` reads the initial state and
 `--at 7` reads minute 10,080. The tool prints the actual calendar day, clock
 and simulation minute. These boundaries are 18:00, not the calendar midnight
-that `d7` means to commands taking a time. A missing boundary, a day beyond the
+that `d7` means to commands taking a time. Only retained weekly boundaries are available. A missing boundary, a day beyond the
 recorded end, or a snapshot with the wrong time, seed, population or input
 prefix is an error; another stored moment is never substituted.
 
 ### A run directory
 
-`meta.json` (format, seed, content and battle fingerprints, code identity,
-players, day cap, end reason, final hash, elapsed time, and `floors`: each
+`meta.json` (run format 11, seed, content and battle fingerprints, code identity,
+players, day cap, end reason, final hash, elapsed time, optional profile, and `floors`: each
 floor completed, in the order they fell, with its number, its boss, the minute
 and day the boss fell and the hash of the world stored for that minute),
 `content.pack`, `battle.pack`, `battle-text.pack`, `snapshots/` (`d000.bin` and
-one per simulated day, then `final.bin`, and `floor-NN.bin` for each completed
-floor), `inputs.log` (the external players' turns; empty for an all-heuristic
+retained weekly `dNNN.bin` boundaries, then `final.bin`, and `floor-NN.bin` for
+each completed floor), `inputs.log` (the external players' turns; empty for an all-heuristic
 run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 `propagation.bin`, `decisions.bin` (the scoring of the decisions the history page links
 to, written by `world`; §9), `story.pack` (observer patterns compiled against world schemas),
 `story-log.bin` (derived typed matches),
 `observations.json` (emergence patterns detected, with evidence) and
 `peak-state-bytes.txt` and `weekly.bin` (the compact state and ledger series; §10).
-`history` adds `history.html`; `make run` also keeps the
-executable that made the run. Binary files are postcard (packs and snapshots
-behind a format header, `inputs.log` as length-prefixed frames).
+`history` adds `history.html`. `make run` caches the exact executable once in
+`runs/programs/<code digest>` and writes `program.txt` in the run directory with
+a relative pointer to it; it keeps no duplicate executable in each run.
+Binary files are postcard (packs and snapshots behind a format header,
+`inputs.log` as length-prefixed frames). Initial, final and floor snapshots are
+complete worlds. Intermediate weekly checkpoints use an `A2CP` envelope with
+the chronicle prefix length and complete-world hash; loading combines their
+state with that prefix of the final snapshot's chronicle and validates the hash.
+The same chronicle is also exported as `chronicle.bin` for direct queries.
 
 A floor is completed when the boss the pack names as that floor's is recorded as
 cleared. Its snapshot is the world at the end of the minute the boss fell, not
 the end of that day. It is written when the run is saved, by replaying from the
-last day boundary stored before that minute (from `d000.bin` when days were not
+last retained boundary before that minute (from `d000.bin` when days were not
 stored) with the turns logged up to it, so it is a state the run passed through.
 A run saved inside the minute of a clear lists that floor at its next save.
 Readers that replay take a floor's snapshot as a stored state like any day's.
@@ -702,17 +718,33 @@ are optional experiments, not verification requirements.
 
 ## 9. One-run world history
 
-`make run SEED=1` builds the iteration-profile worldlab executable, archives it,
-runs one simulation through its ending or the 365-day limit, writes a fresh
+`make run SEED=1` builds and caches the iteration-profile worldlab executable,
+runs one simulation with the exercise profile through its ending or the 180-day limit, writes a fresh
 `runs/run.*/` directory with the run (§2) and `history.html`, and prints the path.
 Open the HTML directly in a browser: its styles are embedded and it needs no
 server, network or paid model call. The iteration profile keeps this loop quick; it
 does not certify the release performance gate.
 
-The equivalent is `worldlab mvp --seed 1 -o runs/my-world` (which runs, saves, then
+The equivalent is `worldlab world --profile exercise --seed 1 -o runs/my-world` (which runs, saves, then
 renders) or `worldlab history runs/my-world` on a saved run. `history` only reads;
 it does not simulate or replay, and works with any build whose pack and snapshot
 formats are compatible.
+
+The report panels are registered in `report/panels.rs`: each entry names its
+title, anchor, place around the chapters, visibility rule and renderer. The same
+order drives the guide and story. Person and fight sections have their own
+ordered registries in `report/person.rs` and `report/fight.rs`, with section
+renderers in separate files. A new panel or section needs its renderer and one
+registry entry.
+
+The panel refactor alone preserves the seed 1, 60-day history byte for byte.
+A separate narration correction changes summary wording: followups of one causal
+beat share a grammatical sentence, and an account of carried wounds cites that
+history without adding a duplicate recall. The original eight-day corpus
+(seeds 1 and 2, 31 kept fights) covered 878‰ of weighty events before this fix;
+a diagnostic over consecutive seeds 1 through 12 (242 kept fights) covered 893‰.
+The original two-seed test now passes its unchanged 900‰ coverage gate and
+sentence limits. The wider diagnostic did not replace the bounded test corpus.
 
 Repeated mentions share one entry in the page's library, so each player
 biography is generated once per tab. A sticky sidebar links every history
@@ -727,7 +759,8 @@ timeline, the board of the best in each field, the economy and the floors as map
 notable works and the things with a history; it does not repeat the leaderboard. On windows narrower than 900 px, the guide becomes a scrollable
 panel above the story. Wallet-loss events remain in the chronicle and can still
 affect drift, but they are omitted from life-story beats and their causal prose.
-The seed is in the page title and nowhere else. A sheet shows only what says
+The seed is in the page title and nowhere else. When the saved run names a
+profile, the footer names it too. A sheet shows only what says
 something new: a kind line is not repeated as a fact, a fact the heading or table
 already gives is left out, and what is empty is not mentioned.
 

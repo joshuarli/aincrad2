@@ -7,25 +7,13 @@ use a2_base::SimTime;
 use a2_base::fixed::{ceil_div,mul_div};
 use a2_content::Content;
 use a2_content::runtime::SkillName;
-use a2_content::stats::{ModifierDef,Stat};
+use a2_content::stats::Stat;
 use crate::World;
 use crate::state::*;
+pub(crate) use a2_model::reckon::{stat_of};
 
-/// Everything that modifies a person's stats, each with the level it is held at: the
-/// traits they hold (those of their sheet and the lifestyle traits they have earned) and
-/// the conditions on them. Every reader of a stat goes through
-/// this one list, so a new kind of source is added here.
-fn modifier_sources<'a>(content:&'a Content,traits:impl Iterator<Item=(TraitId,u8)>+'a,conditions:impl Iterator<Item=(ConditionId,u8)>+'a)->impl Iterator<Item=(&'a [ModifierDef],u8)>+'a {
-    traits.map(|(kind,level)|(content.traits[kind.index()].modifiers.as_slice(),level)).chain(conditions.map(|(kind,grade)|(content.conditions[kind.index()].modifiers.as_slice(),grade)))
-}
-
-/// A person's value of `stat` over `base`, from what they hold. A decision reads its own
-/// stats through this, from its view of itself; the world reads anyone's.
-pub(crate) fn stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>,conditions:impl Iterator<Item=(ConditionId,u8)>,stat:Stat,base:i32)->i32 {
-    a2_content::stats::modified(stat,base,modifier_sources(content,traits,conditions))
-}
 pub(crate) fn player_stat(content:&Content,player:&Player,stat:Stat,base:i32)->i32 {
-    stat_of(content,player.sheet.traits.iter().chain(&player.leisure.lifestyle).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
+    stat_of(content,player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
 }
 /// A price with `points` of haggling taken off it (`sign` -1) or put on it (`sign` 1), each worth `step` permille.
 fn haggled(price:u32,points:i32,step:u16,sign:i64)->u32 {
@@ -177,6 +165,7 @@ impl World {
 
 #[cfg(test)]
 mod tests {
+    use a2_content::stats::ModifierDef;
     use super::*;
     use a2_content::stats::{ConditionSlot,FightAttribute,ModifierKind};
     use a2_content::{ConditionDef,HabitDef,VerbDef,VerbKind};
@@ -534,7 +523,7 @@ mod tests {
         let frayed=condition(&mut content,"frayed",None,600,false,vec![modifier(Stat::ShakenAt,ModifierKind::Flat,-2,false)],None);
         let mut world=world_of(&content);world.queue.clear();
         let shaken=u16::try_from(world.bridge().stress_shaken).unwrap();
-        world.players[0].stress=shaken-2;world.players[0].policy.retreat_below=a2_base::Permille::new(300);
+        world.players[0].nerve.stress=shaken-2;world.players[0].policy.retreat_below=a2_base::Permille::new(300);
         let steady=world.combatant(P,ActorId(0),false,&[]).retreat_below;
         assert_eq!(world.observe(P).me.stress_shaken,shaken);
         world.apply_condition(P,frayed,1);

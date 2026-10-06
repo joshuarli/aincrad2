@@ -8,12 +8,14 @@ publish.workspace = true
 
 [features]
 memory-audit = []
-allocation-audit = ["dep:a2-allocation-audit"]
+allocation-audit = ["dep:a2-allocation-audit", "a2-model/allocation-audit", "a2-agent/allocation-audit"]
 
 [dependencies]
 a2-base.workspace = true
 a2-allocation-audit = { workspace = true, optional = true }
 a2-content.workspace = true
+a2-model.workspace = true
+a2-agent.workspace = true
 a2-protocol.workspace = true
 a2-battle.workspace = true
 serde.workspace = true

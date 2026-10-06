@@ -1,13 +1,14 @@
 //! Authoritative, deterministic simulation with ordered causal mutation.
 #![deny(clippy::float_arithmetic)]
 pub mod rng;
+pub mod chance;
 pub mod state;
 pub mod memory;
 pub mod cognition_metrics;
 pub mod instrumentation;
 pub mod ledger;
 pub mod world;
-pub mod agent;
+pub use a2_agent as agent;
 pub mod view;
 pub mod storylet;
 pub(crate) mod topics;
@@ -25,6 +26,7 @@ pub mod expedition;
 pub mod dungeon;
 mod social;
 mod conditions;
+mod consequences;
 mod fighting;
 pub mod sheet;
 pub mod life;
@@ -38,3 +40,6 @@ mod tests;
 
 #[cfg(test)]
 mod fixed_vec_tests;
+
+#[cfg(test)]
+mod state_groups_tests;

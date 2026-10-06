@@ -10,9 +10,12 @@ use a2_content::runtime::{ChronicleName, FactName, SkillName, VerbName};
 use a2_content::stats::Stat;
 use a2_protocol::{Failure, WaterHere};
 use serde::{Deserialize, Serialize};
-use crate::rng::{stream, RngTag};
+use crate::rng::RngTag;
+use a2_content::DrawKind;
+use crate::chance::Odds;
 use crate::state::*;
 use crate::World;
+pub(crate) use a2_model::reckon::{graded_worth, bites_at, has_a_secret, wants_a_rod};
 
 /// The most kinds of fish one angler keeps a best catch of.
 pub const MAX_RECORDS:usize=12;
@@ -38,25 +41,7 @@ impl Angling {
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct WaterTally { pub hours:u32, pub empty:u32, pub caught:[[u32;5];6], pub hooked:u16, pub lost:u16, pub landed:u16 }
 
-/// What a vendor pays for one graded thing against the price its kind is listed at.
-pub(crate) fn graded_worth(content:&Content,kind:ItemKindId,grade:u8)->u32 {
-    let share=content.angling.worth_by_grade[usize::from(grade.clamp(1,5))-1];
-    u32::try_from(mul_div(i64::from(content.items[kind.index()].sell_price),i64::from(share),1000)).expect("a graded price fits")
-}
-/// Whether an hour of the day falls in a catch line's hours. The first hour may be the
-/// later of the two, when the line runs across midnight.
-pub(crate) fn bites_at(line:&CatchDef,hour:u32)->bool {
-    line.hours.is_none_or(|(from,to)|{let (from,to)=(u32::from(from),u32::from(to));if from<=to {(from..=to).contains(&hour)} else {hour>=from||hour<=to}})
-}
-/// Whether a catch line asks something of the hour, the sky or the hook: what an angler
-/// learns of a fish by catching it.
-pub(crate) fn has_a_secret(line:&CatchDef)->bool {line.hours.is_some()||line.weather.is_some()||line.bait.is_some()}
-/// Whether a fish is one no bare line can hold: some rod says it is what holds it.
-pub(crate) fn wants_a_rod(content:&Content,fish:ItemKindId)->bool {content.tools.iter().any(|tool|tool.kind==ToolKind::Rod&&tool.opens.contains(&fish))}
 fn rarity_of(content:&Content,fish:ItemKindId)->ItemRarity {content.items[fish.index()].rarity}
-/// The stream every draw of one person's episode by the water comes from. `draw` says
-/// which: an hour of the episode, or a search for one hidden water.
-fn draws(seed:u64,player:PlayerId,episode:EpisodeId,draw:u64)->a2_base::rng::Pcg32 {stream(seed,RngTag::Fishing,u64::from(player.0)<<32|u64::from(episode.0),draw)}
 /// Draws for the search of a place sit past every hour an episode could hold.
 const SEARCH_DRAW:u64=1<<32;
 
@@ -100,7 +85,7 @@ impl World {
             let Some(key)=self.hidden_water_key(water.id) else {return;};
             if self.knows_water(&self.players[id.index()],water.id) {continue;}
             let chance=i32::from(content.angling.find_base)+i32::from(self.reach(id,SkillName::Searching).max(self.reach(id,SkillName::Fishing)));
-            if !draws(self.seed,id,episode,SEARCH_DRAW|u64::from(water.id.0)).roll(Permille::new(chance)) {continue;}
+            if !self.chance(DrawKind::HiddenWater,id,u64::from(id.0)<<32|u64::from(episode.0),SEARCH_DRAW|u64::from(water.id.0),Odds::roll(Permille::new(chance))).happened() {continue;}
             self.learn(id,Belief {key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
             self.record(ChronicleName::HiddenWaterFound,vec![id],location,None,None,i32::from(water.id.0));
         }
@@ -146,7 +131,7 @@ impl World {
     fn fish_hour(&mut self,id:PlayerId,water:WaterId,episode:EpisodeId,at:SimTime,hour:u32) {
         let content=Arc::clone(&self.content);
         let (def,rules)=(&content.waters[water.index()],&content.angling);
-        let mut rng=draws(self.seed,id,episode,u64::from(hour));
+        let mut rng=self.chance_stream(RngTag::Fishing,u64::from(id.0)<<32|u64::from(episode.0),u64::from(hour));
         let proficiency=i64::from(self.reach(id,SkillName::Fishing));
         let location=def.location;
         let spent=&mut self.players[id.index()].larder.angling.hours;*spent=spent.checked_add(1).expect("hours by the water fit");
@@ -159,14 +144,14 @@ impl World {
         let bite=mul_div(skilled,i64::from(stock.min(def.stock_per_day)),i64::from(def.stock_per_day.max(1)));
         let player=&self.players[id.index()];
         let (hour_of_day,weather)=(at.minute_of_day()/60,self.weather());
-        let biting:Vec<(&CatchDef,u32)>=if rng.roll(Permille::new(i32::try_from(bite).expect("a chance fits"))) {
+        let biting:Vec<(&CatchDef,u32)>=if rng.roll(self,DrawKind::Bite,id,Permille::new(i32::try_from(bite).expect("a chance fits"))) {
             def.catches.iter().filter(|line|proficiency>=i64::from(line.min_proficiency)&&bites_at(line,hour_of_day)&&line.weather.is_none_or(|wanted|wanted==weather)&&line.bait.is_none_or(|bait|self.holds_bait(player,bait))&&self.rod_holds(player,line.fish))
                 // Skill moves the draw toward the rare end: each step of rarity counts for more.
                 .map(|line|(line,u32::try_from(i64::from(line.weight)*1000+mul_div(i64::from(line.weight)*i64::from(rules.rare_shift)*(rarity_of(&content,line.fish) as i64),proficiency,1000)).expect("a catch weight fits"))).collect()
         } else {Vec::new()};
         let total:u32=biting.iter().map(|(_,weight)|*weight).sum();
         if total==0 {self.waters[water.index()].tally.empty+=1;return;}
-        let (mut roll,mut drawn)=(rng.range(0,total),None);
+        let (mut roll,mut drawn)=(rng.range(self,DrawKind::FishKind,id,0,total),None);
         for (line,weight) in &biting {
             if roll<*weight {drawn=Some(*line);break;}
             roll-=*weight;
@@ -183,7 +168,7 @@ impl World {
             let hold=(i64::from(rules.contest_even)+pull-i64::from(strength)).clamp(i64::from(rules.contest_floor),i64::from(rules.contest_cap));
             let hold=Permille::new(i32::try_from(hold).expect("a chance fits"));
             let mut held=true;
-            for _ in 0..rules.contest_rounds {held&=rng.roll(hold);}
+            for _ in 0..rules.contest_rounds {held&=rng.roll(self,DrawKind::FishContest,id,hold);}
             if !held {
                 let tally=&mut self.waters[water.index()].tally;tally.lost=tally.lost.checked_add(1).expect("losses fit");
                 self.record(ChronicleName::NamedFishLost,vec![id],location,None,None,i32::from(line.fish.0));
@@ -192,7 +177,7 @@ impl World {
         }
         // Skill and a rod bring a fish to prime and no further. A trophy is luck on top of
         // that: no angler lands them as a matter of course.
-        let lucky=i64::from(rng.roll(Permille::new(i32::from(rules.grade_luck))));
+        let lucky=i64::from(rng.roll(self,DrawKind::FishGrade,id,Permille::new(i32::from(rules.grade_luck))));
         let earned=(1+mul_div(proficiency-i64::from(line.min_proficiency),1,i64::from(rules.grade_step))+i64::from(shift)).clamp(1,4);
         let grade=u8::try_from(earned+lucky).expect("a grade fits");
         // A fish there is no room for goes back, and the water keeps it.
@@ -211,7 +196,7 @@ impl World {
             if kept {self.follow_catch(id,line.fish,grade,landed);}
             // What the great fish of a water leaves with whoever lands it.
             for key in content.keys.iter().filter(|key|key.from==Origin::Fish(water)) {
-                if !rng.roll(key.chance) {continue;}
+                if !rng.roll(self,DrawKind::FishKey,id,key.chance) {continue;}
                 let player=&mut self.players[id.index()];
                 // It is carried whatever else is: only the bound on what anyone can carry stops it.
                 let room=player.inventory.contains_key(&key.item)||i64::try_from(player.inventory.len()).expect("stacks fit")<MAX_STACK_KINDS;
@@ -340,7 +325,7 @@ mod tests {
         content.verbs.push(VerbDef {id:VerbId(0),name:"fish".into(),kind:VerbKind::Action,resolver:"fish".into(),describe:"Fish".into(),min_minutes:60,max_minutes:360,fatigue_per_hour:15,learns:Vec::new(),chronicles:Vec::new()});
         let fact=|id,name:&str,args,track|FactKindDef {id:FactKindId(id),name:name.into(),args,value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::new(300),decay_per_day:0,price:80,lie_allowed:false,truth:None,track,floor:100,cap:6};
         content.facts.push(fact(0,"hidden-water",vec![FactType::Water],true));content.facts.push(fact(1,"fish-rises",vec![FactType::Water,FactType::Item],false));
-        for name in ["hidden-water-found","rare-catch","trophy-catch","named-fish-lost","named-fish-landed","water-secret-sold","fact-learned"] {let id=ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());content.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name)});}
+        for name in ["hidden-water-found","rare-catch","trophy-catch","named-fish-lost","named-fish-landed","water-secret-sold","fact-learned"] {let id=ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());content.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         content
     }
     /// A world at the field under a clear noon sky, with nothing else due to happen.
@@ -554,7 +539,7 @@ mod tests {
         assert_eq!(fish(&mut world,OTHER,POOL,1),Err(Failure::TargetUnavailable));
         let window=Window {start:SimTime(world.time.0+10),end:SimTime(world.time.0+60)};
         world.propose(ME,OTHER,Proposal::Exchange {give:Bundle {goods:vec![Good::Fact {fact:secret.into()}]},want:Bundle {goods:vec![Good::Col {amount:50}]},at:FIELD,window:window.clone()},None).unwrap();
-        let message=*world.players[OTHER.index()].inbox.last().unwrap();world.reply(OTHER,message,true).unwrap();
+        let message=*world.players[OTHER.index()].standing.inbox.last().unwrap();world.reply(OTHER,message,true).unwrap();
         world.time=window.start;world.open_commitment(CommitmentId(0));
         assert_eq!((events(&world,"water-secret-sold"),world.players[ME.index()].wallet,world.players[OTHER.index()].wallet),(1,350,250));
         assert!(world.players[OTHER.index()].beliefs.iter().any(|belief|belief.key==secret&&belief.source==Source::Told(ME)));
@@ -566,11 +551,11 @@ mod tests {
     #[test]
     fn an_hour_by_the_water_eases_tires_a_little_and_teaches_only_who_has_the_skill() {
         let mut world=world();
-        for id in [ME,OTHER] {world.players[id.index()].stress=40;}
+        for id in [ME,OTHER] {world.players[id.index()].nerve.stress=40;}
         skilled(&mut world,ME,0);
         fish(&mut world,ME,BANK,3).unwrap();fish(&mut world,OTHER,BANK,3).unwrap();
         let (me,other)=(&world.players[ME.index()],&world.players[OTHER.index()]);
-        assert_eq!((me.stress,other.stress),(16,16),"eight an hour for three hours");
+        assert_eq!((me.nerve.stress,other.nerve.stress),(16,16),"eight an hour for three hours");
         assert_eq!((me.body.fatigue,other.body.fatigue),(45,45),"fifteen an hour");
         assert_eq!((me.proficiency[&FISHING].get(),other.proficiency.get(&FISHING)),(36,None),"twelve an hour for someone who knew nothing");
         assert_eq!(me.body.hp,me.body.hp_max,"and nothing by the water bites back");
@@ -580,9 +565,9 @@ mod tests {
         let mut content=pack();
         content.traits.push(TraitDef {family:TraitFamily::Lifestyle,levels:vec!["Angler".into()],modifiers:vec![a2_content::stats::ModifierDef {stat:Stat::Enjoys(PastimeId(0)),kind:a2_content::stats::ModifierKind::Scale,amount:500,per_level:false}],..TraitDef::axis(TraitId(0),"angler")});
         let mut world=world_of(&content);
-        world.players[ME.index()].stress=40;world.players[ME.index()].sheet.traits.push((TraitId(0),1));
+        world.players[ME.index()].nerve.stress=40;world.players[ME.index()].sheet.traits.push((TraitId(0),1));
         fish(&mut world,ME,BANK,2).unwrap();
-        assert_eq!(world.players[ME.index()].stress,16,"half again as much: twelve an hour");
+        assert_eq!(world.players[ME.index()].nerve.stress,16,"half again as much: twelve an hour");
     }
 
     #[test]
@@ -591,22 +576,22 @@ mod tests {
         content.leisure.stale_per_repeat=500;content.leisure.fresh_days=3;content.leisure.stale_floor=500;content.leisure.company_from=300;content.leisure.company_bonus=500;
         content.traits.push(TraitDef {family:TraitFamily::Lifestyle,levels:vec!["Angler".into()],..TraitDef::axis(TraitId(0),"angler")});
         content.lifestyles.push(LifestyleDef {earns:TraitId(0),source:LifestyleSource::Pastime(PastimeId(0)),unit:LifestyleUnit::Hours,first:3,each:3,fades:false,lost_by:None});
-        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lifestyle-earned".into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template("lifestyle-earned"),schema:crate::tests::shipped_schema("lifestyle-earned")});
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lifestyle-earned".into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template("lifestyle-earned"),schema:crate::tests::shipped_schema("lifestyle-earned"),consequences:crate::tests::shipped_consequences("lifestyle-earned")});
         let mut world=world_of(&content);
-        world.players[ME.index()].stress=60;
+        world.players[ME.index()].nerve.stress=60;
         fish(&mut world,ME,BANK,2).unwrap();
         let me=&world.players[ME.index()];
-        assert_eq!((me.stress,me.leisure.recent.len(),me.leisure.minutes,me.leisure.level(TraitId(0))),(44,1,(0,0),0),"eight an hour, remembered as the pastime; it may have been a day's work, and is none of the day's leisure");
+        assert_eq!((me.nerve.stress,me.nerve.leisure.recent.len(),me.nerve.leisure.minutes,me.nerve.leisure.level(TraitId(0))),(44,1,(0,0),0),"eight an hour, remembered as the pastime; it may have been a day's work, and is none of the day's leisure");
         fish(&mut world,ME,BANK,2).unwrap();
         let me=&world.players[ME.index()];
-        assert_eq!((me.stress,me.leisure.level(TraitId(0))),(36,1),"a second bout the same day is half as fresh, and four hours by the water are an angler's");
+        assert_eq!((me.nerve.stress,me.nerve.leisure.level(TraitId(0))),(36,1),"a second bout the same day is half as fresh, and four hours by the water are an angler's");
         assert_eq!(events(&world,"lifestyle-earned"),1);
         // Someone warm fishing the same bank is company.
-        world.players[OTHER.index()].stress=60;
+        world.players[OTHER.index()].nerve.stress=60;
         world.players[OTHER.index()].relations.push(Relationship {to:ME,familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         fish(&mut world,ME,BANK,1).unwrap();
         fish(&mut world,OTHER,BANK,1).unwrap();
-        assert_eq!(world.players[OTHER.index()].stress,48,"eight an hour and half again for the company");
+        assert_eq!(world.players[OTHER.index()].nerve.stress,48,"eight an hour and half again for the company");
         // The line is worked with its own verb: nobody idles a session by the water without one.
         assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:Action::Relax {pastime:PastimeId(0),hours:1}}).action_failure,Some(Failure::NotAllowedHere));
         world.validate_invariants().unwrap();
@@ -645,8 +630,8 @@ mod tests {
         assert_eq!(world.propose(ME,OTHER,offer(3,1),None),Err(Failure::MissingItems));
         assert_eq!(world.propose(ME,OTHER,offer(0,1),None),Err(Failure::InvalidParams));
         world.propose(ME,OTHER,offer(2,2),None).unwrap();
-        let message=*world.players[OTHER.index()].inbox.last().unwrap();world.reply(OTHER,message,true).unwrap();
-        world.time=SimTime(1100);world.open_commitment(CommitmentId(u32::try_from(world.commitments.len()-1).unwrap()));
+        let message=*world.players[OTHER.index()].standing.inbox.last().unwrap();world.reply(OTHER,message,true).unwrap();
+        world.time=SimTime(1100);world.open_commitment(CommitmentId(u32::try_from(world.standing.commitments.len()-1).unwrap()));
         assert_eq!((held(&world,ME,"trout"),held(&world,OTHER,"trout"),held(&world,OTHER,"worm")),(1,2,1));
         assert_eq!((world.players[ME.index()].wallet,world.players[OTHER.index()].wallet),(360,240));
         let angling=&world.players[ME.index()].larder.angling;
@@ -689,7 +674,7 @@ mod tests {
     fn a_catch_that_is_told_is_followed_until_a_shop_has_it() {
         let mut content=pack();
         content.waters[BANK.index()].catches=vec![CatchDef {fish:kind("minnow"),weight:1000,min_proficiency:0,hours:None,weather:None,bait:None}];
-        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lot-sold".into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template("lot-sold"),schema:crate::tests::shipped_schema("lot-sold")});
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lot-sold".into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template("lot-sold"),schema:crate::tests::shipped_schema("lot-sold"),consequences:crate::tests::shipped_consequences("lot-sold")});
         let mut world=world_of(&content);
         skilled(&mut world,ME,1000);
         // A trophy is luck on top of skill, so the line goes in until one comes.

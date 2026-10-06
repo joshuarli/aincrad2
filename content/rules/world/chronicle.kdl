@@ -73,6 +73,9 @@ chronicle "commitment-broken" {
     template "{breaker} broke faith at {loc}: {reasons}."
     actor "breaker"
     actors "wronged" max=49
+    strain "breaker" "betrayed" when="broken-word"
+    strain "breaker" "debt" when="debt"
+    strain "wronged" "betrayed" when="let-down"
     commitment "promise"
 }
 chronicle "friend-added" {

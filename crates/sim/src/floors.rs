@@ -59,11 +59,11 @@ impl World {
     pub(crate) fn boss_fell(&mut self,boss:BossId,by:PlayerId) {
         self.bosses[boss.index()].fallen=Some((self.time,by));self.bosses[boss.index()].engaged_by=None;
         self.queue.retain(|_,event|!matches!(event,EventKind::BossReset {boss:pending} if *pending==boss));
-        let calls:Vec<CommitmentId>=self.commitments.iter().filter(|c|matches!(c.proposal,Proposal::RaidSignup {boss:called} if called==boss)&&matches!(c.phase,CPhase::Proposed|CPhase::Open)).map(|c|c.id).collect();
+        let calls:Vec<CommitmentId>=self.standing.commitments.iter().filter(|c|matches!(c.proposal,Proposal::RaidSignup {boss:called} if called==boss)&&matches!(c.phase,CPhase::Proposed|CPhase::Open)).map(|c|c.id).collect();
         for id in calls {
-            if self.commitments[id.index()].phase==CPhase::Proposed {self.commitments[id.index()].phase=CPhase::Expired;for duty in &mut self.commitments[id.index()].obligations {duty.status=OStatus::Void;}continue;}
-            for index in 0..self.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}
-            self.commitments[id.index()].phase=CPhase::Closed;
+            if self.standing.commitments[id.index()].phase==CPhase::Proposed {self.standing.commitments[id.index()].phase=CPhase::Expired;for duty in &mut self.standing.commitments[id.index()].obligations {duty.status=OStatus::Void;}continue;}
+            for index in 0..self.standing.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}
+            self.standing.commitments[id.index()].phase=CPhase::Closed;
         }
         let gathered:Vec<RaidId>=self.raids.iter().filter(|raid|raid.active&&raid.boss==boss).map(|raid|raid.id).collect();
         for raid in gathered {
@@ -144,7 +144,7 @@ pub(crate) mod tests {
         content.floors=vec![floor(1,&[ROOM,BELOW],LORD),floor(2,&[ABOVE,THRONE],KING)];
         let fact=|id:FactKindId,name:&str,args:Vec<FactType>,value|FactKindDef {id,name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some(name.into()),track:false,floor:0,cap:1000};
         content.facts.extend([fact(ROUTE,"route",vec![FactType::Location,FactType::Location],FactType::Minutes),fact(FALLEN,"boss-fallen",vec![FactType::Boss],FactType::Bool),fact(FactKindId(3),"raid-meeting",vec![FactType::Boss,FactType::Location],FactType::Time),fact(FactKindId(4),"raid-organizer",vec![FactType::Boss],FactType::Player)]);
-        for name in ["floor-reached","travel-arrived","raid-announced","commitment-void"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
+        for name in ["floor-reached","travel-arrived","raid-announced","commitment-void"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         content.tuning.max_episode_minutes=240;
         content.resolve_runtime().unwrap();
         for _ in 0..3 {world.locations.push(LocationState {pool:0,replenished:SimTime::ZERO,discovered:true});}
@@ -202,7 +202,7 @@ pub(crate) mod tests {
         world.boss_fell(LORD,first);
         assert!(world.queue.values().all(|event|!matches!(event,EventKind::BossReset {..})),"what has fallen does not recover");
         assert!(!world.raids[0].active&&world.players.iter().all(|player|player.raid.is_none()),"a raid against it is over");
-        assert_eq!(world.commitments[0].phase,CPhase::Closed);assert!(world.commitments[0].obligations.iter().all(|duty|duty.status==OStatus::Void),"nobody is held to a muster against it");
+        assert_eq!(world.standing.commitments[0].phase,CPhase::Closed);assert!(world.standing.commitments[0].obligations.iter().all(|duty|duty.status==OStatus::Void),"nobody is held to a muster against it");
         assert!(!holds_fallen(&world,second,LORD));
         assert_eq!(world.apply(second,Turn {acts:Vec::new(),action:Action::FightBoss}).action_failure,Some(Failure::BossFallen));
         assert!(holds_fallen(&world,second,LORD),"being refused at the door is how they learn it");
@@ -240,7 +240,7 @@ pub(crate) mod tests {
         assert_eq!(world.announce_raid(caller,KING,BELOW,window.clone()),Err(Failure::NotAllowedHere),"a town on another floor is not where this raid gathers");
         assert_eq!(world.announce_raid(caller,KING,THRONE,window.clone()),Err(Failure::NotAllowedHere),"nor is anywhere unsafe");
         assert_eq!(world.announce_raid(caller,KING,ABOVE,window),Ok(()));
-        assert_eq!(world.commitments[0].location,Some(ABOVE));
+        assert_eq!(world.standing.commitments[0].location,Some(ABOVE));
     }
 
     #[test]

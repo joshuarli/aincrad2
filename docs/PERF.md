@@ -1,6 +1,6 @@
 # Performance
 
-Status: **measured on 2026-10-06; two pieces of work, far apart.** The near one keeps
+Status: **Seams budget met on 2026-10-06; later scaling work remains.** The near one keeps
 the loop fast while six campaigns add to every decision and every fight; it is part of
 the Seams campaign ([SEAMS.md](SEAMS.md) §4) and comes before any of their features.
 The far one is the single large world, a thousand people on ten floors; it is designed
@@ -76,16 +76,16 @@ say which campaign did it.
 **The budget**, for the run the campaigns are judged on (two hundred people, 180
 days, three floors, the `iteration` profile):
 
-| Measure | Today | Budget | A campaign milestone may not pass |
-|---|---:|---:|---:|
-| Simulation, one seed alone | about 20 s | 30 s | 45 s |
-| `make exercise`, three seeds, wall | to be measured at A0 | 90 s | 3 min |
-| Per decision, day 100 | 73 µs | 90 µs | 120 µs |
-| A kept fight resolved | to be measured | today's + 25% | today's × 2 |
-| A run directory | 0.95 GB a seed | 150 MB | 300 MB |
-| Per-player state | under the 128 KB gate | unchanged | unchanged |
+| Measure | Quiet reference | Exercise guard | Budget | Stop line |
+|---|---:|---:|---:|---:|
+| Simulation, one seed alone | 19.104 s, instrumented | 20.078 s, maximum seed | 30 s | 45 s |
+| Three seeds, wall | 42.036 s, original threaded kernel | 70.129 s, serial exercise | 90 s | 180 s |
+| Per decision during day 100 | 82.519 µs, instrumented | 88.157 µs, maximum seed | 90 µs | 120 µs |
+| A kept fight resolved | 101.728 µs | 103.594 µs | 127.160 µs | 203.456 µs |
+| A saved seed directory | 2,650,159,926 bytes, largest original seed | 99,560,528 bytes, largest seed | 150,000,000 bytes | 300,000,000 bytes |
+| Per-player state | 73,431 bytes, largest original seed | 73,477 bytes | 131,071 bytes | 131,071 bytes |
 
-The middle column is where the tree should sit when the campaigns begin. The last is
+The budget column is where the tree sits before the campaigns begin. The last is
 the line a milestone stops at: it does not merge until it is back under, or the owner
 moves the line with the reason written here. Between the two a milestone reports its
 cost and goes on. This is the one place the six campaigns have a gate beyond those of
@@ -111,6 +111,123 @@ runs.
 
 Not part of it: release-profile tuning, a faster allocator, threads inside a run, the
 codec. Campaign 1's reasons stand.
+
+## Seams reference and storage contract
+
+A0 was captured from an isolated checkout of `294282b`, before the crate and state
+moves, with the iteration build. The 60-day references use shipped content; the
+180-day reference uses the exercise overlay, with both stall limits raised to 180.
+The population is 200 and all three built floors are present.
+
+| Seed | Days | Original world hash |
+|---:|---:|---|
+| 1 | 60 | `3aa175e116ff43496d6edb8b291bf9a4d792f61ab56d91fbcc8db2f0563b37d5` |
+| 2 | 60 | `a05d50e34d2b938becdb320cad625a82b31420b1eb977d255f9f874143060f2a` |
+| 3 | 60 | `ea08fa914bccbe3ff8d98a1f02ea4f2fa67928fa41d28a8b3333923ec0f03b3a` |
+| 4 | 60 | `9021090e62621576f1f3088cb88d541f3e6711e4aafcc63d2372ae5c48dbc3e1` |
+| 5 | 60 | `fe5d104734cc8882bf76a7ae7b1789d844bf0d09643923341a00f9e12f727dfc` |
+| 42 | 60 | `fb4c153fe2089f00f692d3978d7d88a6832956c4e8ab2de180b909c2b9302175` |
+| 1 | 180 | `11f5b8c8dc4a501f5e3bdacdbd10015ee8bbc843eaf5366f91ab6c55cd14b517` |
+
+The first 180-day sample took 20.245 s of simulation and 27.029 s including
+persistence and story recognition. A separate allocation-audit replay produced the
+same hash. Its final world was 22.5 MB, including 20.1 MB of chronicle. Serializing
+all 180 daily checkpoints wrote 2,307,747,629 bytes of repeated snapshot state;
+including packs, initial/final/floor state and run artifacts totals about 2.357 GB.
+These timings were collected while other isolated builds were active; the final
+budget measurement below uses a quiet machine.
+
+The quiet instrumented reference and the same seed inside the original threaded
+batch give this phase table. Times are exclusive, so they sum without counting
+nested work twice:
+
+| Phase | Lone seed | Seed 1 in threaded batch | Invocations |
+|---|---:|---:|---:|
+| View | 3.330 s | 5.084 s | 363,325 |
+| Review | 4.779 s | 6.305 s | 240,571 |
+| Offers | 1.715 s | 2.853 s | 359,191 |
+| Decision, excluding nested phases | 5.789 s | 8.991 s | 240,571 |
+| Fight | 0.375 s | 0.525 s | 6,470 |
+| Everything else | 3.117 s | 4.884 s | |
+| Total simulation | 19.104 s | 28.642 s | |
+
+The reference has `allocation-audit` enabled; the final budget guard uses an
+uninstrumented iteration build. The reference's day-100 interval averaged 82.519 µs
+per decision. Re-resolving its 64 retained fights with `Recorder::Log` averaged
+101.728 µs, producing the 127.160 µs budget and 203.456 µs stop line. Kept fights
+are timed outside the simulation, so this measurement does not change the world.
+
+All three original threaded seeds reached day 180. Their simulation times were
+28.641, 30.364 and 30.076 s; the kernel finished its saved runs and metrics in
+42.036 s. That wall measurement stops before the old batch's biography review and
+two additional simulation checks per seed, which are not part of the new exercise
+counter gate. Snapshot writes are outside each seed's simulation timer. The
+roughly 50% inflation inside simulation spans every phase, so snapshot I/O alone
+does not explain it. The evidence identifies contention from concurrent worlds;
+it does not distinguish allocator contention from shared memory bandwidth. Running
+the exercise profile serially removes that inflation and makes its seed timings
+comparable with the lone-seed budget. Ordinary batches retain their workers.
+
+No phase dominates enough to justify changing decision work: exclusive decisions
+are about 30% of the lone total, review 25%, view 17%, offers 9% and fights 2%.
+Eager explanations and temporary bindings remain possible future work; they were
+not needed to meet this budget.
+
+The final guard ran all three seeds to minute 259,200 (180 complete days), and all
+six rows were inside their budget. Its seed simulation times were 18.817, 20.078
+and 20.010 s. The day-100 value is the elapsed simulation time during that single
+day divided by decisions made in the same interval; it is not just time spent
+inside the decision function. This 88.157 µs sample is close to the 90 µs budget and
+should be watched as features arrive. The guard uses maximum seed costs for
+simulation, day-100 cost, directory size and state; fight cost is the mean across
+all retained fights. These are machine measurements, not portable performance
+promises.
+
+The run storage format is now 11. A run keeps its initial state, exact weekly
+checkpoints, the final state and each floor's completion. Intermediate checkpoints
+hold the live state, a chronicle prefix length and the complete world's hash. They
+share the chronicle stored with the final run, instead of repeating its growing
+history every week. Restoring reconstructs that prefix, verifies the hash, then
+validates the complete world through the ordinary snapshot reader. Final and floor
+snapshots retain complete ordinary world bytes. Old run directories are rejected;
+there is no migration.
+
+`trace`, `why` and the decisions kept for the page choose the nearest stored
+checkpoint and replay the intervening days. Filename minutes select the checkpoint
+before decoding, so finding a week no longer decodes every snapshot in a run.
+`stuck --at` asks for an exact stored boundary, so its available days are now weekly.
+
+`experiments/exercise-profile.kdl` owns the cap, smoke cap, floors, seeds, overlay,
+counter table and measured budget references. `make run` uses its 180-day cap;
+`make probe` uses its 60-day smoke cap; `make exercise` runs three seeds to 180 days.
+The profile runs seeds serially so each simulation cost is measured alone, comparable
+with the lone-seed budget, while ordinary unprofiled `batch` retains its independent
+seed workers. The history footer identifies the exercise profile. `make run` keeps the exact
+executable once under `runs/programs/<code identity>` and writes its relative path
+to the run's `program.txt`, so its debug symbols are not copied into every run
+directory. Batch commands likewise retain one executable outside the seed directories.
+The directory budget covers each complete seed directory; the shared executable
+(about 148 MB with iteration debug symbols) is separate reproducibility storage.
+Generating seed 1's full history and keeping the 3,597 decisions it links to produced
+a 103,078,705-byte run directory: the HTML added 14,582,787 bytes and decision data
+391,013 bytes. This remains inside the 150 MB budget. Its final snapshot hash was
+unchanged after the history and decision projections were generated.
+
+A `counter "events.kind"` row counts an existing chronicle kind, including zero
+occurrences. A `counter "metric.name"` row reads a measured metric. Each must be
+positive in two seeds; `rare=#true` requires one. A `seen "metric.name"` row prints an
+observation without gating. Unknown kinds, unavailable metrics, duplicate rows and
+malformed configuration fail loudly. The initial table is empty because Seams adds
+no behavior. The guard prints each cost beside the reference, budget
+and stop line. Exceeding the budget is reported; exceeding the stop line fails the
+command. Kept-fight cost is the mean of all retained fights, directory size counts
+actual file bytes, and per-player state uses the existing conservative allocation
+bound excluding chronicle backing.
+
+The isolated HEAD battle check reported a preexisting misinformation-suite failure:
+the informed party took 101 ticks against 71 for the party told the truth from the
+start. The documentation check passed. Baseline battle output is retained with the
+measurement artifacts; this failure is not evidence of a Seams behavior change.
 
 ## Far: a thousand people, ten floors
 
@@ -190,3 +307,35 @@ browser, a model over a network), not inside a run.
   threads finish in.
 - A parallel scheduler bolted onto the serial one: either decisions are made in
   parallel and applied in order, or the world is sharded by design.
+
+## Decoded refactor equivalence
+
+Verified on 2026-10-06 against the original `294282b` snapshots: 200 people on the
+three shipped floors, six seeds at 60 days without overlays, and seed 1 at 180 days
+with the exercise overlay. All seven comparisons passed exact decoded-state byte
+equality, including the complete chronicle and every retained fight.
+
+Snapshot formats 36 and 37 differ because state now belongs to `Nerve`,
+`FightingCarry`, `Standing` and `CommitmentHistory`. The private simulation test
+`state_groups_tests::decoded_reference_run_is_unchanged` decodes both formats and
+serializes the current state in the original field order. It zeroes only the content
+fingerprint, because the new chance and consequence declarations change the pack;
+the seed, time and battle fingerprint must still match. The table records the
+BLAKE3 hash of those equal decoded bytes, excluding the snapshot header.
+
+| Seed | Day cap | Normalized decoded hash before and after | Exact state, chronicle and fights |
+|---|---:|---|---|
+| 1 | 60 | `c034e2e06603a59cf0d39c81863128e326aaf85e8cb53c2b64f2b2b6f37578e5` | equal |
+| 2 | 60 | `633aeb1e386ba86d298357c9bc0f172478b97827b0261556601b86b255878181` | equal |
+| 3 | 60 | `de3470edb99f2e7296c17b2714523c5fd9f1a81797c752c347fe958871b0a98a` | equal |
+| 4 | 60 | `a661a27040e890d30f941da5de13d32df24cc0322c2b9f37090f57556da6e5e6` | equal |
+| 5 | 60 | `7d3617563dc4285724cd2062d98fa9097b4de0cd1d3513b484c635e8afa15af8` | equal |
+| 42 | 60 | `14b9907e4a999716d47b59f2b1fd3578ea6b840f8c61266c1a44ad7d71b11b18` | equal |
+| 1 | 180 | `712367b88af41b462bf6f6521932f351eda1a26e53d78c700a9e2318b93c2944` | equal |
+
+To compare a matching original and current snapshot pair, set
+`A2_SEAMS_BASELINE_SNAPSHOT` and `A2_SEAMS_CURRENT_SNAPSHOT`, then run
+`cargo test -p a2-sim decoded_reference_run_is_unchanged -- --ignored --nocapture`.
+The ordinary grouped snapshot test also passes and preserves the controller's
+observation. These recorded hashes are the refactor's evidence; the determinism
+gate continues comparing current runs in separate processes.

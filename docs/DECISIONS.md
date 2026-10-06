@@ -1350,3 +1350,26 @@ no guild war here, as there is none there.
 **Cost.** Readers who know the source will find rules that differ. Each such rule
 is named where it is made.
 
+
+
+### D74 — Repair narration quality while finishing the structural refactor
+
+**Decision.** Keep simulation behavior unchanged during Seams, and allow the
+narration corrections needed to restore the existing quality gates. The owner
+explicitly authorized changes to HTML on 2026-10-06 after the original tree's
+summaries failed the unchanged coverage threshold. Pure panel rearrangement is
+still checked separately against identical report bytes.
+
+**Why.** The original two-seed world corpus covered 878 permille of significant
+events against a 900-permille requirement. A diagnostic of twelve consecutive
+seeds, 242 retained fights, covered 893 permille. Enlarging the sample did not
+resolve the missing moments. Preserve the quality threshold and repair what the
+summary leaves out. Correct stale test assumptions only where authored knowledge
+filters or compressed report representations prove those assumptions wrong.
+
+**Cost and verification.** Narrated words and report bytes may change; simulation
+chronicles, retained battle state and controller decisions may not. Compare all
+seven decoded reference worlds and preserve the battle scenario digests. The
+corrected misinformation check compares learned knowledge with a true briefing
+from identical bodies and resources, keeping its original bound and the observed
+cost of learning during consecutive fights.

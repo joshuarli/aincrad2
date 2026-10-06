@@ -84,7 +84,7 @@ impl World {
         self.commit_proposal(teacher,pupil,Proposal::Lesson {recipe,fee,at,window:window.clone()},(window.clone(),Some(at),obligations),None)
     }
     pub(crate) fn settle_lesson(&mut self,id:CommitmentId) {
-        let commitment=self.commitments[id.index()].clone();
+        let commitment=self.standing.commitments[id.index()].clone();
         let Proposal::Lesson {recipe,fee,..}=commitment.proposal else {unreachable!("only a lesson is settled as one");};
         let (teacher,pupil)=(commitment.created_by,commitment.recipient);
         if self.time<commitment.window.start.plus_minutes(u32::from(self.content.materials_rules.lesson_minutes)) {return;}
@@ -123,7 +123,7 @@ impl World {
     /// The two halves of a loan, each when both are at the place: the thing is handed
     /// over, and it is handed back once it has been read or the loan has run out.
     pub(crate) fn settle_loan(&mut self,id:CommitmentId) {
-        let commitment=self.commitments[id.index()].clone();
+        let commitment=self.standing.commitments[id.index()].clone();
         let Proposal::Loan {item,..}=commitment.proposal else {unreachable!("only a loan is settled as one");};
         let (lender,borrower)=(commitment.created_by,commitment.recipient);
         let location=self.players[lender.index()].body.location;
@@ -234,7 +234,7 @@ mod tests {
 
     fn window_from(now:a2_base::SimTime,minutes:u32)->Window {Window {start:now,end:now.plus_minutes(minutes)}}
     fn smith(world:&mut World,id:PlayerId,proficiency:i32) {world.players[id.index()].slots[1]=Some(SMITHING);world.players[id.index()].proficiency.insert(SMITHING,Permille::new(proficiency));}
-    fn accept(world:&mut World,to:PlayerId) {let message=*world.players[to.index()].inbox.last().unwrap();world.reply(to,message,true).unwrap();}
+    fn accept(world:&mut World,to:PlayerId) {let message=*world.players[to.index()].standing.inbox.last().unwrap();world.reply(to,message,true).unwrap();}
 
     #[test]
     fn a_book_teaches_whoever_can_follow_it_and_is_only_a_thing_to_anyone_else() {
@@ -323,8 +323,8 @@ mod tests {
         assert_eq!(world.items[book.index()].owner,ItemOwner::Player(lender));
         assert!(world.knows_recipe(borrower,BLADE)&&!world.knows_recipe(lender,BLADE));
         assert_eq!((told(&world,ChronicleName::BookLent).len(),told(&world,ChronicleName::BookReturned).len()),(1,1));
-        let commitment=*world.players[lender.index()].commitments.last().unwrap();
-        assert!(world.commitments[commitment.index()].obligations.iter().all(|duty|duty.status==OStatus::Met));
+        let commitment=*world.players[lender.index()].standing.commitments.last().unwrap();
+        assert!(world.standing.commitments[commitment.index()].obligations.iter().all(|duty|duty.status==OStatus::Met));
         world.validate_invariants().unwrap();
     }
 

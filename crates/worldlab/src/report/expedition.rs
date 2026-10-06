@@ -132,8 +132,8 @@ impl<'a> Ctx<'a> {
         let mut out=String::from("<h3>The call</h3>");
         match (story.announced,story.call) {
             (Some(announced),Some(call))=>{
-                let window=&world.commitments[call.index()].window;
-                write!(out,"<p>{} sounded the call against {} at {} on day {}, to gather on day {} at {:02}:{:02}.</p>",self.mention(Ref::Player(world.commitments[call.index()].created_by)),self.mention(Ref::Boss(boss)),self.mention(Ref::Location(announced.location)),announced.time.day(),window.start.day(),window.start.minute_of_day()/60,window.start.minute_of_day()%60).expect("string write");
+                let window=&world.standing.commitments[call.index()].window;
+                write!(out,"<p>{} sounded the call against {} at {} on day {}, to gather on day {} at {:02}:{:02}.</p>",self.mention(Ref::Player(world.standing.commitments[call.index()].created_by)),self.mention(Ref::Boss(boss)),self.mention(Ref::Location(announced.location)),announced.time.day(),window.start.day(),window.start.minute_of_day()/60,window.start.minute_of_day()%60).expect("string write");
             },
             _=>out.push_str("<p class=\"empty\">The chronicle does not hold the call this raid gathered from.</p>"),
         }

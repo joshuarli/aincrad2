@@ -105,7 +105,7 @@ impl<'a> Ctx<'a> {
         }
         if let Some(customer)=making.customer {
             write!(out," It was made to {}'s order",self.who(customer)).expect("string write");
-            match making.commission.and_then(|id|world.commitments.get(id.index())).map(|order|&order.proposal) {
+            match making.commission.and_then(|id|world.standing.commitments.get(id.index())).map(|order|&order.proposal) {
                 Some(a2_protocol::Proposal::Commission {materials,payment,..})=>write!(out,": they handed over {} and were to pay {}.",self.goods(materials),self.goods(payment)).expect("string write"),
                 _=>out.push('.'),
             }
@@ -156,7 +156,7 @@ impl<'a> Ctx<'a> {
                     How::Sold {col:paid}=>format!("{giver} sold it to {taker} for {}{at}.",col(*paid)),
                     How::Traded=>{
                         // What it was traded for is in the terms the two agreed.
-                        let got=commitment.and_then(|id|world.commitments.get(id.index())).and_then(|agreed|match &agreed.proposal {
+                        let got=commitment.and_then(|id|world.standing.commitments.get(id.index())).and_then(|agreed|match &agreed.proposal {
                             a2_protocol::Proposal::Exchange {give,want,..}=>Some(if Some(agreed.created_by)==*from {want} else {give}),_=>None});
                         format!("{giver} traded it to {taker}{at}{}.",got.map_or(String::new(),|got|format!(" for {}",self.goods(got))))
                     },
@@ -228,7 +228,7 @@ impl<'a> Ctx<'a> {
         let mut told=match story.rests {
             Rests::With {holder}=>{
                 let player=&world.players[holder.index()];
-                let how=if player.weapon==Some(piece.id) {", in hand"} else if player.armor==Some(piece.id) {", worn"} else if player.injuries.iter().any(|injury|injury.prosthetic==Some(piece.id)) {", worn where a part was lost"} else {""};
+                let how=if player.weapon==Some(piece.id) {", in hand"} else if player.armor==Some(piece.id) {", worn"} else if player.fighting.injuries.iter().any(|injury|injury.prosthetic==Some(piece.id)) {", worn where a part was lost"} else {""};
                 if player.is_alive() {format!("{when} it is {}'s{how}.",self.who(holder))} else {format!("{when} it is with {}, who is dead.",self.who(holder))}
             },
             Rests::Lying {at,fell:Some(fell)}=>format!("{when} it lies at {}, where {} fell.",self.mention(Ref::Location(at)),self.who(fell)),
@@ -308,7 +308,7 @@ impl<'a> Ctx<'a> {
                 match how {
                     How::Sold {col:paid}=>format!("{giver} sold {} to {taker} for {}{at}.",some(step.qty),col(*paid)),
                     How::Traded=>{
-                        let got=commitment.and_then(|id|world.commitments.get(id.index())).and_then(|agreed|match &agreed.proposal {
+                        let got=commitment.and_then(|id|world.standing.commitments.get(id.index())).and_then(|agreed|match &agreed.proposal {
                             a2_protocol::Proposal::Exchange {give,want,..}=>Some(if agreed.created_by==*from {want} else {give}),_=>None});
                         format!("{giver} traded {} to {taker}{at}{}.",some(step.qty),got.map_or(String::new(),|got|format!(", in a deal that brought {}",self.goods(got))))
                     },

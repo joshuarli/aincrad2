@@ -61,7 +61,7 @@ pub(crate) fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,
     values.insert("medicine.bleeds.stopped".into(),events("bleeding-stopped")+events("bleeding-stopped-by"));
     values.insert("medicine.bleeds.stopped_by_another".into(),events("bleeding-stopped-by"));
     let living=||world.players.iter().filter(|player|player.is_alive());
-    values.insert("medicine.living.open_wounds".into(),living().map(|player|player.injuries.iter().filter(|wound|wound.open(world.time)).count() as i64).sum());
+    values.insert("medicine.living.open_wounds".into(),living().map(|player|player.fighting.injuries.iter().filter(|wound|wound.open(world.time)).count() as i64).sum());
     values.insert("medicine.living.infected".into(),living().filter(|player|world.infection_stage(player).is_some()).count() as i64);
     // The medkit: who took one out of town, and on how many of all the trips anyone made.
     let trips:i64=world.players.iter().map(|player|i64::from(player.apothecary.trips)).sum();

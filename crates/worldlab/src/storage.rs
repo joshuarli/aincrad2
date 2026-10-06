@@ -8,7 +8,7 @@ use a2_sim::World;
 use crate::Result;
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 10;
+pub const RUN_FORMAT: u32 = 11;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
@@ -22,6 +22,9 @@ pub struct RunMeta {
     pub end_reason: String,
     pub final_hash: String,
     pub elapsed_micros: u64,
+    /// The authored run profile, when a native harness selected one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile: Option<String>,
     /// The floors completed, in the order they fell.
     pub floors: Vec<FloorMeta>,
 }
@@ -78,6 +81,35 @@ pub fn write_binary<T: Serialize>(path: &Path, value: &T) -> Result<()> {
 
 pub fn write_snapshot(path: &Path, world: &World) -> Result<()> {
     fs::write(path, world.snapshot()).map_err(Into::into)
+}
+
+/// Intermediate checkpoints share the run's append-only chronicle. Their hash covers
+/// the complete world, so a wrong prefix cannot produce a trusted replay boundary.
+#[derive(Serialize)]
+struct CheckpointRef<'a> { save_format:u32, chronicle_len:u32, hash:[u8;32], world:&'a World }
+#[derive(Deserialize)]
+struct Checkpoint { save_format:u32, chronicle_len:u32, hash:[u8;32], world:World }
+const CHECKPOINT_MAGIC:&[u8;4]=b"A2CP";
+pub fn write_checkpoint(path:&Path,world:&mut World)->Result<()> {
+    let hash=world.hash();let chronicle=std::mem::take(&mut world.chronicle);
+    let result=(|| {let checkpoint=CheckpointRef {save_format:a2_sim::world::SAVE_FORMAT,chronicle_len:u32::try_from(chronicle.len())?,hash,world};let mut bytes=CHECKPOINT_MAGIC.to_vec();bytes.extend_from_slice(&encode(&checkpoint)?);fs::write(path,bytes)?;Ok(())})();
+    world.chronicle=chronicle;result
+}
+pub fn restore_snapshot(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:&[a2_sim::ChronicleEvent])->Result<World> {
+    let bytes=fs::read(path)?;
+    if !bytes.starts_with(CHECKPOINT_MAGIC) {return World::restore(content,battle,&bytes).map_err(|error|error.into());}
+    let mut checkpoint:Checkpoint=postcard::from_bytes(&bytes[CHECKPOINT_MAGIC.len()..])?;
+    if checkpoint.save_format!=a2_sim::world::SAVE_FORMAT {return Err(format!("checkpoint save format {}, expected {}",checkpoint.save_format,a2_sim::world::SAVE_FORMAT).into());}
+    if !checkpoint.world.chronicle.is_empty() {return Err("checkpoint duplicates its shared chronicle".into());}
+    checkpoint.world.chronicle=chronicle.get(..usize::try_from(checkpoint.chronicle_len)?).ok_or("checkpoint chronicle prefix exceeds saved history")?.to_vec();
+    if checkpoint.world.hash()!=checkpoint.hash {return Err(format!("checkpoint {} differs from its complete world hash",path.display()).into());}
+    World::restore(content,battle,&checkpoint.world.snapshot()).map_err(|error|error.into())
+}
+/// The latest stored week boundary preceding a minute, before final metadata exists.
+pub fn preceding_day_path(root:&Path,time:SimTime)->Result<PathBuf> {
+    let mut nearest=(0,root.join("snapshots/d000.bin"));
+    for entry in fs::read_dir(root.join("snapshots"))? {let path=entry?.path();let Some(day)=path.file_name().and_then(|name|name.to_str()).and_then(|name|name.strip_prefix('d')).and_then(|name|name.strip_suffix(".bin")) else {continue;};let minute=day.parse::<u32>()?.checked_mul(a2_base::time::MINUTES_PER_DAY).ok_or("checkpoint time overflow")?;if minute<=time.0&&minute>nearest.0 {nearest=(minute,path);}}
+    Ok(nearest.1)
 }
 
 pub fn floor_path(root: &Path, floor: u8) -> PathBuf {
@@ -225,40 +257,41 @@ fn load_floors(root: &Path, meta: &RunMeta, content: &Content, battle: &a2_battl
     Ok(stored)
 }
 
-/// The first stored day boundary at or after `time` that lies before the end of the run.
-/// `None` means the next recorded state is the run's final one.
-pub fn following_snapshot(run: &SavedRun, time: SimTime) -> Result<Option<World>> {
-    let mut paths: Vec<PathBuf> = fs::read_dir(run.root.join("snapshots"))?
-        .map(|entry| entry.map(|entry| entry.path())).collect::<std::io::Result<_>>()?;
-    paths.sort();
-    let mut following = None;
-    for path in paths {
-        if path.extension().is_some_and(|extension| extension == "bin") {
-            let snapshot = World::restore(&run.content, &run.battle, &fs::read(&path)?)
-                .map_err(|error| error.to_string())?;
-            if snapshot.time >= time && snapshot.time < run.world.time && following.as_ref().is_none_or(|old: &World| snapshot.time < old.time) {
-                following = Some(snapshot);
-            }
+/// Snapshot names encode their simulation minute; only the selected checkpoint is decoded.
+fn snapshot_paths(run: &SavedRun) -> Result<Vec<(SimTime, PathBuf)>> {
+    let mut paths = vec![(run.world.time, run.root.join("snapshots/final.bin"))];
+    for entry in fs::read_dir(run.root.join("snapshots"))? {
+        let path = entry?.path();
+        let Some(name) = path.file_name().and_then(|name|name.to_str()) else {continue;};
+        if let Some(day) = name.strip_prefix('d').and_then(|name|name.strip_suffix(".bin")) {
+            let day: u32 = day.parse()?;
+            paths.push((SimTime(day.checked_mul(a2_base::time::MINUTES_PER_DAY).ok_or("snapshot day exceeds time range")?), path));
         }
     }
-    Ok(following)
+    paths.extend(run.meta.floors.iter().map(|floor|(SimTime(floor.minute), floor_path(&run.root,floor.floor))));
+    paths.sort_by(|a,b|a.0.cmp(&b.0).then(a.1.cmp(&b.1)));
+    Ok(paths)
 }
-
-pub fn nearest_snapshot(run: &SavedRun, time: SimTime) -> Result<World> {
-    let mut paths: Vec<PathBuf> = fs::read_dir(run.root.join("snapshots"))?
-        .map(|entry| entry.map(|entry| entry.path())).collect::<std::io::Result<_>>()?;
-    paths.sort();
-    let mut nearest = None;
-    for path in paths {
-        if path.extension().is_some_and(|extension| extension == "bin") {
-            let snapshot = World::restore(&run.content, &run.battle, &fs::read(&path)?)
-                .map_err(|error| error.to_string())?;
-            if snapshot.time <= time && nearest.as_ref().is_none_or(|old: &World| old.time < snapshot.time) {
-                nearest = Some(snapshot);
-            }
-        }
+fn restore_checkpoint(run: &SavedRun, time: SimTime, path: &Path) -> Result<World> {
+    let world = restore_snapshot(&run.content,&run.battle,path,&run.world.chronicle)?;
+    if world.time != time || world.seed != run.meta.seed || !run.inputs.starts_with(&world.input_log) {
+        return Err(format!("checkpoint {} does not belong to its recorded minute and run",path.display()).into());
     }
-    nearest.ok_or_else(|| format!("no snapshot precedes minute {}", time.0).into())
+    Ok(world)
+}
+/// The first stored checkpoint at or after `time`, before the final state.
+pub fn following_snapshot(run: &SavedRun, time: SimTime) -> Result<Option<World>> {
+    snapshot_paths(run)?.into_iter().find(|(at,_)|*at>=time&&*at<run.world.time)
+        .map(|(at,path)|restore_checkpoint(run,at,&path)).transpose()
+}
+pub fn nearest_snapshot(run: &SavedRun, time: SimTime) -> Result<World> {
+    let (at,path)=snapshot_paths(run)?.into_iter().rev().find(|(at,_)|*at<=time)
+        .ok_or_else(||format!("no snapshot precedes minute {}",time.0))?;
+    restore_checkpoint(run,at,&path)
+}
+/// Persist exact week boundaries; the final state is stored separately even for a partial week.
+pub fn weekly_snapshot_due(day: u32, world: &World) -> bool {
+    day % 7 == 0 && day.checked_mul(a2_base::time::MINUTES_PER_DAY)==Some(world.time.0) && world.ended.is_none()
 }
 
 /// The exact day boundary a run stored, without advancing or replaying it. Day numbers
@@ -267,8 +300,8 @@ pub fn saved_day(run:&SavedRun,day:u32)->Result<World> {
     let minute=day.checked_mul(a2_base::time::MINUTES_PER_DAY).ok_or("saved day exceeds simulation time range")?;
     if minute>run.world.time.0 {return Err(format!("requested saved day {day} follows the end of the recorded run at minute {}",run.world.time.0).into());}
     let path=run.root.join(format!("snapshots/d{day:03}.bin"));
-    let bytes=fs::read(&path).map_err(|error|if error.kind()==std::io::ErrorKind::NotFound {format!("saved snapshot for day {day} is missing: {}",path.display())} else {format!("cannot read saved snapshot for day {day}: {error}")})?;
-    let world=World::restore(&run.content,&run.battle,&bytes).map_err(|error|format!("saved snapshot for day {day}: {error}"))?;
+    let _=fs::metadata(&path).map_err(|error|if error.kind()==std::io::ErrorKind::NotFound {format!("saved snapshot for day {day} is missing: {}",path.display())} else {format!("cannot read saved snapshot for day {day}: {error}")})?;
+    let world=restore_snapshot(&run.content,&run.battle,&path,&run.world.chronicle).map_err(|error|format!("saved snapshot for day {day}: {error}"))?;
     if world.time.0!=minute {return Err(format!("saved snapshot for day {day} is at minute {}, expected {minute}",world.time.0).into());}
     if world.seed!=run.meta.seed||world.players.len()!=usize::try_from(run.meta.players)?||!run.inputs.starts_with(&world.input_log)||world.input_log.last().is_some_and(|input|input.time>world.time) {return Err(format!("saved snapshot for day {day} belongs to another run").into());}
     world.validate_invariants().map_err(|error|format!("saved snapshot for day {day} violates an invariant: {error}"))?;
@@ -285,7 +318,7 @@ mod tests {
     fn run_format_rejects_old_snapshots_before_loading_content() {
         let root=std::env::temp_dir().join(format!("a2-old-run-format-test-{}",std::process::id()));
         fs::create_dir(&root).unwrap();
-        let meta=RunMeta {format:1,seed:0,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:0,day_cap:0,end_reason:String::new(),final_hash:String::new(),elapsed_micros:0,floors:Vec::new()};
+        let meta=RunMeta {format:1,seed:0,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:0,day_cap:0,end_reason:String::new(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()};
         fs::write(root.join("meta.json"),serde_json::to_vec(&meta).unwrap()).unwrap();
         let error=load(&root).err().expect("old run formats must fail");
         assert_eq!(error.to_string(),format!("run format 1, expected {RUN_FORMAT}"));
@@ -338,7 +371,7 @@ mod snapshot_tests {
         world.run_until(SimTime(1440));world.next_episode=7;
         write_snapshot(&root.join("snapshots/d001.bin"),&world).unwrap();
         world.run_until(SimTime(4320));
-        let meta=RunMeta {format:RUN_FORMAT,seed:19,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:"another executable".into(),players:0,day_cap:3,end_reason:"day-cap".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
+        let meta=RunMeta {format:RUN_FORMAT,seed:19,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:"another executable".into(),players:0,day_cap:3,end_reason:"day-cap".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         weekly.checkpoint(&world).unwrap();
         write_binary(&root.join("story-log.bin"),&Vec::<a2_story::StoryMatch>::new()).unwrap();
         finish(&root,&meta,&world,&[]).unwrap();load(&root).unwrap()
@@ -380,7 +413,7 @@ mod snapshot_tests {
             content_fingerprint: a2_sim::world::hex(&content.fingerprint()), battle_fingerprint: a2_sim::world::hex(&world.battle_fp),
             code: code_identity().unwrap(), players: 0, day_cap: 1,
             end_reason: "day-cap".into(), final_hash: a2_sim::world::hex(&world.hash()),
-            elapsed_micros: 0, floors: Vec::new() };
+            elapsed_micros: 0, profile: None, floors: Vec::new() };
         weekly.checkpoint(&world).unwrap();
         write_binary(&root.join("story-log.bin"), &Vec::<a2_story::StoryMatch>::new()).unwrap();
         finish(&root, &meta, &world, &[]).unwrap();

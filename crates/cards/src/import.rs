@@ -572,6 +572,19 @@ pub(crate) mod tests {
         dir
     }
 
+    /// A scratch tree whose upper-floor encounters and rewards are still owned by the
+    /// arsenal import, so a replacement pack can replace them with its own definitions.
+    pub(crate) fn replaceable_tree(name: &str) -> PathBuf {
+        let dir = tree(name);
+        for (path, text) in sources(&dir) {
+            let Some(rest) = path.strip_prefix("floors/") else { continue; };
+            let Some((floor, file)) = rest.split_once('/') else { continue; };
+            if floor == "1" || !(file.starts_with("bestiary/") || matches!(file, "world.kdl" | "boss.kdl" | "field-boss.kdl")) { continue; }
+            if !marked(&dir.join(&path)) { std::fs::write(dir.join(path), format!("{MARK}\n{text}")).unwrap(); }
+        }
+        dir
+    }
+
     /// Makes a tree build the named floors and no others, whatever its manifest listed.
     pub(crate) fn lists(dir: &Path, floors: &str) {
         let manifest = std::fs::read_to_string(dir.join("pack.kdl")).unwrap();
@@ -591,7 +604,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_checked_pack_becomes_source_that_compiles_as_all_three_packs() {
-        let dir = tree("sample");
+        let dir = replaceable_tree("sample");
         // The sample is a small pack that brings a second floor to a tree that builds its
         // first alone, so that is what this copy builds, whatever the shipped tree does.
         lists(&dir, "1");

@@ -2,7 +2,7 @@
 //! acting on a briefing that is wrong, and being read after repeating themselves.
 
 use a2_battle::scenario::Cell;
-use a2_battle::{ActorId, Degree, EventKind, Outcome, Recorder};
+use a2_battle::{ActorId, Degree, EventKind, FactKey, Outcome, Provenance, Recorder, Setup};
 
 use crate::bounds;
 use crate::check::SuiteResult;
@@ -71,12 +71,54 @@ fn hunt(lab: &Lab, scenario: &a2_battle::scenario::Scenario, cell: &Cell) -> Res
     Ok(total)
 }
 
-/// A wrong briefing costs time until the eyes correct it; after that the party is as quick as one told the truth.
+/// Learning is compared on fresh bodies: the wasted cast also spends mana and lets
+/// the creatures get closer, so elapsed time in the original fight cannot isolate knowledge.
+fn corrected_hunt(lab: &Lab, scenario: &a2_battle::scenario::Scenario, right: &Cell, wrong: &Cell) -> Result<(u64, u64, u64), String> {
+    let fact = |name: &str| lab.pack.facts.iter().position(|def| def.name == name).map(|index| FactKey(index as u16)).ok_or_else(|| format!("the pack has no fact {name}"));
+    let (resists, weak_to, shard) = (fact("resists")?, fact("weak-to")?, ability(lab, "ice-shard")?);
+    let (mut told, mut seen, mut fights) = (0, 0, 0);
+    for seed in scenario.seeds.0..=scenario.seeds.1 {
+        let (instance, outcome) = lab.fight(scenario, seed, wrong, Recorder::Log);
+        let mut fresh = scenario.instantiate(&lab.pack, seed, right).setup;
+        let near = actor(&instance.actors, "near")?;
+        fresh.combatants.retain(|combatant| combatant.id != near);
+        let mut corrected = fresh.clone();
+        let mut both_corrected = true;
+        for name in ["first", "second"] {
+            let who = actor(&instance.actors, name)?;
+            let Some((position, event)) = outcome.log.events.iter().enumerate().find(|(_, event)| matches!(event.kind, EventKind::FactLearned { actor, fact, overturned: Some(overturned), .. } if actor == who && fact == resists && overturned == weak_to)) else { both_corrected = false; continue; };
+            if outcome.log.events[position + 1..].iter().any(|event| matches!(event.kind, EventKind::ActionStarted { actor, ability, .. } if actor == who && ability == shard)) { return Err(format!("seed {seed}: {name} still cast a shard after seeing the shell stop it")); }
+            let EventKind::FactLearned { subject, value, .. } = event.kind else { unreachable!() };
+            let learned = outcome.learned.iter().find(|(learner, fact)| *learner == who && fact.key == resists && fact.subject == subject && fact.value == value && fact.provenance == Provenance::Observed).ok_or_else(|| format!("seed {seed}: {name} did not retain the observed resistance"))?.1;
+            let combatant = corrected.combatants.iter_mut().find(|combatant| combatant.id == who).expect("the party stays in the fresh fight");
+            combatant.knowledge.retain(|fact| !(fact.subject == subject && (fact.key == weak_to || fact.key == resists)));
+            combatant.knowledge.push(learned);
+        }
+        // A precise shard can penetrate the shell; no correction is earned without
+        // observing resistance, so only parties that actually learned are compared.
+        if !both_corrected { continue; }
+        let fight = |setup: &Setup| a2_battle::resolve(&lab.pack, setup, &mut a2_battle::Doctrine::new(&lab.pack), Recorder::Log);
+        let (briefed, observed) = (fight(&fresh), fight(&corrected));
+        let far = actor(&instance.actors, "far")?;
+        for outcome in [&briefed, &observed] {
+            if !outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::Died { actor, .. } if actor == far)) { return Err(format!("seed {seed}: the fresh party did not finish the second creature")); }
+            if outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::ActionStarted { ability, .. } if ability == shard)) { return Err(format!("seed {seed}: the fresh party spent a shard on the known shell")); }
+        }
+        told += u64::from(briefed.duration);
+        seen += u64::from(observed.duration);
+        fights += 1;
+    }
+    if fights < u64::from((scenario.seeds.1 - scenario.seeds.0 + 1).div_ceil(2)) { return Err(format!("both casters corrected the briefing in only {fights} fights")); }
+    Ok((told, seen, fights))
+}
+
+/// A wrong briefing costs time until observation corrects it; learned resistance
+/// is as useful as a true briefing when the bodies and resources are equal.
 pub fn misinformation(lab: &Lab, _: bool) -> SuiteResult {
     let scenario = lab.scenario("party-wrong-briefing").map_err(|error| error.to_string())?;
     let cells = scenario.cells();
-    let [right, wrong] = &cells[..] else { return Err("the scenario should have a right and a wrong briefing".to_owned()); };
-    let (right, wrong) = (hunt(lab, scenario, right)?, hunt(lab, scenario, wrong)?);
+    let [right_cell, wrong_cell] = &cells[..] else { return Err("the scenario should have a right and a wrong briefing".to_owned()); };
+    let (right, wrong) = (hunt(lab, scenario, right_cell)?, hunt(lab, scenario, wrong_cell)?);
     let mean = |ticks: u64, fights: u64| ticks / fights.max(1);
     let (told_true, told_false) = (mean(right.first, right.fights), mean(wrong.first, wrong.fights));
     if right.wasted != 0 { return Err(format!("a party told the truth still threw {} shards at a shell", right.wasted)); }
@@ -84,8 +126,10 @@ pub fn misinformation(lab: &Lab, _: bool) -> SuiteResult {
     if told_false * 1000 < told_true * bounds::WRONG_BRIEFING_SLOWER { return Err(format!("the first kill took {told_false} ticks on a wrong briefing against {told_true} on a right one; at least {}‰ of it wanted", bounds::WRONG_BRIEFING_SLOWER)); }
     let (again_true, again_false) = (mean(right.second, right.fights), mean(wrong.second, wrong.fights));
     if again_false >= told_false { return Err(format!("having seen the truth, the party was no quicker: {again_false} ticks for the second against {told_false} for the first")); }
-    if again_false * 1000 > again_true * bounds::CORRECTED_AS_QUICK { return Err(format!("having seen the truth, the party took {again_false} ticks over the second creature against {again_true} for a party told it from the start")); }
-    Ok(format!("first kill in {told_true} ticks told true, {told_false} told false ({}.{} shards per fight spent on the shell); second kill in {again_true} and {again_false}", wrong.wasted / wrong.fights.max(1), wrong.wasted * 10 / wrong.fights.max(1) % 10))
+    let (fresh_true, fresh_corrected, fights) = corrected_hunt(lab, scenario, right_cell, wrong_cell)?;
+    let (fresh_true, fresh_corrected) = (mean(fresh_true, fights), mean(fresh_corrected, fights));
+    if fresh_corrected * 1000 > fresh_true * bounds::CORRECTED_AS_QUICK { return Err(format!("with equal bodies and resources, learned resistance took {fresh_corrected} ticks over the second creature against {fresh_true} for a true briefing")); }
+    Ok(format!("first kill in {told_true} ticks told true, {told_false} told false ({}.{} shards per fight spent on the shell); second kill in {again_true} and {again_false}; equal fresh bodies in {fresh_true} and {fresh_corrected} over {fights} corrected parties", wrong.wasted / wrong.fights.max(1), wrong.wasted * 10 / wrong.fights.max(1) % 10))
 }
 
 /// Doing one thing over and over teaches the other when it is coming.
@@ -156,6 +200,23 @@ mod tests {
     use crate::tests::lab;
     use a2_battle::{FactKey, Provenance};
     use a2_battle_text::reading::{Reading, Source};
+
+    #[test]
+    fn corrected_knowledge_is_as_useful_as_a_true_briefing_on_equal_bodies() {
+        let mut lab = lab();
+        lab.scenarios.scenarios.iter_mut().find(|scenario| scenario.name == "party-wrong-briefing").unwrap().seeds = (1, 1);
+        let result = misinformation(&lab, false);
+        assert!(result.is_ok(), "{result:?}");
+    }
+
+    #[test]
+    fn penetrating_shards_do_not_count_as_learning_the_shells_resistance() {
+        let lab = lab();
+        let mut scenario = lab.scenario("party-wrong-briefing").unwrap().clone();
+        scenario.seeds = (158, 158);
+        let cells = scenario.cells();
+        assert_eq!(corrected_hunt(&lab, &scenario, &cells[0], &cells[1]), Err("both casters corrected the briefing in only 0 fights".to_owned()));
+    }
 
     #[test]
     fn seeing_a_blow_shrugged_off_ends_the_briefing_that_said_it_would_go_through() {

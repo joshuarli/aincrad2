@@ -554,6 +554,9 @@ by whoever was told the truth about him. The ways of fighting a person (§4.11) 
 busy with a blow or the gap after one, and they keep a share of vitality for the freeze;
 four of them only in company.
 
+Compressed exchanges can omit individual basic technique names. Each technique
+mention that remains is rendered with its standing.
+
 A technique's **standing** is derived, never listed, by `NarrationPack::standing` from
 what the battle pack says of it (Cardinal resolves the four tags into the narration
 pack's `ranks`), first match winning:
@@ -709,7 +712,9 @@ Prose is never stored in a storylet; `present` keys select **phrasebook template
   manifestations ("the shield rim caught him under the jaw; his next swing died before
   it began"), never as "Stun applied".
 - **Viewpoint** is a choice: the omniscient chronicler, who knows every name, or a
-  participant, who names only the techniques they know.
+  participant, who names only the techniques they know. Authored interpretations may
+  select knowledge-dependent phrases; ordinary event sentences retain their identity
+  while technique labels follow that knowledge.
 - **The dossier** is the narration crate's only view of the world: names, pronouns,
   trait tags, relationship tags between combatants, item provenance (maker, history),
   and prior-history tags ("survivor of the Burrow", "the drake that took Mei's arm").
@@ -730,14 +735,18 @@ Prose is never stored in a storylet; `present` keys select **phrasebook template
   that carries those blows as its evidence. A party fight has far more weighty blows than
   a twelve-sentence summary can tell one by one, and without that sentence a summary
   accounts for about 69% of the weighty events where with it 93% (the suite asks 90%).
-  Failed escapes are counted the same way.
+  Failed escapes are counted the same way. The followups of one causal beat become
+  clauses of one summary sentence, with one terminal punctuation and the original
+  names and evidence. Full-tier blows keep their individual calculations.
 - **Tiers.** Headline (one line), summary (a paragraph of the top beats in causal and
   temporal order), full play-by-play. The viewer toggles tiers; a biography takes the
   headline of the highest-significance beats.
 - **Ordering** follows time, but causal links pull a cause beside its effect ("the
   wound, then the blood loss, then the retreat").
 - **Callbacks.** Just before the ending a telling may recall one thing known of the
-  fight's principal from before it, cited against the dossier (Appendix C.6).
+  fight's principal from before it, cited against the dossier (Appendix C.6). A selected
+  account of the principal's carried wounds already recalls and cites that history,
+  so the summary gives it no duplicate recall that would displace another beat.
 
 ### 5.6 Promotion to the life simulation
 
@@ -1222,8 +1231,14 @@ scenario).
 - `misinformation`: in `party-wrong-briefing` a party told a shelled creature is weak to a
   point takes at least 125% as long over its first kill as one told the truth, spends
   shards on the shell that the right one never does, is quicker on the second creature
-  than on its first, and is within 130% of a rightly briefed party's time on it. (The
-  wrong weakness is about a shell because it must cost something the eyes can correct.)
+  than on its first, and each caster who corrects the briefing retains the observed
+  resistance and stops casting shards. Both casters correct the briefing in at least half
+  the fights; a precise shard can penetrate without teaching resistance. For those
+  corrected parties, against the second creature on equal fresh bodies and resources,
+  that learned resistance is within 130% of a rightly briefed party's time.
+  The original fight's second-kill times are reported, but learning cannot erase spent
+  mana, injuries, or the creatures' advance during the wasted casts. (The wrong weakness
+  is about a shell because it must cost something the eyes can correct.)
 - `conditioning`: in `duel-conditioning` one cut repeated five times is slipped (missed or
   only grazed) at least 30% of the time by the fifth use and at least twice as often as
   at the first.
@@ -1630,8 +1645,8 @@ principal from before it. The phrase keys are fixed and tried in this order, peo
 before things and things before wounds: `recall-saved-by`, `recall-friend` (holes
 `{actor}`, `{savior}` / `{friend}`), `recall-maker`, `recall-mender` (holes `{weapon}`,
 `{maker}` / `{mender}`), `recall-scarred`, `recall-wound` (hole `{part}`),
-`recall-survivor`. A sentence made this way carries a `Citation`, and `Dossier::bears_out`
-checks it: a telling cannot recall what it was not given. `settings promote-threshold=`
+`recall-survivor`. These sentences and accounts of carried wounds carry a `Citation`,
+and `Dossier::bears_out` checks it: a telling cannot recall what it was not given. `settings promote-threshold=`
 is the storylet weight from which a shape found in a kept fight is offered as a line in
 the life of everyone cast in it; `beat-threshold`, `line-threshold` and `summary-limit`
 sit in the same block (`content/rules/text/settings.kdl`).

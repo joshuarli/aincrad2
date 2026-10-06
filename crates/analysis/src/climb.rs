@@ -35,7 +35,7 @@ pub fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
         for measure in ["raids_announced","raids_mustered","raid_members","attempts"] {values.insert(format!("{}.{measure}",name(boss.id)),0);}
         if let Some((at,_))=state.fallen {values.insert(format!("{}.fallen_day",name(boss.id)),day(at));}
     }
-    let called=|event:&a2_sim::state::ChronicleEvent|event.commitment.and_then(|id|world.commitments.get(id.index())).and_then(|commitment|match commitment.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None});
+    let called=|event:&a2_sim::state::ChronicleEvent|event.commitment.and_then(|id|world.standing.commitments.get(id.index())).and_then(|commitment|match commitment.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None});
     let (announced,formed,attempt)=(kind("raid-announced"),kind("raid-formed"),kind("boss-attempt"));
     for event in &world.chronicle {
         if Some(event.kind)==announced && let Some(boss)=called(event) {*values.entry(format!("{}.raids_announced",name(boss))).or_default()+=1;}

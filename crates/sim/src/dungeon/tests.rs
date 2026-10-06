@@ -23,7 +23,7 @@ fn dungeon_content(count:u16)->Content {
     for (name,args) in [("trap-set",FactType::Trap),("hidden-room",FactType::Room)] {
         content.facts.push(FactKindDef {id:FactKindId(u16::try_from(content.facts.len()).unwrap()),name:name.into(),args:vec![args],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:80,lie_allowed:true,truth:Some(name.into()),track:false,floor:0,cap:24});
     }
-    for name in ["trap-spotted","trap-disarmed","trap-sprung","room-found","room-rested","chance-stranger","chance-collapse","chance-spring","chance-cache","chance-meeting","explore","conversation"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
+    for name in ["trap-spotted","trap-disarmed","trap-sprung","room-found","room-rested","chance-stranger","chance-collapse","chance-spring","chance-cache","chance-meeting","explore","conversation"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
     content.tuning.assumption_confidence=500;content.tuning.confidence_tell=700;content.tuning.hop_decay=900;content.tuning.explore_minutes=60;
     content
 }
@@ -79,7 +79,7 @@ fn a_sprung_trap_does_what_its_kind_says_and_everyone_there_then_holds_where_it_
     // A dart: nine in a hundred of their most hit points, and a puncture in the arm that nobody has seen to.
     assert_eq!((world.traps[0].sprung,told(&world,"trap-sprung")),(1,vec![(vec![P],0)]));
     assert_eq!(before-world.players[0].body.hp,most*90/1000);
-    let wound=world.players[0].injuries[0];
+    let wound=world.players[0].fighting.injuries[0];
     let pack=&world.battle;
     let body=&pack.bodies[pack.species[world.bridge().player_species.index()].body.index()];
     assert_eq!((pack.wounds[usize::from(wound.wound.unwrap())].name.as_str(),body.parts[usize::from(wound.part)].name.as_str(),wound.treated,wound.since),("puncture","left-arm",false,world.time));
@@ -202,11 +202,11 @@ fn chance_brings_one_thing_to_a_group_coming_in_and_what_depends_on_who_is_there
     content.chance_places=vec![ChanceAt {location:FIELD,kind:ChanceKind::Stranger,odds:1000},ChanceAt {location:FIELD,kind:ChanceKind::Spring,odds:1000}];
     let mut world=afield(&content);
     let (purse,hp)=(world.players[0].wallet,world.players[0].body.hp);
-    world.chance(&[P],FIELD,EpisodeId(0));
+    world.meet_chance(&[P],FIELD,EpisodeId(0));
     assert_eq!((told(&world,"chance-stranger"),told(&world,"chance-spring").len(),world.players[0].wallet,world.players[0].body.hp),(vec![(vec![P],0)],0,purse,hp),"nobody here can see to them: nothing is given and nothing got");
     // With someone who has given a slot to first aid, they are tended and thank the whole group.
     skilled(&mut world,Q,FIRST_AID,400);world.begin_expedition(P,&[P,Q],TOWN);
-    world.chance(&[P,Q],FIELD,EpisodeId(1));
+    world.meet_chance(&[P,Q],FIELD,EpisodeId(1));
     assert_eq!((told(&world,"chance-stranger")[1].clone(),world.players[0].wallet-purse,world.money_sources),((vec![Q,P],120),60,120));
     let outing=world.expedition(world.players[0].expedition.unwrap()).unwrap();
     assert_eq!((outing.tally.chance,outing.tally.col,outing.members.clone()),(1,120,vec![P,Q]));
@@ -215,12 +215,12 @@ fn chance_brings_one_thing_to_a_group_coming_in_and_what_depends_on_who_is_there
     let mut content=content.clone();content.chance_places=vec![ChanceAt {location:FIELD,kind:ChanceKind::Spring,odds:1000}];
     let mut world=afield(&content);
     let most=world.players[0].body.hp_max;world.players[0].body.hp=10;
-    world.chance(&[P],FIELD,EpisodeId(0));
+    world.meet_chance(&[P],FIELD,EpisodeId(0));
     assert_eq!(world.players[0].body.hp,10+most/4);
     // Odds of nothing are nothing.
     content.chance_places[0].odds=0;
     let mut world=afield(&content);
-    for episode in 0..50 {world.chance(&[P],FIELD,EpisodeId(episode));}
+    for episode in 0..50 {world.meet_chance(&[P],FIELD,EpisodeId(episode));}
     assert_eq!(told(&world,"chance-spring"),vec![]);
 }
 
@@ -234,10 +234,10 @@ fn two_groups_met_in_the_dark_tell_each_other_what_they_hold_of_the_place() {
     world.learn_dungeon(P,FactName::TrapSet,dart.0);world.learn_dungeon(Q,FactName::HiddenRoom,hidden.0);
     // Nobody else there: nothing happens.
     world.players[1].body.location=TOWN;world.players[2].body.location=TOWN;
-    world.chance(&[P],FIELD,EpisodeId(0));
+    world.meet_chance(&[P],FIELD,EpisodeId(0));
     assert_eq!(told(&world,"chance-meeting"),vec![]);
     world.players[1].body.location=FIELD;
-    world.chance(&[P],FIELD,EpisodeId(1));
+    world.meet_chance(&[P],FIELD,EpisodeId(1));
     assert_eq!(told(&world,"chance-meeting"),vec![(vec![P,Q],2)]);
     assert!(world.holds_dungeon(Q,FactName::TrapSet,dart.0)&&world.holds_dungeon(P,FactName::HiddenRoom,hidden.0),"each now holds what the other held");
 }

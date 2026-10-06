@@ -238,6 +238,7 @@ chronicle "feast-alone" {
     significance 300
     template "{celebrant} spent {feast} alone at {loc}."
     actor "celebrant"
+    strain "celebrant" "alone"
     value "feast" type="feast"
 }
 
@@ -245,6 +246,7 @@ chronicle "grief" {
     significance 500
     template "{mourner} mourned {deceased}."
     actor "mourner"
+    strain "mourner" "friend-died" amount="value"
     actor "deceased"
     value "stress" type="number"
 }

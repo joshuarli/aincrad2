@@ -3,6 +3,17 @@
 version = 4
 
 [[package]]
+name = "a2-agent"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "a2-content",
+ "a2-model",
+ "a2-protocol",
+ "serde",
+]
+
+[[package]]
 name = "a2-allocation-audit"
 version = "0.0.0"
 
@@ -103,6 +114,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "a2-model"
+version = "0.0.0"
+dependencies = [
+ "a2-allocation-audit",
+ "a2-base",
+ "a2-content",
+ "a2-protocol",
+ "serde",
+]
+
+[[package]]
 name = "a2-protocol"
 version = "0.0.0"
 dependencies = [
@@ -115,11 +137,13 @@ dependencies = [
 name = "a2-sim"
 version = "0.0.0"
 dependencies = [
+ "a2-agent",
  "a2-allocation-audit",
  "a2-base",
  "a2-battle",
  "a2-cardinal",
  "a2-content",
+ "a2-model",
  "a2-protocol",
  "blake3",
  "postcard",

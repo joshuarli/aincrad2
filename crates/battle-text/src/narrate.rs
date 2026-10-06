@@ -173,6 +173,35 @@ fn tells(text: &str, spans: &mut Vec<Span>, about: ActorId, mention: Mention) {
     if from < to { spans.insert(at, Span { range: from..to, mention }); }
 }
 
+/// The consequences of one causal moment share a summary sentence, so telling what a
+/// blow did to a limb does not consume the slot for another moment. Names keep their
+/// mentions; the prose between them becomes clauses with one terminal punctuation.
+fn compose_consequences(mut sentences:Vec<Sentence>)->Option<Sentence> {
+    if sentences.len()<2 {return sentences.pop();}
+    let plain=|text:&str,lower_first:bool|text.split(". ").enumerate().map(|(index,words)|{
+        if !(lower_first||index>0) {return words.to_owned();}
+        let Some((at,first))=words.char_indices().find(|(_,letter)|letter.is_alphabetic()) else{return words.to_owned();};
+        format!("{}{}{}",&words[..at],first.to_lowercase(),&words[at+first.len_utf8()..])
+    }).collect::<Vec<_>>().join("; ");
+    let mut text=Marked::default();
+    for (index,sentence) in sentences.iter().enumerate() {
+        if index>0 {text.push("; ");}
+        let mut at=0;
+        for span in &sentence.spans {
+            text.push(plain(&sentence.text[at..span.range.start],index>0&&at==0));
+            text.push(Marked::mention(&sentence.text[span.range.clone()],span.mention));
+            at=span.range.end;
+        }
+        text.push(plain(sentence.text[at..].trim_end_matches(['.','!','?']),index>0&&at==0));
+    }
+    text.push(".");
+    let evidence:Vec<_>=sentences.iter().flat_map(|sentence|sentence.evidence.iter().copied()).collect();
+    let mut sentence=sentences.remove(0);
+    (sentence.text,sentence.spans)=text.into_parts();
+    sentence.evidence=evidence;sentence.evidence.sort();sentence.evidence.dedup();
+    Some(sentence)
+}
+
 const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
 impl<'r, 'a> Narrator<'r, 'a> {
@@ -620,7 +649,11 @@ impl<'r, 'a> Narrator<'r, 'a> {
         if beat.key == "battle-ended" { features.ending = Some(self.ending()); }
         // A blow that took something is always told: its damage belongs in a sentence, not between two.
         let essential = !beat.features.dealt.is_empty() || beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| must(&event.kind));
-        let Some((sentence, told)) = self.realize(beat.key, &features, beat.lead, Saying { beat: beat.id, evidence: beat.evidence.clone(), storylet: beat.storylet, essential }) else { return; };
+        let Some((mut sentence, told)) = self.realize(beat.key, &features, beat.lead, Saying { beat: beat.id, evidence: beat.evidence.clone(), storylet: beat.storylet, essential }) else { return; };
+        if beat.key=="entered-hurt" && let Some(actor)=features.actor
+            && let Some(injury)=source.entrant(actor).and_then(|entrant|entrant.injuries.iter().find(|injury|Some(injury.part)==features.part)) {
+            sentence.cites=Some(crate::dossier::Citation::CarriedWound(actor,injury.part));
+        }
         out.push(sentence);
         let stated = std::mem::take(&mut self.stated);
         self.followups(beat, &told, &stated, floor, out);
@@ -896,9 +929,16 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     (self.beat, self.counter) = (beat.id, 1 << 17);
                     if let Some((sentence, _)) = self.realize("toll", &features, beat.lead, Saying { beat: beat.id, evidence, storylet: None, essential: true }) { sentences.push(sentence); }
                 }
-                if beat.key == "battle-ended" { self.meanwhile(beat, passed, &mut sentences); self.held(beat, passed, &mut sentences); self.recall(beat, true, &mut sentences); }
+                if beat.key == "battle-ended" {
+                    self.meanwhile(beat, passed, &mut sentences); self.held(beat, passed, &mut sentences);
+                    // A selected account of the principal's carried wounds already recalls that history.
+                    let carried=self.principal().is_some_and(|actor|reading.beats.iter().any(|other|ids.contains(&other.id)&&other.key=="entered-hurt"&&other.features.actor==Some(actor)));
+                    if !carried {self.recall(beat, true, &mut sentences);}
+                }
                 // Inside a summary only the gravest consequences of a beat get their own sentence.
-                self.beat_sentences(beat, text.beat_threshold, &mut sentences);
+                let mut moment=Vec::new();
+                self.beat_sentences(beat, text.beat_threshold, &mut moment);
+                if let Some(sentence)=compose_consequences(moment) {sentences.push(sentence);}
             } else if beat.key == "attack-resolved" && beat.features.degree.is_some_and(|degree| degree != Degree::Miss) {
                 run.push(beat.id);
             }
@@ -919,4 +959,20 @@ pub fn narrate(reading: &Reading<'_>, tier: Tier, viewpoint: Viewpoint) -> Narra
 /// Equipment an actor's weapon family is read from, for callers building dossiers.
 pub fn weapon_family(pack: &a2_battle::BattlePack, equipment: EquipmentId) -> Option<FamilyId> {
     match &pack.equipment[equipment.index()].kind { EquipKind::Weapon(weapon) => Some(weapon.family), EquipKind::Armor(_) => None }
+}
+
+#[cfg(test)]
+mod summary_tests {
+    use super::*;
+
+    #[test]
+    fn a_composed_moment_preserves_names_evidence_and_one_terminal_stop() {
+        let first=Sentence {text:"Dr. Réna struck Asha. They reeled.".into(),spans:vec![Span {range:0..9,mention:Mention::Combatant(ActorId(0))},Span {range:17..21,mention:Mention::Combatant(ActorId(1))}],beat:1,evidence:vec![EventId(2),EventId(3)],phrase:0,variant:0,key:KeyId(0),storylet:None,verb:None,cites:None};
+        let second=Sentence {text:"Asha's arm gave out.".into(),spans:vec![Span {range:0..4,mention:Mention::Combatant(ActorId(1))}],evidence:vec![EventId(3),EventId(4)],..first.clone()};
+        let sentence=compose_consequences(vec![first,second]).unwrap();
+        assert_eq!(sentence.text,"Dr. Réna struck Asha; they reeled; Asha's arm gave out.");
+        assert_eq!(sentence.evidence,[EventId(2),EventId(3),EventId(4)]);
+        assert_eq!(sentence.spans.iter().map(|span|&sentence.text[span.range.clone()]).collect::<Vec<_>>(),["Dr. Réna","Asha","Asha"]);
+        assert_eq!(sentence.html(&crate::mention::Plain),crate::sheet::escape(&sentence.text));
+    }
 }

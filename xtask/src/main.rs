@@ -44,10 +44,12 @@ fn root() -> PathBuf {
 // ── lint-floats, lint-banned ──────────────────────────────────────────────────
 
 /// The crates a run's result is computed in.
-const NO_FLOAT_CRATES: &[&str] = &[
+const DETERMINISTIC_CRATES: &[&str] = &[
     "crates/base",
     "crates/content",
     "crates/protocol",
+    "crates/model",
+    "crates/agent",
     "crates/sim",
     "crates/analysis",
     "crates/battle",
@@ -103,7 +105,7 @@ fn has_banned_name(code: &str) -> bool {
 fn lines_where(banned: fn(&str) -> bool) -> Result<Vec<String>, String> {
     let root = root();
     let mut hits = Vec::new();
-    for krate in NO_FLOAT_CRATES {
+    for krate in DETERMINISTIC_CRATES {
         let mut stack = vec![root.join(krate).join("src")];
         while let Some(dir) = stack.pop() {
             for e in fs::read_dir(&dir).map_err(|e| e.to_string())? {

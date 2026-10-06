@@ -39,7 +39,7 @@ where a run takes seconds.
 
 **What.** [CAMPAIGNS.md](CAMPAIGNS.md) holds what the six share. In order:
 
-1. **Seams** ([SEAMS.md](SEAMS.md), A0 to A4). First, and alone. A refactor that
+1. **Seams** ([SEAMS.md](SEAMS.md), A0 to A4), **complete on 2026-10-06**. A refactor that
    changes no behaviour, proved by equal world hashes: decision code in a crate that
    cannot name the world, one gateway for chance, consequences declared on chronicle
    kinds, a panel a file. With it, a performance budget measured and met on the tree

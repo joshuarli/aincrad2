@@ -218,7 +218,7 @@ impl Context<'_> {
     /// What they went back to with a free hour, where there is anything that was not
     /// their trade: told of the day they last had the one they had most.
     fn free_hours(&self,player:PlayerId)->Option<Candidate> {
-        let leisure=&self.world.players[player.index()].leisure;
+        let leisure=&self.world.players[player.index()].nerve.leisure;
         let mut had=leisure.returns_to(self.content);
         had.retain(|&(pastime,_,_)|!self.of_their_trade(player,pastime));
         // The one had most first, and the rest by how many days they were had on; between equals, the first in the pack.

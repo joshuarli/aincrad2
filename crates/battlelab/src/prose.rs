@@ -122,6 +122,54 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_short_summary_names_the_limb_a_blow_crippled() {
+        use a2_battle::record::{Event,Log,Condition};
+        use a2_battle::{AbilityId,ChannelId,EventId,PartId,WoundId};
+        let mut lab=crate::tests::lab();lab.text.summary_limit=2;
+        let scenario=lab.scenario("party-vs-kobolds").unwrap();let instance=scenario.instantiate(&lab.pack,42,&scenario.cells().remove(0));let dossier=lab.dossier(&instance);
+        let part=PartId(4);
+        let kinds=[
+            EventKind::BattleStarted,
+            EventKind::AttackResolved {attacker:ActorId(0),target:ActorId(3),ability:AbilityId(0),location:Some(part),margin:0,degree:Degree::Hit},
+            EventKind::DamageApplied {target:ActorId(3),by:Some(ActorId(0)),part:Some(part),channel:ChannelId(0),amount:40,vitality:40},
+            EventKind::WoundCreated {target:ActorId(3),part,kind:WoundId(0),severity:3},
+            EventKind::PartConditionChanged {actor:ActorId(3),part,from:Condition::Sound,to:Condition::Crippled},
+            EventKind::BattleEnded {stalled:false},
+        ];
+        let log=Log {events:kinds.into_iter().enumerate().map(|(index,kind)|Event {id:EventId(index as u32),tick:match index {0=>0,5=>2,_=>1},cause:match index {2=>Some(EventId(1)),3|4=>Some(EventId(2)),_=>None},kind}).collect()};
+        let reading=Reading::new(Source {pack:&lab.pack,text:&lab.text,setup:&instance.setup,dossier:&dossier,log:&log,trace:None});
+        let summary=narrate(&reading,Tier::Summary,Viewpoint::Omniscient);
+        assert!(summary.sentences.len()<=2);
+        assert!(summary.sentences.iter().flat_map(|sentence|&sentence.spans).any(|span|matches!(span.mention,a2_battle_text::Mention::Part {part:known,..} if known==part)),"the summary counts a blow but omits the limb it crippled: {}",summary.text());
+        for event in &log.events[1..] {assert!(summary.covers(event.id));}
+    }
+
+    #[test]
+    fn a_short_summary_keeps_carried_wounds_without_recalling_them_twice() {
+        use a2_battle::record::{Event,Log};
+        use a2_battle::{EventId,Injury,PartId,WoundId};
+        let mut lab=crate::tests::lab();lab.text.summary_limit=2;
+        let scenario=lab.scenario("party-vs-kobolds").unwrap();let mut instance=scenario.instantiate(&lab.pack,42,&scenario.cells().remove(0));
+        let parts=[PartId(0),PartId(1),PartId(4)];
+        instance.setup.combatants[0].injuries=parts.iter().map(|part|Injury {part:*part,wound:Some(WoundId(0)),severity:1,permanent:false,treated:true,prosthetic:None}).collect();
+        let dossier=Dossier {people:instance.setup.combatants.iter().map(|combatant|PersonCard {actor:combatant.id,name:format!("P{}",combatant.id.0),..Default::default()}).collect(),..Default::default()};
+        let mut kinds=vec![EventKind::BattleStarted];
+        kinds.extend(parts.iter().map(|part|EventKind::EnteredHurt {actor:ActorId(0),part:*part,wound:Some(WoundId(0)),prosthetic:None}));
+        kinds.extend([
+            EventKind::GaugeChanged {actor:ActorId(0),gauge:lab.pack.core.vitality,from:100,to:99},
+            EventKind::GaugeChanged {actor:ActorId(0),gauge:lab.pack.core.vitality,from:99,to:98},
+            EventKind::BattleEnded {stalled:false},
+        ]);
+        let log=Log {events:kinds.into_iter().enumerate().map(|(index,kind)|Event {id:EventId(index as u32),tick:index as u32,cause:None,kind}).collect()};
+        let reading=Reading::new(Source {pack:&lab.pack,text:&lab.text,setup:&instance.setup,dossier:&dossier,log:&log,trace:None});
+        let summary=narrate(&reading,Tier::Summary,Viewpoint::Omniscient);
+        assert!(summary.sentences.len()<=2);
+        for event in &log.events[1..=3] {assert!(summary.covers(event.id),"a redundant wound recall displaced the carried-wounds beat: {}",summary.text());}
+        assert!(summary.covers(log.events.last().unwrap().id));
+        assert_eq!(summary.sentences.iter().filter(|sentence|matches!(sentence.cites,Some(a2_battle_text::Citation::CarriedWound(..)))).count(),1);
+    }
+
+    #[test]
     fn compressed_consequences_keep_the_ending_that_carries_their_evidence() {
         use a2_battle::record::{Event,Log};
         use a2_battle::EventId;
