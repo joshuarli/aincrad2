@@ -2,9 +2,8 @@
 
 The answer to the first request for the life of the ten floors: the life of the
 enrichment campaign (`docs/ENRICHMENT.md`). That request was
-`docs/content/ENRICHMENT-PROMPT.md` as it stood until it was rewritten as the request
-for the expansion; "the request" below means the earlier text, which the history of
-that file keeps. `a2-cards check-cards` reads and checks
+`docs/content/ENRICHMENT-PROMPT.md` as it first stood; "the request" below means that
+text. The file is retired, and the history of `docs/content/` keeps it. `a2-cards check-cards` reads and checks
 every card. `a2-cards import-cards` writes every kind the world pack has a table for
 into the content tree, which is every kind but the cast: the cast's files under
 `content/cast/` are written and kept by hand, and their cards are only checked. What
@@ -43,9 +42,8 @@ the upper floors' files out of the tree:
 a2-cards import-cards content/cards/pack-02 content/cards/pack-03/corrected --into content
 ```
 
-The request that now stands in `docs/content/ENRICHMENT-PROMPT.md` asks for the floors
-again, amended by what is listed under "What to know before using it", and its answer
-will be a pack of its own.
+The floors were asked for again, amended by what is listed under "What to know before
+using it", and answered by pack 03.
 
 ## How it was checked
 

@@ -80,9 +80,8 @@ more points; words in place of bare numbers everywhere a person reads.
 came back as card pack 02 (`content/cards/pack-02/`): the vocabulary of people, what
 belongs to no floor, the cast, and the whole life of the first floor, checked and
 imported the way the first pack was ([content-cardinal.md](content-cardinal.md)).
-The life of floors 2 to 10 was asked for by the same request and never written. It
-is asked for again, with everything the frontier needs, by the request that
-now stands in its place ([content/ENRICHMENT-PROMPT.md](content/ENRICHMENT-PROMPT.md)).
+The life of floors 2 to 10 was asked for by the same request and came later, as card
+pack 03.
 
 **Exit.** The plan's own: all hard gates pass; the hundred-biography review grades
 lives more distinct than before; nothing added is left without two measured effects
@@ -152,10 +151,11 @@ it is never ten uncalibrated floors at once:
   where most of them live.
 
 **Content.** The fighting base of floors 2 to 10 is in the tree and is correct and
-dull. Nothing else of those floors exists, and no floor has a labyrinth level, a
-room, a market or a manual. One request asks for all of it
-([content/ENRICHMENT-PROMPT.md](content/ENRICHMENT-PROMPT.md)): about 2,700 cards
-in twenty-three parts, imported stage by stage.
+dull, and their life is beside it. Floors 1 to 3 are rewritten and have their
+labyrinths as levels; floors 4 to 10 are asked for the same
+([content/FLOORS-4-10-PROMPT.md](content/FLOORS-4-10-PROMPT.md)). No floor has a
+room, a market or a manual yet: [FRONTIER.md](FRONTIER.md) §11 lists what is still
+to be asked for, milestone by milestone.
 
 **Exit.** The plan's own: all hard gates pass, restated for a run of some two hundred
 days and three hundred people; a world clears the tenth floor in most seeds; guild

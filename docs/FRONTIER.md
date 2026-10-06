@@ -143,10 +143,8 @@ table and §14 the decision.
 
 One thing is needed before any of it and is not code: the content. Floors 2 to 10
 have a base and no life, no labyrinth has a level beyond the first floor's four
-tiers, and nowhere in the tree is there a room, a market or a manual. The request
-for it is written
-([content/ENRICHMENT-PROMPT.md](content/ENRICHMENT-PROMPT.md)); what it asks for is
-in §11.
+tiers, and nowhere in the tree is there a room, a market or a manual. §11 says what
+has come since, what is asked for now and what is still to be asked.
 
 One limit is known in advance and is why this plan's first milestone is what it is.
 Floor 1 clears on day 18 to 49 across ten seeds (median about 22; [floor1.md](floor1.md)
@@ -1258,109 +1256,82 @@ content/
   pack.kdl       floors 1 2 3, then 4 5 6, then 7 8 9 10, each added when it passes
 ```
 
-**What exists and what does not.** Card pack 01 gave floors 2 to 10 their base:
-places, twelve creatures, a boss, gear, four shops. Card pack 02 gave the game its
-vocabulary of people (traits, conditions, pastimes, the cast), what belongs to no
-floor (staples, plain dishes and drinks, furnishings, primers), and the whole life
-of **floor 1**. Its nine other floor parts were never written. So above the first
-floor there is no stock, key, fish, dish, book, chest or dwelling, and on no floor
-is there a labyrinth level, a room, a market, a manual, a support skill or a remedy
-that is more than a draught. Ten floors cannot be built from what is in the tree.
+**What exists and what does not.** Four card packs are in the tree. Pack 01 gave
+floors 2 to 10 their base: places, twelve creatures, a boss, gear, four shops. Pack 02
+gave the game its vocabulary of people (traits, conditions, pastimes, the cast), what
+belongs to no floor (staples, plain dishes and drinks, furnishings, primers), and the
+whole life of floor 1. Pack 03 gave floors 2 to 10 theirs: fish and waters, dishes and
+drinks, ingredients, materials, keys, recipes, books, gear, rods, furnishings, chests,
+dwellings, towns, vistas and errands. Pack 04 made floors 1 to 3 fit to be climbed:
+the creatures and bosses of floors 2 and 3 rewritten under their ids, a field boss a
+floor, labyrinths as levels, the country re-peopled with its ground, the plain gear
+the shops lacked, a shelf of remedies and field tools, and twelve more dwellings a
+floor. (Floor 1's field boss, two new creatures and four deeper levels are in the pack
+and land only with `import-cards --deepen 1`.) Written by hand, not by a pack: the
+first floor's apothecary shelf with its conditions and books, what each temperament
+likes to do, the four ways of life that come of what happened to a person, and a last
+technique for every weapon type but the bare hand.
 
-**One request goes out**, for all of it, before F0 is planned in detail:
-[content/ENRICHMENT-PROMPT.md](content/ENRICHMENT-PROMPT.md), rewritten as the
-request for the expansion (pack 03). It is written against the tree as it is, lists
-every id that exists on all ten floors, and asks for:
+So floors 4 to 10 have a base and a life and cannot be climbed, and on no floor is
+there a room, a trap, a kit, a manual, a market whose prices move, or a support skill
+beyond first aid and foraging.
 
-| Part | Holds | Cards, about |
-|---|---|---|
-| `shared-shelf` | the apothecary: remedies of nine kinds, field tools, what they are made from, their conditions, packs, furnishings that hold things, the books for all of it | 55 to 75 |
-| `shared-builds` | weapon and support skills, their build nodes, what each temperament likes to do, traits the first request left out (holding drink, what happened to a person, fears tied to creatures and ground), the five Legend Braves | 75 to 95 |
-| `shared-techniques` | techniques to bring every weapon type to twelve named ones, and the bare hand to ten; a master's ultimate for each type | 131 |
-| `floor-01` and `floor-01-bestiary` | only what floor 1 lacks: its eight levels, rooms, traps, kits, markets, manuals, its own remedies, the ground of each place, and a field boss | 60 to 80 |
-| `floor-02` to `floor-10` | the whole life of the floor, as floor 1 has it, amended by what floor 1 taught; and the frontier's kinds | 180 to 240 each |
-| `floor-02-bestiary` to `floor-10-bestiary` | the floor's twelve creatures and its boss rewritten in the first pack's card kinds, ids kept, with the field boss written as a boss | 40 to 55 each |
+**Two requests are out.**
 
-About 2,700 cards in twenty-three parts. The parts of a stage are imported with
-the stage (§13): the shared ones and floors 1 to 3 in F0, the rest when their floors
-are.
+- [content/FLOORS-4-10-PROMPT.md](content/FLOORS-4-10-PROMPT.md) asks, for floors 4
+  to 10, for what pack 04 gave floors 2 and 3, in the same card shapes: 716 cards,
+  three parts a floor. It is answered a run of floors at a time: 4 to 6 for F5, 7 to
+  10 for F8. It also asks each floor for a lease fit to be a guild's hall, which F4
+  needs from the fourth floor up.
+- [content/WHIMSY-PROMPT.md](content/WHIMSY-PROMPT.md) asks for the words of
+  [WHIMSY.md](WHIMSY.md), for floors 1 to 3: 322 cards.
 
-**Floors 1 to 3 are asked for by a shorter request.** The table above was too much
-to answer in one piece and stays the request for the later stages. Since it was
-written, a third pack has brought the life of floors 2 and 3 in the kinds that
-exist, and floor 1's shelf is being built by hand. What F0 still lacks is asked for
-by [content/FLOORS-1-3-PROMPT.md](content/FLOORS-1-3-PROMPT.md): 238 cards in eight
-parts, answered as one JSON document. It asks for the creatures and bosses of floors
-2 and 3 rewritten under their ids, with two new creatures for each labyrinth; a field
-boss for each of the three floors, with its trophy; the labyrinths as eight, six and
-six levels; the wild zones of floors 2 and 3 re-peopled, with the ground of each; the
-plain weapons and armor their shops lack; four remedies and two field tools a floor
-in place of the two that do nothing; and twelve more dwellings a floor (40, 42 and
-42 beds) for a world of two hundred.
+The two requests these replace, one for all ten floors and all of the list below and
+one for floors 1 to 3, are in the history of `docs/content/`. Their answers are packs
+02 to 04.
 
-Five of its kinds need a checker and an importer before they can land: `level`,
-`zone-ground`, `creature-kinds`, `remedy` and `field-tool`. `creature-kinds` is new
-to both requests: a `monster` card has no place to say what kind of thing a creature
-is, and a fear needs it. The rest (`monster`, `boss`, `move`, `zone`, `weapon`,
-`armor`, `dwelling`) are read today, with two things in the way: the arsenal check
-refuses a card under an id that exists and its importer writes only whole floors, so
-the rewrites are checked against the tree without those floors' own files; and the
-life check counts a whole floor's cards, so a part of dwellings alone fails its
-counts.
+**Still to be asked for**, by the milestone that needs it. None of it is in a request
+today, and each wants a checker and an importer for its kind before it can land.
 
-Left out of it, with the milestone that asks: techniques by rank, skills, build
-nodes and manuals (F2); rooms, elites and kits, traps, chests on the new levels, the
-two quest graphs and their camps (F3); a lease fit to be a hall (F4); markets (F7);
-floors 4 to 6 (F5) and 7 to 10 (F8). No milestone asks yet for likings, the traits
-and cast the second pack left out, or remedies that ask for a key.
-
-New card kinds: `remedy`, `field-tool`, `pack`, `skill`, `node`, `liking`, `manual`,
-`zone-ground`, `level`, `encounter`, `trap`, `kit`, `market`, `quest-step`, `camp`.
-Six of pack 02's kinds change shape: a `material` says who leaves it and who sells
-it, an `ingredient` that is dropped says how often, `gear` may be uncommon and may
-be a shield or a cloak, a `furnishing` says what it holds, a `trait` that is a fear
-says which creatures and ground set it off, and a `tool` may be a boat or a
-standard. The rewrites use the first pack's `monster`, `boss`, `move`, `body-plan`
-and `status` unchanged.
+| Milestone | To ask for |
+|---|---|
+| F2, builds | Techniques to bring every weapon type to twelve, three at each rank from Journeyman to Master, the third of each rank rare and taught by exactly one manual or errand: about 116 moves, and a last technique for the bare hand. Fifteen weapon skills, and the support skills the tree lacks (hiding, acrobatics, shield, light armor, heavy armor, battle healing, extended weight, bargaining, and up to five more), each naming what reads it. Two build nodes for every skill that grants them, at ranks 2 and 4. Two or three manuals a floor at the rank its front has reached, each in a chest or at the end of an errand; and the second floor's errand that teaches the bare hand |
+| F3, the raid | Six to eight rooms a floor on at least four levels, three or four kits for their elites, four to six traps, and chests on the new levels and in rooms: for floors 1 to 3 here, for 4 to 6 with F5 and 7 to 10 with F8. The third floor's nine quest steps (the founders' commission, and the war in the mist from either side) and its two camps |
+| F5, floors 4 to 6 | The boat, and the shipwright's errand whose reward is its book; the standard; the war's four steps and two camps on the sixth floor |
+| F7, markets | One market for each town and village: the five stocks, four to eight goods, what it has too much of and what it never has |
+| F8, floors 7 to 10 | The war's six last steps and its two camps on the ninth floor |
+| none yet | The five Legend Braves as cast. A gift and a flaw for holding drink, and a pair for taking to it. Five to seven fears tied to kinds of creature and ground. Two or three remedies a floor that ask for one of its keys. What the ground of the first floor's places is. A shop book of tailoring and one of carpentry on each of floors 2 to 10 (a floor's bandage, net and plain leather are in a chest's book of one copy). Packs in rising tiers and furnishings that hold things, with their recipes |
 
 **Written here, not asked for.** Positions, tasks, policies, roles, the five temper
 recipes, market curves and every tuning number: they are rules with a reader in
 code, not a floor's vocabulary, and each is a handful of entries whose substance
 this document already gives.
 
-**What the request had to work round**, so that the importer is not surprised:
+**Before the answer for floors 4 to 10 can land.** The frontier check
+(`crates/cards/src/frontier_check.rs`) holds the parts and the bounds of floors 1 to 3
+and refuses any other floor. It needs a row of bounds for each of floors 4 to 10 (the
+request's §4 gives them), the parts and counts of those floors (nine plain weapons on
+the tenth), the katana among what a creature of the tenth floor may carry, and the
+kinds the two old remedies take floor by floor, which are not an antidote and a tonic
+everywhere. Four things the request asks are checked nowhere yet: that no two
+creatures of the castle share a body plan and a doctrine (a test of the compiler
+refuses the pair, and fails today on the Windwasp and the Hollow Warden, which share
+theirs with floor 1's wasp and nepent), that no wandering group is of more than
+four, that no boss keeps a phase name of the draft, and that one lease a floor is a
+hall. Pack 03's cards change with it as they did
+for floors 2 and 3: each field boss's key becomes a part of a boss, had by breaking the
+part (six of the seven ask today for the part left whole), and each labyrinth chest
+moves to the level its card names. And two zones are spelled two ways: Smuggler's Cove
+and Queen's Way are `smugglers-cove` and `queens-way` to pack 01, whose ids the
+rewrite goes by, and `smuggler-s-cove` and `queen-s-way` to the check of a zone's ways
+out, so one of the two has to give.
 
-- The checker reads a directory as an arsenal pack or a life pack, never both. So
-  each floor comes as two objects, and the two belong in two directories.
-- A creature's drops in the tree are the template's (the Windwasp's ox horn). The
-  rewrite leaves `drops` empty, and the floor's `material`, `key` and `ingredient`
-  cards say who leaves what. The first pack's ids are kept for every material.
-- Each floor has two remedies that are sold and do nothing (they were imported as
-  materials), a quest token nothing asks for and a boss's part nothing wants. The
-  request has each remedy written as a `remedy` under its id, each boss part as a
-  `key`, and offers the tokens to errands.
-- Most of the new kinds have nowhere to go yet. Ten have no table in the world
-  pack at all: `remedy`, `field-tool`, `pack`, `manual`, `zone-ground`, `encounter`,
-  `trap`, `kit`, `market`, `camp`. Five extend a table that lacks their fields:
-  `skill` (a skill is only a name today), `node` (the battle pack has nodes; nothing
-  in the world grants one but a knack), `liking` (a pastime's liking cannot say
-  which end of an axis), `level` (a location has no order and nothing bars it) and
-  `quest-step` (a quest has no `after`, `excludes` or `side`). Four fields are new
-  to tables that exist: what a furnishing holds, the ground a fear names, a tool
-  that is not a rod, and the person stat `notice`. The request keeps all of those
-  shapes small and takes their notation from this document; the first three of the
-  ten are enrichment's apothecary and pack, which are planned and not built.
-- The first pack's shape for a technique has no place to say it is rare. The
-  request has the author end a rare technique's description with the word "Rare.",
-  and every rare one must be taught by exactly one manual or errand, which is the
-  real test.
-
-The inventory in the request's §5 is generated from the tree. `a2-cards inventory`
-prints ids and names only, which is what an arsenal pack is written against; the
-life of a floor needs each creature's body, tags, places and leavings, each item's
-kind and source, and for floor 1 every card pack 02 added. `pack-prompt` should grow
-that when the checker learns the new kinds, so the request can be printed again
-after any change to the tree.
+A request's inventory is generated from the tree and the packs by a script written
+for the purpose. `a2-cards inventory` prints ids and names only, which is what an
+arsenal pack is written against; a frontier pack needs each creature's body, doctrine
+and leavings, each chest's place and each shop's counter. `pack-prompt` should grow
+that when the checker learns a kind, so that a request can be printed again after
+any change to the tree.
 
 The checker refuses a support skill, policy option, role effect or encounter field
 that names no reader on the closed lists (rule 7), as it refuses a rare material no
@@ -1497,10 +1468,10 @@ What can go wrong, and what watches for it:
   all one step from "the tank" and "the traitor". The checker refuses any card of
   these kinds that names a person, and rule 5 is read against every one.
 - **Nine floors written from one template again.** It happened once: the first pack
-  was correct and dull. The request says so, the checker compares every text against
+  was correct and dull. Each request says so, the checker compares every text against
   every other, and a floor's part is read by a person before its floor is swept.
-  The pack is some 2,700 cards; if it comes back thin, the stages mean only the
-  next three floors wait for it.
+  The floors are asked for a run at a time (§11); if a run comes back thin, only its
+  floors wait for it.
 - **Decision cost and state.** Group and market state is small. The cost is in
   decisions: a weekly membership review, slot and loadout choice, a leader's
   briefing. Time per player-day is a gate from F0.
@@ -1685,4 +1656,6 @@ first measures it replaces it.
     floors 1 to 3 gate F0; nothing else waits on the rest. The alternative is three
     requests, one a stage, each written against the tree the stage before it left:
     better informed and slower, and it puts the author's first sight of the
-    seventh floor after six floors of habits.
+    seventh floor after six floors of habits. (As it went: the whole request was
+    more than could be answered in one piece. Floors 1 to 3 were asked for and
+    answered alone, and the rest is asked for a run of floors at a time, §11.)
