@@ -232,7 +232,7 @@ text {
     term "cue" "hiougi-settle" "the hilt settling at the hip and the breath going out"
     term "cue" "hiougi-fan" "a long blade opening like a fan"
     verbs "katana" family="katana" {
-        tier 0 "nicked" "grazed" "scored"
+        tier 0 "nicked" "skimmed" "scored"
         tier 1 "cut" "sliced" "hewed"
         tier 2 "cut" "sliced" "hewed"
         tier 3 "split" "cut down" "hewed"

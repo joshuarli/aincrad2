@@ -425,8 +425,8 @@ fn check(text: &NarrationPack, nodes: &[SourceNode], dir: &Path) -> Result<()> {
         let id = text.key(key);
         for chosen in 0..1usize << owed.len() {
             let wanted: Vec<Hole> = owed.iter().enumerate().filter(|(bit, _)| chosen & (1 << bit) != 0).map(|(_, hole)| *hole).collect();
-            // A move reached someone or missed someone, and a blow left something or the clause is not said at all.
-            if wanted.is_empty() && matches!(key, "sweep" | "left") { continue; }
+            // A move reached someone or missed someone, and the other clauses are said only when there is something for them to say.
+            if wanted.is_empty() && matches!(key, "sweep" | "left" | "spent") { continue; }
             let says = |template: &Template| template.pieces.iter().all(|piece| match piece { Piece::Text(_) => true, Piece::Hole(hole) => wanted.contains(hole) || (!owed.contains(hole) && guaranteed(key, *hole)) }) && wanted.iter().all(|hole| template.pieces.contains(&Piece::Hole(*hole)));
             if !id.is_some_and(|id| text.phrases.iter().any(|phrase| phrase.key == id && phrase.when.is_empty() && phrase.texts.iter().any(says))) {
                 let holes = if wanted.is_empty() { "none of them".to_owned() } else { wanted.iter().map(|hole| format!("{hole:?}").to_lowercase()).collect::<Vec<_>>().join(" and ") };
@@ -500,6 +500,7 @@ mod tests {
             ("dealt", vec![Hole::Degree], vec![Hole::Ward], "degree"),
             ("left", vec![Hole::Wound, Hole::States], vec![], "wound and states"),
             ("sweep", vec![Hole::Missed], vec![Hole::Reached], "missed"),
+            ("spent", vec![Hole::Degree], vec![], "degree"),
             ("sweep-struck", vec![Hole::Damage], vec![], "damage"),
         ] {
             let mut text = shipped.clone();
@@ -527,12 +528,16 @@ mod tests {
     fn a_technique_stands_where_its_tags_its_uses_and_its_price_put_it() {
         let pack = battle();
         let (text, _) = compile_text_unlocked(&root().join("content"), &pack).unwrap();
-        assert!(text.ranks.basic.is_some() && text.ranks.skill.is_some() && text.ranks.heavy.is_some(), "the shipped pack tags its basic blows, its skills and its heavy blows");
+        assert!(text.ranks.basic.is_some() && text.ranks.skill.is_some() && text.ranks.heavy.is_some() && text.ranks.ultimate.is_some(), "the shipped pack tags its basic blows, its skills, its heavy blows and its ultimates");
         let standing = |name: &str| text.standing(&pack, a2_battle::AbilityId(pack.abilities.iter().position(|def| def.name == name).unwrap_or_else(|| panic!("no ability {name}")) as u16));
         // A plain cut, an aimed one and an answering one are basic; a sword skill is a skill; a creature's heavy blow is its signature.
         for name in ["slash", "aimed-cut", "riposte", "guard", "cleave"] { assert_eq!(standing(name), Standing::Basic, "{name}"); }
         for name in ["slant", "vertical", "horizontal", "feint", "tail-sweep"] { assert_eq!(standing(name), Standing::Skill, "{name}"); }
-        for name in ["skull-splitter", "body-crush"] { assert_eq!(standing(name), Standing::Signature, "{name}"); }
+        for name in ["skull-splitter", "body-crush", "ukifune"] { assert_eq!(standing(name), Standing::Signature, "{name}"); }
+        for name in ["vorpal-strike", "flashing-penetrator", "whirlwind", "tsumujiguruma"] { assert_eq!(standing(name), Standing::Ultimate, "{name}"); }
+        // Every weapon a person can be handed has exactly one, and nothing else carries the mark.
+        let ultimates = |family: &a2_battle::pack::FamilyDef| family.abilities.iter().filter(|ability| text.standing(&pack, **ability) == Standing::Ultimate).count();
+        for family in pack.families.iter().filter(|family| family.abilities.iter().any(|ability| pack.abilities[ability.index()].proficiency > 0)) { assert_eq!(ultimates(family), 1, "{} has {} ultimates", family.name, ultimates(family)); }
         // Nothing but what the pack says of a technique decides it: the same blow moves up as it is rationed.
         let slash = pack.abilities.iter().position(|def| def.name == "slash").unwrap();
         let moved = |change: &dyn Fn(&mut a2_battle::pack::AbilityDef)| { let mut pack = pack.clone(); change(&mut pack.abilities[slash]); text.standing(&pack, a2_battle::AbilityId(slash as u16)) };

@@ -238,7 +238,7 @@ text {
     term "cue" "halberd-wheeling" "a halberd wheeling overhead"
     term "cue" "halberd-flat-release" "a halberd let go flat at full reach"
     verbs "halberd" family="halberd" {
-        tier 0 "nicked" "grazed" "scored"
+        tier 0 "nicked" "skimmed" "scored"
         tier 1 "hewed" "cut" "swept"
         tier 2 "hewed" "cut" "swept"
         tier 3 "felled" "cleaved" "split"

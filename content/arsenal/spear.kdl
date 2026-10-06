@@ -143,6 +143,7 @@ text {
     term "ability" "thrust" "thrust"
     term "ability" "aimed-thrust" "measured thrust"
     term "ability" "parting-thrust" "parting thrust"
+    term "ability" "linear" "single straight thrust" known="Linear"
     term "ability" "spear-set" "set of the spear"
     term "ability" "spear-counter-thrust" "counter-thrust"
     term "ability" "spear-quick-thrust" "quick thrust"
@@ -152,7 +153,7 @@ text {
     term "cue" "spear-driving" "a spearman's whole weight going forward"
 
     verbs "point" family="spear" channel="pierce" {
-        tier 0 "pricked" "grazed" "scratched"
+        tier 0 "pricked" "skimmed" "scratched"
         tier 1 "jabbed" "stabbed" "pierced" "struck" "pricked at" "lanced" "caught"
         tier 2 "ran into" "drove into" "punched through" "speared"
         tier 3 "ran through" "transfixed" "spitted" "impaled"

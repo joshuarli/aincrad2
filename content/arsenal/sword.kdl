@@ -201,6 +201,9 @@ text {
     term "ability" "slash" "cut"
     term "ability" "aimed-cut" "measured cut"
     term "ability" "slant" "rapid diagonal cut" known="Slant"
+    term "ability" "vertical" "straight overhead cut" known="Vertical"
+    term "ability" "horizontal" "flat sweeping cut" known="Horizontal"
+    term "ability" "sonic-leap" "leaping cut" known="Sonic Leap"
     term "ability" "riposte" "quick return cut"
     term "ability" "parry" "parry"
     term "ability" "counter-cut" "answering cut"
@@ -217,7 +220,7 @@ text {
     term "cue" "crimson-point" "the point of a blade burning red"
 
     verbs "edge" family="sword" channel="slash" {
-        tier 0 "nicked" "grazed" "scored"
+        tier 0 "nicked" "skimmed" "scored"
         tier 1 "slashed" "cut" "sliced" "caught" "raked" "marked" "opened"
         tier 2 "gashed" "cut deep into" "laid open" "sliced into" "opened up" "ripped" "carved into" "bit into" "tore"
         tier 3 "carved through" "hewed into" "split"

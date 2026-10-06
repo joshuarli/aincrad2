@@ -134,14 +134,24 @@ fn must(kind: &EventKind) -> bool {
     matches!(kind, EventKind::WoundCreated { .. } | EventKind::PartSevered { .. } | EventKind::Died { .. } | EventKind::Downed { .. } | EventKind::Routed { .. } | EventKind::Stabilized { .. } | EventKind::BattleEnded { .. } | EventKind::Fled { .. } | EventKind::Surrendered { .. })
 }
 
-/// Several clauses as one: commas between them, or semicolons once any holds a comma of its own.
+/// Where a clause can be set into a sentence: at its first semicolon or colon, or failing
+/// those its last full stop, and never inside a name.
+fn pause(said: &Marked) -> Option<usize> {
+    let (text, spans) = said.clone().into_parts();
+    let free = |at: &usize| !spans.iter().any(|span| span.range.contains(at));
+    text.char_indices().filter(|(_, c)| matches!(c, ';' | ':')).map(|(at, _)| at).find(free).or_else(|| text.rfind('.').filter(free))
+}
+
+/// Several clauses as one: commas between them, or semicolons once any of three or more
+/// holds a comma of its own. Two that hold commas are parted by a comma before the "and".
 fn join(mut parts: Vec<Marked>) -> Marked {
     let heavy = parts.iter().any(|part| part.as_str().contains(','));
     let Some(last) = parts.pop() else { return Marked::default(); };
     if parts.is_empty() { return last; }
+    let (between, before_last) = match (heavy, parts.len()) { (false, _) => (", ", " and "), (true, 1) => (", ", ", and "), (true, _) => ("; ", "; and ") };
     let mut said = Marked::default();
-    for (index, part) in parts.into_iter().enumerate() { if index > 0 { said.push(if heavy { "; " } else { ", " }); } said.push(part); }
-    marked!(said, if heavy { "; and " } else { " and " }, last)
+    for (index, part) in parts.into_iter().enumerate() { if index > 0 { said.push(between); } said.push(part); }
+    marked!(said, before_last, last)
 }
 
 /// Gives the words of a sentence that tell something without naming it to that thing:
@@ -187,6 +197,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
             "sweep" => has(Hole::Reached) == self.reached.is_some() && has(Hole::Missed) == self.missed.is_some(),
             "dealt" => has(Hole::Degree) == (!frame.degree && matches!(features.degree, Some(Degree::Graze | Degree::Precise))) && has(Hole::Ward) == (!frame.guard && features.guard.is_some() && features.held == Some(true)),
             "left" => has(Hole::Wound) == features.wound.is_some() && has(Hole::States) != features.left.is_empty(),
+            "spent" => has(Hole::Degree),
             _ => true,
         }
     }
@@ -406,7 +417,13 @@ impl<'r, 'a> Narrator<'r, 'a> {
             (0..=tier).rev().map(|tier| table.tiers[tier].as_slice()).find(|verbs| !verbs.is_empty()).or_else(|| table.tiers.iter().map(Vec::as_slice).find(|verbs| !verbs.is_empty()))?
         };
         let start = self.draw(options.len());
-        let chosen = (0..options.len()).map(|step| &options[(start + step) % options.len()]).find(|verb| !self.recent_verbs.contains(verb)).unwrap_or(&options[start]).clone();
+        // The wound a blow leaves is named right after its damage, so a verb that is the same
+        // word ("gashed ..., a gash") is passed over while another will do.
+        let source = self.reading.source;
+        let wound = features.wound.filter(|_| !features.dealt.is_empty() && !features.finisher).map(|wound| self.term(TermKind::Wound, u16::from(wound.0), &source.pack.wounds[wound.index()].name));
+        let echoes = |verb: &String| wound.as_deref().is_some_and(|wound| { let first = verb.split(' ').next().unwrap_or(verb); wound.split(' ').any(|word| first.starts_with(word) || word.starts_with(first)) });
+        let turn = || (0..options.len()).map(|step| &options[(start + step) % options.len()]);
+        let chosen = turn().find(|verb| !self.recent_verbs.contains(verb) && !echoes(verb)).or_else(|| turn().find(|verb| !echoes(verb))).unwrap_or(&options[start]).clone();
         self.recent_verbs.push(chosen.clone());
         if self.recent_verbs.len() > 5 { self.recent_verbs.remove(0); }
         Some(chosen)
@@ -503,7 +520,11 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     let template = &text.phrases[phrase as usize].texts[usize::from(variant)];
                     let frame = Frame::of(template, lead, text.phrases[phrase as usize].when.contains(&Cond::Finisher(true)));
                     if !self.fits(key, template, features, frame) { continue; }
-                    let Some(Rendered { said, verb, wording }) = self.render(template, features, frame) else { continue; };
+                    let Some(Rendered { mut said, verb, mut wording }) = self.render(template, features, frame) else { continue; };
+                    // A graze or a precise blow that took nothing has no damage to be told beside: its
+                    // sentence says how it came out before its first pause, unless its own words already do.
+                    let spent = key == "attack-resolved" && features.dealt.is_empty() && !frame.degree && !features.finisher && matches!(features.degree, Some(Degree::Graze | Degree::Precise));
+                    if spent && let Some(at) = pause(&said) && let Some((clause, _)) = self.clause("spent", features, frame) { wording.push_str(clause.as_str()); said = said.spliced(at, clause); }
                     // Capitalize the start of every sentence the template holds.
                     let (said, mut spans) = said.capitalized().into_parts();
                     // A status told in other words is still told: the words that tell it are its mention.
@@ -612,7 +633,15 @@ impl<'r, 'a> Narrator<'r, 'a> {
             // The move's own sentence names the technique; what it did to each is said by plain verbs.
             let frame = Frame { lead: blow.lead, finishing: false, names: true, degree: false, guard: false };
             match if landed(blow) { self.clause("sweep-struck", &blow.features, frame) } else { None } {
-                Some((clause, conds)) => { struck.push(clause); told.push((conds, std::mem::take(&mut self.stated))); }
+                Some((mut clause, conds)) => {
+                    let stated = std::mem::take(&mut self.stated);
+                    // As for a blow told alone: one that took nothing still says how it came out.
+                    let features = &blow.features;
+                    let said = clause.clone().into_parts().1.iter().any(|span| matches!(span.mention, Mention::Concept(Concept::Graze | Concept::Precise)));
+                    if features.dealt.is_empty() && !said && !features.finisher && matches!(features.degree, Some(Degree::Graze | Degree::Precise)) && let Some((more, _)) = self.clause("spent", features, frame) { clause.push(more); }
+                    struck.push(clause);
+                    told.push((conds, stated));
+                }
                 None => told.push((Vec::new(), Vec::new())),
             }
         }

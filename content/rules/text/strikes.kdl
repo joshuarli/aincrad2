@@ -511,6 +511,45 @@ phrase "action-started" when="ability-tag=skill" {
     text "{actor} gathered for a {ability}."
 }
 
+// ── ultimates ────────────────────────────────────────────────────────────────────
+// A weapon's last word comes once in a fight and is told as nothing else is: the whole
+// fight went into it, and whoever threw it stands still afterwards. The third condition
+// on each rank is what puts these lines ahead of the ones an ultimate shares with every
+// skill of its weapon.
+
+phrase "attack-resolved" when="ability-tag=ultimate degree=hit finisher=false" {
+    text "{attacker} had been building to this. The {ability} {verb} {victim}'s {part} for {damage}."
+    text "Everything {attacker} had went into the {ability}: it {verb} {victim}'s {part} for {damage}."
+    text "{attacker}'s {ability} came all the way through and {verb} {victim}'s {part} for {damage}."
+    text "{victim} had seen {attacker}'s {ability} begin and could not get out from under it: it {verb} {victim.their} {part} for {damage}."
+    text "{attacker}'s {ability} came all the way through onto {victim}'s {part} and did no harm."
+}
+phrase "attack-resolved" when="ability-tag=ultimate degree=precise finisher=false" {
+    text "{attacker}'s {ability} went exactly where the whole fight had been pointing: it {verb} {victim}'s {part} for {damage}."
+    text "There was no stopping {attacker}'s {ability} once it had begun. It {verb} {victim}'s {part} for {damage}."
+    text "{attacker} loosed the {ability} into the one gap {victim} had left; it {verb} {victim.their} {part} for {damage}."
+    text "{attacker}'s {ability} went exactly where it was meant to, and {victim} took no harm from it."
+}
+phrase "attack-resolved" when="ability-tag=ultimate degree=graze finisher=false" {
+    text "{victim} got most of the way out from under {attacker}'s {ability}; it still {verb} {victim.their} {part} for {damage}."
+    text "{attacker}'s {ability} spent nearly all of itself on the air and only {verb} {victim}'s {part}: {damage}."
+    text "{attacker}'s {ability} only {verb} {victim}'s {part}, and everything behind it was wasted."
+}
+phrase "attack-resolved" when="ability-tag=ultimate degree=miss finisher=false" {
+    text "{attacker}'s {ability} met nothing, and for a long moment afterwards {attacker} could not move."
+    text "{attacker} threw everything into the {ability}; {victim} was not there, and {attacker} stood frozen where it ended."
+    text "{victim} saw {attacker}'s {ability} begin and was gone before it finished. {attacker} was left standing in the open."
+}
+phrase "attack-resolved" when="ability-tag=ultimate finisher=true killed=true" {
+    text "{attacker}'s {ability} {verb} {victim} for {damage}. Nothing was left to answer it."
+    text "{attacker} ended it with the {ability}: {damage}. {victim} did not rise."
+    text "{attacker}'s {ability} {verb} {victim}, and that was the end of it."
+}
+phrase "attack-resolved" when="ability-tag=ultimate finisher=true killed=false" {
+    text "{attacker}'s {ability} {verb} {victim} for {damage}; {victim.they} went down under it and stayed down."
+    text "{attacker}'s {ability} {verb} {victim}, who went down under it and stayed down."
+}
+
 // ── severing: the wording tells it, so no separate sentence follows ─────────────
 
 phrase "attack-resolved" when="severed=true" {
@@ -610,6 +649,15 @@ phrase "sweep" {
     text "{attacker}'s {ability} went through the place {missed} had been standing."
 }
 
+phrase "sweep" when="ability-tag=ultimate" {
+    text "{attacker} loosed the {ability}, and it {reached}."
+    text "{attacker}'s {ability} came round through everyone in reach: it {reached}."
+    text "{attacker} loosed the {ability}, and it {reached}. {missed} got out from under it."
+    text "{attacker}'s {ability} came round through everyone in reach: it {reached}. It did not find {missed}."
+    text "{attacker} loosed the {ability} and it found no one; {missed} had read it and gone."
+    text "{attacker}'s {ability} came round through empty air where {missed} had stood."
+}
+
 phrase "sweep-struck" {
     text "{verb} {victim} for {damage}"
     text "reached {victim} and did no harm"
@@ -623,12 +671,12 @@ phrase "sweep-struck" when="degree=hit" {
 phrase "sweep-struck" when="degree=precise" {
     text "{verb} {victim}'s {part} for {damage}"
     text "found {victim}'s {part} for {damage}"
-    text "landed square on {victim}'s {part} and did no harm"
+    text "landed square on {victim}'s {part}, a {degree} blow, and did no harm"
 }
 phrase "sweep-struck" when="degree=graze" {
     text "only {verb} {victim}'s {part}: {damage}"
     text "brushed {victim}'s {part} for {damage}"
-    text "only brushed {victim}'s {part}"
+    text "only brushed {victim}'s {part}, a {degree} touch"
 }
 phrase "sweep-struck" when="stopped=true severity=none" {
     text "spent itself on {victim}'s {armor}"
@@ -681,6 +729,13 @@ phrase "left" {
     text ", a {wound}"
     text ", leaving {victim.them} {states}"
     text ", a {wound} that left {victim.them} {states}"
+}
+
+// A graze or a precise blow that took nothing (armor or a guard had all of it) still says
+// how it came out. This is set in before the first pause of its sentence, unless the
+// sentence's own words already say it.
+phrase "spent" {
+    text ", a {degree} blow"
 }
 
 // ── several exchanges nobody needs blow by blow ──────────────────────────────────

@@ -208,7 +208,7 @@ fn a_blow_is_one_sentence_that_names_its_technique_and_tells_its_damage_how_it_c
     use a2_battle_text::reading::{Reading, Viewpoint};
     use a2_battle_text::{Concept, Mention};
     let lab = lab();
-    let (mut figures, mut named, mut by_verb, mut graded, mut states, mut wounds) = (0, 0, 0, 0, 0, 0);
+    let (mut figures, mut named, mut by_verb, mut graded, mut stopped, mut states, mut wounds) = (0, 0, 0, 0, 0, 0, 0);
     for name in ["party-3v3-wolves", "party-vs-kobolds", "duel-mirror", "boss-floor1", "boss-floor1-tail"] {
         for seed in 1..=4 {
             let told = crate::tell::Told::new(&lab, lab.scenario(name).unwrap(), seed, 0).unwrap();
@@ -229,7 +229,17 @@ fn a_blow_is_one_sentence_that_names_its_technique_and_tells_its_damage_how_it_c
             let taken = taken_by_blow(&lab, &told);
             for event in &told.outcome.log.events {
                 let EventKind::AttackResolved { target, ability, degree, .. } = event.kind else { continue; };
-                let Some(&took) = taken.get(&event.id).filter(|took| **took > 0) else { continue; };
+                let Some(&took) = taken.get(&event.id).filter(|took| **took > 0) else {
+                    // A graze or a precise blow that took nothing still says how it came out, where it is told for itself.
+                    let grade = match degree { Degree::Graze => Concept::Graze, Degree::Precise => Concept::Precise, _ => continue };
+                    let felled = |sentence: &a2_battle_text::Sentence| sentence.evidence.iter().any(|id| matches!(told.outcome.log.get(*id).map(|other| other.kind), Some(EventKind::Died { .. } | EventKind::Downed { .. })));
+                    let blows = |sentence: &a2_battle_text::Sentence| sentence.evidence.iter().filter(|id| matches!(told.outcome.log.get(**id).map(|other| other.kind), Some(EventKind::AttackResolved { .. }))).count();
+                    if let Some(sentence) = full.sentences.iter().find(|sentence| sentence.storylet.is_none() && sentence.evidence.first() == Some(&event.id) && blows(sentence) == 1 && !felled(sentence)) {
+                        assert!(sentence.spans.iter().any(|span| span.mention == Mention::Concept(grade)), "{label}: `{}` took nothing and does not say it was a {grade:?}", sentence.text);
+                        stopped += 1;
+                    }
+                    continue;
+                };
                 // Whatever a blow took is said by the one sentence that tells the blow, as a figure about whoever it struck.
                 let telling: Vec<_> = full.sentences.iter().filter(|sentence| sentence.storylet.is_none() && sentence.evidence.contains(&event.id) && sentence.spans.iter().any(|span| matches!(span.mention, Mention::Damage { .. }))).collect();
                 assert_eq!(telling.len(), 1, "{label}: blow #{} is told by {} sentences with a figure", event.id.0, telling.len());
@@ -254,6 +264,7 @@ fn a_blow_is_one_sentence_that_names_its_technique_and_tells_its_damage_how_it_c
     }
     assert!(figures > 200 && named > 20 && by_verb > 50 && graded > 20, "blows are told with their figure ({figures}), by name ({named}) or by verb ({by_verb}), and by how they came out ({graded})");
     assert!(states > 0 && wounds > 0, "a state ({states}) and a wound ({wounds}) a blow left its target with are told in its sentence");
+    assert!(stopped > 0, "a graze or a precise blow that was wholly stopped is among them");
 }
 
 #[test]
@@ -301,6 +312,62 @@ fn a_technique_that_strikes_several_at_once_is_told_as_one_move_with_a_calculati
         }
     }
     assert!(moves > 8 && missed > 0, "the lord's sweeps were told as moves ({moves}), and some of them missed someone ({missed})");
+}
+
+#[test]
+fn an_ultimate_is_earned_in_the_fight_thrown_once_and_told_by_name_as_what_it_is() {
+    use a2_battle::{Battle, Decider, EventKind, Recorder, Step};
+    use a2_battle_text::narrate::{Tier, narrate};
+    use a2_battle_text::pack::Standing;
+    use a2_battle_text::reading::{Reading, Source, Viewpoint};
+    use a2_battle_text::Mention;
+    let lab = lab();
+    let sword = a2_battle::FamilyId(lab.pack.families.iter().position(|def| def.name == "sword").unwrap() as u8);
+    let (strike, wait) = (ability(&lab, "vorpal-strike"), lab.pack.core.wait);
+    assert_eq!(lab.text.standing(&lab.pack, strike), Standing::Ultimate);
+    let (mut thrown, mut told) = (0, 0);
+    for seed in 1..=30 {
+        let mut master = human(&lab, 0, 0);
+        master.build.proficiency = vec![(sword, 1000)];
+        let mut journeyman = human(&lab, 1, 1);
+        journeyman.build.proficiency = vec![(sword, lab.pack.abilities[strike.index()].proficiency - 1)];
+        // Someone who only stands there: momentum is built by blows that land, and between equals a duel is over before two have.
+        journeyman.doctrine = doctrine(&lab, "idle");
+        let fight = setup(vec![master, journeyman], seed);
+        let mut battle = Battle::new(&lab.pack, &fight, Recorder::Log);
+        let mut anyone = a2_battle::Doctrine::new(&lab.pack);
+        let mut opened = false;
+        let outcome = loop {
+            match battle.advance() {
+                Step::Done(outcome) => break outcome,
+                Step::Need(request) => {
+                    let offered = request.view.legal.iter().any(|legal| legal.ability == strike);
+                    if request.actor.0 == 1 { assert!(!offered, "seed {seed}: a hair under the proficiency it asks, it is never offered"); }
+                    else if !opened { assert!(!offered, "seed {seed}: nobody opens a fight with it, for the fight has paid for nothing yet"); opened = true; }
+                    // The master throws it the moment it is allowed, and otherwise fights as anyone would.
+                    let choice = if request.actor.0 == 0 && offered { Single { want: strike, wait }.choose(&request.view) } else { anyone.choose(&request.view) };
+                    battle.submit(request.actor, choice).unwrap();
+                }
+            }
+        };
+        let starts = outcome.log.events.iter().filter(|event| matches!(event.kind, EventKind::ActionStarted { actor, ability, .. } if actor.0 == 0 && ability == strike)).count();
+        assert!(starts <= 1, "seed {seed}: it has one use in a fight and was begun {starts} times");
+        thrown += starts;
+        let Some(blow) = outcome.log.events.iter().find(|event| matches!(event.kind, EventKind::AttackResolved { ability, .. } if ability == strike)) else { continue; };
+        let dossier = a2_battle_text::Dossier { people: fight.combatants.iter().map(|combatant| a2_battle_text::PersonCard { actor: combatant.id, name: if combatant.id.0 == 0 { "Asha".into() } else { "Bren".into() }, ..Default::default() }).collect(), ..Default::default() };
+        let reading = Reading::new(Source { pack: &lab.pack, text: &lab.text, setup: &fight, dossier: &dossier, log: &outcome.log, trace: None });
+        let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
+        let sentence = full.sentences.iter().find(|sentence| sentence.storylet.is_none() && sentence.evidence.first() == Some(&blow.id)).unwrap_or_else(|| panic!("seed {seed}: the ultimate is not told"));
+        assert!(sentence.text.contains("Asha") && sentence.text.contains("Vorpal Strike") && sentence.spans.iter().filter(|span| span.mention == Mention::Ability(strike)).count() == 1, "seed {seed}: `{}`", sentence.text);
+        // Whoever renders the telling is handed the technique, and can mark it by where it stands.
+        let page = a2_battle_text::sheet::sheet(&reading, Viewpoint::Omniscient, &|mention: Mention, label: &str| match mention {
+            Mention::Ability(named) => format!("<b data-standing=\"{}\">{}</b>", lab.text.standing(&lab.pack, named).name(), a2_battle_text::sheet::escape(label)),
+            _ => a2_battle_text::sheet::escape(label),
+        });
+        assert!(page.contains("<b data-standing=\"ultimate\">Vorpal Strike</b>") && page.contains("data-standing=\"basic\""), "seed {seed}: the sheet marks the ultimate apart from a plain cut");
+        told += 1;
+    }
+    assert!(thrown >= 8 && told >= 5, "a master willing to throw it gets to in some fights ({thrown} of 30) and it is told ({told})");
 }
 
 #[test]

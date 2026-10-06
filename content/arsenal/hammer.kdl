@@ -154,6 +154,7 @@ text {
     term "ability" "smash" "swing"
     term "ability" "aimed-smash" "measured swing"
     term "ability" "parting-blow" "parting blow"
+    term "ability" "concussive-blow" "skull-ringing blow" known="Concussive Blow"
     term "cue" "hammer-hefted" "a hefted hammer"
     term "ability" "hammer-haft-beat" "haft beat"
     term "ability" "hammer-return-smash" "return smash"

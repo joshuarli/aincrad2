@@ -292,8 +292,9 @@ impl NarrationPack {
 }
 
 /// Phrase keys that word a part of a sentence rather than a sentence: what a blow dealt and
-/// left behind it, and a technique that reached several at once with what it did to each.
-pub const CLAUSE_KEYS: [&str; 4] = ["dealt", "left", "sweep", "sweep-struck"];
+/// left behind it, how a blow that took nothing came out, and a technique that reached
+/// several at once with what it did to each.
+pub const CLAUSE_KEYS: [&str; 5] = ["dealt", "left", "spent", "sweep", "sweep-struck"];
 
 /// Which roles a phrase for an event kind may mention, and under what names.
 /// `actor` is whoever the event is about; the aliases read better in templates.
@@ -302,7 +303,7 @@ pub fn roles(key: &str) -> &'static [(&'static str, Role)] {
     const T: Role = Role::Target;
     const O: Role = Role::Other;
     match key {
-        "attack-resolved" | "exchange-run" | "damage-applied" | "wound-created" | "part-severed" | "dealt" | "left" | "sweep" | "sweep-struck" => &[("attacker", A), ("actor", A), ("victim", T), ("target", T)],
+        "attack-resolved" | "exchange-run" | "damage-applied" | "wound-created" | "part-severed" | "dealt" | "left" | "spent" | "sweep" | "sweep-struck" => &[("attacker", A), ("actor", A), ("victim", T), ("target", T)],
         "guard-resolved" => &[("defender", A), ("actor", A), ("attacker", T), ("target", T)],
         "action-started" | "action-resolved" | "reacted" | "speech-act" | "engaged" | "disengaged" | "mercy-shown" => &[("actor", A), ("target", T)],
         "action-intent-observed" => &[("observer", A), ("actor", A), ("source", T), ("target", T)],
@@ -325,6 +326,7 @@ pub fn owed(key: &str) -> &'static [Hole] {
         "sweep" => &[Hole::Reached, Hole::Missed],
         "dealt" => &[Hole::Degree, Hole::Ward],
         "left" => &[Hole::Wound, Hole::States],
+        "spent" => &[Hole::Degree],
         _ => &[],
     }
 }
@@ -335,7 +337,8 @@ pub fn offered(key: &str, hole: Hole) -> bool {
     match hole {
         Hole::Damage => matches!(key, "attack-resolved" | "sweep-struck"),
         Hole::Amount | Hole::Channel => key == "dealt",
-        Hole::Degree | Hole::Ward => matches!(key, "attack-resolved" | "sweep-struck" | "dealt"),
+        Hole::Degree => matches!(key, "attack-resolved" | "sweep-struck" | "dealt" | "spent"),
+        Hole::Ward => matches!(key, "attack-resolved" | "sweep-struck" | "dealt"),
         Hole::States => key == "left",
         Hole::Reached | Hole::Missed => key == "sweep",
         _ => true,
@@ -353,7 +356,7 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         // Harm can come from nobody in particular (a bleed, a fall): only the one harmed is certain.
         ("damage-applied" | "wound-created" | "part-severed", role) => role == Role::Target,
         (_, Role::Actor) => true,
-        ("attack-resolved" | "sweep-struck" | "dealt" | "left" | "exchange-run" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
+        ("attack-resolved" | "sweep-struck" | "dealt" | "left" | "spent" | "exchange-run" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
         ("intercepted", Role::Other) => true,
         ("recall-friend" | "recall-saved-by", Role::Target) => true,
         _ => false,

@@ -317,7 +317,7 @@ text {
     term "ability" "crushing-swing" "wound-up swing"
 
     verbs "kobold-point" family="kobold-spear" {
-        tier 0 "pricked" "grazed" "scratched"
+        tier 0 "pricked" "skimmed" "scratched"
         tier 1 "jabbed" "stabbed" "pierced" "struck" "prodded" "caught"
         tier 2 "ran into" "drove into" "punched through" "speared"
         tier 3 "ran through" "transfixed" "spitted" "impaled"

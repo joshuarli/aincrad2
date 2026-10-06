@@ -239,7 +239,7 @@ text {
     term "cue" "greataxe-arms-length" "an axe swung out to arm's length"
     term "cue" "whirlwind-turn" "an axeman already turning on the heel"
     verbs "greataxe" family="greataxe" {
-        tier 0 "nicked" "grazed" "scored"
+        tier 0 "nicked" "skimmed" "scored"
         tier 1 "hewed" "chopped" "cleaved"
         tier 2 "hewed" "chopped" "cleaved"
         tier 3 "split" "crushed" "clove"

@@ -236,7 +236,7 @@ text {
     term "cue" "war-pick-both-hands" "a war pick taken in both hands"
     term "cue" "war-pick-spike-set" "a spike lined up and already coming down"
     verbs "war-pick" family="war-pick" {
-        tier 0 "pricked" "grazed"
+        tier 0 "pricked" "skimmed"
         tier 1 "punctured" "spiked" "picked"
         tier 2 "punctured" "spiked" "picked"
         tier 3 "spiked" "punched through" "cracked"

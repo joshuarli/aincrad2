@@ -232,7 +232,7 @@ text {
     term "cue" "rapier-run-up" "a fencer falling back to take a run-up"
     term "cue" "flashing-point" "a point trailing light at a dead run"
     verbs "rapier" family="rapier" {
-        tier 0 "pricked" "grazed"
+        tier 0 "pricked" "skimmed"
         tier 1 "pricked" "pierced" "pinked"
         tier 2 "pricked" "pierced" "pinked"
         tier 3 "ran through" "transfixed" "drove into"

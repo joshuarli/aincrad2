@@ -184,6 +184,17 @@ impl Marked {
 
     pub fn as_str(&self) -> &str { &self.text }
 
+    /// The text with `part` set in at byte `at`, which must lie between characters and
+    /// outside every mention.
+    pub fn spliced(self, at: usize, part: Marked) -> Marked {
+        let grown = part.text.len();
+        let (before, after): (Vec<Span>, Vec<Span>) = self.spans.into_iter().partition(|span| span.range.end <= at);
+        let mut spans = before;
+        spans.extend(part.spans.into_iter().map(|span| Span { range: at + span.range.start..at + span.range.end, mention: span.mention }));
+        spans.extend(after.into_iter().map(|span| Span { range: span.range.start + grown..span.range.end + grown, mention: span.mention }));
+        Marked { text: format!("{}{}{}", &self.text[..at], part.text, &self.text[at..]), spans }
+    }
+
     pub fn into_parts(self) -> (String, Vec<Span>) { (self.text, self.spans) }
 
     /// Capitalizes the first letter of every sentence in the text, as sentences are
@@ -243,6 +254,15 @@ mod tests {
         let (text, spans) = told.into_parts();
         let words: Vec<&str> = spans.iter().map(|span| &text[span.range.clone()]).collect();
         assert_eq!(words, ["wolf", "ñandú", "Ren"]);
+    }
+
+    #[test]
+    fn a_clause_set_into_a_sentence_keeps_every_mention_on_its_words() {
+        let told = marked!(named(1, "wolf"), " bit ", named(0, "Ren"), "; ", named(0, "Ren"), " bled.").spliced(12, marked!(", a ", Marked::concept("grazing", Concept::Graze), " bite"));
+        assert_eq!(told.as_str(), "wolf bit Ren, a grazing bite; Ren bled.");
+        let (text, spans) = told.into_parts();
+        let words: Vec<&str> = spans.iter().map(|span| &text[span.range.clone()]).collect();
+        assert_eq!(words, ["wolf", "Ren", "grazing", "Ren"]);
     }
 
     #[test]

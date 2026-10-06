@@ -238,7 +238,7 @@ text {
     term "cue" "fell-crescent-coil" "the whole body coiling round a trailing blade"
     term "cue" "fell-crescent-sweep" "a curved blade coming over in a great arc"
     verbs "curved-sword" family="curved-sword" {
-        tier 0 "nicked" "grazed" "scored"
+        tier 0 "nicked" "skimmed" "scored"
         tier 1 "sliced" "cut" "slashed"
         tier 2 "sliced" "cut" "slashed"
         tier 3 "cleaved" "split" "hewed"

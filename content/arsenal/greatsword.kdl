@@ -238,7 +238,7 @@ text {
     term "cue" "greatsword-shouldered" "a great blade laid back over the shoulder"
     term "cue" "avalanche-crest" "a great blade at the top of its rise"
     verbs "greatsword" family="greatsword" {
-        tier 0 "nicked" "grazed" "scored"
+        tier 0 "nicked" "skimmed" "scored"
         tier 1 "hewed" "cut" "cleaved"
         tier 2 "hewed" "cut" "cleaved"
         tier 3 "crushed" "split" "felled"

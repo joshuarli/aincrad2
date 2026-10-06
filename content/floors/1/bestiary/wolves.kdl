@@ -105,7 +105,7 @@ text {
 
     // The first floor's creatures, each by what it strikes with.
     verbs "fangs" family="wolf-jaws" {
-        tier 0 "snapped at" "nipped" "grazed"
+        tier 0 "snapped at" "nipped" "skimmed"
         tier 1 "bit" "snapped at" "tore at" "caught" "worried" "nipped hard at"
         tier 2 "bit deep into" "sank teeth into" "ripped at" "savaged" "tore into"
         tier 3 "tore open" "mangled" "mauled" "ripped open"

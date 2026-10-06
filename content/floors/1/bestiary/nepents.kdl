@@ -118,7 +118,7 @@ text {
     term "ability" "vine-slam" "falling coil of vine"
 
     verbs "vines" family="lash" {
-        tier 0 "flicked" "brushed" "grazed"
+        tier 0 "flicked" "brushed" "skimmed"
         tier 1 "lashed" "whipped" "struck" "stung" "caught" "flogged"
         tier 2 "cut into" "wrapped and wrenched" "laid a welt across" "raked"
         tier 3 "flayed" "tore open" "crushed"

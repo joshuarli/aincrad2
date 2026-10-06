@@ -238,7 +238,7 @@ text {
     term "cue" "hand-axe-run-in" "an axe carried low at a run"
     term "cue" "sundering-leap" "an axe at the top of a leap"
     verbs "hand-axe" family="hand-axe" {
-        tier 0 "nicked" "grazed" "scored"
+        tier 0 "nicked" "skimmed" "scored"
         tier 1 "chopped" "hewed" "cut"
         tier 2 "chopped" "hewed" "cut"
         tier 3 "carved" "hewed" "bit twice"
