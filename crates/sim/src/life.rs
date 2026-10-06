@@ -50,7 +50,7 @@ impl World {
     /// Whether today is the first day of a calendar week.
     pub fn week_begins(&self)->bool {self.time.day()==calendar_week(self.time)*7}
     /// What daily life shows of a place to someone standing in it.
-    pub(crate) fn observe_life_here(&self,_player:&Player)->LocalLife {LocalLife {weather:self.weather}}
+    pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,market:self.observe_market(player)}}
     pub(crate) fn validate_life(&self)->Result<(),String> {
         self.validate_making()?;
         self.validate_larder()?;

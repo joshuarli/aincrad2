@@ -141,7 +141,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     for commitment in &world.commitments {
         use a2_protocol::Proposal;
         use a2_sim::state::{CPhase,OStatus};
-        let kind=match commitment.proposal {Proposal::Exchange{..}=>"exchange",Proposal::Commission{..}=>"commission",Proposal::Pay{..}=>"pay",Proposal::Meet{..}=>"meet",Proposal::Escort{..}=>"escort",Proposal::PartyInvite=>"party-invite",Proposal::Friend=>"friend",Proposal::RaidSignup{..}=>"raid-signup",Proposal::Lesson{..}=>"lesson",Proposal::Outing{..}=>"outing",Proposal::Spar{..}=>"spar",Proposal::Tenancy{..}=>"tenancy"};
+        let kind=match commitment.proposal {Proposal::Exchange{..}=>"exchange",Proposal::Commission{..}=>"commission",Proposal::Pay{..}=>"pay",Proposal::Meet{..}=>"meet",Proposal::Escort{..}=>"escort",Proposal::PartyInvite=>"party-invite",Proposal::Friend=>"friend",Proposal::RaidSignup{..}=>"raid-signup",Proposal::Lesson{..}=>"lesson",Proposal::Outing{..}=>"outing",Proposal::Spar{..}=>"spar",Proposal::Tenancy{..}=>"tenancy",Proposal::Loan{..}=>"loan"};
         *values.entry(format!("commitments.{kind}.created")).or_default()+=1;
         let status=match commitment.phase {CPhase::Proposed=>"proposed",CPhase::Refused=>"refused",CPhase::Expired=>"expired",CPhase::Open=>"open",CPhase::Closed=>{
             if commitment.obligations.iter().any(|o|matches!(o.status,OStatus::Broken(_))){"broken"}

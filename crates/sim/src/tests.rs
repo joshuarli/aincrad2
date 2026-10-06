@@ -168,7 +168,7 @@ fn replacing_a_skill_resets_only_removed_proficiency() {
     w.players[0].proficiency.insert(SkillId(0),Permille::new(400));
     let report=w.apply(PlayerId(0),Turn {acts:vec![Act::SetSkillSlot {slot:0,skill:SkillId(1)}],action:Action::Wait {minutes:10}});
     assert!(report.act_failures.is_empty());assert_eq!(w.players[0].proficiency[&SkillId(0)],Permille::ZERO);
-    assert_eq!(w.players[0].slots,[Some(SkillId(1)),None]);
+    assert_eq!(w.players[0].slots,[Some(SkillId(1)),None,None]);
 }
 
 #[test]

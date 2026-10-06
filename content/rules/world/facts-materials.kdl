@@ -1,0 +1,52 @@
+pack "world"
+
+// What a town's shops charge for a unit of a stock: the one price there is to know
+// about bulk, five to a town. Standing in the town it is simply seen; this is what is
+// carried away, and it goes stale as the weeks move the price. Few are kept, and it is
+// too dull to crowd other news out of a conversation.
+fact "stock-price" {
+    args "location" "stock"
+    value "col"
+    truth "stock-price"
+    secrecy 0
+    news 100
+    floor 100
+    cap 10
+    decay-per-day 60
+    price 10
+    lie-allowed #true
+    track #false
+}
+
+// Where a key comes from. Whoever knows that knows the rest of it too: what carries it
+// and how the fight has to leave the body. Learned by getting one, from a book that
+// asks for it, or from someone who knows, and guarded by those who hunt for a living.
+fact "key-source" {
+    args "item"
+    value "location"
+    truth "key-source"
+    secrecy 500
+    news 300
+    floor 100
+    cap 12
+    decay-per-day 0
+    price 80
+    lie-allowed #false
+    track #false
+}
+
+// That a chest is where it is and nobody has opened it. True until someone does, after
+// which whoever still believes it is going on a walk for nothing.
+fact "chest-unopened" {
+    args "chest"
+    value "bool"
+    truth "chest-unopened"
+    secrecy 600
+    news 500
+    floor 100
+    cap 8
+    decay-per-day 0
+    price 100
+    lie-allowed #true
+    track #true
+}

@@ -6,6 +6,7 @@ use a2_protocol::{Act, Action, MAX_ACTS_PER_TURN};
 use super::Deliberation;
 
 mod making;
+pub(super) use making::{book_worth, could_hunt, lesson_value, loan_value};
 mod larder;
 mod home;
 mod leisure;

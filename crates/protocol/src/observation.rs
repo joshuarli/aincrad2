@@ -70,7 +70,13 @@ contract! {
     pub struct LeisureStatus {}
 
     /// What daily life finds at a place.
-    pub struct LocalLife { pub weather: Weather }
+    pub struct LocalLife { pub weather: Weather,
+        /// What the shops here charge this person for a unit of each stock and pay them
+        /// for one, where the place trades in bulk.
+        pub market: Option<StockQuotes> }
+
+    /// A town's prices for bulk by the unit, each in the order of the stocks.
+    pub struct StockQuotes { pub buy: [u32; 5], pub sell: [u32; 5] }
 
     /// A timed state on the person: which, at what grade (1..=5), and when it runs out.
     pub struct ConditionStatus { pub kind: ConditionId, pub grade: u8, pub until: SimTime }

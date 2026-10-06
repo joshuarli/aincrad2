@@ -96,6 +96,8 @@ impl Reader<'_> {
             FactType::Monster=>named(index.and_then(|index|content.monsters.get(index)).map(|monster|&monster.name)),
             FactType::Pattern=>named(index.and_then(|index|content.patterns.get(index)).map(|pattern|&pattern.name)),
             FactType::Occupation=>named(index.and_then(|index|content.careers.get(index)).map(|career|&career.name)),
+            FactType::Stock=>index.and_then(|index|a2_base::Stock::ALL.get(index)).map_or_else(||raw.to_string(),|stock|stock.name().into()),
+            FactType::Chest=>named(index.and_then(|index|content.chests.get(index)).map(|chest|&chest.name)),
             FactType::Bool=>if raw!=0 {"yes".into()} else {"no".into()},
             FactType::Minutes=>u32::try_from(raw).map_or_else(|_|raw.to_string(),scales::duration),
             FactType::Level=>format!("level {raw}"),

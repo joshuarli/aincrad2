@@ -301,7 +301,7 @@ impl World {
         for extra in 0..usize::from(count) {combatants.push(self.monster_combatant(monster,ActorId(u16::try_from(party.len()+extra).expect("encounter fits"))));}
         Setup {seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,
             arena:Arena {zones:Vec::new(),bands:1},
-            sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:Vec::new()},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],
+            sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:self.monster_orders(party,monster)},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],
             combatants,script:Vec::new()}
     }
 

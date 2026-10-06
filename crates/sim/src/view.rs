@@ -286,7 +286,7 @@ pub struct Skills<'a> { source: SkillProjection<'a> }
 #[derive(Clone, Copy)]
 enum SkillProjection<'a> {
     Owned(&'a [SkillStatus]),
-    Borrowed {slots:&'a [Option<SkillId>;2],proficiency:&'a std::collections::BTreeMap<SkillId,Permille>},
+    Borrowed {slots:&'a [Option<SkillId>;3],proficiency:&'a std::collections::BTreeMap<SkillId,Permille>},
 }
 impl Skills<'_> {
     pub fn iter(&self) -> impl Iterator<Item = SkillStatus> + '_ {

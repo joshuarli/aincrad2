@@ -78,7 +78,7 @@ impl World {
             placement:Placement::default(),leader:false,retreat_below:0,potion_below:0});
         let script=mapping.script(pack,lord,MONSTERS,lord.0+1,party.len());
         Setup {seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
-            sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:Vec::new()},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],combatants,script}
+            sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:self.harvest_orders(party,a2_content::Origin::BossPart(boss),species.body)},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],combatants,script}
     }
 
     /// How many of the boss's phases a fight got to, the first included: every phase
@@ -214,7 +214,7 @@ pub(crate) mod tests {
             let id=PlayerId(u32::from(id));let blade=world.create_item(BLADE,id);
             let player=&mut world.players[id.index()];
             player.body.level=10;player.body.hp_max=560;player.body.hp=560;player.weapon=Some(blade);
-            player.proficiency.insert(SkillId(0),Permille::new(700));player.slots=[Some(SkillId(0)),None];
+            player.proficiency.insert(SkillId(0),Permille::new(700));player.slots=[Some(SkillId(0)),None,None];
             player.inventory.insert(ItemKindId(1),3);
             player.policy.retreat_below=Permille::new(350);player.policy.potion_below=Permille::new(500);
         }

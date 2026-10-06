@@ -10,7 +10,7 @@ use a2_base::ids::*;
 pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","stock-market","materials-rules"];
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
 /// Whether a field of one of these categories may be written more than once, in which
@@ -61,12 +61,17 @@ const TOWN:&[Field]=&[req("tavern",T),req("describe",T),req("house-dish",T),req(
 const FLOOR_LIFE:&[Field]=&[many("weather",TW),req("weather-note",T),opt("scarce",T),many("tempering-key",T)];
 const FEAST_DAY:&[Field]=&[req("title",T),req("day-of-year",W),req("describe",T),req("served",T)];
 const ERRAND:&[Field]=&[req("title",T),req("giver",T),req("summary",T),many("needs",TW),opt("reward-book",T),opt("reward-ingredient",T),opt("reward-key",T),opt("reward-col",W)];
+// A town's price for a unit of each stock, and the numbers bulk, keys, books and chests run on.
+const STOCK_MARKET:&[Field]=&[many("price",TW)];
+const MATERIALS_RULES:&[Field]=&[req("carry-base",W),req("carry-per-point",W),req("stock-spread",W),req("stock-swing",W),many("game-grade",W),req("third-slot-level",W),req("chest-notice",W),
+    req("lesson-minutes",W),req("lesson-fee",W),req("loan-minutes",W),req("order-days",W),req("order-markup",W),req("book-resale",W)];
 const PASTIME:&[Field]=&[req("title",T),req("describe",T),opt("needs",T),req("fee",W),req("eases-per-hour",W),opt("leaves",T),req("company",T),many("liked-by",T).with(&[("amount",Is::Whole,true)]),opt("also-gives-skill",T),opt("also-gives-habit",T)];
 
 fn shape(category:&str)->Option<&'static [Field]> {
     Some(match category {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,
+        "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,
         _=>return None,
     })
 }
@@ -237,6 +242,22 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             pack.pastimes.push(PastimeDef {id:PastimeId(d.own()?),name,title:d.text("title"),describe:d.text("describe"),needs:d.opt_text("needs").map(|need|d.listed("pastime need",&need,PastimeNeed::parse)).transpose()?,
                 fee:d.whole("fee")?,eases_per_hour:d.whole("eases-per-hour")?,leaves:d.opt_text("leaves").map(|left|d.condition(&left)).transpose()?,company:d.listed("company",&d.text("company"),Company::parse)?,
                 liked_by:d.all("liked-by").map(|node|Ok((TraitId(d.id("trait",value(node,0))?),d.need(node,"amount")?))).collect::<Result<_>>()?,also_gives});
+        }
+        "stock-market"=>{
+            let mut prices=[None;5];
+            for (stock,price) in d.counted("price",|stock|d.listed("stock",stock,Stock::parse))? {if prices[stock.index()].replace(price).is_some() {return Err(source.error(format!("it prices {} twice",stock.name())));}}
+            let Some(missing)=Stock::ALL.iter().find(|stock|prices[stock.index()].is_none()) else {pack.stock_markets.push(StockMarketDef {location:LocationId(d.id("location",&name)?),prices:prices.map(|price|price.expect("every stock is priced"))});return Ok(());};
+            return Err(source.error(format!("it has no price for {}",missing.name())));
+        }
+        "materials-rules"=>{
+            if name!="world" {return Err(source.error("the one materials-rules block is named \"world\""));}
+            let grades:Vec<u16>=d.all("game-grade").map(|node|d.at(node,0)).collect::<Result<_>>()?;
+            let game_grades:[u16;5]=grades.try_into().map_err(|_|source.error("game-grade is written five times, once for each grade"))?;
+            if game_grades.iter().map(|share|u32::from(*share)).sum::<u32>()!=1000 {return Err(source.error("its game-grade shares add to 1000"));}
+            let permille=|field:&str|->Result<u16> {let found:u16=d.whole(field)?;if found>1000 {return Err(source.error(format!("{field} must be 0..1000")));}Ok(found)};
+            pack.materials_rules=MaterialsDef {carry_base:d.whole("carry-base")?,carry_per_point:d.whole("carry-per-point")?,stock_spread:permille("stock-spread")?,stock_swing:permille("stock-swing")?,game_grades,
+                third_slot_level:d.whole("third-slot-level")?,chest_notice:permille("chest-notice")?,lesson_minutes:d.whole("lesson-minutes")?,lesson_fee:d.whole("lesson-fee")?,loan_minutes:d.whole("loan-minutes")?,
+                order_days:d.whole("order-days")?,order_markup:d.whole("order-markup")?,book_resale:permille("book-resale")?};
         }
         _=>return Err(source.error("unsupported category")),
     }

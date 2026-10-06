@@ -279,7 +279,8 @@ fn act_backing(act: &Act) -> u64 {
         | Act::Equip {..} | Act::Use {..} | Act::Read {..} | Act::SetSkillSlot {..}
         | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
         | Act::AnnounceRaid {..} | Act::NpcService {..}
-        | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..} => 0,
+        | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..}
+        | Act::BuyStock {..} | Act::SellStock {..} => 0,
     }
 }
 
@@ -292,7 +293,7 @@ fn proposal_backing(proposal: &Proposal) -> u64 {
         Proposal::Escort {payment,..} => bundle_backing(payment),
         Proposal::Pay {..} | Proposal::Meet {..} | Proposal::PartyInvite | Proposal::Friend
         | Proposal::RaidSignup {..}
-        | Proposal::Lesson {..} | Proposal::Outing {..} | Proposal::Spar {..} | Proposal::Tenancy {..} => 0,
+        | Proposal::Lesson {..} | Proposal::Outing {..} | Proposal::Spar {..} | Proposal::Tenancy {..} | Proposal::Loan {..} => 0,
     }
 }
 
@@ -313,6 +314,7 @@ fn content_backing(content: &Content) -> u64 {
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes,
+        stock_markets, materials_rules: _,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -369,6 +371,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(feast_days, feast_day_def_backing)
         + table(errands, errand_def_backing)
         + table(pastimes, pastime_def_backing)
+        + vec_backing(stock_markets)
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)

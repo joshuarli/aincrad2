@@ -1,0 +1,68 @@
+pack "world"
+
+// Keys, chests, books and lessons. `{thing}` is the kind of item the event is about,
+// `{held}` the one item it is about, `{chest}` and `{recipe}` what their names say.
+chronicle "key-taken" {
+    significance 500
+    template "{p0} came away from {loc} with {thing}."
+}
+
+chronicle "harvest-spoiled" {
+    significance 300
+    template "{p0} wanted {thing} from the fight at {loc}, and the fight ruined what it is taken from."
+}
+
+chronicle "chest-opened" {
+    significance 600
+    template "{p0} found {chest} at {loc} and opened it."
+}
+
+chronicle "chest-empty" {
+    significance 500
+    template "{p0} went looking for {chest} at {loc} and found that someone had been there first."
+}
+
+chronicle "book-read" {
+    significance 500
+    template "{p0} read {held} at {loc} and understood it."
+}
+
+chronicle "book-bought" {
+    significance 200
+    template "{p0} bought {held} from a shop at {loc}."
+}
+
+chronicle "book-sold" {
+    significance 400
+    template "{p0} sold {held} to {p1} at {loc}."
+}
+
+chronicle "book-lent" {
+    significance 400
+    template "{p0} lent {held} to {p1} at {loc}."
+}
+
+chronicle "book-returned" {
+    significance 200
+    template "{p0} gave {held} back to {p1} at {loc}."
+}
+
+chronicle "book-copied" {
+    significance 500
+    template "{p0} copied {held} out by hand at {loc}."
+}
+
+chronicle "book-lost" {
+    significance 600
+    template "{held} lay where {p0} fell at {loc}, with nobody to carry it out."
+}
+
+chronicle "lesson-given" {
+    significance 500
+    template "{p0} taught {p1} to make {recipe} at {loc}."
+}
+
+chronicle "last-reader-died" {
+    significance 800
+    template "With {p0} dead, nobody living has read {thing}."
+}

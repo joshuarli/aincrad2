@@ -27,6 +27,8 @@ pub enum RngTag {
     Chest = 16,
     /// The day's weather, per day.
     Weather = 17,
+    /// A town's price for a stock, per town and stock and week.
+    Market = 18,
 }
 
 /// Opens the stream for `(seed, tag, a, b)`; `a`/`b` are usually entity and episode IDs.
