@@ -10,7 +10,9 @@ spelled!(
     /// however good each is; a belt holds one place of a kind.
     RemedyKind { QuickDraught => "quick-draught", SlowDraught => "slow-draught", Bandage => "bandage", Antidote => "antidote", Tonic => "tonic", NerveDraught => "nerve-draught",
         Salve => "salve", Poultice => "poultice", SleepingDraught => "sleeping-draught",
-        SmokePot => "smoke-pot", Net => "net", FireFlask => "fire-flask", VenomPhial => "venom-phial" }
+        SmokePot => "smoke-pot", Net => "net", FireFlask => "fire-flask", VenomPhial => "venom-phial",
+        // A kit of dressings: in a fight it binds as a bandage does, and outside one it is what a wound is dressed with.
+        Medkit => "medkit" }
 );
 /// How many kinds of thing the shelf has: the length of every count kept by kind.
 pub const REMEDY_KINDS: usize = RemedyKind::ALL.len();

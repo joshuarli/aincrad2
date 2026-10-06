@@ -420,9 +420,26 @@ impl<'a> Ctx<'a> {
             let body=saved.battle.species[bridge.player_species.index()].body;
             let hurts:Vec<String>=player.injuries.iter().map(|injury|{
                 let part=self.mention(Rule::Part {body,part:a2_battle::PartId(injury.part)});
-                match injury.wound {Some(wound)=>format!("{} in the {part}",self.mention(Rule::Wound(a2_battle::WoundId(wound)))),None=>format!("the {part} lost")}
+                let what=match injury.wound {Some(wound)=>format!("{} in the {part}",self.mention(Rule::Wound(a2_battle::WoundId(wound)))),None=>format!("the {part} lost")};
+                // A wound whose skin is still broken says how it is dressed, and whether it has gone bad.
+                let dressed=if injury.open(saved.world.time)||injury.infected {format!(", {}",self.mention_as(Word::Dressing,a2_sim::life::medicine::dressing_word(injury.dressing)))} else {String::new()};
+                format!("{what}{dressed}{}",if injury.infected {format!(", {}",self.mention_as(Word::Infection,"gone bad"))} else {String::new()})
             }).collect();
             if !hurts.is_empty() {held_facts=held_facts.add(self.mention_as(Word::OldWounds,"Injuries"),hurts.join(" · "));}
+            if saved.world.bleeding_out(player) {held_facts=held_facts.add(self.mention_as(Word::BleedingOut,"Bleeding out"),"a stump or a deep wound unbound");}
+            let tally=&player.medicine.tally;
+            let mut tended=Vec::new();
+            if let Some(at)=player.medicine.practice {tended.push(format!("keeps a {} in {}",self.mention_as(Word::PaidCare,"practice"),self.mention(Ref::Location(at))));}
+            if tally.patients>0 {tended.push(format!("{} patients seen for {} col",tally.patients,tally.fees));}
+            let (own,others)=(tally.dressed_own.iter().map(|count|u32::from(*count)).sum::<u32>(),tally.dressed_others.iter().map(|count|u32::from(*count)).sum::<u32>());
+            if own+others>0 {tended.push(format!("{own} wounds of their own dressed and {others} of other people's"));}
+            if tally.staunched>0 {tended.push(format!("{} bleeds stopped",tally.staunched));}
+            if tally.cured>0 {tended.push(format!("{} infections ended",tally.cured));}
+            if tally.limbs_taken>0 {tended.push(format!("{} limbs taken off",tally.limbs_taken));}
+            if tally.infections>0 {tended.push(format!("{} wounds of their own gone bad",tally.infections));}
+            if tally.paid+tally.paid_town>0 {tended.push(format!("{} col paid to be tended",tally.paid+tally.paid_town));}
+            if tally.forage_minutes>0 {tended.push(format!("{} of {}, {} things found{}",scales::duration(tally.forage_minutes),self.mention_as(Word::Foraging,"foraging"),tally.foraged,if tally.forage_finds>0 {format!(" and {} hidden ways",tally.forage_finds)} else {String::new()}));}
+            if !tended.is_empty() {held_facts=held_facts.add(self.mention_as(Word::Dressing,"Medicine"),tended.join(" · "));}
         }
         let mut held=BTreeMap::<a2_base::ids::FactKindId,usize>::new();
         for belief in &player.beliefs {*held.entry(belief.key.kind).or_default()+=1;}

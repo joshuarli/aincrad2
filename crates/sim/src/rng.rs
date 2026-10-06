@@ -31,6 +31,11 @@ pub enum RngTag {
     Fare = 18,
     /// A town's price for a stock, per town and stock and week.
     Market = 19,
+    /// Whether a wound goes bad today, and what an infection that has run its time
+    /// comes to, per person and minute.
+    Infection = 20,
+    /// What foraging turns up, per person and episode.
+    Forage = 21,
 }
 
 /// Opens the stream for `(seed, tag, a, b)`; `a`/`b` are usually entity and episode IDs.

@@ -8,6 +8,8 @@ doctrine "adventurer" {
     // What hangs at the belt is used for what it treats, when there is a moment for it:
     // each thing has its own rule, and nothing is used on what it does not treat.
     rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    // Losing blood this fast, nobody waits for a quiet moment: a stump or a deep wound is bound now.
+    rule do="tag:bandage" target="self" when="cmp(gauge-share(blood), lt, const(600))"
     rule do="tag:bandage" target="self" when="and(cmp(gauge-share(blood), lt, const(800)), cmp(threat-eta, gt, const(16)))"
     rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
     rule do="tag:slow-draught" target="self" when="and(cmp(gauge-share(vitality), lt, const(700)), cmp(threat-eta, gt, const(16)))"

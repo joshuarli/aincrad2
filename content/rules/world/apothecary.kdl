@@ -35,6 +35,7 @@ apothecary "rules" {
     // its own in the fighting rules.
     carries "quick-draught"
     carries "bandage"
+    carries "medkit"
     carries "slow-draught"
     carries "smoke-pot"
     // What goes before all of that for a place said to hold something that poisons.

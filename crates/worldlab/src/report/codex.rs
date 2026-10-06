@@ -71,13 +71,15 @@ pub(super) enum Word {
     LastBlow,DamageDealt,DamageTaken,Outcome,Kills,Side,
     Draughts,DrinkBelow,LeaveBelow,OldWounds,Commission,FloorBoss,Party,
     Temperament,Gift,Flaw,Fear,Aptitude,Knack,Appetite,Keeping,Lifestyle,
+    Dressing,Infection,BleedingOut,PaidCare,Foraging,
 }
 impl Word {
-    pub(super) const ALL:[Word;41]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::SkillSlot,Word::Proficiency,Word::Belief,
+    pub(super) const ALL:[Word;46]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::SkillSlot,Word::Proficiency,Word::Belief,
         Word::Durability,Word::Upgrade,Word::Vendor,Word::Drops,Word::SafeHaven,Word::DangerousGround,Word::LevelBand,Word::Phase,Word::AdvisedPower,
         Word::LastBlow,Word::DamageDealt,Word::DamageTaken,Word::Outcome,Word::Kills,Word::Side,
         Word::Draughts,Word::DrinkBelow,Word::LeaveBelow,Word::OldWounds,Word::Commission,Word::FloorBoss,Word::Party,
-        Word::Temperament,Word::Gift,Word::Flaw,Word::Fear,Word::Aptitude,Word::Knack,Word::Appetite,Word::Keeping,Word::Lifestyle];
+        Word::Temperament,Word::Gift,Word::Flaw,Word::Fear,Word::Aptitude,Word::Knack,Word::Appetite,Word::Keeping,Word::Lifestyle,
+        Word::Dressing,Word::Infection,Word::BleedingOut,Word::PaidCare,Word::Foraging];
     /// The word for a family of trait: what is true of every trait of the family is said there, once.
     pub(super) fn of_family(family:TraitFamily)->Word {
         match family {
@@ -937,6 +939,42 @@ impl<'a> Ctx<'a> {
     }
 
     /// The report's own vocabulary, with the numbers this run was played under.
+    /// Medicine's mechanics, each with the pack's own numbers.
+    fn medicine_word(&self,word:Word)->Prose {
+        let (content,pack)=(&self.saved.content,self.pack());
+        let rules=&content.medicine;
+        if !rules.on() {return Prose::new("This pack has no rules of medicine: a wound is dressed by nobody and nothing goes bad.");}
+        let percent=|permille:u16|scales::percent(i64::from(permille));
+        let list=|values:&[u16],of:&dyn Fn(u16)->String|values.iter().map(|value|of(*value)).collect::<Vec<_>>().join(", ");
+        let named=|condition:a2_base::ids::ConditionId|content.conditions[condition.index()].title.to_lowercase();
+        let minutes=|condition:a2_base::ids::ConditionId|scales::duration(u32::from(content.conditions[condition.index()].lasts_minutes));
+        let places=a2_content::CarePlace::ALL.iter().map(|place|format!("{} {:+}",match place {a2_content::CarePlace::Fight=>"in a fight",a2_content::CarePlace::Road=>"on the road",a2_content::CarePlace::Town=>"in a town",a2_content::CarePlace::Practice=>"at the hand's own practice"},rules.place_points[*place as usize])).collect::<Vec<_>>().join(", ");
+        match word {
+            Word::Dressing=>{
+                let kits=rules.dressings.iter().map(|kit|format!("{} {}{}",content.items[kit.item.index()].name,kit.points,if kit.uses>1 {format!(" (it holds {} dressings)",kit.uses)} else {String::new()})).collect::<Vec<_>>().join(", ");
+                Prose::new(format!("A wound that broke the skin is open until someone dresses it, and how well it was dressed stays on the wound. A dressing's quality runs from 1 (crude) to 5 (fine): 1, and one more for every {} points. The points are {} for each level of first aid in the hand that did it (none for an untrained hand, five levels at most); those of what it was done with ({kits}; {} more or fewer for each grade it was made above or below plain; nothing for bare hands and torn cloth); and those of where it was done ({places}). A company's wounds are dressed by its most practised hand with the best kit any of them carries. A wound takes {} of its days left open, and {} of them dressed, crude to fine. A dressing is bettered by dressing the wound again, never worsened. How it is dressed sets how readily it meets ",
+                    rules.quality_step,rules.hand_points,rules.kit_per_grade,percent(rules.mend_share[0]),list(&rules.mend_share[1..],&|share|percent(share)))).then(self.the(Word::Infection)).say(".")
+            }
+            Word::Infection=>{
+                let fouls=rules.fouls.iter().map(|foul|format!("{} ×{}",foul.word,scales::factor(i64::from(foul.share)))).collect::<Vec<_>>().join(", ");
+                let stages=rules.stages.iter().enumerate().map(|(at,stage)|format!("{} ({}; ended by a dressing of quality {} or better; thrown off unaided {} of the time when it runs out)",named(*stage),minutes(*stage),rules.cures_at[at],percent(rules.throws_off[at]))).collect::<Vec<_>>().join(", then ");
+                Prose::new(format!("Each morning every open wound on someone who carries no infection yet may go bad. The chance is by its ")).then(self.the(Word::Dressing)).say(format!(": {} a day left open, and {} more for every day it has stayed so; dressed, crude to fine, {} a day, growing by {} a day. A light wound has {} of that chance, a serious one {} and a grave one {}. What made it counts too: {fouls}. An infection worsens by stages, each a condition with its own costs that becomes the next when it runs out: {stages}. A poultice ends the first {} of them; a town's healer ends any, for a fee. When the last stage runs out and nothing has ended it, a wound in a limb takes the limb and spares the life {} of the time, and anything else kills. Care that cannot end the last stage of a wound in a limb takes the limb off, which always saves the rest. A wound that has gone bad does not close until the infection is ended.",
+                    scales::percent(i64::from(rules.chance[0])),scales::percent(i64::from(rules.rise[0])),list(&rules.chance[1..],&|chance|scales::percent(i64::from(chance))),list(&rules.rise[1..],&|rise|scales::percent(i64::from(rise))),
+                    percent(rules.severity_share[0]),percent(rules.severity_share[1]),percent(rules.severity_share[2]),rules.poultice_cures,percent(rules.rot_limb)))
+            }
+            Word::BleedingOut=>{
+                let human=pack.bridge.as_ref().map(|bridge|&pack.bodies[pack.species[bridge.player_species.index()].body.index()]);
+                let blood=pack.core.blood.map_or(0,|blood|pack.gauges[blood.index()].max_base);
+                Prose::new(format!("A part cut off is the gravest thing a fight does short of killing. In the fight its stump loses {} blood at every upkeep, of the {} a person has, until someone binds it; a deep wound loses three. Whoever leaves a fight with a stump unbound, or with an unclosed wound that loses {} blood or more at an upkeep and will not clot, is bleeding out: {} with all their blood, less by the share of it already lost, and never under {}. When that runs out they die, unless a treatment begun before then has stopped it: their own, a companion's, a medic's or a town healer's. Stopping it is a ",
+                    human.map_or(0,|body|body.stump_bleed),blood,rules.heavy_bleed,scales::duration(u32::from(rules.bleed_minutes)),scales::duration(u32::from(rules.bleed_floor)))).then(self.the(Word::Dressing)).say(format!(" like any other, and a stump stays open for {} days by how it was dressed: bound crudely, it is very likely to go bad.",rules.close_days))
+            }
+            Word::PaidCare=>Prose::new(format!("Every town and village has a healer, who dresses at quality {}, ends any infection, and is dear: {} col to be seen, {} more to stop a bleed, and {} more to end an infection, by its stage. A player with first aid in a slot ({} or more) may open a practice in a town; while they are in that town anyone there may be tended by them, for {} of what the town's healer would ask, paid to the medic. Their work is as good as their hand and their kit, with the practice's points for the place. Nobody is shown how good a medic is: whoever is tended learns it, and tells others.",
+                rules.town_quality,rules.visit_fee,rules.staunch_fee,list(&rules.cure_fees,&|fee|fee.to_string()),match rules.practice_level.max(1) {1=>"one level".to_owned(),levels=>format!("{levels} levels")},percent(rules.practice_share))),
+            Word::Foraging=>Prose::new(format!("Going off the path in a field for what grows there: the herbs, mushrooms and honey that remedies and medkits are made from. An hour finds {} things; {} more at full reach in the foraging skill, and {} more for each level of first aid. What is found is as good as the eye that picked it. A forager meets {} of what a hunter would in the same place. In a place where something grows, for every {} off the path a forager has {} of an explorer's chance of each hidden way out of it, by the better of their searching and their foraging.",
+                scales::factor(i64::from(rules.forage_per_hour)),percent(rules.forage_skill),percent(rules.forage_aid),percent(rules.forage_encounters),scales::duration(u32::from(content.tuning.explore_minutes)),percent(rules.forage_discovery))),
+            _=>unreachable!("only medicine's words are told here"),
+        }
+    }
     fn word(&self,word:Word)->Prose {
         let (saved,tuning,pack)=(self.saved,&self.saved.content.tuning,self.pack());
         let bridge=pack.bridge.as_ref();
@@ -977,6 +1015,7 @@ impl<'a> Ctx<'a> {
             Word::Commission=>Prose::new("An agreement between two players for work on a piece of equipment: the customer hands over the piece and materials, the smith attempts the upgrade, returns it and is paid."),
             Word::FloorBoss=>Prose::new(format!("The enemy whose defeat clears the floor and ends the run. Players at level {} or above gather a raid of at least {} to try it.",tuning.raid_min_level,tuning.raid_min_size)),
             Word::Party=>Prose::new("Players who travel and fight together and share what a fight earns."),
+            Word::Dressing|Word::Infection|Word::BleedingOut|Word::PaidCare|Word::Foraging=>self.medicine_word(word),
             Word::Temperament|Word::Gift|Word::Flaw|Word::Fear|Word::Aptitude|Word::Knack|Word::Appetite|Word::Keeping|Word::Lifestyle=>unreachable!("a family of trait is told as a rule, with rows of its own"),
         }
     }
@@ -1454,6 +1493,7 @@ fn word_name(word:Word)->&'static str {
         Word::DamageDealt=>"damage dealt",Word::DamageTaken=>"damage taken",Word::Outcome=>"outcome",Word::Kills=>"kills",Word::Side=>"side",Word::Draughts=>"draughts",
         Word::DrinkBelow=>"drinking threshold",Word::LeaveBelow=>"retreat threshold",Word::OldWounds=>"old wounds",Word::Commission=>"commission",Word::FloorBoss=>"floor boss",Word::Party=>"party",Word::Temperament=>"temperament",
         Word::Gift=>"gift",Word::Flaw=>"flaw",Word::Fear=>"fear",Word::Aptitude=>"aptitude",Word::Knack=>"knack",Word::Appetite=>"appetite",Word::Keeping=>"keeping",Word::Lifestyle=>"lifestyle",
+        Word::Dressing=>"dressing",Word::Infection=>"infection",Word::BleedingOut=>"bleeding out",Word::PaidCare=>"care for pay",Word::Foraging=>"foraging",
     }
 }
 /// What the engine itself does with a gauge it knows by role, whatever the pack calls it.

@@ -16,8 +16,8 @@ pack "world"
 fighting-style "medic" {
     fights-as "medic"
     slotted "first-aid"
-    // Bandages and antidotes first, whatever the place is said to hold.
-    carries "bandage" "antidote" "quick-draught" "slow-draught"
+    // A medkit and bandages first, then an antidote, whatever the place is said to hold.
+    carries "medkit" "bandage" "antidote" "quick-draught"
 }
 
 // Courage's careful end, from the level whose word is Cautious: covers up when a blow is
@@ -25,7 +25,7 @@ fighting-style "medic" {
 fighting-style "careful" {
     fights-as "cautious"
     // What they hang on the belt, in the order they reach for it: for the body first, and for leaving.
-    carries "slow-draught" "bandage" "quick-draught" "smoke-pot" "nerve-draught"
+    carries "slow-draught" "bandage" "medkit" "quick-draught" "smoke-pot"
     temperament "boldness" end="low" level=2
 }
 
@@ -51,7 +51,7 @@ fighting-style "evader" {
 fighting-style "upright" {
     fights-as "honorable"
     // Nothing thrown and nothing poisoned.
-    carries "quick-draught" "bandage" "nerve-draught" "slow-draught"
+    carries "quick-draught" "bandage" "medkit" "nerve-draught"
     temperament "loyalty" end="high" level=3
     temperament "greed" end="low" level=1
 }
@@ -60,7 +60,7 @@ fighting-style "upright" {
 fighting-style "trained" {
     fights-as "skilled"
     // Techniques cost breath, and a tonic buys it back.
-    carries "quick-draught" "tonic" "bandage" "slow-draught"
+    carries "quick-draught" "tonic" "bandage" "medkit"
     proficiency 600
 }
 

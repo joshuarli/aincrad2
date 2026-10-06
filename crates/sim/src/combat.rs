@@ -175,6 +175,9 @@ impl World {
         let stress_gain:Vec<i64>=party.iter().map(|&id|self.rate(id,Stat::StressGain)).collect();
         let stress_limit=stress_gauge.map_or(0,|gauge|i64::from(self.battle.gauges[gauge.index()].max_base));
         let mut maimed=0u32;
+        // How well whoever was bound in the fight was bound, read before the belts are settled.
+        let bindings=self.fight_dressings(&party,&outcome);
+        let foul=self.foul_at(location,match met {Met::Monsters {monster,..}=>self.links.monster_foul[monster.index()],Met::Boss(boss)=>self.links.boss_foul[boss.index()]});
         for (slot,&id) in party.iter().enumerate() {
             let (carry,entered)=(&outcome.carryover[slot],&setup.combatants[slot]);
             assert_eq!(carry.actor,entered.id,"carryover follows the order combatants entered in");
@@ -205,7 +208,10 @@ impl World {
             player.body.hp=aftermath.hp;
             if let Some(stress)=stress_gauge&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {player.stress=u16::try_from(stress_after(entered,stress,*value,stress_gain[slot],stress_limit)).expect("stress fits");}
             if !carry.alive {continue;}
-            for wound in aftermath.fresh {
+            let fresh=aftermath.fresh.clone();
+            for mut wound in aftermath.fresh {
+                self.open_wound(&mut wound,foul,bindings[slot].0);
+                if wound.dressing>0 {self.count_dressed(bindings[slot].1,id,wound.dressing,1,true);}
                 let counts=&mut self.combat_metrics.injuries;
                 let counter=if wound.permanent {maimed+=1;&mut counts.permanent}else if wound.severity>=2 {&mut counts.serious}else{&mut counts.light};
                 *counter=counter.checked_add(1).expect("injury count fits");
@@ -214,10 +220,11 @@ impl World {
                 self.players[id.index()].injuries.push(wound);
                 if wound.lasting(&self.battle) {self.record(ChronicleName::LastingInjury,vec![id],location,None,None,wound.chronicle_value());}
             }
-            // A body keeps a bounded record: what is nearest to mended is forgotten first.
+            self.after_fight_bleeding(id,&fresh,carry);
+            // A body keeps a bounded record: what is nearest to mended is forgotten first, and never the wound an infection is in.
             let injuries=&mut self.players[id.index()].injuries;
             while injuries.len()>injury_limit {
-                let least=injuries.iter().enumerate().min_by_key(|(_,injury)|(injury.permanent,injury.mends,injury.since)).map(|(at,_)|at).expect("injuries are kept");
+                let least=injuries.iter().enumerate().min_by_key(|(_,injury)|(injury.infected,injury.permanent,injury.mends,injury.since)).map(|(at,_)|at).expect("injuries are kept");
                 injuries.remove(least);
             }
         }
@@ -576,14 +583,14 @@ pub(crate) mod tests {
         wounded(&mut world,friend,"left-arm",Some("fracture"));
         wounded(&mut world,friend,"torso",Some("bruise"));
         // Nothing to treat on someone whole, and nobody treats from another place.
-        assert_eq!(world.apply(me,a2_protocol::Turn {acts:vec![],action:Action::Treat {patient:me}}).action_failure,Some(Failure::InvalidParams));
+        assert_eq!(world.apply(me,a2_protocol::Turn {acts:vec![],action:Action::Treat { patient: me, care: a2_protocol::Care::Own }}).action_failure,Some(Failure::InvalidParams));
         world.players[1].body.location=LocationId(0);
-        assert_eq!(world.apply(me,a2_protocol::Turn {acts:vec![],action:Action::Treat {patient:friend}}).action_failure,Some(Failure::TargetUnavailable));
+        assert_eq!(world.apply(me,a2_protocol::Turn {acts:vec![],action:Action::Treat { patient: friend, care: a2_protocol::Care::Own }}).action_failure,Some(Failure::TargetUnavailable));
         world.players[1].body.location=TOWN;
         // Three days on, a friend sets it.
         world.time=SimTime(world.time.0+3*DAY);
         let bruise_before=world.players[1].injuries[1].mends;
-        act(&mut world,me,Action::Treat {patient:friend});
+        act(&mut world,me,Action::Treat { patient: friend, care: a2_protocol::Care::Own });
         let set_at=world.time.0-45;
         let bone=world.players[1].injuries[0];
         assert!(bone.treated);assert_eq!(bone.mends,Some(SimTime(set_at+45+bone_days*DAY)),"its days run from the setting");
@@ -591,7 +598,7 @@ pub(crate) mod tests {
         let event=events(&world,"treated")[0];assert_eq!((event.actors.clone(),event.value),(vec![me,friend],1));
         assert!(world.players[1].relations.iter().any(|edge|edge.to==me&&edge.trust.get()>0),"the patient remembers who did it");
         // Set once is set: there is nothing left to treat.
-        assert_eq!(world.apply(me,a2_protocol::Turn {acts:vec![],action:Action::Treat {patient:friend}}).action_failure,Some(Failure::InvalidParams));
+        assert_eq!(world.apply(me,a2_protocol::Turn {acts:vec![],action:Action::Treat { patient: friend, care: a2_protocol::Care::Own }}).action_failure,Some(Failure::InvalidParams));
     }
 
     /// Adds a condition carrying `modifiers` to a world already built, and puts it on its first person.
@@ -1342,7 +1349,7 @@ pub(crate) mod tests {
     #[test]
     fn wounds_mend_on_their_day_and_stress_eases_while_what_is_permanent_stays() {
         let mut world=fixture(1);let now=world.time;
-        let wound=|mends,permanent|crate::bridge::Wounding {part:1,wound:Some(0),severity:1,permanent,treated:false,since:now,mends,prosthetic:None};
+        let wound=|mends,permanent|crate::bridge::Wounding {part:1,wound:Some(0),severity:1,permanent,treated:false,since:now,mends,prosthetic:None,dressing:0,open_until:None,tended:a2_base::SimTime(0),foul:0,infected:false};
         world.players[0].injuries=vec![wound(Some(SimTime(now.0+1440)),false),wound(Some(SimTime(now.0+3*1440)),false),wound(None,true)];
         world.players[0].stress=25;let fade=u16::try_from(world.bridge().stress_fade).unwrap();
         world.time=SimTime(now.0+1440);world.mend();

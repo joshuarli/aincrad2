@@ -447,8 +447,11 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
 
     for source in of("body-plan") {
         let at = At::top(source);
-        at.allow(&["engage"], &["part", "threshold"])?;
-        let mut def = BodyPlanDef { name: source.name()?.to_owned(), engage: at.int_or("engage", 3)?, wounded_at: 300, crippled_at: 600, capacity_full: vec![0; pack.capacities.len()], ..BodyPlanDef::default() };
+        at.allow(&["engage", "stump-bleed", "stump-treat"], &["part", "threshold"])?;
+        let mut def = BodyPlanDef { name: source.name()?.to_owned(), engage: at.int_or("engage", 3)?, wounded_at: 300, crippled_at: 600, capacity_full: vec![0; pack.capacities.len()], stump_bleed: at.int_or("stump-bleed", 0)?, ..BodyPlanDef::default() };
+        if def.stump_bleed < 0 { return Err(at.error("stump-bleed is blood lost at each upkeep, and is not negative")); }
+        if let Some(class) = at.prop_str("stump-treat") { def.stump_treat = Some(names.tag(&format!("treat:{class}"))); }
+        if (def.stump_bleed > 0) != def.stump_treat.is_some() { return Err(at.error("a body whose stumps bleed says what binds them, and only such a body does: stump-bleed and stump-treat go together")); }
         let part_names: Vec<&str> = at.named("part").map(|part| part.arg_str(0)).collect::<Result<_>>()?;
         for part in at.named("part") {
             part.allow(&["parent", "weight", "integrity", "tags", "severable", "vital-share", "side", "source"], &["capacity", "slot"])?;

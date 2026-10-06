@@ -299,7 +299,9 @@ impl Context<'_> {
         match kind {
             "death"|"near-death" if personal=>{
                 let causes=self.causes(event);let harm=causes.iter().rev().find(|cause|self.kind(cause)=="misinformation-harm"&&cause.actors.contains(&player));
-                let template=match (kind,harm.is_some()) {("death",true)=>"biography-death-misinformed",("death",false)=>"biography-death",(_,true)=>"biography-near-death-misinformed",(_,false)=>"biography-near-death"};
+                // A death no fight ended is told as what it was.
+                let ended=if kind=="death" {causes.iter().rev().find_map(|cause|match self.kind(cause) {"bled-out"=>Some("biography-bled-out"),"died-of-infection"=>Some("biography-died-of-infection"),_=>None})} else {None};
+                let template=match (kind,harm.is_some()) {("death",_) if ended.is_some()=>ended.expect("checked"),("death",true)=>"biography-death-misinformed",("death",false)=>"biography-death",(_,true)=>"biography-near-death-misinformed",(_,false)=>"biography-near-death"};
                 let mut line=self.point(event,template,&[]);if let Some(harm)=harm {line.evidence.push(harm.id);}
                 Some((line,if kind=="death"{Emphasis::Death}else{Emphasis::Consequence},Theme::Survival))
             }
@@ -364,6 +366,20 @@ impl Context<'_> {
             "batch-opened" if personal&&event.value>i32::from(a2_content::making::PLAIN)=>Some((self.point(event,"biography-batch-opened",&[("{grade}",self.content.grade_word(ScaleName::FareGrade,event.value).into())]),Emphasis::Recognition,Theme::Craft)),
             "upgrade" if personal&&event.value>0&&event.actors.len()>=2=>Some((self.point(event,"biography-tempered-for",&[("{other}",self.player(event.actors[1]))]),Emphasis::Recognition,Theme::Craft)),
             "prosthetic-lost" if personal=>Some((self.point(event,"biography-part-lost",&[]),Emphasis::Consequence,Theme::Survival)),
+            "wound-infected" if personal=>Some((self.point(event,"biography-wound-infected",&[("{injury}",crate::fights::injury_told(self.world,event.value))]),Emphasis::Consequence,Theme::Survival)),
+            "limb-taken" if personal=>Some((self.point(event,"biography-limb-taken",&[("{injury}",crate::fights::injury_told(self.world,event.value))]),Emphasis::Consequence,Theme::Survival)),
+            "limb-lost-to-rot" if personal=>Some((self.point(event,"biography-limb-lost-to-rot",&[("{injury}",crate::fights::injury_told(self.world,event.value))]),Emphasis::Consequence,Theme::Survival)),
+            "bleeding-stopped" if personal=>Some((self.point(event,"biography-bleeding-stopped",&[]),Emphasis::Consequence,Theme::Survival)),
+            // Whoever did it is recorded before whoever it was done for.
+            "limb-taken-by" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-limb-taken-by",&[("{other}",self.player(primary)),("{injury}",crate::fights::injury_told(self.world,event.value))]),Emphasis::Consequence,Theme::Survival)),
+            "limb-taken-by" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-took-limb",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Relationships)),
+            "bleeding-stopped-by" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-bleeding-stopped-by",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Survival)),
+            "bleeding-stopped-by" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-stopped-bleeding",&[("{other}",self.player(event.actors[1]))]),Emphasis::Recognition,Theme::Relationships)),
+            "infection-cured-by" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-infection-cured-by",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Survival)),
+            "infection-cured-by" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-cured-infection",&[("{other}",self.player(event.actors[1]))]),Emphasis::Recognition,Theme::Relationships)),
+            "practice-opened" if personal=>Some((self.point(event,"biography-practice-opened",&[]),Emphasis::Recognition,Theme::Craft)),
+            "patient-seen" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-patient-seen",&[("{other}",self.player(event.actors[1]))]),Emphasis::Recognition,Theme::Craft)),
+            "forage-found" if personal=>Some((self.point(event,"biography-forage-found",&[]),Emphasis::Recognition,Theme::Discovery)),
             // The healer is recorded before the patient.
             "treated" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-treated",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),
             "loot-claim" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-loot-claim",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Relationships)),
@@ -985,7 +1001,7 @@ mod tests {
         let body=&pack.bodies[pack.species[pack.bridge.as_ref().unwrap().player_species.index()].body.index()];
         let hand=u8::try_from(body.parts.iter().position(|part|part.name=="right-hand").unwrap()).unwrap();
         let finger=u8::try_from(pack.wounds.iter().position(|wound|wound.name=="lost-finger").unwrap()).unwrap();
-        let injury=|wound|a2_sim::bridge::Wounding {part:hand,wound,severity:2,permanent:true,treated:false,since:SimTime(10),mends:None,prosthetic:None}.chronicle_value();
+        let injury=|wound|a2_sim::bridge::Wounding {part:hand,wound,severity:2,permanent:true,treated:false,since:SimTime(10),mends:None,prosthetic:None,dressing:0,open_until:None,tended:a2_base::SimTime(0),foul:0,infected:false}.chronicle_value();
         world.chronicle.push(recorded(&content,0,10,"lasting-injury",&[0],injury(Some(finger))));
         world.chronicle.push(recorded(&content,1,20,"lasting-injury",&[1],injury(None)));
         world.chronicle.push(recorded(&content,2,30,"abandoned",&[2,3],0));

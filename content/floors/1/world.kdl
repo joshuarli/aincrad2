@@ -266,6 +266,7 @@ vendor "tob-general" {
     stock "Herbal Draught" price=50
     stock "Steeped Draught" price=60
     stock "Linen Bandage" price=20
+    stock "Field Medkit" price=90
     stock "Healing Salve" price=45
     stock "Blank Page" price=20
 }
@@ -276,6 +277,7 @@ vendor "horunka-potions" {
     stock "Herbal Draught" price=50
     stock "Steeped Draught" price=60
     stock "Linen Bandage" price=20
+    stock "Field Medkit" price=90
     stock "Antidote" price=40
     stock "Quickening Tonic" price=70
     stock "Nerve Draught" price=60
@@ -306,6 +308,7 @@ vendor "tolbana-general" {
     stock "Herbal Draught" price=50
     stock "Steeped Draught" price=60
     stock "Linen Bandage" price=20
+    stock "Field Medkit" price=90
     stock "Antidote" price=40
     stock "Quickening Tonic" price=70
     stock "Nerve Draught" price=60

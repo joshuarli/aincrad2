@@ -683,11 +683,11 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("fact-buyers".into()), argument: Some("exchange".into()), until: None }];
         let mut actor = view();
         actor.beliefs.clear();
-        actor.here.players.push(PerceivedPlayer { player: PlayerId(1), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: PlayerId(1), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         let supplier = PlayerId(2);
-        actor.here.players.push(PerceivedPlayer { player: supplier, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: supplier, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         let mut stale = zone_belief(1, 4);
         stale.confidence = Permille::new(100);
         stale.source = BeliefSource::Told { source: supplier };

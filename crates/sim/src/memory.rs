@@ -168,7 +168,7 @@ fn player_backing(player: &Player) -> u64 {
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, beliefs, relations, commitments, inbox, quests, completed_quests,
         visited, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
-        making, larder, home, leisure, apothecary,
+        making, larder, home, leisure, apothecary, medicine: _,
     } = player;
     activity.as_ref().map_or(0, activity_backing)
         + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
@@ -266,7 +266,7 @@ fn action_backing(action: &Action) -> u64 {
         Action::Travel {..} | Action::Rest {..} | Action::Hunt {..} | Action::Explore
         | Action::HangOut {..} | Action::Repair {..}
         | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..}
-        | Action::Treat {..} | Action::RestToHeal {..}
+        | Action::Treat {..} | Action::Forage {..} | Action::RestToHeal {..}
         | Action::Make {..} | Action::Fish {..} | Action::Relax {..} => 0,
         Action::BattleMove {aim, ..} => aim.as_ref().map_or(0, |aim| bytes(aim.capacity(), 1)),
     }
@@ -283,7 +283,7 @@ fn act_backing(act: &Act) -> u64 {
         | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
         | Act::AnnounceRaid {..} | Act::NpcService {..}
         | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..}
-        | Act::BuyStock {..} | Act::SellStock {..} => 0,
+        | Act::BuyStock {..} | Act::SellStock {..} | Act::Practise {..} => 0,
     }
 }
 
@@ -316,7 +316,7 @@ fn content_backing(content: &Content) -> u64 {
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
-        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary,
+        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary, medicine,
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
@@ -326,6 +326,8 @@ fn content_backing(content: &Content) -> u64 {
     vec_backing(retired)
         + table(remedies, |remedy| string_backing(&remedy.describe))
         + vec_backing(&apothecary.carries) + vec_backing(&apothecary.against_venom) + apothecary.aid_node.as_ref().map_or(0, string_backing)
+        + vec_backing(&medicine.dressings) + table(&medicine.fouls, |foul| foul.creature.as_ref().map_or(0, string_backing) + string_backing(&foul.word))
+        + vec_backing(&medicine.stages) + vec_backing(&medicine.throws_off) + vec_backing(&medicine.cures_at) + vec_backing(&medicine.cure_fees)
         + pack_meta_backing(meta)
         + tuning_def_backing(tuning)
         + population_def_backing(population)
@@ -1173,7 +1175,7 @@ mod tests {
             +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2904,232,112,36,144,112,2,6,4),"a person is 2,904 B, 636 B of it daily life, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2976,232,112,36,144,112,2,6,4),"a person is 2,976 B, 708 B of it daily life, 72 B of that what medicine keeps for them (the kit they have open, where they keep a practice and their casebook), 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
     }
 
     #[test]

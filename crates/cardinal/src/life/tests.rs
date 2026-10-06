@@ -79,9 +79,9 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
 fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
     let fixture=Fixture::new();let pack=crate::compile(&fixture.dir).unwrap();
     for name in a2_content::runtime::SkillName::ALL {assert!(pack.runtime.skill(*name).is_some(),"{name}");}
-    assert_eq!(pack.skills.iter().map(|skill|skill.name.as_str()).collect::<Vec<_>>(),["combat","smithing","searching","tailoring","carpentry","cooking","mixing","fishing","first-aid"]);
+    assert_eq!(pack.skills.iter().map(|skill|skill.name.as_str()).collect::<Vec<_>>(),["combat","smithing","searching","tailoring","carpentry","cooking","mixing","fishing","first-aid","foraging"]);
     assert_eq!([pack.materials.len(),pack.keys.len(),pack.ingredients.len(),pack.fish.len(),pack.waters.len(),pack.recipes.len(),pack.dishes.len(),pack.drinks.len(),pack.tools.len(),pack.furnishings.len(),pack.books.len(),
-        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,29,16,4,139,28,17,2,25,18,8,10,2,3,1,5,3,14]);
+        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,29,16,4,140,28,17,2,25,18,8,10,2,3,1,5,3,14]);
     // A dish and a drink are each made by a recipe of their own, beside the recipes of the workshop.
     let makes=|kind:ItemKind|pack.recipes.iter().filter(|recipe|matches!(recipe.makes,Made::Item(item) if pack.items[item.index()].kind==kind)).count();
     assert_eq!((makes(ItemKind::Food),makes(ItemKind::Drink),makes(ItemKind::Consumable)),(pack.dishes.len(),pack.drinks.len(),pack.remedies.len()),"every dish, drink and remedy has its recipe");

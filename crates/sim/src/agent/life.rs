@@ -12,7 +12,9 @@ pub(in crate::agent) mod water;
 mod home;
 mod leisure;
 mod apothecary;
+mod medicine;
 pub(super) use apothecary::{pack, wanted_remedy};
+pub(super) use medicine::urgent as tend_urgently;
 pub(super) use home::{lodging, tenancy_value};
 
 /// Something daily life would have a person do now and how much it matters to them. With
@@ -33,7 +35,7 @@ fn choose(offered: impl IntoIterator<Item = Candidate>, room: usize) -> Option<C
 /// What daily life adds to a turn: the acts of whatever matters most, and its action if
 /// it has one. Each part is asked in a fixed order, which settles ties between them.
 pub(super) fn upkeep(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
-    let offered = making::candidates(view, content).into_iter().chain(larder::candidates(view, content)).chain(water::candidates(view, content)).chain(home::candidates(view, content)).chain(leisure::candidates(view, content)).chain(apothecary::candidates(view, content));
+    let offered = making::candidates(view, content).into_iter().chain(larder::candidates(view, content)).chain(water::candidates(view, content)).chain(home::candidates(view, content)).chain(leisure::candidates(view, content)).chain(apothecary::candidates(view, content)).chain(medicine::candidates(view, content));
     let chosen = choose(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()))?;
     acts.extend(chosen.acts);
     chosen.action

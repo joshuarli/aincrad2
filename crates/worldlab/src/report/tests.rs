@@ -1085,7 +1085,7 @@ fn a_player_sheet_lists_only_what_is_worn_and_a_fighter_does_not_list_what_was_c
     saved.world.players[0].inventory.clear();
     assert!(!sheet_in(&render(&saved),"p0").contains("<h3>Pack</h3>")&&!sheet_in(&render(&saved),"p0").contains("Empty."));
     // A made part that is worn is.
-    saved.world.players[0].injuries.push(a2_sim::bridge::Wounding {part:1,wound:None,severity:3,permanent:true,treated:true,since:SimTime(0),mends:None,prosthetic:Some(item)});
+    saved.world.players[0].injuries.push(a2_sim::bridge::Wounding {prosthetic:Some(item),..a2_sim::bridge::Wounding::fresh(1,None,3,true,true,SimTime(0),None)});
     let worn=sheet_in(&render(&saved),"p0").to_owned();
     assert!(worn.contains("<span class=\"slot\">Made part</span>")&&worn.contains(&format!("data-ref=\"g{}\"",item.0)),"{worn}");
 }

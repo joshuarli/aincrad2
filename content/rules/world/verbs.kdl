@@ -289,12 +289,12 @@ verb "announce-raid" {
 verb "treat" {
     kind "action"
     resolver "treat"
-    describe "Set bones and dress wounds that will not mend rightly untended: your own, or those of someone beside you."
+    describe "Tend someone beside you, or yourself: stop a bleed, dress every open wound, set what wants setting, and end an infection the care is good enough for. Say whose hands do it: your own company's (its most practised hand, with the best kit among you), a medic who keeps a practice here, or the town's healer. What it leaves is as good as the hand, the kit and the place; care that cannot end sepsis in a limb takes the limb off."
     min-minutes 45
     max-minutes 45
     fatigue-per-hour 0
-    learns 
-    chronicle "treated"
+    learns "player-skill"
+    chronicle "treated" "tended-self" "bleeding-stopped" "bleeding-stopped-by" "infection-cured" "infection-cured-by" "limb-taken" "limb-taken-by" "patient-seen" "healer-visited"
 }
 
 verb "rest-to-heal" {

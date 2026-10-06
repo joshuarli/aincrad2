@@ -37,6 +37,14 @@ contract! {
         /// It will not mend rightly until someone treats it.
         pub needs_treatment: bool,
         pub treated: bool,
+        /// It broke the skin and has not closed over: it can go bad.
+        pub open: bool,
+        /// How well it is dressed, 1..=5; 0 for one nobody has dressed.
+        pub dressing: u8,
+        /// It has gone bad.
+        pub infected: bool,
+        /// The part is one that can come off: a limb.
+        pub severable: bool,
         /// The made part worn in place of one that is gone.
         pub prosthetic: Option<ItemId>,
         /// The kind of made part that could be worn where this one is gone.
@@ -166,7 +174,8 @@ contract! {
     pub struct LocalLife { pub weather: Weather, pub waters: Vec<WaterHere>,
         /// What the shops here charge this person for a unit of each stock and pay them
         /// for one, where the place trades in bulk.
-        pub market: Option<StockQuotes>, pub housing: LocalHousing, pub stations: Vec<StationQuote>, pub leisure: LocalLeisure }
+        pub market: Option<StockQuotes>, pub housing: LocalHousing, pub stations: Vec<StationQuote>, pub leisure: LocalLeisure,
+        #[serde(default)] pub care: LocalCare }
 
     /// A town's prices for bulk by the unit, each in the order of the stocks.
     pub struct StockQuotes { pub buy: [u32; 5], pub sell: [u32; 5] }
@@ -247,6 +256,7 @@ contract! {
         /// Who the home and what is in it go to.
         pub heir: Option<PlayerId>,
         pub leisure: LeisureStatus,
+        pub medicine: MedicineStatus,
     }
 
     pub struct TraitStatus { pub kind: TraitId, pub value: Permille }
@@ -378,7 +388,32 @@ contract! {
         pub missing_parts: Vec<ItemKindId>,
         pub party: Option<PartyId>,
         pub raid: Option<RaidId>,
+        /// What is plain to see of the state they are in.
+        pub hurt: Hurt,
     }
+
+    /// What anyone standing by can see of a person's wounds: whether they are bleeding
+    /// out, how many of their wounds are open and how poorly the worst of those is
+    /// dressed (0 for undressed), whether one wants setting, and how far an infection
+    /// has gone (0 for none, then its stage counted from 1).
+    #[derive(Copy, Default)]
+    pub struct Hurt { pub bleeding: bool, pub open: u8, pub dressing: u8, pub unset: bool, pub infection: u8 }
+
+    /// Who tends people for pay in a place: the town's healer, and each medic who keeps
+    /// a practice here and is in, ascending. A fee is for a visit that only dresses;
+    /// `staunch` is what stopping a bleed adds and `cures` what ending each stage of an
+    /// infection adds. `quality` is the dressing a town's healer leaves; a practice shows
+    /// 0, since what a medic's work is worth is for the patient to believe.
+    #[derive(Default)]
+    pub struct LocalCare { pub healer: Option<CareQuote>, pub practices: Vec<PracticeQuote> }
+    pub struct CareQuote { pub visit: u32, pub staunch: u32, pub cures: Vec<u32>, pub quality: u8 }
+    pub struct PracticeQuote { pub medic: PlayerId, pub quote: CareQuote }
+
+    /// What the person has of medicine beyond what they carry: the dressings left in the
+    /// kit they have open, where they keep a practice, and how many levels of first
+    /// aid their hand has.
+    #[derive(Default)]
+    pub struct MedicineStatus { pub kit: Option<Graded>, pub practice: Option<LocationId>, pub hand: u8 }
 
     pub struct RouteStatus { pub to: LocationId, pub minutes: u16 }
 

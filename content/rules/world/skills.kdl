@@ -28,3 +28,8 @@ skill "fishing" {
 // whoever takes it gives up something else.
 skill "first-aid" {
 }
+
+// Knowing what grows where and what it is good for: the herbs and the like that remedies
+// and medkits are made from. In a slot like any other skill.
+skill "foraging" {
+}

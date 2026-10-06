@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 26;
+pub const PACK_FORMAT: u32 = 27;
 
 #[macro_use]
 pub mod stats;
@@ -13,6 +13,8 @@ pub use definitions::*;
 pub mod fighting;
 mod apothecary;
 pub use apothecary::{ApothecaryDef, RemedyDef, RemedyKind, MAX_BELT, REMEDY_KINDS};
+mod medicine;
+pub use medicine::{CarePlace, DressingDef, FoulDef, MedicineDef, QUALITIES};
 mod fare;
 pub use fare::{FareDef, MAX_LAST_MEALS};
 pub mod registry;
@@ -102,6 +104,8 @@ pub struct Content {
     pub remedies: Vec<RemedyDef>,
     /// What the shelf, the pack and the belt run on.
     pub apothecary: ApothecaryDef,
+    /// What wounds, infection, bleeding out, paid care and foraging run on.
+    pub medicine: MedicineDef,
     pub fighting: FightingDef,
     /// The fighting styles, in the order they are tried.
     pub styles: Vec<StyleDef>,
@@ -214,6 +218,7 @@ impl Content {
             pastimes: Vec::new(),
             remedies: Vec::new(),
             apothecary: ApothecaryDef::default(),
+            medicine: MedicineDef::default(),
             fighting: FightingDef::default(),
             styles: Vec::new(),
             angling: AnglingDef::default(),

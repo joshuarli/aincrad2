@@ -206,7 +206,7 @@ mod tests {
         actor.mind.intention = Some(IntentionStatus { goal: 0, method: MethodId(0), step: 0, steps: [].into(), last_step_at: SimTime::ZERO, assumptions: [].into(), utility, started: SimTime::ZERO, protected_until: SimTime::ZERO, failures: 0, reasons: [].into() });
     }
     fn knows(actor: &mut Observation, other: PlayerId, affinity: i16) {
-        actor.here.players.push(PerceivedPlayer { player: other, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: other, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.relationships.push(RelationshipStatus { player: other, affinity, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: Vec::new() });
     }
 

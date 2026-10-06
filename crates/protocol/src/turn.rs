@@ -38,9 +38,12 @@ contract! {
         CopyGuide { item: ItemId },
         FightBoss,
         Wait { minutes: u16 },
-        /// Set bones and dress wounds that will not mend rightly untended: the actor's
-        /// own, or those of someone who is here.
-        Treat { patient: PlayerId },
+        /// Tend someone who is here, the actor included: stop a bleed, dress every open
+        /// wound, set what wants setting and end an infection the care is good enough
+        /// for. `care` says whose hands do it.
+        Treat { patient: PlayerId, #[serde(default)] care: Care },
+        /// Go off the path after what grows in the place the actor is in.
+        Forage { hours: u8 },
         /// Bed rest at an inn: everything rest restores, and wounds mend faster for it.
         RestToHeal { hours: u8 },
         /// One choice in a fight that is waiting on this player: `option` indexes the
@@ -108,6 +111,23 @@ contract! {
         /// Hang these things the actor carries on the belt, in place of what hung there:
         /// what a fight can reach. One kind of remedy or field tool to a place.
         Belt { places: Vec<BeltPlace> },
+        /// Open a practice in the safe place the actor is in, in place of any they kept
+        /// elsewhere, or with `open` false close the one they keep.
+        Practise { open: bool },
+    }
+
+    /// Whose hands tend a patient.
+    #[serde(rename_all = "kebab-case")]
+    #[derive(Copy, Default)]
+    pub enum Care {
+        /// The actor's own company: the most practised of them who is there, with the
+        /// best of what they carry between them to dress a wound.
+        #[default]
+        Own,
+        /// A medic who keeps a practice in this place, for their fee.
+        Medic { medic: PlayerId },
+        /// The town's healer, for the town's fee.
+        Town,
     }
 
     #[serde(rename_all = "kebab-case")]
@@ -287,11 +307,26 @@ mod tests {
         for &stock in Stock::ALL { assert_eq!(serde_json::to_value(stock).unwrap(), serde_json::json!(stock.name())); }
         for &part in Part::ALL { assert_eq!(serde_json::to_value(part).unwrap(), serde_json::json!(part.name())); }
         for &weather in a2_base::Weather::ALL {
-            let shown = serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new(), leisure: Default::default() }).unwrap();
+            let shown = serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new(), leisure: Default::default(), care: Default::default() }).unwrap();
             assert_eq!((&shown["weather"], &shown["waters"], &shown["market"], &shown["housing"], &shown["stations"]), (&serde_json::json!(weather.name()), &serde_json::json!([{"water": 2, "stock": 40}]), &serde_json::Value::Null, &serde_json::json!({"beds": [], "dwellings": [], "estate": []}), &serde_json::json!([])));
         }
         for &station in a2_base::Station::ALL { assert_eq!(serde_json::to_value(crate::StationQuote { station, fee: 10, shift: -1 }).unwrap(), serde_json::json!({"station": station.name(), "fee": 10, "shift": -1})); }
         assert!(serde_json::from_value::<Good>(serde_json::json!({"stock":{"stock":"stone","amount":1}})).is_err());
+    }
+
+    #[test]
+    fn tending_names_whose_hands_and_the_old_shape_is_the_companys_own() {
+        for (value, action) in [
+            (serde_json::json!({"treat":{"patient":3,"care":"own"}}), Action::Treat { patient: PlayerId(3), care: Care::Own }),
+            (serde_json::json!({"treat":{"patient":3,"care":"town"}}), Action::Treat { patient: PlayerId(3), care: Care::Town }),
+            (serde_json::json!({"treat":{"patient":3,"care":{"medic":{"medic":9}}}}), Action::Treat { patient: PlayerId(3), care: Care::Medic { medic: PlayerId(9) } }),
+            (serde_json::json!({"forage":{"hours":2}}), Action::Forage { hours: 2 }),
+        ] { assert_eq!(serde_json::to_value(&action).unwrap(), value); assert_eq!(serde_json::from_value::<Action>(value).unwrap(), action); }
+        assert_eq!(serde_json::from_value::<Action>(serde_json::json!({"treat":{"patient":3}})).unwrap(), Action::Treat { patient: PlayerId(3), care: Care::Own }, "a treatment that names no hands is the company's own");
+        assert!(serde_json::from_value::<Action>(serde_json::json!({"treat":{"patient":3,"care":"shrine"}})).is_err());
+        let act = Act::Practise { open: true };
+        assert_eq!(serde_json::to_value(&act).unwrap(), serde_json::json!({"practise":{"open":true}}));
+        assert_eq!(serde_json::from_value::<Act>(serde_json::json!({"practise":{"open":false}})).unwrap(), Act::Practise { open: false });
     }
 
     #[test]

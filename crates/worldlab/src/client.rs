@@ -69,7 +69,13 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "hang-out"=>Command::Action(Action::HangOut{slot:number(arg(1,"tavern slot")?,"slot")?}),
         "fight-boss"=>Command::Action(Action::FightBoss),
         "repair"=>Command::Action(Action::Repair{item:ItemId(number(arg(1,"item ID")?,"item ID")?)}),
-        "treat"=>Command::Action(Action::Treat{patient:words.get(1).map_or(Ok(view.me.id),|value|number(value,"player ID").map(PlayerId))?}),
+        // Whose hands: nothing or `own` for the company's, `town` for the town's healer, `medic <player>` for a practice here.
+        "treat"=>Command::Action(Action::Treat{patient:words.get(1).map_or(Ok(view.me.id),|value|number(value,"player ID").map(PlayerId))?,care:match words.get(2).copied() {
+            None|Some("own")=>a2_protocol::Care::Own,Some("town")=>a2_protocol::Care::Town,
+            Some("medic")=>a2_protocol::Care::Medic{medic:player(view,world,arg(3,"medic")?)?},
+            Some(other)=>return Err(format!("unknown care {other}; own, town, or medic and who").into())}}),
+        "forage"=>Command::Action(Action::Forage{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
+        "practise"=>Command::Act(Act::Practise{open:match arg(1,"open or close")? {"open"=>true,"close"=>false,other=>return Err(format!("practise takes open or close, not {other}").into())}}),
         "rest-to-heal"=>Command::Action(Action::RestToHeal{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
         // In a fight: the number of one of the options shown, and where to aim if it can be aimed.
         "battle-move"|"move"=>Command::Action(Action::BattleMove{option:number(arg(1,"option")?,"option")?,aim:words.get(2).map(|aim|(*aim).to_owned())}),

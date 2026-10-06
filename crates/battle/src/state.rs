@@ -19,6 +19,8 @@ pub struct PartState {
     pub condition: Condition,
     /// The part is a made one: it works as far as it was built to, and has no flesh to wound.
     pub prosthetic: Option<ProstheticId>,
+    /// The part is gone and its stump has been bound: it no longer bleeds.
+    pub bound: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]

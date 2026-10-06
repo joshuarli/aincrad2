@@ -54,9 +54,9 @@ pub struct ActiveCondition { pub kind:ConditionId, pub grade:u8, pub until:SimTi
 /// How far a habit has hold of someone, 0..=1000, and the day they last gave in to it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct HabitState { pub kind:HabitId, pub level:u16, pub last_use_day:u32 }
-/// Structural bounds on what one person holds: a condition in each of the five slots and
+/// Structural bounds on what one person holds: a condition in each of the seven slots and
 /// three outside any slot; four habits.
-pub const MAX_CONDITIONS:usize=8;
+pub const MAX_CONDITIONS:usize=10;
 pub const MAX_UNSLOTTED_CONDITIONS:usize=3;
 pub const MAX_HABITS:usize=4;
 /// The most kinds of stack anyone holds, whatever their pack: a bound on what is kept, not a rule.
@@ -87,7 +87,7 @@ pub struct Player {
     /// Ascending by kind.
     pub habits:Vec<HabitState>,
     pub sheet:crate::sheet::Sheet,
-    pub making:crate::life::Making, pub larder:crate::life::Larder, pub home:crate::life::Home, pub leisure:crate::life::Leisure, pub apothecary:crate::life::Apothecary,
+    pub making:crate::life::Making, pub larder:crate::life::Larder, pub home:crate::life::Home, pub leisure:crate::life::Leisure, pub apothecary:crate::life::Apothecary, pub medicine:crate::life::Medicine,
 }
 impl Player { pub fn is_alive(&self)->bool { self.life==Life::Alive } }
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]

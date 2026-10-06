@@ -16,6 +16,8 @@ pub mod home;
 pub mod leisure;
 pub mod apothecary;
 pub use apothecary::{Apothecary, Shelf};
+pub mod medicine;
+pub use medicine::{Casebook, Medicine};
 pub use making::{Batch, ChestState, Dealings, Making, ITEM_KINDS};
 pub use larder::{Graded, Larder, Tally, WaterState, MAX_PANTRY};
 pub use water::{Angling, Record, WaterTally, MAX_RECORDS};
@@ -31,6 +33,7 @@ impl World {
         self.day_water();
         self.day_home();
         self.day_leisure();
+        self.day_medicine();
     }
     /// What daily life gives a person as they enter the world, once everyone is in it.
     pub(crate) fn life_spawn(&mut self,player:PlayerId) {
@@ -57,7 +60,7 @@ impl World {
     /// Whether today is the first day of a calendar week.
     pub fn week_begins(&self)->bool {self.time.day()==calendar_week(self.time)*7}
     /// What daily life shows of a place to someone standing in it.
-    pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,waters:self.observe_waters(player),market:self.observe_market(player),housing:self.observe_housing(player),stations:self.observe_stations(player),leisure:self.observe_leisure_here(player)}}
+    pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,waters:self.observe_waters(player),market:self.observe_market(player),housing:self.observe_housing(player),stations:self.observe_stations(player),leisure:self.observe_leisure_here(player),care:self.observe_care_here(player)}}
     pub(crate) fn validate_life(&self)->Result<(),String> {
         self.validate_making()?;
         self.validate_crafting()?;
@@ -65,6 +68,7 @@ impl World {
         self.validate_water()?;
         self.validate_home()?;
         self.validate_apothecary()?;
+        self.validate_medicine()?;
         self.validate_leisure()
     }
 }

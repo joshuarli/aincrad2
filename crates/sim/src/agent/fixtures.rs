@@ -103,11 +103,11 @@ pub(super) fn forge() -> StationQuote { StationQuote { station: Station::Forge, 
 pub(super) fn view() -> Observation {
     let location = LocationId(0);
     Observation { protocol: PROTOCOL_VERSION, run_end: None, time: Clock { day: 0, minute_of_day: T0_MINUTE_OF_DAY },
-        me: SelfStatus { id: PlayerId(0), name: "player".into(), alive: true, level: 3, xp: 0, xp_next: 100, hp: 100, hp_max: 100, fatigue: 0, col: 100, location, knowledge_sales_this_week: 0, quests: Vec::new(), explored_locations: Vec::new(), visited_locations: vec![location], weapon: None, armor: None, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX, conditions: Vec::new(), habits: Vec::new(), sheet: SheetStatus { background: BackgroundId(0), age: 20, comfort_food: ComfortFoodId(0), budget: 0, traits: Vec::new() }, raid: None, making: Default::default(), larder: Default::default(), pack: Default::default(), home: None, heir: None, leisure: Default::default(),
+        me: SelfStatus { medicine: Default::default(), id: PlayerId(0), name: "player".into(), alive: true, level: 3, xp: 0, xp_next: 100, hp: 100, hp_max: 100, fatigue: 0, col: 100, location, knowledge_sales_this_week: 0, quests: Vec::new(), explored_locations: Vec::new(), visited_locations: vec![location], weapon: None, armor: None, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX, conditions: Vec::new(), habits: Vec::new(), sheet: SheetStatus { background: BackgroundId(0), age: 20, comfort_food: ComfortFoodId(0), budget: 0, traits: Vec::new() }, raid: None, making: Default::default(), larder: Default::default(), pack: Default::default(), home: None, heir: None, leisure: Default::default(),
             skills: vec![SkillStatus { slot: 0, skill: SkillId(0), proficiency: Permille::new(800) }], inventory: vec![], party: None,
             policy: Policy { potion_below: Permille::new(300), retreat_below: Permille::new(200), tavern_talk: 1, share: ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk } },
         mind: MindStatus { traits: vec![TraitStatus { kind: TraitId(0), value: Permille::new(600) }, TraitStatus { kind: TraitId(1), value: Permille::new(500) }], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: [].into(), intention: None },
-        here: LocalPerception { location, inn: Some(InnQuote { fee: 0, minutes: 360 }), players: vec![], vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![RouteStatus { to: LocationId(1), minutes: 20 }, RouteStatus { to: LocationId(2), minutes: 30 }], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default() } },
+        here: LocalPerception { location, inn: Some(InnQuote { fee: 0, minutes: 360 }), players: vec![], vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![RouteStatus { to: LocationId(1), minutes: 20 }, RouteStatus { to: LocationId(2), minutes: 30 }], life: LocalLife { care: Default::default(), weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default() } },
         last_outcome: None, beliefs: vec![zone_belief(1, 4), zone_belief(2, 8)], relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None }
 }
 
@@ -155,7 +155,7 @@ pub(super) fn infirmary() -> Content {
 }
 
 pub(super) fn hurt(part: u8, wound: Option<&str>, needs_treatment: bool, treated: bool) -> InjuryStatus {
-    InjuryStatus { part, part_name: "left-arm".into(), wound: wound.map(str::to_owned), severity: if wound.is_some() { 2 } else { 3 }, permanent: wound.is_none(), needs_treatment, treated, prosthetic: None, limb: None, mends: wound.map(|_| SimTime(9000)) }
+    InjuryStatus { open: false, dressing: 0, infected: false, severable: false, part, part_name: "left-arm".into(), wound: wound.map(str::to_owned), severity: if wound.is_some() { 2 } else { 3 }, permanent: wound.is_none(), needs_treatment, treated, prosthetic: None, limb: None, mends: wound.map(|_| SimTime(9000)) }
 }
 
 pub(super) fn raid_planning_fixture() -> (Content, Observation) {
@@ -175,7 +175,7 @@ pub(super) fn raid_planning_fixture() -> (Content, Observation) {
     content.goals[0].methods.push(MethodId(1));
     let mut actor = view();
     actor.me.level = 8;
-    actor.here.players.push(PerceivedPlayer { player: PlayerId(1), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+    actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: PlayerId(1), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
     for (kind, value) in [(3, 120), (4, 1)] {
         actor.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(kind), a: 0, b: 0 }, value, ..zone_belief(0, 0) });
     }

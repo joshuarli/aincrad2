@@ -479,7 +479,7 @@ mod tests {
         assert_eq!(value(&cook, true), 93, "half again to someone who will cook it");
         assert_eq!(value(&cook, false), 62);
         // The angler finds the cook by what they are known to practise, where they are.
-        seller.here.players.push(PerceivedPlayer { player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
+        seller.here.players.push(PerceivedPlayer { hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
         let buyer = |actor: &Observation| asked(actor, &content, |view, content| (catch_buyer(view, content), catch_buyer_location(view, content)));
         assert_eq!(buyer(&seller), (None, None));
         seller.beliefs.push(belief(PLAYER_SKILL, 7, u32::from(COOKING.0), 200));

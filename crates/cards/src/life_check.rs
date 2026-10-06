@@ -21,13 +21,13 @@ use crate::life::{ArmorSlot, Background, Book, Brewing, Card, CastMember, CastTi
 
 pub const STOCKS: [&str; 5] = ["hide", "metal", "wood", "fibre", "bone"];
 pub const CRAFTS: [&str; 5] = ["smithing", "tailoring", "carpentry", "cooking", "mixing"];
-pub const SKILLS: [&str; 9] = ["smithing", "tailoring", "carpentry", "cooking", "mixing", "fishing", "searching", "combat", "first-aid"];
+pub const SKILLS: [&str; 10] = ["smithing", "tailoring", "carpentry", "cooking", "mixing", "fishing", "searching", "combat", "first-aid", "foraging"];
 /// The made parts other recipes ask for.
 pub const PARTS: [&str; 5] = ["haft", "grip", "fittings", "cask", "pot"];
 pub const RARITIES: [&str; 5] = ["poor", "common", "uncommon", "rare", "epic"];
 pub const FOOD_GROUPS: [&str; 11] = ["fish", "red-meat", "fowl", "greens", "mushroom", "grain", "dairy", "sweet", "fruit", "spice", "bait"];
 pub const SAVOURS: [&str; 6] = ["fish", "red-meat", "greens", "sweet", "grain", "dairy"];
-pub const CONDITION_SLOTS: [&str; 5] = ["meal", "drink", "stimulant", "mood", "sleep"];
+pub const CONDITION_SLOTS: [&str; 7] = ["meal", "drink", "stimulant", "mood", "sleep", "bleeding", "infection"];
 pub const FEATURES: [&str; 14] = ["bath", "kitchen", "larder", "cellar", "forge", "bench", "loom", "still", "curing-rack", "garden", "shopfront", "dock", "view", "stable"];
 pub const FURNISHING_KINDS: [&str; 12] = ["bed", "bedding", "table", "chairs", "lamp", "rug", "shelf", "stove", "tub", "curtains", "chest", "mantel-piece"];
 pub const WEATHER: [&str; 7] = ["clear", "overcast", "rain", "fog", "snow", "wind", "heat"];

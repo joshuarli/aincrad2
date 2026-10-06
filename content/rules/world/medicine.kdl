@@ -1,0 +1,352 @@
+pack "world"
+
+// Medicine: wounds that stay open until someone dresses them, what a dressing is worth,
+// how a wound goes bad, bleeding out, tending for pay, and foraging.
+
+medicine "rules" {
+    // A wound that broke the skin is open until someone dresses it. A dressing has a
+    // quality from 1 (crude) to 5 (fine): 1, and one more for every three points. A point
+    // for each level of first aid in the hand that did it (none for an untrained hand,
+    // five at most); the points of what it was done with (a bandage two, a medkit four,
+    // one more or fewer for each grade it was made above or below plain, nothing for
+    // bare hands and torn cloth); and the points of where it was done.
+    quality hand=1 step=3 per-grade=1
+    // In the middle of a fight nothing is done well. A town has clean water and a table;
+    // a practice has everything laid out.
+    place "fight" -2
+    place "road" 0
+    place "town" 2
+    place "practice" 3
+    // How long a wound takes, in permille of its days, by how it is dressed: left open,
+    // then crude to fine. An open gash takes eight days and a half where a soundly
+    // dressed one takes six and a finely dressed one under five.
+    mends 1400 1250 1100 1000 900 800
+    // A stump, or any wound that will never mend, has closed over after ten days by
+    // the same measure, and cannot go bad after that.
+    close-days 10
+    // The chance each day, in permille, that an open wound goes bad, by how it is
+    // dressed, and how much that grows for every day it has stayed so. Left open: 6%
+    // the first day and 4% more each day after. Crudely dressed: 3% and 1% more a day.
+    // Soundly dressed or better it does not grow, and is under half a percent.
+    chance 60 30 12 4 2 1
+    rise 40 10 2 0 0 0
+    // A light wound is half as likely to go bad as a serious one, a grave one more than
+    // half again as likely.
+    severity 500 1000 1600
+    // What made the wound. Teeth and tusks carry what they last ate; a kobold's blade
+    // is never cleaned; a sting or a thorn leaves something in the flesh; and standing
+    // water gets into everything.
+    foul creature="beast" share=1400 word="a bite"
+    foul creature="kobold" share=1700 word="a fouled blade"
+    foul creature="insect" share=1200 word="a sting"
+    foul creature="plant" share=1200 word="a thorn"
+    foul place="Sunken Spider Den" share=1500 word="standing water"
+    // An infection worsens by stages, each a condition that becomes the next when it
+    // runs out. When a stage runs out the body may throw the infection off unaided
+    // (throws-off, permille, more for whoever mends fast); a treatment ends the stage if
+    // its dressing is at least cures-at; and fee is what a town's healer adds to a visit
+    // for ending it. An inflamed wound is ended by any hand with a medkit or by a
+    // poultice. A fever wants a practised hand in a clean place. Sepsis wants a medic at
+    // the top of the trade, or the town's healer and a heavy purse.
+    stage "inflamed" throws-off=250 cures-at=2 fee=60
+    stage "fevered" throws-off=120 cures-at=4 fee=200
+    stage "septic" throws-off=50 cures-at=5 fee=500
+    poultice-cures 1
+    // Sepsis that runs its time kills. In a limb it has two chances in five of taking
+    // the limb and leaving the life. A treatment that cannot end sepsis in a limb takes
+    // the limb off, which always saves the rest.
+    rot-limb 400
+    // Whoever leaves a fight with a part cut off and its stump unbound, or with an open
+    // wound that loses three blood or more at each upkeep and will not clot, is bleeding
+    // out: three hours with all their blood, less by the share of it already lost, never
+    // under half an hour. When that runs out they die, unless someone has stopped it.
+    bleeding-out "bleeding-out" minutes=180 floor=30 heavy=3
+    // Every town and village has a healer, who dresses soundly, ends any infection, and
+    // is dear: sixty col to be seen, forty more to stop a bleed, and the stage's fee to
+    // end an infection.
+    town-healer quality=3 visit=60 staunch=40
+    // A medic who keeps a practice charges seven tenths of that. Opening one asks for
+    // the skill in a slot.
+    practice share=700 level=1
+    // Foraging. An hour off the path finds one and a half things; twice that at full
+    // reach in the skill, and a tenth more for each level of first aid, since a medic
+    // knows what they are looking for. An hour teaches twelve. A forager keeps to the
+    // edges and meets half of what a hunter would. For the time an exploring takes, a
+    // forager in a place where something grows has half again an explorer's chance of
+    // each hidden way out of it: they are the ones who leave the path.
+    forage per-hour=1500 skill=1000 aid=100 gain=12 encounters=500 discovery=1500
+}
+
+condition "bleeding-out" {
+    title "Bleeding out"
+    slot "bleeding"
+    describe "A part is gone or a deep wound runs, and nobody has bound it. Strength goes with the blood. Unless someone stops it before this runs out, it kills."
+    lasts-minutes 180
+    modifier stat="fatigue-rate" kind="scale" amount=1000
+    modifier stat="might" kind="flat" amount=-2
+    modifier stat="agility" kind="flat" amount=-2
+    in-a-fight "Weak and slow with the blood that has gone."
+}
+
+condition "inflamed" {
+    title "Inflamed"
+    slot "infection"
+    describe "A wound has gone bad: hot, swollen and red at the edges. It tires its bearer and nothing on them mends as it should. Cleaned and dressed properly, or drawn with a poultice, it ends here; left two days it becomes a fever."
+    lasts-minutes 2880
+    modifier stat="fatigue-rate" kind="scale" amount=200
+    modifier stat="mending-rate" kind="scale" amount=-300
+    then "fevered"
+}
+
+condition "fevered" {
+    title "Fevered"
+    slot "infection"
+    describe "The infection is in the blood. Shivering, slow and weak: everything tires them, rest gives little back, and they fight worse. A practised hand in a clean place can still end it; left two days more it becomes sepsis."
+    lasts-minutes 2880
+    modifier stat="fatigue-rate" kind="scale" amount=600
+    modifier stat="rest-rate" kind="scale" amount=-300
+    modifier stat="hp-recovery" kind="scale" amount=-400
+    modifier stat="mending-rate" kind="scale" amount=-600
+    modifier stat="might" kind="flat" amount=-1
+    modifier stat="agility" kind="flat" amount=-1
+    modifier stat="perception" kind="flat" amount=-1
+    in-a-fight "Shivering and slow: weaker, clumsier and later to see a blow coming."
+    then "septic"
+}
+
+condition "septic" {
+    title "Septic"
+    slot "infection"
+    describe "The wound is rotting and the body is losing. Barely able to stand. Within a day and a half it takes the limb or the life, unless the best of medics or a town's healer ends it, or the limb is taken off first."
+    lasts-minutes 2160
+    modifier stat="fatigue-rate" kind="scale" amount=1000
+    modifier stat="rest-rate" kind="scale" amount=-600
+    modifier stat="hp-recovery" kind="scale" amount=-800
+    modifier stat="mending-rate" kind="scale" amount=-1000
+    modifier stat="might" kind="flat" amount=-2
+    modifier stat="agility" kind="flat" amount=-2
+    modifier stat="endurance" kind="flat" amount=-2
+    modifier stat="will" kind="flat" amount=-1
+    in-a-fight "Barely standing: weak, slow and soon spent."
+}
+
+verb "forage" {
+    kind "action"
+    resolver "forage"
+    describe "Go off the path for some hours after what grows in the field you are in: herbs, mushrooms, honey, whatever the place has. Fewer encounters than a hunt, and a better chance than exploring of coming on a hidden way out."
+    min-minutes 60
+    max-minutes 360
+    fatigue-per-hour 60
+    learns "zone-danger" "zone-material" "location-exists"
+    chronicle "forage" "forage-found" "discovery" "death" "saved" "retreated" "loot-after-death"
+}
+
+verb "practise" {
+    kind "act"
+    resolver "practise"
+    describe "Open a practice in the town you are in, in place of any you kept elsewhere, or close the one you keep. While you are in the town, anyone there may be tended by you for your fee."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "practice-opened" "practice-closed"
+}
+
+chronicle "wound-infected" {
+    significance 500
+    template "{p0} carried {injury} that went bad at {loc}."
+}
+
+chronicle "infection-worsened" {
+    significance 450
+    template "The infection {p0} carried grew worse at {loc}, untreated."
+}
+
+chronicle "infection-cured" {
+    significance 300
+    template "The infection {p0} carried was ended at {loc}."
+}
+
+chronicle "infection-cured-by" {
+    significance 500
+    template "{p0} ended the infection {p1} carried, at {loc}."
+}
+
+chronicle "limb-taken" {
+    significance 800
+    template "A wound {p0} carried was past saving: at {loc} the limb was taken off to save the rest, leaving {injury}."
+}
+
+chronicle "limb-taken-by" {
+    significance 850
+    template "A wound {p1} carried was past saving: at {loc} {p0} took the limb off to save the rest, leaving {injury}."
+}
+
+chronicle "limb-lost-to-rot" {
+    significance 800
+    template "Nobody treated the wound {p0} carried, and at {loc} it took the limb: {injury}."
+}
+
+chronicle "died-of-infection" {
+    significance 900
+    template "Nobody ended the infection {p0} carried, and at {loc} it killed them."
+}
+
+chronicle "bled-out" {
+    significance 950
+    template "{p0} bled out at {loc} with nobody to bind the wound in time."
+}
+
+chronicle "bleeding-stopped" {
+    significance 500
+    template "{p0} was bleeding out at {loc}, and it was stopped in time."
+}
+
+chronicle "bleeding-stopped-by" {
+    significance 750
+    template "{p1} was bleeding out at {loc}, and {p0} stopped it in time."
+}
+
+chronicle "tended-self" {
+    significance 50
+    template "{p0} saw to their own wounds at {loc}."
+}
+
+chronicle "patient-seen" {
+    significance 150
+    template "{p0} saw {p1} at their practice in {loc}, for {value} col."
+}
+
+chronicle "healer-visited" {
+    significance 100
+    template "{p0} was seen by the healer of {loc}, for {value} col."
+}
+
+chronicle "practice-opened" {
+    significance 500
+    template "{p0} opened a practice at {loc}."
+}
+
+chronicle "practice-closed" {
+    significance 150
+    template "{p0} closed the practice they kept at {loc}."
+}
+
+chronicle "forage" {
+    significance 0
+    template "{p0} went off the path at {loc} after what grows there."
+}
+
+chronicle "forage-found" {
+    significance 600
+    template "Off the path after herbs, {p0} came on a way to {loc} that nobody had shown them."
+}
+
+template "biography-wound-infected" {
+    text "Carried {injury} that went bad in {location}."
+    many "Had a wound go bad {times} in all."
+}
+template "biography-limb-taken" {
+    text "Had a limb taken off in {location} to save the rest: {injury}."
+}
+template "biography-limb-taken-by" {
+    text "Had a limb taken off by {other} in {location} to save the rest: {injury}."
+}
+template "biography-took-limb" {
+    text "Took a limb off {other} in {location} to save their life."
+}
+template "biography-limb-lost-to-rot" {
+    text "Left a wound untreated until it took the limb, in {location}: {injury}."
+}
+template "biography-died-of-infection" {
+    text "Died in {location} of a wound nobody treated."
+}
+template "biography-bled-out" {
+    text "Bled out in {location} with nobody to bind the wound."
+}
+template "biography-bleeding-stopped" {
+    text "Was bleeding out in {location} and got it stopped in time."
+}
+template "biography-bleeding-stopped-by" {
+    text "Was bleeding out in {location}, and {other} stopped it."
+}
+template "biography-stopped-bleeding" {
+    text "Stopped {other} bleeding out in {location}."
+    many "Stopped {other} bleeding out in {location}, {times} in all."
+}
+template "biography-infection-cured-by" {
+    text "Had an infection ended by {other} in {location}."
+}
+template "biography-cured-infection" {
+    text "Ended an infection {other} carried, in {location}."
+    many "Ended an infection {other} carried, in {location}, {times} in all."
+}
+template "biography-practice-opened" {
+    text "Opened a practice in {location}."
+}
+template "biography-patient-seen" {
+    text "Saw {other} at the practice in {location}."
+    many "Saw {other} at the practice in {location}, {times} in all."
+}
+template "biography-forage-found" {
+    text "Found a way to {location} while off the path after herbs."
+}
+
+// The medic: someone who holds to the people they go out with and would sooner mend
+// than kill. In a party they are its medic; in a town they keep a practice and go out
+// for what the shelf is made from.
+consideration "can-slot-first-aid" {
+    input "can-slot"
+    argument "first-aid"
+    curve "boolean-gate"
+    weight 0
+}
+
+consideration "medic-interest" {
+    input "trait"
+    argument "loyalty"
+    curve "specialist-interest"
+    weight 0
+}
+
+consideration "medic-motivation" {
+    input "trait"
+    argument "loyalty"
+    curve "linear"
+    weight 1200
+}
+
+consideration "medic-care" {
+    input "trait"
+    argument "sociability"
+    curve "linear"
+    weight 600
+}
+
+consideration "medic-experience" {
+    input "proficiency"
+    argument "first-aid"
+    curve "linear"
+    weight 900
+}
+
+consideration "medic-slot-cost" {
+    input "slot-switch-cost"
+    argument "first-aid"
+    curve "slot-cost"
+    weight 500
+}
+
+career "medic" {
+    slot "first-aid"
+    goal "keep-company" weight=800
+    goal "earn-col" weight=500
+    goal "stay-safe" weight=400
+    consider "can-slot-first-aid" gate=#true
+    consider "medic-interest" gate=#true
+    consider "medic-motivation"
+    consider "medic-care"
+    consider "medic-experience"
+    consider "medic-slot-cost"
+    consider "at-home-here"
+}

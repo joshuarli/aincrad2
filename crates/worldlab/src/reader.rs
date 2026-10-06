@@ -179,8 +179,17 @@ impl Reader<'_> {
             lines.push(format!("Injuries: {}",each(&me.injuries,|injury|{
                 let what=match &injury.wound {Some(wound)=>format!("{wound} on the {} (part {})",injury.part_name,injury.part),None=>format!("the {} gone (part {})",injury.part_name,injury.part)};
                 let mends=if injury.permanent {"permanent".to_owned()} else {injury.mends.map_or_else(||"mending".to_owned(),|at|format!("mends day {}",at.day()))};
-                format!("{what}, {mends}{}{}",if injury.needs_treatment&&!injury.treated {", untreated"} else {""},injury.prosthetic.map_or(String::new(),|item|format!(", made part item {}",item.0)))
+                let dressed=if injury.open {format!(", {}",a2_sim::life::medicine::dressing_word(injury.dressing))} else {String::new()};
+                format!("{what}, {mends}{}{dressed}{}{}",if injury.needs_treatment&&!injury.treated {", untreated"} else {""},if injury.infected {", gone bad"} else {""},injury.prosthetic.map_or(String::new(),|item|format!(", made part item {}",item.0)))
             })));
+        }
+        let medicine=&me.medicine;
+        if medicine.hand>0||medicine.kit.is_some()||medicine.practice.is_some() {
+            let mut parts=Vec::new();
+            if medicine.hand>0 {parts.push(format!("first aid at {} of 5",medicine.hand));}
+            if let Some(kit)=&medicine.kit {parts.push(format!("{} dressings left in the open {}",kit.qty,self.kind(kit.kind)));}
+            if let Some(at)=medicine.practice {parts.push(format!("a practice kept in {}",self.place(at)));}
+            lines.push(format!("Medicine: {}",parts.join(" · ")));
         }
         if !me.inventory.is_empty() {
             lines.push(format!("Pack: {}",each(&me.inventory,|entry|match entry.item {
@@ -305,7 +314,14 @@ impl Reader<'_> {
         }
         if !housing.estate.is_empty() {lines.push(format!("From cleared homes: {}",each(&housing.estate,|lot|format!("{}{} ×{} at {} col each from vendor {}",self.kind(lot.kind),lot.item.map_or(String::new(),|item|format!(" (item {})",item.0)),lot.qty,lot.price,lot.vendor.0))));}
         if !here.players.is_empty() {lines.push(format!("People: {}",each(&here.players,|seen|format!("{} level {}{}{}",self.who(seen.player),seen.level,seen.weapon.as_ref().map_or(String::new(),|weapon|format!(" with {}{}",self.kind(weapon.kind),if weapon.plus>0 {format!(" +{}",weapon.plus)} else {String::new()})),
-            if seen.missing_parts.is_empty() {String::new()} else {format!(", in want of {}",seen.missing_parts.iter().map(|kind|self.kind(*kind)).collect::<Vec<_>>().join(" and "))}))));}
+            if seen.missing_parts.is_empty() {String::new()} else {format!(", in want of {}",seen.missing_parts.iter().map(|kind|self.kind(*kind)).collect::<Vec<_>>().join(" and "))}+&hurt_words(seen.hurt)))));}
+        let care=&here.life.care;
+        if care.healer.is_some()||!care.practices.is_empty() {
+            let fees=|quote:&a2_protocol::CareQuote|format!("{} col a visit, {} more to stop a bleed, {} more to end an infection by its stage",quote.visit,quote.staunch,quote.cures.iter().map(|fee|fee.to_string()).collect::<Vec<_>>().join("/"));
+            let mut offered:Vec<String>=care.healer.iter().map(|quote|format!("the town's healer ({}, {})",a2_sim::life::medicine::dressing_word(quote.quality).replace(" dressed",""),fees(quote))).collect();
+            offered.extend(care.practices.iter().map(|practice|format!("{}'s practice ({})",self.who(practice.medic),fees(&practice.quote))));
+            lines.push(format!("Care: {}",offered.join("; ")));
+        }
         for vendor in &here.vendors {
             lines.push(format!("Vendor {} ({})",self.content().vendors[vendor.vendor.index()].name,vendor.vendor.0));
             if !vendor.stock.is_empty() {lines.push(format!("  sells: {}",each(&vendor.stock,|stock|format!("{} {} col",self.kind(stock.kind),stock.buy_price))));}
@@ -490,4 +506,14 @@ mod tests {
             assert!(line.contains(&named)&&!line.contains(&format!("{named} {:+}",reason.weight)),"a reason is named, and its weight is the trace's to show: {line}");
         }
     }
+}
+
+/// What is plain to see of how someone is hurt, as it follows their name in a list.
+fn hurt_words(hurt:a2_protocol::Hurt)->String {
+    let mut out=String::new();
+    if hurt.bleeding {out.push_str(", bleeding out");}
+    if hurt.infection>0 {out.push_str(&format!(", infected (stage {})",hurt.infection));}
+    if hurt.open>0 {out.push_str(&format!(", {} open wound{} ({})",hurt.open,if hurt.open==1 {""} else {"s"},a2_sim::life::medicine::dressing_word(hurt.dressing)));}
+    if hurt.unset {out.push_str(", a wound unset");}
+    out
 }
