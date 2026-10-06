@@ -12,12 +12,6 @@ pub(crate) fn carried(view: &AgentView<'_>, kind: ItemKindId) -> u32 {
     view.me.inventory.iter().filter(|entry| entry.item.is_none() && entry.kind == kind).map(|entry| u32::from(entry.qty)).sum()
 }
 
-/// How much of a stock the person could pay out: what they hold of it, and the bulk they
-/// still carry as the thing it dropped as, at what each is worth.
-pub(crate) fn stock_on_hand(view: &AgentView<'_>, content: &Content, stock: Stock) -> u32 {
-    u32::from(view.me.making.stocks[stock.index()]) + content.materials.iter().filter(|def| def.stock == stock).map(|def| carried(view, def.item) * u32::from(def.worth)).sum::<u32>()
-}
-
 /// The proficiency of a craft the person has slotted.
 pub(crate) fn craft_proficiency(view: &AgentView<'_>, craft: SkillId) -> Option<u16> {
     view.me.skills.iter().find(|slotted| slotted.skill == craft).map(|slotted| slotted.proficiency.get())
@@ -49,12 +43,15 @@ impl Shortfall {
 
 pub(crate) fn shortfall(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> Shortfall {
     let mut short = Shortfall::default();
-    for &(stock, amount) in &recipe.fuel { short.fuel[stock.index()] += u32::from(amount).saturating_sub(stock_on_hand(view, content, stock)); }
+    // Two lines of one stock are owed together.
+    let mut asked = [0u32; 5];
+    for &(stock, amount) in &recipe.fuel { asked[stock.index()] += u32::from(amount); }
+    for stock in Stock::ALL { short.fuel[stock.index()] = asked[stock.index()].saturating_sub(u32::from(view.me.making.stocks[stock.index()])); }
     for part in Part::ALL {
         let asked = recipe.parts.iter().filter(|(needed, _)| needed == part).map(|(_, qty)| u32::from(*qty)).sum::<u32>() + u32::from(*part == Part::Cask && recipe.needs_cask);
         short.other += asked.saturating_sub(u32::from(view.me.making.parts[part.index()]));
     }
-    for &(key, qty) in &recipe.keys { short.other += u32::from(qty).saturating_sub(carried(view, key)); }
+    short.other += bill_short(view, content, &recipe.keys).iter().map(|(_, missing)| u32::from(*missing)).sum::<u32>();
     if content.asks_tempering_key(recipe) && tempering_key(view, content).is_none() { short.other += 1; }
     if !recipe.ingredients.is_empty() && crate::life::crafting::ingredients_from(content, &view.me.larder.pantry, &|kind| u16::try_from(carried(view, kind)).unwrap_or(u16::MAX), recipe).is_err() {
         // Which line is short does not matter to a decision: the dish cannot be made yet.
@@ -101,6 +98,14 @@ pub(crate) fn station_here(view: &AgentView<'_>, station: Station) -> Option<u32
     quoted(station).or_else(|| if station == Station::Campfire { quoted(Station::Kitchen) } else { None })
 }
 
+/// Whether the person could pay for the hours a recipe takes at the station for it where
+/// they stand, out of their own purse and `advance`: what an order for the work pays,
+/// which its customer advances toward the station when the maker is short. Where no such
+/// station stands there is nothing yet to weigh.
+pub(crate) fn affords_station(view: &AgentView<'_>, recipe: &RecipeDef, advance: u32) -> bool {
+    station_here(view, recipe.station).is_none_or(|fee| u64::from(fee) * u64::from(recipe.minutes.div_ceil(60)) <= u64::from(uncommitted_col(view)) + u64::from(advance))
+}
+
 /// The nearest place the person knows that has a station anyone may use: here if here
 /// has one for them, and otherwise a town the pack's rules give one.
 pub(crate) fn station_town(view: &Deliberation, content: &Content, station: Station) -> Option<LocationId> {
@@ -109,17 +114,32 @@ pub(crate) fn station_town(view: &Deliberation, content: &Content, station: Stat
         .filter_map(|location| route(view, content, location.id).map(|(_, minutes)| (minutes, location.id))).min().map(|(_, location)| location)
 }
 
-/// What a thing of a kind is worth where a shop's price is the measure: the shop's price
-/// for it, or what a tavern asks for a dish.
-pub(crate) fn shop_worth(content: &Content, kind: ItemKindId) -> u32 {
+/// What a shop asks for a thing of a kind, if any shop prices it: its price on a shelf, or
+/// what a tavern asks for a dish.
+fn shop_price(content: &Content, kind: ItemKindId) -> Option<u32> {
     let item = &content.items[kind.index()];
-    if item.buy_price > 0 { return u32::from(item.buy_price); }
-    content.dishes.iter().find(|dish| dish.item == kind).and_then(|dish| dish.price).map_or(u32::from(item.sell_price) * 2, u32::from)
+    if item.buy_price > 0 { return Some(u32::from(item.buy_price)); }
+    content.dishes.iter().find(|dish| dish.item == kind).and_then(|dish| dish.price).map(u32::from).or_else(|| (item.sell_price > 0).then(|| u32::from(item.sell_price) * 2))
 }
 
-/// What a maker asks for a thing they made: under the shop, by the pack's discount.
+/// What a thing of a kind is worth where a shop's price is the measure: the shop's price
+/// for it, and for what no shop prices, what goes into one by the cheapest recipe that
+/// makes it and a shop's margin over that. The margin is the one a maker gives away on
+/// what shops do sell, so a maker who asks the whole worth of such a thing earns as much
+/// over its makings as they forgo elsewhere.
+pub(crate) fn shop_worth(content: &Content, kind: ItemKindId) -> u32 {
+    if let Some(price) = shop_price(content, kind) { return price; }
+    let makings = content.recipes.iter().filter(|recipe| recipe.makes == Made::Item(kind) && recipe.quantity > 0)
+        .map(|recipe| a2_base::fixed::ceil_div(makings_cost(content, recipe), i64::from(recipe.quantity) * i64::from(recipe.servings.unwrap_or(1).max(1)))).min().unwrap_or(0);
+    u32::try_from(mul_div(makings, 1000, i64::from(content.crafting.maker_discount.max(1)))).expect("a worth fits")
+}
+
+/// What a maker asks for a thing they made: under the shop by the pack's discount where
+/// a shop sells its like, and the whole of its worth where none does.
 pub(crate) fn asking_price(content: &Content, kind: ItemKindId, qty: u32) -> u32 {
-    u32::try_from(mul_div(i64::from(shop_worth(content, kind)) * i64::from(qty), i64::from(content.crafting.maker_discount), 1000).max(1)).expect("a price fits")
+    let worth = i64::from(shop_worth(content, kind)) * i64::from(qty);
+    let asked = if shop_price(content, kind).is_some() { mul_div(worth, i64::from(content.crafting.maker_discount), 1000) } else { worth };
+    u32::try_from(asked.max(1)).expect("a price fits")
 }
 
 /// A made piece the person holds that they neither wear nor wield: something to sell.
@@ -169,6 +189,7 @@ pub(crate) fn choose_recipe<'a>(view: &AgentView<'_>, content: &'a Content, here
     let best = |untaught: bool| craft_recipes(view, content, untaught)
         .filter(|recipe| worth_making(view, content, recipe))
         .filter(|recipe| !here || station_here(view, recipe.station).is_some())
+        .filter(|recipe| affords_station(view, recipe, 0))
         .filter(|recipe| shortfall(view, content, recipe).total() == 0)
         .max_by_key(|recipe| {
             let within = i32::from(recipe.difficulty) <= i32::from(proficiency) + i32::from(content.crafting.grade_step);
@@ -178,18 +199,42 @@ pub(crate) fn choose_recipe<'a>(view: &AgentView<'_>, content: &'a Content, here
     best(false).or_else(|| best(true))
 }
 
-/// What a unit of a stock costs where bulk is bought: the cheapest thing that feeds it,
-/// by what it is worth. Nothing, if nothing the pack sells feeds it.
+/// What a unit of a stock ordinarily costs: what the first town that deals in bulk
+/// charges in an ordinary week. A pack without such a town prices a unit by the cheapest
+/// thing a shop sells that feeds the stock, and at nothing if no shop sells one.
 pub(crate) fn stock_price(content: &Content, stock: Stock) -> i64 {
-    content.materials.iter().filter(|def| def.stock == stock && def.worth > 0)
+    if let Some(market) = content.stock_markets.first() { return i64::from(market.prices[stock.index()]); }
+    content.materials.iter().filter(|def| def.stock == stock && def.worth > 0 && content.items[def.item.index()].buy_price > 0)
         .map(|def| ceil_units(i64::from(content.items[def.item.index()].buy_price), i64::from(def.worth))).min().unwrap_or(0)
 }
 fn ceil_units(total: i64, each: i64) -> i64 { a2_base::fixed::ceil_div(total, each) }
+
+/// What one of a key is worth: its price where it has one, and never less than what an
+/// order for one offers, since no shop sells most keys.
+pub(crate) fn key_worth(content: &Content, key: ItemKindId) -> i64 {
+    let item = &content.items[key.index()];
+    mul_div(i64::from(item.buy_price.max(item.sell_price)), i64::from(content.materials_rules.order_markup), 1000).max(i64::from(content.materials_rules.order_offer))
+}
 
 /// What a recipe's fuel and keys cost where they are bought.
 pub(crate) fn recipe_cost(content: &Content, recipe: &RecipeDef) -> i64 {
     recipe.fuel.iter().map(|&(stock, amount)| stock_price(content, stock) * i64::from(amount)).sum::<i64>()
         + recipe.keys.iter().map(|&(key, qty)| i64::from(content.items[key.index()].buy_price) * i64::from(qty)).sum::<i64>()
+}
+
+/// Everything that goes into one making by a recipe, at what each thing is worth: its
+/// fuel, its parts, its keys at what an order for one offers, and its ingredients at
+/// what a shop asks for them or else gives for them twice over.
+pub(crate) fn makings_cost(content: &Content, recipe: &RecipeDef) -> i64 {
+    let priced = |kind: ItemKindId| { let item = &content.items[kind.index()]; i64::from(if item.buy_price > 0 { item.buy_price } else { item.sell_price.saturating_mul(2) }) };
+    recipe.fuel.iter().map(|&(stock, amount)| stock_price(content, stock) * i64::from(amount)).sum::<i64>()
+        + recipe.parts.iter().map(|&(part, qty)| part_worth(content, part) * i64::from(qty)).sum::<i64>()
+        + recipe.keys.iter().map(|&(key, qty)| key_worth(content, key) * i64::from(qty)).sum::<i64>()
+        + recipe.ingredients.iter().map(|&(need, qty)| i64::from(qty) * match need {
+            IngredientNeed::Item(kind) if content.items[kind.index()].kind == ItemKind::Key => key_worth(content, kind),
+            IngredientNeed::Item(kind) => priced(kind),
+            IngredientNeed::AnyOf(group) => content.ingredients.iter().filter(|def| def.group == group).map(|def| priced(def.item)).filter(|price| *price > 0).min().unwrap_or(0),
+        }).sum::<i64>()
 }
 
 /// A thing to go and get for a recipe the person is short for: the lowest kind that
@@ -247,6 +292,11 @@ pub(crate) fn offer_for(view: &AgentView<'_>, content: &Content, buyer: &Perceiv
     if let Some(ware) = wares(view, content).filter(|ware| matches!(content.items[ware.kind.index()].kind, ItemKind::Armor | ItemKind::Tool)).min_by_key(|ware| ware.item) {
         return one(Good::Item { item: ware.item? }, ware.kind, 1);
     }
+    // A furnishing goes to someone known to hold a home to stand it in.
+    if householder(view, content, buyer.player)
+        && let Some(ware) = wares(view, content).filter(|ware| content.items[ware.kind.index()].kind == ItemKind::Furnishing).min_by_key(|ware| ware.item) {
+        return one(Good::Item { item: ware.item? }, ware.kind, 1);
+    }
     let craft = own_craft(view, content)?;
     if Some(craft) == content.runtime.skill(SkillName::Mixing)
         && let Some(entry) = view.me.inventory.iter().find(|entry| entry.item.is_none() && content.is_draught(entry.kind) && entry.qty > content.population.potion_count) {
@@ -263,17 +313,24 @@ pub(crate) fn offer_for(view: &AgentView<'_>, content: &Content, buyer: &Perceiv
     None
 }
 
+/// Whether someone is believed to hold a home: the town says so of whoever holds a named place.
+fn householder(view: &AgentView<'_>, content: &Content, player: PlayerId) -> bool {
+    fact_kind(content, FactName::DwellingHolder).is_some_and(|kind| view.beliefs.iter().any(|held| held.fact.kind == kind && u32::try_from(held.value).ok() == Some(player.0) && held.confidence.get() >= content.tuning.assumption_confidence))
+}
+
 /// What one of a part is worth: what the cheapest way of making one costs.
 pub(crate) fn part_worth(content: &Content, part: Part) -> i64 {
     content.recipes.iter().filter(|recipe| recipe.makes == Made::Part(part) && recipe.quantity > 0)
         .map(|recipe| a2_base::fixed::ceil_div(recipe_cost(content, recipe), i64::from(recipe.quantity))).min().unwrap_or(0)
 }
 
-/// Whether the person holds anything a maker sells: a piece that is not a furnishing,
-/// parts to spare, and for whoever cooks or mixes, servings or draughts beyond their own.
+/// Whether the person holds anything a maker sells: a piece, which for a furnishing
+/// counts only while somebody here is known to hold a home to stand it in, parts to
+/// spare, and for whoever cooks or mixes, servings or draughts beyond their own.
 pub(crate) fn has_wares(view: &AgentView<'_>, content: &Content) -> bool {
     let Some(craft) = own_craft(view, content) else { return false; };
-    if wares(view, content).any(|ware| content.items[ware.kind.index()].kind != ItemKind::Furnishing) { return true; }
+    let housed = || view.here.players.iter().any(|seen| seen.player != view.me.id && householder(view, content, seen.player));
+    if wares(view, content).any(|ware| content.items[ware.kind.index()].kind != ItemKind::Furnishing || housed()) { return true; }
     if Part::ALL.iter().any(|&part| u32::from(view.me.making.parts[part.index()]) > parts_needed(view, content, part)) { return true; }
     let mixes = Some(craft) == content.runtime.skill(SkillName::Mixing);
     if mixes && view.me.inventory.iter().any(|entry| entry.item.is_none() && content.is_draught(entry.kind) && entry.qty > content.population.potion_count) { return true; }
@@ -289,7 +346,8 @@ enum Lack { Fuel(Stock, u32), Ingredient(IngredientNeed, u32) }
 /// ingredient by line. A line is counted against everything that would do for it, so one
 /// thing wanted by two lines may be found short only when the dish is tried.
 fn first_lack(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> Option<Lack> {
-    if let Some((stock, short)) = shortfall(view, content, recipe).stock() { return Some(Lack::Fuel(stock, short)); }
+    // Where towns deal in bulk by the unit it is bought there, in passing, and never by the piece off a shelf.
+    if let Some((stock, short)) = shortfall(view, content, recipe).stock() { return content.stock_markets.is_empty().then_some(Lack::Fuel(stock, short)); }
     recipe.ingredients.iter().find_map(|&(need, qty)| {
         if matches!(need, IngredientNeed::Item(kind) if content.items[kind.index()].kind == ItemKind::Key) { return None; }
         let fits = |kind: ItemKindId| match need { IngredientNeed::Item(asked) => kind == asked, IngredientNeed::AnyOf(group) => content.food_group(kind) == Some(group) };
@@ -345,13 +403,47 @@ pub(crate) fn supply_run(view: &Deliberation, content: &Content) -> Option<(Loca
     wanted.into_iter().find_map(|(_, lack)| source(lack))
 }
 
-/// The carried thing a maker would go out for: what feeds the stock the next piece
-/// worth making is short of. Only a recipe they know for their career's craft counts,
-/// and only one that lacks nothing but fuel; the one nearest to hand first.
-pub(crate) fn wanted_material(view: &AgentView<'_>, content: &Content) -> Option<ItemKindId> {
+/// The piece a maker would lay fuel in for: of the recipes they follow for their
+/// career's craft that are worth making and lack nothing but fuel, the one nearest to hand.
+pub(crate) fn fuel_wanted<'a>(view: &AgentView<'_>, content: &'a Content) -> Option<&'a RecipeDef> {
     craft_recipes(view, content, false).filter(|recipe| worth_making(view, content, recipe))
         .filter_map(|recipe| { let short = shortfall(view, content, recipe); (short.other == 0 && short.total() > 0).then_some((short.total(), recipe)) })
-        .min_by_key(|(short, recipe)| (*short, recipe.id)).and_then(|(_, recipe)| missing_material(view, content, recipe))
+        .min_by_key(|(short, recipe)| (*short, recipe.id)).map(|(_, recipe)| recipe)
+}
+
+/// The keys a maker's craft would have them hold: for each key a recipe they follow for
+/// their career's craft names, among those worth making, the most any one of them asks.
+/// A key that goes into a dish as its main ingredient is one of them.
+pub(crate) fn craft_keys(view: &AgentView<'_>, content: &Content) -> Vec<(ItemKindId, u16)> {
+    let mut keys = Vec::<(ItemKindId, u16)>::new();
+    for recipe in craft_recipes(view, content, false).filter(|recipe| worth_making(view, content, recipe)) {
+        let cooked = recipe.ingredients.iter().filter_map(|&(need, qty)| match need { IngredientNeed::Item(kind) if content.items[kind.index()].kind == ItemKind::Key => Some((kind, qty)), _ => None });
+        for (key, qty) in recipe.keys.iter().copied().chain(cooked) {
+            match keys.iter_mut().find(|(known, _)| *known == key) { Some((_, most)) => *most = (*most).max(qty), None => keys.push((key, qty)) }
+        }
+    }
+    keys.sort();
+    keys
+}
+
+/// The things a maker would go out for, most wanted first: what feeds the stock the next
+/// piece worth making is short of, and then each key their craft asks for that they do
+/// not hold.
+pub(crate) fn wanted_materials(view: &AgentView<'_>, content: &Content) -> Vec<ItemKindId> {
+    fuel_wanted(view, content).and_then(|recipe| missing_material(view, content, recipe)).into_iter()
+        .chain(craft_keys(view, content).into_iter().filter(|(key, qty)| carried(view, *key) < u32::from(*qty)).map(|(key, _)| key)).collect()
+}
+
+/// The units of each stock a maker lays by for their craft: a stall's worth of the
+/// piece that burns most of it, among the recipes they follow for their career's craft.
+pub(crate) fn craft_stocks(view: &AgentView<'_>, content: &Content) -> [u32; 5] {
+    let mut most = [0u32; 5];
+    for recipe in craft_recipes(view, content, false) {
+        let mut asked = [0u32; 5];
+        for &(stock, amount) in &recipe.fuel { asked[stock.index()] += u32::from(amount); }
+        for stock in 0..5 { most[stock] = most[stock].max(asked[stock]); }
+    }
+    most.map(|asked| asked * u32::from(content.crafting.stock_pieces))
 }
 
 /// Whether a carried kind is what the person's craft is made from: bulk that feeds a
@@ -401,14 +493,15 @@ mod tests {
         let (mut content, mut actor, blade) = smithy();
         assert_eq!(choose_recipe(&subjective(&actor, &mut content), &content, true).map(|recipe| recipe.id), None, "nothing to make it from");
         actor.me.making.stocks[Stock::Hide.index()] = 1;
-        actor.me.inventory.push(InventoryEntry { item: None, kind: HIDE, qty: 1, plus: 0, durability: 0, grade: 0 });
-        assert_eq!(choose_recipe(&subjective(&actor, &mut content), &content, true).map(|recipe| recipe.id), Some(blade), "a hide held and a hide carried are two");
+        assert_eq!(choose_recipe(&subjective(&actor, &mut content), &content, true).map(|recipe| recipe.id), None, "one hide is not two");
+        actor.me.making.stocks[Stock::Hide.index()] = 2;
+        assert_eq!(choose_recipe(&subjective(&actor, &mut content), &content, true).map(|recipe| recipe.id), Some(blade), "bulk is counted by the unit held");
         actor.here.life.stations.clear();
         assert_eq!((choose_recipe(&subjective(&actor, &mut content), &content, true).map(|recipe| recipe.id), choose_recipe(&subjective(&actor, &mut content), &content, false).map(|recipe| recipe.id)), (None, Some(blade)), "no forge here, but one to go to");
         actor.me.inventory.extend([made(7, GOOD), made(8, GOOD)]);
         assert_eq!(choose_recipe(&subjective(&actor, &mut content), &content, false).map(|recipe| recipe.id), None, "two unsold blades are a full stall");
         // Someone of another calling makes nothing for a stall.
-        actor.me.inventory.truncate(1);
+        actor.me.inventory.clear();
         actor.mind.career = Some(CareerId(0));
         assert_eq!(choose_recipe(&subjective(&actor, &mut content), &content, false).map(|recipe| recipe.id), None);
     }

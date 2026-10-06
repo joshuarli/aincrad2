@@ -174,6 +174,22 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     found
 }
 
+/// How many more servings of a thing to eat or drink the person would keep by them if
+/// they were to be had: dishes up to what is kept for the road, and one cup for someone
+/// who takes a cup of a morning and has none by. Nothing else is bought to be kept.
+pub(in crate::agent) fn would_keep(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> u32 {
+    let Some(fare) = content.fare.as_ref() else { return 0; };
+    let kept = |class: ItemKind| view.me.larder.pantry.iter().filter(|held| content.items[held.kind.index()].kind == class).map(|held| u32::from(held.qty)).sum::<u32>();
+    match content.items[kind.index()].kind {
+        ItemKind::Food => u32::from(fare.reserve_meals).saturating_sub(kept(ItemKind::Food)),
+        ItemKind::Drink if content.drinks.iter().any(|drink| drink.item == kind && drink.kind == DrinkKind::Stimulant) => {
+            let takes = habit_level(view, fare.caffeine) >= fare.cup_habit || super::super::trait_value(view, content, TraitName::Ambition) >= i32::from(fare.cup_ambition);
+            u32::from(takes && kept(ItemKind::Drink) == 0)
+        }
+        _ => 0,
+    }
+}
+
 /// What being drunk adds to how readily a proposal is agreed to.
 pub(in crate::agent) fn loosened(view: &AgentView<'_>, content: &Content) -> Option<Reason> {
     let fare = content.fare.as_ref()?;

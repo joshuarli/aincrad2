@@ -93,7 +93,7 @@ pub fn bill_stocks(content:&Content,needs:&[(ItemKindId,u16)])->[u32;5] {
 }
 /// The units of each stock someone keeps back from sale: what the next tempering of
 /// their weapon asks for, or what they have promised to hand over and the work they
-/// have taken on, whichever is more.
+/// have taken on, whichever is more, and beside that what a maker lays by for their craft.
 pub fn stock_kept(view:&AgentView<'_>,content:&Content)->[u32;5] {
     let fuel=|recipe:Option<&a2_content::RecipeDef>|{let mut asked=[0u32;5];for &(stock,amount) in recipe.map_or(&[][..],|recipe|recipe.fuel.as_slice()) {asked[stock.index()]+=u32::from(amount);}asked};
     let own=fuel(crate::agent::craft::next_tempering(view,content));
@@ -107,7 +107,8 @@ pub fn stock_kept(view:&AgentView<'_>,content:&Content)->[u32;5] {
             }
         }
     }
-    std::array::from_fn(|stock|own[stock].max(owed[stock]))
+    let craft=crate::agent::craft::craft_stocks(view,content);
+    std::array::from_fn(|stock|own[stock].max(owed[stock])+craft[stock])
 }
 /// The units of each stock someone holds beyond what they keep back.
 pub fn stock_spare(view:&AgentView<'_>,content:&Content)->[u32;5] {
@@ -335,7 +336,7 @@ impl World {
     /// Whether someone is after a key they do not yet hold enough of, and the order
     /// they would fill with it if that is why: a key promised to someone, asked for by
     /// a quest they have taken, or wanted for the next tempering of their weapon or by
-    /// a recipe they know.
+    /// a recipe they may follow: one they know, or the trade of a craft they have slotted.
     pub fn wants_key(&self,id:PlayerId,kind:ItemKindId)->Option<Option<CommitmentId>> {
         let player=&self.players[id.index()];
         let held=player.inventory.get(&kind).copied().unwrap_or(0);
@@ -351,7 +352,9 @@ impl World {
             None=>self.content.quests.get(quest.index()).is_some_and(|quest|quest.needs==kind&&quest.quantity>held),
         });
         let tempering=self.tempering_asks(id).iter().any(|(asked,qty)|*asked==kind&&*qty>held);
-        let recipe=player.making.recipes.iter().any(|recipe|self.content.recipes[recipe.index()].keys.iter().any(|(asked,qty)|*asked==kind&&*qty>held));
+        let names=|recipe:&a2_content::RecipeDef|recipe.keys.iter().any(|(asked,qty)|*asked==kind&&*qty>held);
+        let recipe=player.making.recipes.iter().any(|recipe|names(&self.content.recipes[recipe.index()]))
+            ||self.content.recipes.iter().any(|recipe|player.slots.contains(&Some(recipe.craft))&&names(recipe)&&self.content.trade_recipe(recipe));
         (asked_by_quest||tempering||recipe).then_some(None)
     }
     /// Who among `members` a key should go to before anyone's turn is asked: the first

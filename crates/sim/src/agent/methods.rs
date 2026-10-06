@@ -493,7 +493,8 @@ pub(super) fn planned_episode_succeeded(view: &AgentView<'_>, intention: &Intent
             BoundStep::Act(Act::Propose { to, proposal, .. }) => return applied_proposal(view, *to, proposal).is_some(),
             BoundStep::Act(_) | BoundStep::Pending { .. } | BoundStep::Attend { .. } => return false,
             BoundStep::Action(action) | BoundStep::Repeat { action, .. } => return match (action, &outcome.action) {
-                (Action::Travel { to }, Action::Travel { .. }) => *to == view.me.location,
+                // A journey of several hops goes well as long as each hop ends where it was headed.
+                (Action::Travel { to }, Action::Travel { to: hop }) => *to == view.me.location || *hop == view.me.location,
                 (Action::Hunt { .. }, Action::Hunt { .. }) => true,
                 (Action::HangOut { .. }, Action::HangOut { .. }) => true,
                 _ => *action == outcome.action,
@@ -897,7 +898,7 @@ mod tests {
     }
 
     #[test]
-    fn a_follower_leaves_to_perform_preferred_ready_commission_work_at_the_same_town() {
+    fn a_follower_leaves_to_perform_ready_commission_work_at_the_same_town_however_little_they_care() {
         let mut content = pack();
         content.tuning.obligation_base = 2000;
         content.tuning.method_margin = 1000;
@@ -915,7 +916,14 @@ mod tests {
         let working = decide(&actor, &content);
         assert!(working.acts.contains(&Act::LeaveParty));
         assert_eq!(working.action, Action::Make { recipe: RecipeId(0), item: Some(ItemId(3)), patient: None, commission: Some(CommitmentId(0)) });
+        // The customer's piece is in the smith's hands: the work is done even by someone
+        // who would not have kept a mere appointment, since nothing else gives it back.
         content.tuning.obligation_base = 0;
+        let grudging = decide(&actor, &content);
+        assert!(grudging.acts.contains(&Act::LeaveParty));
+        assert_eq!(grudging.action, working.action);
+        // Without the piece in hand there is no work to leave for.
+        actor.me.inventory.clear();
         let staying = decide(&actor, &content);
         assert!(!staying.acts.contains(&Act::LeaveParty));
         assert!(matches!(staying.action, Action::Wait { .. }));

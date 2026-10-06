@@ -91,7 +91,7 @@ impl World {
     }
     pub(crate) fn day_making(&mut self) {self.smiths_say_what_a_tempering_needs();}
     pub(crate) fn spawn_making(&mut self,_player:PlayerId) {}
-    pub(crate) fn death_making(&mut self,dead:PlayerId) {self.books_after_death(dead);}
+    pub(crate) fn death_making(&mut self,dead:PlayerId) {self.books_after_death(dead);self.batches_after_death(dead);}
     /// The chests a search of the place may find, and whatever else lies about it.
     pub(crate) fn explore_making(&mut self,player:PlayerId,location:LocationId,episode:EpisodeId) {self.search_place(player,location,episode);}
     pub(crate) fn validate_making(&self)->Result<(),String> {

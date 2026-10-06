@@ -3,7 +3,9 @@ pack "world"
 // The makers besides the smith. Each is the smith's pattern with another craft and
 // another temperament drawn to it: practise, take orders, make for the stall and sell.
 // As the smith is greedy and keeps to themself, each has a second leaning that tells
-// them from the others their first one draws.
+// them from the others their first one draws. A tailor, a carpenter and a cook are town
+// trades as the smith is, and whoever is at home here turns to one as readily as to
+// the forge or the counter. The brewer is drawn by missing home and is left out of that.
 
 career "tailor" {
     slot "tailoring"
@@ -15,6 +17,7 @@ career "tailor" {
     consider "tailor-patience"
     consider "tailor-experience"
     consider "tailor-slot-cost"
+    consider "at-home-here"
 }
 
 career "carpenter" {
@@ -27,6 +30,7 @@ career "carpenter" {
     consider "carpenter-contentment"
     consider "carpenter-experience"
     consider "carpenter-slot-cost"
+    consider "at-home-here"
 }
 
 career "cook" {
@@ -40,6 +44,7 @@ career "cook" {
     consider "cook-care"
     consider "cook-experience"
     consider "cook-slot-cost"
+    consider "at-home-here"
 }
 
 career "brewer" {

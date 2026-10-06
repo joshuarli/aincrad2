@@ -212,7 +212,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
     let preferred = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
         .filter_map(|commitment| {
             let score = obligation_score(view, content, commitment, alternative);
-            if !score.due || score.keep < score.alternative { return None; }
+            if !score.due || score.keep < score.alternative && commission_work(view, content, commitment).is_none() { return None; }
             attend(view, content, commitment.id).map(|chosen| (score.keep, commitment, chosen))
         }).min_by_key(|(keep, commitment, _)| (std::cmp::Reverse(*keep), commitment.id));
     if let Some((_, commitment, chosen)) = preferred
@@ -647,11 +647,13 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
     let (mut essential, offers): (Vec<_>, Vec<_>) = acts.into_iter().partition(|act| !matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. }));
     assert!(essential.len() <= MAX_ACTS_PER_TURN, "planned act prefix exceeds shared turn budget");
     let (mut joining, mut taking_work) = (false, false);
+    // Someone about to do work they took an order for goes nowhere with anyone until it is done.
+    let at_work = matches!(action, Action::Make { commission: Some(_), .. });
     for message in view.inbox.iter() {
         if essential.len() == MAX_ACTS_PER_TURN { break; }
         if let MessageContent::Proposal(proposal) = &message.content {
             let group_invitation = matches!(proposal, Proposal::PartyInvite | Proposal::Meet { .. } | Proposal::Escort { .. });
-            let accept = proposal_score(view, content, message, proposal).accept && (!group_invitation || !joining);
+            let accept = proposal_score(view, content, message, proposal).accept && (!group_invitation || !joining && !at_work);
             if accept && group_invitation { joining = true; }
             if accept && matches!(proposal, Proposal::Commission { .. }) { taking_work = true; }
             essential.push(Act::Reply { message: message.id, accept });
@@ -761,8 +763,14 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         return finish_decision(view, content, acts, action, capture, false);
     }
     if group_follower(view) && !acts.contains(&Act::LeaveParty) {
-        // Someone who follows still sees to themself in passing; where they go is the leader's to say.
+        // Someone who follows still sees to themself in passing, and does what their own plan
+        // has them do where they stand before it next takes them anywhere: a purchase or an
+        // offer waits on nobody. Where they go is the leader's to say.
         let _ = super::life::upkeep(view, content, &mut acts);
+        let mut own = Vec::new();
+        let _ = next_action(view, content, &mut own);
+        let room = MAX_ACTS_PER_TURN.saturating_sub(acts.len());
+        acts.extend(own.into_iter().take(room));
         return finish_decision(view, content, acts, Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, capture, false);
     }
     if emergency(view, content) || needs_rest {
@@ -785,9 +793,13 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     let alternative = view.mind.intention.as_ref().map_or(0, |i| i.utility);
     let mut due: Vec<_> = view.commitments.iter().filter(|c| matches!(c.state, CommitmentState::Accepted | CommitmentState::Active))
         .map(|c| (c, obligation_score(view, content, c, alternative))).filter(|(_, score)| score.due).collect();
-    due.sort_by_key(|(c, score)| (std::cmp::Reverse(score.keep), c.id));
+    // Work taken on with the customer's piece and materials already in hand is done first,
+    // whatever else the day had in it: it is no longer a meeting to be weighed, and a
+    // meeting kept in the same hours is kept by being there once the work is done.
+    let in_hand: Vec<CommitmentId> = due.iter().filter(|(c, _)| commission_work(view, content, c).is_some()).map(|(c, _)| c.id).collect();
+    due.sort_by_key(|(c, score)| (!in_hand.contains(&c.id), std::cmp::Reverse(score.keep), c.id));
     for (commitment, score) in due {
-        if score.keep >= score.alternative {
+        if score.keep >= score.alternative || in_hand.contains(&commitment.id) {
             if let Some(action) = attend(view, content, commitment.id) { return finish_decision(view, content, acts, action, capture, false); }
         } else if commitment.window.as_ref().is_some_and(|w| now(view) < w.start) {
             acts.push(Act::Withdraw { commitment: commitment.id });
@@ -980,7 +992,7 @@ mod tests {
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::UpgradeMaterialSourceUnavailable, None), 0);
         assert_eq!(actor.mind.intention.as_ref().unwrap().method, MethodId(0));
         assert_eq!(decide(&actor, &content).action, Action::Hunt { hours: 1 });
-        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 1, plus: 0, durability: 0, grade: 0 });
+        actor.me.making.stocks[a2_base::Stock::Hide.index()] = 1;
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::UpgradeMaterialSourceUnavailable, None), 0);
         assert_eq!(location_selector(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Selector::UpgradeMaterialZone), None);
     }

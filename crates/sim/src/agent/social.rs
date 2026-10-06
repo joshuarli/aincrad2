@@ -7,9 +7,10 @@ pub(super) fn score_input(value: i64) -> i32 {
     i32::try_from(value.clamp(i64::from(i32::MIN), i64::from(i32::MAX))).expect("bounded curve input")
 }
 
-/// What a piece is worth: a shop's price for its kind, and what tempering it this far costs.
+/// What a piece is worth: a shop's price for its kind, or for what no shop sells what
+/// goes into making one, and what tempering it this far costs.
 pub(super) fn equipment_value(content: &Content, kind: ItemKindId, plus: u8) -> i64 {
-    (1..=plus).filter_map(|step| content.tempering(step)).map(|recipe| recipe_cost(content, recipe)).sum::<i64>() + i64::from(content.items[kind.index()].buy_price)
+    (1..=plus).filter_map(|step| content.tempering(step)).map(|recipe| recipe_cost(content, recipe)).sum::<i64>() + i64::from(shop_worth(content, kind))
 }
 
 /// What a piece offered to the person is worth to them: all of it if they would wear or
@@ -35,12 +36,16 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
     bundle.goods.iter().map(|g| match g {
         Good::Col { amount } => i64::from(*amount),
         Good::Stock { stock, amount } => stock_price(content, *stock) * i64::from(*amount),
-        // Graded things are worth what a vendor pays for them, more for an ingredient coming to a cook;
-        // food and drink offered to someone already provided for are worth nothing to them.
+        // Graded things are worth what a vendor pays for them, more for an ingredient coming to a cook.
+        // Food and drink offered to someone who would otherwise buy its like are worth what a shop
+        // asks for that, and to someone already provided for they are worth nothing.
         Good::Graded { kind, grade, qty } => {
             let class = content.items[kind.index()].kind;
-            let provided = incoming && matches!(class, ItemKind::Food | ItemKind::Drink) && view.me.larder.pantry.iter().any(|held| content.items[held.kind.index()].kind == class);
-            if provided { 0 } else { life::water::graded_value(&Deliberation::new(view, content), content, *kind, *grade, *qty, incoming) }
+            if incoming && matches!(class, ItemKind::Food | ItemKind::Drink) {
+                let wanted = life::larder::would_keep(view, content, *kind).min(u32::from(*qty));
+                return i64::from(shop_worth(content, *kind)) * i64::from(wanted);
+            }
+            life::water::graded_value(&Deliberation::new(view, content), content, *kind, *grade, *qty, incoming)
         }
         // A part is worth what the cheapest way of making one costs; one offered is worth that only as far as the person's own craft wants more of it.
         Good::Parts { part, qty } => {
@@ -233,7 +238,9 @@ pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &I
         Proposal::PartyInvite if view.me.party.is_some() || view.me.raid.is_some() => i32::from(content.tuning.proposal_threshold) + 1000,
         Proposal::Friend if edge.is_some_and(|edge| edge.friend) => i32::from(content.tuning.proposal_threshold) + 1000,
         // Work the person could not do is not work they should promise.
-        Proposal::Commission { recipe, .. } if content.recipes.get(recipe.index()).is_none_or(|recipe| !can_follow(view, content, recipe)) => 1000,
+        // Nor is work whose hours at the station neither they nor what the order pays could cover.
+        Proposal::Commission { recipe, payment, .. } if content.recipes.get(recipe.index()).is_none_or(|recipe| !can_follow(view, content, recipe)
+            || !affords_station(view, recipe, payment.goods.iter().filter_map(|good| if let Good::Col { amount } = good { Some(*amount) } else { None }).sum())) => 1000,
         Proposal::RaidSignup { .. } => 1000 - trait_value(view, content, TraitName::Boldness),
         Proposal::Escort { to, .. } => zone_danger(view, content, *to).map_or(0, |d| (d - i32::from(view.me.level)).max(0) * 100),
         // An order for a key that is not in hand is only worth taking by someone who knows where to get one.
@@ -519,7 +526,7 @@ mod tests {
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
         actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(1), qty: 1, plus: 0, durability: 100, grade: 0 });
-        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0, grade: 0 });
+        actor.me.making.stocks[a2_base::Stock::Hide.index()] = 4;
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
         actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
@@ -541,7 +548,7 @@ mod tests {
         assert_eq!(decide(&actor, &content).action, Action::Make { recipe: RecipeId(0), item: Some(ItemId(3)), patient: None, commission: Some(CommitmentId(0)) });
         actor.commitments[0].obligations[0].state = ObligationState::Kept;
         actor.me.inventory[0].plus = 1;
-        actor.me.inventory[1].qty = 0;
+        actor.me.making.stocks[a2_base::Stock::Hide.index()] = 0;
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
         actor.me.location = actor.commitments[0].location.unwrap();
         actor.here.location = actor.me.location;

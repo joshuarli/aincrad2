@@ -499,6 +499,7 @@ impl World {
         // Final-grace attendance precedes no-show penalties even when the
         // deadline event was queued before the formation event at this time.
         if matches!(self.commitments[id.index()].proposal,Proposal::RaidSignup {..}) {self.open_commitment(id);}else{self.settle_one(id);}
+        if matches!(self.commitments[id.index()].proposal,Proposal::Commission {..}) {self.wind_up_commission(id);}
         if matches!(self.commitments[id.index()].proposal,Proposal::Outing {..}|Proposal::Spar {..}) {self.leisure_deadline(id);}
         let c=self.commitments[id.index()].clone();
         if c.phase!=CPhase::Open{return;}
@@ -513,6 +514,39 @@ impl World {
             };
             self.terminal_obligation(id,i,status);
         }
+    }
+
+    /// An order runs out with the customer's things still at the maker's. Nothing of the
+    /// customer's stays there: work that was done is left for them and paid for as it
+    /// would have been had they come for it, and where the work was never done, the
+    /// piece and whatever else was handed over and is still held go back to them. The
+    /// two need not be standing together for this; the day agreed is the end of it.
+    fn wind_up_commission(&mut self,id:CommitmentId) {
+        let c=self.commitments[id.index()].clone();
+        if c.phase!=CPhase::Open||c.obligations[0].status!=OStatus::Met {return;}
+        let (customer,maker)=(c.created_by,c.recipient);
+        if !self.players[customer.index()].is_alive()||!self.players[maker.index()].is_alive() {return;}
+        if c.obligations[1].status==OStatus::Met {
+            if c.obligations[2].status==OStatus::Pending {
+                match c.obligations[2].duty.clone() {
+                    Duty::ReturnItem(item) if self.items[item.index()].owner==ItemOwner::Player(maker)&&self.players[customer.index()].unique_items.len()<16=>{self.transfer_item(item,ItemOwner::Player(customer));self.terminal_obligation(id,2,OStatus::Met);}
+                    Duty::Give(bundle) if self.validate_bundle(maker,&bundle).is_ok()&&self.bundle_fits(customer,&bundle,None)=>{self.move_bundle(maker,customer,&bundle);self.terminal_obligation(id,2,OStatus::Met);}
+                    _=>{}
+                }
+            }
+            if self.commitments[id.index()].obligations[2].status==OStatus::Met&&c.obligations[3].status==OStatus::Pending {
+                let Duty::Give(payment)=&c.obligations[3].duty else {unreachable!("an order is paid for in goods")};
+                if self.validate_bundle(customer,payment).is_ok()&&self.bundle_fits(maker,payment,None) {self.move_bundle(customer,maker,payment);self.terminal_obligation(id,3,OStatus::Met);}
+            }
+            return;
+        }
+        let Duty::Give(handed)=&c.obligations[0].duty else {unreachable!("an order begins with a handing over")};
+        for good in &handed.goods {
+            let back=Bundle {goods:vec![good.clone()]};
+            if self.validate_bundle(maker,&back).is_ok()&&self.bundle_fits(customer,&back,None) {self.move_bundle(maker,customer,&back);}
+        }
+        // There is nothing worked to hand back and nothing to pay for; the work not done is the maker's word broken.
+        self.terminal_obligation(id,2,OStatus::Void);self.terminal_obligation(id,3,OStatus::Void);
     }
 
     // Attendance results remain evidence for every later step of the current
@@ -548,7 +582,7 @@ impl World {
             Good::Parts {part,qty}=>{if *qty==0{return Err(Failure::InvalidParams);}parts[part.index()]+=u32::from(*qty);},
             Good::Graded {kind,grade,qty}=>{if *qty==0||!(1..=5).contains(grade)||kind.index()>=self.content.items.len(){return Err(Failure::InvalidParams);}*graded.entry((*kind,*grade)).or_default()+=u32::from(*qty);},
         }}
-        if a2_base::Stock::ALL.iter().any(|stock|stocks[stock.index()]>self.stock_on_hand(player,*stock))||a2_base::Part::ALL.iter().any(|part|parts[part.index()]>u32::from(p.making.parts[part.index()])) {return Err(Failure::MissingItems);}
+        if a2_base::Stock::ALL.iter().any(|stock|stocks[stock.index()]>u32::from(p.making.stocks[stock.index()]))||a2_base::Part::ALL.iter().any(|part|parts[part.index()]>u32::from(p.making.parts[part.index()])) {return Err(Failure::MissingItems);}
         if graded.iter().any(|(&(kind,grade),&qty)|qty>p.larder.pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(0,|held|u32::from(held.qty))) {return Err(Failure::MissingItems);}
         if col>i32::MAX as u64{return Err(Failure::InvalidParams);}
         if col>u64::from(p.wallet){return Err(Failure::InsufficientCol);}
@@ -561,13 +595,12 @@ impl World {
         let (mut stocks,mut parts)=(p.making.stocks.map(i64::from),p.making.parts.map(i64::from));
         let mut pantry:BTreeMap<(ItemKindId,u8),i64>=p.larder.pantry.iter().map(|held|((held.kind,held.grade),i64::from(held.qty))).collect();
         for (bundle,sign) in [(outgoing,-1),(Some(incoming),1)] {if let Some(bundle)=bundle {for good in &bundle.goods {match good {Good::Col {amount}=>wallet+=sign*i64::from(*amount),Good::Items {kind,qty}=>*stacks.entry(*kind).or_default()+=sign*i64::from(*qty),Good::Item {..}=>unique+=sign,Good::Fact {..}=>{},
-            // What is given out of a stock may be rendered from what is carried, so only what comes in is held to the holding's bound.
-            Good::Stock {stock,amount}=>if sign>0 {stocks[stock.index()]+=i64::from(*amount);},
+            Good::Stock {stock,amount}=>stocks[stock.index()]+=sign*i64::from(*amount),
             Good::Parts {part,qty}=>parts[part.index()]+=sign*i64::from(*qty),
             Good::Graded {kind,grade,qty}=>*pantry.entry((*kind,*grade)).or_default()+=sign*i64::from(*qty)}}}}
         // Bulk has to be carried away: what comes in must fit beside what is held.
         if incoming.goods.iter().any(|good|matches!(good,Good::Stock {..}))&&stocks.iter().sum::<i64>()>i64::from(crate::life::making::materials::bulk_capacity(&self.content,p)) {return false;}
-        if stocks.iter().any(|held|*held>i64::from(u16::MAX))||parts.iter().any(|held|!(0..=i64::from(u8::MAX)).contains(held))||pantry.values().any(|held|!(0..=i64::from(u16::MAX)).contains(held))||pantry.values().filter(|held|**held>0).count()>crate::life::MAX_PANTRY {return false;}
+        if stocks.iter().any(|held|!(0..=i64::from(u16::MAX)).contains(held))||parts.iter().any(|held|!(0..=i64::from(u8::MAX)).contains(held))||pantry.values().any(|held|!(0..=i64::from(u16::MAX)).contains(held))||pantry.values().filter(|held|**held>0).count()>crate::life::MAX_PANTRY {return false;}
         (0..=i64::from(u32::MAX)).contains(&wallet)&&stacks.values().all(|q|(0..=i64::from(u16::MAX)).contains(q))&&(0..=16).contains(&unique)&&stacks.values().filter(|q|**q>0).count()<=crate::conditions::stack_kinds(&self.content,p)
     }
 
@@ -578,7 +611,7 @@ impl World {
 
     fn debit_bundle(&mut self,from:PlayerId,bundle:&Bundle) {
         for good in &bundle.goods {match good {Good::Col {amount}=>self.players[from.index()].wallet-=amount,Good::Items {kind,qty}=>*self.players[from.index()].inventory.get_mut(kind).expect("validated stock")-=qty,Good::Item {..}|Good::Fact {..}=>{},
-            Good::Stock {stock,amount}=>self.draw_stock(from,*stock,*amount).expect("validated stock"),
+            Good::Stock {stock,amount}=>self.spend_stock(from,*stock,*amount).expect("validated stock"),
             Good::Parts {part,qty}=>self.take_parts(from,*part,*qty).expect("validated parts"),
             Good::Graded {kind,grade,qty}=>self.take_graded(from,*kind,*grade,*qty).expect("validated pantry")}}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);

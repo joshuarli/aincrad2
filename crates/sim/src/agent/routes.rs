@@ -292,6 +292,12 @@ pub(super) fn material_zone(view: &Deliberation, content: &Content, kind: ItemKi
         }).min().map(|(_, _, location)| location))
 }
 
+/// Where a maker would go for what their craft wants next: the source of the first
+/// thing wanted that has one they would go to.
+pub(super) fn craft_material_zone(view: &Deliberation, content: &Content) -> Option<LocationId> {
+    wanted_materials(view, content).into_iter().find_map(|kind| material_zone(view, content, kind))
+}
+
 pub(super) fn information_gain(view: &Deliberation, content: &Content, location: LocationId) -> i32 {
     let safe = content.locations[location.index()].safe;
     let examined = if safe { view.me.visited_locations.contains(&location) }
@@ -444,7 +450,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
         Selector::CatchBuyerLocation => life::water::catch_buyer_location(view, content),
         Selector::KnownWeaponVendorLocation => weapon_supply(view, content).map(|(location, _, _)| location),
         Selector::WorkStation => station_town(view, content, choose_recipe(view, content, false)?.station),
-        Selector::CraftMaterialZone => material_zone(view, content, wanted_material(view, content)?),
+        Selector::CraftMaterialZone => craft_material_zone(view, content),
         Selector::CraftSupplyLocation => supply_run(view, content).map(|(location, _, _)| location),
         Selector::TemperingStation => station_town(view, content, next_tempering(view, content)?.station),
         Selector::BestHuntingZone => hunting_zone(view, content, false),

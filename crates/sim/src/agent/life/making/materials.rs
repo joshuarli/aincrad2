@@ -135,11 +135,14 @@ fn books(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
         }
     }
     // A shop's book for a craft they practise, which would teach them something, is worth a share of what they have to spare.
-    let budget=u32::try_from(a2_base::fixed::mul_div(i64::from(uncommitted_col(view)),i64::from(content.materials_rules.purchase_share),1000)).expect("no more than is held");
+    // The book of the craft they live by is worth all of it: without it they have no trade.
+    let spare=uncommitted_col(view);
+    let budget=u32::try_from(a2_base::fixed::mul_div(i64::from(spare),i64::from(content.materials_rules.purchase_share),1000)).expect("no more than is held");
+    let trade=crate::agent::craft::own_craft(view,content);
     for vendor in &view.here.vendors {
         for quote in &vendor.stock {
             let Some(book)=content.book(quote.kind) else {continue;};
-            if book.craft.is_none()||!follows(view,book)||!teaches_new(view,book)||quote.buy_price>budget||holds(view,quote.kind)>0 {continue;}
+            if book.craft.is_none()||!follows(view,book)||!teaches_new(view,book)||quote.buy_price>(if book.craft==trade {spare} else {budget})||holds(view,quote.kind)>0 {continue;}
             offered.push(Candidate {score:BUY_BOOK,acts:vec![Act::Buy {vendor:vendor.vendor,item:quote.kind,qty:1}],action:None});return;
         }
     }
@@ -156,10 +159,12 @@ fn third_slot(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     if let Some(skill)=craft.or(searching) {offered.push(Candidate {score:THIRD_SLOT,acts:vec![Act::SetSkillSlot {slot:2,skill}],action:None});}
 }
 
-/// Whether a key is one the person is after for themself: for the next tempering of
-/// their weapon or for a quest they have taken.
+/// The keys the person is after for themself and does not hold: for the next tempering
+/// of their weapon, for a quest they have taken, or for a piece their own craft would
+/// make if they had it.
 fn wanted_keys<'a>(view:&'a AgentView<'_>,content:&'a Content)->impl Iterator<Item=(ItemKindId,u16)>+'a {
     tempering(view,content).into_iter().filter(|_|means_to_temper(view,content)).chain(view.me.quests.iter().filter(|quest|quest.accepted&&!quest.completed).map(|quest|(quest.needs.kind,quest.needs.qty)))
+        .chain(crate::agent::craft::craft_keys(view,content))
         .filter(|(kind,qty)|content.key(*kind).is_some()&&holds(view,*kind)<u32::from(*qty))
 }
 
@@ -178,22 +183,38 @@ fn errands(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     }
 }
 
+/// The units of bulk the person could still carry, as the pack's rule for loads and their own carry give it.
+fn bulk_room(view:&Deliberation,content:&Content)->u32 {
+    let rules=&content.materials_rules;
+    if rules.carry_base==0&&rules.carry_per_point==0 {return u32::MAX;}
+    let load=i64::from(rules.carry_base)+i64::from(view.stat(content,Stat::Carry,0))*i64::from(rules.carry_per_point);
+    u32::try_from(load.max(0)).expect("a load fits").saturating_sub(view.me.making.stocks.iter().map(|held|u32::from(*held)).sum())
+}
+
 /// Someone who means to temper their weapon and is short only of bulk buys the rest by
 /// the unit where a town sells it, out of a share of what they have to spare.
 fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let (Some(market),Some(vendor))=(&view.here.life.market,view.here.vendors.first()) else {return;};
-    if !means_to_temper(view,content) {return;}
-    let Some(recipe)=crate::agent::craft::next_tempering(view,content) else {return;};
-    let short=crate::agent::craft::shortfall(view,content,recipe);
-    if short.other>0||short.fuel.iter().all(|missing|*missing==0) {return;}
-    let mut cost=0u64;let mut acts=Vec::new();
-    for stock in a2_base::Stock::ALL.iter().copied().filter(|stock|short.fuel[stock.index()]>0) {
-        let Ok(amount)=u16::try_from(short.fuel[stock.index()]) else {return;};
-        cost+=u64::from(market.buy[stock.index()])*u64::from(amount);
-        acts.push(Act::BuyStock {vendor:vendor.vendor,stock,amount});
-    }
     let budget=a2_base::fixed::mul_div(i64::from(uncommitted_col(view)),i64::from(content.materials_rules.purchase_share),1000);
-    if i64::try_from(cost).is_ok_and(|cost|cost<=budget) {offered.push(Candidate {score:BUY_STOCK,acts,action:None});}
+    let tempering=crate::agent::craft::next_tempering(view,content).filter(|_|means_to_temper(view,content)).map(|recipe|crate::agent::craft::shortfall(view,content,recipe)).filter(|short|short.other==0&&short.total()>0);
+    if let Some(short)=tempering {
+        let mut cost=0u64;let mut acts=Vec::new();
+        for stock in a2_base::Stock::ALL.iter().copied().filter(|stock|short.fuel[stock.index()]>0) {
+            let Ok(amount)=u16::try_from(short.fuel[stock.index()]) else {return;};
+            cost+=u64::from(market.buy[stock.index()])*u64::from(amount);
+            acts.push(Act::BuyStock {vendor:vendor.vendor,stock,amount});
+        }
+        if i64::try_from(cost).is_ok_and(|cost|cost<=budget) {offered.push(Candidate {score:BUY_STOCK,acts,action:None});}
+        return;
+    }
+    // A maker lays in what the next piece worth making is short of, a stock at a time and
+    // as far as the share runs: fuel bought a little each day is still a piece made.
+    let Some(short)=crate::agent::craft::fuel_wanted(view,content).map(|recipe|crate::agent::craft::shortfall(view,content,recipe)) else {return;};
+    let Some((stock,missing))=short.stock() else {return;};
+    let price=i64::from(market.buy[stock.index()]);
+    if price<=0 {return;}
+    let amount=i64::from(missing).min(budget/price).min(i64::from(bulk_room(view,content)));
+    if let Ok(amount)=u16::try_from(amount)&&amount>0 {offered.push(Candidate {score:BUY_STOCK,acts:vec![Act::BuyStock {vendor:vendor.vendor,stock,amount}],action:None});}
 }
 
 /// Where a key is believed to come from, if it is somewhere the person would go and knows the way to.
