@@ -36,7 +36,7 @@ The frontier's first milestone, three longer floors on the content expansion, is
 before the story campaign, and the rest of the frontier after it
 ([DECISIONS.md](DECISIONS.md) D65). The numbered sections below are in the older order.
 
-Nothing waits between them: when enrichment closes, the three floors begin. The owner
+Nothing waits between them: when enrichment closes, without a tuning pass, the three floors begin. The owner
 reads the HTML history as it is built and says what to change; that review was once a
 stopping point after enrichment and no longer is ([DECISIONS.md](DECISIONS.md) D66).
 There was a fifth, "ten floors"; the frontier has absorbed it

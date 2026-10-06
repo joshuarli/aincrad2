@@ -1133,13 +1133,13 @@ chronicle already has; a 200-day run of ten floors does not fit a fixed cap.
 ### D66 — Enrichment closes without a stop; a world is two hundred people
 
 **Decision.** The owner's review of the HTML history is no longer a stopping point
-between enrichment and what follows. Enrichment closes when its tracks are connected
-and one tuning pass has been made, and the frontier's three longer floors begin at
-once. Gates of the enrichment plan that a three-week world cannot reach (dependence,
+between enrichment and what follows. Enrichment closes when its tracks are connected,
+with no tuning pass, and the frontier's three longer floors begin at once: floor 1 is
+rebuilt longer there, so numbers tuned on it now would be tuned twice. Gates of the enrichment plan that a three-week world cannot reach (dependence,
 feast days, a third of the living housed, rare things made in most worlds) are not
 tuned for on floor 1; they are measured on the longer worlds of the three floors.
 
-A world is two hundred people, not a hundred, from enrichment's tuning pass on. At a
+A world is two hundred people, not a hundred, from enrichment's close on. At a
 hundred the rarer careers have nobody in them (no cook or tailor in three worlds of
 three) and a floor is cleared in three to four weeks; at two hundred every career is
 taken and worlds run 21 to 44 days, for about three times the run time.
