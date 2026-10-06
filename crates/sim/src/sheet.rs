@@ -296,7 +296,7 @@ mod tests {
         world.grow_skill(P,SkillName::Smithing,100);world.grow_skill(PlayerId(1),SkillName::Smithing,100);
         assert_eq!((world.skill(P,SkillName::Smithing),world.skill(PlayerId(1),SkillName::Smithing)),(160,100));
         world.grow_skill(P,SkillName::Smithing,100);world.grow_skill(PlayerId(1),SkillName::Smithing,100);
-        assert_eq!((world.skill(P,SkillName::Smithing),world.skill(PlayerId(1),SkillName::Smithing)),(294,190),"what is still to learn is learned at that pace");
+        assert_eq!((world.skill(P,SkillName::Smithing),world.skill(PlayerId(1),SkillName::Smithing)),(295,190),"what is still to learn is learned at that pace");
         world.grow_skill(P,SkillName::Smithing,1000);assert_eq!(world.skill(P,SkillName::Smithing),1000,"and never past all of it");
         // The pace is of one skill.
         world.players[0].slots[1]=Some(SkillId(2));world.grow_skill(P,SkillName::Searching,100);assert_eq!(world.skill(P,SkillName::Searching),100);

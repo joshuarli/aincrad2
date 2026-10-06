@@ -332,7 +332,9 @@ impl World {
     pub(crate) fn skill(&self,id:PlayerId,name:SkillName)->u16 {self.content.runtime.skill(name).map(|kind|&self.content.skills[kind.index()]).and_then(|s|self.players[id.index()].proficiency.get(&s.id)).map_or(0,|p|p.get())}
     pub(crate) fn grow_skill(&mut self,id:PlayerId,name:SkillName,gain:u16){if let Some(skill)=self.content.runtime.skill(name) {self.grow_skill_id(id,skill,gain);}}
     /// Practice at a slotted skill: the gain, by how fast this person learns it, of what is left to learn.
-    pub(crate) fn grow_skill_id(&mut self,id:PlayerId,skill:SkillId,gain:u16){if self.players[id.index()].slots.contains(&Some(skill)){let learns=self.rate(id,Stat::ProficiencyGain(skill));let prof=self.players[id.index()].proficiency.entry(skill).or_insert(Permille::ZERO);let room=1000-i64::from(prof.get());let addition=mul_div(i64::from(gain)*learns,room,1_000_000).min(room);*prof=Permille::new(i32::from(prof.get())+i32::try_from(addition).expect("gain fits"));}}
+    /// A part of a point counts as a point: rounded down, the small gains of someone practising
+    /// on what is beneath them came to nothing however long they kept at it.
+    pub(crate) fn grow_skill_id(&mut self,id:PlayerId,skill:SkillId,gain:u16){if self.players[id.index()].slots.contains(&Some(skill)){let learns=self.rate(id,Stat::ProficiencyGain(skill));let prof=self.players[id.index()].proficiency.entry(skill).or_insert(Permille::ZERO);let room=1000-i64::from(prof.get());let addition=a2_base::fixed::ceil_div(i64::from(gain)*learns.max(0)*room,1_000_000).min(room);*prof=Permille::new(i32::from(prof.get())+i32::try_from(addition).expect("gain fits"));}}
     pub(crate) fn complete_episode(&mut self,id:PlayerId) {
         let Some(activity)=self.players[id.index()].activity.clone()else{return;};
         let members=self.group_members(id);let minutes=self.time.0-activity.started.0;

@@ -562,7 +562,7 @@ mod tests {
         assert_eq!((me.proficiency[&FISHING].get(),other.proficiency.get(&FISHING)),(36,None),"twelve an hour for someone who knew nothing");
         assert_eq!(me.body.hp,me.body.hp_max,"and nothing by the water bites back");
         fish(&mut world,ME,BANK,3).unwrap();
-        assert_eq!(world.players[ME.index()].proficiency[&FISHING].get(),70,"a second bout teaches a little less, for what is already known");
+        assert_eq!(world.players[ME.index()].proficiency[&FISHING].get(),71,"a second bout teaches a little less, for what is already known");
         // Someone who takes to it is eased the more for it.
         let mut content=pack();
         content.traits.push(TraitDef {family:TraitFamily::Lifestyle,levels:vec!["Angler".into()],modifiers:vec![a2_content::stats::ModifierDef {stat:Stat::Enjoys(PastimeId(0)),kind:a2_content::stats::ModifierKind::Scale,amount:500,per_level:false}],..TraitDef::axis(TraitId(0),"angler")});
