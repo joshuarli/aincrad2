@@ -18,7 +18,7 @@ world {
         recommended-power 3040
         xp 2000
         col 12160
-        raid-min-level 17
+        raid-min-level 15
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Silk and Patience" hp=1760
         phase 2 below-hp=450 pattern="The Brood Answers" hp=1440

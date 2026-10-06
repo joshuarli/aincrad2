@@ -234,7 +234,9 @@ impl<'a> Writer<'a, '_> {
         let _ = writeln!(world, "        reward {:?}\n        recommended-power {power}\n        xp 2000\n        col {}", self.names.of(&[Kind::Weapon, Kind::Armor, Kind::Item], &card.reward), power * 4);
         // What it asks of a raid begins two levels under the level the card is for, and with
         // the fewest who may go in at three, to be tuned in the file as its worth is.
-        let _ = writeln!(world, "        raid-min-level {}\n        raid-min-size 3", card.recommended_level.saturating_sub(2).max(1));
+        // A field boss stands before a floor's labyrinth, so it is met by people two levels
+        // short of those its lord asks for.
+        let _ = writeln!(world, "        raid-min-level {}\n        raid-min-size 3", card.recommended_level.saturating_sub(if lord { 2 } else { 4 }).max(1));
         for (index, phase) in card.phases.iter().enumerate() {
             let next = card.phases.get(index + 1).map_or(0, |next| u32::from(next.below));
             let hp = creature.world.hp * (u32::from(phase.below) - next) / 1000;

@@ -18,7 +18,7 @@ world {
         recommended-power 2400
         xp 2000
         col 9600
-        raid-min-level 13
+        raid-min-level 11
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Pawing the Dust" hp=1320
         phase 2 below-hp=450 pattern="Hook and Guard" hp=1080
