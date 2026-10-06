@@ -536,6 +536,8 @@ mod tests {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         // An authored person may begin with a condition, so nobody here is authored.
         let mut content=a2_cardinal::compile(&directory).unwrap();content.population.cast=false;
+        // Stress brings on moods of its own, so here nothing does.
+        content.leisure=a2_content::LeisureDef::default();
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let shortest=u32::from(content.conditions.iter().map(|condition|condition.lasts_minutes).min().unwrap());
         let mut world=World::new(&content,&battle,42);
