@@ -214,7 +214,7 @@ mod tests {
             assert_eq!(std::fs::read_to_string(root().join("content").join(&file.path)).unwrap(), file.text, "{} is as the import writes it", file.path);
         }
         let world = a2_cardinal::compile(&dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
-        assert_eq!((world.scales.len(), world.conditions.len(), world.habits.len()), (14, 29, 3));
+        assert_eq!((world.scales.len(), world.conditions.len(), world.habits.len()), (16, 29, 3));
         let rungs = |name: &str| world.scales.iter().find(|scale| scale.name == name).unwrap().rungs.iter().map(|rung| rung.at).collect::<Vec<_>>();
         assert_eq!(rungs("stress"), [20, 40, 60, 80, 95]);
         assert_eq!(rungs("belief-age"), [1, 3, 5, 7, 9]);

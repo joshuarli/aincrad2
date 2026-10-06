@@ -414,11 +414,11 @@ pub(super) fn routine_purchase_available(view: &AgentView<'_>, act: &Act, planne
 }
 
 /// How many of a carried kind are spoken for: by the person's own next tempering, or by
-/// what they have promised to hand over and the keys work they have taken on names.
+/// what they have promised to hand over and what the work they have taken on asks for.
 pub(super) fn reserved_material(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> u32 {
     // A maker keeps what their craft is made from.
     if craft_keeps(view, content, kind) { return u32::MAX; }
-    let upgrade = next_tempering(view, content).map_or(0, |recipe| kept_for_tempering(view, content, recipe, kind));
+    let upgrade = next_tempering(view, content).map_or(0, |recipe| kept_for(view, content, recipe, kind));
     let pledged = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active))
         .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
         .filter_map(|obligation| if let ObligationDuty::Give { goods: bundle } = &obligation.duty { Some(bundle) } else { None })
@@ -426,7 +426,7 @@ pub(super) fn reserved_material(view: &AgentView<'_>, content: &Content, kind: I
     let work = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
         .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
         .filter_map(|obligation| if let ObligationDuty::Make { recipe, .. } = obligation.duty { content.recipes.get(recipe.index()) } else { None })
-        .map(|recipe| recipe.keys.iter().filter(|(needed, _)| *needed == kind).map(|(_, quantity)| u32::from(*quantity)).sum::<u32>()).sum::<u32>();
+        .map(|recipe| kept_for(view, content, recipe, kind)).sum::<u32>();
     upgrade.max(pledged + work)
 }
 

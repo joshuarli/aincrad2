@@ -64,8 +64,10 @@ pub(crate) fn shortfall(view: &AgentView<'_>, content: &Content, recipe: &Recipe
 }
 
 /// The recipe that would temper the weapon in hand once more, if it can take more.
+/// Someone whose hand is empty plans for the first tempering: the weapon they take up
+/// next will want it.
 pub(crate) fn next_tempering<'a>(view: &AgentView<'_>, content: &'a Content) -> Option<&'a RecipeDef> {
-    let weapon = view.me.weapon.as_ref()?;
+    let Some(weapon) = view.me.weapon.as_ref() else { return content.tempering(1); };
     let plus = weapon.plus.checked_add(1)?;
     if u16::from(plus) > content.max_plus(weapon.kind, weapon.grade) { return None; }
     content.tempering(plus)
@@ -82,10 +84,10 @@ pub(crate) fn materials_for(view: &AgentView<'_>, content: &Content, recipe: &Re
     Some(Bundle { goods })
 }
 
-/// How many of a carried kind the person's own next tempering holds back: what it asks
-/// of the stock that kind feeds beyond what they already hold of it, in whole pieces,
-/// and any key it asks for by name.
-pub(crate) fn kept_for_tempering(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef, kind: ItemKindId) -> u32 {
+/// How many of a carried kind a recipe the person means to follow holds back: what it
+/// asks of the stock that kind feeds beyond what they already hold of it, in whole
+/// pieces, and any key it asks for by name.
+pub(crate) fn kept_for(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef, kind: ItemKindId) -> u32 {
     let keys = recipe.keys.iter().filter(|(key, _)| *key == kind).map(|(_, qty)| u32::from(*qty)).sum::<u32>()
         + u32::from(content.asks_tempering_key(recipe) && tempering_key(view, content) == Some(kind));
     let Some(material) = content.material(kind).filter(|def| def.worth > 0) else { return keys; };

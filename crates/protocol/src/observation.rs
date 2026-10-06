@@ -563,7 +563,7 @@ mod reference_tests {
         assert_eq!(serde_json::to_value(&party).unwrap(), json);
         assert_eq!(serde_json::from_value::<PartyStatus>(json).unwrap(), party);
         let equipment = EquipmentStatus { item: ItemId(9), kind: ItemKindId(3), plus: 0, durability: 40, grade: 0 };
-        assert_eq!(serde_json::to_value(&equipment).unwrap(), serde_json::json!({"item":9,"kind":3,"plus":0,"durability":40}));
+        assert_eq!(serde_json::to_value(&equipment).unwrap(), serde_json::json!({"item":9,"kind":3,"plus":0,"durability":40,"grade":0}));
         let memory = ReasonRef::Memory { about: PlayerId(2), slot: 1 };
         assert_eq!(serde_json::to_value(&memory).unwrap(), serde_json::json!({"memory":{"about":2,"slot":1}}));
         assert!(serde_json::from_value::<PartyStatus>(serde_json::json!({"id":7,"suspended":false,"leader":{"id":1},"members":[1,2],"next_action":null})).is_err());

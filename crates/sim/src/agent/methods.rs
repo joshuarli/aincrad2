@@ -182,7 +182,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         }
                         StepArgument::BuyMaterials => {
                             let kind = missing_upgrade_material(view, content)?;
-                            let qty = u16::try_from(next_tempering(view, content).map_or(0, |recipe| kept_for_tempering(view, content, recipe, kind)).saturating_sub(carried(view, kind))).ok().filter(|qty| *qty > 0)?;
+                            let qty = u16::try_from(next_tempering(view, content).map_or(0, |recipe| kept_for(view, content, recipe, kind)).saturating_sub(carried(view, kind))).ok().filter(|qty| *qty > 0)?;
                             let payment = u32::from(content.items[kind.index()].sell_price).checked_mul(u32::from(qty)).expect("material payment overflow");
                             if payment > uncommitted_col(view) { return None; }
                             Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: payment }] }, want: Bundle { goods: vec![Good::Items { kind, qty }] }, at: view.me.location, window: window(view, content) }
@@ -873,6 +873,7 @@ mod tests {
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
         actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(0), qty: 1, plus: 0, durability: 100, grade: 0 });
+        actor.here.life.stations = vec![forge()];
         actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: PlayerId(2), members: vec![], next_action: Some(Action::HangOut { slot: 0 }) });
         let smith = actor.me.id;
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: PlayerId(1), recipient: smith, proposal: Proposal::Commission { recipe: RecipeId(0), item: Some(ItemId(3)), materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, state: CommitmentState::Active,

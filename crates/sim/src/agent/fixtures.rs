@@ -148,7 +148,7 @@ pub(super) fn route_asked_alone(view: &Observation, content: &Content, target: L
 
 pub(super) fn infirmary() -> Content {
     let mut content = pack();
-    for (name, min, max) in [("treat", 45, 45), ("rest-to-heal", 240, 360), ("craft-prosthetic", 120, 120)] {
+    for (name, min, max) in [("treat", 45, 45), ("rest-to-heal", 240, 360)] {
         content.verbs.push(VerbDef { id: VerbId(u16::try_from(content.verbs.len()).unwrap()), name: name.into(), kind: VerbKind::Action, resolver: name.into(), describe: String::new(), min_minutes: min, max_minutes: max, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
     }
     content

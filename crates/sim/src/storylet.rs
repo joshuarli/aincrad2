@@ -42,7 +42,7 @@ fn known_boss(view: &AgentView<'_>, content: &Content) -> Option<BossId> {
         .is_some_and(|belief| belief.value != 0)).map(|boss| boss.id)
 }
 
-fn next_upgrade<'a>(view: &AgentView<'_>, content: &'a Content) -> Option<&'a a2_content::RecipeDef> { crate::agent::craft::next_tempering(view, content) }
+fn next_upgrade<'a>(view: &AgentView<'_>, content: &'a Content) -> Option<&'a a2_content::RecipeDef> { view.me.weapon.as_ref()?; crate::agent::craft::next_tempering(view, content) }
 
 fn held(view: &AgentView<'_>, kind: ItemKindId) -> u16 {
     view.me.inventory.iter().filter(|entry| entry.kind == kind && entry.item.is_none())
@@ -53,7 +53,7 @@ fn held(view: &AgentView<'_>, kind: ItemKindId) -> u16 {
 fn shortfall(view: &AgentView<'_>, content: &Content) -> Option<(ItemKindId, u16)> {
     let recipe = next_upgrade(view, content)?;
     let kind = crate::agent::craft::missing_material(view, content, recipe)?;
-    let missing = crate::agent::craft::kept_for_tempering(view, content, recipe, kind).saturating_sub(u32::from(held(view, kind)));
+    let missing = crate::agent::craft::kept_for(view, content, recipe, kind).saturating_sub(u32::from(held(view, kind)));
     u16::try_from(missing).ok().filter(|missing| *missing > 0).map(|missing| (kind, missing))
 }
 

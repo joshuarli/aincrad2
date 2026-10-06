@@ -39,7 +39,7 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
         Good::Items { kind, qty } => {
             let item = &content.items[kind.index()];
             if item.kind != ItemKind::Material { return i64::from(item.buy_price) * i64::from(*qty); }
-            let required = next_tempering(view, content).map_or(0, |recipe| kept_for_tempering(view, content, recipe, *kind));
+            let required = next_tempering(view, content).map_or(0, |recipe| kept_for(view, content, recipe, *kind));
             let owned = view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>();
             let quantity = u32::from(*qty);
             let needed = if incoming { quantity.min(required.saturating_sub(owned)) }
@@ -485,6 +485,7 @@ mod tests {
         actor.me.location = LocationId(0);
         actor.here.location = actor.me.location;
         actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }];
+        actor.here.life.stations = vec![forge()];
         assert_eq!(decide(&actor, &content).action, Action::Make { recipe: RecipeId(0), item: Some(ItemId(3)), patient: None, commission: Some(CommitmentId(0)) });
         actor.commitments[0].obligations[0].state = ObligationState::Kept;
         actor.me.inventory[0].plus = 1;

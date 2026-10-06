@@ -1119,7 +1119,7 @@ mod tests {
             +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>()),(2280,40,24,12,0,2,6),"a person is 2,280 B, 76 B of it daily life; 2 B for each recipe known and 6 B for each pantry entry, 144 B at the pantry's bound");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>()),(2400,96,24,12,0,2,6),"a person is 2,400 B, 132 B of it daily life, 56 B of that the tally of what they have made; 2 B for each recipe known and 6 B for each pantry entry, 144 B at the pantry's bound");
     }
 
     #[test]
