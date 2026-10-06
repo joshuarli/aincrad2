@@ -8,7 +8,7 @@ use a2_sim::World;
 use crate::Result;
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 8;
+pub const RUN_FORMAT: u32 = 9;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
@@ -132,10 +132,12 @@ pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, te
     fs::write(root.join("battle.pack"), battle.to_bytes())?;
     fs::write(root.join("battle-text.pack"), text.to_bytes())?;
     write_snapshot(&root.join("snapshots/d000.bin"), world)?;
-    write_inputs(&root.join("inputs.log"), &[])
+    write_inputs(&root.join("inputs.log"), &[])?;
+    crate::weekly::Writer::begin(root,world)?.finish(world)
 }
 
 pub fn finish(root: &Path, meta: &RunMeta, world: &World, inputs: &[Input]) -> Result<()> {
+    crate::weekly::read(root,world)?;
     write_snapshot(&root.join("snapshots/final.bin"), world)?;
     write_inputs(&root.join("inputs.log"), inputs)?;
     fs::write(root.join("meta.json"), serde_json::to_vec_pretty(meta)?)
@@ -169,6 +171,7 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     }
     let inputs = read_inputs(&root.join("inputs.log"))?;
     if inputs != world.input_log { return Err("input log differs from final snapshot".into()); }
+    crate::weekly::read(root,&world)?;
     let floors = load_floors(root, &meta, &content, &battle, &world)?;
     let decisions = crate::decisions::read(root)?;
     Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, world, inputs, floors, decisions })
@@ -313,10 +316,12 @@ mod snapshot_tests {
         let content=Content::empty("saved day test");let mut world=World::new(&content,&a2_battle::BattlePack::default(),19);
         let text=a2_battle_text::NarrationPack {battle:world.battle_fp,..Default::default()};
         create(&root,&content,&world.battle,&text,&world).unwrap();
+        let mut weekly=crate::weekly::Writer::resume(&root,&world).unwrap();
         world.run_until(SimTime(1440));world.next_episode=7;
         write_snapshot(&root.join("snapshots/d001.bin"),&world).unwrap();
         world.run_until(SimTime(4320));
         let meta=RunMeta {format:RUN_FORMAT,seed:19,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:"another executable".into(),players:0,day_cap:3,end_reason:"day-cap".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
+        weekly.checkpoint(&world).unwrap();
         finish(&root,&meta,&world,&[]).unwrap();load(&root).unwrap()
     }
     #[test]
@@ -349,13 +354,14 @@ mod snapshot_tests {
         let mut world = World::new(&content,&a2_battle::BattlePack::default(),19);
         let text = a2_battle_text::NarrationPack { battle: world.battle_fp, ..Default::default() };
         create(&root, &content, &world.battle, &text, &world).unwrap();
+        let mut weekly=crate::weekly::Writer::resume(&root,&world).unwrap();
         world.run_until(SimTime(1440));
         let meta = RunMeta { format: RUN_FORMAT, seed: 19,
             content_fingerprint: a2_sim::world::hex(&content.fingerprint()), battle_fingerprint: a2_sim::world::hex(&world.battle_fp),
             code: code_identity().unwrap(), players: 0, day_cap: 1,
             end_reason: "day-cap".into(), final_hash: a2_sim::world::hex(&world.hash()),
             elapsed_micros: 0, floors: Vec::new() };
-        finish(&root, &meta, &world, &[]).unwrap();
+        weekly.checkpoint(&world).unwrap();finish(&root, &meta, &world, &[]).unwrap();
         let restored = load(&root).unwrap();
         assert_eq!(restored.world.hash(), world.hash());
         assert_eq!(*restored.world.content, content);
@@ -365,5 +371,19 @@ mod snapshot_tests {
         write_snapshot(&root.join("snapshots/final.bin"), &changed).unwrap();
         assert!(load(&root).is_err());
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn required_weekly_evidence_is_checked_before_saving_and_loading_a_run() {
+        let saved=day_fixture("weekly-required");let path=saved.root.join("weekly.bin");let bytes=fs::read(&path).unwrap();
+        fs::remove_file(&path).unwrap();assert!(load(&saved.root).is_err());
+        assert!(finish(&saved.root,&saved.meta,&saved.world,&saved.inputs).is_err());
+        fs::write(&path,&bytes[..bytes.len()-1]).unwrap();assert!(load(&saved.root).is_err());
+        fs::write(&path,&bytes).unwrap();assert_eq!(load(&saved.root).unwrap().world.hash(),saved.world.hash());
+        let mut changed=saved.world.clone();changed.next_episode+=1;
+        let mut meta=saved.meta.clone();meta.final_hash=a2_sim::world::hex(&changed.hash());
+        assert!(finish(&saved.root,&meta,&changed,&saved.inputs).is_err());
+        assert_eq!(load(&saved.root).unwrap().world.hash(),saved.world.hash(),"a missing current checkpoint must not overwrite the last valid snapshot");
+        fs::remove_dir_all(saved.root).unwrap();
     }
 }

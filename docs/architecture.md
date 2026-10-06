@@ -534,6 +534,7 @@ both to reach the saved hash. Behavior drift is judged separately with multi-see
 |---|---|---|---|
 | 0 | `meta.json` (seed, content and battle fingerprints, executable digest, players, day cap, end reason, final hash), the compiled packs and the input log | always | replay |
 | 1 | snapshots: full `World` | every sim-day and at the end | replay, worldlab |
+| 1 | weekly aggregate state, prices and classified flow differences | initial state, elapsed-week boundaries and one replaceable final checkpoint | worldlab inspection |
 | 2 | chronicle: significant events with reason codes; fight records; propagation records; story log: observe-storylet matches (never readable by agents) | always, bounded | biographies, worldlab |
 | 3 | decision traces with full consideration breakdowns | on demand, by replaying between two snapshots with a trace player set | worldlab only |
 
@@ -545,13 +546,15 @@ runs/<name>/
   content.pack  battle.pack  battle-text.pack   the three packs the run was made with
   inputs.log         length-prefixed postcard frames, one InputRecord each; empty if no externals
   snapshots/d000.bin … dNNN.bin, final.bin
+  weekly.bin         checksummed aggregate samples; completion binds the final world hash
   chronicle.bin  fights.bin  propagation.bin  story-log.bin   Tier 2, also embedded in the snapshots, kept apart for fast queries
   observations.json  peak-state-bytes.txt                    emergence detections; peak of the memory bound
 ```
 
 Run output paths must be new directories. Loading a run checks `RUN_FORMAT`, both
 fingerprints, the final hash and the input log against the final snapshot, and
-refuses on any mismatch. Runs and snapshots are not migrated across format versions
+the required weekly series' identity, cadence, holding balances and completion.
+It refuses on any mismatch. Runs and snapshots are not migrated across format versions
 ([STRUCTURE.md](STRUCTURE.md#4-the-contracts) lists the current ones); a run
 needs the packs stored beside it.
 

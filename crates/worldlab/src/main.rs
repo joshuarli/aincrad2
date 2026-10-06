@@ -32,6 +32,7 @@ use a2_base::SimTime;
 use a2_content::Content;
 use a2_sim::World;
 use a2_worldlab::storage::{self, RunMeta, SavedRun};
+use a2_worldlab::weekly;
 use a2_worldlab::Result;
 use lexopt::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -47,6 +48,7 @@ Commands:
   verify <RUN>
   summary <RUN>
   stuck <RUN> [--at <DAY>]
+  weekly <RUN>
   bio <RUN> <PLAYER> [--why]
   sample <RUN> [--alive <N>] [--dead <N>] [--why]
   player <RUN> <PLAYER> [--at <TIME>]
@@ -88,7 +90,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","stuck","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","stuck","weekly","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -118,6 +120,7 @@ enum Cmd {
     Verify { run:PathBuf },
     Summary { run:PathBuf },
     Stuck { run:PathBuf, at:Option<u32> },
+    Weekly { run:PathBuf },
     Bio { run:PathBuf, player:String, why:bool },
     Sample { run:PathBuf, alive:usize, dead:usize, why:bool },
     Player { run:PathBuf, player:String, at:Option<String> },
@@ -220,6 +223,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "verify"=>{let [run]=positionals(values,["RUN"])?;Cmd::Verify {run:run.into()}}
         "summary"=>{let [run]=positionals(values,["RUN"])?;Cmd::Summary {run:run.into()}}
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
+        "weekly"=>{let [run]=positionals(values,["RUN"])?;Cmd::Weekly {run:run.into()}}
         "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why}}
         "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why}}
         "player"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Player {run:run.into(),player,at}}
@@ -275,6 +279,11 @@ fn execute(cmd:Cmd)->Result<()> {
             println!("verified {}",saved.meta.final_hash); }
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
         Cmd::Stuck { run,at } => stuck::show(&run,at)?,
+        Cmd::Weekly { run } => {
+            use a2_sim::ledger::{MoneySource,MoneySink,Service,Source,Loss};
+            let saved=storage::load(&run)?;let series=weekly::read(&run,&saved.world)?;
+            print_json(&serde_json::json!({"columns":{"money_sources":MoneySource::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"money_sinks":MoneySink::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"services":Service::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"sources":Source::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"losses":Loss::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"stock_prices":a2_base::Stock::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>()},"series":series}))?;
+        },
         Cmd::Bio { run,player,why } => { let saved=storage::load(&run)?;let biographies=BiographyIndex::new(&saved.world,&saved.content,&history::significance_scores(&saved.world,&saved.content)); print_bio(&saved,resolve_player(&saved,&player)?,why,&biographies); }
         Cmd::Sample { run,alive,dead,why } => { let saved=storage::load(&run)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=BiographyIndex::new(&saved.world,&saved.content,&scores);
             for (living,count) in [(true,alive),(false,dead)] { let mut players:Vec<PlayerId>=saved.world.players.iter().filter(|p|p.is_alive()==living).map(|p|p.id).collect();
@@ -373,19 +382,20 @@ fn run_with_content(options:&RunOptions,content:&Arc<Content>,battle:&BattleRule
 fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,progress:bool)->Result<MeasuredRun> {
     let simulate=|| -> Result<(World,u64,u64)> {
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(&battle.pack),options.seed);
-    if let Some(root)=&options.output {unmeasured(|| storage::create(root,content,&battle.pack,&battle.text,&world))?;}
+    let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create(root,content,&battle.pack,&battle.text,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);
     for day in 1..=options.day_cap {
         #[allow(clippy::disallowed_types)]
         let start=Instant::now();world.run_until(SimTime(day.checked_mul(1440).expect("validated cap")));elapsed+=start.elapsed();
         peak=peak.max(state_bytes(&world));
         if let Some(root)=&options.output {unmeasured(|| storage::write_snapshot(&root.join(format!("snapshots/d{day:03}.bin")),&world))?;}
+        if let Some(weekly)=&mut weekly {unmeasured(|| weekly.sample_if_due(&world))?;}
         if progress {unmeasured(|| eprintln!("Day {day}/{}{}",options.day_cap,if world.ended.is_some() {" — simulation ended"} else {" complete"}));}
         if world.ended.is_some() {break;}
     }
     world.finish_stalled();peak=peak.max(state_bytes(&world));
     let elapsed=u64::try_from(elapsed.as_micros())?;
-    if let Some(root)=&options.output {unmeasured(|| save_final(root,content,&world,options.day_cap,elapsed,peak))?;}
+    if let Some(root)=&options.output {unmeasured(|| save_final(root,content,&world,options.day_cap,elapsed,peak,weekly.as_mut().expect("saved runs collect weekly state")))?;}
     Ok((world,elapsed,peak))
     };
     #[cfg(feature="allocation-audit")]
@@ -502,7 +512,8 @@ fn store_floors(root:&Path,world:&World)->Result<Vec<storage::FloorMeta>> {
     }
     Ok(listed)
 }
-fn save_final(root:&Path,content:&Content,world:&World,day_cap:u32,elapsed:u64,peak:u64)->Result<()> {
+fn save_final(root:&Path,content:&Content,world:&World,day_cap:u32,elapsed:u64,peak:u64,weekly:&mut weekly::Writer)->Result<()> {
+    weekly.checkpoint(world)?;
     let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,
         end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:elapsed,floors:store_floors(root,world)?};
     storage::write_binary(&root.join("chronicle.bin"),&world.chronicle)?;
@@ -857,6 +868,19 @@ fn bench(players:&str,path:&Path,day_cap:u32,output:&Path)->Result<()> {
     if let Some(parent)=output.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}
     fs::write(output,serde_json::to_vec_pretty(&rows)?)?;Ok(())
 }
+// External actions can span saved days. Advance through each boundary before returning
+// the next decision so weekly samples use states that actually existed at that boundary.
+fn advance_play(world:&mut World,until:SimTime,root:Option<&Path>,mut weekly:Option<&mut weekly::Writer>,peak:&mut u64)->Result<()> {
+    loop {
+        let day=world.time.0/a2_base::time::MINUTES_PER_DAY+1;
+        let boundary=day.checked_mul(a2_base::time::MINUTES_PER_DAY).ok_or("saved day exceeds simulation time range")?;
+        world.run_until(SimTime(boundary.min(until.0)));*peak=(*peak).max(state_bytes(world));
+        if let Some(weekly)=&mut weekly {weekly.sample_if_due(world)?;}
+        if world.time.0==boundary {if let Some(root)=root {storage::write_snapshot(&root.join(format!("snapshots/d{day:03}.bin")),world)?;}}
+        if world.pending_decision().is_some()||world.ended.is_some()||world.time>=until {return Ok(());}
+    }
+}
+
 /// The text client. A person is shown each observation in words; with `json` every
 /// observation, inspection and report is printed as the protocol carries it, which is what a
 /// program driving the client parses.
@@ -864,11 +888,11 @@ fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
     let content=compile(options)?;let battle=compile_battle(options,&content)?;let mut world=World::new_shared(Arc::clone(&content),Arc::clone(&battle.pack),options.seed);
     let id=if let Ok(raw)=player.parse::<u32>() {PlayerId(raw)}else{let ids:Vec<_>=world.players.iter().filter(|p|content.names[p.name.index()]==player).map(|p|p.id).collect();match ids.as_slice(){[id]=>*id,_=>return Err("player name is absent or ambiguous; use an ID".into())}};
     world.setup_external(id,0).map_err(|e|e.to_string())?;
-    if let Some(root)=&options.output {storage::create(root,&content,&battle.pack,&battle.text,&world)?;}
+    let mut weekly=options.output.as_ref().map(|root|{storage::create(root,&content,&battle.pack,&battle.text,&world)?;weekly::Writer::resume(root,&world)}).transpose()?;
     #[allow(clippy::disallowed_types)]
     let start=Instant::now();let until=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);let stdin=io::stdin();let mut lines=stdin.lock().lines();let mut draft=Vec::new();let mut last_observation=None;
     loop {
-        world.run_until(until);peak=peak.max(state_bytes(&world));
+        advance_play(&mut world,until,options.output.as_deref(),weekly.as_mut(),&mut peak)?;
         if world.pending_decision().is_none(){break;}
         let waiting=world.pending_decision().expect("pending decision").player;
         let pending=world.pending_decision().expect("pending decision");let marker=(world.time,pending.seq,pending.attempt);
@@ -890,10 +914,10 @@ fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
             Ok(client::Command::Turn(mut turn))=>{let mut acts=std::mem::take(&mut draft);acts.append(&mut turn.acts);turn.acts=acts;told(&world.submit_external(waiting,turn))?;}
             Err(error)=>println!("{error}"),
         }
-        if let Some(root)=&options.output {save_final(root,&content,&world,options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak)?;}
+        if let Some(root)=&options.output {save_final(root,&content,&world,options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak,weekly.as_mut().expect("saved runs collect weekly state"))?;}
     }
     if world.pending_decision().is_none()&&world.time>=until{world.finish_stalled();peak=peak.max(state_bytes(&world));}
-    if let Some(root)=&options.output {save_final(root,&content,&world,options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak)?;}
+    if let Some(root)=&options.output {save_final(root,&content,&world,options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak,weekly.as_mut().expect("saved runs collect weekly state"))?;}
     println!("{}",a2_sim::world::hex(&world.hash()));Ok(())
 }
 
@@ -935,6 +959,7 @@ mod tests {
         world.setup_external(PlayerId(0),7).unwrap();
         let root=std::env::temp_dir().join(format!("a2-external-run-test-{}",std::process::id()));
         storage::create(&root,&content,&rules.pack,&rules.text,&world).unwrap();
+        let mut weekly=weekly::Writer::resume(&root,&world).unwrap();
         world.run_until(SimTime(60));
         let rejected=world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Travel {to:LocationId(u16::MAX)}});
         assert!(rejected.action_failure.is_some());
@@ -943,7 +968,12 @@ mod tests {
         assert!(accepted.action_failure.is_none());
         world.run_until(SimTime(60));
         assert!(world.pending_decision().is_some());
-        save_final(&root,&content,&world,1,0,state_bytes(&world)).unwrap();
+        save_final(&root,&content,&world,1,0,state_bytes(&world),&mut weekly).unwrap();
+        let first_series=weekly::read(&root,&world).unwrap();
+        let rejected=world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Travel {to:LocationId(u16::MAX)}});assert!(rejected.action_failure.is_some());
+        save_final(&root,&content,&world,1,0,state_bytes(&world),&mut weekly).unwrap();
+        assert_eq!(storage::load(&root).unwrap().world.hash(),world.hash());
+        let changed_series=weekly::read(&root,&world).unwrap();assert_eq!(changed_series.samples.len(),first_series.samples.len(),"same-minute rejected inputs must not add weekly history");
         let mut saved=storage::load(&root).unwrap();
         let replayed=replay(&saved,None,world.time).unwrap();
         assert_eq!(replayed.hash(),world.hash());
@@ -1128,12 +1158,30 @@ mod tests {
     /// Runs `world` on as `run` does once a run directory holds its first state: a snapshot
     /// at each day boundary until it ends or the cap, then the final save.
     fn run_days(root:&Path,world:&mut World,day_cap:u32) {
+        let mut weekly=weekly::Writer::resume(root,world).unwrap();
         for day in 1..=day_cap {
             world.run_until(SimTime(day*1440));storage::write_snapshot(&root.join(format!("snapshots/d{day:03}.bin")),world).unwrap();
+            weekly.sample_if_due(world).unwrap();
             if world.ended.is_some() {break;}
         }
         world.finish_stalled();
-        let content=Arc::clone(&world.content);save_final(root,&content,world,day_cap,0,state_bytes(world)).unwrap();
+        let content=Arc::clone(&world.content);save_final(root,&content,world,day_cap,0,state_bytes(world),&mut weekly).unwrap();
+    }
+    #[test]
+    fn saved_native_runs_and_play_advancement_collect_each_elapsed_week() {
+        let mut content=test_support::content().clone();content.population.count=0;content.population.cast=false;content.resolve_runtime().unwrap();
+        let content=Arc::new(content);let rules=battle_rules();
+        let native=std::env::temp_dir().join(format!("a2-weekly-native-{}",std::process::id()));
+        let options=RunOptions {day_cap:15,output:Some(native.clone()),..RunOptions::default()};
+        let measured=run_with_content(&options,&content,rules).unwrap();let saved=storage::load(&native).unwrap();assert_eq!(saved.world.hash(),measured.world.hash());
+        assert_eq!(weekly::read(&native,&saved.world).unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
+        fs::remove_dir_all(native).unwrap();
+        let interactive=std::env::temp_dir().join(format!("a2-weekly-play-{}",std::process::id()));let mut world=World::new(&content,&rules.pack,1);
+        storage::create(&interactive,&content,&rules.pack,&rules.text,&world).unwrap();let mut weekly=weekly::Writer::resume(&interactive,&world).unwrap();let mut peak=state_bytes(&world);
+        advance_play(&mut world,SimTime(15*1440),Some(&interactive),Some(&mut weekly),&mut peak).unwrap();save_final(&interactive,&content,&world,15,0,peak,&mut weekly).unwrap();
+        assert_eq!(weekly::read(&interactive,&storage::load(&interactive).unwrap().world).unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
+        let day=World::restore(&content,&rules.pack,&fs::read(interactive.join("snapshots/d007.bin")).unwrap()).unwrap();assert_eq!(day.time,SimTime(7*1440));
+        fs::remove_dir_all(interactive).unwrap();
     }
     #[test]
     fn a_floors_fall_is_stored_at_its_exact_minute_and_checked_when_the_run_is_loaded() {
@@ -1262,6 +1310,11 @@ mod tests {
         assert!(error(&["stuck","r","--at","d7"]).contains("'d7' for --at"));
         assert!(error(&["stuck","r","--at","-1"]).contains("--at"));
         assert!(error(&["stuck","r","--from","7"]).contains("--from"));
+    }
+    #[test]
+    fn weekly_inspects_one_saved_run_without_accepting_simulation_options() {
+        assert!(matches!(command(&["weekly","runs/s1"]),Cmd::Weekly {run} if run==PathBuf::from("runs/s1")));
+        assert_eq!(error(&["weekly"]),"missing argument <RUN>");assert!(error(&["weekly","r","--seed","1"]).contains("--seed"));
     }
     #[test]
     fn help_is_accepted_at_the_top_and_after_a_command() {

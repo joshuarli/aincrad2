@@ -150,7 +150,7 @@ Current versions:
 | `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |
 | `SCENARIO_FORMAT` | 3 | `crates/battle/src/scenario.rs` |
 | `SAVE_FORMAT` | 34 | `crates/sim/src/world.rs` |
-| `RUN_FORMAT` | 8 | `crates/worldlab/src/storage.rs` |
+| `RUN_FORMAT` | 9 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
 from KDL; runs and snapshots are not migrated. Bump a version on every change that
@@ -164,6 +164,8 @@ and loot awarded by each kept fight. Pack 9 retains the removal of beta
 knowledge; pack 11 adds the condition, habit and scale tables; the runtime reference
 cache is derived and excluded from encoding. Battle pack 7 adds the world condition a
 status mirrors. Run format 7 carries the same fight reward receipts in `fights.bin`.
+Run format 9 requires a completed `weekly.bin` series with pack identity, ordered
+weekly state and ledger samples, and a final checkpoint matching the saved world.
 
 Content IDs are dense indexes from deterministic source order for one pack, recorded
 in the lock files and regenerated on build ([content-cardinal.md](content-cardinal.md)).

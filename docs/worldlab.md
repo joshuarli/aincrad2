@@ -83,7 +83,7 @@ an unknown command or option is an error). Commands:
   `history.html`), `batch`, `play` (the text client, which reads an observation out
   in words or, with `--json`, prints it as the protocol carries it;
   [protocol.md §6](protocol.md#6-the-text-client-worldlab-play)).
-- Read a run: `history`, `verify`, `summary`, `stuck`, `bio`, `sample`, `player`,
+- Read a run: `history`, `verify`, `summary`, `stuck`, `weekly`, `bio`, `sample`, `player`,
   `chronicle`, `item`, `fact`, `rel`, `stories`, `why`, `trace`.
 - Compare: `compare`, `bench`.
 
@@ -135,7 +135,8 @@ run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 `propagation.bin`, `decisions.bin` (the scoring of the decisions the history page links
 to, written by `world`; §9), `story-log.bin` (observe-storylet matches),
 `observations.json` (emergence patterns detected, with evidence) and
-`peak-state-bytes.txt`. `history` adds `history.html`; `make run` also keeps the
+`peak-state-bytes.txt` and `weekly.bin` (the compact state and ledger series; §10).
+`history` adds `history.html`; `make run` also keeps the
 executable that made the run. Binary files are postcard (packs and snapshots
 behind a format header, `inputs.log` as length-prefixed frames).
 
@@ -147,7 +148,7 @@ stored) with the turns logged up to it, so it is a state the run passed through.
 A run saved inside the minute of a clear lists that floor at its next save.
 Readers that replay take a floor's snapshot as a stored state like any day's.
 
-`meta.format` is `RUN_FORMAT` (`8`); the other formats are in
+`meta.format` is `RUN_FORMAT` (`9`); the other formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). A directory with another
 format, or whose packs, final snapshot, hash and input log disagree, is
 refused. So is one with a listed floor whose snapshot is missing, is not at the
@@ -155,6 +156,8 @@ listed minute and hash, is not the world at that floor's completion or holds
 inputs the run does not, and one whose final world has completed a floor that
 is not listed. `meta.code` is the digest of the executable that wrote the run; whether
 another build may replay the run is decided by reproducing the stored hashes.
+The weekly series is required and verified against the final snapshot; missing
+or damaged evidence is refused.
 
 ### `summary`
 
@@ -1367,3 +1370,73 @@ context when no checklist pattern occurs. Routine action lines and internal
 consideration IDs stay out.
 
 The ending states what happened, including a stalled or still-running boundary.
+
+## 10. Weekly world series
+
+`worldlab weekly RUN` prints the stored series as JSON, including typed floor,
+skill, vendor and item IDs, interval flows, holdings and the static price header.
+The `columns` object names each fixed-array money, service, flow and stock-price
+column; `series` contains the stored evidence. It validates the saved run and
+reads its evidence without replaying simulation.
+
+Every saved run keeps `weekly.bin`: the initial state, a sample at each seventh
+elapsed-day saved-state boundary, and the final state if it is between boundaries.
+Each sample carries its actual simulation minute and its role: initial, weekly
+boundary, or final. An unchanged exact-boundary ending reuses the boundary
+sample. Interactive saves replace one final tail and its completion frame;
+changing state through an external input at the same minute may leave a final
+sample beside the initial or boundary sample at that minute. Repeated saves do
+not add history per input. Sampling stays outside `World` and never changes its
+hash or any controller observation.
+
+For each built floor the series records the living currently there, their level
+and purse at p10, p50 and p90, the counts housed, well-fed, hurt and infected, and
+the beliefs they hold in total. Empty floors have absent quantiles. Quantiles
+use the lower rank `floor((count - 1) * percentage / 100)`; the median is p50,
+and p10/p90 are not the minimum/maximum. Housing counts people with a home even
+while away; fed means holding the active well-fed condition, and hurt includes
+lost health or a retained injury. Dead estates do not enter living purse or
+belief measures.
+
+The five crafts, fishing and first aid each record their living practitioners
+and output since the preceding sample. A practitioner has the skill slotted or
+has adopted a career requiring it, counted once. Output differences come from
+all retained lives' cumulative counters, so death, moving floors or changing
+careers cannot erase production. Craft output counts finished works, fishing
+counts catches, and first aid counts wounds dressed; these are different units,
+not quantities of a common commodity. The underlying lifetime counters have
+the simulation's existing saturation limits. Initial interval output is zero.
+
+Each sample also records the ledger's money sources, sinks and service payments,
+and item, stock and part flows, plus the holdings that remain. Item and resource
+flows are sparse and use typed IDs; kinds with no flow occupy no entries. The
+initial sample accounts for starting ingress; every later sample records the
+checked difference from the preceding permanent sample. A replaceable final tail
+always uses the last weekly boundary (or initial sample) as its baseline. Loading
+sums the flows and checks every sample's money and physical holdings, then
+requires the accumulated ledger to equal the final snapshot's ledger.
+
+Town service fees and vendor shelf prices are authored values before bargaining,
+static within a pack, and stored once in the series header. Bulk stock prices
+are the current calendar week's runtime market quotes, in `Stock::ALL` order,
+and stored in each sample; a town with no bulk market has no quotes. The elapsed
+sampling week and the market's calendar week are distinct.
+
+The required header binds the series to its content and battle fingerprints,
+seed and retained population count. Frames have checksums, and a completion
+frame binds the final sample to the saved world's time and hash. Loading refuses
+missing completion, damaged frames, unordered samples, skipped complete weeks,
+unbalanced output or ledger differences, or a final sample inconsistent with the
+snapshot. Resuming a writer verifies the completed series against its saved world
+before further inputs are applied. The writer holds one permanent sample, its
+cumulative ledger and the pack-bounded metadata; no history is retained in
+simulation state. Disk growth is one compact sample per week, plus the
+authored-price header and at most one replaceable final sample.
+
+With the shipped three-floor pack and 200 players, the encoded authored-price
+header is 1,810 bytes and the initial state with starting ingress is 430 bytes.
+A later unchanged-state sample with no new flows is 175 bytes. Each frame adds
+36 bytes for length and checksum, plus the frame's small variant tag; a run with
+initial, day-seven and day-fourteen unchanged-state samples totals 2,812 bytes.
+Active weeks add entries only for item and resource kinds whose flows changed.
+These are serialized disk costs, not resident allocation measurements.
