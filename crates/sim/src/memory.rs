@@ -167,7 +167,7 @@ fn player_backing(player: &Player) -> u64 {
         wake_gen: _, party: _, raid: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, beliefs, relations, commitments, inbox, quests, completed_quests,
-        visited, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
+        map, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
         making, larder, home, leisure, apothecary, medicine: _,
     } = player;
     activity.as_ref().map_or(0, activity_backing)
@@ -177,7 +177,7 @@ fn player_backing(player: &Player) -> u64 {
         + drift_week.values().map(drift_week_backing).sum::<u64>() + vec_backing(beliefs)
         + table(relations, |relation| vec_backing(&relation.memories))
         + vec_backing(commitments) + vec_backing(inbox) + vec_backing(quests)
-        + vec_backing(completed_quests) + vec_backing(visited) + vec_backing(rewarded_discoveries)
+        + vec_backing(completed_quests) + map.backing() + vec_backing(rewarded_discoveries)
         + vec_backing(explored_locations) + vec_backing(failures)
         + mind_backing(mind) + last_outcome.as_ref().map_or(0, outcome_backing)
         + cognition_backing(cognition)
@@ -1187,7 +1187,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3000,232,136,36,144,112,2,6,4,8,20),"a person is 3,000 B, 732 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3024,232,136,36,144,112,2,6,4,8,20),"a person is 3,024 B, 732 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
     }
 
     #[test]

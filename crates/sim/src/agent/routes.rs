@@ -6,7 +6,7 @@ pub(super) fn knows_location(view: &Deliberation, content: &Content, id: Locatio
 }
 
 pub(super) fn knows_location_directly(view: &AgentView<'_>, content: &Content, id: LocationId) -> bool {
-    id == view.me.location || view.here.routes.iter().any(|r| r.to == id)
+    id == view.me.location || view.here.routes.iter().any(|r| r.to == id) || view.map.shows(id)
         || belief(view, content, FactName::LocationExists, u32::from(id.0), 0).is_some_and(|b| b.value != 0 && b.confidence.get() >= content.tuning.assumption_confidence)
         || fact_kind(content, FactName::Route).is_some_and(|kind| view.beliefs.iter().any(|belief| belief.fact.kind == kind && belief.value > 0
             && belief.confidence.get() >= content.tuning.assumption_confidence && (belief.fact.a == u32::from(id.0) || belief.fact.b == u32::from(id.0))))
@@ -19,6 +19,9 @@ pub(super) fn known_locations_table(view: &AgentView<'_>, content: &Content) -> 
     let mut mark = |id: u32| if let Some(slot) = usize::try_from(id).ok().and_then(|index| known.get_mut(index)) { *slot = true; };
     mark(u32::from(view.me.location.0));
     for r in &view.here.routes { mark(u32::from(r.to.0)); }
+    // The map first: a place stood in, and the place at either end of a way on it, barred or not.
+    for place in view.map.places() { mark(u32::from(place.0)); }
+    for way in view.map.ways() { mark(u32::from(way.from.0)); mark(u32::from(way.to.0)); }
     let threshold = content.tuning.assumption_confidence;
     // Only the first belief about a place's existence speaks for it, as a lookup would find it.
     if let Some(kind) = fact_kind(content, FactName::LocationExists) {
@@ -58,7 +61,9 @@ pub(super) fn zone_dangers_table(view: &AgentView<'_>, content: &Content) -> Vec
     dangers
 }
 
-/// Route knowledge is read from perception and beliefs, including public routes.
+/// Route knowledge is read from perception, then the person's own map, then what they
+/// have been told. A way their map shows barred is walked only on news that it has
+/// opened: a belief held of it since they last saw it.
 /// The content graph supplies identities only; its hidden edges cannot reveal a path.
 pub(super) fn route(view: &Deliberation, content: &Content, target: LocationId) -> Option<(LocationId, u32)> {
     let start = view.me.location;
@@ -75,6 +80,7 @@ pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> Vec<Op
     let start = view.me.location;
     let mut known = Vec::<(LocationId, LocationId, u32)>::new();
     for r in &view.here.routes { known.push((start, r.to, u32::from(r.minutes))); }
+    for way in view.map.ways().filter(|way| way.open) { known.push((way.from, way.to, u32::from(way.minutes))); }
     if let Some(kind) = fact_kind(content, FactName::Route) {
         for b in view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value > 0 && b.confidence.get() >= content.tuning.assumption_confidence) {
             if let (Ok(a), Ok(z)) = (u16::try_from(b.fact.a), u16::try_from(b.fact.b)) {
@@ -210,7 +216,7 @@ pub(super) fn risk(view: &Deliberation, content: &Content, location: LocationId)
 /// Town travel reveals onward public routes without requiring a wilderness action.
 pub(super) fn frontier(view: &Deliberation, content: &Content) -> Option<LocationId> {
     *view.frontier.get_or_init(|| {
-        let visited = |id| view.me.visited_locations.contains(&id);
+        let visited = |id| view.map.been(id);
         let explored = |id| view.me.explored_locations.contains(&id);
         content.locations.iter().filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss && knows_location(view, content, l.id))
             .filter(|l| !l.safe || !visited(l.id))
@@ -325,7 +331,7 @@ pub(super) fn craft_material_zone(view: &Deliberation, content: &Content) -> Opt
 
 pub(super) fn information_gain(view: &Deliberation, content: &Content, location: LocationId) -> i32 {
     let safe = content.locations[location.index()].safe;
-    let examined = if safe { view.me.visited_locations.contains(&location) }
+    let examined = if safe { view.map.been(location) }
         else { view.me.explored_locations.contains(&location) };
     if !examined || !safe && zone_danger(view, content, location).is_none() { 1000 } else { 0 }
 }
@@ -609,7 +615,7 @@ mod tests {
         content.locations[2].safe = true;
         content.locations[2].kind = LocationKind::Town;
         let mut actor = view();
-        actor.me.visited_locations.push(LocationId(1));
+        actor.map.places.push(LocationId(1));
         actor.me.explored_locations.push(LocationId(1));
         assert_eq!(frontier(&Deliberation::new(&subjective(&actor,&mut content), &content), &content), Some(LocationId(2)));
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::BelievedFrontierDangerMinusRiskTolerance, None), -1000);

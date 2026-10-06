@@ -208,7 +208,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         }
                         StepArgument::SellFact => {
                             let fact = guide_facts(view, content).into_iter().max_by_key(|fact| (content.facts[fact.kind.index()].price, std::cmp::Reverse((fact.kind, fact.a, fact.b))))?;
-                            let held = view.beliefs.iter().find(|belief| belief.fact == fact).expect("selected held fact");
+                            let held = view.knowledge_of(content, &fact).expect("selected held fact");
                             let price = u32::try_from(mul_pm(i32::from(content.facts[fact.kind.index()].price), held.confidence)).expect("priced knowledge nonnegative");
                             Proposal::Exchange { give: Bundle { goods: vec![Good::Fact { fact }] }, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: view.me.location, window: window(view, content) }
                         }
@@ -216,7 +216,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         StepArgument::SellGuide => {
                             let guide = view.me.inventory.iter().find(|entry| content.items[entry.kind.index()].kind == ItemKind::Guide)?.item?;
                             let price = guide_facts(view, content).iter()
-                                .filter_map(|fact| view.beliefs.iter().find(|belief| belief.fact == *fact))
+                                .filter_map(|fact| view.knowledge_of(content, fact))
                                 .map(|belief| u32::try_from(mul_pm(i32::from(content.facts[belief.fact.kind.index()].price), belief.confidence)).expect("nonnegative guide fact value"))
                                 .sum::<u32>();
                             Proposal::Exchange { give: Bundle { goods: vec![Good::Item { item: guide }] }, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: view.me.location, window: window(view, content) }

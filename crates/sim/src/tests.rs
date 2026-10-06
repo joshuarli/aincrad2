@@ -298,6 +298,8 @@ fn every_player_starts_with_the_authored_trait_ranges() {
 fn taking_a_quest_teaches_only_its_authored_truth_keys() {
     let mut c=fixture();c.facts=vec![FactKindDef {id:FactKindId(0),name:"location-exists".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("location-exists".into()),track:false,floor:0,cap:256}];
     c.quests=vec![QuestDef {id:QuestId(0),name:"Find a source".into(),location:LocationId(0),needs:ItemKindId(1),quantity:1,reward:ItemKindId(0),teaches:vec![QuestFactDef {kind:FactKindId(0),a:1,b:0}]}];
+    // The way there is one nobody sees from the town, so the place is not on anyone's map and what the quest says of it is news.
+    c.edges[0].hidden=true;
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.players[0].beliefs.clear();let result=w.apply(PlayerId(0),Turn {acts:vec![Act::TakeQuest {quest:QuestId(0)}],action:Action::Wait {minutes:10}});assert!(result.act_failures.is_empty());assert_eq!(w.players[0].quests,vec![QuestId(0)]);assert_eq!(w.players[0].beliefs.len(),1);let belief=&w.players[0].beliefs[0];assert_eq!(belief.key,crate::FactKey {kind:FactKindId(0),a:1,b:0});assert_eq!(belief.value,1);assert_eq!(belief.confidence,Permille::ONE);assert_eq!(belief.source,crate::Source::Observed);
 }
 
@@ -348,7 +350,7 @@ fn terminal_world_rejects_turns_without_mutation_or_new_offers() {
 fn discovering_an_adjacent_hidden_location_does_not_mark_it_visited() {
     let mut c=fixture();c.tuning.discovery_xp=10;c.tuning.explore_minutes=60;let mut hidden=c.locations[1].clone();hidden.id=LocationId(2);hidden.name="Hidden place".into();hidden.hidden=true;c.locations.push(hidden);c.edges.push(EdgeDef {id:EdgeId(1),from:LocationId(1),to:LocationId(2),minutes:20,hidden:true,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);w.time=SimTime(80);w.complete_episode(PlayerId(0));
-    assert!(w.locations[2].discovered);assert_eq!(w.players[0].body.xp,20);assert_eq!(w.observe(PlayerId(0)).me.visited_locations.clone(),vec![LocationId(0),LocationId(1)]);assert_eq!(w.observe(PlayerId(0)).me.explored_locations.clone(),vec![LocationId(1)]);
+    assert!(w.locations[2].discovered);assert_eq!(w.players[0].body.xp,20);assert_eq!(w.observe(PlayerId(0)).map.places.clone(),vec![LocationId(0),LocationId(1)]);assert_eq!(w.observe(PlayerId(0)).me.explored_locations.clone(),vec![LocationId(1)]);
 }
 
 #[test]
@@ -397,7 +399,7 @@ fn searching_a_place_teaches_searching_for_all_the_time_spent_though_nothing_was
 #[test]
 fn visits_and_pending_searches_do_not_imply_completed_exploration() {
     let mut c=fixture();c.tuning.explore_minutes=60;let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();w.join_party(PlayerId(0),PlayerId(1)).unwrap();
-    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));for player in [PlayerId(0),PlayerId(1)]{let view=w.observe(player);assert!(view.me.visited_locations.contains(&LocationId(1)));assert!(view.me.explored_locations.is_empty());}
+    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));for player in [PlayerId(0),PlayerId(1)]{let view=w.observe(player);assert!(view.map.places.contains(&LocationId(1)));assert!(view.me.explored_locations.is_empty());}
     assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);assert!(w.observe(PlayerId(0)).me.explored_locations.is_empty());w.time=SimTime(80);w.complete_episode(PlayerId(0));
     for player in [PlayerId(0),PlayerId(1)]{assert_eq!(w.observe(player).me.explored_locations.clone(),vec![LocationId(1)]);}
     assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);w.time=SimTime(140);w.complete_episode(PlayerId(0));assert_eq!(w.players[0].explored_locations,vec![LocationId(1)]);

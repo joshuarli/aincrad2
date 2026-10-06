@@ -12,7 +12,14 @@ use crate::state::*;
 use crate::World;
 
 impl World {
-    pub(crate) fn learn(&mut self, player:PlayerId, mut incoming:Belief) {
+    /// Takes in something seen, told or read. What the person's own map already answers
+    /// is not a belief: they have walked it, and nothing said of it is kept.
+    pub(crate) fn learn(&mut self, player:PlayerId, incoming:Belief) {
+        if self.map_answers(player,&incoming.key) {return;}
+        self.learn_belief(player,incoming);
+    }
+    /// `learn`, of a belief the map does not answer or is about to.
+    pub(crate) fn learn_belief(&mut self, player:PlayerId, mut incoming:Belief) {
         let kind=self.content.facts.get(incoming.key.kind.index()).expect("belief kind exists");
         let (kind_id,floor,cap,player_argument)=(kind.id,kind.floor,kind.cap,kind.args.first()==Some(&FactType::Player));
         let tracked=kind.track&&(self.content.runtime.fact_name(kind.id)!=Some(FactName::LocationExists)||self.content.locations.get(incoming.key.a as usize).is_some_and(|l|l.hidden));
@@ -162,13 +169,13 @@ impl World {
 
     pub(crate) fn observe_facts(&mut self,player:PlayerId) {
         let location=self.players[player.index()].body.location;
+        self.chart_here(player);
         let present:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location).map(|p|p.id).collect();
         let mut keys=Vec::new();
         for def in &self.content.facts {
             match self.content.runtime.fact_name(def.id) {
-                Some(FactName::LocationExists)|Some(FactName::ZoneDanger)=>keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0}),
+                Some(FactName::ZoneDanger)=>keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0}),
                 Some(FactName::ZoneMaterial)=>if matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Hunt {..}|Action::Explore)) && let Some(table)=self.content.locations[location.index()].encounter_table {for group in &self.content.encounter_tables[table.index()].groups {for drop in &self.content.monsters[group.monster.index()].drops {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(drop.item.0)});}}},
-                Some(FactName::Route)=>for edge in &self.content.edges {if !edge.hidden&&(edge.from==location||edge.to==location)&&self.edge_open(edge){keys.push(FactKey {kind:def.id,a:u32::from(edge.from.0),b:u32::from(edge.to.0)});}},
                 Some(FactName::BossFallen)=>keys.extend(self.fallen_seen_from(location).into_iter().map(|boss|FactKey {kind:def.id,a:u32::from(boss.0),b:0})),
                 Some(FactName::QuestAvailable)=>for quest in &self.content.quests {if quest.location==location{keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(quest.id.0)});}},
                 Some(FactName::VendorPrice)=>for vendor in &self.content.vendors {if vendor.location==location{for stock in vendor.stock.iter().filter(|stock|crate::life::making::materials::price_is_kept(&self.content,stock.item)) {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}},
@@ -606,7 +613,7 @@ impl World {
             // Bulk is never a thing to hand over: it changes hands as so much of its stock.
             Good::Items {kind,qty}=> {if *qty==0||kind.index()>=self.content.items.len()||self.content.material(*kind).is_some(){return Err(Failure::InvalidParams);}*stacks.entry(*kind).or_default()+=u32::from(*qty);},
             Good::Item {item}=>if !items.insert(*item)||self.items.get(item.index()).is_none_or(|i|i.owner!=ItemOwner::Player(player)){return Err(Failure::MissingItems);},
-            Good::Fact {fact}=> {let key=FactKey::from(fact);if !facts.insert(key)||!valid_fact(&self.content,fact)||!p.beliefs.iter().any(|b|b.key==key){return Err(Failure::InvalidParams);}},
+            Good::Fact {fact}=> {let key=FactKey::from(fact);if !facts.insert(key)||!valid_fact(&self.content,fact)||self.knowledge_of(p.id,&key).is_none(){return Err(Failure::InvalidParams);}},
             Good::Stock {stock,amount}=>{if *amount==0{return Err(Failure::InvalidParams);}stocks[stock.index()]+=u32::from(*amount);},
             Good::Parts {part,qty}=>{if *qty==0{return Err(Failure::InvalidParams);}parts[part.index()]+=u32::from(*qty);},
             Good::Graded {kind,grade,qty}=>{if *qty==0||!(1..=5).contains(grade)||kind.index()>=self.content.items.len(){return Err(Failure::InvalidParams);}*graded.entry((*kind,*grade)).or_default()+=u32::from(*qty);},
@@ -663,7 +670,7 @@ impl World {
             Good::Col {amount}=>{self.players[to.index()].wallet=self.players[to.index()].wallet.checked_add(*amount).expect("wallet overflow");},
             Good::Items {kind,qty}=>{let stack=self.players[to.index()].inventory.entry(*kind).or_default();*stack=stack.checked_add(*qty).expect("inventory overflow");},
             Good::Item {item}=>self.transfer_item(*item,ItemOwner::Player(to)),
-            Good::Fact {fact}=>{let key=FactKey::from(fact);let belief=facts.iter().find(|b|b.key==key).expect("validated belief").clone();self.tell_fact(from,to,belief);},
+            Good::Fact {fact}=>{let key=FactKey::from(fact);let belief=self.map_states(from,&key).or_else(||facts.iter().find(|b|b.key==key).cloned()).expect("validated belief");self.tell_fact(from,to,belief);},
             Good::Stock {stock,amount}=>self.add_stock(to,*stock,*amount).expect("the holding was checked to fit"),
             Good::Parts {part,qty}=>self.add_parts(to,*part,*qty).expect("the holding was checked to fit"),
             Good::Graded {kind,grade,qty}=>{self.add_graded(to,*kind,*grade,*qty).expect("the pantry was checked to fit");self.note_graded_given(from,to,*kind,*qty);},

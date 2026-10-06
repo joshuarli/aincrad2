@@ -483,7 +483,7 @@ mod tests {
         let fixture=Fixture::new();let mut pack=compile(&fixture.dir).unwrap();pack.medicine=Default::default();pack.apothecary=Default::default();pack.population.kit=Vec::new();
         let mut world=World::new(&pack,&a2_battle::BattlePack::default(),1);
         let player=PlayerId(0);let quest=&pack.quests[0];world.setup_external(player,0).unwrap();
-        world.players[player.index()].body.location=quest.location;world.players[player.index()].visited.push(quest.location);
+        world.players[player.index()].body.location=quest.location;world.players[player.index()].map.stand_in(quest.location);
         assert_eq!(world.advance_until_external(),Some(player));world.queue.clear();
         let mut view=world.observe(player);view.here.players.clear();view.opportunities.clear();view.mind=a2_sim::agent::review(&view,&pack);
         let acquire=pack.goals.iter().find(|goal|goal.name=="acquire-item").unwrap();let mut goal=view.mind.goals[0].clone();

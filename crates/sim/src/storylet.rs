@@ -25,9 +25,7 @@ fn now(view: &AgentView<'_>) -> SimTime {
 // Observation preserves the belief table's ascending key order.
 fn fact(view: &AgentView<'_>, content: &Content, name: FactName, a: u32, b: u32) -> Option<BeliefStatus> {
     let kind = content.runtime.fact(name)?;
-    let index = view.beliefs.binary_search_by_key(&(kind, a, b), |belief| (belief.fact.kind, belief.fact.a, belief.fact.b)).ok()?;
-    let belief = view.beliefs.get(index).expect("belief key was found");
-    (belief.confidence.get() >= content.tuning.assumption_confidence).then_some(belief)
+    view.knowledge_of(content, &FactRef { kind, a, b }).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)
 }
 
 fn occupation(view: &AgentView<'_>, content: &Content, player: PlayerId, name: CareerName) -> bool {
@@ -65,7 +63,7 @@ fn shortfall(view: &AgentView<'_>, content: &Content) -> Option<(ItemKindId, u16
 }
 
 fn valuable_facts(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
-    let mut facts: Vec<_> = view.beliefs.iter().filter(|belief| {
+    let mut facts: Vec<_> = view.knowledge(content).filter(|belief| {
         let kind = &content.facts[belief.fact.kind.index()];
         kind.price > 0 && belief.confidence.get() >= content.tuning.assumption_confidence
     }).collect();
@@ -103,7 +101,7 @@ fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: 
         Predicate::NeedsParty => planned_group_work(view, content) && view.me.raid.is_none() && view.me.party.as_ref().is_none_or(|party|
             party.leader == view.me.id && !party.suspended && party.members.len() < 6),
         Predicate::HasMaterials => view.me.inventory.iter().any(|entry| entry.qty > 0 && content.items[entry.kind.index()].kind == ItemKind::Material) || stock_spare(view, content).iter().any(|spare| *spare > 0),
-        Predicate::KnowsValuableFact => view.beliefs.iter().any(|belief| content.facts[belief.fact.kind.index()].price > 0
+        Predicate::KnowsValuableFact => view.knowledge(content).any(|belief| content.facts[belief.fact.kind.index()].price > 0
             && belief.confidence.get() >= content.tuning.assumption_confidence),
         Predicate::KnowsBoss => known_boss(view, content).is_some(),
         Predicate::CanRecruitRaid => known_boss(view, content).is_some_and(|boss| crate::agent::can_announce_raid(&crate::agent::Deliberation::new(view, content), content, boss))
@@ -254,7 +252,7 @@ impl OfferFacts {
     fn for_storylet(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef) -> Self {
         match storylet.offer {
             Some(OfferKind::ShareFacts) if content.tuning.gossip_facts>0 => {
-                let mut shared: Vec<_> = view.beliefs.iter().filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence
+                let mut shared: Vec<_> = view.knowledge(content).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence
                     && content.facts[belief.fact.kind.index()].news.get() > 0).collect();
                 let context=crate::topics::TopicContext::from_agent_view(view);let scorer=crate::topics::TopicScorer::new(content,&context);
                 shared.sort_by_cached_key(|belief| (std::cmp::Reverse(scorer.score(&belief.fact,belief.value,belief.learned)), belief.fact.kind, belief.fact.a, belief.fact.b));
@@ -487,13 +485,13 @@ mod tests {
         let location = LocationId(0);
         let view = Observation { protocol: PROTOCOL_VERSION, run_end: None, time: Clock { day: 0, minute_of_day: T0_MINUTE_OF_DAY },
             me: SelfStatus { medicine: Default::default(), id: PlayerId(0), name: "speaker".into(), alive: true, level: 1, xp: 0, xp_next: 1000, hp: 240, hp_max: 240, fatigue: 0, col: 300, knowledge_sales_this_week: 0, sheet: SheetStatus { background: BackgroundId(0), age: 20, comfort_food: ComfortFoodId(0), budget: 0, traits: Vec::new() },
-                location, visited_locations: vec![location], explored_locations: vec![], quests: vec![], weapon: None, armor: None, skills: vec![], inventory: vec![], party: None, raid: None,
+                location, explored_locations: vec![], quests: vec![], weapon: None, armor: None, skills: vec![], inventory: vec![], party: None, raid: None,
                 policy: Policy { potion_below: Permille::new(400), retreat_below: Permille::new(200), tavern_talk: 2, share: ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk }, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX , conditions: Vec::new(), habits: Vec::new(), making: Default::default(), larder: Default::default(), pack: Default::default(), home: None, heir: None, leisure: Default::default()},
             mind: MindStatus { traits: vec![], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0,
                 last_review_day: None, goals: [].into(), intention: None, recent_shock: None },
             here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
                 vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], barred: vec![], life: LocalLife { care: Default::default(), weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default() } },
-            last_outcome: None, beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
+            last_outcome: None, map: MapStatus::default(), beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
                 confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
             relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None };
         content.resolve_runtime().unwrap();

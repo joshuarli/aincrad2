@@ -16,9 +16,10 @@ pub(super) fn recent_career_shock(view: &AgentView<'_>) -> Option<EventId> {
     witnessed.chain(own).max_by_key(|(time, event)| (*time, std::cmp::Reverse(*event))).map(|(_, event)| event)
 }
 
+/// How many places the person knows are there: those their map shows, and those they hold to exist on someone's word.
 pub(super) fn known_locations(view: &AgentView<'_>, content: &Content) -> i32 {
-    let Some(kind) = fact_kind(content, FactName::LocationExists) else { return 0; };
-    i32::try_from(view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value != 0 && b.confidence.get() >= content.tuning.assumption_confidence).count()).expect("bounded knowledge")
+    let told = fact_kind(content, FactName::LocationExists).map_or(0, |kind| view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value != 0 && b.confidence.get() >= content.tuning.assumption_confidence).count());
+    i32::try_from(view.map.shown().count() + told).expect("bounded knowledge")
 }
 
 pub fn career_reasons_view(view: &AgentView<'_>, content: &Content, career: CareerId) -> Vec<Reason> {
@@ -121,7 +122,7 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
         }
         Condition::NoUpgradePath => best_smith(view, content).is_none() && skill_id(content, SkillName::Smithing).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id))
             && npc_smith_location(view, content).is_none(),
-        Condition::NothingSellable => !view.beliefs.iter().any(|b| content.facts[b.fact.kind.index()].price > 0 && b.confidence.get() >= content.tuning.assumption_confidence)
+        Condition::NothingSellable => !view.knowledge(content).any(|b| content.facts[b.fact.kind.index()].price > 0 && b.confidence.get() >= content.tuning.assumption_confidence)
             && !view.me.inventory.iter().any(|i| i.qty > 0 && content.items[i.kind.index()].kind == ItemKind::Guide),
         Condition::NoSafeHuntingZone => hunting_zone(view, content, true).is_none(),
         Condition::RaidLevelReady => u16::from(view.me.level) >= raid_level_asked(view, content),

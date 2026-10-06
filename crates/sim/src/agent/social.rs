@@ -88,7 +88,7 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
                 let trust = offered.author.as_ref().and_then(|author| view.relationships.iter().find(|edge| edge.player == *author)).map_or(0, |edge| i32::from(edge.trust));
                 let reliability = Permille::new(500 + trust);
                 let information = offered.facts.iter().map(|fact| {
-                    let known = view.beliefs.iter().find(|belief| belief.fact == *fact).map_or(Permille::ZERO, |belief| belief.confidence);
+                    let known = view.knowledge_of(content, fact).map_or(Permille::ZERO, |belief| belief.confidence);
                     let novel = Permille::new(1000 - i32::from(known.get()));
                     i64::from(mul_pm(mul_pm(i32::from(content.facts[fact.kind.index()].price), novel), reliability))
                 }).sum::<i64>();
@@ -97,7 +97,7 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
         },
         Good::Fact { fact } => {
             let price = i32::from(content.facts[fact.kind.index()].price);
-            let confidence = view.beliefs.iter().find(|belief| belief.fact == *fact).map_or(Permille::ZERO, |belief| belief.confidence);
+            let confidence = view.knowledge_of(content, fact).map_or(Permille::ZERO, |belief| belief.confidence);
             // Information is retained by the seller; its personal cost is secrecy.
             let fraction = if incoming { Permille::new(1000 - i32::from(confidence.get())) }
                 else { Permille::new(trait_value(view, content, TraitName::Greed)) };
@@ -283,7 +283,7 @@ pub(super) fn window(view: &AgentView<'_>, content: &Content) -> Window {
 }
 
 pub(super) fn guide_facts(view: &AgentView<'_>, content: &Content) -> Vec<FactRef> {
-    let mut facts: Vec<_> = view.beliefs.iter().filter(|b| b.confidence.get() >= content.tuning.assumption_confidence && content.facts[b.fact.kind.index()].price > 0)
+    let mut facts: Vec<_> = view.knowledge(content).filter(|b| b.confidence.get() >= content.tuning.assumption_confidence && content.facts[b.fact.kind.index()].price > 0)
         .collect();
     facts.sort_by_key(|b| (std::cmp::Reverse(content.facts[b.fact.kind.index()].news), b.fact.kind, b.fact.a, b.fact.b));
     facts.into_iter().take(16).map(|b| b.fact.clone()).collect()

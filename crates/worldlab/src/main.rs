@@ -1099,7 +1099,7 @@ mod tests {
         let poised=|seed:u64|{
             let mut world=World::new(&content,&rules.pack,seed);
             let lair=content.bosses[boss.index()].location;
-            let fighter=&mut world.players[0];fighter.body.location=lair;fighter.visited.push(lair);fighter.body.level=12;fighter.body.hp_max=680;fighter.body.hp=680;
+            let fighter=&mut world.players[0];fighter.body.location=lair;fighter.map.stand_in(lair);fighter.body.level=12;fighter.body.hp_max=680;fighter.body.hp=680;
             world.bosses[boss.index()].hp=1;
             assert!(world.apply(PlayerId(0),Turn {acts:vec![],action:Action::FightBoss}).action_failure.is_none());world
         };

@@ -602,7 +602,7 @@ pub(super) fn raid_recruitment_facts(view: &AgentView<'_>, content: &Content) ->
             if i64::from(meeting.value) != i64::from(window.start.0) || i64::from(organizer.value) != i64::from(view.me.id.0) { return None; }
             let mut facts = vec![meeting.fact.clone(), organizer.fact.clone()];
             let location = content.bosses[boss.index()].location;
-            if let Some(exists) = belief(view, content, FactName::LocationExists, u32::from(location.0), 0)
+            if let Some(exists) = fact_kind(content, FactName::LocationExists).and_then(|kind| view.knowledge_of(content, &FactRef { kind, a: u32::from(location.0), b: 0 }))
                 .filter(|belief| belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence) { facts.push(exists.fact.clone()); }
             Some((commitment.id, facts))
         }).min_by_key(|(id, _)| *id).map(|(_, facts)| facts)

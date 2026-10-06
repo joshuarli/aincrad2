@@ -304,7 +304,7 @@ impl<'a> Ctx<'a> {
             Ref::Player(id)=>self.player_sheet(id),
             Ref::Location(id)=>{
                 let place=&saved.content.locations[id.index()];
-                let visitors=saved.world.players.iter().filter(|p|p.visited.contains(&id)).count();
+                let visitors=saved.world.players.iter().filter(|p|p.map.been(id)).count();
                 let ground=if place.safe {Word::SafeHaven} else {Word::DangerousGround};
                 let mut facts=Facts::default().add("Ground",self.mention(ground)).add(self.mention_as(Word::LevelBand,"Level band"),level_band(place))
                     .add("Visited by",format!("{} of {} players",visitors,saved.world.players.len()));

@@ -318,7 +318,7 @@ mod tests {
         // A promise that would come due before the time was up is kept clear of: here a meeting in ninety minutes, twenty minutes' walk away.
         let mut bound = at(600);
         bound.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }];
-        bound.me.visited_locations = vec![LocationId(0), LocationId(1)];
+        bound.map.places = vec![LocationId(0), LocationId(1)];
         let meeting = |start: u32| { let window = Window { start: a2_base::SimTime(start), end: a2_base::SimTime(start + 600) };
             CommitmentStatus { id: CommitmentId(0), proposer: PlayerId(1), recipient: PlayerId(0), proposal: Proposal::Meet { at: LocationId(1), window: window.clone() }, state: CommitmentState::Accepted,
                 obligations: vec![ObligationStatus { player: PlayerId(0), duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: Vec::new(), window: Some(window), location: Some(LocationId(1)) } };
