@@ -13,12 +13,12 @@ impl Context<'_> {
         Told::naming(&self.content.items[kind.index()].name,Entity::Kind(kind))
     }
     fn habit(&self,value:i32)->Told {self.content.habits[usize::try_from(value).expect("a habit's chronicle names it")].title.to_lowercase().into()}
-    /// What became of a promise `player` made drunk: the last of their obligations under it
-    /// to be kept or broken, a broken one before any kept.
-    fn drunk_promise_outcome(&self,promise:&ChronicleEvent,player:PlayerId)->Option<(&ChronicleEvent,bool)> {
+    /// What became of a promise `player` made drunk, with the template that tells it: the
+    /// last of their obligations under it to be broken, or else kept, or else taken back.
+    fn drunk_promise_outcome(&self,promise:&ChronicleEvent,player:PlayerId)->Option<(&ChronicleEvent,&'static str)> {
         let later=self.commitments.get(&promise.commitment?)?.iter().filter(|event|(event.time,event.id)>(promise.time,promise.id)&&event.actors.first()==Some(&player));
-        let of=|kind:&str|later.clone().filter(|event|self.kind(event)==kind).last().copied();
-        of("commitment-broken").map(|event|(event,false)).or_else(||of("commitment-kept").map(|event|(event,true)))
+        [("commitment-broken","biography-drunk-promise-broken"),("commitment-kept","biography-drunk-promise-kept"),("commitment-withdrawn","biography-drunk-promise-withdrawn")].into_iter()
+            .find_map(|(kind,template)|later.clone().rfind(|event|self.kind(event)==kind).map(|event|(*event,template)))
     }
     pub(super) fn fare_turn(&self,event:&ChronicleEvent,player:PlayerId)->Option<(BiographyLine,Emphasis,Theme)> {
         let primary=event.actors.first().copied()?;
@@ -32,8 +32,7 @@ impl Context<'_> {
             "secret-slipped" if event.actors.contains(&player)=>Some((self.point(event,"biography-secret-heard",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),
             "drunk-promise" if personal=>{
                 let outcome=self.drunk_promise_outcome(event,player);
-                let template=match outcome {Some((_,true))=>"biography-drunk-promise-kept",Some((_,false))=>"biography-drunk-promise-broken",None=>"biography-drunk-promise"};
-                let mut line=self.point(event,template,&[("{other}",self.player(other?))]);
+                let mut line=self.point(event,outcome.map_or("biography-drunk-promise",|(_,template)|template),&[("{other}",self.player(other?))]);
                 if let Some((settled,_))=outcome {line.to=settled.time;line.evidence.push(settled.id);}
                 Some((line,if outcome.is_some() {Emphasis::CausalConsequence}else{Emphasis::Consequence},Theme::Promises))
             }
@@ -42,9 +41,10 @@ impl Context<'_> {
             _=>None,
         }
     }
-    /// The lines no one event carries: the days that went by without a proper meal, and a
-    /// habit of the cup that had come to tolerance by the end. They stand at the end of the
-    /// life and weigh least, so they are told only where there is room.
+    /// The lines no one event carries: a life in which more days went by without a proper
+    /// meal than with one, and a habit of the cup that had come to tolerance by the end.
+    /// They stand at the end of the life and weigh least, so they are told only where
+    /// there is room.
     pub(super) fn fare_lines(&self,player:PlayerId)->Vec<Candidate> {
         let Some(fare)=self.content.fare.as_ref() else {return Vec::new();};
         let person=&self.world.players[player.index()];
@@ -52,7 +52,7 @@ impl Context<'_> {
         let line=|told:Told,theme:Theme|Candidate {line:BiographyLine::new(at,at,told,Vec::new()),emphasis:Emphasis::Recognition,theme,score:0,mandatory:false};
         let mut lines=Vec::new();
         let unfed=person.larder.tally.days-person.larder.tally.fed_days;
-        if unfed>0 {lines.push(line(self.template("biography-table",&[("{days}",unfed.to_string().into())]),Theme::Table));}
+        if u32::from(unfed)*2>u32::from(person.larder.tally.days) {lines.push(line(self.template("biography-table",&[("{days}",unfed.to_string().into())]),Theme::Table));}
         for habit in [fare.alcohol,fare.caffeine] {
             let level=person.habits.iter().find(|known|known.kind==habit).map_or(0,|known|known.level);
             if level<self.content.habits[habit.index()].tolerance_at {continue;}
@@ -60,5 +60,80 @@ impl Context<'_> {
             lines.push(line(self.template("biography-habit",&[("{word}",word.into()),("{habit}",self.habit(i32::from(habit.0)))]),Theme::Cup));
         }
         lines
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use a2_base::ids::{CommitmentId,EventId,LocationId,PlayerId};
+    use a2_base::SimTime;
+    use a2_content::Content;
+    use a2_sim::World;
+    use a2_sim::state::{ChronicleEvent,HabitState};
+    use crate::biography::BiographyIndex;
+
+    struct Told {content:Content,world:World}
+    impl Told {
+        fn new()->Told {
+            let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+            content.population.count=4;
+            let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();world.time=SimTime(30*1440);
+            Told {content,world}
+        }
+        fn record(&mut self,day:u32,kind:&str,actors:&[u32],commitment:Option<u32>,value:i32)->EventId {
+            let id=EventId(u32::try_from(self.world.chronicle.len()).unwrap());
+            self.world.chronicle.push(ChronicleEvent {id,time:SimTime(day*1440),kind:self.content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:commitment.map(CommitmentId),value});
+            id
+        }
+        /// Each line of a life as what it stands on and what it says.
+        fn lines(&self,player:u32)->Vec<(Vec<EventId>,String)> {
+            let index=BiographyIndex::new(&self.world,&self.content,&vec![100;self.world.chronicle.len()]);
+            index.lines(PlayerId(player)).iter().map(|line|(line.evidence.clone(),line.text.clone())).collect()
+        }
+    }
+
+    #[test]
+    fn a_promise_made_drunk_is_told_with_what_became_of_it() {
+        let mut told=Told::new();
+        let kept=told.record(1,"drunk-promise",&[0,1],Some(0),0);
+        told.record(2,"commitment-kept",&[1,0],Some(0),0);
+        let went=told.record(3,"commitment-kept",&[0,1],Some(0),0);
+        let rash=told.record(4,"drunk-promise",&[0,2],Some(1),0);
+        let failed=told.record(5,"commitment-broken",&[0,2],Some(1),0);
+        let open=told.record(6,"drunk-promise",&[3,0],Some(2),0);
+        let back=told.record(7,"drunk-promise",&[2,0],Some(3),0);
+        let sober=told.record(8,"commitment-withdrawn",&[2,0],Some(3),0);
+        let outcome=|player:u32,evidence:&[EventId]|told.lines(player).into_iter().find(|(stands,_)|stands==evidence).unwrap_or_else(||panic!("{evidence:?} is told of {player}")).1;
+        // Each ending has its own telling, and the promise still open has the plain one.
+        let endings=[outcome(0,&[kept,went]),outcome(0,&[rash,failed]),outcome(2,&[back,sober]),outcome(3,&[open])];
+        for (index,ending) in endings.iter().enumerate() {assert!(endings[..index].iter().all(|other|other!=ending),"{endings:?}");}
+        // Whoever it was made to is not said to have made it.
+        assert!(!told.lines(1).iter().any(|(stands,_)|stands.contains(&kept)));
+    }
+
+    #[test]
+    fn firsts_thresholds_and_what_a_life_at_table_came_to_are_told() {
+        let mut told=Told::new();
+        let fare=told.content.fare.clone().unwrap();
+        let dish=told.content.items[0].clone();
+        let home=told.record(1,"taste-of-home",&[0],None,i32::from(dish.id.0));
+        let slip=told.record(2,"secret-slipped",&[0,1,2],None,0);
+        let hooked=told.record(3,"became-dependent",&[0],None,i32::from(fare.alcohol.0));
+        let lines=told.lines(0);
+        let line=|event:EventId|lines.iter().find(|(stands,_)|stands==&[event]).unwrap_or_else(||panic!("{event:?} is told: {lines:?}")).1.clone();
+        assert!(line(home).contains(&dish.name),"the dish by name: {}",line(home));
+        assert!(line(hooked).contains(&told.content.habits[fare.alcohol.index()].title.to_lowercase()),"the habit by name: {}",line(hooked));
+        // Everyone at the table has the slip in their life, the speaker's told differently from the hearers'.
+        let heard:Vec<String>=[1,2].map(|player|told.lines(player).into_iter().find(|(stands,_)|stands==&[slip]).expect("a hearer is told of it").1).into();
+        assert!(line(slip)!=heard[0]&&heard[0]==heard[1]);
+        // Nothing is said of a table that was mostly laid, or of a habit short of tolerance.
+        told.record(4,"first-drunk",&[3],None,0);
+        let untold=told.lines(3).len();
+        told.world.players[3].larder.tally=a2_sim::life::Tally {days:10,fed_days:5,..Default::default()};
+        told.world.players[3].habits=vec![HabitState {kind:fare.alcohol,level:told.content.habits[fare.alcohol.index()].tolerance_at-1,last_use_day:0}];
+        assert_eq!(told.lines(3).len(),untold);
+        told.world.players[3].larder.tally.fed_days=4;
+        told.world.players[3].habits[0].level+=1;
+        assert_eq!(told.lines(3).len(),untold+2,"more days without than with, and a habit at its tolerance");
     }
 }

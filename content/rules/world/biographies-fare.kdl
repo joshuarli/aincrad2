@@ -26,6 +26,9 @@ template "biography-drunk-promise-kept" {
 template "biography-drunk-promise-broken" {
     text "Gave {other} a promise, drunk, in {location}, and did not keep it."
 }
+template "biography-drunk-promise-withdrawn" {
+    text "Gave {other} a promise, drunk, in {location}, and took it back sober."
+}
 template "biography-became-dependent" {
     text "Could no longer go a day without {habit}."
 }
@@ -33,7 +36,7 @@ template "biography-got-out" {
     text "Went without {habit} until it let go."
 }
 template "biography-table" {
-    text "Went without a proper meal on {days} days."
+    text "Went without a proper meal on {days} days, more than not."
 }
 template "biography-habit" {
     text "Was a {word} user of {habit} by the end."

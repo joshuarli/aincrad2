@@ -46,12 +46,60 @@ pub(crate) fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,
     values.insert("fare.got_out_people".into(),people("got-out"));
     values.insert("fare.secrets_slipped".into(),world.chronicle.iter().filter(|event|kind(event)=="secret-slipped").count() as i64);
     // A promise made drunk is broken if any obligation of the one who made it was, kept if
-    // one was kept and none broken, and otherwise still open, withdrawn or void.
-    let (mut promises,mut kept,mut broken)=(0i64,0i64,0i64);
+    // one was kept and none broken, taken back if they withdrew from it in time, and
+    // otherwise still open or void.
+    let (mut promises,mut kept,mut broken,mut withdrawn)=(0i64,0i64,0i64,0i64);
     for promise in world.chronicle.iter().filter(|event|kind(event)=="drunk-promise") {
         promises+=1;
         let settled=|name:&str|world.chronicle[promise.id.index()+1..].iter().any(|event|event.commitment==promise.commitment&&event.actors.first()==promise.actors.first()&&kind(event)==name);
-        if settled("commitment-broken") {broken+=1;} else if settled("commitment-kept") {kept+=1;}
+        if settled("commitment-broken") {broken+=1;} else if settled("commitment-kept") {kept+=1;} else if settled("commitment-withdrawn") {withdrawn+=1;}
     }
-    values.insert("fare.drunk_promises".into(),promises);values.insert("fare.drunk_promises_kept".into(),kept);values.insert("fare.drunk_promises_broken".into(),broken);
+    values.insert("fare.drunk_promises".into(),promises);values.insert("fare.drunk_promises_kept".into(),kept);values.insert("fare.drunk_promises_broken".into(),broken);values.insert("fare.drunk_promises_withdrawn".into(),withdrawn);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::ids::{CommitmentId,EventId,LocationId,PlayerId};
+    use a2_base::SimTime;
+    use a2_sim::state::{ChronicleEvent,HabitState};
+
+    #[test]
+    fn a_runs_eating_drinking_habits_and_drunk_promises_are_counted_from_what_happened() {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=4;
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();
+        let fare=content.fare.as_ref().expect("the shipped pack has rules for eating");
+        for (player,(days,fed,spent_food,spent_drink)) in world.players.iter_mut().zip([(10,9,60,20),(10,6,30,0),(10,5,10,0),(0,0,0,0)]) {
+            player.larder.tally=a2_sim::life::Tally {days,fed_days:fed,spent_food,spent_drink,..Default::default()};
+        }
+        world.money_sinks=400;
+        let dependence=content.habits[fare.alcohol.index()].dependence_at;
+        world.players[0].habits=vec![HabitState {kind:fare.alcohol,level:dependence,last_use_day:0}];
+        world.players[1].habits=vec![HabitState {kind:fare.alcohol,level:dependence-1,last_use_day:0}];
+        let mut record=|kind:&str,actors:&[u32],commitment:Option<u32>|{
+            let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
+            world.chronicle.push(ChronicleEvent {id,time:SimTime(id.0),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:commitment.map(CommitmentId),value:0});
+        };
+        // Someone else's keeping of the same agreement is not the promiser's, and what was
+        // settled before the promise is not its outcome.
+        record("commitment-broken",&[0,1],Some(0));
+        for (commitment,outcome) in [(0,Some("commitment-kept")),(1,Some("commitment-broken")),(2,Some("commitment-withdrawn")),(3,None)] {
+            record("drunk-promise",&[0,1],Some(commitment));
+            record("commitment-kept",&[1,0],Some(commitment));
+            if let Some(outcome)=outcome {record(outcome,&[0,1],Some(commitment));}
+        }
+        record("commitment-kept",&[0,1],Some(1));
+        for speaker in [0,0,2] {record("secret-slipped",&[speaker,1],None);}
+        for (kind,who) in [("became-dependent",0),("became-dependent",0),("became-dependent",2),("got-out",2)] {record(kind,&[who],None);}
+        let mut values=BTreeMap::new();
+        measure(&world,&content,&mut values);
+        let read=|name:&str|values.get(name).copied().unwrap_or_else(||panic!("{name} is measured"));
+        assert_eq!((read("fare.person_days"),read("fare.fed_days"),read("fare.fed_day_share_permille")),(30,20,666));
+        assert_eq!(read("fare.people_fed_most_days_permille"),666,"two of the three who lived a day; exactly half is not most");
+        assert_eq!((read("fare.food_share_permille"),read("fare.food_and_drink_share_permille")),(250,300));
+        assert_eq!((read("fare.habit.alcohol.holders"),read("fare.habit.alcohol.max"),read("fare.habit.alcohol.dependent_at_end"),read("fare.habit.alcohol.tolerant_at_end")),(2,i64::from(dependence),1,2));
+        assert_eq!((read("fare.became_dependent_people"),read("fare.got_out_people"),read("fare.secrets_slipped")),(2,1,3));
+        assert_eq!((read("fare.drunk_promises"),read("fare.drunk_promises_kept"),read("fare.drunk_promises_broken"),read("fare.drunk_promises_withdrawn")),(4,1,1,1),"one broken though later kept, and one still open");
+    }
 }

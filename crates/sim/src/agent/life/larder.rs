@@ -40,10 +40,10 @@ fn servings(view: &AgentView<'_>, content: &Content, fare: &FareDef, wanted: &dy
 }
 
 /// The best of `offered` that costs no more than `allowance`: the highest `rank`, then
-/// the dearer. Failing that, for someone who `must` have one, the cheapest they can pay
-/// for at all.
+/// the cheaper, so that what is already in the pantry is taken before its like is bought.
+/// Failing that, for someone who `must` have one, the cheapest they can pay for at all.
 fn best<R: Ord>(offered: &[Serving], rank: impl Fn(&Serving) -> R, allowance: u32, free: u32, must: bool) -> Option<Serving> {
-    offered.iter().filter(|serving| serving.price <= allowance).max_by_key(|serving| (rank(serving), serving.price, serving.tie()))
+    offered.iter().filter(|serving| serving.price <= allowance).max_by_key(|serving| (rank(serving), Reverse(serving.price), serving.tie()))
         .or_else(|| offered.iter().filter(|serving| must && serving.price <= free).max_by_key(|serving| (Reverse(serving.price), serving.tie()))).copied()
 }
 
@@ -76,8 +76,9 @@ fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32) -> O
     let chosen = best(&dishes, |serving| (home(serving), !recent.contains(&serving.kind), serving.grade), share(free, fare.meal_budget), free, left == 0);
     chosen.or_else(|| {
         if held.map(|held| held.kind) != Some(fare.floor) { return None; }
+        // Seasoning and bait are nobody's supper, however hungry.
         let safe = |kind: ItemKindId| content.items[kind.index()].kind == ItemKind::Ingredient
-            && content.ingredients.iter().any(|raw| raw.item == kind && raw.raw_risk.is_none() && (raw.group.is_savour() || raw.group == FoodGroup::Fruit));
+            && content.ingredients.iter().any(|raw| raw.item == kind && raw.raw_risk.is_none() && !matches!(raw.group, FoodGroup::Spice | FoodGroup::Bait));
         view.me.larder.pantry.iter().find(|held| safe(held.kind)).map(|held| Serving { kind: held.kind, grade: held.grade, price: 0, vendor: None, qty: held.qty })
     })
 }
@@ -148,8 +149,13 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     let eaten = meal(view, content, fare, free);
     if let Some(dish) = eaten { dish.take(1, &mut acts); free -= dish.price; score = i32::from(fare.eat_score); }
     if let Some((dish, qty)) = provisions(view, content, fare, free, u16::from(eaten.is_some_and(|dish| dish.vendor.is_none() && is_dish(content, dish.kind)))) {
-        acts.push(Act::Buy { vendor: dish.vendor.expect("provisions are bought"), item: dish.kind, qty });
+        // More of what is being bought to eat now is one purchase.
+        match acts.first_mut() {
+            Some(Act::Buy { vendor, item, qty: bought }) if Some(*vendor) == dish.vendor && *item == dish.kind => *bought += qty,
+            _ => acts.push(Act::Buy { vendor: dish.vendor.expect("provisions are bought"), item: dish.kind, qty }),
+        }
         free -= dish.price * u32::from(qty);
+        // Stocking up is done in passing, and matters as little as a cup does.
         score = score.max(i32::from(fare.cup_score));
     }
     if let Some(drink) = cup(view, content, fare, free) { drink.take(1, &mut acts); free -= drink.price; score = score.max(i32::from(fare.cup_score)); }
@@ -164,4 +170,223 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
 pub(in crate::agent) fn loosened(view: &AgentView<'_>, content: &Content) -> Option<Reason> {
     let fare = content.fare.as_ref()?;
     holds(view, fare.drunk).then(|| Reason { reference: ReasonRef::Condition(fare.drunk), weight: i32::from(fare.loose_proposals) })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::{Permille, SimTime};
+    use a2_content::{VerbDef, VerbKind};
+    use a2_protocol::*;
+    use crate::agent::fixtures::{pack, subjective, trace, view};
+    use crate::life::larder::fixture::{self, Table};
+
+    fn laid() -> (Content, Table) { let mut content = pack(); let table = fixture::lay(&mut content); (content, table) }
+    /// Someone standing in the tavern, seeing what it sells, with nothing eaten and nothing kept.
+    fn at_the_table(content: &Content, table: &Table) -> Observation {
+        let mut actor = view();
+        let shop = &content.vendors[table.tavern.index()];
+        actor.here.vendors = vec![VendorStatus { vendor: shop.id, stock: shop.stock.iter().map(|stock| VendorStock { kind: stock.item, buy_price: u32::from(stock.price), sell_price: 0 }).collect(), buyback: Vec::new(), services: Vec::new() }];
+        actor
+    }
+    fn offered(actor: &Observation, content: &Content) -> Vec<Candidate> {
+        let mut content = content.clone();
+        let subject = subjective(actor, &mut content);
+        candidates(&Deliberation::new(&subject, &content), &content)
+    }
+    fn holding(kind: ConditionId, minutes: u32) -> ConditionStatus { ConditionStatus { kind, grade: 2, until: SimTime(minutes) } }
+    fn kept(kind: ItemKindId, grade: u8, qty: u16) -> Graded { Graded { kind, grade, qty } }
+    fn buy(table: &Table, item: ItemKindId, qty: u16) -> Act { Act::Buy { vendor: table.tavern, item, qty } }
+    fn eat(kind: ItemKindId, grade: u8) -> Act { Act::Consume { kind, grade } }
+    /// Fed for hours yet and provisioned, so that only the cup and the evening are in question.
+    fn provided(content: &Content, table: &Table) -> Observation {
+        let mut actor = at_the_table(content, table);
+        actor.me.conditions = vec![holding(table.fed, 500)];
+        actor.me.larder.pantry = vec![kept(table.bread, 2, 2)];
+        actor
+    }
+
+    #[test]
+    fn whoever_has_nothing_in_them_eats_the_best_they_can_sensibly_afford_and_buys_for_the_road() {
+        let (content, table) = laid();
+        // A twentieth of a hundred col buys the bread, and two more of it are kept by.
+        let poor = at_the_table(&content, &table);
+        assert_eq!(offered(&poor, &content), [Candidate { score: 600, acts: vec![buy(&table, table.bread, 3), eat(table.bread, 2)], action: None }]);
+        // With a thousand the house's chowder is within reach; bread is still what goes in the pack.
+        let mut rich = at_the_table(&content, &table);
+        rich.me.col = 1000;
+        assert_eq!(offered(&rich, &content)[0].acts, [buy(&table, table.chowder, 1), eat(table.chowder, 3), buy(&table, table.bread, 2)]);
+        // Eaten at the last meal, it gives way to something else, unless it is the dish of home to someone homesick.
+        rich.me.larder.last_meals = vec![table.chowder];
+        assert_eq!(offered(&rich, &content)[0].acts, [buy(&table, table.bread, 3), eat(table.bread, 2)]);
+        rich.me.conditions = vec![holding(table.homesick, 300)];
+        assert_eq!(offered(&rich, &content)[0].acts[..2], [buy(&table, table.chowder, 1), eat(table.chowder, 3)]);
+        // Nothing is paid for that an agreement already made needs.
+        rich.me.conditions.clear();
+        rich.me.larder.last_meals.clear();
+        rich.commitments = vec![CommitmentStatus { id: CommitmentId(0), proposer: PlayerId(1), recipient: rich.me.id, proposal: Proposal::Friend, state: CommitmentState::Accepted,
+            obligations: vec![ObligationStatus { player: rich.me.id, duty: ObligationDuty::Give { goods: Bundle { goods: vec![Good::Col { amount: 900 }] } }, state: ObligationState::Pending }], offered_items: Vec::new(), window: None, location: None }];
+        assert_eq!(offered(&rich, &content)[0].acts, [buy(&table, table.bread, 3), eat(table.bread, 2)], "a hundred col are free");
+        rich.me.col = 902;
+        assert_eq!(offered(&rich, &content), [], "and with two free there is nothing to be had");
+    }
+
+    #[test]
+    fn what_is_in_the_pantry_is_eaten_before_its_like_is_bought() {
+        let (content, table) = laid();
+        let mut actor = at_the_table(&content, &table);
+        actor.me.larder.pantry = vec![kept(table.bread, 2, 3)];
+        assert_eq!(offered(&actor, &content), [Candidate { score: 600, acts: vec![eat(table.bread, 2)], action: None }], "and two are still kept by");
+        // Away from any shop the pantry is all there is.
+        actor.here.vendors.clear();
+        actor.me.larder.pantry = vec![kept(table.bread, 1, 1), kept(table.chowder, 4, 1)];
+        assert_eq!(offered(&actor, &content)[0].acts, [eat(table.chowder, 4)]);
+        actor.me.larder.pantry.clear();
+        assert_eq!(offered(&actor, &content), []);
+    }
+
+    #[test]
+    fn someone_fed_eats_again_only_when_a_fight_would_outlast_the_meal() {
+        let (content, table) = laid();
+        let mut actor = provided(&content, &table);
+        assert_eq!(offered(&actor, &content), []);
+        actor.me.conditions = vec![holding(table.fed, 100)];
+        assert_eq!(offered(&actor, &content), [], "an hour and a half of it left, and nothing planned");
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: actor.me.id, members: vec![actor.me.id, PlayerId(1)], next_action: None });
+        assert_eq!(offered(&actor, &content)[0].acts[..1], [eat(table.bread, 2)]);
+        actor.me.conditions = vec![holding(table.fed, 121)];
+        assert_eq!(offered(&actor, &content), [], "more than the margin left");
+        // Short of provisions at a shop, someone fed only stocks up.
+        let mut fed = at_the_table(&content, &table);
+        fed.me.conditions = vec![holding(table.fed, 500)];
+        assert_eq!(offered(&fed, &content), [Candidate { score: 300, acts: vec![buy(&table, table.bread, 2)], action: None }]);
+    }
+
+    #[test]
+    fn only_the_hungry_eat_something_raw_and_never_what_might_turn_on_them() {
+        let (content, table) = laid();
+        let mut actor = view();
+        actor.me.larder.pantry = vec![kept(table.loin, 2, 1), kept(table.cress, 2, 1)];
+        actor.me.conditions = vec![holding(table.peckish, 100)];
+        assert_eq!(offered(&actor, &content), []);
+        actor.me.conditions = vec![holding(table.hungry, 100)];
+        assert_eq!(offered(&actor, &content), [Candidate { score: 600, acts: vec![eat(table.cress, 2)], action: None }]);
+        actor.me.larder.pantry.remove(1);
+        assert_eq!(offered(&actor, &content), []);
+    }
+
+    #[test]
+    fn a_morning_cup_is_for_the_regular_and_whoever_is_in_want_of_one_takes_it_at_any_hour() {
+        let (content, table) = laid();
+        let cup = [Candidate { score: 300, acts: vec![buy(&table, table.coffee, 1), eat(table.coffee, 2)], action: None }];
+        let mut actor = provided(&content, &table);
+        actor.time = Clock { day: 1, minute_of_day: 400 };
+        actor.me.conditions = vec![holding(table.fed, 5000)];
+        assert_eq!(offered(&actor, &content), [], "no habit and no ambition");
+        actor.me.habits = vec![HabitStatus { kind: table.caffeine, level: 300 }];
+        assert_eq!(offered(&actor, &content), cup, "a regular pays what it costs");
+        actor.me.conditions.push(holding(table.alert, 5000));
+        assert_eq!(offered(&actor, &content), [], "never a second while the first lasts");
+        actor.me.conditions.pop();
+        actor.time.minute_of_day = 800;
+        assert_eq!(offered(&actor, &content), [], "the morning is over");
+        actor.me.conditions.push(holding(table.withdrawal, 5000));
+        assert_eq!(offered(&actor, &content), cup);
+        // A cup already in the pantry is the one drunk.
+        actor.me.larder.pantry.push(kept(table.coffee, 4, 1));
+        assert_eq!(offered(&actor, &content)[0].acts, [eat(table.coffee, 4)]);
+    }
+
+    /// Provided for, of age, with a thousand col, at the table as its evening session begins.
+    fn evening_at_the_table() -> (Content, Table, Observation) {
+        let (mut content, table) = laid();
+        content.locations[0].tavern_sessions = vec![(1140, 1260)];
+        let id = VerbId(u16::try_from(content.verbs.len()).unwrap());
+        content.verbs.push(VerbDef { id, name: "hang-out".into(), kind: VerbKind::Action, resolver: "hang-out".into(), describe: "Hang out".into(), min_minutes: 1, max_minutes: 240, fatigue_per_hour: 0, learns: Vec::new(), chronicles: Vec::new() });
+        let mut actor = provided(&content, &table);
+        actor.time.minute_of_day = 1150;
+        actor.me.conditions = vec![holding(table.fed, 5000)];
+        actor.me.col = 1000;
+        (content, table, actor)
+    }
+    fn round(table: &Table, kind: ItemKindId, grade: u8, qty: u16) -> Vec<Act> { std::iter::once(buy(table, kind, qty)).chain((0..qty).map(|_| eat(kind, grade))).collect() }
+
+    #[test]
+    fn the_strained_drink_to_be_drunk_the_sociable_until_tipsy_and_the_rest_not_at_all() {
+        let (content, table, mut actor) = evening_at_the_table();
+        assert_eq!(offered(&actor, &content), [], "at ease, and no more sociable than most");
+        actor.me.stress = 40;
+        assert_eq!(offered(&actor, &content), [Candidate { score: 400, acts: round(&table, table.cider, 3, 4), action: Some(Action::HangOut { slot: 0 }) }], "four of the house's cider, the better drink");
+        actor.me.larder.drunk_today = 700;
+        assert_eq!(offered(&actor, &content)[0].acts, round(&table, table.cider, 3, 1), "one more does it");
+        actor.me.larder.drunk_today = 0;
+        actor.me.stress = 0;
+        actor.mind.traits[1].value = Permille::new(600);
+        assert_eq!(offered(&actor, &content)[0].acts, round(&table, table.cider, 3, 1), "for the company, one");
+        // The habit past its tolerance drinks without being sociable, and it takes more.
+        actor.mind.traits[1].value = Permille::new(500);
+        actor.me.habits = vec![HabitStatus { kind: table.alcohol, level: 400 }];
+        assert_eq!(offered(&actor, &content)[0].acts, round(&table, table.cider, 3, 2), "tipsy is at a quarter of fifteen hundred");
+        // An evening's drink is worth a tenth of what is free and no more, unless it is wanted badly.
+        actor.me.habits.clear();
+        actor.me.stress = 40;
+        actor.me.col = 400;
+        assert_eq!(offered(&actor, &content), [], "the cheapest round to be drunk on costs forty-eight");
+        actor.me.conditions.push(holding(table.craving, 5000));
+        assert_eq!(offered(&actor, &content)[0].acts, round(&table, table.ale, 2, 4));
+        // What is in the pantry is drunk first when it will do.
+        actor.me.conditions.pop();
+        actor.me.larder.pantry.push(kept(table.ale, 2, 8));
+        assert_eq!(offered(&actor, &content)[0].acts, vec![eat(table.ale, 2); 4]);
+    }
+
+    #[test]
+    fn nobody_under_age_already_drunk_following_another_or_away_from_an_evening_session_drinks() {
+        let (content, table, mut actor) = evening_at_the_table();
+        actor.me.stress = 90;
+        assert!(!offered(&actor, &content).is_empty());
+        let refused = |change: &dyn Fn(&mut Observation)| { let mut other = actor.clone(); change(&mut other); offered(&other, &content) };
+        assert_eq!(refused(&|actor| actor.me.sheet.age = 19), []);
+        assert_eq!(refused(&|actor| actor.me.conditions.push(holding(table.drunk, 5000))), []);
+        assert_eq!(refused(&|actor| actor.me.larder.drunk_today = 1000), []);
+        assert_eq!(refused(&|actor| actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: PlayerId(1), members: vec![actor.me.id, PlayerId(1)], next_action: None })), []);
+        assert_eq!(refused(&|actor| actor.time.minute_of_day = 1100), [], "the session has not begun");
+        let mut noon = content.clone();
+        noon.locations[0].tavern_sessions = vec![(720, 780)];
+        actor.time = Clock { day: 1, minute_of_day: 730 };
+        assert_eq!(offered(&actor, &noon), [], "a midday session is no evening");
+    }
+
+    #[test]
+    fn a_meal_and_an_evening_are_one_turn_and_daily_life_takes_it() {
+        let (content, table, mut actor) = evening_at_the_table();
+        actor.me.stress = 40;
+        actor.me.conditions.clear();
+        let supper = vec![buy(&table, table.chowder, 1), eat(table.chowder, 3)];
+        let mut whole = supper.clone();
+        whole.extend(round(&table, table.cider, 3, 4));
+        assert_eq!(offered(&actor, &content), [Candidate { score: 600, acts: whole.clone(), action: Some(Action::HangOut { slot: 0 }) }, Candidate { score: 600, acts: supper, action: None }]);
+        let mut content = content;
+        let mut acts = Vec::new();
+        let subject = subjective(&actor, &mut content);
+        assert_eq!(super::super::upkeep(&Deliberation::new(&subject, &content), &content, &mut acts), Some(Action::HangOut { slot: 0 }));
+        assert_eq!(acts, whole);
+    }
+
+    #[test]
+    fn someone_drunk_agrees_to_what_they_would_have_refused_and_the_reasons_say_why() {
+        let (mut content, table) = laid();
+        content.tuning.proposal_threshold = 600;
+        let mut actor = view();
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None, appeal: 0 });
+        let sober = trace(&actor, &content).proposals.remove(0);
+        assert!(!sober.accept && sober.terms.is_empty());
+        actor.me.conditions = vec![holding(table.tipsy, 5000)];
+        assert!(!trace(&actor, &content).proposals[0].accept, "tipsy is not drunk");
+        actor.me.conditions = vec![holding(table.drunk, 5000)];
+        let drunk = trace(&actor, &content).proposals.remove(0);
+        assert!(drunk.accept);
+        assert_eq!(drunk.terms, [Reason { reference: ReasonRef::Condition(table.drunk), weight: 200 }]);
+        assert_eq!(drunk.utility, sober.utility + 200);
+    }
 }
