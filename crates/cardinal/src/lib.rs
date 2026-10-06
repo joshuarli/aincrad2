@@ -293,6 +293,9 @@ mod tests {
             let dir=root.join("floor1");std::fs::create_dir_all(&dir).unwrap();
             // The world's part of the shipped tree, as a directory of that pack alone.
             source::export_facet(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),"world",&dir).unwrap();
+            // These tests are of one floor, whatever the shipped packs are built from: of what
+            // was written out, the fixture keeps the first floor's.
+            for entry in std::fs::read_dir(dir.join("floors")).unwrap() {let path=entry.unwrap().path();if path.file_name().is_some_and(|name|name!="1") {std::fs::remove_dir_all(path).unwrap();}}
             Self {root,dir}
         }
         /// The one file of that name, wherever in the pack it lies.
