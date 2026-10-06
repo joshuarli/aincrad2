@@ -1,61 +1,74 @@
 // Imported from content cards.
-// Glassweb Spider. Glassweb Spider belongs to the spider family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+// Glassweb Spider. A spider with a back like wet glass that sheets the Spider Glade in silk too fine to see until it holds you. It never leaves its web to chase; the glade is quiet because everything in it learned that.
 
 world {
     monster "Glassweb Spider" {
         level 14
-        col-min 128
-        col-max 256
-        drop "Greyback Fang" chance=650 quantity=1
-        drop "Glassweb Silk" chance=500 quantity=1
+        col-min 150
+        col-max 230
+        drop "Glassweb Silk" chance=650 quantity=1
+        drop "Spider Venom Sac" chance=300 quantity=1
     }
 }
 
 battle {
-    cue "webline-tight"
-    cue "spider-folds-legs"
+    cue "glassweb-spider-thread-trembling"
+    cue "glassweb-spider-weight-descending"
+    cue "glassweb-spider-legs-gathering"
 
-    // webline drop
-    ability "spider-drop" tags="melee heavy pointed natural" {
+    // Lets go of its high thread and slides down the dragline headfirst, driving both fangs in on landing.
+    ability "glassweb-spider-drop-line" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=22 resolve=2 recovery=30
-        cost stamina=13
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
         selector "enemy"
-        effect "damage" scale=2500 accuracy=1 channel="pierce" {
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
             on-hit {
-                effect "apply-status" "poisoned" ticks=42
+                effect "restore" gauge="shock" amount=60
             }
         }
-        telegraph at=0 cue="webline-tight" specificity=2
-        telegraph at=14 cue="spider-folds-legs" specificity=3
+        telegraph at=0 cue="glassweb-spider-thread-trembling" specificity=2
+        telegraph at=9 cue="glassweb-spider-weight-descending" specificity=3
         interrupt by="stagger"
-        cooldown 400
+    }
+
+    // Gathers a loose skein in its front legs and flings it over whatever struggles nearest, to hold it for the bite.
+    ability "glassweb-spider-thread-snare" tags="melee utility pointed natural" {
+        intent "control" "single"
+        phases startup=12 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "apply-status" "netted" ticks=72
+        telegraph at=0 cue="glassweb-spider-legs-gathering" specificity=2
+        interrupt by="stagger"
+        cooldown 150
     }
 
     equipment "glassweb-spider-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "spider-drop"
+        weapon family="mandible" power=4 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "glassweb-spider-drop-line"
+        grants "glassweb-spider-thread-snare"
     }
 
     equipment "glassweb-spider-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 3
-            protection "pierce" 2
-            protection "blunt" 3
+            protection "slash" 2
+            protection "pierce" 3
+            protection "blunt" 1
         }
     }
 
-    // Watch spider drop: its late tell is the safest moment to commit a dodge or counter.
-    species "glassweb-spider" body="spider" doctrine="cautious" bulk=500 tags="spider ambusher" mirrors-monster="Glassweb Spider" {
-        attribute "might" 9
-        attribute "agility" 11
-        attribute "endurance" 9
-        attribute "perception" 10
+    // Watch for threads trembling with no wind: the spider is above you, choosing the moment to let go.
+    species "glassweb-spider" body="spider" doctrine="cautious" bulk=600 tags="spider ambusher" mirrors-monster="Glassweb Spider" {
+        attribute "might" 8
+        attribute "agility" 12
+        attribute "endurance" 6
+        attribute "perception" 13
         attribute "experience" 14
-        attribute "will" 9
+        attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
         natural "glassweb-spider-fangs"
         natural "glassweb-spider-hide"
@@ -64,9 +77,11 @@ battle {
 }
 
 text {
-    term "cue" "webline-tight" "a webline above drawing suddenly taut"
-    term "cue" "spider-folds-legs" "the spider folding its legs tight to the body"
-    term "ability" "spider-drop" "webline drop"
+    term "cue" "glassweb-spider-thread-trembling" "a single thread trembling above"
+    term "cue" "glassweb-spider-weight-descending" "a weight descending the thread"
+    term "cue" "glassweb-spider-legs-gathering" "the front legs gathering thread"
+    term "ability" "glassweb-spider-drop-line" "drop on a dragline"
+    term "ability" "glassweb-spider-thread-snare" "cast of loose thread"
     term "equipment" "glassweb-spider-fangs" "fangs"
     term "species" "glassweb-spider" "glassweb spider" plural="glassweb spiders"
 }

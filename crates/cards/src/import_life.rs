@@ -317,7 +317,7 @@ pub fn import(parts: &[Part], have: &Inventory) -> Imported {
     let cast = life.cards().filter(|card| card.kind() == Kind::CastMember).count();
     if cast > 0 { notes.push(format!("cast-member cards ({cast}) are checked and not imported: the cast's files are written and kept by hand")); }
     files.sort_by(|a, b| a.path.cmp(&b.path));
-    Imported { files, notes }
+    Imported { files, notes, removes: Vec::new() }
 }
 
 /// The floors a pack's parts are of.
@@ -349,7 +349,7 @@ mod tests {
     /// The life of the shipped tree is one pack in two directories: the rules, the larder,
     /// the cast and the first floor arrived in one, the floors above it in the other.
     fn shipped() -> Vec<Part> {
-        match crate::pack::read(&["content/cards/pack-02", "content/cards/pack-03/corrected"].map(|dir| root().join(dir))).unwrap() { crate::pack::Pack::Life(parts) => parts, crate::pack::Pack::Arsenal(_) => panic!("packs 02 and 03 are a life pack") }
+        match crate::pack::read(&["content/cards/pack-02", "content/cards/pack-03/corrected"].map(|dir| root().join(dir))).unwrap() { crate::pack::Pack::Life(parts) => parts, crate::pack::Pack::Arsenal(..) => panic!("packs 02 and 03 are a life pack") }
     }
 
     /// How many cards of a kind the parts hold between them.
@@ -411,7 +411,8 @@ mod tests {
         assert_eq!(world.recipes.iter().filter(|recipe| !world.bespoke(recipe)).count(), cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink) + 15);
         assert_eq!((world.tools.len(), world.furnishings.len()), (cards(Kind::Tool), cards(Kind::Furnishing)));
         assert_eq!((world.books.len(), world.chests.len()), (cards(Kind::Book) + 2, cards(Kind::Chest)));
-        assert_eq!((world.dwellings.len(), world.vistas.len(), world.towns.len()), (cards(Kind::Dwelling), cards(Kind::Vista), cards(Kind::Town)));
+        // The floor's twelve further places to live are another pack's, written beside these.
+        assert_eq!((world.dwellings.len(), world.vistas.len(), world.towns.len()), (cards(Kind::Dwelling) + 12, cards(Kind::Vista), cards(Kind::Town)));
         assert_eq!((world.floor_lives.len(), world.feast_days.len(), world.errands.len()), (cards(Kind::FloorLife), cards(Kind::FeastDay), cards(Kind::Errand)));
         // Each rule the import applies is said once.
         for note in ["scale stress: its rungs are written on 0 to 1000 and stress is carried on 0 to 100; each rung is written at (at + 50) / 10: 150 to 20, 350 to 40, 550 to 60, 750 to 80, 900 to 95",
@@ -451,7 +452,8 @@ mod tests {
         // The two books of the remedy shelf are written by hand.
         assert!(world.books.len() >= cards(Kind::Book));
         assert_eq!(world.chests.len(), cards(Kind::Chest));
-        assert_eq!((world.dwellings.len(), world.vistas.len(), world.towns.len()), (cards(Kind::Dwelling), cards(Kind::Vista), cards(Kind::Town)));
+        // Twelve further places to live on each of the first three floors are another pack's, written beside these.
+        assert_eq!((world.dwellings.len(), world.vistas.len(), world.towns.len()), (cards(Kind::Dwelling) + 36, cards(Kind::Vista), cards(Kind::Town)));
         assert_eq!((world.floor_lives.len(), world.errands.len()), (cards(Kind::FloorLife), cards(Kind::Errand)));
         assert_eq!(world.floor_lives.iter().map(|life| life.floor).collect::<std::collections::BTreeSet<_>>(), floors);
         // A made weapon is measured against what its own floor's shops sell, not the best in

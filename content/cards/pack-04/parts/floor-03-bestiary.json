@@ -1,0 +1,3391 @@
+{
+ "part": "floor-03-bestiary",
+ "cards": [
+  {
+   "card": "move",
+   "id": "fog-bat-fog-drop",
+   "name": "drop out of the fog",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 2600,
+   "accuracy": -5,
+   "startup": 24,
+   "active": 2,
+   "recovery": 32,
+   "stamina": 14,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "fog-bat-wings-hushing",
+     "looks_like": "the wing-beats hushing overhead",
+     "specificity": 1
+    },
+    {
+     "at": 15,
+     "cue": "fog-bat-shape-falling",
+     "looks_like": "a shape detaching from the fog above",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "tore",
+    "slashed"
+   ],
+   "description": "Hushes its wings in the fog overhead and falls straight down with both hind claws out."
+  },
+  {
+   "card": "move",
+   "id": "fog-bat-cling-bite",
+   "name": "clinging bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 4,
+   "startup": 14,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 12,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "fog-bat-skitter-close",
+     "looks_like": "a dry skittering suddenly close",
+     "specificity": 2
+    },
+    {
+     "at": 8,
+     "cue": "fog-bat-jaws-opening",
+     "looks_like": "the jaws gaping beside the ear",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "worried",
+    "gnawed"
+   ],
+   "description": "Lands on a shoulder or helm and hangs on by its claws while it bites for the soft place under the jaw."
+  },
+  {
+   "card": "move",
+   "id": "mist-wolf-throat-rush",
+   "name": "throat-first rush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1600,
+   "accuracy": 2,
+   "startup": 15,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 60
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mist-wolf-body-lowering",
+     "looks_like": "the wolf's body lowering behind the mist",
+     "specificity": 1
+    },
+    {
+     "at": 9,
+     "cue": "mist-wolf-line-straightening",
+     "looks_like": "its line straightening at the throat",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "took",
+    "seized",
+    "dragged"
+   ],
+   "description": "Comes through the mist low and straight, aiming to close its jaws on whatever holds the weapon arm."
+  },
+  {
+   "card": "move",
+   "id": "mist-wolf-hamstring-snap",
+   "name": "snap at the hamstring",
+   "known_as": null,
+   "user": "natural",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1000,
+   "accuracy": 6,
+   "startup": 9,
+   "active": 1,
+   "recovery": 16,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mist-wolf-circling-wide",
+     "looks_like": "the wolf circling wide through the fog",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snapped",
+    "nicked",
+    "hamstrung"
+   ],
+   "description": "Circles out of sight in the fog and darts in to snap at the back of the knee, then is gone before the turn."
+  },
+  {
+   "card": "move",
+   "id": "glassweb-spider-drop-line",
+   "name": "drop on a dragline",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 3,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 12,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "shock",
+     "amount": 60
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "glassweb-spider-thread-trembling",
+     "looks_like": "a single thread trembling above",
+     "specificity": 2
+    },
+    {
+     "at": 9,
+     "cue": "glassweb-spider-weight-descending",
+     "looks_like": "a weight descending the thread",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped onto",
+    "spiked",
+    "impaled"
+   ],
+   "description": "Lets go of its high thread and slides down the dragline headfirst, driving both fangs in on landing."
+  },
+  {
+   "card": "move",
+   "id": "glassweb-spider-thread-snare",
+   "name": "cast of loose thread",
+   "known_as": null,
+   "user": "natural",
+   "kind": "utility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 150,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "netted",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "glassweb-spider-legs-gathering",
+     "looks_like": "the front legs gathering thread",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snared",
+    "tangled",
+    "bound"
+   ],
+   "description": "Gathers a loose skein in its front legs and flings it over whatever struggles nearest, to hold it for the bite."
+  },
+  {
+   "card": "move",
+   "id": "brood-spider-swarm-bite",
+   "name": "swarming bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "basic",
+   "channel": "pierce",
+   "damage": 1000,
+   "accuracy": 5,
+   "startup": 8,
+   "active": 1,
+   "recovery": 14,
+   "stamina": 5,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "brood-spider-litter-stirring",
+     "looks_like": "the leaf litter stirring underfoot",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "nipped",
+    "swarmed"
+   ],
+   "description": "Comes up out of the litter with the rest of the clutch, each one biting once at whatever ankle is nearest."
+  },
+  {
+   "card": "move",
+   "id": "brood-spider-overrun",
+   "name": "clutch overrun",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "pierce",
+   "damage": 1200,
+   "accuracy": -4,
+   "startup": 20,
+   "active": 3,
+   "recovery": 34,
+   "stamina": 16,
+   "cooldown": 300,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "slowed",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 450
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "brood-spider-ground-darkening",
+     "looks_like": "the ground darkening with young spiders",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "brood-spider-legs-rising",
+     "looks_like": "a hundred legs rising at once",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "overran",
+    "covered",
+    "buried"
+   ],
+   "description": "The whole clutch climbs at once, up boots and greaves, biting wherever cloth gives under the weight of them."
+  },
+  {
+   "card": "move",
+   "id": "walking-sapling-whip",
+   "name": "green whip-lash",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 2,
+   "startup": 13,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 12,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 450
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "walking-sapling-bough-bending",
+     "looks_like": "a green bough bending back too far",
+     "specificity": 2
+    },
+    {
+     "at": 8,
+     "cue": "walking-sapling-switch-hissing",
+     "looks_like": "the switch hissing through wet air",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lashed",
+    "switched",
+    "whipped"
+   ],
+   "description": "Bends one whippy green limb back past straight and lets it fly at the face, to knock the guard sideways."
+  },
+  {
+   "card": "move",
+   "id": "walking-sapling-root-trip",
+   "name": "trip of the shallow roots",
+   "known_as": null,
+   "user": "natural",
+   "kind": "basic",
+   "channel": "blunt",
+   "damage": 1000,
+   "accuracy": 4,
+   "startup": 10,
+   "active": 2,
+   "recovery": 18,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "walking-sapling-ground-ridging",
+     "looks_like": "the moss ridging up round the feet",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "tripped",
+    "tangled",
+    "caught"
+   ],
+   "description": "Shoves its shallow roots up through the moss round a walker's boots and pulls while the walker is stepping."
+  },
+  {
+   "card": "move",
+   "id": "forest-elf-scout-mist-thrust",
+   "name": "thrust out of the mist",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1600,
+   "accuracy": 5,
+   "startup": 14,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 13,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "forest-elf-scout-mist-stilling",
+     "looks_like": "the mist going still at shoulder height",
+     "specificity": 1
+    },
+    {
+     "at": 9,
+     "cue": "forest-elf-scout-spear-showing",
+     "looks_like": "a spearhead showing through the grey",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "thrust",
+    "spitted",
+    "transfixed"
+   ],
+   "description": "Stands motionless in the fog until the patrol is past, then puts the spear through the last walker's back from two paces."
+  },
+  {
+   "card": "move",
+   "id": "forest-elf-scout-fall-back",
+   "name": "step back into the fog",
+   "known_as": null,
+   "user": "natural",
+   "kind": "mobility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 8,
+   "active": 1,
+   "recovery": 14,
+   "stamina": 6,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "forest-elf-scout-mist-stilling",
+     "looks_like": "the mist going still at shoulder height",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": "forest-elf-scout-mist-thrust",
+   "verbs": [
+    "melted from",
+    "slipped from",
+    "gave ground before"
+   ],
+   "description": "Takes one quiet step backwards into thicker fog instead of thrusting, leaving the spear's line empty for whoever rushed it."
+  },
+  {
+   "card": "move",
+   "id": "greyback-wolf-savage-pounce",
+   "name": "old wolf's pounce",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2800,
+   "accuracy": -2,
+   "startup": 22,
+   "active": 2,
+   "recovery": 32,
+   "stamina": 14,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "greyback-wolf-crouch-deepening",
+     "looks_like": "the grey body crouching impossibly low",
+     "specificity": 2
+    },
+    {
+     "at": 14,
+     "cue": "greyback-wolf-haunches-gathering",
+     "looks_like": "the scarred haunches gathering at once",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "mauled",
+    "bore down",
+    "crushed"
+   ],
+   "description": "An old scarred wolf that has stopped circling: it crouches once, deeply, and puts its whole weight through the chest."
+  },
+  {
+   "card": "move",
+   "id": "greyback-wolf-throat-hold",
+   "name": "hold on the throat",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 3,
+   "startup": 13,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 13,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 450
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "greyback-wolf-jaws-parting",
+     "looks_like": "the grey jaws parting without sound",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "held",
+    "worried",
+    "tore"
+   ],
+   "description": "Gets its jaws round a forearm or throat and hangs on, shaking, until the blood runs faster than the arm can answer."
+  },
+  {
+   "card": "move",
+   "id": "dark-elf-skirmisher-low-cut",
+   "name": "low knife cut",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 6,
+   "startup": 12,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 12,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "dark-elf-skirmisher-cloak-swinging",
+     "looks_like": "the dark cloak swinging low",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "dark-elf-skirmisher-knife-flashing",
+     "looks_like": "the knife flashing below the knee",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "cut",
+    "opened",
+    "slashed"
+   ],
+   "description": "Swings the cloak wide to hide the knife hand and cuts low across the back of the leg as it passes."
+  },
+  {
+   "card": "move",
+   "id": "dark-elf-skirmisher-veil-step",
+   "name": "step behind the veil",
+   "known_as": null,
+   "user": "natural",
+   "kind": "mobility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 7,
+   "active": 1,
+   "recovery": 13,
+   "stamina": 6,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "dark-elf-skirmisher-cloak-swinging",
+     "looks_like": "the dark cloak swinging low",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": "dark-elf-skirmisher-low-cut",
+   "verbs": [
+    "slid past",
+    "ghosted by",
+    "slipped from"
+   ],
+   "description": "Swings the cloak exactly as for the low cut and steps through instead of cutting, so the answering blow meets cloth and fog."
+  },
+  {
+   "card": "move",
+   "id": "forest-elf-lancer-oath-thrust",
+   "name": "oath-bound thrust",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 15,
+   "cooldown": 320,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 550
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "forest-elf-lancer-spear-leveling",
+     "looks_like": "the long spear leveling to the chest",
+     "specificity": 2
+    },
+    {
+     "at": 15,
+     "cue": "forest-elf-lancer-rear-foot-planting",
+     "looks_like": "the rear foot planting sideways",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ran through",
+    "spitted",
+    "pierced"
+   ],
+   "description": "Plants like a post and drives the long spear with the whole body behind it, through shield or ribs without distinction."
+  },
+  {
+   "card": "move",
+   "id": "forest-elf-lancer-brace-turn",
+   "name": "braced turn aside",
+   "known_as": null,
+   "user": "natural",
+   "kind": "defensive",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 10,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 8,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "braced",
+     "ticks": 120,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "forest-elf-lancer-haft-crossing",
+     "looks_like": "the spear haft crossing the body",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "turned",
+    "shed",
+    "braced against"
+   ],
+   "description": "Crosses the haft low across the body and sets the feet, taking the charge on braced wood and planted legs."
+  },
+  {
+   "card": "move",
+   "id": "ironbark-treant-root-stride",
+   "name": "stride of the deep roots",
+   "known_as": null,
+   "user": "natural",
+   "kind": "mobility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ironbark-treant-ground-lifting",
+     "looks_like": "the ground lifting round its roots",
+     "specificity": 2
+    },
+    {
+     "at": 9,
+     "cue": "ironbark-treant-roots-tearing-free",
+     "looks_like": "roots tearing free of the soil",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "strode through",
+    "trampled past",
+    "bore past"
+   ],
+   "description": "Rips its own roots out of the soil and walks on them, three great strides through whatever line stood in its way."
+  },
+  {
+   "card": "move",
+   "id": "ironbark-treant-bough-crush",
+   "name": "crushing bough",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3000,
+   "accuracy": -6,
+   "startup": 26,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 16,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 160
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ironbark-treant-crown-swaying",
+     "looks_like": "the whole crown swaying without wind",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "ironbark-treant-bough-descending",
+     "looks_like": "a limb thick as a beam coming down",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "crushed",
+    "pulped",
+    "flattened"
+   ],
+   "description": "Sways once and brings a whole limb down like a falling tree, with no aim but the ground where the fighter stood."
+  },
+  {
+   "card": "move",
+   "id": "dark-elf-sentinel-mirror-cut",
+   "name": "mirror cut",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1700,
+   "accuracy": 7,
+   "startup": 13,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "dark-elf-sentinel-blade-lifting",
+     "looks_like": "the curved blade lifting to mirror height",
+     "specificity": 2
+    },
+    {
+     "at": 8,
+     "cue": "dark-elf-sentinel-wrist-turning",
+     "looks_like": "the wrist turning the edge over",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "carved",
+    "sliced",
+    "laid open"
+   ],
+   "description": "Lifts the curved blade level with the eyes so the target watches their own face in it, and cuts on the turn of the wrist."
+  },
+  {
+   "card": "move",
+   "id": "dark-elf-sentinel-low-sweep",
+   "name": "sweep at the ankle",
+   "known_as": null,
+   "user": "natural",
+   "kind": "basic",
+   "channel": "slash",
+   "damage": 1000,
+   "accuracy": 5,
+   "startup": 9,
+   "active": 1,
+   "recovery": 16,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "slowed",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 450
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "dark-elf-sentinel-hem-stirring",
+     "looks_like": "the cloak hem stirring though no wind blows",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "nicked",
+    "hampered"
+   ],
+   "description": "Keeps the blade down behind the cloak hem and sweeps it once at ankle height when the parry goes high."
+  },
+  {
+   "card": "move",
+   "id": "mist-moth-wing-buffet",
+   "name": "blinding wing-beat",
+   "known_as": null,
+   "user": "natural",
+   "kind": "basic",
+   "channel": "blunt",
+   "damage": 1000,
+   "accuracy": 2,
+   "startup": 8,
+   "active": 1,
+   "recovery": 14,
+   "stamina": 5,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mist-moth-dust-thickening",
+     "looks_like": "the fog glittering with wing-dust",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "buffeted",
+    "blinded",
+    "beat"
+   ],
+   "description": "Beats its dusted wings once in the face, filling eyes and mouth with choking glitter while the wings themselves strike."
+  },
+  {
+   "card": "move",
+   "id": "mist-moth-dust-veil",
+   "name": "veil of wing-dust",
+   "known_as": null,
+   "user": "natural",
+   "kind": "utility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 9,
+   "cooldown": 180,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "smoke-blind",
+     "ticks": 150,
+     "on_self": false,
+     "chance": 650
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mist-moth-wings-shivering",
+     "looks_like": "the great wings shivering in place",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "veiled",
+    "shrouded",
+    "hid within"
+   ],
+   "description": "Shivers in place without advancing and shakes a whole cloud of pale dust off its wings, which hangs and blinds."
+  },
+  {
+   "card": "move",
+   "id": "hollow-warden-hollow-crush",
+   "name": "embrace of the hollow",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2600,
+   "accuracy": -3,
+   "startup": 23,
+   "active": 3,
+   "recovery": 33,
+   "stamina": 15,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hollow-warden-trunk-gaping",
+     "looks_like": "the hollow trunk gaping wider",
+     "specificity": 2
+    },
+    {
+     "at": 14,
+     "cue": "hollow-warden-roots-closing",
+     "looks_like": "the root-cage closing round the legs",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "crushed",
+    "folded",
+    "swallowed"
+   ],
+   "description": "Opens its rotted trunk like a door and folds it shut round whoever stands nearest, squeezing with root and dead wood."
+  },
+  {
+   "card": "move",
+   "id": "hollow-warden-root-drag",
+   "name": "drag of the old roots",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 1,
+   "startup": 15,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 13,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 450
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hollow-warden-floor-crawling",
+     "looks_like": "old roots crawling across the floor",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "hollow-warden-vine-tightening",
+     "looks_like": "a root tightening round the ankle",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dragged",
+    "hauled",
+    "snagged"
+   ],
+   "description": "Sends one old root crawling silent across the floor to wind the ankle, then hauls the leg out from under."
+  },
+  {
+   "card": "move",
+   "id": "nephila-regina-silk-casting",
+   "name": "cast of queen silk",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1400,
+   "accuracy": 4,
+   "startup": 16,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 550
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nephila-regina-spinnerets-working",
+     "looks_like": "the great spinnerets working visibly",
+     "specificity": 2
+    },
+    {
+     "at": 10,
+     "cue": "nephila-regina-sheet-spreading",
+     "looks_like": "a white sheet spreading between her legs",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "sheeted",
+    "bound",
+    "swathed"
+   ],
+   "description": "Combs a whole white sheet of silk out between her hind legs and flings it over the front rank, where it tightens as it dries."
+  },
+  {
+   "card": "move",
+   "id": "nephila-regina-queen-bite",
+   "name": "the queen's bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": -2,
+   "startup": 26,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 15,
+   "cooldown": 320,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nephila-regina-rearing-up",
+     "looks_like": "the queen rearing half her height",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "nephila-regina-fangs-parting",
+     "looks_like": "the black fangs parting overhead",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "sank into",
+    "envenomed",
+    "pierced"
+   ],
+   "description": "Rears half her height above the raid and comes straight down, driving both black fangs through whatever did not move."
+  },
+  {
+   "card": "move",
+   "id": "nephila-regina-brood-tremor",
+   "name": "tremor that wakes the brood",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2600,
+   "accuracy": -4,
+   "startup": 24,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 16,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nephila-regina-abdomen-drumming",
+     "looks_like": "her abdomen drumming on the cave floor",
+     "specificity": 2
+    },
+    {
+     "at": 15,
+     "cue": "nephila-regina-cave-shivering",
+     "looks_like": "the whole cave floor shivering",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shook",
+    "scattered",
+    "trampled"
+   ],
+   "description": "Drums her abdomen on the cave floor until the stone shivers, and the brood chambers answer with legs."
+  },
+  {
+   "card": "move",
+   "id": "nephila-regina-false-plunge",
+   "name": "feinted plunge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 16,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 12,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nephila-regina-rearing-up",
+     "looks_like": "the queen rearing half her height",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": "nephila-regina-queen-bite",
+   "verbs": [
+    "feinted at",
+    "lunged past",
+    "startled"
+   ],
+   "description": "Rears exactly as for the killing bite and checks herself at the top, dropping back down while the shields are still raised."
+  },
+  {
+   "card": "move",
+   "id": "nephila-regina-false-weave",
+   "name": "feinted weaving",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 15,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 12,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nephila-regina-abdomen-drumming",
+     "looks_like": "her abdomen drumming on the cave floor",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": "nephila-regina-brood-tremor",
+   "verbs": [
+    "mimed",
+    "threatened",
+    "bluffed"
+   ],
+   "description": "Sets her abdomen drumming as if to wake the cave, then stills it and turns aside with no silk cast."
+  },
+  {
+   "card": "move",
+   "id": "nerius-the-evil-treant-root-grasp",
+   "name": "grasp of the black roots",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1600,
+   "accuracy": 2,
+   "startup": 15,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nerius-the-evil-treant-court-shivering",
+     "looks_like": "the court floor shivering underfoot",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "nerius-the-evil-treant-roots-surfacing",
+     "looks_like": "black roots surfacing round the boots",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "seized",
+    "trapped",
+    "snared"
+   ],
+   "description": "The black roots of the court rise round the boots and close like fingers, holding the fighter for whatever comes next."
+  },
+  {
+   "card": "move",
+   "id": "nerius-the-evil-treant-vine-lash",
+   "name": "lash of the black vine",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1700,
+   "accuracy": 3,
+   "startup": 14,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 450
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nerius-the-evil-treant-crown-rustling",
+     "looks_like": "the dead crown rustling though nothing moves",
+     "specificity": 2
+    },
+    {
+     "at": 9,
+     "cue": "nerius-the-evil-treant-vine-uncoiling",
+     "looks_like": "a black vine uncoiling overhead",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "flayed",
+    "striped",
+    "lashed"
+   ],
+   "description": "Uncoils one black vine from the crown and lays it like a whip across whatever stands tallest, edge-on where the thorns are."
+  },
+  {
+   "card": "move",
+   "id": "nerius-the-evil-treant-bough-fall",
+   "name": "fall of the dead bough",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": -5,
+   "startup": 22,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 18,
+   "cooldown": 360,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nerius-the-evil-treant-limb-creaking",
+     "looks_like": "a dead limb creaking overhead",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "nerius-the-evil-treant-bough-breaking",
+     "looks_like": "the bough breaking with a dry crack",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "felled",
+    "scattered",
+    "battered"
+   ],
+   "description": "Lets a whole dead limb go at once, to fall thrashing across the court and take a whole rank with its branches."
+  },
+  {
+   "card": "move",
+   "id": "nerius-the-evil-treant-heartwood-slam",
+   "name": "slam of the heartwood",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3000,
+   "accuracy": -4,
+   "startup": 26,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 16,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 180
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nerius-the-evil-treant-trunk-leaning",
+     "looks_like": "the black trunk leaning into the swing",
+     "specificity": 2
+    },
+    {
+     "at": 17,
+     "cue": "nerius-the-evil-treant-limb-driving",
+     "looks_like": "a limb thick as a gatepost driving down",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "pulped",
+    "stove",
+    "smashed"
+   ],
+   "description": "Leans the whole black trunk into one downward stroke that strikes through guard and ground alike."
+  },
+  {
+   "card": "move",
+   "id": "nerius-the-evil-treant-thorn-spread",
+   "name": "spread of black thorns",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "pierce",
+   "damage": 1200,
+   "accuracy": -3,
+   "startup": 18,
+   "active": 2,
+   "recovery": 32,
+   "stamina": 16,
+   "cooldown": 300,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nerius-the-evil-treant-bark-splitting",
+     "looks_like": "the bark splitting along the limbs",
+     "specificity": 2
+    },
+    {
+     "at": 11,
+     "cue": "nerius-the-evil-treant-thorns-flying",
+     "looks_like": "black thorns flying sideways",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stuck",
+    "peppered",
+    "pierced"
+   ],
+   "description": "Splits his own bark along a dozen limbs and flings the black thorn-shards sideways across the court."
+  },
+  {
+   "card": "move",
+   "id": "nerius-the-evil-treant-ground-heave",
+   "name": "heave of the stump",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2600,
+   "accuracy": -6,
+   "startup": 24,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 15,
+   "cooldown": 320,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nerius-the-evil-treant-stump-rocking",
+     "looks_like": "the great stump rocking in its socket",
+     "specificity": 1
+    },
+    {
+     "at": 15,
+     "cue": "nerius-the-evil-treant-earth-buckling",
+     "looks_like": "the earth buckling outward",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hurled",
+    "unseated",
+    "flung"
+   ],
+   "description": "Rocks the great stump in its socket and heaves, buckling the court floor outward to throw a rank off its feet."
+  },
+  {
+   "card": "move",
+   "id": "nerius-the-evil-treant-burning-sap",
+   "name": "spit of burning sap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "fire",
+   "damage": 1500,
+   "accuracy": 1,
+   "startup": 15,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 14,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 450
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nerius-the-evil-treant-wound-weeping",
+     "looks_like": "an old wound weeping bright sap",
+     "specificity": 2
+    },
+    {
+     "at": 9,
+     "cue": "nerius-the-evil-treant-sap-spattering",
+     "looks_like": "the sap spattering outward hissing",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "scalded",
+    "spat upon",
+    "burned"
+   ],
+   "description": "Weeps bright sap from a split in the trunk that catches the cold air and spatters hissing across shields and hands."
+  },
+  {
+   "card": "move",
+   "id": "nerius-the-evil-treant-false-bloom-lash",
+   "name": "feint of the pale bloom",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 1,
+   "startup": 15,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 12,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nerius-the-evil-treant-trunk-leaning",
+     "looks_like": "the black trunk leaning into the swing",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": "nerius-the-evil-treant-heartwood-slam",
+   "verbs": [
+    "menaced",
+    "feinted at",
+    "bluffed"
+   ],
+   "description": "Leans exactly as for the killing downward stroke, then checks and lashes out sideways with a vine instead."
+  },
+  {
+   "card": "move",
+   "id": "nerius-the-evil-treant-false-root-stir",
+   "name": "feint of the waking roots",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 12,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "nerius-the-evil-treant-stump-rocking",
+     "looks_like": "the great stump rocking in its socket",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": "nerius-the-evil-treant-ground-heave",
+   "verbs": [
+    "threatened",
+    "stirred before",
+    "rumbled beneath"
+   ],
+   "description": "Rocks the stump as if to heave the whole floor, then settles back with only a shiver running through the roots."
+  },
+  {
+   "card": "monster",
+   "id": "fog-bat",
+   "name": "Fog Bat",
+   "plural": "Fog Bats",
+   "floor": 3,
+   "zones": [
+    "south-mistwood"
+   ],
+   "level": 13,
+   "role": "swarm",
+   "body": "bat",
+   "bulk": 400,
+   "attributes": {
+    "might": 5,
+    "agility": 14,
+    "endurance": 4,
+    "perception": 13,
+    "will": 5,
+    "experience": 13
+   },
+   "natural_weapons": [
+    {
+     "id": "fog-bat-fangs",
+     "name": "fangs",
+     "type": "bite",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 150
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 2,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "fog-bat-fog-drop",
+    "fog-bat-cling-bite"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 700,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Drops out of the fog in a chattering fall and clings to whatever it lands on, biting until it is shaken off; it will not follow past running water."
+   },
+   "group_min": 3,
+   "group_max": 6,
+   "resists": [],
+   "weak_to": [
+    {
+     "channel": "blunt",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "left-wing",
+     "drop": null,
+     "disables": [
+      "fog-bat-fog-drop"
+     ]
+    },
+    {
+     "part": "right-wing",
+     "drop": null,
+     "disables": [
+      "fog-bat-fog-drop"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "glassweb-silk",
+     "chance": 550,
+     "quantity": 1
+    }
+   ],
+   "col_min": 128,
+   "col_max": 200,
+   "world": {
+    "hp": 624,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A bat the size of a cloak-pin that roosts in the hollow beeches of the South Mistwood and hunts by sound in the standing fog. A flock of them falls on a walker like a dropped curtain, all claws and chattering, and is gone before a blade clears its sheath.",
+   "tell": "When the wing-beats hush overhead, cover your head: the drop is already falling.",
+   "verbs": [
+    "raked",
+    "tore",
+    "bit"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "mist-wolf",
+   "name": "Mist Wolf",
+   "plural": "Mist Wolves",
+   "floor": 3,
+   "zones": [
+    "south-mistwood",
+    "rootway"
+   ],
+   "level": 14,
+   "role": "pack-hunter",
+   "body": "quadruped",
+   "bulk": 750,
+   "attributes": {
+    "might": 9,
+    "agility": 12,
+    "endurance": 8,
+    "perception": 12,
+    "will": 8,
+    "experience": 14
+   },
+   "natural_weapons": [
+    {
+     "id": "mist-wolf-jaws",
+     "name": "jaws",
+     "type": "wolf-jaws",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 1,
+     "penetration": 200
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "mist-wolf-throat-rush",
+    "mist-wolf-hamstring-snap"
+   ],
+   "behavior": {
+    "doctrine": "wolf-pack",
+    "boldness": 750,
+    "retreat_below": 150,
+    "focus": "weakest",
+    "notes": "Runs in silence through the fog with one wolf always circling out of sight; when one of them bleeds the rest fall back into the mist rather than finish."
+   },
+   "group_min": 2,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [
+    {
+     "channel": "fire",
+     "share": 200
+    }
+   ],
+   "breakable": [
+    {
+     "part": "left-foreleg",
+     "drop": null,
+     "disables": [
+      "mist-wolf-throat-rush"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "mist-wolf-pelt",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 140,
+   "col_max": 220,
+   "world": {
+    "hp": 672,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A grey wolf gone pale from a life spent wet, that runs the Mistwood and the Rootway in silent small packs. It kills the straggler and the tired horse first, and farmers count their stock by what the fog gives back.",
+   "tell": "If one circles wide of you through the fog, the rest are already behind you: face the mist, not the wolf.",
+   "verbs": [
+    "hamstrung",
+    "dragged down",
+    "worried"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "glassweb-spider",
+   "name": "Glassweb Spider",
+   "plural": "Glassweb Spiders",
+   "floor": 3,
+   "zones": [
+    "spider-glade",
+    "queen-spider-cave"
+   ],
+   "level": 14,
+   "role": "ambusher",
+   "body": "spider",
+   "bulk": 600,
+   "attributes": {
+    "might": 8,
+    "agility": 12,
+    "endurance": 6,
+    "perception": 13,
+    "will": 7,
+    "experience": 14
+   },
+   "natural_weapons": [
+    {
+     "id": "glassweb-spider-fangs",
+     "name": "fangs",
+     "type": "mandible",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 220
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 3,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "glassweb-spider-drop-line",
+    "glassweb-spider-thread-snare"
+   ],
+   "behavior": {
+    "doctrine": "cautious",
+    "boldness": 500,
+    "retreat_below": 250,
+    "focus": "nearest",
+    "notes": "Hangs motionless in its sheet web and never chases past the web's edge; cut the anchor threads and it will not come down."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [
+    {
+     "channel": "blunt",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "left-legs",
+     "drop": null,
+     "disables": [
+      "glassweb-spider-drop-line"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "glassweb-silk",
+     "chance": 650,
+     "quantity": 1
+    },
+    {
+     "item": "spider-venom-sac",
+     "chance": 300,
+     "quantity": 1
+    }
+   ],
+   "col_min": 150,
+   "col_max": 230,
+   "world": {
+    "hp": 672,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A spider with a back like wet glass that sheets the Spider Glade in silk too fine to see until it holds you. It never leaves its web to chase; the glade is quiet because everything in it learned that.",
+   "tell": "Watch for threads trembling with no wind: the spider is above you, choosing the moment to let go.",
+   "verbs": [
+    "dropped upon",
+    "bound",
+    "envenomed"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "brood-spider",
+   "name": "Brood Spider",
+   "plural": "Brood Spiders",
+   "floor": 3,
+   "zones": [
+    "spider-glade",
+    "queen-spider-cave"
+   ],
+   "level": 15,
+   "role": "fodder",
+   "body": "spider",
+   "bulk": 350,
+   "attributes": {
+    "might": 6,
+    "agility": 12,
+    "endurance": 4,
+    "perception": 9,
+    "will": 4,
+    "experience": 15
+   },
+   "natural_weapons": [
+    {
+     "id": "brood-spider-fangs",
+     "name": "fangs",
+     "type": "mandible",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 150
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 2,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "brood-spider-swarm-bite",
+    "brood-spider-overrun"
+   ],
+   "behavior": {
+    "doctrine": "bold",
+    "boldness": 900,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Knows nothing but the clutch: it climbs whatever stands nearest and keeps biting while any of the clutch still moves, never once backing away."
+   },
+   "group_min": 2,
+   "group_max": 5,
+   "resists": [],
+   "weak_to": [
+    {
+     "channel": "fire",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "right-legs",
+     "drop": null,
+     "disables": [
+      "brood-spider-overrun"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "glassweb-silk",
+     "chance": 550,
+     "quantity": 1
+    },
+    {
+     "item": "spider-venom-sac",
+     "chance": 250,
+     "quantity": 1
+    }
+   ],
+   "col_min": 128,
+   "col_max": 200,
+   "world": {
+    "hp": 720,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The queen's young, hatched in clutches of hundreds in the silk chambers under the glade and the cave. One is no bigger than a thumbnail and no trouble; the trouble is that there is never one.",
+   "tell": "If the leaf litter moves with no wind, do not stop to look: keep walking and shake your boots out at the treeline.",
+   "verbs": [
+    "nipped",
+    "swarmed",
+    "overran"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "walking-sapling",
+   "name": "Walking Sapling",
+   "plural": "Walking Saplings",
+   "floor": 3,
+   "zones": [
+    "rootway"
+   ],
+   "level": 15,
+   "role": "skirmisher",
+   "body": "plant",
+   "bulk": 700,
+   "attributes": {
+    "might": 9,
+    "agility": 10,
+    "endurance": 8,
+    "perception": 8,
+    "will": 6,
+    "experience": 15
+   },
+   "natural_weapons": [
+    {
+     "id": "walking-sapling-switch",
+     "name": "switch",
+     "type": "lash",
+     "power": 4,
+     "channel": "blunt",
+     "accuracy": 1,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 2,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "walking-sapling-whip",
+    "walking-sapling-root-trip"
+   ],
+   "behavior": {
+    "doctrine": "vanguard",
+    "boldness": 800,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Walks its root-ball into the path and stands there, lashing at whoever tries to pass; it never chases and never leaves the soil it stands in."
+   },
+   "group_min": 2,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [
+    {
+     "channel": "fire",
+     "share": 400
+    }
+   ],
+   "breakable": [
+    {
+     "part": "left-vine",
+     "drop": null,
+     "disables": [
+      "walking-sapling-whip"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "ironbark-knot",
+     "chance": 300,
+     "quantity": 1
+    }
+   ],
+   "col_min": 130,
+   "col_max": 210,
+   "world": {
+    "hp": 720,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A young beech given legs by the wet of the Rootway, no taller than a child and twice as stubborn. It blocks the root-bridges against anything that walks them, lashing with green switches until the path is clear of people.",
+   "tell": "It will not chase you: walk round the ground it stands on and it will let you, but do not step between it and its soil.",
+   "verbs": [
+    "lashed",
+    "tripped",
+    "switched"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "forest-elf-scout",
+   "name": "Forest Elf Scout",
+   "plural": "Forest Elf Scouts",
+   "floor": 3,
+   "zones": [
+    "elf-frontier",
+    "mist-labyrinth"
+   ],
+   "level": 15,
+   "role": "skirmisher",
+   "body": "humanoid",
+   "bulk": 850,
+   "attributes": {
+    "might": 9,
+    "agility": 14,
+    "endurance": 8,
+    "perception": 15,
+    "will": 10,
+    "experience": 15
+   },
+   "natural_weapons": [
+    {
+     "id": "forest-elf-scout-spear",
+     "name": "spear",
+     "type": "spear",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 200
+    }
+   ],
+   "wears": [
+    "mist-hood"
+   ],
+   "hide": null,
+   "moves": [
+    "forest-elf-scout-mist-thrust",
+    "forest-elf-scout-fall-back"
+   ],
+   "behavior": {
+    "doctrine": "skilled",
+    "boldness": 600,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Leads with the single thrust from the fog and is gone if the thrust fails to kill; it will not stand a second exchange and never follows into the open."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "right-arm",
+     "drop": null,
+     "disables": [
+      "forest-elf-scout-mist-thrust"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "mist-wolf-pelt",
+     "chance": 500,
+     "quantity": 1
+    },
+    {
+     "item": "elf-tempered-rivet",
+     "chance": 250,
+     "quantity": 1
+    }
+   ],
+   "col_min": 150,
+   "col_max": 240,
+   "world": {
+    "hp": 720,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A forest elf of the outer patrols, grey-cloaked and patient, who watches the frontier crossings for days without moving. It kills with one spear-thrust from the fog and carries the news home before the body is cold.",
+   "tell": "Still mist at shoulder height is not mist: put your back to a trunk until it moves or shows steel.",
+   "verbs": [
+    "spitted",
+    "thrust through",
+    "evaded"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "greyback-wolf",
+   "name": "Greyback Wolf",
+   "plural": "Greyback Wolves",
+   "floor": 3,
+   "zones": [
+    "rootway",
+    "elf-frontier"
+   ],
+   "level": 16,
+   "role": "bruiser",
+   "body": "quadruped",
+   "bulk": 850,
+   "attributes": {
+    "might": 13,
+    "agility": 11,
+    "endurance": 11,
+    "perception": 11,
+    "will": 9,
+    "experience": 16
+   },
+   "natural_weapons": [
+    {
+     "id": "greyback-wolf-jaws",
+     "name": "jaws",
+     "type": "wolf-jaws",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 250
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "greyback-wolf-savage-pounce",
+    "greyback-wolf-throat-hold"
+   ],
+   "behavior": {
+    "doctrine": "guard-when-low",
+    "boldness": 850,
+    "retreat_below": 200,
+    "focus": "threat",
+    "notes": "Meets the strongest fighter head-on and trades wound for wound while it stands; only when it bleeds freely does it circle and guard, waiting for the throat."
+   },
+   "group_min": 2,
+   "group_max": 3,
+   "resists": [],
+   "weak_to": [
+    {
+     "channel": "fire",
+     "share": 200
+    }
+   ],
+   "breakable": [
+    {
+     "part": "left-foreleg",
+     "drop": null,
+     "disables": [
+      "greyback-wolf-savage-pounce"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "greyback-fang",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "mist-wolf-pelt",
+     "chance": 450,
+     "quantity": 1
+    }
+   ],
+   "col_min": 160,
+   "col_max": 250,
+   "world": {
+    "hp": 768,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "An old wolf gone grey down to the skin, scarred by elf spears and thrown out of no pack because it leads one. It meets the strongest blade first and will not be turned by shouting or firebrands.",
+   "tell": "Do not show it your back when it bleeds: a hurt greyback guards and waits, and its next rush is its worst.",
+   "verbs": [
+    "mauled",
+    "bore down",
+    "held"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "dark-elf-skirmisher",
+   "name": "Dark Elf Skirmisher",
+   "plural": "Dark Elf Skirmishers",
+   "floor": 3,
+   "zones": [
+    "elf-frontier",
+    "mist-labyrinth"
+   ],
+   "level": 16,
+   "role": "skirmisher",
+   "body": "humanoid",
+   "bulk": 850,
+   "attributes": {
+    "might": 10,
+    "agility": 15,
+    "endurance": 8,
+    "perception": 13,
+    "will": 9,
+    "experience": 16
+   },
+   "natural_weapons": [
+    {
+     "id": "dark-elf-skirmisher-knife",
+     "name": "knife",
+     "type": "knife",
+     "power": 5,
+     "channel": "slash",
+     "accuracy": 5,
+     "penetration": 150
+    }
+   ],
+   "wears": [
+    "wolfhide-coat"
+   ],
+   "hide": null,
+   "moves": [
+    "dark-elf-skirmisher-low-cut",
+    "dark-elf-skirmisher-veil-step"
+   ],
+   "behavior": {
+    "doctrine": "opportunist",
+    "boldness": 700,
+    "retreat_below": 250,
+    "focus": "weakest",
+    "notes": "Waits for the heavy swing and its long recovery, then cuts the leg and is elsewhere; outnumbered it will not close with anyone who keeps their feet."
+   },
+   "group_min": 2,
+   "group_max": 3,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "right-arm",
+     "drop": null,
+     "disables": [
+      "dark-elf-skirmisher-low-cut"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "elf-tempered-rivet",
+     "chance": 300,
+     "quantity": 1
+    },
+    {
+     "item": "mist-wolf-pelt",
+     "chance": 500,
+     "quantity": 1
+    }
+   ],
+   "col_min": 160,
+   "col_max": 250,
+   "world": {
+    "hp": 768,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A dark elf runner of the deep patrols, knife-fighter and cloak-fighter, quick in fog that blinds anyone else. It never stands to trade blows; the cut on your leg is the first you know of it, and the second comes from the other side.",
+   "tell": "When the cloak swings low, the knife is already moving: step back from the cloth, not toward it.",
+   "verbs": [
+    "cut",
+    "slipped past",
+    "opened"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "forest-elf-lancer",
+   "name": "Forest Elf Lancer",
+   "plural": "Forest Elf Lancers",
+   "floor": 3,
+   "zones": [
+    "elf-frontier",
+    "mist-labyrinth"
+   ],
+   "level": 17,
+   "role": "guardian",
+   "body": "humanoid",
+   "bulk": 900,
+   "attributes": {
+    "might": 12,
+    "agility": 12,
+    "endurance": 11,
+    "perception": 12,
+    "will": 13,
+    "experience": 17
+   },
+   "natural_weapons": [
+    {
+     "id": "forest-elf-lancer-spear",
+     "name": "spear",
+     "type": "spear",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 280
+    }
+   ],
+   "wears": [
+    "wolfhide-coat",
+    "elf-mail-chausses"
+   ],
+   "hide": null,
+   "moves": [
+    "forest-elf-lancer-oath-thrust",
+    "forest-elf-lancer-brace-turn"
+   ],
+   "behavior": {
+    "doctrine": "honorable",
+    "boldness": 800,
+    "retreat_below": 200,
+    "focus": "nearest",
+    "notes": "Calls its challenge and meets the challenge head-on, spear to spear; beaten fairly it grounds the spear and yields rather than be killed from behind."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-arm",
+     "drop": null,
+     "disables": [
+      "forest-elf-lancer-oath-thrust"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "elf-tempered-rivet",
+     "chance": 350,
+     "quantity": 1
+    },
+    {
+     "item": "mist-wolf-pelt",
+     "chance": 450,
+     "quantity": 1
+    }
+   ],
+   "col_min": 170,
+   "col_max": 256,
+   "world": {
+    "hp": 816,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A forest elf of the inner guard, long-limbed and grave, who holds the frontier line with an eight-foot spear. It calls its challenge in words you almost understand, and keeps its oath to meet you fairly whether you answer or not.",
+   "tell": "Its thrust needs the left arm and a planted foot: spoil either and the oath fails with them.",
+   "verbs": [
+    "spitted",
+    "transfixed",
+    "turned"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "ironbark-treant",
+   "name": "Ironbark Treant",
+   "plural": "Ironbark Treants",
+   "floor": 3,
+   "zones": [
+    "spider-glade",
+    "moonroot-grove"
+   ],
+   "level": 18,
+   "role": "bruiser",
+   "body": "plant",
+   "bulk": 2400,
+   "attributes": {
+    "might": 15,
+    "agility": 5,
+    "endurance": 14,
+    "perception": 9,
+    "will": 12,
+    "experience": 18
+   },
+   "natural_weapons": [
+    {
+     "id": "ironbark-treant-limb",
+     "name": "limb",
+     "type": "slam",
+     "power": 7,
+     "channel": "blunt",
+     "accuracy": -2,
+     "penetration": 200
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 6,
+    "pierce": 5,
+    "blunt": 6,
+    "fire": 0
+   },
+   "moves": [
+    "ironbark-treant-root-stride",
+    "ironbark-treant-bough-crush"
+   ],
+   "behavior": {
+    "doctrine": "captain",
+    "boldness": 850,
+    "retreat_below": 0,
+    "focus": "threat",
+    "notes": "Stands where the saplings stand and steadies them, taking the worst of the raid on its bark; cripple its roots and it stops walking but never stops striking."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [
+    {
+     "channel": "slash",
+     "share": 200
+    },
+    {
+     "channel": "blunt",
+     "share": 200
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "fire",
+     "share": 500
+    }
+   ],
+   "breakable": [
+    {
+     "part": "roots",
+     "drop": null,
+     "disables": [
+      "ironbark-treant-root-stride"
+     ]
+    },
+    {
+     "part": "right-vine",
+     "drop": null,
+     "disables": [
+      "ironbark-treant-bough-crush"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "ironbark-knot",
+     "chance": 350,
+     "quantity": 1
+    },
+    {
+     "item": "glassweb-silk",
+     "chance": 450,
+     "quantity": 1
+    }
+   ],
+   "col_min": 180,
+   "col_max": 256,
+   "world": {
+    "hp": 864,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "An old treant whose bark has gone to iron with the years, rooted where the webs meet the glade paths. It walks when it must, tearing its own roots free, and every sapling near it stands straighter while it stands.",
+   "tell": "Cut at the roots to hold it in place, but know it strikes harder standing: the anchored tree has nothing left to spend but its limbs.",
+   "verbs": [
+    "crushed",
+    "trampled",
+    "uprooted"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "dark-elf-sentinel",
+   "name": "Dark Elf Sentinel",
+   "plural": "Dark Elf Sentinels",
+   "floor": 3,
+   "zones": [
+    "mist-labyrinth"
+   ],
+   "level": 18,
+   "role": "elite",
+   "body": "humanoid",
+   "bulk": 900,
+   "attributes": {
+    "might": 13,
+    "agility": 15,
+    "endurance": 11,
+    "perception": 14,
+    "will": 12,
+    "experience": 18
+   },
+   "natural_weapons": [
+    {
+     "id": "dark-elf-sentinel-blade",
+     "name": "curved blade",
+     "type": "curved-sword",
+     "power": 6,
+     "channel": "slash",
+     "accuracy": 3,
+     "penetration": 250
+    }
+   ],
+   "wears": [
+    "glassweb-bracers",
+    "barkward-cloak"
+   ],
+   "hide": null,
+   "moves": [
+    "dark-elf-sentinel-mirror-cut",
+    "dark-elf-sentinel-low-sweep"
+   ],
+   "behavior": {
+    "doctrine": "duelist",
+    "boldness": 850,
+    "retreat_below": 150,
+    "focus": "threat",
+    "notes": "Fights alone at the tower door and shows the cut before the cut, punishing whoever answers the wrong one; it yields no ground it was set to hold."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "right-arm",
+     "drop": null,
+     "disables": [
+      "dark-elf-sentinel-mirror-cut"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "elf-tempered-rivet",
+     "chance": 350,
+     "quantity": 1
+    },
+    {
+     "item": "glassweb-silk",
+     "chance": 450,
+     "quantity": 1
+    }
+   ],
+   "col_min": 192,
+   "col_max": 320,
+   "world": {
+    "hp": 1080,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A dark elf of the tower guard, set at the mist-labyrinth door with a curved blade and no orders to yield it. It duels whoever climbs, showing one cut and dealing another, and has never yet left its post.",
+   "tell": "Answer the second cut, not the first: the blade it shows you is never the blade that lands.",
+   "verbs": [
+    "carved",
+    "sliced",
+    "outfaced"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "mist-moth",
+   "name": "Mist Moth",
+   "plural": "Mist Moths",
+   "floor": 3,
+   "zones": [
+    "mist-labyrinth"
+   ],
+   "level": 19,
+   "role": "swarm",
+   "body": "insect",
+   "bulk": 500,
+   "attributes": {
+    "might": 6,
+    "agility": 13,
+    "endurance": 6,
+    "perception": 12,
+    "will": 8,
+    "experience": 19
+   },
+   "natural_weapons": [
+    {
+     "id": "mist-moth-winglash",
+     "name": "wing edge",
+     "type": "lash",
+     "power": 4,
+     "channel": "blunt",
+     "accuracy": 1,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 2,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "mist-moth-wing-buffet",
+    "mist-moth-dust-veil"
+   ],
+   "behavior": {
+    "doctrine": "support",
+    "boldness": 500,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Hangs back in the fog behind whatever walks with it, dusting past the front line into the eyes; alone it spends its dust and leaves rather than close."
+   },
+   "group_min": 2,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [
+    {
+     "channel": "fire",
+     "share": 400
+    }
+   ],
+   "breakable": [
+    {
+     "part": "left-wing",
+     "drop": null,
+     "disables": [
+      "mist-moth-wing-buffet"
+     ]
+    },
+    {
+     "part": "right-wing",
+     "drop": null,
+     "disables": [
+      "mist-moth-wing-buffet"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "glassweb-silk",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 180,
+   "col_max": 256,
+   "world": {
+    "hp": 912,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A moth the size of a spread cloak that breeds in the fogged halls of the tower, dusted white with blinding scales. It does not bite or sting; it hangs in the dark and shakes the sight out of whoever walks under it.",
+   "tell": "Cover your eyes when the fog glitters: the blindness lasts longer than the moth stays.",
+   "verbs": [
+    "buffeted",
+    "blinded",
+    "shrouded"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "hollow-warden",
+   "name": "Hollow Warden",
+   "plural": "Hollow Wardens",
+   "floor": 3,
+   "zones": [
+    "mist-labyrinth",
+    "moonroot-grove"
+   ],
+   "level": 20,
+   "role": "guardian",
+   "body": "plant",
+   "bulk": 2200,
+   "attributes": {
+    "might": 15,
+    "agility": 6,
+    "endurance": 15,
+    "perception": 11,
+    "will": 13,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "hollow-warden-limb",
+     "name": "limb",
+     "type": "slam",
+     "power": 7,
+     "channel": "blunt",
+     "accuracy": -1,
+     "penetration": 220
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 6,
+    "pierce": 5,
+    "blunt": 5,
+    "fire": 0
+   },
+   "moves": [
+    "hollow-warden-hollow-crush",
+    "hollow-warden-root-drag"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 950,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Feels nothing and holds whoever it catches until one of them is still; it guards the hollow it grew in and will not step past its drip-line even to finish."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [
+    {
+     "channel": "blunt",
+     "share": 200
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "fire",
+     "share": 500
+    }
+   ],
+   "breakable": [
+    {
+     "part": "right-vine",
+     "drop": null,
+     "disables": [
+      "hollow-warden-root-drag"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "ironbark-knot",
+     "chance": 350,
+     "quantity": 1
+    },
+    {
+     "item": "glassweb-silk",
+     "chance": 450,
+     "quantity": 1
+    }
+   ],
+   "col_min": 190,
+   "col_max": 256,
+   "world": {
+    "hp": 960,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A rotted trunk given will, hollow as a drum, that keeps the moonroot grove and the tower's dark corners. It catches whatever wanders in and holds it inside itself, patient as rot, until the struggling stops.",
+   "tell": "Do not let it fold you in: once the root-cage closes, no one has ever cut their way out in time.",
+   "verbs": [
+    "folded",
+    "hauled",
+    "smothered"
+   ]
+  },
+  {
+   "card": "boss",
+   "id": "nephila-regina",
+   "title": "Nephila Regina",
+   "floor": 3,
+   "room": "queen-spider-cave",
+   "creature": {
+    "id": "nephila-regina",
+    "name": "Nephila Regina",
+    "plural": "Nephila Reginas",
+    "floor": 3,
+    "zones": [
+     "queen-spider-cave"
+    ],
+    "level": 19,
+    "role": "field-boss",
+    "body": "spider",
+    "bulk": 4200,
+    "attributes": {
+     "might": 13,
+     "agility": 17,
+     "endurance": 14,
+     "perception": 16,
+     "will": 12,
+     "experience": 19
+    },
+    "natural_weapons": [
+     {
+      "id": "nephila-regina-fangs",
+      "name": "fangs",
+      "type": "mandible",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 320
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 5,
+     "pierce": 6,
+     "blunt": 3,
+     "fire": 1
+    },
+    "moves": [
+     "nephila-regina-silk-casting",
+     "nephila-regina-queen-bite",
+     "nephila-regina-brood-tremor",
+     "nephila-regina-false-plunge",
+     "nephila-regina-false-weave"
+    ],
+    "behavior": {
+     "doctrine": "opportunist",
+     "boldness": 900,
+     "retreat_below": 0,
+     "focus": "weakest",
+     "notes": "Holds the back of the cave behind her silk and waits for the long recovery of a slow blow; whoever stumbles with a shield half-raised is the one she rears over."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [
+     {
+      "channel": "fire",
+      "share": 300
+     }
+    ],
+    "breakable": [
+     {
+      "part": "spinnerets",
+      "drop": null,
+      "disables": [
+       "nephila-regina-silk-casting",
+       "nephila-regina-false-weave"
+      ]
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 3200,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "The queen of the Spider Glade's broods, a spider the size of a cart who has ruled the low cave for longer than the elves have fought over it. She keeps her silk chambers full of young and her spinnerets working day and night, and the glade's quiet is her doing.",
+    "tell": "Ruin her spinnerets early and half her war is gone: without silk she cannot bind you, and an unbound raid can face fangs.",
+    "verbs": [
+     "swathed",
+     "sank into",
+     "reared over"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Silk and Patience",
+     "moves": [
+      "nephila-regina-silk-casting",
+      "nephila-regina-queen-bite"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Holds the webbed rear of the cave and casts silk over the front rank, biting only what the silk has slowed."
+    },
+    {
+     "below": 450,
+     "pattern": "The Brood Answers",
+     "moves": [
+      "nephila-regina-queen-bite",
+      "nephila-regina-brood-tremor"
+     ],
+     "adds": {
+      "monster": "brood-spider",
+      "count": 1,
+      "per_raiders": 3
+     },
+     "status": "hasted",
+     "behavior": "Drums the brood out of the side chambers and fights quickened among them, striking past her young at whoever leads."
+    }
+   ],
+   "rumor": {
+    "phase": 2,
+    "believed": "The Queen's Descent",
+    "moves": [
+     "nephila-regina-false-plunge",
+     "nephila-regina-false-weave"
+    ]
+   },
+   "reward": "regina-fang-blade",
+   "recommended_party": 8,
+   "recommended_level": 19
+  },
+  {
+   "card": "boss",
+   "id": "nerius-the-evil-treant",
+   "title": "Nerius The Evil Treant",
+   "floor": 3,
+   "room": "treant-sanctum",
+   "creature": {
+    "id": "nerius-the-evil-treant",
+    "name": "Nerius The Evil Treant",
+    "plural": "Nerius The Evil Treants",
+    "floor": 3,
+    "zones": [
+     "treant-sanctum"
+    ],
+    "level": 20,
+    "role": "field-boss",
+    "body": "plant",
+    "bulk": 11000,
+    "attributes": {
+     "might": 18,
+     "agility": 6,
+     "endurance": 17,
+     "perception": 12,
+     "will": 16,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "nerius-the-evil-treant-limb",
+      "name": "limb",
+      "type": "slam",
+      "power": 8,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 300
+     },
+     {
+      "id": "nerius-the-evil-treant-black-vine",
+      "name": "black vine",
+      "type": "lash",
+      "power": 6,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 250
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 7,
+     "pierce": 6,
+     "blunt": 7,
+     "fire": 0
+    },
+    "moves": [
+     "nerius-the-evil-treant-root-grasp",
+     "nerius-the-evil-treant-vine-lash",
+     "nerius-the-evil-treant-bough-fall",
+     "nerius-the-evil-treant-heartwood-slam",
+     "nerius-the-evil-treant-thorn-spread",
+     "nerius-the-evil-treant-ground-heave",
+     "nerius-the-evil-treant-burning-sap",
+     "nerius-the-evil-treant-false-bloom-lash",
+     "nerius-the-evil-treant-false-root-stir"
+    ],
+    "behavior": {
+     "doctrine": "vanguard",
+     "boldness": 950,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Stands rooted at the court's middle where the raid must come, and answers whoever hurts him most; he spends his own limbs like firewood and does not count the cost."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [
+     {
+      "channel": "slash",
+      "share": 300
+     },
+     {
+      "channel": "blunt",
+      "share": 300
+     }
+    ],
+    "weak_to": [
+     {
+      "channel": "fire",
+      "share": 600
+     }
+    ],
+    "breakable": [
+     {
+      "part": "left-vine",
+      "drop": "nerius-black-heartwood",
+      "disables": [
+       "nerius-the-evil-treant-vine-lash",
+       "nerius-the-evil-treant-false-bloom-lash"
+      ]
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 8800,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "The black treant rooted at the court's middle, grown from the stump the first loggers cut and left to hate for a hundred years. He drinks the fog and spends his own limbs in thorns, and the saplings of the tower answer when he calls.",
+    "tell": "Sever the black left vine and take its heartwood, but know the price: it is his longest arm, and he will spend it freely before you take it.",
+    "verbs": [
+     "seized",
+     "flayed",
+     "felled"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "The Roots Wake",
+     "moves": [
+      "nerius-the-evil-treant-root-grasp",
+      "nerius-the-evil-treant-vine-lash"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Stands rooted and takes the measure of the raid, grasping boots with the court's roots and lashing whoever stands tallest."
+    },
+    {
+     "below": 650,
+     "pattern": "The Saplings Rise",
+     "moves": [
+      "nerius-the-evil-treant-vine-lash",
+      "nerius-the-evil-treant-thorn-spread",
+      "nerius-the-evil-treant-bough-fall"
+     ],
+     "adds": {
+      "monster": "walking-sapling",
+      "count": 1,
+      "per_raiders": 4
+     },
+     "status": "braced",
+     "behavior": "Calls the saplings up out of the court's soil and fights braced behind them, spending bark and thorns to break the rank apart."
+    },
+    {
+     "below": 300,
+     "pattern": "The Heartwood Shows",
+     "moves": [
+      "nerius-the-evil-treant-heartwood-slam",
+      "nerius-the-evil-treant-ground-heave",
+      "nerius-the-evil-treant-root-grasp"
+     ],
+     "adds": null,
+     "status": "berserk",
+     "behavior": "Stops spending and starts killing: the whole black trunk leans into every stroke and the court floor heaves under the raid."
+    }
+   ],
+   "rumor": {
+    "phase": 3,
+    "believed": "The Pale Bloom",
+    "moves": [
+     "nerius-the-evil-treant-false-bloom-lash",
+     "nerius-the-evil-treant-false-root-stir"
+    ]
+   },
+   "reward": "nerius-cleaver",
+   "recommended_party": 20,
+   "recommended_level": 19
+  },
+  {
+   "card": "weapon",
+   "id": "regina-fang-blade",
+   "name": "Regina Fang Blade",
+   "type": "knife",
+   "floor": 3,
+   "rarity": "rare",
+   "power": 5,
+   "channel": "pierce",
+   "accuracy": 3,
+   "penetration": 300,
+   "durability": 210,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": null,
+   "sell_price": 800,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "nephila-regina"
+    }
+   ],
+   "flavor": "A black fang of the spider queen set as a blade, light in the hand and still faintly warm from her venom."
+  }
+ ]
+}

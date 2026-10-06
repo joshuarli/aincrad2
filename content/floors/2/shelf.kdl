@@ -1,0 +1,89 @@
+// Imported from content cards.
+// The shelf of floor 2: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Sting Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 160
+        sell-price 40
+    }
+
+    remedy "Sting Salve" {
+        kind "antidote"
+        describe "Rock cress pounded with salt pork fat into a green paste that draws hornet venom from a sting. It cools the swelling but sets no bone and closes no cut."
+    }
+
+    item "Wind Tonic" {
+        rarity "uncommon"
+        kind "consumable"
+        buy-price 200
+        sell-price 50
+    }
+
+    remedy "Wind Tonic" {
+        kind "tonic"
+        describe "White clover tips steeped with tea leaf into a bitter draught that steadies breath taken by mesa gusts. It gives back wind for a climb but mends no wound and draws no poison."
+    }
+
+    item "Rye Field Bind" {
+        rarity "common"
+        kind "consumable"
+        buy-price 140
+        sell-price 35
+    }
+
+    remedy "Rye Field Bind" {
+        kind "bandage"
+        condition "dressed"
+        describe "Strips of clean ryestraw linen boiled in salt water and rolled tight for field binding. It stanches a bleeding cut but eases no poisoning and steadies no shaking limbs."
+    }
+
+    item "Mesa Slow Draught" {
+        rarity "uncommon"
+        kind "consumable"
+        buy-price 220
+        sell-price 55
+    }
+
+    remedy "Mesa Slow Draught" {
+        kind "slow-draught"
+        heals 320
+        describe "Puffball and wild rye simmered with flour water into a thick broth that knits a cut slowly over an hour. It is no use against venom, wind loss, or shaking fear."
+    }
+
+    item "Hornet Smoke" {
+        rarity "common"
+        kind "consumable"
+        buy-price 140
+        sell-price 35
+    }
+
+    remedy "Hornet Smoke" {
+        kind "smoke-pot"
+        describe "A clay pot of smouldering puffball and rye chaff that pours out thick white smoke. It blinds pursuing hornets long enough to run, but holds nothing and heals nothing."
+    }
+
+    item "Windwasp Snare" {
+        rarity "common"
+        kind "consumable"
+        buy-price 180
+        sell-price 45
+    }
+
+    remedy "Windwasp Snare" {
+        kind "net"
+        describe "A cord net weighted with taurus-iron slugs, sized to throw over a swooping windwasp. It tangles wings for a breath but cuts nothing and smokes nothing out."
+    }
+
+}
+
+battle {
+    item "sting-salve" ability="drink-antidote" mirrors-item="Sting Salve"
+    item "wind-tonic" ability="drink-tonic" mirrors-item="Wind Tonic"
+    item "rye-field-bind" ability="bind-wound" mirrors-item="Rye Field Bind"
+    item "mesa-slow-draught" ability="drink-slow-draught" mirrors-item="Mesa Slow Draught"
+    item "hornet-smoke" ability="throw-smoke" mirrors-item="Hornet Smoke"
+    item "windwasp-snare" ability="throw-net" mirrors-item="Windwasp Snare"
+}

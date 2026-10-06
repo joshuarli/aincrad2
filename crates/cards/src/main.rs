@@ -1,6 +1,9 @@
 mod cards;
+mod frontier;
+mod frontier_check;
 mod import;
 mod import_floors;
+mod import_frontier;
 mod import_goods;
 mod import_life;
 mod life;
@@ -26,7 +29,7 @@ Commands:
   pack-prompt --world <WORLD> --battle <BATTLE> --template <TEMPLATE> --examples <EXAMPLES>
       Print the prompt that asks for a content-card pack, from its template and what exists now.
       --examples is a directory of example parts shown in the prompt; they must themselves pass the check.
-  import-cards <DIR>... --into <INTO> [--dry-run]
+  import-cards <DIR>... --into <INTO> [--dry-run] [--deepen <FLOOR>]...
       Write a checked pack of content-card parts into a content tree as its own source files.
       An arsenal pack becomes weapon types, statuses, body plans and floors; a life pack becomes every
       kind the world pack has a table for, and its cast is checked and left to the files kept by hand.
@@ -36,8 +39,15 @@ Commands:
       as the tree builds and with every floor the tree holds built.
       --into is the content tree to read what exists from and to write into; --dry-run says what
       would be written and changes nothing.
+      A frontier pack (parts named floor-NN-bestiary, -country, -places) is given beside the arsenal
+      pack whose floors it rewrites, and the two are written as one. A floor the tree keeps by hand
+      gets only its new places to live, unless --deepen names it: then its field boss, new creatures
+      and labyrinth levels are written too, in files of their own, and the way from the last level
+      the floor had to its boss room is taken out of the file kept by hand that declares it.
   check-cards <DIR>... --world <WORLD> --battle <BATTLE>
       Check a pack of content-card parts (`*.json`) against themselves and against what the packs already define.
+      A frontier pack is given beside the arsenal pack whose floors it rewrites: the arsenal parts
+      are read as what it is written against, and only the frontier parts are checked.
       The cards say which kind of pack it is: an arsenal pack or a life pack, never both. Several
       directories are read as one pack. A life pack is checked against the trees with every floor it
       describes built, whether or not a tree's manifest lists that floor.
@@ -53,7 +63,7 @@ enum Cmd {
     Inventory { world: PathBuf, battle: PathBuf },
     CardsSchema,
     PackPrompt { world: PathBuf, battle: PathBuf, template: PathBuf, examples: PathBuf },
-    ImportCards { dirs: Vec<PathBuf>, into: PathBuf, dry_run: bool },
+    ImportCards { dirs: Vec<PathBuf>, into: PathBuf, dry_run: bool, deepen: Vec<u8> },
     CheckCards { dirs: Vec<PathBuf>, world: PathBuf, battle: PathBuf },
 }
 
@@ -94,6 +104,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     let (mut world, mut battle) = (None, None);
     let (mut template, mut examples, mut into) = (None, None, None);
     let mut dry_run = false;
+    let mut deepen = Vec::new();
     while let Some(arg) = parser.next()? {
         match (name.as_str(), arg) {
             (_, Short('h') | Long("help")) => return Ok(Parsed::Help),
@@ -104,6 +115,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
             ("pack-prompt", Long("examples")) => examples = Some(path(&mut parser)?),
             ("import-cards", Long("into")) => into = Some(path(&mut parser)?),
             ("import-cards", Long("dry-run")) => dry_run = true,
+            ("import-cards", Long("deepen")) => deepen.push(parser.value()?.parse()?),
             (_, arg) => return Err(arg.unexpected().into()),
         }
     }
@@ -111,7 +123,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "inventory" => { let [world, battle] = positionals(values, ["WORLD", "BATTLE"])?; Cmd::Inventory { world, battle } }
         "cards-schema" => { positionals(values, [])?; Cmd::CardsSchema }
         "pack-prompt" => { positionals(values, [])?; Cmd::PackPrompt { world: required(world, "--world")?, battle: required(battle, "--battle")?, template: required(template, "--template")?, examples: required(examples, "--examples")? } }
-        "import-cards" => Cmd::ImportCards { dirs: directories(values)?, into: required(into, "--into")?, dry_run },
+        "import-cards" => Cmd::ImportCards { dirs: directories(values)?, into: required(into, "--into")?, dry_run, deepen },
         "check-cards" => Cmd::CheckCards { dirs: directories(values)?, world: required(world, "--world")?, battle: required(battle, "--battle")? },
         other => unreachable!("{other} is in COMMANDS but has no case"),
     };
@@ -160,16 +172,9 @@ fn run(cmd: Cmd) -> Result<()> {
             }
             Ok(())
         }
-        Cmd::ImportCards { dirs, into, dry_run } => {
+        Cmd::ImportCards { dirs, into, dry_run, deepen } => {
             let (imported, kept) = match pack::read(&dirs)? {
-                pack::Pack::Arsenal(parts) => {
-                    // The cards are read against the tree without what an earlier arsenal import
-                    // wrote into it: that is the pack's own, to be written again.
-                    let (inventory, engine) = import::authored(&into, import::owns)?;
-                    let imported = import::import(&parts, &inventory, &engine);
-                    let kept = if dry_run { Vec::new() } else { import::apply(&into, &imported, import::owns)? };
-                    (imported, kept)
-                }
+                pack::Pack::Arsenal(parts, rewrites) => import::into(&into, &parts, &rewrites, &deepen, dry_run)?,
                 pack::Pack::Life(parts) => import_life::into(&into, &parts, dry_run)?,
             };
             #[allow(clippy::print_stdout)]
@@ -184,20 +189,24 @@ fn run(cmd: Cmd) -> Result<()> {
             let pack = pack::read(&dirs)?;
             // A life pack names the zones, creatures and shops of every floor it describes,
             // so it is read against the trees with those floors built.
-            let floors = match &pack { pack::Pack::Arsenal(_) => std::collections::BTreeSet::new(), pack::Pack::Life(parts) => import_life::floors(parts) };
+            let floors = match &pack { pack::Pack::Arsenal(_, rewrites) => rewrites.iter().filter_map(|part| frontier::part_of(&part.part)).map(|(floor, _)| floor).collect(), pack::Pack::Life(parts) => import_life::floors(parts) };
             let read_world = import::Reading::of(&world, &floors)?;
             let read_battle = if battle == world { None } else { Some(import::Reading::of(&battle, &floors)?) };
             let (world, battle) = (read_world.path(), read_battle.as_ref().map_or(read_world.path(), import::Reading::path));
-            let inventory = cards::Inventory::of(&a2_cardinal::compile(world)?, &a2_cardinal::battle::compile_battle(battle)?);
+            let compiled = a2_cardinal::compile(world)?;
+            let inventory = cards::Inventory::of(&compiled, &a2_cardinal::battle::compile_battle(battle)?);
             // A pack is checked against what the packs hold apart from what an import of its own
             // kind wrote into them: a card is not a second definition of what it became.
-            let authored = |owns: fn(&str) -> bool| -> Result<cards::Inventory> {
+            let brought = |owns: fn(&str) -> bool| -> Result<Vec<(String, String, String)>> {
                 let mut own = import::brought(world, owns)?;
                 if battle != world { own.extend(import::brought(battle, owns)?); }
-                Ok(inventory.clone().without(&own))
+                Ok(own)
             };
+            let authored = |owns: fn(&str) -> bool| -> Result<cards::Inventory> { Ok(inventory.clone().without(&brought(owns)?)) };
             let (parts, cards, problems, allowed) = match pack {
-                pack::Pack::Arsenal(parts) => (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), cards::check(&parts, &authored(import::owns)?), Vec::new()),
+                pack::Pack::Arsenal(parts, rewrites) if rewrites.is_empty() => (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), cards::check(&parts, &authored(import::owns)?), Vec::new()),
+                // The arsenal parts beside a frontier pack are what it is written against: they are read, and checked by themselves.
+                pack::Pack::Arsenal(parts, rewrites) => { let own = brought(import::owns)?; let checked = frontier_check::check(&rewrites, &parts, &inventory, &inventory.clone().without(&own), &compiled, &own); (rewrites.len(), rewrites.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed) }
                 pack::Pack::Life(parts) => { let checked = life_check::check(&parts, &authored(import_life::owns)?); (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed) }
             };
             #[allow(clippy::print_stdout)]
@@ -240,7 +249,8 @@ mod tests {
     fn a_pack_is_given_as_every_directory_it_lies_in() {
         let Cmd::CheckCards { dirs, .. } = command(&["check-cards", "first", "second", "--world", "w", "--battle", "b"]) else { panic!("not check-cards") };
         assert_eq!(dirs, [PathBuf::from("first"), PathBuf::from("second")]);
-        let Cmd::ImportCards { dirs, .. } = command(&["import-cards", "first", "--into", "content", "second"]) else { panic!("not import-cards") };
+        let Cmd::ImportCards { dirs, deepen, .. } = command(&["import-cards", "first", "--into", "content", "second", "--deepen", "1"]) else { panic!("not import-cards") };
+        assert_eq!(deepen, [1]);
         assert_eq!(dirs, [PathBuf::from("first"), PathBuf::from("second")]);
         assert!(error(&["check-cards", "--world", "w", "--battle", "b"]).contains("<DIR>"));
         assert!(error(&["import-cards", "--into", "content"]).contains("<DIR>"));

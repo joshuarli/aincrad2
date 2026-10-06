@@ -26,6 +26,9 @@ pub struct Written {
 pub struct Imported {
     pub files: Vec<Written>,
     pub notes: Vec<String>,
+    /// Ways between places that the tree keeps by hand and that what is written
+    /// replaces, by the names they are declared under: each is taken out of its file.
+    pub removes: Vec<String>,
 }
 
 /// Names the engine already has that cards do not list by kind.
@@ -78,6 +81,8 @@ pub(crate) struct Importer<'a> {
     /// Cues already given a definition in this import.
     pub(crate) cues: BTreeSet<String>,
     pub(crate) notes: Vec<String>,
+    /// Ways kept by hand that what is written replaces, by name.
+    pub(crate) removes: Vec<String>,
 }
 
 impl Importer<'_> {
@@ -299,14 +304,23 @@ fn applied<'a>(moves: impl Iterator<Item = &'a MoveCard>) -> BTreeSet<&'a str> {
 
 /// The files a pack becomes: its shared weapon types, statuses and body plans, and one
 /// directory for each floor it describes beyond those the tree already has by hand.
-pub fn import(parts: &[PackPart], have: &Inventory, engine: &Engine) -> Imported {
+pub fn import(parts: &[PackPart], have: &Inventory, engine: &Engine) -> Imported { import_with(parts, &[], &crate::import_frontier::Rewrites::none(), have, engine) }
+
+/// The files an arsenal pack becomes with the frontier pack read beside it: the arsenal
+/// pack's floors as that pack leaves them, and what it alone brings. `frontier` is its
+/// parts and `rewrites` the same by floor, with what the import has to know of the tree.
+pub fn import_with(parts: &[PackPart], frontier: &[crate::frontier::Part], rewrites: &crate::import_frontier::Rewrites<'_>, have: &Inventory, engine: &Engine) -> Imported {
+    let merged = crate::frontier::merge(parts, frontier);
+    let parts = &merged[..];
     let cards = || parts.iter().flat_map(|part| &part.cards);
     let mut importer = Importer {
         have, engine,
         moves: cards().filter_map(|card| match card { Card::Move(card) => Some(card), _ => None }).collect(),
         statuses: cards().filter_map(|card| match card { Card::Status(card) => Some(card), _ => None }).collect(),
-        cues: BTreeSet::new(), notes: Vec::new(),
+        cues: BTreeSet::new(), notes: Vec::new(), removes: Vec::new(),
     };
+    // A technique of a floor the arsenal pack does not describe whole is in no part of it.
+    for card in rewrites.floors.values().flat_map(|floor| floor.moves.iter().copied()) { if !importer.moves.iter().any(|known| known.id == card.id) { importer.moves.push(card); } }
     let mut files = Vec::new();
     let types: Vec<&WeaponTypeCard> = cards().filter_map(|card| match card { Card::WeaponType(card) => Some(card), _ => None }).collect();
     for kind in &types { files.extend(importer.weapon_type(kind)); }
@@ -315,9 +329,33 @@ pub fn import(parts: &[PackPart], have: &Inventory, engine: &Engine) -> Imported
     files.extend(importer.statuses(&shared));
     let plans: Vec<&BodyPlanCard> = cards().filter_map(|card| match card { Card::BodyPlan(card) => Some(card), _ => None }).collect();
     files.extend(importer.bodies(&plans));
-    crate::import_floors::floors(parts, &mut importer, &types, &plans, &owned, &shared, &mut files);
+    crate::import_floors::floors(parts, rewrites, &mut importer, &types, &plans, &owned, &shared, &mut files);
     files.sort_by(|a, b| a.path.cmp(&b.path));
-    Imported { files, notes: importer.notes }
+    Imported { files, notes: importer.notes, removes: importer.removes }
+}
+
+/// Imports an arsenal pack into a content tree, with the frontier pack read beside it if
+/// there is one, and returns what was written and noted and the files kept because
+/// somebody had taken them over. `deepen` names the floors kept by hand whose field
+/// boss, creatures and levels are to be written all the same.
+///
+/// The cards are read against the tree without what an earlier arsenal import wrote
+/// into it: that is the pack's own, to be written again. A frontier pack names the
+/// life of the floors it rewrites (their books, their plain recipes), so with one the
+/// tree is read with every floor it holds built.
+pub fn into(tree: &std::path::Path, parts: &[PackPart], frontier: &[crate::frontier::Part], deepen: &[u8], dry_run: bool) -> crate::Result<(Imported, Vec<String>)> {
+    let imported = if frontier.is_empty() {
+        let (inventory, engine) = authored(tree, owns)?;
+        import(parts, &inventory, &engine)
+    } else {
+        let reading = Reading::whole(tree)?;
+        let (inventory, engine) = authored(reading.path(), owns)?;
+        let world = a2_cardinal::compile(reading.path())?;
+        let rewrites = crate::import_frontier::Rewrites { floors: crate::frontier::by_floor(frontier), deepen: deepen.iter().copied().collect(), world: Some(&world), ways: a2_cardinal::ways(reading.path())? };
+        import_with(parts, frontier, &rewrites, &inventory, &engine)
+    };
+    let kept = if dry_run { Vec::new() } else { apply(tree, &imported, owns)? };
+    Ok((imported, kept))
 }
 
 /// Whether a file of the tree, by its path from the root, is one an arsenal pack
@@ -450,6 +488,7 @@ pub fn apply(tree: &std::path::Path, imported: &Imported, owns: fn(&str) -> bool
         copy_sources(tree, &copy)?;
         clear(&copy, owns)?;
         write(&copy, imported)?;
+        take_out(&copy, &imported.removes)?;
         builds(&copy)?;
         let whole = Reading::whole(&copy)?;
         if whole.widened() { builds(whole.path()).map_err(|error| format!("with every floor the tree holds built: {error}"))?; }
@@ -459,8 +498,29 @@ pub fn apply(tree: &std::path::Path, imported: &Imported, owns: fn(&str) -> bool
     tried.map_err(|error| format!("what the import writes does not build, and the tree is left as it was: {error}"))?;
     clear(tree, owns)?;
     let kept = write(tree, imported)?;
+    take_out(tree, &imported.removes)?;
     builds(tree)?;
     Ok(kept)
+}
+
+/// Takes ways between places out of the files that declare them. This is the one thing
+/// an import does to a file kept by hand, and only where it was asked to deepen a floor
+/// kept by hand: the way from the last level the floor had to its boss room cannot stand
+/// beside the levels that now lie between them.
+fn take_out(tree: &std::path::Path, ways: &[String]) -> crate::Result<()> {
+    if ways.is_empty() { return Ok(()); }
+    let declared = a2_cardinal::declarations(tree)?;
+    for name in ways {
+        // One that is not declared was taken out before.
+        let Some(found) = declared.iter().find(|found| found.facet == "world" && found.category == "edge" && found.name == *name) else { continue; };
+        let path = tree.join(&found.path);
+        let text = std::fs::read_to_string(&path)?;
+        let start = text.find(&format!("edge {name:?} {{\n")).ok_or_else(|| format!("{}: the way {name} is not written as a block of its own", path.display()))?;
+        let mut end = start + text[start..].find("\n}\n").ok_or_else(|| format!("{}: the way {name} does not end", path.display()))? + 3;
+        if text[end..].starts_with('\n') { end += 1; }
+        std::fs::write(&path, format!("{}{}", &text[..start], &text[end..]))?;
+    }
+    Ok(())
 }
 
 /// Removes every file of a content tree that an earlier import of the same kind of
@@ -513,7 +573,7 @@ pub(crate) mod tests {
     }
 
     /// Builds the named floors of a tree as all three packs and checks them against one another.
-    fn builds(dir: &Path, floors: &str) {
+    pub(crate) fn builds(dir: &Path, floors: &str) {
         let manifest = std::fs::read_to_string(dir.join("pack.kdl")).unwrap();
         std::fs::write(dir.join("pack.kdl"), manifest.replace("floors 1\n", &format!("floors {floors}\n"))).unwrap();
         let world = a2_cardinal::compile(dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
@@ -561,7 +621,7 @@ pub(crate) mod tests {
         builds(&dir, "1 2");
         // An import that would not build changes nothing: here one whose only file breaks the battle pack.
         let before = std::fs::read_to_string(dir.join("arsenal/estoc.kdl")).unwrap();
-        let broken = Imported { files: vec![Written { path: "arsenal/estoc.kdl".to_owned(), text: format!("{MARK}\n\nbattle {{\n    family \"estoc\" {{\n        ability \"no-such-technique\"\n    }}\n}}\n") }], notes: Vec::new() };
+        let broken = Imported { files: vec![Written { path: "arsenal/estoc.kdl".to_owned(), text: format!("{MARK}\n\nbattle {{\n    family \"estoc\" {{\n        ability \"no-such-technique\"\n    }}\n}}\n") }], notes: Vec::new(), removes: Vec::new() };
         let error = apply(&dir, &broken, owns).expect_err("an import that does not build is refused").to_string();
         assert!(error.contains("the tree is left as it was"), "{error}");
         assert_eq!(std::fs::read_to_string(dir.join("arsenal/estoc.kdl")).unwrap(), before);
@@ -607,9 +667,12 @@ pub(crate) mod tests {
         let (life, _) = authored(&dir, crate::import_life::owns).unwrap();
         assert!(!has(&life, "trout-rod") && has(&life, "herbal-draught") && life.has(Kind::WeaponType, "horn"), "a life pack forgets what a life pack brought, and nothing else");
         assert!(whole.shops.iter().any(|shop| shop.id == "tolbana-smith" && !shop.sells.is_empty()) && life.shops.iter().any(|shop| shop.id == "tolbana-smith" && shop.sells.is_empty()), "what an import put on a vendor's shelf is the import's");
-        let crate::pack::Pack::Arsenal(parts) = crate::pack::read(&[root().join("content/cards/pack-01")]).unwrap() else { panic!("pack 01 is an arsenal pack") };
-        let imported = import(&parts, &have, &engine);
-        let kept = apply(&dir, &imported, owns).unwrap_or_else(|error| panic!("the import lands: {error}"));
+        // The arsenal of the tree is one pack in two directories: the ten floors as they were
+        // first written, and the first three as the frontier pack leaves them.
+        let _ = engine;
+        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01 and 04 are an arsenal pack") };
+        assert_eq!((parts.len(), frontier.len()), (11, 8));
+        let (_, kept) = into(&dir, &parts, &frontier, &[], false).unwrap_or_else(|error| panic!("the import lands: {error}"));
         assert!(kept.iter().any(|path| path == "arsenal/rapier.kdl"), "a weapon type tuned by hand is kept: {kept:?}");
         assert_eq!(sources(&dir), before);
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());

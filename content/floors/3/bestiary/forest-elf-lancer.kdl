@@ -1,62 +1,81 @@
 // Imported from content cards.
-// Forest Elf Lancer. Forest Elf Lancer belongs to the elf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+// Forest Elf Lancer. A forest elf of the inner guard, long-limbed and grave, who holds the frontier line with an eight-foot spear. It calls its challenge in words you almost understand, and keeps its oath to meet you fairly whether you answer or not.
 
 world {
     monster "Forest Elf Lancer" {
         level 17
-        col-min 128
+        col-min 170
         col-max 256
-        drop "Spider Venom Sac" chance=650 quantity=1
+        drop "Elf-Tempered Rivet" chance=350 quantity=1
+        drop "Mist Wolf Pelt" chance=450 quantity=1
     }
 }
 
 battle {
-    cue "soil-bulges-line"
-    cue "roots-show-white"
+    cue "forest-elf-lancer-spear-leveling"
+    cue "forest-elf-lancer-rear-foot-planting"
+    cue "forest-elf-lancer-haft-crossing"
 
-    // rising root spike
-    ability "nerius-root-spike" tags="melee heavy pointed natural" {
-        intent "damage" "control" "single"
-        phases startup=25 resolve=2 recovery=38
-        cost stamina=16
+    // Plants like a post and drives the long spear with the whole body behind it, through shield or ribs without distinction.
+    ability "forest-elf-lancer-oath-thrust" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=15
         selector "enemy"
-        effect "damage" scale=2900 accuracy=-1 channel="pierce" {
+        effect "damage" scale=3000 channel="pierce" {
             on-hit {
-                effect "apply-status" "pinned" ticks=12
+                effect "apply-status" "staggered" ticks=33
             }
         }
-        telegraph at=0 cue="soil-bulges-line" specificity=1
-        telegraph at=17 cue="roots-show-white" specificity=3
+        telegraph at=0 cue="forest-elf-lancer-spear-leveling" specificity=2
+        telegraph at=15 cue="forest-elf-lancer-rear-foot-planting" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        cooldown 320
+        aimable
     }
 
-    equipment "forest-elf-lancer-blade" slot="main-hand" integrity=100 {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "nerius-root-spike"
+    // Crosses the haft low across the body and sets the feet, taking the charge on braced wood and planted legs.
+    ability "forest-elf-lancer-brace-turn" tags="melee counter pointed natural" {
+        intent "defense"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=8
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="forest-elf-lancer-haft-crossing" specificity=2
+        interrupt by="stagger"
+        cooldown 200
     }
 
-    // Watch nerius root spike: its late tell is the safest moment to commit a dodge or counter.
-    species "forest-elf-lancer" body="humanoid" doctrine="guard-when-low" bulk=950 tags="humanoid guardian" mirrors-monster="Forest Elf Lancer" {
-        attribute "might" 11
-        attribute "agility" 9
+    equipment "forest-elf-lancer-spear" slot="main-hand" integrity=100 {
+        weapon family="spear" power=5 channel="pierce" penetration=280 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "forest-elf-lancer-oath-thrust"
+        grants "forest-elf-lancer-brace-turn"
+    }
+
+    // Its thrust needs the left arm and a planted foot: spoil either and the oath fails with them.
+    species "forest-elf-lancer" body="humanoid" doctrine="honorable" bulk=900 tags="elf humanoid guardian" mirrors-monster="Forest Elf Lancer" {
+        attribute "might" 12
+        attribute "agility" 12
         attribute "endurance" 11
-        attribute "perception" 9
+        attribute "perception" 12
         attribute "experience" 17
-        attribute "will" 9
+        attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
-        carries "forest-elf-lancer-blade"
-        carries "glassweb-bracers"
+        carries "forest-elf-lancer-spear"
+        carries "wolfhide-coat"
+        carries "elf-mail-chausses"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "soil-bulges-line" "the soil bulging in a line toward the target"
-    term "cue" "roots-show-white" "white root tips breaking through the earth"
-    term "ability" "nerius-root-spike" "rising root spike"
-    term "equipment" "forest-elf-lancer-blade" "weapon"
+    term "cue" "forest-elf-lancer-spear-leveling" "the long spear leveling to the chest"
+    term "cue" "forest-elf-lancer-rear-foot-planting" "the rear foot planting sideways"
+    term "cue" "forest-elf-lancer-haft-crossing" "the spear haft crossing the body"
+    term "ability" "forest-elf-lancer-oath-thrust" "oath-bound thrust"
+    term "ability" "forest-elf-lancer-brace-turn" "braced turn aside"
+    term "equipment" "forest-elf-lancer-spear" "spear"
     term "species" "forest-elf-lancer" "forest elf lancer" plural="forest elf lancers"
 }

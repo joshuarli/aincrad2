@@ -1,0 +1,847 @@
+{
+ "part": "floor-03-places",
+ "cards": [
+  {
+   "card": "level",
+   "id": "mist-labyrinth",
+   "name": "Mist Labyrinth",
+   "floor": 3,
+   "labyrinth": "mist-labyrinth",
+   "order": 1,
+   "level_min": 17,
+   "level_max": 18,
+   "stair_difficulty": 330,
+   "barred_by": "nephila-regina",
+   "describe": "The tower foot is timber baulks sunk between living roots, with fog lying knee-high across the first hall. Water drips from every joint and the chalk marks of both elf patrols show through the damp.",
+   "ground": [
+    "dark",
+    "narrow"
+   ],
+   "encounters": [
+    {
+     "monster": "forest-elf-scout",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 50
+    },
+    {
+     "monster": "dark-elf-skirmisher",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 50
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [],
+   "holds": "The stair hides behind a root shutter on the north side that only shows when the fog thins after midday."
+  },
+  {
+   "card": "level",
+   "id": "fogbound-ascent",
+   "name": "Fogbound Ascent",
+   "floor": 3,
+   "labyrinth": "mist-labyrinth",
+   "order": 2,
+   "level_min": 17,
+   "level_max": 19,
+   "stair_difficulty": 370,
+   "barred_by": null,
+   "describe": "A ramp of split logs climbs through open shutter bays where the mist pours in and out with the wind. Moth wings beat somewhere above the rail and the steps are worn hollow in the middle.",
+   "ground": [
+    "wooded",
+    "dark"
+   ],
+   "encounters": [
+    {
+     "monster": "forest-elf-scout",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 60
+    },
+    {
+     "monster": "mist-moth",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 40
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "mistwall-sewing-case"
+   ],
+   "holds": "A landing halfway up stays clear of fog and is the only place on this rise where a lamp carries more than ten paces."
+  },
+  {
+   "card": "level",
+   "id": "root-hall",
+   "name": "Root Hall",
+   "floor": 3,
+   "labyrinth": "mist-labyrinth",
+   "order": 3,
+   "level_min": 18,
+   "level_max": 19,
+   "stair_difficulty": 405,
+   "barred_by": null,
+   "describe": "Great roots pass straight through the stonework here and carry the roof, with platforms built round them like shelves. The two elf patrols cross in this hall and neither will fight near the cut marks on the main root.",
+   "ground": [
+    "narrow",
+    "dark"
+   ],
+   "encounters": [
+    {
+     "monster": "dark-elf-skirmisher",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 50
+    },
+    {
+     "monster": "forest-elf-lancer",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 50
+    }
+   ],
+   "encounters_per_hour": 3,
+   "chests": [],
+   "holds": "The way on is a root bore no wider than a man's shoulders, and a spear carried upright will not go round its second bend."
+  },
+  {
+   "card": "level",
+   "id": "frontier-chapel",
+   "name": "Frontier Chapel",
+   "floor": 3,
+   "labyrinth": "mist-labyrinth",
+   "order": 4,
+   "level_min": 18,
+   "level_max": 20,
+   "stair_difficulty": 440,
+   "barred_by": null,
+   "describe": "A plain stone chapel the elves use by turns, with benches pushed into a barricade along one wall. Tallow stubs burn under a smoke hole and the lancer guard keeps its long arms stacked by the door.",
+   "ground": [
+    "wooded",
+    "narrow"
+   ],
+   "encounters": [
+    {
+     "monster": "forest-elf-lancer",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 60
+    },
+    {
+     "monster": "hollow-warden",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 40
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [],
+   "holds": "A warden nests in the roof beams and comes down only when steel is drawn, so parties that keep weapons sheathed cross unmet."
+  },
+  {
+   "card": "level",
+   "id": "webbed-belfry",
+   "name": "Webbed Belfry",
+   "floor": 3,
+   "labyrinth": "mist-labyrinth",
+   "order": 5,
+   "level_min": 19,
+   "level_max": 20,
+   "stair_difficulty": 475,
+   "barred_by": null,
+   "describe": "The stair opens into a belfry hung with old grey web from beam to beam, too thick to see through. The bell rope is long gone and the floorboards give under a boot where the rot has taken them.",
+   "ground": [
+    "dark",
+    "loose-footing"
+   ],
+   "encounters": [
+    {
+     "monster": "dark-elf-sentinel",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 40
+    },
+    {
+     "monster": "mist-moth",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 30
+    },
+    {
+     "monster": "hollow-warden",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 3,
+   "chests": [],
+   "holds": "The sound boards face the queen's cave and carry spider movement through the wood, so a still party hears the brood before it comes."
+  },
+  {
+   "card": "level",
+   "id": "sanctum-stair",
+   "name": "Sanctum Stair",
+   "floor": 3,
+   "labyrinth": "mist-labyrinth",
+   "order": 6,
+   "level_min": 19,
+   "level_max": 20,
+   "stair_difficulty": 510,
+   "barred_by": null,
+   "describe": "A straight stone stair climbs out of the fog into cold air below the roofless sanctum court. Sentinel shields line the parapet and the last landing smells of cut bark and wet iron.",
+   "ground": [
+    "narrow",
+    "heights"
+   ],
+   "encounters": [
+    {
+     "monster": "dark-elf-sentinel",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 50
+    },
+    {
+     "monster": "forest-elf-scout",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "dark-elf-skirmisher",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "frontier-mending-cache"
+   ],
+   "holds": "The door to the sanctum sticks in wet weather and opens without a sound if lifted by the iron edge rather than pushed."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "south-mistwood",
+   "ground": [
+    "wooded",
+    "dark"
+   ],
+   "note": "Close-set pale trunks hold the fog at head height all day, and beech mast turns the leaf litter slick underfoot."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "rootway",
+   "ground": [
+    "wooded",
+    "loose-footing"
+   ],
+   "note": "Giant roots bridge black hollows where fern and velvet mushroom grow, and a missed step drops a walker a body's length onto wet wood."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "elf-frontier",
+   "ground": [
+    "wooded",
+    "narrow"
+   ],
+   "note": "Marked trees and old cordons funnel movement onto a few root paths where the two patrols meet in poor light."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "spider-glade",
+   "ground": [
+    "dark",
+    "narrow"
+   ],
+   "note": "Old web roofs the clearing in grey sheets that deaden sound and hold the damp, and cut strands stick to hands and blades."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "queen-spider-cave",
+   "ground": [
+    "dark",
+    "narrow"
+   ],
+   "note": "Low passages divided by hanging web sheets keep the air still and close, and silk underfoot hides the stone edge."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "moonroot-grove",
+   "ground": [
+    "wooded",
+    "dark"
+   ],
+   "note": "Silver-barked trees ring a black pool behind a false root wall, where the fog thins but the roots leave no straight footing."
+  },
+  {
+   "card": "creature-kinds",
+   "floor": 3,
+   "of": [
+    {
+     "creature": "fog-bat",
+     "kinds": [
+      "bat"
+     ]
+    },
+    {
+     "creature": "mist-wolf",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "glassweb-spider",
+     "kinds": [
+      "spider"
+     ]
+    },
+    {
+     "creature": "brood-spider",
+     "kinds": [
+      "spider"
+     ]
+    },
+    {
+     "creature": "walking-sapling",
+     "kinds": [
+      "plant"
+     ]
+    },
+    {
+     "creature": "forest-elf-scout",
+     "kinds": [
+      "elf",
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "greyback-wolf",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "dark-elf-skirmisher",
+     "kinds": [
+      "elf",
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "forest-elf-lancer",
+     "kinds": [
+      "elf",
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "ironbark-treant",
+     "kinds": [
+      "plant"
+     ]
+    },
+    {
+     "creature": "dark-elf-sentinel",
+     "kinds": [
+      "elf",
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "mist-moth",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "hollow-warden",
+     "kinds": [
+      "plant"
+     ]
+    },
+    {
+     "creature": "nephila-regina",
+     "kinds": [
+      "spider"
+     ]
+    },
+    {
+     "creature": "nerius-the-evil-treant",
+     "kinds": [
+      "plant"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "remedy",
+   "id": "antivenom-paste",
+   "name": "Antivenom Paste",
+   "floor": 3,
+   "rarity": "common",
+   "kind": "antidote",
+   "describe": "A grey paste of rain-nettle boiled with velvet mushroom and vinegar, spread on a spider bite. It draws the venom out and keeps a fresh bite from taking hold for a while, and it closes no wound.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "poisoned",
+   "gives": null,
+   "lasts_ticks": 900,
+   "price": 256,
+   "sold_by": [
+    "zumfut-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 190,
+    "minutes": 60,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "rain-nettle",
+      "group": null,
+      "qty": 2
+     },
+     {
+      "id": "velvet-mushroom",
+      "group": null,
+      "qty": 1
+     },
+     {
+      "id": "vinegar",
+      "group": null,
+      "qty": 1
+     }
+    ],
+    "fuel": [],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "clear-sight-tonic",
+   "name": "Clear-Sight Tonic",
+   "floor": 3,
+   "rarity": "uncommon",
+   "kind": "tonic",
+   "describe": "Fern crozier steeped with rowan-fruit and tea-leaf until it clears the head against web-glue and smoke. It steadies the hands and cuts through streaming eyes for a short watch, and it mends nothing.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "smoke-blind",
+   "gives": "braced",
+   "lasts_ticks": 600,
+   "price": 320,
+   "sold_by": [
+    "zumfut-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 350,
+    "minutes": 60,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "fern-crozier",
+      "group": null,
+      "qty": 2
+     },
+     {
+      "id": "rowan-fruit",
+      "group": null,
+      "qty": 2
+     },
+     {
+      "id": "tea-leaf",
+      "group": null,
+      "qty": 1
+     }
+    ],
+    "fuel": [],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "mistwood-draught",
+   "name": "Mistwood Draught",
+   "floor": 3,
+   "rarity": "common",
+   "kind": "slow-draught",
+   "describe": "A thick chestnut and beech-nut broth sweetened with sugar, drunk warm after a fight. It knits a cut slowly over half an hour, and it is no use against venom or a shaking mind.",
+   "heals": 390,
+   "over_ticks": 2400,
+   "treats": null,
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 390,
+   "sold_by": [
+    "zumfut-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 170,
+    "minutes": 45,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "forest-chestnut",
+      "group": null,
+      "qty": 2
+     },
+     {
+      "id": "beech-nut",
+      "group": null,
+      "qty": 1
+     },
+     {
+      "id": "sugar",
+      "group": null,
+      "qty": 1
+     }
+    ],
+    "fuel": [],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "spiderweb-dressing",
+   "name": "Spiderweb Dressing",
+   "floor": 3,
+   "rarity": "common",
+   "kind": "bandage",
+   "describe": "Clean glassweb silk layered over a fibre pad, bound tight round a cut to stop the bleeding. It holds a wound shut through a walk back to town, and it draws out no poison.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "bleeding",
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 150,
+   "sold_by": [
+    "zumfut-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 140,
+    "minutes": 40,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 6
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "mist-snare-net",
+   "name": "Mist Snare Net",
+   "floor": 3,
+   "rarity": "common",
+   "kind": "net",
+   "describe": "A short cord net weighted with small iron rings for throwing between trees at a running wolf or spider.",
+   "puts": "netted",
+   "lasts_ticks": 240,
+   "price": 210,
+   "sold_by": [
+    "zumfut-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 180,
+    "minutes": 90,
+    "makes_qty": 1,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 8
+     },
+     {
+      "stock": "metal",
+      "amount": 2
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "fog-veil-pot",
+   "name": "Fog Veil Pot",
+   "floor": 3,
+   "rarity": "common",
+   "kind": "smoke-pot",
+   "describe": "A clay pot of damp fern and oil that breaks into a thick white cloud, for getting away down a root path unseen.",
+   "puts": "smoke-blind",
+   "lasts_ticks": 450,
+   "price": 180,
+   "sold_by": [
+    "zumfut-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 150,
+    "minutes": 30,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "fern-crozier",
+      "group": null,
+      "qty": 1
+     },
+     {
+      "id": "cooking-oil",
+      "group": null,
+      "qty": 1
+     }
+    ],
+    "fuel": [],
+    "parts": [
+     {
+      "id": "pot",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "card": "dwelling",
+   "id": "the-mist-loft",
+   "name": "The Mist Loft",
+   "floor": 3,
+   "zone": "zumfut",
+   "rung": "let-room",
+   "rent_weekly": 880,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "bath",
+    "larder"
+   ],
+   "furnish_slots": 5,
+   "describe": "A high loft in the middle hollow tree with shutters that open above the fog line. Three dry beds and a bath warmed by the still below.",
+   "drawback": "The stair is shared with the weavers and their frames start before light, felt through the floor."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-fern-floor-room",
+   "name": "The Fern Floor Room",
+   "floor": 3,
+   "zone": "zumfut",
+   "rung": "let-room",
+   "rent_weekly": 640,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "garden"
+   ],
+   "furnish_slots": 4,
+   "describe": "A ground room behind a carter's kitchen with a fern bed out the back door. Quiet at night and the stove never goes out.",
+   "drawback": "The floor stays damp through the wet months and boots left down rot where they stand."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-silk-mending-room",
+   "name": "The Silk Mending Room",
+   "floor": 3,
+   "zone": "zumfut",
+   "rung": "let-room",
+   "rent_weekly": 520,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [
+    "loom"
+   ],
+   "furnish_slots": 3,
+   "describe": "A narrow room over a mending shop with a shared loom and first call on cut silk. Good light from two sides for close work.",
+   "drawback": "Customers climb the same stair all day and the door has no bolt worth the name."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-hollow-trunk-room",
+   "name": "The Hollow Trunk Room",
+   "floor": 3,
+   "zone": "zumfut",
+   "rung": "let-room",
+   "rent_weekly": 760,
+   "price": null,
+   "beds": 3,
+   "comfort": 2,
+   "features": [
+    "cellar",
+    "curing-rack"
+   ],
+   "furnish_slots": 4,
+   "describe": "Three bunks set into the curve of the old trunk wall, with a dry cellar for stores below. Meat keeps well in the cold heart of the wood.",
+   "drawback": "No window at all, and the lamp oil is charged by the week on top of the rent."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-rain-barrel-room",
+   "name": "The Rain Barrel Room",
+   "floor": 3,
+   "zone": "zumfut",
+   "rung": "let-room",
+   "rent_weekly": 460,
+   "price": null,
+   "beds": 2,
+   "comfort": 1,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 2,
+   "describe": "A cheap corner under the eaves that looks out over the roof fog at first light. Two straw pallets and a dry roof for less than anywhere else in town.",
+   "drawback": "The rain barrels drain past the window and the gutter noise never stops in a storm."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-hollow-bough-house",
+   "name": "The Hollow Bough House",
+   "floor": 3,
+   "zone": "zumfut",
+   "rung": "lease",
+   "rent_weekly": 4200,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "forge",
+    "bench",
+    "shopfront"
+   ],
+   "furnish_slots": 6,
+   "describe": "A whole bough floor with a smith's bench and a shuttered front onto the bridge walk. Room for five with tools under the same roof.",
+   "drawback": "The forge smoke has nowhere to go but through the rooms, and the bridge toll is paid every day."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-mist-road-house",
+   "name": "The Mist Road House",
+   "floor": 3,
+   "zone": "zumfut",
+   "rung": "lease",
+   "rent_weekly": 3600,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "stable",
+    "kitchen",
+    "larder"
+   ],
+   "furnish_slots": 6,
+   "describe": "A timber house by the south gate with stalls for two mules and a kitchen of its own. Parties leaving at dawn sleep without waking a landlord.",
+   "drawback": "The patrol muster forms at the gate below the window, with boots and orders from an hour before light."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-velvet-cap-loft",
+   "name": "The Velvet Cap Loft",
+   "floor": 3,
+   "zone": "dessel",
+   "rung": "let-room",
+   "rent_weekly": 700,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "still",
+    "larder"
+   ],
+   "furnish_slots": 4,
+   "describe": "A logger's loft above a still room that smells of mushroom and pine. Three beds round a warm chimney and first use of the evening batch.",
+   "drawback": "A half-hour walk from the zumfut gate, and the log drag comes past at dawn shaking the cups."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-rowan-berth",
+   "name": "The Rowan Berth",
+   "floor": 3,
+   "zone": "dessel",
+   "rung": "let-room",
+   "rent_weekly": 590,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 3,
+   "describe": "Two bunks in a sawyer's shed fitted with a workbench for fletching and mending. Rowan shade keeps it cool through the still afternoons.",
+   "drawback": "Sawdust works into everything and the shed door will not shut against the night damp."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-beech-mast-garret",
+   "name": "The Beech Mast Garret",
+   "floor": 3,
+   "zone": "dessel",
+   "rung": "let-room",
+   "rent_weekly": 480,
+   "price": null,
+   "beds": 3,
+   "comfort": 2,
+   "features": [
+    "garden"
+   ],
+   "furnish_slots": 3,
+   "describe": "A garret over a nut store with a garden strip of beech mast for the taking. Cheap beds for three within sight of the rootway path.",
+   "drawback": "Mice come up with the mast in autumn and the store keeper charges for every sack found gnawed."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-root-bridge-house",
+   "name": "The Root Bridge House",
+   "floor": 3,
+   "zone": "dessel",
+   "rung": "lease",
+   "rent_weekly": 5100,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "bath",
+    "kitchen",
+    "dock"
+   ],
+   "furnish_slots": 6,
+   "describe": "A long house built across a living root with its own jetty onto the black water. Six beds, a bath and a kitchen with no landlord overhead.",
+   "drawback": "The root shifts in flood and the whole floor tilts a finger's width, and the jetty rots faster than it can be patched."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-grove-edge-house",
+   "name": "The Grove Edge House",
+   "floor": 3,
+   "zone": "dessel",
+   "rung": "lease",
+   "rent_weekly": 2900,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "cellar",
+    "garden",
+    "curing-rack"
+   ],
+   "furnish_slots": 6,
+   "describe": "A low stone house at the village edge with a nut cellar and racks for drying mushroom and fern. Six plain beds for the price of four in town.",
+   "drawback": "Webs gather on the walls by morning and the spider watch is the tenants' own work every night."
+  }
+ ]
+}

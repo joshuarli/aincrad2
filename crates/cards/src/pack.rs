@@ -6,17 +6,23 @@
 //! life pack says how they are lived on. The two share no kind of card, so the cards
 //! themselves say which a directory is; both name floor parts `floor-01` to `floor-10`,
 //! so the part names alone would not.
+//!
+//! A frontier pack rewrites floors of an arsenal pack and adds what they lack to be
+//! climbed. Its parts are told by their names (`floor-02-bestiary`), since half its
+//! kinds of card are the arsenal's own, and it is read beside the arsenal pack it
+//! rewrites: the two are one pack in two directories.
 
 use std::path::Path;
 
 use crate::cards::PackPart;
-use crate::life;
+use crate::{frontier, life};
 
 /// The kinds of card an arsenal pack holds, as a card's `card` field spells them.
 const ARSENAL: [&str; 13] = ["floor", "zone", "weapon-type", "weapon", "armor", "move", "status", "body-plan", "monster", "boss", "item", "quest", "vendor"];
 
 pub enum Pack {
-    Arsenal(Vec<PackPart>),
+    /// An arsenal pack, and the parts of the frontier pack read beside it, if any.
+    Arsenal(Vec<PackPart>, Vec<frontier::Part>),
     Life(Vec<life::Part>),
 }
 
@@ -48,6 +54,18 @@ fn sort(name: &str, text: &str) -> Result<Option<(Sort, String)>, String> {
 
 /// Reads the named part texts as one pack.
 pub fn parse(files: &[(String, String)]) -> Result<Pack, String> {
+    // A frontier part is known by its name, whatever its cards.
+    let named = |text: &str| serde_json::from_str::<serde_json::Value>(text).ok().and_then(|value| value.get("part").and_then(serde_json::Value::as_str).map(str::to_owned));
+    let (rewrites, files): (Vec<&(String, String)>, Vec<&(String, String)>) = files.iter().partition(|(_, text)| named(text).is_some_and(|part| frontier::part_of(&part).is_some()));
+    let files: Vec<(String, String)> = files.into_iter().cloned().collect();
+    let files = &files[..];
+    let mut frontier = Vec::new();
+    for (name, text) in rewrites {
+        let mut part: frontier::Part = serde_json::from_str(text).map_err(|error| format!("{name}: {error}"))?;
+        part.lacking = frontier::missing_fields(text);
+        frontier.push(part);
+    }
+    if !frontier.is_empty() && files.is_empty() { return Err("a frontier pack rewrites floors of an arsenal pack and is read beside it: give that pack's directory as well".to_owned()); }
     let mut told: Option<(Sort, &str)> = None;
     for (name, text) in files {
         let Some((sort, _)) = sort(name, text)? else { continue; };
@@ -61,7 +79,8 @@ pub fn parse(files: &[(String, String)]) -> Result<Pack, String> {
     fn strict<T: serde::de::DeserializeOwned>(files: &[(String, String)]) -> Result<Vec<T>, String> {
         files.iter().map(|(name, text)| serde_json::from_str(text).map_err(|error| format!("{name}: {error}"))).collect()
     }
-    Ok(match sort { Sort::Arsenal => Pack::Arsenal(strict(files)?), Sort::Life => Pack::Life(strict(files)?) })
+    if sort == Sort::Life && !frontier.is_empty() { return Err(format!("{} is a part of a frontier pack, which rewrites floors of an arsenal pack; these directories hold a life pack", frontier[0].part)); }
+    Ok(match sort { Sort::Arsenal => Pack::Arsenal(strict(files)?, frontier), Sort::Life => Pack::Life(strict(files)?) })
 }
 
 /// Reads every `.json` file of the directories as the parts of one pack: the directories
@@ -90,7 +109,7 @@ mod tests {
     #[test]
     fn the_cards_say_which_kind_of_pack_a_directory_is() {
         // Both kinds of pack have a part of this name; only its cards tell them apart.
-        assert!(matches!(parse(&[file("floor-02.json", ARSENAL_PART)]), Ok(Pack::Arsenal(parts)) if parts.len() == 1));
+        assert!(matches!(parse(&[file("floor-02.json", ARSENAL_PART)]), Ok(Pack::Arsenal(parts, frontier)) if parts.len() == 1 && frontier.is_empty()));
         assert!(matches!(parse(&[file("floor-02.json", LIFE_PART)]), Ok(Pack::Life(parts)) if parts.len() == 1 && parts[0].cards.len() == 1));
         // A part with no cards goes with the rest.
         let empty = "{ \"part\": \"shared-cast\", \"cards\": [] }";

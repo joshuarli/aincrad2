@@ -690,7 +690,7 @@ battle {
     }
 
     equipment "net-ring-quay-knife" slot="main-hand" integrity=138 encumbrance=1 tags="able-to-parry" mirrors-item="Net Ring Quay Knife" {
-        weapon family="knife" power=17 channel="pierce" penetration=240 reach=0 hands=1 block=2
+        weapon family="knife" power=21 channel="pierce" penetration=240 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
@@ -725,7 +725,7 @@ battle {
     }
 
     equipment "grandfather-glaive" slot="main-hand" integrity=188 encumbrance=7 tags="able-to-parry" mirrors-item="Grandfather Glaive" {
-        weapon family="halberd" power=26 channel="slash" penetration=240 reach=1 hands=2 block=5
+        weapon family="halberd" power=24 channel="slash" penetration=240 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=1
     }
 

@@ -1,0 +1,3550 @@
+{
+ "part": "floor-02-bestiary",
+ "cards": [
+  {
+   "card": "monster",
+   "id": "rocky-cow",
+   "name": "Rocky Cow",
+   "plural": "Rocky Cows",
+   "floor": 2,
+   "zones": [
+    "south-pasture"
+   ],
+   "level": 9,
+   "role": "fodder",
+   "body": "ox",
+   "bulk": 2500,
+   "attributes": {
+    "might": 9,
+    "agility": 6,
+    "endurance": 9,
+    "perception": 6,
+    "will": 7,
+    "experience": 9
+   },
+   "natural_weapons": [
+    {
+     "id": "rocky-cow-horns",
+     "name": "blunt horns",
+     "type": "horn",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 120
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "rocky-cow-head-swing",
+    "rocky-cow-tail-lash"
+   ],
+   "behavior": {
+    "doctrine": "guard-when-low",
+    "boldness": 500,
+    "retreat_below": 250,
+    "focus": "nearest",
+    "notes": "Stands shoulder to shoulder with the herd and swings its head at dogs and wolves. When bloodied it turns tail-first into the herd and will not come out again."
+   },
+   "group_min": 4,
+   "group_max": 6,
+   "resists": [
+    {
+     "channel": "blunt",
+     "share": 300
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "pierce",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "horns",
+     "drop": null,
+     "disables": [
+      "rocky-cow-head-swing"
+     ]
+    },
+    {
+     "part": "tail",
+     "drop": null,
+     "disables": [
+      "rocky-cow-tail-lash"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "highland-hide",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 80,
+   "col_max": 120,
+   "world": {
+    "hp": 432,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A dun range cow gone half wild on the south pasture, its horns blunted from years of rubbing the same stones. Meeting one is meeting forty, shoulder to shoulder in knee-high grass with no cover anywhere.",
+   "tell": "It means the head, not the feet: a head dropping sideways is a swing coming, and crowding behind it earns the tail.",
+   "verbs": [
+    "swung",
+    "tossed",
+    "lashed"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "trembling-ox",
+   "name": "Trembling Ox",
+   "plural": "Trembling Oxen",
+   "floor": 2,
+   "zones": [
+    "south-pasture",
+    "windcut-shelf",
+    "bullbous-den"
+   ],
+   "level": 10,
+   "role": "pack-hunter",
+   "body": "ox",
+   "bulk": 2600,
+   "attributes": {
+    "might": 10,
+    "agility": 9,
+    "endurance": 8,
+    "perception": 8,
+    "will": 6,
+    "experience": 10
+   },
+   "natural_weapons": [
+    {
+     "id": "trembling-ox-horns",
+     "name": "sharp horns",
+     "type": "horn",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 200
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "trembling-ox-skittish-gore",
+    "trembling-ox-wheel-away"
+   ],
+   "behavior": {
+    "doctrine": "cautious",
+    "boldness": 400,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Shies at banners, raised voices and drawn steel, wheels the herd and gores whoever stands in the wheel's path. Will not cross running water, even to finish a kill."
+   },
+   "group_min": 3,
+   "group_max": 5,
+   "resists": [
+    {
+     "channel": "slash",
+     "share": 300
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "fire",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "horns",
+     "drop": null,
+     "disables": [
+      "trembling-ox-skittish-gore"
+     ]
+    },
+    {
+     "part": "forelegs",
+     "drop": null,
+     "disables": [
+      "trembling-ox-wheel-away"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "ox-horn",
+     "chance": 550,
+     "quantity": 1
+    },
+    {
+     "item": "highland-hide",
+     "chance": 450,
+     "quantity": 1
+    }
+   ],
+   "col_min": 90,
+   "col_max": 130,
+   "world": {
+    "hp": 480,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A lean pasture ox that shakes in its skin at any sudden movement and is dangerous exactly because of it. Sparing its horns means letting it keep the gore it shies into, and herders pay for whole horns.",
+   "tell": "The paw is the warning and the tucked tail is the flight: horns level means run at, tail tucked means run away, and both start with a start at nothing.",
+   "verbs": [
+    "gored",
+    "wheeled",
+    "bolted"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "mesa-goat",
+   "name": "Mesa Goat",
+   "plural": "Mesa Goats",
+   "floor": 2,
+   "zones": [
+    "windcut-shelf",
+    "bullbous-den"
+   ],
+   "level": 10,
+   "role": "skirmisher",
+   "body": "quadruped",
+   "bulk": 700,
+   "attributes": {
+    "might": 8,
+    "agility": 12,
+    "endurance": 7,
+    "perception": 10,
+    "will": 7,
+    "experience": 10
+   },
+   "natural_weapons": [
+    {
+     "id": "mesa-goat-horns",
+     "name": "bossed horns",
+     "type": "horn",
+     "power": 4,
+     "channel": "blunt",
+     "accuracy": 5,
+     "penetration": 150
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 3,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "mesa-goat-high-butt",
+    "mesa-goat-scramble"
+   ],
+   "behavior": {
+    "doctrine": "opportunist",
+    "boldness": 650,
+    "retreat_below": 200,
+    "focus": "weakest",
+    "notes": "Climbs above the path and waits for a stumbled step or a long recovery, then throws itself down head first. Will not come down to flat ground while a spear points up at it."
+   },
+   "group_min": 2,
+   "group_max": 3,
+   "resists": [
+    {
+     "channel": "pierce",
+     "share": 300
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "blunt",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "head",
+     "drop": null,
+     "disables": [
+      "mesa-goat-high-butt"
+     ]
+    },
+    {
+     "part": "left-foreleg",
+     "drop": null,
+     "disables": [
+      "mesa-goat-scramble"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "highland-hide",
+     "chance": 500,
+     "quantity": 1
+    }
+   ],
+   "col_min": 90,
+   "col_max": 130,
+   "world": {
+    "hp": 480,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A grey cliff goat with horn bosses like knuckles, at home on ledges two carts wide with the mesa wall on one side. Meeting one is hearing hooves above and having no time to look up.",
+   "tell": "Never walk under the rock it stands on: the leap up is the warning, and the tilted head is the butt already falling.",
+   "verbs": [
+    "butted",
+    "scrambled",
+    "knocked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "windwasp",
+   "name": "Windwasp",
+   "plural": "Windwasps",
+   "floor": 2,
+   "zones": [
+    "south-pasture",
+    "windcut-shelf"
+   ],
+   "level": 10,
+   "role": "swarm",
+   "body": "insect",
+   "bulk": 300,
+   "attributes": {
+    "might": 6,
+    "agility": 13,
+    "endurance": 5,
+    "perception": 11,
+    "will": 6,
+    "experience": 10
+   },
+   "natural_weapons": [
+    {
+     "id": "windwasp-sting",
+     "name": "thin sting",
+     "type": "sting",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 5,
+     "penetration": 200
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 4,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "windwasp-side-sting",
+    "windwasp-dust-dart"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 850,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Rides the dust the herds kick up and comes on until dead, at horses' legs first and then at whoever breathes hardest. Will not follow into water or into the lee of stone."
+   },
+   "group_min": 3,
+   "group_max": 4,
+   "resists": [
+    {
+     "channel": "pierce",
+     "share": 200
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "blunt",
+     "share": 400
+    }
+   ],
+   "breakable": [
+    {
+     "part": "abdomen",
+     "drop": null,
+     "disables": [
+      "windwasp-side-sting"
+     ]
+    },
+    {
+     "part": "left-wing",
+     "drop": null,
+     "disables": [
+      "windwasp-dust-dart"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "windwasp-wing",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 90,
+   "col_max": 130,
+   "world": {
+    "hp": 480,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A dust-coloured wasp no longer than a thumb, that hunts the lee side of moving herds. Anglers prize its grubs for bait, and every herder on the pasture has been stung in the ankle learning where they nest.",
+   "tell": "Watch the lee side at knee height, not the sky: the low swing along the grass is the sting, and only the folded wings mean the headlong dart.",
+   "verbs": [
+    "stung",
+    "darted",
+    "pricked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "jagged-worm",
+   "name": "Jagged Worm",
+   "plural": "Jagged Worms",
+   "floor": 2,
+   "zones": [
+    "redstone-gully"
+   ],
+   "level": 11,
+   "role": "ambusher",
+   "body": "serpent",
+   "bulk": 800,
+   "attributes": {
+    "might": 11,
+    "agility": 8,
+    "endurance": 9,
+    "perception": 9,
+    "will": 7,
+    "experience": 11
+   },
+   "natural_weapons": [
+    {
+     "id": "jagged-worm-jaws",
+     "name": "flat jaws",
+     "type": "bite",
+     "power": 5,
+     "channel": "slash",
+     "accuracy": 0,
+     "penetration": 250
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 4,
+    "pierce": 4,
+    "blunt": 2,
+    "fire": 1
+   },
+   "moves": [
+    "jagged-worm-scree-lunge",
+    "jagged-worm-coil-under"
+   ],
+   "behavior": {
+    "doctrine": "skilled",
+    "boldness": 600,
+    "retreat_below": 150,
+    "focus": "nearest",
+    "notes": "Lies under loose slabs with one strike in it; if the lunge misses it reburies and does not come out again that hour. Will not cross the spring pool."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [
+    {
+     "channel": "slash",
+     "share": 300
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "blunt",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "neck",
+     "drop": null,
+     "disables": [
+      "jagged-worm-scree-lunge"
+     ]
+    },
+    {
+     "part": "tail",
+     "drop": null,
+     "disables": [
+      "jagged-worm-coil-under"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "redstone-core",
+     "chance": 250,
+     "quantity": 1
+    }
+   ],
+   "col_min": 95,
+   "col_max": 140,
+   "world": {
+    "hp": 528,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A stone-grey worm with a back like broken flint, that beds in the loose red scree of the gully. Meeting one is stepping on empty stones and finding them already moving.",
+   "tell": "Empty scree that shifts once is not empty: the sideways jaws are the lunge, and the tight coils under the slab mean it has no second strike in it.",
+   "verbs": [
+    "lunged",
+    "seized",
+    "coiled"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "lesser-taurus-striker",
+   "name": "Lesser Taurus Striker",
+   "plural": "Lesser Taurus Strikers",
+   "floor": 2,
+   "zones": [
+    "redstone-gully",
+    "lapis-labyrinth"
+   ],
+   "level": 12,
+   "role": "bruiser",
+   "body": "humanoid",
+   "bulk": 950,
+   "attributes": {
+    "might": 12,
+    "agility": 9,
+    "endurance": 10,
+    "perception": 9,
+    "will": 10,
+    "experience": 12
+   },
+   "natural_weapons": [
+    {
+     "id": "lesser-taurus-striker-hammer",
+     "name": "stone hammer",
+     "type": "hammer",
+     "power": 6,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 200
+    }
+   ],
+   "wears": [
+    "highland-jerkin"
+   ],
+   "hide": null,
+   "moves": [
+    "lesser-taurus-striker-hammer-fall",
+    "lesser-taurus-striker-shoulder-charge"
+   ],
+   "behavior": {
+    "doctrine": "vanguard",
+    "boldness": 750,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "First of its patrol through any narrows, hammer overhead, and never breaks stride while two of them stand. Goes for whoever holds the way and leaves the rest to the rings behind it."
+   },
+   "group_min": 1,
+   "group_max": 3,
+   "resists": [
+    {
+     "channel": "blunt",
+     "share": 300
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "pierce",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "right-arm",
+     "drop": null,
+     "disables": [
+      "lesser-taurus-striker-hammer-fall"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "taurus-iron-ring",
+     "chance": 300,
+     "quantity": 1
+    }
+   ],
+   "col_min": 100,
+   "col_max": 150,
+   "world": {
+    "hp": 576,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A young bull-man in a herdsman's jerkin, given a stone hammer and the front of the patrol. Meeting one is meeting the charge that opens the narrows for everything behind it.",
+   "tell": "The planted front foot is the whole warning: once it stands square the hammer is already falling, so be elsewhere before the foot lands.",
+   "verbs": [
+    "crushed",
+    "charged",
+    "barged"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "storm-hornet",
+   "name": "Storm Hornet",
+   "plural": "Storm Hornets",
+   "floor": 2,
+   "zones": [
+    "hornet-cave",
+    "north-table"
+   ],
+   "level": 12,
+   "role": "elite",
+   "body": "insect",
+   "bulk": 400,
+   "attributes": {
+    "might": 9,
+    "agility": 14,
+    "endurance": 8,
+    "perception": 12,
+    "will": 8,
+    "experience": 12
+   },
+   "natural_weapons": [
+    {
+     "id": "storm-hornet-sting",
+     "name": "heavy sting",
+     "type": "sting",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 300
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 4,
+    "pierce": 5,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "storm-hornet-sky-drop",
+    "storm-hornet-feint-pass"
+   ],
+   "behavior": {
+    "doctrine": "duelist",
+    "boldness": 800,
+    "retreat_below": 100,
+    "focus": "weakest",
+    "notes": "Singles out whoever carries a bow or a thrown ring, climbs sunward and either drops or veers at the last breath. Never settles on stone it has not circled once, and a severed right wing grounds its drop for good."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [
+    {
+     "channel": "pierce",
+     "share": 300
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "fire",
+     "share": 400
+    }
+   ],
+   "breakable": [
+    {
+     "part": "right-wing",
+     "drop": null,
+     "disables": [
+      "storm-hornet-sky-drop"
+     ]
+    },
+    {
+     "part": "thorax",
+     "drop": null,
+     "disables": [
+      "storm-hornet-feint-pass"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "windwasp-wing",
+     "chance": 450,
+     "quantity": 1
+    },
+    {
+     "item": "hornet-venom-sac",
+     "chance": 300,
+     "quantity": 1
+    }
+   ],
+   "col_min": 110,
+   "col_max": 160,
+   "world": {
+    "hp": 864,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A hornet the length of a forearm, dark with the cave's warmth, that guards the nests of the limestone cave. Cutting its right wing from it is the only way to the venom sac, and it never holds still for the cut.",
+   "tell": "The climb is the question and the wings are the answer: locked flat means the drop is coming, still beating means only a feint.",
+   "verbs": [
+    "dropped",
+    "feinted",
+    "impaled"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "redstone-burrower",
+   "name": "Redstone Burrower",
+   "plural": "Redstone Burrowers",
+   "floor": 2,
+   "zones": [
+    "redstone-gully"
+   ],
+   "level": 13,
+   "role": "pack-hunter",
+   "body": "burrower",
+   "bulk": 900,
+   "attributes": {
+    "might": 12,
+    "agility": 8,
+    "endurance": 11,
+    "perception": 10,
+    "will": 8,
+    "experience": 13
+   },
+   "natural_weapons": [
+    {
+     "id": "redstone-burrower-claw",
+     "name": "shovel claw",
+     "type": "claw",
+     "power": 5,
+     "channel": "slash",
+     "accuracy": 0,
+     "penetration": 200
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 5,
+    "pierce": 3,
+    "blunt": 3,
+    "fire": 1
+   },
+   "moves": [
+    "redstone-burrower-burst-up",
+    "redstone-burrower-drag-down"
+   ],
+   "behavior": {
+    "doctrine": "wolf-pack",
+    "boldness": 700,
+    "retreat_below": 150,
+    "focus": "weakest",
+    "notes": "Bursts in threes under whoever kneels to dig or drink, all claws at the weakest legs, and breaks off when one of them is hurt. Will not surface on bare rock."
+   },
+   "group_min": 2,
+   "group_max": 4,
+   "resists": [
+    {
+     "channel": "slash",
+     "share": 400
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "pierce",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "left-digger",
+     "drop": null,
+     "disables": [
+      "redstone-burrower-burst-up"
+     ]
+    },
+    {
+     "part": "snout",
+     "drop": null,
+     "disables": [
+      "redstone-burrower-drag-down"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "redstone-core",
+     "chance": 300,
+     "quantity": 1
+    },
+    {
+     "item": "highland-hide",
+     "chance": 400,
+     "quantity": 1
+    }
+   ],
+   "col_min": 105,
+   "col_max": 155,
+   "world": {
+    "hp": 624,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A red-plated digger that litters the gully with the stones it throws up behind it. Meeting one is kneeling at the spring pool and feeling the ground hump up between your hands.",
+   "tell": "The hump is the burst and the ankle is the drag: stand up when the ground rises, and keep moving once it has your leg.",
+   "verbs": [
+    "burst",
+    "dragged",
+    "hauled"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "taurus-ringhurler",
+   "name": "Taurus Ringhurler",
+   "plural": "Taurus Ringhurlers",
+   "floor": 2,
+   "zones": [
+    "lapis-labyrinth",
+    "north-table"
+   ],
+   "level": 13,
+   "role": "skirmisher",
+   "body": "humanoid",
+   "bulk": 950,
+   "attributes": {
+    "might": 11,
+    "agility": 11,
+    "endurance": 9,
+    "perception": 11,
+    "will": 10,
+    "experience": 13
+   },
+   "natural_weapons": [
+    {
+     "id": "taurus-ringhurler-ring",
+     "name": "thrown iron ring",
+     "type": "mace",
+     "power": 5,
+     "channel": "slash",
+     "accuracy": 5,
+     "penetration": 250
+    }
+   ],
+   "wears": [
+    "windward-cap"
+   ],
+   "hide": null,
+   "moves": [
+    "taurus-ringhurler-ring-throw",
+    "taurus-ringhurler-fall-back"
+   ],
+   "behavior": {
+    "doctrine": "support",
+    "boldness": 600,
+    "retreat_below": 250,
+    "focus": "weakest",
+    "notes": "Throws from behind the strikers at whoever draws a bow, and falls back through them the moment a blade gets close. Never throws twice from the same footing."
+   },
+   "group_min": 2,
+   "group_max": 2,
+   "resists": [
+    {
+     "channel": "slash",
+     "share": 300
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "blunt",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "right-arm",
+     "drop": null,
+     "disables": [
+      "taurus-ringhurler-ring-throw"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "taurus-iron-ring",
+     "chance": 250,
+     "quantity": 1
+    }
+   ],
+   "col_min": 105,
+   "col_max": 155,
+   "world": {
+    "hp": 624,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A lean bull-woman in a windward cap, with a baldric of edged iron rings across her chest. Meeting her is hearing one ring spin up while a striker already has your front.",
+   "tell": "The spin beside the cheek is the throw: rush her while the ring spins and she will run, wait and the ring will find the bowman.",
+   "verbs": [
+    "threw",
+    "sliced",
+    "retreated"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "taurus-ironguard",
+   "name": "Taurus Ironguard",
+   "plural": "Taurus Ironguards",
+   "floor": 2,
+   "zones": [
+    "lapis-labyrinth"
+   ],
+   "level": 14,
+   "role": "guardian",
+   "body": "humanoid",
+   "bulk": 950,
+   "attributes": {
+    "might": 13,
+    "agility": 8,
+    "endurance": 12,
+    "perception": 10,
+    "will": 12,
+    "experience": 14
+   },
+   "natural_weapons": [
+    {
+     "id": "taurus-ironguard-hammer",
+     "name": "guard's hammer",
+     "type": "hammer",
+     "power": 7,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 250
+    }
+   ],
+   "wears": [
+    "taurus-mail-sleeves",
+    "redstone-greaves"
+   ],
+   "hide": null,
+   "moves": [
+    "taurus-ironguard-iron-sweep",
+    "taurus-ironguard-stand-fast"
+   ],
+   "behavior": {
+    "doctrine": "captain",
+    "boldness": 800,
+    "retreat_below": 0,
+    "focus": "threat",
+    "notes": "Holds stairheads in threes and steadies the patrol when one falls, calling the others back to the step. Turns on whoever has hurt the patrol most and does not chase past the stair."
+   },
+   "group_min": 3,
+   "group_max": 3,
+   "resists": [
+    {
+     "channel": "blunt",
+     "share": 400
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "fire",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "right-arm",
+     "drop": null,
+     "disables": [
+      "taurus-ironguard-iron-sweep"
+     ]
+    },
+    {
+     "part": "left-arm",
+     "drop": null,
+     "disables": [
+      "taurus-ironguard-stand-fast"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "taurus-iron-ring",
+     "chance": 200,
+     "quantity": 1
+    }
+   ],
+   "col_min": 110,
+   "col_max": 160,
+   "world": {
+    "hp": 672,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A broad bull-man in mail sleeves and redstone greaves, set where the blue-veined ramps narrow. Meeting one is finding three hammers already standing where you must come.",
+   "tell": "The trailing hammer is the sweep and the set feet are the wall: scatter when it trails low, and do not charge the step once the feet go wide.",
+   "verbs": [
+    "swept",
+    "stood",
+    "held"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "crag-bull",
+   "name": "Crag Bull",
+   "plural": "Crag Bulls",
+   "floor": 2,
+   "zones": [
+    "north-table",
+    "lapis-labyrinth",
+    "bullbous-den"
+   ],
+   "level": 14,
+   "role": "elite",
+   "body": "ox",
+   "bulk": 2700,
+   "attributes": {
+    "might": 15,
+    "agility": 7,
+    "endurance": 13,
+    "perception": 8,
+    "will": 9,
+    "experience": 14
+   },
+   "natural_weapons": [
+    {
+     "id": "crag-bull-horns",
+     "name": "crag horns",
+     "type": "horn",
+     "power": 8,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 350
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 5,
+    "pierce": 5,
+    "blunt": 3,
+    "fire": 1
+   },
+   "moves": [
+    "crag-bull-crag-charge",
+    "crag-bull-trample"
+   ],
+   "behavior": {
+    "doctrine": "bold",
+    "boldness": 950,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Walks alone between the crags and charges whatever meets its eye, whatever it costs. Never turns from a charge once the head is down, whatever stands past the target."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [
+    {
+     "channel": "pierce",
+     "share": 400
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "blunt",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "horns",
+     "drop": null,
+     "disables": [
+      "crag-bull-crag-charge"
+     ]
+    },
+    {
+     "part": "forelegs",
+     "drop": null,
+     "disables": [
+      "crag-bull-trample"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "ox-horn",
+     "chance": 500,
+     "quantity": 1
+    },
+    {
+     "item": "highland-hide",
+     "chance": 450,
+     "quantity": 1
+    }
+   ],
+   "col_min": 120,
+   "col_max": 160,
+   "world": {
+    "hp": 1008,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A solitary black bull with stone lodged in the cracks of its horns, that wanders the north table and the blue ramps alike. Meeting one is being seen a long way off with nowhere straight to run.",
+   "tell": "The lowered head is the whole fight: once it is down there is one straight line in the rocks, and survival is being off it.",
+   "verbs": [
+    "charged",
+    "trampled",
+    "gored"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "lapis-winder",
+   "name": "Lapis Winder",
+   "plural": "Lapis Winders",
+   "floor": 2,
+   "zones": [
+    "lapis-labyrinth"
+   ],
+   "level": 15,
+   "role": "ambusher",
+   "body": "serpent",
+   "bulk": 900,
+   "attributes": {
+    "might": 12,
+    "agility": 12,
+    "endurance": 10,
+    "perception": 12,
+    "will": 10,
+    "experience": 15
+   },
+   "natural_weapons": [
+    {
+     "id": "lapis-winder-fangs",
+     "name": "blue fangs",
+     "type": "bite",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 5,
+     "penetration": 300
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 4,
+    "pierce": 5,
+    "blunt": 3,
+    "fire": 1
+   },
+   "moves": [
+    "lapis-winder-vein-coil",
+    "lapis-winder-shaft-drop"
+   ],
+   "behavior": {
+    "doctrine": "honorable",
+    "boldness": 500,
+    "retreat_below": 300,
+    "focus": "nearest",
+    "notes": "Coils round the blue-veined pillars and takes one foe at a time, fairly met. When its coils are cut it lets go and drops down a shaft rather than fight on."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [
+    {
+     "channel": "blunt",
+     "share": 300
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "slash",
+     "share": 400
+    }
+   ],
+   "breakable": [
+    {
+     "part": "tail",
+     "drop": null,
+     "disables": [
+      "lapis-winder-vein-coil"
+     ]
+    },
+    {
+     "part": "neck",
+     "drop": null,
+     "disables": [
+      "lapis-winder-shaft-drop"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "redstone-core",
+     "chance": 250,
+     "quantity": 1
+    }
+   ],
+   "col_min": 115,
+   "col_max": 160,
+   "world": {
+    "hp": 720,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A blue-banded serpent that lives in the light shafts of the labyrinth, drinking the seep off the lapis veins. Meeting one is leaning on a pretty pillar and finding it already moving.",
+   "tell": "It fights one at a time and quits when cut: the looping coil is the crush coming, and a freed coil means it is already gone down the shaft.",
+   "verbs": [
+    "coiled",
+    "bit",
+    "constricted"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "vein-tender",
+   "name": "Vein Tender",
+   "plural": "Vein Tenders",
+   "floor": 2,
+   "zones": [
+    "lapis-labyrinth"
+   ],
+   "level": 14,
+   "role": "guardian",
+   "body": "humanoid",
+   "bulk": 950,
+   "attributes": {
+    "might": 13,
+    "agility": 8,
+    "endurance": 12,
+    "perception": 10,
+    "will": 13,
+    "experience": 14
+   },
+   "natural_weapons": [
+    {
+     "id": "vein-tender-mallet",
+     "name": "vein mallet",
+     "type": "mace",
+     "power": 6,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 200
+    }
+   ],
+   "wears": [
+    "mesa-guard"
+   ],
+   "hide": null,
+   "moves": [
+    "vein-tender-tending-blow",
+    "vein-tender-hold-the-vein"
+   ],
+   "behavior": {
+    "doctrine": "kobold-guard",
+    "boldness": 800,
+    "retreat_below": 0,
+    "focus": "threat",
+    "notes": "Holds the vein face it tends with its mallet and its guard, and goes for whoever struck it last. Yields the chamber when beaten but never the stone, and will not follow past the blue light."
+   },
+   "group_min": 2,
+   "group_max": 3,
+   "resists": [
+    {
+     "channel": "slash",
+     "share": 300
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "pierce",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "right-arm",
+     "drop": null,
+     "disables": [
+      "vein-tender-tending-blow"
+     ]
+    },
+    {
+     "part": "left-arm",
+     "drop": null,
+     "disables": [
+      "vein-tender-hold-the-vein"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "taurus-iron-ring",
+     "chance": 250,
+     "quantity": 1
+    }
+   ],
+   "col_min": 110,
+   "col_max": 160,
+   "world": {
+    "hp": 672,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A grey-muzzled bull-man with a stone mallet, set to work the blue veins of the deep ramps. Meeting one is interrupting slow careful work it will kill to get back to.",
+   "tell": "The slow mallet is the warning, not the work: raised slow over the stone means raised slow over you, and the set guard means the vein, not the tender, is what it defends.",
+   "verbs": [
+    "struck",
+    "guarded",
+    "blocked"
+   ]
+  },
+  {
+   "card": "move",
+   "id": "rocky-cow-head-swing",
+   "name": "head swing",
+   "known_as": null,
+   "user": "natural",
+   "kind": "basic",
+   "channel": "blunt",
+   "damage": 1000,
+   "accuracy": 0,
+   "startup": 10,
+   "active": 2,
+   "recovery": 18,
+   "stamina": 6,
+   "cooldown": 60,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 5
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rocky-cow-head-dropping",
+     "looks_like": "the head dropping to one side",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swung",
+    "tossed",
+    "threw"
+   ],
+   "description": "Drops its head sideways and throws it up into whoever stands at its shoulder."
+  },
+  {
+   "card": "move",
+   "id": "rocky-cow-tail-lash",
+   "name": "tail lash",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 1,
+   "recovery": 24,
+   "stamina": 14,
+   "cooldown": 150,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "slowed",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 4,
+     "cue": "rocky-cow-tail-rising",
+     "looks_like": "the tail rising clear over the back",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lashed",
+    "welted",
+    "striped"
+   ],
+   "description": "Lifts its knotted tail clear over its back and lashes whoever crowds behind it."
+  },
+  {
+   "card": "move",
+   "id": "trembling-ox-skittish-gore",
+   "name": "skittish gore",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1600,
+   "accuracy": 5,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 15,
+   "cooldown": 180,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "trembling-ox-pawing-start",
+     "looks_like": "the forefoot pawing though the ground is flat",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "trembling-ox-horns-dropping",
+     "looks_like": "the horns dropping level with the grass",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "gored",
+    "pierced",
+    "caught"
+   ],
+   "description": "Starts at nothing, paws once on flat grass and runs at whoever moved last with its horns level."
+  },
+  {
+   "card": "move",
+   "id": "trembling-ox-wheel-away",
+   "name": "wheel away",
+   "known_as": null,
+   "user": "natural",
+   "kind": "mobility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 8,
+   "active": 1,
+   "recovery": 16,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "trembling-ox-tail-tucking",
+     "looks_like": "the tail tucking hard under the belly",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "wheeled",
+    "bolted",
+    "shied"
+   ],
+   "description": "Tucks its tail and wheels the whole herd round, shouldering past whoever bars the turn."
+  },
+  {
+   "card": "move",
+   "id": "mesa-goat-high-butt",
+   "name": "butt from above",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 14,
+   "cooldown": 160,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mesa-goat-leaping-up",
+     "looks_like": "the goat leaping to the rock above",
+     "specificity": 1
+    },
+    {
+     "at": 6,
+     "cue": "mesa-goat-head-tilting",
+     "looks_like": "the head tilting to show the horn boss",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "butted",
+    "knocked",
+    "slammed"
+   ],
+   "description": "Scrambles to the stone above its foe and throws itself down head first on whoever staggers below."
+  },
+  {
+   "card": "move",
+   "id": "mesa-goat-scramble",
+   "name": "loose-stone scramble",
+   "known_as": null,
+   "user": "natural",
+   "kind": "mobility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 6,
+   "active": 1,
+   "recovery": 12,
+   "stamina": 6,
+   "cooldown": 90,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "slowed",
+     "ticks": 20,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "mesa-goat-hooves-clattering",
+     "looks_like": "the hooves clattering upward over stone",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "scrambled",
+    "fled",
+    "climbed"
+   ],
+   "description": "Kicks loose stone down the slope as it climbs, leaving whoever follows to pick through it."
+  },
+  {
+   "card": "move",
+   "id": "windwasp-side-sting",
+   "name": "lee-side sting",
+   "known_as": null,
+   "user": "natural",
+   "kind": "basic",
+   "channel": "pierce",
+   "damage": 1000,
+   "accuracy": 5,
+   "startup": 9,
+   "active": 1,
+   "recovery": 16,
+   "stamina": 6,
+   "cooldown": 60,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "windwasp-swinging-low",
+     "looks_like": "the wasp swinging low along the ground",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stung",
+    "pricked",
+    "jabbed"
+   ],
+   "description": "Skims the grass to the lee side and puts its sting into whatever leg or ankle it finds there."
+  },
+  {
+   "card": "move",
+   "id": "windwasp-dust-dart",
+   "name": "dust dart",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 10,
+   "startup": 13,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 13,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 20,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "windwasp-rising-through-dust",
+     "looks_like": "the wasp rising straight through blown dust",
+     "specificity": 1
+    },
+    {
+     "at": 7,
+     "cue": "windwasp-wings-folding",
+     "looks_like": "the wings folding flat for an instant",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "darted",
+    "speared",
+    "snagged"
+   ],
+   "description": "Rises through the dust the herd kicks up and darts headlong at whoever breathes hardest, folding its wings at the last breath."
+  },
+  {
+   "card": "move",
+   "id": "jagged-worm-scree-lunge",
+   "name": "scree lunge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1700,
+   "accuracy": 0,
+   "startup": 15,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 16,
+   "cooldown": 180,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "jagged-worm-scree-shifting",
+     "looks_like": "the loose scree shifting with nothing on it",
+     "specificity": 1
+    },
+    {
+     "at": 9,
+     "cue": "jagged-worm-jaws-opening",
+     "looks_like": "the flat jaws opening sideways out of the stones",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lunged",
+    "seized",
+    "tore"
+   ],
+   "description": "Humps the scree once and uncoils out of it jaws wide, taking whoever kneels nearest before they can stand."
+  },
+  {
+   "card": "move",
+   "id": "jagged-worm-coil-under",
+   "name": "slab cover",
+   "known_as": null,
+   "user": "natural",
+   "kind": "defensive",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 10,
+   "active": 2,
+   "recovery": 20,
+   "stamina": 10,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "braced",
+     "ticks": 120,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "jagged-worm-coils-tightening",
+     "looks_like": "the coils drawing tight under the slabs",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "coiled",
+    "covered",
+    "hid"
+   ],
+   "description": "Draws its coils tight under the slab and sets its jagged back to whatever comes, waiting out the blow."
+  },
+  {
+   "card": "move",
+   "id": "lesser-taurus-striker-hammer-fall",
+   "name": "hammer fall",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1700,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 16,
+   "cooldown": 180,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lesser-taurus-striker-hammer-lifting",
+     "looks_like": "the hammer lifting past the shoulder",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "lesser-taurus-striker-front-foot-planting",
+     "looks_like": "the front foot planting square in the narrows",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "crushed",
+    "felled",
+    "brained"
+   ],
+   "description": "Plants its front foot square and brings the stone hammer straight down on whoever holds the narrows."
+  },
+  {
+   "card": "move",
+   "id": "lesser-taurus-striker-shoulder-charge",
+   "name": "shoulder charge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "basic",
+   "channel": "blunt",
+   "damage": 1000,
+   "accuracy": 0,
+   "startup": 10,
+   "active": 2,
+   "recovery": 18,
+   "stamina": 7,
+   "cooldown": 80,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 500
+    },
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lesser-taurus-striker-shoulder-dropping",
+     "looks_like": "the near shoulder dropping for the run",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "charged",
+    "barged",
+    "shouldered"
+   ],
+   "description": "Drops a shoulder and runs through whoever stands lightest, to open the narrows for the patrol behind it."
+  },
+  {
+   "card": "move",
+   "id": "storm-hornet-sky-drop",
+   "name": "sunward drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2800,
+   "accuracy": -5,
+   "startup": 24,
+   "active": 2,
+   "recovery": 32,
+   "stamina": 15,
+   "cooldown": 300,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "storm-hornet-climbing-sunward",
+     "looks_like": "the hornet climbing toward the sun",
+     "specificity": 1
+    },
+    {
+     "at": 9,
+     "cue": "storm-hornet-abdomen-curling",
+     "looks_like": "the abdomen curling under at the top of the climb",
+     "specificity": 2
+    },
+    {
+     "at": 16,
+     "cue": "storm-hornet-wings-locking",
+     "looks_like": "the wings locking flat for the drop",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped",
+    "impaled",
+    "transfixed"
+   ],
+   "description": "Climbs until it is a speck sunward, curls, locks its wings and falls sting first on whoever it circled first."
+  },
+  {
+   "card": "move",
+   "id": "storm-hornet-feint-pass",
+   "name": "feint pass",
+   "known_as": null,
+   "user": "natural",
+   "kind": "mobility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 8,
+   "active": 1,
+   "recovery": 14,
+   "stamina": 6,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 6
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "storm-hornet-beating-wings",
+     "looks_like": "the wings beating loud and holding still",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "feinted",
+    "buzzed",
+    "mocked"
+   ],
+   "description": "Hangs loud in the air before someone's face and is gone sideways the instant a blade rises to it."
+  },
+  {
+   "card": "move",
+   "id": "redstone-burrower-burst-up",
+   "name": "red burst",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "slash",
+   "damage": 1200,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 16,
+   "cooldown": 250,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "slowed",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "redstone-burrower-ground-humping",
+     "looks_like": "the ground humping up between the stones",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "burst",
+    "erupted",
+    "tore"
+   ],
+   "description": "Humps the red earth up and comes out of it claws first under whoever kneels to dig, with the rest of the pack breaking ground beside it."
+  },
+  {
+   "card": "move",
+   "id": "redstone-burrower-drag-down",
+   "name": "ankle drag",
+   "known_as": null,
+   "user": "natural",
+   "kind": "basic",
+   "channel": "blunt",
+   "damage": 1000,
+   "accuracy": 0,
+   "startup": 9,
+   "active": 2,
+   "recovery": 18,
+   "stamina": 6,
+   "cooldown": 70,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "redstone-burrower-claw-catching",
+     "looks_like": "a claw catching sudden at an ankle",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dragged",
+    "pulled",
+    "hauled"
+   ],
+   "description": "Catches an ankle from its hole and hauls, to put whoever runs there face down in the stones."
+  },
+  {
+   "card": "move",
+   "id": "taurus-ringhurler-ring-throw",
+   "name": "flat ring throw",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 5,
+   "startup": 13,
+   "active": 1,
+   "recovery": 24,
+   "stamina": 14,
+   "cooldown": 160,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "taurus-ringhurler-ring-spinning",
+     "looks_like": "the ring spinning up beside the cheek",
+     "specificity": 1
+    },
+    {
+     "at": 7,
+     "cue": "taurus-ringhurler-arm-whipping",
+     "looks_like": "the arm whipping forward flat and low",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "threw",
+    "sliced",
+    "gashed"
+   ],
+   "description": "Spins the iron ring once beside its cheek and lets it fly flat at whoever draws a bow, then steps behind the strikers."
+  },
+  {
+   "card": "move",
+   "id": "taurus-ringhurler-fall-back",
+   "name": "gully fallback",
+   "known_as": null,
+   "user": "natural",
+   "kind": "mobility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 7,
+   "active": 1,
+   "recovery": 14,
+   "stamina": 6,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "taurus-ringhurler-heel-turning",
+     "looks_like": "the heel turning for the gully mouth",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "retreated",
+    "yielded",
+    "slipped"
+   ],
+   "description": "Turns on its heel for the gully mouth the moment a blade gets past its ring, shouting the throwers to new footing."
+  },
+  {
+   "card": "move",
+   "id": "taurus-ironguard-iron-sweep",
+   "name": "iron sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1600,
+   "accuracy": 0,
+   "startup": 15,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 16,
+   "cooldown": 180,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "taurus-ironguard-hammer-trailing",
+     "looks_like": "the hammer trailing low along the ground",
+     "specificity": 1
+    },
+    {
+     "at": 9,
+     "cue": "taurus-ironguard-hips-turning",
+     "looks_like": "the hips turning into the swing",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "battered",
+    "cleared"
+   ],
+   "description": "Trails the hammer low and turns the whole swing through whoever crowds the stairhead, to clear the step in one pass."
+  },
+  {
+   "card": "move",
+   "id": "taurus-ironguard-stand-fast",
+   "name": "stand fast",
+   "known_as": null,
+   "user": "natural",
+   "kind": "defensive",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 8,
+   "active": 2,
+   "recovery": 20,
+   "stamina": 10,
+   "cooldown": 220,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "braced",
+     "ticks": 150,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "taurus-ironguard-feet-setting",
+     "looks_like": "the feet setting wide on the step",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stood",
+    "held",
+    "endured"
+   ],
+   "description": "Sets its feet wide on the step and takes the charge on its sleeves and greaves, giving no ground while the patrol steadies."
+  },
+  {
+   "card": "move",
+   "id": "crag-bull-crag-charge",
+   "name": "straight-line charge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 16,
+   "cooldown": 320,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "crag-bull-head-lowering",
+     "looks_like": "the great head lowering between the crags",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "crag-bull-hooves-thundering",
+     "looks_like": "the hooves finding one thundering line",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "crag-bull-horns-leveling",
+     "looks_like": "the horns leveling at a man's chest",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "charged",
+    "gored",
+    "demolished"
+   ],
+   "description": "Lowers its head between the crags and comes down the one straight line in the rocks at whoever met its eye, and does not turn."
+  },
+  {
+   "card": "move",
+   "id": "crag-bull-trample",
+   "name": "finish trample",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1700,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 15,
+   "cooldown": 170,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "crag-bull-rearing",
+     "looks_like": "the bull rearing over the fallen",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "crag-bull-forelegs-pawing",
+     "looks_like": "the forelegs pawing for footing on the stones",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "trampled",
+    "crushed",
+    "stamped"
+   ],
+   "description": "Rears over whoever the charge has knocked down and brings its forelegs down to finish them, pawing for footing on the stones."
+  },
+  {
+   "card": "move",
+   "id": "lapis-winder-vein-coil",
+   "name": "pillar coil",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 13,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 14,
+   "cooldown": 170,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lapis-winder-sliding-down",
+     "looks_like": "the winder sliding down the blue vein",
+     "specificity": 1
+    },
+    {
+     "at": 7,
+     "cue": "lapis-winder-coils-looping",
+     "looks_like": "the coils looping once round the pillar",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "coiled",
+    "constricted",
+    "crushed"
+   ],
+   "description": "Slides down the veined pillar and loops its coils round whoever leans on it, drawing tighter whenever they breathe out."
+  },
+  {
+   "card": "move",
+   "id": "lapis-winder-shaft-drop",
+   "name": "shaft snap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "basic",
+   "channel": "pierce",
+   "damage": 1000,
+   "accuracy": 5,
+   "startup": 9,
+   "active": 1,
+   "recovery": 16,
+   "stamina": 6,
+   "cooldown": 60,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lapis-winder-head-darting",
+     "looks_like": "the head darting out of the dark shaft",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "snapped",
+    "nipped"
+   ],
+   "description": "Darts its head out of the dark shaft and snaps at whatever hand holds a lamp, then is back in the dark."
+  },
+  {
+   "card": "move",
+   "id": "vein-tender-tending-blow",
+   "name": "tending blow",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1600,
+   "accuracy": 0,
+   "startup": 15,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 16,
+   "cooldown": 180,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "vein-tender-mallet-raising",
+     "looks_like": "the mallet raising slow over the vein",
+     "specificity": 1
+    },
+    {
+     "at": 9,
+     "cue": "vein-tender-other-hand-steadying",
+     "looks_like": "the free hand steadying itself on the stone",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "struck",
+    "cracked",
+    "stove"
+   ],
+   "description": "Raises its mallet slow the way it does for the stone and brings it down on whoever's armor shines nearest the vein face."
+  },
+  {
+   "card": "move",
+   "id": "vein-tender-hold-the-vein",
+   "name": "hold the vein",
+   "known_as": null,
+   "user": "natural",
+   "kind": "defensive",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 8,
+   "active": 3,
+   "recovery": 22,
+   "stamina": 10,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "braced",
+     "ticks": 120,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "vein-tender-shield-setting",
+     "looks_like": "the guard setting across the vein face",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "guarded",
+    "blocked",
+    "shielded"
+   ],
+   "description": "Sets its guard across the blue vein and stands over the stone it tends, turning every cut toward the shield."
+  },
+  {
+   "card": "move",
+   "id": "bullbous-bow-gore-sweep",
+   "name": "dust-line sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1700,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 16,
+   "cooldown": 180,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bullbous-bow-pawing-dust",
+     "looks_like": "the forefoot pawing dust in a long line",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "bullbous-bow-head-swinging-low",
+     "looks_like": "the great head swinging low side to side",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "gored",
+    "swept",
+    "ripped"
+   ],
+   "description": "Paws a long line in the dust and swings its great horns low through whoever holds that line."
+  },
+  {
+   "card": "move",
+   "id": "bullbous-bow-trample-round",
+   "name": "hollow round",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1200,
+   "accuracy": 0,
+   "startup": 16,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bullbous-bow-circling",
+     "looks_like": "the bull circling the hollow's rim",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "bullbous-bow-dust-rising",
+     "looks_like": "the dust rising all round the hollow",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "trampled",
+    "pounded",
+    "churned"
+   ],
+   "description": "Circles the hollow's rim at a rolling trot and churns through everyone caught inside the ring of dust."
+  },
+  {
+   "card": "move",
+   "id": "bullbous-bow-horn-hook",
+   "name": "boulder hook",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 16,
+   "cooldown": 320,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 50,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bullbous-bow-horns-scraping",
+     "looks_like": "the horn tips scraping the split boulder",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "bullbous-bow-shoulders-hunching",
+     "looks_like": "the shoulders hunching under the horns",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hooked",
+    "tore",
+    "gutted"
+   ],
+   "description": "Scrapes his horn tips on the split boulder to set them, hunches, and hooks upward into whoever stands tallest."
+  },
+  {
+   "card": "move",
+   "id": "bullbous-bow-bellow-charge",
+   "name": "hollow bellow charge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1800,
+   "accuracy": 0,
+   "startup": 16,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 18,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bullbous-bow-bellow-rising",
+     "looks_like": "the bellow rising out of the hollow",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "bullbous-bow-head-going-down",
+     "looks_like": "the head going down under the bellow",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "charged",
+    "battered",
+    "flattened"
+   ],
+   "description": "Bellows till the hollow answers and runs straight through whoever shouted last, head down and past all guard."
+  },
+  {
+   "card": "move",
+   "id": "bullbous-bow-false-paw",
+   "name": "paw and drink",
+   "known_as": null,
+   "user": "natural",
+   "kind": "mobility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 1,
+   "recovery": 14,
+   "stamina": 6,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bullbous-bow-pawing-dust",
+     "looks_like": "the forefoot pawing dust in a long line",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": "bullbous-bow-gore-sweep",
+   "verbs": [
+    "pawed",
+    "stamped",
+    "turned"
+   ],
+   "description": "Paws the long line as if to sweep the hollow, then turns aside to the water basin and drinks, leaving whoever braced standing braced."
+  },
+  {
+   "card": "move",
+   "id": "asterius-the-taurus-king-axe-measure",
+   "name": "axe measure",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1700,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 16,
+   "cooldown": 180,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "asterius-the-taurus-king-axe-dragging",
+     "looks_like": "the broad axe dragging a groove across the flags",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "asterius-the-taurus-king-step-measuring",
+     "looks_like": "the measured step closing the distance",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hewed",
+    "gashed",
+    "opened"
+   ],
+   "description": "Drags the broad axe across the flags to measure the distance, then takes one measured step and lays the edge on whoever stands there."
+  },
+  {
+   "card": "move",
+   "id": "asterius-the-taurus-king-horn-jut",
+   "name": "crown jut",
+   "known_as": null,
+   "user": "natural",
+   "kind": "basic",
+   "channel": "pierce",
+   "damage": 1000,
+   "accuracy": 0,
+   "startup": 10,
+   "active": 2,
+   "recovery": 18,
+   "stamina": 6,
+   "cooldown": 60,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "asterius-the-taurus-king-head-ducking",
+     "looks_like": "the crowned head ducking suddenly",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "jutted",
+    "butted",
+    "tossed"
+   ],
+   "description": "Ducks his crowned head without breaking step and juts a horn into whoever presses closest."
+  },
+  {
+   "card": "move",
+   "id": "asterius-the-taurus-king-throne-stamp",
+   "name": "throne stamp",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1100,
+   "accuracy": 0,
+   "startup": 15,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 16,
+   "cooldown": 260,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "asterius-the-taurus-king-foot-lifting",
+     "looks_like": "the great foot lifting over the grooved flags",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stamped",
+    "shook",
+    "rattled"
+   ],
+   "description": "Lifts his great foot over the hoof-scored flags and stamps, shaking everyone standing in the round hall."
+  },
+  {
+   "card": "move",
+   "id": "asterius-the-taurus-king-king-s-hook",
+   "name": "king's hook",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 3200,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 2,
+   "recovery": 36,
+   "stamina": 17,
+   "cooldown": 340,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "asterius-the-taurus-king-axe-rising",
+     "looks_like": "the axe rising high over the crown",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "asterius-the-taurus-king-brace-gleaming",
+     "looks_like": "the horn brace gleaming as the left arm sets",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hooked",
+    "reaped",
+    "mowed"
+   ],
+   "description": "Raises the axe high over his crown, sets the braced left arm under the haft, and reaps it sideways through whoever holds the middle."
+  },
+  {
+   "card": "move",
+   "id": "asterius-the-taurus-king-low-sweep",
+   "name": "pillar sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1600,
+   "accuracy": 0,
+   "startup": 15,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 16,
+   "cooldown": 190,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 50,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "asterius-the-taurus-king-haft-sliding",
+     "looks_like": "the hands sliding wide apart on the haft",
+     "specificity": 1
+    },
+    {
+     "at": 9,
+     "cue": "asterius-the-taurus-king-knees-bending",
+     "looks_like": "the knees bending for the low line",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "hamstrung",
+    "hocked"
+   ],
+   "description": "Slides his hands wide on the haft, bends to the low line and sweeps the axe through everyone's legs round the pillars."
+  },
+  {
+   "card": "move",
+   "id": "asterius-the-taurus-king-wrath-arc",
+   "name": "wrath arc",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 3400,
+   "accuracy": -5,
+   "startup": 28,
+   "active": 2,
+   "recovery": 38,
+   "stamina": 18,
+   "cooldown": 360,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "stunned",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "asterius-the-taurus-king-chest-heaving",
+     "looks_like": "the great chest heaving before the blow",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "asterius-the-taurus-king-axe-circling",
+     "looks_like": "the axe circling once overhead",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "asterius-the-taurus-king-eyes-fixing",
+     "looks_like": "the eyes fixing on one helm",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "arced",
+    "clove",
+    "felled"
+   ],
+   "description": "Heaves once, circles the axe overhead and brings the whole arc down on the one helm his eyes have fixed."
+  },
+  {
+   "card": "move",
+   "id": "asterius-the-taurus-king-gore-rush",
+   "name": "crown rush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1800,
+   "accuracy": 0,
+   "startup": 16,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 18,
+   "cooldown": 200,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "asterius-the-taurus-king-pawing-flags",
+     "looks_like": "a hoof pawing once on the flags",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "asterius-the-taurus-king-crown-lowering",
+     "looks_like": "the crown lowering between the pillars",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "rushed",
+    "gored",
+    "spitted"
+   ],
+   "description": "Paws once on the flags, lowers his crown and rushes whoever bleeds freest, horns first between the pillars."
+  },
+  {
+   "card": "move",
+   "id": "asterius-the-taurus-king-false-kneel",
+   "name": "kneel and rise",
+   "known_as": null,
+   "user": "natural",
+   "kind": "mobility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 1,
+   "recovery": 16,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "asterius-the-taurus-king-axe-rising",
+     "looks_like": "the axe rising high over the crown",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": "asterius-the-taurus-king-king-s-hook",
+   "verbs": [
+    "knelt",
+    "rose",
+    "turned"
+   ],
+   "description": "Lifts the axe high as if for the reaping hook, sinks to one knee instead, and rises turning away down the hall."
+  },
+  {
+   "card": "move",
+   "id": "asterius-the-taurus-king-false-wide-grip",
+   "name": "wide grip step",
+   "known_as": null,
+   "user": "natural",
+   "kind": "mobility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 10,
+   "active": 1,
+   "recovery": 14,
+   "stamina": 6,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "asterius-the-taurus-king-haft-sliding",
+     "looks_like": "the hands sliding wide apart on the haft",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": "asterius-the-taurus-king-low-sweep",
+   "verbs": [
+    "gripped",
+    "shifted",
+    "stepped"
+   ],
+   "description": "Slides his hands wide on the haft as if for the low sweep, then steps back among the pillars with the axe grounded."
+  },
+  {
+   "card": "boss",
+   "id": "bullbous-bow",
+   "title": "Bullbous Bow",
+   "floor": 2,
+   "room": "bullbous-den",
+   "creature": {
+    "id": "bullbous-bow",
+    "name": "Bullbous Bow",
+    "plural": "Bullbous Bows",
+    "floor": 2,
+    "zones": [
+     "bullbous-den"
+    ],
+    "level": 15,
+    "role": "field-boss",
+    "body": "ox",
+    "bulk": 3200,
+    "attributes": {
+     "might": 17,
+     "agility": 9,
+     "endurance": 16,
+     "perception": 10,
+     "will": 12,
+     "experience": 15
+    },
+    "natural_weapons": [
+     {
+      "id": "bullbous-bow-horns",
+      "name": "great bowed horns",
+      "type": "horn",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 350
+     },
+     {
+      "id": "bullbous-bow-tail",
+      "name": "knotted tail",
+      "type": "tail",
+      "power": 5,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 150
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 5,
+     "pierce": 4,
+     "blunt": 3,
+     "fire": 1
+    },
+    "moves": [
+     "bullbous-bow-gore-sweep",
+     "bullbous-bow-trample-round",
+     "bullbous-bow-horn-hook",
+     "bullbous-bow-bellow-charge",
+     "bullbous-bow-false-paw"
+    ],
+    "behavior": {
+     "doctrine": "bold",
+     "boldness": 900,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Holds the hollow's middle and turns on whoever has hurt him most, whatever it costs. The herd scatters when he bellows and the ironguard of the ramps comes at his call."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [
+     {
+      "channel": "pierce",
+      "share": 400
+     }
+    ],
+    "weak_to": [
+     {
+      "channel": "slash",
+      "share": 300
+     }
+    ],
+    "breakable": [
+     {
+      "part": "horns",
+      "drop": "bullbous-horn",
+      "disables": [
+       "bullbous-bow-horn-hook"
+      ]
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 2400,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A bull twice the weight of any herd ox, his horns grown out and thickened from years of scraping the split boulder. He stands over the hollow's water basin and lets whoever comes walk the whole trampled slope down to him.",
+    "tell": "When the dust line is pawed, watch the shoulders and not the foot: hunched shoulders mean the horns are coming, and a head turned to the basin means only a drink.",
+    "verbs": [
+     "gored",
+     "trampled",
+     "hooked"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Pawing the Dust",
+     "moves": [
+      "bullbous-bow-gore-sweep",
+      "bullbous-bow-trample-round"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Holds the middle of the hollow and trades the sweep and the circling round for whoever holds the slope."
+    },
+    {
+     "below": 450,
+     "pattern": "Hook and Guard",
+     "moves": [
+      "bullbous-bow-horn-hook",
+      "bullbous-bow-bellow-charge"
+     ],
+     "adds": {
+      "monster": "taurus-ironguard",
+      "count": 1,
+      "per_raiders": 4
+     },
+     "status": "berserk",
+     "behavior": "Sets his horns on the boulder, calls the guard down from the ramps, and runs through whoever shouted last without guarding himself at all."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "Dust and Turn",
+    "moves": [
+     "bullbous-bow-false-paw"
+    ]
+   },
+   "reward": "bullbous-horn-maul",
+   "recommended_party": 8,
+   "recommended_level": 15
+  },
+  {
+   "card": "boss",
+   "id": "asterius-the-taurus-king",
+   "title": "Asterius The Taurus King",
+   "floor": 2,
+   "room": "taurus-throne",
+   "creature": {
+    "id": "asterius-the-taurus-king",
+    "name": "Asterius The Taurus King",
+    "plural": "Asterius The Taurus Kings",
+    "floor": 2,
+    "zones": [
+     "taurus-throne"
+    ],
+    "level": 16,
+    "role": "field-boss",
+    "body": "giant",
+    "bulk": 12000,
+    "attributes": {
+     "might": 18,
+     "agility": 10,
+     "endurance": 17,
+     "perception": 12,
+     "will": 16,
+     "experience": 16
+    },
+    "natural_weapons": [
+     {
+      "id": "asterius-the-taurus-king-axe",
+      "name": "broad kingly axe",
+      "type": "greataxe",
+      "power": 8,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 350
+     },
+     {
+      "id": "asterius-the-taurus-king-horns",
+      "name": "crowned horns",
+      "type": "horn",
+      "power": 6,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 250
+     }
+    ],
+    "wears": [
+     "taurus-mail-sleeves",
+     "redstone-greaves"
+    ],
+    "hide": null,
+    "moves": [
+     "asterius-the-taurus-king-axe-measure",
+     "asterius-the-taurus-king-horn-jut",
+     "asterius-the-taurus-king-throne-stamp",
+     "asterius-the-taurus-king-king-s-hook",
+     "asterius-the-taurus-king-low-sweep",
+     "asterius-the-taurus-king-wrath-arc",
+     "asterius-the-taurus-king-gore-rush",
+     "asterius-the-taurus-king-false-kneel",
+     "asterius-the-taurus-king-false-wide-grip"
+    ],
+    "behavior": {
+     "doctrine": "captain",
+     "boldness": 950,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Holds the middle of the round hall and steadies his guards with bellows between blows. Turns on whoever has drawn most blood and never leaves the circle of pillars."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [
+     {
+      "channel": "slash",
+      "share": 400
+     }
+    ],
+    "weak_to": [
+     {
+      "channel": "fire",
+      "share": 300
+     }
+    ],
+    "breakable": [
+     {
+      "part": "left-arm",
+      "drop": "asterius-king-horn",
+      "disables": [
+       "asterius-the-taurus-king-king-s-hook"
+      ]
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 6800,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A bull-headed giant in mail sleeves and redstone greaves, his broad axe old and his left forearm locked in a horn-shaped brace. He waits among the pillars of his round hall and measures every raid with one dragging step.",
+    "tell": "The hands tell the blow: wide on the haft means low, high over the crown with the brace set means the hook, and the kneel that follows the rise is the lie told to scouts.",
+    "verbs": [
+     "hewed",
+     "swept",
+     "gored"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "The King's Measure",
+     "moves": [
+      "asterius-the-taurus-king-axe-measure",
+      "asterius-the-taurus-king-horn-jut",
+      "asterius-the-taurus-king-throne-stamp"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Keeps the middle of the hall and measures each fighter in turn, stamping the flags when they crowd him."
+    },
+    {
+     "below": 650,
+     "pattern": "Guard of the Throne",
+     "moves": [
+      "asterius-the-taurus-king-king-s-hook",
+      "asterius-the-taurus-king-low-sweep"
+     ],
+     "adds": {
+      "monster": "lesser-taurus-striker",
+      "count": 2,
+      "per_raiders": 8
+     },
+     "status": "braced",
+     "behavior": "Sets the braced arm under the haft, calls his strikers to the pillars, and sweeps the low line behind their charge."
+    },
+    {
+     "below": 300,
+     "pattern": "Wrath of Taurus",
+     "moves": [
+      "asterius-the-taurus-king-wrath-arc",
+      "asterius-the-taurus-king-gore-rush"
+     ],
+     "adds": null,
+     "status": "berserk",
+     "behavior": "Casts all guard aside, fixes one helm at a time for the great arc, and rushes whoever bleeds between blows."
+    }
+   ],
+   "rumor": {
+    "phase": 2,
+    "believed": "The Kneeling Guard",
+    "moves": [
+     "asterius-the-taurus-king-false-kneel",
+     "asterius-the-taurus-king-false-wide-grip"
+    ]
+   },
+   "reward": "kingbreaker-axe",
+   "recommended_party": 20,
+   "recommended_level": 15
+  },
+  {
+   "card": "weapon",
+   "id": "bullbous-horn-maul",
+   "name": "Bullbous Horn Maul",
+   "type": "hammer",
+   "floor": 2,
+   "rarity": "rare",
+   "power": 4,
+   "channel": "blunt",
+   "accuracy": 0,
+   "penetration": 250,
+   "durability": 180,
+   "encumbrance": 8,
+   "upgrade_cap": 5,
+   "buy_price": null,
+   "sell_price": 520,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "bullbous-bow"
+    }
+   ],
+   "flavor": "A maul headed with one horn of Bullbous Bow, heavy enough that the swing finishes what the aim begins."
+  }
+ ]
+}

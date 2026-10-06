@@ -1,60 +1,77 @@
 // Imported from content cards.
-// Mist Wolf. Mist Wolf belongs to the wolf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+// Mist Wolf. A grey wolf gone pale from a life spent wet, that runs the Mistwood and the Rootway in silent small packs. It kills the straggler and the tired horse first, and farmers count their stock by what the fog gives back.
 
 world {
     monster "Mist Wolf" {
         level 14
-        col-min 128
-        col-max 256
-        drop "Mist Wolf Pelt" chance=650 quantity=1
+        col-min 140
+        col-max 220
+        drop "Mist Wolf Pelt" chance=600 quantity=1
     }
 }
 
 battle {
-    cue "wolf-fades-sideways"
-    cue "wolf-shoulders-rise"
+    cue "mist-wolf-body-lowering"
+    cue "mist-wolf-line-straightening"
+    cue "mist-wolf-circling-wide"
 
-    // mist-hidden pounce
-    ability "mist-pounce" tags="melee heavy edged natural" {
+    // Comes through the mist low and straight, aiming to close its jaws on whatever holds the weapon arm.
+    ability "mist-wolf-throat-rush" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=19 resolve=2 recovery=28
-        cost stamina=12
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2450 accuracy=2 channel="slash" {
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
             on-hit {
-                effect "apply-status" "off-balance" ticks=24
+                effect "drain" gauge="stamina" amount=60
             }
         }
-        telegraph at=0 cue="wolf-fades-sideways" specificity=1
-        telegraph at=12 cue="wolf-shoulders-rise" specificity=3
+        telegraph at=0 cue="mist-wolf-body-lowering" specificity=1
+        telegraph at=9 cue="mist-wolf-line-straightening" specificity=3
         interrupt by="stagger"
-        cooldown 400
+    }
+
+    // Circles out of sight in the fog and darts in to snap at the back of the knee, then is gone before the turn.
+    ability "mist-wolf-hamstring-snap" tags="melee aimed edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=6 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=30
+            }
+        }
+        telegraph at=0 cue="mist-wolf-circling-wide" specificity=1
+        interrupt by="stagger"
+        aimable
     }
 
     equipment "mist-wolf-jaws" slot="jaws" natural=#true {
-        weapon family="wolf-jaws" power=4 channel="pierce" penetration=50 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "mist-pounce"
+        weapon family="wolf-jaws" power=4 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "mist-wolf-throat-rush"
+        grants "mist-wolf-hamstring-snap"
     }
 
     equipment "mist-wolf-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 3
+            protection "slash" 2
             protection "pierce" 2
-            protection "blunt" 3
+            protection "blunt" 1
         }
     }
 
-    // Watch mist pounce: its late tell is the safest moment to commit a dodge or counter.
-    species "mist-wolf" body="quadruped" doctrine="wolf-pack" bulk=900 tags="quadruped packhunter" mirrors-monster="Mist Wolf" {
+    // If one circles wide of you through the fog, the rest are already behind you: face the mist, not the wolf.
+    species "mist-wolf" body="quadruped" doctrine="wolf-pack" bulk=750 tags="beast quadruped packhunter" mirrors-monster="Mist Wolf" {
         attribute "might" 9
-        attribute "agility" 11
-        attribute "endurance" 9
-        attribute "perception" 9
+        attribute "agility" 12
+        attribute "endurance" 8
+        attribute "perception" 12
         attribute "experience" 14
-        attribute "will" 9
+        attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "mist-wolf-jaws"
         natural "mist-wolf-hide"
@@ -63,9 +80,11 @@ battle {
 }
 
 text {
-    term "cue" "wolf-fades-sideways" "the wolf slipping sideways into the mist"
-    term "cue" "wolf-shoulders-rise" "two shoulders rising out of the fog"
-    term "ability" "mist-pounce" "mist-hidden pounce"
+    term "cue" "mist-wolf-body-lowering" "the wolf's body lowering behind the mist"
+    term "cue" "mist-wolf-line-straightening" "its line straightening at the throat"
+    term "cue" "mist-wolf-circling-wide" "the wolf circling wide through the fog"
+    term "ability" "mist-wolf-throat-rush" "throat-first rush"
+    term "ability" "mist-wolf-hamstring-snap" "snap at the hamstring"
     term "equipment" "mist-wolf-jaws" "jaws"
     term "species" "mist-wolf" "mist wolf" plural="mist wolves"
 }

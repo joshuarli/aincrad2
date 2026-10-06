@@ -1,0 +1,162 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 3 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "The Mist Loft" {
+    location "Zumfut"
+    rung "let-room"
+    rent-weekly 880
+    beds 3
+    comfort 3
+    feature "bath"
+    feature "larder"
+    furnish-slots 5
+    describe "A high loft in the middle hollow tree with shutters that open above the fog line. Three dry beds and a bath warmed by the still below."
+    drawback "The stair is shared with the weavers and their frames start before light, felt through the floor."
+}
+
+dwelling "The Fern Floor Room" {
+    location "Zumfut"
+    rung "let-room"
+    rent-weekly 640
+    beds 2
+    comfort 3
+    feature "kitchen"
+    feature "garden"
+    furnish-slots 4
+    describe "A ground room behind a carter's kitchen with a fern bed out the back door. Quiet at night and the stove never goes out."
+    drawback "The floor stays damp through the wet months and boots left down rot where they stand."
+}
+
+dwelling "The Silk Mending Room" {
+    location "Zumfut"
+    rung "let-room"
+    rent-weekly 520
+    beds 2
+    comfort 2
+    feature "loom"
+    furnish-slots 3
+    describe "A narrow room over a mending shop with a shared loom and first call on cut silk. Good light from two sides for close work."
+    drawback "Customers climb the same stair all day and the door has no bolt worth the name."
+}
+
+dwelling "The Hollow Trunk Room" {
+    location "Zumfut"
+    rung "let-room"
+    rent-weekly 760
+    beds 3
+    comfort 2
+    feature "cellar"
+    feature "curing-rack"
+    furnish-slots 4
+    describe "Three bunks set into the curve of the old trunk wall, with a dry cellar for stores below. Meat keeps well in the cold heart of the wood."
+    drawback "No window at all, and the lamp oil is charged by the week on top of the rent."
+}
+
+dwelling "The Rain Barrel Room" {
+    location "Zumfut"
+    rung "let-room"
+    rent-weekly 460
+    beds 2
+    comfort 1
+    feature "view"
+    furnish-slots 2
+    describe "A cheap corner under the eaves that looks out over the roof fog at first light. Two straw pallets and a dry roof for less than anywhere else in town."
+    drawback "The rain barrels drain past the window and the gutter noise never stops in a storm."
+}
+
+dwelling "The Hollow Bough House" {
+    location "Zumfut"
+    rung "lease"
+    rent-weekly 4200
+    beds 5
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A whole bough floor with a smith's bench and a shuttered front onto the bridge walk. Room for five with tools under the same roof."
+    drawback "The forge smoke has nowhere to go but through the rooms, and the bridge toll is paid every day."
+}
+
+dwelling "The Mist Road House" {
+    location "Zumfut"
+    rung "lease"
+    rent-weekly 3600
+    beds 5
+    comfort 3
+    feature "stable"
+    feature "kitchen"
+    feature "larder"
+    furnish-slots 6
+    describe "A timber house by the south gate with stalls for two mules and a kitchen of its own. Parties leaving at dawn sleep without waking a landlord."
+    drawback "The patrol muster forms at the gate below the window, with boots and orders from an hour before light."
+}
+
+dwelling "The Velvet Cap Loft" {
+    location "Dessel"
+    rung "let-room"
+    rent-weekly 700
+    beds 3
+    comfort 3
+    feature "still"
+    feature "larder"
+    furnish-slots 4
+    describe "A logger's loft above a still room that smells of mushroom and pine. Three beds round a warm chimney and first use of the evening batch."
+    drawback "A half-hour walk from the zumfut gate, and the log drag comes past at dawn shaking the cups."
+}
+
+dwelling "The Rowan Berth" {
+    location "Dessel"
+    rung "let-room"
+    rent-weekly 590
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "Two bunks in a sawyer's shed fitted with a workbench for fletching and mending. Rowan shade keeps it cool through the still afternoons."
+    drawback "Sawdust works into everything and the shed door will not shut against the night damp."
+}
+
+dwelling "The Beech Mast Garret" {
+    location "Dessel"
+    rung "let-room"
+    rent-weekly 480
+    beds 3
+    comfort 2
+    feature "garden"
+    furnish-slots 3
+    describe "A garret over a nut store with a garden strip of beech mast for the taking. Cheap beds for three within sight of the rootway path."
+    drawback "Mice come up with the mast in autumn and the store keeper charges for every sack found gnawed."
+}
+
+dwelling "The Root Bridge House" {
+    location "Dessel"
+    rung "lease"
+    rent-weekly 5100
+    beds 6
+    comfort 3
+    feature "bath"
+    feature "kitchen"
+    feature "dock"
+    furnish-slots 6
+    describe "A long house built across a living root with its own jetty onto the black water. Six beds, a bath and a kitchen with no landlord overhead."
+    drawback "The root shifts in flood and the whole floor tilts a finger's width, and the jetty rots faster than it can be patched."
+}
+
+dwelling "The Grove Edge House" {
+    location "Dessel"
+    rung "lease"
+    rent-weekly 2900
+    beds 6
+    comfort 3
+    feature "cellar"
+    feature "garden"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low stone house at the village edge with a nut cellar and racks for drying mushroom and fern. Six plain beds for the price of four in town."
+    drawback "Webs gather on the walls by morning and the spider watch is the tenants' own work every night."
+}
+

@@ -19,7 +19,7 @@ mod tables;
 use source::*;
 use kdl::Node;
 pub use error::{Error, Result};
-pub use source::{declarations,export_facet,Declared};
+pub use source::{declarations,export_facet,ways,Declared};
 
 const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","recipe","chest","dwelling","vista","feast-day","errand","pastime"];
 
@@ -148,7 +148,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf"|"pages") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
             if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || labyrinth::owns(source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }

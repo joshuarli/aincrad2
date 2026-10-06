@@ -1,0 +1,162 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 2 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "The Blue Vein Room" {
+    location "Urbus"
+    rung "let-room"
+    rent-weekly 320
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A small room cut into blue-veined stone above a carver's workshop, cool at midday when the mesa glares. The vein in the back wall glows faintly at dusk and the carver shares milk each morning."
+    drawback "The carver's chisel starts at first light and the stone dust settles on everything left uncovered."
+}
+
+dwelling "The Horn Rack Loft" {
+    location "Urbus"
+    rung "let-room"
+    rent-weekly 480
+    beds 2
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "A loft over a horn-rack store where polished horns hang in rows like pale timber. The rack master lets lodgers pick a horn cup from the seconds bin each month."
+    drawback "The loft sits above the drying racks and smells of horn oil, and the stair is a ladder set in a wind shaft."
+}
+
+dwelling "The High Ledge Room" {
+    location "Urbus"
+    rung "let-room"
+    rent-weekly 560
+    beds 3
+    comfort 3
+    feature "bath"
+    feature "view"
+    furnish-slots 4
+    describe "A corner room on the mesa lip with a window over four hundred feet of air and the herds below. Three cots fit round the hearth and the evening wind keeps it free of flies."
+    drawback "The lip path to the town square narrows to a cart's width and is impassable when gusts throw dust across it."
+}
+
+dwelling "The Juniper Room" {
+    location "Urbus"
+    rung "let-room"
+    rent-weekly 640
+    beds 3
+    comfort 4
+    feature "kitchen"
+    feature "garden"
+    furnish-slots 5
+    describe "A juniper-beamed room behind a baker's oven, warm through the night from the day's firing. Lodgers get hot ryecakes when the bake runs long."
+    drawback "Juniper smoke hangs low on still mornings and the oven door bangs until the bread is out."
+}
+
+dwelling "The Lapis Workshop House" {
+    location "Urbus"
+    rung "lease"
+    rent-weekly 2200
+    beds 5
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "stable"
+    furnish-slots 6
+    describe "A stone house with a lapis-cutting bench and a yard walled against the wind. Five beds fill the upper floor and the bench earns its rent when rings need mending."
+    drawback "Stone dust from the bench coats the beds and the grinding wheel turns from dawn till dusk."
+}
+
+dwelling "The Crown Market House" {
+    location "Urbus"
+    rung "lease"
+    rent-weekly 3100
+    beds 6
+    comfort 3
+    feature "shopfront"
+    feature "cellar"
+    feature "view"
+    furnish-slots 6
+    describe "A broad house on the mesa crown a minute from the market stalls, with a shopfront below and six beds above. The shopfront takes dairy and grain on commission without a stall fee."
+    drawback "Market noise starts before light and the whole crown walks past the door on sale days."
+}
+
+dwelling "The Windbreak Loft" {
+    location "Taran"
+    rung "let-room"
+    rent-weekly 280
+    beds 2
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A loft in a stockade windbreak built of rye bales and hide, the quietest corner in gusty Taran. The herder below lends a wind cloak to each lodger."
+    drawback "Twenty minutes on foot from the labyrinth road and the bales shed chaff into the bedding."
+}
+
+dwelling "The Herd Smoke Room" {
+    location "Taran"
+    rung "let-room"
+    rent-weekly 420
+    beds 2
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A low room over a smokehouse where beef hangs through winter, warm and smelling of cured meat. Lodgers take a strip from each hanging for the road."
+    drawback "The smoke seeps through the floorboards and every cloak comes away reeking for days."
+}
+
+dwelling "The Clover Room" {
+    location "Taran"
+    rung "let-room"
+    rent-weekly 520
+    beds 3
+    comfort 3
+    feature "bench"
+    feature "loom"
+    furnish-slots 4
+    describe "A whitewashed room facing the clover pasture, with three cots and a loom for mending. The clover honey on the sill is free to lodgers each week."
+    drawback "Pasture flies gather at the window by day and the herd passes under it bawling before dawn."
+}
+
+dwelling "The Gully View Room" {
+    location "Taran"
+    rung "let-room"
+    rent-weekly 600
+    beds 3
+    comfort 4
+    feature "still"
+    feature "garden"
+    furnish-slots 5
+    describe "An upper room looking down the redstone gully to the mesa drop beyond, bright late into the evening. The redstone lamp in the stair never goes out."
+    drawback "The stair is open to the gully wind and the dust coats the cots red by evening."
+}
+
+dwelling "The Stockade Longhouse" {
+    location "Taran"
+    rung "lease"
+    rent-weekly 1800
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "stable"
+    furnish-slots 6
+    describe "A long stockade house with a curing rack and stable for two oxen, holding five beds down its sides. The rack smokes meat all winter without extra fuel."
+    drawback "Mucking the stable falls to the leaseholders and the whole house shakes when the herd runs past."
+}
+
+dwelling "The Taran High Barn" {
+    location "Taran"
+    rung "lease"
+    rent-weekly 2900
+    beds 6
+    comfort 3
+    feature "loom"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "A high barn converted with six beds in the hayloft above a grain store and garden plot. The garden grows leek and rye enough to halve the food bill."
+    drawback "The barn stands at the village edge nearest the hornet flight path, so shutters stay barred at dusk."
+}
+

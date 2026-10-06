@@ -1,0 +1,226 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 3 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "antivenom-paste" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Antivenom Paste" qty=2
+    difficulty 190
+    minutes 60
+    ingredient "Rain Nettle" 2
+    ingredient "Velvet Mushroom" 1
+    ingredient "Vinegar" 1
+    in-book "Under a Low Cellar Roof"
+}
+
+recipe "clear-sight-tonic" {
+    craft "mixing"
+    station "still"
+    tier "uncommon"
+    makes "Clear-Sight Tonic" qty=2
+    difficulty 350
+    minutes 60
+    ingredient "Fern Crozier" 2
+    ingredient "Rowan Fruit" 2
+    ingredient "Tea Leaf" 1
+    in-book "Under a Low Cellar Roof"
+}
+
+recipe "mistwood-draught" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Mistwood Draught" qty=2
+    difficulty 170
+    minutes 45
+    ingredient "Forest Chestnut" 2
+    ingredient "Beech Nut" 1
+    ingredient "Sugar" 1
+    in-book "Under a Low Cellar Roof"
+}
+
+recipe "spiderweb-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Spiderweb Dressing" qty=2
+    difficulty 140
+    minutes 40
+    fuel "fibre" 6
+    in-book "The Dry Thread"
+}
+
+recipe "mist-snare-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Mist Snare Net" qty=1
+    difficulty 180
+    minutes 90
+    fuel "fibre" 8
+    fuel "metal" 2
+    in-book "The Dry Thread"
+}
+
+recipe "fog-veil-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Fog Veil Pot" qty=2
+    difficulty 150
+    minutes 30
+    ingredient "Fern Crozier" 1
+    ingredient "Cooking Oil" 1
+    part "pot" 1
+    in-book "Under a Low Cellar Roof"
+}
+
+recipe "make-fogbound-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Fogbound Sword" qty=1
+    difficulty 160
+    minutes 110
+    fuel "metal" 36
+    fuel "bone" 6
+    part "grip" 1
+    in-book "Bark, Rivet and Seam"
+}
+
+recipe "make-mist-thorn-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Mist Thorn Knife" qty=1
+    difficulty 160
+    minutes 110
+    fuel "metal" 36
+    fuel "bone" 6
+    part "grip" 1
+    in-book "Bark, Rivet and Seam"
+}
+
+recipe "make-root-knob-mace" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Root Knob Mace" qty=1
+    difficulty 160
+    minutes 110
+    fuel "metal" 36
+    fuel "bone" 6
+    part "haft" 1
+    part "grip" 1
+    in-book "Bark, Rivet and Seam"
+}
+
+recipe "make-mistfall-greatsword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Mistfall Greatsword" qty=1
+    difficulty 160
+    minutes 110
+    fuel "metal" 36
+    fuel "bone" 6
+    part "grip" 1
+    in-book "Bark, Rivet and Seam"
+}
+
+recipe "make-fogsplit-greataxe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Fogsplit Greataxe" qty=1
+    difficulty 160
+    minutes 110
+    fuel "metal" 36
+    fuel "bone" 6
+    part "haft" 1
+    part "grip" 1
+    in-book "Bark, Rivet and Seam"
+}
+
+recipe "make-mist-glade-halberd" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Mist Glade Halberd" qty=1
+    difficulty 160
+    minutes 110
+    fuel "metal" 36
+    fuel "bone" 6
+    part "haft" 1
+    part "grip" 1
+    in-book "Bark, Rivet and Seam"
+}
+
+recipe "make-grove-thorn-war-pick" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Grove Thorn War Pick" qty=1
+    difficulty 160
+    minutes 110
+    fuel "metal" 36
+    fuel "bone" 6
+    part "haft" 1
+    part "grip" 1
+    in-book "Bark, Rivet and Seam"
+}
+
+recipe "make-fog-cured-bracers" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Fog Cured Bracers" qty=1
+    difficulty 160
+    minutes 110
+    fuel "fibre" 54
+    fuel "hide" 6
+    part "fittings" 1
+    in-book "The Dry Thread"
+}
+
+recipe "make-root-hide-leggings" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Root Hide Leggings" qty=1
+    difficulty 160
+    minutes 110
+    fuel "fibre" 54
+    fuel "hide" 6
+    part "fittings" 1
+    in-book "The Dry Thread"
+}
+
+pages "Bark, Rivet and Seam" {
+    teaches "make-fogbound-sword"
+    teaches "make-mist-thorn-knife"
+    teaches "make-root-knob-mace"
+    teaches "make-mistfall-greatsword"
+    teaches "make-fogsplit-greataxe"
+    teaches "make-mist-glade-halberd"
+    teaches "make-grove-thorn-war-pick"
+}
+
+pages "The Dry Thread" {
+    teaches "spiderweb-dressing"
+    teaches "mist-snare-net"
+    teaches "make-fog-cured-bracers"
+    teaches "make-root-hide-leggings"
+}
+
+pages "Under a Low Cellar Roof" {
+    teaches "antivenom-paste"
+    teaches "clear-sight-tonic"
+    teaches "mistwood-draught"
+    teaches "fog-veil-pot"
+}
+

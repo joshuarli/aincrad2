@@ -1,114 +1,304 @@
 // Imported from content cards.
-// Nerius The Evil Treant, lord of floor 3. The floor lord of The Wavering Mists. Its size and body plan make the breakable left-vine a raid objective rather than incidental damage.
+// Nerius The Evil Treant, lord of floor 3. The black treant rooted at the court's middle, grown from the stump the first loggers cut and left to hate for a hundred years. He drinks the fog and spends his own limbs in thorns, and the saplings of the tower answer when he calls.
 
 world {
-    pattern "Opening Measure (Nerius The Evil Treant)" {
+    pattern "The Roots Wake" {
     }
 
-    pattern "Broken Rhythm (Nerius The Evil Treant)" {
+    pattern "The Saplings Rise" {
     }
 
-    pattern "Last Gate (Nerius The Evil Treant)" {
+    pattern "The Heartwood Shows" {
     }
 
-    pattern "False Pattern (Nerius The Evil Treant)" {
+    pattern "The Pale Bloom" {
     }
 
     boss "Nerius The Evil Treant" {
         location "Treant Sanctum"
-        sentinel "Mist Wolf"
+        sentinel "Walking Sapling"
         reward "Nerius Cleaver"
-        recommended-power 3040
+        recommended-power 7600
         xp 2000
-        col 12160
-        phase 1 below-hp=1000 pattern="Opening Measure (Nerius The Evil Treant)" hp=3456
-        phase 2 below-hp=600 pattern="Broken Rhythm (Nerius The Evil Treant)" hp=2592
-        phase 3 below-hp=300 pattern="Last Gate (Nerius The Evil Treant)" hp=2592
+        col 30400
+        phase 1 below-hp=1000 pattern="The Roots Wake" hp=3080
+        phase 2 below-hp=650 pattern="The Saplings Rise" hp=3080
+        phase 3 below-hp=300 pattern="The Heartwood Shows" hp=2640
     }
 }
 
 battle {
-    equipment "nerius-the-evil-treant-weapon" slot="jaws" natural=#true {
-        weapon family="slam" power=6 channel="blunt" penetration=180 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
-        grants "nerius-branch-cleave"
-        grants "nerius-root-spike"
-        grants "nerius-trunk-fall"
-        grants "nerius-splinter-rake"
+    cue "nerius-the-evil-treant-court-shivering"
+    cue "nerius-the-evil-treant-roots-surfacing"
+    cue "nerius-the-evil-treant-crown-rustling"
+    cue "nerius-the-evil-treant-vine-uncoiling"
+    cue "nerius-the-evil-treant-limb-creaking"
+    cue "nerius-the-evil-treant-bough-breaking"
+    cue "nerius-the-evil-treant-trunk-leaning"
+    cue "nerius-the-evil-treant-limb-driving"
+    cue "nerius-the-evil-treant-bark-splitting"
+    cue "nerius-the-evil-treant-thorns-flying"
+    cue "nerius-the-evil-treant-stump-rocking"
+    cue "nerius-the-evil-treant-earth-buckling"
+    cue "nerius-the-evil-treant-wound-weeping"
+    cue "nerius-the-evil-treant-sap-spattering"
+
+    // The black roots of the court rise round the boots and close like fingers, holding the fighter for whatever comes next.
+    ability "nerius-the-evil-treant-root-grasp" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=40
+            }
+        }
+        telegraph at=0 cue="nerius-the-evil-treant-court-shivering" specificity=1
+        telegraph at=10 cue="nerius-the-evil-treant-roots-surfacing" specificity=3
+        interrupt by="stagger"
+    }
+
+    // Uncoils one black vine from the crown and lays it like a whip across whatever stands tallest, edge-on where the thorns are.
+    ability "nerius-the-evil-treant-vine-lash" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=36
+            }
+        }
+        telegraph at=0 cue="nerius-the-evil-treant-crown-rustling" specificity=2
+        telegraph at=9 cue="nerius-the-evil-treant-vine-uncoiling" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Lets a whole dead limb go at once, to fall thrashing across the court and take a whole rank with its branches.
+    ability "nerius-the-evil-treant-bough-fall" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=18
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 accuracy=-5 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=30
+            }
+        }
+        telegraph at=0 cue="nerius-the-evil-treant-limb-creaking" specificity=1
+        telegraph at=14 cue="nerius-the-evil-treant-bough-breaking" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // Leans the whole black trunk into one downward stroke that strikes through guard and ground alike.
+    ability "nerius-the-evil-treant-heartwood-slam" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=180
+            }
+        }
+        telegraph at=0 cue="nerius-the-evil-treant-trunk-leaning" specificity=2
+        telegraph at=17 cue="nerius-the-evil-treant-limb-driving" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // Splits his own bark along a dozen limbs and flings the black thorn-shards sideways across the court.
+    ability "nerius-the-evil-treant-thorn-spread" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=32
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=-3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="nerius-the-evil-treant-bark-splitting" specificity=2
+        telegraph at=11 cue="nerius-the-evil-treant-thorns-flying" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Rocks the great stump in its socket and heaves, buckling the court floor outward to throw a rank off its feet.
+    ability "nerius-the-evil-treant-ground-heave" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-6 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="nerius-the-evil-treant-stump-rocking" specificity=1
+        telegraph at=15 cue="nerius-the-evil-treant-earth-buckling" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Weeps bright sap from a split in the trunk that catches the cold air and spatters hissing across shields and hands.
+    ability "nerius-the-evil-treant-burning-sap" tags="melee skill fire natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=36
+            }
+        }
+        telegraph at=0 cue="nerius-the-evil-treant-wound-weeping" specificity=2
+        telegraph at=9 cue="nerius-the-evil-treant-sap-spattering" specificity=3
+        interrupt by="stagger"
+    }
+
+    // Leans exactly as for the killing downward stroke, then checks and lashes out sideways with a vine instead.
+    ability "nerius-the-evil-treant-false-bloom-lash" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="slash"
+        telegraph at=0 cue="nerius-the-evil-treant-trunk-leaning" specificity=2
+        interrupt by="stagger"
+    }
+
+    // Rocks the stump as if to heave the whole floor, then settles back with only a shiver running through the roots.
+    ability "nerius-the-evil-treant-false-root-stir" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt"
+        telegraph at=0 cue="nerius-the-evil-treant-stump-rocking" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "nerius-the-evil-treant-limb" slot="jaws" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "nerius-the-evil-treant-root-grasp"
+        grants "nerius-the-evil-treant-vine-lash"
+        grants "nerius-the-evil-treant-bough-fall"
+        grants "nerius-the-evil-treant-heartwood-slam"
+        grants "nerius-the-evil-treant-thorn-spread"
+        grants "nerius-the-evil-treant-ground-heave"
+        grants "nerius-the-evil-treant-burning-sap"
+        grants "nerius-the-evil-treant-false-bloom-lash"
+        grants "nerius-the-evil-treant-false-root-stir"
+    }
+
+    equipment "nerius-the-evil-treant-black-vine" slot="vines" natural=#true {
+        weapon family="lash" power=5 channel="slash" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
     }
 
     equipment "nerius-the-evil-treant-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 6
-            protection "pierce" 5
-            protection "blunt" 6
-            protection "fire" 1
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 7
         }
     }
 
-    // The dangerous phase change comes after half vitality; watch the late cue on nerius trunk fall rather than trusting old route notes.
-    species "nerius-the-evil-treant" body="plant" doctrine="captain" bulk=11250 tags="plant boss fieldboss" {
-        attribute "might" 17
-        attribute "agility" 13
+    // Sever the black left vine and take its heartwood, but know the price: it is his longest arm, and he will spend it freely before you take it.
+    species "nerius-the-evil-treant" body="plant" doctrine="vanguard" bulk=11000 tags="plant boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 6
         attribute "endurance" 17
-        attribute "perception" 13
+        attribute "perception" 12
         attribute "experience" 20
-        attribute "will" 17
+        attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 9000
-        scale "blood" 6750
-        scale "shock" 4500
-        scale "poise" 4500
-        natural "nerius-the-evil-treant-weapon"
+        scale "vitality" 9166
+        scale "blood" 6874
+        scale "shock" 4583
+        scale "poise" 4583
+        natural "nerius-the-evil-treant-limb"
+        natural "nerius-the-evil-treant-black-vine"
         natural "nerius-the-evil-treant-hide"
         ability "advance"
     }
 
-    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    // Stands rooted and takes the measure of the raid, grasping boots with the court's roots and lashing whoever stands tallest.
     doctrine "nerius-the-evil-treant-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="nerius-root-spike" target="highest(threat)"
-        rule do="nerius-branch-cleave"
+        rule do="nerius-the-evil-treant-vine-lash" target="highest(threat)"
+        rule do="nerius-the-evil-treant-root-grasp" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // Shortens the pause between commitments and changes targets after every miss.
+    // Calls the saplings up out of the court's soil and fights braced behind them, spending bark and thorns to break the rank apart.
     doctrine "nerius-the-evil-treant-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="nerius-trunk-fall" target="highest(threat)"
-        rule do="nerius-root-spike" target="highest(threat)"
+        rule do="nerius-the-evil-treant-vine-lash" target="highest(threat)"
+        rule do="nerius-the-evil-treant-bough-fall"
+        rule do="nerius-the-evil-treant-thorn-spread"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    // Stops spending and starts killing: the whole black trunk leans into every stroke and the court floor heaves under the raid.
     doctrine "nerius-the-evil-treant-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="nerius-trunk-fall" target="highest(threat)"
-        rule do="nerius-splinter-rake" target="highest(threat)"
+        rule do="nerius-the-evil-treant-heartwood-slam" target="highest(threat)"
+        rule do="nerius-the-evil-treant-ground-heave" target="highest(threat)"
+        rule do="nerius-the-evil-treant-root-grasp" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="Nerius The Evil Treant" species="nerius-the-evil-treant" sentinel="mist-wolf" {
+    boss mirrors-boss="Nerius The Evil Treant" species="nerius-the-evil-treant" sentinel="walking-sapling" {
         phase below=1000 doctrine="nerius-the-evil-treant-phase-1"
-        phase below=600 doctrine="nerius-the-evil-treant-phase-2" adds=1 per=5
+        phase below=650 doctrine="nerius-the-evil-treant-phase-2" adds=1 per=4 status="braced"
         phase below=300 doctrine="nerius-the-evil-treant-phase-3" status="berserk"
-        pattern "Opening Measure (Nerius The Evil Treant)" tag="opening-measure-nerius-the-evil-treant"
-        pattern "Broken Rhythm (Nerius The Evil Treant)" tag="broken-rhythm-nerius-the-evil-treant"
-        pattern "Last Gate (Nerius The Evil Treant)" tag="last-gate-nerius-the-evil-treant"
-        pattern "False Pattern (Nerius The Evil Treant)" tag="false-pattern-nerius-the-evil-treant"
+        pattern "The Roots Wake" tag="the-roots-wake"
+        pattern "The Saplings Rise" tag="the-saplings-rise"
+        pattern "The Heartwood Shows" tag="the-heartwood-shows"
+        pattern "The Pale Bloom" tag="the-pale-bloom"
         drop part="left-vine" item="Nerius Black Heartwood"
     }
 }
 
 text {
-    term "equipment" "nerius-the-evil-treant-weapon" "boss weapon"
+    term "cue" "nerius-the-evil-treant-court-shivering" "the court floor shivering underfoot"
+    term "cue" "nerius-the-evil-treant-roots-surfacing" "black roots surfacing round the boots"
+    term "cue" "nerius-the-evil-treant-crown-rustling" "the dead crown rustling though nothing moves"
+    term "cue" "nerius-the-evil-treant-vine-uncoiling" "a black vine uncoiling overhead"
+    term "cue" "nerius-the-evil-treant-limb-creaking" "a dead limb creaking overhead"
+    term "cue" "nerius-the-evil-treant-bough-breaking" "the bough breaking with a dry crack"
+    term "cue" "nerius-the-evil-treant-trunk-leaning" "the black trunk leaning into the swing"
+    term "cue" "nerius-the-evil-treant-limb-driving" "a limb thick as a gatepost driving down"
+    term "cue" "nerius-the-evil-treant-bark-splitting" "the bark splitting along the limbs"
+    term "cue" "nerius-the-evil-treant-thorns-flying" "black thorns flying sideways"
+    term "cue" "nerius-the-evil-treant-stump-rocking" "the great stump rocking in its socket"
+    term "cue" "nerius-the-evil-treant-earth-buckling" "the earth buckling outward"
+    term "cue" "nerius-the-evil-treant-wound-weeping" "an old wound weeping bright sap"
+    term "cue" "nerius-the-evil-treant-sap-spattering" "the sap spattering outward hissing"
+    term "ability" "nerius-the-evil-treant-root-grasp" "grasp of the black roots"
+    term "ability" "nerius-the-evil-treant-vine-lash" "lash of the black vine"
+    term "ability" "nerius-the-evil-treant-bough-fall" "fall of the dead bough"
+    term "ability" "nerius-the-evil-treant-heartwood-slam" "slam of the heartwood"
+    term "ability" "nerius-the-evil-treant-thorn-spread" "spread of black thorns"
+    term "ability" "nerius-the-evil-treant-ground-heave" "heave of the stump"
+    term "ability" "nerius-the-evil-treant-burning-sap" "spit of burning sap"
+    term "ability" "nerius-the-evil-treant-false-bloom-lash" "feint of the pale bloom"
+    term "ability" "nerius-the-evil-treant-false-root-stir" "feint of the waking roots"
+    term "equipment" "nerius-the-evil-treant-limb" "limb"
+    term "equipment" "nerius-the-evil-treant-black-vine" "black vine"
     term "species" "nerius-the-evil-treant" "nerius the evil treant" plural="nerius the evil treants"
 }

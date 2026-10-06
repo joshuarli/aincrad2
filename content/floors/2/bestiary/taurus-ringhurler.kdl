@@ -1,62 +1,78 @@
 // Imported from content cards.
-// Taurus Ringhurler. Taurus Ringhurler belongs to the taurus family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+// Taurus Ringhurler. A lean bull-woman in a windward cap, with a baldric of edged iron rings across her chest. Meeting her is hearing one ring spin up while a striker already has your front.
 
 world {
     monster "Taurus Ringhurler" {
         level 13
-        col-min 80
-        col-max 160
-        drop "Windwasp Wing" chance=650 quantity=1
+        col-min 105
+        col-max 155
+        drop "Taurus Iron Ring" chance=250 quantity=1
     }
 }
 
 battle {
-    cue "king-hoof-scrape"
-    cue "king-horns-forward"
+    cue "taurus-ringhurler-ring-spinning"
+    cue "taurus-ringhurler-arm-whipping"
+    cue "taurus-ringhurler-heel-turning"
 
-    // king's pillar charge
-    ability "asterius-charge" tags="melee heavy blunt natural" {
+    // Spins the iron ring once beside its cheek and lets it fly flat at whoever draws a bow, then steps behind the strikers.
+    ability "taurus-ringhurler-ring-throw" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=30 resolve=3 recovery=44
-        cost stamina=18
+        phases startup=13 resolve=1 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=3000 accuracy=-8 channel="blunt" {
+        effect "damage" scale=1500 accuracy=5 channel="slash" {
             on-hit {
-                effect "push" bands=1
+                effect "apply-status" "bleeding" ticks=20
             }
         }
-        telegraph at=0 cue="king-hoof-scrape" specificity=1
-        telegraph at=17 cue="king-horns-forward" specificity=3
+        telegraph at=0 cue="taurus-ringhurler-ring-spinning" specificity=1
+        telegraph at=7 cue="taurus-ringhurler-arm-whipping" specificity=2
         interrupt by="stagger"
-        cooldown 400
+        cooldown 160
+        aimable
     }
 
-    equipment "taurus-ringhurler-blade" slot="main-hand" integrity=100 {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "asterius-charge"
+    // Turns on its heel for the gully mouth the moment a blade gets past its ring, shouting the throwers to new footing.
+    ability "taurus-ringhurler-fall-back" tags="melee movement edged natural" {
+        intent "control" "single"
+        phases startup=7 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="taurus-ringhurler-heel-turning" specificity=1
+        cooldown 100
     }
 
-    // Watch asterius charge: its late tell is the safest moment to commit a dodge or counter.
-    species "taurus-ringhurler" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Taurus Ringhurler" {
-        attribute "might" 9
+    equipment "taurus-ringhurler-ring" slot="main-hand" integrity=100 {
+        weapon family="mace" power=4 channel="slash" penetration=250 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "taurus-ringhurler-ring-throw"
+        grants "taurus-ringhurler-fall-back"
+    }
+
+    // The spin beside the cheek is the throw: rush her while the ring spins and she will run, wait and the ring will find the bowman.
+    species "taurus-ringhurler" body="humanoid" doctrine="support" bulk=950 tags="taurus humanoid skirmisher" mirrors-monster="Taurus Ringhurler" {
+        attribute "might" 11
         attribute "agility" 11
         attribute "endurance" 9
-        attribute "perception" 10
+        attribute "perception" 11
         attribute "experience" 13
-        attribute "will" 9
+        attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
-        carries "taurus-ringhurler-blade"
-        carries "taurus-mail-sleeves"
+        carries "taurus-ringhurler-ring"
+        carries "windward-cap"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "king-hoof-scrape" "one hoof raking the floor"
-    term "cue" "king-horns-forward" "the horns leveling as the axe drops behind"
-    term "ability" "asterius-charge" "king's pillar charge"
-    term "equipment" "taurus-ringhurler-blade" "weapon"
+    term "cue" "taurus-ringhurler-ring-spinning" "the ring spinning up beside the cheek"
+    term "cue" "taurus-ringhurler-arm-whipping" "the arm whipping forward flat and low"
+    term "cue" "taurus-ringhurler-heel-turning" "the heel turning for the gully mouth"
+    term "ability" "taurus-ringhurler-ring-throw" "flat ring throw"
+    term "ability" "taurus-ringhurler-fall-back" "gully fallback"
+    term "equipment" "taurus-ringhurler-ring" "thrown iron ring"
     term "species" "taurus-ringhurler" "taurus ringhurler" plural="taurus ringhurlers"
 }

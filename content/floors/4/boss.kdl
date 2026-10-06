@@ -2,16 +2,16 @@
 // Wythege The Hippocampus, lord of floor 4. The floor lord of The Waterways. Its size and body plan make the breakable tail a raid objective rather than incidental damage.
 
 world {
-    pattern "Opening Measure (Wythege The Hippocampus)" {
+    pattern "Opening Measure" {
     }
 
-    pattern "Broken Rhythm (Wythege The Hippocampus)" {
+    pattern "Broken Rhythm" {
     }
 
-    pattern "Last Gate (Wythege The Hippocampus)" {
+    pattern "Last Gate" {
     }
 
-    pattern "False Pattern (Wythege The Hippocampus)" {
+    pattern "False Pattern" {
     }
 
     boss "Wythege The Hippocampus" {
@@ -21,9 +21,9 @@ world {
         recommended-power 3680
         xp 2000
         col 14720
-        phase 1 below-hp=1000 pattern="Opening Measure (Wythege The Hippocampus)" hp=4147
-        phase 2 below-hp=600 pattern="Broken Rhythm (Wythege The Hippocampus)" hp=3110
-        phase 3 below-hp=300 pattern="Last Gate (Wythege The Hippocampus)" hp=3110
+        phase 1 below-hp=1000 pattern="Opening Measure" hp=4147
+        phase 2 below-hp=600 pattern="Broken Rhythm" hp=3110
+        phase 3 below-hp=300 pattern="Last Gate" hp=3110
     }
 }
 
@@ -100,10 +100,10 @@ battle {
         phase below=1000 doctrine="wythege-the-hippocampus-phase-1"
         phase below=600 doctrine="wythege-the-hippocampus-phase-2" adds=1 per=5
         phase below=300 doctrine="wythege-the-hippocampus-phase-3" status="berserk"
-        pattern "Opening Measure (Wythege The Hippocampus)" tag="opening-measure-wythege-the-hippocampus"
-        pattern "Broken Rhythm (Wythege The Hippocampus)" tag="broken-rhythm-wythege-the-hippocampus"
-        pattern "Last Gate (Wythege The Hippocampus)" tag="last-gate-wythege-the-hippocampus"
-        pattern "False Pattern (Wythege The Hippocampus)" tag="false-pattern-wythege-the-hippocampus"
+        pattern "Opening Measure" tag="opening-measure"
+        pattern "Broken Rhythm" tag="broken-rhythm"
+        pattern "Last Gate" tag="last-gate"
+        pattern "False Pattern" tag="false-pattern"
         drop part="tail" item="Wythege Fin Spine"
     }
 }

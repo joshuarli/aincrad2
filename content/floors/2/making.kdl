@@ -1,0 +1,224 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 2 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "sting-salve" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Sting Salve" qty=2
+    difficulty 140
+    minutes 60
+    ingredient "Rock Cress" 3
+    ingredient "Salt" 1
+    in-book "Casks Above the Grass"
+}
+
+recipe "wind-tonic" {
+    craft "mixing"
+    station "still"
+    tier "uncommon"
+    makes "Wind Tonic" qty=2
+    difficulty 280
+    minutes 50
+    ingredient "White Clover Tips" 2
+    ingredient "Tea Leaf" 2
+    in-book "Casks Above the Grass"
+}
+
+recipe "rye-field-bind" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Rye Field Bind" qty=2
+    difficulty 120
+    minutes 90
+    fuel "fibre" 6
+    in-book "Four Corners in Leather"
+}
+
+recipe "mesa-slow-draught" {
+    craft "mixing"
+    station "still"
+    tier "uncommon"
+    makes "Mesa Slow Draught" qty=2
+    difficulty 320
+    minutes 80
+    ingredient "Puffball Buttons" 3
+    ingredient "Flour" 1
+    in-book "Casks Above the Grass"
+}
+
+recipe "hornet-smoke" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Hornet Smoke" qty=2
+    difficulty 130
+    minutes 40
+    ingredient "Puffball Buttons" 2
+    ingredient "Salt" 1
+    fuel "wood" 2
+    part "pot" 1
+    in-book "Casks Above the Grass"
+}
+
+recipe "windwasp-snare" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Windwasp Snare" qty=1
+    difficulty 150
+    minutes 90
+    fuel "fibre" 8
+    fuel "metal" 2
+    in-book "Four Corners in Leather"
+}
+
+recipe "make-mesa-plain-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Mesa Plain Sword" qty=1
+    difficulty 120
+    minutes 110
+    fuel "metal" 24
+    fuel "bone" 4
+    part "grip" 1
+    in-book "The Herdsman's Workshop"
+}
+
+recipe "make-mesa-plain-curved-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Mesa Plain Curved Sword" qty=1
+    difficulty 120
+    minutes 110
+    fuel "metal" 24
+    fuel "bone" 4
+    part "grip" 1
+    in-book "The Herdsman's Workshop"
+}
+
+recipe "make-mesa-plain-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Mesa Plain Knife" qty=1
+    difficulty 120
+    minutes 110
+    fuel "metal" 24
+    fuel "bone" 4
+    part "grip" 1
+    in-book "The Herdsman's Workshop"
+}
+
+recipe "make-mesa-plain-greataxe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Mesa Plain Greataxe" qty=1
+    difficulty 120
+    minutes 110
+    fuel "metal" 24
+    fuel "bone" 4
+    part "haft" 1
+    part "grip" 1
+    in-book "The Herdsman's Workshop"
+}
+
+recipe "make-mesa-plain-staff" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Mesa Plain Staff" qty=1
+    difficulty 120
+    minutes 110
+    fuel "metal" 24
+    fuel "bone" 4
+    part "haft" 1
+    part "grip" 1
+    in-book "The Herdsman's Workshop"
+}
+
+recipe "make-mesa-plain-halberd" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Mesa Plain Halberd" qty=1
+    difficulty 120
+    minutes 110
+    fuel "metal" 24
+    fuel "bone" 4
+    part "haft" 1
+    part "grip" 1
+    in-book "The Herdsman's Workshop"
+}
+
+recipe "make-mesa-plain-hammer" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Mesa Plain Hammer" qty=1
+    difficulty 120
+    minutes 110
+    fuel "metal" 24
+    fuel "bone" 4
+    part "haft" 1
+    part "grip" 1
+    in-book "The Herdsman's Workshop"
+}
+
+recipe "make-mesa-hide-bracers" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Mesa Hide Bracers" qty=1
+    difficulty 120
+    minutes 110
+    fuel "hide" 28
+    fuel "fibre" 12
+    part "fittings" 1
+    in-book "Four Corners in Leather"
+}
+
+recipe "make-mesa-plain-leggings" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Mesa Plain Leggings" qty=1
+    difficulty 120
+    minutes 110
+    fuel "hide" 28
+    fuel "fibre" 12
+    part "fittings" 1
+    in-book "Four Corners in Leather"
+}
+
+pages "Casks Above the Grass" {
+    teaches "sting-salve"
+    teaches "wind-tonic"
+    teaches "mesa-slow-draught"
+    teaches "hornet-smoke"
+}
+
+pages "Four Corners in Leather" {
+    teaches "rye-field-bind"
+    teaches "windwasp-snare"
+    teaches "make-mesa-hide-bracers"
+    teaches "make-mesa-plain-leggings"
+}
+
+pages "The Herdsman's Workshop" {
+    teaches "make-mesa-plain-sword"
+    teaches "make-mesa-plain-curved-sword"
+    teaches "make-mesa-plain-knife"
+    teaches "make-mesa-plain-greataxe"
+    teaches "make-mesa-plain-staff"
+    teaches "make-mesa-plain-halberd"
+    teaches "make-mesa-plain-hammer"
+}
+

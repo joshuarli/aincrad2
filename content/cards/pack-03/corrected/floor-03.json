@@ -105,14 +105,14 @@
       "rarity": "rare",
       "describe": "The queen's silk reservoir stays joined to a clean spinning lip only while her web-making parts remain uncrippled.",
       "from": {
-        "how": "drop",
+        "how": "boss-part",
         "id": "nephila-regina"
       },
       "harvest": {
         "part": "spinnerets",
         "state": "intact"
       },
-      "chance": 200,
+      "chance": 1000,
       "wanted_for": [
         "make-regina-thread-rapier",
         "make-grove-silk-greatsword"
@@ -2865,7 +2865,7 @@
       "card": "chest",
       "id": "mistwall-sewing-case",
       "floor": 3,
-      "zone": "mist-labyrinth",
+      "zone": "fogbound-ascent",
       "describe": "A sewing case was slid into the gap between an inner plank wall and the stone behind it.",
       "searching_min": 450,
       "loot": {
@@ -2907,7 +2907,7 @@
       "card": "chest",
       "id": "frontier-mending-cache",
       "floor": 3,
-      "zone": "mist-labyrinth",
+      "zone": "sanctum-stair",
       "describe": "The cache is tucked inside an overturned supply basket whose rotten bottom looks empty from above.",
       "searching_min": 660,
       "loot": {

@@ -1,72 +1,88 @@
 // Imported from content cards.
-// Jagged Worm. Jagged Worm belongs to the stone family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+// Jagged Worm. A stone-grey worm with a back like broken flint, that beds in the loose red scree of the gully. Meeting one is stepping on empty stones and finding them already moving.
 
 world {
     monster "Jagged Worm" {
         level 11
-        col-min 80
-        col-max 160
-        drop "Hornet Venom Sac" chance=650 quantity=1
+        col-min 95
+        col-max 140
         drop "Redstone Core" chance=250 quantity=1
     }
 }
 
 battle {
-    cue "king-axe-wide"
-    cue "king-hips-turn"
+    cue "jagged-worm-scree-shifting"
+    cue "jagged-worm-jaws-opening"
+    cue "jagged-worm-coils-tightening"
 
-    // double-axe sweep
-    ability "asterius-double-sweep" tags="melee area edged natural" {
-        intent "damage" "area"
-        phases startup=22 resolve=3 recovery=34
+    // Humps the scree once and uncoils out of it jaws wide, taking whoever kneels nearest before they can stand.
+    ability "jagged-worm-scree-lunge" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=26
         cost stamina=16
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=1450 accuracy=-4 channel="slash" {
+        selector "enemy"
+        effect "damage" scale=1700 channel="slash" {
             on-hit {
-                effect "drain" gauge="poise" amount=140
+                effect "apply-status" "bleeding" ticks=48
             }
         }
-        telegraph at=0 cue="king-axe-wide" specificity=1
-        telegraph at=14 cue="king-hips-turn" specificity=3
+        telegraph at=0 cue="jagged-worm-scree-shifting" specificity=1
+        telegraph at=9 cue="jagged-worm-jaws-opening" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        cooldown 180
+        aimable
     }
 
-    equipment "jagged-worm-fist" slot="natural" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-52
-        grants "asterius-double-sweep"
+    // Draws its coils tight under the slab and sets its jagged back to whatever comes, waiting out the blow.
+    ability "jagged-worm-coil-under" tags="melee counter edged natural" {
+        intent "defense"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=10
+        effect "apply-status" "guarding" ticks=2 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="jagged-worm-coils-tightening" specificity=1
+        cooldown 200
+    }
+
+    equipment "jagged-worm-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="slash" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "jagged-worm-scree-lunge"
+        grants "jagged-worm-coil-under"
     }
 
     equipment "jagged-worm-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 2
-            protection "pierce" 2
+            protection "slash" 4
+            protection "pierce" 4
             protection "blunt" 2
+            protection "fire" 1
         }
     }
 
-    // Watch asterius double sweep: its late tell is the safest moment to commit a dodge or counter.
-    species "jagged-worm" body="serpent" doctrine="cautious" bulk=1100 tags="serpent ambusher" mirrors-monster="Jagged Worm" {
-        attribute "might" 9
-        attribute "agility" 11
+    // Empty scree that shifts once is not empty: the sideways jaws are the lunge, and the tight coils under the slab mean it has no second strike in it.
+    species "jagged-worm" body="serpent" doctrine="skilled" bulk=800 tags="serpent ambusher" mirrors-monster="Jagged Worm" {
+        attribute "might" 11
+        attribute "agility" 8
         attribute "endurance" 9
-        attribute "perception" 10
+        attribute "perception" 9
         attribute "experience" 11
-        attribute "will" 9
+        attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
-        natural "jagged-worm-fist"
+        natural "jagged-worm-jaws"
         natural "jagged-worm-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "king-axe-wide" "the double axe drawn far to one side"
-    term "cue" "king-hips-turn" "the bull king's hips starting the broad turn"
-    term "ability" "asterius-double-sweep" "double-axe sweep"
-    term "equipment" "jagged-worm-fist" "stone limb"
+    term "cue" "jagged-worm-scree-shifting" "the loose scree shifting with nothing on it"
+    term "cue" "jagged-worm-jaws-opening" "the flat jaws opening sideways out of the stones"
+    term "cue" "jagged-worm-coils-tightening" "the coils drawing tight under the slabs"
+    term "ability" "jagged-worm-scree-lunge" "scree lunge"
+    term "ability" "jagged-worm-coil-under" "slab cover"
+    term "equipment" "jagged-worm-jaws" "flat jaws"
     term "species" "jagged-worm" "jagged worm" plural="jagged worms"
 }

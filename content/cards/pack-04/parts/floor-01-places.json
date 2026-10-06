@@ -1,0 +1,526 @@
+{
+ "part": "floor-01-places",
+ "cards": [
+  {
+   "card": "level",
+   "id": "town-watch-beat",
+   "name": "Town Watch Beat",
+   "floor": 1,
+   "labyrinth": "town-watch-beat",
+   "order": 1,
+   "level_min": 6,
+   "level_max": 8,
+   "stair_difficulty": 250,
+   "barred_by": null,
+   "describe": "The old town watch circuit runs through guardrooms and a roofed yard where the kobolds have stacked spear racks against the muster board. Lantern niches still hold stubs of tallow, and the sentries call the turns to one another down the corridor.",
+   "ground": [
+    "narrow",
+    "dark"
+   ],
+   "encounters": [
+    {
+     "monster": "ruin-kobold-sentry",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 100
+    }
+   ],
+   "encounters_per_hour": 3,
+   "chests": [
+    "old-mill-cellar",
+    "watch-post-strongbox"
+   ],
+   "holds": "The muster board still carries the watch rotation in chalk, and it shows which hours the stair landing goes unwatched."
+  },
+  {
+   "card": "level",
+   "id": "kobold-warrens",
+   "name": "Kobold Warrens",
+   "floor": 1,
+   "labyrinth": "town-watch-beat",
+   "order": 2,
+   "level_min": 7,
+   "level_max": 9,
+   "stair_difficulty": 290,
+   "barred_by": "rusk-the-chain-captain",
+   "describe": "Low barrack rooms open off a forge passage, with straw pallets laid shoulder to shoulder and blades hung from every lintel. The air smells of coal smoke and oiled leather, and the guards shift in pairs between the bunks and the door.",
+   "ground": [
+    "narrow",
+    "loose-footing"
+   ],
+   "encounters": [
+    {
+     "monster": "ruin-kobold-guard",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 100
+    }
+   ],
+   "encounters_per_hour": 3,
+   "chests": [
+    "warrens-forge-niche"
+   ],
+   "holds": "The forge niche draws air from the stair shaft, so its smoke marks the way up when the draught runs true."
+  },
+  {
+   "card": "level",
+   "id": "sunken-spider-den",
+   "name": "Sunken Spider Den",
+   "floor": 1,
+   "labyrinth": "town-watch-beat",
+   "order": 3,
+   "level_min": 8,
+   "level_max": 10,
+   "stair_difficulty": 340,
+   "barred_by": null,
+   "describe": "A warren floor that has dropped a man's height and half filled with black water, so that the old web anchors hang from the ceiling over it. Every step is heard two rooms away, and the troopers who hold it wade without lifting their feet.",
+   "ground": [
+    "dark",
+    "loose-footing"
+   ],
+   "encounters": [
+    {
+     "monster": "ruin-kobold-trooper",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 100
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "den-drowned-shelf",
+    "den-web-sack"
+   ],
+   "holds": "A dry ledge above the waterline at the north wall, reached by the web anchors, where a party can rest unseen."
+  },
+  {
+   "card": "level",
+   "id": "burrow-depths",
+   "name": "Burrow Depths",
+   "floor": 1,
+   "labyrinth": "town-watch-beat",
+   "order": 4,
+   "level_min": 9,
+   "level_max": 11,
+   "stair_difficulty": 380,
+   "barred_by": null,
+   "describe": "The warren floor gives way to dug earth shored with cart planks, dropping past the old foundations into cold seep. Vanguard pairs stand in the low cut where the ceiling presses a tall man to a stoop, and water runs in the wheel ruts underfoot.",
+   "ground": [
+    "narrow",
+    "deep-water"
+   ],
+   "encounters": [
+    {
+     "monster": "ruin-kobold-vanguard",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 100
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "depths-armour-stand"
+   ],
+   "holds": "A shored side cut behind the armour stand holds dry straw and a capped water jar that no patrol touches."
+  },
+  {
+   "card": "level",
+   "id": "drowned-gallery",
+   "name": "Drowned Gallery",
+   "floor": 1,
+   "labyrinth": "town-watch-beat",
+   "order": 5,
+   "level_min": 9,
+   "level_max": 11,
+   "stair_difficulty": 415,
+   "barred_by": null,
+   "describe": "A long store gallery with barred slits to the river, half ankle-deep where the bank has seeped through the wall. Mastiff kennels line the dry side in iron rings, and the weavers hang their sheets across the far arches where the light fails.",
+   "ground": [
+    "deep-water",
+    "dark"
+   ],
+   "encounters": [
+    {
+     "monster": "gutter-mastiff",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 40
+    },
+    {
+     "monster": "drowned-weaver",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 60
+    }
+   ],
+   "encounters_per_hour": 3,
+   "chests": [],
+   "holds": "The river slits flood at dusk, and a party that times the seep can wade the gallery when the mastiffs are moved to the dry pens."
+  },
+  {
+   "card": "level",
+   "id": "chain-store-vault",
+   "name": "Chain Store Vault",
+   "floor": 1,
+   "labyrinth": "town-watch-beat",
+   "order": 6,
+   "level_min": 10,
+   "level_max": 12,
+   "stair_difficulty": 455,
+   "barred_by": null,
+   "describe": "A square vault of chained coffers and weighing tables where the captain's tithe was counted and sealed. The sentinel guard sleeps in turns on the counting benches, and the mastiffs prowl the aisles between the iron-bound chests that never left.",
+   "ground": [
+    "narrow",
+    "dark",
+    "overlooked"
+   ],
+   "encounters": [
+    {
+     "monster": "ruin-kobold-sentinel",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 50
+    },
+    {
+     "monster": "gutter-mastiff",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 50
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [],
+   "holds": "One weighing table lifts on a loose pin to show the captain's tally marks, which give the true count of the vault guard."
+  },
+  {
+   "card": "level",
+   "id": "sunless-kennels",
+   "name": "Sunless Kennels",
+   "floor": 1,
+   "labyrinth": "town-watch-beat",
+   "order": 7,
+   "level_min": 10,
+   "level_max": 12,
+   "stair_difficulty": 490,
+   "barred_by": null,
+   "describe": "A warren of blind pens and feeding troughs below the vault, scoured out for the pack the kobolds feed on scraps. The trough water has gone black, and the weavers have strung their lines from pen to pen over the snapping below.",
+   "ground": [
+    "dark",
+    "loose-footing",
+    "narrow"
+   ],
+   "encounters": [
+    {
+     "monster": "gutter-mastiff",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 30
+    },
+    {
+     "monster": "drowned-weaver",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 40
+    },
+    {
+     "monster": "ruin-kobold-sentinel",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 4,
+   "chests": [],
+   "holds": "The feeding troughs share one sluice, and blocking it with a shield empties the pens toward the stairs."
+  },
+  {
+   "card": "level",
+   "id": "illfang-s-approach",
+   "name": "Illfang's Approach",
+   "floor": 1,
+   "labyrinth": "town-watch-beat",
+   "order": 8,
+   "level_min": 11,
+   "level_max": 12,
+   "stair_difficulty": 530,
+   "barred_by": null,
+   "describe": "A rising stair of cut stone that narrows to a single door of banded oak before Illfang's hall. The sentinels hold the steps in sight of the door, and the last landing looks straight down the stair to every torch that climbs it.",
+   "ground": [
+    "narrow",
+    "heights"
+   ],
+   "encounters": [
+    {
+     "monster": "ruin-kobold-sentinel",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 60
+    },
+    {
+     "monster": "drowned-weaver",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 40
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [],
+   "holds": "The oak door is never barred before the evening change of the guard, and the knock the sentinels answer is two short and one long."
+  },
+  {
+   "card": "creature-kinds",
+   "floor": 1,
+   "of": [
+    {
+     "creature": "rusk-the-chain-captain",
+     "kinds": [
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "gutter-mastiff",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "drowned-weaver",
+     "kinds": [
+      "spider"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "dwelling",
+   "id": "the-lamp-room",
+   "name": "The Lamp Room",
+   "floor": 1,
+   "zone": "town-of-beginnings",
+   "rung": "let-room",
+   "rent_weekly": 280,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [
+    "larder",
+    "view"
+   ],
+   "furnish_slots": 4,
+   "describe": "A spare room over a lamplighter's store on the square, with a window over the muster yard and oil kept trimmed day and night.",
+   "drawback": "The lamplighter comes up through the room to reach the roof ladder at dusk and again at dawn."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-scribe-s-spare-room",
+   "name": "The Scribe's Spare Room",
+   "floor": 1,
+   "zone": "town-of-beginnings",
+   "rung": "let-room",
+   "rent_weekly": 350,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "bench"
+   ],
+   "furnish_slots": 4,
+   "describe": "A scribe's spare room behind the record office, with leave to use his kitchen and his copying bench after hours.",
+   "drawback": "He takes pupils at the table from midday to supper, and the room is never quiet before the evening bell."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-carter-s-loft",
+   "name": "The Carter's Loft",
+   "floor": 1,
+   "zone": "town-of-beginnings",
+   "rung": "let-room",
+   "rent_weekly": 210,
+   "price": null,
+   "beds": 3,
+   "comfort": 2,
+   "features": [
+    "stable",
+    "garden"
+   ],
+   "furnish_slots": 3,
+   "describe": "A hayloft over a carter's stalls at the gate, with a patch of garden behind the yard and leave to keep one beast.",
+   "drawback": "The gate teams harness below from first light, and the loft floor shakes with every cart that rolls."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-well-court-house",
+   "name": "The Well Court House",
+   "floor": 1,
+   "zone": "town-of-beginnings",
+   "rung": "lease",
+   "rent_weekly": 1600,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "cellar",
+    "garden"
+   ],
+   "furnish_slots": 6,
+   "describe": "A whole stone house round a shared well court, with a dry cellar and room for five to drill in the yard.",
+   "drawback": "Four other houses draw from the same well, and the queue at the rope is longest at washing hour."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-commons-gallery-house",
+   "name": "The Commons Gallery House",
+   "floor": 1,
+   "zone": "town-of-beginnings",
+   "rung": "lease",
+   "rent_weekly": 1900,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "loom",
+    "shopfront",
+    "view"
+   ],
+   "furnish_slots": 6,
+   "describe": "A long gallery house on the commons with a shopfront counter and a loom left by the weaver who died in the square.",
+   "drawback": "The gallery faces the drill field, and every beginner's shouting carries straight through the shutters."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-moss-loft",
+   "name": "The Moss Loft",
+   "floor": 1,
+   "zone": "horunka",
+   "rung": "let-room",
+   "rent_weekly": 240,
+   "price": null,
+   "beds": 3,
+   "comfort": 2,
+   "features": [
+    "larder",
+    "curing-rack"
+   ],
+   "furnish_slots": 3,
+   "describe": "A loft over a hunter's smoke shed at the wood's edge, with a curing rack and a share of the larder's salt meat.",
+   "drawback": "The smoke from the shed rises through the floorboards, and all cloth kept there smells of it within a day."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-forester-s-spare-room",
+   "name": "The Forester's Spare Room",
+   "floor": 1,
+   "zone": "horunka",
+   "rung": "let-room",
+   "rent_weekly": 180,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [
+    "bench",
+    "garden"
+   ],
+   "furnish_slots": 3,
+   "describe": "A spare room in a forester's hut with a workbench under the eave and leave to dig in the bean rows.",
+   "drawback": "The hut stands an hour's walk from the village well, and water is carried up in pails."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-brookside-house",
+   "name": "The Brookside House",
+   "floor": 1,
+   "zone": "horunka",
+   "rung": "lease",
+   "rent_weekly": 1100,
+   "price": null,
+   "beds": 4,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "still",
+    "dock"
+   ],
+   "furnish_slots": 6,
+   "describe": "A low timber house where the brook meets the millrace, with a small still and a plank dock for washing and dipping.",
+   "drawback": "The floor stays damp through spring, and boots left by the door are wet by morning."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-roofer-s-loft",
+   "name": "The Roofer's Loft",
+   "floor": 1,
+   "zone": "tolbana",
+   "rung": "let-room",
+   "rent_weekly": 320,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "bath",
+    "bench"
+   ],
+   "furnish_slots": 4,
+   "describe": "A loft over a roofer's workshop two lanes from the labyrinth road, with a tin bath and first pick of offcut planks.",
+   "drawback": "The workshop saws and hammers from first bell, and rest in daylight needs wax for the ears."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-watch-stair-room",
+   "name": "The Watch Stair Room",
+   "floor": 1,
+   "zone": "tolbana",
+   "rung": "let-room",
+   "rent_weekly": 260,
+   "price": null,
+   "beds": 3,
+   "comfort": 2,
+   "features": [
+    "kitchen",
+    "cellar"
+   ],
+   "furnish_slots": 3,
+   "describe": "A stone room at the foot of the old watch stair, cool in summer, with leave to keep kit in the dry cellar.",
+   "drawback": "Parties muster on the stair at all hours, and their boots sound on the stone past midnight."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-ashpit-garret",
+   "name": "The Ashpit Garret",
+   "floor": 1,
+   "zone": "tolbana",
+   "rung": "let-room",
+   "rent_weekly": 150,
+   "price": null,
+   "beds": 1,
+   "comfort": 1,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 2,
+   "describe": "A one-bed garret under the eaves with a single shuttered window over the ashpit lane.",
+   "drawback": "No hearth, and the frost stands on the inside of the shutter through winter."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-tower-lane-house",
+   "name": "The Tower Lane House",
+   "floor": 1,
+   "zone": "tolbana",
+   "rung": "lease",
+   "rent_weekly": 2100,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "forge",
+    "shopfront",
+    "kitchen"
+   ],
+   "furnish_slots": 6,
+   "describe": "A tall corner house on Tower Lane with a working forge and a counter onto the street for mending.",
+   "drawback": "The forge is hired out three days a week, and the noise drives all talk indoors."
+  }
+ ]
+}

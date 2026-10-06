@@ -1,71 +1,91 @@
 // Imported from content cards.
-// Redstone Burrower. Redstone Burrower belongs to the stone family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+// Redstone Burrower. A red-plated digger that litters the gully with the stones it throws up behind it. Meeting one is kneeling at the spring pool and feeling the ground hump up between your hands.
 
 world {
     monster "Redstone Burrower" {
         level 13
-        col-min 80
-        col-max 160
-        drop "Hornet Venom Sac" chance=650 quantity=1
+        col-min 105
+        col-max 155
+        drop "Redstone Core" chance=300 quantity=1
+        drop "Highland Hide" chance=400 quantity=1
     }
 }
 
 battle {
-    cue "redstone-crouch"
-    cue "redstone-surge"
+    cue "redstone-burrower-ground-humping"
+    cue "redstone-burrower-claw-catching"
 
-    // stone-burst lunge
-    ability "redstone-burrow" tags="melee heavy blunt natural" {
-        intent "damage" "single"
-        phases startup=23 resolve=3 recovery=34
-        cost stamina=14
-        selector "enemy"
-        effect "damage" scale=2500 accuracy=-3 channel="blunt" {
+    // Humps the red earth up and comes out of it claws first under whoever kneels to dig, with the rest of the pack breaking ground beside it.
+    ability "redstone-burrower-burst-up" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="slash" {
             on-hit {
-                effect "apply-status" "off-balance" ticks=27
+                effect "apply-status" "slowed" ticks=18
             }
         }
-        telegraph at=0 cue="redstone-crouch" specificity=2
-        telegraph at=14 cue="redstone-surge" specificity=3
+        telegraph at=0 cue="redstone-burrower-ground-humping" specificity=2
         interrupt by="stagger"
-        cooldown 400
+        cooldown 250
     }
 
-    equipment "redstone-burrower-fist" slot="tusks" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-52
-        grants "redstone-burrow"
+    // Catches an ankle from its hole and hauls, to put whoever runs there face down in the stones.
+    ability "redstone-burrower-drag-down" tags="melee basic blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=9 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=15
+            }
+        }
+        telegraph at=0 cue="redstone-burrower-claw-catching" specificity=2
+        interrupt by="stagger"
+        cooldown 70
+    }
+
+    equipment "redstone-burrower-claw" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "redstone-burrower-burst-up"
+        grants "redstone-burrower-drag-down"
     }
 
     equipment "redstone-burrower-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 2
-            protection "pierce" 2
-            protection "blunt" 2
+            protection "slash" 5
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
         }
     }
 
-    // Watch redstone burrow: its late tell is the safest moment to commit a dodge or counter.
-    species "redstone-burrower" body="tusker" doctrine="guard-when-low" bulk=1100 tags="tusker guardian" mirrors-monster="Redstone Burrower" {
-        attribute "might" 11
-        attribute "agility" 9
+    // The hump is the burst and the ankle is the drag: stand up when the ground rises, and keep moving once it has your leg.
+    species "redstone-burrower" body="burrower" doctrine="wolf-pack" bulk=900 tags="beast burrower packhunter" mirrors-monster="Redstone Burrower" {
+        attribute "might" 12
+        attribute "agility" 8
         attribute "endurance" 11
-        attribute "perception" 9
+        attribute "perception" 10
         attribute "experience" 13
-        attribute "will" 9
+        attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
-        natural "redstone-burrower-fist"
+        natural "redstone-burrower-claw"
         natural "redstone-burrower-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "redstone-crouch" "the burrower flattening close to the stones"
-    term "cue" "redstone-surge" "loose stone kicking backward under its hind legs"
-    term "ability" "redstone-burrow" "stone-burst lunge"
-    term "equipment" "redstone-burrower-fist" "stone limb"
+    term "cue" "redstone-burrower-ground-humping" "the ground humping up between the stones"
+    term "cue" "redstone-burrower-claw-catching" "a claw catching sudden at an ankle"
+    term "ability" "redstone-burrower-burst-up" "red burst"
+    term "ability" "redstone-burrower-drag-down" "ankle drag"
+    term "equipment" "redstone-burrower-claw" "shovel claw"
     term "species" "redstone-burrower" "redstone burrower" plural="redstone burrowers"
 }

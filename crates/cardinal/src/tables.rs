@@ -309,7 +309,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "cast"=>{}
             "fare"=>fare::compile(source,ids,pack)?,
             // Read below, once every vendor has the stock it was declared with.
-            "shelf"=>{}
+            "shelf"|"pages"=>{}
             category if life::owns(category)=>life::compile(source,ids,pack)?,
             category if fighting::owns(category)=>fighting::compile(source,ids,pack)?,
             category if labyrinth::owns(category)=>labyrinth::compile(source,ids,pack)?,
@@ -348,6 +348,20 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             let item=ItemKindId(r.id("item",name)?);
             if vendor.stock.iter().any(|stock|stock.item==item) {return Err(source.error(format!("vendor {} already sells {name}",vendor.name)));}
             vendor.stock.push(VendorStockDef{item,price:property(&r,node,"price")?});
+        }
+    }
+    // Pages add to what a book declared elsewhere teaches, after the book's own recipes
+    // and in source order, so a file that brings new things to make can put how they are
+    // made in a book that is already there.
+    for source in nodes.iter().filter(|source|source.category()=="pages") {
+        let r=Reader{source,ids};
+        let item=ItemKindId(r.id("item",source.name()?)?);
+        let book=pack.books.iter_mut().find(|def|def.item==item).ok_or_else(||source.error("pages are of a book declared in this pack"))?;
+        for node in children(r.node()).iter().filter(|node|node.name()=="teaches") {
+            let name=string(node,0).ok_or_else(||source.error("teaches requires a recipe"))?;
+            let recipe=RecipeId(r.id("recipe",name)?);
+            if book.teaches.contains(&recipe) {return Err(source.error(format!("{} already teaches {name}",source.name()?)));}
+            book.teaches.push(recipe);
         }
     }
     life::finish(pack);
@@ -536,8 +550,14 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
         }
         for (start,end) in &location.tavern_sessions {if start>=end || *end>1440{return Err(fail("invalid tavern session"));}}
     }
-    // Removing the preceding tier must disconnect every deeper labyrinth tier.
-    let labyrinth:Vec<_>=pack.locations.iter().filter(|location|location.kind==LocationKind::Labyrinth && !pack.is_retired(location.id)).collect();
+    // Removing the preceding tier must disconnect every deeper labyrinth tier. Tiers follow
+    // one another as they are written, but for the levels of a declared labyrinth, which
+    // follow one another as it lists them wherever each is written.
+    let mut labyrinth:Vec<_>=pack.locations.iter().filter(|location|location.kind==LocationKind::Labyrinth && !pack.is_retired(location.id)).collect();
+    for def in &pack.labyrinths {
+        let slots:Vec<usize>=labyrinth.iter().enumerate().filter(|(_,location)|def.levels.iter().any(|level|level.location==location.id)).map(|(at,_)|at).collect();
+        for (slot,level) in slots.into_iter().zip(&def.levels) {labyrinth[slot]=&pack.locations[level.location.index()];}
+    }
     for pair in labyrinth.windows(2) {
         let blocked=pair[0].id;let target=pair[1].id;let mut visited=BTreeSet::from([pack.population.start]);loop {let previous=visited.len();for edge in pack.edges.iter().filter(|def|!pack.is_retired(def.id)) {if edge.from==blocked || edge.to==blocked {continue;}
         if visited.contains(&edge.from){visited.insert(edge.to);}
@@ -631,7 +651,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "cast"=>&["handle","real-name","tier","age","background","budget","comfort-food","weapon-type","temperament","trait","friend","starts","starts-with"],
         "boss"=>&["location","sentinel","reward","recommended-power","xp","col","phase"],
         "item"=>&["kind","rarity","attack","defense","per-plus","max-plus","durability","heal","buy-price","sell-price","weapon-type"],
-        "vendor"=>&["location","smith","stock"],"shelf"=>&["stock"],
+        "vendor"=>&["location","smith","stock"],"shelf"=>&["stock"],"pages"=>&["teaches"],
         "quest"=>&["location","needs","quantity","reward","teach"],
         "fact"=>&["args","value","truth","secrecy","news","decay-per-day","price","lie-allowed","track","floor","cap"],
         "drift"=>&["trait"],"curve"=>&["point"],"consideration"=>&["input","argument","curve","weight"],
@@ -646,7 +666,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "template"=>&["text","many"],"storylet"=>&["kind","anchor","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
         _=>&[]
     };
-    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit"];
+    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit","teaches"];
     // A population gives each weapon type its own share; an item is of one type.
     let shares=source.category()=="population";
     for entry in source.node.entries() {if let Some(property)=entry.name() && (property!="retired" || entry.value().as_bool().is_none() || !CATEGORIES.contains(&source.category())) {return Err(source.error("entities only accept a boolean retired property"));}}

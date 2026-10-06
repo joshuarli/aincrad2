@@ -1,72 +1,93 @@
 // Imported from content cards.
-// Fog Bat. Fog Bat belongs to the wolf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+// Fog Bat. A bat the size of a cloak-pin that roosts in the hollow beeches of the South Mistwood and hunts by sound in the standing fog. A flock of them falls on a walker like a dropped curtain, all claws and chattering, and is gone before a blade clears its sheath.
 
 world {
     monster "Fog Bat" {
         level 13
         col-min 128
-        col-max 256
-        drop "Mist Wolf Pelt" chance=650 quantity=1
+        col-max 200
+        drop "Glassweb Silk" chance=550 quantity=1
     }
 }
 
 battle {
-    status "blinded" tags="sight" {
-        duration 100
-        modifier stat="accuracy" kind="permille" amount=-320 category="sight"
-        modifier stat="perception" kind="stage" amount=-3 category="sight"
-    }
+    cue "fog-bat-wings-hushing"
+    cue "fog-bat-shape-falling"
+    cue "fog-bat-skitter-close"
+    cue "fog-bat-jaws-opening"
 
-    cue "false-buds-show"
-
-    // believed blossom burst
-    ability "false-nerius-bloom" tags="melee area pointed natural" {
-        intent "control" "area"
-        phases startup=24 resolve=3 recovery=34
-        cost stamina=12
-        selector "enemy" shape="row(front)"
-        effect "apply-status" "blinded" ticks=58
-        telegraph at=0 cue="black-branch-drawn" specificity=1
-        telegraph at=15 cue="false-buds-show" specificity=3
+    // Hushes its wings in the fog overhead and falls straight down with both hind claws out.
+    ability "fog-bat-fog-drop" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=32
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-5 channel="slash" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="fog-bat-wings-hushing" specificity=1
+        telegraph at=15 cue="fog-bat-shape-falling" specificity=2
         interrupt by="stagger"
         cooldown 300
     }
 
-    equipment "fog-bat-jaws" slot="jaws" natural=#true {
-        weapon family="wolf-jaws" power=4 channel="pierce" penetration=50 hands=0
+    // Lands on a shoulder or helm and hangs on by its claws while it bites for the soft place under the jaw.
+    ability "fog-bat-cling-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="fog-bat-skitter-close" specificity=2
+        telegraph at=8 cue="fog-bat-jaws-opening" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "fog-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=150 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
-        grants "false-nerius-bloom"
+        grants "fog-bat-fog-drop"
+        grants "fog-bat-cling-bite"
     }
 
     equipment "fog-bat-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 3
+            protection "slash" 1
             protection "pierce" 2
-            protection "blunt" 3
         }
     }
 
-    // Watch false nerius bloom: its late tell is the safest moment to commit a dodge or counter.
-    species "fog-bat" body="bat" doctrine="bold" bulk=500 tags="bat swarm" mirrors-monster="Fog Bat" {
-        attribute "might" 9
-        attribute "agility" 9
-        attribute "endurance" 9
-        attribute "perception" 9
+    // When the wing-beats hush overhead, cover your head: the drop is already falling.
+    species "fog-bat" body="bat" doctrine="mob" bulk=400 tags="bat swarm" mirrors-monster="Fog Bat" {
+        attribute "might" 5
+        attribute "agility" 14
+        attribute "endurance" 4
+        attribute "perception" 13
         attribute "experience" 13
-        attribute "will" 9
+        attribute "will" 5
         gauges "blood" "stamina" "shock" "poise"
-        natural "fog-bat-jaws"
+        natural "fog-bat-fangs"
         natural "fog-bat-hide"
         ability "advance"
     }
 }
 
 text {
-    term "status" "blinded" "unable to see cleanly"
-    term "cue" "false-buds-show" "pale false buds seeming to gather along the branch"
-    term "ability" "false-nerius-bloom" "believed blossom burst"
-    term "equipment" "fog-bat-jaws" "jaws"
+    term "cue" "fog-bat-wings-hushing" "the wing-beats hushing overhead"
+    term "cue" "fog-bat-shape-falling" "a shape detaching from the fog above"
+    term "cue" "fog-bat-skitter-close" "a dry skittering suddenly close"
+    term "cue" "fog-bat-jaws-opening" "the jaws gaping beside the ear"
+    term "ability" "fog-bat-fog-drop" "drop out of the fog"
+    term "ability" "fog-bat-cling-bite" "clinging bite"
+    term "equipment" "fog-bat-fangs" "fangs"
     term "species" "fog-bat" "fog bat" plural="fog bats"
 }

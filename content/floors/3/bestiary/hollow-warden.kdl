@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Hollow Warden. A rotted trunk given will, hollow as a drum, that keeps the moonroot grove and the tower's dark corners. It catches whatever wanders in and holds it inside itself, patient as rot, until the struggling stops.
+
+world {
+    monster "Hollow Warden" {
+        level 20
+        col-min 190
+        col-max 256
+        drop "Ironbark Knot" chance=350 quantity=1
+        drop "Glassweb Silk" chance=450 quantity=1
+    }
+}
+
+battle {
+    cue "hollow-warden-trunk-gaping"
+    cue "hollow-warden-roots-closing"
+    cue "hollow-warden-floor-crawling"
+    cue "hollow-warden-vine-tightening"
+
+    // Opens its rotted trunk like a door and folds it shut round whoever stands nearest, squeezing with root and dead wood.
+    ability "hollow-warden-hollow-crush" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=23 resolve=3 recovery=33
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=40
+            }
+        }
+        telegraph at=0 cue="hollow-warden-trunk-gaping" specificity=2
+        telegraph at=14 cue="hollow-warden-roots-closing" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Sends one old root crawling silent across the floor to wind the ankle, then hauls the leg out from under.
+    ability "hollow-warden-root-drag" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=27
+            }
+        }
+        telegraph at=0 cue="hollow-warden-floor-crawling" specificity=1
+        telegraph at=10 cue="hollow-warden-vine-tightening" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "hollow-warden-limb" slot="jaws" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+        grants "hollow-warden-hollow-crush"
+        grants "hollow-warden-root-drag"
+    }
+
+    equipment "hollow-warden-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    // Do not let it fold you in: once the root-cage closes, no one has ever cut their way out in time.
+    species "hollow-warden" body="plant" doctrine="mob" bulk=2200 tags="plant guardian" mirrors-monster="Hollow Warden" {
+        attribute "might" 15
+        attribute "agility" 6
+        attribute "endurance" 15
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hollow-warden-limb"
+        natural "hollow-warden-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hollow-warden-trunk-gaping" "the hollow trunk gaping wider"
+    term "cue" "hollow-warden-roots-closing" "the root-cage closing round the legs"
+    term "cue" "hollow-warden-floor-crawling" "old roots crawling across the floor"
+    term "cue" "hollow-warden-vine-tightening" "a root tightening round the ankle"
+    term "ability" "hollow-warden-hollow-crush" "embrace of the hollow"
+    term "ability" "hollow-warden-root-drag" "drag of the old roots"
+    term "equipment" "hollow-warden-limb" "limb"
+    term "species" "hollow-warden" "hollow warden" plural="hollow wardens"
+}

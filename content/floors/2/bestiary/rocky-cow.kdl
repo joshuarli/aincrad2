@@ -1,42 +1,57 @@
 // Imported from content cards.
-// Rocky Cow. Rocky Cow belongs to the herd family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+// Rocky Cow. A dun range cow gone half wild on the south pasture, its horns blunted from years of rubbing the same stones. Meeting one is meeting forty, shoulder to shoulder in knee-high grass with no cover anywhere.
 
 world {
     monster "Rocky Cow" {
         level 9
         col-min 80
-        col-max 160
-        drop "Highland Hide" chance=650 quantity=1
-        drop "Ox Horn" chance=500 quantity=1
+        col-max 120
+        drop "Highland Hide" chance=600 quantity=1
     }
 }
 
 battle {
-    cue "horns-held-low"
-    cue "horns-lifting"
+    cue "rocky-cow-head-dropping"
+    cue "rocky-cow-tail-rising"
 
-    // upward horn hook
-    ability "mesa-hook" tags="melee heavy pointed natural" {
+    // Drops its head sideways and throws it up into whoever stands at its shoulder.
+    ability "rocky-cow-head-swing" tags="melee aimed blunt natural" {
         intent "damage" "single"
-        phases startup=21 resolve=2 recovery=32
-        cost stamina=13
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
         selector "enemy"
-        effect "damage" scale=2450 accuracy=-2 channel="pierce" {
+        effect "damage" scale=1000 channel="blunt" {
             on-hit {
-                effect "apply-status" "staggered" ticks=10
+                effect "drain" gauge="poise" amount=5
             }
         }
-        telegraph at=0 cue="horns-held-low" specificity=2
-        telegraph at=13 cue="horns-lifting" specificity=3
+        telegraph at=0 cue="rocky-cow-head-dropping" specificity=1
         interrupt by="stagger"
-        cooldown 400
+        cooldown 60
         aimable
     }
 
-    equipment "rocky-cow-horn" slot="horns" natural=#true {
-        weapon family="horn" power=4 channel="pierce" penetration=100 hands=0
+    // Lifts its knotted tail clear over its back and lashes whoever crowds behind it.
+    ability "rocky-cow-tail-lash" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=20
+            }
+        }
+        telegraph at=4 cue="rocky-cow-tail-rising" specificity=2
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    equipment "rocky-cow-horns" slot="horns" natural=#true {
+        weapon family="horn" power=3 channel="pierce" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "mesa-hook"
+        grants "rocky-cow-head-swing"
+        grants "rocky-cow-tail-lash"
     }
 
     equipment "rocky-cow-hide" slot="hide" natural=#true {
@@ -45,29 +60,30 @@ battle {
             covers "limb" 700
             protection "slash" 2
             protection "pierce" 2
-            protection "blunt" 2
+            protection "blunt" 3
         }
     }
 
-    // Watch mesa hook: its late tell is the safest moment to commit a dodge or counter.
-    species "rocky-cow" body="ox" doctrine="bold" bulk=2600 tags="ox fodder" mirrors-monster="Rocky Cow" {
+    // It means the head, not the feet: a head dropping sideways is a swing coming, and crowding behind it earns the tail.
+    species "rocky-cow" body="ox" doctrine="guard-when-low" bulk=2500 tags="beast ox fodder" mirrors-monster="Rocky Cow" {
         attribute "might" 9
-        attribute "agility" 9
+        attribute "agility" 6
         attribute "endurance" 9
-        attribute "perception" 9
+        attribute "perception" 6
         attribute "experience" 9
-        attribute "will" 9
+        attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
-        natural "rocky-cow-horn"
+        natural "rocky-cow-horns"
         natural "rocky-cow-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "horns-held-low" "the horns held low and slightly aside"
-    term "cue" "horns-lifting" "the neck starting a violent upward lift"
-    term "ability" "mesa-hook" "upward horn hook"
-    term "equipment" "rocky-cow-horn" "horns"
+    term "cue" "rocky-cow-head-dropping" "the head dropping to one side"
+    term "cue" "rocky-cow-tail-rising" "the tail rising clear over the back"
+    term "ability" "rocky-cow-head-swing" "head swing"
+    term "ability" "rocky-cow-tail-lash" "tail lash"
+    term "equipment" "rocky-cow-horns" "blunt horns"
     term "species" "rocky-cow" "rocky cow" plural="rocky cows"
 }

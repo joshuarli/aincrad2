@@ -730,7 +730,7 @@ battle {
     }
 
     equipment "cleft-crown-greataxe" slot="main-hand" integrity=212 encumbrance=8 tags="able-to-parry" mirrors-item="Cleft Crown Greataxe" {
-        weapon family="greataxe" power=31 channel="slash" penetration=290 reach=1 hands=2 block=5
+        weapon family="greataxe" power=29 channel="slash" penetration=290 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 }

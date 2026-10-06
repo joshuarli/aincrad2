@@ -65,22 +65,6 @@ world {
         describe "Routine healing for this floor's hunting routes."
     }
 
-    // Carried for the floor's common disabling injuries.
-    item "Antivenom Paste" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 256
-        sell-price 83
-    }
-
-    // A short combat tonic used before difficult pulls.
-    item "Clear-Sight Tonic" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 320
-        sell-price 96
-    }
-
     // Quest proof tied to the floor's guarded routes.
     item "Split Banner Token" {
         rarity "uncommon"
@@ -209,6 +193,110 @@ world {
         sell-price 205
     }
 
+    // A black fang of the spider queen set as a blade, light in the hand and still faintly warm from her venom.
+    item "Regina Fang Blade" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 54
+        per-plus 4
+        max-plus 5
+        durability 210
+        buy-price 0
+        sell-price 800
+    }
+
+    // A plain straight blade oiled against the damp, with a beech grip that swells tight in wet air.
+    item "Fogbound Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 192
+        buy-price 384
+        sell-price 128
+    }
+
+    // A short narrow knife ground for slipping between bark plates and spider joints.
+    item "Mist Thorn Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 205
+        buy-price 399
+        sell-price 133
+    }
+
+    // A knotty root burl bound with iron bands, heavy at the head and plain at the haft.
+    item "Root Knob Mace" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 198
+        buy-price 414
+        sell-price 138
+    }
+
+    // A long mist-grey blade that needs both hands under dripping branches, balanced a finger past the guard.
+    item "Mistfall Greatsword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 218
+        buy-price 432
+        sell-price 144
+    }
+
+    // A broad wedge of a head on a blackwood haft, made for felling saplings and whatever walks like one.
+    item "Fogsplit Greataxe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 224
+        buy-price 450
+        sell-price 150
+    }
+
+    // A spear head with an axe blade behind it, long enough to keep a wolf from closing in the fog.
+    item "Mist Glade Halberd" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 210
+        buy-price 465
+        sell-price 155
+    }
+
+    // A single down-curved beak on a short haft, pointed for punching through bark and chitin.
+    item "Grove Thorn War Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 201
+        buy-price 480
+        sell-price 160
+    }
+
     // Regional cloth protection made for the hazards of Floor 3.
     item "Mist Hood" {
         rarity "common"
@@ -259,6 +347,26 @@ world {
         sell-price 629
     }
 
+    // Wolf-hide bracers cured in wood smoke, laced tight so web strands slide off the forearm.
+    item "Fog Cured Bracers" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 204
+        buy-price 1296
+        sell-price 432
+    }
+
+    // Thick uncured hide leggings waxed against bog water, cut full for stepping over roots.
+    item "Root Hide Leggings" {
+        rarity "common"
+        kind "armor"
+        defense 18
+        durability 210
+        buy-price 1422
+        sell-price 474
+    }
+
 }
 
 battle {    item "mist-draught" ability="drink-draught" mirrors-item="Mist Draught"
@@ -300,6 +408,45 @@ battle {    item "mist-draught" ability="drink-draught" mirrors-item="Mist Draug
     equipment "nerius-cleaver" slot="main-hand" integrity=228 encumbrance=12 mirrors-item="Nerius Cleaver" {
         weapon family="greataxe" power=23 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
+    }
+
+    equipment "regina-fang-blade" slot="main-hand" integrity=210 encumbrance=4 mirrors-item="Regina Fang Blade" {
+        weapon family="knife" power=19 channel="pierce" penetration=300 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "fogbound-sword" slot="main-hand" integrity=192 encumbrance=5 mirrors-item="Fogbound Sword" {
+        weapon family="sword" power=17 channel="slash" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "mist-thorn-knife" slot="main-hand" integrity=205 encumbrance=2 mirrors-item="Mist Thorn Knife" {
+        weapon family="knife" power=17 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=6
+    }
+
+    equipment "root-knob-mace" slot="main-hand" integrity=198 encumbrance=6 mirrors-item="Root Knob Mace" {
+        weapon family="mace" power=17 channel="blunt" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "mistfall-greatsword" slot="main-hand" integrity=218 encumbrance=10 mirrors-item="Mistfall Greatsword" {
+        weapon family="greatsword" power=19 channel="slash" penetration=180 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "fogsplit-greataxe" slot="main-hand" integrity=224 encumbrance=12 mirrors-item="Fogsplit Greataxe" {
+        weapon family="greataxe" power=19 channel="slash" penetration=200 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-4
+    }
+
+    equipment "mist-glade-halberd" slot="main-hand" integrity=210 encumbrance=9 mirrors-item="Mist Glade Halberd" {
+        weapon family="halberd" power=18 channel="slash" penetration=240 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "grove-thorn-war-pick" slot="main-hand" integrity=201 encumbrance=5 mirrors-item="Grove Thorn War Pick" {
+        weapon family="war-pick" power=17 channel="pierce" penetration=300 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
     }
 
     equipment "mist-hood" slot="head" integrity=194 encumbrance=3 mirrors-item="Mist Hood" {
@@ -352,6 +499,25 @@ battle {    item "mist-draught" ability="drink-draught" mirrors-item="Mist Draug
             protection "fire" 1
         }
     }
+
+    equipment "fog-cured-bracers" slot="arms" integrity=204 encumbrance=4 mirrors-item="Fog Cured Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "root-hide-leggings" slot="legs" integrity=210 encumbrance=6 mirrors-item="Root Hide Leggings" {
+        armor layer=1 {
+            covers "leg" 820
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
 }
 
 text {
@@ -363,9 +529,19 @@ text {
     term "equipment" "blackbark-maul" "Blackbark Maul"
     term "equipment" "sentinel-greatsword" "Sentinel Greatsword"
     term "equipment" "nerius-cleaver" "Nerius Cleaver"
+    term "equipment" "regina-fang-blade" "Regina Fang Blade"
+    term "equipment" "fogbound-sword" "Fogbound Sword"
+    term "equipment" "mist-thorn-knife" "Mist Thorn Knife"
+    term "equipment" "root-knob-mace" "Root Knob Mace"
+    term "equipment" "mistfall-greatsword" "Mistfall Greatsword"
+    term "equipment" "fogsplit-greataxe" "Fogsplit Greataxe"
+    term "equipment" "mist-glade-halberd" "Mist Glade Halberd"
+    term "equipment" "grove-thorn-war-pick" "Grove Thorn War Pick"
     term "equipment" "mist-hood" "Mist Hood"
     term "equipment" "wolfhide-coat" "Wolfhide Coat"
     term "equipment" "glassweb-bracers" "Glassweb Bracers"
     term "equipment" "elf-mail-chausses" "Elf Mail Chausses"
     term "equipment" "barkward-cloak" "Barkward Cloak"
+    term "equipment" "fog-cured-bracers" "Fog Cured Bracers"
+    term "equipment" "root-hide-leggings" "Root Hide Leggings"
 }

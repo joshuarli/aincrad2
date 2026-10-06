@@ -227,7 +227,7 @@ chest "bullbous-grain-chest" {
 }
 
 chest "lapis-die-coffer" {
-    location "Lapis Labyrinth"
+    location "Wind Shaft Stairs"
     describe "A metalworker's die lies below a tray of useless cracked rings in the coffer's second compartment."
     searching-min 620
     key "Lapis Rivet Die"
@@ -235,7 +235,7 @@ chest "lapis-die-coffer" {
 }
 
 chest "throneward-supply-box" {
-    location "Lapis Labyrinth"
+    location "Throne Approach"
     describe "The last supply box before the throne passage sits behind a stone panel shaped like an ordinary buttress."
     searching-min 790
     gear "Horn Ferrule Spear"

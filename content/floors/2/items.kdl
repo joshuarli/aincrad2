@@ -65,22 +65,6 @@ world {
         describe "Routine healing for this floor's hunting routes."
     }
 
-    // Carried for the floor's common disabling injuries.
-    item "Sting Salve" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 160
-        sell-price 52
-    }
-
-    // A short combat tonic used before difficult pulls.
-    item "Wind Tonic" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 200
-        sell-price 60
-    }
-
     // Quest proof tied to the floor's guarded routes.
     item "Cracked Taurus Seal" {
         rarity "uncommon"
@@ -209,6 +193,110 @@ world {
         sell-price 128
     }
 
+    // A maul headed with one horn of Bullbous Bow, heavy enough that the swing finishes what the aim begins.
+    item "Bullbous Horn Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 46
+        per-plus 4
+        max-plus 5
+        durability 180
+        buy-price 0
+        sell-price 520
+    }
+
+    // A straight urbus-forged blade with a horn grip, made for close work among cattle that shy at anything bright.
+    item "Mesa Plain Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 38
+        per-plus 4
+        max-plus 5
+        durability 180
+        buy-price 270
+        sell-price 90
+    }
+
+    // A short curved blade that rides high on the hip so it clears the stirrup when a herder mounts in a hurry.
+    item "Mesa Plain Curved Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 38
+        per-plus 4
+        max-plus 5
+        durability 176
+        buy-price 276
+        sell-price 92
+    }
+
+    // A plain skinning knife with a juniper handle, sold to herders who need it for calves, rope and meals in that order.
+    item "Mesa Plain Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 38
+        per-plus 4
+        max-plus 5
+        durability 164
+        buy-price 240
+        sell-price 80
+    }
+
+    // A heavy two-handed axe with a redstone-weighted poll, balanced for felling juniper and splitting cordwood.
+    item "Mesa Plain Greataxe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 38
+        per-plus 4
+        max-plus 5
+        durability 196
+        buy-price 300
+        sell-price 100
+    }
+
+    // A shoulder-high shaft of seasoned mesa oak, shod at both ends against the loose stone of the gully paths.
+    item "Mesa Plain Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 38
+        per-plus 4
+        max-plus 5
+        durability 168
+        buy-price 252
+        sell-price 84
+    }
+
+    // A long-hafted head with an ox-tongue point, meant to keep a charging beast at the length of the shaft.
+    item "Mesa Plain Halberd" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 38
+        per-plus 4
+        max-plus 5
+        durability 188
+        buy-price 288
+        sell-price 96
+    }
+
+    // A square-faced hammer with a hide-wrapped haft, made for driving fence pins and denting horn plate.
+    item "Mesa Plain Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 38
+        per-plus 4
+        max-plus 5
+        durability 184
+        buy-price 264
+        sell-price 88
+    }
+
     // Regional leather protection made for the hazards of Floor 2.
     item "Windward Cap" {
         rarity "common"
@@ -259,6 +347,26 @@ world {
         sell-price 393
     }
 
+    // Layered ox hide sewn with horn toggles, cut to turn a grazing horn without catching on rope.
+    item "Mesa Hide Bracers" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 172
+        buy-price 840
+        sell-price 280
+    }
+
+    // Soft highland leather worked with mutton fat against the gully dust, loose enough to ride in and walk out of.
+    item "Mesa Plain Leggings" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 178
+        buy-price 900
+        sell-price 300
+    }
+
 }
 
 battle {    item "highland-draught" ability="drink-draught" mirrors-item="Highland Draught"
@@ -299,6 +407,44 @@ battle {    item "highland-draught" ability="drink-draught" mirrors-item="Highla
     equipment "kingbreaker-axe" slot="main-hand" integrity=206 encumbrance=12 mirrors-item="Kingbreaker Axe" {
         weapon family="greataxe" power=21 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
+    }
+
+    equipment "bullbous-horn-maul" slot="main-hand" integrity=180 encumbrance=8 mirrors-item="Bullbous Horn Maul" {
+        weapon family="hammer" power=17 channel="blunt" penetration=250 reach=0 hands=1 block=7
+    }
+
+    equipment "mesa-plain-sword" slot="main-hand" integrity=180 encumbrance=5 mirrors-item="Mesa Plain Sword" {
+        weapon family="sword" power=15 channel="slash" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "mesa-plain-curved-sword" slot="main-hand" integrity=176 encumbrance=4 mirrors-item="Mesa Plain Curved Sword" {
+        weapon family="curved-sword" power=14 channel="slash" penetration=100 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "mesa-plain-knife" slot="main-hand" integrity=164 encumbrance=2 mirrors-item="Mesa Plain Knife" {
+        weapon family="knife" power=15 channel="pierce" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "mesa-plain-greataxe" slot="main-hand" integrity=196 encumbrance=11 mirrors-item="Mesa Plain Greataxe" {
+        weapon family="greataxe" power=17 channel="slash" penetration=80 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-5
+    }
+
+    equipment "mesa-plain-staff" slot="main-hand" integrity=168 encumbrance=6 mirrors-item="Mesa Plain Staff" {
+        weapon family="staff" power=15 channel="blunt" penetration=0 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "mesa-plain-halberd" slot="main-hand" integrity=188 encumbrance=9 mirrors-item="Mesa Plain Halberd" {
+        weapon family="halberd" power=16 channel="pierce" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "mesa-plain-hammer" slot="main-hand" integrity=184 encumbrance=8 mirrors-item="Mesa Plain Hammer" {
+        weapon family="hammer" power=15 channel="blunt" penetration=60 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-3
     }
 
     equipment "windward-cap" slot="head" integrity=166 encumbrance=3 mirrors-item="Windward Cap" {
@@ -351,6 +497,25 @@ battle {    item "highland-draught" ability="drink-draught" mirrors-item="Highla
             protection "fire" 1
         }
     }
+
+    equipment "mesa-hide-bracers" slot="arms" integrity=172 encumbrance=4 mirrors-item="Mesa Hide Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "mesa-plain-leggings" slot="legs" integrity=178 encumbrance=5 mirrors-item="Mesa Plain Leggings" {
+        armor layer=1 {
+            covers "leg" 820
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
 }
 
 text {
@@ -362,9 +527,19 @@ text {
     term "equipment" "taurus-pick" "Taurus Pick"
     term "equipment" "gale-staff" "Gale Staff"
     term "equipment" "kingbreaker-axe" "Kingbreaker Axe"
+    term "equipment" "bullbous-horn-maul" "Bullbous Horn Maul"
+    term "equipment" "mesa-plain-sword" "Mesa Plain Sword"
+    term "equipment" "mesa-plain-curved-sword" "Mesa Plain Curved Sword"
+    term "equipment" "mesa-plain-knife" "Mesa Plain Knife"
+    term "equipment" "mesa-plain-greataxe" "Mesa Plain Greataxe"
+    term "equipment" "mesa-plain-staff" "Mesa Plain Staff"
+    term "equipment" "mesa-plain-halberd" "Mesa Plain Halberd"
+    term "equipment" "mesa-plain-hammer" "Mesa Plain Hammer"
     term "equipment" "windward-cap" "Windward Cap"
     term "equipment" "highland-jerkin" "Highland Jerkin"
     term "equipment" "taurus-mail-sleeves" "Taurus Mail Sleeves"
     term "equipment" "redstone-greaves" "Redstone Greaves"
     term "equipment" "mesa-guard" "Mesa Guard"
+    term "equipment" "mesa-hide-bracers" "Mesa Hide Bracers"
+    term "equipment" "mesa-plain-leggings" "Mesa Plain Leggings"
 }

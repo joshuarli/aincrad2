@@ -1,0 +1,165 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 1 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "The Lamp Room" {
+    location "Town of Beginnings"
+    rung "let-room"
+    rent-weekly 280
+    beds 2
+    comfort 3
+    feature "larder"
+    feature "view"
+    furnish-slots 4
+    describe "A spare room over a lamplighter's store on the square, with a window over the muster yard and oil kept trimmed day and night."
+    drawback "The lamplighter comes up through the room to reach the roof ladder at dusk and again at dawn."
+}
+
+dwelling "The Scribe's Spare Room" {
+    location "Town of Beginnings"
+    rung "let-room"
+    rent-weekly 350
+    beds 3
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    furnish-slots 4
+    describe "A scribe's spare room behind the record office, with leave to use his kitchen and his copying bench after hours."
+    drawback "He takes pupils at the table from midday to supper, and the room is never quiet before the evening bell."
+}
+
+dwelling "The Carter's Loft" {
+    location "Town of Beginnings"
+    rung "let-room"
+    rent-weekly 210
+    beds 3
+    comfort 2
+    feature "stable"
+    feature "garden"
+    furnish-slots 3
+    describe "A hayloft over a carter's stalls at the gate, with a patch of garden behind the yard and leave to keep one beast."
+    drawback "The gate teams harness below from first light, and the loft floor shakes with every cart that rolls."
+}
+
+dwelling "The Well Court House" {
+    location "Town of Beginnings"
+    rung "lease"
+    rent-weekly 1600
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "A whole stone house round a shared well court, with a dry cellar and room for five to drill in the yard."
+    drawback "Four other houses draw from the same well, and the queue at the rope is longest at washing hour."
+}
+
+dwelling "The Commons Gallery House" {
+    location "Town of Beginnings"
+    rung "lease"
+    rent-weekly 1900
+    beds 5
+    comfort 3
+    feature "loom"
+    feature "shopfront"
+    feature "view"
+    furnish-slots 6
+    describe "A long gallery house on the commons with a shopfront counter and a loom left by the weaver who died in the square."
+    drawback "The gallery faces the drill field, and every beginner's shouting carries straight through the shutters."
+}
+
+dwelling "The Moss Loft" {
+    location "Horunka"
+    rung "let-room"
+    rent-weekly 240
+    beds 3
+    comfort 2
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A loft over a hunter's smoke shed at the wood's edge, with a curing rack and a share of the larder's salt meat."
+    drawback "The smoke from the shed rises through the floorboards, and all cloth kept there smells of it within a day."
+}
+
+dwelling "The Forester's Spare Room" {
+    location "Horunka"
+    rung "let-room"
+    rent-weekly 180
+    beds 2
+    comfort 2
+    feature "bench"
+    feature "garden"
+    furnish-slots 3
+    describe "A spare room in a forester's hut with a workbench under the eave and leave to dig in the bean rows."
+    drawback "The hut stands an hour's walk from the village well, and water is carried up in pails."
+}
+
+dwelling "The Brookside House" {
+    location "Horunka"
+    rung "lease"
+    rent-weekly 1100
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "still"
+    feature "dock"
+    furnish-slots 6
+    describe "A low timber house where the brook meets the millrace, with a small still and a plank dock for washing and dipping."
+    drawback "The floor stays damp through spring, and boots left by the door are wet by morning."
+}
+
+dwelling "The Roofer's Loft" {
+    location "Tolbana"
+    rung "let-room"
+    rent-weekly 320
+    beds 3
+    comfort 3
+    feature "bath"
+    feature "bench"
+    furnish-slots 4
+    describe "A loft over a roofer's workshop two lanes from the labyrinth road, with a tin bath and first pick of offcut planks."
+    drawback "The workshop saws and hammers from first bell, and rest in daylight needs wax for the ears."
+}
+
+dwelling "The Watch Stair Room" {
+    location "Tolbana"
+    rung "let-room"
+    rent-weekly 260
+    beds 3
+    comfort 2
+    feature "kitchen"
+    feature "cellar"
+    furnish-slots 3
+    describe "A stone room at the foot of the old watch stair, cool in summer, with leave to keep kit in the dry cellar."
+    drawback "Parties muster on the stair at all hours, and their boots sound on the stone past midnight."
+}
+
+dwelling "The Ashpit Garret" {
+    location "Tolbana"
+    rung "let-room"
+    rent-weekly 150
+    beds 1
+    comfort 1
+    feature "view"
+    furnish-slots 2
+    describe "A one-bed garret under the eaves with a single shuttered window over the ashpit lane."
+    drawback "No hearth, and the frost stands on the inside of the shutter through winter."
+}
+
+dwelling "The Tower Lane House" {
+    location "Tolbana"
+    rung "lease"
+    rent-weekly 2100
+    beds 6
+    comfort 3
+    feature "forge"
+    feature "shopfront"
+    feature "kitchen"
+    furnish-slots 6
+    describe "A tall corner house on Tower Lane with a working forge and a counter onto the street for mending."
+    drawback "The forge is hired out three days a week, and the noise drives all talk indoors."
+}
+

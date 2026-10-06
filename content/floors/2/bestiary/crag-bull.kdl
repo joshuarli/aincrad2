@@ -1,66 +1,100 @@
 // Imported from content cards.
-// Crag Bull. Crag Bull belongs to the herd family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+// Crag Bull. A solitary black bull with stone lodged in the cracks of its horns, that wanders the north table and the blue ramps alike. Meeting one is being seen a long way off with nowhere straight to run.
 
 world {
     monster "Crag Bull" {
         level 14
-        col-min 80
-        col-max 240
+        col-min 120
+        col-max 160
+        drop "Ox Horn" chance=500 quantity=1
         drop "Highland Hide" chance=450 quantity=1
     }
 }
 
 battle {
-    cue "king-chest-rising"
-    cue "king-jaw-wide"
+    cue "crag-bull-head-lowering"
+    cue "crag-bull-hooves-thundering"
+    cue "crag-bull-horns-leveling"
+    cue "crag-bull-rearing"
+    cue "crag-bull-forelegs-pawing"
 
-    // believed stunning bellow
-    ability "false-taurus-bellow" tags="melee utility pointed natural" {
-        intent "control" "single"
-        phases startup=18 resolve=1 recovery=24
-        cost stamina=8
+    // Lowers its head between the crags and comes down the one straight line in the rocks at whoever met its eye, and does not turn.
+    ability "crag-bull-crag-charge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=16
         selector "enemy"
-        effect "apply-status" "dazed" ticks=52
-        telegraph at=0 cue="king-chest-rising" specificity=1
-        telegraph at=12 cue="king-jaw-wide" specificity=3
+        effect "damage" scale=3000 channel="pierce" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=28
+            }
+        }
+        telegraph at=0 cue="crag-bull-head-lowering" specificity=1
+        telegraph at=12 cue="crag-bull-hooves-thundering" specificity=2
+        telegraph at=18 cue="crag-bull-horns-leveling" specificity=3
         interrupt by="stagger"
+        cooldown 320
+        aimable
     }
 
-    equipment "crag-bull-horn" slot="horns" natural=#true {
-        weapon family="horn" power=4 channel="pierce" penetration=100 hands=0
+    // Rears over whoever the charge has knocked down and brings its forelegs down to finish them, pawing for footing on the stones.
+    ability "crag-bull-trample" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=24
+            }
+        }
+        telegraph at=0 cue="crag-bull-rearing" specificity=1
+        telegraph at=8 cue="crag-bull-forelegs-pawing" specificity=2
+        interrupt by="stagger"
+        cooldown 170
+    }
+
+    equipment "crag-bull-horns" slot="horns" natural=#true {
+        weapon family="horn" power=6 channel="pierce" penetration=350 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "false-taurus-bellow"
+        grants "crag-bull-crag-charge"
+        grants "crag-bull-trample"
     }
 
     equipment "crag-bull-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 2
-            protection "pierce" 2
-            protection "blunt" 2
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 3
+            protection "fire" 1
         }
     }
 
-    // Watch false taurus bellow: its late tell is the safest moment to commit a dodge or counter.
-    species "crag-bull" body="ox" doctrine="captain" bulk=2600 tags="ox elite" mirrors-monster="Crag Bull" {
-        attribute "might" 11
-        attribute "agility" 9
-        attribute "endurance" 11
-        attribute "perception" 9
+    // The lowered head is the whole fight: once it is down there is one straight line in the rocks, and survival is being off it.
+    species "crag-bull" body="ox" doctrine="bold" bulk=2700 tags="beast ox elite" mirrors-monster="Crag Bull" {
+        attribute "might" 15
+        attribute "agility" 7
+        attribute "endurance" 13
+        attribute "perception" 8
         attribute "experience" 14
-        attribute "will" 11
+        attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
-        natural "crag-bull-horn"
+        natural "crag-bull-horns"
         natural "crag-bull-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "king-chest-rising" "the bull king drawing an enormous breath"
-    term "cue" "king-jaw-wide" "the jaw opening as the head comes up"
-    term "ability" "false-taurus-bellow" "believed stunning bellow"
-    term "equipment" "crag-bull-horn" "horns"
+    term "cue" "crag-bull-head-lowering" "the great head lowering between the crags"
+    term "cue" "crag-bull-hooves-thundering" "the hooves finding one thundering line"
+    term "cue" "crag-bull-horns-leveling" "the horns leveling at a man's chest"
+    term "cue" "crag-bull-rearing" "the bull rearing over the fallen"
+    term "cue" "crag-bull-forelegs-pawing" "the forelegs pawing for footing on the stones"
+    term "ability" "crag-bull-crag-charge" "straight-line charge"
+    term "ability" "crag-bull-trample" "finish trample"
+    term "equipment" "crag-bull-horns" "crag horns"
     term "species" "crag-bull" "crag bull" plural="crag bulls"
 }
