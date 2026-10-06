@@ -162,7 +162,7 @@ fn a_fight_sheet_switches_tiers_and_keeps_each_calculation_inside_its_blow() {
     saved.world.fights.push(kept_fight(&saved,vec![death]));
     let sheet=fight_sheet(&saved);
     assert_eq!(sheet.matches("data-battle-sheet").count(),1);
-    for hook in ["data-tier-text=\"headline\"","data-tier=\"summary\"","data-tier=\"full\"","data-tier-panel=\"summary\"","data-tier-panel=\"full\" hidden"] {assert!(sheet.contains(hook),"missing {hook}");}
+    for hook in ["data-tier=\"summary\" aria-selected=\"false\"","data-tier=\"full\" aria-selected=\"true\"","data-tier-panel=\"summary\" hidden","data-tier-panel=\"full\""] {assert!(sheet.contains(hook),"missing {hook}");}
     let full=sheet.split("data-tier-panel=\"full\"").nth(1).unwrap();
     assert!(full.matches("<details class=\"hit\"").count()>=2,"blows expand in place");
     assert_eq!(full.matches("<details class=\"hit\"").count(),full.matches("<div class=\"calc\">").count(),"every expandable blow carries its own calculation and nothing else does");
@@ -635,7 +635,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
             // The report shows the same fight as one sheet with its three tellings.
             let sheet=sheet(&ctx,Ref::Fight(fight.id));
             assert_eq!(sheet.matches("data-battle-sheet").count(),1,"{label}");
-            for hook in ["data-tier-text=\"headline\"","data-tier-panel=\"summary\"","data-tier-panel=\"full\""] {assert!(sheet.contains(hook),"{label}: missing {hook}");}
+            for hook in ["data-tier=\"summary\" aria-selected=\"false\"","data-tier=\"full\" aria-selected=\"true\"","data-tier-panel=\"summary\" hidden","data-tier-panel=\"full\""] {assert!(sheet.contains(hook),"{label}: missing {hook}");}
             // The blow by blow says what each blow delivered to vitality, and what it says adds up to what the summary table counts.
             let (_,told,_)=panels(&sheet);
             let shown:i64=told.split("data-damage=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<i64>().unwrap()).sum();
@@ -688,8 +688,12 @@ fn a_kept_fights_every_entity_is_a_link_in_each_tier_and_in_the_calculation() {
         assert!(!panel.contains("<fighter")&&!panel.contains("<second")&&!panel.contains("<old")&&!panel.contains("<enemy"),"hostile names are escaped in the {label}");
         assert!(!panel.contains("hill-wolf"),"the {label} uses names, not engine keys");
     }
-    // The headline links as well, and a possessive leaves the name whole.
-    assert!(sheet.split("data-tier-text=\"headline\"").nth(1).unwrap().split("</h3>").next().unwrap().contains("data-ref="));
+    // A headline links its names when it adds information beyond the selectable tellings.
+    if let Some(headline)=sheet.split("data-tier-text=\"headline\">").nth(1).map(|rest|rest.split("</h3>").next().unwrap()) {
+        assert!(headline.contains("data-ref="));
+        let plain_headline=unlinked(headline);
+        assert!(!unlinked(full).contains(plain_headline.as_str())&&!unlinked(summary).contains(plain_headline.as_str()),"a distinct headline does not repeat a selectable telling");
+    }
     assert!(full.contains(&format!("{}&#39;s",fighter(0,"<fighter & friend>")))||full.contains(&format!("{}&#39;s",fighter(1,"<second & mate>"))),"a name with its possessive after it stays one link");
     assert!(!full.contains("&amp;amp;")&&!full.contains("&amp;lt;"),"names are escaped exactly once");
     // However often they are mentioned, each is one sheet in the library, and the library reaches the creature.

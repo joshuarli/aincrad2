@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::storylet::Storylet;
 
-pub const NARRATION_FORMAT: u32 = 7;
+pub const NARRATION_FORMAT: u32 = 8;
 pub const NARRATION_MAGIC: [u8; 4] = *b"A2BN";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -218,6 +218,10 @@ pub enum Hole {
     Reached,
     /// Everyone such a technique was meant for and did not reach.
     Missed,
+    /// The gauge value before a `gauge-changed` event.
+    GaugeFrom,
+    /// The gauge value after a `gauge-changed` event.
+    GaugeTo,
 }
 
 /// Verbs for one way of striking, by how much the blow did.
@@ -341,6 +345,7 @@ pub fn offered(key: &str, hole: Hole) -> bool {
         Hole::Ward => matches!(key, "attack-resolved" | "sweep-struck" | "dealt"),
         Hole::States => key == "left",
         Hole::Reached | Hole::Missed => key == "sweep",
+        Hole::GaugeFrom | Hole::GaugeTo => key == "gauge-changed",
         _ => true,
     }
 }
@@ -382,6 +387,7 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         Hole::Wound => matches!(key, "wound-created"),
         Hole::Cue => matches!(key, "action-intent-observed"),
         Hole::Gauge => matches!(key, "gauge-changed"),
+        Hole::GaugeFrom | Hole::GaugeTo => key == "gauge-changed",
         Hole::Fact => matches!(key, "fact-learned"),
     }
 }

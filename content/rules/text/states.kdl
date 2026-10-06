@@ -133,14 +133,14 @@ phrase "status-expired" when="status=winded" {
     text "{actor}'s breathing eased."
 }
 phrase "gauge-changed" {
-    text "{actor}'s {gauge} changed."
+    text "{actor}'s {gauge} went from {from} to {to}."
 }
 phrase "gauge-changed" when="ability=rouse" {
-    text "{actor} was hauled back onto unsteady feet."
-    text "{actor} got up again, grey and swaying."
+    text "{actor} was hauled back onto unsteady feet; {actor.their} {gauge} went from {from} to {to}."
+    text "{actor} got up again, grey and swaying; {actor.their} {gauge} went from {from} to {to}."
 }
 phrase "gauge-changed" when="ability=rally" {
-    text "{actor} stood a little straighter for it."
+    text "{actor} stood a little straighter; {actor.their} {gauge} went from {from} to {to}."
 }
 phrase "morale-state-changed" {
     text "{actor}'s nerve shifted."

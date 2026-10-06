@@ -364,6 +364,10 @@ impl<'r, 'a> Narrator<'r, 'a> {
             Hole::Wound => { let wound = features.wound?; Marked::mention(&self.term(TermKind::Wound, u16::from(wound.0), &pack.wounds[wound.index()].name), Mention::Wound(wound)) }
             Hole::Cue => { let cue = features.cue?; Marked::mention(&self.term(TermKind::Cue, cue.0, &pack.cues[cue.index()].name), Mention::Cue(cue)) }
             Hole::Gauge => { let gauge = features.gauge?; Marked::mention(&self.term(TermKind::Gauge, u16::from(gauge.0), &pack.gauges[gauge.index()].name), Mention::Gauge(gauge)) }
+            Hole::GaugeFrom | Hole::GaugeTo => {
+                let EventKind::GaugeChanged { from, to, .. } = source.log.events.get(frame.lead)?.kind else { return None; };
+                match hole { Hole::GaugeFrom => from.to_string(), Hole::GaugeTo => to.to_string(), _ => unreachable!() }.into()
+            }
             Hole::Fact => { let fact = features.fact?; Marked::mention(&self.term(TermKind::Fact, fact.0, &pack.facts[fact.index()].name), Mention::Fact(fact)) }
             Hole::Count => NUMBERS.get(usize::from(features.count)).map_or_else(|| features.count.to_string(), |word| (*word).to_owned()).into(),
             Hole::Verb => {

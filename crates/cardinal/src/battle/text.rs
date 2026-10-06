@@ -68,7 +68,7 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
 }
 
 /// Names a template can never use for a person, because they are holes of their own.
-const HOLES: &[&str] = &["part", "weapon", "item", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact", "maker", "mender", "damage", "amount", "channel", "degree", "ward", "states", "reached", "missed"];
+const HOLES: &[&str] = &["part", "weapon", "item", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact", "maker", "mender", "damage", "amount", "channel", "degree", "ward", "states", "reached", "missed", "from", "to"];
 
 /// Compiles one template. `people` are the person holes the key offers: an event kind's
 /// role table, or the roles of the storylets a `present` key realizes.
@@ -91,7 +91,7 @@ fn template(at: At<'_>, key: &str, people: &[(&str, Role)], text: &str) -> Resul
                 match name {
                     "part" => Hole::Part, "weapon" => Hole::Weapon, "item" => Hole::Item, "armor" => Hole::Armor, "ability" => Hole::Ability, "status" => Hole::Status, "wound" => Hole::Wound,
                     "verb" => Hole::Verb, "cue" => Hole::Cue, "count" => Hole::Count, "parties" => Hole::Parties, "winners" => Hole::Winners, "losers" => Hole::Losers, "gauge" => Hole::Gauge, "fact" => Hole::Fact, "maker" => Hole::Maker, "mender" => Hole::Mender,
-                    "damage" => Hole::Damage, "amount" => Hole::Amount, "channel" => Hole::Channel, "degree" => Hole::Degree, "ward" => Hole::Ward, "states" => Hole::States, "reached" => Hole::Reached, "missed" => Hole::Missed,
+                    "damage" => Hole::Damage, "amount" => Hole::Amount, "channel" => Hole::Channel, "degree" => Hole::Degree, "ward" => Hole::Ward, "states" => Hole::States, "reached" => Hole::Reached, "missed" => Hole::Missed, "from" => Hole::GaugeFrom, "to" => Hole::GaugeTo,
                     other => return Err(at.error(format!("unknown hole {{{other}}} for {key}; roles here: {}", people.iter().map(|(alias, _)| *alias).collect::<Vec<_>>().join(", ")))),
                 }
             }
