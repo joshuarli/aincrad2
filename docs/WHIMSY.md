@@ -1,0 +1,119 @@
+# Whimsy: a world that is delightful to live in
+
+Status: **plan, nothing built.** The simulation has fights worth reading and an economy
+that runs. It has little that is simply lovely. This plan adds the small good things of a
+life (a flower found on a walk, a pear that makes people sleepy, a stew that took nerve to
+get right), and gives ordinary work the depth fights have.
+
+Two rules hold throughout. Whimsy is **content with one small rule each**, never a system
+per item: a thing is charming because it does one memorable thing. And nothing is only a
+bonus: what delights can be known or not known, shared or kept, mistaken for something
+else, given to the right person or the wrong one. That is what makes it a story.
+
+## 1. Moments, and being inspired
+
+A **moment** is a small discovery a person stumbles on while unhurried: walking, foraging,
+fishing, sitting at a vista at its hour, an evening out, a meal that came out better than
+it should. Each is authored: where it can happen (ground, zone, weather, hour, season of
+the run), who is apt to notice (temperament and a `notice` stat), and what kind of wonder
+it is.
+
+- It leaves the person **Inspired**, a condition in the mood slot, graded, in one of six
+  flavours that each lift different things: *Wonder* (learns faster), *Stillness* (stress
+  falls away, sleeps well), *Delight* (company warms faster, persuades better), *Appetite*
+  (cooks and tastes above their skill), *Resolve* (nerve holds in the next fight),
+  *Craft* (a better chance of a fine grade). One flavour at a time; the newest replaces.
+- The first time is the strong one. The same moment again is a faint echo, so the way to
+  stay inspired is to go and see something new. People who wander have richer lives.
+- A moment is a **fact**: where the gentians bloom after rain can be told to a friend,
+  sold, or kept. A moment shared (an outing that ends at one) warms both and is told in
+  both lives.
+- A moment may leave a **keepsake**: a pressed flower, a smooth stone, a sketch. It is a
+  thing with a story, takes a place in a pack or on a shelf at home, comforts a little
+  when things are bad, and can be given away.
+- Whoever finds a moment first in a world may **name** it. The page says whose bluebells
+  they are.
+
+## 2. The journal, and becoming cultured
+
+Each person keeps a **journal** of firsts: moments seen, dishes tasted, fish landed,
+plants known, views sat at, songs heard. It is a set of bits, and it is the measure of a
+life's breadth.
+
+Ways of life grow from it, each with levels and small standing gifts, each fading if the
+person stops: **Cultured** (breadth across everything: steadier nerve, quicker to learn,
+better company), **Naturalist** (plants, creatures, weather: notices more, forages
+better, reads a creature's tells sooner), **Gourmand** (dishes tasted: a meal does more
+for them, and they know a fine one), **Rambler** (views and places), **Collector**
+(keepsakes). Breadth counts and repetition does not.
+
+## 3. Everyday work with the depth of a fight
+
+A fight here is a clock, techniques with a wind-up and a recovery, tells that a trained
+eye reads sooner, gauges that are spent and built, and a telling written from the log.
+The same engine can run a **bout** where the other side is not a creature.
+
+- **Cooking.** The dish is the opponent. It has phases (the sear, the simmer, the rest),
+  tells (the oil shimmers, the smell turns nutty) that a better cook reads sooner and more
+  surely, and it punishes a mistimed hand with a state that stays (scorched, split, flat).
+  The cook has techniques with timings (fold, baste, rest, season to taste) and gauges
+  (heat, moisture, patience). The grade is how the bout came out, not a roll, and the
+  telling reads like one: who let the onions go a breath too long and caught it.
+- **The line.** A named fish fights with runs, dives and sulks under a log; the angler
+  gives line, strikes and turns it. The contest that exists becomes a bout.
+- **The plant.** Gathering the delicate or the dangerous is a reading: ripe or a day
+  early, the true cap or its look-alike. Getting it wrong is a remedy that does harm.
+- **The table.** Haggling, a song at a tavern, a toast at a feast.
+
+A bout costs what a fight costs to run, so it is kept for what matters, as kept fights
+are: a first attempt at a recipe, a commission, a feast dish, a try at a fine grade, a
+named fish. Everything else stays a quick reckoning.
+
+## 4. A larder and a countryside with personality
+
+Named things, each with one small rule, a place and a time it is found, and often a
+look-alike. In the spirit of a Big Apple or a Peeled Chestnut:
+
+| Thing | Its one rule |
+|---|---|
+| Big Apple | fills twice what an apple does, and takes two places in a pack |
+| Peeled Chestnut | needs no kitchen: eaten as it is, anywhere, and a welcome gift |
+| Sleepy Pear | whoever eats one sleeps soundly, wherever they lie down |
+| Grumble Radish | nobody likes it; it ends a hangover |
+| Lantern Berry | glows: a handful lights a dark place for an hour |
+| Thunder Plum | found only the morning after a storm; steadies the nerve |
+| Giggle Cap | a mushroom that lifts the mood of a table; the Gloom Cap looks just like it |
+| Moon Milk | drawn only at night; anything cooked with it comes out a grade gentler |
+
+- **Creatures have tastes.** A boar will leave a fight for a Big Apple. A treat thrown is
+  a field tool; a treat left out is how an animal comes to trust someone.
+- **The country changes.** Mushrooms after rain, fireflies on warm clear nights, blooms
+  that move from week to week, a hot spring nobody has found.
+- **Small rituals.** A picnic is an outing with food at a view at its hour, and is the
+  richest moment there is. Pressing flowers. Stargazing. Naming a sword, a boat, a cat.
+- **Gifts.** The right thing to the right person, by what they are known to like. The
+  wrong thing is its own small story.
+- **A household's animal.** A cat that adopts a house, a dog that walks out with a
+  forager. Comfort at home, and one more thing to come back for.
+
+## 5. Order
+
+| | Milestone | Needs |
+|---|---|---|
+| **W0** | Moments, Inspired, keepsakes, naming, the journal, the ways of life | about forty authored moments for the built floors |
+| **W1** | The whimsical larder and countryside: named ingredients, dishes, remedies, look-alikes, creatures' tastes, treats, weather- and hour-bound finds | a card pack |
+| **W2** | The bout outside a fight: cooking and the named fish first | the battle engine reused with a pack of its own; words for the telling |
+| **W3** | Rituals and company: picnics, gifts, a household's animal | W0 and W1 |
+
+Every piece is told: in life stories, in a thing's own story, and on the history page (a
+naturalist's board of who found what first, each person's journal, a kept cooking bout
+read like a kept fight).
+
+## 6. Open questions
+
+1. How rare is a moment? Too common and it is a buff; too rare and nobody sees one.
+2. Does being inspired help in a fight at all, or only in life? (Proposed: only *Resolve*,
+   and only the next fight.)
+3. Should a bout outside a fight be watchable and playable by a human controller from the
+   first, or told only?
+4. Animals as company: comfort only, or do they come along and matter?
