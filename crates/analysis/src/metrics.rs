@@ -61,8 +61,18 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
             let source=if content.locations[event.location.index()].kind==a2_content::LocationKind::Boss {"boss"}else{"monster"};
             *values.entry(format!("deaths.cause.{source}.{}",event.value)).or_default()+=1;
         }
-        if name == "boss-clear" || name == "boss-cleared" { values.insert("clear_day".into(), i64::from(event.time.day())); }
+        // A retreat records which boss was left standing as its value.
+        if name == "boss-retreat" && let Some(floor)=u16::try_from(event.value).ok().and_then(|boss|crate::floors::of_boss(content,a2_base::ids::BossId(boss))) {
+            *values.entry(format!("failed_boss_attempts.floor{}",floor.number)).or_default()+=1;
+        }
     }
+    // Each floor has its own clear day. `clear_day` is the first built floor's, so a batch
+    // measured when the world had one floor still compares with one that has more.
+    let clears=crate::floors::clears(world,content);
+    values.insert("floors_cleared".into(),clears.len() as i64);
+    for clear in &clears {values.insert(format!("clear_day.floor{}",clear.floor),i64::from(clear.time.day()));}
+    if let Some(first)=content.floors.first().and_then(|floor|clears.iter().find(|clear|clear.floor==floor.number)) {values.insert("clear_day".into(),i64::from(first.time.day()));}
+    for floor in &content.floors {values.entry(format!("failed_boss_attempts.floor{}",floor.number)).or_default();}
     let mut player_upgrades=0i64;let mut npc_upgrades=0i64;
     for event in &world.chronicle {if event.value>0 {match content.chronicle_kinds[event.kind.index()].name.as_str(){"upgrade"=>player_upgrades+=1,"npc-upgrade"=>npc_upgrades+=1,_=>{}}}}
     values.insert("upgrades_by_players".into(),player_upgrades);values.insert("upgrades_by_npcs".into(),npc_upgrades);
@@ -216,6 +226,10 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         "misinformation_recorded_context_coverage_permille"] {
         if !values.contains_key(name){metrics.unavailable.push(name.into());}
     }
+    for floor in &content.floors {
+        let name=format!("clear_day.floor{}",floor.number);
+        if !values.contains_key(&name){metrics.unavailable.push(name);}
+    }
     for item in content.items.iter().filter(|item|item.kind==a2_content::ItemKind::Material) {
         let name=format!("material_price_spread.{}",item.name);
         if !values.contains_key(&name){metrics.unavailable.push(name);}
@@ -306,6 +320,35 @@ mod tests {
         assert!(!measured.unavailable.iter().any(|name|name=="misinformation_caused_harms"));
         let restored=World::restore(&world.content,battle_pack(),&world.snapshot()).unwrap();
         assert_eq!(measure(&restored,&restored.content).values,measured.values);
+    }
+
+    #[test]
+    fn each_floor_has_its_own_clear_day_and_the_plain_one_stays_the_first_floors() {
+        use a2_base::{SimTime,ids::{BossId,EventId}};
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=2;
+        // A second floor above the first, its boss a second boss; a third boss is no floor's.
+        let first=content.floors[0].boss.unwrap();let (second,stray)=(BossId(first.0+1),BossId(first.0+2));
+        content.floors.push(a2_content::FloorDef {number:2,locations:Vec::new(),monsters:Vec::new(),boss:Some(second),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()});
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),0);world.chronicle.clear();
+        let none=measure(&world,&content);
+        assert_eq!(none.values["floors_cleared"],0);
+        assert!(!none.values.contains_key("clear_day"));
+        for name in ["clear_day","clear_day.floor1","clear_day.floor2"] {assert!(none.unavailable.iter().any(|missing|missing==name),"{name} could not be measured");}
+        let recorded=|id:u32,day:u32,kind:&str,boss:BossId|a2_sim::state::ChronicleEvent {id:EventId(id),time:SimTime(day*1440),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
+            actors:vec![PlayerId(0)],location:content.population.start,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0)};
+        // A retreat from the first floor's boss; the stray boss beaten on day 2; the first floor
+        // cleared on day 5; two retreats from the second floor's boss, which falls on day 9.
+        world.chronicle=vec![recorded(0,1,"boss-retreat",first),recorded(1,2,"boss-cleared",stray),recorded(2,5,"boss-cleared",first),recorded(3,6,"boss-retreat",second),recorded(4,7,"boss-retreat",second),recorded(5,9,"boss-cleared",second)];
+        world.time=SimTime(10*1440);
+        let both=measure(&world,&content);
+        assert_eq!((both.values["clear_day"],both.values["clear_day.floor1"],both.values["clear_day.floor2"],both.values["floors_cleared"]),(5,5,9,2));
+        assert_eq!((both.values["failed_boss_attempts"],both.values["failed_boss_attempts.floor1"],both.values["failed_boss_attempts.floor2"]),(3,1,2));
+        assert!(!both.unavailable.iter().any(|missing|missing.starts_with("clear_day")));
+        world.chronicle.truncate(5);
+        let lower=measure(&world,&content);
+        assert_eq!((lower.values["clear_day"],lower.values["floors_cleared"]),(5,1));
+        assert!(lower.unavailable.iter().any(|missing|missing=="clear_day.floor2")&&!lower.unavailable.iter().any(|missing|missing=="clear_day"));
     }
 
     #[test]

@@ -312,7 +312,7 @@ fn content_backing(content: &Content) -> u64 {
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
-        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes,
+        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, floors,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -324,6 +324,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(encounter_tables, encounter_table_def_backing)
         + table(patterns, pattern_def_backing)
         + table(bosses, boss_def_backing)
+        + table(floors, floor_def_backing)
         + table(items, item_kind_def_backing)
         + table(upgrades, upgrade_def_backing)
         + table(vendors, vendor_def_backing)
@@ -591,6 +592,11 @@ fn town_def_backing(value: &a2_content::TownDef) -> u64 {
 fn floor_life_def_backing(value: &a2_content::FloorLifeDef) -> u64 {
     let a2_content::FloorLifeDef {floor: _, weather, weather_note, scarce: _, tempering_keys} = value;
     vec_backing(weather) + string_backing(weather_note) + vec_backing(tempering_keys)
+}
+
+fn floor_def_backing(value: &a2_content::FloorDef) -> u64 {
+    let a2_content::FloorDef {number: _, locations, monsters, boss: _, items, vendors, quests} = value;
+    vec_backing(locations) + vec_backing(monsters) + vec_backing(items) + vec_backing(vendors) + vec_backing(quests)
 }
 
 fn feast_day_def_backing(value: &a2_content::FeastDayDef) -> u64 {
